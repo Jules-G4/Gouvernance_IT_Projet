@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 4 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 5 | | | | | | | |
 
 ---
 
@@ -291,6 +291,47 @@ _À compléter par l'équipe_
 
 - `docs/decisions.md` : D-004 corrigée (26 contrats échus au lieu de 25) ; ajout de D-012 à D-020 (RH_ADMIN désigné pour les absences des collaborateurs sans manager, rejet des e-mails en double, statut recalculé chaque jour, réimport sans écraser les soldes, valeurs inconnues placées « en incohérence » avec décision manuelle RH et historique des rejets, solde négatif visible par RH, manager et collaborateur, incohérences du fichier fictif non contrôlées, freelances limités au type « Autre », catégorie calculée à l'import).
 - L'IA a répondu à la question « Pourquoi pas les CP ? » (Q-02) et apporté les précisions demandées sur les valeurs hors limites (point 6), sans trancher. Elle a demandé une confirmation explicite pour la partie « entretiens » de Q-01 et pour Q-03, restées sans commentaire.
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 05 — Fin de l'arbitrage Q-01 à Q-03 et demande de la liste des décisions restantes
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Terminer l'arbitrage des questions Q-01 à Q-03 et des valeurs hors limites, puis obtenir la liste de tout ce qui reste à décider avant le développement de l'import et la première maquette. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Q-02 : option A 
+> Point 6 : je valide la proposition avec la mise en incoherence
+> Q-01 : oui, c'est normal pour la DRH Inactif : suppleant = la personne peut choisir de délégué à qui elle veut pendant ses temps de repos
+> Q_03 : oui on accepte
+> Q04 : ok
+>
+> Renvoie nous tout ce qui necessite encore une décision pour pouvoir lancer le dev et avoir notre premiere maquette
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-021 (stagiaires, option A), D-022 (valeurs impossibles en incohérence), D-023 (entretiens par le RH_ADMIN désigné, délégation pendant ses absences), D-024 (contrats échus), D-025 (périmètre de la mise en incohérence). Q-01, Q-02 et Q-03 marquées « tranchées ». La réponse « Q04 : ok » a été interprétée par l'IA comme l'accord sur le point 4 de sa liste (périmètre de D-016), et non sur la question Q-04 (9-box) : interprétation signalée à l'équipe pour confirmation.
+- L'IA a listé les décisions restantes : celles qui bloquent le développement de l'import, et celles qui peuvent attendre.
 - Aucun code écrit.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
