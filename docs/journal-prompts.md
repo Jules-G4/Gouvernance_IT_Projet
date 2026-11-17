@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 6 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 7 | | | | | | | |
 
 ---
 
@@ -370,6 +370,45 @@ _À compléter par l'équipe_
 
 - `docs/decisions.md` : ajout de D-026 à D-033 (sécurité et RGPD de l'import, ergonomie de l'import, taux saisi en pourcentage, RH_ADMIN désigné par code service, délégation obligatoirement à un RH_ADMIN actif, auto-validation interdite, ce que le manager voit des inactifs, freelance RH_ADMIN et durées de conservation) ; interprétation de D-025 confirmée ; Q-09 marquée tranchée sauf Q-05.
 - L'IA a présenté la liste des 14 intitulés mal formés, des propositions de correction et les options de Q-05, et a demandé la table « code service → RH_ADMIN désigné ».
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 07 — Arbitrage de Q-05, exigence mobile et demande de la spécification finale de l'import
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Trancher Q-05, ajouter l'exigence d'affichage sur téléphone mobile et obtenir la spécification finale de l'import CSV. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Q-05 : option B en toutes lettres, liste validée
+>
+> Pour info, rajoute dans la spec qu'il faudra que ce soit convertir sur téléphone mobile 
+>
+> On verra plus tard pour Q01! Envoie la spec finale
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-034 (Q-05, option B en toutes lettres, liste de 14 correspondances) et D-035 (écrans adaptés au téléphone mobile) ; table « code service → RH_ADMIN » de D-029 reportée à la spécification des absences.
+- Mise à jour des spécifications par rh-metier, rgpd-securite et ux-ui : _résultat complété à la fin de la mise à jour._
 - Aucun code écrit.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
