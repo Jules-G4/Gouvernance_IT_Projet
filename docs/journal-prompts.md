@@ -228,7 +228,10 @@ _À compléter par l'équipe_
 **Résultat brut** (résumé ou extrait de ce qui a été produit) :
 
 - `docs/decisions.md` : D-007 passée au statut « Validée » ; ajout de D-011 (rh-metier couvre le module C, pas de 6e agent). Les noms n'ayant pas été fournis, « Décidée par » reste « _Équipe — nom à compléter_ ».
-- _Suite (règles, droits, maquette) : en cours de production, complétée à la fin du circuit._
+- `docs/regles/import-csv.md` (rh-metier) : règles RG-GTA-01 à RG-GTA-30 au statut « Proposée », cas limites chiffrés, critères d'acceptation, simplifications S-IMP-01 à S-IMP-11, propositions sur Q-01 à Q-03 et 9 nouvelles questions. Constats signalés : 2 e-mails en double dans le CSV (1025/1038, 1082/1100) ; 26 contrats échus et non 25 comme écrit dans D-004.
+- `docs/rgpd/matrice-droits.md` et `docs/rgpd/import-csv.md` (rgpd-securite) : principes P-01 à P-11, droits de l'import (actions I-01 à I-10), 33 cas de contournement, données sensibles, conservation, journalisation, 12 questions QR-01 à QR-12. Contradiction relevée entre le CDC §4 (mot de passe de démo dans le README) et un critère de RG-GTA-29.
+- `docs/maquettes/import-csv.md` (ux-ui) : parcours par rôle, maquettes ordinateur et téléphone (import, rapport, historique, connexion, accès refusé), catalogue de messages M-IMP-01 à 65, recommandation sur Q-05 et 10 questions Q-UX-01 à Q-UX-10. Erreur signalée dans les règles : 8 salaires à une décimale et non 4.
+- Aucun code écrit ; circuit arrêté à l'étape 4 (validation humaine).
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
