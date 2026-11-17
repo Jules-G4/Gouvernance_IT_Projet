@@ -1,7 +1,7 @@
 # Maquette — Import CSV des collaborateurs (socle GTA)
 
-> **Auteur** : agent ux-ui — **Création** : 17/11/2026 — **Mise à jour** : 17/11/2026, après l'arbitrage de l'équipe (Équipe 4, décisions D-012 à D-035).
-> **Statut du document** : **version finale proposée à la validation de l'équipe** (étape 4 du circuit). Les choix déjà tranchés portent la mention **« Validée (D-xxx) »**. Les quelques choix qui reposent sur une recommandation encore non arbitrée portent la mention **« Proposée (QR-xx / R-xx) »** et sont repris en section 14. La maquette elle-même n'est validée que par l'équipe ; l'orchestrateur consigne cette validation dans `docs/decisions.md`.
+> **Auteur** : agent ux-ui — **Création** : 17/11/2026 — **Mise à jour** : 17/11/2026, après l'arbitrage de l'équipe (Équipe 4, décisions D-012 à D-040).
+> **Statut du document** : **version validée par l'équipe le 17/11/2026** (étape 4 du circuit, décision **D-039** : « ok pour tout »). Tous les choix portent la mention **« Validée (D-xxx) »** ; les dernières recommandations ont été tranchées par D-036, D-037, D-038 et D-040 (voir section 14). Toute modification ultérieure de cette maquette devra repasser par l'équipe et être consignée dans `docs/decisions.md`.
 > **Sources** : CDC §4, §4.1, §4.2, §5.1, §5.2, §5.5, §11 ; décisions D-002 à D-006, D-008, D-012 à D-035 ; `docs/regles/import-csv.md` (RG-GTA-01 à 43, compteurs de la section 3) ; `docs/rgpd/import-csv.md` (§3, §7, §11, §12, §12.8, §13, §14) ; `docs/rgpd/matrice-droits.md` (parties 3.5 à 3.9).
 > **Valeurs affichées** : sauf mention *(exemple)*, ce sont **les vraies valeurs attendues** sur le fichier remis `collaborateurs_original_cp1252.csv`, importé le lundi 30/11/2026. Le fichier remis ne produit **aucune** incohérence : l'écran « Incohérences à traiter » est illustré avec une **copie de test fictive** (section 6.1), signalée comme exemple.
 
@@ -50,7 +50,7 @@ Le lot « Import CSV » couvre **13 écrans ou éléments**. Tous existent en **
 11. Page « Accès refusé »
 12. Badges et mentions liés à l'import (liste et fiche collaborateur)
 13. Libellés et messages (catalogue complet)
-14. Questions restantes
+14. Questions tranchées
 15. Points d'attention pour le développeur
 
 ---
@@ -62,7 +62,7 @@ Le lot « Import CSV » couvre **13 écrans ou éléments**. Tous existent en **
 | **Une gestionnaire RH comprend sans aide** | Le rapport commence par une **phrase de bilan** (« 98 collaborateurs sur 100 ont été importés »), puis les chiffres, puis le détail. Chaque anomalie dit **ce qui a été fait** et **quoi corriger**. | CDC §4.2, §11 |
 | **Colonne affichée avec son libellé RH et son nom technique** | « Adresse e-mail (email) », « Date de fin de contrat (date_fin_contrat) ». Le libellé se lit ; le nom technique se retrouve tel quel dans la ligne 1 du fichier Excel. | **Validée (D-027, Q-UX-03)** |
 | **Identifiant, jamais le nom**, dans le rapport et l'historique des rejets | Colonne « Identifiant » (1038, 1100). Exception : la liste et le détail « Incohérences à traiter » affichent le nom, utile pour reconnaître une nouvelle personne sans fiche (matrice 3.7). | **Validée (D-026)** ; matrice 3.7 |
-| **Salaire et date de naissance discrets** | En clair **seulement** sur l'écran de fin d'import ; « valeur masquée » dans l'historique et dans la liste des incohérences ; masqués par défaut avec un bouton « Afficher » dans le détail d'une incohérence. | **Validée (D-026, QR-02)** ; bouton « Afficher » : **Proposée (QR-14)** |
+| **Salaire et date de naissance discrets** | En clair **seulement** sur l'écran de fin d'import ; « valeur masquée » dans l'historique et dans la liste des incohérences ; masqués par défaut avec un bouton « Afficher » dans le détail d'une incohérence. | **Validée (D-026, QR-02)** ; bouton « Afficher » : **Validée (D-038, QR-14)** |
 | **Information jamais portée par la seule couleur** | Chaque niveau a un **mot** et un **symbole** : `[X] Rejet`, `[?] Incohérence`, `[!] Avertissement`, `[i] Conversion`, `[OK]`. | CDC §11 |
 | **Clavier et lecteurs d'écran** | Zone de dépôt = vrai bouton ; filtres = boutons ; ordre de tabulation = ordre de lecture ; changements d'état annoncés ; chaque champ a son libellé visible ; focus placé sur « Annuler » dans les fenêtres de décision. | CDC §11 |
 | **Ordinateur et téléphone** | ≥ 1024 px : tableaux. < 1024 px : **cartes empilées**, menu derrière ☰, boutons pleine largeur, **aucun défilement horizontal**, aucune mention (« inactif », « valeur masquée ») supprimée pour gagner de la place. | **Validée (D-035)** ; rgpd §14 |
@@ -93,7 +93,7 @@ Légende des maquettes : `[ Bouton ]`, `( ) bouton radio`, `[v ...]` liste déro
 | 11. Historiques | **Historique des imports** (§8) et **Historique des rejets** (§7) | Rouvre un rapport passé (salaires et dates de naissance masqués) | RG-GTA-30, 33 |
 | 12. Vérification | **Collaborateurs** : liste filtrée sur « Actifs » (73) ; badge « Inactif » en filtrant « Inactifs » (25) ou « Tous » (98) (§12) | Contrôle quelques fiches | RG-GTA-26, CDC §5.5 |
 
-**Cas d'une ligne qui la concerne** (ex. un réimport modifie le code service de 1091) : la ligne apparaît dans sa liste avec la mention « Concerne votre propre fiche », mais **aucun bouton d'action** ; c'est un autre RH_ADMIN actif (ex. 1093) qui la traite (§6.7). **Proposée (QR-13 / R-05)**.
+**Cas d'une ligne qui la concerne** (ex. un réimport modifie le code service de 1091) : la ligne apparaît dans sa liste avec la mention « Concerne votre propre fiche », mais **aucun bouton d'action** ; c'est un autre RH_ADMIN actif (ex. 1093) qui la traite (§6.7). **Validée (D-036, QR-13 / R-05)**.
 
 ### 2.2 MANAGER (ex. 1002) et COLLABORATEUR (ex. 1004)
 
@@ -667,7 +667,7 @@ Le compteur est **calculé et envoyé par le serveur uniquement à un RH_ADMIN**
 
 **Adresses** : liste `/administration/incoherences` ; détail `/administration/incoherences/<identifiant technique non prévisible>` ; historique des rejets `/administration/incoherences/historique`. Titre de l'onglet : « Incohérences à traiter — SIRH », **sans** nom, identifiant ni montant (rgpd §12.8).
 
-**Statut** : principe, périmètre et décisions possibles **Validée (D-016, D-022, D-025, D-028)**. Points de détail **Proposée** : traitement par tout RH_ADMIN actif (point à confirmer, rgpd §10.2), ligne qui concerne le RH_ADMIN connecté (QR-13 / R-05), bouton « Afficher » (QR-14), motif obligatoire (QR-17 / R-08), seules les colonnes en cause modifiables et jamais de valeur inconnue gardée (R-07), avertissement sur les subordonnés (R-03).
+**Statut** : principe, périmètre et décisions possibles **Validée (D-016, D-022, D-025, D-028)**. Points de détail **Validée (D-036, D-038, D-040)** : traitement par tout RH_ADMIN actif (D-036 point 8, rgpd §10.2), ligne qui concerne le RH_ADMIN connecté (D-036 point 1, QR-13 / R-05), bouton « Afficher » (D-038, QR-14), motif obligatoire (D-036 point 6, QR-17 / R-08), seules les colonnes en cause modifiables et jamais de valeur inconnue gardée (D-036 points 2 et 5, R-07), avertissement sur les subordonnés (D-036 point 7, R-03).
 
 ### 6.1 Données d'exemple *(exemple fictif — le fichier remis ne produit aucune incohérence)*
 
@@ -743,7 +743,7 @@ Règles de la liste :
 - **Salaire et date de naissance jamais affichés dans la liste** : « valeur masquée (salaire) », « valeur masquée (date de naissance) » (matrice 3.7). Pas de bouton « Afficher » dans la liste.
 - Proposition de conversion : seulement pour un taux entre 1 et 100 (« 80 → 0,8 ? »). **Validée (D-028)**.
 - Tri par défaut : import le plus ancien d'abord, puis numéro de ligne (les lignes les plus anciennes attendent depuis le plus longtemps).
-- Ligne qui **concerne le RH_ADMIN connecté** : mention « [i] Concerne votre propre fiche » et bouton « Consulter » au lieu d'« Ouvrir » (le détail s'ouvre sans bouton d'action, §6.7). **Proposée (QR-13)**.
+- Ligne qui **concerne le RH_ADMIN connecté** : mention « [i] Concerne votre propre fiche » et bouton « Consulter » au lieu d'« Ouvrir » (le détail s'ouvre sans bouton d'action, §6.7). **Validée (D-036, QR-13)**.
 - Filtre « Colonne en cause » (Code service, Type de contrat, Profil d'accès, Manager, Taux de temps de travail, Salaire brut mensuel) et filtre « Import » (date et nom de fichier).
 - **Liste vide** : « [OK] Aucune incohérence à traiter. Toutes les lignes des imports ont été importées ou rejetées. ▸ Voir l'historique des rejets ».
 - **Chargement** : « Chargement des incohérences… » (annoncé aux lecteurs d'écran).
@@ -876,10 +876,10 @@ Règles de la liste :
 ```
 
 Règles du détail (toutes les variantes) :
-- **Seules les colonnes en cause sont modifiables** (encadré « À corriger ») ; toutes les autres sont en **lecture seule**, affichées une par une comme du texte (jamais la ligne brute). **Proposée (R-07, RG-GTA-32 point 8)**.
+- **Seules les colonnes en cause sont modifiables** (encadré « À corriger ») ; toutes les autres sont en **lecture seule**, affichées une par une comme du texte (jamais la ligne brute). **Validée (D-036, R-07, RG-GTA-32 point 8)**.
 - **Identifiant jamais modifiable** : « (non modifiable) » à côté de la valeur (INC-03).
-- **Une valeur inconnue ne peut jamais être gardée** : la liste déroulante ne propose que les valeurs autorisées (5 types, 3 profils, 9 codes service). **Proposée (R-07, RG-GTA-32 point 7)**.
-- **Salaire et date de naissance masqués par défaut**, avec « Afficher » ; une fois affichés, le bouton devient « Masquer ». Ils sont de nouveau masqués à chaque ouverture de la page. **Proposée (QR-14)**.
+- **Une valeur inconnue ne peut jamais être gardée** : la liste déroulante ne propose que les valeurs autorisées (5 types, 3 profils, 9 codes service). **Validée (D-036, R-07, RG-GTA-32 point 7)**.
+- **Salaire et date de naissance masqués par défaut**, avec « Afficher » ; une fois affichés, le bouton devient « Masquer ». Ils sont de nouveau masqués à chaque ouverture de la page. **Validée (D-038, QR-14)**.
 - **Intitulé corrigé par D-034** : mention « corrigé à l'import » et valeur d'origine. **Validée (D-034)** ; rgpd §13.
 - Bloc « Avertissements qui s'appliqueront si vous validez » : les avertissements de la ligne (RG-GTA-03 point 9), ex. « Manager 1007 inactif » pour 1005.
 - « **Corriger et valider** » est toujours actif ; s'il manque une valeur, le message apparaît sous le champ concerné et le focus y est placé (« Choisissez une valeur pour Type de contrat. »). On n'utilise pas de bouton grisé, peu accessible.
@@ -936,8 +936,10 @@ Règles du détail (toutes les variantes) :
 Après « Accepter la conversion » :
 
 ```
-│ │     [OK] Conversion acceptée : 0,8 (80 %).                                                │ │
+│ │     [OK] Conversion acceptée : 0,8 · ▸ Changer                                            │ │
 ```
+
+- **Lien « Changer »** — **Validée (D-040, Q-UX-12)** : tant que la ligne n'est pas validée, « Changer » fait revenir au choix « [ Accepter la conversion ] [ Refuser la conversion ] » (état initial du bloc). Une fois la ligne validée, le lien disparaît. Vrai lien, accessible au clavier, avec le libellé complet annoncé aux lecteurs d'écran : « Changer le choix de conversion du taux de temps de travail ».
 
 Après « Refuser la conversion » :
 
@@ -986,7 +988,7 @@ Après « Refuser la conversion » :
 
 Le champ de saisie du salaire est un champ ordinaire (la valeur saisie par le RH_ADMIN lui-même n'est pas masquée pendant la saisie).
 
-### 6.7 Ligne qui concerne le RH_ADMIN connecté (1091 ouvre la ligne 92) — **Proposée (QR-13 / R-05)**
+### 6.7 Ligne qui concerne le RH_ADMIN connecté (1091 ouvre la ligne 92) — **Validée (D-036, QR-13 / R-05)**
 
 ```
 │ Ligne 92 · Identifiant 1091 · LEFEVRE Isabelle                       Statut : [?] En attente │
@@ -1047,6 +1049,36 @@ Le champ de saisie du salaire est un champ ordinaire (la valeur saisie par le RH
 - Chaque colonne devient une **carte** « libellé (nom technique) / Actuel / Fichier ».
 - Les deux boutons de décision sont **pleine largeur**, empilés et **séparés par un espace** d'au moins 24 px (appuis involontaires) ; chaque décision ouvre une fenêtre de confirmation en plein écran.
 - Bouton « Afficher » d'au moins 44 px de haut.
+
+**Bloc taux de temps de travail sur téléphone (1005, « 80 »)** — avant et après « Accepter la conversion » ; lien « Changer » **Validée (D-040, Q-UX-12)** :
+
+```
+┌────────────────────────────────┐   ┌────────────────────────────────┐
+│ À CORRIGER                     │   │ À CORRIGER                     │
+│ ┌────────────────────────────┐ │   │ ┌────────────────────────────┐ │
+│ │ [?] Taux de temps de       │ │   │ │ [?] Taux de temps de       │ │
+│ │ travail                    │ │   │ │ travail                    │ │
+│ │ (taux_temps_travail)       │ │   │ │ (taux_temps_travail)       │ │
+│ │ Actuel : 1,0 (temps plein) │ │   │ │ Actuel : 1,0 (temps plein) │ │
+│ │ Fichier : 80               │ │   │ │ Fichier : 80               │ │
+│ │ Raison : taux hors limites.│ │   │ │                            │ │
+│ │ Attendu : entre 0 et 1     │ │   │ │ [OK] Conversion acceptée : │ │
+│ │ (0.8 = 80 %).              │ │   │ │ 0,8 · ▸ Changer            │ │
+│ │ Proposition : convertir    │ │   │ │                            │ │
+│ │ 80 en 0,8 ?                │ │   │ └────────────────────────────┘ │
+│ │ ┌────────────────────────┐ │ │   │                                │
+│ │ │ [ Accepter la          │ │ │   │                                │
+│ │ │   conversion ]         │ │ │   │                                │
+│ │ └────────────────────────┘ │ │   │                                │
+│ │ ┌────────────────────────┐ │ │   │                                │
+│ │ │ [ Refuser la           │ │ │   │                                │
+│ │ │   conversion ]         │ │ │   │                                │
+│ │ └────────────────────────┘ │ │   │                                │
+│ └────────────────────────────┘ │   │                                │
+└────────────────────────────────┘   └────────────────────────────────┘
+```
+
+- « Changer » ramène à l'état de gauche tant que la ligne n'est pas validée ; zone d'appui d'au moins 44 px de haut.
 
 ### 6.9 Fenêtres de décision (ordinateur ; en plein écran sur téléphone)
 
@@ -1117,11 +1149,11 @@ Le champ de saisie du salaire est un champ ordinaire (la valeur saisie par le RH
 │ └───────────────────────────────────────────────────────────┘ │
 ```
 
-**Proposée (R-03, RG-GTA-35)**.
+**Validée (D-036, R-03, RG-GTA-35)**.
 
 Règles des fenêtres :
 - Focus sur « Annuler » ; Échap = Annuler ; rien n'est envoyé avant le clic sur le bouton d'action.
-- Motif **obligatoire** pour un rejet (liste de 4) ; commentaire **facultatif**, **255 caractères au plus**, compteur visible, rappel « N'indiquez aucune information personnelle (santé, situation familiale…). ». **Proposée (QR-17 / R-08)**.
+- Motif **obligatoire** pour un rejet (liste de 4) ; commentaire **facultatif**, **255 caractères au plus**, compteur visible, rappel « N'indiquez aucune information personnelle (santé, situation familiale…). ». **Validée (D-036, QR-17 / R-08)**.
 - Le bouton d'action est désactivé dès le premier clic (évite le double envoi) ; le serveur garantit de toute façon une seule décision (INC-03 point 8).
 
 **Après la décision** : retour à la liste, avec un message en haut :
@@ -1157,7 +1189,7 @@ Affichés **en haut de la fenêtre** ou **sous le champ concerné**, avec `[X]`,
 
 ## 7. Historique des rejets (RH_ADMIN uniquement)
 
-**Adresse** : `/administration/incoherences/historique` (onglet « Historique des rejets » de l'écran des incohérences, et entrée de menu). Lecture seule : **aucun** bouton de modification, de suppression ni d'annulation (INC-08). **Statut** : principe **Validée (D-016, D-026, D-033)** ; contenu détaillé et types « Validée après correction » et « Remplacée par un réimport » **Proposée (RG-GTA-33, 34)**.
+**Adresse** : `/administration/incoherences/historique` (onglet « Historique des rejets » de l'écran des incohérences, et entrée de menu). Lecture seule : **aucun** bouton de modification, de suppression ni d'annulation (INC-08). **Statut** : principe **Validée (D-016, D-026, D-033)** ; contenu détaillé et types « Validée après correction » et « Remplacée par un réimport » **Validée (D-036, D-039, RG-GTA-33, 34)**.
 
 ### 7.1 Ordinateur
 
@@ -1343,7 +1375,7 @@ Deux bannières possibles, **pour le RH_ADMIN seulement**, empilées en haut de 
 
 | Bannière | Quand elle s'affiche | Fermeture | Statut |
 |---|---|---|---|
-| **Incohérences à traiter** | Tant qu'au moins une ligne est en attente (tous imports confondus) | **Non fermable** tant qu'il reste des lignes ; disparaît d'elle-même à la dernière décision | Bannière **Validée** (rgpd §12.8, consigne de l'équipe) ; non-fermeture **Proposée (Q-UX-11)** |
+| **Incohérences à traiter** | Tant qu'au moins une ligne est en attente (tous imports confondus) | **Non fermable** tant qu'il reste des lignes ; disparaît d'elle-même à la dernière décision | Bannière **Validée** (rgpd §12.8, consigne de l'équipe) ; non-fermeture **Validée (D-040, Q-UX-11)** |
 | **Dernier import avec rejets** | Après un import comportant au moins une ligne rejetée | **Fermable** ; disparaît aussi au prochain import sans rejet | **Validée (D-027, Q-UX-06)** |
 
 ### 9.1 Ordinateur
@@ -1375,7 +1407,7 @@ Deux bannières possibles, **pour le RH_ADMIN seulement**, empilées en haut de 
 
 Textes :
 - 1 seule ligne : « [?] 1 ligne d'import attend une décision (incohérence). … »
-- Phrase « Dont 1 ligne qui concerne votre propre fiche… » seulement si c'est le cas. **Proposée (QR-13)**. Si **toutes** les lignes restantes concernent la personne connectée : « [i] 1 ligne d'import concerne votre propre fiche et attend la décision d'une autre personne RH_ADMIN. ▸ Consulter »
+- Phrase « Dont 1 ligne qui concerne votre propre fiche… » seulement si c'est le cas. **Validée (D-036, QR-13)**. Si **toutes** les lignes restantes concernent la personne connectée : « [i] 1 ligne d'import concerne votre propre fiche et attend la décision d'une autre personne RH_ADMIN. ▸ Consulter »
 - Sur le fichier remis (démo du 30/11) : seule la bannière « Dernier import (30/11/2026 à 10:15) : 2 lignes rejetées. » s'affiche.
 - Le bouton « Fermer × » a un libellé accessible complet : « Fermer l'alerte sur le dernier import ».
 - Les bannières utilisent un **rôle d'alerte** pour les lecteurs d'écran, sans voler le focus.
@@ -1459,7 +1491,7 @@ Au-dessus du bouton, encadrés, avec le symbole, annoncés aux lecteurs d'écran
 | Personne dont la ligne est en incohérence ou rejetée (ex. 1101 avant décision) | Même message que l'e-mail inconnu : « Identifiant ou mot de passe incorrect… » (aucun compte n'existe) | RG-GTA-29, CT-INC-20 |
 | Champ vide | « Saisissez votre e-mail professionnel. » / « Saisissez votre mot de passe. » (sous le champ) | — |
 | Session coupée car la personne est devenue inactive | « [i] Votre session a été fermée car votre compte n'est plus actif. Contactez le service RH. » | RG-GTA-26 |
-| Session expirée après une période sans activité | « [i] Votre session a expiré. Reconnectez-vous pour continuer. » | Durée : **Proposée (QR-16)** |
+| Session expirée après une période sans activité | « [i] Votre session a expiré. Reconnectez-vous pour continuer. » | Durée (30 minutes) : **Validée (D-038, QR-16)** |
 | 1038 et 1100 (rejetées) | Aucun message particulier : `m.muller@entreprise.fr` ouvre le compte de **1025**, `e.garcia@entreprise.fr` celui de **1082** | D-013 |
 
 ### 10.3 Téléphone
@@ -1671,7 +1703,7 @@ Chaque message dit **ce qui se passe**, **pourquoi**, et **quoi faire**. Les cod
 | M-IMP-55 | (réimport) « Salaire modifié. » (sans montant) | « Mis à jour ; anciens et nouveaux montants dans le journal des modifications. » | rgpd §3 |
 | M-IMP-56 | (en tête du rapport) « Cet import modifie votre propre fiche (`<id>`) : `<champs modifiés>`. » | « Mis à jour ; modification tracée. » | **Validée (D-026, QR-06)** |
 | M-IMP-67 | « Classification « `<valeur>` » non reconnue : catégorie non déterminée (période d'essai non calculable). » | « Importé ; catégorie « Non déterminée ». » | RG-GTA-42 |
-| M-IMP-68 | « Manager `<id>` en attente de décision RH (incohérence). » | « Importé ; absences et entretiens traités par le RH_ADMIN désigné pour le service `<code>` en attendant. » | **Proposée (R-03)**, RG-GTA-35 |
+| M-IMP-68 | « Manager `<id>` en attente de décision RH (incohérence). » | « Importé ; absences et entretiens traités par le RH_ADMIN désigné pour le service `<code>` en attendant. » | **Validée (D-036, R-03)**, RG-GTA-35 |
 | M-IMP-57 | Global : « Colonne facultative absente : `<colonne>`. » | « Import effectué sans cette information. » | RG-GTA-07 |
 | M-IMP-58 | Global : « Colonne non reconnue, ignorée : `<colonne>`. » | « Cette colonne n'a pas été lue. » | RG-GTA-07 |
 | M-IMP-59 | Information (réimport) : « `<n>` collaborateurs présents dans l'application sont absents du fichier. » | « Ni supprimés ni désactivés. ▸ Voir la liste » | RG-GTA-28 |
@@ -1718,24 +1750,24 @@ Voir §6.10 (M-INC-01 à M-INC-16) et les messages de confirmation du §6.9.
 
 ---
 
-## 14. Questions restantes
+## 14. Questions tranchées
 
-Seules les questions **réellement encore ouvertes** figurent ici. Toutes les questions de design de la version précédente (Q-05, Q-UX-01 à Q-UX-10) sont tranchées (D-027, D-034, et Q-UX-10 déduite de D-012, D-023, D-024). La maquette applique déjà la recommandation indiquée ; si l'équipe choisit autrement, seule la partie citée change.
+**Toutes les questions de cette maquette sont tranchées** (validation de l'équipe le 17/11/2026, D-039). Les questions de design de la version précédente (Q-05, Q-UX-01 à Q-UX-10) l'avaient été par D-027, D-034, et Q-UX-10 par déduction de D-012, D-023, D-024. Les dernières questions sont tranchées comme suit ; la maquette applique la réponse retenue.
 
-| N° | Question | Partie de la maquette concernée | Recommandation appliquée dans la maquette |
-|---|---|---|---|
-| **QR-13 / R-05** (rgpd, rh-metier) | Un RH_ADMIN peut-il traiter une ligne en incohérence qui concerne **sa propre fiche** ? | §6.2, §6.7, §9 (mention « concerne votre propre fiche », bouton « Consulter », aucun bouton d'action) | **Non** : un autre RH_ADMIN actif la traite. |
-| **QR-14** (rgpd) | Salaire et date de naissance **masqués par défaut avec un bouton « Afficher »** dans le détail ? | §6.4 à §6.8 | Oui, partout (ordinateur et téléphone). |
-| **QR-17 / R-08** (rgpd, rh-metier) | **Motif obligatoire** dans une liste de 4 pour un rejet, commentaire facultatif de 255 caractères (aussi pour une validation) ? | §6.9, §7 | Oui. |
-| **R-07** (rh-metier) | Seules les **colonnes en cause** sont modifiables ; une valeur inconnue n'est **jamais** gardée ; pour un collaborateur en base, **toute** la ligne attend la décision ; un réimport **remplace** la ligne en attente. | §6.4 à §6.6 (lecture seule, listes fermées), §6.9 (texte « toutes les colonnes qui changent »), §7 (type « Remplacée ») | Oui aux 4 points. |
-| **R-03** (rh-metier) | **Subordonnés** d'un manager dont la ligne est en incohérence : importés, et avertissement avant le rejet du manager ? | §6.9 (encadré « ce rejet laisse N collaborateurs sans manager »), M-IMP-68 | Oui (option A). |
-| **R-04** (rh-metier) | Taux saisi « 80% » : même proposition de conversion que « 80 » ? | §6.6 (seul le texte « Valeur du fichier : 80% » change) | Oui. |
-| **Point à confirmer** (rgpd §10.2) | **Tout RH_ADMIN actif** traite toutes les incohérences (D-029 non étendu à l'import) ? | §6.2 (la liste montre toutes les lignes à chaque RH_ADMIN) | Oui. |
-| **QR-16** (rgpd) | Expiration de session après **30 minutes** sans activité ? | §10.2 (le message ne cite pas la durée ; il pourra dire « après 30 minutes sans activité ») | — (pas d'impact d'écran au-delà du message) |
-| **Q-UX-11** (nouvelle, ux-ui) | La bannière « Incohérences à traiter » est-elle **non fermable** tant qu'il reste des lignes (alors que celle des rejets est fermable, D-027) ? | §9 | **Non fermable** : une ligne en attente bloque l'arrivée d'une personne (pas de compte) ; l'alerte doit rester visible jusqu'à la décision. |
-| **Q-UX-12** (nouvelle, ux-ui) | Après « Accepter la conversion », peut-on **revenir** sur ce choix avant de valider la ligne (lien « Changer ») ? | §6.6 | Oui, tant que la ligne n'est pas validée (rien n'est définitif avant « Valider la ligne ») ; à confirmer avec rgpd-securite pour la trace (INC-04 parle d'une trace « conversion acceptée »). |
+| N° | Question | Partie de la maquette concernée | Réponse retenue | Décision |
+|---|---|---|---|---|
+| **QR-13 / R-05** (rgpd, rh-metier) | Un RH_ADMIN peut-il traiter une ligne en incohérence qui concerne **sa propre fiche** ? | §6.2, §6.7, §9 (mention « concerne votre propre fiche », bouton « Consulter », aucun bouton d'action) | **Non** : un autre RH_ADMIN actif la traite. | **Validée (D-036, point 1)** |
+| **QR-14** (rgpd) | Salaire et date de naissance **masqués par défaut avec un bouton « Afficher »** dans le détail ? | §6.4 à §6.8 | Oui, partout (ordinateur et téléphone). | **Validée (D-038, point 12)** |
+| **QR-17 / R-08** (rgpd, rh-metier) | **Motif obligatoire** dans une liste de 4 pour un rejet, commentaire facultatif de 255 caractères (aussi pour une validation) ? | §6.9, §7 | Oui. | **Validée (D-036, point 6)** |
+| **R-07** (rh-metier) | Seules les **colonnes en cause** sont modifiables ; une valeur inconnue n'est **jamais** gardée ; pour un collaborateur en base, **toute** la ligne attend la décision ; un réimport **remplace** la ligne en attente. | §6.4 à §6.6 (lecture seule, listes fermées), §6.9 (texte « toutes les colonnes qui changent »), §7 (type « Remplacée ») | Oui aux 4 points. | **Validée (D-036, points 2 à 5)** |
+| **R-03** (rh-metier) | **Subordonnés** d'un manager dont la ligne est en incohérence : importés, et avertissement avant le rejet du manager ? | §6.9 (encadré « ce rejet laisse N collaborateurs sans manager »), M-IMP-68 | Oui (option A). | **Validée (D-036, point 7)** |
+| **R-04** (rh-metier) | Taux saisi « 80% » : même proposition de conversion que « 80 » ? | §6.6 (seul le texte « Valeur du fichier : 80% » change) | Oui. | **Validée (D-037, point 10)** |
+| **Tout RH_ADMIN actif** (rgpd §10.2) | **Tout RH_ADMIN actif** traite toutes les incohérences (D-029 non étendu à l'import) ? | §6.2 (la liste montre toutes les lignes à chaque RH_ADMIN) | Oui. | **Validée (D-036, point 8)** |
+| **QR-16** (rgpd) | Expiration de session après **30 minutes** sans activité ? | §10.2 (le message ne cite pas la durée ; il pourra dire « après 30 minutes sans activité ») | Oui, 30 minutes. | **Validée (D-038, point 14)** |
+| **Q-UX-11** (ux-ui) | La bannière « Incohérences à traiter » est-elle **non fermable** tant qu'il reste des lignes (alors que celle des rejets est fermable, D-027) ? | §9 | **Non fermable** : une ligne en attente bloque l'arrivée d'une personne (pas de compte) ; l'alerte reste visible jusqu'à la décision. | **Validée (D-040)** |
+| **Q-UX-12** (ux-ui) | Après « Accepter la conversion », peut-on **revenir** sur ce choix avant de valider la ligne (lien « Changer ») ? | §6.6 | Oui, tant que la ligne n'est pas validée (rien n'est définitif avant « Valider la ligne »). La trace correspondante est à préciser par rgpd-securite (INC-04 parle d'une trace « conversion acceptée »). | **Validée (D-040)** |
 
-Questions ouvertes **sans effet sur ces écrans** (pour mémoire, non reprises) : R-02 (signe moins et formules), R-06 (table des catégories), QR-15 (durées de conservation en production).
+Questions **sans effet sur ces écrans**, également tranchées (pour mémoire) : R-02 (rejet des formules limité aux colonnes de texte, D-037 point 9), R-06 (table des catégories, D-037 point 11), QR-15 (durées de conservation en production, D-038 point 13).
 
 ---
 
@@ -1762,3 +1794,4 @@ Questions ouvertes **sans effet sur ces écrans** (pour mémoire, non reprises) 
 |---|---|---|
 | 17/11/2026 | Création. Statut « Proposée ». | agent ux-ui |
 | 17/11/2026 | Version finale après l'arbitrage de l'Équipe 4 (D-012 à D-035) : choix tranchés passés en « Validée (D-xxx) », variantes non retenues supprimées ; compteurs finaux de rh-metier (61 avertissements, 22 intitulés corrigés, compteur « en incohérence ») ; nouvel écran « Incohérences à traiter » (liste, détail, décisions, messages) et historique des rejets, en version ordinateur et téléphone ; bannières d'accueil du RH_ADMIN ; badges « Inactif », « Non applicable (freelance) », « Non applicable (stagiaire) » ; version téléphone de chaque écran (D-035) ; résumé « Écrans de ce lot » pour L1 ; questions restantes limitées à celles encore ouvertes. | agent ux-ui |
+| 17/11/2026 | **Version validée par l'équipe** (D-039, avec D-036, D-037, D-038, D-040) : toutes les mentions « Proposée » passées en « Validée (D-xxx) » ; section 14 marquée comme tranchée ; en-tête « Statut du document » mis à jour. Aucun changement sur le fond. | agent ux-ui |

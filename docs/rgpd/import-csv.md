@@ -1,8 +1,8 @@
 # Import CSV — Protection des données et sécurité
 
-> **Auteur** : agent rgpd-securite — **Créé le** : 17/11/2026 — **Mis à jour le** : 17/11/2026 (arbitrage du PO RH, Équipe 4, décisions D-012 à D-035)
-> **Statut** : les recommandations QR-01 à QR-12 ont été **retenues** par l'équipe (D-026, D-031, D-032, D-033). Chaque mesure porte son statut : **Validée (D-xxx)** ou **Proposée**. Les nouvelles questions (QR-13 à QR-17) concernent l'écran « Incohérences à traiter » et l'usage sur téléphone (§10).
-> **Sources** : CDC §4, §4.1, §4.2, §5.1, §11 (encadré « Protection des données »), §15.2 ; décisions D-002 à D-008, D-012 à D-035 ; règles `docs/regles/import-csv.md` (RG-GTA-01 à 30) ; RGPD (art. 5, 6, 9, 25, 28, 30, 32) ; CNIL, référentiel « gestion du personnel » et recommandation sur la journalisation.
+> **Auteur** : agent rgpd-securite — **Créé le** : 17/11/2026 — **Mis à jour le** : 17/11/2026 (arbitrage du PO RH, Équipe 4, décisions D-012 à D-040)
+> **Statut** : **document validé par l'équipe** avec la spécification complète de l'import (**D-039**). Les recommandations QR-01 à QR-12 ont été retenues (D-026, D-031, D-032, D-033), QR-13 à QR-17 aussi (D-036, D-038), ainsi que « tout RH_ADMIN actif traite toutes les incohérences » (D-036). Seule reste « Proposée » la conservation des données des collaborateurs en production (§4.2), qui relève de la section RGPD du rapport final.
+> **Sources** : CDC §4, §4.1, §4.2, §5.1, §11 (encadré « Protection des données »), §15.2 ; décisions D-002 à D-008, D-012 à D-040 ; règles `docs/regles/import-csv.md` (RG-GTA-01 à 30) ; RGPD (art. 5, 6, 9, 25, 28, 30, 32) ; CNIL, référentiel « gestion du personnel » et recommandation sur la journalisation.
 > **Documents liés** : `docs/rgpd/matrice-droits.md` (droits par rôle, INC-01 à INC-11 et cas de contournement CT-IMP, CT-AUTH, CT-INC).
 > **Rappel** : les données du projet sont **fictives**. Elles ont cependant la forme de vraies données personnelles : on les protège comme si elles étaient réelles (CDC §11).
 
@@ -34,7 +34,7 @@ Aucune colonne du CSV n'est une **donnée de santé** (RGPD art. 9). Les donnée
 | `id_collaborateur` | Identifiant interne | Courante | Relie toutes les données | **Prévisible** (1001, 1002…) : le contrôle d'accès par fiche est obligatoire. **Jamais modifiable** lors de la correction d'une ligne en incohérence. |
 | `nom`, `prenom` | Identité | Courante | Visibles dans l'entreprise | — |
 | `email` | Identité **et identifiant de connexion** | Sensible | Sa modification change qui entre dans quel compte | Modification **tracée** (§5.2), y compris lors d'une correction manuelle (§12.4). |
-| `date_naissance` | Identité | **Très sensible** | Révèle l'âge (C. trav., art. L1132-1) | Masquée dans l'historique (D-026) ; masquée par défaut dans le détail d'une incohérence (QR-14). Visibilité par le MANAGER : à trancher avec la fiche. |
+| `date_naissance` | Identité | **Très sensible** | Révèle l'âge (C. trav., art. L1132-1) | Masquée dans l'historique (D-026) ; masquée par défaut dans le détail d'une incohérence (D-038, QR-14). Visibilité par le MANAGER : à trancher avec la fiche. |
 | `date_embauche` | Contrat | Courante | Ancienneté | — |
 | `type_contrat` | Contrat | Sensible | Statut précaire visible | Valeur inconnue → incohérence (D-025). |
 | `date_fin_contrat` | Contrat | Sensible | Révèle un départ prévu | Détermine le statut actif/inactif (D-014), donc le droit de se connecter. |
@@ -89,8 +89,8 @@ Le fichier est lu **en mémoire**, traité, puis **supprimé**. On garde seuleme
 | Ligne d'historique d'un import | Aucune purge avant la soutenance | **1 an** | **Validée (D-033 QR-11)** |
 | Rapport détaillé (anomalies) | Aucune purge | **6 mois** | **Validée (D-033 QR-11)** |
 | Journal des modifications sensibles (salaire, profil, e-mail, manager), y compris les corrections manuelles | Aucune purge | **1 an** pour la trace | **Validée (D-033 QR-11)** |
-| **Ligne en incohérence en attente** (contenu complet) | Jusqu'à la décision ; aucune purge automatique | Jusqu'à la décision, **au plus 6 mois** ; au-delà, **rejet automatique** tracé « délai dépassé » | **Proposée (QR-15)** |
-| **Historique des rejets** (entrée minimisée) | Aucune purge | **1 an** (aligné sur l'historique des imports) | **Proposée (QR-15)** |
+| **Ligne en incohérence en attente** (contenu complet) | Jusqu'à la décision ; aucune purge automatique | Jusqu'à la décision, **au plus 6 mois** ; au-delà, **rejet automatique** tracé « délai dépassé » | **Validée (D-038, QR-15)** |
+| **Historique des rejets** (entrée minimisée) | Aucune purge | **1 an** (aligné sur l'historique des imports) | **Validée (D-038, QR-15)** |
 | Données des collaborateurs | Toute la durée du projet | Durée du contrat, puis archivage limité (§9) | Proposée (rapport final) |
 
 ---
@@ -217,12 +217,12 @@ Voir §12. Tant que la ligne est en attente : pas de fiche (nouvelle personne) o
 | **Base légale** | Exécution du contrat de travail (RGPD art. 6.1.b) et obligations légales de l'employeur (art. 6.1.c). |
 | **Registre** | Traitement « gestion du personnel » inscrit au registre (art. 30). |
 | **Information** | Information des salariés (art. 13). |
-| **Habilitations** | Accès au strict besoin, revus régulièrement ; comptes désactivés au départ ; **mot de passe individuel** au lieu d'un mot de passe commun ; **double authentification** pour les RH_ADMIN ; séparation des tâches (personne ne valide sa propre demande, D-031 ; ni sa propre ligne en incohérence, QR-13). |
+| **Habilitations** | Accès au strict besoin, revus régulièrement ; comptes désactivés au départ ; **mot de passe individuel** au lieu d'un mot de passe commun ; **double authentification** pour les RH_ADMIN ; séparation des tâches (personne ne valide sa propre demande, D-031 ; ni sa propre ligne en incohérence, D-036). |
 | **Prestataires externes** | Le freelance 1015 a le rôle RH_ADMIN et accède à tous les salaires : **risque signalé** (D-033). En production : contrat de sous-traitance (art. 28) et limitation de ses droits, ou pas de rôle RH_ADMIN. |
-| **Durées de conservation** | Historique des imports 1 an, rapport détaillé 6 mois, traces 1 an (D-033) ; fichiers d'import non conservés (D-026) ; lignes en attente 6 mois maximum et historique des rejets 1 an (QR-15, à valider) ; données du collaborateur : durée du contrat puis archivage limité selon les délais légaux (par exemple 5 ans après le départ pour le registre unique du personnel, C. trav. art. R1221-26 ; 3 ans pour les éléments de salaire, art. L3245-1 — **à vérifier sur Légifrance**). |
+| **Durées de conservation** | Historique des imports 1 an, rapport détaillé 6 mois, traces 1 an (D-033) ; fichiers d'import non conservés (D-026) ; lignes en attente 6 mois maximum et historique des rejets 1 an (D-038) ; données du collaborateur : durée du contrat puis archivage limité selon les délais légaux (par exemple 5 ans après le départ pour le registre unique du personnel, C. trav. art. R1221-26 ; 3 ans pour les éléments de salaire, art. L3245-1 — **à vérifier sur Légifrance**). |
 | **Hébergement** | Base Supabase et fonctions Vercel en **Union européenne** ; encadrement des transferts vers des sociétés américaines (clauses contractuelles types ou « Data Privacy Framework ») ; sauvegardes chiffrées. |
 | **Sécurité** | HTTPS ; RLS sur toutes les tables ; clé de service hors du code ; journalisation des actions sensibles ; analyse d'impact (AIPD) si le traitement s'étend aux données de santé ou à l'évaluation des salariés (module C). |
-| **Téléphones** (D-035) | Politique d'usage des appareils (verrouillage de l'écran, pas de consultation des salaires en public) ; expiration de session (QR-16) ; idéalement, accès aux fonctions RH_ADMIN réservé aux appareils de l'entreprise. |
+| **Téléphones** (D-035) | Politique d'usage des appareils (verrouillage de l'écran, pas de consultation des salaires en public) ; expiration de session après 30 minutes (D-038) ; idéalement, accès aux fonctions RH_ADMIN réservé aux appareils de l'entreprise. |
 
 ---
 
@@ -244,10 +244,16 @@ Voir §12. Tant que la ligne est en attente : pas de fiche (nouvelle personne) o
 | QR-10 | Conservation du fichier déposé | Non conservé — **Validée (D-026)** |
 | QR-11 | Durées de conservation | Validées — **Validée (D-033)** |
 | QR-12 | Limites de taille | 255 caractères, 1 Mo, 5 000 lignes — **Validée (D-026)** |
+| QR-13 | Traitement de sa propre ligne en incohérence | Option A (interdit, un autre RH_ADMIN la traite) — **Validée (D-036)** |
+| QR-14 | Salaire et date de naissance dans le détail d'une incohérence | Option A (masqués par défaut, bouton « Afficher ») — **Validée (D-038)** |
+| QR-15 | Conservation des lignes en attente et des rejets | Option A (6 mois puis rejet automatique ; historique 1 an ; aucune purge pendant le projet) — **Validée (D-038)** |
+| QR-16 | Expiration de session | Option A (30 minutes sans action) — **Validée (D-038)** |
+| QR-17 | Motif du rejet | Option A (liste courte obligatoire + commentaire facultatif de 255 caractères) — **Validée (D-036)** |
+| D-029 / import | Qui traite les incohérences | Option A (tout RH_ADMIN actif ; D-029 ne s'applique pas à l'import) — **Validée (D-036)** |
 
-### 10.2 Questions encore ouvertes
+### 10.2 Questions tranchées (D-036, D-038) — texte d'origine conservé pour mémoire
 
-> Recommandations de rgpd-securite. L'équipe tranche ; l'orchestrateur consigne dans `docs/decisions.md`.
+> Recommandations de rgpd-securite, **toutes retenues** par l'équipe (voir §10.1).
 
 | N° | Question | Options | Recommandation | Bloque |
 |---|---|---|---|---|
@@ -301,7 +307,7 @@ Lignes mises en incohérence (D-025) : **code service** inconnu, **type de contr
 
 ### 12.2 Droits
 
-Voir la matrice, partie 3.6 (INC-01 à INC-11). En résumé : **RH_ADMIN actif uniquement**, toutes les lignes (point à confirmer, §10.2), **sauf** les lignes qui le concernent (QR-13) ; MANAGER et COLLABORATEUR : aucun accès, ni par l'écran, ni par le service, ni par la base.
+Voir la matrice, partie 3.6 (INC-01 à INC-11). En résumé : **RH_ADMIN actif uniquement**, toutes les lignes (**Validée, D-036**), **sauf** les lignes qui le concernent (**Validée, D-036**, QR-13) ; MANAGER et COLLABORATEUR : aucun accès, ni par l'écran, ni par le service, ni par la base.
 
 ### 12.3 Données conservées à chaque étape (minimisation)
 
@@ -310,7 +316,7 @@ Voir la matrice, partie 3.6 (INC-01 à INC-11). En résumé : **RH_ADMIN actif u
 | **En attente** | Ligne **complète** (nécessaire pour créer ou mettre à jour la fiche), colonne(s) en cause, raison, proposition de conversion, import d'origine | Table des lignes en attente | RH_ADMIN actifs (RLS) |
 | **Validée** | La ligne en attente est **effacée** ; les données vivent désormais dans la fiche ; une **trace** de la décision et des corrections est écrite (§12.4) | Fiche + journal | Fiche : selon les droits habituels ; journal : RH_ADMIN |
 | **Rejetée** | La ligne en attente est **effacée** ; une entrée **minimisée** est versée à l'historique des rejets : import, n° de ligne, identifiant (**pas** le nom), colonne(s), raison, valeur en cause (**masquée** si salaire ou date de naissance, D-026), auteur, date, motif | Historique des rejets | RH_ADMIN actifs (RLS) |
-| **Remplacée** (réimport plus récent, si rh-metier le retient) | Comme « Rejetée », avec l'auteur « Système — remplacée par l'import n° X » | Historique des rejets | RH_ADMIN actifs |
+| **Remplacée** (réimport plus récent, **Validée D-036**) | Comme « Rejetée », avec l'auteur « Système — remplacée par l'import n° X » | Historique des rejets | RH_ADMIN actifs |
 
 ### 12.4 Traçabilité (qui, quoi, quand, ancienne et nouvelle valeur)
 
@@ -319,6 +325,7 @@ Voir la matrice, partie 3.6 (INC-01 à INC-11). En résumé : **RH_ADMIN actif u
 | Mise en incohérence | Import n° X, ligne, identifiant, colonne(s), raison | Écrite par l'import (auteur de l'import) |
 | Correction d'une valeur | Ligne, colonne, **ancienne valeur** (celle du fichier) et **nouvelle valeur**, auteur, date et heure | Pour **salaire** et **date de naissance** : les deux valeurs vont dans le **journal des modifications sensibles** (RH_ADMIN seulement), jamais dans l'historique des rejets |
 | Conversion acceptée / refusée | « 80 → 0,8 acceptée » ou « refusée », auteur, date | Valeur appliquée = proposition du serveur (INC-04) |
+| Conversion **annulée avant validation** (lien « Changer », D-040 Q-UX-12) | « Conversion annulée : 0,8 → 80 (valeur du fichier) », ligne, identifiant, auteur (session), date et heure (serveur) | Possible **seulement** tant que la ligne est « En attente » ; la trace d'acceptation précédente est **conservée** ; la valeur restaurée est relue en base, jamais envoyée par le navigateur (matrice, INC-04 bis) — **Validée (D-040)** |
 | Validation | Ligne, identifiant, auteur, date ; « fiche créée » ou « fiche mise à jour » ; compte créé le cas échéant | Si la validation change **salaire, profil, e-mail ou manager** d'un collaborateur existant : une trace par champ, comme §5.2, origine « correction manuelle de l'incohérence n° Y » |
 | Rejet | Ligne, identifiant, auteur, date, motif | Versé à l'historique des rejets |
 | Tentative refusée (recommandé) | Qui, quand, quelle action, quelle ligne | Utile pour montrer au jury que le contrôle fonctionne |
@@ -331,11 +338,11 @@ Les valeurs finales (corrigées ou non) repassent **tous** les contrôles de l'i
 
 ### 12.6 Pourquoi l'auto-traitement est traité différemment de l'auto-import (QR-13)
 
-D-026 QR-06 permet qu'un **import** modifie la fiche de son auteur : l'import est une opération **globale** sur un fichier préparé à l'avance. Le traitement d'une incohérence est une **saisie individuelle** : le RH_ADMIN décide lui-même, champ par champ, de son propre salaire, de son profil ou de son manager. C'est le cas que la séparation des tâches (D-031) cherche à éviter. D'où la recommandation de l'interdire (QR-13), sans remettre en cause D-026.
+D-026 QR-06 permet qu'un **import** modifie la fiche de son auteur : l'import est une opération **globale** sur un fichier préparé à l'avance. Le traitement d'une incohérence est une **saisie individuelle** : le RH_ADMIN décide lui-même, champ par champ, de son propre salaire, de son profil ou de son manager. C'est le cas que la séparation des tâches (D-031) cherche à éviter. D'où l'interdiction retenue par l'équipe (QR-13, **Validée D-036**), sans remettre en cause D-026.
 
 ### 12.7 Points à transmettre à rh-metier (règles métier, pas des droits)
 
-Ces points ne relèvent pas de rgpd-securite mais conditionnent les contrôles ci-dessus :
+Ces points ne relèvent pas de rgpd-securite mais conditionnent les contrôles ci-dessus. **Points 1 à 5 tranchés par D-036** (valeur inconnue jamais validée telle quelle ; toute la ligne attend ; la nouvelle ligne remplace l'ancienne ; seules les colonnes en cause sont corrigeables) :
 1. **Valider « tel quel »** une valeur inconnue est-il permis (ex. créer un 10e code service) ? Recommandation sécurité : **jamais** pour le **profil d'accès** (un rôle inconnu laisserait les droits indéfinis) ni pour le **manager** (doit exister ou être vidé) ; **jamais** pour les valeurs impossibles (taux, salaire) : correction obligatoire. Code service et type de contrat : à trancher par rh-metier.
 2. Pour un **collaborateur existant** (réimport), toute la ligne est-elle mise en attente (aucun champ mis à jour, y compris un salaire modifié dans la même ligne) ? Hypothèse retenue ici (CT-INC-21) : **oui**, fiche inchangée jusqu'à la décision.
 3. **Réimport** alors qu'une ligne du même identifiant est déjà en attente : la nouvelle ligne remplace-t-elle l'ancienne (« Remplacée ») ? Recommandation : oui, pour ne jamais valider une ligne périmée.
@@ -348,15 +355,15 @@ Ces points ne relèvent pas de rgpd-securite mais conditionnent les contrôles c
 **Peut s'afficher (RH_ADMIN uniquement)**
 - Entrée de menu « Incohérences à traiter » avec un **compteur** ; bannière après un import qui en a produit.
 - **Liste** : référence et date de l'import, n° de ligne, identifiant, nom et prénom, colonne(s) en cause (libellé RH + nom technique), raison, valeur en cause — **sauf** salaire et date de naissance (« valeur masquée »), proposition de conversion. Sur téléphone : **cartes** avec ces mêmes informations, sans salaire ni date de naissance.
-- **Détail** : toutes les colonnes de la ligne, affichées une par une comme du texte, colonne(s) en cause mises en évidence ; pour un collaborateur existant, « valeur actuelle / valeur du fichier » côte à côte ; **salaire et date de naissance masqués par défaut** avec un bouton « Afficher » (QR-14) ; intitulé corrigé par D-034 signalé (« corrigé à l'import »).
+- **Détail** : toutes les colonnes de la ligne, affichées une par une comme du texte, colonne(s) en cause mises en évidence ; pour un collaborateur existant, « valeur actuelle / valeur du fichier » côte à côte ; **salaire et date de naissance masqués par défaut** avec un bouton « Afficher » (D-038) ; intitulé corrigé par D-034 signalé (« corrigé à l'import »).
 - Boutons : « Accepter la conversion » / « Refuser la conversion », « Corriger et valider », « Rejeter ». **Fenêtre de confirmation** pour « Valider » et « Rejeter » (décisions définitives ; indispensable sur téléphone contre les appuis involontaires), rappelant l'effet : « La fiche de 1101 sera créée et un compte ouvert. » / « La ligne sera rejetée et son contenu effacé. »
-- Rejet : liste de motifs + commentaire facultatif, 255 caractères, avec la phrase « N'indiquez aucune information personnelle (santé, situation familiale…). » (QR-17).
+- Rejet : liste de motifs + commentaire facultatif, 255 caractères, avec la phrase « N'indiquez aucune information personnelle (santé, situation familiale…). » (D-036).
 - **Historique des rejets** : date de la décision, auteur, import, n° de ligne, identifiant, colonne, raison, valeur en cause (masquée si salaire ou date de naissance), motif.
 
 **Ne peut pas s'afficher**
 - Aucun lien, compteur ou bannière d'incohérences pour un MANAGER ou un COLLABORATEUR.
 - Le **champ identifiant** n'est **pas** modifiable dans le formulaire de correction.
-- Pour une ligne qui **concerne le RH_ADMIN connecté** : boutons d'action **masqués**, remplacés par « Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN. » (si QR-13 A).
+- Pour une ligne qui **concerne le RH_ADMIN connecté** : boutons d'action **masqués**, remplacés par « Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN. » (D-036).
 - Le nom de la personne et les valeurs de salaire et de date de naissance dans l'historique des rejets.
 - Aucune donnée sensible dans l'adresse de la page ni dans le titre de l'onglet (ex. pas « Incohérence — 1091 — 6 099,90 € »).
 
@@ -388,13 +395,13 @@ Afficher des données RH sur un téléphone augmente surtout trois risques : **r
 
 | Risque | Mesure | Statut |
 |---|---|---|
-| Une version mobile avec des contrôles plus faibles | **Mêmes services serveur, mêmes contrôles** sur ordinateur et téléphone ; tous les cas de contournement joués sur les deux (matrice, P-13) | Proposée (conséquence de D-035) |
-| Données sensibles lisibles par un tiers | Liste des incohérences : **jamais** de salaire ni de date de naissance ; détail : **masqués par défaut** (QR-14). Même logique à reprendre pour la fiche collaborateur (à traiter avec sa spécification) | Proposée (QR-14) |
+| Une version mobile avec des contrôles plus faibles | **Mêmes services serveur, mêmes contrôles** sur ordinateur et téléphone ; tous les cas de contournement joués sur les deux (matrice, P-13) | **Validée (D-035, D-039)** |
+| Données sensibles lisibles par un tiers | Liste des incohérences : **jamais** de salaire ni de date de naissance ; détail : **masqués par défaut** (QR-14). Même logique à reprendre pour la fiche collaborateur (à traiter avec sa spécification) | **Validée (D-038)** pour l'écran « Incohérences à traiter » ; fiche collaborateur : à traiter avec sa spécification |
 | Une colonne coupée qui fait disparaître la mention « valeur masquée » ou « inactif » | Sur écran étroit, les tableaux deviennent des **cartes** ; les mentions de statut (« inactif », « valeur masquée », « solde négatif ») ne doivent **jamais** être supprimées pour gagner de la place | Consigne ux-ui |
 | Appui involontaire sur « Valider » ou « Rejeter » | **Fenêtre de confirmation** pour toute décision définitive (import, validation, rejet) | Consigne ux-ui (cohérent avec D-027 Q-UX-01) |
-| Téléphone resté ouvert | **Expiration de session** après 30 min sans action (QR-16) ; bouton « Se déconnecter » toujours accessible dans le menu mobile | Proposée (QR-16) |
-| Pages réaffichées après déconnexion (« Retour ») | Pages de données personnelles **non gardées en mémoire** par le navigateur (CT-INC-19) | Proposée |
-| Données dans l'adresse ou l'onglet (historique du navigateur, partage de lien) | Aucune valeur sensible dans les adresses ni dans le titre des onglets ; seuls des identifiants techniques | Proposée |
+| Téléphone resté ouvert | **Expiration de session** après 30 min sans action (QR-16) ; bouton « Se déconnecter » toujours accessible dans le menu mobile | **Validée (D-038, QR-16)** |
+| Pages réaffichées après déconnexion (« Retour ») | Pages de données personnelles **non gardées en mémoire** par le navigateur (CT-INC-19) | **Validée (D-039)** |
+| Données dans l'adresse ou l'onglet (historique du navigateur, partage de lien) | Aucune valeur sensible dans les adresses ni dans le titre des onglets ; seuls des identifiants techniques | **Validée (D-039)** |
 | Dépôt de fichier depuis un téléphone | Même service et mêmes contrôles (§7.1) ; le fichier n'est pas conservé | **Validée (D-026)** |
 
 ---
@@ -405,3 +412,4 @@ Afficher des données RH sur un téléphone augmente surtout trois risques : **r
 |---|---|---|
 | 17/11/2026 | Création. Statut « Proposée ». | agent rgpd-securite |
 | 17/11/2026 | Arbitrage du PO RH (D-012 à D-035) : QR-01 à QR-12 passées en « Validée » ; durées de conservation validées (D-033) ; nouvelle section §12 « Incohérences à traiter » (données, traçabilité, conservation, contrôles, consignes ux-ui) ; §13 impacts de D-034 ; §14 impacts de D-035 ; nouvelles questions QR-13 à QR-17 et point à confirmer sur D-029. | agent rgpd-securite |
+| 17/11/2026 | Validation humaine de la spécification de l'import (D-039) : QR-13 à QR-17 et « qui traite les incohérences » passés en « Validée » (D-036, D-038) ; durées de conservation des lignes en attente et des rejets validées (D-038) ; §14 aligné ; ajout de la trace « conversion annulée avant validation » (§12.4, D-040 Q-UX-12). Aucun autre changement de fond. | agent rgpd-securite |
