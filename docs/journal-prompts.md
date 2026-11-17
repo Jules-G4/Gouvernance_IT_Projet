@@ -19,7 +19,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 2 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 3 | | | | | | | |
 
 ---
 
@@ -195,5 +195,54 @@ _À compléter par l'équipe_
 _À compléter par l'équipe_
 
 **Apprentissage** :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 03 — Validation de la stack et lancement du circuit de l'import CSV
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Consigner la validation de la stack et lancer le circuit de spécification de l'import CSV (règles, droits, maquette) jusqu'à la validation humaine, avant tout code. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Ne modifie aucun fichier avant que je t'aie donné mon accord sur ton plan.
+>
+> Décisions de l'équipe :
+> - Stack validée : Next.js + Supabase + Vercel (D-007).
+> - rh-metier couvre bien le module C, pas de 6e agent.
+> Mets à jour docs/decisions.md avec ces deux points.
+>
+> Lance ensuite le circuit pour le premier lot : l'import CSV (§4.2).
+> 1. Demande à rh-metier les règles de gestion de l'import et ses propositions de réponse aux questions Q-01 à Q-03. Présente-les-nous pour arbitrage : c'est notre PO RH qui tranche.
+> 2. Puis rgpd-securite pour les droits, et ux-ui pour l'écran d'import et le rapport d'import.
+> 3. Arrête-toi à la validation humaine, avant tout code.
+> Prépare aussi l'entrée correspondante dans le journal de prompts.
+
+Échange intermédiaire : l'IA a présenté un plan (étapes A à D) et demandé trois noms (auteur du prompt, « Décidée par », PO RH). Réponse envoyée, mot pour mot :
+
+> ok
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : D-007 passée au statut « Validée » ; ajout de D-011 (rh-metier couvre le module C, pas de 6e agent). Les noms n'ayant pas été fournis, « Décidée par » reste « _Équipe — nom à compléter_ ».
+- _Suite (règles, droits, maquette) : en cours de production, complétée à la fin du circuit._
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
