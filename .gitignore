@@ -1,0 +1,13 @@
+# Secrets : jamais dans le dépôt
+.env
+.env.*
+!.env.example
+
+# Dépendances et builds
+node_modules/
+.next/
+.vercel/
+coverage/
+
+# Système
+.DS_Store
