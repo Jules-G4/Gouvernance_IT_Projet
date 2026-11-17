@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 8 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 9 | | | | | | | |
 
 ---
 
@@ -446,6 +446,40 @@ _À compléter par l'équipe_
 
 - `docs/decisions.md` : ajout de D-036 (circuit « en incohérence »), D-037 (contrôles de l'import, table des catégories), D-038 (masquage, conservation, déconnexion automatique) et de la question ouverte Q-10 (plus aucun RH_ADMIN actif sans import).
 - Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 09 — Validation de la spécification de l'import CSV et demande de la maquette visuelle
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Valider la spécification complète de l'import CSV (étape 4 du circuit) et obtenir une maquette visuelle cliquable, réutilisable dans le rapport de cadrage L1. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> ok pour tout. Produit la maquette visuelle oui !!
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-039 (validation humaine de la spécification de l'import, étape 4) et D-040 (Q-UX-11 et Q-UX-12, recommandations d'ux-ui retenues par « ok pour tout »).
+- Maquette visuelle : _résultat complété une fois produite._
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
