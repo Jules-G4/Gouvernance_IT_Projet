@@ -1,717 +1,1015 @@
 # Règles de gestion — Import CSV des collaborateurs (socle GTA)
 
-> **Auteur** : agent rh-metier (appui du Product Owner RH) — **Date** : 17/11/2026
-> **Statut du document** : toutes les règles sont **« Proposée »**. Seule l'équipe peut les passer en « Validée » (et le consigner dans `docs/decisions.md`).
-> **Sources** : CDC §4, §4.1, §4.2, §5.1, §11, §15.2 ; décisions D-002, D-003, D-004, D-005, D-006, D-008, D-009.
-> **Fichiers examinés (non modifiés)** : `docs/donnees/collaborateurs.csv` (conforme) et `docs/donnees/collaborateurs_original_cp1252.csv` (brut remis).
+> **Auteur** : agent rh-metier (appui du Product Owner RH) — **Première version** : 17/11/2026 — **Mise à jour** : 17/11/2026, après l'arbitrage du PO RH (Équipe 4).
+> **Statut du document** : **spécification finale de l'import**. Les règles tranchées portent le statut « Validée par l'équipe le 17/11/2026 » avec la décision correspondante. Les rares points ajoutés lors de cette mise à jour et non encore arbitrés sont marqués *(proposition)* et listés en section 7.
+> **Sources** : CDC §4, §4.1, §4.2, §5.1, §11, §15.2 ; décisions D-002 à D-006, D-008, D-009, D-012 à D-035.
+> **Fichiers examinés (non modifiés)** : `docs/donnees/collaborateurs.csv` (conforme) et `docs/donnees/collaborateurs_original_cp1252.csv` (brut remis). Tous les compteurs de ce document ont été recomptés ligne par ligne sur ces deux fichiers le 17/11/2026.
+
+## Ce qui est validé, en bref (pour toute l'équipe)
+
+1. **Seul un RH_ADMIN actif importe**, depuis l'écran, après une fenêtre de confirmation. La base est pré-chargée avec le fichier conforme.
+2. **Un fichier hors format est converti, pas rejeté** : Windows-1252 → UTF-8, `;` → `,`, dates JJ/MM/AAAA → AAAA-MM-JJ (D-002). Les **intitulés de poste mal écrits** (« Directeurtrice… ») sont corrigés par une **liste fermée de 14 correspondances** (D-034). Tout est signalé dans le rapport.
+3. **Chaque ligne a l'une de quatre issues** :
+   - **importée** (éventuellement avec un **avertissement**) ;
+   - **rejetée automatiquement** : valeur obligatoire vide, date invalide, e-mail ou identifiant en double, valeur qui ressemble à une formule de tableur (`=`, `+`, `-`, `@`), valeur de plus de 255 caractères, nombre illisible ;
+   - **mise « en incohérence »** : code service, type de contrat ou profil inconnu, manager inexistant, taux de temps de travail hors de ]0 ; 1], salaire ≤ 0. La ligne **attend la décision d'un RH_ADMIN**, qui la **valide en corrigeant la valeur** ou la **rejette** (D-016, D-022, D-025, D-028) ;
+   - le **fichier entier est refusé** : fichier vide ou illisible, colonne obligatoire absente, plus de 1 Mo ou de 5 000 lignes, ou import qui laisserait **zéro RH_ADMIN actif**.
+4. **Tous les rejets sont conservés dans un historique**, consultable par les RH_ADMIN, avec le salaire et la date de naissance masqués.
+5. **Statut actif / inactif recalculé chaque jour** à partir des dates du contrat. Les inactifs ne se connectent plus ; leur équipe remonte au premier manager actif (1094 dans le fichier) ; ils ne sont visibles que du RH_ADMIN (D-014, D-024).
+6. **Freelances et stagiaires** : leurs soldes CP et RTT du fichier sont ignorés, avec un avertissement (D-008, D-021).
+7. **Réimport** : mise à jour par identifiant, **sans jamais écraser les soldes** (D-015) ; les avertissements réapparaissent à l'identique à chaque réimport (D-027).
+8. La **catégorie Employé / TAM / Cadre** est calculée à l'import (D-020), pour la période d'essai du module B.
+9. **Résultat attendu sur le fichier remis** : 100 lignes lues, **98 importées** (73 actives, 25 inactives), **2 rejetées** (1038 et 1100, e-mails en double), **0 en incohérence**, **61 avertissements** sur 48 lignes (détail en section 3).
+
+Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-035) : ce point relève d'ux-ui.
 
 ## Comment lire ce document
 
-- **Origine CDC** : la règle reprend ce que dit le cahier des charges. Elle n'est pas discutable sans décision écrite.
-- **Origine décision** : la règle applique une décision D-xxx déjà prise par l'équipe.
-- **Proposition rh-metier** : le CDC ne dit rien. C'est **ma proposition**, à valider ou à modifier par le PO RH.
-- **Numéro de ligne** : partout dans ce document, c'est le **numéro de ligne physique du fichier**, l'en-tête étant la ligne 1. Dans le fichier remis, la ligne du collaborateur N est donc la ligne N − 999 (par exemple 1001 → ligne 2, 1100 → ligne 101).
+- **Origine CDC** : la règle reprend le cahier des charges.
+- **Origine décision** : la règle applique une décision D-xxx de l'équipe.
+- **Validation globale** : les propositions de rh-metier qui n'ont pas fait l'objet d'une décision particulière ont été validées par la réponse du PO RH du 17/11/2026 « On valide tout le reste » (consignée dans D-025). Elles sont notées « Validée par l'équipe le 17/11/2026 (validation globale, D-025) ».
+- **Numéro de ligne** : c'est le **numéro de ligne physique du fichier**, l'en-tête étant la ligne 1. Le collaborateur N est donc en ligne N − 999 (1001 → ligne 2, 1100 → ligne 101).
 - **Date de référence des exemples** : un import réalisé le **lundi 30/11/2026** (semaine S3), sauf mention contraire.
 
 ## Sommaire des règles
 
-| N° | Objet | Origine |
-|---|---|---|
-| RG-GTA-01 | Qui peut importer, et comment | CDC |
-| RG-GTA-02 | Trois issues possibles : fichier refusé, ligne rejetée, ligne importée (avec ou sans avertissement) | CDC + proposition |
-| RG-GTA-03 | Contenu du rapport d'import | CDC + proposition |
-| RG-GTA-04 | Fichier inexploitable | Proposition |
-| RG-GTA-05 | Détection et conversion de l'encodage | CDC + D-002 |
-| RG-GTA-06 | Détection et conversion du séparateur | D-002 |
-| RG-GTA-07 | En-tête : colonnes obligatoires, facultatives et inconnues | CDC + proposition |
-| RG-GTA-08 | Ligne malformée (mauvais nombre de champs) | CDC |
-| RG-GTA-09 | Valeur obligatoire vide | CDC |
-| RG-GTA-10 | Reconnaissance et conversion des formats de date | D-002 |
-| RG-GTA-11 | Date invalide | CDC + D-002 |
-| RG-GTA-12 | Identifiant `id_collaborateur` : format et unicité | CDC |
-| RG-GTA-13 | E-mail : format et unicité | CDC + proposition |
-| RG-GTA-14 | Énumérations `type_contrat` et `profil_acces` | CDC |
-| RG-GTA-15 | Codes service autorisés | D-005 |
-| RG-GTA-16 | Normalisation des valeurs (espaces, majuscules) | Proposition |
-| RG-GTA-17 | Format des champs numériques | CDC (types) + proposition |
-| RG-GTA-18 | Plages de valeurs numériques | Proposition |
-| RG-GTA-19 | Date de fin de contrat antérieure à la date d'embauche | Proposition |
-| RG-GTA-20 | Âge à l'embauche invraisemblable | Proposition |
-| RG-GTA-21 | Cohérence contractuelle (`date_fin_contrat`) | CDC + proposition |
-| RG-GTA-22 | Manager inexistant, manager = soi-même, boucle hiérarchique | CDC + proposition |
-| RG-GTA-23 | Collaborateur sans manager | CDC + proposition |
-| RG-GTA-24 | Manager inactif | D-004 + proposition |
-| RG-GTA-25 | Manager qui n'a pas le profil MANAGER | Proposition |
-| RG-GTA-26 | Statut actif / inactif | D-004 + proposition |
-| RG-GTA-27 | Soldes CP et RTT des freelances | D-008 + proposition |
-| RG-GTA-28 | Réimport d'un fichier (mise à jour) | Proposition |
-| RG-GTA-29 | Création des comptes de connexion | CDC + proposition |
-| RG-GTA-30 | Traçabilité des imports | CDC §11 (recommandé) + proposition |
+| N° | Objet | Statut | Décisions |
+|---|---|---|---|
+| RG-GTA-01 | Qui peut importer, et comment | Validée | globale, D-024, D-027 |
+| RG-GTA-02 | Quatre issues : fichier refusé, ligne rejetée, ligne en incohérence, ligne importée | Validée | D-016, D-025 |
+| RG-GTA-03 | Contenu du rapport d'import | Validée | D-026, D-027 |
+| RG-GTA-04 | Fichier inexploitable | Validée | globale |
+| RG-GTA-05 | Détection et conversion de l'encodage | Validée | D-002 |
+| RG-GTA-06 | Détection et conversion du séparateur | Validée | D-002 |
+| RG-GTA-07 | En-tête : colonnes obligatoires, facultatives et inconnues | Validée | globale |
+| RG-GTA-08 | Ligne malformée | Validée | globale |
+| RG-GTA-09 | Valeur obligatoire vide | Validée | CDC |
+| RG-GTA-10 | Reconnaissance et conversion des formats de date | Validée | D-002 |
+| RG-GTA-11 | Date invalide | Validée | D-002, D-025 |
+| RG-GTA-12 | Identifiant : format et unicité | Validée | CDC, globale |
+| RG-GTA-13 | E-mail : format et unicité | Validée | D-013 |
+| RG-GTA-14 | Type de contrat et profil d'accès inconnus | Validée (réécrite) | D-016, D-025 |
+| RG-GTA-15 | Code service inconnu | Validée (réécrite) | D-005, D-016 |
+| RG-GTA-16 | Normalisation des valeurs | Validée (corrigée) | globale |
+| RG-GTA-17 | Format des champs numériques | Validée | globale |
+| RG-GTA-18 | Plages de valeurs numériques | Validée (réécrite) | D-017, D-022, D-028 |
+| RG-GTA-19 | Fin de contrat antérieure à l'embauche | Validée | globale |
+| RG-GTA-20 | Âge à l'embauche invraisemblable | Validée | globale |
+| RG-GTA-21 | Cohérence contractuelle (`date_fin_contrat`) | Validée | CDC, globale |
+| RG-GTA-22 | Manager inexistant, manager = soi-même, boucle | Validée (réécrite) | D-025 |
+| RG-GTA-23 | Collaborateur sans manager | Validée | D-012, D-023, D-029 |
+| RG-GTA-24 | Manager inactif | Validée | D-024, D-032 |
+| RG-GTA-25 | Manager sans le profil MANAGER | Validée | globale |
+| RG-GTA-26 | Statut actif / inactif | Validée | D-004, D-014, D-024 |
+| RG-GTA-27 | Soldes CP et RTT des freelances | Validée | D-008, D-019 |
+| RG-GTA-28 | Réimport d'un fichier | Validée | D-015, D-027 |
+| RG-GTA-29 | Création des comptes de connexion | Validée (critère reformulé) | D-024, D-026 |
+| RG-GTA-30 | Traçabilité des imports | Validée | D-026, D-033 |
+| RG-GTA-31 | **Nouveau** — Mise « en incohérence » d'une ligne : principe et périmètre | Validée sur le principe | D-016, D-022, D-025 |
+| RG-GTA-32 | **Nouveau** — Décision du RH_ADMIN sur une ligne en incohérence | Validée sur le principe | D-016, D-028 |
+| RG-GTA-33 | **Nouveau** — Historique des rejets | Validée sur le principe | D-016, D-026, D-033 |
+| RG-GTA-34 | **Nouveau** — Ligne en incohérence et réimport (y compris collaborateur déjà en base) | Proposée | — |
+| RG-GTA-35 | **Nouveau** — Subordonné d'un manager en incohérence | Proposée | — |
+| RG-GTA-36 | **Nouveau** — Valeur commençant par `=`, `+`, `-`, `@` | Validée | D-026 (QR-05) |
+| RG-GTA-37 | **Nouveau** — Longueur maximale d'une valeur (255 caractères) | Validée | D-026 (QR-12) |
+| RG-GTA-38 | **Nouveau** — Taille maximale du fichier (1 Mo, 5 000 lignes) | Validée | D-026 (QR-12) |
+| RG-GTA-39 | **Nouveau** — Import qui laisserait zéro RH_ADMIN actif | Validée | D-026 (QR-07) |
+| RG-GTA-40 | **Nouveau** — Import qui modifie la fiche de son auteur | Validée | D-026 (QR-06) |
+| RG-GTA-41 | **Nouveau** — Correction des intitulés de poste (liste fermée) | Validée | D-034 |
+| RG-GTA-42 | **Nouveau** — Catégorie Employé / TAM / Cadre | Validée sur le principe (table proposée) | D-020 |
+| RG-GTA-43 | **Nouveau** — Soldes CP et RTT des stagiaires | Validée | D-021 |
 
 ---
 
 ## 1. Règles de gestion
 
 ### RG-GTA-01 — Qui peut importer, et comment
-**Statut** : Proposée
-**Source** : CDC §4 (« contrainte d'import obligatoire »), §5.1 (droits RH_ADMIN), §11 (import CSV obligatoire), §15.2 (données pré-chargées) ; D-003.
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025 ; D-024 ; D-027 Q-UX-01)
+**Source** : CDC §4, §5.1, §11, §15.2 ; D-003.
 **Règle** :
-1. *(CDC)* L'import se fait **depuis l'interface** de l'application (bouton « Importer un fichier CSV »).
-2. *(CDC §5.1)* Seul un utilisateur **RH_ADMIN actif** peut lancer un import. Le contrôle est fait **côté serveur**.
-3. *(CDC §15.2 + D-003)* À la mise en ligne, la base est **pré-chargée** avec `docs/donnees/collaborateurs.csv`, en appliquant exactement les mêmes contrôles et le même rapport que l'import par l'interface. Ce chargement initial compte comme un import (voir RG-GTA-30).
+1. L'import se fait **depuis l'interface** (bouton « Importer un fichier CSV »). Avant de lancer l'import, une **fenêtre de confirmation** s'affiche (D-027, Q-UX-01).
+2. Seul un utilisateur **RH_ADMIN actif** peut lancer un import. Le contrôle est fait **côté serveur**.
+3. À la mise en ligne, la base est **pré-chargée** avec `docs/donnees/collaborateurs.csv`, avec exactement les mêmes contrôles et le même rapport que l'import par l'interface. Ce pré-chargement compte comme un import dont l'auteur est « Pré-chargement (système) » (RG-GTA-30).
 **Rôles concernés** : RH_ADMIN (import) ; MANAGER et COLLABORATEUR (aucun accès).
 **Cas limites** :
 - Un MANAGER ou un COLLABORATEUR appelle directement l'adresse du service d'import → refus « Accès refusé », aucune donnée modifiée.
-- Un RH_ADMIN devenu inactif (ex. 1012, stage échu) → il ne peut pas se connecter, donc pas importer (voir RG-GTA-29 et Q-03).
+- Un RH_ADMIN inactif (1012, stage échu) → compte désactivé (D-024), donc pas d'import possible.
+- L'utilisateur ferme la fenêtre de confirmation → rien n'est importé.
 **Critères d'acceptation** :
-- **Étant donné** l'utilisateur 1091 (RH_ADMIN, actif), **quand** il ouvre la page d'import, **alors** le bouton « Importer un fichier CSV » est disponible.
-- **Étant donné** l'utilisateur 1004 (COLLABORATEUR), **quand** il envoie un fichier directement au service d'import (sans passer par l'écran), **alors** la réponse est un refus d'accès **et** aucun collaborateur n'est créé ni modifié.
-- **Étant donné** l'application fraîchement déployée, **quand** un RH_ADMIN ouvre la liste des collaborateurs sans avoir rien importé, **alors** les collaborateurs du fichier conforme sont déjà présents.
+- **Étant donné** l'utilisateur 1091 (RH_ADMIN actif), **quand** il ouvre la page d'import, **alors** le bouton « Importer un fichier CSV » est disponible **et** un clic sur « Importer » ouvre d'abord une fenêtre de confirmation.
+- **Étant donné** l'utilisateur 1004 (COLLABORATEUR), **quand** il envoie un fichier directement au service d'import, **alors** la réponse est un refus d'accès **et** aucun collaborateur n'est créé ni modifié.
+- **Étant donné** l'application fraîchement déployée, **quand** un RH_ADMIN ouvre la liste des collaborateurs sans avoir rien importé, **alors** les 98 collaborateurs du fichier conforme sont présents.
 **Simplification assumée** : aucune.
 
-### RG-GTA-02 — Trois issues possibles : fichier refusé, ligne rejetée, ligne importée
-**Statut** : Proposée
-**Source** : CDC §4.2 (colonne « comportement attendu ») ; proposition rh-metier pour la formalisation.
-**Règle** : l'import est **partiel, ligne par ligne**, sauf pour les défauts de structure du fichier, qui bloquent tout.
+### RG-GTA-02 — Quatre issues : fichier refusé, ligne rejetée, ligne en incohérence, ligne importée
+**Statut** : Validée par l'équipe le 17/11/2026 (D-016, D-025 ; validation globale)
+**Source** : CDC §4.2 ; D-016, D-022, D-025, D-026.
+**Règle** : l'import est **partiel, ligne par ligne**, sauf pour les défauts du fichier lui-même.
+
 | Niveau | Effet | Quand (règles) |
 |---|---|---|
-| **Fichier refusé** | Rien n'est importé, la base est inchangée | Fichier inexploitable (RG-GTA-04), colonne obligatoire absente (RG-GTA-07) — *CDC : « Import refusé, message explicite »* |
-| **Ligne rejetée** | La ligne n'est pas importée ; les autres le sont | RG-GTA-08, 09, 11, 12, 13, 14, 15, 17, 18, 19 — *CDC : « Ligne rejetée, les autres importées »* |
-| **Ligne importée avec avertissement** | La ligne est importée ; l'anomalie est signalée | RG-GTA-07 (colonne facultative absente), 20, 21, 22, 23, 24, 25, 27 — *CDC : « Avertissement (non bloquant) »* |
-| **Conversion** (information) | Rien n'est bloqué ; la transformation est signalée | RG-GTA-05, 06, 10 — *D-002* |
+| **Fichier refusé** | Rien n'est importé, la base est inchangée | Fichier inexploitable (RG-GTA-04), colonne obligatoire absente ou en double (RG-GTA-07), fichier trop gros (RG-GTA-38), zéro RH_ADMIN actif après import (RG-GTA-39) |
+| **Ligne rejetée automatiquement** | La ligne n'est pas importée ; les autres le sont ; le rejet va dans l'historique (RG-GTA-33) | RG-GTA-08, 09, 11, 12, 13, 17, 19, 36, 37 |
+| **Ligne en incohérence** | La ligne n'est **ni importée ni rejetée** : elle attend la décision d'un RH_ADMIN (RG-GTA-31, 32) | RG-GTA-14, 15, 18 (taux, salaire), 22 (manager inexistant) |
+| **Ligne importée avec avertissement** | La ligne est importée ; l'anomalie est signalée | RG-GTA-07 (colonne facultative absente), 18 (solde négatif), 20, 21, 22 (soi-même, boucle), 23, 24, 25, 26, 27, 28, 35, 40, 42, 43 |
+| **Conversion** (information) | Rien n'est bloqué ; la transformation est signalée | RG-GTA-05, 06, 10, 41 |
 
-Une ligne qui a plusieurs anomalies les voit **toutes** listées dans le rapport (proposition : cela évite de corriger un fichier en plusieurs allers-retours). Une ligne est rejetée dès qu'au moins une de ses anomalies est bloquante.
+**Ordre de priorité** : une ligne qui a au moins une anomalie de rejet automatique est **rejetée**, même si elle a aussi une anomalie d'incohérence (toutes ses anomalies sont listées). Sinon, une ligne qui a au moins une anomalie d'incohérence est **mise en incohérence**. Sinon, elle est importée, avec ses éventuels avertissements. Toutes les anomalies d'une ligne sont listées, pour éviter les allers-retours.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- 100 lignes, toutes rejetées → l'import se termine avec « 0 ligne importée », le rapport est affiché, la base est inchangée.
-- Une erreur technique survient au milieu de l'enregistrement → **rien** n'est enregistré (proposition : on ne laisse jamais une base à moitié importée) et le rapport indique « Import interrompu, aucune donnée enregistrée ».
+- 100 lignes, toutes rejetées → « 0 ligne importée », rapport affiché, base inchangée.
+- Erreur technique au milieu de l'enregistrement → **rien** n'est enregistré ; message « Import interrompu, aucune donnée enregistrée ».
+- Ligne avec un code service `FIN` (incohérence) **et** une date `2015-13-01` (rejet) → **rejetée**, les deux anomalies sont listées.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme dont la ligne 38 (1037) a un `nom` vide, **quand** le RH_ADMIN l'importe, **alors** 1037 n'est pas créé **et** les autres lignes valides sont importées.
+- **Étant donné** une copie du fichier conforme dont la ligne 38 (1037) a un `nom` vide, **quand** le RH_ADMIN l'importe, **alors** 1037 n'est pas créé **et** les 97 autres lignes valides sont importées.
 - **Étant donné** une copie du fichier conforme sans la colonne `email`, **quand** le RH_ADMIN l'importe, **alors** l'import est refusé avec le message « Colonne obligatoire absente : email » **et** aucune ligne n'est importée.
+- **Étant donné** une copie du fichier conforme où le `code_service` de 1097 vaut `FIN` **et** sa `date_embauche` vaut `2020-13-01`, **quand** le RH_ADMIN l'importe, **alors** la ligne 98 est **rejetée** (et non mise en incohérence) **et** le rapport cite les deux anomalies.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-03 — Contenu du rapport d'import
-**Statut** : Proposée
-**Source** : CDC §4.2 (« chaque anomalie est affichée avec le numéro de ligne, la colonne et la raison ») et encadré « rapport d'import (lignes importées / rejetées / avertissements) » ; D-002 (« chaque conversion est signalée ») ; proposition rh-metier pour la présentation.
-**Règle** : à la fin de chaque import, le rapport affiche :
-1. **En-tête** : nom du fichier, date et heure, auteur de l'import.
-2. **Conversions appliquées** (D-002) : encodage d'origine, séparateur d'origine, nombre de dates converties.
-3. **Compteurs** : lignes lues (hors en-tête et hors lignes vides) ; lignes importées (dont créées / mises à jour / sans changement, voir RG-GTA-28) ; lignes rejetées ; nombre d'avertissements et nombre de lignes concernées.
-4. **Liste détaillée** : pour chaque anomalie, le **numéro de ligne**, l'**identifiant** s'il est lisible, la **colonne**, la **valeur fautive**, la **raison** en français, et le **niveau** (Rejet / Avertissement). Pour une énumération, les **valeurs autorisées** sont rappelées (CDC).
-5. La liste est filtrable par niveau (Rejets / Avertissements).
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale ; D-026 QR-02 ; D-027 Q-UX-03 à Q-UX-07, Q-UX-09)
+**Source** : CDC §4.2 et encadré « rapport d'import » ; D-002 ; D-026 ; D-027.
+**Règle** : à la fin de chaque import, l'écran de fin d'import affiche :
+1. **En-tête** : nom du fichier, date et heure, auteur.
+2. **Conversions** : encodage d'origine, séparateur d'origine, nombre de dates converties (RG-GTA-10), nombre d'intitulés de poste corrigés avec le détail par correspondance (RG-GTA-41).
+3. **Compteurs** : lignes lues (hors en-tête et lignes vides) ; lignes importées (créées / mises à jour / sans changement ; dont actives / inactives à la date de l'import) ; lignes rejetées ; lignes **en incohérence** (avec un lien vers l'écran « Incohérences à traiter ») ; nombre d'avertissements et nombre de lignes concernées.
+4. **Liste détaillée** : pour chaque anomalie, le numéro de ligne, l'identifiant (ou « identifiant illisible »), la colonne (libellé RH **et** nom technique, Q-UX-03), la valeur fautive, la raison en français, le niveau (Rejet / Incohérence / Avertissement). Pour une liste fermée, les valeurs autorisées sont rappelées.
+5. Filtres par **niveau** et par **raison** (Q-UX-05) ; **25 anomalies par page** (Q-UX-07).
+6. Sur cet écran, le salaire et la date de naissance fautifs sont affichés **en clair** ; ils sont **masqués** dans l'historique (RG-GTA-33) et dans tout rapport téléchargé (D-026, QR-02). Pas de téléchargement du rapport en S3 (Q-UX-04).
+7. Après un import comportant des rejets, une **bannière** d'alerte fermable s'affiche pour le RH_ADMIN (Q-UX-06).
+8. Les **avertissements sont recalculés et répétés à l'identique à chaque réimport** (Q-UX-09) : un réimport du même fichier produit le même nombre d'avertissements.
+9. Les avertissements d'une ligne en incohérence ne sont pas comptés dans le rapport : ils sont affichés avec la ligne dans l'écran « Incohérences à traiter », et comptés quand la ligne est validée.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Ligne rejetée dont l'identifiant est lui-même illisible → afficher « identifiant illisible » à la place.
-- Valeur fautive très longue → afficher les 50 premiers caractères suivis de « … ».
-- Valeur fautive de type salaire : afficher la valeur (le rapport n'est visible que par le RH_ADMIN) — point transmis à rgpd-securite.
+- Valeur fautive très longue → les 50 premiers caractères suivis de « … ».
+- Import sans aucune anomalie → la liste affiche « Aucune anomalie » ; pas de bannière.
 **Critères d'acceptation** :
-- **Étant donné** le fichier remis `collaborateurs_original_cp1252.csv`, **quand** le RH_ADMIN 1091 l'importe dans une base vide le 30/11/2026, **alors** le rapport indique : encodage « Windows-1252 converti en UTF-8 », séparateur « point-virgule converti en virgule », « 226 dates converties du format JJ/MM/AAAA », **100 lignes lues, 98 importées, 2 rejetées** (lignes 39 et 101, voir RG-GTA-13) *(valeurs valables si RG-GTA-13 est validée telle quelle ; voir la nouvelle question 1)*.
-- **Étant donné** le même import, **quand** le RH_ADMIN filtre sur « Rejets », **alors** il voit exactement 2 lignes, chacune avec la ligne, la colonne `email`, la valeur et la raison.
+- **Étant donné** une base de test vide, **quand** le fichier remis `collaborateurs_original_cp1252.csv` y est pré-chargé le 30/11/2026, **alors** le rapport indique : « Windows-1252 converti en UTF-8 », « point-virgule converti en virgule », « 226 dates converties », « 22 intitulés de poste corrigés », **100 lignes lues, 98 importées (73 actives, 25 inactives), 2 rejetées, 0 en incohérence, 61 avertissements sur 48 lignes**.
+- **Étant donné** le même import, **quand** le RH_ADMIN filtre sur « Rejets », **alors** il voit exactement 2 lignes (39 et 101), chacune avec la colonne « Adresse e-mail (email) », la valeur et la raison.
+- **Étant donné** la base chargée avec le fichier conforme, **quand** le RH_ADMIN 1091 réimporte le même fichier, **alors** le rapport affiche de nouveau **61 avertissements** sur 48 lignes.
+- **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `abc` (rejet), **quand** le RH_ADMIN l'importe, **alors** l'écran de fin d'import affiche « abc » en clair **et**, quand il rouvre ce rapport depuis l'historique des imports ou l'historique des rejets, **alors** la valeur est remplacée par « valeur masquée » (D-026, QR-02).
 **Simplification assumée** : aucune.
 
 ### RG-GTA-04 — Fichier inexploitable
-**Statut** : Proposée
-**Source** : proposition rh-metier (le CDC prévoit seulement « gérer les erreurs »).
-**Règle** : le fichier est **refusé en entier** avec un message explicite dans les cas suivants : fichier vide ; fichier qui ne contient que l'en-tête (« Le fichier ne contient aucun collaborateur ») ; fichier qui n'est pas un fichier texte CSV (par exemple un classeur `.xlsx` ou un PDF renommé : « Le fichier n'est pas un CSV lisible »).
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : CDC §4 (« gérer les erreurs »).
+**Règle** : le fichier est **refusé en entier** avec un message explicite s'il est vide, s'il ne contient que l'en-tête (« Le fichier ne contient aucun collaborateur ») ou s'il n'est pas un fichier texte CSV (« Le fichier n'est pas un CSV lisible »).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Lignes entièrement vides (y compris en fin de fichier) → ignorées sans avertissement, non comptées dans les « lignes lues ».
-- Fichier contenant seulement des lignes vides après l'en-tête → même message que « aucun collaborateur ».
+- Lignes entièrement vides (y compris en fin de fichier) → ignorées, non comptées dans les lignes lues.
+- Fichier ne contenant que des lignes vides après l'en-tête → « Le fichier ne contient aucun collaborateur ».
 **Critères d'acceptation** :
 - **Étant donné** un fichier ne contenant que la ligne d'en-tête du fichier conforme, **quand** le RH_ADMIN l'importe, **alors** le message « Le fichier ne contient aucun collaborateur » s'affiche **et** la base est inchangée.
 - **Étant donné** le fichier conforme suivi de 3 lignes vides, **quand** le RH_ADMIN l'importe, **alors** le rapport indique 100 lignes lues (et non 103).
 **Simplification assumée** : aucune.
 
 ### RG-GTA-05 — Détection et conversion de l'encodage
-**Statut** : Proposée
-**Source** : CDC §4 (encodage UTF-8) et §4.2 (« accents mal affichés → lecture forcée en UTF-8 ») ; D-002.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-002)
+**Source** : CDC §4 et §4.2 ; D-002.
 **Règle** :
-1. Si le fichier est un **UTF-8 valide** (avec ou sans marque « BOM » en tête), il est lu en UTF-8. La marque BOM est retirée.
-2. Sinon, il est lu en **Windows-1252** (encodage d'Excel sous Windows en France), **converti en UTF-8**, et le rapport l'indique : « Encodage détecté : Windows-1252, converti en UTF-8 ».
-3. Les données sont toujours **enregistrées en UTF-8** : aucun écran n'affiche « Ã© » ou « � ».
+1. Fichier **UTF-8 valide** (avec ou sans BOM) → lu en UTF-8, BOM retiré.
+2. Sinon → lu en **Windows-1252**, **converti en UTF-8**, signalé : « Encodage détecté : Windows-1252, converti en UTF-8 ».
+3. Les données sont toujours enregistrées en UTF-8.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Fichier UTF-8 avec BOM → la première colonne s'appelle bien `id_collaborateur` (et non « ﻿id_collaborateur ») ; pas de signalement.
-- Fichier déjà abîmé à la source (texte « Ã© » écrit tel quel dans un fichier UTF-8 valide) → non réparé (voir simplifications).
-- Fichier en ISO-8859-1 → lu comme Windows-1252 (les deux sont identiques pour les lettres accentuées françaises).
+- UTF-8 avec BOM → la première colonne s'appelle bien `id_collaborateur` ; pas de signalement.
+- Texte déjà abîmé dans un UTF-8 valide (« Ã© ») → non réparé.
+- ISO-8859-1 → lu comme Windows-1252.
 **Critères d'acceptation** :
-- **Étant donné** le fichier remis (Windows-1252), **quand** le RH_ADMIN l'importe, **alors** la fiche de 1001 affiche la classification « Employé N3 » **et** la fiche de 1013 affiche la compétence « Cybersécurité », sans caractère parasite, **et** le rapport mentionne la conversion d'encodage.
-- **Étant donné** le fichier conforme (UTF-8), **quand** le RH_ADMIN l'importe, **alors** le rapport ne mentionne **aucune** conversion d'encodage.
-**Simplification assumée** : seuls UTF-8 et Windows-1252 sont reconnus ; un double encodage déjà présent dans le fichier n'est pas réparé.
+- **Étant donné** le fichier remis, **quand** il est importé, **alors** la fiche de 1001 affiche « Employé N3 » **et** celle de 1013 la compétence « Cybersécurité », sans caractère parasite, **et** le rapport mentionne la conversion d'encodage.
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** le rapport ne mentionne aucune conversion d'encodage.
+**Simplification assumée** : seuls UTF-8 et Windows-1252 sont reconnus ; un double encodage n'est pas réparé.
 
 ### RG-GTA-06 — Détection et conversion du séparateur
-**Statut** : Proposée
-**Source** : CDC §4 (séparateur virgule) ; D-002.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-002)
+**Source** : CDC §4 ; D-002.
 **Règle** :
-1. Le séparateur est déterminé **à partir de la ligne d'en-tête** : si elle se découpe en colonnes reconnues avec le point-virgule `;`, le fichier est lu avec `;` et le rapport l'indique (« Séparateur détecté : point-virgule, converti ») ; sinon il est lu avec la virgule `,`.
-2. Seuls `,` et `;` sont reconnus. Avec un autre séparateur (tabulation, barre verticale), aucune colonne n'est reconnue : le fichier est refusé par RG-GTA-07.
-3. Une valeur contenant le séparateur doit être entourée de guillemets (`"..."`), conformément à l'usage standard des fichiers CSV.
-4. *(proposition)* Dans un fichier à point-virgule uniquement, une **virgule décimale** dans un champ numérique (`12,5`) est acceptée et convertie en `12.5`, avec la mention « Nombres à virgule décimale convertis » dans le rapport.
+1. Le séparateur est déterminé à partir de l'en-tête : `;` s'il donne des colonnes reconnues (signalé « Séparateur détecté : point-virgule, converti »), sinon `,`.
+2. Seuls `,` et `;` sont reconnus ; un autre séparateur conduit au refus du fichier par RG-GTA-07.
+3. Une valeur contenant le séparateur doit être entre guillemets.
+4. Dans un fichier à point-virgule uniquement, une virgule décimale (`12,5`) est convertie en `12.5`, avec la mention « Nombres à virgule décimale convertis ».
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Le séparateur `|` sert **à l'intérieur** de `competences_cles` (« Excel|SIRH|Paie ») : ce n'est pas un séparateur de colonnes, la valeur reste entière.
-- Un intitulé contenant une apostrophe (« Cheffe d'entrepôt », 1061) n'est pas un séparateur et ne pose aucun problème.
-- Fichier à virgule contenant `12,5` sans guillemets → la ligne a un champ de trop : rejetée par RG-GTA-08.
+- Le `|` de `competences_cles` n'est pas un séparateur de colonnes.
+- L'apostrophe de « Cheffe d'entrepôt » (1061) ne pose aucun problème.
+- Fichier à virgule contenant `12,5` sans guillemets → champ de trop : RG-GTA-08.
 **Critères d'acceptation** :
-- **Étant donné** le fichier remis (séparateur `;`), **quand** le RH_ADMIN l'importe, **alors** la fiche de 1001 affiche les 5 compétences « Communication, SIRH, Recrutement, GPEC, Gestion admin RH » **et** le rapport mentionne la conversion du séparateur.
+- **Étant donné** le fichier remis, **quand** il est importé, **alors** la fiche de 1001 affiche les 5 compétences « Communication, SIRH, Recrutement, GPEC, Gestion admin RH » **et** le rapport mentionne la conversion du séparateur.
 **Simplification assumée** : seuls `,` et `;` sont gérés.
 
 ### RG-GTA-07 — En-tête : colonnes obligatoires, facultatives et inconnues
-**Statut** : Proposée
-**Source** : CDC §4.1 (19 colonnes, 16 « REQ » et 3 « OPT »), §4.2 (« colonne obligatoire absente → import refusé ») ; proposition rh-metier pour les colonnes facultatives et inconnues.
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : CDC §4.1, §4.2.
 **Règle** :
-1. La ligne 1 est l'en-tête. Les colonnes sont reconnues **par leur nom**, quel que soit leur ordre ; les espaces autour des noms et les différences de majuscules sont ignorés.
-2. **Colonnes obligatoires (16)** : `id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, id_manager, profil_acces`. Si **une seule** manque → **fichier refusé** (CDC), avec la liste des colonnes manquantes.
-3. **Colonnes facultatives (3)** : `niveau_formation, competences_cles, date_fin_contrat`. Si l'une manque → import accepté, **avertissement** global (« Colonne facultative absente : date_fin_contrat — les statuts seront calculés sans date de fin »).
-4. **Colonne inconnue** → ignorée, **avertissement** global (« Colonne non reconnue ignorée : … »).
-5. **Colonne en double** dans l'en-tête → fichier refusé (on ne sait pas laquelle croire).
+1. Les colonnes sont reconnues **par leur nom**, quel que soit leur ordre (espaces et majuscules ignorés).
+2. **16 colonnes obligatoires** : `id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, id_manager, profil_acces`. Une seule manque → **fichier refusé**, avec la liste des colonnes manquantes.
+3. **3 colonnes facultatives** : `niveau_formation, competences_cles, date_fin_contrat`. Absente → avertissement global.
+4. Colonne inconnue → ignorée, avertissement global.
+5. Colonne en double → fichier refusé.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `id_manager` est une colonne **obligatoire** dont la **valeur** peut être vide (CDC « vide si DG ») : voir RG-GTA-09.
-- En-tête écrit `Email` au lieu de `email` → reconnu.
+- `id_manager` est obligatoire comme colonne, mais sa valeur peut être vide (RG-GTA-09).
+- En-tête `Email` → reconnu.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme dont la colonne `email` a été supprimée, **quand** le RH_ADMIN l'importe, **alors** le message « Import refusé : colonne obligatoire absente : email » s'affiche **et** aucun collaborateur n'est créé.
-- **Étant donné** une copie du fichier conforme où les colonnes `nom` et `prenom` sont inversées dans l'en-tête **et** dans les données, **quand** le RH_ADMIN l'importe, **alors** la fiche de 1001 affiche bien nom « MEYER », prénom « Sophie ».
-- **Étant donné** une copie du fichier conforme sans la colonne `competences_cles`, **quand** le RH_ADMIN l'importe, **alors** les 100 lignes sont traitées **et** le rapport contient l'avertissement « Colonne facultative absente : competences_cles ».
+- **Étant donné** une copie du fichier conforme sans la colonne `email`, **quand** le RH_ADMIN l'importe, **alors** « Import refusé : colonne obligatoire absente : email » **et** aucun collaborateur n'est créé.
+- **Étant donné** une copie du fichier conforme où `nom` et `prenom` sont inversés dans l'en-tête et dans les données, **quand** le RH_ADMIN l'importe, **alors** la fiche de 1001 affiche nom « MEYER », prénom « Sophie ».
+- **Étant donné** une copie du fichier conforme sans la colonne `competences_cles`, **quand** le RH_ADMIN l'importe, **alors** les 100 lignes sont traitées **et** le rapport contient « Colonne facultative absente : competences_cles ».
 **Simplification assumée** : aucune.
 
 ### RG-GTA-08 — Ligne malformée
-**Statut** : Proposée
-**Source** : CDC §4 (encadré : « gérer les lignes malformées ») ; proposition pour le critère.
-**Règle** : une ligne dont le nombre de champs est **différent** du nombre de colonnes de l'en-tête est **rejetée** : « Ligne malformée : 18 champs trouvés, 19 attendus ».
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : CDC §4 (« gérer les lignes malformées »).
+**Règle** : une ligne dont le nombre de champs diffère du nombre de colonnes de l'en-tête est **rejetée** : « Ligne malformée : 18 champs trouvés, 19 attendus ».
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Guillemet ouvert et jamais fermé → la ligne est rejetée comme malformée ; le contrôle reprend à la ligne suivante.
-- Champ vide en dernière position (`date_fin_contrat` vide d'un CDI, ligne qui se termine par `,`) → c'est un champ vide, pas un champ manquant : ligne correcte.
+- Guillemet jamais fermé → ligne rejetée ; le contrôle reprend à la ligne suivante.
+- Champ vide en dernière position (`date_fin_contrat` vide) → ligne correcte.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où l'on a supprimé une virgule à la ligne 50 (1049), **quand** le RH_ADMIN l'importe, **alors** la ligne 50 est rejetée avec la raison « Ligne malformée : 18 champs trouvés, 19 attendus » **et** les autres lignes valides sont importées.
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** la ligne 2 (1001, CDI, `date_fin_contrat` vide en fin de ligne) n'est **pas** signalée comme malformée.
+- **Étant donné** une copie du fichier conforme où une virgule a été supprimée à la ligne 50 (1049), **quand** le RH_ADMIN l'importe, **alors** la ligne 50 est rejetée avec « Ligne malformée : 18 champs trouvés, 19 attendus ».
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** la ligne 2 (1001, `date_fin_contrat` vide) n'est pas signalée.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-09 — Valeur obligatoire vide
-**Statut** : Proposée
-**Source** : CDC §4.1 (statut REQ) et §4.2 (« Ligne 37 : nom vide → ligne rejetée, les autres importées »).
-**Règle** : si une des 15 colonnes obligatoires suivantes est **vide** (ou ne contient que des espaces), la ligne est **rejetée** : `id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, profil_acces`.
-**Exception** : `id_manager` peut être vide (CDC : « vide si DG »), voir RG-GTA-23. Les trois colonnes facultatives peuvent être vides.
+**Statut** : Validée par l'équipe le 17/11/2026 (CDC ; validation globale, D-025)
+**Source** : CDC §4.1 et §4.2 (« Ligne 37 : nom vide → ligne rejetée »).
+**Règle** : si une des 15 colonnes obligatoires suivantes est vide (ou ne contient que des espaces), la ligne est **rejetée automatiquement** : `id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, profil_acces`. Exception : `id_manager` peut être vide (RG-GTA-23) ; les 3 colonnes facultatives aussi.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Valeur composée uniquement d'espaces → considérée comme vide.
-- `solde_rtt` à `0.0` → **pas** vide (c'est une valeur) : accepté.
-- `solde_cp` vide pour un freelance → rejet quand même (la colonne est obligatoire pour tous ; la règle freelance RG-GTA-27 s'applique ensuite).
+- `code_service` **vide** → **rejet** (valeur manquante), et non incohérence (qui ne concerne qu'une valeur renseignée mais inconnue).
+- `solde_rtt` à `0.0` → pas vide.
+- `solde_cp` vide pour un freelance ou un stagiaire → rejet quand même.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où le `nom` de la ligne 37 (1036) est vide, **quand** le RH_ADMIN l'importe, **alors** le rapport affiche « Ligne 37 — colonne nom — valeur obligatoire manquante — ligne rejetée » **et** 1036 n'existe pas dans la liste.
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** les lignes de 1094, 1091, 1093, 1095, 1014, 1015 et 1012 (`id_manager` vide) **ne sont pas rejetées**.
+- **Étant donné** une copie du fichier conforme où le `nom` de la ligne 37 (1036) est vide, **quand** le RH_ADMIN l'importe, **alors** le rapport affiche « Ligne 37 — Nom (nom) — valeur obligatoire manquante — ligne rejetée » **et** 1036 n'existe pas dans la liste.
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** les lignes de 1012, 1014, 1015, 1091, 1093, 1094 et 1095 (`id_manager` vide) ne sont pas rejetées.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-10 — Reconnaissance et conversion des formats de date
-**Statut** : Proposée
-**Source** : CDC §4.1 (format AAAA-MM-JJ) ; D-002 (conversion de JJ/MM/AAAA au lieu du rejet). **Écart assumé au §4.2**, qui cite « 01/09/2015 » comme anomalie.
-**Règle** : pour chaque valeur des colonnes `date_naissance`, `date_embauche`, `date_fin_contrat` :
-1. Format **AAAA-MM-JJ** (ex. `2015-09-01`) → accepté tel quel.
-2. Format **JJ/MM/AAAA** (ex. `01/09/2015`) → **converti** en `2015-09-01`. Le rapport indique le **nombre total** de dates converties (une ligne de synthèse, pas une ligne par date, pour rester lisible).
-3. Tout autre format (`2015/09/01`, `1/9/2015`, `01-09-2015`, `01/09/15`) → date **non reconnue** : la ligne est rejetée (RG-GTA-11).
-4. Le contrôle se fait **valeur par valeur** : un fichier peut mélanger les deux formats acceptés.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-002)
+**Source** : CDC §4.1 ; D-002. **Écart assumé au §4.2**, qui cite « 01/09/2015 » comme anomalie.
+**Règle** : pour `date_naissance`, `date_embauche`, `date_fin_contrat` :
+1. **AAAA-MM-JJ** → accepté.
+2. **JJ/MM/AAAA** → converti en AAAA-MM-JJ ; le rapport indique le **nombre total** de dates converties. La conversion a lieu à la lecture : elle est comptée sur **toutes les lignes lues**, y compris celles rejetées ensuite.
+3. Tout autre format → date non reconnue : rejet (RG-GTA-11).
+4. Contrôle valeur par valeur : un fichier peut mélanger les deux formats.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `03/04/2020` est **toujours** lu « 3 avril 2020 » (format français), jamais « 4 mars » (format américain).
-- `date_fin_contrat` vide → pas de conversion, pas d'anomalie (colonne facultative).
+- `03/04/2020` est toujours lu « 3 avril 2020 ».
+- `date_fin_contrat` vide → ni conversion ni anomalie.
 **Critères d'acceptation** :
-- **Étant donné** le fichier remis, **quand** le RH_ADMIN l'importe, **alors** la fiche de 1001 affiche une date de naissance au 24/11/1981 et une date d'embauche au 01/02/2022 **et** le rapport indique « 226 dates converties du format JJ/MM/AAAA » (100 dates de naissance + 100 dates d'embauche + 26 dates de fin de contrat).
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** le rapport indique « 0 date convertie » (ou ne mentionne aucune conversion de date).
-**Simplification assumée** : seuls deux formats sont reconnus ; JJ/MM/AAAA est supposé (jamais MM/JJ/AAAA).
+- **Étant donné** le fichier remis, **quand** il est importé, **alors** la fiche de 1001 affiche une naissance au 24/11/1981 et une embauche au 01/02/2022 **et** le rapport indique « 226 dates converties » (100 naissances + 100 embauches + 26 fins de contrat).
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** le rapport n'indique aucune date convertie.
+**Simplification assumée** : seuls deux formats reconnus ; JJ/MM/AAAA toujours supposé.
 
 ### RG-GTA-11 — Date invalide
-**Statut** : Proposée
-**Source** : CDC §4.2 (« 2015-13-01 → ligne rejetée avec la valeur fautive ») ; D-002 (« les dates invalides restent rejetées »).
-**Règle** : une date qui n'existe pas dans le calendrier (mois > 12, jour > nombre de jours du mois, 29 février d'une année non bissextile) ou qui n'est dans aucun format reconnu (RG-GTA-10) entraîne le **rejet de la ligne**, avec la **valeur fautive** affichée.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-002, D-025 : rejet automatique)
+**Source** : CDC §4.2 ; D-002 ; D-025.
+**Règle** : une date inexistante (mois > 12, jour > nombre de jours du mois, 29 février d'une année non bissextile) ou dans un format non reconnu entraîne le **rejet automatique** de la ligne, avec la valeur fautive affichée. Elle n'est **jamais** mise en incohérence (D-025).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `2015-13-01` → rejet (mois 13).
-- `31/02/2020` → rejet (le 31 février n'existe pas).
-- `29/02/2024` → acceptée (2024 est bissextile) ; `29/02/2025` → rejet.
-- Date invalide dans `date_fin_contrat` (colonne facultative) → **rejet** aussi : une valeur renseignée doit être juste.
+- `2015-13-01` → rejet ; `31/02/2020` → rejet ; `29/02/2024` → acceptée ; `29/02/2025` → rejet.
+- Date invalide dans `date_fin_contrat` → rejet aussi.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où la `date_embauche` de la ligne 2 (1001) vaut `2015-13-01`, **quand** le RH_ADMIN l'importe, **alors** le rapport affiche « Ligne 2 (1001) — colonne date_embauche — date invalide : « 2015-13-01 » — ligne rejetée ».
-- **Étant donné** une copie du fichier remis où la `date_naissance` de la ligne 3 (1002) vaut `31/02/2020`, **quand** le RH_ADMIN l'importe, **alors** la ligne 3 est rejetée avec la valeur « 31/02/2020 ».
+- **Étant donné** une copie du fichier conforme où la `date_embauche` de 1001 vaut `2015-13-01`, **quand** le RH_ADMIN l'importe, **alors** le rapport affiche « Ligne 2 (1001) — Date d'embauche (date_embauche) — date invalide : « 2015-13-01 » — ligne rejetée » **et** la ligne n'apparaît pas dans « Incohérences à traiter ».
+- **Étant donné** une copie du fichier remis où la `date_naissance` de 1002 vaut `31/02/2020`, **quand** le RH_ADMIN l'importe, **alors** la ligne 3 est rejetée **et** l'historique des rejets affiche la valeur masquée (date de naissance, RG-GTA-33).
 **Simplification assumée** : aucune.
 
 ### RG-GTA-12 — Identifiant `id_collaborateur` : format et unicité
-**Statut** : Proposée
-**Source** : CDC §4.1 (entier, identifiant unique, clé primaire) et §4.2 (« deux lignes avec id_collaborateur = 1042 → seconde occurrence rejetée »).
+**Statut** : Validée par l'équipe le 17/11/2026 (CDC ; validation globale, D-025)
+**Source** : CDC §4.1, §4.2.
 **Règle** :
-1. `id_collaborateur` doit être un **entier positif** (chiffres uniquement). Sinon, la ligne est rejetée.
-2. Si deux lignes du **même fichier** portent le même identifiant, la **seconde occurrence** est rejetée : « Identifiant 1042 déjà présent ligne 43 ».
-3. *(proposition)* La comparaison se fait avec les lignes **effectivement importées** : si la première occurrence a été rejetée pour une autre raison, la seconde est examinée normalement.
+1. `id_collaborateur` doit être un **entier positif**. Sinon → rejet automatique.
+2. Deux lignes du même fichier avec le même identifiant → la **seconde occurrence** est rejetée : « Identifiant 1042 déjà présent ligne 43 ».
+3. La comparaison se fait avec les lignes **importées ou mises en incohérence** dans ce fichier : une ligne en incohérence « réserve » son identifiant. Si la première occurrence a été rejetée, la seconde est examinée normalement.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `1042.0`, `A1042`, `-5` → rejet (pas un entier positif).
-- `01042` → lu 1042 (les zéros en tête sont ignorés) ; il entre donc en conflit avec `1042` s'il existe.
-- Réimport : un identifiant déjà présent **en base** n'est pas un doublon, c'est une mise à jour (RG-GTA-28).
+- `1042.0`, `A1042`, `-5` → rejet.
+- `01042` → lu 1042.
+- Réimport : un identifiant déjà en base est une mise à jour (RG-GTA-28), pas un doublon.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme à laquelle on ajoute en ligne 102 une seconde ligne `1042`, **quand** le RH_ADMIN l'importe, **alors** la ligne 102 est rejetée avec la raison « Identifiant 1042 déjà présent ligne 43 » **et** la fiche 1042 reste celle de Julie MORIN.
+- **Étant donné** une copie du fichier conforme avec une seconde ligne `1042` ajoutée en ligne 102, **quand** le RH_ADMIN l'importe, **alors** la ligne 102 est rejetée avec « Identifiant 1042 déjà présent ligne 43 » **et** la fiche 1042 reste celle de Julie MORIN.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-13 — E-mail : format et unicité
-**Statut** : Proposée
-**Source** : CDC §4.1 (« email professionnel, sert d'identifiant de connexion ») et §4.2 (« … ou le même email → seconde occurrence rejetée ») ; proposition rh-metier pour le contrôle de format.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-013 ; D-025 : rejet automatique)
+**Source** : CDC §4.1, §4.2 ; D-013.
 **Règle** :
-1. *(proposition)* L'e-mail doit avoir une forme valide : une partie avant `@`, un `@`, un nom de domaine contenant un point (ex. `s.meyer@entreprise.fr`). Sinon, la ligne est rejetée (sans e-mail valide, pas de compte de connexion possible).
-2. L'e-mail est enregistré **en minuscules**, sans espaces autour.
-3. *(CDC)* Si deux lignes portent le même e-mail (comparaison **sans tenir compte des majuscules**), la **seconde occurrence** est rejetée.
-4. *(proposition)* Comme pour RG-GTA-12, la comparaison se fait avec les lignes effectivement importées.
+1. L'e-mail doit avoir une forme valide (partie avant `@`, un `@`, un domaine contenant un point). Sinon → rejet automatique.
+2. Il est enregistré en minuscules, sans espaces autour.
+3. Deux lignes avec le même e-mail (sans tenir compte des majuscules) → la **seconde occurrence est rejetée automatiquement**, jamais mise en incohérence (D-013, D-025).
+4. La comparaison se fait avec les lignes importées ou mises en incohérence de ce fichier, **et** avec les e-mails des autres collaborateurs déjà en base (RG-GTA-28).
 **Rôles concernés** : RH_ADMIN.
-**Cas limites présents dans le fichier remis** (vérifiés ligne par ligne) :
-- `m.muller@entreprise.fr` est utilisé par **1025** (Mickael MULLER, ligne 26) **et** par **1038** (Marine MULLER, ligne 39) → **ligne 39 rejetée**.
-- `e.garcia@entreprise.fr` est utilisé par **1082** (Elise GARCIA, ligne 83) **et** par **1100** (Emma GARCIA, ligne 101) → **ligne 101 rejetée**.
-- Conséquence : 1038 (CDD échu, donc inactif) et **1100** (alternante **active**, service ACHAT, manager 1098) ne sont pas importées. Aucune des deux n'est manager de quelqu'un : pas d'effet en cascade. **Voir la nouvelle question 1.**
+**Cas présents dans le fichier remis** :
+- `m.muller@entreprise.fr` : **1025** (ligne 26) et **1038** (ligne 39) → **ligne 39 rejetée**.
+- `e.garcia@entreprise.fr` : **1082** (ligne 83) et **1100** (ligne 101) → **ligne 101 rejetée**.
+- 1038 (CDD échu) et 1100 (alternante **active**, ACHAT, manager 1098) ne sont pas importées et n'ont pas de compte ; elles n'encadrent personne. Le cas de 1100 est à citer dans le README (D-013).
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** le rapport affiche « Ligne 39 (1038) — colonne email — adresse déjà utilisée ligne 26 (1025) : m.muller@entreprise.fr — ligne rejetée » **et** « Ligne 101 (1100) — colonne email — adresse déjà utilisée ligne 83 (1082) : e.garcia@entreprise.fr — ligne rejetée ».
-- **Étant donné** une copie du fichier conforme où l'e-mail de 1004 vaut `c.fontaine-entreprise.fr`, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est rejetée avec la raison « Adresse e-mail invalide ».
-- **Étant donné** une copie du fichier conforme où l'e-mail de 1004 vaut `C.Fontaine@Entreprise.fr`, **quand** le RH_ADMIN l'importe, **alors** 1004 est importé avec l'e-mail `c.fontaine@entreprise.fr`.
-**Simplification assumée** : le contrôle de format est volontairement simple (il ne vérifie pas que la boîte existe).
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** le rapport affiche « Ligne 39 (1038) — email — adresse déjà utilisée ligne 26 (1025) : m.muller@entreprise.fr — ligne rejetée » **et** « Ligne 101 (1100) — email — adresse déjà utilisée ligne 83 (1082) : e.garcia@entreprise.fr — ligne rejetée ».
+- **Étant donné** une copie du fichier conforme où l'e-mail de 1004 vaut `c.fontaine-entreprise.fr`, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est rejetée avec « Adresse e-mail invalide ».
+- **Étant donné** une copie du fichier conforme où l'e-mail de 1004 vaut `C.Fontaine@Entreprise.fr`, **quand** le RH_ADMIN l'importe, **alors** 1004 est importé avec `c.fontaine@entreprise.fr`.
+**Simplification assumée** : contrôle de forme uniquement.
 
-### RG-GTA-14 — Énumérations `type_contrat` et `profil_acces`
-**Statut** : Proposée
-**Source** : CDC §4.1 (Enum) et §4.2 (« type_contrat = Interim → ligne rejetée, valeurs autorisées rappelées »).
+### RG-GTA-14 — Type de contrat et profil d'accès inconnus
+**Statut** : Validée par l'équipe le 17/11/2026 (D-016, D-025) — **réécrite** : incohérence au lieu du rejet.
+**Source** : CDC §4.1 ; D-016, D-025. **Écart au §4.2**, qui prévoit le rejet de `type_contrat = Interim`.
 **Règle** :
-- `type_contrat` ∈ { **CDI, CDD, Alternance, Stage, Freelance** }.
-- `profil_acces` ∈ { **RH_ADMIN, MANAGER, COLLABORATEUR** }.
-- Toute autre valeur → **ligne rejetée**, avec le rappel des valeurs autorisées.
-- *(proposition, voir RG-GTA-16)* Les majuscules et les espaces autour ne comptent pas : `cdi` ou ` Cdi ` sont acceptés et enregistrés `CDI`.
+- `type_contrat` ∈ { **CDI, CDD, Alternance, Stage, Freelance** } ; `profil_acces` ∈ { **RH_ADMIN, MANAGER, COLLABORATEUR** }.
+- Les majuscules et les espaces autour ne comptent pas (RG-GTA-16).
+- Toute autre valeur renseignée → la ligne est **mise en incohérence** (RG-GTA-31), avec le rappel des valeurs autorisées. Le RH_ADMIN la valide en **choisissant une valeur autorisée**, ou la rejette (RG-GTA-32).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `Interim`, `Intérim`, `CTT` → rejet (l'intérim n'est pas dans la liste du CDC).
-- `Apprentissage` → rejet (le CDC ne connaît que `Alternance`) ; aucune correspondance automatique.
-- `ADMIN` → rejet (seul `RH_ADMIN` existe).
+- `Interim`, `Intérim`, `CTT`, `Apprentissage`, `ADMIN` → incohérence ; aucune correspondance automatique.
+- Valeur vide → rejet automatique (RG-GTA-09), pas incohérence.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où le `type_contrat` de 1042 vaut `Interim`, **quand** le RH_ADMIN l'importe, **alors** la ligne 43 est rejetée avec le message « type_contrat « Interim » non autorisé. Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance ».
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** on compte 59 CDI, 19 CDD, 8 alternances, 7 stages et 7 freelances **avant** rejets (soit, après rejet de 1038 et 1100 : 59 CDI, 18 CDD, 7 alternances, 7 stages, 7 freelances) ; et 6 RH_ADMIN, 20 MANAGER, 74 COLLABORATEUR avant rejets (6, 20, 72 après).
+- **Étant donné** une copie du fichier conforme où le `type_contrat` de 1042 vaut `Interim`, **quand** le RH_ADMIN l'importe, **alors** la ligne 43 est **en incohérence** avec « type_contrat « Interim » non autorisé. Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance » **et** 1042 n'apparaît pas dans la liste des collaborateurs.
+- **Étant donné** cette incohérence, **quand** le RH_ADMIN 1091 choisit « CDI » et valide, **alors** 1042 est créée en CDI **et** l'historique conserve « Interim → CDI, validé par 1091 ».
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** les 98 importés se répartissent en 59 CDI, 18 CDD, 7 alternances, 7 stages, 7 freelances, et en 6 RH_ADMIN, 20 MANAGER, 72 COLLABORATEUR (avant rejets : 59 / 19 / 8 / 7 / 7 et 6 / 20 / 74).
 **Simplification assumée** : aucune.
 
-### RG-GTA-15 — Codes service autorisés
-**Statut** : Proposée
-**Source** : CDC §4.1 (exemples RH, IT, COMPTA, VENTES, LOG) ; **D-005** (liste fermée de 9 codes).
-**Règle** : `code_service` ∈ { **RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT** }. Toute autre valeur → **ligne rejetée**, avec le rappel des 9 codes autorisés.
+### RG-GTA-15 — Code service inconnu
+**Statut** : Validée par l'équipe le 17/11/2026 (D-005, D-016) — **réécrite** : incohérence au lieu du rejet.
+**Source** : CDC §4.1 ; D-005 (9 codes) ; D-016.
+**Règle** : `code_service` ∈ { **RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT** }. Toute autre valeur renseignée → **ligne en incohérence**, avec le rappel des 9 codes. Le RH_ADMIN la valide en **choisissant l'un des 9 codes**, ou la rejette.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
 - `Ventes` → accepté et enregistré `VENTES` (RG-GTA-16).
-- `MARKETING` au lieu de `MKT`, `FIN` → rejet.
-- Le choix « rejet » plutôt qu'« avertissement » découle de D-005, qui transforme ce champ en liste fermée : **à confirmer par l'équipe** (voir la nouvelle question 5).
+- `MARKETING`, `FIN` → incohérence.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où le `code_service` de 1097 vaut `FIN`, **quand** le RH_ADMIN l'importe, **alors** la ligne 98 est rejetée avec le message « code_service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT ».
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** aucune ligne n'est rejetée pour son code service.
+- **Étant donné** une copie du fichier conforme où le `code_service` de 1097 vaut `FIN`, **quand** le RH_ADMIN l'importe, **alors** le rapport indique 97 importées, 2 rejetées, **1 en incohérence** (ligne 98, « code_service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT »).
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** aucune ligne n'est en incohérence pour son code service.
 **Simplification assumée** : liste fixe, non paramétrable dans l'application.
 
 ### RG-GTA-16 — Normalisation des valeurs
-**Statut** : Proposée
-**Source** : proposition rh-metier ; CDC §4.1 (« nom de famille en majuscules »).
-**Règle** : avant les contrôles, l'application, **sans signalement** :
-- retire les espaces en début et en fin de chaque valeur ;
-- met `nom` en **MAJUSCULES** (CDC §4.1) ;
-- met `email` en minuscules ;
-- remet les énumérations et les codes service dans leur écriture officielle (`cdi` → `CDI`, `stage` → `Stage`, `ventes` → `VENTES`) ;
-- enregistre `salaire_brut_mensuel` avec **deux décimales** (CDC : « deux décimales ») : `1347.7` → `1347.70`.
-Elle **ne corrige pas** l'orthographe, les accents ni le contenu des intitulés (voir Q-05).
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025) — **corrigée** : 8 salaires à une décimale, et non 4.
+**Source** : CDC §4.1.
+**Règle** : avant les contrôles, sans signalement : espaces de début et de fin retirés ; `nom` en MAJUSCULES ; `email` en minuscules ; énumérations et codes service remis dans leur écriture officielle ; `salaire_brut_mensuel` enregistré avec **deux décimales**. Aucune correction d'orthographe ni d'accents. Seule exception : les intitulés de poste de la liste fermée de RG-GTA-41, corrigés **avec** signalement.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Salaires à une décimale dans le fichier remis : 1053 (`1347.7`), 1060 (`4595.1`), 1067 (`1115.1`), 1100 (`1005.4`) → acceptés, affichés 1 347,70 €, etc.
-- Prénoms sans accents dans le fichier (« Valerie », « Helene », « Lea », « Clement ») → importés tels quels (pas de correction).
+- **8 salaires à une seule décimale** dans le fichier remis : 1053 (`1347.7`), 1060 (`4595.1`), 1067 (`1115.1`), 1071 (`2462.9`), 1081 (`881.4`), 1091 (`5850.4`), 1093 (`6099.9`), 1100 (`1005.4`). Les 7 importés (1100 est rejetée) sont affichés avec deux décimales (1 347,70 €, etc.).
+- Prénoms sans accents (« Valerie », « Helene », « Lea », « Clement ») → importés tels quels.
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** la fiche de 1053 affiche un salaire brut mensuel de 1 347,70 €.
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** la fiche de 1053 affiche 1 347,70 € **et** celle de 1091 affiche 5 850,40 €.
 - **Étant donné** une copie du fichier conforme où le `nom` de 1001 vaut `Meyer `, **quand** le RH_ADMIN l'importe, **alors** la fiche affiche « MEYER ».
 **Simplification assumée** : aucune.
 
 ### RG-GTA-17 — Format des champs numériques
-**Statut** : Proposée
-**Source** : CDC §4.1 (types Entier et Décimal) ; proposition rh-metier pour le comportement (le CDC ne cite pas ce cas au §4.2, mais l'encadré demande de gérer les « lignes malformées »).
-**Règle** : `salaire_brut_mensuel`, `taux_temps_travail`, `solde_cp`, `solde_rtt` doivent être des **nombres décimaux** (point décimal ; virgule acceptée seulement dans un fichier à point-virgule, RG-GTA-06). `id_manager`, s'il est renseigné, doit être un **entier**. Sinon → **ligne rejetée** avec la valeur fautive.
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : CDC §4.1.
+**Règle** : `salaire_brut_mensuel`, `taux_temps_travail`, `solde_cp`, `solde_rtt` doivent être des **nombres décimaux** ; `id_manager`, s'il est renseigné, un **entier**. Sinon → **rejet automatique** avec la valeur fautive (une valeur illisible n'est pas une valeur « inconnue » qu'un RH pourrait choisir de garder).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `3 200,00 €`, `80%`, `douze` → rejet.
-- `0.0` → valide.
+- `3 200,00 €`, `douze` → rejet.
+- `0.0` et `-2.0` → nombres valides (le signe moins d'un nombre n'est pas une formule, RG-GTA-36).
+- `80%` ou `80 %` dans `taux_temps_travail` → *(proposition)* le symbole % est retiré et la valeur 80 suit RG-GTA-18 (incohérence avec proposition de conversion en 0,8), par cohérence avec D-028. Voir la question R-04.
 **Critères d'acceptation** :
 - **Étant donné** une copie du fichier conforme où le `solde_cp` de 1004 vaut `treize`, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est rejetée avec « solde_cp : nombre attendu, valeur reçue « treize » ».
 **Simplification assumée** : aucune.
 
 ### RG-GTA-18 — Plages de valeurs numériques
-**Statut** : Proposée
-**Source** : proposition rh-metier ; CDC §4.1 (« 1.0 = 100 %, 0.8 = 80 % »).
+**Statut** : Validée par l'équipe le 17/11/2026 (D-017, D-022, D-028) — **réécrite**.
+**Source** : CDC §4.1 (« 1.0 = 100 %, 0.8 = 80 % ») ; D-017, D-022, D-028.
 **Règle** :
+
 | Champ | Valeur acceptée | Hors plage |
 |---|---|---|
-| `taux_temps_travail` | strictement supérieur à 0 et inférieur ou égal à 1 | **Rejet** (le taux sert aux calculs d'absence et d'affichage ; un taux de 0 ou de 1,2 n'a pas de sens) |
-| `salaire_brut_mensuel` | strictement supérieur à 0 | **Rejet** |
-| `solde_cp`, `solde_rtt` | supérieur ou égal à 0 | **Avertissement** (un solde négatif peut correspondre à des congés pris par anticipation) ; la valeur est importée |
-**Rôles concernés** : RH_ADMIN.
+| `taux_temps_travail` | strictement supérieur à 0 et inférieur ou égal à 1 | **Incohérence** (D-022). Si la valeur est **strictement supérieure à 1 et inférieure ou égale à 100**, elle est lue comme un pourcentage et l'écran propose la **conversion valeur ÷ 100** (80 → 0,8), que le RH_ADMIN accepte ou refuse (D-028). |
+| `salaire_brut_mensuel` | strictement supérieur à 0 | **Incohérence** (D-022), sans proposition : le RH_ADMIN saisit le bon salaire ou rejette. |
+| `solde_cp`, `solde_rtt` | supérieur ou égal à 0 | **Avertissement** « Solde CP négatif (−2,0 j) » ; la valeur est importée. Le solde négatif est **visible par le RH_ADMIN, le manager et le collaborateur** (D-017). |
+
+**Rôles concernés** : RH_ADMIN (rapport, incohérences) ; MANAGER et COLLABORATEUR (affichage du solde négatif).
 **Cas limites** :
-- `taux_temps_travail = 1.0` → accepté ; `0.5` et `0.8` (présents dans le fichier) → acceptés.
-- `taux_temps_travail = 80` (saisi en pourcentage) → rejet, message « taux attendu entre 0 et 1 (ex. 0.8 pour 80 %) ».
-- Solde négatif d'un freelance → RG-GTA-27 s'applique (soldes non utilisés), pas d'avertissement « solde négatif ».
+- `1.0`, `0.8`, `0.5` → acceptés.
+- `80` → incohérence, proposition 0,8 ; `100` → proposition 1 ; `1.2` → proposition 0,012, que le RH refusera pour saisir la bonne valeur.
+- `0`, `-0.5`, `150` → incohérence sans proposition.
+- Solde négatif d'un freelance ou d'un stagiaire → pas d'avertissement « solde négatif » (soldes non utilisés, RG-GTA-27 et 43).
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** aucune ligne n'est rejetée ni signalée pour une plage de valeurs.
-- **Étant donné** une copie du fichier conforme où le `taux_temps_travail` de 1024 vaut `80`, **quand** le RH_ADMIN l'importe, **alors** la ligne 25 est rejetée.
-- **Étant donné** une copie du fichier conforme où le `solde_cp` de 1004 vaut `-2.0`, **quand** le RH_ADMIN l'importe, **alors** 1004 est importé avec un solde de −2 j **et** un avertissement « solde CP négatif ».
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** aucune ligne n'est en incohérence ni signalée pour une plage de valeurs (taux présents : 1,0 / 0,8 / 0,5 ; salaires de 611,16 € à 6 432,22 € ; aucun solde négatif).
+- **Étant donné** une copie du fichier conforme où le `taux_temps_travail` de 1023 vaut `80`, **quand** le RH_ADMIN l'importe, **alors** la ligne 24 est en incohérence avec la proposition « Convertir 80 en 0,8 ? » **et**, **quand** 1091 accepte, **alors** 1023 est créé avec un taux de 0,8.
+- **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `0`, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est en incohérence, sans proposition de conversion.
+- **Étant donné** une copie du fichier conforme où le `solde_cp` de 1004 vaut `-2.0`, **quand** le RH_ADMIN l'importe, **alors** 1004 est importé avec −2,0 j **et** un avertissement « Solde CP négatif » **et**, une fois connectés, 1002 (son manager) et 1004 voient ce solde négatif.
 **Simplification assumée** : aucun contrôle par rapport au SMIC ni au plafond légal de congés.
 
 ### RG-GTA-19 — Date de fin de contrat antérieure à la date d'embauche
-**Statut** : Proposée
-**Source** : proposition rh-metier (le CDC ne traite pas ce cas).
-**Règle** : si `date_fin_contrat` est renseignée et **strictement antérieure** à `date_embauche`, la ligne est **rejetée** (« La date de fin de contrat est antérieure à la date d'embauche ») : les deux dates ne peuvent pas être vraies ensemble, et le statut actif/inactif serait faux.
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : proposition rh-metier validée.
+**Règle** : `date_fin_contrat` renseignée et **strictement antérieure** à `date_embauche` → **rejet automatique** (« La date de fin de contrat est antérieure à la date d'embauche »).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- `date_fin_contrat` **égale** à `date_embauche` (contrat d'un jour) → acceptée.
-- Dans le fichier remis : les 26 dates de fin sont toutes postérieures aux dates d'embauche → aucun rejet.
+- Fin = embauche (contrat d'un jour) → acceptée.
+- Fichier remis : les 26 dates de fin sont postérieures aux embauches → aucun rejet.
 **Critères d'acceptation** :
 - **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1054 vaut `2025-04-30` (embauche le 2025-05-01), **quand** le RH_ADMIN l'importe, **alors** la ligne 55 est rejetée avec ce motif.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-20 — Âge à l'embauche invraisemblable
-**Statut** : Proposée
-**Source** : proposition rh-metier ; C. trav., art. L4153-1 (interdiction d'employer un mineur de moins de 16 ans, sauf exceptions) — **simplifié**.
-**Règle** : si l'âge à la date d'embauche est **inférieur à 16 ans** (y compris une date de naissance postérieure à la date d'embauche), la ligne est **importée avec avertissement** : « Âge à l'embauche inférieur à 16 ans : vérifier les dates ». Non bloquant, car l'erreur porte peut-être sur une seule date et le collaborateur doit rester visible.
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : C. trav., art. L4153-1 (simplifié).
+**Règle** : âge à la date d'embauche **inférieur à 16 ans** (y compris naissance postérieure à l'embauche) → importé avec **avertissement** « Âge à l'embauche inférieur à 16 ans : vérifier les dates ».
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Âge à l'embauche exactement égal à 16 ans le jour même → pas d'avertissement.
-- Dans le fichier remis, l'âge le plus bas à l'embauche est celui de 1077 (née le 25/03/1997, embauchée le 01/03/2016, soit 18 ans) → aucun avertissement.
+- 16 ans le jour même → pas d'avertissement.
+- Fichier remis : âge minimal à l'embauche 18 ans (1077) → aucun avertissement.
 **Critères d'acceptation** :
 - **Étant donné** une copie du fichier conforme où la `date_naissance` de 1077 vaut `2005-03-25`, **quand** le RH_ADMIN l'importe, **alors** 1077 est importée **et** le rapport contient l'avertissement « Âge à l'embauche inférieur à 16 ans » pour la ligne 78.
-**Simplification assumée** : les exceptions légales (apprentissage dès 15 ans, art. L6222-1 ; stages d'observation) ne sont pas gérées.
+**Simplification assumée** : exceptions légales non gérées (apprentissage dès 15 ans, art. L6222-1 ; stages d'observation).
 
 ### RG-GTA-21 — Cohérence contractuelle (`date_fin_contrat`)
-**Statut** : Proposée
-**Source** : CDC §4.1 (« renseignée pour CDD et stages uniquement ») et §4.2 (« CDD sans date_fin_contrat → avertissement non bloquant ») ; proposition rh-metier pour le cas inverse.
+**Statut** : Validée par l'équipe le 17/11/2026 (CDC ; validation globale, D-025)
+**Source** : CDC §4.1 et §4.2.
 **Règle** :
-1. *(CDC)* **CDD** ou **Stage** sans `date_fin_contrat` → importé avec **avertissement** : « CDD sans date de fin de contrat ».
-2. *(proposition)* **CDI, Alternance ou Freelance** avec une `date_fin_contrat` → importé avec **avertissement** : « Date de fin renseignée pour un CDI : vérifier » ; la date est **conservée** et utilisée pour le statut (RG-GTA-26), car elle peut traduire un départ.
+1. **CDD** ou **Stage** sans `date_fin_contrat` → importé avec **avertissement** « CDD sans date de fin de contrat » (ou « Stage sans… »).
+2. **CDI, Alternance ou Freelance** avec une `date_fin_contrat` → importé avec avertissement « Date de fin renseignée pour un CDI : vérifier » ; la date est conservée et utilisée pour le statut (RG-GTA-26).
 **Rôles concernés** : RH_ADMIN.
-**Cas limites** :
-- Dans le fichier remis : les 19 CDD et les 7 stages ont tous une date de fin ; aucun CDI, alternance ou freelance n'en a → **aucun avertissement** de ce type.
-- Les 8 alternances n'ont pas de date de fin (alors qu'un contrat d'apprentissage est souvent à durée limitée) → pas d'avertissement, conforme au §4.1.
+**Cas limites** : fichier remis : les 19 CDD et 7 stages ont une date de fin ; aucun CDI, alternance ou freelance n'en a → aucun avertissement.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1054 (CDD) est vidée, **quand** le RH_ADMIN l'importe, **alors** 1054 est importé **et** le rapport contient l'avertissement « CDD sans date de fin de contrat » pour la ligne 55.
-**Simplification assumée** : pas de contrôle des durées maximales légales (CDD : art. L1242-8 et L1242-8-1 ; stage : C. éduc., art. L124-5).
+- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1054 (CDD) est vidée, **quand** le RH_ADMIN l'importe le 30/11/2026, **alors** 1054 est importé **actif** **et** le rapport contient « CDD sans date de fin de contrat » pour la ligne 55.
+**Simplification assumée** : pas de contrôle des durées maximales (D-018).
 
 ### RG-GTA-22 — Manager inexistant, manager = soi-même, boucle hiérarchique
-**Statut** : Proposée
-**Source** : CDC §4.2 (« id_manager = 9999 (inexistant) → avertissement, collaborateur importé sans manager ») ; proposition rh-metier pour les deux autres cas.
-**Règle** : le contrôle est fait **après** la lecture de toutes les lignes (un manager peut figurer plus bas dans le fichier que son subordonné).
-1. *(CDC)* `id_manager` qui ne correspond à **aucun collaborateur importé** (inexistant ou ligne rejetée) → importé **sans manager**, avec avertissement « Manager 9999 introuvable : collaborateur importé sans manager ».
-2. *(proposition)* `id_manager` égal à son propre `id_collaborateur` → même traitement.
-3. *(proposition)* **Boucle** (A a pour manager B, B a pour manager A, directement ou via d'autres) → le lien de la ligne qui **ferme la boucle** (la plus basse dans le fichier) est supprimé, avec avertissement « Boucle hiérarchique détectée ». Sans cela, la ligne hiérarchique de D-006 ne pourrait pas être calculée.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-025 pour le manager inexistant ; validation globale pour les deux autres cas) — **réécrite**.
+**Source** : CDC §4.2 ; D-025. **Écart au §4.2**, qui prévoit pour `id_manager = 9999` un simple avertissement et un import sans manager : c'est désormais l'une des deux décisions possibles du RH_ADMIN.
+**Règle** : contrôle fait **après** la lecture de toutes les lignes.
+1. `id_manager` renseigné qui ne correspond à **aucun collaborateur** (ni dans le fichier, hors lignes rejetées, ni déjà en base) → **ligne en incohérence**. Le RH_ADMIN la valide en choisissant **un collaborateur existant** comme manager **ou** « importer sans manager », ou la rejette.
+2. `id_manager` qui désigne une ligne **elle-même en incohérence** → ce n'est pas un manager inexistant : voir RG-GTA-35.
+3. `id_manager` égal à son propre identifiant → importé **sans manager**, avertissement.
+4. **Boucle** (A → B → A, directement ou non) → le lien de la ligne qui ferme la boucle (la plus basse dans le fichier) est supprimé, avertissement « Boucle hiérarchique détectée ».
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Dans le fichier remis : les 20 managers cités existent tous → aucun avertissement de ce type.
-- Manager référencé qui est lui-même rejeté (ex. si l'équipe valide RG-GTA-13 et qu'un fichier de test fait de 1038 un manager) → traité comme inexistant.
+- Fichier remis : les 20 managers cités existent → aucune incohérence de ce type.
+- Manager référencé dont la ligne est **rejetée automatiquement** dans le même fichier (ex. fichier de test où 1038 encadre quelqu'un) → manager inexistant → incohérence.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où l'`id_manager` de 1001 vaut `9999`, **quand** le RH_ADMIN l'importe, **alors** 1001 est importée **sans manager** **et** le rapport affiche « Ligne 2 (1001) — colonne id_manager — manager 9999 introuvable — importé sans manager ».
+- **Étant donné** une copie du fichier conforme où l'`id_manager` de 1001 vaut `9999`, **quand** le RH_ADMIN l'importe, **alors** la ligne 2 est en incohérence « Manager 9999 introuvable » **et** 1001 n'apparaît pas dans la liste ; **quand** 1091 choisit « importer sans manager », **alors** 1001 est créée sans manager **et** la décision figure dans l'historique.
 - **Étant donné** une copie du fichier conforme où l'`id_manager` de 1094 vaut `1002` (alors que 1002 a pour manager 1094), **quand** le RH_ADMIN l'importe, **alors** 1094 est importé sans manager **et** un avertissement « Boucle hiérarchique détectée » est affiché pour la ligne 95.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-23 — Collaborateur sans manager
-**Statut** : Proposée
-**Source** : CDC §4.1 (« vide si DG ») ; proposition rh-metier pour l'avertissement ; lié à **Q-01**.
-**Règle** : un `id_manager` vide est **accepté**. La ligne est importée avec un **avertissement** : « Aucun manager : les absences seront validées selon la règle retenue pour Q-01 ». Le but est que le RH_ADMIN voie tout de suite les personnes concernées.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-012, D-023, D-029, D-030)
+**Source** : CDC §4.1 (« vide si DG ») ; D-012, D-023, D-029, D-030.
+**Règle** : un `id_manager` vide est accepté. La ligne est importée avec un **avertissement** « Aucun manager : absences et entretiens traités par le RH_ADMIN désigné pour le service XXX ». Les absences et entretiens de ces collaborateurs sont traités par le **RH_ADMIN désigné pour leur code service** (D-029), qui peut déléguer à un **autre RH_ADMIN actif** pendant ses absences (D-023, D-030).
+**Reporté** : la table « code service → RH_ADMIN désigné » (D-029) sera établie avec la **spécification des absences**, à la demande de l'équipe. Elle n'a aucun effet sur l'import lui-même.
 **Rôles concernés** : RH_ADMIN.
-**Cas limites présents dans le fichier remis** : **7** personnes sans manager — 1012 (DRH, stage **échu**), 1014 (DSI, CDI), 1015 (DSI, **freelance**), 1091, 1093, 1095 (PDG, CDI, RH_ADMIN), 1094 (DG, CDI, MANAGER). Il y a donc 3 « PDG », 1 « DG » et 2 « DSI » sans supérieur : incohérence du fichier fictif, à mentionner dans les limites du README.
+**Cas présents dans le fichier remis** : **7** personnes sans manager — 1012 (DRH, stage échu), 1014 (DSI, CDI), 1015 (DSI, freelance), 1091, 1093, 1095 (PDG, CDI, RH_ADMIN), 1094 (DG, CDI, MANAGER). Les 3 PDG et 2 DSI sont une incohérence du fichier fictif, non contrôlée (D-018).
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** le rapport contient exactement **7** avertissements « Aucun manager » (lignes 13, 15, 16, 92, 94, 95, 96).
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** le rapport contient exactement **7** avertissements « Aucun manager » (lignes 13, 15, 16, 92, 94, 95, 96).
 **Simplification assumée** : aucune.
 
 ### RG-GTA-24 — Manager inactif
-**Statut** : Proposée
-**Source** : D-004 (contrats échus = inactifs) ; proposition rh-metier ; lié à **Q-03**.
-**Règle** : si le manager désigné est **inactif** au jour de l'import (RG-GTA-26), la ligne est importée **avec son `id_manager` d'origine** (on ne modifie pas la donnée) et un avertissement : « Manager 1006 inactif (contrat échu) : validation par le premier manager actif au-dessus, selon Q-03 ».
-**Rôles concernés** : RH_ADMIN.
-**Cas limites présents dans le fichier remis** : 5 managers inactifs, **16** subordonnés directs :
+**Statut** : Validée par l'équipe le 17/11/2026 (D-024, D-032)
+**Source** : D-004, D-024, D-032.
+**Règle** : si le manager désigné est **inactif** à la date de l'import (RG-GTA-26), la ligne est importée **avec son `id_manager` d'origine** (jamais modifié) et un avertissement « Manager 1006 inactif (contrat échu) : équipe rattachée au premier manager actif au-dessus (1094) ». L'équipe **remonte automatiquement** au premier manager actif de la chaîne (D-024). Sur la fiche, seul le **nom** du manager inactif apparaît, avec la mention « inactif », sans lien (D-032).
+**Rôles concernés** : RH_ADMIN (rapport) ; MANAGER (1094 voit et valide l'équipe remontée).
+**Cas présents dans le fichier remis** :
+
 | Manager inactif | Subordonnés directs | Dont eux-mêmes inactifs |
 |---|---|---|
 | 1006 (CDD échu le 28/10/2024) | 1001, 1003 | — |
 | 1007 (CDD échu le 28/05/2025) | 1005 | — |
-| 1035 (stage échu le 28/11/2023) | 1031, 1034, 1036, 1038 | 1038 (et rejetée par RG-GTA-13) |
+| 1035 (stage échu le 28/11/2023) | 1031, 1034, 1036, 1038 | 1038 (rejetée par RG-GTA-13) |
 | 1061 (stage échu le 28/11/2025) | 1066, 1069, 1071, 1072, 1074 | 1066 |
 | 1089 (CDD échu le 28/01/2025) | 1086, 1087, 1088, 1090 | 1086, 1087 |
 
-→ **12 collaborateurs actifs** se retrouvent avec un manager inactif : 1001, 1003, 1005, 1031, 1034 (freelance), 1036, 1069, 1071, 1072, 1074, 1088, 1090. Le N+1 des 5 managers inactifs est **1094** dans tous les cas.
+→ 16 subordonnés dans le fichier, 15 importés ; **12 actifs** remontent à **1094** : 1001, 1003, 1005, 1031, 1034 (freelance), 1036, 1069, 1071, 1072, 1074, 1088, 1090.
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** le RH_ADMIN lit le rapport, **alors** il contient **15** avertissements « Manager inactif » (les 16 subordonnés moins 1038, rejetée) **et** la fiche de 1001 affiche toujours « Manager : Camille MEYER (1006) — inactif ».
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** le RH_ADMIN lit le rapport, **alors** il contient **15** avertissements « Manager inactif » **et** la fiche de 1001 affiche « Manager : Camille MEYER — inactif », sans lien.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-25 — Manager qui n'a pas le profil MANAGER
-**Statut** : Proposée
-**Source** : proposition rh-metier ; CDC §5.1 (le rôle vient de `profil_acces`).
-**Règle** : si le manager désigné a le profil **COLLABORATEUR**, la ligne est importée avec un avertissement : « Le manager 10xx n'a pas le profil MANAGER : il ne pourra pas valider les absences ». Le profil n'est **pas** modifié automatiquement. Un manager ayant le profil RH_ADMIN ne déclenche pas d'avertissement (il a déjà tous les droits).
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-025)
+**Source** : CDC §5.1.
+**Règle** : manager désigné de profil **COLLABORATEUR** → ligne importée avec avertissement « Le manager 10xx n'a pas le profil MANAGER : il ne pourra pas valider les absences ». Profil non modifié. Un manager RH_ADMIN ne déclenche pas d'avertissement.
 **Rôles concernés** : RH_ADMIN.
-**Cas limites** : dans le fichier remis, les 20 personnes citées comme manager ont toutes le profil MANAGER → aucun avertissement.
+**Cas limites** : fichier remis : les 20 managers cités ont le profil MANAGER → aucun avertissement.
 **Critères d'acceptation** :
-- **Étant donné** une copie du fichier conforme où le `profil_acces` de 1002 vaut `COLLABORATEUR`, **quand** le RH_ADMIN l'importe, **alors** les lignes de ses subordonnés directs (1004, 1008, 1009, 1010, 1011) portent cet avertissement.
+- **Étant donné** une copie du fichier conforme où le `profil_acces` de 1002 vaut `COLLABORATEUR`, **quand** le RH_ADMIN l'importe, **alors** les lignes de ses 5 subordonnés directs (1004, 1008, 1009, 1010, 1011) portent cet avertissement.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-26 — Statut actif / inactif
-**Statut** : Proposée
-**Source** : **D-004** ; proposition rh-metier pour la formule et la date de référence.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-004 corrigée, D-014, D-024)
+**Source** : D-004, D-014, D-024.
 **Règle** :
-- Un collaborateur est **actif** à une date de référence J si : `date_embauche ≤ J` **et** (`date_fin_contrat` vide **ou** `date_fin_contrat ≥ J`).
-- Sinon, il est **inactif**. Le motif est affiché : « Contrat échu le JJ/MM/AAAA » ou « Embauche à venir le JJ/MM/AAAA ».
-- Chaque ligne importée comme inactive reçoit un avertissement : « Contrat échu le 28/10/2024 : importé comme inactif (historique) ».
-- **Date de référence J** : *proposition* — la **date du jour**, recalculée chaque jour (et pas figée au jour de l'import). Ainsi, un CDD qui se termine pendant le projet devient inactif tout seul. **À trancher : nouvelle question 2.**
-**Rôles concernés** : RH_ADMIN (voit le statut) ; effets sur la connexion et les équipes selon Q-03.
+- Un collaborateur est **actif** à la date J si `date_embauche ≤ J` **et** (`date_fin_contrat` vide **ou** `date_fin_contrat ≥ J`). Sinon il est **inactif**, avec le motif « Contrat échu le JJ/MM/AAAA » ou « Embauche à venir le JJ/MM/AAAA ».
+- **J = la date du jour, recalculée chaque jour** (D-014) : un contrat qui arrive à échéance passe inactif sans réimport.
+- Chaque ligne importée inactive reçoit un avertissement « Contrat échu le 28/10/2024 : importé comme inactif (historique) ».
+- Effets de l'inactivité (D-024) : compte désactivé (RG-GTA-29) ; équipe remontée (RG-GTA-24) ; exclu des statistiques, tableaux de bord et campagnes ; visible **uniquement par le RH_ADMIN**, via un filtre « Statut » positionné par défaut sur « Actifs ».
+**Rôles concernés** : RH_ADMIN ; effets sur tous les rôles.
 **Cas limites** :
-- `date_fin_contrat` = J (dernier jour du contrat) → **actif** ce jour-là, inactif le lendemain.
-- `date_embauche` = J → actif.
-- `date_embauche` future (embauche à venir) → inactif « Embauche à venir » (aucun cas dans le fichier : la plus récente est le 13/11/2025, 1081).
+- `date_fin_contrat` = J → actif ce jour-là, inactif le lendemain.
+- `date_embauche` = J → actif ; `date_embauche` future → inactif « Embauche à venir » (aucun cas dans le fichier).
 - Freelance sans date de fin → actif.
-**Cas présents dans le fichier remis** : **26** contrats échus au 17/11/2026 (et non 25 comme indiqué dans D-004, voir la nouvelle question 4) — 19 CDD : 1006, 1007, 1008, 1017, 1019, 1027, 1038, 1040, 1041, 1050, 1053, 1054, 1059, 1063, 1078, 1082, 1086, 1087, 1089 ; 7 stages : 1011, 1012, 1026, 1035, 1061, 1066, 1081. La date de fin la plus récente est le 28/03/2026 (1081) : **tous** les CDD et **tous** les stages du fichier sont échus. Parmi eux, 1038 est aussi rejetée (RG-GTA-13), d'où **25 inactifs importés**.
+**Cas présents dans le fichier remis** : **26** contrats échus (D-004 corrigée) — 19 CDD : 1006, 1007, 1008, 1017, 1019, 1027, 1038, 1040, 1041, 1050, 1053, 1054, 1059, 1063, 1078, 1082, 1086, 1087, 1089 ; 7 stages : 1011, 1012, 1026, 1035, 1061, 1066, 1081. La fin la plus récente est le 28/03/2026 (1081). 1038 étant rejetée, **25 inactifs** sont importés. Les **73 actifs** sont exactement les 59 CDI, 7 alternants et 7 freelances.
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** le RH_ADMIN filtre la liste sur « Inactifs », **alors** il voit **25** collaborateurs, dont 1081 (« Contrat échu le 28/03/2026 ») **et** le filtre « Actifs » en montre **73**.
-- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1054 vaut `2026-12-31`, importée le 30/11/2026, **quand** le RH_ADMIN ouvre la fiche de 1054 le 31/12/2026, **alors** il est « Actif » ; **et quand** il l'ouvre le 04/01/2027, **alors** il est « Inactif — contrat échu le 31/12/2026 » (si la date de référence « date du jour » est retenue).
-**Simplification assumée** : le statut ne dépend que des dates du fichier (pas de démission, licenciement, suspension de contrat ni de longue maladie).
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** le RH_ADMIN filtre sur « Inactifs », **alors** il voit **25** collaborateurs, dont 1081 (« Contrat échu le 28/03/2026 ») **et** le filtre « Actifs » en montre **73**.
+- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1054 vaut `2026-12-31`, importée le 30/11/2026, **quand** le RH_ADMIN ouvre sa fiche le 31/12/2026, **alors** elle indique « Actif » ; **et quand** il l'ouvre le lundi 04/01/2027, sans réimport, **alors** elle indique « Inactif — contrat échu le 31/12/2026 ».
+- **Étant donné** le même import, **quand** le MANAGER 1094 ouvre sa liste d'équipe, **alors** 1006 n'y figure pas.
+**Simplification assumée** : le statut ne dépend que des dates (pas de démission, licenciement, suspension ni longue maladie).
 
 ### RG-GTA-27 — Soldes CP et RTT des freelances
-**Statut** : Proposée
-**Source** : **D-008** (les freelances ne posent ni CP ni RTT ; leurs soldes du CSV ne sont pas utilisés) ; proposition rh-metier pour le traitement à l'import.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-008, D-019)
+**Source** : D-008, D-019.
 **Règle** :
-1. Pour une ligne `type_contrat = Freelance`, les valeurs `solde_cp` et `solde_rtt` sont **contrôlées** (RG-GTA-09 et 17 : elles restent obligatoires et numériques) mais **ne sont pas chargées comme soldes**. L'application affiche « Non applicable (freelance) » à la place des soldes.
-2. Si au moins un des deux soldes du fichier est différent de 0, la ligne reçoit un **avertissement** qui cite les valeurs ignorées : « Freelance : soldes du fichier ignorés (CP 5.5 j ; RTT 8.0 j) — D-008 ».
-3. Les freelances sont **exclus** du calcul du « solde moyen de l'équipe » (CDC §5.4).
-**Rôles concernés** : RH_ADMIN (rapport) ; MANAGER (tableau de bord).
-**Cas limites présents dans le fichier remis** : **7** freelances, tous avec au moins un solde non nul — 1015 (CP 0.0 ; RTT 0.5, RH_ADMIN), 1030 (0.3 ; 3.1), 1034 (1.0 ; 0.2), 1049 (2.4 ; 4.4), 1051 (1.8 ; 4.4), 1062 (7.2 ; 2.2), 1096 (5.5 ; 8.0, MANAGER).
-- Réimport après changement de `type_contrat` de Freelance vers CDI → voir RG-GTA-28 (le solde du fichier est alors chargé, car il n'existait pas de solde en base).
+1. Pour un `Freelance`, `solde_cp` et `solde_rtt` sont contrôlés (obligatoires et numériques) mais **ne sont pas chargés comme soldes**. L'application affiche « Non applicable (freelance) ».
+2. Si au moins un des deux soldes est différent de 0 → **avertissement** citant les valeurs ignorées : « Freelance : soldes du fichier ignorés (CP 5.5 j ; RTT 8.0 j) ».
+3. Les freelances sont exclus du « solde moyen de l'équipe » (CDC §5.4) et ne peuvent poser que des absences de type « Autre » (D-019, à détailler dans la spécification des absences).
+**Rôles concernés** : RH_ADMIN ; MANAGER.
+**Cas présents dans le fichier remis** : **7** freelances, tous avec au moins un solde non nul — 1015 (0.0 ; 0.5), 1030 (0.3 ; 3.1), 1034 (1.0 ; 0.2), 1049 (2.4 ; 4.4), 1051 (1.8 ; 4.4), 1062 (7.2 ; 2.2), 1096 (5.5 ; 8.0).
+- Réimport après passage de Freelance à CDI → le solde du fichier est chargé, car il n'existait pas de solde en base (RG-GTA-28).
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme, **quand** le RH_ADMIN l'importe, **alors** le rapport contient **7** avertissements « Freelance : soldes du fichier ignorés », dont celui de la ligne 97 (1096) qui cite « CP 5.5 j ; RTT 8.0 j ».
-- **Étant donné** l'import réalisé, **quand** le RH_ADMIN ouvre la fiche de 1062, **alors** les soldes CP et RTT affichent « Non applicable (freelance) ».
-**Simplification assumée** : aucune (un freelance n'est pas salarié et n'acquiert pas de congés payés au sens de l'art. L3141-3).
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** le rapport contient **7** avertissements « Freelance : soldes du fichier ignorés », dont celui de la ligne 97 (1096) qui cite « CP 5.5 j ; RTT 8.0 j ».
+- **Étant donné** cet import, **quand** le RH_ADMIN ouvre la fiche de 1062, **alors** les soldes affichent « Non applicable (freelance) ».
+**Simplification assumée** : aucune (un freelance n'acquiert pas de congés payés, art. L3141-3).
 
 ### RG-GTA-28 — Réimport d'un fichier (mise à jour)
-**Statut** : Proposée
-**Source** : proposition rh-metier (le CDC ne traite pas le réimport). **Voir la nouvelle question 3.**
-**Règle** (option recommandée : « mise à jour par identifiant ») :
-1. La clé de rapprochement est `id_collaborateur`.
-2. Identifiant **absent de la base** → **création**.
-3. Identifiant **déjà en base** → **mise à jour** des champs descriptifs (nom, poste, service, manager, profil, contrat, dates, salaire, etc.). Le rapport compte les lignes « mises à jour » et « sans changement ».
-4. **Soldes CP et RTT** d'un collaborateur déjà en base : **non écrasés**. Après le premier import, c'est l'application qui fait foi (des absences ont pu être validées et déduites). Si la valeur du fichier diffère, avertissement : « Solde CP du fichier (13.4) différent du solde en base (10.4) : non modifié ».
-5. E-mail d'un identifiant existant modifié → mis à jour (l'identifiant de connexion change) **sauf** si cet e-mail appartient déjà à un **autre** collaborateur en base → ligne rejetée.
-6. Collaborateur présent en base mais **absent du fichier** → **ni supprimé ni désactivé** ; listé en information (« 2 collaborateurs en base absents du fichier »).
-7. Les absences, entretiens et candidatures déjà saisis ne sont **jamais** supprimés par un réimport.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-015 ; D-027 Q-UX-09 ; validation globale)
+**Source** : D-015, D-027.
+**Règle** :
+1. Clé de rapprochement : `id_collaborateur`. Absent de la base → **création** ; déjà en base → **mise à jour** des champs descriptifs. Le rapport compte « créées », « mises à jour », « sans changement ». La comparaison se fait **après** conversions et corrections (dates, intitulés de RG-GTA-41).
+2. **Soldes CP et RTT d'un collaborateur déjà en base : jamais écrasés** (D-015). Si la valeur du fichier diffère → avertissement « Solde CP du fichier (13.4) différent du solde en base (10.4) : non modifié ».
+3. E-mail modifié → mis à jour, **sauf** s'il appartient déjà à un autre collaborateur en base → rejet automatique.
+4. Collaborateur en base absent du fichier → ni supprimé ni désactivé ; information « N collaborateurs en base absents du fichier ».
+5. Absences, entretiens et candidatures ne sont **jamais** supprimés par un réimport.
+6. Tous les avertissements sont **recalculés et répétés à l'identique** à chaque réimport (Q-UX-09).
+7. Ligne d'un collaborateur existant mise en incohérence → voir RG-GTA-34.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Réimport du **même** fichier → 0 création, 0 mise à jour, toutes les lignes « sans changement » (l'import est rejouable sans dégâts).
-- Import du fichier remis **après** le fichier conforme (même contenu, autre format) → 0 création, 0 mise à jour, 2 rejets (doublons d'e-mail).
-- Changement de `profil_acces` (MANAGER → COLLABORATEUR) → appliqué ; les demandes en attente de validation de ce manager restent à traiter (point pour la règle sur la validation des absences).
+- Réimport du même fichier → 0 création, 0 mise à jour, tout « sans changement », mêmes avertissements.
+- Changement de `profil_acces` (MANAGER → COLLABORATEUR) → appliqué (sous réserve de RG-GTA-39).
 **Critères d'acceptation** :
-- **Étant donné** la base chargée avec le fichier conforme le 30/11/2026, **quand** le RH_ADMIN importe le fichier remis `collaborateurs_original_cp1252.csv`, **alors** le rapport indique 0 création, 0 mise à jour, 98 lignes sans changement, 2 rejets.
-- **Étant donné** que 1004 avait 13,4 j de CP et qu'une absence de 3 j a été validée (solde en base : 10,4 j), **quand** le RH_ADMIN réimporte le fichier conforme, **alors** le solde de 1004 reste 10,4 j **et** le rapport contient l'avertissement « Solde CP du fichier (13.4) différent du solde en base (10.4) : non modifié ».
+- **Étant donné** la base chargée avec le fichier conforme le 30/11/2026, **quand** le RH_ADMIN 1091 importe le fichier remis, **alors** le rapport indique 0 création, 0 mise à jour, **98 sans changement**, 2 rejets, 0 incohérence, 61 avertissements, 226 dates converties, 22 intitulés corrigés.
+- **Étant donné** que 1004 avait 13,4 j de CP et qu'une absence de 3 j a été validée (solde en base : 10,4 j), **quand** le RH_ADMIN réimporte le fichier conforme, **alors** le solde de 1004 reste 10,4 j **et** le rapport contient « Solde CP du fichier (13.4) différent du solde en base (10.4) : non modifié ».
 **Simplification assumée** : pas de suppression ni de fusion de collaborateurs par import.
 
 ### RG-GTA-29 — Création des comptes de connexion
-**Statut** : Proposée
-**Source** : CDC §4 (« mot de passe de démo commun à tous les comptes, défini par l'équipe et indiqué dans le README »), §5.1 (connexion e-mail + mot de passe, rôle = `profil_acces`), §11 (mots de passe hachés, aucun secret dans le code) ; proposition rh-metier pour les inactifs (lié à **Q-03**).
+**Statut** : Validée par l'équipe le 17/11/2026 (D-024 ; D-026 QR-03, QR-04 ; D-027 Q-UX-08) — **critère reformulé**.
+**Source** : CDC §4, §5.1, §11 ; D-024, D-026, D-027.
 **Règle** :
-1. Chaque ligne **importée** donne **un** compte de connexion : identifiant = `email` (en minuscules), rôle = `profil_acces`.
-2. Le mot de passe initial est le **mot de passe de démo commun** choisi par l'équipe. Il n'est **jamais** écrit dans le code, le dépôt ni le rapport d'import ; il est stocké **haché**.
-3. Une ligne **rejetée** ne crée **aucun** compte.
-4. *(proposition, selon Q-03)* Un collaborateur **inactif** a un compte **désactivé** : la connexion est refusée avec le message « Votre compte est inactif. Contactez le service RH. »
-5. Au réimport (RG-GTA-28), le rôle et l'identifiant sont mis à jour ; un mot de passe déjà modifié par l'utilisateur n'est **pas** réinitialisé.
+1. Chaque ligne **importée** (y compris une ligne validée après incohérence) donne **un** compte : identifiant = `email`, rôle = `profil_acces`.
+2. Le mot de passe initial est le **mot de passe de démo commun**, choisi par l'équipe. Il est écrit **dans le README seulement** (CDC §4), **jamais dans le code** ni dans le rapport d'import ; il est fourni à l'application par un paramètre de configuration hors du dépôt, et stocké haché (D-026, QR-03).
+3. Ligne rejetée ou en attente (incohérence) → **aucun** compte.
+4. Collaborateur **inactif** → compte **désactivé** : « Votre compte est inactif. Contactez le service RH. » (D-024). Le compte est réactivé automatiquement s'il redevient actif (RG-GTA-26).
+5. « Mot de passe oublié » et changement de mot de passe sont **désactivés** (D-026, QR-04). La page de connexion affiche « Mot de passe oublié ? Contactez le service RH. », sans lien (Q-UX-08).
+6. Au réimport, le rôle et l'identifiant sont mis à jour.
 **Rôles concernés** : tous.
 **Cas limites** :
-- 1038 et 1100 (rejetées) → pas de compte ; tentative de connexion avec `m.muller@entreprise.fr` → c'est le compte de **1025** qui se connecte.
-- 1012 (RH_ADMIN, stage échu) → compte désactivé : l'entreprise garde **5** RH_ADMIN actifs (1014, 1015, 1091, 1093, 1095).
+- 1038 et 1100 → pas de compte ; `m.muller@entreprise.fr` ouvre le compte de **1025**.
+- 1012 (RH_ADMIN, stage échu) → désactivé : **5** RH_ADMIN actifs (1014, 1015, 1091, 1093, 1095).
 - Changement d'e-mail au réimport → l'ancien e-mail ne permet plus de se connecter.
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme importé le 30/11/2026, **quand** l'utilisateur se connecte avec `c.fontaine@entreprise.fr` et le mot de passe de démo, **alors** il accède à l'application avec le rôle COLLABORATEUR et voit la fiche de 1004.
-- **Étant donné** le même import, **quand** l'utilisateur se connecte avec `c.meyer@entreprise.fr` (1006, inactif), **alors** la connexion est refusée avec « Votre compte est inactif. Contactez le service RH. » (si Q-03 option A est retenue).
-- **Étant donné** le même import, **quand** on recherche le mot de passe de démo dans le dépôt GitHub, **alors** on ne le trouve pas.
-**Simplification assumée** : mot de passe commun à tous les comptes (exigé par le CDC pour la démonstration) ; en production, chaque salarié recevrait un lien d'activation personnel.
+- **Étant donné** le même import, **quand** l'utilisateur se connecte avec `c.meyer@entreprise.fr` (1006, inactif), **alors** la connexion est refusée avec « Votre compte est inactif. Contactez le service RH. ».
+- **Étant donné** le dépôt GitHub à jour, **quand** on recherche le mot de passe de démo dans tous les fichiers, **alors** il n'apparaît **que dans le README** (aucune occurrence dans le code, les tests, les fichiers de configuration versionnés ou les documents de `docs/`).
+- **Étant donné** la page de connexion, **quand** l'utilisateur la consulte, **alors** il voit « Mot de passe oublié ? Contactez le service RH. », sans lien cliquable.
+**Simplification assumée** : mot de passe commun à tous les comptes, non modifiable (exigé par le CDC pour la démonstration).
 
 ### RG-GTA-30 — Traçabilité des imports
-**Statut** : Proposée
-**Source** : CDC §11 (journalisation « recommandée » des actions sensibles) ; proposition rh-metier.
-**Règle** : chaque import (y compris le pré-chargement de RG-GTA-01) est enregistré avec : date et heure, auteur, nom du fichier, conversions, compteurs (lus / créés / mis à jour / sans changement / rejetés / avertissements). Le RH_ADMIN peut **reconsulter** le rapport d'un import passé.
+**Statut** : Validée par l'équipe le 17/11/2026 (validation globale ; D-026 QR-10 ; D-033 QR-11)
+**Source** : CDC §11 ; D-026, D-033.
+**Règle** : chaque import (y compris le pré-chargement et les imports refusés) est enregistré avec : date et heure, auteur, nom du fichier, **taille et empreinte** du fichier, conversions, compteurs (lus / créés / mis à jour / sans changement / rejetés / en incohérence / avertissements), motif de refus le cas échéant. **Le fichier déposé n'est pas conservé** (D-026, QR-10). Le RH_ADMIN peut reconsulter le rapport d'un import passé, avec les salaires et dates de naissance masqués.
+**Conservation** : aucune purge pendant le projet ; en production, historique 1 an, rapport détaillé 6 mois (D-033).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** : import refusé (colonne manquante, fichier trop gros, zéro RH_ADMIN) → tracé avec le motif.
+**Critères d'acceptation** :
+- **Étant donné** que 1091 a importé le fichier remis le 30/11/2026 à 10 h 15, **quand** il ouvre l'historique des imports, **alors** il voit « 30/11/2026 10:15 — Isabelle LEFEVRE — collaborateurs_original_cp1252.csv — 98 importées, 2 rejetées, 0 en incohérence » **et** peut rouvrir le rapport, **mais** ne peut pas télécharger le fichier d'origine.
+**Simplification assumée** : aucune.
+
+### RG-GTA-31 — Mise « en incohérence » d'une ligne : principe et périmètre
+**Statut** : Validée par l'équipe le 17/11/2026 sur le principe et le périmètre (D-016, D-022, D-025) ; les points marqués *(proposition)* restent Proposés.
+**Source** : D-016, D-022, D-025, D-028. **Écart au §4.2** (rejet automatique de `Interim`, avertissement pour le manager 9999), à justifier dans le README et le rapport : la décision finale est laissée à un humain RH.
+**Règle** :
+1. Une ligne est **mise en incohérence** quand elle n'a **aucune** anomalie de rejet automatique et **au moins une** des anomalies suivantes, et seulement celles-ci :
+
+| Anomalie | Règle | Décision possible du RH_ADMIN |
+|---|---|---|
+| Code service hors des 9 codes | RG-GTA-15 | Choisir l'un des 9 codes, ou rejeter |
+| Type de contrat inconnu | RG-GTA-14 | Choisir l'un des 5 types, ou rejeter |
+| Profil d'accès inconnu | RG-GTA-14 | Choisir l'un des 3 profils, ou rejeter |
+| Manager inexistant | RG-GTA-22 | Choisir un collaborateur existant ou « sans manager », ou rejeter |
+| Taux hors de ]0 ; 1] | RG-GTA-18 | Accepter la conversion proposée (si valeur entre 1 et 100), saisir un taux, ou rejeter |
+| Salaire ≤ 0 | RG-GTA-18 | Saisir un salaire > 0, ou rejeter |
+
+2. **Restent rejetés automatiquement**, jamais mis en incohérence : dates invalides (D-002), e-mails en double (D-013), valeurs commençant par `=`, `+`, `-`, `@` (D-026), dépassement de 255 caractères (D-026), et les autres rejets de RG-GTA-02.
+3. Une ligne en incohérence n'est **ni importée ni rejetée** : elle n'apparaît ni dans la liste des collaborateurs, ni dans les statistiques, et n'a pas de compte. Elle figure dans l'écran **« Incohérences à traiter »**, réservé aux RH_ADMIN, avec toutes ses anomalies.
+4. *(proposition)* Une ligne reste en attente **sans limite de durée**, jusqu'à la décision d'un RH_ADMIN ou jusqu'à un réimport (RG-GTA-34).
+**Rôles concernés** : RH_ADMIN uniquement (contrôle côté serveur).
+**Cas limites** :
+- Ligne avec deux anomalies d'incohérence (code `FIN` et taux `80`) → **une seule** entrée, avec les deux anomalies ; les deux doivent être corrigées pour la valider.
+- Valeur vide dans `code_service` → rejet automatique (RG-GTA-09), pas incohérence.
+- Fichier remis → **0** ligne en incohérence.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où le `code_service` de 1097 vaut `FIN`, **quand** 1091 l'importe, **alors** le rapport affiche « 1 ligne en incohérence » **et** l'écran « Incohérences à traiter » montre la ligne 98 (1097) **et** 1097 n'apparaît pas dans la liste des collaborateurs **et** `b.simon@entreprise.fr` ne permet pas de se connecter.
+- **Étant donné** cette même situation, **quand** le MANAGER 1094 appelle directement l'adresse de l'écran ou du service « Incohérences à traiter », **alors** l'accès est refusé.
+**Simplification assumée** : aucune.
+
+### RG-GTA-32 — Décision du RH_ADMIN sur une ligne en incohérence
+**Statut** : Validée par l'équipe le 17/11/2026 sur le principe (D-016, D-028) ; les points marqués *(proposition)* restent Proposés.
+**Source** : D-016, D-025, D-028, D-026 (QR-06, QR-07).
+**Règle** :
+1. Tout **RH_ADMIN actif** peut traiter une ligne en incohérence. Deux décisions possibles :
+   - **Valider en corrigeant** : le RH_ADMIN choisit ou saisit une valeur autorisée pour **chaque** anomalie (listes déroulantes pour les codes, types et profils ; liste des collaborateurs existants ou « sans manager » pour le manager ; saisie ou conversion proposée pour le taux ; saisie pour le salaire). Il ne peut pas valider en gardant la valeur inconnue.
+   - **Rejeter** : la ligne n'est pas importée ; elle passe dans l'historique des rejets (RG-GTA-33).
+2. Après validation, la ligne corrigée repasse **tous les contrôles** contre l'état actuel de la base (unicité de l'e-mail, RG-GTA-39, etc.). Si elle échoue à un contrôle de rejet automatique, elle est rejetée et le motif est affiché.
+3. Une ligne validée est **créée** (ou **mise à jour**, RG-GTA-34) comme si elle avait été importée, avec son compte de connexion, ses avertissements et ses conversions.
+4. Chaque décision est **tracée** : auteur, date et heure, valeur d'origine → valeur retenue, ou motif de rejet.
+5. *(proposition)* Le commentaire est **facultatif** pour une validation et pour un rejet.
+6. *(proposition)* Une ligne qui concerne **la propre fiche** du RH_ADMIN est traitée par **un autre** RH_ADMIN actif (alignement sur la recommandation QR-13 de rgpd-securite et sur D-031). Voir la question R-05.
+7. *(proposition — réponse à la question 1 de rgpd-securite)* **Une valeur inconnue n'est jamais validée telle quelle**, pour aucune des six anomalies :
+   - profil d'accès, manager, taux, salaire : comme le recommande rgpd-securite (droits, ligne hiérarchique et calculs en dépendent) ;
+   - **code service** : jamais non plus, car la liste est fermée (D-005) et le code service détermine le RH_ADMIN désigné (D-029) ;
+   - **type de contrat** : jamais non plus, car il commande les soldes (D-008, D-021), les types d'absence (D-019) et le statut actif/inactif (RG-GTA-21, 26).
+   « Importer sans manager » n'est pas une valeur inconnue gardée : c'est le comportement prévu par le §4.2.
+8. *(proposition — réponse à la question 4 de rgpd-securite)* Le RH_ADMIN ne peut corriger **que les colonnes en cause** ; toutes les autres valeurs sont celles du fichier, affichées en lecture seule. L'écran d'incohérence n'est pas un écran de saisie de fiche (module D hors périmètre) ; cela limite les modifications non tracées dans le fichier source et simplifie la trace « ancienne → nouvelle valeur ».
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- Import refusé (colonne manquante) → tracé aussi, avec le motif du refus.
+- Deux RH_ADMIN traitent la même ligne en même temps → la première décision enregistrée l'emporte ; le second reçoit « Cette ligne a déjà été traitée par … le … ».
+- Validation qui laisserait zéro RH_ADMIN actif → refusée (RG-GTA-39).
+- Taux `80` : le RH_ADMIN refuse la conversion proposée et saisit `0.5` → 0,5 enregistré.
 **Critères d'acceptation** :
-- **Étant donné** que le RH_ADMIN 1091 a importé le fichier remis le 30/11/2026 à 10 h 15, **quand** il ouvre l'historique des imports, **alors** il voit une ligne « 30/11/2026 10:15 — Isabelle LEFEVRE — collaborateurs_original_cp1252.csv — 98 importées, 2 rejetées » et peut rouvrir le rapport.
+- **Étant donné** la ligne 98 (1097) en incohérence pour le code `FIN`, **quand** 1093 choisit « COMPTA » et valide, **alors** 1097 apparaît dans la liste avec le service COMPTA, peut se connecter avec `b.simon@entreprise.fr`, **et** l'historique indique « FIN → COMPTA, validé par 1093 le JJ/MM/AAAA HH:MM ».
+- **Étant donné** la même situation, **quand** 1093 clique sur « Rejeter », **alors** 1097 n'est pas importé **et** la ligne apparaît dans l'historique des rejets avec le type « Rejet manuel » et l'auteur 1093.
+- **Étant donné** une ligne en incohérence pour le salaire `0`, **quand** le RH_ADMIN tente de valider avec `-100`, **alors** la validation est refusée avec « Le salaire doit être supérieur à 0 ».
 **Simplification assumée** : aucune.
+
+### RG-GTA-33 — Historique des rejets
+**Statut** : Validée par l'équipe le 17/11/2026 sur le principe (D-016, D-026 QR-02, D-033 QR-11) ; le contenu détaillé est une *(proposition)*.
+**Source** : D-016 (« un historique des rejets est conservé »), D-026, D-033.
+**Règle** : l'application conserve un **historique des rejets et des incohérences**, consultable **par les RH_ADMIN uniquement**, non modifiable. Pour chaque ligne concernée :
+1. date et heure de l'import, nom du fichier, numéro de ligne ;
+2. `id_collaborateur` (ou « identifiant illisible ») — **sans** le nom ni le prénom (minimisation, alignement sur docs/rgpd/import-csv.md §12.3) ;
+3. colonne(s), valeur(s) fautive(s), raison(s) en français ;
+4. **type** : « Rejet automatique », « Rejet manuel (après incohérence) », « Validée après correction », « Remplacée par un réimport » (RG-GTA-34) ;
+5. pour une décision manuelle : auteur, date et heure, valeur d'origine → valeur retenue, commentaire éventuel ;
+6. **masquage** : les valeurs de `salaire_brut_mensuel` et de `date_naissance` sont affichées « valeur masquée » (D-026, QR-02). Les autres valeurs sont affichées.
+**Conservation** : aucune purge pendant le projet ; en production 1 an (D-033).
+**Rôles concernés** : RH_ADMIN (lecture seule).
+**Cas limites** :
+- Ligne rejetée pour un salaire `0` corrigé puis rejeté par le RH → l'historique indique « Salaire brut mensuel — valeur masquée — rejet manuel ».
+- Pré-chargement → ses rejets figurent aussi dans l'historique (auteur « Pré-chargement (système) »).
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1091 ouvre l'historique des rejets, **alors** il voit 2 entrées « Rejet automatique » : ligne 39 (1038) et ligne 101 (1100), colonne `email`, raison « adresse déjà utilisée », sans nom ni prénom.
+- **Étant donné** une ligne rejetée pour la date de naissance `31/02/2020` (1002), **quand** le RH_ADMIN consulte l'historique, **alors** la valeur est affichée « valeur masquée », alors qu'elle était lisible sur l'écran de fin d'import.
+- **Étant donné** un MANAGER (1094), **quand** il appelle directement l'adresse de l'historique, **alors** l'accès est refusé.
+**Simplification assumée** : aucune.
+
+### RG-GTA-34 — Ligne en incohérence et réimport
+**Statut** : Proposée *(non arbitrée ; demandée par l'orchestrateur le 17/11/2026)*
+**Source** : D-015, D-016 ; proposition rh-metier.
+**Règle** *(proposition)* :
+1. **Une seule entrée en attente par identifiant.** Quand un nouvel import contient une ligne pour un identifiant déjà en attente, l'entrée en attente est **clôturée** avec le type « Remplacée par le réimport du JJ/MM/AAAA » (historique), puis la nouvelle ligne est traitée normalement : importée, rejetée ou de nouveau mise en incohérence.
+2. Identifiant en attente **absent** du nouveau fichier → l'entrée reste en attente, inchangée (cohérent avec RG-GTA-28 : l'absence d'un fichier ne supprime rien).
+3. **Collaborateur déjà en base** dont la nouvelle ligne est en incohérence (ex. code service passé de VENTES à `FIN`) → **toute la ligne** est mise en attente : la fiche en base **reste entièrement inchangée**, y compris pour les colonnes correctes de la nouvelle ligne (pas de mise à jour partielle ; réponse à la question 2 de rgpd-securite). Le compte reste actif. Si le RH valide, toute la mise à jour est appliquée d'un coup (soldes jamais écrasés, RG-GTA-28) ; s'il rejette, la fiche garde toutes ses anciennes valeurs. Raison : une fiche à moitié mise à jour serait difficile à expliquer et à tester.
+4. Le point 1 répond à la question 3 de rgpd-securite : **oui, la ligne la plus récente remplace celle en attente**.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Réimport d'un fichier corrigé (1097 avec `ACHAT`) alors que 1097 était en attente pour `FIN` → 1097 créé, entrée en attente clôturée « Remplacée ».
+- Réimport du même fichier fautif → l'ancienne entrée est clôturée, une nouvelle identique est créée (l'écran ne montre jamais deux entrées pour 1097).
+**Critères d'acceptation** :
+- **Étant donné** 1097 en incohérence (`FIN`) après un premier import, **quand** le RH_ADMIN importe le fichier conforme (1097 en `ACHAT`), **alors** 1097 est créé en ACHAT **et** l'écran « Incohérences à traiter » est vide **et** l'historique contient « Remplacée par le réimport ».
+- **Étant donné** la base chargée avec le fichier conforme, **quand** le RH_ADMIN importe une copie où le `code_service` de 1042 vaut `FIN`, **alors** la fiche de 1042 affiche toujours VENTES **et** une entrée en attente existe pour 1042.
+**Simplification assumée** : aucune.
+
+### RG-GTA-35 — Subordonné d'un manager en incohérence
+**Statut** : Proposée *(non arbitrée ; demandée par l'orchestrateur le 17/11/2026 ; voir la question R-03)*
+**Source** : D-016, D-025, D-029 ; CDC §4.2 (import « sans manager ») ; proposition rh-metier.
+**Règle** *(proposition)* :
+1. Un subordonné dont le manager est une ligne **en incohérence** (pas en base) n'est **pas** mis en incohérence pour cette raison : son manager existe dans le fichier. Il est **importé** normalement, avec son `id_manager` d'origine, et un avertissement « Manager 10xx en attente de décision RH (incohérence) ».
+2. Pendant l'attente, ses absences et entretiens sont traités comme ceux d'un collaborateur **sans manager** : par le RH_ADMIN désigné pour son code service (D-029). Sa fiche affiche « Manager : en attente de validation RH ».
+3. Si le manager est **validé** → le lien devient effectif automatiquement, sans action sur le subordonné.
+4. Si le manager est **rejeté** → le subordonné **reste importé**, sans manager effectif (comportement du §4.2 pour un manager inexistant) ; l'écran de décision avertit avant le rejet : « Ce rejet laisse N collaborateurs sans manager : 10xx, … » ; l'information est tracée. Au réimport suivant, si l'`id_manager` désigne toujours un collaborateur inexistant, la ligne du subordonné suivra RG-GTA-22 et RG-GTA-34.
+**Rôles concernés** : RH_ADMIN ; le subordonné (affichage).
+**Cas limites** :
+- Manager déjà en base dont la **mise à jour** est en incohérence (RG-GTA-34) → le manager existe : aucun effet sur le subordonné.
+- Le manager en incohérence est lui-même subordonné d'un autre manager en incohérence → chaque ligne est traitée séparément.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où le `taux_temps_travail` de 1024 vaut `80`, **quand** 1091 l'importe, **alors** la ligne 25 (1024) est en incohérence **et** ses 6 subordonnés directs (1018, 1020, 1022, 1023, 1025, 1027) sont importés avec l'avertissement « Manager 1024 en attente de décision RH » **et** le rapport indique 97 importées, 2 rejetées, 1 en incohérence, 67 avertissements.
+- **Étant donné** cette situation, **quand** 1091 accepte la conversion 80 → 0,8, **alors** 1024 est créé **et** la fiche de 1025 affiche « Manager : Nicolas LACROIX ».
+- **Étant donné** la même situation, **quand** 1091 rejette la ligne de 1024, **alors** un message prévient « Ce rejet laisse 6 collaborateurs sans manager » **et**, après confirmation, 1025 reste dans la liste, sans manager effectif.
+**Simplification assumée** : aucune.
+
+### RG-GTA-36 — Valeur commençant par `=`, `+`, `-` ou `@`
+**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-05) ; le périmètre des colonnes est une *(proposition)*, voir la question R-02.
+**Source** : D-026 (QR-05). Objectif : empêcher l'injection de formules de tableur lors d'une réouverture dans Excel.
+**Règle** :
+1. Dans les **colonnes texte** (`nom, prenom, email, type_contrat, code_service, intitule_poste, niveau_classification, profil_acces, niveau_formation, competences_cles`), une valeur qui commence par `=`, `+`, `-` ou `@` (après retrait des espaces de début) entraîne le **rejet automatique** de la ligne : « Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ ».
+2. *(proposition)* Les **colonnes numériques et de date** ne sont pas concernées : elles sont contrôlées par leur format (RG-GTA-10, 17), et un nombre négatif comme `-2.0` reste un solde négatif (avertissement, D-017).
+3. Les mêmes caractères sont **neutralisés à l'export** (règle tenue par rgpd-securite).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- `=HYPERLINK("http://exemple.test")` dans `nom` → rejet.
+- `@SIRH` dans `competences_cles` → rejet (même si c'est une compétence).
+- Un `-` **à l'intérieur** d'une valeur (« Full-Stack », « Node.js|Docker ») → accepté.
+- Fichier remis : aucune valeur concernée.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où le `nom` de 1004 vaut `=1+1`, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est **rejetée automatiquement** (elle n'apparaît pas dans « Incohérences à traiter »).
+- **Étant donné** une copie du fichier conforme où le `solde_cp` de 1004 vaut `-2.0`, **quand** le RH_ADMIN l'importe, **alors** la ligne **n'est pas rejetée** par cette règle (avertissement « Solde CP négatif », RG-GTA-18).
+**Simplification assumée** : aucune.
+
+### RG-GTA-37 — Longueur maximale d'une valeur
+**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-12)
+**Source** : D-026 (QR-12).
+**Règle** : toute valeur de plus de **255 caractères** (après retrait des espaces de début et de fin ; caractères comptés, accents compris, et non octets) entraîne le **rejet automatique** de la ligne : « Valeur trop longue (312 caractères, maximum 255) ».
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Exactement 255 caractères → accepté ; 256 → rejet.
+- `competences_cles` est comptée en entier, séparateurs `|` compris.
+- Fichier remis : valeur la plus longue < 100 caractères → aucun rejet.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où l'`intitule_poste` de 1004 contient 256 caractères, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est rejetée avec « Valeur trop longue (256 caractères, maximum 255) » ; **et** avec 255 caractères, 1004 est importé.
+**Simplification assumée** : aucune.
+
+### RG-GTA-38 — Taille maximale du fichier
+**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-12)
+**Source** : D-026 (QR-12).
+**Règle** : le fichier est **refusé en entier**, avant toute lecture des lignes, s'il dépasse **1 Mo** (« Fichier trop volumineux : 1,2 Mo, maximum 1 Mo ») ou s'il contient plus de **5 000 lignes de données**, en-tête non compris (« Fichier trop long : 5 001 lignes, maximum 5 000 »). La taille est contrôlée en premier.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Exactement 5 000 lignes de données et moins de 1 Mo → accepté.
+- Fichier remis : 100 lignes, environ 20 Ko → accepté.
+**Critères d'acceptation** :
+- **Étant donné** un fichier CSV de 1,2 Mo, **quand** le RH_ADMIN l'importe, **alors** il est refusé avec « Fichier trop volumineux » **et** la base est inchangée.
+- **Étant donné** un fichier de moins de 1 Mo contenant 5 001 lignes de données courtes, **quand** le RH_ADMIN l'importe, **alors** il est refusé avec « Fichier trop long ».
+**Simplification assumée** : aucune.
+
+### RG-GTA-39 — Import qui laisserait zéro RH_ADMIN actif
+**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-07)
+**Source** : D-026 (QR-07).
+**Règle** : après le traitement de toutes les lignes et **avant** tout enregistrement, l'application compte les RH_ADMIN **actifs** (RG-GTA-26, à la date de l'import) qui existeraient en base. S'il n'y en a **aucun**, l'import est **refusé en entier** : « Import refusé : après cet import, plus aucun RH_ADMIN actif ne pourrait se connecter ». La base est inchangée. Les lignes en incohérence ne comptent pas.
+La même vérification s'applique à la **validation manuelle** d'une ligne en incohérence (RG-GTA-32).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Pré-chargement d'un fichier sans RH_ADMIN actif → refusé.
+- Un RH_ADMIN dont le contrat échoit plus tard (recalcul quotidien, D-014) peut laisser zéro RH_ADMIN actif **sans import** : hors du champ de cette règle (point transmis à rgpd-securite).
+**Critères d'acceptation** :
+- **Étant donné** la base chargée avec le fichier conforme, **quand** le RH_ADMIN 1091 importe une copie où le `profil_acces` de 1014, 1015, 1091, 1093 et 1095 vaut `MANAGER`, **alors** l'import est refusé avec ce message **et** les 5 RH_ADMIN actifs le restent (1012, RH_ADMIN inactif, ne compte pas).
+**Simplification assumée** : aucune.
+
+### RG-GTA-40 — Import qui modifie la fiche de son auteur
+**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-06)
+**Source** : D-026 (QR-06).
+**Règle** : un import qui **modifie** la fiche du RH_ADMIN qui le lance est **permis**, **signalé** par un avertissement en tête du rapport (« Cet import modifie votre propre fiche (1091) : champs modifiés … ») et **tracé** dans l'historique des imports. Les valeurs de salaire et de date de naissance ne sont pas citées dans la trace (masquage, QR-02).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Fiche de l'auteur présente mais **sans changement** → aucun signalement.
+- L'auteur se retire lui-même le profil RH_ADMIN → permis (sous réserve de RG-GTA-39) ; il perd ses droits à la reconnexion suivante.
+**Critères d'acceptation** :
+- **Étant donné** la base chargée avec le fichier conforme, **quand** 1091 importe une copie où son `salaire_brut_mensuel` vaut `6000.00`, **alors** l'import aboutit **et** le rapport affiche « Cet import modifie votre propre fiche (1091) : salaire brut mensuel » **et** l'historique des imports garde cette mention, sans la valeur.
+**Simplification assumée** : aucune.
+
+### RG-GTA-41 — Correction des intitulés de poste (liste fermée)
+**Statut** : Validée par l'équipe le 17/11/2026 (D-034)
+**Source** : D-034 (Q-05, option B). **Écart à D-003** (« contenu inchangé ») : le fichier conforme reste inchangé ; la correction a lieu à l'import. À justifier dans le README.
+**Règle** :
+1. Après la conversion d'encodage et le retrait des espaces, `intitule_poste` est comparé **exactement** (majuscules comprises) aux 14 valeurs ci-dessous. Une valeur trouvée est **remplacée** par la valeur corrigée.
+
+| # | Intitulé dans le fichier | Intitulé corrigé |
+|---|---|---|
+| 1 | Directeurtrice commercial | Directeur ou directrice commercial(e) |
+| 2 | Directeurtrice commerciale | Directeur ou directrice commercial(e) |
+| 3 | Directeurtrice général | Directeur ou directrice général(e) |
+| 4 | Directeurtrice achats | Directeur ou directrice achats |
+| 5 | Directeurtrice juridique | Directeur ou directrice juridique |
+| 6 | Directeurtrice marketing | Directeur ou directrice marketing |
+| 7 | Contrôleuruse de gestion | Contrôleur ou contrôleuse de gestion |
+| 8 | Contrôleureuse de gestion | Contrôleur ou contrôleuse de gestion |
+| 9 | Développeuruse Full-Stack | Développeur ou développeuse Full-Stack |
+| 10 | Développeureuse Full-Stack | Développeur ou développeuse Full-Stack |
+| 11 | Préparateurtrice de commandes | Préparateur ou préparatrice de commandes |
+| 12 | Administrateurtrice systèmes | Administrateur ou administratrice systèmes |
+| 13 | Coordinateurtrice transport | Coordinateur ou coordinatrice transport |
+| 14 | Acheteuruse | Acheteur ou acheteuse |
+
+2. Un intitulé **hors de cette liste n'est jamais modifié** (« Cheffe d'entrepôt », « Ingénieure commerciale », « Responsable commercial » restent tels quels).
+3. Chaque correction est signalée comme une **conversion** : une ligne de synthèse « N intitulés de poste corrigés (liste fermée D-034) » et le détail par correspondance (nombre de lignes par intitulé). La correction ne compte que pour les lignes **importées** (une ligne rejetée n'est enregistrée nulle part).
+**Rôles concernés** : RH_ADMIN.
+**Cas présents dans le fichier remis** : **23 lignes** concernées, 14 intitulés d'origine, **11** intitulés corrigés distincts — 1013, 1030 (n° 12) ; 1020 (n° 9) ; 1027 (n° 10) ; 1031, 1033, 1036 (n° 7) ; 1034, 1038 (n° 8) ; 1043 (n° 2) ; 1046, 1057, 1060 (n° 1) ; 1063, 1067, 1074 (n° 11) ; 1064, 1069 (n° 13) ; 1076 (n° 6) ; 1089 (n° 5) ; 1094 (n° 3) ; 1097 (n° 14) ; 1098 (n° 4). 1038 étant rejetée, le rapport compte **22 intitulés corrigés**.
+**Cas limites** :
+- `directeurtrice commercial` (minuscule) ou `Directeurtrice  commercial` (double espace intérieur) → non reconnu, non modifié.
+- Réimport : la comparaison se fait après correction → la ligne reste « sans changement » (RG-GTA-28).
+**Critères d'acceptation** :
+- **Étant donné** le fichier remis, **quand** il est importé, **alors** la fiche de 1094 affiche « Directeur ou directrice général(e) », celle de 1020 « Développeur ou développeuse Full-Stack », **et** le rapport indique « 22 intitulés de poste corrigés ».
+- **Étant donné** le même import, **quand** le RH_ADMIN ouvre la fiche de 1061, **alors** elle affiche « Cheffe d'entrepôt » (non modifié).
+- **Étant donné** le même import, **quand** le RH_ADMIN filtre la liste sur l'intitulé « Directeur ou directrice commercial(e) », **alors** il obtient 4 personnes : 1043, 1046, 1057, 1060.
+**Simplification assumée** : liste fermée non paramétrable ; aucune correction des incohérences de genre (« Cheffe d'entrepôt » pour Philippe, 1072, D-018).
+
+### RG-GTA-42 — Catégorie Employé / TAM / Cadre
+**Statut** : Validée par l'équipe le 17/11/2026 sur le principe (D-020 ; avertissement pour une valeur non reconnue : validation globale, D-025) ; la **table de correspondance** ci-dessous est une *(proposition)* à confirmer.
+**Source** : D-020 ; C. trav., art. L1221-19 (durée maximale de la période d'essai du CDI : 2 mois pour les ouvriers et employés, 3 mois pour les agents de maîtrise et techniciens, 4 mois pour les cadres).
+**Règle** :
+1. À l'import, la catégorie est calculée à partir de `niveau_classification`, selon la table suivante (comparaison sans tenir compte des majuscules, des accents ni des espaces autour) :
+
+| `niveau_classification` | Catégorie | Lignes dans le fichier | Importées |
+|---|---|---|---|
+| Employé N1 | Employé | 11 | 10 (1100 rejetée) |
+| Employé N2 | Employé | 10 | 10 |
+| Employé N3 | Employé | 8 | 7 (1038 rejetée) |
+| TAM N1 | TAM | 13 | 13 |
+| TAM N2 | TAM | 9 | 9 |
+| TAM N3 | TAM | 10 | 10 |
+| Cadre | Cadre | 14 | 14 |
+| Cadre confirmé | Cadre | 12 | 12 |
+| Cadre dirigeant | Cadre | 13 | 13 |
+| **Total** | Employé 29 / TAM 32 / Cadre 39 | **100** | **98** : Employé 27, TAM 32, Cadre 39 |
+
+2. Toute autre valeur → importée avec la catégorie **« Non déterminée »** et un **avertissement** « Classification « … » non reconnue : catégorie non déterminée (période d'essai non calculable) ». `niveau_classification` est conservé tel quel.
+3. La catégorie est recalculée à chaque réimport. Elle sert à la fin de période d'essai de l'onboarding (module B).
+**Rôles concernés** : RH_ADMIN ; module B.
+**Cas limites** :
+- Fichier remis : les 9 valeurs présentes sont toutes classables → aucun avertissement.
+- `Employe N3` (sans accent) → Employé ; `Cadre supérieur`, `Agent de maîtrise`, `Ouvrier N2` → « Non déterminée ».
+- « Cadre dirigeant » → Cadre (période d'essai de 4 mois au plus). Le statut légal de cadre dirigeant (art. L3111-2) n'est pas géré.
+- La catégorie est aussi calculée pour les freelances, stagiaires et alternants, mais la période d'essai de l'art. L1221-19 ne les concerne pas (règle du module B).
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** 1001 (Employé N3) est « Employé », 1002 (TAM N3) est « TAM », 1094 (Cadre dirigeant) est « Cadre », **et** l'on compte 27 Employé, 32 TAM, 39 Cadre.
+- **Étant donné** une copie du fichier conforme où le `niveau_classification` de 1004 vaut `Agent de maîtrise`, **quand** le RH_ADMIN l'importe, **alors** 1004 est importé avec la catégorie « Non déterminée » **et** un avertissement.
+**Simplification assumée** : correspondance fixe de 9 libellés, sans grille conventionnelle ; renouvellement de la période d'essai et règles propres aux contrats d'apprentissage hors périmètre.
+
+### RG-GTA-43 — Soldes CP et RTT des stagiaires
+**Statut** : Validée par l'équipe le 17/11/2026 (D-021)
+**Source** : D-021 ; C. éduc., art. L124-13 (congés prévus par la convention de stage) ; C. trav., art. L3141-3 inapplicable (le stagiaire n'est pas salarié).
+**Règle** :
+1. Pour un `Stage`, `solde_cp` et `solde_rtt` sont contrôlés (obligatoires et numériques) mais **ne sont pas chargés** ; l'application affiche « Non applicable (stagiaire) ».
+2. Si au moins un des deux soldes est différent de 0 → **avertissement** : « Stagiaire : soldes du fichier ignorés (CP 5.4 j ; RTT 0.0 j) ».
+3. Les congés prévus par la convention de stage se posent avec le type **« Autre »** (règle des absences).
+**Rôles concernés** : RH_ADMIN ; MANAGER.
+**Cas présents dans le fichier remis** : **7** stagiaires, tous **inactifs** (stages échus) et tous avec un solde CP non nul — 1011 (5.4 ; 0.0), 1012 (0.6 ; 0.0), 1026 (0.9 ; 0.0), 1035 (6.5 ; 0.0), 1061 (10.0 ; 0.0), 1066 (7.1 ; 0.0), 1081 (3.1 ; 0.0). L'avertissement s'applique quel que soit le statut.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme, **quand** il est importé, **alors** le rapport contient **7** avertissements « Stagiaire : soldes du fichier ignorés », dont celui de la ligne 62 (1061) qui cite « CP 10.0 j ; RTT 0.0 j ».
+- **Étant donné** cet import, **quand** le RH_ADMIN ouvre la fiche de 1081, **alors** les soldes affichent « Non applicable (stagiaire) ».
+**Simplification assumée** : pas de suivi d'un solde de congés de stage (simplification de C. éduc., art. L124-13).
 
 ---
 
-## 2. Cas limites réellement présents dans le fichier remis
+## 2. Cas réellement présents dans le fichier remis
 
-Comptage fait ligne par ligne sur `collaborateurs.csv` (même contenu que l'original). Date de référence : 17/11/2026 (identique au 30/11/2026 pour ces cas).
+Comptage fait ligne par ligne sur `collaborateurs.csv` et vérifié sur `collaborateurs_original_cp1252.csv` (même contenu : Windows-1252, `;`, JJ/MM/AAAA). Date de référence : 30/11/2026.
 
 | # | Cas | Nombre | Matricules | Règle |
 |---|---|---|---|---|
-| 1 | **Format non conforme** du fichier remis : Windows-1252, `;`, dates JJ/MM/AAAA | 1 fichier, 226 dates | — | RG-GTA-05, 06, 10 |
-| 2 | **E-mails en double** | 2 paires | 1025/**1038** (`m.muller@`), 1082/**1100** (`e.garcia@`) | RG-GTA-13 |
-| 3 | **Contrats échus** (CDD et stages) | **26** | CDD : 1006, 1007, 1008, 1017, 1019, 1027, 1038, 1040, 1041, 1050, 1053, 1054, 1059, 1063, 1078, 1082, 1086, 1087, 1089 ; stages : 1011, 1012, 1026, 1035, 1061, 1066, 1081 | RG-GTA-26 |
-| 4 | **Managers inactifs** | 5 | 1006, 1007, 1035, 1061, 1089 | RG-GTA-24, Q-03 |
-| 5 | **Subordonnés de managers inactifs** | 16 (dont 12 actifs) | 1001, 1003, 1005, 1031, 1034, 1036, 1038, 1066, 1069, 1071, 1072, 1074, 1086, 1087, 1088, 1090 | RG-GTA-24, Q-03 |
-| 6 | **Sans manager** | 7 | 1012, 1014, 1015, 1091, 1093, 1094, 1095 | RG-GTA-23, Q-01 |
-| 7 | **Freelances** (soldes non nuls) | 7 | 1015, 1030, 1034, 1049, 1051, 1062, 1096 | RG-GTA-27 |
-| 8 | **Intitulés de poste mal formés** (écriture inclusive cassée) | 23 lignes, 14 libellés | « Administrateurtrice systèmes » 1013, 1030 ; « Développeuruse Full-Stack » 1020 ; « Développeureuse Full-Stack » 1027 ; « Contrôleuruse de gestion » 1031, 1033, 1036 ; « Contrôleureuse de gestion » 1034, 1038 ; « Directeurtrice commerciale » 1043 ; « Directeurtrice commercial » 1046, 1057, 1060 ; « Préparateurtrice de commandes » 1063, 1067, 1074 ; « Coordinateurtrice transport » 1064, 1069 ; « Directeurtrice marketing » 1076 ; « Directeurtrice juridique » 1089 ; « Directeurtrice général » 1094 ; « Acheteuruse » 1097 ; « Directeurtrice achats » 1098 | Q-05 (non tranchée) |
-| 9 | **Salaires à une seule décimale** | 4 | 1053, 1060, 1067, 1100 | RG-GTA-16 |
-| 10 | **Stagiaires** : tous échus, aucun stagiaire actif | 7 | 1011, 1012, 1026, 1035, 1061, 1066, 1081 | Q-02 |
-| 11 | **Stagiaires ou alternants avec un rôle d'encadrement** | 5 | 1012 (stage, DRH, RH_ADMIN), 1035 et 1061 (stage, MANAGER), 1021 et 1065 (alternance, MANAGER) | Observation |
-| 12 | **Freelances avec un rôle d'encadrement** | 2 | 1015 (DSI, RH_ADMIN), 1096 (MANAGER de 1099, en CDI) | Observation |
-| 13 | **Postes de direction en double** | 3 PDG, 2 DSI | PDG : 1091, 1093, 1095 ; DSI : 1014, 1015 | Observation |
-| 14 | **Durées de contrat au-delà des maximums légaux** (données fictives) | 2 CDD, 2 stages | CDD de plus de 18 mois : 1007 (01/11/2023 → 28/05/2025), 1087 (01/03/2023 → 28/09/2024) ; stages de plus de 6 mois : 1012 (02/12/2024 → 28/06/2025), 1026 (10/02/2025 → 28/08/2025) | Observation, pas de contrôle |
-| 15 | **Intitulés féminins pour des prénoms masculins** (ex. « Cheffe d'entrepôt » pour Philippe, 1072) | quelques-uns | 1072 notamment | Observation, pas de contrôle |
+| 1 | Format non conforme du fichier remis | 1 fichier, 226 dates | — | RG-GTA-05, 06, 10 |
+| 2 | E-mails en double | 2 paires | 1025/**1038**, 1082/**1100** | RG-GTA-13 (D-013) |
+| 3 | Contrats échus | **26** (25 importés) | voir RG-GTA-26 | RG-GTA-26 (D-004, D-014) |
+| 4 | Managers inactifs | 5 | 1006, 1007, 1035, 1061, 1089 | RG-GTA-24 (D-024) |
+| 5 | Subordonnés de managers inactifs | 16 (15 importés, 12 actifs) | voir RG-GTA-24 | RG-GTA-24 |
+| 6 | Sans manager | 7 | 1012, 1014, 1015, 1091, 1093, 1094, 1095 | RG-GTA-23 (D-012, D-029) |
+| 7 | Freelances (soldes non nuls) | 7 | 1015, 1030, 1034, 1049, 1051, 1062, 1096 | RG-GTA-27 (D-008) |
+| 8 | Stagiaires (soldes non nuls, tous échus) | 7 | 1011, 1012, 1026, 1035, 1061, 1066, 1081 | RG-GTA-43 (D-021) |
+| 9 | Intitulés de poste mal formés | 23 lignes (22 importées), 14 libellés | voir RG-GTA-41 | RG-GTA-41 (D-034) |
+| 10 | Salaires à une seule décimale | **8** (7 importés) | 1053, 1060, 1067, 1071, 1081, 1091, 1093, 1100 | RG-GTA-16 |
+| 11 | Catégories | 29 Employé, 32 TAM, 39 Cadre | voir RG-GTA-42 | RG-GTA-42 (D-020) |
+| 12 | Stagiaires ou alternants avec un rôle d'encadrement | 5 | 1012, 1035, 1061 (stage) ; 1021, 1065 (alternance) | Non contrôlé (D-018) |
+| 13 | Freelances avec un rôle d'encadrement | 2 | 1015 (RH_ADMIN), 1096 (MANAGER) | Non contrôlé (D-018) ; 1015 signalé comme risque (D-033) |
+| 14 | Postes de direction en double | 3 PDG, 2 DSI | 1091, 1093, 1095 ; 1014, 1015 | Non contrôlé (D-018) |
+| 15 | Durées de contrat au-delà des maximums légaux | 2 CDD, 2 stages | 1007, 1087 ; 1012, 1026 | Non contrôlé (D-018) |
+| 16 | Intitulés féminins pour des prénoms masculins | quelques-uns | 1072 notamment | Non contrôlé (D-018) |
 
-**Ce qui n'est PAS présent dans le fichier** (les contrôles existent quand même et seront testés sur des copies modifiées) : identifiant en double, e-mail mal formé, valeur obligatoire vide, date invalide, type de contrat, profil ou code service hors liste, manager inexistant, boucle hiérarchique, CDD sans date de fin, valeur numérique invalide ou hors plage.
+**Absent du fichier** (contrôles testés sur des copies modifiées) : identifiant en double, e-mail mal formé, valeur vide, date invalide, valeur inconnue (type, profil, code service), manager inexistant, boucle, CDD sans date de fin, nombre illisible ou hors plage, solde négatif, valeur commençant par `= + - @`, valeur de plus de 255 caractères.
 
-**Observations 11 à 15** : ce sont des incohérences du fichier fictif, pas des erreurs de format. Je propose de **ne pas** les contrôler à l'import (aucune règle du CDC ne le demande) et de les citer dans les « limites connues » du README. Point de vigilance pour la soutenance : un freelance qui encadre des salariés (1096) ou exerce un rôle RH_ADMIN (1015) crée un risque de requalification en contrat de travail (C. trav., art. L8221-6 : présomption de non-salariat écartée en cas de lien de subordination juridique permanent).
-
-### Rapport attendu sur le fichier remis (si toutes les règles sont validées telles quelles)
-
-Import dans une base vide, le 30/11/2026 :
-
-| Élément | Valeur attendue |
-|---|---|
-| Conversions | Encodage Windows-1252 → UTF-8 ; séparateur `;` → `,` ; 226 dates JJ/MM/AAAA converties |
-| Lignes lues | 100 |
-| Lignes importées | **98** (dont 73 actives et 25 inactives) |
-| Lignes rejetées | **2** : ligne 39 (1038) et ligne 101 (1100), e-mail en double |
-| Avertissements | **54**, sur **48** lignes distinctes : 25 « contrat échu, importé comme inactif » + 15 « manager inactif » + 7 « aucun manager » + 7 « freelance : soldes ignorés » |
-
-Ces valeurs servent de **critère d'acceptation global** pour testeur-qa. Elles changent si l'équipe modifie RG-GTA-13 (nouvelle question 1), RG-GTA-23 ou RG-GTA-24.
+**Cas 12 à 16** : incohérences du fichier fictif, **non contrôlées** à l'import et mentionnées dans les limites du README (D-018). Point de soutenance : un freelance qui encadre (1096) ou exerce un rôle RH_ADMIN (1015) crée un risque de requalification en contrat de travail (C. trav., art. L8221-6).
 
 ---
 
-## 3. Récapitulatif des critères d'acceptation par règle
+## 3. Compteurs attendus (critère d'acceptation global pour testeur-qa)
+
+### 3.1 Premier import dans une base vide, le 30/11/2026
+
+| Élément | `collaborateurs_original_cp1252.csv` (remis) | `collaborateurs.csv` (conforme) |
+|---|---|---|
+| Conversion d'encodage | Windows-1252 → UTF-8 | aucune |
+| Conversion de séparateur | `;` → `,` | aucune |
+| Dates converties | **226** (100 + 100 + 26) | 0 |
+| Intitulés de poste corrigés | **22** (23 lignes dans le fichier, moins 1038 rejetée) | **22** |
+| Lignes lues | **100** | **100** |
+| Lignes importées | **98** : **73 actives**, **25 inactives** | **98** : 73 actives, 25 inactives |
+| Lignes rejetées | **2** : ligne 39 (1038) et ligne 101 (1100), e-mail en double | 2 (idem) |
+| Lignes en incohérence | **0** | 0 |
+| Avertissements | **61**, sur **48** lignes distinctes | 61 sur 48 lignes |
+| RH_ADMIN actifs après import | 5 (1014, 1015, 1091, 1093, 1095) | 5 |
+
+**Détail des 61 avertissements** :
+
+| Avertissement | Nombre | Lignes (matricules) |
+|---|---|---|
+| Contrat échu, importé comme inactif (RG-GTA-26) | 25 | 1006, 1007, 1008, 1011, 1012, 1017, 1019, 1026, 1027, 1035, 1040, 1041, 1050, 1053, 1054, 1059, 1061, 1063, 1066, 1078, 1081, 1082, 1086, 1087, 1089 |
+| Manager inactif (RG-GTA-24) | 15 | 1001, 1003, 1005, 1031, 1034, 1036, 1066, 1069, 1071, 1072, 1074, 1086, 1087, 1088, 1090 |
+| Aucun manager (RG-GTA-23) | 7 | 1012, 1014, 1015, 1091, 1093, 1094, 1095 |
+| Freelance : soldes ignorés (RG-GTA-27) | 7 | 1015, 1030, 1034, 1049, 1051, 1062, 1096 |
+| Stagiaire : soldes ignorés (RG-GTA-43) | 7 | 1011, 1012, 1026, 1035, 1061, 1066, 1081 |
+| **Total** | **61** | **48 lignes distinctes** (50 lignes importées n'ont aucun avertissement) |
+
+Calcul des 48 lignes : 25 inactifs + 12 subordonnés actifs de managers inactifs + 6 sans manager actifs (1012 déjà compté) + 5 freelances non encore comptés (1015 et 1034 déjà comptés) ; les 7 stagiaires sont tous déjà comptés parmi les inactifs.
+
+**Aucun avertissement** pour : solde négatif, âge, cohérence contractuelle, manager sans profil MANAGER, classification non reconnue, colonne absente ou inconnue.
+
+### 3.2 Réimport du fichier remis par 1091, après pré-chargement du fichier conforme
+
+0 création, 0 mise à jour, **98 sans changement**, 2 rejetées, 0 en incohérence, **61 avertissements** (répétés à l'identique, Q-UX-09), conversions : encodage, séparateur, 226 dates, 22 intitulés. Aucun signalement « modifie votre propre fiche » (rien ne change). 0 collaborateur en base absent du fichier.
+
+---
+
+## 4. Récapitulatif des critères d'acceptation par règle
 
 | Règle | Critère principal (résumé) | Fichier de test |
 |---|---|---|
-| RG-GTA-01 | Un COLLABORATEUR (1004) qui appelle le service d'import directement est refusé | Fichier conforme |
-| RG-GTA-02 | `nom` vide en ligne 38 → seule cette ligne est rejetée | Copie modifiée |
-| RG-GTA-03 | Fichier remis → 100 lues, 98 importées, 2 rejetées, 3 conversions signalées | Fichier remis |
-| RG-GTA-04 | En-tête seul → « Le fichier ne contient aucun collaborateur » | Copie modifiée |
-| RG-GTA-05 | Fichier remis → « Employé N3 » et « Cybersécurité » bien affichés | Fichier remis |
-| RG-GTA-06 | Fichier remis → 5 compétences de 1001 bien séparées | Fichier remis |
-| RG-GTA-07 | Colonne `email` supprimée → import refusé | Copie modifiée |
-| RG-GTA-08 | Virgule supprimée ligne 50 → ligne 50 rejetée (18 champs) | Copie modifiée |
-| RG-GTA-09 | `nom` vide ligne 37 → rejet ; `id_manager` vide de 1094 → accepté | Copie modifiée + conforme |
-| RG-GTA-10 | Fichier remis → 226 dates converties ; 1001 né le 24/11/1981 | Fichier remis |
-| RG-GTA-11 | `2015-13-01` et `31/02/2020` → rejet avec la valeur | Copies modifiées |
+| RG-GTA-01 | Confirmation avant import ; 1004 refusé en appel direct ; 98 collaborateurs pré-chargés | Conforme |
+| RG-GTA-02 | `nom` vide ligne 38 → seule cette ligne rejetée ; rejet prioritaire sur l'incohérence | Copies modifiées |
+| RG-GTA-03 | Fichier remis → 100 / 98 (73 + 25) / 2 / 0 / 61 avertissements ; 4 conversions | Remis |
+| RG-GTA-04 | En-tête seul → « aucun collaborateur » ; 3 lignes vides ignorées | Copies modifiées |
+| RG-GTA-05 | « Employé N3 » et « Cybersécurité » bien affichés | Remis |
+| RG-GTA-06 | 5 compétences de 1001 bien séparées | Remis |
+| RG-GTA-07 | Colonne `email` supprimée → fichier refusé | Copie modifiée |
+| RG-GTA-08 | Virgule supprimée ligne 50 → rejet (18 champs) | Copie modifiée |
+| RG-GTA-09 | `nom` vide ligne 37 → rejet ; 7 `id_manager` vides acceptés | Copie + conforme |
+| RG-GTA-10 | 226 dates converties ; 1001 né le 24/11/1981 | Remis |
+| RG-GTA-11 | `2015-13-01`, `31/02/2020` → rejet automatique | Copies modifiées |
 | RG-GTA-12 | Second `1042` → rejeté | Copie modifiée |
-| RG-GTA-13 | Lignes 39 et 101 rejetées (e-mails en double) | Fichier conforme |
-| RG-GTA-14 | `Interim` → rejet avec les valeurs autorisées | Copie modifiée |
-| RG-GTA-15 | `FIN` → rejet avec les 9 codes | Copie modifiée |
-| RG-GTA-16 | Salaire de 1053 affiché 1 347,70 € | Fichier conforme |
-| RG-GTA-17 | `solde_cp = treize` → rejet | Copie modifiée |
-| RG-GTA-18 | Taux `80` → rejet ; solde `-2.0` → avertissement | Copies modifiées |
+| RG-GTA-13 | Lignes 39 et 101 rejetées | Conforme |
+| RG-GTA-14 | `Interim` → incohérence ; validé en CDI | Copie modifiée |
+| RG-GTA-15 | `FIN` → incohérence (97 / 2 / 1) | Copie modifiée |
+| RG-GTA-16 | 1053 à 1 347,70 € ; 1091 à 5 850,40 € | Conforme |
+| RG-GTA-17 | `treize` → rejet | Copie modifiée |
+| RG-GTA-18 | Taux `80` → incohérence + proposition 0,8 ; salaire `0` → incohérence ; solde `-2.0` → avertissement visible des 3 rôles | Copies modifiées |
 | RG-GTA-19 | Fin avant embauche (1054) → rejet | Copie modifiée |
-| RG-GTA-20 | 1077 née en 2005 → avertissement âge | Copie modifiée |
+| RG-GTA-20 | 1077 née en 2005 → avertissement | Copie modifiée |
 | RG-GTA-21 | CDD 1054 sans date de fin → avertissement | Copie modifiée |
-| RG-GTA-22 | `id_manager = 9999` → importé sans manager ; boucle 1094/1002 → avertissement | Copies modifiées |
-| RG-GTA-23 | 7 avertissements « Aucun manager » | Fichier conforme |
-| RG-GTA-24 | 15 avertissements « Manager inactif » | Fichier conforme |
-| RG-GTA-25 | 1002 passé COLLABORATEUR → avertissement pour ses 5 subordonnés | Copie modifiée |
-| RG-GTA-26 | 25 inactifs, 73 actifs ; CDD fictif fin 31/12/2026 bascule le 01/01/2027 | Conforme + copie modifiée |
-| RG-GTA-27 | 7 avertissements freelance ; « Non applicable » sur la fiche de 1062 | Fichier conforme |
-| RG-GTA-28 | Réimport → 0 création, 0 mise à jour ; solde de 1004 non écrasé | Conforme puis remis |
-| RG-GTA-29 | Connexion de 1004 réussie ; 1006 refusée (inactif) | Fichier conforme |
-| RG-GTA-30 | Historique des imports consultable | Fichier remis |
+| RG-GTA-22 | Manager `9999` → incohérence, validé « sans manager » ; boucle 1094/1002 → avertissement | Copies modifiées |
+| RG-GTA-23 | 7 avertissements « Aucun manager » | Conforme |
+| RG-GTA-24 | 15 avertissements « Manager inactif » ; fiche de 1001 sans lien vers 1006 | Conforme |
+| RG-GTA-25 | 1002 passé COLLABORATEUR → 5 avertissements | Copie modifiée |
+| RG-GTA-26 | 25 inactifs, 73 actifs ; bascule sans réimport le 04/01/2027 | Conforme + copie |
+| RG-GTA-27 | 7 avertissements freelance ; « Non applicable » pour 1062 | Conforme |
+| RG-GTA-28 | Réimport → 98 sans changement ; solde de 1004 non écrasé | Conforme puis remis |
+| RG-GTA-29 | Connexion de 1004 ; refus de 1006 ; mot de passe de démo présent **uniquement** dans le README | Conforme + dépôt |
+| RG-GTA-30 | Historique des imports consultable, fichier non conservé | Remis |
+| RG-GTA-31 | 1097 en `FIN` → hors liste, sans compte ; écran refusé à 1094 | Copie modifiée |
+| RG-GTA-32 | Validation FIN → COMPTA par 1093 tracée ; rejet manuel tracé | Copie modifiée |
+| RG-GTA-33 | 2 rejets automatiques dans l'historique ; date de naissance masquée | Conforme + copie |
+| RG-GTA-34 | Réimport corrigé → entrée clôturée « Remplacée » ; fiche 1042 inchangée | Copies modifiées |
+| RG-GTA-35 | 1024 en incohérence → 6 subordonnés importés, 67 avertissements | Copie modifiée |
+| RG-GTA-36 | `=1+1` → rejet ; `-2.0` dans un solde → pas de rejet | Copies modifiées |
+| RG-GTA-37 | 256 caractères → rejet ; 255 → accepté | Copies modifiées |
+| RG-GTA-38 | 1,2 Mo → refusé ; 5 001 lignes → refusé | Fichiers de test |
+| RG-GTA-39 | 5 RH_ADMIN actifs passés MANAGER → import refusé | Copie modifiée |
+| RG-GTA-40 | 1091 modifie son salaire → signalé et tracé, sans la valeur | Copie modifiée |
+| RG-GTA-41 | 22 intitulés corrigés ; « Cheffe d'entrepôt » inchangé ; 4 directeurs commerciaux regroupés | Remis |
+| RG-GTA-42 | 27 Employé, 32 TAM, 39 Cadre ; « Agent de maîtrise » → Non déterminée | Conforme + copie |
+| RG-GTA-43 | 7 avertissements stagiaire ; « Non applicable » pour 1081 | Conforme |
 
-Les copies modifiées sont à créer par testeur-qa dans `docs/recette/` ; le fichier remis `collaborateurs_original_cp1252.csv` ne doit jamais être modifié.
+Les copies modifiées sont créées par testeur-qa dans `docs/recette/` ; le fichier remis ne doit jamais être modifié.
 
 ---
 
-## 4. Simplifications assumées (import)
+## 5. Simplifications et écarts assumés (import)
 
 À reprendre dans `docs/regles/simplifications.md`, le README et le rapport final.
 
-| # | Simplification | Référence | Règle |
+| # | Simplification ou écart | Référence | Règle |
 |---|---|---|---|
-| S-IMP-01 | Un fichier hors format (Windows-1252, `;`, JJ/MM/AAAA) est **converti** au lieu d'être rejeté. **Écart au §4.2**, qui cite « 01/09/2015 » comme anomalie. | D-002 | RG-GTA-05, 06, 10 |
-| S-IMP-02 | Seuls UTF-8 et Windows-1252 sont reconnus ; un texte déjà abîmé (« Ã© ») dans un fichier UTF-8 n'est pas réparé. | CDC §4.2 | RG-GTA-05 |
-| S-IMP-03 | Seuls les formats AAAA-MM-JJ et JJ/MM/AAAA sont reconnus ; JJ/MM est toujours supposé (jamais le format américain MM/JJ). | D-002 | RG-GTA-10 |
-| S-IMP-04 | Le statut actif/inactif ne dépend que des dates d'embauche et de fin de contrat (pas de démission, licenciement, suspension, longue maladie). | D-004 | RG-GTA-26 |
-| S-IMP-05 | Les soldes CP et RTT du fichier sont repris **tels quels** pour les salariés (aucun recalcul de l'acquisition de 2,5 jours ouvrables par mois). | C. trav., art. L3141-3 (simplifié) | RG-GTA-17, 18 |
-| S-IMP-06 | Les freelances figurent dans le SIRH, avec un manager et un rôle, alors qu'en réalité ce sont des prestataires externes ; leurs soldes sont ignorés. | D-008 ; C. trav., art. L8221-6 | RG-GTA-27 |
-| S-IMP-07 | Aucun contrôle des durées légales (CDD de 18 mois au plus, stage de 6 mois au plus) ni des exceptions à l'âge minimal. | C. trav., art. L1242-8, L1242-8-1, L4153-1, L6222-1 ; C. éduc., art. L124-5 | RG-GTA-20, 21 |
-| S-IMP-08 | `niveau_classification` reste un texte libre, sans contrôle de la grille conventionnelle. | CDC §4.1 | — |
-| S-IMP-09 | Liste fermée et non paramétrable de 9 codes service. | D-005 | RG-GTA-15 |
-| S-IMP-10 | Mot de passe de démonstration commun à tous les comptes. | CDC §4 | RG-GTA-29 |
-| S-IMP-11 | Le contrôle de l'e-mail ne vérifie que sa forme. | — | RG-GTA-13 |
+| S-IMP-01 | Fichier hors format **converti** au lieu d'être rejeté. **Écart au §4.2** (« 01/09/2015 »). | D-002 | RG-GTA-05, 06, 10 |
+| S-IMP-02 | Seuls UTF-8 et Windows-1252 reconnus ; double encodage non réparé. | CDC §4.2 | RG-GTA-05 |
+| S-IMP-03 | Seuls AAAA-MM-JJ et JJ/MM/AAAA reconnus ; jamais MM/JJ. | D-002 | RG-GTA-10 |
+| S-IMP-04 | Statut actif/inactif calculé chaque jour à partir des seules dates du contrat. | D-004, D-014 | RG-GTA-26 |
+| S-IMP-05 | Soldes CP et RTT repris tels quels pour les salariés (pas de recalcul de l'acquisition). | C. trav., art. L3141-3 (simplifié) | RG-GTA-17, 18 |
+| S-IMP-06 | Freelances présents dans le SIRH avec manager et rôle ; soldes ignorés ; absences « Autre » seulement. | D-008, D-019 ; C. trav., art. L8221-6 | RG-GTA-27 |
+| S-IMP-07 | Aucun contrôle des durées légales (CDD, stage) ni des exceptions à l'âge minimal. | D-018 ; C. trav., art. L1242-8, L1242-8-1, L4153-1, L6222-1 ; C. éduc., art. L124-5 | RG-GTA-20, 21 |
+| S-IMP-08 | `niveau_classification` reste un texte libre ; la catégorie est déduite par une table fixe de 9 libellés. | D-020 ; C. trav., art. L1221-19 | RG-GTA-42 |
+| S-IMP-09 | Liste fixe de 9 codes service, non paramétrable. | D-005 | RG-GTA-15 |
+| S-IMP-10 | Mot de passe de démo commun, dans le README seulement, non modifiable. | CDC §4 ; D-026 | RG-GTA-29 |
+| S-IMP-11 | Contrôle de forme de l'e-mail uniquement. | — | RG-GTA-13 |
+| S-IMP-12 | **Écart au §4.2** : valeurs inconnues (type de contrat, profil, code service), manager inexistant, taux et salaire impossibles → **ligne en incohérence**, décision manuelle d'un RH_ADMIN, au lieu du rejet automatique ou de l'avertissement prévus. | D-016, D-022, D-025, D-028 | RG-GTA-31, 32 |
+| S-IMP-13 | **Écart à D-003** : 14 intitulés mal formés corrigés à l'import (liste fermée) ; le fichier conforme n'est pas modifié. | D-034 | RG-GTA-41 |
+| S-IMP-14 | Stagiaires sans CP ni RTT ; congés de la convention posés en « Autre », sans solde. | D-021 ; C. éduc., art. L124-13 | RG-GTA-43 |
+| S-IMP-15 | Incohérences du fichier fictif non contrôlées (3 PDG, stagiaires managers, durées de contrat, genre des intitulés). | D-018 | Section 2 |
+| S-IMP-16 | 1100 (alternante active) non importée à cause de son e-mail en double. | D-013 | RG-GTA-13 |
+| S-IMP-17 | Limites techniques : 255 caractères par valeur, 1 Mo et 5 000 lignes par fichier. | D-026 | RG-GTA-37, 38 |
 
 ---
 
-## 5. Propositions pour arbitrage (Q-01, Q-02, Q-03)
+## 6. Propositions et questions de la version précédente : toutes tranchées
 
-> Ce sont des **propositions**. Le PO RH tranche ; l'orchestrateur consigne la décision dans `docs/decisions.md`.
-
-### Q-01 — Collaborateurs sans manager : qui valide leurs absences et qui conduit leurs entretiens ?
-
-**Personnes concernées** : 1014, 1015, 1091, 1093, 1094, 1095 (actifs) ; 1012 (inactif). 1015 est freelance : pas de CP ni de RTT (D-008) ni d'entretien de parcours professionnel (il n'est pas salarié).
-
-**Repères réglementaires** :
-- C. trav., art. L3141-16 : à défaut d'accord, c'est **l'employeur** qui fixe la période de prise des congés et l'ordre des départs. La loi n'impose pas que ce soit le « manager direct » : n'importe quel représentant habilité de l'employeur convient.
-- C. trav., art. L6315-1 (loi n° 2025-989) : l'entretien de parcours professionnel est dû à **tout salarié**, y compris un dirigeant salarié. Il est conduit par l'employeur ou son représentant.
-
-| Option | Absences | Entretiens | Avantages | Inconvénients |
-|---|---|---|---|---|
-| **A — Validation par le service RH** (recommandée) | Validées ou refusées par **n'importe quel RH_ADMIN actif autre que le demandeur** (interdiction de valider sa propre demande) | Évaluateur = un RH_ADMIN choisi à la création de la campagne ; en attendant, l'entretien est marqué « Évaluateur à désigner » | Conforme (l'employeur agit par son service RH) ; simple ; 5 RH_ADMIN actifs, donc toujours quelqu'un d'autre ; séparation des tâches démontrable en soutenance | La validation RH d'un PDG est peu réaliste dans une vraie entreprise |
-| B — Validation automatique | Demande validée dès l'envoi, avec trace dans le journal | Pas d'entretien | Très simple | Aucun contrôle ; contraire à l'esprit du workflow §5.3 ; le jury le relèvera ; pas d'entretien pour 1094 alors qu'il est salarié (risque L6315-1) |
-| C — Valideur par défaut unique | Toutes validées par 1094 (DG) | Conduits par 1094 | Proche de la réalité hiérarchique | 1094 n'a lui-même pas de manager (on retombe sur le problème) ; un DG qui valide les absences des 3 PDG est incohérent |
-
-**Recommandation : option A**, complétée par l'interdiction de l'auto-validation. C'est la seule qui fonctionne pour les 7 personnes, sans cas particulier, et elle se démontre bien.
-
-### Q-02 — Stagiaires : droit à congés et forme dans l'application
-
-**Constat important** : les **7 stagiaires du fichier sont tous échus** (fin au plus tard le 28/03/2026). **Aucun stagiaire actif** n'est donc concerné aujourd'hui : la règle ne vaudra que pour un fichier de test ou un import futur.
-
-**Repères réglementaires** :
-- C. éduc., art. L124-13 : pour un stage de **plus de deux mois** (dans la limite de 6 mois, art. L124-5), la **convention de stage doit prévoir** la possibilité de congés et d'autorisations d'absence. Ce n'est pas un droit à des congés payés au sens du Code du travail : le stagiaire n'est pas salarié et n'acquiert pas 2,5 jours par mois (art. L3141-3 inapplicable). Les congés liés à la grossesse, la paternité et l'adoption lui sont en revanche ouverts pour une durée équivalente à celle des salariés.
-- C. éduc., art. D124-1 (contenu de la convention) : les conditions d'absence sont fixées **par la convention**, pas par la loi.
-
-| Option | Traitement | Avantages | Inconvénients |
-|---|---|---|---|
-| **A — Comme les freelances pour CP et RTT, absences en « Autre »** (recommandée) | CP et RTT impossibles ; soldes du fichier ignorés à l'import avec avertissement (même mécanisme que RG-GTA-27) ; les congés prévus par la convention se posent avec le type **« Autre »** (commentaire obligatoire : « congé prévu par la convention de stage »), sans contrôle de solde, validés par le manager | Juridiquement juste (pas de CP pour un stagiaire) ; utilise les 5 types du §5.3 sans en créer ; cohérent avec D-008 ; un seul mécanisme à coder et tester | Pas de suivi d'un « solde » de congés de stage |
-| B — Nouveau type « Congé de stage » avec solde | Type dédié, solde issu du CSV | Plus précis | Ajoute un 6e type absent du §5.3 ; le solde du CSV n'a pas de base légale ; plus de travail |
-| C — Comme un salarié | CP utilisables avec le solde du CSV | Zéro travail | Juridiquement faux : un jury SIRH le relèvera |
-
-**Recommandation : option A.** Elle est exacte en droit, simple, et ne coûte presque rien puisque le mécanisme freelance existe déjà.
-
-### Q-03 — Contrats échus : connexion, équipes des managers inactifs, statistiques et campagnes
-
-**Personnes concernées** : 25 inactifs importés (26 dans le fichier, dont 1038 rejetée) ; 5 managers inactifs (1006, 1007, 1035, 1061, 1089) et 12 subordonnés actifs, tous avec le même N+1 : **1094**. Un RH_ADMIN est inactif (1012).
-
-**Sous-question 1 — Connexion des inactifs**
-
-| Option | Effet | Avantages | Inconvénients |
-|---|---|---|---|
-| **A — Compte désactivé** (recommandée) | Connexion refusée : « Votre compte est inactif. Contactez le service RH. » | Principe CNIL de limitation des accès au strict besoin ; un ancien salarié ne doit plus accéder au SIRH ; simple | Un ancien salarié ne consulte plus son historique (en réalité, il demanderait ses documents au RH) |
-| B — Lecture seule de sa propre fiche | Connexion possible, aucune saisie | Accès à l'historique | Ouvre l'accès à des personnes sorties ; plus de cas à tester |
-
-**Sous-question 2 — Qui reprend les équipes des managers inactifs ?**
-
-| Option | Effet | Avantages | Inconvénients |
-|---|---|---|---|
-| **A — Remontée automatique au premier manager actif** (recommandée) | On ne modifie pas `id_manager`. Le **valideur effectif** des absences (et l'**évaluateur effectif** des entretiens) est le premier manager **actif** en remontant la chaîne : ici 1094 pour les 12 personnes. À défaut de manager actif, on applique la règle de Q-01 (RH_ADMIN) | Aucune donnée modifiée ; aucun écran à créer ; règle unique pour Q-01 et Q-03 ; cohérent avec D-006 (1094 voit déjà toute sa ligne) | Léger écart au §8.1 (« id_manager comme évaluateur ») à documenter ; 1094 concentre beaucoup de validations |
-| B — Réaffectation manuelle par le RH_ADMIN | Écran de modification d'`id_manager` | Réaliste | Écran hors périmètre GTA (relève du module D) ; travail supplémentaire ; subordonnés bloqués tant que rien n'est fait |
-| C — Validation par le service RH | Comme l'option A de Q-01 | Simple | Le N+1 (1094), qui voit l'équipe, ne valide pas : peu logique |
-
-**Sous-question 3 — Les inactifs dans les statistiques, tableaux de bord et campagnes**
-
-Recommandation (pas d'alternative crédible, à confirmer) :
-- **Exclus** : effectifs, tableaux de bord manager, « qui est absent cette semaine », solde moyen de l'équipe, génération des campagnes d'entretiens (§8.1), choix du manager d'une offre (§7.1), choix des interlocuteurs d'entretien de recrutement (§7.4).
-- **Visibles** : par le **RH_ADMIN** uniquement, dans la liste des collaborateurs, avec un badge « Inactif » et un filtre « Statut » positionné par défaut sur « Actifs ».
-- **Invisibles pour les MANAGER** (minimisation des données ; à confirmer avec rgpd-securite) : la fiche de 1001 continue d'afficher le nom de son manager d'origine (1006) avec la mention « inactif ».
-
-**Recommandation globale Q-03 : A / A / exclusion des statistiques**, ce qui donne une seule règle facile à expliquer au jury : « les personnes sorties ne se connectent plus ; leur équipe remonte automatiquement au N+1 actif, à défaut au service RH ».
+| Question de la version précédente | Décision |
+|---|---|
+| Q-01 — Collaborateurs sans manager | **Tranchée** → D-012, D-023, D-029, D-030 (RH_ADMIN désigné par code service, délégation à un RH_ADMIN actif). Table « code service → RH_ADMIN » **reportée à la spécification des absences**. |
+| Q-02 — Stagiaires | **Tranchée** → D-021 (option A) : RG-GTA-43. |
+| Q-03 — Contrats échus | **Tranchée** → D-024, D-032 (options A / A / exclusion) : RG-GTA-24, 26, 29. |
+| Nouvelle question 1 — E-mails en double | **Tranchée** → D-013 (option A, rejet). |
+| Nouvelle question 2 — Date de référence du statut | **Tranchée** → D-014 (recalcul quotidien). |
+| Nouvelle question 3 — Réimport | **Tranchée** → D-015 (option A). |
+| Nouvelle question 4 — 26 contrats échus | **Tranchée** → D-004 corrigée. |
+| Nouvelle question 5 — Code service inconnu | **Tranchée autrement** → D-016 (incohérence, ni rejet ni avertissement). |
+| Nouvelle question 6 — Contrôles de plage | **Tranchée autrement** → D-022, D-028 (incohérence pour taux et salaire, avertissement pour solde négatif, D-017). |
+| Nouvelle question 7 — Incohérences du fichier fictif | **Tranchée** → D-018 (non contrôlées). |
+| Nouvelle question 8 — Absences d'un freelance | **Tranchée** → D-019 (« Autre » uniquement). |
+| Nouvelle question 9 — Catégorie de classification | **Tranchée** → D-020 : RG-GTA-42. |
+| Q-05 — Intitulés mal formés | **Tranchée** → D-034 : RG-GTA-41. |
 
 ---
 
-## 6. Nouvelles questions ouvertes
+## 7. Questions restantes (à trancher par l'équipe)
 
-| N° provisoire | Question | Options | Recommandation |
+| N° | Question | Options | Recommandation |
 |---|---|---|---|
-| **Nouvelle question 1** | **E-mails en double dans le fichier remis** : 1025/1038 (`m.muller@`) et 1082/1100 (`e.garcia@`). Le §4.2 impose de rejeter la seconde occurrence, donc 1038 et 1100 ne seraient pas importées (1100 est une alternante **active**). | A. Appliquer le §4.2 : rejet des lignes 39 et 101 (98 collaborateurs importés). B. Importer ces lignes sans compte de connexion (écart au CDC). C. Corriger l'e-mail dans le fichier **conforme** pré-chargé (ex. `ma.muller@`, `em.garcia@`), en laissant intact l'original de test (écart à D-003 « contenu inchangé », à consigner). | **A** : c'est le CDC à la lettre, l'e-mail étant l'identifiant de connexion ; cela montre en démo que le contrôle d'unicité fonctionne sur de vraies données. C reste acceptable si l'équipe tient à avoir 1100 dans la démo, à condition de le documenter. |
-| **Nouvelle question 2** | **Date de référence du statut actif/inactif** : figée au jour de l'import, ou recalculée chaque jour ? | A. Date du jour, recalcul permanent. B. Figée au jour de l'import. | **A** : un CDD qui se termine pendant le projet devient inactif tout seul ; aucune incidence sur le fichier actuel (tous les contrats échus le sont déjà). |
-| **Nouvelle question 3** | **Réimport** : stratégie de mise à jour et sort des soldes CP/RTT. | A. Mise à jour par identifiant, soldes non écrasés (RG-GTA-28). B. Mise à jour par identifiant, soldes écrasés par le fichier. C. Réimport interdit quand la base n'est pas vide. | **A** : on ne perd jamais une absence validée ni une déduction de solde, et le réimport reste possible en démo. |
-| **Nouvelle question 4** | **Correction factuelle de D-004** : le fichier contient **26** contrats échus (19 CDD + 7 stages), et non 25. Après rejet de 1038 (doublon d'e-mail), 25 inactifs sont importés. | A. Corriger D-004 en « 26 contrats échus ». B. Laisser en l'état. | **A**, pour que les chiffres du rapport, des tests et du README concordent. |
-| **Nouvelle question 5** | **Code service inconnu** : rejet de la ligne (RG-GTA-15, logique de « liste fermée » de D-005) ou simple avertissement ? | A. Rejet. B. Avertissement et import. | **A**, par cohérence avec les autres énumérations du §4.2. |
-| **Nouvelle question 6** | **Contrôles de plage** (RG-GTA-18) : taux hors de ]0 ; 1] et salaire ≤ 0 rejetés, solde négatif en avertissement. D'accord ? | A. Tel que proposé. B. Tout en avertissement. | **A** : le taux sert aux calculs, une valeur absurde fausserait les absences. |
-| **Nouvelle question 7** | **Incohérences métier du fichier fictif** (stagiaires et alternants managers, freelances RH_ADMIN ou MANAGER, CDD de plus de 18 mois, stages de plus de 6 mois, 3 PDG) : faut-il les signaler à l'import ? | A. Non, simple mention dans les limites du README. B. Avertissements dédiés. | **A** : le CDC ne le demande pas et cela alourdit le rapport ; à valoriser à l'oral comme preuve d'analyse critique. |
-| **Nouvelle question 8** | **Absences d'un freelance** (1015, 1096, etc.) : D-008 interdit CP et RTT. Quels types restent possibles (Maladie, Absence non rémunérée, Autre) ? | A. « Autre » uniquement (indisponibilité). B. Aucun type : le freelance n'utilise pas le module absences. C. Tous sauf CP et RTT. | **A** : un prestataire n'est ni « malade » ni en « absence non rémunérée » au sens salarial, mais le manager doit savoir qu'il est indisponible. À traiter avec les règles des absences. |
-| **Nouvelle question 9** | **Catégorie de classification** : faut-il dériver à l'import une catégorie « Employé / TAM / Cadre » à partir du début de `niveau_classification` (9 valeurs présentes : Employé N1-N3, TAM N1-N3, Cadre, Cadre confirmé, Cadre dirigeant) ? Elle servira à la fin de période d'essai de l'onboarding (art. L1221-19 : 2, 3 ou 4 mois). | A. Oui, catégorie dérivée, avertissement si non reconnue. B. Non, calcul fait plus tard dans le module B. | **A** : on contrôle une fois pour toutes, à l'import. Aucun cas non reconnu dans le fichier actuel. |
+| **R-01** | **Correction factuelle de D-034** : la liste de 14 correspondances aboutit à **11** intitulés corrigés distincts, et non 10 (commercial(e), général(e), achats, juridique, marketing, contrôleur, développeur, préparateur, administrateur, coordinateur, acheteur). | A. Corriger D-034 en « 23 lignes → 11 intitulés ». B. Laisser. | **A**, pour que le README et les tests concordent. |
+| **R-02** | **Signe moins et QR-05** : rejeter toute valeur commençant par `-` rejetterait aussi un solde négatif `-2.0`, ce qui contredit D-017 (avertissement). | A. Contrôle limité aux **colonnes texte** ; les nombres et dates sont contrôlés par leur format (RG-GTA-36). B. Contrôle sur toutes les colonnes : un solde négatif est alors rejeté et D-017 ne s'applique jamais. | **A** : c'est la seule lecture compatible avec D-017, et un nombre bien formé ne peut pas être une formule. |
+| **R-03** | **Subordonné d'un manager en incohérence** (RG-GTA-35). | A. Subordonné importé ; traité « sans manager » pendant l'attente ; s'il y a rejet du manager, il reste importé sans manager effectif. B. Subordonné mis lui aussi en incohérence, en cascade. | **A** : B pourrait bloquer une équipe entière (6 personnes pour 1024) pour une faute de saisie sur le manager ; A reprend le comportement du §4.2 (« importé sans manager »). |
+| **R-04** | **Taux saisi avec le symbole %** (« 80% ») : rejet automatique (nombre illisible) ou incohérence avec proposition 0,8 ? | A. Symbole retiré, incohérence avec proposition (comme D-028). B. Rejet automatique. | **A** : même erreur de saisie que « 80 », même traitement. |
+| **R-05** | **RH_ADMIN et sa propre ligne en incohérence** (réimport) : peut-il la valider lui-même ? | A. Oui : permis, signalé, tracé (comme QR-06). B. Non : un autre RH_ADMIN doit décider (comme D-031 et la recommandation QR-13 de rgpd-securite). | **B** (retenue dans RG-GTA-32, point 6) : 5 RH_ADMIN actifs, il y en a toujours un autre ; c'est cohérent avec D-031 et facile à défendre devant le jury. |
+| **R-06** | **Table de correspondance des catégories** (RG-GTA-42) : la table des 9 libellés convient-elle, en particulier « Cadre dirigeant » → Cadre ? | A. Valider la table telle quelle. B. La modifier. | **A** : les 9 valeurs du fichier sont toutes classables sans ambiguïté. |
+| **R-07** | **Les 4 questions de rgpd-securite sur le circuit d'incohérence** : (1) une valeur inconnue n'est **jamais** validée telle quelle, code service et type de contrat compris (RG-GTA-32, point 7) ; (2) pour un collaborateur déjà en base, **toute la ligne** est mise en attente, sans mise à jour partielle (RG-GTA-34, point 3) ; (3) au réimport, la **ligne la plus récente remplace** celle en attente (RG-GTA-34, point 1) ; (4) seules les **colonnes en cause** sont corrigeables (RG-GTA-32, point 8). | A. Valider ces 4 réponses. B. Revoir point par point. | **A** : ce sont les options les plus simples à coder, à tester et à tracer ; elles ne changent aucun compteur du fichier remis. |
+| **R-08** | **Autres détails proposés** du circuit : attente sans limite de durée (RG-GTA-31), commentaire facultatif (RG-GTA-32 ; rgpd-securite parle d'un « motif » en cas de rejet), historique sans nom ni prénom (RG-GTA-33). | A. Valider, avec un motif **obligatoire** en cas de rejet manuel. B. Valider avec le commentaire facultatif partout. | **A** : un rejet manuel prive une personne de compte ; un motif écrit est utile pour la traçabilité et le jury. |
