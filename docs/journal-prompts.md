@@ -410,6 +410,7 @@ _À compléter par l'équipe_
 - `docs/decisions.md` : ajout de D-034 (Q-05, option B en toutes lettres, liste de 14 correspondances) et D-035 (écrans adaptés au téléphone mobile) ; table « code service → RH_ADMIN » de D-029 reportée à la spécification des absences.
 - Mise à jour par rh-metier de `docs/regles/import-csv.md` (règles RG-GTA-01 à 43, compteurs attendus : 100 lues, 98 importées, 2 rejetées, 0 en incohérence, 61 avertissements, 226 dates et 22 intitulés convertis) et par rgpd-securite de `docs/rgpd/` (droits de l'écran « Incohérences à traiter », cas de test CT-INC-01 à 22). Nouvelles questions posées : R-01 à R-08 et QR-13 à QR-17.
 - Correction factuelle de D-034 : 11 intitulés après correction, et non 10 (erreur de comptage de l'IA).
+- Mise à jour par ux-ui de `docs/maquettes/import-csv.md` : maquette finale proposée (13 écrans ou éléments E-01 à E-13, chacun en version ordinateur et téléphone), nouvel écran « Incohérences à traiter » et historique des rejets avec un exemple fictif (lignes 1101 et 1102), messages M-INC-01 à 16, nouvelles questions Q-UX-11 et Q-UX-12.
 - Aucun code écrit.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
