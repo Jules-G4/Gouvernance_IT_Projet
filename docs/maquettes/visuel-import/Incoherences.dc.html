@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Incohérences à traiter — SIRH</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F9}
+a{color:#1F5FAF}a:hover{color:#174A88}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
+.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
+.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
+.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
+.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.side a,.side span{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
+.side a:hover{background:#EEF2F7;color:#1B1F24}
+.side .on{background:#E3ECF8;color:#163F73;font-weight:600}
+.side .grp{font-size:12px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
+.side .count{font-size:12px;font-weight:700;background:#5B3FA8;color:#FFFFFF;border-radius:999px;padding:1px 8px}
+.main{flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
+.crumb{font-size:13px;color:#4A5361}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
+.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
+.btn-ghost{border-color:#8A93A0;color:#1B1F24}.btn-ghost:hover{background:#EEF2F7;color:#1B1F24}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #DDE2E9}
+.tab{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;font-size:15px;font-weight:600;text-decoration:none;color:#4A5361;border-bottom:3px solid transparent}
+.tab.on{color:#3C2775;border-bottom-color:#5B3FA8}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.4px;color:#4A5361;padding:10px 12px;border-bottom:2px solid #DDE2E9;background:#F8F9FB}
+td{padding:12px;border-bottom:1px solid #E6E9EE;vertical-align:top;line-height:1.45}
+.tech{display:block;font-size:12px;color:#4A5361;font-family:ui-monospace, Menlo, monospace}
+.sub{display:block;font-size:12px;color:#4A5361}
+.masked{font-style:italic;color:#4A5361}
+select{min-height:40px;border:1px solid #8A93A0;border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px;background:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height:960px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
+  <header class="top">
+    <a class="logo" href="Accueil.dc.html">SIRH</a>
+    <div class="who"><span>Isabelle LEFEVRE · RH_ADMIN</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
+  </header>
+  <div class="wrap">
+    <nav class="side" aria-label="Menu principal">
+      <a href="Accueil.dc.html">Accueil</a>
+      <a href="#">Collaborateurs</a>
+      <a href="#">Absences</a>
+      <a href="#">Recrutement</a>
+      <a href="#">Entretiens</a>
+      <span class="grp">Administration</span>
+      <a href="Import.dc.html">Import des collaborateurs</a>
+      <a class="on" href="Incoherences.dc.html">Incohérences à traiter <span class="count">6</span></a>
+      <a href="Historique.dc.html">Historique des imports</a>
+      <a href="Historique.dc.html">Historique des rejets</a>
+    </nav>
+    <main class="main">
+      <div class="crumb">Administration › Incohérences à traiter</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <h1 style="margin:0;font-size:26px;font-weight:700">Incohérences à traiter</h1>
+        <p style="margin:0;font-size:15px;color:#4A5361;max-width:760px">Ces lignes d'import contiennent une valeur inconnue ou impossible. Elles ne sont ni importées ni rejetées : un RH_ADMIN doit corriger puis valider, ou rejeter. Tant qu'elles attendent, la personne n'a pas de compte (nouvelle personne) ou sa fiche reste inchangée.</p>
+      </div>
+      <div style="background:#FFF8DB;border:1px solid #E8D27A;border-radius:8px;padding:10px 14px;font-size:13px;color:#5C4A00">Exemple fictif : copie de test importée le 02/12/2026. Le fichier remis ne produit aucune incohérence. Les lignes 1101 et 1102 sont des personnes inventées.</div>
+      <div class="tabs" role="tablist">
+        <a class="tab on" href="Incoherences.dc.html" role="tab" aria-selected="true">À traiter (6)</a>
+        <a class="tab" href="Historique.dc.html" role="tab" aria-selected="false">Historique des rejets</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Colonne en cause
+            <select><option>Toutes (6)</option><option>Code service</option><option>Type de contrat</option><option>Profil d'accès</option><option>Manager</option><option>Taux de temps de travail</option><option>Salaire brut mensuel</option></select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Import
+            <select><option>Tous</option><option>02/12/2026 · copie_test_incoherences.csv</option></select>
+          </label>
+        </div>
+        <div style="font-size:14px;color:#4A5361">6 lignes en attente, dont 1 qui concerne votre propre fiche.</div>
+      </div>
+      <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px">
+        <table>
+          <thead><tr><th>Import</th><th>Ligne</th><th>Identifiant</th><th>Nom et prénom</th><th>Colonne en cause</th><th>Raison</th><th>Valeur du fichier</th><th>Proposition</th><th><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+          <tbody>
+            <tr><td>02/12/2026<span class="sub">14:30</span></td><td>3</td><td style="font-weight:600">1002<span class="sub">(en base)</span></td><td>FRANCOIS Adrien</td><td>Manager<span class="tech">id_manager</span></td><td>Manager 9999 introuvable.</td><td>9999</td><td>—</td><td><a class="btn btn-ghost" href="Detail.dc.html" style="min-height:36px">Ouvrir</a></td></tr>
+            <tr><td>02/12/2026<span class="sub">14:30</span></td><td>5</td><td style="font-weight:600">1004<span class="sub">(en base)</span></td><td>FONTAINE Christophe</td><td>Code service<span class="tech">code_service</span></td><td>Code service non autorisé.</td><td>MARKETING</td><td>—</td><td><a class="btn btn-ghost" href="Detail.dc.html" style="min-height:36px">Ouvrir</a></td></tr>
+            <tr><td>02/12/2026<span class="sub">14:30</span></td><td>6</td><td style="font-weight:600">1005<span class="sub">(en base)</span></td><td>BARON Thierry</td><td>Taux de temps de travail<span class="tech">taux_temps_travail</span></td><td>Taux hors limites (attendu entre 0 et 1).</td><td>80</td><td><span class="pill" style="background:#EAF1FB;color:#163F73">80 → 0,8 ?</span></td><td><a class="btn btn-ghost" href="Mobile-Detail.dc.html" style="min-height:36px">Ouvrir</a></td></tr>
+            <tr style="background:#F7F5FC"><td>02/12/2026<span class="sub">14:30</span></td><td>92</td><td style="font-weight:600">1091<span class="sub">(en base)</span></td><td>LEFEVRE Isabelle<span class="sub" style="color:#3C2775;font-weight:600">Concerne votre propre fiche</span></td><td>Code service<span class="tech">code_service</span></td><td>Code service non autorisé.</td><td>PRESIDENCE</td><td>—</td><td><a class="btn btn-ghost" href="#" style="min-height:36px">Consulter</a></td></tr>
+            <tr><td>02/12/2026<span class="sub">14:30</span></td><td>102</td><td style="font-weight:600">1101<span class="sub">(nouvelle)</span></td><td>GIRAUD Inès</td><td>Type de contrat<span class="tech">type_contrat</span></td><td>Type de contrat non autorisé.</td><td>Interim</td><td>—</td><td><a class="btn btn-primary" href="Detail.dc.html" style="min-height:36px">Ouvrir</a></td></tr>
+            <tr><td>02/12/2026<span class="sub">14:30</span></td><td>103</td><td style="font-weight:600">1102<span class="sub">(nouvelle)</span></td><td>MARCHAND Hugo</td><td>Salaire brut mensuel<span class="tech">salaire_brut_mensuel</span></td><td>Salaire nul ou négatif.</td><td><span class="masked">valeur masquée (salaire)</span></td><td>—</td><td><a class="btn btn-ghost" href="Detail.dc.html" style="min-height:36px">Ouvrir</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul style="margin:0;padding-left:20px;font-size:13px;color:#4A5361;line-height:1.7">
+        <li>« (en base) » : la décision mettra à jour une fiche existante. « (nouvelle) » : elle créera la fiche et le compte.</li>
+        <li>Le salaire et la date de naissance ne sont jamais affichés dans la liste.</li>
+        <li>Une ligne qui vous concerne doit être traitée par une autre personne RH_ADMIN (D-036) : bouton « Consulter », sans action possible.</li>
+      </ul>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

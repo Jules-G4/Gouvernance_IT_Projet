@@ -479,7 +479,8 @@ _À compléter par l'équipe_
 **Résultat brut** (résumé ou extrait de ce qui a été produit) :
 
 - `docs/decisions.md` : ajout de D-039 (validation humaine de la spécification de l'import, étape 4) et D-040 (Q-UX-11 et Q-UX-12, recommandations d'ux-ui retenues par « ok pour tout »).
-- Maquette visuelle : _résultat complété une fois produite._
+- Maquette visuelle cliquable publiée par l'IA (artefact privé « Maquette import CSV SIRH », lien à conserver par l'équipe) : 11 planches, dont 8 écrans ordinateur (connexion, accueil RH_ADMIN, import, rapport, incohérences, détail et décision, historiques, accès refusé) et 3 écrans téléphone. Sources copiées dans `docs/maquettes/visuel-import/`. Style visuel neutre, sans charte graphique.
+- En parallèle : alignement des statuts des documents de spécification par rh-metier, rgpd-securite et ux-ui (création de `docs/regles/simplifications.md`) ; lancement du développeur sur le socle technique et le moteur d'import.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 

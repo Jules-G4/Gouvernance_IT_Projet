@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ligne 102 — Incohérences à traiter — SIRH</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F9}
+a{color:#1F5FAF}a:hover{color:#174A88}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
+.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
+.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
+.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
+.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.side a,.side span{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
+.side a:hover{background:#EEF2F7;color:#1B1F24}
+.side .on{background:#E3ECF8;color:#163F73;font-weight:600}
+.side .grp{font-size:12px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
+.side .count{font-size:12px;font-weight:700;background:#5B3FA8;color:#FFFFFF;border-radius:999px;padding:1px 8px}
+.main{flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.crumb{font-size:13px;color:#4A5361}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
+.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
+.btn-ghost{border-color:#8A93A0;color:#1B1F24}.btn-ghost:hover{background:#EEF2F7;color:#1B1F24}
+.btn-danger{border-color:#B42318;color:#B42318}.btn-danger:hover{background:#FEECEB;color:#8C1D13}
+.btn-danger-solid{background:#B42318;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.fix{background:#FFFFFF;border:2px solid #5B3FA8;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.ro{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;overflow:hidden}
+.ro .r{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 16px;border-bottom:1px solid #EEF0F3;font-size:14px}
+.ro .k{flex:1 1 260px;color:#4A5361}
+.ro .v{flex:2 1 300px;font-weight:500}
+.tech{font-size:12px;color:#4A5361;font-family:ui-monospace, Menlo, monospace}
+.masked{font-style:italic;color:#4A5361}
+.link{background:none;border:none;padding:0 4px;min-height:32px;color:#1F5FAF;font-weight:600;font-family:inherit;font-size:14px;cursor:pointer;text-decoration:underline}
+select,textarea{border:1px solid #8A93A0;border-radius:8px;font-family:inherit;font-size:15px;background:#FFFFFF;color:#1B1F24}
+select{min-height:44px;padding:0 10px}
+.overlay{position:absolute;inset:0;background:rgba(20,24,31,0.45);display:flex;align-items:flex-start;justify-content:center;padding:120px 16px;box-sizing:border-box}
+.modal{background:#FFFFFF;border-radius:12px;max-width:580px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,0.2);display:flex;flex-direction:column}
+.modal ul{margin:0;padding:16px 22px 0 40px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:6px}
+.err{color:#B42318;font-size:14px;font-weight:600}
+</style>
+</helmet>
+<div style="position:relative;min-height:1300px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
+  <header class="top">
+    <a class="logo" href="Accueil.dc.html">SIRH</a>
+    <div class="who"><span>Isabelle LEFEVRE · RH_ADMIN</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
+  </header>
+  <div class="wrap">
+    <nav class="side" aria-label="Menu principal">
+      <a href="Accueil.dc.html">Accueil</a>
+      <a href="#">Collaborateurs</a>
+      <a href="#">Absences</a>
+      <a href="#">Recrutement</a>
+      <a href="#">Entretiens</a>
+      <span class="grp">Administration</span>
+      <a href="Import.dc.html">Import des collaborateurs</a>
+      <a class="on" href="Incoherences.dc.html">Incohérences à traiter <span class="count">6</span></a>
+      <a href="Historique.dc.html">Historique des imports</a>
+      <a href="Historique.dc.html">Historique des rejets</a>
+    </nav>
+    <main class="main">
+      <div class="crumb">Administration › Incohérences à traiter › Ligne 102</div>
+
+      <sc-if value="{{isDoneOk}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background:#E8F5EC;border:1px solid #A9D3B6;border-radius:10px;padding:14px 16px;font-size:15px;color:#174F2B;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+          <span><strong>Ligne 102 (1101) validée :</strong> la fiche de GIRAUD Inès a été créée et son compte ouvert.</span>
+          <a href="Incoherences.dc.html" style="font-weight:600">Retour à la liste</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{isDoneKo}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background:#E8F5EC;border:1px solid #A9D3B6;border-radius:10px;padding:14px 16px;font-size:15px;color:#174F2B;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+          <span><strong>Ligne 102 (1101) rejetée.</strong> Elle figure dans l'historique des rejets.</span>
+          <a href="Historique.dc.html" style="font-weight:600">Voir l'historique des rejets</a>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">
+        <h1 style="margin:0;font-size:24px;font-weight:700">Ligne 102 · Identifiant 1101 · GIRAUD Inès</h1>
+        <span class="pill" style="{{statusStyle}}">{{statusLabel}}</span>
+      </div>
+      <div style="font-size:14px;color:#4A5361">Import du 02/12/2026 à 14:30 · copie_test_incoherences.csv · par Isabelle LEFEVRE (1091) · <em>exemple fictif</em></div>
+      <div style="background:#EAF1FB;border-radius:8px;padding:12px 14px;font-size:14px;color:#163F73;line-height:1.5"><strong>Nouvelle personne :</strong> aucune fiche n'existe. Si vous validez, la fiche et le compte de connexion seront créés. Si vous rejetez, rien ne sera créé.</div>
+
+      <section class="fix" aria-labelledby="a-corriger">
+        <div id="a-corriger" style="font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#3C2775">À corriger — 1 colonne</div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="pill" style="background:#5B3FA8;color:#FFFFFF">Incohérence</span><strong>Type de contrat</strong> <span class="tech">type_contrat</span></div>
+        <div style="font-size:14px;line-height:1.6">Valeur du fichier : « Interim » · Raison : type de contrat non autorisé.<br>Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance.</div>
+        <label for="nv" style="font-size:14px;font-weight:600">Nouvelle valeur *</label>
+        <select id="nv" value="{{choice}}" onChange="{{onChoice}}" style="max-width:360px">
+          <option value="">Choisissez un type de contrat</option>
+          <option value="CDI">CDI</option>
+          <option value="CDD">CDD</option>
+          <option value="Alternance">Alternance</option>
+          <option value="Stage">Stage</option>
+          <option value="Freelance">Freelance</option>
+        </select>
+        <sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">Choisissez une valeur pour Type de contrat.</div></sc-if>
+      </section>
+
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#4A5361">Autres colonnes du fichier — lecture seule</div>
+        <div class="ro">
+          <div class="r"><span class="k">Identifiant <span class="tech">id_collaborateur</span></span><span class="v">1101 <span style="color:#4A5361;font-weight:400">(non modifiable)</span></span></div>
+          <div class="r"><span class="k">Nom · Prénom</span><span class="v">GIRAUD · Inès</span></div>
+          <div class="r"><span class="k">Adresse e-mail <span class="tech">email</span></span><span class="v">i.giraud@entreprise.fr</span></div>
+          <div class="r"><span class="k">Date de naissance <span class="tech">date_naissance</span></span><span class="v"><span class="masked">{{birth}}</span> <button type="button" class="link" onClick="{{toggleBirth}}">{{birthBtn}}</button></span></div>
+          <div class="r"><span class="k">Date d'embauche</span><span class="v">16/11/2026</span></div>
+          <div class="r"><span class="k">Code service</span><span class="v">LOG</span></div>
+          <div class="r"><span class="k">Intitulé de poste</span><span class="v">Préparateur ou préparatrice de commandes <span style="display:block;font-size:12px;color:#4A5361;font-weight:400">corrigé à l'import (fichier : « Préparateurtrice de commandes »)</span></span></div>
+          <div class="r"><span class="k">Niveau de classification</span><span class="v">Employé N1 (catégorie : Employé)</span></div>
+          <div class="r"><span class="k">Salaire brut mensuel <span class="tech">salaire_brut_mensuel</span></span><span class="v"><span class="masked">{{salary}}</span> <button type="button" class="link" onClick="{{toggleSalary}}">{{salaryBtn}}</button></span></div>
+          <div class="r"><span class="k">Taux de temps de travail</span><span class="v">1,0 (temps plein)</span></div>
+          <div class="r"><span class="k">Manager</span><span class="v">1094 — PERRIN Francois</span></div>
+          <div class="r"><span class="k">Profil d'accès</span><span class="v">COLLABORATEUR</span></div>
+          <div class="r" style="border-bottom:none"><span class="k">Date de fin de contrat</span><span class="v">26/02/2027</span></div>
+        </div>
+      </section>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:6px">
+        <button type="button" class="btn btn-danger" onClick="{{openReject}}">Rejeter la ligne</button>
+        <button type="button" class="btn btn-primary" onClick="{{openValidate}}">Corriger et valider</button>
+      </div>
+      <a href="Incoherences.dc.html" style="font-size:14px">Retour à la liste</a>
+    </main>
+  </div>
+
+  <sc-if value="{{modalValidate}}" hint-placeholder-val="{{ false }}">
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mv">
+        <div style="padding:18px 22px;border-bottom:1px solid #DDE2E9"><h2 id="mv" style="margin:0;font-size:19px">Valider la ligne 102 (1101) ?</h2></div>
+        <ul>
+          <li>La fiche de 1101 (GIRAUD Inès) sera créée avec : Type de contrat : <strong>{{choice}}</strong> (fichier : « Interim »).</li>
+          <li>Un compte de connexion sera ouvert pour i.giraud@entreprise.fr.</li>
+          <li>Cette décision est définitive. Pour la modifier ensuite, il faudra réimporter une ligne corrigée.</li>
+        </ul>
+        <div style="padding:14px 22px;display:flex;flex-direction:column;gap:6px">
+          <label for="cv" style="font-size:14px;font-weight:600">Commentaire (facultatif)</label>
+          <textarea id="cv" rows="2" maxlength="255" style="padding:8px 10px"></textarea>
+          <span style="font-size:13px;color:#4A5361">0 / 255 · N'indiquez aucune information personnelle (santé, situation familiale…).</span>
+        </div>
+        <div style="padding:14px 22px;border-top:1px solid #DDE2E9;display:flex;justify-content:flex-end;gap:10px">
+          <button type="button" class="btn btn-ghost" onClick="{{close}}">Annuler</button>
+          <button type="button" class="btn btn-primary" onClick="{{doValidate}}">Valider la ligne</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{modalReject}}" hint-placeholder-val="{{ false }}">
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mr">
+        <div style="padding:18px 22px;border-bottom:1px solid #DDE2E9"><h2 id="mr" style="margin:0;font-size:19px">Rejeter la ligne 102 (1101) ?</h2></div>
+        <ul>
+          <li>La ligne ne sera pas importée et son contenu sera effacé.</li>
+          <li>Aucune fiche ni aucun compte ne sera créé pour 1101.</li>
+          <li>Seule une trace minimale (identifiant, colonne, raison, motif) sera conservée dans l'historique des rejets.</li>
+          <li>Cette décision est définitive. Pour importer cette personne plus tard, corrigez votre fichier et réimportez-le.</li>
+        </ul>
+        <div style="padding:14px 22px;display:flex;flex-direction:column;gap:6px">
+          <label for="motif" style="font-size:14px;font-weight:600">Motif du rejet *</label>
+          <select id="motif" value="{{motif}}" onChange="{{onMotif}}">
+            <option value="">Choisissez un motif</option>
+            <option value="Erreur de saisie dans le fichier">Erreur de saisie dans le fichier</option>
+            <option value="Personne inconnue">Personne inconnue</option>
+            <option value="Doublon">Doublon</option>
+            <option value="Autre">Autre</option>
+          </select>
+          <sc-if value="{{showMotifErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">Choisissez un motif de rejet.</div></sc-if>
+          <label for="cr" style="font-size:14px;font-weight:600;margin-top:6px">Commentaire (facultatif)</label>
+          <textarea id="cr" rows="2" maxlength="255" style="padding:8px 10px"></textarea>
+          <span style="font-size:13px;color:#4A5361">0 / 255 · N'indiquez aucune information personnelle (santé, situation familiale…).</span>
+        </div>
+        <div style="padding:14px 22px;border-top:1px solid #DDE2E9;display:flex;justify-content:flex-end;gap:10px">
+          <button type="button" class="btn btn-ghost" onClick="{{close}}">Annuler</button>
+          <button type="button" class="btn btn-danger-solid btn" onClick="{{doReject}}">Rejeter la ligne</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const choice = s.choice || '';
+    const motif = s.motif || '';
+    const done = s.done || '';
+    const pending = done === '';
+    return {
+      choice: choice,
+      motif: motif,
+      showErr: !!s.err && choice === '',
+      showMotifErr: !!s.motifErr && motif === '',
+      modalValidate: s.modal === 'valider',
+      modalReject: s.modal === 'rejeter',
+      isDoneOk: done === 'ok',
+      isDoneKo: done === 'ko',
+      statusLabel: pending ? 'En attente' : (done === 'ok' ? 'Validée' : 'Rejetée'),
+      statusStyle: pending ? 'background:#F1EDFB;color:#3C2775' : (done === 'ok' ? 'background:#E8F5EC;color:#1E6B3A' : 'background:#FEECEB;color:#8C1D13'),
+      birth: s.showBirth ? '14/05/1998 (exemple)' : 'valeur masquée',
+      birthBtn: s.showBirth ? 'Masquer' : 'Afficher',
+      salary: s.showSalary ? '1 950,00 € (exemple)' : 'valeur masquée',
+      salaryBtn: s.showSalary ? 'Masquer' : 'Afficher',
+      toggleBirth: () => this.setState({ showBirth: !s.showBirth }),
+      toggleSalary: () => this.setState({ showSalary: !s.showSalary }),
+      onChoice: (e) => this.setState({ choice: e && e.target ? e.target.value : '' }),
+      onMotif: (e) => this.setState({ motif: e && e.target ? e.target.value : '' }),
+      openValidate: () => { if (!pending) return; if (choice === '') { this.setState({ err: true }); } else { this.setState({ modal: 'valider' }); } },
+      openReject: () => { if (pending) this.setState({ modal: 'rejeter' }); },
+      close: () => this.setState({ modal: null, motifErr: false }),
+      doValidate: () => this.setState({ modal: null, done: 'ok' }),
+      doReject: () => { if (motif === '') { this.setState({ motifErr: true }); } else { this.setState({ modal: null, done: 'ko' }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>
