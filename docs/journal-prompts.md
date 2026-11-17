@@ -15,7 +15,6 @@
 | _Membre 1_ | 0 |
 | _Membre 2_ | 0 |
 | _Membre 3_ | 0 |
-| _Membre 4 (le cas échéant)_ | 0 |
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
@@ -204,7 +203,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Consigner la validation de la stack et lancer le circuit de spécification de l'import CSV (règles, droits, maquette) jusqu'à la validation humaine, avant tout code. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
