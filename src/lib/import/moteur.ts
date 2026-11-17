@@ -81,6 +81,9 @@ function refus(code: string, message: string, conversions: Conversions | null = 
   };
 }
 
+/** 5001 → « 5 001 » (espace ordinaire, lisible partout). */
+const milliers = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
 function tailleMo(octets: number): string {
   return (octets / (1024 * 1024)).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " Mo";
 }
@@ -336,7 +339,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
     return {
       refus: {
         code: "M-IMP-03",
-        message: `Fichier trop long : ${donnees.length.toLocaleString("fr-FR")} lignes pour ${LIGNES_MAX.toLocaleString("fr-FR")} maximum. Découpez-le en plusieurs fichiers et importez-les l'un après l'autre.`,
+        message: `Fichier trop long : ${milliers(donnees.length)} lignes pour ${milliers(LIGNES_MAX)} maximum. Découpez-le en plusieurs fichiers et importez-les l'un après l'autre.`,
       },
     };
   }
