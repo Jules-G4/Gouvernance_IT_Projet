@@ -1,0 +1,199 @@
+# Journal de prompts — Livrable L3
+
+> **Livrable noté 4/20** (CDC §12). Structure imposée par le §12.1.
+>
+> **Exigences** : au moins **20 entrées** réparties sur toute la durée du projet (**au moins 2 par semaine de développement**) ; **au moins 4 entrées par membre** (champ « Auteur »). Conservez les **liens ou captures** des conversations : ils peuvent être demandés.
+>
+> **Répartition du travail** :
+> - L'orchestrateur (IA) prépare **uniquement les champs factuels** : date, auteur, outil, objectif, prompt initial **mot pour mot**, résultat brut.
+> - **L'équipe rédige elle-même** les champs « Problèmes identifiés », « Prompt affiné », « Résultat final » et « Apprentissage ». Un journal factice est noté **0** sur ce critère : c'est **votre analyse critique** qui est évaluée.
+
+## Suivi du volume
+
+| Membre | Nombre d'entrées (≥ 4) |
+|---|---|
+| _Membre 1_ | 0 |
+| _Membre 2_ | 0 |
+| _Membre 3_ | 0 |
+| _Membre 4 (le cas échéant)_ | 0 |
+
+| Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
+|---|---|---|---|---|---|---|---|---|
+| Entrées (≥ 2 par semaine de développement) | 2 | | | | | | | |
+
+---
+
+## Modèle d'entrée (à copier)
+
+```markdown
+## Entrée NN — <titre court>
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | JJ/MM/AAAA · Prénom · Outil (modèle utilisé) |
+| **Objectif** | Ce que nous voulions obtenir, en une phrase. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> …
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+…
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+```
+
+---
+
+## Entrée 01 — Mise en place de l'équipe d'agents IA dans le dépôt
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, application de bureau, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Mettre en place dans le dépôt une équipe de 5 agents IA pilotés par un orchestrateur, avec la documentation de cadrage. |
+
+**Prompt initial** (mot pour mot ; deux fichiers joints : `CDC_SIRH_M2-2026-2027.docx` et `collaborateurs.csv`) :
+
+> @"/root/.claude/uploads/2c05b479-fba0-5989-9c2d-ba2e060f09d1/8ad6275b-CDC_SIRH_M2-2026-2027.docx" @"/root/.claude/uploads/2c05b479-fba0-5989-9c2d-ba2e060f09d1/24aab355-collaborateurs.csv" Contexte : je suis étudiante en Master 2 SIRH et je travaille sur un projet d'école en équipe de 3 à 4 personnes. Nous devons concevoir un SIRH par vibe coding, c'est-à-dire en pilotant une IA, sans écrire le code nous-mêmes. Le cahier des charges complet est joint (CDC_SIRH_M2-2026-2027.docx) : c'est la référence absolue. Le périmètre comprend un socle GTA obligatoire, le module B Recrutement (ATS léger, avec bording) et le module C Entretien et performance . L'application exploite un CSV d'environ 100 collaborateurs fictifs, avec 3 rôles : RH_ADMIN, MANAGER et COLLABORATEUR.
+>
+> Objectif : mettre en place dans ce dépôt une équipe d'agents IA qui construira le projet. Tu joueras le rôle d'orchestrateur et piloteras 5 sous-agents spécialisés.
+>
+> Ce que je te demande de créer :
+>
+> 1. Le dossier docs/ :
+>    - Convertis le cahier des charges en docs/cahier-des-charges.md.
+>    - Crée les sous-dossiers vides regles/, maquettes/, recette/, rgpd/ et donnees/ (le CSV sera déposé dans ce dernier).
+>
+> 2. Le fichier CLAUDE.md, qui contient les instructions de l'orchestrateur :
+>    - Contexte du projet, périmètre, rôles applicatifs et les 3 dates fixes du cahier des charges (point de suivi, envoi des livrables, soutenance).
+>    - Stack proposée, à valider par l'équipe : Next.js + Supabase + Vercel. Préviens que SQLite ne conserve pas les données sur Vercel, alors que la persistance est obligatoire.
+>    - Tableau des 5 agents, avec quand faire appel à chacun et leur correspondance avec les rôles d'équipe recommandés par le cahier des charges.
+>    - Circuit d'une fonctionnalité : rh-metier (règles) → rgpd-securite (droits) → ux-ui (maquette) → validation humaine obligatoire avant de coder → developpeur → testeur-qa → correction des anomalies si besoin.
+>    - Définition de « terminé » : critères d'acceptation vérifiés par le testeur, droits contrôlés côté serveur, version déployée, validation de l'équipe.
+>    - Ordre de construction calé sur le calendrier du cahier des charges.
+>    - Règles du journal de prompts (livrable noté) : l'orchestrateur prépare uniquement les champs factuels (date, auteur, outil, objectif, prompt mot pour mot, résultat brut). Il laisse « Problèmes identifiés », « Prompt affiné », « Résultat final » et « Apprentissage » à compléter par l'équipe, car un journal factice est noté 0 et c'est l'analyse critique humaine qui est évaluée.
+>    - Règles générales : le cahier des charges prime, poser des questions plutôt qu'inventer une règle métier, documenter les simplifications réglementaires, une fonctionnalité à la fois, aucune donnée réelle, réponses en français.
+>
+> 3. Les 5 sous-agents dans .claude/agents/ (format Claude Code : frontmatter name, description et tools, puis les instructions) :
+>    - rh-metier : expert GTA, entretien talent et recrutement en droit français. Rédige les règles de gestion numérotées (RG-GTA-xx, RG-REC-xx), les cas limites, les critères d'acceptation « Étant donné / Quand / Alors » et les simplifications assumées, avec leur article de référence. Ne code jamais. Pas d'outil Bash.
+>    - rgpd-securite : tient la matrice des droits par rôle, vérifie que les droits sont contrôlés côté serveur (URL modifiée, appel direct à l'API), repère les données sensibles, définit la journalisation des actions sensibles et rédige la section RGPD du rapport final. Ne modifie pas le code.
+>    - ux-ui : conçoit les parcours par rôle et les maquettes (utiles au rapport de cadrage), choisit un vocabulaire RH exact et des messages d'erreur utiles. Respecte les contraintes du cahier des charges : responsive, alertes visibles dès la connexion, Kanban utilisable sans formation, rapport d'import lisible. Ne code pas.
+>    - developpeur : code une fonctionnalité dont la spec est validée, en respectant les exigences obligatoires de la section 11 et les contrôles d'import de la section 4.2. Calculs métier couverts par des tests, aucun secret dans le code, commit à chaque étape qui fonctionne, compte rendu en langage non technique. Ne déclare jamais une fonctionnalité terminée lui-même.
+>    - testeur-qa : tient le plan de recette (incluant obligatoirement le scénario 5.5 et le scénario de démonstration du module) et la liste des anomalies. Teste les 3 rôles, les contournements de droits, les calculs de jours ouvrés et fériés, l'import avec un CSV piégé et la version en ligne. N'écrit que dans docs/recette/ et ne corrige jamais le code.
+>
+> 4. Les modèles :
+>    - docs/journal-prompts.md, avec la structure d'entrée imposée par la section 12.
+>    - docs/decisions.md : tableau date / décision / décidée par / pourquoi / impact.
+>    - README.md : squelette avec les rubriques exigées par la section 11.
+>
+> Méthode :
+> - Lis d'abord tout le cahier des charges.
+> - Présente-moi ton plan de fichiers avant de les créer et attends mon accord.
+> - Une fois les fichiers créés, fais un commit, puis vérifie que les 5 agents sont bien reconnus et résume-moi en quelques lignes comment l'équipe va fonctionner.
+> - Si quelque chose dans le cahier des charges te paraît ambigu ou contradictoire, signale-le au lieu de trancher.
+
+**Résultat brut** :
+
+L'IA a lu le cahier des charges et analysé le CSV, puis présenté un plan de fichiers sans rien créer. Elle a signalé 11 points :
+- 2 points bloquants : le CDC prévoit un seul module alors que deux sont demandés ; le CSV ne respecte pas le §4 (encodage Windows-1252, séparateur `;`, dates JJ/MM/AAAA, alors que le §4.2 cite ce format comme une anomalie).
+- 9 points à trancher : sens de « bording », préfixe des règles du module C, 25 contrats échus, 7 collaborateurs sans manager, périmètre du manager, codes service supplémentaires, soldes des freelances et des stagiaires, correspondance de la 9-box, exemple SQLite + Vercel du §3.3.
+
+Elle a aussi demandé s'il fallait copier le CSV dans `docs/donnees/`.
+
+**Problèmes identifiés** :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** :
+
+_À compléter par l'équipe_
+
+**Résultat final** :
+
+_À compléter par l'équipe_
+
+**Apprentissage** :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 02 — Arbitrage des ambiguïtés du cahier des charges et création des fichiers
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, application de bureau, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Répondre aux points signalés par l'IA et faire créer les fichiers du dépôt. |
+
+**Prompt initial** (mot pour mot) :
+
+> Pour répondre aux points bloquants :
+>
+> 1. Deux modules au lieu d'un Garde les deux modules, c'est une erreur du document
+> 2. Le CSV ne respecte pas la section 4 :
+>    * Il est encodé en Windows-1252 et non en UTF-8 : Garde tout en UTF-8
+>    * Le séparateur est ; et non ,.
+>    * Les dates sont au format JJ/MM/AAAA, alors que la section 4.2 cite justement 01/09/2015 comme une anomalie à rejeter.
+>
+> Appliqué à la lettre, le contrôle rejetterait les 100 lignes. Faut-il accepter les deux formats, convertir le fichier, ou demander par e-mail à l'enseignant si le piège est volontaire ?
+>
+> Dès qu'on import un fichier qui ne respecte pas les format énoncé, il faudrait que tu les convertisse (corrige) pour qu'il respecte le bon format UTF-8.
+>
+> À trancher par le PO RH (je les inscrirai comme « questions ouvertes » dans decisions.md) :
+>
+> 3. Expressions à confirmer. Pour « avec bording », je comprends « avec l'onboarding » de la section 7.5. Pour le module C, le CDC l'intitule « Entretiens & performance ». oui c'est ça.
+> 4. Préfixe des règles du module C. Vous demandez RG-GTA et RG-REC ; je propose d'ajouter RG-ENT-xx pour le module C. Oui un agent pour le module C.
+> 5. Contrats échus. 25 CDD ou stages ont une date de fin passée mais figurent toujours dans le fichier. Parmi eux, 4 managers : 1006, 1007, 1035 et 1061, ainsi que la directrice juridique 1089. Faut-il les considérer comme actifs ? Non, c'est un fichier fictif. Garde les comme historiques mais non actif.
+> 6. Collaborateurs sans manager. Sept personnes n'ont pas de manager, dont 3 PDG et 1 DG. Qui valide leurs absences et réalise leurs entretiens ? C'est une question de process, ça sera l'agent RH (à revoir avec lui le process selon la loi et la facilité).
+> 7. Périmètre du MANAGER. Voit-il seulement ses subordonnés directs (lecture stricte de la section 5.1), ou aussi les niveaux inférieurs ? Le DG 1094 n'a que 20 subordonnés directs. Oui il peut voir les subordonnées de ses subordonnées.
+> 8. Codes service. Le fichier contient MKT, JUR, DIR et ACHAT, absents des exemples de la section 4.1. Je pense qu'il faut les accepter, mais c'est à confirmer. Intègre-les.
+> 9. Soldes incohérents. Des freelances et des stagiaires ont des soldes de CP et de RTT. Peuvent-ils poser des congés ? les freelances non, pour les stagiaires oui mais à vérifier avec l'agent RH (législation)
+> 10. Matrice 9-box. La note globale a 5 niveaux, mais l'axe de performance de la matrice n'en a que 3. Il faut définir la correspondance. Je ne voie pas de quoi tu parle donne moi des précision.
+> 11. Stack. L'exemple de la section 3.3 propose « Next.js avec SQLite déployé sur Vercel ». Cette combinaison perd les données sur Vercel, ce que j'indique dans CLAUDE.md. ceci est un exemple il n'est pas a respecté, si on perds des données ne le fait pas.
+>
+> Une question pratique
+> Dois-je copier le CSV dans docs/donnees/ dès maintenant, sans modifier son encodage d'origine, ou le laissez-vous l'y déposer ?
+> Tu peux l'intégrer mais en rendant conforme les données.
+
+**Résultat brut** :
+
+L'IA a expliqué la matrice 9-box (5 niveaux de note globale pour 3 colonnes) et l'a inscrite comme question ouverte Q-04. Elle a créé :
+- `CLAUDE.md` ;
+- les 5 agents dans `.claude/agents/` ;
+- `docs/cahier-des-charges.md`, avec le `.docx` d'origine conservé ;
+- `docs/decisions.md` : 10 décisions D-001 à D-010 (D-007, la stack, reste à valider) et 8 questions ouvertes Q-01 à Q-08 ;
+- ce journal et le `README.md` ;
+- `docs/donnees/collaborateurs.csv`, converti en UTF-8 avec virgules et 226 dates converties au format AAAA-MM-JJ. L'original est conservé comme fichier de test.
+
+Interprétation faite par l'IA, à confirmer : « Oui un agent pour le module C » a été compris comme « l'agent rh-metier couvre aussi le module C avec le préfixe RG-ENT », sans créer de 6e agent.
+
+**Problèmes identifiés** :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** :
+
+_À compléter par l'équipe_
+
+**Résultat final** :
+
+_À compléter par l'équipe_
+
+**Apprentissage** :
+
+_À compléter par l'équipe_
