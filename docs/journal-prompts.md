@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 3 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 4 | | | | | | | |
 
 ---
 
@@ -232,6 +232,66 @@ _À compléter par l'équipe_
 - `docs/rgpd/matrice-droits.md` et `docs/rgpd/import-csv.md` (rgpd-securite) : principes P-01 à P-11, droits de l'import (actions I-01 à I-10), 33 cas de contournement, données sensibles, conservation, journalisation, 12 questions QR-01 à QR-12. Contradiction relevée entre le CDC §4 (mot de passe de démo dans le README) et un critère de RG-GTA-29.
 - `docs/maquettes/import-csv.md` (ux-ui) : parcours par rôle, maquettes ordinateur et téléphone (import, rapport, historique, connexion, accès refusé), catalogue de messages M-IMP-01 à 65, recommandation sur Q-05 et 10 questions Q-UX-01 à Q-UX-10. Erreur signalée dans les règles : 8 salaires à une décimale et non 4.
 - Aucun code écrit ; circuit arrêté à l'étape 4 (validation humaine).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 04 — Arbitrage par le PO RH des propositions de rh-metier sur l'import CSV
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Trancher les propositions de rh-metier (Q-01 à Q-03 et 9 nouvelles questions) sur la spécification de l'import CSV. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; il reprend en partie le texte d'une réponse précédente de l'IA, annoté par l'équipe) :
+
+> je reponds au proposition du RH métiers : Ce que propose rh-metier
+>
+> * Q-01 (collaborateurs sans manager) :
+>    * absences : elles sont validées par n’importe quel RH_ADMIN actif, sauf la personne qui demande l’absence ; Non il faut que ça soit le RH admin désigné.
+>    * entretiens : ils sont conduits par un RH_ADMIN désigné.
+> * Q-02 (stagiaires) : ni CP ni RTT. Les congés prévus par leur convention de stage se posent avec le type « Autre » (C. éduc. art. L124-13). Remarque : aucun stagiaire n’est encore actif dans le fichier. Pourquoi pas les CP ?
+> * Q-03 (contrats échus) :
+>    * les comptes des personnes inactives sont désactivés ;
+>    * leurs équipes remontent automatiquement au premier manager actif au-dessus d’elles (1094 pour 12 personnes), sans modifier le fichier ;
+>    * les inactifs n’apparaissent ni dans les statistiques ni dans les campagnes. Seul le RH_ADMIN les voit, grâce à un filtre.
+>
+> Neuf nouvelles questions, avec la recommandation de rh-metier
+>
+> 1. E-mails en double : appliquer le §4.2 et rejeter 1038 et 1100, ou corriger le fichier pré-chargé ? Recommandation : les rejeter. Oui, on rejette
+> 2. Statut actif ou inactif : le recalculer chaque jour (recommandé) ou le figer au moment de l’import ? oui effectivement, recalculer.
+> 3. Réimport d’un fichier : mettre à jour chaque collaborateur sans écraser ses soldes (recommandé) ? Oui.
+> 4. Corriger D-004 : 26 contrats échus au lieu de 25.oui corrige.
+> 5. Code service inconnu : rejeter la ligne (recommandé) ? Tous ce qui est inconnu, mettre en incohérence, et demander un rejet manuel ou validation par RH. Garde un historique des rejets.
+> 6. Valeurs hors limites :
+>    * taux de temps de travail hors de ]0 ; 1] ou salaire ≤ 0 : la ligne est rejetée ; donne moi des précisions pour ce point
+>    * solde négatif : simple avertissement mais visible par chaque personne concerné : RH, manager et collaborateur.
+> 7. Incohérences du fichier fictif (3 PDG, stagiaires managers, CDD de plus de 18 mois…) : ne pas les contrôler et les mentionner dans les limites du README (recommandé) ? ok
+> 8. Un freelance ne peut poser que des absences de type « Autre » (recommandé) ? ok
+> 9. Calculer à l’import la catégorie Employé / TAM / Cadre, utile pour la période d’essai (recommandé) ? OUI
+>
+> Rien n’est encore tranché. Je ne vous demande pas d’arbitrer maintenant : je vous présenterai le résumé complet, avec les droits et la maquette, quand rgpd-securite puis ux-ui auront terminé. Vous pouvez quand même lire docs/regles/import-csv.md dès maintenant.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : D-004 corrigée (26 contrats échus au lieu de 25) ; ajout de D-012 à D-020 (RH_ADMIN désigné pour les absences des collaborateurs sans manager, rejet des e-mails en double, statut recalculé chaque jour, réimport sans écraser les soldes, valeurs inconnues placées « en incohérence » avec décision manuelle RH et historique des rejets, solde négatif visible par RH, manager et collaborateur, incohérences du fichier fictif non contrôlées, freelances limités au type « Autre », catégorie calculée à l'import).
+- L'IA a répondu à la question « Pourquoi pas les CP ? » (Q-02) et apporté les précisions demandées sur les valeurs hors limites (point 6), sans trancher. Elle a demandé une confirmation explicite pour la partie « entretiens » de Q-01 et pour Q-03, restées sans commentaire.
+- Aucun code écrit.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
