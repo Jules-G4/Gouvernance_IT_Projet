@@ -8,6 +8,12 @@ node_modules/
 .next/
 .vercel/
 coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Supabase (fichiers locaux)
+supabase/.temp/
+supabase/.branches/
 
 # Système
 .DS_Store
