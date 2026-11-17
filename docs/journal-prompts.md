@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 5 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 6 | | | | | | | |
 
 ---
 
@@ -332,6 +332,44 @@ _À compléter par l'équipe_
 
 - `docs/decisions.md` : ajout de D-021 (stagiaires, option A), D-022 (valeurs impossibles en incohérence), D-023 (entretiens par le RH_ADMIN désigné, délégation pendant ses absences), D-024 (contrats échus), D-025 (périmètre de la mise en incohérence). Q-01, Q-02 et Q-03 marquées « tranchées ». La réponse « Q04 : ok » a été interprétée par l'IA comme l'accord sur le point 4 de sa liste (périmètre de D-016), et non sur la question Q-04 (9-box) : interprétation signalée à l'équipe pour confirmation.
 - L'IA a listé les décisions restantes : celles qui bloquent le développement de l'import, et celles qui peuvent attendre.
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 06 — Validation des recommandations restantes et demande de précisions sur Q-05
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Valider les recommandations restantes des agents sur l'import CSV, préciser Q-01 et D-023, et obtenir des précisions sur Q-05. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> apporte des précision sur Q05. On valide tout le reste sauf Q-05 dont on veut des précisions.
+>
+> Pour Q-01 : chacun gère le périmetre par Code service. 
+> D-023 : RH OBLIGATOIRE
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-026 à D-033 (sécurité et RGPD de l'import, ergonomie de l'import, taux saisi en pourcentage, RH_ADMIN désigné par code service, délégation obligatoirement à un RH_ADMIN actif, auto-validation interdite, ce que le manager voit des inactifs, freelance RH_ADMIN et durées de conservation) ; interprétation de D-025 confirmée ; Q-09 marquée tranchée sauf Q-05.
+- L'IA a présenté la liste des 14 intitulés mal formés, des propositions de correction et les options de Q-05, et a demandé la table « code service → RH_ADMIN désigné ».
 - Aucun code écrit.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
