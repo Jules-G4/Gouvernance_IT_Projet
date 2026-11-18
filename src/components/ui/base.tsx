@@ -173,9 +173,18 @@ export function Banniere({
 }
 
 /* ---------- C-16 Tableau (cartes empilées sous 1024 px) ---------- */
-export interface ColonneTableau { cle: string; titre: string; libelleCarte?: string; /** Toujours affichée (case cochée et inactive). */ obligatoire?: boolean }
+export interface ColonneTableau {
+  cle: string; titre: string; libelleCarte?: string;
+  /** Toujours affichée (case cochée et inactive). */ obligatoire?: boolean;
+  /** Filtre par liste (Service, Type de contrat, Statut) au lieu d'un champ texte : valeurs proposées, « Tous » en plus. */ choix?: readonly string[];
+  /** Colonne non triable au clic sur l'en-tête. */ sansTri?: boolean;
+}
 /** `textes` : texte brut des cellules qui contiennent autre chose que du texte (utilisé par le filtre par colonne du tableau interactif). */
-export interface LigneTableau { cle: string; cellules: Record<string, ReactNode>; textes?: Record<string, string> }
+export interface LigneTableau {
+  cle: string; cellules: Record<string, ReactNode>; textes?: Record<string, string>;
+  /** Valeur de tri quand elle diffère du texte affiché (nombres, dates ISO, soldes). */
+  tris?: Record<string, string | number | null>;
+}
 export function Tableau({ legende, colonnes, lignes }: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[] }) {
   return (
     <div className={s.tableauCadre}>

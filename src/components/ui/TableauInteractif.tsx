@@ -4,6 +4,7 @@
  *  - colonnes redimensionnables à la souris ou au doigt (ordinateur) et au clavier (poignée : flèches gauche / droite) ;
  *  - choix des colonnes affichées ;
  *  - filtre par colonne (début de mot, sans casse ni accents : même règle que la recherche, D-052 point 1) ;
+ *  - tri d'un clic sur l'en-tête (au clavier aussi : Entrée ou Espace), croissant puis décroissant (RG-GTA-45) ;
  *  - pagination (25 lignes sur ordinateur, « Afficher 25 de plus » sur téléphone) quand `parPage` est donné.
  * Sous 1024 px le tableau reste présenté en cartes (D-035) : pas de redimensionnement, mais choix des colonnes et filtres disponibles.
  * Les préférences ne vivent que le temps de la page (rien n'est enregistré), sauf si `cleStockage` est donné : le choix
@@ -14,7 +15,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { TABLEAU } from "@/lib/libelles";
-import { correspondRecherche } from "@/lib/recherche";
+import { basculerTri, correspondFiltre, trierPar, type Tri } from "@/lib/tableau";
 import type { ColonneTableau, LigneTableau } from "./base";
 import { Bouton } from "./base";
 import s from "./ui.module.css";
@@ -36,10 +37,12 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {},
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null,
 }: {
   legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
   cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
+  /** Tri de départ (déjà appliqué par la page qui fournit les lignes) : un clic sur cette colonne l'inverse. */
+  triParDefaut?: Tri | null;
 }) {
   const mobile = useEcranMobile();
   const idBase = useId();
@@ -50,6 +53,7 @@ export function TableauInteractif({
   const [page, setPage] = useState(1);
   const [nbMobile, setNbMobile] = useState(parPage ?? 0);
   const [annonce, setAnnonce] = useState("");
+  const [tri, setTri] = useState<Tri | null>(triParDefaut);
   // Quand la liste reçue change (filtre de la page, nouvel import…), on revient à la première page.
   const [longueurPrecedente, setLongueurPrecedente] = useState(lignes.length);
   if (longueurPrecedente !== lignes.length) {
@@ -90,9 +94,11 @@ export function TableauInteractif({
   const filtrables = visibles.filter((c) => c.titre !== "");
   const filtresActifs = filtrables.filter((c) => (filtres[c.cle] ?? "").trim() !== "").length;
   const sansTri = (o: Record<string, string>) => JSON.stringify(Object.entries(o).filter(([, v]) => v.trim() !== "").sort());
-  const modifie = JSON.stringify([...masquees].sort()) !== JSON.stringify([...masqueesParDefaut].sort()) || largeurs !== null || sansTri(filtres) !== sansTri(filtresParDefaut);
+  const modifie = JSON.stringify([...masquees].sort()) !== JSON.stringify([...masqueesParDefaut].sort()) || largeurs !== null || sansTri(filtres) !== sansTri(filtresParDefaut) || JSON.stringify(tri) !== JSON.stringify(triParDefaut);
 
-  const filtrees = lignes.filter((l) => filtrables.every((c) => correspondRecherche([texteCellule(l, c.cle)], filtres[c.cle] ?? "")));
+  const filtrees0 = lignes.filter((l) => filtrables.every((c) => correspondFiltre(texteCellule(l, c.cle), filtres[c.cle] ?? "", c.choix !== undefined)));
+  const valeurTri = (l: LigneTableau, cle: string) => l.tris?.[cle] ?? (typeof l.cellules[cle] === "number" ? (l.cellules[cle] as number) : texteCellule(l, cle));
+  const filtrees = tri && visibles.some((c) => c.cle === tri.cle) ? trierPar(filtrees0, tri, valeurTri) : filtrees0;
   const nbPages = parPage ? Math.max(1, Math.ceil(filtrees.length / parPage)) : 1;
   const pageCourante = Math.min(page, nbPages);
   const affichees = !parPage ? filtrees : mobile ? filtrees.slice(0, nbMobile) : filtrees.slice((pageCourante - 1) * parPage, pageCourante * parPage);
@@ -100,6 +106,12 @@ export function TableauInteractif({
   const reinitPagination = () => {
     setPage(1);
     setNbMobile(parPage ?? 0);
+  };
+  const trierSur = (c: ColonneTableau) => {
+    const n = basculerTri(tri, c.cle);
+    setTri(n);
+    reinitPagination(); // RG-GTA-45 point 6 : un changement de tri revient à la page 1
+    setAnnonce(TABLEAU.trie(c.titre, n.sens));
   };
 
   /* ---------- Colonnes affichées ---------- */
@@ -156,6 +168,7 @@ export function TableauInteractif({
     setMasquees(masqueesParDefaut);
     setFiltres(filtresParDefaut);
     setLargeurs(null);
+    setTri(triParDefaut);
     reinitPagination();
   };
 
@@ -219,11 +232,21 @@ export function TableauInteractif({
             {filtrables.map((c) => (
               <div key={c.cle} className={s.filtreTableau}>
                 <label htmlFor={`${idBase}-f-${c.cle}`}>{c.titre}</label>
-                <input
-                  id={`${idBase}-f-${c.cle}`} type="search" value={filtres[c.cle] ?? ""}
-                  aria-label={TABLEAU.filtrer(c.titre)}
-                  onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
-                />
+                {c.choix ? (
+                  <select
+                    id={`${idBase}-f-${c.cle}`} value={filtres[c.cle] ?? ""} aria-label={TABLEAU.filtrer(c.titre)}
+                    onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
+                  >
+                    <option value="">{TABLEAU.tous}</option>
+                    {c.choix.map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    id={`${idBase}-f-${c.cle}`} type="search" value={filtres[c.cle] ?? ""}
+                    aria-label={TABLEAU.filtrer(c.titre)}
+                    onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -249,8 +272,16 @@ export function TableauInteractif({
             <thead>
               <tr>
                 {visibles.map((c) => (
-                  <th key={c.cle} scope="col" ref={(el) => { refsTh.current[c.cle] = el; }} className={s.enteteRedim}>
-                    {c.titre || <span className="sr-only">{TABLEAU.actions}</span>}
+                  <th
+                    key={c.cle} scope="col" ref={(el) => { refsTh.current[c.cle] = el; }} className={s.enteteRedim}
+                    aria-sort={tri?.cle === c.cle ? (tri.sens === "asc" ? "ascending" : "descending") : c.titre !== "" && !c.sansTri ? "none" : undefined}
+                  >
+                    {c.titre === "" ? <span className="sr-only">{TABLEAU.actions}</span> : c.sansTri ? c.titre : (
+                      <button type="button" className={s.boutonTri} onClick={() => trierSur(c)} aria-label={TABLEAU.trierPar(c.titre)}>
+                        {c.titre}
+                        <span aria-hidden="true" className={s.fleche}>{tri?.cle === c.cle ? (tri.sens === "asc" ? "▲" : "▼") : "↕"}</span>
+                      </button>
+                    )}
                     {!mobile && c.titre !== "" && (
                       <button
                         type="button" className={s.poignee} aria-label={TABLEAU.redimensionner(c.titre)}

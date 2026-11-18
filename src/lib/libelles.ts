@@ -134,6 +134,9 @@ export const TABLEAU = {
   precedent: "‹ Précédent",
   suivant: "Suivant ›",
   afficherPlus: (n: number) => `Afficher ${n} de plus`,
+  tous: "Tous",
+  trierPar: (colonne: string) => `Trier par ${colonne}`,
+  trie: (colonne: string, sens: "asc" | "desc") => `Trié par ${colonne}, ordre ${sens === "asc" ? "croissant" : "décroissant"}`,
 };
 
 /** Page à onglets « Suivi des imports » (D-052 point 4). */
