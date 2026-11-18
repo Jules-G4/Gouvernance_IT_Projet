@@ -14,5 +14,24 @@
 | Accueil collaborateur (soldes, demandes) | ◐ | ◐ | ⬜ | ? |
 | Tableau de bord RH | ⬜ (reporté, roadmap) | ⬜ | ⬜ | ⬜ |
 | Recrutement (module B) | ✅ non validée | ⬜ | ⬜ | ⬜ |
-| Entretiens et performance (module C) | ⬜ | ⬜ | ⬜ | ⬜ |
+| Entretiens et performance (module C) | Roadmap (D-080) | — | — | — |
 | Navigation simplifiée M3, Jules hors menus, widget Agenda | ✅ (D-076, D-078) | ⬜ en cours | ⬜ | ⬜ |
+
+## Module B — Recrutement (officiel, D-080)
+
+> Spécifiée = règles, droits et maquette **rédigés** ; **non validés** par l'équipe (Q-23 à Q-25, QMB-01 à 17). Code : aucun. Estimations d'ordre de grandeur de l'orchestrateur, à affiner au premier lot.
+
+| Fonction du module B | Spécifiée | Codée | Testée | Déployée |
+|---|---|---|---|---|
+| Offres d'emploi (RG-REC-01 à 08) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Kanban des candidatures (RG-REC-09 à 16) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Fiche candidat, CV, notes (RG-REC-17 à 22) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Entretiens et calendrier (RG-REC-23 à 27) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Intégré, onboarding, PDF (RG-REC-28 à 34) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Création du collaborateur (D-071, RG-REC-42 à 48) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Statistiques (RG-REC-35 à 39) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Droits, journalisation, jeu de démonstration (RG-REC-40, 41) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+
+- **Avancement global du module B : environ 15 %** (spécification rédigée, 0 % de code).
+- **Principaux manques** : toute la base de données et le code ; stockage des CV (nouvelle brique Supabase) ; génération du PDF d'onboarding (bibliothèque à choisir) ; validation de la spécification par l'équipe ; revérification juridique des durées de conservation.
+- **Estimation restante** : environ **55 à 75 heures de développeur** + 8 à 10 h de recette, soit un volume proche de celui des absences, après les lots A, B et C (environ 40 h).
