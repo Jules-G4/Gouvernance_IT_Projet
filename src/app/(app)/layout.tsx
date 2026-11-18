@@ -12,6 +12,8 @@ import { lireSession } from "@/lib/session";
 import { compterIncoherences } from "@/lib/donnees-import";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
+import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { resumeAccueil } from "@/lib/absences/services";
 import { seDeconnecter } from "../connexion/actions";
 
 // Pages de données personnelles : toujours calculées à la demande, jamais mises en cache.
@@ -41,8 +43,19 @@ export default async function LayoutApplication({ children }: { children: React.
   } catch {
     vue = null;
   }
+  // Pastille « à valider » et rubrique de délégation : calculées sur le serveur, jamais lues dans le navigateur
+  let extras: { aValider: number | null; delegation: boolean } = { aValider: null, delegation: false };
+  try {
+    const a = await contexteAbsences();
+    if (a.etat === "actif") {
+      const r = await resumeAccueil(a.ctx);
+      if (r.statut === "ok") extras = { aValider: r.aValider, delegation: r.designe };
+    }
+  } catch {
+    extras = { aValider: null, delegation: false };
+  }
   return (
-    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue}>
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} extras={extras}>
       {children}
     </Coquille>
   );
