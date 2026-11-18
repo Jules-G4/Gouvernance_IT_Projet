@@ -97,7 +97,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         rh || aMaladie ? <p>{ECRAN.aucuneDemandeRh}</p> : cartes.length > 0 ? (
           <JulesState etat="succes" titre={ECRAN.toutTraiteTitre} texte={ECRAN.toutTraiteTexte} alt={ALT_JULES.bravo} action={<LienBouton href="/">{"Retour à l'accueil"}</LienBouton>} />
         ) : (
-          <JulesState etat="vide" titre={ECRAN.aucuneDemandeAValider} texte={ECRAN.aucuneDemandeTexte} alt={ALT_JULES.ordiVide} action={<LienBouton href="/agenda">{ECRAN.voirAgenda}</LienBouton>} />
+          <JulesState etat="vide" titre={ECRAN.aucuneDemandeAValider} texte={ECRAN.aucuneDemandeTexte} alt={ALT_JULES.ordiVide} action={<LienBouton href="/">{ECRAN.voirAgenda}</LienBouton>} />
         )
       ) : (
         <ul className={integre ? `${s.liste} ${s.listeIntegree}` : s.liste}>
