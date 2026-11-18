@@ -75,6 +75,14 @@ function creerDepot(): DepotAbsences {
       if (error) throw new Error("soldes");
       return { cp: data?.solde_cp === null || data?.solde_cp === undefined ? null : Number(data.solde_cp), rtt: data?.solde_rtt === null || data?.solde_rtt === undefined ? null : Number(data.solde_rtt) };
     },
+    async soldesDe(ids) {
+      const res = new Map<number, { cp: number | null; rtt: number | null }>();
+      if (!ids.length) return res;
+      const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, solde_cp, solde_rtt").in("id_collaborateur", ids).limit(PLAFOND);
+      if (error) throw new Error("soldesDe");
+      for (const r of data ?? []) res.set(r.id_collaborateur, { cp: r.solde_cp === null ? null : Number(r.solde_cp), rtt: r.solde_rtt === null ? null : Number(r.solde_rtt) });
+      return res;
+    },
     async demandesDe(id) {
       const { data, error } = await admin().from("demandes_absence").select(COLONNES).eq("id_collaborateur", id).limit(PLAFOND);
       if (error) throw new Error("demandesDe");

@@ -94,6 +94,8 @@ export interface DepotAbsences {
   personnes(): Promise<PersonneAbs[]>;
   identites(ids: number[]): Promise<Identite[]>;
   soldes(id: number): Promise<{ cp: number | null; rtt: number | null }>;
+  /** Soldes de plusieurs personnes en une seule lecture (tableau de bord : moyenne et alertes, jamais renvoyés individuellement). */
+  soldesDe(ids: number[]): Promise<Map<number, { cp: number | null; rtt: number | null }>>;
   demandesDe(idCollaborateur: number): Promise<DemandeLigne[]>;
   demande(id: string): Promise<DemandeLigne | null>;
   demandesEnAttente(): Promise<DemandeLigne[]>;

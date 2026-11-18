@@ -77,6 +77,7 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       return base.filter((c) => ids.includes(c.id_collaborateur)).map((c) => ({ id: c.id_collaborateur, nom: c.nom, prenom: c.prenom, poste: c.intitule_poste }));
     },
     async soldes(id) { etat.lectures.push("soldes"); return { ...(etat.soldes.get(id) ?? { cp: null, rtt: null }) }; },
+    async soldesDe(ids) { etat.lectures.push("soldesDe"); return new Map(ids.map((i) => [i, { ...(etat.soldes.get(i) ?? { cp: null, rtt: null }) }])); },
     async demandesDe(id) { etat.lectures.push("demandesDe"); return etat.demandes.filter((d) => d.idCollaborateur === id).map((d) => ({ ...d })); },
     async demande(id) { etat.lectures.push("demande"); const d = etat.demandes.find((x) => x.id === id); return d ? { ...d } : null; },
     async demandesEnAttente() { etat.lectures.push("enAttente"); return etat.demandes.filter((d) => d.statut === "en_attente").map((d) => ({ ...d })); },
