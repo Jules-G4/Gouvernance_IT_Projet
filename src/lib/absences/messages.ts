@@ -60,7 +60,7 @@ export const M = {
     `Tu as déjà une absence du ${jj(debut)} au ${jj(fin)} (${statut}) sur cette période. Change tes dates, ou annule d'abord l'autre demande.`,
   commentaireLong: (n: number) => `Ton commentaire dépasse 255 caractères. Raccourcis-le (il en compte ${n}).`,
   alerteSolde: (type: string, solde: number, duree: number) =>
-    `Attention : ton solde ${type} prévisionnel (${soldeTexte(solde)}) est insuffisant pour cette demande (${nombreJours(duree).replace(",0", "")} j). Elle risque d'être refusée. Tu peux réduire la période, choisir un autre type, ou l'envoyer quand même.`,
+    `Attention : ton solde ${type} prévisionnel (${soldeTexte(solde)}) est insuffisant pour cette demande (${nombreJours(duree).replace(",0", "")} j). La validation dépend du solde disponible. Tu peux réduire la période, choisir un autre type, ou l'envoyer quand même.`,
   rappelMaladie: "Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans l'application.",
   dejaEnvoyee: "Ta demande est déjà envoyée : elle ne se modifie plus. Pour changer les dates, annule-la puis pose une nouvelle demande.",
   aucunValideur: "Je ne trouve personne pour traiter ta demande pour le moment. Elle n'a pas été envoyée. Enregistre-la en brouillon et préviens ton service RH.",

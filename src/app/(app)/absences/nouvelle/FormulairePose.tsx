@@ -242,6 +242,7 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
           <label htmlFor="commentaire" className="libelle">{ECRAN.commentaire}</label>
           <textarea id="commentaire" className={s.zoneCommentaire} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aria-describedby="commentaire-aide" />
           <p id="commentaire-aide" className={s.compteCaracteres}>{commentaire.length} / 255 · {ECRAN.aideCommentaire}</p>
+          <Bouton type="button" variante="discret" onClick={() => { setCommentaire(""); setCommentaireOuvert(false); }}>{ECRAN.retirerCommentaire}</Bouton>
         </div>
       ) : (
         <Bouton type="button" variante="discret" onClick={() => setCommentaireOuvert(true)}>▸ {ECRAN.ajouterCommentaire}</Bouton>

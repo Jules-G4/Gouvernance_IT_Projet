@@ -97,7 +97,6 @@ export default function SelecteurVue({
           </button>
         </li>
       ))}
-      <li role="none"><p className={s.aideVue}>{VUE.aide}</p></li>
     </ul>
   );
 

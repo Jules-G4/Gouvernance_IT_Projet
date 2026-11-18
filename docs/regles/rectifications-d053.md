@@ -352,13 +352,14 @@
 | **Personnes visibles** | **Toute l'entreprise** ; filtre « Statut » sur « Actifs » par défaut, les inactifs ne se voient qu'ici (D-024) | **Sa ligne hiérarchique** (directs et indirects, en traversant les managers inactifs, D-006 et D-032) + sa propre fiche ; **jamais d'inactif** | **Sa propre fiche uniquement** |
 | **Import, incohérences, historiques** | oui | non | non |
 | **Demandes d'absence à valider** | **toutes** celles dont la personne est valideur : au titre de RH désigné ou délégué (RG-GTA-73, 80) et au titre de manager direct (RG-GTA-72) | celles de **sa ligne dont elle est valideur** (RG-GTA-72, 86) | aucune |
-| **Absences** | consultation selon RG-GTA-84 et 85 | « Absent(e) » seulement, jamais le type (RG-GTA-85) | **ses** demandes, **ses** soldes (négatifs visibles, D-017), poser un congé |
+| **Absences** | « À traiter », « Mes décisions », « Délégation » (4e onglet, RH désigné seulement, D-077) ; consultation selon RG-GTA-84 et 85 ; **pas** de pose de congé | « Absent(e) » **sans type**, jamais le valideur (RG-GTA-85) ; « À traiter », « Mes décisions » ; **pas** de pose de congé | **ses** demandes, **ses** soldes (négatifs visibles, D-017), **poser un congé** (seule vue qui le permet, D-077), nom et rôle de **son** valideur (RG-GTA-72 point 8) |
 | **Indicateurs d'équipe** (absents de la semaine, jours d'absence du mois, solde moyen) | tableau de bord RH si l'équipe le retient (QTB-04) | oui (§5.4) | non |
 | **Entretiens, candidatures** | selon les modules | ceux de sa ligne, selon les modules | **son** entretien (compléter, signer) |
 | **Recherche depuis l'accueil, export Excel** | oui (RG-GTA-100, 104) | oui, dans sa ligne | **non** |
 
 1. En **vue collaborateur**, un MANAGER ou un RH_ADMIN voit **exactement ce que verrait un COLLABORATEUR** : mêmes écrans, mêmes données, mêmes messages. Ses propres demandes vont à **son** valideur (RG-GTA-72) ; il ne les traite jamais lui-même (D-031).
 2. Un RH_ADMIN qui a une vue manager y voit **uniquement sa ligne** ; la liste complète de ses demandes à valider (RH + manager) est dans la **vue RH** (recommandation QRV-04).
+3. (D-077) **Un RH (ou un manager) pose ses congés depuis la vue Collaborateur seulement** : en vue RH ou manager, pas de bouton « Poser un congé », mais « Pour poser ton propre congé, passe en Vue collaborateur. » (RG-GTA-65 point 6). Le valideur dépend de la personne, pas de la vue (RG-GTA-72, 73).
 **Rôles concernés** : tous.
 **Cas limites** :
 - 1094 : en vue manager, il voit les demandes de ses subordonnés directs et des 12 remontés (RG-GTA-86), pas celles de toute sa ligne.
@@ -396,6 +397,7 @@
 3. En **vue collaborateur**, le serveur refuse tout accès à la fiche d'une autre personne, à l'import, aux listes, à la recherche, à l'export et aux validations, **même pour un RH_ADMIN**.
 4. En **vue manager** (RH_ADMIN compris), le périmètre est la **ligne hiérarchique** : un RH_ADMIN y voit sa ligne, pas toute l'entreprise.
 5. La **non-auto-validation** (D-031) s'applique dans toutes les vues.
+6. (D-077) **Pose de congé** (préparer, brouillon, envoi) : acceptée **uniquement en vue collaborateur** ; refusée en vue RH et manager. La **création d'une délégation** exige la vue RH et le statut de RH désigné.
 **Rôles concernés** : tous.
 **Cas limites** :
 - Une demande qui oublie de préciser la vue → traitée comme la vue **collaborateur** (la moins privilégiée), jamais comme la vue RH.

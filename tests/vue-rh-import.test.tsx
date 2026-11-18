@@ -106,7 +106,7 @@ describe("Sélecteur de vue (C-39, RG-GTA-95, M-VUE-12 et 13)", () => {
     expect(h).toContain("Vue collaborateur");
     expect(h).not.toContain("Vue manager");
     expect(h).toContain("Toute l&#x27;entreprise : import, absences à valider.");
-    expect(h).toContain("Une vue ne te donne jamais plus de droits : elle limite ce que tu vois et ce que tu peux faire.");
+    expect(h).not.toContain("ne te donne jamais plus de droits");
   });
   it("la vue actuelle est cochée et son choix n'est pas cliquable ; l'information n'est pas portée par la couleur seule (mot + icône)", () => {
     const h = renderToString(<SelecteurVue vue="manager" vues={["manager", "collaborateur"]} variante="laterale" ouvertInitial />);
