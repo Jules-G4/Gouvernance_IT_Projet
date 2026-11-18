@@ -1,0 +1,191 @@
+/**
+ * Moteur d'export Excel (RG-GTA-104 à 109, EXP-01 à 06). Ne connaît ni Next.js ni Supabase : sources, journal et limiteur
+ * sont injectés (testé avec le CSV fictif, tests/export-excel.test.ts).
+ *
+ * LE FICHIER EST TOUJOURS CALCULÉ PAR LE SERVEUR, jamais à partir de lignes envoyées par le navigateur : la demande ne contient
+ * que le NOM du tableau, les COLONNES affichées, les filtres, le tri et la recherche. Le périmètre, les lignes et les valeurs
+ * viennent de la base, avec les droits de la personne connectée et la vue active revérifiée.
+ *
+ * ORDRE : 1. droits et périmètre (source) → 2. limite de débit (5 par 10 minutes) → 3. colonnes et filtres comparés à la liste
+ * autorisée (une colonne interdite refuse TOUT l'export) → 4. lignes : 0 refusé, plus de 5 000 refusé → 5. trace écrite AVANT
+ * l'envoi (sinon pas d'export) → 6. fichier fabriqué en mémoire, jamais conservé.
+ */
+import { correspondFiltre, trierPar, type Sens, type ValeurTri } from "@/lib/tableau";
+import { construireXlsx, type Cellule, type ColonneFeuille } from "./xlsx";
+
+export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique";
+
+/** RG-GTA-104 / 108 : les 6 tableaux exportables et leur nom de fichier. */
+export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
+  collaborateurs: { slug: "collaborateurs", titre: "Liste des collaborateurs" },
+  "absents-semaine": { slug: "absents-semaine", titre: "Qui est absent cette semaine ?" },
+  "jours-absence-mois": { slug: "jours-absence-mois", titre: "Jours d'absence du mois" },
+  "import-avertissements": { slug: "import-avertissements", titre: "Avertissements du rapport d'import" },
+  "import-historique-rejets": { slug: "import-historique-rejets", titre: "Rejets, incohérences et corrections" },
+  "import-historique": { slug: "import-historique", titre: "Historique des imports" },
+};
+export const estTableau = (v: unknown): v is TableauId => typeof v === "string" && Object.prototype.hasOwnProperty.call(TABLEAUX, v);
+
+export const PLAFOND_LIGNES = 5000;
+export const EXPORTS_PAR_TRANCHE = 5;
+export const TRANCHE_SECONDES = 600;
+export const MENTION = "Document confidentiel — données personnelles. Ne pas diffuser.";
+
+export const MESSAGES_EXPORT = {
+  trop: (n: number) => `Trop de lignes : affine ta recherche ou tes filtres. Un fichier ne peut pas contenir plus de ${PLAFOND_LIGNES.toLocaleString("fr-FR")} lignes ; ton tableau en contient ${n.toLocaleString("fr-FR")}.`, // M-EXP-01
+  vide: "Aucune ligne à exporter.", // M-EXP-02
+  debit: "Trop d'exports pour le moment. Réessaie dans quelques minutes. Tu peux faire 5 exports toutes les 10 minutes.", // M-EXP-03
+  colonne: "Colonne non disponible. Rien n'a été exporté. Recharge la page, puis réessaie.", // M-EXP-04
+  droits: "Tu n'as pas les droits pour faire cette action. Si tu penses que c'est une erreur, contacte le service RH.", // M-ACC-05
+  technique: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
+  vue: "Ta vue a changé. Recharge la page.", // M-VUE-02 / M-EXP-15
+  indisponible: "Cet export n'est pas encore disponible.",
+};
+
+export type MotifRefus = "droits" | "debit" | "colonne_interdite" | "vide" | "plafond" | "vue" | "journal" | "indisponible";
+
+export interface ColonneExport extends ColonneFeuille {
+  cle: string;
+  /** Filtre par liste (égalité) au lieu du début de mot. */
+  choix?: boolean;
+}
+export interface LigneExport {
+  /** Valeur écrite dans le fichier, par colonne. */
+  valeurs: Record<string, Cellule>;
+  /** Texte filtré, par colonne (le même que celui de l'écran). */
+  textes: Record<string, string>;
+  tris?: Record<string, ValeurTri>;
+}
+
+/** Ce que la source a établi côté serveur : droits, vue, colonnes autorisées et lignes du périmètre. */
+export type Preparation =
+  | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; filtrerRecherche?: (l: LigneExport, terme: string) => boolean }
+  | { ok: false; motif: "droits" | "vue" | "indisponible"; auteurId?: number; profil?: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue?: string };
+
+export interface TraceExport {
+  auteurId: number;
+  profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
+  vue: string;
+  tableau: TableauId;
+  colonnes: string[];
+  nbLignes: number | null;
+  /** Filtres PAR CODE (service, statut, contrat) ; un texte de recherche libre n'est qu'un « présent » (RG-GTA-109). */
+  filtres: Record<string, string | boolean>;
+  resultat: "reussi" | "refuse";
+  motif: MotifRefus | null;
+}
+export interface DepotExport {
+  /** Écrit la trace ; renvoie false si elle n'a pas pu être écrite (alors pas d'export). */
+  tracer(t: TraceExport): Promise<boolean>;
+  /** Compte un export ; false si 5 exports ont déjà été faits dans la tranche de 10 minutes. */
+  consommer(auteurId: number): Promise<boolean>;
+}
+
+export interface DemandeExport {
+  tableau: unknown;
+  colonnes: unknown;
+  filtres?: unknown;
+  tri?: unknown;
+  recherche?: unknown;
+}
+export type ReponseExport =
+  | { statut: "ok"; nomFichier: string; octets: Uint8Array; nbLignes: number }
+  | { statut: "refus"; motif: MotifRefus; message: string };
+
+/** Nom du fichier : sirh_<tableau>_AAAA-MM-JJ_HHhMM.xlsx, heure de Paris, jamais un nom, un identifiant ni un filtre (RG-GTA-108). */
+export function nomFichier(tableau: TableauId, maintenant: Date): string {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(maintenant).map((x) => [x.type, x.value]),
+  );
+  return `sirh_${TABLEAUX[tableau].slug}_${p.year}-${p.month}-${p.day}_${p.hour}h${p.minute}.xlsx`;
+}
+const dateHeureParis = (d: Date) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
+};
+
+const NOMS_VUE = { rh: "Vue RH", manager: "Vue manager" } as const;
+
+export async function produireExport(
+  tableauDemande: unknown,
+  preparer: (t: TableauId) => Promise<Preparation>,
+  depot: DepotExport,
+  demande: DemandeExport,
+  maintenant: Date = new Date(),
+): Promise<ReponseExport> {
+  if (!estTableau(tableauDemande)) return { statut: "refus", motif: "droits", message: MESSAGES_EXPORT.droits };
+  const tableau = tableauDemande;
+  const refus = async (motif: MotifRefus, message: string, p: { auteurId: number; profil: TraceExport["profil"]; vue: string }, extra: Partial<TraceExport> = {}): Promise<ReponseExport> => {
+    await depot.tracer({ ...p, tableau, colonnes: [], nbLignes: null, filtres: {}, resultat: "refuse" as const, motif, ...extra }).catch(() => false);
+    return { statut: "refus", motif, message };
+  };
+
+  // 1. droits, vue, périmètre (calculés par la source côté serveur)
+  const prep = await preparer(tableau);
+  if (!prep.ok) {
+    if (prep.auteurId !== undefined && prep.profil) {
+      await refus(prep.motif, "", { auteurId: prep.auteurId, profil: prep.profil, vue: prep.vue ?? "inconnue" });
+    }
+    return { statut: "refus", motif: prep.motif, message: prep.motif === "vue" ? MESSAGES_EXPORT.vue : prep.motif === "indisponible" ? MESSAGES_EXPORT.indisponible : MESSAGES_EXPORT.droits };
+  }
+  const id = { auteurId: prep.auteurId, profil: prep.profil, vue: prep.vue };
+
+  // 2. débit
+  if (!(await depot.consommer(prep.auteurId))) return refus("debit", MESSAGES_EXPORT.debit, id);
+
+  // 3. colonnes et filtres : tout ce qui n'est pas dans la liste autorisée refuse l'export entier
+  const autorisees = new Map(prep.colonnes.map((c) => [c.cle, c]));
+  const brutes = demande.colonnes;
+  if (!Array.isArray(brutes) || brutes.length === 0 || brutes.length > autorisees.size || new Set(brutes).size !== brutes.length || brutes.some((c) => typeof c !== "string" || !autorisees.has(c))) {
+    return refus("colonne_interdite", MESSAGES_EXPORT.colonne, id);
+  }
+  const colonnes = (brutes as string[]).map((c) => autorisees.get(c)!);
+  const filtresBruts = demande.filtres === undefined || demande.filtres === null ? {} : demande.filtres;
+  if (typeof filtresBruts !== "object" || Array.isArray(filtresBruts)) return refus("colonne_interdite", MESSAGES_EXPORT.colonne, id);
+  const filtres: Record<string, string> = {};
+  for (const [k, v] of Object.entries(filtresBruts as Record<string, unknown>)) {
+    if (!autorisees.has(k) || typeof v !== "string" || v.length > 50) return refus("colonne_interdite", MESSAGES_EXPORT.colonne, id, { colonnes: colonnes.map((c) => c.cle) });
+    if (v.trim() !== "") filtres[k] = v;
+  }
+  let tri: { cle: string; sens: Sens } | null = null;
+  if (demande.tri !== undefined && demande.tri !== null) {
+    const t = demande.tri as { cle?: unknown; sens?: unknown };
+    if (typeof t !== "object" || typeof t.cle !== "string" || !autorisees.has(t.cle) || (t.sens !== "asc" && t.sens !== "desc")) return refus("colonne_interdite", MESSAGES_EXPORT.colonne, id);
+    tri = { cle: t.cle, sens: t.sens };
+  }
+  const recherche = typeof demande.recherche === "string" ? demande.recherche.trim().slice(0, 50) : "";
+
+  // 4. les lignes : les mêmes filtres que l'écran, sur toutes les pages
+  let lignes = prep.lignes.filter((l) =>
+    Object.entries(filtres).every(([k, f]) => correspondFiltre(l.textes[k] ?? "", f, autorisees.get(k)?.choix === true)) &&
+    (recherche === "" || !prep.filtrerRecherche || prep.filtrerRecherche(l, recherche)),
+  );
+  if (tri) lignes = trierPar(lignes, tri, (l, cle) => l.tris?.[cle] ?? l.textes[cle] ?? "");
+  const tracable = { colonnes: colonnes.map((c) => c.cle), filtres: { ...filtres, ...(recherche ? { recherche: true } : {}) } as Record<string, string | boolean> };
+  // Les filtres de TEXTE libre ne sont jamais copiés : seuls les filtres par liste (codes) le sont
+  for (const k of Object.keys(tracable.filtres)) if (k !== "recherche" && autorisees.get(k)?.choix !== true) tracable.filtres[k] = true;
+  if (lignes.length === 0) return refus("vide", MESSAGES_EXPORT.vide, id, { ...tracable, nbLignes: 0 });
+  if (lignes.length > PLAFOND_LIGNES) return refus("plafond", MESSAGES_EXPORT.trop(lignes.length), id, { ...tracable, nbLignes: lignes.length });
+
+  // 5. la trace d'abord : si elle ne peut pas être écrite, pas d'export
+  const ecrite = await depot.tracer({ ...id, tableau, ...tracable, nbLignes: lignes.length, resultat: "reussi", motif: null }).catch(() => false);
+  if (!ecrite) return { statut: "refus", motif: "journal", message: MESSAGES_EXPORT.technique };
+
+  // 6. fabrication en mémoire (RG-GTA-105 points 3 et 5)
+  const octets = construireXlsx([
+    { nom: TABLEAUX[tableau].titre.replace(/[\\/?*[\]:]/g, " ").slice(0, 31), colonnes: colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes: lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")) },
+    {
+      nom: "Informations",
+      colonnes: [{ titre: "Information" }, { titre: "Valeur" }],
+      lignes: [
+        ["Tableau", TABLEAUX[tableau].titre],
+        ["Date et heure (Paris)", dateHeureParis(maintenant)],
+        ["Vue", NOMS_VUE[prep.vue]],
+        ["Nombre de lignes", lignes.length],
+        ["Confidentialité", MENTION],
+      ],
+    },
+  ]);
+  return { statut: "ok", nomFichier: nomFichier(tableau, maintenant), octets, nbLignes: lignes.length };
+}

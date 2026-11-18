@@ -7,13 +7,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, BadgeInactif, Bouton, Carte, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { dateCourte, nombreFrancais } from "@/lib/format";
-import { FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
+import { EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
 import { COLONNES_PAR_DEFAUT, colonnesListe } from "./colonnes";
+import { texteListe, triListe } from "@/lib/collaborateurs/cellules";
 import s from "./collaborateurs.module.css";
 
 function solde(valeur: number | null, type: string): string {
@@ -70,12 +72,13 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
           fin: l.dateFin ? dateCourte(l.dateFin) : FICHE.vide, formation: vide(l.niveauFormation),
           competences: vide(l.competencesCles?.split("|").join(", ")),
         },
-        textes: { nom: l.nom, statut, manager: nomManager, id: String(l.id) },
+        // Texte filtré = texte exporté (src/lib/collaborateurs/cellules.ts) : « ce que je vois est ce que j'exporte »
+        textes: Object.fromEntries(colonnes.map((c) => [c.cle, texteListe(l, c.cle)])),
         // Valeurs de tri : dates en ISO, soldes en nombres (les « Non applicable » en dernier), identifiant en nombre
-        tris: { id: l.id, embauche: l.dateEmbauche, fin: l.dateFin ?? null, cp: l.soldeCp, rtt: l.soldeRtt, taux: l.taux ?? null },
+        tris: Object.fromEntries(["id", "embauche", "fin", "cp", "rtt", "taux"].map((k) => [k, triListe(l, k) as string | number | null])),
       };
     }),
-    [retenues],
+    [retenues, colonnes],
   );
 
   const filtreStatut: Record<string, string> = rh && !recherche?.inactifs ? { statut: LISTE.actif } : {};
@@ -104,6 +107,16 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
           parPage={25}
           triParDefaut={{ cle: "nom", sens: "asc" }}
           panneauInitial={panneauInitial}
+          // Les colonnes de la liste portent les mêmes clés à l'écran et dans l'export
+          exporter={(et) => (
+            <BoutonExport
+              e={{
+                tableau: "collaborateurs", titre: LISTE.legende.toLowerCase(), recherche: recherche?.terme,
+                avertissements: rh ? [EXPORT.jamais] : [EXPORT.jamais, EXPORT.manager],
+              }}
+              {...versExport(et, Object.fromEntries(colonnes.map((c) => [c.cle, c.cle])))}
+            />
+          )}
           cleStockage={`liste-collaborateurs-${niveau}`}
           masqueesParDefaut={masqueesParDefaut}
           filtresParDefaut={filtreStatut}

@@ -843,3 +843,24 @@ export const COR = {
   motifTrace: (m: string | null) => `Motif : ${m ?? "—"}`,
   aideManager1094: "C'est normal : presque toute l'entreprise dépend de cette personne.",
 };
+
+/** Export Excel (maquette C-42 à C-44, M-EXP-xx). */
+export const EXPORT = {
+  bouton: "Exporter en Excel",
+  titreFenetre: (tableau: string) => `Exporter : ${tableau}`,
+  exporter: "Exporter",
+  annuler: "Annuler",
+  fermer: "Fermer",
+  preparation: "Je prépare ton fichier…", // M-EXP-08
+  longue: "Ça prend plus de temps que prévu…", // M-EXP-09
+  pret: "C'est prêt : le fichier est téléchargé.", // M-EXP-07
+  vide: "Aucune ligne à exporter.", // M-EXP-02
+  confidentiel: "Ce fichier contient des données personnelles. Ne le transmets pas par e-mail et supprime-le dès que tu n'en as plus besoin.", // M-EXP-10
+  jamais: "Le salaire et la date de naissance ne sont jamais exportés.", // M-EXP-11
+  absences: "Le type d'absence n'est jamais exporté : seule la mention « Absent(e) » apparaît.", // M-EXP-12
+  import: "Les salaires et les dates de naissance sont remplacés par « valeur masquée ». Le fichier ne contient ni nom ni prénom.", // M-EXP-13
+  manager: "Ta liste ne contient que les colonnes courantes.", // M-EXP-14
+  contenu: (lignes: number, colonnes: number) => `${lignes} ${lignes > 1 ? "lignes" : "ligne"} · ${colonnes} ${colonnes > 1 ? "colonnes" : "colonne"} · toutes pages comprises, avec tes filtres et tes colonnes affichées.`,
+  session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
+  erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
+};

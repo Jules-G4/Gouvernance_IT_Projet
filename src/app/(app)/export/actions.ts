@@ -1,0 +1,109 @@
+"use server";
+/**
+ * Export Excel : action serveur appelée par le bouton « Exporter en Excel » des 6 tableaux (RG-GTA-104 à 109).
+ * Les actions serveur de Next.js n'acceptent que POST depuis la même origine (contrôle de l'origine contre le CSRF) ;
+ * il n'existe aucun lien d'export permanent ni partageable. Le navigateur n'envoie QUE : le nom du tableau, les colonnes
+ * affichées, les filtres, le tri et le texte de recherche. Rôle, vue, périmètre et lignes sont calculés ici, avec les
+ * droits de la personne connectée (jamais depuis des lignes envoyées par le navigateur). Le fichier n'est pas conservé.
+ */
+import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
+import { preparerListe } from "@/lib/collaborateurs/export";
+import { correctionsDuRapport, historiqueCorrections, historiqueRejets, listeImports, rapportImport } from "@/lib/donnees-import";
+import { produireExport, MESSAGES_EXPORT, EXPORTS_PAR_TRANCHE, TRANCHE_SECONDES, type DepotExport, type Preparation, type TableauId } from "@/lib/export/moteur";
+import { depotCorrections } from "@/lib/import/corrections-adaptateur";
+import { rapportCorrigeable } from "@/lib/import/corrections";
+import { suiteAvertissement } from "@/lib/import/etat-rapport";
+import { preparerAvertissements, preparerHistoriqueImports, preparerRejets } from "@/lib/import/export-import";
+import { estActif } from "@/lib/import/moteur";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { COR } from "@/lib/libelles";
+import { lireSession, rhAdminActif } from "@/lib/session";
+import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
+
+export interface DemandeClient {
+  tableau: string;
+  colonnes: string[];
+  filtres?: Record<string, string>;
+  tri?: { cle: string; sens: string } | null;
+  recherche?: string;
+  /** Rapport d'import concerné (tableau « Avertissements du rapport »). */
+  rapportId?: string;
+}
+export type ReponseActionExport =
+  | { statut: "ok"; nomFichier: string; base64: string; nbLignes: number }
+  | { statut: "refus"; message: string; motif: string }
+  | { statut: "session" }
+  | { statut: "erreur" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function actionExporter(d: DemandeClient): Promise<ReponseActionExport> {
+  try {
+    const session = await lireSession();
+    if (session.etat === "anonyme" || session.etat === "inactif") return { statut: "session" };
+    if (session.etat !== "actif") return { statut: "erreur" };
+    const admin = adminServeur();
+    if (!admin) return { statut: "erreur" };
+    const moi = session.moi;
+
+    const depot: DepotExport = {
+      async tracer(t) {
+        const { error } = await admin.from("journal_exports").insert({
+          auteur_id: t.auteurId, profil: t.profil, vue: t.vue, tableau: t.tableau, colonnes: t.colonnes, nb_lignes: t.nbLignes,
+          filtres: t.filtres, resultat: t.resultat, motif: t.motif,
+        });
+        return !error;
+      },
+      async consommer(auteurId) {
+        const { data, error } = await admin.rpc("consommer_debit_tranche", { p_cle: `export:${auteurId}`, p_max: EXPORTS_PAR_TRANCHE, p_secondes: TRANCHE_SECONDES });
+        return !error && data === true; // dans le doute on refuse
+      },
+    };
+
+    const refusRh = (): Preparation => ({ ok: false, motif: "droits", auteurId: moi.id, profil: moi.role, vue: "inconnue" });
+    const preparer = async (t: TableauId): Promise<Preparation> => {
+      if (t === "collaborateurs") {
+        const c = await contexteServeur();
+        if (c.etat !== "actif") return refusRh();
+        return preparerListe(c.ctx);
+      }
+      if (t === "absents-semaine" || t === "jours-absence-mois") {
+        // Point d'extension : ces deux tableaux appartiennent au tableau de bord manager (RG-GTA-114 et suivantes), pas encore construit.
+        // Quand ils existeront : ajouter une source qui renvoie les lignes calculées par le serveur (type d'absence remplacé par « Absent(e) »,
+        // jamais Maladie), enregistrer ses colonnes autorisées, et la brancher ici. Le moteur (droits, plafonds, débit, trace) est déjà prêt.
+        const c = await contexteServeur();
+        return c.etat === "actif" && c.ctx.moi.profil !== "COLLABORATEUR"
+          ? { ok: false, motif: "indisponible", auteurId: moi.id, profil: moi.role, vue: "inconnue" }
+          : refusRh();
+      }
+      // Tableaux de l'import : RH_ADMIN actif EN VUE RH (relu en base à chaque demande, ANO-003)
+      const rh = await rhAdminActif();
+      if (!rh) return refusRh();
+      if (t === "import-historique") return preparerHistoriqueImports(rh, await listeImports());
+      if (t === "import-historique-rejets") return preparerRejets(rh, await historiqueRejets(), await historiqueCorrections());
+      // import-avertissements : états calculés comme sur l'écran du rapport
+      if (typeof d.rapportId !== "string" || !UUID.test(d.rapportId)) return refusRh();
+      const rapport = await rapportImport(d.rapportId);
+      if (!rapport) return refusRh();
+      const dateRef = dateDuJourParis();
+      const mdp = motDePasseDemo();
+      let fiches = new Map<number, import("@/lib/import/types").Collaborateur>();
+      if (mdp) fiches = (await depotCorrections(admin, mdp, { id: rh.id, libelle: "" }).fiches()).fiches;
+      const traces = (await correctionsDuRapport(rapport.import.id).catch(() => [])).map((x) => ({ anomalieId: x.anomalie_id, type: x.type, auteurId: x.auteur_id, creeLe: x.cree_le }));
+      const ctx = {
+        fiches, moiId: rh.id, rapportOuvert: rapportCorrigeable(dateDuJourParis(new Date(rapport.import.debute_le)), dateRef),
+        autreRhActif: [...fiches.values()].some((f) => f.profil_acces === "RH_ADMIN" && f.id_collaborateur !== rh.id && estActif(f, dateRef)),
+      };
+      return preparerAvertissements(rh, rapport.anomalies, (a) => {
+        const s = suiteAvertissement({ id: a.id, code: a.code, niveau: a.niveau, idCollaborateur: a.id_collaborateur }, traces, ctx);
+        return (s ? COR.etats[s.etat] : "") + (a.issu_correction ? ` — ${COR.issuCorrection}` : "");
+      });
+    };
+
+    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche });
+    if (r.statut === "refus") return { statut: "refus", motif: r.motif, message: r.message || MESSAGES_EXPORT.droits };
+    return { statut: "ok", nomFichier: r.nomFichier, base64: Buffer.from(r.octets).toString("base64"), nbLignes: r.nbLignes };
+  } catch {
+    return { statut: "erreur" };
+  }
+}

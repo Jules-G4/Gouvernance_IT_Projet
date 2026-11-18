@@ -16,12 +16,12 @@ export interface Feuille { nom: string; colonnes: ColonneFeuille[]; lignes: Cell
 
 const STYLE = { texte: 0, apostrophe: 1, date: 2, decimal: 3, entete: 4, pourcentage: 5 } as const;
 
-const INVISIBLES = /^[\s ᠎​-‏  ‪-‮⁠-⁤﻿]*/;
+const INVISIBLES = new RegExp("^[\\s\\u00A0\\u180E\\u200B-\\u200F\\u2028\\u2029\\u202A-\\u202E\\u2060-\\u2064\\uFEFF]*");
 /** Un texte pourrait-il être pris pour une formule par un tableur ? */
 export const ressembleFormule = (t: string) => /^[=+\-@\t\r]/.test(t.replace(INVISIBLES, "")) || /^[=+\-@\t\r]/.test(t);
 
-const echapper = (t: string) =>
-  t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const CARACTERES_INTERDITS = new RegExp("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]", "g");
+const echapper = (t: string) => t.replace(CARACTERES_INTERDITS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function lettre(i: number): string {
   let n = i + 1, s = "";

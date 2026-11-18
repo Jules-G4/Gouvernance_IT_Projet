@@ -12,7 +12,7 @@
  * personnelle, jamais en base : D-060 QF-08). Aucune donnée n'est demandée au serveur.
  * `masqueesParDefaut` et `filtresParDefaut` fixent l'affichage de départ (ex. statut « Actif ») ; « Rétablir » y revient.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { TABLEAU } from "@/lib/libelles";
 import { basculerTri, correspondFiltre, pagePar, trierPar, type Tri } from "@/lib/tableau";
@@ -27,6 +27,17 @@ const GRAND_PAS = 64;
 
 type Panneau = "colonnes" | "filtres" | null;
 
+/** État courant d'un tableau, transmis au bouton d'export : ce que la personne voit, toutes pages comprises. */
+export interface EtatTableau {
+  /** Clés des colonnes affichées (hors colonne d'actions), dans l'ordre de l'écran. */
+  colonnes: string[];
+  /** Filtres actifs par clé de colonne (texte non vide seulement). */
+  filtres: Record<string, string>;
+  tri: Tri | null;
+  /** Nombre de lignes après filtres (toutes pages). */
+  nbLignes: number;
+}
+
 const borne = (n: number) => Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, Math.round(n)));
 
 function texteCellule(l: LigneTableau, cle: string): string {
@@ -37,7 +48,7 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial,
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter,
 }: {
   legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
   cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
@@ -45,6 +56,8 @@ export function TableauInteractif({
   triParDefaut?: Tri | null;
   /** Panneau ouvert au départ (utile à l'impression de la maquette et aux tests de l'écran). */
   panneauInitial?: "colonnes" | "filtres";
+  /** Emplacement du bouton « Exporter en Excel » : reçoit l'état courant (colonnes affichées, filtres, tri, nombre de lignes après filtres). */
+  exporter?: (etat: EtatTableau) => ReactNode;
 }) {
   const mobile = useEcranMobile();
   const idBase = useId();
@@ -206,6 +219,12 @@ export function TableauInteractif({
           {TABLEAU.filtres}{filtresActifs > 0 ? ` (${filtresActifs})` : ""}
         </button>
         {modifie && <Bouton variante="discret" compact onClick={retablir}>{TABLEAU.retablir}</Bouton>}
+        {exporter && exporter({
+          colonnes: filtrables.map((c) => c.cle),
+          filtres: Object.fromEntries(filtrables.map((c) => [c.cle, (filtres[c.cle] ?? "").trim()]).filter(([, v]) => v !== "")),
+          tri,
+          nbLignes: filtrees.length,
+        })}
         <p className={s.compteTableau} role="status">{TABLEAU.nombre(filtrees.length, lignes.length)}</p>
       </div>
 

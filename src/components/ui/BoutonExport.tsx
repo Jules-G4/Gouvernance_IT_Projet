@@ -1,0 +1,108 @@
+"use client";
+/**
+ * C-42 à C-44 : bouton « Exporter en Excel » et fenêtre d'avertissement de confidentialité (M-EXP-10 à 14).
+ * Le navigateur n'envoie au serveur que le nom du tableau, les colonnes affichées, les filtres, le tri et le texte de recherche :
+ * jamais les lignes. Le fichier est fabriqué par le serveur puis téléchargé ; rien n'est conservé.
+ */
+import { useState } from "react";
+import { actionExporter, type DemandeClient } from "@/app/(app)/export/actions";
+import { Bouton } from "./base";
+import { FenetreConfirmation, Toast } from "./interactifs";
+import { EXPORT } from "@/lib/libelles";
+
+export interface ExportProps {
+  tableau: string;
+  titre: string;
+  /** Lignes d'avertissement propres à ce tableau (M-EXP-11 à 14). */
+  avertissements: string[];
+  /** Rapport d'import concerné. */
+  rapportId?: string;
+  /** Filtres posés hors du tableau (par exemple le filtre « Type » de la page), déjà exprimés par colonne d'export. */
+  filtresExternes?: Record<string, string>;
+  /** Texte de recherche (accueil) : n'est ni conservé ni écrit dans le fichier. */
+  recherche?: string;
+}
+
+export default function BoutonExport({
+  e, colonnes, filtres, tri, nbLignes,
+}: {
+  e: ExportProps;
+  /** Colonnes d'export affichées à l'écran, dans l'ordre. */
+  colonnes: string[];
+  filtres: Record<string, string>;
+  tri: { cle: string; sens: "asc" | "desc" } | null;
+  nbLignes: number;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const [encours, setEncours] = useState(false);
+  const [lent, setLent] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [pret, setPret] = useState(false);
+  const vide = nbLignes === 0;
+
+  const lancer = async () => {
+    setEncours(true);
+    setMessage(null);
+    const minuteur = setTimeout(() => setLent(true), 5000);
+    const demande: DemandeClient = {
+      tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, rapportId: e.rapportId,
+    };
+    try {
+      const r = await actionExporter(demande);
+      if (r.statut === "ok") {
+        const octets = Uint8Array.from(atob(r.base64), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = r.nomFichier;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        setOuvert(false);
+        setPret(true);
+      } else if (r.statut === "refus") setMessage(r.message);
+      else if (r.statut === "session") setMessage(EXPORT.session);
+      else setMessage(EXPORT.erreur);
+    } catch {
+      setMessage(EXPORT.erreur);
+    }
+    clearTimeout(minuteur);
+    setLent(false);
+    setEncours(false);
+  };
+
+  return (
+    <>
+      <Bouton variante="secondaire" compact disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog">{EXPORT.bouton}</Bouton>
+      {vide && <span className="legende">{EXPORT.vide}</span>}
+      {ouvert && (
+        <FenetreConfirmation
+          titre={EXPORT.titreFenetre(e.titre)} libelleAnnuler={EXPORT.annuler} libelleConfirmer={encours ? EXPORT.preparation : EXPORT.exporter}
+          onAnnuler={() => (encours ? undefined : setOuvert(false))} onConfirmer={() => void lancer()} enCours={encours}
+        >
+          <p>{EXPORT.contenu(nbLignes, colonnes.length)}</p>
+          <p><strong>{EXPORT.confidentiel}</strong></p>
+          {e.avertissements.map((a) => <p key={a}>{a}</p>)}
+          {lent && <p role="status">{EXPORT.longue}</p>}
+          {message && <p role="alert"><strong>{message}</strong></p>}
+        </FenetreConfirmation>
+      )}
+      {pret && <Toast type="succes" onFermer={() => setPret(false)}>{EXPORT.pret}</Toast>}
+    </>
+  );
+}
+
+/** Traduit l'état d'un tableau en demande d'export : clés d'écran → clés d'export (les colonnes sans équivalent ne sont pas exportées). */
+export function versExport(
+  etat: { colonnes: string[]; filtres: Record<string, string>; tri: { cle: string; sens: "asc" | "desc" } | null; nbLignes: number },
+  cles: Record<string, string>,
+) {
+  const k = (c: string) => cles[c];
+  return {
+    colonnes: etat.colonnes.map(k).filter((c): c is string => Boolean(c)),
+    filtres: Object.fromEntries(Object.entries(etat.filtres).filter(([c]) => k(c)).map(([c, v]) => [k(c), v])),
+    tri: etat.tri && k(etat.tri.cle) ? { cle: k(etat.tri.cle), sens: etat.tri.sens } : null,
+    nbLignes: etat.nbLignes,
+  };
+}
