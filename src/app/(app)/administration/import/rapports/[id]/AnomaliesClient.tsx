@@ -68,12 +68,7 @@ type Filtre = "tout" | "rejet" | "incoherence" | "avertissement";
 function libelleColonne(c: string | null) {
   if (!c) return "—";
   const l = LIBELLES_COLONNES[c as NomColonne];
-  return (
-    <>
-      {l ?? c}
-      {l && <> <span className={s.technique}>({c})</span></>}
-    </>
-  );
+  return <>{l ?? c}</>;
 }
 
 export default function AnomaliesClient({ anomalies, rapportId }: { anomalies: AnomalieAffichee[]; rapportId: string }) {

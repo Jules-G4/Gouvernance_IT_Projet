@@ -39,7 +39,7 @@ export default async function PanneauIncoherences({ moiId }: { moiId: number }) 
       existant: l.existant,
       nbAnomalies: enCause.length,
       colonnes: enCause.map((a) => a.colonne ?? ""),
-      colonnesLibelle: enCause.map((a) => (a.colonne ? `${LIBELLES_COLONNES[a.colonne as NomColonne] ?? a.colonne} (${a.colonne})` : "—")).join(" ; "),
+      colonnesLibelle: enCause.map((a) => (a.colonne ? LIBELLES_COLONNES[a.colonne as NomColonne] ?? a.colonne : "—")).join(" ; "),
       raisons: enCause.map((a) => a.raison).join(" "),
       valeurs: enCause.map((a) => valeurAffichee(a.colonne, a.valeur) ?? "").join(" ; "),
       proposition: l.proposition_taux !== null ? INCOHERENCES.proposition(l.valeurs.taux_temps_travail, nombreFrancais(Number(l.proposition_taux))) : null,

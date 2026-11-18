@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const SOLDES: NomColonne[] = ["solde_cp", "solde_rtt"];
-const libelle = (c: NomColonne) => `${LIBELLES_COLONNES[c]} (${c})`;
+const libelle = (c: NomColonne) => LIBELLES_COLONNES[c];
 const sensible = (c: NomColonne) => COLONNES_SENSIBLES.includes(c);
 
 function texteValeur(c: NomColonne, v: string | number | null | undefined, noms: Map<number, string>): string {
