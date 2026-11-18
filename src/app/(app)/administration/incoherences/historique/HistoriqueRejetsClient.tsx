@@ -3,6 +3,7 @@ import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import { Badge, Bouton, Tableau, type Statut } from "@/components/ui/base";
 import { useEcranMobile } from "@/lib/ecran-mobile";
+import { correspondRecherche } from "@/lib/recherche";
 import { ALT_JULES, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
@@ -33,7 +34,7 @@ export default function HistoriqueRejetsClient({ lignes }: { lignes: RejetAffich
   if (lignes.length === 0) {
     return <JulesState etat="vide" titre={HISTORIQUE_REJETS.videTitre} texte={<p>{HISTORIQUE_REJETS.videTexte}</p>} alt={ALT_JULES.ordiVide} />;
   }
-  const filtrees = lignes.filter((l) => (type === "tous" || l.type === type) && (!recherche.trim() || String(l.id ?? "") === recherche.trim()));
+  const filtrees = lignes.filter((l) => (type === "tous" || l.type === type) && correspondRecherche([l.id], recherche));
   const pages = Math.max(1, Math.ceil(filtrees.length / PAR_PAGE));
   const p = Math.min(page, pages);
   const visibles = mobile ? filtrees.slice(0, nbMobile) : filtrees.slice((p - 1) * PAR_PAGE, p * PAR_PAGE);
@@ -50,7 +51,8 @@ export default function HistoriqueRejetsClient({ lignes }: { lignes: RejetAffich
         </div>
         <div className={s.filtreChamp}>
           <label htmlFor="filtre-id">{HISTORIQUE_REJETS.rechercher}</label>
-          <input id="filtre-id" type="search" inputMode="numeric" value={recherche} onChange={(e) => { setRecherche(e.target.value); setPage(1); }} />
+          <input id="filtre-id" type="search" inputMode="numeric" aria-describedby="aide-recherche-rejets" value={recherche} onChange={(e) => { setRecherche(e.target.value); setPage(1); }} />
+          <span id="aide-recherche-rejets" className="legende">{HISTORIQUE_REJETS.rechercherAide}</span>
         </div>
       </div>
       {filtrees.length === 0 ? (

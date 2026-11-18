@@ -339,7 +339,8 @@ export const RAPPORT = {
   tout: "Tout",
   raison: "Raison",
   toutesRaisons: "Toutes les raisons",
-  rechercher: "Rechercher une ligne ou un identifiant",
+  rechercher: "Rechercher un identifiant",
+  rechercherAide: "Le début de l'identifiant, par exemple 10 pour 1002 et 1094.",
   colonnes: ["Ligne", "Identifiant", "Colonne", "Valeur dans le fichier", "Raison", "Niveau", "Ce qui a été fait"],
   enTete: "1 (en-tête)",
   vide: "(vide)",
@@ -399,6 +400,7 @@ export const HISTORIQUE_REJETS = {
     remplacee: "Remplacée par un réimport",
   } as Record<string, string>,
   rechercher: "Rechercher un identifiant",
+  rechercherAide: "Le début de l'identifiant, par exemple 10 pour 1002 et 1094.",
   colonnes: ["Décision le", "Import", "Ligne", "Identifiant", "Colonne", "Valeur en cause", "Raison", "Type", "Auteur et motif"],
   importPar: (auteur: string) => `Import par ${auteur}`,
   motif: (m: string) => `Motif : ${m}`,
@@ -421,6 +423,9 @@ export const INCOHERENCES = {
   resume: (n: number, propres: number) =>
     `${n} ${n > 1 ? "lignes en attente" : "ligne en attente"}` +
     (propres > 0 ? `, dont ${propres} qui ${propres > 1 ? "concernent" : "concerne"} votre propre fiche.` : "."),
+  rechercher: "Rechercher une personne",
+  rechercherAide: "Nom, prénom, poste, e-mail ou identifiant : tape le début d'un mot (« 10 » trouve 1002).",
+  aucunResultat: "Aucune ligne ne correspond à cette recherche.",
   filtreColonne: "Colonne en cause",
   filtreImport: "Import",
   toutes: "Toutes",

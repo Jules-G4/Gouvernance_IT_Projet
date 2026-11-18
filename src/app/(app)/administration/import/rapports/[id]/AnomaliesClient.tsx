@@ -1,7 +1,7 @@
 "use client";
 /**
  * Bloc 3 du rapport : détail des anomalies (§4.2). Filtres de niveau et de raison combinables
- * (D-027 Q-UX-05), recherche par ligne ou identifiant, 25 anomalies par page (Q-UX-07),
+ * (D-027 Q-UX-05), recherche sur le début de l'identifiant (D-052), 25 anomalies par page (Q-UX-07),
  * « Afficher 25 de plus » sur téléphone. Pas de nom ni de prénom (D-026). Valeurs déjà masquées par le serveur.
  */
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { BadgeNiveau, Bouton, Tableau } from "@/components/ui/base";
 import { Puces } from "@/components/ui/interactifs";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { useEcranMobile } from "@/lib/ecran-mobile";
+import { correspondRecherche } from "@/lib/recherche";
 import { NIVEAUX, RAISONS_COURTES, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
@@ -63,9 +64,8 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
   const filtrees = triees.filter((a) => {
     if (niveau !== "tout" && a.niveau !== niveau) return false;
     if (raison !== "toutes" && a.code !== raison) return false;
-    const q = recherche.trim();
-    if (q && String(a.ligne ?? "") !== q && String(a.id ?? "") !== q) return false;
-    return true;
+    // D-052 : début de l'identifiant (le numéro de ligne n'est plus un critère de recherche)
+    return correspondRecherche([a.id], recherche);
   });
   const pages = Math.max(1, Math.ceil(filtrees.length / PAR_PAGE));
   const pageCourante = Math.min(page, pages);
@@ -114,7 +114,8 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
             </div>
             <div className={s.filtreChamp}>
               <label htmlFor="filtre-recherche">{RAPPORT.rechercher}</label>
-              <input id="filtre-recherche" type="search" inputMode="numeric" value={recherche} onChange={(e) => { setRecherche(e.target.value); reinit(); }} />
+              <input id="filtre-recherche" type="search" inputMode="numeric" aria-describedby="aide-recherche" value={recherche} onChange={(e) => { setRecherche(e.target.value); reinit(); }} />
+              <span id="aide-recherche" className="legende">{RAPPORT.rechercherAide}</span>
             </div>
           </div>
 
