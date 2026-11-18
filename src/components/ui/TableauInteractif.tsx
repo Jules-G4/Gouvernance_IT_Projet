@@ -15,7 +15,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { TABLEAU } from "@/lib/libelles";
-import { basculerTri, correspondFiltre, trierPar, type Tri } from "@/lib/tableau";
+import { basculerTri, correspondFiltre, pagePar, trierPar, type Tri } from "@/lib/tableau";
 import type { ColonneTableau, LigneTableau } from "./base";
 import { Bouton } from "./base";
 import s from "./ui.module.css";
@@ -37,19 +37,21 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null,
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial,
 }: {
   legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
   cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
   /** Tri de départ (déjà appliqué par la page qui fournit les lignes) : un clic sur cette colonne l'inverse. */
   triParDefaut?: Tri | null;
+  /** Panneau ouvert au départ (utile à l'impression de la maquette et aux tests de l'écran). */
+  panneauInitial?: "colonnes" | "filtres";
 }) {
   const mobile = useEcranMobile();
   const idBase = useId();
   const [masquees, setMasquees] = useState<string[]>(masqueesParDefaut);
   const [filtres, setFiltres] = useState<Record<string, string>>(filtresParDefaut);
   const [largeurs, setLargeurs] = useState<Record<string, number> | null>(null);
-  const [panneau, setPanneau] = useState<Panneau>(null);
+  const [panneau, setPanneau] = useState<Panneau>(panneauInitial ?? null);
   const [page, setPage] = useState(1);
   const [nbMobile, setNbMobile] = useState(parPage ?? 0);
   const [annonce, setAnnonce] = useState("");
@@ -99,9 +101,10 @@ export function TableauInteractif({
   const filtrees0 = lignes.filter((l) => filtrables.every((c) => correspondFiltre(texteCellule(l, c.cle), filtres[c.cle] ?? "", c.choix !== undefined)));
   const valeurTri = (l: LigneTableau, cle: string) => l.tris?.[cle] ?? (typeof l.cellules[cle] === "number" ? (l.cellules[cle] as number) : texteCellule(l, cle));
   const filtrees = tri && visibles.some((c) => c.cle === tri.cle) ? trierPar(filtrees0, tri, valeurTri) : filtrees0;
-  const nbPages = parPage ? Math.max(1, Math.ceil(filtrees.length / parPage)) : 1;
-  const pageCourante = Math.min(page, nbPages);
-  const affichees = !parPage ? filtrees : mobile ? filtrees.slice(0, nbMobile) : filtrees.slice((pageCourante - 1) * parPage, pageCourante * parPage);
+  const decoupe = parPage ? pagePar(filtrees, page, parPage) : null;
+  const nbPages = decoupe?.nbPages ?? 1;
+  const pageCourante = decoupe?.page ?? 1;
+  const affichees = !parPage || !decoupe ? filtrees : mobile ? filtrees.slice(0, nbMobile) : decoupe.lignes;
 
   const reinitPagination = () => {
     setPage(1);

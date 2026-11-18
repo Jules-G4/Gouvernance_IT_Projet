@@ -18,7 +18,7 @@ import { actionRechercher } from "./actions";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
 import s from "./collaborateurs.module.css";
 
-type Etat =
+export type EtatRecherche =
   | { t: "repos" }
   | { t: "court" }
   | { t: "long" }
@@ -29,13 +29,14 @@ type Etat =
 const AFFICHEES = 8;
 const DELAI_MS = 300;
 
-export default function BarreRecherche({ avecInactifs }: { avecInactifs: boolean }) {
+/** `etatInitial` ne sert qu'aux tests de l'écran (rendu des suggestions sans navigateur) : en usage normal la barre démarre au repos. */
+export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInactifs: boolean; etatInitial?: EtatRecherche }) {
   const id = useId();
   const router = useRouter();
   const champ = useRef<HTMLInputElement>(null);
   const [terme, setTerme] = useState("");
   const [inclure, setInclure] = useState(false);
-  const [etat, setEtat] = useState<Etat>({ t: "repos" });
+  const [etat, setEtat] = useState<EtatRecherche>(etatInitial ?? { t: "repos" });
   const [actif, setActif] = useState(-1);
   const sequence = useRef(0);
 
@@ -195,7 +196,7 @@ export default function BarreRecherche({ avecInactifs }: { avecInactifs: boolean
                 <Link href="/collaborateurs" onClick={memoriserPourListe}>{RECHERCHE.voirTous}</Link>
               </p>
             )}
-            <p className="sr-only" role="status">{RECHERCHE.nombre(resultats.length)}</p>
+            <p className="sr-only" role="status">{RECHERCHE.nombre(visibles.length)}</p>
           </>
         )}
       </div>

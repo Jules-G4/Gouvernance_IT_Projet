@@ -24,10 +24,11 @@ export function fabriquerDepot(base: Collaborateur[], lectures: string[] = []): 
         dateEmbauche: c.date_embauche, dateFin: c.date_fin_contrat,
       }));
     },
-    async candidats(ids) {
+    async candidats(ids, actifsAu) {
       lectures.push("candidats");
       return base
         .filter((c) => ids === null || ids.includes(c.id_collaborateur))
+        .filter((c) => !actifsAu || (c.date_embauche <= actifsAu && (c.date_fin_contrat === null || c.date_fin_contrat >= actifsAu)))
         .map((c): CandidatRecherche => ({
           id: c.id_collaborateur, nom: c.nom, prenom: c.prenom, email: c.email, intitulePoste: c.intitule_poste,
           codeService: c.code_service, dateEmbauche: c.date_embauche, dateFin: c.date_fin_contrat,
@@ -97,7 +98,7 @@ export function contexteDe(
         return compteur <= (options.limiteDepasseeApres ?? max);
       },
     },
-    enregistrerVue: async (v) => { espions.vues.push(v); },
+    enregistrerVue: async (v) => { espions.vues.push(v); return true; },
   };
   return { ctx, espions };
 }

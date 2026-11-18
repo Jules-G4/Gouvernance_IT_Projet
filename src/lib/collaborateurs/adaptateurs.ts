@@ -42,10 +42,12 @@ function creerDepot(moiId: number, profil: Profil, session: SupabaseClient): Dep
         id: r.id_collaborateur, idManager: r.id_manager, profil: r.profil_acces, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat,
       }));
     },
-    async candidats(ids) {
+    async candidats(ids, actifsAu) {
       // Seuls les champs de recherche, et seulement les personnes du périmètre (jamais salaire, naissance, soldes)
       let q = client().from("collaborateurs").select("id_collaborateur, nom, prenom, email, intitule_poste, code_service, date_embauche, date_fin_contrat");
       if (ids !== null) q = q.in("id_collaborateur", ids);
+      // ANO-004 : le statut « actif » (RG-GTA-26) est appliqué dans la requête elle-même
+      if (actifsAu) q = q.lte("date_embauche", actifsAu).or(`date_fin_contrat.is.null,date_fin_contrat.gte.${actifsAu}`);
       const { data, error } = await q.limit(PLAFOND_LIGNES);
       if (error) throw new Error("candidats");
       return (data ?? []).map((r): CandidatRecherche => ({
@@ -136,11 +138,13 @@ export async function contexteServeur(): Promise<ContexteServeur> {
         journal,
         limiteur,
         async enregistrerVue(vue) {
-          if (typeof sessionId !== "string") return;
+          if (typeof sessionId !== "string") return false;
           const a = admin();
-          await a.from("vues_actives").upsert({ session_id: sessionId, auth_user_id: moi.authId, vue, modifie_le: new Date().toISOString() });
+          const { error } = await a.from("vues_actives").upsert({ session_id: sessionId, auth_user_id: moi.authId, vue, modifie_le: new Date().toISOString() });
+          if (error) return false;
           // une seule ligne par personne : les anciennes sessions n'ont plus d'effet
           await a.from("vues_actives").delete().eq("auth_user_id", moi.authId).neq("session_id", sessionId);
+          return true;
         },
       },
     };

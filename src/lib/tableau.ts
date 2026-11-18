@@ -40,3 +40,12 @@ export function correspondFiltre(texte: string, filtre: string, parChoix: boolea
   if (parChoix) return texte.trim().toLocaleLowerCase("fr") === f.toLocaleLowerCase("fr");
   return correspondRecherche([texte], f);
 }
+
+/** Découpe une page (RG-GTA-45 : 25 lignes par page ; la dernière peut en contenir moins). `page` est ramenée dans les bornes. */
+export function pagePar<T>(lignes: readonly T[], page: number, parPage: number): { lignes: T[]; page: number; nbPages: number; de: number; a: number } {
+  const nbPages = Math.max(1, Math.ceil(lignes.length / parPage));
+  const p = Math.min(Math.max(1, page), nbPages);
+  const debut = (p - 1) * parPage;
+  const extrait = lignes.slice(debut, debut + parPage);
+  return { lignes: extrait, page: p, nbPages, de: lignes.length === 0 ? 0 : debut + 1, a: debut + extrait.length };
+}

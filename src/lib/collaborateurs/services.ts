@@ -46,8 +46,11 @@ export interface InfoManagerBrute {
 export interface Depot {
   /** Identifiants, managers, profils et dates : AUCUNE donnée personnelle. */
   structure(): Promise<Noeud[]>;
-  /** Champs de recherche de ces personnes seulement (null = toute l'entreprise). */
-  candidats(ids: number[] | null): Promise<CandidatRecherche[]>;
+  /**
+   * Champs de recherche de ces personnes seulement (null = toute l'entreprise). `actifsAu` (AAAA-MM-JJ) : la base
+   * ne renvoie que les personnes actives à cette date (ANO-004 : le statut est filtré dans la requête, pas après coup).
+   */
+  candidats(ids: number[] | null, actifsAu?: string): Promise<CandidatRecherche[]>;
   fiche(id: number, niveau: NiveauLecture): Promise<LigneFiche | null>;
   manager(id: number): Promise<InfoManagerBrute | null>;
   /** Lignes de la liste (colonnes selon le niveau ; null = toute l'entreprise). */
@@ -61,6 +64,7 @@ export interface Depot {
 export type EvenementAcces =
   | "limite_recherche"
   | "recherche_refusee"
+  | "liste_refusee"
   | "fiche_refusee"
   | "vue_rh"
   | "vue_refusee"
@@ -87,7 +91,8 @@ export interface Contexte {
   depot: Depot;
   journal: Journal;
   limiteur: Limiteur;
-  enregistrerVue(vue: Vue): Promise<void>;
+  /** Faux si la vue n'a pas pu être enregistrée (ANO-007 : on ne répond jamais « ok » sans l'avoir fait). */
+  enregistrerVue(vue: Vue): Promise<boolean>;
 }
 
 export const AUCUN_RESULTAT = "Aucun résultat.";
@@ -130,7 +135,7 @@ export async function etatVue(ctx: Contexte): Promise<EtatVue> {
   return { vue: r.repli, disponibles, changee: true };
 }
 
-export type ReponseChangementVue = { statut: "ok"; vue: Vue } | { statut: "refuse" };
+export type ReponseChangementVue = { statut: "ok"; vue: Vue } | { statut: "refuse" } | { statut: "erreur" };
 
 /** Changement de vue : accepté seulement parmi les vues autorisées AUJOURD'HUI (RG-GTA-98 point 2). */
 export async function changerVue(ctx: Contexte, demandee: unknown): Promise<ReponseChangementVue> {
@@ -142,7 +147,7 @@ export async function changerVue(ctx: Contexte, demandee: unknown): Promise<Repo
     await ctx.journal.noter(ctx.moi.id, "vue_refusee", connue ? (demandee as string) : "inconnue");
     return { statut: "refuse" };
   }
-  await ctx.enregistrerVue(demandee);
+  if (!(await ctx.enregistrerVue(demandee))) return { statut: "erreur" };
   if (demandee === "rh") await ctx.journal.noter(ctx.moi.id, "vue_rh");
   return { statut: "ok", vue: demandee };
 }
@@ -194,7 +199,8 @@ export async function rechercherCollaborateurs(
   });
   if (perimetre.genre === "aucun") return { statut: "refuse" };
   const ids = perimetre.genre === "ids" ? [...perimetre.ids] : null;
-  const candidats = await ctx.depot.candidats(ids);
+  const actifsAu = perimetre.genre === "entreprise" && !perimetre.inclureInactifs ? ctx.dateRef : undefined;
+  const candidats = await ctx.depot.candidats(ids, actifsAu);
   const { resultats, plusDeResultats } = rechercher(candidats, t.terme, perimetre, a.vue, ctx.moi.id, ctx.dateRef);
   return { statut: "ok", resultats, plusDeResultats };
 }
@@ -293,13 +299,13 @@ export type ReponseListe = { statut: "ok"; niveau: NiveauListe; lignes: LigneLis
  */
 export async function listerCollaborateurs(ctx: Contexte): Promise<ReponseListe> {
   if (ctx.moi.profil === "COLLABORATEUR") {
-    await ctx.journal.noter(ctx.moi.id, "recherche_refusee");
+    await ctx.journal.noter(ctx.moi.id, "liste_refusee");
     return { statut: "refuse" };
   }
   const a = await resoudreAcces(ctx);
   if (!a.ok) return a.refus;
   if (!peutRechercher(ctx.moi, a.vue)) {
-    await ctx.journal.noter(ctx.moi.id, "recherche_refusee");
+    await ctx.journal.noter(ctx.moi.id, "liste_refusee");
     return { statut: "refuse" };
   }
   const perimetre = calculerPerimetre({ moi: ctx.moi, vue: a.vue, noeuds: a.noeuds, dateRef: ctx.dateRef, inclureInactifs: true });

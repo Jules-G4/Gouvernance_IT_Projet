@@ -13,9 +13,8 @@ import { FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
+import { COLONNES_PAR_DEFAUT, colonnesListe } from "./colonnes";
 import s from "./collaborateurs.module.css";
-
-const C = LISTE.colonnes;
 
 function solde(valeur: number | null, type: string): string {
   if (valeur === null) return FICHE.nonApplicable(type === "Freelance" ? "Freelance" : "Stage");
@@ -37,21 +36,9 @@ export default function ListeClient({ niveau, lignes }: { niveau: NiveauListe; l
     } catch { /* mémoire illisible : liste complète */ }
   }, []);
 
-  const colonnes: ColonneTableau[] = useMemo(() => {
-    const base: ColonneTableau[] = [
-      { cle: "id", titre: C.id }, { cle: "nom", titre: C.nom, obligatoire: true }, { cle: "prenom", titre: C.prenom },
-      { cle: "poste", titre: C.poste }, { cle: "service", titre: C.service }, { cle: "contrat", titre: C.contrat },
-    ];
-    if (rh) base.push({ cle: "statut", titre: C.statut });
-    base.push({ cle: "embauche", titre: C.embauche }, { cle: "manager", titre: C.manager }, { cle: "cp", titre: C.cp }, { cle: "rtt", titre: C.rtt });
-    if (rh) base.push(
-      { cle: "email", titre: C.email }, { cle: "categorie", titre: C.categorie }, { cle: "taux", titre: C.taux },
-      { cle: "fin", titre: C.fin }, { cle: "formation", titre: C.formation }, { cle: "competences", titre: C.competences },
-    );
-    return base;
-  }, [rh]);
+  const colonnes: ColonneTableau[] = useMemo(() => colonnesListe(rh), [rh]);
   const masqueesParDefaut = useMemo(
-    () => colonnes.map((c) => c.cle).filter((k) => !["id", "nom", "prenom", "poste", "service", "contrat", "statut"].includes(k)),
+    () => colonnes.map((c) => c.cle).filter((k) => !(COLONNES_PAR_DEFAUT as readonly string[]).includes(k)),
     [colonnes],
   );
 
@@ -84,6 +71,8 @@ export default function ListeClient({ niveau, lignes }: { niveau: NiveauListe; l
           competences: vide(l.competencesCles?.split("|").join(", ")),
         },
         textes: { nom: l.nom, statut, manager: nomManager, id: String(l.id) },
+        // Valeurs de tri : dates en ISO, soldes en nombres (les « Non applicable » en dernier), identifiant en nombre
+        tris: { id: l.id, embauche: l.dateEmbauche, fin: l.dateFin ?? null, cp: l.soldeCp, rtt: l.soldeRtt, taux: l.taux ?? null },
       };
     }),
     [retenues],
@@ -113,6 +102,7 @@ export default function ListeClient({ niveau, lignes }: { niveau: NiveauListe; l
           colonnes={colonnes}
           lignes={tableLignes}
           parPage={25}
+          triParDefaut={{ cle: "nom", sens: "asc" }}
           cleStockage={`liste-collaborateurs-${niveau}`}
           masqueesParDefaut={masqueesParDefaut}
           filtresParDefaut={filtreStatut}
