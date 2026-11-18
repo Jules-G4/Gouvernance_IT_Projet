@@ -550,7 +550,9 @@ _À compléter par l'équipe_
 
 - Les fichiers annoncés comme « déjà dans le repo » n'y étaient pas : l'IA les a extraits de l'archive jointe et ajoutés au dépôt (`docs/charte-graphique.md`, 14 captures dans `docs/maquettes/charte-jules/`, 8 images dans `public/jules/`), sur une nouvelle branche `claude/refonte-charte-jules`.
 - `docs/decisions.md` : ajout de D-041 (changement de direction artistique) et de la question ouverte Q-13 (niveau de la liaison Google Agenda).
-- Plan de refonte : _résultat complété une fois produit par ux-ui et vérifié par rgpd-securite._
+- `docs/maquettes/plan-refonte-jules.md` (ux-ui, statut « Proposé ») : 10 fiches d'écran (27 vues), 27 composants dont les 5 composants de Jules, ordre de réalisation, grille de vérification, proposition Google Agenda en deux niveaux ; 17 nouveautés non validées repérées dans les captures (N-01 à N-17), 16 écarts avec l'existant validé (X-01 à X-16), 18 questions (QJ-01 à QJ-18).
+- `docs/rgpd/audit-plan-refonte-jules.md`, `docs/rgpd/registre-traitement-agenda.md` et section 6.5 du plan (rgpd-securite) : vérification de la section 7 de la charte (2 points conformes, 4 à corriger), 14 corrections RJ-01 à RJ-14, cas de test CT-JUL et CT-AGD, 8 questions QS-01 à QS-08, recommandation du niveau 1 (.ics) pour l'agenda.
+- `docs/decisions.md` : ajout de la question ouverte Q-14. Aucun code écrit ; en attente de la validation de l'équipe.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
