@@ -28,6 +28,8 @@ export function faussaire(m: Monde) {
     const chaine = () => b;
     b.select = chaine; b.order = chaine; b.limit = chaine;
     b.eq = (c: string, v: unknown) => { filtres.push((r) => r[c] === v); return b; };
+    b.gte = (c: string, v: string) => { filtres.push((r) => String(r[c]) >= v); return b; };
+    b.lte = (c: string, v: string) => { filtres.push((r) => String(r[c]) <= v); return b; };
     b.in = (c: string, v: unknown[]) => { filtres.push((r) => v.includes(r[c])); return b; };
     b.maybeSingle = async () => ({ data: lignes()[0] ?? null, error: null });
     b.single = async () => ({ data: lignes()[0] ?? null, error: null });

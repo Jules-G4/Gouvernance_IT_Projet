@@ -78,3 +78,4 @@
 .tache input { width: 24px; height: 24px; }
 .grilleChiffres { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .colonne, .carte { transition: none; } }
+@media (max-width: 899px) { .videCal { display: none; } }

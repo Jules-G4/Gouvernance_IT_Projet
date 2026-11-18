@@ -7,6 +7,7 @@
 import { contexteRec, type CtxRec } from "@/lib/recrutement/contexte";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { annulerOffre, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
@@ -61,4 +62,17 @@ export async function actionFichierCv(formData: FormData) {
     if (!(f instanceof File)) return { statut: "echec" as const, code: "REC_CV_VIDE", message: "Ce fichier est vide." };
     return definirCvFichier(ctx, carteId, f.name, new Uint8Array(await f.arrayBuffer()));
   });
+}
+
+export async function actionInterlocuteurs(carteId: string) {
+  return avecCtx((ctx) => interlocuteursPossibles(ctx, carteId));
+}
+export async function actionAvertissementsEntretien(carteId: string, date: string, interlocuteurs: number[]) {
+  return avecCtx((ctx) => avertissementsEntretien(ctx, carteId, date, interlocuteurs));
+}
+export async function actionPlanifierEntretien(carteId: string, saisie: SaisieEntretien) {
+  return avecCtx((ctx) => planifierEntretien(ctx, carteId, typeof saisie === "object" && saisie ? saisie : { type: null, date: null, heure: null, duree: null, interlocuteurs: null }));
+}
+export async function actionStatutEntretien(entretienId: string, statut: string) {
+  return avecCtx((ctx) => changerStatutEntretien(ctx, entretienId, statut));
 }

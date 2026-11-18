@@ -13,6 +13,7 @@ import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import WidgetAgenda from "@/components/accueil/WidgetAgenda";
 import Slogan from "@/components/accueil/Slogan";
+import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -125,7 +126,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params });
     // L-03 (RG-GTA-65 pt 6) : en vue manager, rappel et lien de bascule pour poser son propre congé
-    if (manager) return <>{manager}<p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /><Slogan /></>;
+    if (manager) return <>{manager}<RappelEntretiens /><p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
@@ -160,6 +161,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
+      <RappelEntretiens />
       <WidgetAgenda params={params} />
       <Slogan />
     </>

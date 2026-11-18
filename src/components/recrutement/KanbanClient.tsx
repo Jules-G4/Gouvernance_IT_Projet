@@ -20,7 +20,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
   const routeur = useRouter();
   const { offre, estRh, ouverte } = kanban;
   const [menu, setMenu] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string; lien?: { href: string; texte: string } } | null>(null);
+  const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
   const [survol, setSurvol] = useState<Colonne | null>(null);
   const [refus, setRefus] = useState<CarteVue | null>(null);
@@ -51,7 +51,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
         return true;
       }
       if (r.statut === "echec") {
-        setToast({ type: "erreur", texte: r.message });
+        setToast({ type: "erreur", texte: r.message, planifier: r.code === "REC_ENTRETIEN_REQUIS" || r.code === "REC_ENTRETIEN_A_VENIR" ? carte : undefined });
         if (r.code === "REC_DEPLACEE") routeur.refresh();
         return false;
       }
@@ -89,6 +89,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
       {toast && (
         <Toast type={toast.type} onFermer={fermerToast}>
           {toast.texte} {toast.lien && <Link href={toast.lien.href}>{toast.lien.texte}</Link>}
+          {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>

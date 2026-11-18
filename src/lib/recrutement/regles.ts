@@ -369,3 +369,38 @@ export function nomFichierOnboarding(nom: string, prenom: string, arrivee: strin
 
 /** RG-REC-42 : nom du candidat en majuscules, prénom tel que saisi. */
 export const nomMajuscules = (n: string) => n.trim().toLocaleUpperCase("fr-FR");
+
+// ---------------------------------------------------------------------------
+// Heure de Paris (RG-REC-23 : « instant de début dans le futur, heure Europe/Paris »)
+// ---------------------------------------------------------------------------
+function decalageParis(utcMs: number): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(new Date(utcMs)).map((x) => [x.type, x.value]),
+  );
+  const local = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second));
+  return Math.round((local - utcMs) / 60000);
+}
+
+/** « 2027-01-07 » + « 14:00 » (heure de Paris) → instant UTC en ISO. null si la date ou l'heure est invalide. */
+export function parisVersUtc(date: string, heure: string): string | null {
+  if (!estDateIso(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(heure)) return null;
+  const [h, mi] = heure.split(":").map(Number);
+  const [a, m, j] = date.split("-").map(Number);
+  const naif = Date.UTC(a, m - 1, j, h, mi);
+  let utc = naif - decalageParis(naif) * 60000;
+  utc = naif - decalageParis(utc) * 60000; // second passage : changement d'heure
+  return new Date(utc).toISOString();
+}
+
+/** Date et heure de Paris d'un instant UTC : { date: AAAA-MM-JJ, heure: HH:MM }. */
+export function utcVersParis(iso: string): { date: string; heure: string } {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(new Date(iso)).map((x) => [x.type, x.value]),
+  );
+  return { date: `${p.year}-${p.month}-${p.day}`, heure: `${p.hour}:${p.minute}` };
+}
+
+/** Lundi de la semaine d'une date. */
+export const lundiDe = (d: string) => ajouterJours(d, -(jourSemaineIso(d) - 1));

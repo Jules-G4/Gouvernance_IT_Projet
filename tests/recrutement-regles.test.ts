@@ -4,7 +4,7 @@ import {
   accesCandidats, avancement, avertissementJour, champsManquantsPublication, clotureDepassee, colonnesAtteintes, comparatif,
   controlerFichierCv, dansLes7Jours, delaisMoyens, finConservation, lienCvValide, mouvementsPossibles, nomFichierOnboarding,
   periodeEssai, categorieDuNiveau, recrutementsParMois, repartitionSources, tauxConversion, trierCartes, validerCandidat,
-  validerOffre, lireCompetences, type SaisieOffre, type Colonne,
+  validerOffre, lireCompetences, parisVersUtc, utcVersParis, lundiDe, type SaisieOffre, type Colonne,
 } from "@/lib/recrutement/regles";
 
 const offre: SaisieOffre = {
@@ -213,5 +213,21 @@ describe("Statistiques (RG-REC-36 à 39)", () => {
     expect(recrutementsParMois(["2026-12-22"], 2026)[11]).toBe(1);
     expect(recrutementsParMois(["2026-12-22"], 2026).reduce((a, b) => a + b)).toBe(1);
     expect(recrutementsParMois(["2026-12-22"], 2027)[0]).toBe(0);
+  });
+});
+
+describe("Heure de Paris (RG-REC-23)", () => {
+  it("hiver : 14:00 à Paris = 13:00 UTC ; été : 14:00 = 12:00 UTC ; aller-retour", () => {
+    expect(parisVersUtc("2027-01-07", "14:00")).toBe("2027-01-07T13:00:00.000Z");
+    expect(parisVersUtc("2027-07-07", "14:00")).toBe("2027-07-07T12:00:00.000Z");
+    expect(utcVersParis("2027-01-07T13:00:00.000Z")).toEqual({ date: "2027-01-07", heure: "14:00" });
+  });
+  it("date ou heure invalide : null", () => {
+    expect(parisVersUtc("2027-02-30", "14:00")).toBeNull();
+    expect(parisVersUtc("2027-01-07", "25:00")).toBeNull();
+  });
+  it("lundi de la semaine du 07/01/2027 : 04/01/2027", () => {
+    expect(lundiDe("2027-01-07")).toBe("2027-01-04");
+    expect(lundiDe("2027-01-10")).toBe("2027-01-04");
   });
 });
