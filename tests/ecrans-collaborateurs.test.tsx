@@ -227,3 +227,23 @@ describe("D-067 : liste blanche des colonnes et personnes envoyées (CT-LST-01 �
     expect(r).toEqual({ statut: "refuse" });
   });
 });
+
+describe("RG-REC-44 : embauche à venir", () => {
+  const futur = base.map((c) => (c.id_collaborateur === 1004 ? { ...c, date_embauche: "2027-01-04" } : c));
+  it("fiche vue par le RH : « Inactif — embauche à venir le 04/01/2027 »", async () => {
+    const r = await lireFiche(contexteDe(futur, 1091).ctx, "1004");
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.fiche.aVenirLe).toBe("2027-01-04");
+    const html = renderToString(<FicheClient fiche={r.fiche} soi={false} />);
+    expect(html).toContain("Inactif — embauche à venir le 04/01/2027");
+    expect(html).not.toContain("contrat échu");
+  });
+  it("liste RH : la ligne porte la date d'embauche à venir ; un manager ne reçoit rien", async () => {
+    const r = await listerCollaborateurs(contexteDe(futur, 1091).ctx);
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.lignes.find((l) => l.id === 1004)?.aVenirLe).toBe("2027-01-04");
+    expect(r.lignes.find((l) => l.id === 1004)?.actif).toBe(false);
+    const m = await listerCollaborateurs(contexteDe(futur, 1094).ctx);
+    if (m.statut === "ok") expect(m.lignes.every((l) => l.aVenirLe === undefined)).toBe(true);
+  });
+});

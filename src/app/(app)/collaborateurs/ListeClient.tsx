@@ -10,7 +10,7 @@ import { Badge, BadgeInactif, Bouton, Carte, type ColonneTableau, type LigneTabl
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { dateCourte, nombreFrancais } from "@/lib/format";
-import { EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
+import { BADGES, EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
@@ -65,7 +65,7 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
             </>
           ),
           prenom: l.prenom, poste: l.poste, service: l.service, contrat: l.typeContrat,
-          statut: l.actif === false ? <BadgeInactif libelle={LISTE.inactif} /> : LISTE.actif,
+          statut: l.actif === false ? <BadgeInactif libelle={l.aVenirLe ? BADGES.inactifAVenir(dateCourte(l.aVenirLe)) : LISTE.inactif} /> : LISTE.actif,
           embauche: dateCourte(l.dateEmbauche), manager: nomManager,
           cp: solde(l.soldeCp, l.typeContrat), rtt: solde(l.soldeRtt, l.typeContrat),
           email: vide(l.email), categorie: vide(l.categorie), taux: l.taux !== undefined ? `${nombreFrancais(Math.round(l.taux * 100))} %` : FICHE.vide,

@@ -15,7 +15,7 @@ import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import type { BlocAbsences } from "@/lib/absences/services";
 import { Avatar, BadgeInactif, Carte, Definitions } from "@/components/ui/base";
 import { dateCourte } from "@/lib/format";
-import { FICHE } from "@/lib/libelles";
+import { BADGES, FICHE } from "@/lib/libelles";
 import type { Fiche } from "@/lib/collaborateurs/fiche";
 import { actionReveler } from "../actions";
 import s from "../collaborateurs.module.css";
@@ -138,7 +138,7 @@ export default function FicheClient({ fiche: f, soi, absences }: { fiche: Fiche;
           <h1>{f.nom} {f.prenom}</h1>
           <p className={s.sousTitreFiche}>
             {f.poste} · {f.service} · {f.id}{" "}
-            {!f.actif && <BadgeInactif libelle={f.echuLe ? `${FICHE.managerInactif[0].toUpperCase()}${FICHE.managerInactif.slice(1)} — ${FICHE.echu(dateCourte(f.echuLe))}` : "Inactif"} />}
+            {!f.actif && <BadgeInactif libelle={f.aVenirLe ? BADGES.inactifAVenir(dateCourte(f.aVenirLe)) : f.echuLe ? `${FICHE.managerInactif[0].toUpperCase()}${FICHE.managerInactif.slice(1)} — ${FICHE.echu(dateCourte(f.echuLe))}` : "Inactif"} />}
           </p>
         </div>
       </div>

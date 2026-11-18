@@ -50,6 +50,8 @@ export interface LigneListe {
   toi?: true;
   // Colonnes réservées au RH_ADMIN
   actif?: boolean;
+  /** Embauche à venir (RG-REC-44) : date d'embauche d'une personne pas encore active. */
+  aVenirLe?: string;
   email?: string;
   categorie?: string;
   taux?: number;
@@ -83,6 +85,7 @@ export function construireLigneListe(
     return l;
   }
   l.actif = estActif({ date_embauche: r.date_embauche, date_fin_contrat: r.date_fin_contrat ?? null }, dateRef);
+  if (l.actif === false && r.date_embauche > dateRef) l.aVenirLe = r.date_embauche;
   if (r.email !== undefined) l.email = r.email;
   if (r.categorie !== undefined) l.categorie = r.categorie;
   if (r.taux_temps_travail !== undefined) l.taux = r.taux_temps_travail;
