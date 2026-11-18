@@ -351,3 +351,41 @@ describe("Droits de la base (RG-REC-08, P-05)", () => {
     expect(w[0].n).toBe(0);
   });
 });
+
+describe("Jeu de démonstration (RG-REC-41)", () => {
+  async function baseVierge() {
+    const d = new PGlite();
+    await d.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key default gen_random_uuid());
+      create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
+    for (const f of readdirSync(DOSSIER).sort()) await d.exec(readFileSync(path.join(DOSSIER, f), "utf8"));
+    return d;
+  }
+  const f1 = async (d: PGlite, sql: string, p: unknown[] = []) => ((await d.query(sql, p)).rows[0] as { r: Record<string, unknown> }).r;
+  const lignes = async (d: PGlite, sql: string, p: unknown[] = []) => (await d.query(sql, p)).rows as Record<string, unknown>[];
+  const ajouter = (d: PGlite, id: number, mgr: number | null, profil: string) =>
+    d.query(`insert into collaborateurs (id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,categorie,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces)
+      values ($1,'N','P',$2,'1990-01-01','2020-01-01','CDI','RH','x','x','Cadre',3000,1,1,1,$3,$4)`, [id, `${id}@x.fr`, mgr, profil]);
+
+  it("rec_charger_demo : 3 offres, 4 candidats, idempotent, Julie prête pour « Intégré », un Intégré sans collaborateur créé", async () => {
+    const d = await baseVierge();
+    await ajouter(d, 1091, null, "RH_ADMIN"); await ajouter(d, 1002, null, "MANAGER"); await ajouter(d, 1004, 1002, "COLLABORATEUR");
+    expect(await f1(d, "select rec_charger_demo() as r")).toMatchObject({ ok: true, offres: 3, candidats: 4 });
+    expect(await f1(d, "select rec_charger_demo() as r")).toMatchObject({ ok: true, deja: true });
+    const c = await lignes(d, "select nom, colonne from candidatures order by nom");
+    expect(c).toEqual([
+      { nom: "BENALI", colonne: "Refusé" }, { nom: "LEROY", colonne: "Intégré" }, { nom: "MARCHAND", colonne: "Entretien planifié" }, { nom: "ROUSSEAU", colonne: "Offre envoyée" },
+    ]);
+    const o = await lignes(d, "select onboardings.id_collaborateur ic from onboardings join candidatures on candidatures.id = candidature_id where nom = 'LEROY'");
+    expect(o[0].ic).toBeNull();
+    // Julie peut être intégrée en direct : l'offre passe en Pourvue, Léa est refusée (RG-REC-15)
+    const julie = (await lignes(d, "select id from candidatures where nom='ROUSSEAU'"))[0].id as string;
+    expect((await f1(d, "select rec_deplacer($1,'Offre envoyée','Intégré',1091,'RH',true,null,null,current_date + 30) as r", [julie])).ok).toBe(true);
+    expect((await lignes(d, "select colonne from candidatures where nom='MARCHAND'"))[0].colonne).toBe("Refusé");
+    await d.close();
+  });
+  it("sans les collaborateurs importés, le pré-chargement refuse proprement", async () => {
+    const d = await baseVierge();
+    expect((await f1(d, "select rec_charger_demo() as r")).code).toBe("COLLABORATEURS_ABSENTS");
+    await d.close();
+  });
+});

@@ -10,7 +10,8 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "precharger": "tsx scripts/precharger.ts"
+    "precharger": "tsx scripts/precharger.ts",
+    "precharger:recrutement": "tsx scripts/precharger-recrutement.ts"
   },
   "engines": {
     "node": ">=20"
