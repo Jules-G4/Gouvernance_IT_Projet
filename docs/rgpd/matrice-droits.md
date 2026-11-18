@@ -514,6 +514,48 @@ _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine
 
 ---
 
+## 12. Accueil du collaborateur enrichi et export agenda .ics (RG-GTA-141 à 154, D-075)
+
+> Mise à jour du 18/11/2026 (étape 2 du circuit). Détail : **`docs/rgpd/accueil-collaborateur.md`** (blocs, cas CT-ACC-01 à 18, vérification de la page Agenda, avis sur Q1 à Q9) et **`docs/rgpd/export-agenda-ics.md`** (export, cas CT-ICS-01 à 23). Toutes les lignes sont **Proposées**. « En Vue collaborateur » : un MANAGER ou un RH_ADMIN voit ses **propres** données seulement. Cette partie **précise** ABS-22 et CT-ABS-33 (partie 5) : la Maladie est exclue du fichier (Q1 option A, à valider) ; la partie 5 n'est pas modifiée.
+
+### 12.1 Principes propres à l'accueil enrichi
+
+| N° | Principe | Gravité si non respecté | Statut |
+|---|---|---|---|
+| PAC-01 | **Identité = session** : aucun identifiant de personne n'est lu par les blocs de l'accueil ; un identifiant reçu est ignoré ou refusé. | Bloquante | Proposée |
+| PAC-02 | **Jamais de type d'absence** dans la réponse de l'accueil (liste blanche de champs) ; Maladie filtrée par le serveur dans A, B, G et le fichier .ics. | Bloquante (art. 9) | Proposée (Q1) |
+| PAC-03 | Blocs servis seulement en **Vue collaborateur** ; rôle, statut et vue relus à chaque affichage. | Majeure | Proposée |
+| PAC-04 | **Aucun état mémorisé**, aucune table ni colonne nouvelle ; réponses « no-store » ; titre d'onglet sans donnée. | Majeure | Proposée |
+
+### 12.2 Droits par action
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu (API + base) | Règle liée | Contournement à tester | Gravité | Statut |
+|---|---|---|---|---|---|---|---|---|
+| **ACC-01. Bloc A : solde détaillé** (actuel, en attente, prévisionnel) | Le sien, en Vue collaborateur | Le sien, en Vue collaborateur | Le sien | Personne de la session ; seules les demandes CP et RTT « En attente » comptent ; freelance et stagiaire : aucun chiffre | RG-GTA-142 ; PAC-01, 02 | CT-ACC-01, 04, 05 | Bloquante | Proposée |
+| **ACC-02. Bloc B : 3 prochaines absences validées** | Les siennes, en Vue collaborateur | Les siennes, en Vue collaborateur | Les siennes | Filtre sur la session ; « Validée » ; **Maladie exclue avant le tri et la limite** ; aucun champ type | RG-GTA-143 ; PAC-02 | CT-ACC-02, 03, 06 | Bloquante | Proposée (Q1) |
+| **ACC-03. Bloc F : raccourcis** (« Ma fiche », « Mon agenda ») | Oui, pour soi | Oui, pour soi | Oui, pour soi | Aucun paramètre de personne ; les pages cibles refont leur contrôle | RG-GTA-147 ; P-04 | CT-ACC-14, 15, 16 | Majeure | Proposée (Q6, Q8) |
+| **ACC-04. Bloc G : rappel de brouillon** | Le sien seulement (jamais celui d'un autre) | Le sien | Le sien | Brouillons de la session ; texte identique pour tout type ; « Reprendre » vérifie l'auteur | RG-GTA-148, 65 | CT-ACC-04, 13 | Bloquante | Proposée |
+| **ACC-05. Bloc H : astuce du jour** | Oui | Oui | Oui | Texte fixe choisi par date de Paris et type de contrat de la session ; aucune donnée personnelle dans le texte | RG-GTA-149 | CT-ACC-18 | Mineure | Proposée (Q9) |
+| **ACC-06. Accueil hors Vue collaborateur** | Pas de blocs en Vue RH | Pas de blocs en Vue manager (tableau de bord) | — | Refus neutre ou réponse vide si un bloc est appelé hors Vue collaborateur ; cookie de vue forgé ramené au rôle réel | RG-GTA-154 ; D-059 | CT-ACC-07, 10 | Majeure | Proposée |
+| **ACC-07. Accès sans session ou compte inactif** | Aucun | Aucun | Aucun | Redirection ou déconnexion ; aucune donnée | P-01, P-02 | CT-ACC-08, 09 | Bloquante | **Validée (D-039)** pour le principe ; Proposée pour ces écrans |
+| **ACC-08. Titre d'onglet, adresse, cache** | Sans donnée | Sans donnée | Sans donnée | « Accueil — jules. » ; « no-store » ; rien dans l'adresse | RG-GTA-132 ; P-10 | CT-ACC-11, 12 | Majeure | Proposée |
+| **ACC-09. Page « Mon agenda »** (existante) | Ses absences seulement en Vue collaborateur | Idem en Vue collaborateur | Ses absences seulement | Liste d'identifiants limitée à la session ; seul paramètre : la semaine (date validée) | RG-GTA-85, 147 ; D-044 | CT-ACC-15, 16 ; **écart EC-AGD-01** (type affiché sur mes absences) | Bloquante | Vérifiée dans le code ; à tester sur l'URL publique |
+| **ICS-01. Télécharger le .ics de sa propre absence validée, à venir ou en cours** | Oui (la sienne) | Oui (la sienne) | Oui (la sienne) | Ordre : session, personne active, limite de débit, identifiant valide, **propriétaire**, « Validée », fin ≥ aujourd'hui (Paris), type ≠ Maladie | RG-GTA-150, 152 ; D-048 | CT-ICS-01, 06, 10 | Majeure | Proposée |
+| **ICS-02. Télécharger le .ics de l'absence d'un autre** | **Non** | **Non**, même sa ligne hiérarchique ou une absence vue dans sa vue | **Non** | « Oups, cette page n'est pas pour toi. », **identique** pour « d'un autre » et « inconnue » ; aucun fichier ; trace | RG-GTA-152 ; P-07, P-12 | CT-ICS-02, 03, 07, 08, 09 | **Bloquante** | Proposée |
+| **ICS-03. .ics d'une Maladie** | Non | Non | Non, **même la sienne** | Refus « ne peut pas être ajoutée à ton agenda », sans nommer le type ; aucun fichier ; code de trace commun avec les autres refus « non exportable » | RG-GTA-150, 152 ; art. 9 | CT-ICS-04, 09, 18, 23 | **Bloquante** | Proposée (Q1) |
+| **ICS-04. .ics d'une demande non validée, annulée ou passée** | Non | Non | Non | Messages « pas validée » ou « terminée » donnés **après** le contrôle du propriétaire ; bouton masqué **et** refus serveur | RG-GTA-152, 153 | CT-ICS-05, 06, 20 | **Bloquante** | Proposée (Q7) |
+| **ICS-05. Contenu du fichier** | — | — | — | « Absent(e) » écrit en dur ; dates validées ; UID stable sans donnée personnelle ; aucune description, lieu, invité, organisateur ; aucune valeur saisie par un utilisateur n'entre dans le fichier ; nom de fichier neutre | RG-GTA-151 ; P-09 | CT-ICS-12, 13, 15, 16 | **Bloquante** (injection) / Majeure | Proposée (Q5) |
+| **ICS-06. En-têtes et paramètres du téléchargement** | — | — | — | Type « text/calendar », UTF-8, pièce jointe, « no-store » ; paramètres et méthodes inattendus ignorés ou refusés | P-13 | CT-ICS-11, 14 | Majeure | Proposée |
+| **ICS-07. Limite de débit** | Oui | Oui | Oui | 20 par 10 minutes et par personne (best effort sans table) ; refus neutre ; compte non bloqué | RG-GTA-152 | CT-ICS-17 | Mineure | Proposée |
+| **ICS-08. Trace du téléchargement et des refus** | Lit le journal technique (aucune lecture dans l'application) | Aucune lecture | Aucune lecture | Date, matricule de la session, identifiant d'absence, code ; **jamais** type, nom, commentaire ; sans table ; un code unique pour les refus « non exportable » | RG-GTA-152 ; P-10, P-11 | CT-ICS-18 | Majeure | Proposée (Q4) |
+| **ICS-09. Information et consentement** | Oui | Oui | Oui | Information avant le clic (contenu, absence de mise à jour automatique) ; acte volontaire à chaque téléchargement ; aucun état enregistré | RG-GTA-150, 153 ; RGPD art. 6.1.a, 13 | CT-ICS-20, 21 | Majeure | Proposée |
+
+### 12.3 Cas particuliers
+
+- **Absence annulée après téléchargement** : l'événement reste dans l'agenda de la personne (S-AGD-03). Limite dite à la personne avant et après le clic ; rien à corriger côté application.
+- **Absence « en cours »** (fin = aujourd'hui, date de Paris) : exportable ; passée à minuit.
+- **Freelance et stagiaire** : exportent leurs absences « Autre » validées comme les autres.
+
 ## Historique du document
 
 | Date | Modification | Auteur |
@@ -525,3 +567,4 @@ _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine
 | 18/11/2026 | Tableau de bord manager (étape 2, D-065) : partie 11 ajoutée (PT-01 à PT-06, TBM-01 à TBM-14) ; détail, CT-TB-01 à 40 et positions sur QTB-01 à 09 dans `docs/rgpd/tableau-de-bord-manager.md` ; pointeur ajouté en partie 6. Statut « Proposée ». | agent rgpd-securite |
 | 18/11/2026 | Module B (étape 2, D-069, D-071) : partie 7 rédigée (PB-01 à PB-12, RB-01 à RB-34, dont RB-24 à RB-27 pour la création du collaborateur et du compte) ; détail et CT-RB-01 à 72 dans `docs/rgpd/module-b-recrutement.md`. Statut « Proposée » sauf D-071. | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
+| 18/11/2026 | Accueil du collaborateur enrichi et export .ics (étape 2, D-075) : partie 12 ajoutée (PAC-01 à 04, ACC-01 à 09, ICS-01 à 09) ; détail et CT-ACC-01 à 18, CT-ICS-01 à 23 dans `docs/rgpd/accueil-collaborateur.md` et `docs/rgpd/export-agenda-ics.md`. Parties 0 à 11 inchangées. Statut « Proposée ». | agent rgpd-securite |

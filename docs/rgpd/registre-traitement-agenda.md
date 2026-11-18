@@ -6,6 +6,25 @@
 
 ---
 
+## 0. Mise à jour du 18/11/2026 : périmètre réduit au fichier .ics (D-048, D-075)
+
+**Cette mise à jour prime sur le reste de la fiche.** L'équipe a retenu le **niveau 1 version simple** : un bouton « Ajouter à mon agenda » qui **télécharge un fichier .ics**, sans connexion à un service d'agenda et **sans lien d'abonnement ni jeton**. Les sections qui décrivent le lien d'abonnement, la connexion Google (OAuth) et leurs données techniques sont donc **sans objet pour l'application** (conservées pour le rapport, comme perspective).
+
+| Rubrique | État après mise à jour |
+|---|---|
+| **Traitement** | Génération d'un fichier .ics **par absence validée**, téléchargé à la demande de la personne. Les **entretiens planifiés** ne sont pas concernés par cette fiche tant que le module C n'est pas développé (à compléter à ce moment-là) |
+| **Base légale** | **Acte volontaire de la personne à chaque téléchargement** (art. 6.1.a, consentement) : export manuel, rien d'actif en continu, rien à retirer côté application. Information **avant** le clic |
+| **Données dans le fichier** | Mot « Absent(e) », dates de début et de fin (journées entières), identifiant stable sans donnée personnelle. **Rien d'autre** : ni description, ni lieu, ni invité, ni type, ni commentaire, ni nom |
+| **Donnée de santé (art. 9)** | **Maladie exclue** : aucun fichier pour une absence de type Maladie (Q1 option A, à valider par l'équipe) ; le mot « Maladie » n'apparaît dans aucun message, nom de fichier ni trace |
+| **Destinataires** | La personne seule. Le fournisseur d'agenda ne reçoit le fichier que si **la personne** l'importe. Aucun transfert du fait de l'application |
+| **Données techniques propres au traitement** | **Aucune table.** Une **trace** dans le journal applicatif : date et heure, matricule technique, identifiant de l'absence, code de résultat ; jamais le type, le nom ni le contenu |
+| **Conservation** | Fichier : non conservé. Trace : durée du journal du fournisseur d'hébergement pendant le projet (courte, à vérifier) ; **1 an** en production, dans le journal applicatif en base. Copie dans l'agenda : à la main de la personne |
+| **Limite connue** | Si l'absence est annulée après le téléchargement, l'agenda de la personne **n'est pas mis à jour** (S-AGD-03) ; la personne en est informée |
+| **Sécurité** | Contrôle serveur à chaque appel (propriétaire, statut « Validée », type non Maladie, fin non passée), refus neutres, limite de débit, contenu écrit en dur contre l'injection de champs. Détail : `docs/rgpd/export-agenda-ics.md` |
+| **AIPD** | Toujours non requise (aucune donnée sensible transmise, aucune surveillance, volume faible) |
+
+---
+
 ## 1. Identification
 
 | Rubrique | Contenu |
@@ -96,3 +115,4 @@ Non requise à ce stade : pas de donnée sensible transmise, pas de surveillance
 | Date | Modification | Auteur |
 |---|---|---|
 | 18/11/2026 | Création du brouillon, à l'occasion de l'avis sur la proposition Google Agenda du plan de refonte (§6.5). | agent rgpd-securite |
+| 18/11/2026 | Mise à jour (section 0) : périmètre limité au fichier .ics (D-048, D-075), Maladie exclue, consentement à chaque téléchargement, trace sans table, conservation. Sections suivantes inchangées (abonnement et OAuth sans objet pour l'application). | agent rgpd-securite |
