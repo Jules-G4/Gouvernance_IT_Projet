@@ -273,7 +273,7 @@ export const IMPORT = {
   m05Vide: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.",
   m09: "Un import est déjà en cours. Réessayez dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
   m10:
-    "Import interrompu : aucune donnée n'a été enregistrée. Votre base est restée dans l'état d'avant l'import. Relancez l'import ; si le problème se reproduit, signalez-le à l'équipe projet.",
+    "L'import a été interrompu par une erreur technique, avant la fin de l'enregistrement : une partie des données a pu être enregistrée. Relancez simplement l'import avec le même fichier : il remet tout d'aplomb, sans doublon. Si le problème se reproduit, signalez-le à l'équipe projet.",
   // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
   indisponibleTitre: "Enregistrement indisponible",
   indisponible:
@@ -438,7 +438,7 @@ export const HISTORIQUE_IMPORTS = {
   colonnes: ["Date", "Auteur", "Fichier", "Statut", "Lues", "Importées (créés / mis à jour / inchangés)", "Rejetées", "En incohérence", "Avertissements", ""],
   voirRapport: "Voir le rapport",
   voirMotif: "Voir le motif",
-  interrompu: "Interrompu — aucune donnée enregistrée",
+  interrompu: "Interrompu — relancer l'import",
   nombre: (n: number) => `${n} ${n > 1 ? "imports" : "import"}`,
   videTitre: "Aucun import pour le moment.",
   videTexte: "Le premier import (ou le pré-chargement) apparaîtra ici.",

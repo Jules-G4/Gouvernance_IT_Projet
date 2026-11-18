@@ -43,6 +43,7 @@ Source détaillée : `docs/regles/import-csv.md` (section 5).
     *Règle* : RG-GTA-13. *Décision* : D-013.
 17. **S-IMP-17 — Limites techniques** : 255 caractères par valeur, 1 Mo et 5 000 lignes par fichier.
     *Règles* : RG-GTA-37, 38. *Décision* : D-026.
+18. **S-IMP-18 — Pas de « tout ou rien » à l'enregistrement** : en cas d'erreur technique, l'import est « Interrompu », les écritures déjà faites restent, relancer l'import remet tout d'aplomb (idempotent). *Règle* : RG-GTA-02 (écart), matrice I-03. *Décision* : D-073.
 
 ## 2. Absences et congés (socle GTA)
 
