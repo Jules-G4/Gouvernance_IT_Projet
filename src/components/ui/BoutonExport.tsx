@@ -45,6 +45,7 @@ export default function BoutonExport({
   const [lent, setLent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [pret, setPret] = useState(false);
+  const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
   const vide = nbLignes === 0;
 
   const lancer = async () => {
@@ -52,14 +53,14 @@ export default function BoutonExport({
     setMessage(null);
     const minuteur = setTimeout(() => setLent(true), 5000);
     const demande: DemandeClient = {
-      tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, rapportId: e.rapportId,
+      tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, format, rapportId: e.rapportId,
       perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine,
     };
     try {
       const r = await actionExporter(demande);
       if (r.statut === "ok") {
         const octets = Uint8Array.from(atob(r.base64), (c) => c.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+        const url = URL.createObjectURL(new Blob([octets], { type: format === "csv" ? "text/csv;charset=utf-8" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
         const a = document.createElement("a");
         a.href = url;
         a.download = r.nomFichier;
@@ -90,6 +91,12 @@ export default function BoutonExport({
           onAnnuler={() => (encours ? undefined : setOuvert(false))} onConfirmer={() => void lancer()} enCours={encours}
         >
           <p>{e.phrase ? `Tu vas exporter ${nbLignes} ${nbLignes > 1 ? "lignes" : "ligne"}${e.phrase === "toutes-pages" ? ", toutes pages comprises" : ""}.` : EXPORT.contenu(nbLignes, colonnes.length)}</p>
+          <fieldset>
+            <legend>{EXPORT.formatLibelle}</legend>
+            <label><input type="radio" name="format-export" checked={format === "xlsx"} onChange={() => setFormat("xlsx")} /> {EXPORT.excel}</label>{" "}
+            <label><input type="radio" name="format-export" checked={format === "csv"} onChange={() => setFormat("csv")} /> {EXPORT.csv}</label>
+          </fieldset>
+          {format === "csv" && <p>{EXPORT.mentionCsv}</p>}
           <p><strong>{EXPORT.confidentiel}</strong></p>
           {e.avertissements.map((a) => <p key={a}>{a}</p>)}
           {lent && <p role="status">{EXPORT.longue}</p>}

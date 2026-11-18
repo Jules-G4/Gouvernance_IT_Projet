@@ -71,7 +71,7 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).toContain("Solde moyen de l&#x27;équipe");
     expect(html).toContain("CP 7,3 j · RTT 3,4 j");
     expect(html).toContain("(3 salariés ; freelances et stagiaires non comptés)");
-    expect(html).toContain("Exporter en Excel");
+    expect(html).toContain(">Exporter<");
     // 1002 n'a aucun sélecteur de périmètre (RG-GTA-115 point 5)
     expect(html).not.toContain("Toute ma ligne hiérarchique");
     // l'effectif ne le compte pas lui-même ; les inactifs n'y sont pas

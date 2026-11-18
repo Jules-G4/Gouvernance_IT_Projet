@@ -854,7 +854,11 @@ export const COR = {
 
 /** Export Excel (maquette C-42 à C-44, M-EXP-xx). */
 export const EXPORT = {
-  bouton: "Exporter en Excel",
+  bouton: "Exporter",
+  formatLibelle: "Format du fichier",
+  excel: "Excel (.xlsx)",
+  csv: "CSV (.csv, séparateur point-virgule)",
+  mentionCsv: "Document confidentiel — données personnelles. Ne pas diffuser.",
   titreFenetre: (tableau: string) => `Exporter : ${tableau}`,
   exporter: "Exporter",
   annuler: "Annuler",
