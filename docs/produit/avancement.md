@@ -23,15 +23,15 @@
 
 | Fonction du module B | Spécifiée | Codée | Testée | Déployée |
 |---|---|---|---|---|
-| Offres d'emploi (RG-REC-01 à 08) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Kanban des candidatures (RG-REC-09 à 16) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Fiche candidat, CV, notes (RG-REC-17 à 22) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Entretiens et calendrier (RG-REC-23 à 27) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Intégré, onboarding, PDF (RG-REC-28 à 34) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Création du collaborateur (D-071, RG-REC-42 à 48) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Statistiques (RG-REC-35 à 39) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
-| Droits, journalisation, jeu de démonstration (RG-REC-40, 41) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Offres d'emploi (RG-REC-01 à 08) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Kanban des candidatures (RG-REC-09 à 16) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Fiche candidat, CV, notes (RG-REC-17 à 22) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Entretiens et calendrier (RG-REC-23 à 27) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Intégré, onboarding, PDF (RG-REC-28 à 34) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Création du collaborateur (D-071, RG-REC-42 à 48) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Statistiques (RG-REC-35 à 39) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
+| Droits, journalisation, jeu de démonstration (RG-REC-40, 41) | ✅ validée | ✅ | ◐ 838 tests auto, 3 majeures corrigées | ? |
 
-- **Avancement global du module B : environ 75 %** (code livré avec 815 tests verts ; reste recette locale, correctifs, recette en ligne, démonstration).
+- **Avancement global du module B : environ 85 %** (code livré avec 815 tests verts ; reste recette locale, correctifs, recette en ligne, démonstration).
 - **Principaux manques** : rien de testé en ligne ; migrations et bucket `cv-candidats` à appliquer ; non fait : alertes d'accueil « n candidatures », modification d'une fiche candidat, export .ics des entretiens (roadmap).
-- **Estimation restante** : environ 10 à 15 heures (correctifs de recette, recette en ligne, jeu de démonstration, captures).
+- **Estimation restante** : environ 6 à 10 heures (correctifs de recette, recette en ligne, jeu de démonstration, captures).
