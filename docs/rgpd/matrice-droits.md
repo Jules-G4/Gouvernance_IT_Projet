@@ -344,6 +344,7 @@ Abréviations : **Ligne** = ligne hiérarchique (D-006, actifs seulement, D-032)
 
 ## 6. Tableau de bord manager (CDC §5.4) : partie absences
 
+> **Complété par la partie 11** (tableau de bord complet, TBM-01 à TBM-14, `docs/rgpd/tableau-de-bord-manager.md`).
 > Proposée (18/11/2026). Le reste du tableau de bord (présentation, autres indicateurs) sera complété avec sa spécification. Inactifs exclus partout : **Validée (D-024)**.
 
 | Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle liée | Contournement à tester | Gravité | Statut |
@@ -406,6 +407,46 @@ _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine
 - **Le valideur d'une absence ne dépend jamais de la vue** (RG-GTA-72) : changer de vue ne fait ni gagner ni perdre le droit de valider ; la validation se fait en vue manager.
 - **Les inactifs** restent hors de la recherche et des exports d'un MANAGER (D-024, D-032).
 
+## 11. Tableau de bord manager (CDC §5.4, RG-GTA-114 à 129)
+
+> Mise à jour du 18/11/2026 (étape 2 du circuit, D-065 / Q-20). Détail, minimisation par bloc, risque de déduction d'une maladie, risques R-TB-01 à 11, positions sur QTB-01 à 09, questions QTR-01 à 03 et cas **CT-TB-01 à 40** : **`docs/rgpd/tableau-de-bord-manager.md`**. Toutes les lignes sont **Proposées**, sauf points déjà validés cités. « RH_ADMIN » = en vue manager (s'il a un subordonné actif) ; la vue RH n'a de tableau que si QTB-04 option A.
+
+### 11.1 Principes propres au tableau de bord
+
+| N° | Principe | Gravité si non respecté | Statut |
+|---|---|---|---|
+| PT-01 | **Aucun droit nouveau** : le tableau ne montre que ce que la ligne hiérarchique permet déjà (D-006). Plafond : jamais d'inactif (D-024, D-032), jamais le manager dans ses indicateurs (QTB-07). | Bloquante | Plafond **Validée (D-006, D-024, D-032)** ; reste Proposée |
+| PT-02 | **Filtre de périmètre appliqué par le serveur** (deux valeurs seulement) ; la ligne complète n'est jamais envoyée pour être masquée dans le navigateur. | Majeure | Proposée |
+| PT-03 | **Réponse construite par liste blanche** de champs ; **aucun champ de type d'absence**, de date de saisie, de statut, de valideur dans les blocs « absents » et « jours d'absence ». | Bloquante (art. 9) | Type : **Validée (D-042, D-051)** ; reste Proposée |
+| PT-04 | **Liste des absents et total du mois calculés à partir de la même sélection** : aucun écart qui révélerait une maladie. Pas de seuil de taille d'équipe, pas de plafond d'affichage. | Bloquante | Proposée (QTR-03) |
+| PT-05 | **Rien n'est stocké ni mis en cache partagé** : réponses « privé, ne pas conserver », aucune table de copie du tableau. | Bloquante | Proposée |
+| PT-06 | **Aucune fonction de base** du tableau de bord ne reçoit l'identifiant du manager ; identité = session. | Bloquante | Proposée |
+
+### 11.2 Droits par action
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu (API + base) | Règle liée | Contournement à tester | Gravité | Statut |
+|---|---|---|---|---|---|---|---|---|
+| **TBM-01. Ouvrir le tableau de bord** | Si vue manager active et subordonné actif ; sa ligne seulement | Oui (vue manager) | **Non** | Session, rôle, statut, vue relus ; sinon refus neutre sans donnée | RG-GTA-98, 114 ; PV-01 | CT-TB-01, 02, 03, 32 | Bloquante | Proposée |
+| **TBM-02. Choisir le périmètre** « Mes équipes / Toute ma ligne » | Idem | Oui, si les deux diffèrent | Non | Deux valeurs seulement ; toute autre valeur, identifiant ou service → refus ; filtre côté serveur | RG-GTA-115 ; PT-02 | CT-TB-04, 05, 06, 07 | Bloquante | Proposée (QTB-01) |
+| **TBM-03. Effectif** | Sa ligne | Équipe (actifs, sans lui) | Non | Nombres seulement | RG-GTA-116, 117 | CT-TB-08, 09, 10, 11 | Majeure | Proposée |
+| **TBM-04. Alertes : demandes en attente** | Idem | Nombre et date d'envoi de la plus ancienne ; ni Maladie, ni ses demandes | Non | Même nombre que la liste | RG-GTA-118 | CT-TB-13, 21 | Majeure | Proposée |
+| **TBM-05. Alerte « solde négatif »** nominative | Idem | Équipe choisie, salariés actifs, sans lui ; **jamais** dans stories, rappels, notifications, exports | Non | Prénom, nom, CP ou RTT, valeur ; aucune cause | RG-GTA-118 ; D-017 | CT-TB-24, 36 | Majeure | **Proposée (QTB-08, QTR-02)** ; visibilité du solde **Validée (D-017)** |
+| **TBM-06. Demandes à valider** (Valider / Refuser) | Celles dont il est valideur ; pas de Maladie en vue manager | Celles dont il est valideur, jamais Maladie, jamais les siennes | Non | Contrôles d'ABS-06 à ABS-08 ; indépendant du filtre | RG-GTA-119 ; D-031, D-051 | CT-TB-03, 13, 20, 21, 22 | Bloquante | Auto-validation **Validée (D-031)** ; Maladie **Validée (D-051)** ; reste Proposée |
+| **TBM-07. Absents de la semaine** | Sa ligne | Périmètre choisi ; « Absent(e) », dates, matin / après-midi | Non (QR-21) | Absences validées ; réponse **sans** type, statut, date de saisie, identifiant de demande ; navigation bornée (12 mois si QTR-01) | RG-GTA-120, 123 | CT-TB-12, 15, 16, 19 | Bloquante (Maladie) | « Absent(e) » **Validée (D-042, D-051)** ; reste Proposée |
+| **TBM-08. Jours d'absence du mois** | Sa ligne | Total seul par personne (y compris 0 j) | Non | Même sélection que TBM-07 ; aucun détail, aucun compteur | RG-GTA-121, 123 | CT-TB-14, 17, 18 | Bloquante (Maladie) | Proposée (QTB-03, QTB-06) |
+| **TBM-09. Solde moyen** (CP, RTT) | Sa ligne | Deux moyennes + nombre de salariés ; sans lui ; pas de seuil | Non | Aucun solde individuel envoyé | RG-GTA-122 ; D-017 | CT-TB-23 | Majeure | Proposée (QTB-02, QTR-03) |
+| **TBM-10. Exporter « absents » et « jours d'absence »** | Oui (sa vue) | Oui, colonnes **fixées par le serveur**, aucun paramètre de colonnes | **Non** | Contrôles d'EXP-01 ; colonne reçue → refus entier ; vide → refus ; trace avant envoi ; fichier non conservé | RG-GTA-125 ; PV-05 | CT-TB-01, 26, 27, 28, 40 | Bloquante | Règles et droits **Validés (D-054, D-059)** ; reste Proposée |
+| **TBM-11. Lecture directe** des tables, vues et fonctions du tableau | Selon ses droits | **Aucune** table d'absence ; fonction sans identifiant en paramètre | Non | RLS (P-05) ; vues *security_invoker* sans colonne « type » ; pas de temps réel | PA-06 ; PT-06 | CT-TB-30 | Bloquante | Proposée |
+| **TBM-12. Mise en mémoire et journaux techniques** | — | — | — | En-têtes « privé, ne pas conserver » ; aucun nom, solde ni type dans adresses et journaux | P-10 ; PT-05 | CT-TB-29, 31 | Bloquante | Proposée |
+| **TBM-13. Journal** : consultation, accès refusé, export | Lit les traces d'export et de refus | Aucune lecture | Aucune | Consultation **non tracée** ; export et accès refusé tracés (auteur, vue, bloc, motif en code, aucun contenu) ; conservation 1 an ; non modifiable | `tableau-de-bord-manager.md` §6, QD-22 | CT-TB-28 | Majeure | Proposée |
+| **TBM-14. Tableau de bord de la vue RH** (conditionnel) | Si QTB-04 option A, vue RH active : mêmes blocs, **même absence de type**, toute l'entreprise active | Non | Non | Refus pour tout autre rôle ou vue | RG-GTA-127 | CT-TB-39 | Majeure | Proposée (QTB-04) |
+
+### 11.3 Cas particuliers
+
+- **Risque de déduction d'une maladie** : accepté comme risque résiduel, parades obligatoires (même source, total seul, pas de date de saisie, même apparence, navigation 12 mois). Détail et pistes écartées : `tableau-de-bord-manager.md` partie 3.
+- **Équipe d'une seule personne** (1021, 1077, 1096, 1098) : la moyenne est son solde, déjà visible (D-017). Aucun seuil.
+- **1096 (freelance, MANAGER)** : mêmes limites ; risque R-ABS-01 conservé (R-TB-09).
+
 ---
 
 ## Historique du document
@@ -416,4 +457,5 @@ _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine
 | 17/11/2026 | Arbitrage du PO RH (D-012 à D-035) : colonne « Statut » ajoutée ; points tranchés passés en « Validée (D-xxx) » ; principes P-12 (auto-validation, D-031) et P-13 (téléphone, D-035) ; nouvel écran « Incohérences à traiter » (parties 3.5 à 3.9, INC-01 à INC-11, CT-INC-01 à 22) ; I-11 (bannière), I-12 (intitulés, D-034) ; CT-IMP-26 à 29 ; absences et entretiens complétés (D-012, D-023, D-029, D-030, D-031). | agent rgpd-securite |
 | 17/11/2026 | Validation humaine de la spécification de l'import (D-039), avec D-036, D-038, D-040 : principes P-01 à P-13, connexion, import et écran « Incohérences à traiter » passés en « Validée (D-xxx) » ; ajout d'INC-04 bis (annulation d'une conversion acceptée, trace, D-040 Q-UX-12) et de sa variante dans CT-INC-12. Sections 4 à 9 (fiche, absences, tableau de bord, modules B et C, PDF) inchangées. | agent rgpd-securite |
 | 18/11/2026 | Rectifications D-053 (étape 2) : partie 10 ajoutée (PV-01 à PV-05, COR-01 à 03, VUE-01 à 03, REC-01 à 02, EXP-01 à 06) ; détail et CT-COR, CT-VUE, CT-REC, CT-EXP dans `docs/rgpd/rectifications-d053.md` ; statut « Proposée ». Parties 0 à 9 inchangées. | agent rgpd-securite |
+| 18/11/2026 | Tableau de bord manager (étape 2, D-065) : partie 11 ajoutée (PT-01 à PT-06, TBM-01 à TBM-14) ; détail, CT-TB-01 à 40 et positions sur QTB-01 à 09 dans `docs/rgpd/tableau-de-bord-manager.md` ; pointeur ajouté en partie 6. Statut « Proposée ». | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |

@@ -288,7 +288,7 @@ Règles communes : auteur = session (P-03), date et heure = serveur, trace écri
 | N° | Étant donné | Quand | Alors | Gravité si échec |
 |---|---|---|---|---|
 | CT-TB-23 | fichier remis | 1002, 1021, 1077, 1098 ouvrent le tableau ; on inspecte la réponse du bloc | seulement **deux moyennes + nombre de salariés** ; aucun solde individuel ni identifiant de salarié ; pour une équipe d'une personne, la valeur est égale à son solde de fiche ; le solde du manager n'entre pas dans le calcul | Majeure |
-| CT-TB-24 | copie où `solde_cp` de 1010 vaut `-2.0` ; copie où 1002 a lui-même un solde négatif | 1002 se connecte ; 1094 se connecte (« Mes équipes » puis « Toute ma ligne ») ; 1004 se connecte | 1002 lit « Solde négatif : Jean ROUSSEL, CP −2,0 j » (**pas** le sien) ; 1094 : absent en « Mes équipes » ; présent en « Toute ma ligne » seulement s'il n'est pas dans une autre équipe de valideur selon RG-GTA-115 ; 1004 : rien ; **absent** des stories, rappels, notifications, titre d'onglet et exports | Majeure |
+| CT-TB-24 | copie où `solde_cp` de 1010 vaut `-2.0` ; copie où 1002 a lui-même un solde négatif | 1002 se connecte ; 1094 se connecte (« Mes équipes » puis « Toute ma ligne ») ; 1004 se connecte | 1002 lit « Solde négatif : Jean ROUSSEL, CP −2,0 j » (**pas** le sien) ; 1094 : absent en « Mes équipes » (1010 n'est pas dans son équipe de valideur), présent en « Toute ma ligne » ; 1004 : rien ; **absent** des stories, rappels, notifications, titre d'onglet et exports | Majeure |
 
 ### 12.6 Exports
 
