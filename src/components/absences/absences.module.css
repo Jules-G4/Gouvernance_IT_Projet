@@ -93,3 +93,8 @@
 .journal li { display: flex; flex-direction: column; font-size: 14px; }
 .journal time { color: var(--jules-texte-2); }
 .statutLigne { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+
+/* Fil « Jules te rappelle » (A-01) */
+.rappel { display: flex; gap: var(--jules-esp-3); align-items: flex-start; }
+.rappelCorps { flex: 1; display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; background: var(--jules-poudre); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-bulle); }
+.rappelCorps p { margin: 0; flex: 1 1 260px; }
