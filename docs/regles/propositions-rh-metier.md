@@ -3,6 +3,7 @@
 > **Auteur** : agent rh-metier (appui du Product Owner RH, Équipe 4) — **Création** : 17/11/2026.
 > **Nature** : **registre vivant de PROPOSITIONS**. Rien ici n'est une règle validée. Chaque point est à arbitrer par l'équipe ; une proposition retenue devient une décision D-xxx dans `docs/decisions.md` (consignée par l'orchestrateur), puis une règle RG-xx dans `docs/regles/`.
 > **Relu le 17/11/2026** : `docs/cahier-des-charges.md` (en entier), `docs/decisions.md` (D-001 à D-040, Q-01 à Q-10), `docs/regles/import-csv.md`, `docs/regles/simplifications.md`, `docs/rgpd/matrice-droits.md`, `docs/maquettes/import-csv.md`. Vérifications faites dans `docs/donnees/collaborateurs.csv` (données fictives).
+> **Mis à jour le 18/11/2026** : partie E (suites données après D-046, top 5 retenu).
 > **Mise à jour** : à chaque intervention de rh-metier, ajouter les nouveaux points **à la suite** (numéros stables, jamais réutilisés) et mettre à jour la colonne « Suite donnée » du tableau de suivi (partie E).
 
 ## Comment lire ce registre
@@ -184,11 +185,44 @@ Repères de dates : **point de suivi le mardi 15/12/2026** (application en ligne
 
 ## E. Suivi des suites données
 
+**Décision de l'équipe (D-046, 18/11/2026, Q-12 tranchée)** : le **top 5** de la partie D est retenu. Les autres propositions seront reprises au moment de chaque spécification (absences, module B, module C).
+
 | N° | Date de la proposition | Suite donnée (décision D-xxx, règle RG-xx, abandon) | Date |
 |---|---|---|---|
-| INC-RH-01 à 16 | 17/11/2026 | _À arbitrer par l'équipe_ | — |
-| MAN-RH-01 à 20 | 17/11/2026 | _À arbitrer par l'équipe_ | — |
-| NOUV-RH-01 à 14 | 17/11/2026 | _À arbitrer par l'équipe_ | — |
+| **Top 5, point 1** — règles des absences | 17/11/2026 | Retenu (D-046). Rédigé dans `docs/regles/gta.md` : RG-GTA-50 à 87, **Proposées**, à valider avant le 07/12/2026 ; questions QA-01 à QA-16 | 18/11/2026 |
+| **Top 5, point 2** — délégation et changement de manager | 17/11/2026 | Retenu (D-046). RG-GTA-80 (délégation) et RG-GTA-81 (changement de valideur), Proposées | 18/11/2026 |
+| **Top 5, point 3** — données de démonstration | 17/11/2026 | Retenu (D-046). Partie absences : RG-GTA-87 (comptes 1091, 1002, 1004), Proposée. Offre « Gestionnaire paie » et entretiens signés : à rédiger avec RG-REC et RG-ENT | 18/11/2026 |
+| **Top 5, point 4** — module C conforme à la loi de 2025 | 17/11/2026 | Retenu (D-046). À rédiger dans `docs/regles/entretiens.md` (INC-RH-06, 07, 10, 11) | — |
+| **Top 5, point 5** — fiabiliser l'onboarding | 17/11/2026 | Retenu (D-046). À rédiger dans `docs/regles/recrutement.md` (INC-RH-08, MAN-RH-14, NOUV-RH-09) | — |
+| INC-RH-01 | 17/11/2026 | Retenu (D-046) → **RG-GTA-72** (valideur unique), Proposée | 18/11/2026 |
+| INC-RH-02 | 17/11/2026 | À reprendre avec le module C (même calcul que RG-GTA-72 recommandé) | — |
+| INC-RH-03 | 17/11/2026 | Retenu (D-046) → **RG-GTA-73** ; table **revue** : version « croisée » recommandée (QA-10, option A), table d'origine proposée en option B | 18/11/2026 |
+| INC-RH-04 | 17/11/2026 | Partiellement repris : 1015 exclu de la table et des délégations (RG-GTA-73, 80 ; QA-11) ; freelance « Autre » = indisponibilité (RG-GTA-64, QA-09) ; 1096 signalé à rgpd-securite | 18/11/2026 |
+| INC-RH-05 | 17/11/2026 | Sans règle nouvelle (limite du README, D-018) | — |
+| INC-RH-06, 07, 10, 11 | 17/11/2026 | Retenus (D-046, point 4) → module C, à rédiger | — |
+| INC-RH-08, 09 | 17/11/2026 | INC-RH-08 retenu (D-046, point 5) ; INC-RH-09 lié aux données de démo (D-046, point 3) → module B, à rédiger | — |
+| INC-RH-12 | 17/11/2026 | Retenu (D-046) → **RG-GTA-50** (soldes en jours ouvrés), Proposée | 18/11/2026 |
+| INC-RH-13 | 17/11/2026 | Résolu par RG-GTA-73 (point 4 : message d'import avec le nom du désigné), sous réserve de QA-10 | 18/11/2026 |
+| INC-RH-14 | 17/11/2026 | `docs/regles/gta.md` créé ; reste `recrutement.md` et `entretiens.md` ; points de `decisions.md` et de la matrice à revoir par l'orchestrateur et rgpd-securite | 18/11/2026 |
+| INC-RH-15 | 17/11/2026 | Partiellement repris : RG-GTA-86 (« Demandes à valider » = demandes dont on est valideur) ; reste du tableau de bord à spécifier | 18/11/2026 |
+| INC-RH-16 | 17/11/2026 | Retenu (D-046) → **RG-GTA-61, 62** (Maladie prise en compte, jamais refusée), Proposées ; QA-05, QA-06 | 18/11/2026 |
+| MAN-RH-03 | 17/11/2026 | Retenu (D-046) → **RG-GTA-81** (absences) ; entretiens et offres à reprendre dans les modules | 18/11/2026 |
+| MAN-RH-04 | 17/11/2026 | Retenu (D-046) → **RG-GTA-80** ; le suppléant permanent devient inutile avec la table croisée (QA-10) | 18/11/2026 |
+| MAN-RH-05 | 17/11/2026 | Repris en QA-12 (repli si aucun désigné actif) | 18/11/2026 |
+| MAN-RH-06 | 17/11/2026 | Non repris (relance) : à reprendre avec le tableau de bord | — |
+| MAN-RH-07 | 17/11/2026 | Retenu (D-046) → **RG-GTA-77, 78, 79** ; QA-08 | 18/11/2026 |
+| MAN-RH-08 | 17/11/2026 | Repris → **RG-GTA-66, 82** | 18/11/2026 |
+| MAN-RH-09 | 17/11/2026 | Retenu (D-046) → **RG-GTA-57** ; QA-03 | 18/11/2026 |
+| MAN-RH-10 | 17/11/2026 | Retenu (D-046) → **RG-GTA-52 à 56, 58, 68** ; QA-01, QA-02 | 18/11/2026 |
+| MAN-RH-11 | 17/11/2026 | Simplification S-ABS-02 | 18/11/2026 |
+| MAN-RH-12 | 17/11/2026 | Non retenu à ce stade : simplification S-ABS-17 | 18/11/2026 |
+| MAN-RH-13 à 20 | 17/11/2026 | À reprendre avec les modules B et C (MAN-RH-14 retenu, D-046 point 5) | — |
+| NOUV-RH-01 | 17/11/2026 | Retenu (D-046, point 3) → RG-GTA-87 pour les absences | 18/11/2026 |
+| NOUV-RH-02 | 17/11/2026 | Retenu (D-046) → **RG-GTA-52** | 18/11/2026 |
+| NOUV-RH-03 | 17/11/2026 | Repris → **RG-GTA-69** (aperçu et solde prévisionnel) | 18/11/2026 |
+| NOUV-RH-04 | 17/11/2026 | Repris → RG-GTA-80 (écran à concevoir par ux-ui) | 18/11/2026 |
+| NOUV-RH-09 | 17/11/2026 | Retenu (D-046, point 5) → module B | — |
+| NOUV-RH-05 à 08, 10 à 14 | 17/11/2026 | À reprendre au moment de chaque spécification (D-046) | — |
 
 ---
 

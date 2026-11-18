@@ -2,76 +2,63 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Incohérences à traiter (téléphone) — SIRH</title>
+<title>Incohérences (téléphone) — jules.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#1F5FAF}a:hover{color:#174A88}
+a{color:#B5472A}
+.t{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800}
+.card{background:#FFFFFF;border:1px solid #ECE4DF;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.av{width:40px;height:40px;border-radius:999px;background:#F6DDD3;color:#7A2A14;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.card{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
-.kv{display:flex;justify-content:space-between;gap:10px}
-.kv span:first-child{color:#4A5361}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid #8A93A0;font-family:inherit;box-sizing:border-box;background:#FFFFFF;color:#1B1F24}
-.masked{font-style:italic;color:#4A5361}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid #E2D7D0;font-family:inherit;box-sizing:border-box;background:#FFFFFF;color:#33261F}
+.btn-p{background:#B5472A;color:#FFFFFF;border-color:#B5472A}
+.navb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#6B5A50;text-decoration:none;min-width:64px;min-height:48px;justify-content:center}
+.navb.on{color:#B5472A;font-weight:700}
 </style>
 </helmet>
-<div style="width:390px;height:1240px;box-sizing:border-box;background:#F4F6F9;font-family:Inter, system-ui, sans-serif;color:#1B1F24;display:flex;flex-direction:column;overflow:hidden">
-  <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FFFFFF;border-bottom:1px solid #DDE2E9">
-    <button type="button" aria-label="Ouvrir le menu" style="width:44px;height:44px;border:1px solid #DDE2E9;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#1B1F24" stroke-width="2" stroke-linecap="round"></path></svg>
-    </button>
-    <span style="font-size:18px;font-weight:700;color:#1F5FAF">SIRH</span>
-    <a class="btn" href="Main.dc.html" style="min-height:40px;font-size:13px">Déconnexion</a>
+<div style="width:390px;height:1000px;box-sizing:border-box;background:#FBF6F2;font-family:Figtree, system-ui, sans-serif;color:#33261F;display:flex;flex-direction:column;overflow:hidden">
+  <header style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#FFFFFF;border-bottom:1px solid #ECE4DF">
+    <a href="Mobile-Rapport.dc.html" style="min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:none">‹</a>
+    <div class="t" style="font-size:20px">Incohérences</div>
   </header>
-  <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
-    <div style="font-size:12px;color:#4A5361">Administration › Incohérences</div>
-    <h1 style="margin:0;font-size:22px">Incohérences à traiter</h1>
-    <div style="font-size:13px;color:#4A5361;line-height:1.45">6 lignes en attente, dont 1 qui concerne votre propre fiche. <em>Exemple fictif.</em></div>
-    <div style="display:flex;gap:6px"><span class="pill" style="background:#5B3FA8;color:#FFFFFF;min-height:32px">À traiter (6)</span><a href="Historique.dc.html" class="pill" style="background:#FFFFFF;border:1px solid #8A93A0;color:#1B1F24;min-height:32px;text-decoration:none">Historique des rejets</a></div>
-
+  <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+    <div style="font-size:14px;color:#6B5A50">6 lignes attendent ta décision, dont 1 qui te concerne. <span style="color:#7A4A00;font-weight:600">Exemple fictif.</span></div>
     <div class="card">
-      <div class="kv"><strong>Ligne 6 · 1005 (en base)</strong><span class="pill" style="background:#EAF1FB;color:#163F73">80 → 0,8 ?</span></div>
-      <div>BARON Thierry</div>
-      <div class="kv"><span>En cause</span><span>Taux de temps de travail</span></div>
-      <div class="kv"><span>Valeur</span><span>80</span></div>
-      <div style="color:#4A5361">Taux hors limites (attendu entre 0 et 1).</div>
-      <a class="btn" href="Mobile-Detail.dc.html" style="background:#1F5FAF;color:#FFFFFF;border-color:#1F5FAF">Ouvrir</a>
+      <div style="display:flex;gap:10px;align-items:center"><span class="av">TB</span><div style="flex:1"><strong>Thierry Baron</strong><div style="font-size:12px;color:#7A6A61">1005 · ligne 6 · en base</div></div><span class="pill" style="background:#ECE8F2;color:#3D3359">80 → 0,8 ?</span></div>
+      <div>Taux de temps de travail : « 80 ». J'attends une valeur entre 0 et 1.</div>
+      <a class="btn btn-p" href="Mobile-Detail.dc.html">Ouvrir</a>
     </div>
     <div class="card">
-      <div class="kv"><strong>Ligne 102 · 1101 (nouvelle)</strong></div>
-      <div>GIRAUD Inès</div>
-      <div class="kv"><span>En cause</span><span>Type de contrat</span></div>
-      <div class="kv"><span>Valeur</span><span>Interim</span></div>
-      <div style="color:#4A5361">Type de contrat non autorisé.</div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="av">IG</span><div style="flex:1"><strong>Inès Giraud</strong><div style="font-size:12px;color:#7A6A61">1101 · ligne 102 · nouvelle</div></div></div>
+      <div>Type de contrat : « Interim ». Je ne connais pas cette valeur.</div>
       <a class="btn" href="Detail.dc.html">Ouvrir</a>
     </div>
     <div class="card">
-      <div class="kv"><strong>Ligne 103 · 1102 (nouvelle)</strong></div>
-      <div>MARCHAND Hugo</div>
-      <div class="kv"><span>En cause</span><span>Salaire brut mensuel</span></div>
-      <div class="kv"><span>Valeur</span><span class="masked">valeur masquée (salaire)</span></div>
-      <div style="color:#4A5361">Salaire nul ou négatif.</div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="av">HM</span><div style="flex:1"><strong>Hugo Marchand</strong><div style="font-size:12px;color:#7A6A61">1102 · ligne 103 · nouveau</div></div></div>
+      <div>Salaire brut mensuel : <span style="color:#6B5A50">valeur masquée</span>. Salaire nul ou négatif.</div>
       <a class="btn" href="#">Ouvrir</a>
     </div>
-    <div class="card" style="background:#F7F5FC;border-color:#CFC3EE">
-      <div class="kv"><strong>Ligne 92 · 1091 (en base)</strong></div>
-      <div>LEFEVRE Isabelle · <strong style="color:#3C2775">Concerne votre propre fiche</strong></div>
-      <div class="kv"><span>En cause</span><span>Code service</span></div>
-      <div class="kv"><span>Valeur</span><span>PRESIDENCE</span></div>
-      <div style="color:#3C2775">Doit être traitée par une autre personne RH_ADMIN.</div>
-      <a class="btn" href="#">Consulter</a>
+    <div class="card" style="background:#F3EEEA">
+      <div style="display:flex;gap:10px;align-items:center"><span class="av">IL</span><div style="flex:1"><strong>Isabelle Lefevre · toi</strong><div style="font-size:12px;color:#7A6A61">1091 · ligne 92</div></div></div>
+      <div>Code service « PRESIDENCE ». Cette ligne te concerne : un·e collègue RH s'en occupe.</div>
     </div>
-    <a class="btn" href="#">Afficher 2 de plus</a>
   </div>
+  <nav aria-label="Navigation principale" style="display:flex;justify-content:space-around;background:#FFFFFF;border-top:1px solid #ECE4DF;padding:6px 4px 10px">
+    <a class="navb" href="Mobile-Rapport.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="navb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path></svg>Agenda</a>
+    <a class="navb on" href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>Admin · 6</a>
+    <a class="navb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Moi</a>
+  </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

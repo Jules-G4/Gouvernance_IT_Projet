@@ -1,0 +1,268 @@
+/**
+ * Composants communs sans état (plan de refonte §3.1) : utilisables côté serveur.
+ * C-01 Bouton · C-02 Champ · C-05 Carte · C-06 Badge · C-07 Avatar · C-09 Bulle ·
+ * C-12 Bannière (non fermable) · C-16 Tableau · C-04 Onglets · C-18 Étapes · pied de page.
+ */
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { MARQUE, NIVEAUX } from "@/lib/libelles";
+import { Icone, type NomIcone } from "./Icone";
+import s from "./ui.module.css";
+
+const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
+/* ---------- C-01 Bouton ---------- */
+export type VarianteBouton = "principal" | "secondaire" | "discret";
+interface PropsCommunesBouton {
+  variante?: VarianteBouton;
+  compact?: boolean;
+  pleineLargeur?: boolean;
+  pleineLargeurMobile?: boolean;
+  icone?: NomIcone;
+  children: ReactNode;
+}
+const classeBouton = (p: PropsCommunesBouton) =>
+  cx(s.bouton, s[p.variante ?? "principal"], p.compact && s.compact, p.pleineLargeur && s.pleineLargeur, p.pleineLargeurMobile && s.pleineLargeurMobile);
+
+export function Bouton({
+  variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, ...reste
+}: PropsCommunesBouton & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+  return (
+    <button type="button" {...reste} className={cx(classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children }), reste.className)}>
+      {icone && <Icone nom={icone} />}
+      {children}
+    </button>
+  );
+}
+
+export function LienBouton({
+  href, variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, ...reste
+}: PropsCommunesBouton & { href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href">) {
+  return (
+    <Link href={href} {...reste} className={classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children })}>
+      {icone && <Icone nom={icone} />}
+      {children}
+    </Link>
+  );
+}
+
+/* ---------- C-02 Champ ---------- */
+export function Champ({
+  id, libelle, erreur, aide, obligatoire, ...reste
+}: { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const decrit = [erreur ? `${id}-erreur` : null, aide ? `${id}-aide` : null].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className={s.champ}>
+      <label htmlFor={id} className={s.libelle}>
+        {libelle}
+        {obligatoire && (
+          <>
+            {" "}<span className={s.obligatoire} aria-hidden="true">*</span>
+            <span className="sr-only"> (obligatoire)</span>
+          </>
+        )}
+      </label>
+      <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decrit} required={obligatoire} {...reste} />
+      {aide && <p id={`${id}-aide`} className={s.aide}>{aide}</p>}
+      {erreur && <MessageErreurChamp id={`${id}-erreur`}>{erreur}</MessageErreurChamp>}
+    </div>
+  );
+}
+
+export function MessageErreurChamp({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className={s.erreurChamp}>
+      <Icone nom="croix" taille={18} />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/* ---------- C-05 Carte ---------- */
+export function Carte({
+  variante = "normale", grande, children, as: Balise = "section", ...reste
+}: { variante?: "normale" | "brune" | "poudre"; grande?: boolean; children: ReactNode; as?: "section" | "div" | "article" } & React.HTMLAttributes<HTMLElement>) {
+  return (
+    <Balise {...reste} className={cx(s.carte, variante === "brune" && s.brune, variante === "brune" && "fond-sombre", variante === "poudre" && s.poudre, grande && s.grande, reste.className)}>
+      {children}
+    </Balise>
+  );
+}
+
+export type Statut = "succes" | "attention" | "erreur" | "info" | "neutre" | "poudre";
+
+export function CarteCompteur({
+  titre, chiffre, note, statut, icone, lien,
+}: { titre: string; chiffre: number | string; note?: ReactNode; statut?: "succes" | "erreur" | "attention"; icone?: NomIcone; lien?: ReactNode }) {
+  return (
+    <div className={cx(s.compteur, statut && s[statut])}>
+      <span className={s.compteurTitre}>
+        {icone && <Icone nom={icone} taille={18} />}
+        {titre}
+      </span>
+      <span className={s.chiffreCompteur}>{chiffre}</span>
+      {note && <span className={s.compteurNote}>{note}</span>}
+      {lien && <span className={s.compteurNote}>{lien}</span>}
+    </div>
+  );
+}
+
+/* ---------- C-06 Badge (toujours un mot + une icône) ---------- */
+const ICONE_STATUT: Record<Statut, NomIcone | null> = {
+  succes: "coche", attention: "attention", erreur: "croix", info: "info", neutre: null, poudre: "info",
+};
+export function Badge({ statut, icone, children }: { statut: Statut; icone?: NomIcone | null; children: ReactNode }) {
+  const i = icone === undefined ? ICONE_STATUT[statut] : icone;
+  return (
+    <span className={cx(s.badge, s[statut])}>
+      {i && <Icone nom={i} taille={14} />}
+      {children}
+    </span>
+  );
+}
+
+/** Badge d'un niveau d'anomalie de l'import : mot + icône (plan R-06, accessibilité). */
+export function BadgeNiveau({ niveau, majuscules }: { niveau: string; majuscules?: boolean }) {
+  const conf: Record<string, { statut: Statut; icone: NomIcone }> = {
+    rejet: { statut: "erreur", icone: "croix" },
+    incoherence: { statut: "attention", icone: "question" },
+    avertissement: { statut: "attention", icone: "attention" },
+    conversion: { statut: "poudre", icone: "info" },
+    information: { statut: "neutre", icone: "info" },
+  };
+  const c = conf[niveau] ?? conf.information;
+  const l = NIVEAUX[niveau] ?? NIVEAUX.information;
+  return <Badge statut={c.statut} icone={c.icone}>{majuscules ? l.majuscules : l.libelle}</Badge>;
+}
+
+/** Badge « Inactif » neutre (E-13, X-05) : icône ○ + mot. */
+export function BadgeInactif({ libelle = "Inactif" }: { libelle?: string }) {
+  return <Badge statut="neutre" icone="cercle">{libelle}</Badge>;
+}
+
+/* ---------- C-07 Avatar (initiales, jamais de photo : RJ-11) ---------- */
+export function Avatar({ prenom, nom, taille = 40 }: { prenom: string; nom: string; taille?: 32 | 40 | 56 | 64 }) {
+  const initiales = `${prenom.trim().charAt(0)}${nom.trim().charAt(0)}`.toUpperCase();
+  return (
+    <span className={s.avatar} style={{ width: taille, height: taille, fontSize: Math.round(taille * 0.4) }} aria-hidden="true">
+      {initiales}
+    </span>
+  );
+}
+
+/* ---------- C-09 Bulle ---------- */
+export function Bulle({ echo, children }: { echo?: boolean; children: ReactNode }) {
+  return <p className={echo ? s.bulleEcho : s.bulle}>{children}</p>;
+}
+
+/* ---------- C-12 Bannière (version non fermable) ---------- */
+const ICONE_BANNIERE: Record<string, NomIcone> = { attention: "question", erreur: "croix", succes: "coche", info: "info" };
+export function Banniere({
+  statut, icone, titre, children, action,
+}: { statut: "attention" | "erreur" | "succes" | "info"; icone?: NomIcone; titre?: ReactNode; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className={cx(s.banniere, s[statut])} role={statut === "erreur" ? "alert" : "status"}>
+      <Icone nom={icone ?? ICONE_BANNIERE[statut]} taille={22} />
+      <div className={s.banniereCorps}>
+        {titre && <p className={s.banniereTitre}>{titre}</p>}
+        {children}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/* ---------- C-16 Tableau (cartes empilées sous 1024 px) ---------- */
+export interface ColonneTableau { cle: string; titre: string; libelleCarte?: string }
+export interface LigneTableau { cle: string; cellules: Record<string, ReactNode> }
+export function Tableau({ legende, colonnes, lignes }: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[] }) {
+  return (
+    <div className={s.tableauCadre}>
+      <table className={s.tableau}>
+        <caption className="sr-only">{legende}</caption>
+        <thead>
+          <tr>
+            {colonnes.map((c) => (
+              <th key={c.cle} scope="col">{c.titre || <span className="sr-only">Actions</span>}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {lignes.map((l) => (
+            <tr key={l.cle}>
+              {colonnes.map((c) => (
+                <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre}>{l.cellules[c.cle]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ---------- C-04 Onglets de navigation entre deux vues ---------- */
+export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean }[] }) {
+  return (
+    <nav aria-label={etiquette}>
+      <div className={s.onglets}>
+        {onglets.map((o) => (
+          <Link key={o.href} href={o.href} className={s.onglet} aria-current={o.actif ? "page" : undefined}>
+            {o.libelle}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/* ---------- C-18 Indicateur d'étapes ---------- */
+export function IndicateurEtapes({ etapes, courante, libelleEtape }: { etapes: string[]; courante: number; libelleEtape: (i: number, n: number) => string }) {
+  return (
+    <ol className={s.etapes}>
+      {etapes.map((e, i) => {
+        const faite = i < courante;
+        const enCours = i === courante;
+        return (
+          <li key={e} className={cx(s.etape, faite && s.etapeFaite, enCours && s.etapeEnCours)} aria-current={enCours ? "step" : undefined}>
+            <span className={s.pastilleEtape} aria-hidden="true">{faite ? <Icone nom="coche" taille={16} /> : i + 1}</span>
+            <span>
+              {e}
+              {enCours && <span className="sr-only"> — {libelleEtape(i + 1, etapes.length)}, en cours</span>}
+              {faite && <span className="sr-only"> — terminée</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/* ---------- Divers ---------- */
+export function PiedDePage({ className }: { className?: string }) {
+  return <footer className={cx(s.pied, className)}>{MARQUE.piedDePage}</footer>;
+}
+
+export function Definitions({ elements }: { elements: { terme: ReactNode; valeur: ReactNode; cle: string }[] }) {
+  return (
+    <dl className={s.definitions}>
+      {elements.map((e) => (
+        <div key={e.cle} style={{ display: "contents" }}>
+          <dt>{e.terme}</dt>
+          <dd>{e.valeur}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Repliable({ resume, ouvert, children, id }: { resume: ReactNode; ouvert?: boolean; children: ReactNode; id?: string }) {
+  return (
+    <details className={s.repliable} open={ouvert} id={id}>
+      <summary>{resume}</summary>
+      {children}
+    </details>
+  );
+}
+
+export { cx };

@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 10 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 14 | | | | | | | |
 
 ---
 
@@ -553,6 +553,153 @@ _À compléter par l'équipe_
 - `docs/maquettes/plan-refonte-jules.md` (ux-ui, statut « Proposé ») : 10 fiches d'écran (27 vues), 27 composants dont les 5 composants de Jules, ordre de réalisation, grille de vérification, proposition Google Agenda en deux niveaux ; 17 nouveautés non validées repérées dans les captures (N-01 à N-17), 16 écarts avec l'existant validé (X-01 à X-16), 18 questions (QJ-01 à QJ-18).
 - `docs/rgpd/audit-plan-refonte-jules.md`, `docs/rgpd/registre-traitement-agenda.md` et section 6.5 du plan (rgpd-securite) : vérification de la section 7 de la charte (2 points conformes, 4 à corriger), 14 corrections RJ-01 à RJ-14, cas de test CT-JUL et CT-AGD, 8 questions QS-01 à QS-08, recommandation du niveau 1 (.ics) pour l'agenda.
 - `docs/decisions.md` : ajout de la question ouverte Q-14. Aucun code écrit ; en attente de la validation de l'équipe.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 11 — Arbitrage du plan de refonte, de l'IA, de l'agenda et du registre de rh-metier
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Trancher les 30 points en attente (refonte « jules. », Google Agenda, import, registre de rh-metier, points différés). |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA, en réponse à une liste numérotée de 30 points préparée par l'IA) :
+
+> bloc 1 : recommandations retenues, sauf pour la 7 : on voudrait voir les fonctionnalités apparaitre avant le 10/01 qui est la date du rendu. 
+>
+> BLOC 2 : donne nous des précisions pour la 17 et 18. 19 ok
+>
+> Bloc 3 : oui en pourcentage
+>
+> bloc 4 : tout ok
+>
+> bloc 5 : 29 déjà fait, tout ok le reste
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-042 (validation du plan de refonte), D-043 (fonctions d'IA voulues avant le 10/01, à faire passer par le circuit), D-044 (contenu transmis à Google Agenda), D-045 (taux « 0,8% » lu en pourcentage), D-046 (top 5 de rh-metier), D-047 (mot de passe de démo dans le README, points différés) ; Q-11, Q-12 et Q-14 marquées tranchées.
+- L'IA a constaté que la PR de la branche `claude/refonte-charte-jules` avait été fusionnée dans `main` par l'équipe ; elle a replacé son dernier commit au-dessus de `main`.
+- Précisions demandées sur les points 17 et 18 (niveau de la liaison Google Agenda) : fournies par l'IA dans sa réponse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 12 — Choix du niveau Google Agenda et demande de la maquette dans la nouvelle charte
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Choisir le niveau de la liaison Google Agenda, reporter les choix sur l'IA et voir la maquette avec la charte « jules. ». |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> pour le point 17-18 : niveau 1 avec la version simple
+> Pour l'ia : on choisira plus tard, j'aimerais voir la maquette avec la nouvelle charte graphique
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-048 (Google Agenda niveau 1, export .ics sans lien d'abonnement) ; Q-13 marquée tranchée.
+- Maquette visuelle cliquable refaite par l'IA dans la charte « jules. », sur le même lien que la précédente : 12 planches (connexion, accueil RH_ADMIN avec JulesHero, stories et fil de rappels, import, rapport, incohérences, détail et décision, historiques, accès refusé, 3 écrans téléphone avec barre de navigation en bas, planche des états de Jules). Textes au tutoiement provisoires. Images officielles de Jules utilisées sans modification. Sources copiées dans `docs/maquettes/visuel-import/`.
+- En parallèle (lancés à l'entrée 11) : ux-ui a mis à jour le plan (statut « Validé (D-042) ») et proposé le lot de messages au tutoiement (`docs/maquettes/messages-tutoiement.md`, 5 questions Q-TU-01 à 05) ; le développeur a corrigé la lecture du taux « 0,8% » (D-045) et commencé le thème et les composants.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 13 — Clé serveur, pré-chargement et accès aux prévisualisations
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Autoriser l'usage de la clé serveur, choisir la méthode de pré-chargement et comprendre pourquoi la connexion ne fonctionne pas sur les prévisualisations. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> 1 oui, 2 A Par contre, je n'arrive pas à me connecter sur les pages previews ? Je ne vois que la page d'accueil le reste ne fonctionne pas
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-049 (usage serveur de la clé `service_role` après vérification du rôle) et D-050 (pré-chargement par workflow GitHub Actions).
+- L'IA a expliqué que la connexion échoue parce qu'aucun compte n'existe encore dans la base, et a signalé une autre cause possible (variables Vercel non cochées pour l'environnement « Preview ») ; le développeur a été relancé pour coder l'écriture côté serveur et le workflow de pré-chargement.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 14 — Validation de la spécification des absences et question sur la connexion aux prévisualisations
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-sonnet-5-5, après changement de modèle demandé par l'équipe en cours de session) |
+| **Objectif** | Valider la spécification des absences et congés (règles, droits, maquette) et savoir s'il est possible de charger les comptes pour se connecter ou s'il faut attendre. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Recommandations retenues pour tout. Normalement on a tout bien fait dans Versel c'est pour ça que je suis frustrée de ne pas pouvoir me connecter et voir les pages en court de création. Peut il charger les mails ? Pour qu'on puisse se co où vaut il mieux attendre encore ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-051 (spécification des absences validée avec toutes les recommandations ; QD-07 remplacé par un motif neutre) ; Q-06 marquée tranchée.
+- L'IA a vérifié l'avancement du développeur : le code d'enregistrement de l'import et des décisions est en cours d'écriture, le bouton de pré-chargement GitHub n'existe pas encore ; réponse détaillée donnée à l'équipe.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 

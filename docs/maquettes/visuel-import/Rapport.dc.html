@@ -2,191 +2,153 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Rapport d'import — SIRH</title>
+<title>Rapport d'import — jules.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F6F9}
-a{color:#1F5FAF}a:hover{color:#174A88}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
-.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
-.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
-.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
-.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
-.side a,.side span{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
-.side a:hover{background:#EEF2F7;color:#1B1F24}
-.side .on{background:#E3ECF8;color:#163F73;font-weight:600}
-.side .grp{font-size:12px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
-.side .count{font-size:12px;font-weight:700;background:#5B3FA8;color:#FFFFFF;border-radius:999px;padding:1px 8px}
-.main{flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
-.crumb{font-size:13px;color:#4A5361}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
-.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
-.btn-ghost{border-color:#8A93A0;color:#1B1F24}.btn-ghost:hover{background:#EEF2F7;color:#1B1F24}
-.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.box{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
-.h2{margin:0;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#4A5361}
-.kpi{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
-.kpi .n{font-size:32px;font-weight:700;line-height:1.1}
-.kpi .l{font-size:13px;color:#4A5361;line-height:1.4}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #8A93A0;background:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;color:#1B1F24;cursor:pointer}
-table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
-th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.4px;color:#4A5361;padding:10px 12px;border-bottom:2px solid #DDE2E9;background:#F8F9FB}
-td{padding:12px;border-bottom:1px solid #E6E9EE;vertical-align:top;line-height:1.45}
-.tech{display:block;font-size:12px;color:#4A5361;font-family:ui-monospace, Menlo, monospace}
+body{margin:0;background:#FBF6F2}
+a{color:#B5472A}a:hover{color:#7A2A14}
+.t{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800}
+.app{display:flex;flex-wrap:wrap;align-items:stretch}
+.side{flex:1 1 230px;max-width:100%;background:#FFFFFF;border-right:1px solid #ECE4DF;padding:24px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.logo{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800;font-size:32px;letter-spacing:-1px;color:#33261F;text-decoration:none;padding:0 12px 4px}
+.logo span{color:#B5472A}
+.role{font-size:12px;color:#7A6A61;padding:0 12px 14px}
+.side a.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;color:#33261F;text-decoration:none}
+.side a.nav:hover{background:#F3EEEA;color:#33261F}
+.side a.on{background:#F6DDD3;color:#7A2A14;font-weight:700}
+.grp{font-size:12px;font-weight:700;letter-spacing:1px;color:#7A6A61;text-transform:uppercase;padding:16px 12px 6px}
+.count{font-size:12px;font-weight:700;background:#B5472A;color:#FFFFFF;border-radius:999px;padding:2px 9px}
+.main{flex:999 1 560px;min-width:0;padding:32px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box}
+.btn-p{background:#B5472A;color:#FFFFFF}.btn-p:hover{background:#7A2A14;color:#FFFFFF}
+.btn-s{background:#FFFFFF;border-color:#E2D7D0;color:#33261F}.btn-s:hover{background:#F3EEEA;color:#33261F}
+.card{background:#FFFFFF;border:1px solid #ECE4DF;border-radius:20px;padding:20px 24px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.kpi{border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.kpi .n{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800;font-size:40px;line-height:1.05}
+.kpi .l{font-size:14px;font-weight:600}
+.kpi .s{font-size:13px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #E2D7D0;background:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;color:#33261F;cursor:pointer}
+table{border-collapse:collapse;width:100%;min-width:880px;font-size:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:#7A6A61;padding:10px 12px;border-bottom:1px solid #ECE4DF}
+td{padding:14px 12px;border-bottom:1px solid #ECE4DF;vertical-align:top;line-height:1.45}
+.tech{display:block;font-size:12px;color:#7A6A61;font-family:ui-monospace, Menlo, monospace}
+.foot{font-size:12px;color:#7A6A61}
 </style>
 </helmet>
-<div style="min-height:1560px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
-  <header class="top">
-    <a class="logo" href="Accueil.dc.html">SIRH</a>
-    <div class="who"><span>Isabelle LEFEVRE · RH_ADMIN</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
-  </header>
-  <div class="wrap">
-    <nav class="side" aria-label="Menu principal">
-      <a href="Accueil.dc.html">Accueil</a>
-      <a href="#">Collaborateurs</a>
-      <a href="#">Absences</a>
-      <a href="#">Recrutement</a>
-      <a href="#">Entretiens</a>
-      <span class="grp">Administration</span>
-      <a class="on" href="Import.dc.html">Import des collaborateurs</a>
-      <a href="Incoherences.dc.html">Incohérences à traiter <span class="count">6</span></a>
-      <a href="Historique.dc.html">Historique des imports</a>
-      <a href="Historique.dc.html">Historique des rejets</a>
-    </nav>
-    <main class="main">
-      <div class="crumb">Administration › Import des collaborateurs › Rapport d'import</div>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <h1 style="margin:0;font-size:26px;font-weight:700">Rapport d'import</h1>
-        <div style="font-size:14px;color:#4A5361">collaborateurs_original_cp1252.csv · 30/11/2026 à 10:15 · par Isabelle LEFEVRE (1091) · <span class="pill" style="background:#E8F5EC;color:#1E6B3A">Terminé</span></div>
+<div class="app" style="min-height:1640px;font-family:Figtree, system-ui, sans-serif;color:#33261F">
+  <nav class="side" aria-label="Menu principal">
+    <a class="logo" href="Accueil.dc.html">jules<span>.</span></a>
+    <div class="role">Espace RH · Isabelle LEFEVRE</div>
+    <a class="nav" href="Accueil.dc.html">Accueil</a>
+    <a class="nav" href="#">Collaborateurs</a>
+    <a class="nav" href="#">Absences et congés</a>
+    <a class="nav" href="#">Agenda</a>
+    <a class="nav" href="#">Recrutement</a>
+    <a class="nav" href="#">Entretiens</a>
+    <div class="grp">Administration</div>
+    <a class="nav on" href="Import.dc.html">Import</a>
+    <a class="nav" href="Incoherences.dc.html">Incohérences <span class="count">6</span></a>
+    <a class="nav" href="Historique.dc.html">Historiques</a>
+  </nav>
+  <main class="main">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:14px;color:#6B5A50">Administration › Import › Rapport</div>
+      <h1 class="t" style="margin:0;font-size:36px;letter-spacing:-1px;line-height:1.05">Rapport d'import</h1>
+      <div style="font-size:14px;color:#6B5A50">collaborateurs_original_cp1252.csv · 30/11 à 10 h 15 · par Isabelle LEFEVRE (1091)</div>
+    </div>
+
+    <section class="card" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+      <div style="width:150px;height:190px;background:#F6DDD3;border-radius:999px 999px 24px 24px;position:relative;overflow:hidden;flex:none">
+        <img src="/_blob/87616e77afe73cb3c1fa29b8c0c2a3d0" alt="Jules qui saute de joie : l'import est terminé" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:180px">
       </div>
-
-      <div class="box" style="gap:8px;font-size:15px">
-        <div style="display:flex;gap:10px;align-items:flex-start"><span class="pill" style="background:#1E6B3A;color:#FFFFFF">Importés</span><span><strong>98 collaborateurs sur 100 ont été importés</strong> (73 actifs, 25 inactifs).</span></div>
-        <div style="display:flex;gap:10px;align-items:flex-start"><span class="pill" style="background:#B42318;color:#FFFFFF">Rejets</span><span><strong>2 lignes ont été rejetées</strong> : corrigez-les dans votre fichier, puis réimportez-le. Les collaborateurs déjà importés ne seront pas dupliqués.</span></div>
-        <div style="display:flex;gap:10px;align-items:flex-start"><span class="pill" style="background:#5B3FA8;color:#FFFFFF">Incohérences</span><span>Aucune ligne en incohérence : aucune décision à prendre.</span></div>
-        <div style="display:flex;gap:10px;align-items:flex-start"><span class="pill" style="background:#8A4B00;color:#FFFFFF">Avertissements</span><span><strong>61 avertissements sur 48 lignes</strong> : ces collaborateurs sont importés ; vérifiez-les.</span></div>
+      <div style="flex:1 1 360px;display:flex;flex-direction:column;gap:8px">
+        <h2 class="t" style="margin:0;font-size:26px;letter-spacing:-0.5px">C'est fait, 98 personnes importées !</h2>
+        <p style="margin:0;font-size:16px;line-height:1.5">2 lignes n'ont pas pu entrer et 48 méritent un coup d'œil. Aucune ligne ne t'attend en incohérence. Je t'explique tout juste en dessous, ligne par ligne.</p>
       </div>
+    </section>
 
-      <section style="display:flex;flex-direction:column;gap:10px">
-        <h2 class="h2">1. Conversions appliquées automatiquement</h2>
-        <div class="box" style="font-size:14px;gap:8px">
-          <div>Votre fichier n'était pas exactement au format attendu ; il a été converti sans perte.</div>
-          <div><span class="pill" style="background:#EAF1FB;color:#163F73">Conversion</span> Accents : fichier Excel Windows (Windows-1252) converti en UTF-8.</div>
-          <div><span class="pill" style="background:#EAF1FB;color:#163F73">Conversion</span> Séparateur : point-virgule converti en virgule.</div>
-          <div><span class="pill" style="background:#EAF1FB;color:#163F73">Conversion</span> Dates : 226 dates converties du format JJ/MM/AAAA au format AAAA-MM-JJ (100 de naissance, 100 d'embauche, 26 de fin de contrat).</div>
-          <div><span class="pill" style="background:#EAF1FB;color:#163F73">Conversion</span> Intitulés de poste : 22 intitulés corrigés (liste fermée de 14 correspondances). Ex. « Directeurtrice général » → « Directeur ou directrice général(e) ».</div>
-          <details><summary style="cursor:pointer;font-weight:600;color:#1F5FAF">Voir le détail des 22 corrections</summary>
-            <div style="overflow-x:auto;margin-top:8px"><table style="min-width:640px">
-              <thead><tr><th>Intitulé dans le fichier</th><th>Intitulé enregistré</th><th>Lignes</th></tr></thead>
-              <tbody>
-                <tr><td>Directeurtrice commercial / commerciale</td><td>Directeur ou directrice commercial(e)</td><td>4</td></tr>
-                <tr><td>Directeurtrice général</td><td>Directeur ou directrice général(e)</td><td>1</td></tr>
-                <tr><td>Directeurtrice achats, juridique, marketing</td><td>Directeur ou directrice achats, juridique, marketing</td><td>3</td></tr>
-                <tr><td>Contrôleuruse / Contrôleureuse de gestion</td><td>Contrôleur ou contrôleuse de gestion</td><td>4</td></tr>
-                <tr><td>Développeuruse / Développeureuse Full-Stack</td><td>Développeur ou développeuse Full-Stack</td><td>2</td></tr>
-                <tr><td>Préparateurtrice de commandes</td><td>Préparateur ou préparatrice de commandes</td><td>3</td></tr>
-                <tr><td>Administrateurtrice systèmes</td><td>Administrateur ou administratrice systèmes</td><td>2</td></tr>
-                <tr><td>Coordinateurtrice transport</td><td>Coordinateur ou coordinatrice transport</td><td>2</td></tr>
-                <tr><td>Acheteuruse</td><td>Acheteur ou acheteuse</td><td>1</td></tr>
-              </tbody>
-            </table></div>
-          </details>
-        </div>
-      </section>
+    <section style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:12px">
+      <div class="kpi" style="background:#FFFFFF;border:1px solid #ECE4DF"><span class="l">Lignes lues</span><span class="n">100</span><span class="s" style="color:#6B5A50">hors en-tête</span></div>
+      <div class="kpi" style="background:#DDF3E6;color:#145C38"><span class="l">✓ Importées</span><span class="n">98</span><span class="s">73 actifs · 25 inactifs</span></div>
+      <div class="kpi" style="background:#FBE4E0;color:#8A1F12"><span class="l">✕ Rejetées</span><span class="n">2</span><span class="s">aucun compte créé</span></div>
+      <div class="kpi" style="background:#ECE8F2;color:#3D3359"><span class="l">? En incohérence</span><span class="n">0</span><a href="Incoherences.dc.html" class="s" style="color:#3D3359;font-weight:700">Voir les incohérences</a></div>
+      <div class="kpi" style="background:#FFF0D6;color:#7A4A00"><span class="l">! Avertissements</span><span class="n">61</span><span class="s">sur 48 lignes importées</span></div>
+    </section>
 
-      <section style="display:flex;flex-direction:column;gap:10px">
-        <h2 class="h2">2. Chiffres clés</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:12px">
-          <div class="kpi"><span class="l">Lignes lues</span><span class="n">100</span><span class="l">hors en-tête et lignes vides</span></div>
-          <div class="kpi" style="border-color:#A9D3B6"><span class="l">Importées</span><span class="n" style="color:#1E6B3A">98</span><span class="l">73 actifs · 25 inactifs<br>98 créés · 0 mis à jour</span></div>
-          <div class="kpi" style="border-color:#F4B7B1"><span class="l">Rejetées</span><span class="n" style="color:#B42318">2</span><span class="l">non importées, aucun compte créé</span><button type="button" class="chip" style="align-self:flex-start;min-height:36px" onClick="{{fRejet}}">Voir les rejets</button></div>
-          <div class="kpi" style="border-color:#CFC3EE"><span class="l">En incohérence</span><span class="n" style="color:#5B3FA8">0</span><span class="l">aucune ligne à traiter</span><a href="Incoherences.dc.html" style="font-size:14px;font-weight:600">Incohérences à traiter</a></div>
-          <div class="kpi" style="border-color:#F2CF9C"><span class="l">Avertissements</span><span class="n" style="color:#8A4B00">61</span><span class="l">sur 48 lignes (importées)</span><button type="button" class="chip" style="align-self:flex-start;min-height:36px" onClick="{{fAvert}}">Voir les avertissements</button></div>
-        </div>
-      </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h2 class="t" style="margin:0;font-size:20px">Ce que j'ai converti pour toi</h2>
+      <div style="font-size:15px;line-height:1.7">
+        <span class="pill" style="background:#F6DDD3;color:#7A2A14">Conversion</span> Accents : fichier Excel Windows converti en UTF-8<br>
+        <span class="pill" style="background:#F6DDD3;color:#7A2A14">Conversion</span> Séparateur : point-virgule converti en virgule<br>
+        <span class="pill" style="background:#F6DDD3;color:#7A2A14">Conversion</span> 226 dates passées de JJ/MM/AAAA à AAAA-MM-JJ<br>
+        <span class="pill" style="background:#F6DDD3;color:#7A2A14">Conversion</span> 22 intitulés de poste corrigés (ex. « Directeurtrice général » → « Directeur ou directrice général(e) »)
+      </div>
+    </section>
 
-      <section style="display:flex;flex-direction:column;gap:12px">
-        <h2 class="h2">3. Détail des anomalies</h2>
-        <div class="seg" role="group" aria-label="Filtrer par niveau">
-          <button type="button" class="chip" aria-pressed="{{pTout}}" style="{{sTout}}" onClick="{{fTout}}">Tout (63)</button>
-          <button type="button" class="chip" aria-pressed="{{pRejet}}" style="{{sRejet}}" onClick="{{fRejet}}">Rejets (2)</button>
-          <button type="button" class="chip" style="color:#4A5361" disabled="disabled">Incohérences (0)</button>
-          <button type="button" class="chip" aria-pressed="{{pAvert}}" style="{{sAvert}}" onClick="{{fAvert}}">Avertissements (61)</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Raison
-            <select style="min-height:40px;border:1px solid #8A93A0;border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px;background:#FFFFFF">
-              <option>Toutes les raisons (63)</option><option>Adresse e-mail déjà utilisée (2)</option><option>Contrat échu, importé comme inactif (25)</option><option>Manager inactif (15)</option><option>Aucun manager renseigné (7)</option><option>Freelance : soldes du fichier ignorés (7)</option><option>Stagiaire : soldes du fichier ignorés (7)</option>
-            </select>
-          </label>
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Rechercher une ligne ou un identifiant
-            <input type="search" style="min-height:40px;border:1px solid #8A93A0;border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px;width:240px">
-          </label>
-        </div>
-        <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px">
-          <table>
-            <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Valeur dans le fichier</th><th>Raison</th><th>Niveau</th><th>Ce qui a été fait</th></tr></thead>
-            <tbody>
-              <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
-                <tr>
-                  <td>{{r.ligne}}</td>
-                  <td style="font-weight:600">{{r.id}}</td>
-                  <td>{{r.col}}<span class="tech">{{r.tech}}</span></td>
-                  <td>{{r.val}}</td>
-                  <td>{{r.raison}}</td>
-                  <td><span class="pill" style="{{r.badgeStyle}}">{{r.niveau}}</span></td>
-                  <td>{{r.fait}}</td>
-                </tr>
-              </sc-for>
-            </tbody>
-          </table>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14px;color:#4A5361">
-          <span>{{pager}}</span>
-          <div style="display:flex;gap:8px"><button type="button" class="btn btn-ghost" disabled="disabled">Précédent</button><button type="button" class="btn btn-ghost">Suivant</button></div>
-        </div>
-        <p style="margin:0;font-size:13px;color:#4A5361">Extrait de maquette. Le rapport désigne chaque personne par son identifiant, jamais par son nom (D-026). Rouvert depuis l'historique, il masque les salaires et dates de naissance fautifs.</p>
-      </section>
-      <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-primary" href="Import.dc.html">Importer un fichier corrigé</a><a class="btn btn-ghost" href="#">Voir les collaborateurs importés</a></div>
-    </main>
-  </div>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px">
+      <h2 class="t" style="margin:0;font-size:20px">Le détail, ligne par ligne</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filtrer par niveau">
+        <button type="button" class="chip" aria-pressed="{{pTout}}" style="{{sTout}}" onClick="{{fTout}}">Tout (63)</button>
+        <button type="button" class="chip" aria-pressed="{{pRejet}}" style="{{sRejet}}" onClick="{{fRejet}}">✕ Rejets (2)</button>
+        <button type="button" class="chip" disabled="disabled" style="color:#7A6A61">? Incohérences (0)</button>
+        <button type="button" class="chip" aria-pressed="{{pAvert}}" style="{{sAvert}}" onClick="{{fAvert}}">! Avertissements (61)</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Valeur</th><th>Ce qui bloque</th><th>Résultat</th><th>Ce que j'ai fait</th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <tr>
+                <td>{{r.ligne}}</td>
+                <td style="font-weight:700">{{r.id}}</td>
+                <td>{{r.col}}<span class="tech">{{r.tech}}</span></td>
+                <td>{{r.val}}</td>
+                <td>{{r.raison}}</td>
+                <td><span class="pill" style="{{r.badgeStyle}}">{{r.niveau}}</span></td>
+                <td style="color:#6B5A50">{{r.fait}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:13px;color:#7A6A61">{{pager}}</div>
+    </section>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-p" href="#">Voir les 98 collaborateurs</a><a class="btn btn-s" href="Import.dc.html">Importer un fichier corrigé</a></div>
+    <div class="foot">Projet M2 SIRH 2026-2027 · données fictives · les personnes sont désignées par leur identifiant, jamais par leur nom</div>
+  </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1640}}'>
 class Component extends DCLogic {
   renderVals() {
     const f = (this.state && this.state.f) || 'tout';
-    const R = 'background:#FEECEB;color:#8C1D13';
-    const A = 'background:#FFF4E5;color:#7A4100';
+    const R = 'background:#FBE4E0;color:#8A1F12';
+    const A = 'background:#FFF0D6;color:#7A4A00';
     const all = [
-      { lvl: 'rejet', ligne: '39', id: '1038', col: 'Adresse e-mail', tech: 'email', val: 'm.muller@entreprise.fr', raison: 'Adresse déjà utilisée ligne 26 (1025). À corriger : donnez une adresse différente à l’un des deux.', niveau: 'Rejet', badgeStyle: R, fait: 'Ligne non importée, aucun compte créé.' },
-      { lvl: 'rejet', ligne: '101', id: '1100', col: 'Adresse e-mail', tech: 'email', val: 'e.garcia@entreprise.fr', raison: 'Adresse déjà utilisée ligne 83 (1082). À corriger : idem.', niveau: 'Rejet', badgeStyle: R, fait: 'Ligne non importée, aucun compte créé.' },
-      { lvl: 'avert', ligne: '2', id: '1001', col: 'Manager', tech: 'id_manager', val: '1006', raison: 'Manager 1006 inactif (contrat échu le 28/10/2024).', niveau: 'Avertissement', badgeStyle: A, fait: 'Importé ; rattachement à 1006 conservé. Équipe suivie par le premier manager actif au-dessus : 1094.' },
-      { lvl: 'avert', ligne: '7', id: '1006', col: 'Date de fin de contrat', tech: 'date_fin_contrat', val: '28/10/2024', raison: 'Contrat échu le 28/10/2024.', niveau: 'Avertissement', badgeStyle: A, fait: 'Importé comme inactif (historique). Ne peut pas se connecter.' },
-      { lvl: 'avert', ligne: '12', id: '1011', col: 'Soldes CP et RTT', tech: 'solde_cp, solde_rtt', val: 'CP 5,4 j ; RTT 0,0 j', raison: 'Stagiaire : soldes du fichier ignorés (pas de CP ni de RTT).', niveau: 'Avertissement', badgeStyle: A, fait: 'Importé ; soldes affichés « Non applicable (stagiaire) ».' },
-      { lvl: 'avert', ligne: '13', id: '1012', col: 'Manager', tech: 'id_manager', val: '(vide)', raison: 'Aucun manager renseigné.', niveau: 'Avertissement', badgeStyle: A, fait: 'Importé sans manager. Absences et entretiens traités par le RH_ADMIN désigné pour le service RH.' },
-      { lvl: 'avert', ligne: '15', id: '1014', col: 'Manager', tech: 'id_manager', val: '(vide)', raison: 'Aucun manager renseigné.', niveau: 'Avertissement', badgeStyle: A, fait: 'Importé sans manager. RH_ADMIN désigné pour le service IT.' },
-      { lvl: 'avert', ligne: '16', id: '1015', col: 'Soldes CP et RTT', tech: 'solde_cp, solde_rtt', val: 'CP 0,0 j ; RTT 0,5 j', raison: 'Freelance : soldes du fichier ignorés (pas de CP ni de RTT).', niveau: 'Avertissement', badgeStyle: A, fait: 'Importé ; soldes affichés « Non applicable (freelance) ».' }
+      { lvl: 'rejet', ligne: '39', id: '1038', col: 'E-mail', tech: 'email', val: 'm.muller@entreprise.fr', raison: 'Adresse déjà utilisée ligne 26 (1025). Donne une adresse différente à l’un des deux.', niveau: '✕ Rejetée', badgeStyle: R, fait: 'Pas importée, aucun compte créé.' },
+      { lvl: 'rejet', ligne: '101', id: '1100', col: 'E-mail', tech: 'email', val: 'e.garcia@entreprise.fr', raison: 'Adresse déjà utilisée ligne 83 (1082).', niveau: '✕ Rejetée', badgeStyle: R, fait: 'Pas importée, aucun compte créé.' },
+      { lvl: 'avert', ligne: '2', id: '1001', col: 'Manager', tech: 'id_manager', val: '1006', raison: 'Le manager 1006 est inactif (contrat échu le 28/10/2024).', niveau: '! Importée', badgeStyle: A, fait: 'Équipe suivie par 1094, premier manager actif au-dessus.' },
+      { lvl: 'avert', ligne: '7', id: '1006', col: 'Fin de contrat', tech: 'date_fin_contrat', val: '28/10/2024', raison: 'Contrat échu.', niveau: '! Importée', badgeStyle: A, fait: 'Importé comme inactif, ne peut pas se connecter.' },
+      { lvl: 'avert', ligne: '12', id: '1011', col: 'Soldes CP et RTT', tech: 'solde_cp, solde_rtt', val: 'CP 5,4 j · RTT 0 j', raison: 'Stagiaire : pas de CP ni de RTT.', niveau: '! Importée', badgeStyle: A, fait: 'Soldes affichés « Non applicable (stagiaire) ».' },
+      { lvl: 'avert', ligne: '13', id: '1012', col: 'Manager', tech: 'id_manager', val: '(vide)', raison: 'Aucun manager renseigné.', niveau: '! Importée', badgeStyle: A, fait: 'Absences et entretiens gérés par le RH_ADMIN désigné du service RH.' },
+      { lvl: 'avert', ligne: '16', id: '1015', col: 'Soldes CP et RTT', tech: 'solde_cp, solde_rtt', val: 'CP 0 j · RTT 0,5 j', raison: 'Freelance : pas de CP ni de RTT.', niveau: '! Importée', badgeStyle: A, fait: 'Soldes affichés « Non applicable (freelance) ».' }
     ];
     const rows = all.filter((r) => f === 'tout' || r.lvl === f);
-    const on = 'background:#1F5FAF;color:#FFFFFF;border-color:#1F5FAF';
-    const off = '';
+    const on = 'background:#B5472A;color:#FFFFFF;border-color:#B5472A';
     const total = f === 'tout' ? 63 : (f === 'rejet' ? 2 : 61);
     return {
       rows: rows,
-      pager: 'Affichage des anomalies 1 à ' + Math.min(25, total) + ' sur ' + total + ' (extrait de ' + rows.length + ' lignes dans la maquette)',
-      sTout: f === 'tout' ? on : off, sRejet: f === 'rejet' ? on : off, sAvert: f === 'avert' ? on : off,
+      pager: 'Anomalies 1 à ' + Math.min(25, total) + ' sur ' + total + ' · extrait de maquette',
+      sTout: f === 'tout' ? on : '', sRejet: f === 'rejet' ? on : '', sAvert: f === 'avert' ? on : '',
       pTout: f === 'tout' ? 'true' : 'false', pRejet: f === 'rejet' ? 'true' : 'false', pAvert: f === 'avert' ? 'true' : 'false',
-      fTout: () => this.setState({ f: 'tout' }),
-      fRejet: () => this.setState({ f: 'rejet' }),
-      fAvert: () => this.setState({ f: 'avert' })
+      fTout: () => this.setState({ f: 'tout' }), fRejet: () => this.setState({ f: 'rejet' }), fAvert: () => this.setState({ f: 'avert' })
     };
   }
 }

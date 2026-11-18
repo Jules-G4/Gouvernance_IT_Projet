@@ -1,0 +1,61 @@
+/* Composants mascotte (charte §5.2, plan §3.2). Jules toujours sur fond clair. */
+
+/* Technique du buste : conteneur overflow hidden, image absolue, ≈ 2,2 × la hauteur, centrée, calée en haut */
+.buste { position: relative; overflow: hidden; flex-shrink: 0; }
+.buste .imageBuste { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 220%; width: auto; max-width: none; }
+
+/* M-01 Avatar */
+.avatar { position: relative; display: inline-flex; flex-shrink: 0; border-radius: var(--jules-radius-pilule); background: var(--jules-poudre); overflow: hidden; }
+.avatar img { width: 88%; height: 88%; margin: 6%; object-fit: contain; }
+.anneauNouveau { box-shadow: 0 0 0 3px var(--jules-terracotta); }
+.anneauVu { box-shadow: 0 0 0 3px var(--jules-bordure); }
+
+/* M-02 Hero */
+.hero {
+  position: relative; display: flex; align-items: stretch; gap: var(--jules-esp-4);
+  background: var(--jules-poudre); border-radius: var(--jules-radius-bandeau); min-height: 168px; overflow: hidden;
+}
+.heroTexte { flex: 1; padding: var(--jules-esp-6) var(--jules-esp-8); display: flex; flex-direction: column; justify-content: center; gap: var(--jules-esp-2); min-width: 0; }
+.heroTexte h1, .heroTexte h2 { color: var(--jules-brun); }
+.heroTexte p { color: var(--jules-terracotta-fonce); }
+.heroActions { display: flex; gap: var(--jules-esp-3); flex-wrap: wrap; margin-top: var(--jules-esp-2); }
+.heroJules { width: 200px; align-self: stretch; }
+@media (max-width: 1023px) {
+  .hero { min-height: 120px; }
+  .heroTexte { padding: var(--jules-esp-5); }
+  .heroJules { width: 96px; }
+}
+
+/* M-03 Astuce de la barre latérale */
+.astuce { background: var(--jules-poudre); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-4) 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); color: var(--jules-terracotta-fonce); }
+.astuce .titreAstuce { font-family: var(--jules-font-titre); font-weight: 800; font-size: 16px; color: var(--jules-brun); }
+.astuce p { font-size: 14px; line-height: 1.4; }
+.astuceJules { height: 120px; width: 100%; margin-top: var(--jules-esp-2); }
+
+/* M-04 Carte suggestion */
+.tipCard { display: flex; gap: var(--jules-esp-5); align-items: center; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); }
+.tipCardIa { background: var(--jules-info-fond); border-color: var(--jules-info-fond); color: var(--jules-info-texte); }
+.tipArche { width: 112px; height: 132px; border-radius: var(--jules-radius-arche); background: var(--jules-poudre); }
+.tipTexte { flex: 1; display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
+.mentionIa { font-size: 13px; font-weight: 700; }
+@media (max-width: 1023px) { .tipCard { flex-direction: column; align-items: flex-start; } }
+
+/* M-05 États */
+.etat { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--jules-esp-3); padding: var(--jules-esp-6) var(--jules-esp-4); }
+.etatPleinePage { min-height: 60vh; justify-content: center; }
+.arche { position: relative; width: 200px; height: 300px; border-radius: var(--jules-radius-arche); background: var(--jules-poudre); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.arche img { height: 94%; width: auto; }
+.tete { width: 180px; height: 180px; }
+.tete img { width: 100%; height: 100%; object-fit: contain; }
+.etat h1, .etat h2 { max-width: 22ch; }
+.etat .texteEtat { color: var(--jules-texte-2); max-width: 48ch; }
+.progression { width: 160px; height: 8px; border-radius: var(--jules-radius-pilule); background: var(--jules-poudre); overflow: hidden; position: relative; }
+.progression::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: var(--jules-terracotta);
+  animation: va-et-vient 1.4s ease-in-out infinite alternate;
+}
+@keyframes va-et-vient { from { left: 0; } to { left: 60%; } }
+@media (max-width: 1023px) {
+  .arche { width: 200px; height: 260px; }
+  .tete { width: 120px; height: 120px; }
+}

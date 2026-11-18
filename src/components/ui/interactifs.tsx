@@ -1,0 +1,257 @@
+"use client";
+/**
+ * Composants communs interactifs (plan de refonte §3.1) :
+ * C-02 champ mot de passe · C-03 puces · C-11 toast · C-12 bannière fermable ·
+ * C-13 fenêtre de confirmation · C-19 zone de dépôt.
+ */
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { COMMUN } from "@/lib/libelles";
+import { Icone, type NomIcone } from "./Icone";
+import { MessageErreurChamp, cx } from "./base";
+import s from "./ui.module.css";
+
+/* ---------- C-02 Champ mot de passe avec « Afficher » ---------- */
+export function ChampMotDePasse({
+  id, libelle, erreur, libelles, ...reste
+}: {
+  id: string;
+  libelle: string;
+  erreur?: string | null;
+  libelles: { afficher: string; masquer: string; afficherAccessible: string; masquerAccessible: string };
+  ref?: React.Ref<HTMLInputElement>;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className={s.champ}>
+      <label htmlFor={id} className={s.libelle}>{libelle}</label>
+      <div className={s.saisieAvecBouton}>
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          className={s.saisie}
+          aria-invalid={erreur ? true : undefined}
+          aria-describedby={erreur ? `${id}-erreur` : undefined}
+          {...reste}
+        />
+        <button
+          type="button"
+          className={cx(s.bouton, s.secondaire, s.compact)}
+          aria-label={visible ? libelles.masquerAccessible : libelles.afficherAccessible}
+          aria-pressed={visible}
+          onClick={() => setVisible((v) => !v)}
+        >
+          {visible ? libelles.masquer : libelles.afficher}
+        </button>
+      </div>
+      {erreur && <MessageErreurChamp id={`${id}-erreur`}>{erreur}</MessageErreurChamp>}
+    </div>
+  );
+}
+
+/* ---------- C-03 Puces de filtre (choix unique) ---------- */
+export function Puces<T extends string>({
+  etiquette, options, valeur, onChange,
+}: { etiquette: string; options: { valeur: T; libelle: ReactNode }[]; valeur: T; onChange: (v: T) => void }) {
+  return (
+    <div className={s.puces} role="group" aria-label={etiquette}>
+      {options.map((o) => {
+        const actif = o.valeur === valeur;
+        return (
+          <button key={o.valeur} type="button" className={s.puce} aria-pressed={actif} onClick={() => onChange(o.valeur)}>
+            {actif && <Icone nom="coche" taille={16} />}
+            {o.libelle}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- C-11 Toast (≥ 6 s, pause au survol ; une erreur ne se ferme pas seule) ---------- */
+export function Toast({
+  type = "succes", children, onFermer, avatar,
+}: { type?: "succes" | "info" | "erreur"; children: ReactNode; onFermer: () => void; avatar?: ReactNode }) {
+  const [pause, setPause] = useState(false);
+  useEffect(() => {
+    if (type === "erreur" || pause) return;
+    const t = setTimeout(onFermer, 6000);
+    return () => clearTimeout(t);
+  }, [type, pause, onFermer]);
+  return (
+    <div
+      className={cx(s.toast, type === "erreur" && s.toastErreur)}
+      role={type === "erreur" ? "alert" : "status"}
+      onMouseEnter={() => setPause(true)}
+      onMouseLeave={() => setPause(false)}
+      onFocus={() => setPause(true)}
+      onBlur={() => setPause(false)}
+    >
+      {avatar}
+      <div className={s.toastTexte}>{children}</div>
+      <button type="button" className={s.boutonIcone} onClick={onFermer} aria-label={COMMUN.fermer}>
+        <Icone nom="croix" />
+      </button>
+    </div>
+  );
+}
+
+/* ---------- C-12 Bannière fermable ---------- */
+export function BanniereFermable({
+  statut, icone, titre, children, libelleFermer, libelleFermerAccessible, onFermer,
+}: {
+  statut: "attention" | "erreur" | "info";
+  icone?: NomIcone;
+  titre?: ReactNode;
+  children?: ReactNode;
+  libelleFermer: string;
+  libelleFermerAccessible: string;
+  onFermer?: () => void;
+}) {
+  const [ouverte, setOuverte] = useState(true);
+  if (!ouverte) return null;
+  const ic: NomIcone = icone ?? (statut === "erreur" ? "croix" : statut === "attention" ? "question" : "info");
+  return (
+    <div className={cx(s.banniere, s[statut])} role="status">
+      <Icone nom={ic} taille={22} />
+      <div className={s.banniereCorps}>
+        {titre && <p className={s.banniereTitre}>{titre}</p>}
+        {children}
+      </div>
+      <button
+        type="button"
+        className={s.banniereFermer}
+        aria-label={libelleFermerAccessible}
+        onClick={() => {
+          setOuverte(false);
+          onFermer?.();
+        }}
+      >
+        {libelleFermer} <Icone nom="croix" taille={16} />
+      </button>
+    </div>
+  );
+}
+
+/* ---------- C-13 Fenêtre de confirmation ---------- */
+export function FenetreConfirmation({
+  titre, children, libelleConfirmer, libelleAnnuler, onConfirmer, onAnnuler, enCours,
+}: {
+  titre: string;
+  children: ReactNode;
+  libelleConfirmer: string;
+  libelleAnnuler: string;
+  onConfirmer: () => void;
+  onAnnuler: () => void;
+  enCours?: boolean;
+}) {
+  const idTitre = useId();
+  const refFenetre = useRef<HTMLDivElement>(null);
+  const refAnnuler = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const precedent = document.activeElement as HTMLElement | null;
+    refAnnuler.current?.focus(); // focus sur « Annuler » à l'ouverture
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onAnnuler();
+      }
+      if (e.key === "Tab" && refFenetre.current) {
+        // Piège du focus dans la fenêtre
+        const f = refFenetre.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input, select, textarea");
+        if (f.length === 0) return;
+        const premier = f[0];
+        const dernier = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === premier) {
+          e.preventDefault();
+          dernier.focus();
+        } else if (!e.shiftKey && document.activeElement === dernier) {
+          e.preventDefault();
+          premier.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", touche);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", touche);
+      document.body.style.overflow = overflow;
+      precedent?.focus?.();
+    };
+  }, [onAnnuler]);
+  return (
+    <div className={s.voile}>
+      <div ref={refFenetre} className={s.fenetre} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
+        <div className={s.fenetreEntete}>
+          <h2 id={idTitre}>{titre}</h2>
+          <button type="button" className={s.boutonIcone} onClick={onAnnuler} aria-label={libelleAnnuler}>
+            <Icone nom="croix" />
+          </button>
+        </div>
+        <div>{children}</div>
+        <div className={s.fenetreActions}>
+          <button ref={refAnnuler} type="button" className={cx(s.bouton, s.secondaire)} onClick={onAnnuler}>
+            {libelleAnnuler}
+          </button>
+          <button type="button" className={cx(s.bouton, s.principal)} onClick={onConfirmer} disabled={enCours}>
+            {libelleConfirmer}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- C-19 Zone de dépôt de fichier ---------- */
+export function ZoneDepot({
+  libelleZone, libelleOu, libelleBouton, contraintes, accept, onFichier, idAide,
+}: {
+  libelleZone: string;
+  libelleOu: string;
+  libelleBouton: string;
+  contraintes: string;
+  accept: string;
+  onFichier: (f: File) => void;
+  idAide?: string;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [survol, setSurvol] = useState(false);
+  return (
+    <div
+      className={cx(s.zoneDepot, survol && s.zoneDepotSurvol)}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setSurvol(true);
+      }}
+      onDragLeave={() => setSurvol(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setSurvol(false);
+        const f = e.dataTransfer.files?.[0];
+        if (f) onFichier(f);
+      }}
+    >
+      <span className={s.iconeDepot}><Icone nom="envoi" taille={32} /></span>
+      <p className={s.texteGlisser}>
+        {libelleZone}
+        <br />
+        <span className="texte-2">{libelleOu}</span>
+      </p>
+      <button type="button" className={cx(s.bouton, s.principal, s.pleineLargeurMobile)} onClick={() => ref.current?.click()} aria-describedby={idAide}>
+        {libelleBouton}
+      </button>
+      <p className="legende">{contraintes}</p>
+      <input
+        ref={ref}
+        type="file"
+        accept={accept}
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFichier(f);
+          e.target.value = "";
+        }}
+      />
+    </div>
+  );
+}

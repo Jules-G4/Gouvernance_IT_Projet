@@ -1,0 +1,586 @@
+/**
+ * FICHIER UNIQUE DES LIBELLÉS ET MESSAGES DE L'INTERFACE.
+ *
+ * Sources :
+ *  - messages validés de la maquette de l'import (docs/maquettes/import-csv.md, D-039),
+ *    encore au vouvoiement : ils seront remplacés d'un coup par le lot au tutoiement
+ *    (docs/maquettes/messages-tutoiement.md, QJ-01) une fois validé par l'équipe ;
+ *  - textes propres à la charte « jules. » (plan de refonte validé, D-042) : bulle et
+ *    titres de la connexion, page « Accès refusé » (QJ-02), états de Jules.
+ *
+ * Aucun mot de passe, aucune adresse e-mail de compte, aucun nom de personne ici (RJ-13).
+ */
+
+export const MARQUE = {
+  nom: "jules",
+  slogan: "Jules s'occupe de l'admin. Toi, des humains.",
+  piedDePage: "Projet M2 SIRH 2026-2027 · données fictives",
+};
+
+export const CONNEXION = {
+  titreOnglet: "Connexion",
+  bulle: "Salut ! Moi c'est Jules. On se connecte ?",
+  accroche: "Congés, entretiens, recrutement : Jules calcule, rappelle et prépare. Tu gardes le temps pour ce qui compte.",
+  titre: "Content de te revoir",
+  sousTitre: "Connecte-toi pour voir ce que Jules t'a préparé.",
+  libelleEmail: "E-mail professionnel",
+  exempleEmail: "prenom.nom@entreprise.fr",
+  libelleMotDePasse: "Mot de passe",
+  afficher: "Afficher",
+  masquer: "Masquer",
+  afficherAccessible: "Afficher le mot de passe",
+  masquerAccessible: "Masquer le mot de passe",
+  bouton: "Se connecter",
+  boutonEnCours: "Connexion…",
+  // Texte simple, SANS lien (D-026 QR-04, D-027 Q-UX-08)
+  motDePasseOublie: "Mot de passe oublié ? Contactez le service RH.",
+  // Encart sans mot de passe ni adresse e-mail (RJ-13)
+  encartDemo: "Comptes de démo : RH, manager et collaborateur. Le mot de passe commun est indiqué dans le README.",
+  // Messages validés (§10.2 de import-csv.md)
+  erreurIdentifiants: "Identifiant ou mot de passe incorrect. Vérifiez votre e-mail professionnel et votre mot de passe.",
+  erreurInactif: "Votre compte est inactif. Contactez le service RH.",
+  erreurEmailVide: "Saisissez votre e-mail professionnel.",
+  erreurMotDePasseVide: "Saisissez votre mot de passe.",
+  sessionInactif: "Votre session a été fermée car votre compte n'est plus actif. Contactez le service RH.",
+  sessionExpiree: "Votre session a expiré après 30 minutes sans activité. Reconnectez-vous pour continuer.",
+  erreurTechnique:
+    "La connexion n'a pas pu aboutir (service indisponible). Réessayez dans quelques instants ; si le problème se reproduit, signalez-le à l'équipe projet.",
+};
+
+export const ACCES_REFUSE = {
+  titreOnglet: "Accès refusé",
+  titre: "Oups, cette page n'est pas pour toi.",
+  texte: "Tu n'as pas les droits pour l'afficher. Si tu penses que c'est une erreur, contacte le service RH.",
+  bouton: "Retour à mon accueil",
+  mention: "Accès refusé",
+  alt: "Jules, la mascotte, l'air gêné",
+};
+
+export const INTROUVABLE = {
+  titreOnglet: "Page introuvable",
+  titre: "Oups, cette page n'existe pas.",
+  texte: "L'adresse est peut-être incomplète. Reviens à ton accueil pour continuer.",
+  bouton: "Retour à mon accueil",
+};
+
+export const ERREUR = {
+  titre: "Oups, ça n'a pas marché.",
+  texte: "La page n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page. Aucune décision n'a été perdue.",
+  bouton: "Réessayer",
+};
+
+export const CHARGEMENT = {
+  titre: "Je cherche…",
+  texte: "Deux secondes, je rassemble les informations.",
+  long: "C'est plus long que prévu. Ça continue, tu peux rester sur la page.",
+};
+
+export const ALT_JULES = {
+  joie: "Jules, la mascotte, souriant",
+  oups: "Jules, la mascotte, l'air gêné",
+  coucou: "Jules, la mascotte, qui fait coucou",
+  ordi: "Jules, la mascotte, qui travaille sur son ordinateur",
+  ordiVide: "Jules, la mascotte, devant son ordinateur",
+  reflechit: "Jules, la mascotte, qui réfléchit",
+  bravo: "Jules, la mascotte, qui saute de joie",
+  presente: "Jules, la mascotte, qui te montre quelque chose",
+  officiel: "Jules, la mascotte, qui lève l'index pour donner une astuce",
+};
+
+export const NAVIGATION = {
+  etiquette: "Navigation principale",
+  etiquetteBas: "Navigation (téléphone)",
+  espace: { RH_ADMIN: "Espace RH", MANAGER: "Espace manager", COLLABORATEUR: "Mon espace" } as Record<string, string>,
+  accueil: "Accueil",
+  administration: "Administration",
+  adminCourt: "Admin",
+  import: "Import des collaborateurs",
+  incoherences: "Incohérences à traiter",
+  historiqueImports: "Historique des imports",
+  historiqueRejets: "Historique des rejets",
+  moi: "Moi",
+  seDeconnecter: "Se déconnecter",
+  retour: "Retour",
+  compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
+};
+
+export const ROLES: Record<string, string> = {
+  RH_ADMIN: "RH_ADMIN",
+  MANAGER: "MANAGER",
+  COLLABORATEUR: "COLLABORATEUR",
+};
+
+export const ACCUEIL = {
+  titreOnglet: "Accueil",
+  salut: (prenom: string) => `Salut ${prenom} !`,
+  texteHero: "Je te prépare ton espace : les congés, le tableau de bord et les rappels arrivent bientôt.",
+  aVenir: "Les autres blocs de l'accueil (absences, tableau de bord, rappels) arriveront avec leurs propres spécifications.",
+};
+
+export const MOI = {
+  titreOnglet: "Moi",
+  titre: "Moi",
+  role: "Profil d'accès",
+  identifiant: "Identifiant",
+};
+
+/* ---------------------------------------------------------------------------
+ * Bannières de l'accueil RH_ADMIN (E-02, §9 de import-csv.md)
+ * ------------------------------------------------------------------------- */
+export const BANNIERES = {
+  incoherences: (n: number) =>
+    n > 1
+      ? `${n} lignes d'import attendent une décision (incohérences).`
+      : "1 ligne d'import attend une décision (incohérence).",
+  incoherencesSuite:
+    "Tant qu'elles ne sont pas traitées, ces personnes n'ont pas de compte et les fiches concernées ne sont pas mises à jour.",
+  dontPropreFiche: (n: number) =>
+    `Dont ${n} ${n > 1 ? "lignes qui concernent" : "ligne qui concerne"} votre propre fiche : une autre personne RH_ADMIN doit la traiter.`,
+  toutesPropreFiche: (n: number) =>
+    n > 1
+      ? `${n} lignes d'import concernent votre propre fiche et attendent la décision d'une autre personne RH_ADMIN.`
+      : "1 ligne d'import concerne votre propre fiche et attend la décision d'une autre personne RH_ADMIN.",
+  traiter: "Traiter les incohérences",
+  consulter: "Consulter",
+  rejets: (date: string, n: number) =>
+    `Dernier import (${date}) : ${n} ${n > 1 ? "lignes rejetées" : "ligne rejetée"}.`,
+  rejetsSuite: "Corrigez-les dans votre fichier, puis réimportez-le.",
+  voirRapport: "Voir le rapport",
+  fermer: "Fermer",
+  fermerAccessible: "Fermer l'alerte sur le dernier import",
+};
+
+/* ---------------------------------------------------------------------------
+ * Import (E-03 à E-06)
+ * ------------------------------------------------------------------------- */
+export const IMPORT = {
+  titreOnglet: "Import des collaborateurs",
+  filAriane: "Administration › Import des collaborateurs",
+  titre: "Import des collaborateurs",
+  intro:
+    "Importez le fichier CSV des collaborateurs. Les collaborateurs déjà présents sont mis à jour à partir de leur identifiant ; personne n'est supprimé.",
+  zoneDepot: "Déposez votre fichier .csv ici",
+  ou: "ou",
+  choisir: "Choisir un fichier",
+  contraintes: "Fichier .csv · 1 Mo maximum · 5 000 lignes maximum",
+  fichierPret: (nom: string) => `Fichier prêt : ${nom}`,
+  taille: (t: string) => `Taille : ${t}`,
+  changer: "Changer de fichier",
+  choisirAutre: "Choisir un autre fichier",
+  annuler: "Annuler",
+  lancer: "Lancer l'import",
+  aideAucunFichier: "Choisissez d'abord un fichier .csv.", // M-IMP-12
+  formatAttendu: "Format attendu",
+  format: [
+    "Ligne 1 = noms des colonnes. 16 colonnes obligatoires : id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, id_manager, profil_acces. 3 colonnes facultatives : niveau_formation, competences_cles, date_fin_contrat.",
+    "Séparateur : virgule (le point-virgule d'Excel est accepté et converti).",
+    "Dates : AAAA-MM-JJ (le format JJ/MM/AAAA est accepté et converti).",
+    "Accents : fichier UTF-8 ou fichier Excel Windows (converti automatiquement).",
+    "Valeurs autorisées — type_contrat : CDI, CDD, Alternance, Stage, Freelance ; profil_acces : RH_ADMIN, MANAGER, COLLABORATEUR ; code_service : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT. Une valeur inconnue ne bloque pas l'import : la ligne est mise « en incohérence » et attend la décision d'un RH_ADMIN.",
+    "Taux de temps de travail : entre 0 et 1 (0.8 = 80 %).",
+    "Aucune valeur ne doit commencer par =, +, - ou @ ; 255 caractères au plus.",
+    "Soldes CP et RTT : repris uniquement à la création du collaborateur ; un réimport ne les modifie pas.",
+  ],
+  dernierImport: "Dernier import",
+  aucunImport: "Aucun import pour le moment.",
+  voirRapport: "Voir le rapport",
+  resumeDernier: (date: string, auteur: string, statut: string) => `${date} par ${auteur} — ${statut}`,
+  resumeCompteurs: (imp: number, rej: number, inc: number) =>
+    `${imp} importées, ${rej} rejetées, ${inc} en incohérence.`,
+  // Confirmation (E-04, §3.3)
+  confirmationTitre: "Confirmer l'import",
+  confirmationIntro: (nom: string) => `Vous allez importer « ${nom} ».`,
+  confirmationPoints: [
+    "Les nouveaux identifiants seront créés, avec un compte de connexion.",
+    "Les identifiants déjà présents seront mis à jour. Leurs soldes CP et RTT ne seront pas modifiés.",
+    "Aucun collaborateur ne sera supprimé.",
+    "Les lignes en erreur seront rejetées ; les lignes avec une valeur inconnue attendront votre décision (incohérences). Tout le reste sera importé. Le rapport vous dira tout.",
+  ],
+  confirmer: "Confirmer l'import",
+  // En cours (E-05, §3.4)
+  enCoursTitre: "Je m'en occupe…",
+  enCours: (nom: string) => `Import en cours — ${nom}`,
+  etapes: ["Lecture du fichier", "Contrôle des lignes", "Enregistrement"],
+  enCoursAide: "Cela prend en général quelques secondes. Ne relancez pas l'import.",
+  boutonEnCours: "Import en cours…",
+  etapeSur: (i: number, n: number) => `Étape ${i} sur ${n}`,
+  // Refus du fichier (§13.1)
+  m01: (nom: string) =>
+    `Seuls les fichiers .csv sont acceptés. « ${nom} » n'est pas un fichier .csv. Dans Excel, choisissez Fichier › Enregistrer sous › « CSV UTF-8 » ou « CSV (séparateur : point-virgule) », puis déposez le nouveau fichier.`,
+  m02: (taille: string) =>
+    `Fichier trop volumineux : ${taille} pour 1 Mo maximum. Vérifiez qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistrez-le de nouveau au format CSV.`,
+  m05Vide: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.",
+  m09: "Un import est déjà en cours. Réessayez dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
+  m10:
+    "Import interrompu : aucune donnée n'a été enregistrée. Votre base est restée dans l'état d'avant l'import. Relancez l'import ; si le problème se reproduit, signalez-le à l'équipe projet.",
+  // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
+  indisponibleTitre: "Enregistrement indisponible",
+  indisponible:
+    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer (variables SUPABASE_SERVICE_ROLE_KEY ou DEMO_PASSWORD absentes). Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
+  importerCorrige: "Importer un fichier corrigé",
+  voirHistorique: "Historique des imports",
+};
+
+export const STATUTS_IMPORT: Record<string, string> = {
+  termine: "Terminé",
+  refuse: "Refusé",
+  interrompu: "Interrompu",
+  en_cours: "Import en cours",
+};
+
+export const NIVEAUX: Record<string, { libelle: string; majuscules: string; pluriel: string }> = {
+  rejet: { libelle: "Rejet", majuscules: "REJET", pluriel: "Rejets" },
+  incoherence: { libelle: "Incohérence", majuscules: "INCOHÉRENCE", pluriel: "Incohérences" },
+  avertissement: { libelle: "Avertissement", majuscules: "AVERTISSEMENT", pluriel: "Avertissements" },
+  conversion: { libelle: "Conversion", majuscules: "CONVERSION", pluriel: "Conversions" },
+  information: { libelle: "Information", majuscules: "INFORMATION", pluriel: "Informations" },
+};
+
+/** Libellés courts des raisons, pour le filtre « Raison » (D-027 Q-UX-05), par code du catalogue. */
+export const RAISONS_COURTES: Record<string, string> = {
+  "M-IMP-20": "Valeur obligatoire manquante",
+  "M-IMP-21": "Ligne malformée",
+  "M-IMP-22": "Date invalide",
+  "M-IMP-23": "Date non reconnue",
+  "M-IMP-24": "Identifiant invalide",
+  "M-IMP-25": "Identifiant en double",
+  "M-IMP-26": "Adresse e-mail invalide",
+  "M-IMP-27": "Adresse e-mail déjà utilisée",
+  "M-IMP-28": "Adresse déjà utilisée dans l'application",
+  "M-IMP-29": "Type de contrat non autorisé",
+  "M-IMP-30": "Profil d'accès non autorisé",
+  "M-IMP-31": "Code service non autorisé",
+  "M-IMP-32": "Nombre attendu",
+  "M-IMP-33": "Taux de temps de travail hors limites",
+  "M-IMP-34": "Salaire nul ou négatif",
+  "M-IMP-35": "Fin de contrat avant l'embauche",
+  "M-IMP-36": "Valeur trop longue",
+  "M-IMP-37": "Valeur interdite (formule)",
+  "M-IMP-40": "Contrat échu, importé comme inactif",
+  "M-IMP-41": "Embauche à venir",
+  "M-IMP-42": "Manager inactif",
+  "M-IMP-43": "Aucun manager renseigné",
+  "M-IMP-44": "Manager introuvable",
+  "M-IMP-45": "Propre manager",
+  "M-IMP-46": "Boucle hiérarchique",
+  "M-IMP-47": "Manager sans le profil MANAGER",
+  "M-IMP-48": "Freelance : soldes du fichier ignorés",
+  "M-IMP-49": "Contrat sans date de fin",
+  "M-IMP-50": "Date de fin à vérifier",
+  "M-IMP-51": "Âge à l'embauche inférieur à 16 ans",
+  "M-IMP-52": "Solde négatif",
+  "M-IMP-53": "Solde du fichier différent",
+  "M-IMP-54": "Profil d'accès modifié",
+  "M-IMP-55": "Salaire modifié",
+  "M-IMP-56": "Import qui modifie votre propre fiche",
+  "M-IMP-57": "Colonne facultative absente",
+  "M-IMP-58": "Colonne non reconnue",
+  "M-IMP-59": "Collaborateurs absents du fichier",
+  "M-IMP-66": "Stagiaire : soldes du fichier ignorés",
+  "M-IMP-67": "Classification non reconnue",
+  "M-IMP-68": "Manager en attente de décision RH",
+};
+
+export const RAPPORT = {
+  titreOnglet: "Rapport d'import",
+  filAriane: "Administration › Import des collaborateurs › Rapport d'import",
+  titre: "Rapport d'import",
+  entete: (fichier: string, date: string, auteur: string) => `${fichier} · ${date} · par ${auteur}`,
+  statut: "Statut",
+  depuisHistorique:
+    "Rapport consulté depuis l'historique. Les salaires et dates de naissance fautifs sont masqués : consultez votre fichier source si besoin.",
+  // Écart assumé : les valeurs fautives sensibles sont enregistrées masquées, donc masquées dès la fin de l'import.
+  masquesFin: "Les salaires et dates de naissance fautifs sont masqués : consultez votre fichier source si besoin.",
+  bilanImportes: (imp: number, lues: number, actifs: number, inactifs: number) =>
+    `${imp} ${imp > 1 ? "collaborateurs" : "collaborateur"} sur ${lues} ${imp > 1 ? "ont été importés" : "a été importé"} (${actifs} ${actifs > 1 ? "actifs" : "actif"}, ${inactifs} ${inactifs > 1 ? "inactifs" : "inactif"}).`,
+  bilanRejets: (n: number) =>
+    n > 1
+      ? `${n} lignes ont été rejetées : corrigez-les dans votre fichier, puis réimportez-le. Les collaborateurs déjà importés ne seront pas dupliqués.`
+      : "1 ligne a été rejetée : corrigez-la dans votre fichier, puis réimportez-le. Les collaborateurs déjà importés ne seront pas dupliqués.",
+  bilanAucunRejet: "Aucune ligne rejetée.",
+  bilanIncoherences: (n: number) =>
+    n > 1
+      ? `${n} lignes sont en incohérence : elles attendent la décision d'un RH_ADMIN. Tant qu'elles ne sont pas traitées, ces personnes n'ont pas de compte et les fiches concernées ne sont pas modifiées.`
+      : "1 ligne est en incohérence : elle attend la décision d'un RH_ADMIN. Tant qu'elle n'est pas traitée, cette personne n'a pas de compte et la fiche concernée n'est pas modifiée.",
+  bilanAucuneIncoherence: "Aucune ligne en incohérence : aucune décision à prendre.",
+  bilanAvertissements: (n: number, lignes: number) =>
+    `${n} ${n > 1 ? "avertissements" : "avertissement"} sur ${lignes} ${lignes > 1 ? "lignes" : "ligne"} : ces collaborateurs sont importés ; vérifiez-les.`,
+  bilanAucunAvertissement: "Aucun avertissement.",
+  conversionsTitre: "1. Conversions appliquées automatiquement",
+  conversionsIntro: "Votre fichier n'était pas exactement au format attendu ; il a été converti sans perte.",
+  m60: "Accents : fichier Excel Windows (Windows-1252) converti en UTF-8.",
+  m61: "Séparateur : point-virgule converti en virgule.",
+  m62: (n: number, a: number, b: number, c: number) =>
+    `Dates : ${n} dates converties du format JJ/MM/AAAA au format AAAA-MM-JJ (${a} dates de naissance, ${b} dates d'embauche, ${c} dates de fin de contrat).`,
+  m63: (n: number) => `Nombres : ${n} nombres à virgule décimale convertis (ex. 12,5 → 12.5).`,
+  m64: (n: number) => `Intitulés de poste : ${n} intitulés corrigés (liste fermée de 14 correspondances).`,
+  m64Exemple: "Ex. « Directeurtrice général » → « Directeur ou directrice général(e) ».",
+  m65: "Aucune conversion : votre fichier était déjà au format attendu.",
+  detailIntitules: (n: number) => `Voir le détail des ${n} corrections`,
+  intitulesColonnes: ["Intitulé dans le fichier", "Intitulé enregistré", "Lignes"],
+  intitulesNote: "Seuls ces 14 intitulés sont corrigés ; tout autre intitulé est importé tel quel.",
+  chiffresTitre: "2. Chiffres clés",
+  carteLues: "Lignes lues",
+  carteLuesNote: "hors en-tête et lignes vides",
+  carteImportees: "Importées",
+  carteImporteesDetail: (actifs: number, inactifs: number) => `${actifs} actifs · ${inactifs} inactifs`,
+  carteImporteesRepartition: (c: number, m: number, s: number) => `${c} créés · ${m} mis à jour · ${s} sans changement`,
+  carteRejetees: "Rejetées",
+  carteRejeteesNote: "non importées, aucun compte créé",
+  carteIncoherences: "En incohérence",
+  carteIncoherencesNote: (n: number) => (n > 0 ? "en attente de décision RH" : "Aucune ligne à traiter"),
+  carteAvertissements: "Avertissements",
+  carteAvertissementsNote: (lignes: number) => `sur ${lignes} ${lignes > 1 ? "lignes" : "ligne"} (importées)`,
+  voirRejets: "Voir les rejets",
+  voirIncoherences: "Incohérences à traiter",
+  voirAvertissements: "Voir les avertissements",
+  anomaliesTitre: "3. Détail des anomalies",
+  afficher: "Afficher",
+  tout: "Tout",
+  raison: "Raison",
+  toutesRaisons: "Toutes les raisons",
+  rechercher: "Rechercher une ligne ou un identifiant",
+  colonnes: ["Ligne", "Identifiant", "Colonne", "Valeur dans le fichier", "Raison", "Niveau", "Ce qui a été fait"],
+  enTete: "1 (en-tête)",
+  vide: "(vide)",
+  illisible: "identifiant illisible",
+  masqueSalaire: "valeur masquée (salaire)",
+  masqueNaissance: "valeur masquée (date de naissance)",
+  aucuneAnomalie: "Aucune anomalie : toutes les lignes ont été importées sans avertissement.",
+  aucunResultat: "Aucune anomalie ne correspond à ce filtre.",
+  afficherTout: "Afficher toutes les anomalies",
+  traiter: "Traiter",
+  pagination: (de: number, a: number, total: number) => `Affichage des anomalies ${de} à ${a} sur ${total}`,
+  page: (p: number, n: number) => `Page ${p} sur ${n}`,
+  precedent: "‹ Précédent",
+  suivant: "Suivant ›",
+  afficherPlus: "Afficher 25 de plus",
+  importerCorrige: "Importer un fichier corrigé",
+  refuseAucun: "Aucun collaborateur n'a été importé ni modifié.",
+  voirFormat: "Voir le format attendu",
+  introuvable: "Ce rapport n'existe pas ou n'est plus disponible.",
+  bravoTitre: (imp: number, lues: number) => `${imp} collaborateurs sur ${lues} importés.`,
+};
+
+/* ---------------------------------------------------------------------------
+ * Historiques (E-10, E-11)
+ * ------------------------------------------------------------------------- */
+export const HISTORIQUE_IMPORTS = {
+  titreOnglet: "Historique des imports",
+  filAriane: "Administration › Historique des imports",
+  titre: "Historique des imports",
+  intro:
+    "Tous les imports, y compris le chargement initial. Le fichier déposé n'est pas conservé ; seuls son nom, sa taille et une empreinte le sont. Cet historique ne peut être ni modifié ni supprimé.",
+  statut: "Statut",
+  tous: "Tous",
+  colonnes: ["Date", "Auteur", "Fichier", "Statut", "Lues", "Importées (créés / mis à jour / inchangés)", "Rejetées", "En incohérence", "Avertissements", ""],
+  voirRapport: "Voir le rapport",
+  voirMotif: "Voir le motif",
+  interrompu: "Interrompu — aucune donnée enregistrée",
+  nombre: (n: number) => `${n} ${n > 1 ? "imports" : "import"}`,
+  videTitre: "Aucun import pour le moment.",
+  videTexte: "Le premier import (ou le pré-chargement) apparaîtra ici.",
+  sidebarTitre: "Rien ne s'efface",
+  sidebarTexte: "Cet historique ne peut être ni modifié ni supprimé.",
+};
+
+export const HISTORIQUE_REJETS = {
+  titreOnglet: "Historique des rejets",
+  filAriane: "Administration › Historique des rejets",
+  titre: "Historique des rejets",
+  intro:
+    "Toutes les lignes rejetées automatiquement ou par un RH_ADMIN, et les décisions prises sur les incohérences. Cet historique ne peut être ni modifié ni supprimé. Les noms ne sont pas affichés ; les salaires et dates de naissance sont masqués.",
+  type: "Type",
+  tous: "Tous",
+  types: {
+    rejet_automatique: "Rejet automatique",
+    rejet_manuel: "Rejet manuel (après incohérence)",
+    validee_apres_correction: "Validée après correction",
+    remplacee: "Remplacée par un réimport",
+  } as Record<string, string>,
+  rechercher: "Rechercher un identifiant",
+  colonnes: ["Décision le", "Import", "Ligne", "Identifiant", "Colonne", "Valeur en cause", "Raison", "Type", "Auteur et motif"],
+  importPar: (auteur: string) => `Import par ${auteur}`,
+  motif: (m: string) => `Motif : ${m}`,
+  commentaire: (c: string | null) => `Commentaire : ${c && c.trim() ? c : "—"}`,
+  videTitre: "Aucun rejet pour le moment.",
+  videTexte: "Les lignes rejetées et les décisions sur les incohérences apparaîtront ici.",
+};
+
+/* ---------------------------------------------------------------------------
+ * Incohérences à traiter (E-07, E-08)
+ * ------------------------------------------------------------------------- */
+export const INCOHERENCES = {
+  titreOnglet: "Incohérences à traiter",
+  filAriane: "Administration › Incohérences à traiter",
+  titre: "Incohérences à traiter",
+  intro:
+    "Ces lignes d'import contiennent une valeur inconnue ou impossible. Elles ne sont ni importées ni rejetées : un RH_ADMIN doit corriger puis valider, ou rejeter. Tant qu'elles attendent, la personne n'a pas de compte (nouvelle personne) ou sa fiche reste inchangée.",
+  ongletATraiter: (n: number) => `À traiter (${n})`,
+  ongletHistorique: "Historique des rejets",
+  resume: (n: number, propres: number) =>
+    `${n} ${n > 1 ? "lignes en attente" : "ligne en attente"}` +
+    (propres > 0 ? `, dont ${propres} qui ${propres > 1 ? "concernent" : "concerne"} votre propre fiche.` : "."),
+  filtreColonne: "Colonne en cause",
+  filtreImport: "Import",
+  toutes: "Toutes",
+  tous: "Tous",
+  colonnes: ["Import", "Ligne", "Identifiant", "Nom et prénom", "Colonne en cause", "Raison", "Valeur du fichier", "Proposition", ""],
+  enBase: "(en base)",
+  nouvelle: "(nouvelle)",
+  enBaseLong: "En base (mise à jour)",
+  nouvelleLong: "Nouvelle personne",
+  anomalies: (n: number) => `${n} anomalies`,
+  proprefiche: "Concerne votre propre fiche",
+  propreficheCarte: "Concerne votre propre fiche : une autre personne RH_ADMIN doit la traiter.",
+  ouvrir: "Ouvrir",
+  consulter: "Consulter",
+  proposition: (de: string, vers: string) => `${de} → ${vers} ?`,
+  videTitre: "Aucune incohérence à traiter.",
+  videTexte: "Toutes les lignes des imports ont été importées ou rejetées.",
+  voirHistorique: "Voir l'historique des rejets",
+  // Détail (E-08)
+  titreDetail: (ligne: number) => `Ligne ${ligne}`,
+  enteteDetail: (ligne: number, id: number, nom: string) => `Ligne ${ligne} · Identifiant ${id} · ${nom}`,
+  importDu: (date: string, fichier: string, auteur: string) => `Import du ${date} · ${fichier} · par ${auteur}`,
+  statutEnAttente: "En attente",
+  infoNouvelle:
+    "Nouvelle personne : aucune fiche n'existe. Si vous validez, la fiche et le compte de connexion seront créés. Si vous rejetez, rien ne sera créé.",
+  infoExistant:
+    "Collaborateur déjà présent : sa fiche n'a pas été modifiée par cet import. Si vous validez, toutes les colonnes ci-dessous qui changent seront mises à jour en une fois. Ses soldes CP et RTT ne seront pas modifiés. Si vous rejetez, la fiche reste inchangée.",
+  infoPropre:
+    "Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN. Vous pouvez la consulter, mais pas la corriger, la valider ni la rejeter.",
+  aCorriger: (n: number) => `À corriger — ${n} ${n > 1 ? "colonnes" : "colonne"}`,
+  colonneEnCause: "Colonne en cause — lecture seule",
+  valeurFichier: "Valeur du fichier",
+  valeurActuelle: "Valeur actuelle",
+  raison: "Raison",
+  propositionTaux: (de: string, vers: string) =>
+    `Proposition : ${de} a sans doute été saisi en pourcentage. Convertir ${de} en ${vers} ?`,
+  autresColonnes: "Autres colonnes du fichier — lecture seule",
+  colonnesQuiChangent: "Autres colonnes qui changent — lecture seule, appliquées si vous validez",
+  aucuneAutreDifference: "Aucune autre colonne ne change.",
+  colonnesIdentiques: (n: number) => `Afficher les ${n} colonnes identiques à la fiche`,
+  nonModifiable: "(non modifiable)",
+  // La valeur d'origine n'est pas conservée avec la ligne en attente : seule la mention s'affiche.
+  corrigeImport: "corrigé à l'import (liste fermée des intitulés)",
+  avertissementsSiValide: "Avertissements qui s'appliqueront si vous validez",
+  aucun: "Aucun.",
+  afficher: "Afficher",
+  masquer: "Masquer",
+  valeurMasquee: "valeur masquée",
+  retourListe: "Retour à la liste",
+  // Décisions non encore branchées (texte provisoire)
+  decisionsIndisponibles:
+    "Les décisions (accepter la conversion, corriger et valider, rejeter la ligne) ne sont pas encore activées sur cette version : elles demandent l'accès d'écriture du serveur. La ligne reste en attente.",
+  introuvable: "Cette ligne n'existe pas ou a déjà été traitée.",
+};
+
+/* ---------------------------------------------------------------------------
+ * Badges et mentions (E-13, §12)
+ * ------------------------------------------------------------------------- */
+export const BADGES = {
+  inactif: "Inactif",
+  inactifEchu: (date: string) => `Inactif — contrat échu le ${date}`,
+  inactifAVenir: (date: string) => `Inactif — embauche à venir le ${date}`,
+  naFreelance: "Non applicable (freelance)",
+  naStagiaire: "Non applicable (stagiaire)",
+  negatif: "(négatif)",
+};
+
+
+/* ---------------------------------------------------------------------------
+ * Décisions sur les incohérences (E-09, §6.9 et §6.10 de import-csv.md)
+ * ------------------------------------------------------------------------- */
+const FORMAT_DECISION = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const dateDecision = (iso: string) => {
+  const p = Object.fromEntries(FORMAT_DECISION.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} à ${p.hour}:${p.minute}`;
+};
+const LIBELLES_COURTS: Record<string, string> = {
+  type_contrat: "Type de contrat", profil_acces: "Profil d'accès", code_service: "Code service", id_manager: "Manager",
+  taux_temps_travail: "Taux de temps de travail", salaire_brut_mensuel: "Salaire brut mensuel",
+};
+
+export const MESSAGES_INC = {
+  libelle: (c: string) => LIBELLES_COURTS[c] ?? c,
+  m01: (auteur: string, iso: string) => `Cette ligne a déjà été traitée par ${auteur} le ${dateDecision(iso)}. Votre décision n'a pas été enregistrée.`,
+  m01Inconnu: "Cette ligne a déjà été traitée. Votre décision n'a pas été enregistrée.",
+  m02: (choisi: string, ligne: string) => `Ce choix de manager crée une boucle hiérarchique : ${choisi} a déjà ${ligne} au-dessus de lui (directement ou non). Choisissez un autre manager ou « Sans manager ».`,
+  m03: (id: string) => `Ce manager n'existe pas : aucun collaborateur ne porte l'identifiant ${id}. Choisissez un collaborateur dans la liste ou « Sans manager ».`,
+  m04: "Profil d'accès inconnu : choisissez RH_ADMIN, MANAGER ou COLLABORATEUR.",
+  m05: "Validation refusée : plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Choisissez un autre profil d'accès, ou rejetez la ligne.",
+  m06: "Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN.",
+  m07: (libelle: string) => `Choisissez une valeur pour ${libelle}.`,
+  m08: "Le taux de temps de travail doit être supérieur à 0 et au plus égal à 1 (ex. 0.8 pour 80 %).",
+  m09: "Le salaire doit être supérieur à 0. Saisissez le salaire brut mensuel en euros (ex. 2150.00).",
+  m10: "Nombre attendu : chiffres uniquement, avec un point décimal (ex. 2150.00), sans espace ni symbole € ou %.",
+  m11: "Choisissez un motif de rejet.",
+  m12: (n: number) => `Commentaire trop long : ${n} caractères pour 255 au maximum.`,
+  m13: "Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @.",
+  m14: (raison: string) => `La ligne n'a pas pu être validée et a été rejetée : ${raison} Elle figure dans l'historique des rejets. Pour l'importer, corrigez votre fichier et réimportez-le.`,
+  m15: "Votre décision n'a pas pu être enregistrée (connexion interrompue). La ligne est toujours en attente. Réessayez.",
+  valideeCreee: (ligne: number, id: number, nom: string, compte: boolean) =>
+    `Ligne ${ligne} (${id}) validée : la fiche de ${nom} a été créée${compte ? " et son compte ouvert" : ""}.`,
+  valideeMaj: (ligne: number, id: number, nom: string) => `Ligne ${ligne} (${id}) validée : la fiche de ${nom} a été mise à jour.`,
+  rejetee: (ligne: number, id: number) => `Ligne ${ligne} (${id}) rejetée. Elle figure dans l'historique des rejets.`,
+  // Fenêtres (§6.9)
+  validerTitre: (ligne: number, id: number) => `Valider la ligne ${ligne} (${id}) ?`,
+  validerNouvelle: (id: number, nom: string) => `La fiche de ${id} (${nom}) sera créée avec les valeurs corrigées.`,
+  validerCompte: (email: string) => `Un compte de connexion sera ouvert pour ${email} (si la personne est active).`,
+  validerExistant: (id: number, nom: string) => `La fiche de ${id} (${nom}) sera mise à jour. Ses soldes CP et RTT ne seront pas modifiés.`,
+  definitive: "Cette décision est définitive. Pour la modifier ensuite, il faudra réimporter une ligne corrigée.",
+  rejeterTitre: (ligne: number, id: number) => `Rejeter la ligne ${ligne} (${id}) ?`,
+  rejeterNouvelle: (id: number) => [
+    "La ligne ne sera pas importée et son contenu sera effacé.",
+    `Aucune fiche ni aucun compte ne sera créé pour ${id}.`,
+  ],
+  rejeterExistant: (id: number) => [`La fiche de ${id} reste inchangée : elle garde toutes ses valeurs actuelles. Les autres changements de cette ligne ne sont pas appliqués.`],
+  traceMinimale: "Seule une trace minimale (identifiant, colonne, raison, motif) sera conservée dans l'historique des rejets.",
+  rejeterDefinitive: "Cette décision est définitive. Pour importer cette personne plus tard, corrigez votre fichier et réimportez-le.",
+  motif: "Motif du rejet",
+  choisirMotif: "Choisissez un motif",
+  commentaire: "Commentaire (facultatif)",
+  compteur: (n: number) => `${n} / 255`,
+  rappelCommentaire: "N'indiquez aucune information personnelle (santé, situation familiale…).",
+  validerLigne: "Valider la ligne",
+  rejeterLigne: "Rejeter la ligne",
+  corrigerValider: "Corriger et valider",
+  nouvelleValeur: "Nouvelle valeur",
+  choisirValeur: (libelle: string) => `Choisissez : ${libelle}`,
+  accepterConversion: "Accepter la conversion",
+  refuserConversion: "Refuser la conversion",
+  conversionAcceptee: (v: string) => `Conversion acceptée : ${v}`,
+  changer: "Changer",
+  changerAccessible: "Changer le choix de conversion du taux de temps de travail",
+  conversionRefusee: "Conversion refusée. Saisissez le taux :",
+  resteAValider: "Il ne reste plus qu'à valider la ligne.",
+  nouveauTaux: "Nouveau taux",
+  aideTaux: "ex. 0.8 pour 80 %, 1.0 pour un temps plein",
+  nouveauManager: "Nouveau manager",
+  choisirCollaborateur: "Choisir un collaborateur (identifiant)",
+  sansManager: "Sans manager",
+  aideSansManager: "Ses absences et entretiens seront traités par le RH_ADMIN désigné pour son service.",
+  nouveauSalaire: "Nouveau salaire brut mensuel (en euros)",
+  aideSalaire: "ex. 2150.00",
+  envoi: "Envoi…",
+};
+
+export const IA = {
+  // Charte §7.1 : mention obligatoire et non désactivable sur tout contenu proposé par l'IA
+  mention: "Proposé par Jules — à relire",
+};
+
+export const ASTUCES = {
+  import: { titre: "Jules vérifie", texte: "Chaque import est contrôlé : formats, doublons, managers inconnus." },
+  historiques: { titre: "Rien ne s'efface", texte: "Cet historique ne peut être ni modifié ni supprimé." },
+  incoherences: { titre: "Tu décides", texte: "Une valeur inconnue n'est jamais gardée telle quelle : tu la corriges ou tu rejettes la ligne." },
+  accueil: { titre: "Bienvenue", texte: "Je te prépare les rappels du jour dès qu'ils seront branchés." },
+  moi: { titre: "Ton espace", texte: "Ta fiche, tes congés et tes entretiens arriveront ici." },
+};
+
+export const COMMUN = {
+  fermer: "Fermer",
+  annuler: "Annuler",
+  exemple: "exemple",
+};

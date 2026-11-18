@@ -1,0 +1,36 @@
+/**
+ * Coquille des pages connectées. Tout est décidé sur le serveur :
+ * - P-01 : pas de session → connexion ;
+ * - D-024 / CT-AUTH-03 : personne devenue inactive → session fermée à la demande suivante ;
+ * - le compteur d'incohérences n'est calculé et envoyé qu'à un RH_ADMIN actif (INC-01).
+ */
+import { redirect } from "next/navigation";
+import Coquille from "@/components/coquille/Coquille";
+import { JulesState } from "@/components/jules/Jules";
+import { ALT_JULES, ERREUR } from "@/lib/libelles";
+import { lireSession } from "@/lib/session";
+import { compterIncoherences } from "@/lib/donnees-import";
+import { seDeconnecter } from "../connexion/actions";
+
+// Pages de données personnelles : toujours calculées à la demande, jamais mises en cache.
+export const dynamic = "force-dynamic";
+
+export default async function LayoutApplication({ children }: { children: React.ReactNode }) {
+  const session = await lireSession();
+  if (session.etat === "anonyme") redirect("/connexion");
+  if (session.etat === "inactif") redirect("/deconnexion?motif=inactif");
+  if (session.etat === "erreur") {
+    return (
+      <main>
+        <JulesState etat="erreur" titre={ERREUR.titre} texte={ERREUR.texte} alt={ALT_JULES.oups} pleinePage niveauTitre={1} />
+      </main>
+    );
+  }
+  const { moi } = session;
+  const incoherences = moi.role === "RH_ADMIN" ? await compterIncoherences() : null;
+  return (
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter}>
+      {children}
+    </Coquille>
+  );
+}

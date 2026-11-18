@@ -2,55 +2,52 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Accès refusé — SIRH</title>
+<title>Accès refusé — jules.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F6F9}
-a{color:#1F5FAF}a:hover{color:#174A88}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
-.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
-.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
-.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
-.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
-.side a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
-.side a:hover{background:#EEF2F7;color:#1B1F24}
-.main{flex:999 1 560px;min-width:0;padding:48px 32px;box-sizing:border-box;display:flex;justify-content:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
-.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
-.btn-ghost{border-color:#8A93A0;color:#1B1F24}
+body{margin:0;background:#FBF6F2}
+a{color:#B5472A}a:hover{color:#7A2A14}
+.t{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800}
+.app{display:flex;flex-wrap:wrap;align-items:stretch}
+.side{flex:1 1 230px;max-width:100%;background:#FFFFFF;border-right:1px solid #ECE4DF;padding:24px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.logo{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800;font-size:32px;letter-spacing:-1px;color:#33261F;text-decoration:none;padding:0 12px 4px}
+.logo span{color:#B5472A}
+.role{font-size:12px;color:#7A6A61;padding:0 12px 14px}
+.side a.nav{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;color:#33261F;text-decoration:none}
+.main{flex:999 1 560px;min-width:0;padding:48px 44px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box}
+.btn-p{background:#B5472A;color:#FFFFFF}.btn-p:hover{background:#7A2A14;color:#FFFFFF}
 </style>
 </helmet>
-<div style="min-height:640px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
-  <header class="top">
-    <a class="logo" href="#">SIRH</a>
-    <div class="who"><span>Adrien FRANCOIS · MANAGER</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
-  </header>
-  <div class="wrap">
-    <nav class="side" aria-label="Menu principal">
-      <a href="#">Accueil</a>
-      <a href="#">Mon équipe</a>
-      <a href="#">Absences</a>
-      <a href="#">Recrutement</a>
-      <a href="#">Entretiens</a>
-    </nav>
-    <main class="main">
-      <div style="max-width:520px;background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:14px;align-self:flex-start">
-        <h1 style="margin:0;font-size:24px;font-weight:700">Accès refusé.</h1>
-        <p style="margin:0;font-size:15px;line-height:1.55;color:#4A5361">Vous n'avez pas les droits nécessaires pour afficher cette page. Si vous pensez qu'il s'agit d'une erreur, contactez le service RH.</p>
-        <div><a class="btn btn-primary" href="#">Retour à l'accueil</a></div>
-      </div>
-    </main>
-  </div>
-  <div style="padding:0 32px 24px;font-size:13px;color:#4A5361;max-width:900px">Maquette : le MANAGER 1002 a saisi à la main l'adresse /administration/import. La rubrique Administration n'apparaît pas dans son menu, et le serveur refuse aussi l'appel direct. Le message ne dit pas si la page existe.</div>
+<div class="app" style="min-height:760px;font-family:Figtree, system-ui, sans-serif;color:#33261F">
+  <nav class="side" aria-label="Menu principal">
+    <a class="logo" href="#">jules<span>.</span></a>
+    <div class="role">Adrien FRANCOIS · Manager</div>
+    <a class="nav" href="#">Accueil</a>
+    <a class="nav" href="#">Mon équipe</a>
+    <a class="nav" href="#">Absences et congés</a>
+    <a class="nav" href="#">Agenda</a>
+    <a class="nav" href="#">Entretiens</a>
+  </nav>
+  <main class="main">
+    <div style="width:260px;height:300px;background:#F6DDD3;border-radius:999px 999px 24px 24px;position:relative;overflow:hidden">
+      <img src="/_blob/63c1d0a30dbee2e4c9306ca0a1fa6bf6" alt="Jules, l'air gêné" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:250px">
+    </div>
+    <h1 class="t" style="margin:0;font-size:36px;letter-spacing:-1px;text-align:center">Oups, cette page n'est pas pour toi.</h1>
+    <p style="margin:0;font-size:16px;color:#6B5A50;text-align:center;max-width:460px;line-height:1.5">Tu n'as pas les droits pour l'afficher. Si tu penses que c'est une erreur, contacte le service RH.</p>
+    <a class="btn btn-p" href="#">Retour à l'accueil</a>
+    <p style="margin:24px 0 0;font-size:13px;color:#7A6A61;text-align:center;max-width:560px">Maquette : le manager 1002 a tapé l'adresse de l'import à la main. Le menu ne la propose pas, et le serveur refuse aussi l'appel direct. Le message ne dit pas si la page existe.</p>
+    <p style="margin:auto 0 0;font-size:12px;color:#7A6A61">Projet M2 SIRH 2026-2027 · données fictives</p>
+  </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

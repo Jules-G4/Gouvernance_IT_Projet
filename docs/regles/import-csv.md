@@ -365,7 +365,7 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-18 — Plages de valeurs numériques
-**Statut** : Validée par l'équipe le 17/11/2026 (D-017, D-022, D-028) — **réécrite**.
+**Statut** : Validée par l'équipe le 17/11/2026 (D-017, D-022, D-028) — **réécrite** ; **précisée le 18/11/2026** pour le taux « 0,8% » (décision D-045, validée).
 **Source** : CDC §4.1 (« 1.0 = 100 %, 0.8 = 80 % ») ; D-017, D-022, D-028.
 **Règle** :
 
@@ -380,11 +380,13 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 - `1.0`, `0.8`, `0.5` → acceptés.
 - `80` → incohérence, proposition 0,8 ; `100` → proposition 1 ; `1.2` → proposition 0,012, que le RH refusera pour saisir la bonne valeur.
 - `0`, `-0.5`, `150` → incohérence sans proposition.
+- **Précision D-045 (18/11/2026)** — valeur suivie du symbole `%` : elle est **toujours lue comme un pourcentage** et divisée par 100. `80%` → 80 % → incohérence avec la proposition 0,8 (D-037, point 10). **`0,8%` (ou `0.8%`) → 0,8 % = 0,008** : valeur impossible pour un temps de travail → **ligne en incohérence**, **sans proposition de conversion** (la proposition valeur ÷ 100 ne vaut que pour un nombre strictement supérieur à 1 et inférieur ou égal à 100). Message : « Taux « 0,8% » lu comme 0,8 % (0,008) : valeur impossible ». Le RH_ADMIN saisit le bon taux ou rejette la ligne. Le moteur d'import, qui lisait jusqu'ici 0,8, est à corriger par le développeur, avec son test.
 - Solde négatif d'un freelance ou d'un stagiaire → pas d'avertissement « solde négatif » (soldes non utilisés, RG-GTA-27 et 43).
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme, **quand** il est importé, **alors** aucune ligne n'est en incohérence ni signalée pour une plage de valeurs (taux présents : 1,0 / 0,8 / 0,5 ; salaires de 611,16 € à 6 432,22 € ; aucun solde négatif).
 - **Étant donné** une copie du fichier conforme où le `taux_temps_travail` de 1023 vaut `80`, **quand** le RH_ADMIN l'importe, **alors** la ligne 24 est en incohérence avec la proposition « Convertir 80 en 0,8 ? » **et**, **quand** 1091 accepte, **alors** 1023 est créé avec un taux de 0,8.
 - **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `0`, **quand** le RH_ADMIN l'importe, **alors** la ligne 5 est en incohérence, sans proposition de conversion.
+- *(D-045)* **Étant donné** une copie du fichier remis (séparateur `;`) où le `taux_temps_travail` de 1042 vaut `0,8%`, **quand** le RH_ADMIN l'importe, **alors** la ligne 43 est **en incohérence** avec « Taux « 0,8% » lu comme 0,8 % (0,008) : valeur impossible », **sans** proposition de conversion, **et** 1042 n'est ni créée ni mise à jour avec un taux de 0,8.
 - **Étant donné** une copie du fichier conforme où le `solde_cp` de 1004 vaut `-2.0`, **quand** le RH_ADMIN l'importe, **alors** 1004 est importé avec −2,0 j **et** un avertissement « Solde CP négatif » **et**, une fois connectés, 1002 (son manager) et 1004 voient ce solde négatif.
 **Simplification assumée** : aucun contrôle par rapport au SMIC ni au plafond légal de congés.
 
