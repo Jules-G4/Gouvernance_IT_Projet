@@ -145,6 +145,10 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
   .compact .lien { justify-content: center; padding: var(--jules-esp-2); position: relative; }
   .compact .compteur { position: absolute; top: 0; right: 0; margin: 0; font-size: 11px; }
   .compact .deconnexion { font-size: 0; padding: 0; }
+  /* N2 : en compact, le sélecteur de vue reste accessible sous forme d'icône (nom accessible conservé) */
+  .compact .laterale .pastilleVue { margin: 0; padding: var(--jules-esp-2); min-width: 44px; justify-content: center; }
+  .compact .laterale .pastilleVue > span { display: none; }
+  .compact .laterale .menuVue { left: 0; right: auto; width: 280px; margin-left: var(--jules-esp-2); }
   .ferme .laterale { display: none; }
   .ferme .bascule { left: var(--jules-esp-2); }
 }

@@ -4,7 +4,9 @@
  * - D-024 / CT-AUTH-03 : personne devenue inactive → session fermée à la demande suivante ;
  * - le compteur d'incohérences n'est calculé et envoyé qu'à un RH_ADMIN actif (INC-01).
  */
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { CLE_BARRE, etatBarreDepuis } from "@/components/coquille/barre";
 import Coquille from "@/components/coquille/Coquille";
 import { JulesState } from "@/components/jules/Jules";
 import { ALT_JULES, ERREUR } from "@/lib/libelles";
@@ -61,8 +63,9 @@ export default async function LayoutApplication({ children }: { children: React.
   } catch {
     extras = { aValider: null, delegation: false };
   }
+  const barreInitiale = etatBarreDepuis((await cookies()).get(CLE_BARRE)?.value);
   return (
-    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras}>
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras} barreInitiale={barreInitiale}>
       {children}
     </Coquille>
   );

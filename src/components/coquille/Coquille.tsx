@@ -7,7 +7,7 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -16,6 +16,7 @@ import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
+import { cookieBarre, SUITE, TEXTE_BARRE, type EtatBarre } from "./barre";
 import s from "./coquille.module.css";
 
 /** Vue active (R-18) : affichée seulement si la personne a au moins 2 vues. La bascule viendra plus tard. */
@@ -43,17 +44,8 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   return { titre: "", retour: "/" };
 }
 
-type EtatBarre = "ouvert" | "compact" | "ferme";
-const CLE_BARRE = "jules.barre-laterale";
-const SUITE: Record<EtatBarre, EtatBarre> = { ouvert: "compact", compact: "ferme", ferme: "ouvert" };
-const TEXTE_BARRE: Record<EtatBarre, string> = {
-  ouvert: "Réduire le menu (icônes seules)",
-  compact: "Fermer le menu",
-  ferme: "Ouvrir le menu",
-};
-
 export default function Coquille({
-  profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, children,
+  profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, barreInitiale = "ouvert", children,
 }: {
   profil: ProfilCoquille;
   /** Vues autorisées (au moins 2, sinon null : pas de sélecteur) ; la vue active est `vue`. */
@@ -64,6 +56,8 @@ export default function Coquille({
   droitsChanges?: boolean;
   /** Pastille « à valider » et rubrique de délégation, calculées sur le serveur. */
   extras?: ExtrasNav;
+  /** État mémorisé de la barre, lu par le serveur avant le premier affichage (pas de flash). */
+  barreInitiale?: EtatBarre;
   vue?: VueCoquille | null;
   incoherences: number | null;
   seDeconnecter: () => Promise<void>;
@@ -71,17 +65,11 @@ export default function Coquille({
 }) {
   const chemin = usePathname() ?? "/";
   // Barre latérale à 3 états (D-080), mémorisée dans le navigateur de l'appareil ; sans effet sous 1024 px (barre du bas inchangée)
-  const [barre, setBarre] = useState<EtatBarre>("ouvert");
-  useEffect(() => {
-    try {
-      const v = window.localStorage.getItem(CLE_BARRE);
-      if (v === "compact" || v === "ferme" || v === "ouvert") setBarre(v);
-    } catch { /* stockage indisponible : on reste ouvert */ }
-  }, []);
+  const [barre, setBarre] = useState<EtatBarre>(barreInitiale);
   const basculer = () => {
     const n = SUITE[barre];
     setBarre(n);
-    try { window.localStorage.setItem(CLE_BARRE, n); } catch { /* ignoré */ }
+    try { document.cookie = cookieBarre(n); } catch { /* mémorisation impossible : l'état reste valable pour la page */ }
   };
   const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
   const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
@@ -100,7 +88,7 @@ export default function Coquille({
           <span className="sr-only"> — {NAVIGATION.accueil}</span>
         </Link>
         <p className={s.espace}>{NAVIGATION.espace[profil.role]}</p>
-        {vue && vues && vues.length >= 2 && barre !== "compact" && <SelecteurVue vue={vue} vues={vues} variante="laterale" />}
+        {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="laterale" />}
         <ul className={s.liens}>
           {lat.map((e) => {
             const titreGroupe = e.groupe && e.groupe !== groupeCourant ? e.groupe : null;
