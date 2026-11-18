@@ -19,6 +19,7 @@ export interface EntreeNav {
 
 export function entreesLaterales(role: Role, incoherences: number | null): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
+  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   if (role === "RH_ADMIN") {
     e.push(
       { href: "/administration/import", libelle: NAVIGATION.import, icone: "envoi", groupe: NAVIGATION.administration },
@@ -30,6 +31,7 @@ export function entreesLaterales(role: Role, incoherences: number | null): Entre
 
 export function entreesBas(role: Role, incoherences: number | null): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
+  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   if (role === "RH_ADMIN") e.push({ href: "/administration", libelle: NAVIGATION.adminCourt, icone: "reglages", compteur: incoherences ?? 0 });
   return e;
 }

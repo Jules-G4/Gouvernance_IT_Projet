@@ -100,6 +100,8 @@ export const NAVIGATION = {
   historiqueRejets: "Historique des rejets",
   suivi: "Suivi des imports",
   moi: "Moi",
+  collaborateurs: "Collaborateurs",
+  equipe: "Équipe",
   profilLien: (prenom: string, nom: string, role: string) => `Mon profil et déconnexion : ${prenom} ${nom}, ${role}`,
   seDeconnecter: "Se déconnecter",
   retour: "Retour",
@@ -122,6 +124,7 @@ export const TABLEAU = {
   aucun: "Aucune ligne ne correspond à ces filtres.",
   effacerFiltres: "Effacer les filtres",
   actions: "Actions",
+  obligatoire: "obligatoire",
   pagination: (de: number, a: number, total: number) => `Lignes ${de} à ${a} sur ${total}`,
   page: (p: number, n: number) => `Page ${p} sur ${n}`,
   precedent: "‹ Précédent",
@@ -639,4 +642,89 @@ export const COMMUN = {
   fermer: "Fermer",
   annuler: "Annuler",
   exemple: "exemple",
+};
+
+
+/* ---------------------------------------------------------------------------
+ * Recherche, liste et fiche collaborateur (maquette R-11 à R-19, D-060 ; RG-GTA-44 à 49, 100 à 103)
+ * ------------------------------------------------------------------------- */
+export const RECHERCHE = {
+  libelle: "Chercher un collaborateur",
+  aideRh: "Nom, prénom, poste, identifiant ou e-mail",
+  aideManager: "Nom, prénom, poste ou identifiant",
+  aideLecteur: "Tape le début d'un nom, d'un prénom, d'un poste ou d'un identifiant. Au moins 2 caractères.",
+  inclureInactifs: "Inclure les inactifs",
+  tropCourt: "Tape au moins 2 caractères.",
+  tropLong: "Recherche trop longue.",
+  chargement: "Je cherche…",
+  chargementLong: "Ça prend plus de temps que prévu…",
+  aucun: "Aucun résultat.",
+  aucunAide: "Tu peux chercher par le début d'un nom, d'un prénom ou d'un poste.",
+  voirTous: "Voir tous les résultats",
+  precise: "Précise ta recherche pour voir plus.",
+  limite: "Trop de recherches. Réessaie dans un instant.",
+  erreur: "La recherche n'a pas pu aboutir (connexion interrompue). Vérifie ta connexion, puis réessaie.",
+  reessayer: "Réessayer",
+  session: "Ta session a expiré. Reconnecte-toi pour continuer.",
+  vueChangee: "Ta vue a changé. Recharge la page.",
+  accesRefuse: "Oups, cette page n'est pas pour toi.",
+  effacer: "Effacer",
+  rechercher: "Rechercher",
+  nombre: (n: number) => (n === 1 ? "1 résultat" : `${n} résultats`),
+  toi: "Toi",
+  inactif: "Inactif",
+};
+
+export const LISTE = {
+  titreOnglet: "Collaborateurs",
+  titreRh: "Collaborateurs",
+  titreManager: "Équipe",
+  actifs: (n: number) => `${n} ${n > 1 ? "actifs" : "actif"}`,
+  collaborateursActifs: (n: number) => `${n} ${n > 1 ? "collaborateurs actifs" : "collaborateur actif"}`,
+  legende: "Liste des collaborateurs",
+  equipeVide: "Aucun collaborateur dans ton équipe pour le moment.",
+  rechercheAccueil: (n: number) => `Résultat de ta recherche : ${n} ${n > 1 ? "personnes" : "personne"}.`,
+  retirerRecherche: "Retirer la recherche",
+  erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
+  colonnes: {
+    id: "Identifiant", nom: "Nom", prenom: "Prénom", poste: "Poste", service: "Service", contrat: "Type de contrat",
+    embauche: "Date d'embauche", manager: "Manager", cp: "Solde CP", rtt: "Solde RTT", statut: "Statut", email: "E-mail",
+    categorie: "Catégorie", taux: "Taux de temps de travail", fin: "Date de fin de contrat", formation: "Niveau de formation",
+    competences: "Compétences clés",
+  },
+  actif: "Actif",
+  inactif: "Inactif",
+};
+
+export const FICHE = {
+  titreOnglet: "Fiche collaborateur",
+  retourListe: "Retour à la liste",
+  retourAccueil: "Retour à mon accueil",
+  chargement: "Je charge la fiche…",
+  erreur: "La fiche n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
+  blocs: { identite: "Identité", poste: "Poste et service", manager: "Manager", contrat: "Contrat", soldes: "Soldes", remuneration: "Rémunération", competences: "Formation et compétences" },
+  id: "Identifiant", email: "E-mail", naissance: "Date de naissance", age: "Âge", ageValeur: (n: number) => `${n} ans (calculé)`,
+  poste: "Poste", service: "Service", categorie: "Catégorie", profil: "Profil d'accès",
+  type: "Type", embauche: "Embauché le", anciennete: "Ancienneté", fin: "Fin de contrat", taux: "Taux de temps de travail",
+  ancienneteValeur: (ans: number, mois: number) => `${[ans > 0 ? `${ans} ${ans > 1 ? "ans" : "an"}` : "", mois > 0 || ans === 0 ? `${mois} mois` : ""].filter(Boolean).join(" et ")} (calculée)`,
+  cp: "Congés payés (CP)", rtt: "RTT",
+  salaire: "Salaire brut mensuel", formation: "Niveau de formation", competences: "Compétences clés",
+  vide: "(vide)",
+  masque: "••••",
+  afficher: "Afficher", masquer: "Masquer",
+  afficherChamp: (c: string) => `Afficher ${c}`,
+  masquerChamp: (c: string) => `Masquer ${c}`,
+  erreurRevelation: "La valeur n'a pas pu être affichée. Réessaie.",
+  sansManager: (service: string) => `Aucun. Absences et entretiens traités par le RH_ADMIN désigné pour le service ${service}.`,
+  managerInactif: "inactif",
+  jours: (n: number) => `${String(n).replace(".", ",")} j`,
+  negatif: (n: number) => `−${String(Math.abs(n).toFixed(1)).replace(".", ",")} j (négatif)`,
+  nonApplicable: (type: string) => `Non applicable (${type === "Freelance" ? "freelance" : "stagiaire"})`,
+  echu: (date: string) => `contrat échu le ${date}`,
+};
+
+export const VUE = {
+  etiquette: "Vue active",
+  noms: { rh: "Vue RH", manager: "Vue manager", collaborateur: "Vue collaborateur" } as Record<string, string>,
+  aide: "Ta vue change ce que tu vois, jamais tes droits.",
 };

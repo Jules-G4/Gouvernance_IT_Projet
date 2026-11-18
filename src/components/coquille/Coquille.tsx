@@ -12,10 +12,13 @@ import { JulesAvatar, JulesSidebarTip } from "@/components/jules/Jules";
 import { Avatar, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { URL_SUIVI, urlSuivi } from "@/lib/liens";
-import { ALT_JULES, ASTUCES, NAVIGATION, ROLES } from "@/lib/libelles";
+import { ALT_JULES, ASTUCES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
 import { entreesBas, entreesLaterales, estActive, type Role } from "./navigation";
 import s from "./coquille.module.css";
+
+/** Vue active (R-18) : affichée seulement si la personne a au moins 2 vues. La bascule viendra plus tard. */
+export type VueCoquille = "rh" | "manager" | "collaborateur";
 
 export interface ProfilCoquille {
   prenom: string;
@@ -36,6 +39,8 @@ function astucePour(chemin: string) {
 function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (chemin === "/") return null;
   if (chemin === "/moi") return { titre: NAVIGATION.moi, retour: "/" };
+  if (chemin === "/collaborateurs") return { titre: "", retour: "/" };
+  if (/^\/collaborateurs\/[^/]+$/.test(chemin)) return { titre: "", retour: "/collaborateurs" };
   if (chemin === "/administration") return { titre: NAVIGATION.administration, retour: "/" };
   if (chemin.startsWith(URL_SUIVI)) return { titre: NAVIGATION.suivi, retour: "/administration" };
   if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: urlSuivi("imports") };
@@ -45,9 +50,10 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
 }
 
 export default function Coquille({
-  profil, incoherences, seDeconnecter, children,
+  profil, incoherences, seDeconnecter, vue, children,
 }: {
   profil: ProfilCoquille;
+  vue?: VueCoquille | null;
   incoherences: number | null;
   seDeconnecter: () => Promise<void>;
   children: ReactNode;
@@ -68,6 +74,11 @@ export default function Coquille({
           <span className="sr-only"> — {NAVIGATION.accueil}</span>
         </Link>
         <p className={s.espace}>{NAVIGATION.espace[profil.role]}</p>
+        {vue && (
+          <p className={s.pastilleVue} data-vue={vue} aria-label={`${VUE.etiquette} : ${VUE.noms[vue]}`}>
+            <span aria-hidden="true">●</span> {VUE.noms[vue]}
+          </p>
+        )}
         <ul className={s.liens}>
           {lat.map((e) => {
             const titreGroupe = e.groupe && e.groupe !== groupeCourant ? e.groupe : null;
@@ -123,6 +134,11 @@ export default function Coquille({
                 <span className={s.sousTitre}>{NAVIGATION.espace[profil.role]}</span>
               </span>
             </>
+          )}
+          {vue && (
+            <p className={s.pastilleVue} data-vue={vue} aria-label={`${VUE.etiquette} : ${VUE.noms[vue]}`}>
+              <span aria-hidden="true">●</span> {VUE.noms[vue]}
+            </p>
           )}
           {/* D-052 : le bloc nom + rôle est le point d'accès au profil et à la déconnexion (page /moi), aussi sur téléphone */}
           <Link href="/moi" className={s.profilEnTete} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>

@@ -3,6 +3,10 @@
  * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
  */
 import { urlSuivi } from "@/lib/liens";
+import { peutRechercher } from "@/lib/collaborateurs/acces";
+import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
+import { etatVue } from "@/lib/collaborateurs/services";
+import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -51,10 +55,23 @@ async function BannieresRh({ moiId }: { moiId: number }) {
   );
 }
 
+/** Barre de recherche : seulement si la VUE ACTIVE (relue sur le serveur) l'autorise ; jamais pour un COLLABORATEUR (R-11). */
+async function recherchePermise(): Promise<{ permise: boolean; rh: boolean }> {
+  try {
+    const c = await contexteServeur();
+    if (c.etat !== "actif") return { permise: false, rh: false };
+    const v = await etatVue(c.ctx);
+    return { permise: peutRechercher(c.ctx.moi, v.vue), rh: v.vue === "rh" };
+  } catch {
+    return { permise: false, rh: false };
+  }
+}
+
 export default async function Accueil() {
   const session = await lireSession();
   if (session.etat !== "actif") return null; // le layout a déjà redirigé
   const { moi } = session;
+  const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false } : await recherchePermise();
   return (
     <>
       <JulesHero titre={ACCUEIL.salut(moi.prenom)} texte={ACCUEIL.texteHero} alt={ALT_JULES.coucou} />
@@ -63,6 +80,7 @@ export default async function Accueil() {
           <BannieresRh moiId={moi.id} />
         </div>
       )}
+      {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
       <Carte>
         <p className="texte-2">{ACCUEIL.aVenir}</p>
       </Carte>

@@ -6,9 +6,12 @@
  *  - filtre par colonne (début de mot, sans casse ni accents : même règle que la recherche, D-052 point 1) ;
  *  - pagination (25 lignes sur ordinateur, « Afficher 25 de plus » sur téléphone) quand `parPage` est donné.
  * Sous 1024 px le tableau reste présenté en cartes (D-035) : pas de redimensionnement, mais choix des colonnes et filtres disponibles.
- * Les préférences ne vivent que le temps de la page (rien n'est enregistré). Aucune donnée n'est demandée au serveur.
+ * Les préférences ne vivent que le temps de la page (rien n'est enregistré), sauf si `cleStockage` est donné : le choix
+ * des colonnes et les largeurs sont alors mémorisés DANS LE NAVIGATEUR seulement (localStorage, aucune donnée
+ * personnelle, jamais en base : D-060 QF-08). Aucune donnée n'est demandée au serveur.
+ * `masqueesParDefaut` et `filtresParDefaut` fixent l'affichage de départ (ex. statut « Actif ») ; « Rétablir » y revient.
  */
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { TABLEAU } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
@@ -33,12 +36,15 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage,
-}: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number }) {
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {},
+}: {
+  legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
+  cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
+}) {
   const mobile = useEcranMobile();
   const idBase = useId();
-  const [masquees, setMasquees] = useState<string[]>([]);
-  const [filtres, setFiltres] = useState<Record<string, string>>({});
+  const [masquees, setMasquees] = useState<string[]>(masqueesParDefaut);
+  const [filtres, setFiltres] = useState<Record<string, string>>(filtresParDefaut);
   const [largeurs, setLargeurs] = useState<Record<string, number> | null>(null);
   const [panneau, setPanneau] = useState<Panneau>(null);
   const [page, setPage] = useState(1);
@@ -51,6 +57,30 @@ export function TableauInteractif({
     setPage(1);
     setNbMobile(parPage ?? 0);
   }
+  // Préférences du navigateur (colonnes et largeurs seulement, jamais les filtres : ils peuvent contenir un nom)
+  const [pret, setPret] = useState(false);
+  useEffect(() => {
+    if (!cleStockage) return;
+    try {
+      const brut = localStorage.getItem(cleStockage);
+      if (brut) {
+        const p = JSON.parse(brut) as { masquees?: unknown; largeurs?: unknown };
+        const cles = colonnes.map((c) => c.cle);
+        if (Array.isArray(p.masquees)) setMasquees(p.masquees.filter((x): x is string => typeof x === "string" && cles.includes(x) && !colonnes.find((c) => c.cle === x)?.obligatoire));
+        if (p.largeurs && typeof p.largeurs === "object") {
+          const l: Record<string, number> = {};
+          for (const [k, v] of Object.entries(p.largeurs)) if (cles.includes(k) && typeof v === "number") l[k] = borne(v);
+          if (Object.keys(l).length) setLargeurs(l);
+        }
+      }
+    } catch { /* préférences illisibles : on repart de l'affichage par défaut */ }
+    setPret(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleStockage]);
+  useEffect(() => {
+    if (!cleStockage || !pret) return;
+    try { localStorage.setItem(cleStockage, JSON.stringify({ masquees, largeurs })); } catch { /* stockage plein ou refusé */ }
+  }, [cleStockage, pret, masquees, largeurs]);
   const refsTh = useRef<Record<string, HTMLTableCellElement | null>>({});
   const refsBoutons = useRef<Record<string, HTMLButtonElement | null>>({});
   const glissement = useRef<{ cle: string; x: number; largeur: number } | null>(null);
@@ -59,7 +89,8 @@ export function TableauInteractif({
   const modifiables = colonnes.filter((c) => c.titre !== ""); // une colonne sans titre (actions) reste toujours affichée
   const filtrables = visibles.filter((c) => c.titre !== "");
   const filtresActifs = filtrables.filter((c) => (filtres[c.cle] ?? "").trim() !== "").length;
-  const modifie = masquees.length > 0 || largeurs !== null || filtresActifs > 0;
+  const sansTri = (o: Record<string, string>) => JSON.stringify(Object.entries(o).filter(([, v]) => v.trim() !== "").sort());
+  const modifie = JSON.stringify([...masquees].sort()) !== JSON.stringify([...masqueesParDefaut].sort()) || largeurs !== null || sansTri(filtres) !== sansTri(filtresParDefaut);
 
   const filtrees = lignes.filter((l) => filtrables.every((c) => correspondRecherche([texteCellule(l, c.cle)], filtres[c.cle] ?? "")));
   const nbPages = parPage ? Math.max(1, Math.ceil(filtrees.length / parPage)) : 1;
@@ -73,6 +104,7 @@ export function TableauInteractif({
 
   /* ---------- Colonnes affichées ---------- */
   const basculerColonne = (cle: string) => {
+    if (colonnes.find((c) => c.cle === cle)?.obligatoire) return;
     const masquee = masquees.includes(cle);
     if (!masquee && visibles.filter((c) => c.titre !== "").length <= 1) return; // au moins une colonne reste affichée
     setMasquees(masquee ? masquees.filter((m) => m !== cle) : [...masquees, cle]);
@@ -121,8 +153,8 @@ export function TableauInteractif({
   };
 
   const retablir = () => {
-    setMasquees([]);
-    setFiltres({});
+    setMasquees(masqueesParDefaut);
+    setFiltres(filtresParDefaut);
     setLargeurs(null);
     reinitPagination();
   };
@@ -167,11 +199,11 @@ export function TableauInteractif({
           <ul>
             {modifiables.map((c) => {
               const affichee = !masquees.includes(c.cle);
-              const derniere = affichee && visibles.filter((v) => v.titre !== "").length <= 1;
+              const derniere = (affichee && visibles.filter((v) => v.titre !== "").length <= 1) || c.obligatoire === true;
               return (
                 <li key={c.cle}>
                   <label>
-                    <input type="checkbox" checked={affichee} disabled={derniere} onChange={() => basculerColonne(c.cle)} /> {c.titre}
+                    <input type="checkbox" checked={affichee} disabled={derniere} onChange={() => basculerColonne(c.cle)} /> {c.titre}{c.obligatoire ? ` (${TABLEAU.obligatoire})` : ""}
                   </label>
                 </li>
               );

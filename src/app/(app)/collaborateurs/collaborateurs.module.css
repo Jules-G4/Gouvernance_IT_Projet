@@ -1,0 +1,43 @@
+/* Recherche d'accueil (R-11, R-12), liste (R-13, R-14) et fiche (R-15, R-16). Variables de la charte « jules. ». */
+.recherche { display: flex; flex-direction: column; gap: var(--jules-esp-2); max-width: 640px; }
+.titreRecherche { font-size: 18px; margin: 0; }
+.champRecherche { position: relative; display: flex; align-items: center; }
+.champRecherche input[type="search"] {
+  width: 100%; min-height: 48px; padding: 0 76px 0 var(--jules-esp-4); font: inherit; color: var(--jules-brun);
+  background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ);
+}
+.champRecherche input[type="search"]:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
+.raccourci { position: absolute; right: 44px; border: 1px solid var(--jules-bordure); border-radius: 6px; padding: 0 6px; font-size: 13px; color: var(--jules-texte-2); }
+.effacer { position: absolute; right: 0; width: 44px; height: 44px; background: transparent; border: 0; cursor: pointer; color: var(--jules-brun); font-size: 16px; }
+.caseInactifs { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: 44px; }
+.caseInactifs input { width: 22px; height: 22px; }
+.zoneResultats { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.messageRecherche { margin: 0; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.listeResultats { list-style: none; margin: 0; padding: 0; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.resultat, .resultatActif { border-bottom: 1px solid var(--jules-bordure-douce); }
+.resultat:last-child, .resultatActif:last-child { border-bottom: 0; }
+.resultatActif { background: var(--jules-poudre); }
+.lienResultat { display: flex; align-items: center; gap: var(--jules-esp-3); min-height: 56px; padding: var(--jules-esp-2) var(--jules-esp-3); color: var(--jules-brun); text-decoration: none; }
+.lienResultat:hover { background: var(--jules-surface-2); }
+.texteResultat { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.nomResultat { font-weight: 700; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.detailResultat { font-size: 14px; color: var(--jules-texte-2); overflow-wrap: anywhere; }
+.idResultat { font-size: 14px; color: var(--jules-texte-2); }
+.boutonLien { background: none; border: 0; padding: 0; color: var(--jules-terracotta); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; min-height: 44px; }
+
+/* Liste */
+.enteteListe { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-3); justify-content: space-between; }
+.bandeauRecherche { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-poudre); border-radius: var(--jules-radius-champ); }
+.mentionManager { font-size: 14px; }
+
+/* Fiche */
+.enteteFiche { display: flex; align-items: center; gap: var(--jules-esp-4); flex-wrap: wrap; }
+.enteteFiche h1 { margin: 0; overflow-wrap: anywhere; }
+.sousTitreFiche { margin: 0; color: var(--jules-texte-2); }
+.grilleFiche { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); }
+@media (min-width: 1024px) { .grilleFiche { grid-template-columns: 1fr 1fr; } }
+.blocFiche h2 { font-size: 18px; margin: 0 0 var(--jules-esp-3); }
+.ligneSensible { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.boutonAfficher { min-height: 44px; min-width: 44px; padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-weight: 600; cursor: pointer; }
+.boutonAfficher:hover { background: var(--jules-surface-2); }
+.erreurLigne { color: var(--jules-brun); font-size: 14px; }

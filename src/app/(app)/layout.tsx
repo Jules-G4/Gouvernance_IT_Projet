@@ -10,6 +10,8 @@ import { JulesState } from "@/components/jules/Jules";
 import { ALT_JULES, ERREUR } from "@/lib/libelles";
 import { lireSession } from "@/lib/session";
 import { compterIncoherences } from "@/lib/donnees-import";
+import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
+import { etatVue } from "@/lib/collaborateurs/services";
 import { seDeconnecter } from "../connexion/actions";
 
 // Pages de données personnelles : toujours calculées à la demande, jamais mises en cache.
@@ -28,8 +30,19 @@ export default async function LayoutApplication({ children }: { children: React.
   }
   const { moi } = session;
   const incoherences = moi.role === "RH_ADMIN" ? await compterIncoherences() : null;
+  // Vue active (R-18) : relue côté serveur ; affichée seulement avec au moins 2 vues. Un échec n'empêche rien.
+  let vue: "rh" | "manager" | "collaborateur" | null = null;
+  try {
+    const c = await contexteServeur();
+    if (c.etat === "actif") {
+      const v = await etatVue(c.ctx);
+      if (v.disponibles.length >= 2) vue = v.vue;
+    }
+  } catch {
+    vue = null;
+  }
   return (
-    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter}>
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue}>
       {children}
     </Coquille>
   );
