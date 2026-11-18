@@ -1,0 +1,35 @@
+# Pré-chargement des collaborateurs et des comptes de démonstration (D-050).
+# Lancement à la main uniquement : onglet Actions › « Pré-chargement des données de démo » › Run workflow.
+# Secrets du dépôt utilisés (Settings › Secrets and variables › Actions) :
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DEMO_PASSWORD
+name: Pré-chargement des données de démo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prechargement
+  cancel-in-progress: false
+
+jobs:
+  precharger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests du moteur d'import
+        run: npm test
+      - name: Pré-chargement
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: npm run precharger

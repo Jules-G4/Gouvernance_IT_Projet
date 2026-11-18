@@ -51,9 +51,9 @@ Fichiers fournis :
  
 - **Fait** : moteur d'import (conversion Windows-1252 / point-virgule / dates JJ/MM/AAAA, contrôles, rejets, lignes en incohérence, avertissements, correction des 14 intitulés, catégorie, statut actif/inactif, réimport sans écraser les soldes, refus si plus aucun RH_ADMIN actif) ; 88 tests automatisés (`npm test`) ; schéma de base `supabase/migrations/` avec RLS, **appliqué sur le projet Supabase** ; **déploiement Vercel en place** (variables d'environnement configurées).
 - **Refonte « jules. » (branche `claude/refonte-charte-jules`, 18/11/2026)** : thème unique (`src/app/theme.css`), composants communs et mascotte, fichier unique des libellés (`src/lib/libelles.ts`) ; écrans connexion (Supabase Auth, compte inactif refusé, déconnexion après 30 min sans action, aucun lien « mot de passe oublié »), « Accès refusé », états (chargement, vide, succès, erreur), accueil avec bannières RH_ADMIN, import (dépôt, contrôle immédiat, confirmation, en cours), rapport rouvert depuis l'historique, historique des imports, liste et détail (lecture seule) des incohérences, historique des rejets, badges E-13. Taux saisi avec « % » lu comme un pourcentage (D-045). 89 tests.
-- **Limites connues (à lever)** : l'**enregistrement** d'un import et les **décisions** sur les incohérences ne sont pas encore branchés (la base refuse toute écriture directe d'un utilisateur connecté ; il faut l'accès d'écriture côté serveur, clé `SUPABASE_SERVICE_ROLE_KEY` dans Vercel uniquement). Le dépôt d'un fichier s'arrête après les contrôles de type et de taille, sans rien écrire ni simuler. Les **comptes de démonstration** et le **pré-chargement** des 98 collaborateurs ne sont pas encore créés : aucune connexion n'est donc possible pour l'instant. Messages encore au vouvoiement (lot au tutoiement à valider, QJ-01).
+- **Enregistrement branché (D-049)** : l'import enregistre les fiches, le rapport, les historiques et crée les comptes de connexion des collaborateurs actifs (mot de passe de démo) ; les comptes des inactifs sont désactivés. Les décisions sur les incohérences (accepter / refuser la conversion du taux, corriger et valider, rejeter avec motif) sont actives. Le serveur utilise la clé de service **uniquement après avoir vérifié en base que la personne est RH_ADMIN actif**.
+- **Limites connues** : pas de transaction sur plusieurs tables (l'API Supabase ne le permet pas sans modifier la base) : en cas d'erreur technique au milieu d'un import, l'import est marqué « Interrompu » mais les écritures déjà faites restent (relancer l'import corrige l'état, car il est idempotent). Les salaires et dates de naissance fautifs sont masqués dès la fin de l'import (la maquette les montrait en clair sur cet écran seulement). L'encadré « ce rejet laisse N collaborateurs sans manager » (R-03) n'est pas encore affiché. Messages encore au vouvoiement (lot au tutoiement à valider, QJ-01).
 - Page interne `/dev/composants` (connexion exigée, absente de la production) : galerie des composants pour la recette visuelle.
-- **À faire** : enregistrement de l'import et décisions sur les incohérences, création des comptes, pré-chargement.
 ### Installation pour les développeurs
  
 1. `npm install`, puis `npm test` (tests du moteur, aucune base nécessaire).
@@ -62,3 +62,18 @@ Fichiers fournis :
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` : clé publique (`sb_publishable_…`)
    - `SUPABASE_SERVICE_ROLE_KEY` : clé secrète (`sb_secret_…`), **à ne jamais partager**
    - `DEMO_PASSWORD` : mot de passe commun des comptes de démonstration
+
+### Pré-chargement des données de démo (D-050) — marche à suivre pour l'équipe
+
+Les collaborateurs du fichier `docs/donnees/collaborateurs.csv` et leurs comptes de connexion sont chargés par un **workflow GitHub lancé à la main**. Il est relançable sans créer de doublon (réimport : fiches mises à jour, soldes conservés).
+
+1. **Une seule fois : saisir les 3 secrets du dépôt.** Sur GitHub : **Settings › Secrets and variables › Actions › New repository secret**, puis créer, avec exactement ces noms :
+   - `SUPABASE_URL` : l'adresse du projet Supabase (`https://<id>.supabase.co`, Supabase › Project Settings › API) ;
+   - `SUPABASE_SERVICE_ROLE_KEY` : la clé secrète `service_role` / `sb_secret_…` (Supabase › Project Settings › API). **Ne jamais la coller ailleurs** (conversation, code, journal) ;
+   - `DEMO_PASSWORD` : le mot de passe de démonstration écrit dans ce README (section 2).
+2. **Lancer le chargement** : onglet **Actions** › **Pré-chargement des données de démo** (colonne de gauche) › bouton **Run workflow** › **Run workflow**.
+3. Attendre la coche verte (1 à 2 minutes). Le journal n'affiche que des compteurs (lignes lues, importées, rejetées, comptes créés), jamais de secret ni de donnée personnelle. Résultat attendu sur le fichier remis : 100 lues, 98 importées (73 actifs, 25 inactifs), 2 rejetées, 0 en incohérence.
+4. Se connecter sur l'application avec l'e-mail professionnel d'un collaborateur **actif** du CSV (ex. 1091 RH_ADMIN, 1002 MANAGER, 1004 COLLABORATEUR) et le mot de passe de démo.
+
+**Variables de Vercel** (Settings › Environment Variables, pour Production **et** Preview) : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement, jamais préfixée `NEXT_PUBLIC_`), `DEMO_PASSWORD`. Redéployer après une modification.
+
