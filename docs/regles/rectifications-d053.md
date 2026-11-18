@@ -4,7 +4,7 @@
 > **Statut du document** : **Proposée**. Rien n'est codé avant validation humaine (circuit CLAUDE.md §7, étape 4 ; D-053). Toutes les règles ci-dessous portent le statut « Proposée » ; seule l'équipe peut les passer en « Validée ».
 > **Sources** : CDC §4.2, §5.1, §5.4, §11 ; décisions D-006, D-014, D-015, D-016, D-017, D-021, D-024, D-026, D-027, D-029, D-031, D-032, D-034, D-036, D-037, D-038, D-042, D-049, D-052, D-053 ; règles `docs/regles/import-csv.md` (RG-GTA-01 à 43) et `docs/regles/gta.md` (RG-GTA-50 à 87) ; RGPD art. 5 §1 c (minimisation) et art. 32 (sécurité), règles simplifiées.
 > **Mise à jour du 18/11/2026 (D-057, D-059, D-060)** : RG-GTA-100 à 103, 105 et 106 alignées sur la maquette validée ; **RG-GTA-44 à 49 écrites** (liste et fiche collaborateur, partie E en fin de fichier). Les numéros 44 à 49, annoncés « réservés » dans `gta.md`, sont donc pris par ce fichier.
-> **Numérotation** : les règles continuent après RG-GTA-87 : **RG-GTA-88 à RG-GTA-109**, plus **RG-GTA-44 à 49** (partie E). Attention : `process-par-module.md` (§1d) annonçait que le tableau de bord manager prendrait les numéros « à partir de RG-GTA-88 ». Ce lot les a pris en premier ; **le tableau de bord prendra donc les numéros à partir de RG-GTA-110** (à corriger dans `process-par-module.md` par l'orchestrateur).
+> **Numérotation** : les règles continuent après RG-GTA-87 : **RG-GTA-88 à RG-GTA-109**, plus **RG-GTA-44 à 49** (partie E). Attention : `process-par-module.md` (§1d) annonçait que le tableau de bord manager prendrait les numéros « à partir de RG-GTA-88 ». Ce lot les a pris en premier ; **le tableau de bord prendra donc les numéros à partir de RG-GTA-114** (RG-GTA-110 à 113 : compléments de la partie A, ajoutés le 18/11/2026 ; à corriger dans `process-par-module.md` par l'orchestrateur).
 > **Date de référence des exemples** : import réalisé le lundi 30/11/2026 ; consultations et exports du mardi 15/12/2026. « Fichier conforme » = `docs/donnees/collaborateurs.csv` ; « copie » = ce fichier modifié pour le test.
 
 ## Ce qu'il faut retenir (pour toute l'équipe)
@@ -26,6 +26,10 @@
 | RG-GTA-92 | Devenir du rapport d'import | Proposée |
 | RG-GTA-93 | Correction et réimport | Proposée |
 | RG-GTA-94 | Cohérence avec rejets et incohérences | Proposée |
+| RG-GTA-110 | « Confirmer sans modifier » : avertissements concernés, propre fiche, compteur « vérifiés » | Proposée |
+| RG-GTA-111 | Rapport de plus de 6 mois : correction et confirmation refusées | Proposée |
+| RG-GTA-112 | Refus « fiche modifiée depuis l'ouverture » | Proposée |
+| RG-GTA-113 | Motif de la correction (obligatoire pour le manager, facultatif sinon) | Proposée |
 | **(b) Vues multiples** | | |
 | RG-GTA-95 | Vues disponibles selon le profil | Proposée |
 | RG-GTA-96 | Ce que montre chaque vue | Proposée |
@@ -154,7 +158,7 @@
 **Source** : RG-GTA-03, 30, 33 ; D-026 ; D-027 (Q-UX-09) ; D-053 (a).
 **Règle** :
 1. Le **rapport d'un import est une photographie** : il n'est **jamais réécrit**. Ses compteurs d'origine (« 61 avertissements sur 48 lignes ») restent tels quels : c'est la trace de ce que le fichier a produit.
-2. Chaque avertissement corrigeable porte un **état** : « À corriger », « Corrigé le JJ/MM/AAAA par 10xx », ou « Information » (RG-GTA-88). Le rapport affiche en plus, **calculés à la consultation**, « dont N corrigés, M à corriger ». Le filtre « Niveau » reçoit un sous-filtre « État ».
+2. Chaque avertissement corrigeable porte un **état** : « À corriger », « Corrigé le JJ/MM/AAAA par 10xx », ou « Information » (RG-GTA-88). Le rapport affiche en plus, **calculés à la consultation**, « dont N corrigés, V vérifiés, M à corriger » (« vérifiés » : RG-GTA-110). Le filtre « Niveau » reçoit un sous-filtre « État ».
 3. Les nouveaux avertissements issus d'une correction (RG-GTA-90, point 6) sont listés avec la mention « Issu d'une correction » et comptés dans « M à corriger ».
 4. Les valeurs fautives du rapport restent affichées **telles qu'elles étaient à l'import** (avec masquage du salaire et de la date de naissance dans l'historique, RG-GTA-03 point 6).
 **Rôles concernés** : RH_ADMIN.
@@ -207,6 +211,101 @@
 - **Étant donné** une copie du fichier conforme où 1077 a `date_naissance` `2005-03-25` **et** `taux_temps_travail` `80`, **quand** 1091 l'importe, **alors** 1077 est **en incohérence** (taux) **et** l'avertissement d'âge n'a **pas** d'action « Corriger » ; **quand** 1091 accepte la conversion 80 → 0,8, **alors** 1077 est créé **et** l'avertissement d'âge devient « À corriger » avec l'action « Corriger ».
 - **Étant donné** le fichier conforme importé, **quand** 1091 ouvre la ligne rejetée 39 (1038, e-mail en double), **alors** aucune action « Corriger » n'est proposée.
 **Simplification assumée** : aucune.
+
+---
+
+## Compléments de la partie A (RG-GTA-110 à 113, ajoutés le 18/11/2026)
+
+> **Origine** : questions QC-01, QC-02 et QC-11 de `docs/maquettes/corrections-vues-export.md`, et proposition de rgpd-securite (refus « fiche modifiée depuis »). Ces règles complètent RG-GTA-88 à 94 sans les remplacer. Les numéros 110 à 113 étaient réservés au tableau de bord manager, qui prendra donc les numéros **à partir de RG-GTA-114**.
+> **Jeux de test** : « copie 1077 » = fichier conforme où la `date_naissance` de 1077 vaut `2005-03-25` (comme RG-GTA-88) ; « copie 1054 » = fichier conforme où la `date_fin_contrat` de 1054 est vidée (comme RG-GTA-90) ; « copie 1004 » = fichier conforme où l'`id_manager` de 1004 vaut `1004`. Tous importés le 30/11/2026 par 1091.
+
+### RG-GTA-110 — « Confirmer sans modifier » : où, pour qui, et comment c'est compté
+**Statut** : Proposée (questions QC-01 et QRA-03, option A validée par D-059 ; les trois points de détail restent à confirmer)
+**Source** : CDC §4.2 ; D-059 (QRA-03) ; D-031 et D-036 point 1 (séparation des tâches) ; D-027 (avertissements répétés au réimport) ; RG-GTA-20, 21, 88, 91.
+**Règle** :
+1. Le RH_ADMIN peut dire « j'ai vérifié, la valeur est juste » **sans modifier la fiche**. L'action « Confirmer sans modifier » n'existe que pour **3 avertissements** : âge à l'embauche inférieur à 16 ans (RG-GTA-20), CDD ou Stage sans date de fin (RG-GTA-21 point 1), CDI, Alternance ou Freelance avec date de fin (RG-GTA-21 point 2). *Pourquoi* : une date peut être exacte malgré l'avertissement (un apprenti de 15 ans, un CDD à terme imprécis).
+2. Elle **n'existe pas** pour « Manager = soi-même » et « Boucle hiérarchique » : ce sont des erreurs de structure, pas des valeurs « justes ». Un appel direct est refusé (« Confirmation non disponible pour cet avertissement. »).
+3. **Jamais sur sa propre fiche** : bouton absent **et** refus du serveur, avec le message de RG-GTA-91 point 2 (« Tu ne peux pas corriger ta propre fiche : demande à un autre RH_ADMIN. »).
+4. Mêmes conditions que la correction : RH_ADMIN actif en **vue RH** uniquement (RG-GTA-98), fiche existante, avertissement encore vrai (RG-GTA-88 point 4), rapport conservé (RG-GTA-111), fiche non modifiée depuis l'ouverture (RG-GTA-112).
+5. Effet : **aucune valeur de la fiche ne change**. L'avertissement passe à l'état **« Vérifié le JJ/MM/AAAA par 10xx »**.
+6. **Compteurs distincts** : le résumé affiche « dont N corrigés, **V vérifiés**, M à corriger » (RG-GTA-92 point 2 complété). Une vérification n'est **jamais** comptée comme une correction ; elle sort l'avertissement du « à corriger ». Le filtre « État » reçoit la valeur « Vérifié ».
+7. **Trace** (même page que RG-GTA-91) : type « Avertissement vérifié », date et heure, auteur, identifiant (jamais le nom), avertissement, commentaire facultatif (255 caractères). Pas de « valeur d'origine → nouvelle valeur » (rien n'a changé).
+8. Au **réimport**, l'avertissement est recalculé et **réapparaît « À corriger »** dans le nouveau rapport (D-027) ; la vérification n'est pas conservée.
+9. Un avertissement « Vérifié » peut ensuite être **corrigé** (il passe alors « Corrigé »). Un avertissement déjà « Vérifié » ou « Corrigé » par un autre RH_ADMIN ne peut plus l'être : « Cet avertissement a déjà été traité par … le … » (premier enregistré gagnant, RG-GTA-91 point 5).
+**Rôles concernés** : RH_ADMIN actif, vue RH. MANAGER et COLLABORATEUR : aucun accès.
+**Cas limites** :
+- Un seul RH_ADMIN actif concerné par l'avertissement → impossible, même message que RG-GTA-91 (cas limite 1).
+- Commentaire laissé vide → accepté.
+**Critères d'acceptation** :
+- **Étant donné** la copie 1077 (62 avertissements), **quand** 1091 clique sur « Confirmer sans modifier » le 30/11/2026 à 11 h 05 avec le commentaire « Apprentissage confirmé par le contrat », **alors** la ligne 78 affiche « Vérifié le 30/11/2026 par 1091 », la `date_naissance` de 1077 reste `2005-03-25`, **et** le résumé affiche « 0 corrigé, 1 vérifié, 0 à corriger, 61 information ».
+- **Étant donné** la copie 1004 (avertissement « Manager = soi-même »), **quand** 1091 appelle directement le service de confirmation, **alors** la réponse est « Confirmation non disponible pour cet avertissement. » **et** l'état reste « À corriger ».
+- **Étant donné** une copie où la `date_fin_contrat` de 1091 (CDI) vaut `2030-12-31`, **quand** 1091 tente de confirmer l'avertissement de sa propre fiche, **alors** le bouton est absent **et** l'appel direct est refusé ; **quand** 1093 le confirme, **alors** l'état devient « Vérifié le … par 1093 ».
+- **Étant donné** 1077 « Vérifié » le 30/11/2026, **quand** 1091 réimporte la même copie le 01/12/2026, **alors** le nouveau rapport montre l'avertissement d'âge « À corriger » (0 vérifié).
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il appelle directement le service de confirmation, **alors** l'accès est refusé et rien n'est modifié.
+**Simplification assumée** : confirmation limitée à 3 avertissements (S-RX-07).
+
+### RG-GTA-111 — Rapport trop ancien : correction et confirmation refusées
+**Statut** : Proposée (question QC-11)
+**Source** : D-033 (rapport détaillé conservé 6 mois en production, aucune purge pendant le projet) ; D-054 (QD-04) ; RGPD art. 5 §1 e (limitation de la conservation), règle simplifiée ; RG-GTA-33, 88, 93.
+**Règle** :
+1. Un rapport d'import est **corrigeable pendant 6 mois** : du jour de l'import jusqu'au **même quantième 6 mois plus tard inclus** (import du 30/11/2026 : dernier jour corrigeable le 30/05/2027 ; si le mois d'arrivée est plus court, c'est son dernier jour : import du 31/08/2026 → 28/02/2027).
+2. Au-delà, la **correction** (RG-GTA-88) et la **confirmation** (RG-GTA-110) sont **refusées**, côté écran (pas de bouton ; « Ce rapport est trop ancien pour être corrigé ici. Corrige ton fichier source, puis réimporte-le. ») **et** côté serveur (appel direct refusé avec le même texte).
+3. L'avertissement garde son état « À corriger » (il reste vrai) et reste compté comme tel, mais **sans bouton**. Le **réimport** (nouveau rapport, nouveaux avertissements) est la voie de correction.
+4. La limite de 6 mois **ne supprime rien** pendant le projet (D-033) : le rapport reste consultable ; seules les actions sont fermées.
+5. Le contrôle se fait **avant** les autres contrôles de correction (RG-GTA-112, RG-GTA-90).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Le jour limite lui-même (30/11/2026 pour un import du 30/05/2026) → encore corrigeable ; le lendemain → refusé.
+- Un avertissement corrigé **avant** la limite reste « Corrigé » après la limite (le rapport n'est pas réécrit).
+- Le gel de l'application (10/01/2027) arrive avant toute limite réelle : cette règle se démontre avec un **rapport de test daté** (jeu de test préparé par le testeur).
+**Critères d'acceptation** :
+- **Étant donné** un rapport de test dont la date d'import est le 15/05/2026 et qui contient l'avertissement d'âge de 1077 (copie 1077), **quand** 1091 l'ouvre le 30/11/2026, **alors** la ligne affiche « À corriger » **sans** bouton « Corriger » ni « Confirmer sans modifier » **et** le texte « Ce rapport est trop ancien pour être corrigé ici… ».
+- **Étant donné** le même rapport, **quand** 1091 appelle directement le service de correction, **alors** il est refusé avec ce texte **et** la `date_naissance` de 1077 est inchangée.
+- **Étant donné** un rapport de test daté du 30/05/2026, **quand** 1091 le consulte le 30/11/2026, **alors** « Corriger » est proposé ; **quand** elle le consulte le 01/12/2026, **alors** il ne l'est plus.
+- **Étant donné** le rapport du 15/05/2026, **quand** 1091 réimporte la copie 1077 le 30/11/2026, **alors** le nouveau rapport propose « Corriger » pour 1077.
+**Simplification assumée** : fenêtre fixe de 6 mois, non paramétrable (S-RX-08).
+
+### RG-GTA-112 — Refus « fiche modifiée depuis l'ouverture »
+**Statut** : Proposée (proposition de rgpd-securite ; périmètre de la comparaison : question QRC-02)
+**Source** : D-016 ; RG-GTA-28, 90, 91 point 5 ; CDC §5.1 ; RGPD art. 5 §1 d (exactitude) et art. 32.
+**Règle** :
+1. À l'**ouverture** du formulaire (correction ou confirmation), le serveur retient l'**état de la fiche** : toutes les colonnes importées (nom, e-mail, dates, contrat, service, poste, classification, salaire, taux, manager, profil, formation, compétences), **hors soldes CP et RTT**.
+2. À l'**enregistrement**, avant tout autre contrôle de la fiche, le serveur relit la base. Si **une valeur a changé** depuis l'ouverture (réimport qui modifie la fiche, autre correction sur une autre colonne), la demande est **refusée** : « Cette fiche a été modifiée depuis que tu as ouvert cette page. Ta correction n'a pas été enregistrée. Actualise la page pour voir les valeurs à jour. »
+3. Rien n'est enregistré. Après « Actualiser », le formulaire recharge les valeurs actuelles ; les valeurs saisies **ne sont pas reprises** (elles reposaient sur d'anciennes valeurs). Les contrôles de RG-GTA-90 ne s'exécutent qu'ensuite.
+4. **Ne déclenchent pas** ce refus : un changement de **solde** (absence validée ou annulée), le simple passage du temps (statut actif/inactif recalculé), un réimport où la fiche est « sans changement ».
+5. **Priorité** : si le même avertissement vient d'être traité par un autre RH_ADMIN, c'est « Cet avertissement a déjà été corrigé par … » (RG-GTA-91 point 5) qui s'affiche, pas le message « fiche modifiée ».
+6. Le refus est **tracé** comme tentative refusée (qui, quand, identifiant, motif du refus, jamais les valeurs).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Deux onglets ouverts par la même personne sur la même fiche : le second enregistrement est refusé si le premier a changé la fiche.
+- Formulaire ouvert plusieurs heures, aucun changement entre-temps → l'enregistrement aboutit.
+**Critères d'acceptation** :
+- **Étant donné** la copie 1077 et 1091 qui ouvre la correction à 10 h 00, **quand** 1093 réimporte à 10 h 10 une copie où la `date_embauche` de 1077 vaut `2017-03-01` (au lieu de `2016-03-01`), puis que 1091 saisit `1997-03-25` et enregistre à 10 h 15, **alors** la correction est refusée avec « Cette fiche a été modifiée depuis… », la fiche garde `2017-03-01` et l'ancienne naissance, **et** aucune ligne « Avertissement corrigé » n'est créée.
+- **Étant donné** la copie 1054 et 1091 qui ouvre la correction, **quand** 1093 réimporte la **même** copie (fiche « sans changement ») puis que 1091 saisit `2027-03-31`, **alors** la correction est enregistrée.
+- **Étant donné** la copie 1077 et 1091 qui ouvre la correction, **quand** un CP de 1077 est validé par 1094 (solde 14,9 j → 12,9 j) puis que 1091 enregistre `1997-03-25`, **alors** la correction est enregistrée.
+- **Étant donné** la copie 1077 ouverte par 1091 et 1093, **quand** 1093 enregistre puis 1091 enregistre, **alors** 1091 reçoit « Cet avertissement a déjà été corrigé par 1093… » (et non « fiche modifiée »).
+**Simplification assumée** : comparaison de la fiche entière (hors soldes), sans fusion des deux modifications (S-RX-09).
+
+### RG-GTA-113 — Motif de la correction
+**Statut** : Proposée (question QC-02)
+**Source** : D-054 (QD-03, motif pour les modifications sensibles) ; RG-GTA-89, 91 point 3 ; D-031.
+**Règle** :
+1. **Correction du manager** (avertissements « Manager = soi-même » et « Boucle hiérarchique », colonne `id_manager`) : un **motif est obligatoire**, choisi dans une liste fermée de 3 valeurs : « Erreur de saisie dans le fichier », « Régularisation demandée par la direction », « Autre ». *Pourquoi* : changer de manager change les droits de visibilité et le valideur des demandes en attente (RG-GTA-81).
+2. **Autres colonnes** (`date_naissance`, `date_embauche`, `date_fin_contrat`) : le motif est **facultatif** (même liste). Le commentaire libre de 255 caractères (RG-GTA-91) reste facultatif partout et ne remplace pas le motif.
+3. Motif manquant ou hors liste sur une correction du manager (y compris par appel direct) → refus « Choisis un motif de correction. », rien n'est enregistré.
+4. Le motif est **enregistré dans la trace** (RG-GTA-91 point 3) à côté de la valeur d'origine et de la nouvelle valeur ; « Motif : — » s'il est vide.
+5. La **confirmation sans modifier** (RG-GTA-110) n'a pas de motif (le commentaire suffit).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- « Autre » est accepté sans précision (QRC-01).
+- Motif saisi pour une date puis correction refusée au recontrôle → rien n'est tracé (tout ou rien, RG-GTA-90 point 8).
+**Critères d'acceptation** :
+- **Étant donné** la copie 1004, **quand** 1091 choisit le manager 1002 **sans** motif et enregistre, **alors** la correction est refusée (« Choisis un motif de correction. ») et l'`id_manager` de 1004 reste `1004`.
+- **Étant donné** la même situation, **quand** 1091 choisit 1002 avec le motif « Erreur de saisie dans le fichier », **alors** la correction est enregistrée **et** la trace contient « 1004 : 1004 → 1002 — Motif : Erreur de saisie dans le fichier ».
+- **Étant donné** la copie 1054, **quand** 1091 saisit `2027-03-31` **sans** motif, **alors** la correction est enregistrée **et** la trace affiche « Motif : — ».
+- **Étant donné** la copie 1054, **quand** 1091 saisit `2027-03-31` avec le motif « Autre », **alors** la trace affiche « Motif : Autre ».
+- **Étant donné** la copie 1004, **quand** un appel direct envoie le motif « Divers » (hors liste), **alors** la correction est refusée et la fiche est inchangée.
+**Simplification assumée** : liste de 3 motifs fixes, non paramétrable (S-RX-10).
 
 ---
 
@@ -720,6 +819,10 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 | S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
 | S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
 | S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
+| S-RX-07 | « Confirmer sans modifier » limité aux 3 avertissements de dates ; une vérification n'est pas conservée au réimport. | Les erreurs de structure (manager) ne sont pas des valeurs « justes ». |
+| S-RX-08 | Rapport corrigeable **6 mois** (même quantième), fenêtre fixe ; au-delà, on réimporte. | Conservation limitée (D-033, RGPD). |
+| S-RX-09 | Refus « fiche modifiée depuis » sur la fiche entière hors soldes, sans fusion des deux modifications. | Simplicité, exactitude des données. |
+| S-RX-10 | Motif de correction : 3 valeurs fixes, obligatoire pour le seul manager. | Le manager commande droits et valideurs. |
 | S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
 
 ## Questions à trancher par l'équipe
@@ -738,6 +841,16 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 | **QRA-01** | Quels avertissements sont corrigeables ? | **A.** Les 5 avertissements de donnée (âge, CDD/Stage sans fin, CDI avec fin, manager soi-même, boucle). **B.** A + le **solde négatif**. **C.** Tous. | **A** : le solde négatif est voulu **visible et transparent** (D-017) et les soldes sont protégés (D-015) ; permettre de le retoucher ouvrirait une correction de solde hors du circuit des absences. Les autres avertissements sont normaux ou relèvent d'une autre personne. |
 | **QRA-02** | Au réimport, que devient une correction manuelle ? | **A.** Le **fichier l'emporte** : la correction est remplacée et signalée dans le rapport. **B.** La correction est **protégée** tant que la valeur du fichier n'a pas changé. **C.** Le réimport est bloqué tant qu'une correction existe. | **A** : respecte D-015 (mise à jour par le fichier) et D-027 Q-UX-09 (avertissements répétés à l'identique). B demande de mémoriser « valeur du fichier d'origine » (donnée de plus à protéger). À documenter dans le README : « corriger aussi le fichier source ». |
 | **QRA-03** | Faut-il un bouton **« Confirmer sans modifier »** (valeur vérifiée, ex. un apprenti de 15 ans, RG-GTA-20) ? | **A.** Oui : l'avertissement passe « Vérifié par 10xx le … », tracé, remis « À corriger » au réimport. **B.** Non : on ne peut que corriger ou laisser. | **A** : évite de modifier une donnée juste pour faire disparaître un avertissement (c'est le piège le plus probable). Non traité dans les règles ci-dessus tant que l'équipe n'a pas répondu. |
+
+**(a bis) Compléments de la partie A (RG-GTA-110 à 113)**
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QC-01** (ux-ui) | « Confirmer sans modifier » : (a) quels avertissements ; (b) propre fiche ; (c) compteur. | (a) A. les 3 de dates ; B. les 5. (b) A. exclue ; B. permise. (c) A. « vérifiés » séparé ; B. compté « corrigé ». | **A, A, A** (retenu dans RG-GTA-110). |
+| **QC-02** (ux-ui) | Motif de correction. | A. obligatoire pour le manager seulement ; B. aucun ; C. pour toutes. | **A** pour l'obligation, **motif facultatif** pour les dates (RG-GTA-113). |
+| **QC-11** (ux-ui) | Rapport de plus de 6 mois. | Règle à écrire. | Écrite : RG-GTA-111. |
+| **QRC-01** | Faut-il exiger le commentaire quand le motif est « Autre » ? | **A.** Non. **B.** Oui. | **A** (simplicité) ; la règle l'accepte tel quel. |
+| **QRC-02** | « Fiche modifiée depuis » : que compare-t-on ? | **A.** La fiche entière hors soldes. **B.** Seulement les colonnes en cause. | **A** : le recontrôle dépend aussi du type de contrat et de la date d'embauche (RG-GTA-90). |
 
 **(b) Vues multiples**
 
@@ -780,4 +893,4 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 - Sur mobile (D-035) : sélecteur de vue accessible dans la barre du bas (QJ-04) ; recherche en une saisie ; avertissement avant de quitter un formulaire non enregistré lors d'un changement de vue.
 - Page à onglets (D-052 point 4) : type d'entrée « Avertissement corrigé » et sous-filtre « État ».
 
-**À l'orchestrateur** : `docs/regles/process-par-module.md` §1d doit être mis à jour (numéros du tableau de bord à partir de RG-GTA-110). Les décisions à consigner après réponse de l'équipe : QRA-01 à 03, QRV-01 à 04, QRS-01 à 03, QRE-01 à 04. Les règles RG-GTA-88 à 109 resteront « Proposée » jusqu'à la validation humaine (étape 4).
+**À l'orchestrateur** : `docs/regles/process-par-module.md` §1d doit être mis à jour (numéros du tableau de bord à partir de RG-GTA-114). Les décisions à consigner après réponse de l'équipe : QRA-01 à 03, QRV-01 à 04, QRS-01 à 03, QRE-01 à 04. Les règles RG-GTA-88 à 109 resteront « Proposée » jusqu'à la validation humaine (étape 4).
