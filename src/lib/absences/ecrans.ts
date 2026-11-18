@@ -1,0 +1,284 @@
+/**
+ * Textes et mises en forme des écrans d'absences (maquette docs/maquettes/absences.md §3 à §13, §17). Tutoiement (D-042).
+ * Sans dépendance : utilisable côté serveur et côté navigateur. Rien ici ne décide d'un droit.
+ */
+import { jourSemaineIso, type DateIso } from "./calendrier";
+import { LIBELLES_TYPES, dateFr, nombreJours, soldeTexte } from "./messages";
+import type { StatutDemande, TypeAbsence } from "./regles";
+
+const JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+const JOURS_LONGS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+/** « lun. 21/12 » */
+export const jourCourt = (d: DateIso) => `${JOURS[jourSemaineIso(d) - 1]} ${d.slice(8, 10)}/${d.slice(5, 7)}`;
+/** « lun. 21/12/2026 » */
+export const jourComplet = (d: DateIso) => `${JOURS[jourSemaineIso(d) - 1]} ${dateFr(d)}`;
+/** « lundi 21 décembre 2026 » */
+export const jourEnToutesLettres = (d: DateIso) => `${JOURS_LONGS[jourSemaineIso(d) - 1]} ${Number(d.slice(8, 10))} ${MOIS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+export const nomMois = (annee: number, mois: number) => `${MOIS[mois - 1][0].toUpperCase()}${MOIS[mois - 1].slice(1)} ${annee}`;
+export const nomJourComplet = (d: DateIso) => {
+  const j = JOURS_LONGS[jourSemaineIso(d) - 1];
+  return `${j[0].toUpperCase()}${j.slice(1)} ${Number(d.slice(8, 10))} ${MOIS[Number(d.slice(5, 7)) - 1]}`;
+};
+export const ENTETES_JOURS = ["L", "M", "M", "J", "V", "S", "D"];
+
+/** « du lun. 21/12/2026 (journée entière) au mer. 23/12/2026 (journée entière) » ou « le mar. 22/12/2026 (matin seulement) ». */
+export function periodeTexte(p: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }, detaillee = false): string {
+  if (p.debut === p.fin) {
+    const moment = p.debutApresMidi ? " (après-midi seulement)" : p.finAMidi ? " (matin seulement)" : detaillee ? " (journée entière)" : "";
+    return `le ${jourComplet(p.debut)}${moment}`;
+  }
+  const d = `${jourComplet(p.debut)}${p.debutApresMidi ? " (à partir de l'après-midi)" : detaillee ? " (journée entière)" : ""}`;
+  const f = `${jourComplet(p.fin)}${p.finAMidi ? " (jusqu'à midi)" : detaillee ? " (journée entière)" : ""}`;
+  return `du ${d} au ${f}`;
+}
+
+/** Forme courte pour un tableau : « 21/12 → 23/12/2026 », « ven. 18/12/2026 ». */
+export function periodeCourte(p: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }): string {
+  const m = p.debutApresMidi && p.debut === p.fin ? " (après-midi)" : p.finAMidi && p.debut === p.fin ? " (matin)" : "";
+  if (p.debut === p.fin) return `${jourComplet(p.debut)}${m}`;
+  const memeAnnee = p.debut.slice(0, 4) === p.fin.slice(0, 4);
+  return `${memeAnnee ? p.debut.slice(8, 10) + "/" + p.debut.slice(5, 7) : dateFr(p.debut)} → ${dateFr(p.fin)}${p.debutApresMidi ? " (début l'après-midi)" : ""}${p.finAMidi ? " (fin à midi)" : ""}`;
+}
+
+export const dureeCourte = (n: number) => `${nombreJours(n).replace(/,0$/, "")} j`;
+export { LIBELLES_TYPES, soldeTexte, nombreJours, dateFr };
+export const libelleType = (t: TypeAbsence) => LIBELLES_TYPES[t];
+
+export const NOM_STATUT: Record<StatutDemande, string> = {
+  brouillon: "Brouillon", en_attente: "En attente", validee: "Validée", refusee: "Refusée", annulee: "Annulée",
+};
+
+/** Date et heure de Paris : « 15/12/2026 à 10:41 ». */
+export function dateHeure(iso: string): string {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(new Date(iso)).map((x) => [x.type, x.value]),
+  );
+  return `${p.day}/${p.month}/${p.year} à ${p.hour}:${p.minute}`;
+}
+export const dateSeule = (iso: string) => dateHeure(iso).slice(0, 10);
+
+export const ECRAN = {
+  titreMesAbsences: "Mes absences",
+  titreOngletMesAbsences: "Mes absences",
+  titreOngletPose: "Poser un congé",
+  titreOngletDemande: "Demande d'absence",
+  titreOngletAValider: "Demandes à valider",
+  titreOngletDecisions: "Mes décisions",
+  titreOngletAgenda: "Agenda",
+  titreOngletDelegation: "Délégation",
+  poser: "Poser un congé",
+  absences: "Absences et congés",
+  etiquetteOnglets: "Absences et congés",
+  mesAbsences: "Mes absences",
+  aValider: (n: number, rh: boolean) => `${rh ? "À traiter" : "À valider"} (${n})`,
+  mesDecisions: "Mes décisions",
+  soldesNote: "Soldes en jours ouvrés. Ils bougent seulement quand une demande est validée ou annulée.",
+  nonApplicable: (contrat: string) => `Non applicable (${contrat === "Stage" ? "stagiaire" : "freelance"})`,
+  soldeNegatif: "solde négatif",
+  aVenir: "À venir et en cours",
+  brouillons: "Brouillons (visibles par toi seul)",
+  aucunBrouillon: "Aucun brouillon.",
+  historique: "Historique (12 derniers mois)",
+  aucunHistorique: "Aucune absence sur les 12 derniers mois.",
+  videTitre: "Rien de prévu pour l'instant",
+  videTexte: "Quand tu poseras un congé, tu suivras ici son avancement.",
+  voirDetail: "Voir le détail",
+  annulerDemande: "Annuler ma demande",
+  reprendre: "Reprendre",
+  supprimerBrouillon: "Supprimer le brouillon",
+  chezPrefixe: "chez",
+  chezRh: "chez le service RH",
+  parToiLe: (qui: string, le: string) => `par ${qui} le ${le}`,
+  motifPrefixe: "Motif :",
+  apresValidation: (type: string, v: number) => `Après validation : ${type} ${soldeTexte(v)}`,
+  commencee: "Ton absence a déjà commencé. Pour l'annuler, contacte ton service RH.",
+  prisEnCompte: "Prise en compte par le service RH",
+  indisponibiliteDeclaree: "Indisponibilité déclarée",
+  annuleeParToi: "par toi",
+  annuleeParRh: "par le service RH",
+  annuleeAuto: "automatiquement",
+  voirQuiAbsent: "Voir qui est absent ces jours-là",
+  erreurChargement: "Tes absences n'ont pas pu être chargées. Vérifie ta connexion, puis réessaie. Rien n'a été modifié.",
+  // Fenêtres de confirmation (§5.4)
+  annulerAttenteTitre: (p: string) => `Annuler ta demande ${p} ?`,
+  annulerAttenteTexte: (valideur: string) => `${valideur} ne la verra plus. Ton solde ne change pas.`,
+  annulerValideeTitre: (p: string) => `Annuler ton congé ${p} ?`,
+  annulerValideeTexte: (type: string, de: string, a: string) =>
+    type ? `Ton solde ${type} repassera de ${de} à ${a}. Ton valideur verra que tu l'as annulé. Cette action est définitive : pour repartir, il faudra poser une nouvelle demande.`
+      : "Ton valideur verra que tu l'as annulé. Cette action est définitive : pour repartir, il faudra poser une nouvelle demande.",
+  garderDemande: "Garder ma demande",
+  garderConge: "Garder mon congé",
+  confirmerAnnulerDemande: "Annuler la demande",
+  confirmerAnnulerConge: "Annuler le congé",
+  supprimerTitre: "Supprimer ce brouillon ?",
+  supprimerTexte: "Il n'a jamais été envoyé ; il disparaîtra sans laisser de trace.",
+  garder: "Garder",
+  supprimer: "Supprimer",
+  // Détail
+  detailSuivi: "Suivi",
+  detailDuree: (n: number) => `${nombreJours(n).replace(",0", "")} ${n >= 2 ? "jours ouvrés décomptés" : "jour ouvré décompté"}`,
+  detailSolde: (type: string, avant: number, apres: number) => `Solde ${type} : ${soldeTexte(avant)} → ${soldeTexte(apres)}`,
+  detailCommentaire: "Commentaire",
+  aucunCommentaire: "—",
+  refuseeAide: "Tu peux poser une nouvelle demande.",
+  possibleJusquau: (d: string) => `Possible jusqu'au ${dateFr(d)}.`,
+  recredite: (de: string, a: string) => `Ton solde a été recrédité : ${de} → ${a}.`,
+  // Formulaire
+  titrePose: "Poser un congé",
+  fermer: "Fermer sans enregistrer",
+  typeEtiquette: "Type",
+  soldesInfo: "Soldes",
+  freelanceAide: (contrat: string) => `En tant que ${contrat === "Stage" ? "stagiaire" : "freelance"}, tu peux poser uniquement des absences de type « Autre ».`,
+  aucuneDate: "Choisis ton premier jour, puis ton dernier jour. Je fais le calcul.",
+  demiJournee: "Demi-journée",
+  demiAide: "Pour une demi-journée au milieu, fais deux demandes.",
+  jeCommence: (j: string) => `Je commence le ${j}`,
+  jeTermine: (j: string) => `Je termine le ${j}`,
+  matinEntier: "Le matin (journée entière)",
+  apresMidi: "L'après-midi",
+  soirEntier: "Le soir (journée entière)",
+  aMidi: "À midi",
+  journeeEntiere: "Journée entière",
+  matinSeulement: "Matin seulement",
+  apresMidiSeulement: "Après-midi seulement",
+  commentaire: "Commentaire (facultatif)",
+  ajouterCommentaire: "Ajouter un commentaire (facultatif)",
+  aideCommentaire: "Facultatif. N'écris aucune information médicale.",
+  maladieSansCommentaire: "Pas de commentaire pour un arrêt : n'écris aucune information médicale ici.",
+  commentaireEfface: "Le commentaire n'est pas disponible pour un arrêt maladie : je l'ai effacé.",
+  brouillonBouton: "Enregistrer en brouillon",
+  envoyerA: (prenom: string | null) => (prenom ? `Envoyer à ${prenom}` : "Envoyer au service RH"),
+  envoyerQuandMemeA: (prenom: string | null) => (prenom ? `Envoyer quand même à ${prenom}` : "Envoyer quand même au service RH"),
+  declarerArret: "Déclarer mon arrêt",
+  declarerIndispo: "Déclarer mon indisponibilité",
+  envoiEnCours: "Envoi…",
+  jourFerie: "férié",
+  jourNonCompte: "non compté",
+  legende: "Légende : début et fin entourés · jours inclus teintés · week-ends et fériés non comptés.",
+  calculFait: (duree: string) => `J'ai fait le calcul : ${duree}.`,
+  soldeActuel: (type: string) => `Solde ${type} actuel`,
+  soldeApres: "Après validation",
+  dejaDemande: (n: string) => `Déjà demandé (en attente) : ${n}`,
+  ceSoldeNeBougePas: (v: string | null) => `Ton solde ne bouge pas tant que ${v ?? "le service RH"} n'a pas validé.`,
+  sansSolde: "Ce type d'absence ne touche pas tes soldes.",
+  freelanceBulle: "Ton indisponibilité sera enregistrée tout de suite ; ton manager verra « Absent(e) ».",
+  maladieEncart: (duree: string) => `${duree}. Un arrêt maladie ne touche pas tes soldes. Il sera pris en compte par le service RH. Ton manager verra seulement « Absent(e) ».`,
+  aucunJourBulle: "Ces dates ne contiennent aucun jour ouvré (week-end ou jour férié). Choisis d'autres dates.",
+  jourNonCompteExplication: (t: string) => `${t} : je ne le compte pas.`,
+  jeRecupere: "Je récupère tes soldes…",
+  jeCompte: "Je compte…",
+  succesTitre: (valideur: string | null) => (valideur ? `C'est envoyé à ${valideur} !` : "C'est envoyé au service RH !"),
+  succesTexte: (p: string, d: string, v: string | null, solde: string | null) =>
+    `Ta demande ${p} (${d}) est En attente.${solde ? ` Ton solde reste à ${solde} tant que ${v ?? "le service RH"} n'a pas validé.` : ""}`,
+  succesIndispoTitre: "C'est noté !",
+  succesMaladieTitre: "Ton arrêt est déclaré.",
+  voirMesDemandes: "Voir mes demandes",
+  retourAccueil: "Retour à l'accueil",
+  confirmerFermerTitre: "Fermer sans enregistrer ta demande ?",
+  confirmerFermerTexte: "Ce que tu as saisi sera perdu. Tu peux aussi l'enregistrer en brouillon.",
+  continuer: "Continuer ma demande",
+  fermerSansEnregistrer: "Fermer sans enregistrer",
+  // Calendrier
+  moisPrecedent: "Mois précédent",
+  moisSuivant: "Mois suivant",
+  // À valider
+  titreAValider: "Demandes à valider",
+  titreATraiter: "Demandes à traiter",
+  triees: "triées par date de début",
+  valider: "Valider",
+  refuser: "Refuser",
+  prendreEnCompte: "Prendre en compte",
+  validation: "Validation…",
+  arretNeSeRefusePas: "Un arrêt maladie ne se refuse pas. Le justificatif se suit hors de l'application.",
+  aucunSoldeUtilise: "Aucun solde utilisé.",
+  soldeActuelApres: (type: string, a: number, b: number) => `Solde ${type} actuel ${soldeTexte(a)} → après validation ${soldeTexte(b)}`,
+  soldeInsuffisantApres: (type: string, a: number, b: number) => `Solde ${type} actuel ${soldeTexte(a)} → après validation : insuffisant (${soldeTexte(b)})`,
+  alerteInsuffisant: (a: number, d: number) => `Solde insuffisant (${soldeTexte(a)} pour ${nombreJours(d).replace(",0", "")} j) : la validation sera refusée. Tu peux refuser la demande avec le motif « Solde insuffisant ».`,
+  envoyeeLe: (d: string) => `Envoyée le ${d}`,
+  declareeLe: (d: string) => `Déclarée le ${d}`,
+  parDelegation: (nom: string) => `par délégation de ${nom}`,
+  parDelegationJusqu: (nom: string, d: string) => `par délégation de ${nom} (jusqu'au ${dateFr(d)})`,
+  refuserAvecSolde: "Refuser avec le motif « Solde insuffisant »",
+  aucuneDemandeAValider: "Rien à valider",
+  aucuneDemandeTexte: "Tout est à jour. Je te préviens dès qu'une demande arrive.",
+  aucuneDemandeRh: "Aucune demande à traiter.",
+  voirAgenda: "Voir l'agenda de l'équipe",
+  toutTraiteTitre: "Tout est traité !",
+  toutTraiteTexte: "Plus aucune demande ne t'attend.",
+  bandeauRepli: (services: string) => `Aucun RH_ADMIN désigné n'est actif pour ${services} : tout RH_ADMIN actif peut traiter ces demandes.`,
+  remplaces: (nom: string, d: string) => `Tu remplaces ${nom} pour les absences jusqu'au ${dateFr(d)}.`,
+  // Refus
+  refuserTitre: (prenom: string) => `Refuser la demande de ${prenom} ?`,
+  motifRefus: "Motif du refus",
+  obligatoire: "obligatoire",
+  commentaireRefus: "Commentaire (facultatif ; obligatoire si « Autre motif »)",
+  refusLecteur: (prenom: string) => `${prenom} lira ce motif et ce commentaire.`,
+  neRienRefuser: "Ne pas refuser",
+  // Décisions
+  decColonnes: { collaborateur: "Collaborateur", type: "Type", dates: "Dates", duree: "Durée", decision: "Ma décision" },
+  decisionsNote: "Si une absence que tu as validée est ensuite annulée, elle s'affiche ici « Annulée ».",
+  aucuneDecision: "Tu n'as encore pris aucune décision.",
+  // Agenda
+  titreAgenda: "Agenda de l'équipe",
+  titreMonAgenda: "Mon agenda",
+  semaineDu: (d: string) => `Semaine du ${d.slice(8, 10)}/${d.slice(5, 7)}`,
+  aujourdhui: "Aujourd'hui",
+  semainePrecedente: "Semaine précédente",
+  semaineSuivante: "Semaine suivante",
+  personnePasAbsent: "Personne n'est absent.",
+  personneCetteSemaine: "Personne n'est absent cette semaine.",
+  agendaNote: "Seules les absences validées s'affichent. « Absent(e) » vaut pour tous les types d'absence.",
+  monAgendaNote: "Seules tes absences validées s'affichent.",
+  voirFiche: "Voir la fiche",
+  matin: "matin",
+  apresMidiMention: "après-midi",
+  // Fiche
+  blocAbsences: "Absences",
+  soldesFiche: (cp: string, rtt: string) => `Soldes : CP ${cp} · RTT ${rtt}`,
+  absencesValidees: "Absences validées (12 derniers mois et à venir)",
+  noteManager: "Les types d'absence et les demandes non validées ne sont pas affichés ici. Tes décisions sont dans « Mes décisions ».",
+  aucuneAbsenceValidee: "Aucune absence validée sur les 12 derniers mois.",
+  aucuneAbsence: "Aucune absence sur les 12 derniers mois.",
+  annulerAbsence: "Annuler l'absence",
+  journal: "Journal",
+  noteBrouillons: "Les brouillons du collaborateur ne sont visibles que par lui.",
+  // Annulation RH
+  annulerAbsenceTitre: (nom: string) => `Annuler l'absence de ${nom} ?`,
+  motifAnnulation: "Motif de l'annulation (obligatoire, 5 à 255 caractères)",
+  motifAnnulationAide: (prenom: string) => `${prenom} lira ce motif. Son manager verra seulement « Annulée ». N'écris aucune information médicale.`,
+  actionDefinitive: "Cette action est définitive.",
+  nePasAnnuler: "Ne pas annuler",
+  journalTitre: "Journal de la demande",
+  // Délégation
+  titreDelegation: "Délégation (absences)",
+  delegationIntro: (services: string) => `Tu traites les demandes d'absence des services ${services}. Pendant ton absence, une autre personne RH_ADMIN peut les traiter à ta place. Tu gardes toi aussi le droit de les traiter.`,
+  delegataire: "Délégataire",
+  choisisPersonne: "Choisis une personne",
+  aideDelegataire: "Seules les personnes RH_ADMIN actives peuvent recevoir une délégation.",
+  du: "Du",
+  au: "Au",
+  aideDates: "Les deux dates sont obligatoires. La délégation s'arrête toute seule le soir de la date de fin. Elle porte sur les absences uniquement.",
+  creerDelegation: "Créer la délégation",
+  enCours: "En cours",
+  aVenirBadge: "À venir",
+  terminee: "Terminée",
+  revoquee: "Révoquée",
+  traiteTesDemandes: (nom: string, d: string, f: string) => `${nom} traite tes demandes d'absence du ${jourComplet(d)} au ${jourComplet(f)}.`,
+  uneSeuleDelegation: "Une seule délégation à la fois. Pour changer de personne ou de dates, révoque celle-ci puis crée-en une nouvelle.",
+  revoquer: "Révoquer",
+  historiqueDelegations: "Historique : délégations terminées ou révoquées (lecture seule)",
+  revoquerTitre: (nom: string) => `Révoquer la délégation à ${nom} ?`,
+  revoquerTexte: "À partir de maintenant, la personne ne pourra plus traiter tes demandes d'absence. Les décisions déjà prises restent valables.",
+  garderDelegation: "Garder la délégation",
+  // Accueil
+  accueilSolde: (cp: string, rtt: string) => `Ton solde : ${cp} de CP et ${rtt} de RTT.`,
+  accueilSansSolde: "Tes congés se gèrent hors solde : pose une absence « Autre » quand tu n'es pas disponible.",
+  accueilATraiter: (n: number) => `${n} ${n > 1 ? "demandes d'absence t'attendent" : "demande d'absence t'attend"}.`,
+  voirLesDemandes: (n: number) => `Voir les demandes (${n})`,
+  voirMesAbsences: "Voir mes absences",
+  // Erreurs
+  erreurGenerale: "Oups, ça n'a pas marché. Vérifie ta connexion, puis réessaie. Rien n'a été modifié.",
+} as const;

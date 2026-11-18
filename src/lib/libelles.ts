@@ -102,6 +102,10 @@ export const NAVIGATION = {
   moi: "Moi",
   collaborateurs: "Collaborateurs",
   equipe: "Équipe",
+  absences: "Absences et congés",
+  conges: "Congés",
+  agenda: "Agenda",
+  delegation: "Délégation (absences)",
   profilLien: (prenom: string, nom: string, role: string) => `Mon profil et déconnexion : ${prenom} ${nom}, ${role}`,
   seDeconnecter: "Se déconnecter",
   retour: "Retour",
@@ -635,6 +639,9 @@ export const ASTUCES = {
   historiques: { titre: "Rien ne s'efface", texte: "Cet historique ne peut être ni modifié ni supprimé." },
   incoherences: { titre: "Tu décides", texte: "Une valeur inconnue n'est jamais gardée telle quelle : tu la corriges ou tu rejettes la ligne." },
   accueil: { titre: "Bienvenue", texte: "Je te prépare les rappels du jour dès qu'ils seront branchés." },
+  absences: { titre: "Jours ouvrés", texte: "Je compte en jours ouvrés : ni les week-ends, ni les jours fériés. Une demande en attente peut être annulée à tout moment." },
+  refus: { titre: "Un refus, un motif", texte: "Un refus demande toujours un motif : la personne le lira." },
+  delegation: { titre: "Pense à révoquer", texte: "Pense à révoquer ta délégation si tu reviens plus tôt." },
   moi: { titre: "Ton espace", texte: "Ta fiche, tes congés et tes entretiens arriveront ici." },
 };
 

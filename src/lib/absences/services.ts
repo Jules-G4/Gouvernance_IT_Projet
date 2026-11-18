@@ -1060,3 +1060,34 @@ export async function compterAValider(c: ContexteAbs): Promise<number> {
   const r = await demandesAValider(c);
   return r.statut === "ok" ? r.cartes.length : 0;
 }
+
+// ---------------------------------------------------------------------------
+// Accueil (A-01) : soldes, demandes à valider, remplacements
+// ---------------------------------------------------------------------------
+
+export interface ResumeAccueil {
+  statut: "ok";
+  contrat: string;
+  soldes: { cp: number | null; rtt: number | null };
+  /** null : la personne ne valide rien (COLLABORATEUR ou vue collaborateur). */
+  aValider: number | null;
+  remplacements: BanniereDelegation[];
+  designe: boolean;
+}
+
+export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Refus> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const soldes = await c.depot.soldes(c.moi.id);
+  let aValider: number | null = null;
+  let remplacements: BanniereDelegation[] = [];
+  if (peutValider(c)) {
+    const r = await demandesAValider(c);
+    if (r.statut === "ok") {
+      aValider = r.cartes.length;
+      remplacements = r.remplacements;
+    }
+  }
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id) };
+}
