@@ -693,3 +693,21 @@ describe("On pose ses congés en vue Collaborateur seulement (RG-GTA-65 point 6,
     ok(await envoyerDemande(ctx(1002, J, "collaborateur"), saisie(), "envoyer"));
   });
 });
+
+describe("Recette lots A et B : nom du valideur (L-01, L-02)", () => {
+  it("L-01 RG-GTA-72 pt 8 : en repli (désigné inactif), le demandeur ne lit aucun nom, « le service RH »", async () => {
+    const m = fabriquerDepotAbs({ 1014: { profil: "MANAGER" } });
+    const e = ok(await envoyerDemande(contexteAbs(m.depot, 1094, J, "collaborateur"), saisie(), "envoyer"));
+    expect(e.valideurPrenom).toBeNull();
+    const d = ok(await detailDemande(contexteAbs(m.depot, 1094, J, "collaborateur"), e.id));
+    expect(d.ligne.chez).toBeNull();
+  });
+  it("L-02 RG-GTA-85 : un RH qui lit la demande d'un autre ne voit pas « chez … » ; le demandeur le voit", async () => {
+    const m = monde();
+    const e = ok(await envoyerDemande(m.ctx(1004), saisie(), "envoyer"));
+    expect(ok(await detailDemande(m.ctx(1004), e.id)).ligne.chez).toContain("(manager)");
+    const rh = ok(await detailDemande(m.ctx(1091), e.id));
+    expect(rh.lecteur).toBe("rh");
+    expect(rh.ligne.chez).toBeNull();
+  });
+});

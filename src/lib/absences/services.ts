@@ -174,7 +174,8 @@ const ROLE_RH = "RH référent·e";
  * Maladie : jamais de nom (« le service RH », D-080). Jamais utilisé dans une vue partagée (RG-GTA-85).
  */
 function libelleValideur(v: Valideur, identites: Map<number, Identite>, type?: TypeAbsence): { prenom: string | null; nomComplet: string | null } {
-  if (type === "Maladie" || v.via === "aucun") return { prenom: null, nomComplet: null };
+  // RG-GTA-72 pt 8 (L-01) : un nom n'est donné que pour le manager ou le RH désigné ; en repli ou sans valideur : « le service RH »
+  if (type === "Maladie" || (v.via !== "manager" && v.via !== "designe")) return { prenom: null, nomComplet: null };
   const i = identites.get(v.ids[0]);
   if (!i) return { prenom: null, nomComplet: null };
   return { prenom: nom(i), nomComplet: `${nom(i)} (${v.via === "manager" ? ROLE_MANAGER : ROLE_RH})` };
@@ -522,7 +523,9 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
   const demandeur = personnes.get(d.idCollaborateur);
   if (!demandeur) return refuse;
   const soldes = await c.depot.soldes(d.idCollaborateur);
-  const [ligne] = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: d.idCollaborateur } }, [d], personnes, soldes);
+  const [ligneBrute] = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: d.idCollaborateur } }, [d], personnes, soldes);
+  // L-02 (RG-GTA-72 pt 8-9, RG-GTA-85) : le nom du valideur n'est lu que par le demandeur
+  const ligne = soi ? ligneBrute : { ...ligneBrute, chez: null };
   const [ident] = await c.depot.identites([d.idCollaborateur]);
   const journal = rh && !soi ? await c.depot.journalDe(d.id) : [];
   const idsJ = new Set<number>();
@@ -983,7 +986,7 @@ export async function absencesDeLaFiche(c: ContexteAbs, idCible: number, soldes:
     const lignes = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: idCible } }, visibles, personnes, soldes);
     return {
       genre: "complet", moi: idCible === c.moi.id,
-      lignes: lignes.map((l, i) => ({ ...l, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
+      lignes: lignes.map((l, i) => ({ ...l, chez: idCible === c.moi.id ? l.chez : null, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
     };
   }
   // Manager : absences validées de la ligne, sous le seul libellé « Absent(e) » (QR-20). Le type n'est même pas lu dans la réponse.
