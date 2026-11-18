@@ -34,6 +34,60 @@ Le lot « Import CSV » couvre **13 écrans ou éléments**. Tous existent en **
 
 ---
 
+## Mise à jour D-052 (18/11/2026) : écran Import actuel
+
+> Rectifications demandées par l'équipe sur le premier rendu (D-052). Elles **changent la présentation seulement** : aucun droit, aucune règle de l'import ne change. Les sections 3.1 et 3.6 ci-dessous sont déjà corrigées ; les autres écrans gardent leur contenu, mais **les menus des schémas anciens doivent se lire avec la navigation ci-dessous**.
+
+| N° D-052 | Changement | Où dans cette maquette |
+|---|---|---|
+| (2) | **Plus de bloc « Dernier import / Dernier rapport »** sur l'écran Import (doublon avec l'historique). La bannière d'accueil « Dernier import avec rejets » (§9) est **conservée**. | §3.1, §3.6 |
+| (3) | **Format attendu** = **tableau lisible** toujours visible, sous le titre **« Tu te demandes comment avoir des données fiables ? »**. | §3.1 |
+| (4) | **Une seule page « Suivi des imports » à onglets** remplace trois entrées de menu : **Imports** (ex-« Historique des imports »), **Rejets** (ex-« Historique des rejets »), **Incohérences à traiter** (avec compteur). | ci-dessous |
+| (5) | **Onglet « Moi » fusionné** avec le bloc **nom + rôle** de l'en-tête : un seul élément cliquable « Isabelle LEFEVRE · RH_ADMIN » qui ouvre la fiche de la personne et « Se déconnecter ». | ci-dessous |
+| (9) | **Slogan** : « Trouve-toi un Jules. L'assistant RH sur qui compter. » (connexion, §10 ; remplace « Jules s'occupe de l'admin. Toi, des humains. »). | `plan-refonte-jules.md` R-01 ; maquette visuelle `visuel-import/Main.dc.html` |
+
+### Page « Suivi des imports » (RH_ADMIN uniquement, ordinateur)
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ jules.                                         [ Isabelle LEFEVRE · RH_ADMIN ▾ ]             │
+├───────────────────────┬──────────────────────────────────────────────────────────────────────┤
+│ Accueil               │ Administration › Suivi des imports                                   │
+│ Collaborateurs        │                                                                      │
+│ Absences              │ Suivi des imports                                                    │
+│ ▾ Administration      │ [ Imports ]  [ Rejets ]  [ Incohérences à traiter (6) ]   ← onglets  │
+│   • Import des        │ ──────────────────────────────────────────────────────────────────   │
+│     collaborateurs    │ (contenu de l'onglet actif : tableau de §8, de §7 ou de §6.2)        │
+│   • Suivi des         │                                                                      │
+│     imports (6)       │                                                                      │
+└───────────────────────┴──────────────────────────────────────────────────────────────────────┘
+```
+
+- **Onglet par défaut** : « Incohérences à traiter » s'il reste des lignes en attente (c'est l'action attendue, D-040), sinon « Imports ». Le détail d'une ligne (§6.4 à §6.8) s'ouvre **dans** cette page, avec « ▸ Retour à la liste ».
+- Le **compteur** « (6) » figure sur l'onglet **et** sur l'entrée de menu (RH_ADMIN seulement). Libellé accessible : « Suivi des imports, 6 incohérences à traiter ».
+- Les trois onglets sont des **vrais onglets** (rôles et flèches du clavier) ; l'onglet actif est souligné **et** en gras (pas la couleur seule). Un MANAGER ou un COLLABORATEUR qui tape l'adresse reçoit « Accès refusé » (§11), comme avant.
+- **Téléphone** : les trois onglets deviennent une rangée de 3 puces sous le titre, défilant à l'intérieur de leur cadre si besoin ; entrée « Admin » de la barre du bas (QJ-04) qui mène à cette page. Aucune mention supprimée.
+- Les adresses anciennes (`/administration/incoherences`, `.../historique`) ouvrent le **bon onglet** de la page unique. Aucun terme de recherche ni filtre dans l'adresse.
+- Recherche dans cette page (D-055) : **identifiant seulement** dans « Imports » et « Rejets » ; nom, prénom, poste, e-mail et identifiant dans « Incohérences à traiter » (RH_ADMIN).
+- Une entrée « Avertissement corrigé » s'ajoutera à l'onglet « Rejets » avec la correction des avertissements (RG-GTA-91, **Proposée**) : non maquettée ici.
+
+### En-tête : onglet « Moi » fusionné avec nom + rôle
+
+```
+Ordinateur : │ jules.                       [ Isabelle LEFEVRE · RH_ADMIN ▾ ] │
+              (un seul bouton : prénom NOM · rôle ; il ouvre un petit menu :
+               « Ma fiche » · « Se déconnecter »)
+
+Téléphone  : barre du bas  [ Accueil ] [ Agenda ] [ Équipe ] [ Admin ]
+              l'avatar rond (initiales « IL ») de l'en-tête ouvre « Ma fiche » et « Se déconnecter »
+              (pour le COLLABORATEUR et le MANAGER, l'entrée « Moi » de la barre du bas fait de même)
+```
+
+- Le **rôle est écrit en toutes lettres** à côté du nom (« RH_ADMIN », « MANAGER », « COLLABORATEUR ») : il reste le seul rappel de rôle permanent. L'indicateur de **vue active** (nouveau, voir `recherche-collaborateurs.md` R-18) s'y ajoute **sans doublon** : si la personne n'a qu'une vue, rien de plus ne s'affiche.
+- Plus d'onglet ou d'entrée « Moi » séparée **sur ordinateur**. Sur téléphone, l'entrée « Moi » de la barre du bas (QJ-04) reste pour MANAGER et COLLABORATEUR (4 entrées maximum) ; pour le RH_ADMIN, « Admin » prend la 4e place et « Ma fiche » passe par l'avatar. À confirmer : question **QF-18** de `recherche-collaborateurs.md`.
+
+---
+
 ## Sommaire
 
 0. Écrans de ce lot (ci-dessus)
