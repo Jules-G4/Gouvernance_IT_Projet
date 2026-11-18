@@ -75,7 +75,7 @@ Bilan : 33 règles couvertes, 4 partielles (50, 56, 80, 82), 1 non couverte (62)
 
 | CT-ABS | État | Où |
 |---|---|---|
-| 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 16, 17, 19, 21, 22, 23, 25, 26, 27, 28, 29, 30 | Couvert (27 cas avec 24 non rejoué, voir ci-dessous) | `absences-services` (chaque test cite le CT) ; CT-ABS-24 et 30 jouent un réimport simulé |
+| 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 16, 17, 19, 21, 22, 23, 25, 26, 27, 28, 29, 30 | Couvert (27 cas) | `absences-services` (chaque test cite le CT) ; CT-ABS-24 et 30 jouent un réimport simulé |
 | 15 | Partiel | « Absent(e) » testé dans l'agenda et la fiche ; le tableau de bord, le calendrier, les stories et les rappels n'existent pas encore (autres lots) |
 | 20 | Partiel | refus du détail d'une demande testé ; le refus de la fiche/historique de 1005, 1001, 1008 relève de `collaborateurs-acces` |
 | 32 | Partiel | journal immuable et statuts définitifs testés en SQL ; « remettre une demande refusée en attente » testé ; pas de test d'écran |
@@ -216,7 +216,7 @@ Bilan : 27 couverts, 3 partiels (15, 20, 32), 2 non couverts localement (18, 31)
 
 ## 9. Compte rendu
 
-- **Cas vérifiés localement** : 12 calculs indépendants (12 réussis) ; 38 règles examinées (33 couvertes, 4 partielles, 1 non couverte) ; 33 cas de contournement examinés (27 couverts, 3 partiels, 2 non couverts localement, 1 sans objet) ; 408 tests automatisés (408 réussis) ; 8 sondes (5 confirmant un écart, dont ANO-A-01, 02, 04, 05, 06 et 07 selon le cas) ; 1 scénario 5.5 joué au niveau services et base embarquée.
-- **Plan en ligne** : 117 pas à jouer par l'équipe (séries A à L).
+- **Cas vérifiés localement** : 12 calculs indépendants (12 réussis) ; 38 règles examinées (33 couvertes, 4 partielles, 1 non couverte) ; 33 cas de contournement examinés (27 couverts, 3 partiels, 2 non couverts localement, 1 sans objet) ; 408 tests automatisés (408 réussis) ; 8 sondes (6 confirmant un écart : ANO-A-01, 02, 04, 05, 06, 07 ; 2 conformes : champs injectés ignorés, entrées mal typées refusées) ; 1 scénario 5.5 joué au niveau services et base embarquée.
+- **Plan en ligne** : 114 pas à jouer par l'équipe (séries A à L).
 - **Anomalies ouvertes** : 0 bloquante, **3 majeures** (ANO-A-01, 02, 03), 6 mineures.
 - **Verdict : Recette KO** (provisoire). Raisons : 3 anomalies majeures ouvertes ; **aucune vérification en ligne** ; droits de la base (RLS, fonctions) relus mais pas éprouvés avec de vrais jetons. Aucune faille de droits n'a été relevée dans le code. Ce n'est **pas** une déclaration « terminé » : seule l'équipe peut la prononcer (CLAUDE.md §8), après correction par le développeur, nouveau test par testeur-qa et recette en ligne.
