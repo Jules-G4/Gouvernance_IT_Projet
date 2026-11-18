@@ -1176,16 +1176,17 @@ Une **action** refusée pour la même raison affiche le même texte dans un toas
 
 ## 15. « Ajouter à mon agenda » (A-16, emplacement)
 
-D-048 : niveau 1, fichier `.ics`, **fonctionnalité distincte** à spécifier et valider **après** les absences. Cette maquette ne fait que **réserver l'emplacement** :
+D-048 : niveau 1, fichier `.ics`, **fonctionnalité distincte** à spécifier et valider **après** les absences. Cette maquette ne fait que **réserver l'emplacement**. **Mise à jour du 19/11/2026 (hypothèse Q5 A de rh-metier, à confirmer par l'équipe)** : le contenu du fichier, le message et les conditions du bouton sont détaillés dans `docs/maquettes/accueil-collaborateur.md` (§9 et §14) ; le titre devient « Absent(e) » **seul**, sans description :
 
 | Élément | Choix |
 |---|---|
 | Où | Carte et détail d'une **de ses propres** absences **Validée** (A-03, A-04) ; jamais sur En attente, Refusée, Annulée, Brouillon ; jamais sur l'absence d'un autre |
 | Bouton | Discret (C-01) « Ajouter à mon agenda », icône calendrier ; libellé accessible « Ajouter l'absence du 21 au 23 décembre à mon agenda » |
-| Contenu du fichier (D-044) | Titre « Absent(e) — jules. » pour **tous** les types ; dates ; description « Voir dans jules. » ; ni type, ni commentaire, ni solde, ni invité |
+| Contenu du fichier (D-044, Q5 A) | Titre « Absent(e) » pour **tous** les types, **sans description** ; dates en journées entières ; ni type, ni commentaire, ni solde, ni lieu, ni invité |
 | Nom du fichier | `jules-absence-2026-12-21.ics` (date de début ; jamais le nom ni le type) |
-| Toast | « C'est téléchargé ! Ouvre le fichier pour l'ajouter à ton agenda. Si l'absence change, pense à la mettre à jour : ce fichier ne se met pas à jour tout seul. » |
-| Avant la spécification | Bouton **absent** de l'application (recommandation QD-10) |
+| Confirmation (encart qui reste, fermable) | « C'est téléchargé ! Ouvre le fichier pour l'ajouter à ton agenda. Les demi-journées y apparaissent en journée entière. Si l'absence est annulée, supprime-la aussi de ton agenda : ce fichier ne se met pas à jour tout seul. » |
+| Où et quand | Absence **Validée**, la mienne, à venir ou en cours, **hors Maladie** ; jamais l'absence d'un autre |
+| Avant la validation de l'accueil enrichi | Bouton **absent** de l'application (recommandation QD-10) |
 
 ---
 
