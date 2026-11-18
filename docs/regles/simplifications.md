@@ -95,3 +95,15 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
 | S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
 | S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
+
+## Tableau de bord manager (S-TB)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-TB-01 | Les jours d'absence (semaine, mois) sont des **jours ouvrés** sur un calendrier **fixe 2026-2027** (11 fériés nationaux, Alsace-Moselle exclue, Pentecôte chômée). | C. trav., art. L3141-3 (ouvrables) ; L3133-1 | RG-GTA-120, 121 |
+| S-TB-02 | **Pas de relance** d'une demande non traitée ; seule la date de la plus ancienne est affichée. | — | RG-GTA-118 |
+| S-TB-03 | Le solde moyen est une **moyenne simple** des soldes actuels, **sans pondération** par le taux de temps de travail, sans solde prévisionnel, sans N-1. | C. trav., art. L3123-5 (mêmes droits à temps partiel) | RG-GTA-122 |
+| S-TB-04 | **Effectif** réduit à un décompte ; pas de taux d'absentéisme, pas de statistiques par service pour le manager. | — | RG-GTA-117 |
+| S-TB-05 | **Pas de validation groupée** ; un seul niveau de validation. | — | RG-GTA-119 |
+| S-TB-06 | Pas de **mise à jour en direct** : les chiffres changent à l'action ou au rechargement. | — | RG-GTA-126 |
+| S-TB-07 | Tableau de bord du **RH_ADMIN** limité ou absent (selon QTB-04). | — | RG-GTA-127 |
