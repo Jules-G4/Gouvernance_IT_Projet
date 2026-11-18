@@ -557,6 +557,160 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 
 ---
 
+---
+
+# PARTIE E — Liste et fiche collaborateur
+
+> **Idée directrice** : la liste et la fiche montrent **ce que le rôle a le droit de voir, pas un champ de plus**. Le serveur n'envoie jamais une valeur interdite (elle n'est pas seulement cachée à l'écran). Maquette validée : `docs/maquettes/recherche-collaborateurs.md` (D-060). Date de référence des exemples : mardi 15/12/2026 ; fichier conforme importé le 30/11/2026 (73 actifs d'après RG-GTA-96).
+
+### RG-GTA-44 — Liste : colonnes autorisées et colonnes par défaut selon le rôle
+**Statut** : Proposée
+**Source** : CDC §5.2 ; D-006 ; D-017 ; D-024 ; D-052 point 8 ; D-060 (QF-01, QF-08) ; RG-GTA-106 ; rgpd (matrice).
+**Règle** :
+1. **Colonnes que la personne peut afficher** (liste fermée, le choix des colonnes ne propose rien d'autre) :
+
+| Colonne | RH_ADMIN (vue RH) | MANAGER (vue manager) |
+|---|---|---|
+| Identifiant, Nom, Prénom, Poste, Service, Type de contrat | oui | oui |
+| Date d'embauche, Manager, Solde CP, Solde RTT | oui | oui |
+| Statut (Actif/Inactif), E-mail, Catégorie, Taux de temps de travail, Date de fin de contrat, Niveau de formation, Compétences clés | oui | **non** |
+| **Salaire, date de naissance, âge, profil d'accès** | **jamais** | **jamais** |
+
+2. **Colonnes par défaut** : RH_ADMIN = Identifiant, Nom, Prénom, Poste, Service, Type de contrat, Statut ; MANAGER = Identifiant, Nom, Prénom, Poste, Service, Type de contrat. La colonne **Nom est toujours affichée**.
+3. Le **COLLABORATEUR n'a pas de liste** (il n'a que sa fiche) : un appel direct à la liste est refusé.
+4. Le serveur n'envoie **que** les colonnes demandées **et** autorisées ; une colonne interdite demandée par un appel direct est **refusée**.
+5. Les largeurs et le choix des colonnes sont mémorisés **dans le navigateur seulement**, sans donnée personnelle, jamais en base (QF-08).
+6. Soldes d'un **freelance** : « Non applicable (freelance) » ; d'un **stagiaire** : « Non applicable (stagiaire) » ; solde négatif : « −2,0 j (négatif) » (D-008, D-017, RG-GTA-27, 43).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Valeur absente (ex. fin de contrat d'un CDI) → « (vide) », jamais « null ».
+- Manager hors de la ligne du MANAGER connecté ou inactif : le **nom** s'affiche, sans lien (RG-GTA-49).
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1091 (RH_ADMIN, vue RH) ouvre « Colonnes », **alors** elle peut cocher « E-mail », « Solde CP » et « Compétences clés » **et** ne voit ni « Salaire », ni « Date de naissance », ni « Profil d'accès ».
+- **Étant donné** 1002 (MANAGER, vue manager), **quand** il ouvre « Colonnes », **alors** il ne voit ni « E-mail », ni « Catégorie », ni « Taux de temps de travail », ni « Niveau de formation », ni « Compétences clés », ni « Statut » ; **quand** il demande par appel direct la colonne e-mail, **alors** le serveur refuse.
+- **Étant donné** 1091 qui affiche « Solde CP », **quand** la liste montre 1062 (Freelance) et 1004, **alors** 1062 affiche « Non applicable (freelance) » et 1004 « 13,4 ».
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il ouvre l'adresse de la liste, **alors** « Oups, cette page n'est pas pour toi. ».
+**Simplification assumée** : aucune.
+
+### RG-GTA-45 — Liste : tri A→Z, 25 lignes par page, filtres
+**Statut** : Proposée
+**Source** : CDC §5.2 (pagination) ; D-052 points 1 et 8 ; D-060 (tri par nom A→Z, 25 lignes par page) ; RG-GTA-101 (début de mot).
+**Règle** :
+1. **Tri par défaut : nom de A à Z**, sans tenir compte des majuscules ni des accents ; à nom égal, **prénom** puis **identifiant** croissants. La personne peut trier une autre colonne (croissant ou décroissant) d'un clic sur l'en-tête.
+2. **25 lignes par page**. Le titre dit « 1 à 25 sur N » avec N = nombre de lignes **après filtres**, et la dernière page peut en contenir moins. Les boutons Précédent et Suivant ne s'affichent actifs que s'il existe une page avant ou après.
+3. **Filtres** : un champ par colonne (texte = **début de mot**, comme RG-GTA-101 ; listes pour Service, Type de contrat et, pour le RH_ADMIN, Statut). Plusieurs filtres se cumulent (« et »). Jamais de filtre sur le salaire, la date de naissance ni le profil d'accès.
+4. Le tri, la page et les filtres sont calculés **par le serveur** ; le navigateur ne reçoit jamais plus de 25 lignes. Le texte filtré n'est jamais mis dans l'adresse ni journalisé (RG-GTA-102 point 5).
+5. Aucune ligne après filtre : « Aucun collaborateur ne correspond à ces filtres. » avec un bouton « Retirer les filtres ».
+6. Un changement de tri ou de filtre **revient à la page 1**.
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Exactement 25 lignes → une seule page, boutons inactifs.
+- Exactement 26 lignes → page 2 avec 1 ligne.
+- Deux « MEYER » (1001 Sophie et 1006 Camille) → classés par prénom : Camille avant Sophie.
+- Accent ou majuscule dans le nom : « Hélène » se range comme « Helene ».
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1091 ouvre la liste le 15/12/2026 avec le statut « Actifs » (73 lignes), **alors** la page 1 contient **25 lignes** classées par nom de A à Z, le titre indique « 1 à 25 sur 73 », la page 3 contient **23 lignes**.
+- **Étant donné** la même liste avec le statut « Tous » (1001 actif et 1006 inactif), **quand** 1091 filtre le nom « meyer », **alors** MEYER Camille (1006) apparaît **avant** MEYER Sophie (1001).
+- **Étant donné** 1091 sur la page 2, **quand** elle clique sur l'en-tête « Nom » pour trier Z→A, **alors** la liste revient à la page 1.
+**Simplification assumée** : pas de tri sur plusieurs colonnes à la fois.
+
+### RG-GTA-46 — Liste : statut inactif et périmètre
+**Statut** : Proposée
+**Source** : D-004 ; D-006 ; D-024 ; D-032 ; RG-GTA-26 ; RG-GTA-96 ; D-060.
+**Règle** :
+1. Une personne est **inactive** quand son contrat est échu (RG-GTA-26) ; le statut est calculé **au jour de la consultation**.
+2. **RH_ADMIN, vue RH** : toute l'entreprise ; le filtre « Statut » est **sur « Actifs » par défaut**, le titre le rappelle (« 73 actifs ») ; il peut choisir « Inactifs » ou « Tous ». Une ligne inactive porte le badge neutre **« Inactif »**, entier, jamais rogné ; le motif (« contrat échu le … ») figure dans la fiche.
+3. **MANAGER, vue manager** : sa **ligne hiérarchique** (directs et indirects, en traversant les managers inactifs, D-006 et D-032) **plus sa propre fiche** (badge « Toi »). **Jamais d'inactif**, pas de filtre « Statut ».
+4. Un manager sans personne active dans sa ligne voit sa propre ligne et « Aucun collaborateur dans ton équipe pour le moment. » (RG-GTA-95 point 3).
+5. Un export de la liste suit les mêmes règles (RG-GTA-105).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Un contrat qui échoit **aujourd'hui** (date de fin = jour de consultation) : la personne reste active jusqu'au lendemain (RG-GTA-26).
+- Une personne passée inactive pendant que la liste est ouverte : elle disparaît à la page suivante pour un manager.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1091 ouvre la liste, **alors** 1006 (CDD terminé le 28/10/2024) **n'apparaît pas** ; **quand** elle choisit le statut « Tous », **alors** 1006 apparaît avec le badge « Inactif ».
+- **Étant donné** le même import, **quand** 1094 (MANAGER) ouvre sa liste, **alors** elle contient 1001 (via 1006 inactif) **et** 1002, **et ne contient pas** 1006 **et** il n'existe pas de filtre « Statut ».
+- **Étant donné** le même import, **quand** 1002 ouvre sa liste, **alors** elle contient 1002 (badge « Toi ») et 1004, **et ne contient pas** 1001 ni 1094.
+**Simplification assumée** : aucune.
+
+### RG-GTA-47 — Fiche : blocs et champs visibles selon le rôle
+**Statut** : Proposée (hypothèses de la maquette R-15 validées par D-060 ; point à confirmer : fin de contrat et taux visibles du manager)
+**Source** : CDC §5.2 (« tous les champs du CSV de façon lisible ») ; D-006 ; D-017 ; D-032 ; D-057 ; D-060 (QF-07, QF-14) ; RGPD art. 5 §1 c.
+**Règle** : **une seule fiche, une seule page, sans onglets**. Le serveur n'envoie **que** les champs autorisés :
+
+| Bloc | RH_ADMIN (toute fiche, active ou inactive) | MANAGER (fiche active de sa ligne + la sienne) | COLLABORATEUR (sa fiche seulement) |
+|---|---|---|---|
+| En-tête : NOM Prénom, poste, service, identifiant, badge « Inactif » | oui | oui (jamais d'inactif) | oui |
+| Identité : identifiant, **e-mail** | oui | identifiant seulement, **pas d'e-mail** | oui |
+| Date de naissance et âge | date **masquée** + « Afficher » ; âge calculé | **jamais** | **sa** date masquée + « Afficher » ; âge calculé |
+| Poste et service : intitulé, service ; catégorie | oui | intitulé et service, **pas la catégorie** | oui |
+| Manager : nom (lien selon RG-GTA-49) | oui | oui | oui |
+| Contrat : type, date d'embauche, ancienneté, date de fin, taux de temps de travail | tous | tous (D-060, à confirmer) | tous |
+| Soldes CP et RTT | oui | oui (D-017) | oui |
+| Salaire brut mensuel | **masqué** + « Afficher » | **jamais** | **le sien** masqué + « Afficher » |
+| Niveau de formation, compétences clés | oui | **non** | oui |
+| Profil d'accès | oui | non | non |
+
+1. **Ancienneté** = durée entre la date d'embauche et la date de consultation, en années et mois complets. Pour 1004 (embauche le 01/10/2007), le 15/12/2026 : **19 ans et 2 mois**.
+2. **Âge** = années complètes à la date de consultation. Pour 1004 (naissance le 22/12/1986), le 15/12/2026 : **39 ans**.
+3. Soldes d'un freelance ou stagiaire : « Non applicable (freelance) / (stagiaire) » ; solde négatif en clair (D-017).
+4. Valeur absente : « (vide) ». Les compétences, séparées par `|` dans le fichier, s'affichent séparées par des virgules.
+5. **Collaborateur sans manager** (ex. 1094) : « Manager : aucun. Absences et entretiens traités par le RH_ADMIN désigné pour le service DIR. » **Manager inactif** (ex. 1001, manager 1006) : pour le RH_ADMIN, nom + « inactif » ; pour le manager, nom seul.
+**Rôles concernés** : RH_ADMIN, MANAGER, COLLABORATEUR.
+**Cas limites** :
+- Anniversaire le jour même (âge qui change à minuit) : le calcul se fait à la date du jour.
+- Contrat échoit à la date de consultation : fiche active (RG-GTA-26).
+- Fiche d'un freelance (1062) : soldes « Non applicable (freelance) ».
+**Critères d'acceptation** :
+- **Étant donné** 1091 (RH_ADMIN, vue RH), **quand** elle ouvre la fiche de 1004 le 15/12/2026, **alors** elle voit e-mail c.fontaine@entreprise.fr, manager FRANCOIS Adrien (1002), CP 13,4, RTT 2,0, ancienneté « 19 ans et 2 mois », âge « 39 ans », **et** la date de naissance et le salaire sont masqués.
+- **Étant donné** 1002 (MANAGER), **quand** il ouvre la fiche de 1004, **alors** il voit identifiant, poste, service, type de contrat, date d'embauche 01/10/2007, soldes **et ne voit ni e-mail, ni date de naissance, ni âge, ni salaire, ni catégorie, ni niveau de formation, ni compétences clés, ni profil d'accès** ; un appel direct au service de la fiche **ne renvoie pas** ces champs dans sa réponse.
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il ouvre sa fiche, **alors** il voit tous les blocs de sa fiche, dont son e-mail et ses soldes, avec date de naissance et salaire masqués ; **quand** il ouvre l'adresse de la fiche de 1005, **alors** « Oups, cette page n'est pas pour toi. ».
+- **Étant donné** 1094 (sans manager), **quand** 1091 ouvre sa fiche, **alors** le bloc manager affiche « Manager : aucun. Absences et entretiens traités par le RH_ADMIN désigné pour le service DIR. ».
+**Simplification assumée** : pas de « dossier RH » séparé (module D hors périmètre) ; ancienneté en années et mois, sans règle de conventions collectives.
+
+### RG-GTA-48 — Fiche : salaire et date de naissance masqués, bouton « Afficher »
+**Statut** : Proposée
+**Source** : D-038 point 12 ; D-060 (QF-07) ; RGPD art. 5 §1 c et art. 32 ; RG-GTA-89 point 5 ; RG-GTA-106 point 2.
+**Règle** :
+1. **RH_ADMIN** : le **salaire brut mensuel** et la **date de naissance** de n'importe quelle fiche sont **masqués par défaut** (« •••• ») avec un bouton **« Afficher »** ; un clic les révèle sans recharger la page, un bouton « Masquer » les cache de nouveau, et ils sont **de nouveau masqués en quittant la page** (jamais dans l'adresse, jamais mis en cache).
+2. **MANAGER, en vue manager** : ces deux valeurs **ne sont jamais affichées ni envoyées par le serveur**, pour aucune fiche de sa ligne. Aucun bouton « Afficher ». (Sa propre fiche est vue en **vue collaborateur**, point 3.)
+3. **COLLABORATEUR** (et toute personne en **vue collaborateur**) : voit **les siens uniquement**, masqués par défaut avec « Afficher ».
+4. La valeur n'est transmise **qu'après le clic « Afficher »** par un appel contrôlé par le serveur (rôle réel, vue active, périmètre) ; un appel direct d'un rôle non autorisé est **refusé**.
+5. **Journalisation de chaque « Afficher »** : non prévue par le CDC ni par D-060 ; **question QL-01** ci-dessous, à trancher avec rgpd-securite. Tant que l'équipe n'a pas répondu, aucune trace n'est exigée par cette règle.
+6. Le salaire et la date de naissance restent **exclus** de la liste, de la recherche, des filtres et de l'export (RG-GTA-44, 106).
+**Rôles concernés** : RH_ADMIN, COLLABORATEUR (le sien) ; MANAGER : aucun accès.
+**Cas limites** :
+- RH_ADMIN en **vue collaborateur** : il ne voit que sa propre fiche, avec ses propres valeurs masquées (RG-GTA-98).
+- Une fiche sans valeur (champ vide) : « (vide) », sans bouton.
+- Quitter la page puis revenir : valeur de nouveau masquée.
+**Critères d'acceptation** :
+- **Étant donné** 1091, **quand** elle ouvre la fiche de 1001, **alors** la date de naissance et le salaire sont « •••• » ; **quand** elle clique sur « Afficher » pour le salaire, **alors** « 2151,01 » apparaît **et** la date de naissance reste masquée ; **quand** elle quitte puis rouvre la fiche, **alors** les deux sont de nouveau masqués.
+- **Étant donné** 1002 (MANAGER), **quand** il appelle directement le service de révélation du salaire de 1004, **alors** l'accès est refusé **et** aucune valeur n'est renvoyée.
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il clique sur « Afficher » sur sa fiche, **alors** sa date de naissance « 22/12/1986 » apparaît ; **quand** il appelle directement la révélation du salaire de 1005, **alors** l'accès est refusé.
+- **Étant donné** 1091 en « Vue collaborateur », **quand** elle ouvre sa propre fiche, **alors** son salaire (5850,40) est masqué avec « Afficher » ; **quand** elle appelle directement la révélation du salaire de 1001, **alors** l'accès est refusé (RG-GTA-98).
+**Simplification assumée** : aucune.
+
+### RG-GTA-49 — Fiche : lien vers le manager et accès refusé
+**Statut** : Proposée
+**Source** : D-006 ; D-032 ; D-057 ; D-060 (QF-17) ; RG-GTA-98, 103.
+**Règle** :
+1. Dans le bloc « Manager », le **nom** du manager s'affiche toujours (sauf « aucun manager »). Il devient un **lien vers sa fiche seulement si le serveur autorise cette fiche** pour la personne connectée ; sinon c'est un **texte sans lien**.
+2. **RH_ADMIN en vue RH** : lien vers toute fiche, y compris un manager inactif (mention « inactif »).
+3. **MANAGER** : lien seulement si le manager appartient à **sa ligne** (ou est lui-même) **et** est **actif** ; sinon le nom seul (D-032).
+4. **COLLABORATEUR** : lien seulement si le serveur autorise la fiche (en pratique, jamais pour un autre que lui).
+5. Une fiche **hors périmètre, inexistante ou inactive (pour un manager)** renvoie **la même page** « Oups, cette page n'est pas pour toi. » (RG-GTA-103 point 3), même durée et même forme.
+**Rôles concernés** : RH_ADMIN, MANAGER, COLLABORATEUR.
+**Cas limites** :
+- 1094 ouvre la fiche de 1001 (manager 1006, inactif) : le nom de 1006 s'affiche, sans lien.
+- 1002 est manager de 1004 mais **son propre** manager 1094 est hors de sa ligne : sur sa propre fiche, 1094 s'affiche **sans lien**.
+**Critères d'acceptation** :
+- **Étant donné** 1091 (vue RH), **quand** elle ouvre la fiche de 1001, **alors** « Manager : MEYER Camille (1006) — inactif » est un lien qui ouvre la fiche de 1006.
+- **Étant donné** 1094 (MANAGER), **quand** il ouvre la fiche de 1001, **alors** le manager « MEYER Camille » s'affiche **sans lien**.
+- **Étant donné** 1002, **quand** il ouvre sa propre fiche, **alors** le manager « PERRIN Francois » (1094) s'affiche **sans lien** ; **quand** il ouvre l'adresse de la fiche de 1094, **alors** « Oups, cette page n'est pas pour toi. ».
+**Simplification assumée** : aucune.
+
+---
+
 ## Simplifications assumées de ce lot (à reprendre dans `docs/regles/simplifications.md`, le README et le rapport)
 
 | N° | Simplification | Pourquoi |
@@ -569,6 +723,13 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 | S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
 
 ## Questions à trancher par l'équipe
+
+**(e) Liste et fiche (nouvelle)**
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QL-01** | Faut-il **tracer chaque clic « Afficher »** (salaire, date de naissance) d'un RH_ADMIN sur la fiche d'une autre personne (qui, quelle fiche, quand, jamais la valeur) ? | **A.** Oui. **B.** Non. | **A** : donnée sensible, coût faible, bon argument en soutenance. À valider avec rgpd-securite. |
+| **QL-02** | **Fin de contrat et taux de temps de travail** visibles du manager sur la fiche (RG-GTA-47) ? La maquette dit oui (blocs identiques), la matrice laissait la question ouverte. | **A.** Oui. **B.** Non. | **A** (déjà dans la maquette validée, D-060). |
 
 **(a) Corriger les avertissements**
 
@@ -615,7 +776,7 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 - Impact RGPD de lever D-027 Q-UX-04 si QRE-02 option A est retenue.
 
 **À ux-ui** :
-- Libellés (tutoiement, D-042) : « Corriger », « Corrigé le … par … », « Information », « À corriger », « Issu d'une correction » ; messages des refus de RG-GTA-90 et 91 ; fenêtre de confirmation quand la correction change le statut actif/inactif ; sélecteur de vue (noms « Vue RH », « Vue manager », « Vue collaborateur » à valider), message « Tes droits ont changé… », « Aucun collaborateur dans ton équipe pour le moment. » ; zone de recherche (8 suggestions, « Voir tous les résultats (N) », message sans résultat, badge « Inactif » neutre) ; bouton « Exporter en Excel », message « Trop de lignes : affine ta recherche ou tes filtres. », « Aucune ligne à exporter ».
+- Libellés (tutoiement, D-042) : « Corriger », « Corrigé le … par … », « Information », « À corriger », « Issu d'une correction » ; messages des refus de RG-GTA-90 et 91 ; fenêtre de confirmation quand la correction change le statut actif/inactif ; sélecteur de vue (noms « Vue RH », « Vue manager », « Vue collaborateur » à valider), message « Tes droits ont changé… », « Aucun collaborateur dans ton équipe pour le moment. » ; zone de recherche (8 suggestions, « Voir tous les résultats » sans nombre, message « Aucun résultat. », « Recherche trop longue. », badge « Inactif » neutre) ; bouton « Exporter en Excel », message « Trop de lignes : affine ta recherche ou tes filtres. », « Aucune ligne à exporter ».
 - Sur mobile (D-035) : sélecteur de vue accessible dans la barre du bas (QJ-04) ; recherche en une saisie ; avertissement avant de quitter un formulaire non enregistré lors d'un changement de vue.
 - Page à onglets (D-052 point 4) : type d'entrée « Avertissement corrigé » et sous-filtre « État ».
 

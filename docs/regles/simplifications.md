@@ -84,3 +84,14 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
     *Règle* : RG-GTA-65.
 35. **S-ABS-18 — Pas de prise de congés au-delà du solde** (anticipation non gérée).
     *Règle* : RG-GTA-75. *Référence* : C. trav., art. L3141-12.
+
+## Rectifications D-053 (S-RX)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-RX-01 | Seuls 5 avertissements sont corrigeables, un par un, sans correction « en lot ». | Éviter qu'une retouche de masse contourne le fichier source. |
+| S-RX-02 | Une correction manuelle **n'est pas conservée au réimport** (le fichier l'emporte, D-015, D-027). Le rapport d'import n'est jamais réécrit. Il faut aussi corriger le **fichier source**. | Cohérence avec D-027 (avertissements répétés à l'identique). |
+| S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
+| S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
+| S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
+| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |

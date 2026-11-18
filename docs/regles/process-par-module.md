@@ -137,7 +137,7 @@
 
 > **Ce qui reste à décider (comptes et connexion)**
 > - **Messages au tutoiement** : les messages validés (« Votre compte est inactif. Contactez le service RH. ») doivent être réécrits au tutoiement **en un seul lot à valider** (D-042, QJ-01). À faire valider avec ux-ui.
-> - **Liste et fiche collaborateur (CDC §5.2)** : prévues par le CDC (liste paginée pour le RH_ADMIN, filtres service / contrat / rôle, recherche, fiche complète avec âge et ancienneté calculés, lien vers le manager), **pas encore rédigées en règles**. Numéros **RG-GTA-44 à 49 réservés**. Points déjà validés qui s'y appliquent : un manager voit le **nom** d'un manager inactif avec la mention « inactif », **sans lien** (D-032) ; solde négatif visible des trois rôles (D-017) ; filtre « Statut » sur « Actifs » par défaut (D-024). **Recommandation** : rédiger RG-GTA-44 à 49 dans la foulée des absences, car le scénario 5.5 (étape 5) en dépend.
+> - **Liste et fiche collaborateur (CDC §5.2)** : prévues par le CDC (liste paginée pour le RH_ADMIN, filtres service / contrat / rôle, recherche, fiche complète avec âge et ancienneté calculés, lien vers le manager), **pas encore rédigées en règles**. Numéros **RG-GTA-44 à 49 (rédigées, `rectifications-d053.md` partie E) ; réservés**. Points déjà validés qui s'y appliquent : un manager voit le **nom** d'un manager inactif avec la mention « inactif », **sans lien** (D-032) ; solde négatif visible des trois rôles (D-017) ; filtre « Statut » sur « Actifs » par défaut (D-024). **Recommandation** : rédiger RG-GTA-44 à 49 dans la foulée des absences, car le scénario 5.5 (étape 5) en dépend.
 > - **Q-10** : voir 1a.
 
 ---
