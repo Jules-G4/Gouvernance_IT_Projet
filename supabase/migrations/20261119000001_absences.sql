@@ -312,7 +312,9 @@ begin
 
   if p_action = 'refuser' then
     if not t.refusable then return jsonb_build_object('ok', false, 'code', 'maladie_non_refusable'); end if;
-    if p_motif is null then return jsonb_build_object('ok', false, 'code', 'motif_manquant'); end if;
+    if p_motif is null or p_motif not in ('Nécessités de service','Solde insuffisant','Période déjà très demandée dans l''équipe','Autre motif') then
+      return jsonb_build_object('ok', false, 'code', 'motif_manquant');
+    end if;
     if p_motif = 'Autre motif' and (p_commentaire is null or btrim(p_commentaire) = '') then
       return jsonb_build_object('ok', false, 'code', 'commentaire_manquant');
     end if;
