@@ -277,7 +277,7 @@ export const IMPORT = {
   // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
   indisponibleTitre: "Enregistrement indisponible",
   indisponible:
-    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer (variables SUPABASE_SERVICE_ROLE_KEY ou DEMO_PASSWORD absentes). Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
+    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer. Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
   importerCorrige: "Importer un fichier corrigé",
   voirHistorique: "Historique des imports",
 };
