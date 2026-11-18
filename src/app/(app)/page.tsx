@@ -3,10 +3,10 @@
  * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
-import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
+import { resumeAccueil, rappelsCollaborateur, type RappelCollab, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
-import { soldeTexte } from "@/lib/absences/messages";
 import { LienBouton } from "@/components/ui/base";
+import RappelsJules from "@/components/absences/RappelsJules";
 import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -89,6 +89,18 @@ async function resume(): Promise<ResumeAccueil | null> {
   }
 }
 
+/** Rappels de MES demandes (vue collaborateur seulement) : le serveur relit session, rôle et vue ; null si indisponible. */
+async function rappels(): Promise<RappelCollab[] | null> {
+  try {
+    const c = await contexteAbsences();
+    if (c.etat !== "actif" || c.ctx.vue !== "collaborateur") return null;
+    const r = await rappelsCollaborateur(c.ctx);
+    return r.statut === "ok" ? r.rappels : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Tableau de bord manager (CDC §5.4) : l'accueil de la « Vue manager ». Le serveur relit la session, le rôle, le statut actif et la vue active
  * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
@@ -125,8 +137,9 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
+  const fil = recherche.vue === "collaborateur" ? await rappels() : null;
   const texteHero = r
-    ? r.soldes.cp !== null && r.soldes.rtt !== null ? ECRAN.accueilSolde(soldeTexte(r.soldes.cp), soldeTexte(r.soldes.rtt)) : ECRAN.accueilSansSolde
+    ? ECRAN.accueilTexte(r.contrat, r.soldes)
     : ACCUEIL.texteHero;
   return (
     <>
@@ -153,9 +166,13 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
-      <Carte>
-        <p className="texte-2">{ACCUEIL.aVenir}</p>
-      </Carte>
+      {fil ? (
+        <RappelsJules rappels={fil} />
+      ) : (
+        <Carte>
+          <p className="texte-2">{ACCUEIL.aVenir}</p>
+        </Carte>
+      )}
     </>
   );
 }
