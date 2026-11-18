@@ -1,4 +1,5 @@
 /** E-03 Import des collaborateurs (dépôt), E-04 confirmation, E-05 en cours. RH_ADMIN actif uniquement (I-01). */
+import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { ACCES_REFUSE, IMPORT } from "@/lib/libelles";
@@ -13,6 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PageImport() {
-  if (!(await rhAdminActif())) return <AccesRefuse />;
+  if (!(await rhAdminOuRefus("import_page"))) return <AccesRefuse />;
   return <ImportClient />;
 }

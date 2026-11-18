@@ -4,16 +4,16 @@
  * (rhAdminActif relit le profil, le statut et la vue en base) : masquer le bouton ne protège rien.
  * Le navigateur n'envoie que l'avertissement, les nouvelles valeurs, le motif, le commentaire et le jeton d'ouverture.
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import { depotCorrections } from "@/lib/import/corrections-adaptateur";
 import { traiterAvertissement, type EntreeTraitement, type ReponseTraitement } from "@/lib/import/corrections-service";
 import { dateDuJourParis } from "@/lib/import/outils";
-import { rhAdminActif } from "@/lib/session";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
 
 export type ReponseCorrection = ReponseTraitement | { statut: "acces" } | { statut: "erreur" };
 
 export async function actionTraiterAvertissement(entree: EntreeTraitement): Promise<ReponseCorrection> {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("import_correction");
   if (!moi) return { statut: "acces" };
   const admin = adminServeur();
   const mdp = motDePasseDemo();
@@ -28,7 +28,7 @@ export async function actionTraiterAvertissement(entree: EntreeTraitement): Prom
 
 /** Date de naissance actuelle : masquée par défaut, révélée à la demande (clic « Afficher »), jamais pour sa propre fiche. */
 export async function actionRevelerNaissance(anomalieId: number): Promise<{ statut: "ok"; valeur: string } | { statut: "refuse" } | { statut: "erreur" }> {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("import_correction");
   if (!moi) return { statut: "refuse" };
   const admin = adminServeur();
   const mdp = motDePasseDemo();

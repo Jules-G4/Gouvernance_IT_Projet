@@ -2,6 +2,7 @@
  * E-06 Rapport d'import, rouvert depuis l'historique (§4.4) : salaires et dates de naissance masqués.
  * RH_ADMIN actif uniquement (I-04, I-05). Adresse avec un identifiant technique non prévisible.
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -32,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PageRapport({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ fin?: string }> }) {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("import_rapport");
   if (!moi) return <AccesRefuse />; // rôle vérifié AVANT toute lecture (P-07)
   const { id } = await params;
   const { fin } = await searchParams;

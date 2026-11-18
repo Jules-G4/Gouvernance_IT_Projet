@@ -1,4 +1,5 @@
 /** Rubrique « Administration » (entrée « Admin » de la barre du bas, RH_ADMIN actif uniquement). */
+import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Administration() {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("administration");
   if (!moi) return <AccesRefuse />;
   const n = await compterIncoherences();
   const liens = [

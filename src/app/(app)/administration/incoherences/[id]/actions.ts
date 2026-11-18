@@ -4,18 +4,18 @@
  * RH_ADMIN actif AVANT d'utiliser la clé de service (P-02, P-06, INC-03) ; sinon « Accès refusé ».
  * L'auteur est la personne de la session, jamais une valeur envoyée par le navigateur (P-03).
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { COOKIE_MESSAGE } from "@/lib/session-constantes";
 import { choisirConversion, corrigerEtValider, rejeterLigne, type IssueDecision } from "@/lib/import/decisions";
 import { ACCES_REFUSE, IMPORT, MESSAGES_INC } from "@/lib/libelles";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
-import { rhAdminActif } from "@/lib/session";
 
 export type ResultatAction = IssueDecision | { ok: false; acces: true; message: string };
 
 async function contexte() {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("incoherence_decision");
   if (!moi) return null;
   const admin = adminServeur();
   return { moi: { id: moi.id, libelle: `${moi.prenom} ${moi.nom}` }, admin };

@@ -3,6 +3,7 @@
  * réunis en une page à onglets. Onglet choisi par l'adresse (?onglet=imports|rejets|incoherences).
  * RH_ADMIN actif uniquement, vérifié sur le serveur AVANT toute lecture (INC-01, I-04, I-05).
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Onglets } from "@/components/ui/base";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SuiviImports({ searchParams }: { searchParams: Promise<{ onglet?: string | string[] }> }) {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("suivi_imports");
   if (!moi) return <AccesRefuse />;
   const onglet = ongletDepuis((await searchParams).onglet);
   const n = await compterIncoherences();

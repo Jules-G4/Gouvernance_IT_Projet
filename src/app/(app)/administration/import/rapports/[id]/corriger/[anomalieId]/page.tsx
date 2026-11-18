@@ -3,6 +3,7 @@
  * d'afficher un champ : rôle, vue, avertissement corrigeable, rapport de moins de 6 mois, autre fiche que la sienne.
  * La date de naissance n'est jamais dans la page : elle se révèle à la demande.
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -19,7 +20,7 @@ import s from "@/components/pages/pages.module.css";
 export const metadata: Metadata = { title: COR.titrePage };
 
 export default async function PageCorriger({ params }: { params: Promise<{ id: string; anomalieId: string }> }) {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("import_correction");
   if (!moi) return <AccesRefuse />;
   const { id, anomalieId } = await params;
   const admin = adminServeur();

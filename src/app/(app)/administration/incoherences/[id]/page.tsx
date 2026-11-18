@@ -7,6 +7,7 @@
  * Les décisions (conversion, corriger et valider, rejeter) demandent l'accès d'écriture serveur :
  * elles ne sont pas encore branchées (voir README).
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -56,7 +57,7 @@ function egales(a: unknown, b: unknown): boolean {
 }
 
 export default async function DetailIncoherence({ params }: { params: Promise<{ id: string }> }) {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("incoherence_page");
   if (!moi) return <AccesRefuse />;
   const { id } = await params;
   const d = await detailIncoherence(id);

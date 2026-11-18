@@ -6,12 +6,12 @@
  * 3. enregistrement avec la clé de service (P-06) : un seul import à la fois, auteur = personne de la session.
  * Le fichier n'est jamais conservé (nom, taille et empreinte seulement, D-026 QR-10).
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import { TAILLE_MAX_OCTETS } from "@/lib/import/constantes";
 import { IMPORT } from "@/lib/libelles";
 import { tailleLisible } from "@/lib/format";
 import { enregistrerImport } from "@/lib/import/persistance";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
-import { rhAdminActif } from "@/lib/session";
 
 export type ResultatLancement =
   | { type: "acces" }
@@ -20,7 +20,7 @@ export type ResultatLancement =
   | { type: "rapport"; id: string };
 
 export async function lancerImport(donnees: FormData): Promise<ResultatLancement> {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("import_lancer");
   if (!moi) return { type: "acces" };
 
   const fichier = donnees.get("fichier");
