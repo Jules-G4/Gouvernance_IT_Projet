@@ -16,7 +16,9 @@ import { suiteAvertissement } from "@/lib/import/etat-rapport";
 import { preparerAvertissements, preparerHistoriqueImports, preparerRejets } from "@/lib/import/export-import";
 import { estActif } from "@/lib/import/moteur";
 import { dateDuJourParis } from "@/lib/import/outils";
+import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { COR } from "@/lib/libelles";
+import { preparerExportTableau } from "@/lib/tableau-de-bord/services";
 import { lireSession, rhAdminActif } from "@/lib/session";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
 
@@ -28,6 +30,9 @@ export interface DemandeClient {
   recherche?: string;
   /** Rapport d'import concerné (tableau « Avertissements du rapport »). */
   rapportId?: string;
+  /** Tableau de bord manager : périmètre et semaine affichés, SEULS choix du navigateur ; le serveur les valide (deux valeurs, un lundi dans les bornes). */
+  perimetre?: string;
+  semaine?: string;
 }
 export type ReponseActionExport =
   | { statut: "ok"; nomFichier: string; base64: string; nbLignes: number }
@@ -68,13 +73,11 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         return preparerListe(c.ctx);
       }
       if (t === "absents-semaine" || t === "jours-absence-mois") {
-        // Point d'extension : ces deux tableaux appartiennent au tableau de bord manager (RG-GTA-114 et suivantes), pas encore construit.
-        // Quand ils existeront : ajouter une source qui renvoie les lignes calculées par le serveur (type d'absence remplacé par « Absent(e) »,
-        // jamais Maladie), enregistrer ses colonnes autorisées, et la brancher ici. Le moteur (droits, plafonds, débit, trace) est déjà prêt.
-        const c = await contexteServeur();
-        return c.etat === "actif" && c.ctx.moi.profil !== "COLLABORATEUR"
-          ? { ok: false, motif: "indisponible", auteurId: moi.id, profil: moi.role, vue: "inconnue" }
-          : refusRh();
+        // Tableau de bord manager (RG-GTA-125) : mêmes contrôles et mêmes lignes que l'écran (vue active manager relue en base,
+        // périmètre recalculé, colonnes fixées par le serveur, aucun type d'absence).
+        const a = await contexteAbsences();
+        if (a.etat !== "actif") return refusRh();
+        return preparerExportTableau(a.ctx, t, { perimetre: d.perimetre, semaine: d.semaine });
       }
       // Tableaux de l'import : RH_ADMIN actif EN VUE RH (relu en base à chaque demande, ANO-003)
       const rh = await rhAdminActif();

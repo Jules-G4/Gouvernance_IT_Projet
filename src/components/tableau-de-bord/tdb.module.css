@@ -1,0 +1,52 @@
+/* Tableau de bord manager (TB-01 à TB-13) : variables de la charte uniquement. Mobile d'abord, disposition ordinateur dès 1024 px (D-035). */
+.page { display: flex; flex-direction: column; gap: var(--jules-esp-6); min-width: 0; }
+.bloc { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
+.bloc h2 { margin: 0; font-size: 22px; }
+.enteteBloc { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; }
+.enteteBloc > :first-child { min-width: 0; }
+.sousTitre { margin: 0; color: var(--jules-texte-2); font-size: 14px; }
+.actionsBloc { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+@media (max-width: 1023px) { .actionsBloc { width: 100%; } .actionsBloc > button, .actionsBloc > a { width: 100%; min-height: 48px; } }
+
+/* Alertes : une zone « À faire », jamais de rouge pour un solde négatif (information neutre) */
+.alertes { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.alertes h2 { margin: 0; font-size: 18px; }
+.alerteNeutre { display: flex; gap: var(--jules-esp-3); align-items: flex-start; padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); color: var(--jules-brun); }
+.alerteNeutre svg { flex-shrink: 0; margin-top: 2px; }
+.alerteNeutre p { margin: 0; }
+.autres { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+
+/* Filtre de périmètre : deux choix exclusifs, 48 px sur téléphone */
+.filtre { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 0; padding: 0; margin: 0; }
+.filtre legend { font-weight: 600; padding: 0 0 var(--jules-esp-2); }
+.choix { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.choix label { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: 48px; padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); cursor: pointer; }
+.choix input { accent-color: var(--jules-terracotta); width: 20px; height: 20px; }
+.choix label:has(input:checked) { background: var(--jules-poudre); border-color: var(--jules-terracotta); font-weight: 600; }
+.choix label:has(input:focus-visible) { outline: 2px solid var(--jules-brun); outline-offset: 2px; }
+@media (max-width: 1023px) { .choix { flex-direction: column; } .choix label { width: 100%; } }
+
+.effectif { margin: 0; padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-carte); background: var(--jules-poudre); color: var(--jules-terracotta-fonce); font-weight: 600; }
+
+/* Navigation de semaine */
+.navSemaine { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+.navSemaine strong { flex: 1 1 auto; text-align: center; min-width: 200px; }
+@media (max-width: 1023px) { .navSemaine { flex-direction: column; align-items: stretch; } .navSemaine > a, .navSemaine > button { min-height: 48px; } .navSemaine strong { order: -1; text-align: left; } }
+.borne { font-size: 14px; color: var(--jules-texte-2); margin: 0; }
+.absent { display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: 2px var(--jules-esp-3); background: var(--jules-surface-2); border: 2px solid var(--jules-brun); border-radius: var(--jules-radius-champ); font-weight: 600; font-size: 14px; }
+
+/* Jours d'absence et solde moyen : deux colonnes (60 / 40) dès 1280 px, sinon l'un sous l'autre (aucune mise en valeur d'un total) */
+.deuxColonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-6); align-items: start; }
+@media (min-width: 1280px) { .deuxColonnes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.chiffresSolde { display: flex; flex-wrap: wrap; gap: var(--jules-esp-6); font-family: var(--jules-font-titre); font-weight: 800; font-size: 28px; color: var(--jules-brun); }
+.carteSolde { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.carteSolde p { margin: 0; }
+.jourLigne { font-weight: 400; }
+.pagination { display: flex; flex-direction: column; gap: var(--jules-esp-2); align-items: flex-start; }
+.pagination > button { min-height: 48px; }
+.repliable > summary { cursor: pointer; font-weight: 600; min-height: var(--jules-cible-tactile); display: flex; align-items: center; }
+.erreurBloc { display: flex; flex-direction: column; gap: var(--jules-esp-3); align-items: flex-start; padding: var(--jules-esp-4); border-radius: var(--jules-radius-carte); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.erreurBloc p { margin: 0; }
+.chargement { color: var(--jules-texte-2); margin: 0; }
+.actionsVide { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+@media (max-width: 1023px) { .actionsVide > a, .actionsVide > button { width: 100%; } }

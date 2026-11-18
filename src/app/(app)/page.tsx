@@ -17,10 +17,15 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { JulesHero } from "@/components/jules/Jules";
 import BanniereRejets from "@/components/pages/BanniereRejets";
+import AccesRefuse from "@/components/pages/AccesRefuse";
+import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere, Carte } from "@/components/ui/base";
+import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
+import { tableauDeBord } from "@/lib/tableau-de-bord/services";
+import { JulesState } from "@/components/jules/Jules";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
-import { ACCUEIL, ALT_JULES, BANNIERES, VUE } from "@/lib/libelles";
+import { ACCUEIL, ALT_JULES, BANNIERES, TDB, VUE } from "@/lib/libelles";
 import { lireSession } from "@/lib/session";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import s from "@/components/pages/pages.module.css";
@@ -83,10 +88,40 @@ async function resume(): Promise<ResumeAccueil | null> {
   }
 }
 
-export default async function Accueil() {
+/**
+ * Tableau de bord manager (CDC §5.4) : l'accueil de la « Vue manager ». Le serveur relit la session, le rôle, le statut actif et la vue active
+ * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
+ * Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
+ */
+async function TableauManager({ prenom, params }: { prenom: string; params: { perimetre?: string | string[]; semaine?: string | string[] } }) {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif" || c.ctx.vue !== "manager" || c.ctx.moi.profil === "COLLABORATEUR") return null;
+  // Une semaine illisible dans l'adresse (modifiée à la main) : on retombe sur la semaine en cours, sans message technique (TB-07).
+  const brute = Array.isArray(params.semaine) ? params.semaine[0] : params.semaine;
+  const semaine = brute !== undefined && choisirSemaine(brute, c.ctx.dateRef).ok ? brute : undefined;
+  let r;
+  try {
+    r = await tableauDeBord(c.ctx, { perimetre: params.perimetre, semaine });
+  } catch {
+    return (
+      <JulesState
+        etat="erreur" titre={TDB.erreurPageTitre} texte={TDB.erreurPageTexte} alt={ALT_JULES.oups} niveauTitre={1}
+        action={<LienBouton href="/">{TDB.reessayer}</LienBouton>}
+      />
+    );
+  }
+  if (r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
+  return <TableauDeBordManager prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} />} />;
+}
+
+export default async function Accueil({ searchParams }: { searchParams: Promise<{ perimetre?: string | string[]; semaine?: string | string[] }> }) {
   const session = await lireSession();
   if (session.etat !== "actif") return null; // le layout a déjà redirigé
   const { moi } = session;
+  if (moi.role !== "COLLABORATEUR") {
+    const manager = await TableauManager({ prenom: moi.prenom, params: await searchParams });
+    if (manager) return manager;
+  }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
   const texteHero = r

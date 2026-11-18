@@ -72,6 +72,7 @@ export interface LigneJours { nom: string; prenom: string; jours: number }
 export interface BlocJours {
   /** « décembre » : le mois civil en cours, jamais un autre. */
   mois: string;
+  annee: string;
   /** Nombre de personnes de l'équipe (toutes pages). */
   total: number;
   lignes: LigneJours[];
@@ -246,7 +247,7 @@ function construireJours(b: Base, sel: Selection, identites: Map<number, { nom: 
   const toutes = b.ids
     .map((id) => ({ nom: identites.get(id)?.nom ?? "", prenom: identites.get(id)?.prenom ?? "", jours: Math.round((total.get(id) ?? 0) * 10) / 10 }))
     .sort(comparerNoms);
-  return { mois: nomDuMois(b.c.dateRef), total: toutes.length, lignes: toutes.slice(0, nombre) };
+  return { mois: nomDuMois(b.c.dateRef), annee: b.c.dateRef.slice(0, 4), total: toutes.length, lignes: toutes.slice(0, nombre) };
 }
 
 /** Salariés de l'équipe titulaires de CP et de RTT : le MÊME ensemble pour l'effectif et la moyenne (RG-GTA-117). */

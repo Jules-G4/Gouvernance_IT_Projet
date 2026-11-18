@@ -15,10 +15,14 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, libelleType, periodeTexte } from "@/lib/absences/ecrans";
 import { M, MOTIFS_REFUS } from "@/lib/absences/messages";
 import type { CarteDemande, BanniereDelegation } from "@/lib/absences/services";
-import { ALT_JULES } from "@/lib/libelles";
+import { ALT_JULES, TDB } from "@/lib/libelles";
 import { actionDecider } from "../actions";
 
-export default function AValiderClient({ cartes, remplacements, repli, rh }: { cartes: CarteDemande[]; remplacements: BanniereDelegation[]; repli: string[]; rh: boolean }) {
+/**
+ * `integre` : la liste est un BLOC du tableau de bord manager (TB-04) : titre « Demandes à valider (n) », texte simple quand elle est vide
+ * (un seul grand Jules par écran), 3 cartes au plus sur téléphone puis « Voir toutes les demandes (n) ». Même carte, mêmes contrôles serveur.
+ */
+export default function AValiderClient({ cartes, remplacements, repli, rh, integre = false }: { cartes: CarteDemande[]; remplacements: BanniereDelegation[]; repli: string[]; rh: boolean; integre?: boolean }) {
   const routeur = useRouter();
   const [traitees, setTraitees] = useState<Set<string>>(new Set());
   const [occupe, setOccupe] = useState<string | null>(null);
@@ -82,19 +86,21 @@ export default function AValiderClient({ cartes, remplacements, repli, rh }: { c
 
   return (
     <div className={s.pile}>
-      <h1>{rh ? ECRAN.titreATraiter : ECRAN.titreAValider}</h1>
-      <p className="texte-2">{ECRAN.triees}</p>
+      {integre ? <h2 id="demandes-a-valider">{TDB.titreDemandes(restantes.length)}</h2> : <h1>{rh ? ECRAN.titreATraiter : ECRAN.titreAValider}</h1>}
+      {!integre && <p className="texte-2">{ECRAN.triees}</p>}
       {remplacements.map((r) => <Banniere key={r.pour} statut="info"><p>{ECRAN.remplaces(r.pour, r.jusquau)}</p></Banniere>)}
       {repli.length > 0 && <Banniere statut="attention"><p>{ECRAN.bandeauRepli(repli.join(", "))}</p></Banniere>}
 
-      {restantes.length === 0 ? (
+      {restantes.length === 0 && integre ? (
+        <p>{TDB.aucuneDemande}</p>
+      ) : restantes.length === 0 ? (
         rh || aMaladie ? <p>{ECRAN.aucuneDemandeRh}</p> : cartes.length > 0 ? (
           <JulesState etat="succes" titre={ECRAN.toutTraiteTitre} texte={ECRAN.toutTraiteTexte} alt={ALT_JULES.bravo} action={<LienBouton href="/">{"Retour à l'accueil"}</LienBouton>} />
         ) : (
           <JulesState etat="vide" titre={ECRAN.aucuneDemandeAValider} texte={ECRAN.aucuneDemandeTexte} alt={ALT_JULES.ordiVide} action={<LienBouton href="/agenda">{ECRAN.voirAgenda}</LienBouton>} />
         )
       ) : (
-        <ul className={s.liste}>
+        <ul className={integre ? `${s.liste} ${s.listeIntegree}` : s.liste}>
           {restantes.map((c) => {
             const e = erreurs[c.id];
             return (
@@ -140,6 +146,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh }: { c
           })}
         </ul>
       )}
+      {integre && restantes.length > 3 && <p className={s.voirToutesMobile}><Link href="/absences/a-valider">{TDB.voirToutesLesDemandes(restantes.length)}</Link></p>}
 
       {refus && (
         <FenetreConfirmation

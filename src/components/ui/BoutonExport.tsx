@@ -21,6 +21,13 @@ export interface ExportProps {
   filtresExternes?: Record<string, string>;
   /** Texte de recherche (accueil) : n'est ni conservé ni écrit dans le fichier. */
   recherche?: string;
+  /** Tableau de bord manager : les DEUX seuls choix du navigateur (périmètre, semaine). Le serveur les valide et recalcule tout le reste. */
+  parametres?: { perimetre?: string; semaine?: string };
+  /**
+   * Tableau de bord : « Tu vas exporter n lignes. » (« …, toutes pages comprises. ») au lieu de la phrase sur les filtres et les colonnes.
+   * Une simple valeur (pas une fonction) : ce composant reçoit ses propriétés d'un composant serveur.
+   */
+  phrase?: "simple" | "toutes-pages";
 }
 
 export default function BoutonExport({
@@ -46,6 +53,7 @@ export default function BoutonExport({
     const minuteur = setTimeout(() => setLent(true), 5000);
     const demande: DemandeClient = {
       tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, rapportId: e.rapportId,
+      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine,
     };
     try {
       const r = await actionExporter(demande);
@@ -81,7 +89,7 @@ export default function BoutonExport({
           titre={EXPORT.titreFenetre(e.titre)} libelleAnnuler={EXPORT.annuler} libelleConfirmer={encours ? EXPORT.preparation : EXPORT.exporter}
           onAnnuler={() => (encours ? undefined : setOuvert(false))} onConfirmer={() => void lancer()} enCours={encours}
         >
-          <p>{EXPORT.contenu(nbLignes, colonnes.length)}</p>
+          <p>{e.phrase ? `Tu vas exporter ${nbLignes} ${nbLignes > 1 ? "lignes" : "ligne"}${e.phrase === "toutes-pages" ? ", toutes pages comprises" : ""}.` : EXPORT.contenu(nbLignes, colonnes.length)}</p>
           <p><strong>{EXPORT.confidentiel}</strong></p>
           {e.avertissements.map((a) => <p key={a}>{a}</p>)}
           {lent && <p role="status">{EXPORT.longue}</p>}

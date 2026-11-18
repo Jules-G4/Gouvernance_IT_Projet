@@ -864,3 +864,78 @@ export const EXPORT = {
   session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
   erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
 };
+
+/** Tableau de bord manager (docs/maquettes/tableau-de-bord-manager.md §15, M-TDB-01 à 40). Tutoiement. */
+const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+export const TDB = {
+  titreAlertes: "À faire", // M-TDB-10
+  // 15.1 Bonjour, alertes
+  heroDemandes: (n: number) => `J'ai préparé ta journée : ${n} ${pluriel(n, "demande d'absence", "demandes d'absence")} à valider.`, // M-TDB-06, 07
+  heroRien: "Rien à valider aujourd'hui, profite !", // M-TDB-08
+  alerteDemandes: (n: number, plusAncienne: string) =>
+    n > 1
+      ? `${n} demandes d'absence attendent ta décision. La plus ancienne a été envoyée le ${plusAncienne}.`
+      : `1 demande d'absence attend ta décision. Elle a été envoyée le ${plusAncienne}.`, // M-TDB-01, 02
+  alerteSoldeNegatif: (prenom: string, nom: string, type: string, solde: string) => `Solde négatif : ${prenom} ${nom}, ${type} ${solde}`, // M-TDB-04
+  autresSoldesNegatifs: (n: number) => (n > 1 ? `Voir les ${n} autres soldes négatifs` : "Voir l'autre solde négatif"), // M-TDB-05
+  voirLesDemandes: (n: number) => `Voir les demandes (${n})`,
+  poserUnConge: "Poser un congé",
+  // 15.2 Demandes à valider
+  titreDemandes: (n: number) => `Demandes à valider (${n})`, // M-TDB-11
+  aucuneDemande: "Aucune demande à valider pour le moment.", // M-TDB-12
+  voirToutesLesDemandes: (n: number) => `Voir toutes les demandes (${n})`,
+  // 15.3 Périmètre et effectif
+  afficherLes: "Afficher les chiffres de :", // M-TDB-13
+  mesEquipes: "Mes équipes",
+  toutMaLigne: "Toute ma ligne hiérarchique",
+  aidePerimetre: "Ce choix ne change pas « Demandes à valider » : tu y vois toujours les demandes que tu dois traiter toi-même.", // M-TDB-14
+  annoncePerimetre: (ligne: boolean, n: number) => `Tu vois maintenant : ${ligne ? "toute ta ligne hiérarchique" : "tes équipes"} (${n} ${pluriel(n, "personne", "personnes")}).`, // M-TDB-15
+  effectif: (ligne: boolean, personnes: number, salaries: number) =>
+    `${ligne ? "Ta ligne hiérarchique" : "Ton équipe"} : ${personnes} ${pluriel(personnes, "personne", "personnes")} · dont ${salaries} ${pluriel(salaries, "salarié", "salariés")} pris en compte dans les soldes`, // M-TDB-16, 17
+  // 15.4 Absents de la semaine
+  titreAbsents: "Qui est absent cette semaine ?", // M-TDB-18
+  absent: "Absent(e)",
+  personneAbsenteCetteSemaine: "Personne n'est absent(e) cette semaine.", // M-TDB-20
+  personneAbsenteDu: (intitule: string) => `Personne n'est absent(e) ${intitule.charAt(0).toLowerCase()}${intitule.slice(1)}.`, // M-TDB-21
+  limitePassee: (date: string) => `Tu ne peux pas remonter avant le ${date}.`, // M-TDB-22
+  limiteFuture: "Le calendrier s'arrête au 31/12/2027.", // M-TDB-23
+  semaineCourante: "(cette semaine)", // M-TDB-24
+  revenirCetteSemaine: "↺ Revenir à cette semaine",
+  semainePrecedente: "‹ Semaine précédente",
+  semaineSuivante: "Semaine suivante ›",
+  annonceSemaine: (intitule: string) => `Semaine affichée : ${intitule}`,
+  colCollaborateur: "Collaborateur",
+  colAbsence: "Absence",
+  colDates: "Dates",
+  colJours: "Jours d'absence",
+  // 15.5 Jours d'absence et solde moyen
+  titreJours: (mois: string) => `Jours d'absence en ${mois}`, // M-TDB-25
+  sousTitreJours: "Absences validées, jours à venir compris.", // M-TDB-26
+  jours: (n: number) => `${String(n).replace(".", ",")} j`, // M-TDB-27
+  joursLecteur: (prenom: string, nom: string, n: number, mois: string) =>
+    `${prenom} ${nom}, ${n === 0 ? "0 jour" : `${String(n).replace(".", ",")} ${n > 1 ? "jours" : "jour"}`} d'absence en ${mois}`,
+  affichage: (affichees: number, total: number) => `Affichage de ${affichees} ${pluriel(affichees, "personne", "personnes")} sur ${total}`, // M-TDB-28
+  afficherPlus: "Afficher 25 de plus",
+  titreSolde: "Solde moyen de l'équipe", // M-TDB-29
+  soldeMoyen: (cp: string, rtt: string) => `CP ${cp} · RTT ${rtt}`,
+  soldeSalaries: (n: number) => `(${n} ${pluriel(n, "salarié", "salariés")} ; freelances et stagiaires non comptés)`,
+  soldeNonApplicable: "Solde moyen : non applicable.", // M-TDB-30
+  soldeNonApplicableTexte: "Aucun salarié titulaire de congés payés ou de RTT dans cette équipe.",
+  equipeVideTitre: "Aucun collaborateur dans ton équipe pour le moment.", // M-TDB-31
+  equipeVideTexte: "Dès qu'une personne rejoindra ton équipe, tu verras ici ses absences et les demandes qui t'attendent.",
+  passerVueCollaborateur: "Passer en Vue collaborateur",
+  // 15.6 Chargement, erreurs, export
+  chargementBloc: "Je prépare tes chiffres…", // M-TDB-32
+  erreurBloc: "Ce bloc n'a pas pu être chargé. Recharge la page. Aucune décision n'a été perdue.", // M-TDB-33
+  chargementLong: "C'est plus long que prévu. Ça continue, tu peux rester sur la page.", // M-TDB-34
+  erreurPerimetre: "Je n'ai pas pu mettre à jour les chiffres. Vérifie ta connexion, puis réessaie.", // M-TDB-35
+  erreurPageTitre: "Oups, ça n'a pas marché.", // M-TDB-36
+  erreurPageTexte: "Ton tableau de bord n'a pas pu être chargé. Vérifie ta connexion, puis réessaie. Rien n'a été modifié.",
+  reessayer: "Réessayer",
+  exportAbsentsTitre: "les absents de la semaine", // M-TDB-39
+  exportJoursTitre: "les jours d'absence du mois",
+  exportAbsentsPeriode: (du: string, au: string, ligne: boolean) => `Semaine du ${du} au ${au} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`, // M-TDB-40
+  exportJoursPeriode: (mois: string, annee: string, ligne: boolean) => `Mois : ${mois} ${annee} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
+  exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
+  exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
+};

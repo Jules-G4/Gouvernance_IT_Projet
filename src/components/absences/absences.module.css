@@ -9,6 +9,13 @@
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .ligne { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .ligne h3 { font-size: 17px; margin: 0; }
+/* Tableau de bord manager : 3 cartes au plus sur téléphone, puis un lien vers la liste complète (TB-02) */
+.voirToutesMobile { display: none; margin: 0; }
+@media (max-width: 1023px) {
+  .listeIntegree > li:nth-child(n+4) { display: none; }
+  .voirToutesMobile { display: block; }
+}
+@media (min-width: 720px) and (max-width: 1023px) { .listeIntegree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .meta { color: var(--jules-texte-2); font-size: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .actions > a, .actions > button { flex: 0 0 auto; }
