@@ -42,6 +42,11 @@ export function fabriquerDepot(base: Collaborateur[], lectures: string[] = []): 
       for (const k of voulues) ligne[k] = (c as unknown as Record<string, unknown>)[k];
       return ligne as unknown as LigneFiche;
     },
+    async valeurSensible(id, champ) {
+      lectures.push("sensible:" + champ);
+      const c = base.find((x) => x.id_collaborateur === id);
+      return c ? (c as unknown as Record<string, string | number>)[champ] : null;
+    },
     async manager(id) {
       lectures.push("manager");
       const c = base.find((x) => x.id_collaborateur === id);

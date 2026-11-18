@@ -31,7 +31,7 @@ import {
   type ResultatRecherche,
   type Vue,
 } from "./acces";
-import { construireFiche, niveauLecture, type Fiche, type InfoManager, type LigneFiche, type NiveauLecture } from "./fiche";
+import { construireFiche, estChampSensible, niveauLecture, type ChampSensible, type Fiche, type InfoManager, type LigneFiche, type NiveauLecture } from "./fiche";
 
 export interface InfoManagerBrute {
   id: number;
@@ -49,6 +49,8 @@ export interface Depot {
   candidats(ids: number[] | null): Promise<CandidatRecherche[]>;
   fiche(id: number, niveau: NiveauLecture): Promise<LigneFiche | null>;
   manager(id: number): Promise<InfoManagerBrute | null>;
+  /** Une seule valeur sensible, lue seulement à la demande « Afficher » (RG-GTA-48). */
+  valeurSensible(id: number, champ: ChampSensible): Promise<string | number | null>;
 }
 
 export type EvenementAcces =
@@ -57,7 +59,9 @@ export type EvenementAcces =
   | "fiche_refusee"
   | "vue_rh"
   | "vue_refusee"
-  | "vue_changee";
+  | "vue_changee"
+  | "revelation"
+  | "revelation_refusee";
 
 /** Journal minimal : jamais le texte recherché, jamais un nom (P-10). */
 export interface Journal {
@@ -196,21 +200,25 @@ export async function rechercherCollaborateurs(
 
 export type ReponseFiche = { statut: "ok"; fiche: Fiche; vue: Vue } | Refus;
 
+type Ouverture =
+  | { ok: true; id: number; vue: Vue; niveau: NiveauLecture; cibleActive: boolean; perimetre: ReturnType<typeof calculerPerimetre>; moiId: number }
+  | { ok: false; refus: Refus };
+
 /**
- * Lit la fiche. Hors périmètre, inexistante et inactive (pour un manager) donnent EXACTEMENT la même réponse :
- * `{ statut: "refuse" }` (CT-REC-10). Le périmètre est recontrôlé à chaque ouverture.
+ * Contrôle commun à la lecture de fiche et à la révélation : rôle, vue, périmètre, statut de la cible.
+ * Hors périmètre, inexistante, mal formée et inactive (pour un manager) : MÊME refus (CT-REC-10).
  */
-export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<ReponseFiche> {
+async function ouvrirFiche(ctx: Contexte, idDemande: unknown, evenementRefus: EvenementAcces): Promise<Ouverture> {
   const texte = typeof idDemande === "number" ? String(idDemande) : idDemande;
-  const refuserNeutre = async (): Promise<ReponseFiche> => {
-    await ctx.journal.noter(ctx.moi.id, "fiche_refusee");
-    return { statut: "refuse" };
+  const refuserNeutre = async (): Promise<Ouverture> => {
+    await ctx.journal.noter(ctx.moi.id, evenementRefus);
+    return { ok: false, refus: { statut: "refuse" } };
   };
   if (typeof texte !== "string" || !/^[1-9]\d{0,8}$/.test(texte)) return refuserNeutre();
   const id = Number(texte);
 
   const a = await resoudreAcces(ctx);
-  if (!a.ok) return a.refus;
+  if (!a.ok) return { ok: false, refus: a.refus };
   const perimetre = calculerPerimetre({ moi: ctx.moi, vue: a.vue, noeuds: a.noeuds, dateRef: ctx.dateRef, inclureInactifs: true });
 
   // Statut de la cible : lu dans la structure (déjà chargée), jamais déduit d'un paramètre du navigateur.
@@ -218,19 +226,51 @@ export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<Repo
   const cibleActive = cible ? noeudActif(cible, ctx.dateRef) : id === ctx.moi.id; // un collaborateur actif lit la sienne
   const autorise = peutLireFiche(perimetre, id, cibleActive) && (cible !== undefined || id === ctx.moi.id);
   if (!autorise) return refuserNeutre();
+  return { ok: true, id, vue: a.vue, niveau: niveauLecture(a.vue), cibleActive, perimetre, moiId: ctx.moi.id };
+}
 
-  const niveau = niveauLecture(a.vue, id, ctx.moi.id);
-  const ligne = await ctx.depot.fiche(id, niveau);
-  if (!ligne) return refuserNeutre();
-
-  // Manager : nom toujours (D-032) ; lien seulement si sa fiche est autorisée (QF-17)
+/** Lit la fiche. Le périmètre est recontrôlé à chaque ouverture. */
+export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<ReponseFiche> {
+  const o = await ouvrirFiche(ctx, idDemande, "fiche_refusee");
+  if (!o.ok) return o.refus;
+  const ligne = await ctx.depot.fiche(o.id, o.niveau);
+  if (!ligne) {
+    await ctx.journal.noter(ctx.moi.id, "fiche_refusee");
+    return { statut: "refuse" };
+  }
+  // Manager : nom toujours (D-032) ; lien seulement si sa fiche est autorisée (RG-GTA-49)
   let manager: InfoManager | null = null;
   if (ligne.id_manager !== null) {
     const m = await ctx.depot.manager(ligne.id_manager);
     if (m) {
       const actifM = noeudActif({ id: m.id, idManager: null, profil: "MANAGER", dateEmbauche: m.dateEmbauche, dateFin: m.dateFin }, ctx.dateRef);
-      manager = { id: m.id, nom: m.nom, prenom: m.prenom, actif: actifM, lien: peutLireFiche(perimetre, m.id, actifM) };
+      manager = { id: m.id, nom: m.nom, prenom: m.prenom, actif: actifM, lien: peutLireFiche(o.perimetre, m.id, actifM) };
     }
   }
-  return { statut: "ok", fiche: construireFiche(ligne, niveau, cibleActive, manager, ctx.dateRef), vue: a.vue };
+  return { statut: "ok", fiche: construireFiche(ligne, o.niveau, o.cibleActive, manager, ctx.dateRef), vue: o.vue };
+}
+
+export type ReponseRevelation = { statut: "ok"; champ: ChampSensible; valeur: string } | Refus;
+
+/**
+ * Clic « Afficher » (RG-GTA-48 point 4) : transmet UNE valeur sensible après les mêmes contrôles que la fiche.
+ * Refusé pour un manager en vue manager. Trace SANS la valeur quand un RH_ADMIN affiche celle d'un autre (Q-17).
+ */
+export async function reveler(ctx: Contexte, idDemande: unknown, champ: unknown): Promise<ReponseRevelation> {
+  if (!estChampSensible(champ)) {
+    await ctx.journal.noter(ctx.moi.id, "revelation_refusee");
+    return { statut: "refuse" };
+  }
+  const o = await ouvrirFiche(ctx, idDemande, "revelation_refusee");
+  if (!o.ok) return o.refus;
+  if (o.niveau === "manager") {
+    await ctx.journal.noter(ctx.moi.id, "revelation_refusee");
+    return { statut: "refuse" };
+  }
+  const v = await ctx.depot.valeurSensible(o.id, champ);
+  if (v === null || v === undefined) return { statut: "refuse" };
+  if (o.niveau === "rh" && o.id !== ctx.moi.id) {
+    await ctx.journal.noter(ctx.moi.id, "revelation", `${champ === "salaire_brut_mensuel" ? "salaire" : "naissance"}:${o.id}`);
+  }
+  return { statut: "ok", champ, valeur: String(v) };
 }
