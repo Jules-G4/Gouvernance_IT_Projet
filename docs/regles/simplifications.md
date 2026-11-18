@@ -107,3 +107,9 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-TB-05 | **Pas de validation groupée** ; un seul niveau de validation. | — | RG-GTA-119 |
 | S-TB-06 | Pas de **mise à jour en direct** : les chiffres changent à l'action ou au rechargement. | — | RG-GTA-126 |
 | S-TB-07 | Tableau de bord du **RH_ADMIN** limité ou absent (selon QTB-04). | — | RG-GTA-127 |
+
+## Liste des collaborateurs (S-LST)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-LST-01 | Tri, filtres et pagination de la liste faits **dans le navigateur** : le serveur envoie les lignes du périmètre (98 au plus) avec les seules colonnes autorisées au rôle (16 pour le RH_ADMIN, 10 pour le manager), jamais salaire ni date de naissance. **Seuil de bascule vers une pagination par le serveur : 500 lignes.** Ne vaut pas pour le tableau de bord (filtre fait par le serveur). Position de rgpd-securite : acceptée sous 6 conditions (D-064, `docs/rgpd/rectifications-d053.md` partie 10). | ~100 collaborateurs fictifs, simplicité, tri et filtres fluides. |

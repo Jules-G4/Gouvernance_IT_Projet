@@ -71,6 +71,7 @@ Vocabulaire :
 3. Le filtre **ne change pas** le bloc « Demandes à valider » : il porte toujours sur les demandes dont la personne est valideur (RG-GTA-119).
 4. Le filtre est **remis à sa valeur par défaut** à chaque connexion (rien n'est mémorisé, D-042 QJ-10).
 5. Pour un manager sans remontée (tous sauf 1094 dans le fichier remis), « Mes équipes » et « Toute ma ligne » donnent **le même résultat** : le sélecteur n'est alors **pas proposé**.
+6. **Réponse identique** (alignement rgpd-securite, P-07) : l'appel direct qui vise une personne **hors de la ligne** et celui qui vise une personne **inexistante** reçoivent **exactement la même réponse** (même message « Oups, cette page n'est pas pour toi. », même code, même contenu), pour qu'on ne puisse pas deviner qui existe.
 **Rôles concernés** : MANAGER, RH_ADMIN (vue manager).
 **Cas limites** :
 - 1094 : « Mes équipes » = **27** personnes (15 subordonnés directs actifs + 12 remontés) ; « Toute ma ligne » = **67** personnes.
@@ -79,6 +80,7 @@ Vocabulaire :
 - **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1094 ouvre son tableau de bord le 15/12/2026, **alors** l'effectif affiche **27** avec « Mes équipes » **et** **67** après un clic sur « Toute ma ligne hiérarchique ».
 - **Étant donné** le même import, **quand** 1002 ouvre son tableau de bord, **alors** l'effectif vaut **3** (1004, 1009, 1010) **et** aucun sélecteur de périmètre n'est proposé.
 - **Étant donné** 1002, **quand** il appelle directement le bloc « jours d'absence du mois » en demandant la personne 1001 (hors de sa ligne), **alors** la réponse est refusée **et** ne contient aucune donnée de 1001.
+- **Étant donné** le même import, **quand** 1002 appelle directement le bloc « jours d'absence du mois » une fois avec 1001 (existant, hors de sa ligne) et une fois avec 9999 (inexistant), **alors** les deux réponses sont strictement identiques (« Oups, cette page n'est pas pour toi. », même code) **et** ne contiennent aucune donnée.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-116 — Composition de l'équipe affichée
@@ -160,17 +162,19 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : un seul niveau de validation ; pas de validation groupée (S-TB-05).
 
 ### RG-GTA-120 — Bloc « Qui est absent cette semaine ? »
-**Statut** : Proposée (question QTB-09)
-**Source** : CDC §5.4 (vue hebdomadaire) ; D-042 (QS-03), D-044, D-051 ; RG-GTA-51, 52, 55, 58, 85 ; TB-01.
+**Statut** : Proposée (questions QTB-09 et QTR-01)
+**Source** : CDC §5.4 (vue hebdomadaire) ; D-042 (QS-03), D-044, D-051 ; RG-GTA-51, 52, 55, 58, 84, 85 ; TB-01 ; `docs/rgpd/tableau-de-bord-manager.md` §3.2 (D-2, D-6), §3.5.
 **Règle** :
-1. Le bloc liste, pour la **semaine affichée** (lundi au dimanche ; **semaine en cours** par défaut), les absences **« Validée »** des personnes de l'équipe (RG-GTA-116) qui ont **au moins un jour ouvré** (poids > 0, RG-GTA-55) dans cette semaine. Une absence qui ne couvre que le week-end n'apparaît pas.
+1. Le bloc liste, pour la **semaine affichée** (lundi au dimanche ; **semaine en cours** par défaut), les absences **« Validée »** des personnes de l'équipe (RG-GTA-116) qui ont **au moins un jour ouvré** (poids > 0, RG-GTA-55) dans cette semaine. Une absence qui ne couvre que le week-end n'apparaît pas. **Même sélection que le total** de RG-GTA-121 : la liste et le total partent de **la même sélection d'absences validées**, calculée une seule fois ; le total n'est **jamais** obtenu par soustraction d'un type ni d'une liste à l'autre (sinon l'écart révélerait un arrêt maladie).
 2. Chaque ligne : « Prénom NOM — **Absent(e)** — JJ/MM au JJ/MM », avec « matin » ou « après-midi » pour une demi-journée, selon RG-GTA-85. Les dates sont **celles de l'absence entière** (une absence à cheval sur deux semaines apparaît dans les deux).
 3. **Une ligne par absence** ; tri par date de début puis par nom.
 4. **Seules les absences validées** y figurent : « En attente », « Refusée », « Annulée » et « Brouillon » en sont exclues. Une absence validée puis annulée disparaît.
-5. Le manager peut passer à la semaine **précédente ou suivante**, entre le 01/01/2026 et le 31/12/2027 (RG-GTA-58).
-6. Le type (CP, RTT, Maladie…), le commentaire et le valideur ne sont **ni affichés ni envoyés** (RG-GTA-123).
+5. Le manager peut passer à la semaine **précédente ou suivante**, entre le 01/01/2026 et le 31/12/2027 (RG-GTA-58), **sans remonter à plus de 12 mois** avant la date de référence (QTR-01, option A recommandée, comme l'historique d'un membre de la ligne, RG-GTA-84) : la plus ancienne semaine consultable est celle qui contient la date du jour moins 12 mois. Au-delà, le bouton est inactif et le serveur **refuse** l'appel direct (« Oups, cette page n'est pas pour toi. »). Le futur reste limité par le 31/12/2027.
+6. Le type (CP, RTT, Maladie…), le commentaire, le valideur, le statut, la date de saisie et l'identifiant de la demande ne sont **ni affichés ni envoyés** (RG-GTA-123).
 **Rôles concernés** : MANAGER, RH_ADMIN (vue manager). Pas de calendrier d'équipe pour un COLLABORATEUR (QR-21).
 **Cas limites** :
+- Navigation vers le passé : le 13/01/2027, la plus ancienne semaine consultable est celle du lundi 12/01/2026 (elle contient le 13/01/2026, soit le 13/01/2027 moins 12 mois).
+- Le 15/12/2026, la limite de 12 mois (15/12/2025) est antérieure au 01/01/2026 : c'est la borne du calendrier (RG-GTA-58) qui s'applique, la limite des 12 mois n'a pas d'effet avant janvier 2027.
 - Absence du vendredi 18/12/2026 au lundi 21/12/2026 : affichée en semaine du 14/12 (vendredi) **et** du 21/12 (lundi).
 - Absence du samedi 19/12/2026 au dimanche 20/12/2026 : refusée à la saisie (RG-GTA-56), donc n'existe pas.
 - Absence du 28/12/2026 au 05/01/2027 : affichée en semaines du 28/12/2026 **et** du 04/01/2027, avec les dates 28/12 au 05/01.
@@ -184,7 +188,9 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 - **Étant donné** un CP de 1004 du 21/12/2026 au 23/12/2026 « En attente », **quand** 1002 passe à la semaine du 21/12, **alors** 1004 n'y figure pas ; **après** « Valider », **alors** il y figure avec « Absent(e) — 21/12 au 23/12 ».
 - **Étant donné** ce CP validé puis annulé par 1004 le vendredi 18/12/2026 (RG-GTA-77), **quand** 1002 rouvre la semaine du 21/12, **alors** 1004 n'y figure plus.
 - **Étant donné** 1094 avec « Mes équipes », **quand** il ouvre la semaine du 14/12/2026, **alors** il ne voit pas Jean ROUSSEL (1010, équipe de 1002) ; **avec** « Toute ma ligne hiérarchique », **alors** il le voit.
-**Simplification assumée** : pas de planning individuel ni d'heures ; semaine en jours ouvrés du calendrier fixe 2026-2027 (S-TB-01).
+- **Étant donné** une Maladie de 1004 prise en compte du lundi 14/12/2026 au mardi 15/12/2026 (2 j), **quand** 1002 ouvre le 14/12/2026 « Qui est absent cette semaine ? » **et** « Jours d'absence en décembre », **alors** 1004 figure dans la liste **et** son total inclut ces 2 j : la liste et le total reposent sur la même sélection, aucun des deux n'est calculé en retirant la Maladie de l'autre.
+- **Étant donné** que nous sommes le 13/01/2027, **quand** 1002 recule semaine après semaine, **alors** la semaine du 12/01/2026 est la dernière affichée ; **quand** il demande directement la semaine du 05/01/2026, **alors** le serveur refuse (« Oups, cette page n'est pas pour toi. ») **et** n'envoie aucune absence.
+**Simplification assumée** : navigation passée limitée à 12 mois (QTR-01) ; pas de planning individuel ni d'heures ; semaine en jours ouvrés du calendrier fixe 2026-2027 (S-TB-01).
 
 ### RG-GTA-121 — Bloc « Jours d'absence du mois »
 **Statut** : Proposée (questions QTB-03 et QTB-06)
@@ -196,6 +202,7 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 4. Une personne **sans absence** reste listée avec « 0 j » ; tri par nom puis prénom.
 5. Seul le **total** est envoyé par le serveur ; aucun détail par type ni par absence (RG-GTA-123).
 6. Une absence validée **annulée** (recrédit, RG-GTA-79) ne compte plus.
+7. **Même sélection que la liste** de RG-GTA-120 : le total d'une personne est calculé à partir des **mêmes absences validées** que la liste des absents, **sans** retirer ni ajouter de type (pas de « total hors Maladie »). Une personne qui figure dans la liste du mois avec une absence validée a donc un total supérieur à 0 j si cette absence contient un jour ouvré du mois.
 **Rôles concernés** : MANAGER, RH_ADMIN (vue manager).
 **Cas limites** :
 - Absence à cheval sur deux mois : du lundi 28/12/2026 au mardi 05/01/2027 (6 j au total) = **4 j en décembre**, **2 j en janvier** (01/01 férié).
@@ -210,10 +217,11 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 - **Étant donné** une absence validée de 1004 du lundi 28/12/2026 au mardi 05/01/2027, **quand** 1002 ouvre le bloc le 29/12/2026, **alors** 1004 affiche **4 j** ; **quand** il l'ouvre le 05/01/2027, **alors** 1004 affiche **2 j**.
 - **Étant donné** une Maladie de 1004 du lundi 14/12/2026 au mardi 15/12/2026 et un CP du 21/12/2026 au 23/12/2026, tous deux validés, **quand** 1002 ouvre le bloc en décembre, **alors** 1004 affiche **5 j** **et** rien n'indique la part de la Maladie.
 - **Étant donné** un CP de 1004 « En attente » ou « Refusée » en décembre, **quand** 1002 ouvre le bloc, **alors** ces jours ne sont pas comptés.
+- **Étant donné** une Maladie de 1004 prise en compte du lundi 14/12/2026 au mardi 15/12/2026, **quand** 1002 ouvre le 14/12/2026 la liste des absents de la semaine **et** le total de décembre, **alors** 1004 est dans la liste « Absent(e) — 14/12 au 15/12 » **et** son total est 2 j (jamais 0 j avec 1004 dans la liste, ni 2 j avec 1004 absent de la liste).
 **Simplification assumée** : décompte en jours ouvrés (pas ouvrables) et calendrier fixe 2026-2027 (S-TB-01) ; pas de comparaison avec le mois précédent.
 
 ### RG-GTA-122 — Bloc « Solde moyen de l'équipe » (CP et RTT)
-**Statut** : Proposée (question QTB-02)
+**Statut** : Proposée (questions QTB-02 et QTR-03)
 **Source** : CDC §5.4 ; D-008, D-017, D-021, D-024 ; RG-GTA-27, 43, 50, 57 ; TB-04.
 **Règle** :
 1. **Population** : les personnes de l'équipe (RG-GTA-116) qui sont **salariées titulaires de CP/RTT** : contrats CDI, CDD et Alternance. Sont **exclus** : freelances (« Non applicable (freelance) »), stagiaires (« Non applicable (stagiaire) »), inactifs, et le **manager lui-même** (option A de QTB-02).
@@ -223,6 +231,7 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 5. **Affichage** : « CP 7,3 j · RTT 3,4 j », avec « (3 salariés ; freelances et stagiaires non comptés) ».
 6. Si la population est **vide**, on affiche « Non applicable », **jamais** « 0,0 j ».
 7. Le serveur n'envoie que les **deux moyennes** et le nombre de salariés, pas les soldes individuels (déjà visibles sur les fiches, D-017).
+8. **Aucun seuil de taille d'équipe** (QTR-03, option A recommandée) : la moyenne est affichée même pour 1 ou 2 salariés, car elle ne révèle rien que le manager ne voit déjà sur les fiches (D-017). De même, **aucun plafond** n'est appliqué à l'affichage des jours d'absence (pas de « 10 j ou plus »). Tout futur indicateur d'équipe qui ne serait pas déjà visible nominativement exigerait un seuil et l'avis de rgpd-securite.
 **Rôles concernés** : MANAGER, RH_ADMIN (vue manager).
 **Cas limites** :
 - Les 13 personnes actives à temps partiel ont toutes un RTT de 0,0 : elles comptent normalement (pas de proratisation, RG-GTA-57).
@@ -236,17 +245,21 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 - **Étant donné** le fichier importé, **quand** 1094 ouvre le tableau de bord avec « Mes équipes » (27 personnes dont 2 freelances : 1096 et 1034), **alors** il lit « CP 9,9 j · RTT 3,2 j (25 salariés) » (246,5 / 25 = 9,86 ; 81,0 / 25 = 3,24).
 - **Étant donné** une copie du fichier où le `solde_cp` de 1010 vaut `-2.0`, **quand** 1002 ouvre le tableau de bord, **alors** la moyenne CP vaut **4,4 j** ((13,4 + 1,7 − 2,0) / 3 = 4,37).
 - **Étant donné** une copie du fichier où la `date_fin_contrat` de 1028 vaut 2026-11-30 (seul salarié actif de 1021, 1030 étant freelance), **quand** 1021 ouvre le tableau de bord le 15/12/2026, **alors** il lit « Solde moyen : Non applicable » **et** pas « 0,0 j ».
+- **Étant donné** le fichier importé, **quand** 1077 (équipe d'une seule personne : 1085) ouvre son tableau de bord, **alors** la moyenne est affichée (1 salarié), **pas** « Non applicable », et aucun seuil de taille n'est appliqué.
+- **Étant donné** une absence validée de 1004 de 15 jours ouvrés en décembre 2026, **quand** 1002 ouvre « Jours d'absence en décembre », **alors** 1004 affiche la valeur exacte « 15 j » et non « 10 j ou plus ».
 **Simplification assumée** : moyenne simple non pondérée par le taux de temps de travail ; soldes réputés en jours ouvrés (S-TB-03).
 
 ### RG-GTA-123 — Données de santé et indices indirects : jamais affichés
-**Statut** : Proposée
-**Source** : D-042 (QS-03), D-044, D-051 (Q-06 tranchée) ; RGPD art. 5 §1 c et art. 9 ; `docs/rgpd/absences.md` §3.2 ; RG-GTA-61, 85 ; TB-01, TB-02, TB-05, TB-06.
+**Statut** : Proposée (question QTR-02)
+**Source** : D-042 (QS-03, QJ-09), D-044, D-051 (Q-06 tranchée) ; `docs/rgpd/tableau-de-bord-manager.md` §3.2 (D-1, D-3), §3.5, R-TB-07 ; RGPD art. 5 §1 c et art. 9 ; `docs/rgpd/absences.md` §3.2 ; RG-GTA-61, 85 ; TB-01, TB-02, TB-05, TB-06.
 **Règle** : dans **tout** le tableau de bord (blocs, alertes, stories, rappels, export), pour un manager comme pour un RH_ADMIN en vue manager :
 1. une absence s'affiche **« Absent(e) »**, quel que soit son type ; **jamais** le type, le commentaire, le motif de refus ou d'annulation, ni le justificatif ;
 2. **aucune** couleur, icône, tri, filtre ou compteur ne distingue un type d'un autre ; pas de compteur « dont maladie » ;
 3. une demande de **Maladie** n'est **jamais** dans « Demandes à valider » ni dans les compteurs du manager, même « En attente » ;
 4. ces libellés sont **fabriqués par le serveur** : la réponse ne contient **aucun champ « type »** ni code caché (pas seulement un affichage masqué) ;
-5. un manager qui tente de prendre en compte ou de refuser une Maladie par appel direct reçoit le message neutre « Oups, cette page n'est pas pour toi. » (et non « Un arrêt maladie ne peut pas être refusé »).
+5. un manager qui tente de prendre en compte ou de refuser une Maladie par appel direct reçoit le message neutre « Oups, cette page n'est pas pour toi. » (et non « Un arrêt maladie ne peut pas être refusé ») ;
+6. **champs jamais envoyés** : dans les réponses des blocs « absents de la semaine » et « jours d'absence du mois » (et des exports), le serveur n'envoie **aucune date de saisie, aucun identifiant de demande, aucun statut, aucun valideur**, en plus du type, du commentaire et du motif (ils permettraient de deviner par élimination qu'une absence jamais validée est une maladie) ; chaque ligne ne contient que : nom, prénom, libellé « Absent(e) », dates de début et de fin, matin / après-midi (absents) ou total de jours (mois) ;
+7. **stories, rappels et notifications** (QTR-02, option A recommandée) : **nombres seulement**, jamais de **nom** ni de **solde** (pas de « Solde négatif : Jean ROUSSEL »), jamais la liste des absents ; le détail n'est visible que dans le tableau de bord, après connexion (une notification peut s'afficher sur un écran verrouillé). Même règle pour le titre de l'onglet et les exports.
 **Ce que le manager voit malgré tout** : le **nombre de jours d'absence du mois** tous types confondus (CDC §5.4) et les dates d'absence. C'est le besoin d'organisation (savoir que la personne est absente et jusqu'à quand), pas le motif.
 **Rôles concernés** : MANAGER, RH_ADMIN (vue manager).
 **Cas limites** :

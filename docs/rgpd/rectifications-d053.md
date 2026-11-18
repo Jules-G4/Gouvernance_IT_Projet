@@ -450,8 +450,43 @@ Lisible par les **seuls RH_ADMIN**, **non modifiable ni supprimable**. **Tentati
 
 ---
 
+## 10. Position sur ANO-002 (D-064) : liste triée, filtrée et paginée dans le navigateur — 18/11/2026
+
+> **Sources relues** : `docs/recette/pv-recherche-collaborateurs-local.md` (ANO-002, §3) ; `src/app/(app)/collaborateurs/page.tsx` et `ListeClient.tsx` ; `listerCollaborateurs` dans `src/lib/collaborateurs/services.ts`. Relecture du code seulement : rien n'a été exécuté ni vérifié en ligne.
+
+**Position : simplification ACCEPTÉE, sous 6 conditions.** Gravité ramenée de Majeure à **Mineure** si l'équipe consigne la décision.
+
+**Pourquoi l'accepter.** Le risque que la règle écrite (« le navigateur reçoit au plus 25 lignes », RG-GTA-45 pt 4) voulait écarter est qu'une personne reçoive des données qu'elle n'a pas le droit de voir. Ici :
+- le serveur calcule d'abord la session, le profil, la vue et le **périmètre**, et ne lit que les identifiants du périmètre pour un manager (le tri et la pagination dans le navigateur ne changent pas ce que l'on reçoit) ;
+- les colonnes sont celles du rôle : 16 pour le RH_ADMIN, 10 pour le manager, **jamais** salaire, date de naissance, âge ni profil d'accès ;
+- toutes les lignes envoyées sont déjà consultables à l'écran par la même personne (le RH_ADMIN voit toute l'entreprise, le manager sa ligne, D-006) ;
+- la recherche d'accueil, elle, reste filtrée par le serveur (10 résultats, 5 champs) : l'annuaire n'est pas envoyé pour la barre de recherche.
+
+**Les 6 conditions.**
+1. **Liste blanche confirmée à chaque livraison** : un test automatique vérifie que la réponse du manager ne contient ni e-mail, ni catégorie, ni taux caché, ni salaire, ni naissance, ni profil (le procès-verbal ne vérifiait que l'e-mail pour le manager, partiel). Le RH_ADMIN reçoit des colonnes **masquées par défaut** (e-mail, taux, fin de contrat, formation, compétences) : acceptable car il y a droit, mais les colonnes masquées sont dans le contenu de la page, ce qui est à écrire dans le rapport.
+2. **Un manager ne reçoit aucun inactif** (D-024, D-032), même masqué par un filtre. L'appel envoie `inclureInactifs: true` au calcul du périmètre : les tests de la fiche et de la recherche couvrent le cas, mais il faut **un test précis sur la liste du manager** (1002 : 1008 et 1011 absents du contenu envoyé ; 1094 : 1006 absent, mais son nom reste affiché sur la fiche de ses subordonnés avec « inactif », sans lien). Pour le RH_ADMIN, les inactifs envoyés sont permis (filtre « Statut », D-024).
+3. **Plafond de taille** : la simplification vaut pour **100 lignes environ** (fichier remis). Au-delà d'un seuil à fixer (proposition : **500 lignes**), la liste passe en tri, filtre et pagination par le serveur. Le seuil et la limite sont écrits dans `simplifications.md`, le README et la section RGPD du rapport (« en production, la liste serait paginée par le serveur »).
+4. **Les mêmes exigences s'appliquent à la liste exportée** : l'export Excel reste **calculé par le serveur** avec la liste de colonnes autorisées (EXP-01, EXP-02) et **n'est jamais construit à partir des lignes reçues par le navigateur**.
+5. **Aucune donnée de la liste conservée dans le navigateur** : seules les largeurs et les colonnes choisies sont mémorisées (D-060) ; le terme venu de l'accueil passe par la mémoire de l'onglet et est **effacé à la lecture** (constaté dans le code) ; les données ne sont pas gardées après déconnexion (bouton « Retour », CT-INC-19, P-13). À jouer en ligne.
+6. **Ne s'applique pas au tableau de bord manager** : le filtre « Mes équipes / Toute ma ligne » reste **fait par le serveur** (`docs/rgpd/tableau-de-bord-manager.md`, PT-02, CT-TB-07). Ici, le manager reçoit toute sa ligne parce que la liste l'affiche d'office ; là-bas, l'écran choisit un sous-ensemble.
+
+**Nouveaux cas pour testeur-qa.**
+
+| N° | Étant donné | Quand | Alors | Gravité |
+|---|---|---|---|---|
+| CT-LST-01 | 1002 connecté | il inspecte le contenu envoyé à la page « Équipe » (réponse et données embarquées) | seulement sa ligne (1004, 1009, 1010) et lui-même ; **10 colonnes** ; ni e-mail, catégorie, formation, compétences, salaire, naissance, âge, profil ; 1008 et 1011 absents | Bloquante |
+| CT-LST-02 | 1094 connecté | même vérification | 1006 (inactif) absent des lignes ; son nom présent seulement comme manager de 1001 et 1003, avec « inactif » et sans lien | Majeure |
+| CT-LST-03 | 1091 connecté | même vérification | 16 colonnes ; jamais salaire, naissance, âge, profil ; aucun champ hors liste | Bloquante |
+| CT-LST-04 | 1004 puis une session expirée | ils appellent la page de la liste | refus neutre ; aucune ligne dans le contenu envoyé | Bloquante |
+| CT-LST-05 | 1091 sur téléphone, liste affichée | déconnexion puis « Retour » | aucune ligne réaffichée ; connexion demandée | Majeure |
+
+**À transmettre.** rh-metier : amender RG-GTA-44 pt 4 et RG-GTA-45 pt 4 (envoi de toutes les lignes jusqu'au seuil, puis pagination par le serveur). L'orchestrateur : consigner la décision dans `decisions.md` et la reporter dans `simplifications.md`.
+
+---
+
 ## Historique du document
 
 | Date | Modification | Auteur |
 |---|---|---|
+| 18/11/2026 | Partie 10 : position sur ANO-002 (D-064), simplification acceptée sous 6 conditions ; CT-LST-01 à 05. | agent rgpd-securite |
 | 18/11/2026 | Création (étape 2, D-053 / Q-16) : correction des avertissements, vues multiples, recherche d'accueil, export Excel ; questions QD-01 à QD-22 ; CT-COR, CT-VUE, CT-REC, CT-EXP. Statut « Proposée ». | agent rgpd-securite |
