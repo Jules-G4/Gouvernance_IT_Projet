@@ -716,3 +716,38 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+---
+
+## Entrée 15 — Reprise après le travail de l'autre compte : recette de l'import et tableau de bord manager
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 19/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Reprendre le fil après l'avancement fait par une autre session (autre compte Claude) : lire ce qui a été fait, puis poursuivre le socle GTA. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; le texte colle une réponse reçue de l'autre session) :
+
+> Alors on a avancer pendant ce temps (sur un autre compte claude), reprends la on s'est arrêté sur ce compte (regarde ce qui a été fait entre temps). Pour info ce point : La requête affichée est la migration 20261119000001_absences.sql, avec ses 529 lignes, et pas la …000002. L'erreur « relation "types_absence" already exists » veut dire que cette migration a déjà été appliquée une première fois. Rien ne s'est cassé : il ne faut simplement pas la relancer. (suite du texte collé : vérification de la migration, application de 20261119000002 puis des migrations 20261120000001 à 000004, annonce du début du tableau de bord manager) c'est bon a été fait j'ai eu le résultat, les autres on été chargé aussi. maintenant reprends le file
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- L'IA a constaté que l'autre session avait poussé 80 commits sur `claude/wonderful-ride-030mxc` (recherche, liste et fiche collaborateur, absences, export Excel, corrections d'avertissements, règles et droits du module B, début du tableau de bord manager, décisions jusqu'à D-071). Le travail en double de cette session (absences, règles de la liste) a été mis de côté sans suppression (stash local) ; la décision D-052 de cette session, en collision de numéro avec celle de l'autre session, n'a pas été reprise.
+- Sur la branche de l'autre session : ajout de la recette de l'import et de la connexion (plan de 169 cas, procès-verbal, anomalies ANO-001 à 006, check-list pour l'équipe, 51 CSV piégés, scripts) ; le développeur a livré le tableau de bord manager (écrans TB-01 à TB-13, export des deux tableaux, 650 tests verts, aucune migration à appliquer).
+- Une pull request de cette branche vers `main` (n° 4) était déjà ouverte.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
