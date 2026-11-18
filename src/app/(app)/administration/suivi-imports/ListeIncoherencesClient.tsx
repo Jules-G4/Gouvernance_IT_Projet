@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
-import { Badge, BadgeNiveau, LienBouton, Tableau } from "@/components/ui/base";
+import { Badge, BadgeNiveau, LienBouton } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { urlSuivi } from "@/lib/liens";
 import { correspondRecherche } from "@/lib/recherche";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
@@ -76,11 +77,12 @@ export default function ListeIncoherencesClient({ lignes, resume }: { lignes: In
         </div>
       </div>
       {visibles.length === 0 && <p>{INCOHERENCES.aucunResultat}</p>}
-      <Tableau
+      <TableauInteractif
         legende={INCOHERENCES.titre}
         colonnes={t.map((titre, i) => ({ cle: String(i), titre, libelleCarte: i === 8 ? "" : titre }))}
         lignes={visibles.map((l) => ({
           cle: l.id,
+          textes: { "0": l.importDate, "2": String(l.idCollaborateur), "3": `${l.nom} ${l.prenom} ${l.poste} ${l.email}`, "6": l.valeurs },
           cellules: {
             "0": <><BadgeNiveau niveau="incoherence" /><br />{l.importDate}</>,
             "1": l.ligne,

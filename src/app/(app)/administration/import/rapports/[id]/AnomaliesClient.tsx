@@ -6,7 +6,8 @@
  */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeNiveau, Bouton, Tableau } from "@/components/ui/base";
+import { BadgeNiveau } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Puces } from "@/components/ui/interactifs";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { useEcranMobile } from "@/lib/ecran-mobile";
@@ -47,8 +48,6 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
   const [niveau, setNiveau] = useState<Filtre>("tout");
   const [raison, setRaison] = useState("toutes");
   const [recherche, setRecherche] = useState("");
-  const [page, setPage] = useState(1);
-  const [nbMobile, setNbMobile] = useState(PAR_PAGE);
 
   const triees = useMemo(
     () => [...anomalies].sort((a, b) => (ORDRE[a.niveau] ?? 9) - (ORDRE[b.niveau] ?? 9) || (a.ligne ?? 0) - (b.ligne ?? 0)),
@@ -67,13 +66,7 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
     // D-052 : début de l'identifiant (le numéro de ligne n'est plus un critère de recherche)
     return correspondRecherche([a.id], recherche);
   });
-  const pages = Math.max(1, Math.ceil(filtrees.length / PAR_PAGE));
-  const pageCourante = Math.min(page, pages);
-  const visibles = mobile ? filtrees.slice(0, nbMobile) : filtrees.slice((pageCourante - 1) * PAR_PAGE, pageCourante * PAR_PAGE);
-  const reinit = () => {
-    setPage(1);
-    setNbMobile(PAR_PAGE);
-  };
+  const reinit = () => {}; // la pagination est gérée par le tableau (revient à la page 1 quand la liste change)
 
   const optionsNiveau: { valeur: Filtre; libelle: string }[] = [
     { valeur: "tout", libelle: `${RAPPORT.tout} (${anomalies.length})` },
@@ -127,11 +120,20 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
               </button>
             </p>
           ) : (
-            <Tableau
+            <TableauInteractif
+              parPage={PAR_PAGE}
               legende={RAPPORT.anomaliesTitre}
               colonnes={RAPPORT.colonnes.map((t, i) => ({ cle: String(i), titre: t, libelleCarte: i === 5 ? "" : t }))}
-              lignes={visibles.map((a) => ({
+              lignes={filtrees.map((a) => ({
                 cle: a.cle,
+                textes: {
+                  "0": a.ligne === null ? "" : String(a.ligne),
+                  "1": a.id === null ? "" : String(a.id),
+                  "2": a.colonne ? `${LIBELLES_COLONNES[a.colonne as NomColonne] ?? a.colonne} ${a.colonne}` : "",
+                  "3": a.valeur ?? "",
+                  "5": NIVEAUX[a.niveau]?.libelle ?? a.niveau,
+                  "6": a.action,
+                },
                 cellules: {
                   "0": a.ligne === null ? "—" : a.ligne === 1 ? RAPPORT.enTete : a.ligne,
                   "1": a.id ?? (a.ligne && a.ligne > 1 ? RAPPORT.illisible : "—"),
@@ -150,22 +152,6 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
             />
           )}
 
-          {filtrees.length > 0 && (mobile ? (
-            nbMobile < filtrees.length && (
-              <Bouton variante="secondaire" pleineLargeur onClick={() => setNbMobile((n) => n + PAR_PAGE)}>{RAPPORT.afficherPlus}</Bouton>
-            )
-          ) : (
-            <div className={s.pagination}>
-              <span role="status">{RAPPORT.pagination((pageCourante - 1) * PAR_PAGE + 1, Math.min(pageCourante * PAR_PAGE, filtrees.length), filtrees.length)}</span>
-              {pages > 1 && (
-                <span className={s.ligneActions}>
-                  <Bouton variante="secondaire" compact disabled={pageCourante <= 1} onClick={() => setPage(pageCourante - 1)}>{RAPPORT.precedent}</Bouton>
-                  <span>{RAPPORT.page(pageCourante, pages)}</span>
-                  <Bouton variante="secondaire" compact disabled={pageCourante >= pages} onClick={() => setPage(pageCourante + 1)}>{RAPPORT.suivant}</Bouton>
-                </span>
-              )}
-            </div>
-          ))}
         </>
       )}
     </section>

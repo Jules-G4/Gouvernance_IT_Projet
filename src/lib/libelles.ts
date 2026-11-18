@@ -106,6 +106,29 @@ export const NAVIGATION = {
   compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
 };
 
+/** Tableaux interactifs (D-052 point 8). */
+export const TABLEAU = {
+  colonnes: "Colonnes",
+  filtres: "Filtres",
+  retablir: "Rétablir l'affichage",
+  titreColonnes: "Colonnes affichées",
+  titreFiltres: "Filtrer par colonne",
+  aideColonnes: "Coche les colonnes à afficher. Au moins une colonne reste affichée.",
+  aideFiltres: "Tape le début d'un mot : « 10 » trouve 1002, pas 2010. Majuscules et accents sont ignorés.",
+  filtrer: (colonne: string) => `Filtrer : ${colonne}`,
+  redimensionner: (colonne: string) => `Largeur de la colonne ${colonne} : flèches gauche et droite pour réduire ou agrandir`,
+  largeur: (colonne: string, px: number) => `Colonne ${colonne} : ${px} pixels`,
+  nombre: (n: number, total: number) => (n === total ? `${total} ${total > 1 ? "lignes" : "ligne"}` : `${n} ${n > 1 ? "lignes" : "ligne"} sur ${total}`),
+  aucun: "Aucune ligne ne correspond à ces filtres.",
+  effacerFiltres: "Effacer les filtres",
+  actions: "Actions",
+  pagination: (de: number, a: number, total: number) => `Lignes ${de} à ${a} sur ${total}`,
+  page: (p: number, n: number) => `Page ${p} sur ${n}`,
+  precedent: "‹ Précédent",
+  suivant: "Suivant ›",
+  afficherPlus: (n: number) => `Afficher ${n} de plus`,
+};
+
 /** Page à onglets « Suivi des imports » (D-052 point 4). */
 export const SUIVI = {
   titreOnglet: "Suivi des imports",

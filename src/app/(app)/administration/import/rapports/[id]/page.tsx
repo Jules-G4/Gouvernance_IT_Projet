@@ -9,7 +9,8 @@ import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { POSES } from "@/components/jules/Jules";
 import BadgeStatutImport from "@/components/pages/BadgeStatutImport";
-import { Banniere, Carte, CarteCompteur, LienBouton, Repliable, Tableau } from "@/components/ui/base";
+import { Banniere, Carte, CarteCompteur, LienBouton, Repliable } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Icone } from "@/components/ui/Icone";
 import { listeIncoherences, rapportImport } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
@@ -130,7 +131,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
               </ul>
               {conv && conv.intitules.total > 0 && (
                 <Repliable resume={RAPPORT.detailIntitules(conv.intitules.total)}>
-                  <Tableau
+                  <TableauInteractif
                     legende={RAPPORT.detailIntitules(conv.intitules.total)}
                     colonnes={RAPPORT.intitulesColonnes.map((t, i) => ({ cle: String(i), titre: t }))}
                     lignes={conv.intitules.detail.map((d) => ({ cle: d.de, cellules: { "0": d.de, "1": d.vers, "2": d.lignes } }))}

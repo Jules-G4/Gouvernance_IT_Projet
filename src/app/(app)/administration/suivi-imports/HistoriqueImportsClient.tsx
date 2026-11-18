@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import BadgeStatutImport from "@/components/pages/BadgeStatutImport";
-import { Tableau } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { ALT_JULES, HISTORIQUE_IMPORTS, STATUTS_IMPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
@@ -35,13 +35,14 @@ export default function HistoriqueImportsClient({ imports }: { imports: ImportAf
           </select>
         </div>
       </div>
-      <Tableau
+      <TableauInteractif
         legende={HISTORIQUE_IMPORTS.titre}
         colonnes={t.map((titre, i) => ({ cle: String(i), titre }))}
         lignes={visibles.map((i) => {
           const c = i.compteurs;
           return {
             cle: i.id,
+            textes: { "2": i.fichier, "3": STATUTS_IMPORT[i.statut] ?? i.statut },
             cellules: {
               "0": i.date,
               "1": i.auteur,
@@ -63,7 +64,6 @@ export default function HistoriqueImportsClient({ imports }: { imports: ImportAf
           };
         })}
       />
-      <p className="legende">{HISTORIQUE_IMPORTS.nombre(visibles.length)}</p>
     </>
   );
 }
