@@ -25,14 +25,12 @@ export function entreesLaterales(role: Role, incoherences: number | null): Entre
       { href: URL_SUIVI, libelle: NAVIGATION.suivi, icone: "historique", compteur: incoherences ?? 0, groupe: NAVIGATION.administration },
     );
   }
-  e.push({ href: "/moi", libelle: NAVIGATION.moi, icone: "personne" });
-  return e;
+  return e; // D-052 : plus d'entrée « Moi » ; le bloc nom + rôle de l'en-tête mène à /moi
 }
 
 export function entreesBas(role: Role, incoherences: number | null): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
   if (role === "RH_ADMIN") e.push({ href: "/administration", libelle: NAVIGATION.adminCourt, icone: "reglages", compteur: incoherences ?? 0 });
-  e.push({ href: "/moi", libelle: NAVIGATION.moi, icone: "personne" });
   return e;
 }
 

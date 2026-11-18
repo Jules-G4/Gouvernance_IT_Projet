@@ -91,13 +91,13 @@ export default function Coquille({
         </ul>
         <div className={s.basLaterale}>
           {astuce && <JulesSidebarTip titre={astuce.titre} texte={astuce.texte} pose={astuce.pose} alt={astuce.alt} />}
-          <div className={s.profil}>
+          <Link href="/moi" className={s.profil} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
             <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
-            <span className={s.profilTexte}>
+            <span className={s.profilTexte} aria-hidden="true">
               <span>{profil.prenom} {profil.nom}</span>
               <span className={s.profilRole}>{ROLES[profil.role]}</span>
             </span>
-          </div>
+          </Link>
           <form action={seDeconnecter}>
             <button type="submit" className={s.deconnexion}>
               <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}
@@ -124,6 +124,14 @@ export default function Coquille({
               </span>
             </>
           )}
+          {/* D-052 : le bloc nom + rôle est le point d'accès au profil et à la déconnexion (page /moi), aussi sur téléphone */}
+          <Link href="/moi" className={s.profilEnTete} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
+            <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
+            <span className={s.profilTexteEnTete} aria-hidden="true">
+              <span>{profil.prenom} {profil.nom}</span>
+              <span className={s.profilRole}>{ROLES[profil.role]}</span>
+            </span>
+          </Link>
         </header>
 
         <main className={s.contenu} id="contenu">

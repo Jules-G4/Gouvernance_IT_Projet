@@ -100,6 +100,7 @@ export const NAVIGATION = {
   historiqueRejets: "Historique des rejets",
   suivi: "Suivi des imports",
   moi: "Moi",
+  profilLien: (prenom: string, nom: string, role: string) => `Mon profil et déconnexion : ${prenom} ${nom}, ${role}`,
   seDeconnecter: "Se déconnecter",
   retour: "Retour",
   compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
