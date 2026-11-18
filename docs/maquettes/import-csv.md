@@ -81,8 +81,8 @@ Légende des maquettes : `[ Bouton ]`, `( ) bouton radio`, `[v ...]` liste déro
 | Étape | Ce qu'elle voit | Ce qu'elle fait | Règle |
 |---|---|---|---|
 | 1. Connexion | Écran de connexion (§10) | Saisit son e-mail professionnel et le mot de passe de démonstration (donné dans le README) | RG-GTA-29 |
-| 2. Accueil | Menu **Administration** (Import des collaborateurs · Incohérences à traiter, avec compteur · Historique des imports · Historique des rejets). **Bannières** : lignes en incohérence restantes ; dernier import avec rejets (§9) | Clique sur **Import des collaborateurs** (ou sur **Importer un fichier CSV** en haut de la liste des collaborateurs) | RG-GTA-01, D-027 Q-UX-06 |
-| 3. Dépôt | Écran d'import (§3.1) : zone de dépôt, format attendu, dernier import | Glisse le fichier ou clique **Choisir un fichier** | RG-GTA-01 |
+| 2. Accueil | Menu **Administration** (Import des collaborateurs · **Suivi des imports**, avec compteur d'incohérences — D-052). **Bannières** : lignes en incohérence restantes ; dernier import avec rejets (§9) | Clique sur **Import des collaborateurs** (ou sur **Importer un fichier CSV** en haut de la liste des collaborateurs) | RG-GTA-01, D-027 Q-UX-06 |
+| 3. Dépôt | Écran d'import (§3.1) : zone de dépôt, tableau « Format attendu » sous « Tu te demandes comment avoir des données fiables ? » (plus de bloc « Dernier import », D-052) | Glisse le fichier ou clique **Choisir un fichier** | RG-GTA-01 |
 | 4. Contrôle immédiat | Nom et taille du fichier ; message tout de suite si ce n'est pas un .csv ou s'il dépasse 1 Mo (§3.2) | Remplace le fichier si besoin | RG-GTA-38 |
 | 5. Lancement | **Lancer l'import** → fenêtre de confirmation (§3.3) | **Confirmer l'import** | **Validée (D-027, Q-UX-01)** |
 | 6. En cours | Étapes lecture, contrôle, enregistrement (§3.4) | Attend quelques secondes | — |
@@ -90,7 +90,7 @@ Légende des maquettes : `[ Bouton ]`, `( ) bouton radio`, `[v ...]` liste déro
 | 8. Incohérences (s'il y en a) | Lien **Traiter les incohérences** depuis le rapport, la bannière ou le menu (§5, §6) | Ouvre chaque ligne, corrige la colonne en cause puis **Corriger et valider**, ou **Rejeter** avec un motif | RG-GTA-31, 32 |
 | 9. Correction des rejets (hors application) | — | Corrige son fichier dans Excel (ex. adresse e-mail de 1038 et 1100) | — |
 | 10. Réimport | **Importer un fichier corrigé** en bas du rapport ; la confirmation rappelle que les collaborateurs existants sont **mis à jour** et que leurs soldes ne sont **pas** modifiés | Redépose et relance | RG-GTA-28, D-015 |
-| 11. Historiques | **Historique des imports** (§8) et **Historique des rejets** (§7) | Rouvre un rapport passé (salaires et dates de naissance masqués) | RG-GTA-30, 33 |
+| 11. Historiques | Page **Suivi des imports**, onglets « Imports » (§8) et « Rejets » (§7) | Rouvre un rapport passé (salaires et dates de naissance masqués) | RG-GTA-30, 33 |
 | 12. Vérification | **Collaborateurs** : liste filtrée sur « Actifs » (73) ; badge « Inactif » en filtrant « Inactifs » (25) ou « Tous » (98) (§12) | Contrôle quelques fiches | RG-GTA-26, CDC §5.5 |
 
 **Cas d'une ligne qui la concerne** (ex. un réimport modifie le code service de 1091) : la ligne apparaît dans sa liste avec la mention « Concerne votre propre fiche », mais **aucun bouton d'action** ; c'est un autre RH_ADMIN actif (ex. 1093) qui la traite (§6.7). **Validée (D-036, QR-13 / R-05)**.
@@ -166,23 +166,60 @@ Connexion ──► Accueil (bannières) ──► Administration ▸ Import des
 │ ▾ Administration      │ n'est supprimé.                                                      │
 │   • Import des        │                                                                      │
 │     collaborateurs    │ ┌────────────────────────────────────────────────────────────────┐   │
-│   • Incohérences à    │ │                                                                │   │
-│     traiter (0)       │ │          Déposez votre fichier .csv ici                        │   │
-│   • Historique des    │ │                       ou                                       │   │
-│     imports           │ │              [ Choisir un fichier ]                            │   │
-│   • Historique des    │ │                                                                │   │
-│     rejets            │ │   Fichier .csv · 1 Mo maximum · 5 000 lignes maximum           │   │
+│   • Suivi des         │ │                                                                │   │
+│     imports (0)       │ │          Dépose ton fichier .csv ici                           │   │
+│                       │ │                       ou                                       │   │
+│                       │ │              [ Choisir un fichier ]                            │   │
+│                       │ │                                                                │   │
+│                       │ │   Fichier .csv · 1 Mo maximum · 5 000 lignes maximum           │   │
 │                       │ └────────────────────────────────────────────────────────────────┘   │
 │                       │                                                                      │
-│                       │ ▸ Format attendu (cliquer pour afficher)                             │
-│                       │                                                                      │
-│                       │ Dernier import : 30/11/2026 à 10:15 par Isabelle LEFEVRE —           │
-│                       │ Terminé — 98 importées, 2 rejetées, 0 en incohérence.                │
-│                       │ ▸ Voir le rapport                                                    │
+│                       │ Tu te demandes comment avoir des données fiables ?                   │
+│                       │ Voici le format attendu du fichier (tableau ci-dessous).             │
 └───────────────────────┴──────────────────────────────────────────────────────────────────────┘
 ```
 
-Bloc « Format attendu » (replié par défaut, ouvert automatiquement après un refus pour colonne absente) :
+> **Mise à jour D-052 (18/11/2026)** : le bloc « Dernier import » est **supprimé** de cet écran (il faisait doublon avec la page « Suivi des imports », où le dernier import est la première ligne de l'onglet « Imports »). Le bloc « Format attendu » n'est plus un texte replié : c'est un **tableau lisible, toujours visible**, placé **sous le titre-question « Tu te demandes comment avoir des données fiables ? »** (voir ci-dessous). Le rappel du dernier import avec rejets reste porté par la **bannière d'accueil** (§9), qui ne change pas.
+
+**Tableau « Format attendu »** (sous le titre-question ; il s'ouvre aussi en tête de page après un refus pour colonne absente, avec la ligne concernée en surbrillance **et** marquée « manquante » en toutes lettres) :
+
+```
+│ Tu te demandes comment avoir des données fiables ?                                           │
+│                                                                                              │
+│ ┌────────────────────────────┬────────────┬──────────────────────────────────────────────┐   │
+│ │ Colonne du fichier         │ Obligatoire│ Ce qu'on attend                              │   │
+│ ├────────────────────────────┼────────────┼──────────────────────────────────────────────┤   │
+│ │ id_collaborateur           │ Oui        │ Nombre entier unique (ex. 1042)              │   │
+│ │ nom, prenom                │ Oui        │ Texte, 255 caractères au plus                │   │
+│ │ email                      │ Oui        │ prenom.nom@entreprise.fr, unique             │   │
+│ │ date_naissance,            │ Oui        │ AAAA-MM-JJ (JJ/MM/AAAA accepté, converti)    │   │
+│ │ date_embauche              │            │                                              │   │
+│ │ type_contrat               │ Oui        │ CDI, CDD, Alternance, Stage, Freelance       │   │
+│ │ code_service               │ Oui        │ RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR,  │   │
+│ │                            │            │ ACHAT                                        │   │
+│ │ intitule_poste             │ Oui        │ Texte                                        │   │
+│ │ niveau_classification      │ Oui        │ Texte (ex. Cadre, TAM, Employé N2)           │   │
+│ │ salaire_brut_mensuel       │ Oui        │ Nombre supérieur à 0, point décimal          │   │
+│ │ taux_temps_travail         │ Oui        │ Entre 0 et 1 (0.8 = 80 %), sans symbole %    │   │
+│ │ solde_cp, solde_rtt        │ Oui        │ Nombre (repris à la création seulement)      │   │
+│ │ id_manager                 │ Oui        │ Identifiant d'un collaborateur, ou vide      │   │
+│ │ profil_acces               │ Oui        │ RH_ADMIN, MANAGER, COLLABORATEUR             │   │
+│ │ niveau_formation,          │ Non        │ Texte                                        │   │
+│ │ competences_cles           │            │                                              │   │
+│ │ date_fin_contrat           │ Non        │ AAAA-MM-JJ                                   │   │
+│ └────────────────────────────┴────────────┴──────────────────────────────────────────────┘   │
+│ Règles de forme : ligne 1 = noms des colonnes · séparateur virgule (le point-virgule         │
+│ d'Excel est accepté et converti) · fichier UTF-8 ou Excel Windows (converti) · aucune        │
+│ valeur ne commence par =, +, - ou @.                                                        │
+│ Une valeur inconnue ne bloque pas l'import : la ligne est mise « en incohérence » et         │
+│ attend la décision d'un RH_ADMIN.                                                            │
+```
+
+- Le tableau reprend **exactement** les 16 colonnes obligatoires et les 3 facultatives de l'ancien bloc (aucune règle nouvelle) ; seules les colonnes de même nature sont regroupées sur une ligne pour que le tableau tienne sans défilement. La colonne « Obligatoire » est un **mot** (« Oui » / « Non »), pas une couleur.
+- Sur **téléphone** (< 1024 px) le tableau devient une **liste de cartes** (une carte par colonne ou groupe : nom du fichier en gras, « Obligatoire » ou « Facultative », « Ce qu'on attend »), sans défilement horizontal.
+- Mention « sans symbole % » sur le taux : proposition **Q-TU-03 (a)**, encore à valider.
+
+Contenu de référence de l'ancien bloc (conservé pour la traçabilité des règles ; **n'est plus affiché sous cette forme**) :
 
 ```
 │ • Ligne 1 = noms des colonnes. 16 colonnes obligatoires :                        │
@@ -306,13 +343,13 @@ Même présentation pour tous les refus de fichier (§13.1). **Validée (D-026, 
 │ │  5 000 lignes maximum      │ │   │ • Identifiants présents :      │   │ [  ] 3. Enregistrement         │
 │ └────────────────────────────┘ │   │   mis à jour, soldes CP et     │   │                                │
 │                                │   │   RTT inchangés.               │   │ Cela prend en général quelques │
-│ ▸ Format attendu               │   │ • Personne n'est supprimé.     │   │ secondes. Ne relancez pas      │
-│                                │   │ • Lignes en erreur rejetées ;  │   │ l'import.                      │
-│ Dernier import :               │   │   valeurs inconnues : votre    │   │                                │
-│ 30/11/2026 10:15               │   │   décision (incohérences).     │   │                                │
-│ Terminé · 98 importées ·       │   │                                │   │                                │
-│ 2 rejetées · 0 en incohérence  │   │ ┌────────────────────────────┐ │   │                                │
-│ ▸ Voir le rapport              │   │ │   [ Confirmer l'import ]   │ │   │ ┌────────────────────────────┐ │
+│ Tu te demandes comment avoir   │   │ • Personne n'est supprimé.     │   │ secondes. Ne relancez pas      │
+│ des données fiables ?          │   │ • Lignes en erreur rejetées ;  │   │ l'import.                      │
+│ ▸ Format attendu (cartes)      │   │   valeurs inconnues : votre    │   │                                │
+│                                │   │   décision (incohérences).     │   │                                │
+│ (D-052 : plus de bloc          │   │                                │   │                                │
+│ « Dernier import »)            │   │ ┌────────────────────────────┐ │   │                                │
+│                                │   │ │   [ Confirmer l'import ]   │ │   │ ┌────────────────────────────┐ │
 │                                │   │ └────────────────────────────┘ │   │ │ [ Import en cours… ]       │ │
 │ ┌────────────────────────────┐ │   │ ┌────────────────────────────┐ │   │ │ (inactif)                  │ │
 │ │    [ Lancer l'import ]     │ │   │ │        [ Annuler ]         │ │   │ └────────────────────────────┘ │
