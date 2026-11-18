@@ -158,6 +158,10 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
     } else if (s.codeService && d.code_service !== s.codeService) avertissements.push("Le manager appartient à un autre service. Tu peux continuer.");
   }
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  if (existante?.statut === "publiee") {
+    const manquants = champsManquantsPublication(s);
+    if (manquants.length) return echec("REC_CHAMPS_MANQUANTS", { manquants, message: `Une offre publiée doit rester complète : il manque ${manquants.join(", ")}. Rien n'a été modifié.` });
+  }
   const r = await rpc("rec_enregistrer_offre", {
     p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
     p_v: {

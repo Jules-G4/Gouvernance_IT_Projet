@@ -88,6 +88,17 @@ describe("Offres (RG-REC-01 à 06)", () => {
     const b = await nouvelleOffre({ id_manager: "1091" });
     expect(await fn("select rec_publier_offre($1, 1091, 'RH') as r", [b])).toMatchObject({ code: "REC_MANAGER_INVALIDE" });
   });
+  it("RG-REC-01 pt 2 et RG-REC-06 : une offre Publiée ne peut pas perdre sa description, ses compétences ni son manager", async () => {
+    const id = await offrePubliee();
+    for (const v of [{ description: "" }, { competences: [] }, { id_manager: "" }, { profil_recherche: "  " }]) {
+      expect(await fn("select rec_enregistrer_offre($1, $2::jsonb, 1091, 'RH') as r", [id, JSON.stringify({ ...OFFRE, ...v })]), JSON.stringify(v)).toMatchObject({ ok: false, code: "REC_CHAMPS_MANQUANTS" });
+    }
+    expect(await fn("select rec_enregistrer_offre($1, $2::jsonb, 1091, 'RH') as r", [id, JSON.stringify({ ...OFFRE, id_manager: "1091" })])).toMatchObject({ code: "REC_MANAGER_INVALIDE" });
+    expect(await fn("select rec_enregistrer_offre($1, $2::jsonb, 1091, 'RH') as r", [id, JSON.stringify({ ...OFFRE, description: "nouvelle" })])).toMatchObject({ ok: true });
+    // un brouillon reste modifiable incomplet
+    const b = await nouvelleOffre();
+    expect(await fn("select rec_enregistrer_offre($1, '{\"intitule\":\"Y\"}'::jsonb, 1091, 'RH') as r", [b])).toMatchObject({ ok: true });
+  });
   it("RG-REC-02 : une offre annulée est figée et n'est jamais supprimée", async () => {
     const id = await offrePubliee();
     expect((await fn("select rec_annuler_offre($1, 1091, 'RH') as r", [id])).ok).toBe(true);
