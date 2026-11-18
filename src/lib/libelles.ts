@@ -102,6 +102,7 @@ export const NAVIGATION = {
   collaborateurs: "Collaborateurs",
   equipe: "Équipe",
   absences: "Absences et congés",
+  recrutement: "Recrutement",
   conges: "Congés",
   agenda: "Agenda",
   delegation: "Délégation (absences)",

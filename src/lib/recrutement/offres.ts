@@ -1,0 +1,223 @@
+/**
+ * Offres d'emploi (RG-REC-01 à 08). Lecture selon le rôle (liste blanche) ; écritures réservées au RH_ADMIN actif en vue RH.
+ * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
+ */
+import { estActifLe } from "@/lib/absences/valideur";
+import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { clotureDepassee, champsManquantsPublication, lireCompetences, validerOffre, type SaisieOffre, type StatutOffre } from "./regles";
+
+export interface PersonneChoix { id: number; nom: string; prenom: string; service: string }
+
+/** Offre telle qu'envoyée au navigateur (liste blanche, RG-REC-07). Les champs « RH » ne sont jamais renseignés pour les autres rôles. */
+export interface OffreVue {
+  id: string;
+  intitule: string;
+  codeService: string | null;
+  typeContrat: string | null;
+  niveau: string | null;
+  description: string | null;
+  profil: string | null;
+  competences: string[];
+  statut: StatutOffre;
+  datePublication: string | null;
+  dateCloture: string | null;
+  clotureDepassee: boolean;
+  managerNom: string | null;
+  /** RH seulement */ posteReference: string | null;
+  /** RH seulement */ idManager: number | null;
+  /** RH seulement */ managerInactif: boolean;
+  /** RH seulement : candidatures reçues (toutes colonnes) */ candidatures: number | null;
+  /** Vrai si la personne peut ouvrir le Kanban de cette offre. */ kanban: boolean;
+}
+
+type LigneOffre = {
+  id: string; intitule: string; code_service: string | null; type_contrat: string | null; niveau_classification: string | null;
+  description: string | null; profil_recherche: string | null; competences: string[]; poste_reference: string | null; id_manager: number | null;
+  statut: StatutOffre; date_publication: string | null; date_cloture: string | null;
+};
+const COLONNES_OFFRE = "id, intitule, code_service, type_contrat, niveau_classification, description, profil_recherche, competences, poste_reference, id_manager, statut, date_publication, date_cloture";
+
+async function personnes(ids: number[]): Promise<Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>> {
+  const m = new Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>();
+  if (!ids.length) return m;
+  const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", ids);
+  if (error) throw new Error("personnes");
+  for (const p of data ?? []) m.set(p.id_collaborateur, { nom: p.nom, prenom: p.prenom, actif: (j) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, j) });
+  return m;
+}
+
+/** Managers actifs choisissables (RG-REC-06 point 1). Champs minimaux. */
+export async function managersActifs(ctx: CtxRec): Promise<PersonneChoix[]> {
+  if (!ctx.estRh) return [];
+  const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
+  if (error) throw new Error("managers");
+  return (data ?? [])
+    .filter((p) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef))
+    .map((p) => ({ id: p.id_collaborateur, nom: p.nom, prenom: p.prenom, service: p.code_service }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+
+export type ReponseListe = { statut: "ok"; rh: boolean; offres: OffreVue[] } | Refus;
+
+/**
+ * Liste des offres. RH (vue RH) : toutes, avec le nombre de candidatures reçues. Les autres : les offres Publiées (lecture seule, sans
+ * candidats) ; un manager rattaché en vue manager voit en plus ses offres Pourvues et Annulées et le lien vers son Kanban.
+ */
+export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
+  const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).order("cree_le", { ascending: false }).limit(500);
+  if (error) throw new Error("offres");
+  const lignes = (data ?? []) as LigneOffre[];
+  const visibles = lignes.filter((o) => {
+    if (ctx.estRh) return true;
+    if (o.statut === "publiee") return true;
+    return ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && (o.statut === "pourvue" || o.statut === "annulee");
+  });
+  const pers = await personnes([...new Set(visibles.map((o) => o.id_manager).filter((x): x is number => x !== null))]);
+  let compte = new Map<string, number>();
+  if (ctx.estRh) {
+    const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id").limit(20000);
+    if (e2) throw new Error("compte");
+    for (const x of c ?? []) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + 1);
+  } else compte = new Map();
+  return { statut: "ok", rh: ctx.estRh, offres: visibles.map((o) => versVue(ctx, o, pers, compte)) };
+}
+
+function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof personnes>>, compte: Map<string, number>): OffreVue {
+  const m = o.id_manager !== null ? pers.get(o.id_manager) : undefined;
+  const manager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && o.statut !== "brouillon";
+  return {
+    id: o.id, intitule: o.intitule, codeService: o.code_service, typeContrat: o.type_contrat, niveau: o.niveau_classification,
+    description: o.description, profil: o.profil_recherche, competences: o.competences, statut: o.statut,
+    datePublication: o.date_publication, dateCloture: o.date_cloture, clotureDepassee: clotureDepassee(o.statut, o.date_cloture, ctx.dateRef),
+    managerNom: m ? `${m.prenom} ${m.nom}` : null,
+    posteReference: ctx.estRh ? o.poste_reference : null,
+    idManager: ctx.estRh ? o.id_manager : null,
+    managerInactif: ctx.estRh && o.id_manager !== null && !!m && !m.actif(ctx.dateRef),
+    candidatures: ctx.estRh ? compte.get(o.id) ?? 0 : null,
+    kanban: ctx.estRh || manager,
+  };
+}
+
+/** Une offre pour sa fiche en lecture (RG-REC-07) : Brouillon pour le RH seul ; Pourvue/Annulée pour le RH et le manager rattaché. */
+export async function ficheOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; offre: OffreVue } | Refus> {
+  if (!idOpaque(id)) return refuse;
+  const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
+  if (error) throw new Error("offre");
+  const o = data as LigneOffre | null;
+  const manager = !!o && ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && o.statut !== "brouillon";
+  if (!o || !(ctx.estRh || o.statut === "publiee" || manager)) {
+    await tracerRefus(ctx, "offre_page", idOpaque(id) ? id : null, null);
+    return refuse;
+  }
+  const pers = await personnes(o.id_manager !== null ? [o.id_manager] : []);
+  return { statut: "ok", offre: versVue(ctx, o, pers, new Map()) };
+}
+
+// ---------------------------------------------------------------------------
+// Écritures (RH_ADMIN actif, vue RH)
+// ---------------------------------------------------------------------------
+const texteOuNull = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+
+/** Lecture tolérante de la saisie du navigateur : rien n'est cru, tout est revalidé. */
+export function lireSaisieOffre(brut: Record<string, unknown>): SaisieOffre {
+  const m = typeof brut.idManager === "string" && /^\d{1,6}$/.test(brut.idManager) ? Number(brut.idManager) : null;
+  return {
+    intitule: typeof brut.intitule === "string" ? brut.intitule.trim() : "",
+    codeService: texteOuNull(brut.codeService), typeContrat: texteOuNull(brut.typeContrat), niveau: texteOuNull(brut.niveau),
+    description: texteOuNull(brut.description), profil: texteOuNull(brut.profil),
+    competences: typeof brut.competences === "string" ? lireCompetences(brut.competences) : [],
+    posteReference: texteOuNull(brut.posteReference), idManager: m, dateCloture: texteOuNull(brut.dateCloture),
+  };
+}
+
+export type ReponseOffre = { statut: "ok"; id: string; avertissements: string[] } | Refus | Echec;
+
+/** Création (id = null, en brouillon) ou modification d'une offre Brouillon ou Publiée (RG-REC-01, 05, 06). */
+export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<ReponseOffre> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (id !== null && !idOpaque(id)) return refuse;
+  const s = lireSaisieOffre(brut);
+  const champs = validerOffre(s);
+  let existante: LigneOffre | null = null;
+  if (id !== null) {
+    const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
+    if (error) throw new Error("offre");
+    if (!data) return refuse;
+    existante = data as LigneOffre;
+    if (existante.statut === "pourvue" || existante.statut === "annulee") return echec("REC_OFFRE_FIGEE");
+  }
+  const publication = existante?.date_publication ?? ctx.dateRef;
+  if (s.dateCloture && !champs.dateCloture && s.dateCloture < publication) champs.dateCloture = `La date de clôture (${s.dateCloture.split("-").reverse().join("/")}) est avant la date de publication (${publication.split("-").reverse().join("/")}). Choisis une date de clôture à partir de cette date.`;
+  const avertissements: string[] = [];
+  if (s.idManager !== null) {
+    const p = await admin().from("collaborateurs").select("id_collaborateur, profil_acces, code_service, date_embauche, date_fin_contrat").eq("id_collaborateur", s.idManager).maybeSingle();
+    if (p.error) throw new Error("manager");
+    const d = p.data;
+    if (!d || d.profil_acces !== "MANAGER" || !estActifLe({ dateEmbauche: d.date_embauche, dateFin: d.date_fin_contrat }, ctx.dateRef)) {
+      champs.idManager = "Choisis un manager actif. Cette personne n'est pas un manager en activité.";
+    } else if (s.codeService && d.code_service !== s.codeService) avertissements.push("Le manager appartient à un autre service. Tu peux continuer.");
+  }
+  if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  const r = await rpc("rec_enregistrer_offre", {
+    p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+    p_v: {
+      intitule: s.intitule, code_service: s.codeService, type_contrat: s.typeContrat, niveau_classification: s.niveau, description: s.description,
+      profil_recherche: s.profil, competences: s.competences, poste_reference: s.posteReference, id_manager: s.idManager === null ? "" : String(s.idManager),
+      date_cloture: s.dateCloture ?? "",
+    },
+  });
+  if (!r.ok) return echec(r.code);
+  return { statut: "ok", id: String(r.id), avertissements };
+}
+
+/** Publication : tous les champs obligatoires (RG-REC-01 pt 2), manager actif (RG-REC-06), date du jour inscrite par la base (RG-REC-03). */
+export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (!idOpaque(id)) return refuse;
+  const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
+  if (error) throw new Error("offre");
+  if (!data) return refuse;
+  const o = data as LigneOffre;
+  if (o.statut !== "brouillon") return echec("REC_TRANSITION_OFFRE");
+  const manquants = champsManquantsPublication({
+    intitule: o.intitule, codeService: o.code_service, typeContrat: o.type_contrat, niveau: o.niveau_classification, description: o.description,
+    profil: o.profil_recherche, competences: o.competences, posteReference: o.poste_reference, idManager: o.id_manager, dateCloture: o.date_cloture,
+  });
+  if (manquants.length) return echec("REC_CHAMPS_MANQUANTS", { manquants, message: `Pour publier, il manque : ${manquants.join(", ")}. L'offre reste en brouillon.` });
+  const r = await rpc("rec_publier_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+export async function annulerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; cartesClose: number } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (!idOpaque(id)) return refuse;
+  const r = await rpc("rec_annuler_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok", cartesClose: Number(r.cartes_closes ?? 0) } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
+}
+
+/** Nombre de cartes actives, pour la confirmation d'annulation (RG-REC-15). */
+export async function cartesActivesDe(ctx: CtxRec, id: unknown): Promise<number | null> {
+  const d = await droitSurOffre(ctx, id, "offre_page");
+  if (!d || d.acces !== "rh") return null;
+  const { count, error } = await admin().from("candidatures").select("id", { count: "exact", head: true }).eq("offre_id", d.offre.id).in("colonne", ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée"]);
+  if (error) throw new Error("compte");
+  return count ?? 0;
+}
+
+/** Pour le formulaire de modification (RH seulement) : valeurs actuelles, y compris les champs RH. */
+export async function offrePourEdition(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; offre: OffreVue; managers: PersonneChoix[] } | Refus> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_page", null, null); return refuse; }
+  const f = await ficheOffre(ctx, id);
+  if (f.statut !== "ok") return f;
+  return { statut: "ok", offre: f.offre, managers: await managersActifs(ctx) };
+}
+
+/** Intitulés de poste existants (collaborateurs actifs) proposés comme poste de référence (RG-REC-19) : intitulés seulement. */
+export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
+  if (!ctx.estRh) return [];
+  const { data, error } = await admin().from("collaborateurs").select("intitule_poste, date_embauche, date_fin_contrat").limit(5000);
+  if (error) throw new Error("postes");
+  const s = new Set<string>();
+  for (const p of data ?? []) if (estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef)) s.add(p.intitule_poste);
+  return [...s].sort((a, b) => a.localeCompare(b, "fr"));
+}
