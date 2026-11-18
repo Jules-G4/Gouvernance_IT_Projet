@@ -3,7 +3,7 @@
 > **Auteur** : agent rh-metier (Équipe 4) — **18/11/2026**, version tenant compte de la décision finale de l'équipe. Étape 1 du circuit (CLAUDE.md §7) ; ensuite rgpd-securite, ux-ui, **validation humaine**, puis développement. **Rien n'est codé avant l'accord de l'équipe.**
 > **Complète** `docs/regles/accueil-collaborateur.md` (RG-GTA-130 à 140), qui **reste en vigueur** (bandeau, fil « Jules te rappelle », « Tout est à jour. », Vue collaborateur).
 > **Sources** : RG-GTA-50 à 58, 59, 60, 61, 64, 65, 66, 67, 71, 75, 77 à 79, 83, 84 (`gta.md`) ; RG-GTA-130 à 140 ; maquette A-01, A-03, A-16 ; D-042, D-044, D-048, D-051, D-070 ; `registre-traitement-agenda.md`.
-> **Statut de toutes les règles** : **[PROPOSÉ]**. Seule l'équipe peut les valider.
+> **Statut** : RG-GTA-141 à 154 **Validées** (D-076, 19/11/2026) ; RG-GTA-160 à 162 **[VALIDÉ D-077]**. Seule exception : la phrase sur les demi-journées du message de téléchargement (RG-GTA-150), **[PROPOSÉ]**, à valider.
 > **Données de test** (`collaborateurs.csv`) : 1004 (CP 13,4 j, RTT 2,0 j, valideur 1002), 1009 (CP 1,7 j), 1002 (valideur 1094), 1062 (freelance, 7,2 j de CP dans le fichier, jamais affichés), copie où 1081 est stagiaire (3,1 j de CP jamais affichés).
 
 ## À retenir
@@ -32,11 +32,14 @@
 | RG-GTA-153 | I — Annulation d'une absence déjà exportée | Proposée |
 | RG-GTA-154 | Vue collaborateur, chargement et erreurs | Proposée |
 | RG-GTA-155 à 159 | J, K, L, M, N | **Abandonnée** (« Plus tard ») |
+| RG-GTA-160 | « Absent(e) » sans type dans Mon agenda et l'agenda d'équipe (QAC-01) | [VALIDÉ D-077] |
+| RG-GTA-161 | Maladie exclue de l'accueil, du brouillon, du bloc B et du .ics (QAC-02) | [VALIDÉ D-077] |
+| RG-GTA-162 | Rappel d'annulation par le RH_ADMIN (QAC-03) | [VALIDÉ D-077] |
 
 ---
 
 ### RG-GTA-141 — Principes communs aux nouveaux blocs
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : RG-GTA-131, 135, 136, 138, 139 ; D-042 ; D-051 ; RGPD art. 5 et 9.
 **Règle** :
 1. Chaque bloc est calculé **par le serveur** pour **la personne de la session** ; aucun identifiant de collaborateur n'est accepté (appel avec 1005 depuis 1004 : ignoré ou « Oups, cette page n'est pas pour toi. »).
@@ -58,7 +61,7 @@
 ---
 
 ### RG-GTA-142 — Bloc A : solde détaillé (actuel, en attente, prévisionnel)
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : RG-GTA-50, 59, 69, 75, 79, 132 ; D-017.
 **Ce qu'il affiche** : sous le bandeau, **seulement s'il existe une demande « En attente » qui décompte un solde**, une ligne par solde : « CP : 13,4 j · en attente de validation : 3,0 j · il te resterait 10,4 j. » Le solde du bandeau (RG-GTA-132) **ne change pas**.
 **Règle de calcul** :
@@ -87,7 +90,7 @@
 ---
 
 ### RG-GTA-143 — Bloc B : mes 3 prochaines absences validées, avec compte à rebours
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : RG-GTA-55, 71, 77, 135 ; D-044, D-048 ; maquette A-16.
 **Ce qu'il affiche** : jusqu'à **3 lignes** : « Du lun. 21/12 au mer. 23/12 · 3 jours ouvrés · **dans 6 jours** », chacune avec **« Ajouter à mon agenda »** (RG-GTA-150), et un lien « Voir toutes mes absences ». **Jamais le type.**
 **Règle de calcul** :
@@ -130,7 +133,7 @@
 ---
 
 ### RG-GTA-147 — Bloc F : raccourcis, dont le lien vers la page Agenda
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : RG-GTA-130 point 1 ; RG-GTA-131, 136 ; D-042 QJ-04.
 **Ce qu'il affiche** : « Poser un congé », « Mes absences », « Ma fiche », « Mon agenda » (page Agenda existante).
 **Règle** :
@@ -147,7 +150,7 @@
 ---
 
 ### RG-GTA-148 — Bloc G : brouillon non envoyé dans le fil
-**Statut** : [PROPOSÉ] (reprend l'idée rangée en « Plus tard » dans RG-GTA-130)
+**Statut** : Validée (D-076, 19/11/2026) (reprend l'idée rangée en « Plus tard » dans RG-GTA-130)
 **Source** : RG-GTA-65 point 2 ; A-06 §7.1.
 **Ce qu'il affiche** : « Tu as une demande non envoyée (du 04/01 au 05/01). » avec « Reprendre ». Sans dates : « Tu as une demande non envoyée. » Plusieurs : « Tu as 2 demandes non envoyées. » avec « Voir mes absences ». **Jamais le type** (un arrêt en brouillon reste anonyme).
 **Règle** :
@@ -164,13 +167,14 @@
 ---
 
 ### RG-GTA-149 — Bloc H : astuce de Jules du jour (JulesSidebarTip)
-**Statut** : [PROPOSÉ]
-**Source** : RG-GTA-51, 52, 54, 55, 65, 75, 77, 84 ; D-051 ; charte (JulesSidebarTip, ordinateur seulement).
+**Statut** : Validée (D-076, 19/11/2026)
+**Source** : RG-GTA-51, 52, 54, 55, 65, 75, 77, 84 ; D-051 ; D-076, D-077 ; charte (JulesSidebarTip, ordinateur seulement).
 **Ce qu'il affiche** : sur **ordinateur**, une astuce courte qui **change chaque jour**, dans la carte de la barre latérale.
 **Règle de choix (sans rien mémoriser)** :
 1. Astuce n° = ((jour de l'année à Paris − 1) modulo N) + 1, où **N = nombre d'astuces de la liste** de la personne.
 2. **Liste complète (N = 10)** : CDI, CDD, alternance. **Liste réduite (N = 6 : astuces 1, 2, 7, 8, 9, 10)** : freelance et stagiaire, sans notion de solde.
 3. Texte **fixe, identique pour tous**, sans donnée personnelle ni IA ; jamais de santé ni de motif. Pas d'astuce sur téléphone.
+4. **Astuces 9 et 10 (fonction agenda)** : affichées **seulement si l'export .ics est livré dans le même lot** (c'est le cas, D-076/D-077). Sinon, elles sont retirées de la liste : **N = 8** (liste complète : astuces 1 à 8) et **N = 4** (liste réduite : astuces 1, 2, 7, 8), et les exemples chiffrés ci-dessous sont à recalculer avec ce N.
 
 | N° | Astuce |
 |---|---|
@@ -187,25 +191,26 @@
 
 **Cas limites chiffrés** :
 - **15/12/2026** = 349e jour → (349 − 1) modulo 10 = 8 → **astuce 9** ; **16/12/2026** → **astuce 10** ; **17/12/2026** → **astuce 1** ; **31/12/2026** (365e) → astuce 5 ; **01/01/2027** → astuce 1.
-- **1062 / stagiaire** (N = 6) le 15/12/2026 : (349 − 1) modulo 6 = 4 → 5e astuce de la liste réduite = **astuce 9**.
+- **1062 / stagiaire** (N = 6) le 15/12/2026 : (349 − 1) modulo 6 = 0 → 1re astuce de la liste réduite = **astuce 1** ; le 16/12/2026 : 349 modulo 6 = 1 → 2e = **astuce 2**.
+- **Sans l'export .ics** (N = 8) le 15/12/2026 : 348 modulo 8 = 4 → **astuce 5** ; (N = 4, liste réduite) : 348 modulo 4 = 0 → **astuce 1**.
 - Rechargement ou reconnexion le même jour : **même astuce**.
 **Critères d'acceptation** :
 - **Étant donné** 1004 sur ordinateur le 15/12/2026, **alors** il lit l'astuce 9 ; le 16/12/2026, l'astuce 10 ; reconnecté le 16/12/2026 : toujours la 10.
 - **Étant donné** 1004 sur téléphone, **alors** aucune astuce.
-- **Étant donné** 1062 le 15/12/2026, **alors** l'astuce ne parle ni de solde ni d'annulation (astuce 9).
+- **Étant donné** 1062 le 15/12/2026, **alors** il lit l'astuce 1 (jours ouvrés), qui ne parle ni de solde ni d'annulation.
 **Simplification assumée** : liste fixe, aucune astuce personnalisée. Textes à relire ; l'astuce 6 dépend de RG-GTA-77 (annulation jusqu'à la veille).
 
 ---
 
 ### RG-GTA-150 — Bloc I : « Ajouter à mon agenda » — où et qui
-**Statut** : [PROPOSÉ]
-**Source** : D-044, D-048 ; maquette A-16 ; RG-GTA-71, 77, 85, 135.
+**Statut** : Validée (D-076, 19/11/2026) ; précisions [VALIDÉ D-077] (même UID, absence « en cours » exportable)
+**Source** : D-044, D-048 ; D-076, D-077 ; maquette A-16 ; RG-GTA-71, 77, 85, 135.
 **Ce qu'il fait** : télécharge un **fichier .ics** pour **une** absence. **Aucune connexion à Google, aucun lien d'abonnement, aucun envoi automatique.**
 **Où** : (1) **détail d'une absence validée** (« Mes absences », A-03, A-04) ; (2) chaque ligne du **bloc B**. Libellé accessible : « Ajouter l'absence du 21 au 23 décembre à mon agenda ».
 **Qui peut télécharger** :
 1. **Seulement la personne concernée**, pour **sa propre** absence.
 2. Statut **« Validée »** seulement.
-3. Date de fin **≥ aujourd'hui** (Paris) ; sinon bouton masqué (Q7).
+3. Date de fin **≥ aujourd'hui** (Paris) ; sinon bouton masqué (Q7). Une absence **« en cours »** (fin = aujourd'hui, date de Paris) **est exportable** [VALIDÉ D-077].
 4. **Jamais une Maladie** (Q1) : pas de bouton, pas de fichier ; **jamais le mot « Maladie »** dans un nom de fichier, un titre ou un message.
 5. Ni manager ni RH_ADMIN ne téléchargent l'absence d'un autre, même en vue manager ou RH.
 **Rôles concernés** : COLLABORATEUR ; MANAGER et RH_ADMIN pour **leurs propres** absences.
@@ -214,9 +219,13 @@
 - 1004 CP « En attente » ou 1009 CP refusé : aucun bouton.
 - 1002 voit l'absence validée de 1004 dans sa vue manager : **aucun bouton**.
 - **1062** : « Autre » validée : bouton présent ; **stagiaire** : idem.
-- Deux téléchargements de la même absence : fichiers identiques (même UID).
+- Deux téléchargements de la même absence : **même UID** (le fichier complet peut différer, car l'horodatage de création change à chaque téléchargement).
+- 1004, CP validé du 21/12/2026 au 23/12/2026, le **23/12/2026** (fin = aujourd'hui, absence « en cours ») : bouton présent et fichier délivré.
+**Message de téléchargement** (règle d'affichage) : « C'est téléchargé ! Ouvre le fichier pour l'ajouter à ton agenda. » et « Si l'absence est annulée, supprime-la aussi de ton agenda : ce fichier ne se met pas à jour tout seul. » sont **toujours** affichés ; la phrase « Les demi-journées y apparaissent en journée entière. » n'est affichée **que si l'absence contient une demi-journée** (début ou fin en demi-journée) [PROPOSÉ, hypothèse D-8 d'ux-ui, à valider].
 **Critères d'acceptation** :
-- **Étant donné** 1004 avec un CP validé du 21/12/2026 au 23/12/2026, **quand** il clique le bouton le 15/12/2026, **alors** il reçoit `jules-absence-2026-12-21.ics` **et** le message « C'est téléchargé ! Ouvre le fichier pour l'ajouter à ton agenda. Les demi-journées y apparaissent en journée entière. Si l'absence est annulée, supprime-la aussi de ton agenda : ce fichier ne se met pas à jour tout seul. »
+- **Étant donné** 1004 avec un CP validé du 21/12/2026 au 23/12/2026, **quand** il clique le bouton le 15/12/2026, **alors** il reçoit `jules-absence-2026-12-21.ics` **et** le message « C'est téléchargé ! Ouvre le fichier pour l'ajouter à ton agenda. Si l'absence est annulée, supprime-la aussi de ton agenda : ce fichier ne se met pas à jour tout seul. » **sans** la phrase sur les demi-journées (aucune demi-journée).
+- **Étant donné** 1004 avec un CP validé du 24/12/2026 (« L'après-midi ») au 28/12/2026, **quand** il télécharge le fichier le 15/12/2026, **alors** le message contient en plus « Les demi-journées y apparaissent en journée entière. »
+- **Étant donné** 1004 avec ce CP du 21/12/2026 au 23/12/2026, **quand** il clique le bouton le 23/12/2026, **alors** le fichier est délivré.
 - **Étant donné** 1004 avec un CP « En attente », **alors** aucun bouton.
 - **Étant donné** 1002 qui consulte l'absence de 1004, **alors** aucun bouton.
 **Simplification assumée** : S-AGD-01.
@@ -224,7 +233,7 @@
 ---
 
 ### RG-GTA-151 — Contenu du fichier .ics
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : D-044, D-048 ; registre `registre-traitement-agenda.md` §3, §7 ; RGPD art. 5.1.c.
 **Règle** : **un seul événement**, et **uniquement** :
 1. **Titre** : **« Absent(e) »** pour **tous** les types, sans suffixe.
@@ -249,7 +258,7 @@
 ---
 
 ### RG-GTA-152 — Refus côté serveur et trace du téléchargement
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : CDC §5.1 ; RG-GTA-131, 83 ; matrice des droits ; D-033.
 **Règle** :
 1. Le **serveur** vérifie à **chaque** demande : session valide, personne active ; absence **à la personne de la session** ; statut « Validée » ; fin ≥ aujourd'hui ; type ≠ Maladie. Masquer le bouton ne suffit pas.
@@ -273,7 +282,7 @@
 ---
 
 ### RG-GTA-153 — Annulation d'une absence déjà exportée
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : RG-GTA-77, 78, 79 ; D-044, D-048.
 **Règle** :
 1. L'application **ne peut pas** retirer l'événement de l'agenda de la personne (pas de connexion, pas d'abonnement) : **limite assumée**, dite dans le message de téléchargement et l'astuce 10.
@@ -290,7 +299,7 @@
 ---
 
 ### RG-GTA-154 — Vue collaborateur, chargement et erreurs
-**Statut** : [PROPOSÉ]
+**Statut** : Validée (D-076, 19/11/2026)
 **Source** : RG-GTA-137, 138 ; D-059.
 **Règle** :
 1. En « Vue collaborateur », un MANAGER ou un RH_ADMIN voit **les mêmes blocs (A, B, F, G, H, I) avec uniquement ses propres données**.
@@ -304,6 +313,40 @@
 - **Étant donné** 1002 en « Vue collaborateur » et un CP validé de 1004 du 21/12/2026 au 23/12/2026, **quand** il ouvre l'accueil le 22/12/2026, **alors** il ne lit **pas** cette absence dans B.
 - **Étant donné** un bloc en erreur, **alors** le bandeau et le fil restent affichés avec « Ce bloc n'a pas pu être chargé. Recharge la page. »
 **Simplification assumée** : aucune.
+
+---
+
+### RG-GTA-160 — « Absent(e) » sans type dans Mon agenda et l'agenda d'équipe (QAC-01)
+**Statut** : [VALIDÉ D-077]
+**Source** : D-077 (QAC-01) ; RG-GTA-135, 141 ; EC-AGD-01 et EC-AGD-03 (rgpd-securite).
+**Règle** : dans la page « Mon agenda » **et** dans l'agenda d'équipe, une absence **de la personne connectée** s'affiche **« Absent(e) »**, **sans type** (ni CP, RTT, Maladie, etc.) ; le serveur n'envoie pas le type pour ces affichages.
+**Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (pour leurs propres absences).
+**Cas limites** : 1004 avec une RTT validée le 08/01/2027 : « Absent(e) », jamais « RTT » ; Maladie validée de 1004 du 07/12/2026 au 08/12/2026 : « Absent(e) », jamais « Maladie » ; 1002 voit l'absence de 1004 dans l'agenda d'équipe : traitement du type des **autres** inchangé par cette règle (hors périmètre de QAC-01).
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec un CP validé du 21/12/2026 au 23/12/2026, **quand** il ouvre « Mon agenda », **alors** il lit « Absent(e) » et la réponse du serveur ne contient aucun champ « type ».
+- **Étant donné** 1002 avec une RTT validée le 08/01/2027, **quand** il ouvre l'agenda d'équipe, **alors** sa propre absence s'affiche « Absent(e) ».
+**Simplification assumée** : aucune.
+
+### RG-GTA-161 — Maladie exclue de l'accueil, du brouillon, du bloc B et du .ics (QAC-02)
+**Statut** : [VALIDÉ D-077]
+**Source** : D-077 (QAC-02) ; RG-GTA-141 point 4, 148, 150 ; RGPD art. 9 ; correction d'ABS-22 et CT-ABS-33 de la matrice des droits.
+**Règle** : une absence de type Maladie n'apparaît **dans aucun** bloc de l'accueil enrichi (A, B, G), ni dans le fichier .ics, ni par un bouton « Ajouter à mon agenda ». Elle reste visible dans « Mes absences ».
+**Rôles concernés** : tous (pour soi).
+**Cas limites** : Maladie « En attente » seule : aucune ligne du bloc A ; Maladie en brouillon : aucun rappel dans le fil.
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec une Maladie validée du 16/12/2026 au 17/12/2026 et une Maladie en brouillon du 04/01/2027 au 05/01/2027, **quand** il ouvre l'accueil le 15/12/2026, **alors** ni le bloc B ni le fil n'en parlent **et** aucun export n'est possible.
+**Simplification assumée** : S-ACC-05.
+
+### RG-GTA-162 — Rappel d'annulation faite par le RH_ADMIN (QAC-03)
+**Statut** : [VALIDÉ D-077]
+**Source** : D-077 (QAC-03) ; RG-GTA-78, 153.
+**Règle** : quand un RH_ADMIN annule une absence validée, le rappel adressé au collaborateur ajoute « pense à la supprimer de ton agenda », **sauf** pour une Maladie (aucune mention d'agenda, puisqu'elle n'est jamais exportable).
+**Rôles concernés** : RH_ADMIN (annule), COLLABORATEUR (reçoit).
+**Cas limites** : CP validé de 1004 du 21/12/2026 au 23/12/2026 annulé par 1091 le 22/12/2026 : mention présente ; Maladie annulée par 1091 : mention absente.
+**Critères d'acceptation** :
+- **Étant donné** ce CP annulé par 1091 le 18/12/2026, **quand** 1004 ouvre l'accueil, **alors** le rappel contient « pense à la supprimer de ton agenda ».
+- **Étant donné** une Maladie de 1004 annulée par 1091, **alors** le rappel ne contient pas cette phrase.
+**Simplification assumée** : S-AGD-03.
 
 ---
 
