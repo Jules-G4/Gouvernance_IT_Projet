@@ -10,6 +10,7 @@ import { JulesState } from "@/components/jules/Jules";
 import { ALT_JULES, ERREUR } from "@/lib/libelles";
 import { lireSession } from "@/lib/session";
 import { compterIncoherences } from "@/lib/donnees-import";
+import { profilDeVue, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -31,18 +32,24 @@ export default async function LayoutApplication({ children }: { children: React.
     );
   }
   const { moi } = session;
-  const incoherences = moi.role === "RH_ADMIN" ? await compterIncoherences() : null;
-  // Vue active (R-18) : relue côté serveur ; affichée seulement avec au moins 2 vues. Un échec n'empêche rien.
-  let vue: "rh" | "manager" | "collaborateur" | null = null;
+  // Vue active (R-18, C-39) : relue côté serveur et revérifiée contre le profil ; le sélecteur n'apparaît qu'avec au moins 2 vues.
+  let vue: Vue | null = null;
+  let vues: Vue[] | null = null;
+  let droitsChanges = false;
   try {
     const c = await contexteServeur();
     if (c.etat === "actif") {
       const v = await etatVue(c.ctx);
-      if (v.disponibles.length >= 2) vue = v.vue;
+      vue = v.vue;
+      droitsChanges = v.changee;
+      if (v.disponibles.length >= 2) vues = v.disponibles;
     }
   } catch {
     vue = null;
   }
+  // La navigation et le compteur d'incohérences suivent la vue : hors vue RH, aucune rubrique d'administration (RG-GTA-98)
+  const roleNav = vue ? profilDeVue(vue) : moi.role;
+  const incoherences = moi.role === "RH_ADMIN" && (vue === null || vue === "rh") ? await compterIncoherences() : null;
   // Pastille « à valider » et rubrique de délégation : calculées sur le serveur, jamais lues dans le navigateur
   let extras: { aValider: number | null; delegation: boolean } = { aValider: null, delegation: false };
   try {
@@ -55,7 +62,7 @@ export default async function LayoutApplication({ children }: { children: React.
     extras = { aValider: null, delegation: false };
   }
   return (
-    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} extras={extras}>
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras}>
       {children}
     </Coquille>
   );

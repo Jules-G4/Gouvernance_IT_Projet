@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
 import { Banniere, Bouton, Carte, LienBouton } from "@/components/ui/base";
@@ -26,6 +27,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh }: { c
   const [refus, setRefus] = useState<{ carte: CarteDemande; motif: string } | null>(null);
   const [commentaire, setCommentaire] = useState("");
   const [erreurRefus, setErreurRefus] = useState<string | null>(null);
+  useFormulaireModifie("Refuser la demande", refus !== null && (refus.motif !== "" || commentaire !== ""));
   const restantes = cartes.filter((c) => !traitees.has(c.id));
   const aMaladie = cartes.some((c) => c.maladie);
 

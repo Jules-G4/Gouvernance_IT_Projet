@@ -736,5 +736,35 @@ export const FICHE = {
 export const VUE = {
   etiquette: "Vue active",
   noms: { rh: "Vue RH", manager: "Vue manager", collaborateur: "Vue collaborateur" } as Record<string, string>,
-  aide: "Ta vue change ce que tu vois, jamais tes droits.",
+  /** M-VUE-12 : remplace « Ta vue change ce que tu vois, jamais tes droits. » (la vue plafonne désormais les droits). */
+  aide: "Une vue ne te donne jamais plus de droits : elle limite ce que tu vois et ce que tu peux faire.",
+  /** M-VUE-13 : ce que l'on voit dans chaque vue. */
+  explications: {
+    rh: "Toute l'entreprise : import, absences à valider.",
+    manager: "Ton équipe : demandes à valider, absences.",
+    collaborateur: "Seulement tes propres informations.",
+  } as Record<string, string>,
+  changer: "Changer de vue",
+  actuelle: "(vue actuelle)",
+  ouvrirMenu: (nom: string) => `${nom}. Changer de vue`,
+  /** M-VUE-06 */
+  passe: (nom: string) => `Tu es passé(e) en ${nom}.`,
+  /** M-VUE-01 */
+  indisponible: "Cette vue n'est pas disponible pour toi.",
+  /** M-VUE-02 */
+  perimee: "Ta vue a changé. Recharge la page.",
+  recharger: "Recharger",
+  /** M-VUE-03 */
+  droitsChanges: (nom: string) => `Tes droits ont changé. Tu es passé(e) en ${nom}.`,
+  droitsChangesAide: "Si tu penses que c'est une erreur, contacte le service RH.",
+  compris: "J'ai compris",
+  /** M-VUE-11 */
+  aideCollaborateur: "Tu es en Vue collaborateur : tu vois seulement ta fiche.",
+  erreurChangement: "Le changement de vue n'a pas pu aboutir. Réessaie dans un instant.",
+  /** M-VUE-07 */
+  fenetreTitre: "Changer de vue sans enregistrer ?",
+  fenetreTexte: (formulaires: string) => `Tu as des modifications non enregistrées dans « ${formulaires} ». Si tu changes de vue, elles seront perdues.`,
+  fenetreRester: "Rester ici",
+  fenetreChanger: "Changer de vue sans enregistrer",
+  fermer: "Fermer",
 };

@@ -8,7 +8,7 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { soldeTexte } from "@/lib/absences/messages";
 import { LienBouton } from "@/components/ui/base";
 import { urlSuivi } from "@/lib/liens";
-import { peutRechercher } from "@/lib/collaborateurs/acces";
+import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
@@ -20,7 +20,7 @@ import BanniereRejets from "@/components/pages/BanniereRejets";
 import { Banniere, Carte } from "@/components/ui/base";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
-import { ACCUEIL, ALT_JULES, BANNIERES } from "@/lib/libelles";
+import { ACCUEIL, ALT_JULES, BANNIERES, VUE } from "@/lib/libelles";
 import { lireSession } from "@/lib/session";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import s from "@/components/pages/pages.module.css";
@@ -61,14 +61,14 @@ async function BannieresRh({ moiId }: { moiId: number }) {
 }
 
 /** Barre de recherche : seulement si la VUE ACTIVE (relue sur le serveur) l'autorise ; jamais pour un COLLABORATEUR (R-11). */
-async function recherchePermise(): Promise<{ permise: boolean; rh: boolean }> {
+async function recherchePermise(): Promise<{ permise: boolean; rh: boolean; vue: Vue | null }> {
   try {
     const c = await contexteServeur();
-    if (c.etat !== "actif") return { permise: false, rh: false };
+    if (c.etat !== "actif") return { permise: false, rh: false, vue: null };
     const v = await etatVue(c.ctx);
-    return { permise: peutRechercher(c.ctx.moi, v.vue), rh: v.vue === "rh" };
+    return { permise: peutRechercher(c.ctx.moi, v.vue), rh: v.vue === "rh", vue: v.vue };
   } catch {
-    return { permise: false, rh: false };
+    return { permise: false, rh: false, vue: null };
   }
 }
 
@@ -87,7 +87,7 @@ export default async function Accueil() {
   const session = await lireSession();
   if (session.etat !== "actif") return null; // le layout a déjà redirigé
   const { moi } = session;
-  const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false } : await recherchePermise();
+  const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
   const texteHero = r
     ? r.soldes.cp !== null && r.soldes.rtt !== null ? ECRAN.accueilSolde(soldeTexte(r.soldes.cp), soldeTexte(r.soldes.rtt)) : ECRAN.accueilSansSolde
@@ -109,7 +109,9 @@ export default async function Accueil() {
       {r && r.aValider !== null && r.aValider > 0 && (
         <Banniere statut="attention" titre={ECRAN.accueilATraiter(r.aValider)} action={<LienBouton href="/absences/a-valider" compact>{ECRAN.voirLesDemandes(r.aValider)}</LienBouton>} />
       )}
-      {moi.role === "RH_ADMIN" && (
+      {recherche.vue === "collaborateur" && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
+      {/* Les alertes d'import sont celles de la VUE RH (C-41 b) : ni en vue manager ni en vue collaborateur */}
+      {moi.role === "RH_ADMIN" && recherche.rh && (
         <div className={s.pile} aria-label={BANNIERES.traiter}>
           <BannieresRh moiId={moi.id} />
         </div>

@@ -6,6 +6,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import { JulesAvatar, JulesState } from "@/components/jules/Jules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
@@ -37,6 +38,8 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
   const [enCours, setEnCours] = useState(false);
   const [succes, setSucces] = useState<null | { titre: string; texte: string; maladie: boolean; indispo: boolean }>(null);
   const [fermeture, setFermeture] = useState(false);
+  // RG-GTA-97 point 5 : un changement de vue avec des saisies non enregistrées demande confirmation (un brouillon enregistré est conservé)
+  useFormulaireModifie("Poser un congé", !succes && (debut !== (b?.debut ?? "") || fin !== (b?.fin ?? "") || commentaire !== (b?.commentaire ?? "")));
 
   const maladie = type === "Maladie";
   const unSeulJour = debut !== "" && debut === fin;

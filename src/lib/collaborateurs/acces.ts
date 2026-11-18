@@ -101,6 +101,22 @@ export function resoudreVue(enregistree: unknown, disponibles: readonly Vue[], p
   return { ok: true, vue: enregistree };
 }
 
+/**
+ * Profil « effectif » d'une vue : ce que la personne peut faire dans cette vue (RG-GTA-98). Ne s'applique qu'APRÈS
+ * revalidation de la vue contre le profil réel : la vue ne peut que réduire les droits, jamais les élargir.
+ */
+export const profilDeVue = (vue: Vue): Profil => (vue === "rh" ? "RH_ADMIN" : vue === "manager" ? "MANAGER" : "COLLABORATEUR");
+
+/**
+ * Les droits de la vue RH (import, suivi des imports, incohérences, délégation, corrections, exports RH) sont-ils actifs ?
+ * Il faut ÊTRE un RH_ADMIN (profil relu en base) ET être en vue RH. Une vue enregistrée absente = vue par défaut (RH pour un
+ * RH_ADMIN) ; toute autre vue enregistrée (manager, collaborateur, valeur inconnue) retire les droits RH (ANO-003, RG-GTA-98 point 3).
+ */
+export function droitsRhActifs(profil: Profil, vueEnregistree: unknown): boolean {
+  if (profil !== "RH_ADMIN") return false;
+  return vueEnregistree === undefined || vueEnregistree === null || vueEnregistree === "rh";
+}
+
 /** Changement de vue demandé : accepté seulement si la vue fait partie des vues autorisées. */
 export function peutChangerVers(demandee: unknown, disponibles: readonly Vue[]): demandee is Vue {
   return estVue(demandee) && disponibles.includes(demandee);

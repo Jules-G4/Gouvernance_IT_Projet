@@ -14,6 +14,7 @@ import { Icone } from "@/components/ui/Icone";
 import { URL_SUIVI, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, ASTUCES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
+import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
 import s from "./coquille.module.css";
 
@@ -60,9 +61,15 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
 }
 
 export default function Coquille({
-  profil, incoherences, seDeconnecter, vue, extras, children,
+  profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, children,
 }: {
   profil: ProfilCoquille;
+  /** Vues autorisées (au moins 2, sinon null : pas de sélecteur) ; la vue active est `vue`. */
+  vues?: VueCoquille[] | null;
+  /** Rôle de la vue active : la navigation ne propose que ce que la vue permet (les pages revérifient quand même). */
+  roleNav?: Role;
+  /** Le serveur vient de ramener la personne à une autre vue (RG-GTA-99 point 2) : encadré « Tes droits ont changé ». */
+  droitsChanges?: boolean;
   /** Pastille « à valider » et rubrique de délégation, calculées sur le serveur. */
   extras?: ExtrasNav;
   vue?: VueCoquille | null;
@@ -71,8 +78,8 @@ export default function Coquille({
   children: ReactNode;
 }) {
   const chemin = usePathname() ?? "/";
-  const lat = entreesLaterales(profil.role, incoherences, extras);
-  const bas = entreesBas(profil.role, incoherences, extras);
+  const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
+  const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
   const astuce = astucePour(chemin, profil.role);
   const enTete = enTetePour(chemin);
   let groupeCourant: string | undefined;
@@ -86,11 +93,7 @@ export default function Coquille({
           <span className="sr-only"> — {NAVIGATION.accueil}</span>
         </Link>
         <p className={s.espace}>{NAVIGATION.espace[profil.role]}</p>
-        {vue && (
-          <p className={s.pastilleVue} data-vue={vue} aria-label={`${VUE.etiquette} : ${VUE.noms[vue]}`}>
-            <span aria-hidden="true">●</span> {VUE.noms[vue]}
-          </p>
-        )}
+        {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="laterale" />}
         <ul className={s.liens}>
           {lat.map((e) => {
             const titreGroupe = e.groupe && e.groupe !== groupeCourant ? e.groupe : null;
@@ -147,11 +150,6 @@ export default function Coquille({
               </span>
             </>
           )}
-          {vue && (
-            <p className={s.pastilleVue} data-vue={vue} aria-label={`${VUE.etiquette} : ${VUE.noms[vue]}`}>
-              <span aria-hidden="true">●</span> {VUE.noms[vue]}
-            </p>
-          )}
           {/* D-052 : le bloc nom + rôle est le point d'accès au profil et à la déconnexion (page /moi), aussi sur téléphone */}
           <Link href="/moi" className={s.profilEnTete} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
             <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
@@ -163,11 +161,14 @@ export default function Coquille({
         </header>
 
         <main className={s.contenu} id="contenu">
+          <NotificationVue />
+          {droitsChanges && vue && <EncadreDroitsChanges vue={vue} />}
           {children}
           <PiedDePage />
         </main>
       </div>
 
+      {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="bande" />}
       <nav className={s.barreBas} aria-label={NAVIGATION.etiquetteBas}>
         <ul>
           {bas.map((e) => {
