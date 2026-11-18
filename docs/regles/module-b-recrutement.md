@@ -3,7 +3,8 @@
 > **Auteur** : agent rh-metier (appui du Product Owner RH) — **Création** : 18/11/2026.
 > **Statut du document** : **Proposée**. Aucune règle n'est validée. Seule l'équipe peut les faire passer à « Validée » (circuit CLAUDE.md §7, étape 4). Le module B est lancé par D-069.
 > **Sources** : CDC §7.1 à §7.6 et scénario de démonstration, §11 (persistance, export PDF, journalisation recommandée), annexe C ; `docs/regles/process-par-module.md` (partie 2, questions Q-07 et QB-01 à QB-11) ; décisions D-001, D-006, D-009, D-014, D-020, D-024, D-031, D-032, D-034, D-037, D-042 (QJ-12, QJ-14, QS-04), D-043, D-046 (points 3 et 5), D-048, D-050, D-052 à D-069 ; règles liées RG-GTA-26, 28, 29, 42, 51, 52, 56, 58, 82, 85, 108 ; `docs/regles/simplifications.md`.
-> **Numérotation** : RG-REC-01 à RG-REC-41, continue et stable. Une règle abandonnée garde son numéro (statut « Abandonnée »).
+> **Numérotation** : RG-REC-01 à RG-REC-48, continue et stable (RG-REC-42 à 48 ajoutées le 18/11/2026 après D-071, dans l'ordre d'ajout, pas dans l'ordre de lecture). Une règle abandonnée garde son numéro (statut « Abandonnée »).
+> **Mise à jour du 18/11/2026 (D-071)** : QB-14 tranchée par l'équipe en **option C encadrée** : à « Intégré », le RH_ADMIN clique « Créer le collaborateur » (fiche et compte créés après saisie et contrôle des champs manquants, jamais en automatique). RG-REC-34 est **réécrite** ; RG-REC-42 à 48 sont **nouvelles** ; RG-REC-28 à 33, 35, 39 et 41 sont **adaptées** ; S-REC-18 est **abandonnée** et remplacée par S-REC-22 à 25 ; nouvelles questions QB-19 à QB-22.
 > **Aucun code** : ce document dit *quoi*, pas *comment*.
 
 ## 0. Lecture rapide (pour l'équipe)
@@ -12,9 +13,9 @@
 
 **Ce qui est dans le CDC (non discutable)** : champs de l'offre, 4 statuts, une offre = un manager qui suit les candidatures, colonnes fixes du Kanban, motif de refus obligatoire, historique horodaté, fiche candidat et ses champs, notes visibles du seul RH_ADMIN et du manager responsable, durée de conservation affichée, planification des entretiens et rappel à 7 jours, fiche d'onboarding générée à « Intégré », checklist cochée par le manager, export PDF, 4 statistiques.
 
-**Ce que ce document ajoute (à valider)** : les transitions autorisées du Kanban (Q-07), qui fait quoi (QB-01 à QB-03), les définitions de calcul des statistiques (QB-08 à QB-10), le calcul de la fin de période d'essai, le lien avec la fiche collaborateur, et les cas limites.
+**Ce que ce document ajoute (à valider)** : les transitions autorisées du Kanban (Q-07), qui fait quoi (QB-01 à QB-03), les définitions de calcul des statistiques (QB-08 à QB-10), le calcul de la fin de période d'essai, la **création du collaborateur depuis l'onboarding** (D-071), et les cas limites.
 
-**Questions à trancher** : section 9 (Q-07, QB-01 à QB-11 reprises, QB-12 à QB-18 nouvelles), chacune avec une recommandation.
+**Questions à trancher** : section 9 (Q-07, QB-01 à QB-11 reprises, QB-12 à QB-22 nouvelles ; QB-14 tranchée par D-071), chacune avec une recommandation.
 
 ### Glossaire du module
 
@@ -28,7 +29,7 @@
 | **Poste de référence** | Intitulé de poste existant dans le fichier collaborateurs, choisi sur l'offre pour le comparatif de compétences (RG-REC-19). |
 | **Titulaire** | Collaborateur **actif** dont l'`intitule_poste` (après correction D-034) est le poste de référence. |
 | **Fiche d'onboarding** | Document de suivi généré à l'« Intégré » (RG-REC-30). |
-| **Fiche collaborateur** | La fiche du socle GTA, créée **uniquement par l'import CSV** (RG-GTA-28, D-050). |
+| **Fiche collaborateur** | La fiche du socle GTA, créée par l'**import CSV** (chargement initial, RG-GTA-28, D-050) ou, pour un candidat intégré, par le bouton « Créer le collaborateur » (RG-REC-34, D-071). |
 
 ### Synthèse des droits (indicative ; la matrice officielle est tenue par rgpd-securite)
 
@@ -47,6 +48,7 @@
 | Voir les notes d'entretien | oui | oui (sa propre offre) | non | non |
 | Cocher la checklist d'onboarding | « Accueil RH » seulement | les autres tâches | non | non |
 | Exporter le PDF d'onboarding | oui | oui (sa propre offre) | non | non |
+| Créer le collaborateur (fiche et compte) | oui (RH_ADMIN actif) | non | non | non |
 | Statistiques de recrutement | oui | non | non | non |
 
 Tous les contrôles sont faits **côté serveur** (CDC §5.1), y compris pour l'appel direct à l'interface de programmation et l'adresse modifiée à la main.
@@ -536,8 +538,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 1. Le passage en « Intégré » est **réservé au RH_ADMIN** et possible **uniquement depuis « Offre envoyée »** (RG-REC-11, RG-REC-12).
 2. Il exige la saisie de la **date d'arrivée**, qui doit être **supérieure ou égale à la date du jour**. Un **avertissement non bloquant** apparaît si ce jour est un samedi, un dimanche ou un férié (RG-GTA-52). Une **fenêtre de confirmation** rappelle que l'action est définitive et que l'offre passera en « Pourvue ».
 3. La **date du passage en Intégré** (date et heure de l'action) et la **date d'arrivée** sont deux données distinctes, toutes deux enregistrées.
-4. « Intégré » est **définitif** (Q-07). En revanche, le RH_ADMIN peut **corriger la date d'arrivée** de la fiche d'onboarding (correction tracée) ; la fin de période d'essai est alors recalculée (RG-REC-32).
-5. Le passage en Intégré **déclenche** la génération de la fiche d'onboarding (RG-REC-30) et la clôture de l'offre (RG-REC-29).
+4. « Intégré » est **définitif** (Q-07), **même après la création du collaborateur** (RG-REC-48). En revanche, le RH_ADMIN peut **corriger la date d'arrivée** de la fiche d'onboarding (correction tracée, la nouvelle date doit être **supérieure ou égale à la date du jour**) ; la fin de période d'essai est alors recalculée (RG-REC-32). **Si le collaborateur a déjà été créé** (RG-REC-34), la correction n'est possible **que tant que l'ancienne date d'arrivée n'est pas atteinte** et elle met aussi à jour la `date_embauche` du collaborateur et son statut (RG-REC-44) ; une fois la date d'arrivée atteinte, elle est verrouillée (question QB-22).
+5. Le passage en Intégré **déclenche** la génération de la fiche d'onboarding (RG-REC-30) et la clôture de l'offre (RG-REC-29). Il **ne crée pas** le collaborateur : c'est une action distincte du RH_ADMIN (RG-REC-34).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
 - Date d'arrivée dans le passé (21/12/2026 saisie le 22/12/2026) → refusée.
@@ -547,6 +549,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 - **Étant donné** Julie ROUSSEAU en « Offre envoyée », **quand** 1091 la passe en « Intégré » le mardi 22/12/2026 avec une date d'arrivée au lundi 04/01/2027 et confirme, **alors** la carte est en « Intégré », la fiche d'onboarding est générée **et** l'offre est « Pourvue ».
 - **Étant donné** la même action sans date d'arrivée, **quand** 1091 valide, **alors** elle est refusée.
 - **Étant donné** Julie ROUSSEAU « Intégré », **quand** 1091 tente (appel direct) de la remettre en « Offre envoyée », **alors** le serveur refuse.
+- **Étant donné** Julie « Intégrée » avec arrivée le 04/01/2027 et collaborateur **déjà créé** (1101, RG-REC-34), **quand** 1091 reporte l'arrivée au lundi 11/01/2027 le 28/12/2026, **alors** la `date_embauche` de 1101 devient 2027-01-11 **et** son statut reste « Inactif — Embauche à venir le 11/01/2027 » ; **quand** il tente la même correction le 05/01/2027, **alors** elle est refusée (date d'arrivée atteinte).
 **Simplification assumée** : décision d'embauche non annulable ; pas de gestion d'un désistement après « Intégré » (S-REC-15).
 
 ### RG-REC-29 — L'offre passe automatiquement en « Pourvue »
@@ -573,10 +576,12 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 3. **Checklist de 6 tâches fixes** (CDC §7.5), non modifiables : 1 **Accueil RH** ; 2 **Remise du matériel** ; 3 **Accès informatiques** ; 4 **Présentation de l'équipe** ; 5 **Formation d'intégration** ; 6 **Fin de période d'essai** (jalon, RG-REC-32).
 4. La fiche ne contient **ni notes d'entretien, ni motif de refus, ni e-mail, ni téléphone, ni CV**.
 5. Visible du **RH_ADMIN** et du **manager rattaché** ; reste consultable après « Pourvue ».
+6. Un bloc « **Collaborateur** » affiche l'état du lien avec le socle GTA : « Fiche collaborateur non créée » (avec le bouton « Créer le collaborateur » pour le RH_ADMIN seulement, RG-REC-34) ou « Fiche collaborateur créée : identifiant 1101, le 22/12/2026 par 1091 » (RG-REC-34).
 **Rôles concernés** : système (génération) ; RH_ADMIN, MANAGER rattaché (consultation).
 **Cas limites** :
 - Un second « Intégré » sur la même offre est impossible (RG-REC-04) : pas de seconde fiche.
 - Aucune tâche cochée à la création : avancement 0 / 6 (0 %).
+- La création du collaborateur (RG-REC-34) **ne coche aucune tâche** : « Accès informatiques » reste cochée à la main par le manager ou le RH_ADMIN, même si le compte de connexion de l'application existe.
 **Critères d'acceptation** :
 - **Étant donné** Julie ROUSSEAU « Intégrée » le 22/12/2026 (arrivée le 04/01/2027), **quand** 1002 ouvre sa fiche d'onboarding, **alors** il voit les 6 tâches non cochées, le manager (1002), le service RH, le type CDI, la date d'arrivée 04/01/2027 **et** aucun e-mail ni note d'entretien.
 - **Étant donné** la fiche d'onboarding de Julie, **quand** 1094 (non rattaché) l'appelle directement, **alors** le serveur refuse.
@@ -611,6 +616,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 4. **CDD, Alternance** : « Selon le contrat (art. L1242-10 pour le CDD ; art. L6222-16 pour l'apprentissage), non calculée ». **Stage, Freelance** : « Sans objet ». La tâche 6 est alors « Sans objet » et sort de l'avancement (RG-REC-31).
 5. La tâche 6 peut être cochée **à partir de la date de fin** ; avant, elle est affichée « À venir ».
 6. Si le RH_ADMIN corrige la date d'arrivée (RG-REC-28), la date de fin est **recalculée** immédiatement.
+7. **Après création du collaborateur** (RG-REC-34), le calcul utilise le **niveau de classification retenu dans le formulaire de création** (RG-REC-42), qui peut différer du niveau cible de l'offre ; le **type de contrat** reste celui de l'offre (non modifiable). Le calcul est refait à la création.
 **Rôles concernés** : système ; RH_ADMIN, MANAGER rattaché (lecture et cochage).
 **Cas limites** :
 | Arrivée | Catégorie | Calcul | Fin |
@@ -628,6 +634,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 - **Étant donné** la même fiche, **quand** 1091 corrige la date d'arrivée au lundi 11/01/2027, **alors** la fin devient **10/03/2027**.
 - **Étant donné** une offre CDD avec arrivée le 04/01/2027, **quand** on ouvre la fiche, **alors** « Selon le contrat… non calculée » **et** l'avancement est calculé sur 5 tâches.
 - **Étant donné** une offre Stage, **quand** on ouvre la fiche, **alors** « Sans objet ».
+- **Étant donné** Julie (offre CDI, niveau cible Employé N3, arrivée le 04/01/2027), **quand** 1091 crée le collaborateur en retenant le niveau « TAM N1 », **alors** la fin de période d'essai devient **03/04/2027** (3 mois).
 **Simplification assumée** : durées légales **maximales** ; pas de durée contractuelle ni conventionnelle plus courte, ni de renouvellement, ni de prise en compte d'un stage préalable (S-REC-17).
 
 ### RG-REC-33 — Export PDF de la fiche d'onboarding
@@ -636,7 +643,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Règle** :
 1. Le **RH_ADMIN** et le **manager rattaché** peuvent exporter la fiche en PDF, **généré par le serveur**.
 2. Modèle commun « **document officiel** », **sans Jules** : en-tête de l'entreprise fictive, mention « Document fictif — projet pédagogique », **date et heure d'édition**, **pagination** (« Page 1 / 1 »), **zones de signature** (nouvel arrivant, manager, RH).
-3. Contenu : identité (nom, prénom), intitulé, service, type de contrat, niveau, manager (nom), date d'arrivée, **fin de période d'essai** (ou la mention de RG-REC-32), **les 6 tâches** avec case cochée ou non, responsable, date et auteur du cochage, **avancement**.
+3. Contenu : identité (nom, prénom), **identifiant collaborateur** (ou « Non créé »), intitulé, service, type de contrat, niveau, manager (nom), date d'arrivée, **fin de période d'essai** (ou la mention de RG-REC-32), **les 6 tâches** avec case cochée ou non, responsable, date et auteur du cochage, **avancement**.
 4. **Jamais** dans le PDF : e-mail, téléphone, CV, notes d'entretien, motif de refus, salaire, date de naissance.
 5. Nom du fichier : `onboarding_NOM_Prenom_AAAA-MM-JJ.pdf` (date d'arrivée ; sans accents ni espaces).
 6. Le PDF reflète l'**état au moment de l'export** ; chaque export est tracé (RG-REC-40).
