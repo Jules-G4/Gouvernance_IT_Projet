@@ -13,9 +13,9 @@
 | Tableau de bord manager | ✅ | ✅ | ⬜ | ? préversion |
 | Accueil collaborateur (soldes, demandes) | ◐ | ◐ | ⬜ | ? |
 | Tableau de bord RH | ⬜ (reporté, roadmap) | ⬜ | ⬜ | ⬜ |
-| Recrutement (module B) | ✅ validée (D-081) | ⬜ démarre après lots A et B | ⬜ | ⬜ |
+| Recrutement (module B) | ✅ validée (D-081) | ✅ livré | ◐ tests auto, recette QA en cours | ? préversion |
 | Entretiens et performance (module C) | Roadmap (D-080) | — | — | — |
-| Navigation simplifiée M3, Jules hors menus, widget Agenda | ✅ (D-076, D-078) | ⬜ en cours | ⬜ | ⬜ |
+| Lots A et B (menu M3, Jules, slogan, widget Agenda, valideur, délégations) | ✅ | ✅ | ◐ locale OK avec réserves, corrections faites | ? préversion |
 
 ## Module B — Recrutement (officiel, D-080)
 
@@ -23,15 +23,15 @@
 
 | Fonction du module B | Spécifiée | Codée | Testée | Déployée |
 |---|---|---|---|---|
-| Offres d'emploi (RG-REC-01 à 08) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Kanban des candidatures (RG-REC-09 à 16) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Fiche candidat, CV, notes (RG-REC-17 à 22) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Entretiens et calendrier (RG-REC-23 à 27) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Intégré, onboarding, PDF (RG-REC-28 à 34) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Création du collaborateur (D-071, RG-REC-42 à 48) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Statistiques (RG-REC-35 à 39) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
-| Droits, journalisation, jeu de démonstration (RG-REC-40, 41) | ✅ rédigée | ⬜ | ⬜ | ⬜ |
+| Offres d'emploi (RG-REC-01 à 08) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Kanban des candidatures (RG-REC-09 à 16) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Fiche candidat, CV, notes (RG-REC-17 à 22) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Entretiens et calendrier (RG-REC-23 à 27) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Intégré, onboarding, PDF (RG-REC-28 à 34) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Création du collaborateur (D-071, RG-REC-42 à 48) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Statistiques (RG-REC-35 à 39) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
+| Droits, journalisation, jeu de démonstration (RG-REC-40, 41) | ✅ validée | ✅ | ◐ tests auto, recette QA en cours | ? |
 
-- **Avancement global du module B : environ 15 %** (spécification rédigée, 0 % de code).
-- **Principaux manques** : toute la base de données et le code ; stockage des CV (nouvelle brique Supabase) ; génération du PDF d'onboarding (bibliothèque à choisir) ; validation de la spécification par l'équipe ; revérification juridique des durées de conservation.
-- **Estimation restante** : environ **55 à 75 heures de développeur** + 8 à 10 h de recette, soit un volume proche de celui des absences, après les lots A, B et C (environ 40 h).
+- **Avancement global du module B : environ 75 %** (code livré avec 815 tests verts ; reste recette locale, correctifs, recette en ligne, démonstration).
+- **Principaux manques** : rien de testé en ligne ; migrations et bucket `cv-candidats` à appliquer ; non fait : alertes d'accueil « n candidatures », modification d'une fiche candidat, export .ics des entretiens (roadmap).
+- **Estimation restante** : environ 10 à 15 heures (correctifs de recette, recette en ligne, jeu de démonstration, captures).
