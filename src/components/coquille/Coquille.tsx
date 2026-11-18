@@ -1,0 +1,161 @@
+"use client";
+/**
+ * Coquille de l'application connectée : C-20 barre latérale (≥ 1024 px), C-22 en-tête mobile
+ * et C-21 barre du bas (< 1024 px), M-03 astuce de Jules, pied de page « données fictives ».
+ * Le rôle et le compteur d'incohérences sont calculés sur le serveur et transmis ici ;
+ * le compteur n'existe que pour un RH_ADMIN actif (INC-01).
+ */
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { JulesAvatar, JulesSidebarTip } from "@/components/jules/Jules";
+import { Avatar, PiedDePage } from "@/components/ui/base";
+import { Icone } from "@/components/ui/Icone";
+import { ALT_JULES, ASTUCES, NAVIGATION, ROLES } from "@/lib/libelles";
+import GardeInactivite from "./GardeInactivite";
+import { entreesBas, entreesLaterales, estActive, type Role } from "./navigation";
+import s from "./coquille.module.css";
+
+export interface ProfilCoquille {
+  prenom: string;
+  nom: string;
+  role: Role;
+}
+
+/** Astuce de la barre latérale selon la page ; null = zone sans Jules (détail d'une incohérence). */
+function astucePour(chemin: string) {
+  if (/^\/administration\/incoherences\/(?!historique)[^/]+$/.test(chemin)) return null; // E-08 : données sensibles
+  if (chemin.startsWith("/administration/import/historique") || chemin.startsWith("/administration/incoherences/historique"))
+    return { ...ASTUCES.historiques, pose: "officiel" as const, alt: ALT_JULES.officiel };
+  if (chemin.startsWith("/administration/incoherences")) return { ...ASTUCES.incoherences, pose: "reflechit" as const, alt: ALT_JULES.reflechit };
+  if (chemin.startsWith("/administration")) return { ...ASTUCES.import, pose: "ordi" as const, alt: ALT_JULES.ordi };
+  if (chemin.startsWith("/moi")) return { ...ASTUCES.moi, pose: "presente" as const, alt: ALT_JULES.presente };
+  return { ...ASTUCES.accueil, pose: "officiel" as const, alt: ALT_JULES.officiel };
+}
+
+/** Titre et retour de l'en-tête mobile selon la page. */
+function enTetePour(chemin: string): { titre: string; retour: string } | null {
+  if (chemin === "/") return null;
+  if (chemin === "/moi") return { titre: NAVIGATION.moi, retour: "/" };
+  if (chemin === "/administration") return { titre: NAVIGATION.administration, retour: "/" };
+  if (chemin.startsWith("/administration/import/historique")) return { titre: NAVIGATION.historiqueImports, retour: "/administration" };
+  if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: "/administration/import/historique" };
+  if (chemin.startsWith("/administration/import")) return { titre: NAVIGATION.import, retour: "/administration" };
+  if (chemin.startsWith("/administration/incoherences/historique")) return { titre: NAVIGATION.historiqueRejets, retour: "/administration" };
+  if (/^\/administration\/incoherences\/[^/]+$/.test(chemin)) return { titre: NAVIGATION.incoherences, retour: "/administration/incoherences" };
+  if (chemin.startsWith("/administration/incoherences")) return { titre: NAVIGATION.incoherences, retour: "/administration" };
+  return { titre: "", retour: "/" };
+}
+
+export default function Coquille({
+  profil, incoherences, seDeconnecter, children,
+}: {
+  profil: ProfilCoquille;
+  incoherences: number | null;
+  seDeconnecter: () => Promise<void>;
+  children: ReactNode;
+}) {
+  const chemin = usePathname() ?? "/";
+  const lat = entreesLaterales(profil.role, incoherences);
+  const bas = entreesBas(profil.role, incoherences);
+  const astuce = astucePour(chemin);
+  const enTete = enTetePour(chemin);
+  let groupeCourant: string | undefined;
+
+  return (
+    <div className={s.app}>
+      <GardeInactivite />
+      <nav className={s.laterale} aria-label={NAVIGATION.etiquette}>
+        <Link href="/" className={s.logo}>
+          jules<span className={s.point}>.</span>
+          <span className="sr-only"> — {NAVIGATION.accueil}</span>
+        </Link>
+        <p className={s.espace}>{NAVIGATION.espace[profil.role]}</p>
+        <ul className={s.liens}>
+          {lat.map((e) => {
+            const titreGroupe = e.groupe && e.groupe !== groupeCourant ? e.groupe : null;
+            groupeCourant = e.groupe;
+            const actif = estActive(e.href, chemin, lat.map((x) => x.href));
+            return (
+              <li key={e.href}>
+                {titreGroupe && <p className={s.groupe} aria-hidden="true">{titreGroupe}</p>}
+                <Link href={e.href} className={s.lien} aria-current={actif ? "page" : undefined}>
+                  <span>{e.libelle}</span>
+                  {e.compteur !== undefined && (
+                    <span className={s.compteur}>
+                      <span aria-hidden="true">({e.compteur})</span>
+                      <span className="sr-only">, {NAVIGATION.compteurAccessible(e.compteur)}</span>
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className={s.basLaterale}>
+          {astuce && <JulesSidebarTip titre={astuce.titre} texte={astuce.texte} pose={astuce.pose} alt={astuce.alt} />}
+          <div className={s.profil}>
+            <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
+            <span className={s.profilTexte}>
+              <span>{profil.prenom} {profil.nom}</span>
+              <span className={s.profilRole}>{ROLES[profil.role]}</span>
+            </span>
+          </div>
+          <form action={seDeconnecter}>
+            <button type="submit" className={s.deconnexion}>
+              <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}
+            </button>
+          </form>
+        </div>
+      </nav>
+
+      <div className={s.principal}>
+        <header className={s.enTete}>
+          {enTete ? (
+            <>
+              <Link href={enTete.retour} className={s.retour}>
+                <Icone nom="retour" /> {NAVIGATION.retour}
+              </Link>
+              {enTete.titre && <p className={s.titreEnTete}>{enTete.titre}</p>}
+            </>
+          ) : (
+            <>
+              <JulesAvatar alt={ALT_JULES.joie} taille={48} />
+              <span className={s.enTeteMarque}>
+                <span className={s.logo}>jules<span className={s.point}>.</span></span>
+                <span className={s.sousTitre}>{NAVIGATION.espace[profil.role]}</span>
+              </span>
+            </>
+          )}
+        </header>
+
+        <main className={s.contenu} id="contenu">
+          {children}
+          <PiedDePage />
+        </main>
+      </div>
+
+      <nav className={s.barreBas} aria-label={NAVIGATION.etiquetteBas}>
+        <ul>
+          {bas.map((e) => {
+            const actif = estActive(e.href, chemin, bas.map((x) => x.href));
+            return (
+              <li key={e.href}>
+                <Link href={e.href} className={s.entree} aria-current={actif ? "page" : undefined}>
+                  <Icone nom={e.icone} taille={22} />
+                  <span>{e.libelle}</span>
+                  {e.compteur !== undefined && e.compteur > 0 && (
+                    <span className={s.pastille}>
+                      <span aria-hidden="true">{e.compteur}</span>
+                      <span className="sr-only">, {NAVIGATION.compteurAccessible(e.compteur)}</span>
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

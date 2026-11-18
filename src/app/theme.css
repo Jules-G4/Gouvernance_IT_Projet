@@ -1,0 +1,140 @@
+/* =============================================================================
+ * jules. — FICHIER DE THÈME UNIQUE (charte graphique §2.5, §3, §4, §9)
+ * Toutes les couleurs, rayons, ombres et polices de l'application sont ici.
+ * Aucun autre fichier ne contient de couleur écrite en dur : les composants
+ * utilisent uniquement les variables --jules-*.
+ * Polices : chargées par next/font/google dans src/app/layout.tsx, exposées en
+ * --police-bricolage et --police-figtree.
+ * ========================================================================== */
+
+:root {
+  /* Palette principale (§2.1) */
+  --jules-terracotta: #B5472A;
+  --jules-terracotta-fonce: #7A2A14;
+  --jules-poudre: #F6DDD3;
+  --jules-brun: #33261F;
+  --jules-papier: #FBF6F2;
+  --jules-blanc: #FFFFFF;
+  --jules-peche: #FFD9C2;
+
+  /* Neutres (§2.2) — texte-deco : décoratif uniquement */
+  --jules-texte-2: #6B5A50;
+  --jules-texte-3: #7A6A61;
+  --jules-texte-deco: #9A8A80;
+  --jules-bordure: #E2D7D0;
+  --jules-bordure-douce: #ECE4DF;
+  --jules-surface-2: #F3EEEA;
+
+  /* Statuts (§2.3) — toujours accompagnés d'un mot ou d'une icône */
+  --jules-succes-fond: #DDF3E6;    --jules-succes-texte: #145C38;
+  --jules-attention-fond: #FFF0D6; --jules-attention-texte: #7A4A00;
+  --jules-erreur-fond: #FBE4E0;    --jules-erreur-texte: #8A1F12;
+  --jules-info-fond: #ECE8F2;      --jules-info-texte: #3D3359; /* réservé à l'IA */
+
+  /* Polices (§3) */
+  --jules-font-titre: var(--police-bricolage, 'Bricolage Grotesque'), system-ui, sans-serif;
+  --jules-font-texte: var(--police-figtree, 'Figtree'), system-ui, sans-serif;
+
+  /* Rayons (§2.5) */
+  --jules-radius-champ: 12px;
+  --jules-radius-carte: 20px;
+  --jules-radius-grande-carte: 24px;
+  --jules-radius-bandeau: 28px;
+  --jules-radius-pilule: 999px;
+  --jules-radius-arche: 999px 999px 24px 24px;
+  --jules-radius-bulle: 20px 20px 20px 6px;
+  --jules-radius-bulle-echo: 20px 20px 6px 20px;
+
+  /* Ombres (§2.5) */
+  --jules-ombre-carte: 0 1px 2px rgba(51, 38, 31, 0.06);
+  --jules-ombre-flottante: 0 12px 32px rgba(51, 38, 31, 0.12);
+  --jules-voile: rgba(51, 38, 31, 0.4); /* fond des fenêtres de confirmation */
+
+  /* Espacements (multiples de 4 px, §4) */
+  --jules-esp-1: 4px;  --jules-esp-2: 8px;  --jules-esp-3: 12px; --jules-esp-4: 16px;
+  --jules-esp-5: 20px; --jules-esp-6: 24px; --jules-esp-8: 32px; --jules-esp-10: 40px;
+  --jules-esp-14: 56px;
+
+  /* Dimensions */
+  --jules-cible-tactile: 44px;
+  --jules-hauteur-champ: 48px;
+  --jules-largeur-nav: 220px;
+  --jules-hauteur-barre-bas: 64px;
+
+  /* Mouvement (≤ 200 ms, §9) */
+  --jules-duree: 150ms;
+}
+
+/* Bascule ordinateur / téléphone à 1024 px (D-035, QJ-15) ; barre latérale réduite de 1024 à 1279 px */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root { --jules-largeur-nav: 200px; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--jules-papier);
+  color: var(--jules-brun);
+  font-family: var(--jules-font-texte);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1, h2, h3 { font-family: var(--jules-font-titre); font-weight: 800; color: var(--jules-brun); margin: 0; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.05; letter-spacing: -1px; }
+h2 { font-size: clamp(20px, 2.6vw, 24px); line-height: 1.15; letter-spacing: -0.5px; }
+h3 { font-size: 18px; line-height: 1.2; font-weight: 700; }
+p { margin: 0; }
+
+a { color: var(--jules-terracotta); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--jules-terracotta-fonce); }
+
+img { max-width: 100%; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Focus clavier toujours visible : 2 px terracotta, décalé de 2 px (§9) */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--jules-terracotta);
+  outline-offset: 2px;
+}
+/* Sur fond brun ou terracotta, le contour passe en blanc (contraste) */
+.fond-sombre :focus-visible { outline-color: var(--jules-blanc); }
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Surtitre (eyebrow) */
+.surtitre {
+  font-family: var(--jules-font-texte);
+  font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--jules-terracotta);
+}
+
+/* Texte secondaire et légendes */
+.texte-2 { color: var(--jules-texte-2); }
+.legende { font-size: 13px; color: var(--jules-texte-3); line-height: 1.4; }
+.vide { font-style: normal; color: var(--jules-texte-2); }
+
+/* Chiffres clés (§3) */
+.chiffre { font-family: var(--jules-font-titre); font-weight: 800; line-height: 1; }
+
+/* Mouvement réduit : aucune animation (§9, PX-05) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
