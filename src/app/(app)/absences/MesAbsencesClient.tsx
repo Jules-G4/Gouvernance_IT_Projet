@@ -6,7 +6,7 @@ import { useState } from "react";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
-import { Banniere, Bouton, Carte, CarteCompteur, LienBouton, Tableau } from "@/components/ui/base";
+import { Bouton, Carte, CarteCompteur, LienBouton, Tableau } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
@@ -185,7 +185,6 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
         </FenetreConfirmation>
       )}
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
-      <Banniere statut="info"><p>{ECRAN.soldesNote}</p></Banniere>
     </div>
   );
 }
