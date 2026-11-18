@@ -1,0 +1,6 @@
+id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces,niveau_formation,competences_cles,date_fin_contrat
+1002,FRANCOIS,Adrien,a.francois@entreprise.fr,1991-06-09,2011-04-01,CDI,RH,Responsable formation,TAM N3,3404.42,1.0,8.4,0.7,9999,MANAGER,Bac+3,GPEC|Formation|SIRH|Communication,
+1004,FONTAINE,Christophe,c.fontaine@entreprise.fr,1986-12-22,2007-10-01,CDI,MARKETING,Chargé de recrutement,TAM N1,2452.42,1.0,13.4,2.0,1002,COLLABORATEUR,Bac+5,Formation|PowerPoint|Recrutement|GPEC,
+1005,BARON,Thierry,t.baron@entreprise.fr,1988-07-09,2008-04-01,CDI,RH,Gestionnaire administration du personnel,Employé N3,2284.72,80,14.2,5.7,1007,COLLABORATEUR,Bac+3,Excel|Gestion admin RH|Communication|Droit social|Paie,
+1091,LEFEVRE,Isabelle,i.lefevre@entreprise.fr,1975-05-17,2017-09-01,CDI,PRESIDENCE,PDG,Cadre dirigeant,6000.00,1.0,0.7,5.2,,RH_ADMIN,Bac+5,Gestion de projet|Management|Excel|Anglais,
+1101,TESTEUR,Fictif,fictif1101@entreprise.fr,1990-01-01,2025-01-01,Interim,IT,Testeur fictif,TAM N1,2000.00,1.0,0,0,1002,COLLABORATEUR,Bac+3,Test,

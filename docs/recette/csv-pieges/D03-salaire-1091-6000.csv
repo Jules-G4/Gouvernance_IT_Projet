@@ -1,0 +1,2 @@
+id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces,niveau_formation,competences_cles,date_fin_contrat
+1091,LEFEVRE,Isabelle,i.lefevre@entreprise.fr,1975-05-17,2017-09-01,CDI,DIR,PDG,Cadre dirigeant,6000.00,1.0,0.7,5.2,,RH_ADMIN,Bac+5,Gestion de projet|Management|Excel|Anglais,

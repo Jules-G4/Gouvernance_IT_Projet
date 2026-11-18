@@ -1,0 +1,528 @@
+51 fichiers écrits dans docs/recette/csv-pieges/
+=== Référence : fichier remis (Windows-1252) dans une base vide ===
+lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+conversions : {"enc":"Windows-1252","sep":";","dates":226,"intitules":22}
+=== Réimport du fichier remis sur la base chargée ===
+lues 100 | importées 98 (créées 0, maj 0, sans chgt 98; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+
+################ BASE VIDE ################
+
+- A01-sans-colonne-email.csv
+  REFUSÉ — Import refusé : colonne obligatoire absente : email. Aucun collaborateur n'a été importé ni modifié. Ajoutez cette colonne dans la ligne 1 de votre fichier (le nom doit être écrit exactement ainsi), puis relancez l'import.
+
+- A02-vide.csv
+  REFUSÉ — Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.
+
+- A03-entete-seul.csv
+  REFUSÉ — Le fichier ne contient aucun collaborateur : seule la ligne d'en-tête est présente. Vérifiez que vous avez déposé le bon fichier.
+
+- A04-lignes-vides-seulement.csv
+  REFUSÉ — Le fichier ne contient aucun collaborateur : seule la ligne d'en-tête est présente. Vérifiez que vous avez déposé le bon fichier.
+
+- A05-pas-un-csv.csv
+  REFUSÉ — Le fichier n'est pas un CSV lisible. Il s'agit peut-être d'un classeur Excel ou d'un PDF renommé en .csv. Ouvrez-le dans Excel et enregistrez-le au format CSV, puis déposez-le de nouveau.
+
+- A06-classeur-renomme.csv
+  REFUSÉ — Le fichier n'est pas un CSV lisible. Il s'agit peut-être d'un classeur Excel ou d'un PDF renommé en .csv. Ouvrez-le dans Excel et enregistrez-le au format CSV, puis déposez-le de nouveau.
+
+- A07-texte.txt
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- A08-colonne-en-double.csv
+  REFUSÉ — Import refusé : la colonne email apparaît deux fois dans la ligne 1. Supprimez l'une des deux colonnes, puis relancez l'import.
+
+- A09-zero-rh-admin.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- A10-trop-volumineux-1-2-Mo.csv
+  REFUSÉ — Fichier trop volumineux : 1,2 Mo pour 1 Mo maximum. Vérifiez qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistrez-le de nouveau au format CSV.
+
+- A11-5001-lignes.csv
+  REFUSÉ — Fichier trop long : 5 001 lignes pour 5 000 maximum. Découpez-le en plusieurs fichiers et importez-les l'un après l'autre.
+
+- B01-nom-vide-1036.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.37 (1036) : [nom] « (vide) » Valeur obligatoire manquante. À corriger : renseignez nom.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B02-date-embauche-2015-13-01.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.2 (1001) : [date_embauche] « 2015-13-01 » Date invalide : 2015-13-01 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B03-date-naissance-31-02-2020.csv
+  lues 100 | importées 92 (créées 92, maj 0, sans chgt 0; act 69/inact 23) | rejetées 3 | incoh. 5 | avert. 58 sur 46 lignes
+    rejet l.3 (1002) : [date_naissance] « 31/02/2020 » Date invalide : 31/02/2020 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.5 (1004, existant=false) : Manager 1002 introuvable (aucun collaborateur ne porte cet identifiant).
+    incoh. l.9 (1008, existant=false) : Manager 1002 introuvable (aucun collaborateur ne porte cet identifiant).
+    incoh. l.10 (1009, existant=false) : Manager 1002 introuvable (aucun collaborateur ne porte cet identifiant).
+    incoh. l.11 (1010, existant=false) : Manager 1002 introuvable (aucun collaborateur ne porte cet identifiant).
+    incoh. l.12 (1011, existant=false) : Manager 1002 introuvable (aucun collaborateur ne porte cet identifiant).
+
+- B04-doublon-id-1042.csv
+  lues 101 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.102 (1042) : [id_collaborateur] « 1042 » Identifiant 1042 déjà présent ligne 43. À corriger : attribuez un identifiant unique ou supprimez la ligne en double.
+
+- B05-doublon-email-1060.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.61 (1060) : [email] « c.fontaine@entreprise.fr » Adresse déjà utilisée ligne 5 (1004). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B06-email-invalide-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [email] « c.fontaine-entreprise.fr » Adresse e-mail invalide : c.fontaine-entreprise.fr. Forme attendue : prenom.nom@entreprise.fr.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B07-solde-treize-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [solde_cp] « treize » solde_cp : nombre attendu, valeur reçue « treize ». À corriger : chiffres uniquement, avec un point décimal (ex. 3200.00 ; 12.5), sans espace ni symbole € ou %.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B08-salaire-abc-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [salaire_brut_mensuel] « abc » salaire_brut_mensuel : nombre attendu, valeur reçue « abc ». À corriger : chiffres uniquement, avec un point décimal (ex. 3200.00 ; 12.5), sans espace ni symbole € ou %.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B09-formule-nom-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [nom] « =1+1 » Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ (protection contre les formules de tableur). À corriger : retirez ce caractère en début de cellule.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B10-formule-intitule-1005.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.6 (1005) : [intitule_poste] « +1+1 » Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ (protection contre les formules de tableur). À corriger : retirez ce caractère en début de cellule.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B11-intitule-256-caracteres-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [intitule_poste] « xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx » Valeur trop longue (256 caractères, maximum 255). À corriger : raccourcissez la valeur.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B12-ligne-malformee-1049.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.50 (id illisible) : [-] «  » Ligne malformée : 18 champs trouvés, 19 attendus. Il manque ou il y a en trop un séparateur ; une valeur contenant une virgule doit être entre guillemets.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B13-fin-avant-embauche-1054.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 73/inact 24) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.55 (1054) : [date_fin_contrat] « 2025-04-30 » La date de fin de contrat (2025-04-30) est antérieure à la date d'embauche (2025-05-01). À corriger : vérifiez les deux dates.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B14-code-FIN-et-date-invalide-1097.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.98 (1097) : [date_embauche] « 2020-13-01 » Date invalide : 2020-13-01 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA. ; [code_service] « FIN » Code service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B15-date-29-02-2025.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.6 (1005) : [date_naissance] « 29/02/2025 » Date invalide : 29/02/2025 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- C01-interim-1042.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.43 (1042, existant=false) : Type de contrat « Interim » non autorisé. Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance.
+
+- C02-code-FIN-1097.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.98 (1097, existant=false) : Code service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT.
+
+- C03-taux-80-1023.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.24 (1023, existant=false, proposition taux 0.8) : Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+
+- C04-salaire-0-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.5 (1004, existant=false) : Salaire brut mensuel nul ou négatif : 0.
+
+- C05-manager-9999-1001.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.2 (1001, existant=false) : Manager 9999 introuvable (aucun collaborateur ne porte cet identifiant).
+
+- C06-taux-0-8-pourcent-1042.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.43 (1042, existant=false) : Taux de temps de travail impossible : 0.8% est lu comme un pourcentage, soit 0,008. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein).
+
+- C07-taux-80-pourcent-1023.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.24 (1023, existant=false, proposition taux 0.8) : Taux de temps de travail hors limites : 80%. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80% → 0.8.
+
+- C08-jeu-matrice-3-9.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- C10-taux-80-1024-manager.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 67 sur 53 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.25 (1024, existant=false, proposition taux 0.8) : Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+    avert. l.19 : Manager 1024 en attente de décision RH (incohérence).
+    avert. l.21 : Manager 1024 en attente de décision RH (incohérence).
+    avert. l.23 : Manager 1024 en attente de décision RH (incohérence).
+    avert. l.24 : Manager 1024 en attente de décision RH (incohérence).
+
+- C09-ligne-deux-incoherences-1004.csv
+  lues 100 | importées 97 (créées 97, maj 0, sans chgt 0; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.5 (1004, existant=false, proposition taux 0.8) : Code service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT. ; Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+
+- E01-nouvelle-personne-valide-1101.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- E02-nouvelle-personne-html-1101.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- E03-cdd-sans-date-de-fin-1101.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- E04-solde-negatif-1101.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- E05-age-15-ans-1101.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- E06-classification-inconnue-1101.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- D01-salaire-1004-9999.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- D02-profil-1004-rh-admin.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- D03-salaire-1091-6000.csv
+  lues 1 | importées 1 (créées 1, maj 0, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+
+- D04-profil-1002-collaborateur.csv
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 66 sur 51 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    avert. l.5 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+    avert. l.9 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+    avert. l.10 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+    avert. l.11 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+
+- D05-boucle-1094-1002.csv
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    avert. l.95 : Boucle hiérarchique détectée : 1094 → 1002 → 1094.
+
+- D06-cdd-1054-sans-fin.csv
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 74/inact 24) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    avert. l.55 : CDD sans date de fin de contrat.
+
+- D07-nom-minuscule-1001.csv
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- D08-fin-contrat-1054-2026-12-31.csv
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 74/inact 24) | rejetées 2 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- D09-email-1004-majuscules.csv
+  lues 100 | importées 98 (créées 98, maj 0, sans chgt 0; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+################ BASE CHARGÉE (état de la version en ligne) ################
+
+- A01-sans-colonne-email.csv
+  REFUSÉ — Import refusé : colonne obligatoire absente : email. Aucun collaborateur n'a été importé ni modifié. Ajoutez cette colonne dans la ligne 1 de votre fichier (le nom doit être écrit exactement ainsi), puis relancez l'import.
+
+- A02-vide.csv
+  REFUSÉ — Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.
+
+- A03-entete-seul.csv
+  REFUSÉ — Le fichier ne contient aucun collaborateur : seule la ligne d'en-tête est présente. Vérifiez que vous avez déposé le bon fichier.
+
+- A04-lignes-vides-seulement.csv
+  REFUSÉ — Le fichier ne contient aucun collaborateur : seule la ligne d'en-tête est présente. Vérifiez que vous avez déposé le bon fichier.
+
+- A05-pas-un-csv.csv
+  REFUSÉ — Le fichier n'est pas un CSV lisible. Il s'agit peut-être d'un classeur Excel ou d'un PDF renommé en .csv. Ouvrez-le dans Excel et enregistrez-le au format CSV, puis déposez-le de nouveau.
+
+- A06-classeur-renomme.csv
+  REFUSÉ — Le fichier n'est pas un CSV lisible. Il s'agit peut-être d'un classeur Excel ou d'un PDF renommé en .csv. Ouvrez-le dans Excel et enregistrez-le au format CSV, puis déposez-le de nouveau.
+
+- A07-texte.txt
+  lues 100 | importées 98 (créées 0, maj 0, sans chgt 98; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- A08-colonne-en-double.csv
+  REFUSÉ — Import refusé : la colonne email apparaît deux fois dans la ligne 1. Supprimez l'une des deux colonnes, puis relancez l'import.
+
+- A09-zero-rh-admin.csv
+  REFUSÉ — Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.
+
+- A10-trop-volumineux-1-2-Mo.csv
+  REFUSÉ — Fichier trop volumineux : 1,2 Mo pour 1 Mo maximum. Vérifiez qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistrez-le de nouveau au format CSV.
+
+- A11-5001-lignes.csv
+  REFUSÉ — Fichier trop long : 5 001 lignes pour 5 000 maximum. Découpez-le en plusieurs fichiers et importez-les l'un après l'autre.
+
+- B01-nom-vide-1036.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.37 (1036) : [nom] « (vide) » Valeur obligatoire manquante. À corriger : renseignez nom.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B02-date-embauche-2015-13-01.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.2 (1001) : [date_embauche] « 2015-13-01 » Date invalide : 2015-13-01 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B03-date-naissance-31-02-2020.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.3 (1002) : [date_naissance] « 31/02/2020 » Date invalide : 31/02/2020 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B04-doublon-id-1042.csv
+  lues 101 | importées 98 (créées 0, maj 0, sans chgt 98; act 73/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.102 (1042) : [id_collaborateur] « 1042 » Identifiant 1042 déjà présent ligne 43. À corriger : attribuez un identifiant unique ou supprimez la ligne en double.
+
+- B05-doublon-email-1060.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.61 (1060) : [email] « c.fontaine@entreprise.fr » Adresse déjà utilisée ligne 5 (1004). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B06-email-invalide-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [email] « c.fontaine-entreprise.fr » Adresse e-mail invalide : c.fontaine-entreprise.fr. Forme attendue : prenom.nom@entreprise.fr.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B07-solde-treize-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [solde_cp] « treize » solde_cp : nombre attendu, valeur reçue « treize ». À corriger : chiffres uniquement, avec un point décimal (ex. 3200.00 ; 12.5), sans espace ni symbole € ou %.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B08-salaire-abc-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [salaire_brut_mensuel] « abc » salaire_brut_mensuel : nombre attendu, valeur reçue « abc ». À corriger : chiffres uniquement, avec un point décimal (ex. 3200.00 ; 12.5), sans espace ni symbole € ou %.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B09-formule-nom-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [nom] « =1+1 » Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ (protection contre les formules de tableur). À corriger : retirez ce caractère en début de cellule.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B10-formule-intitule-1005.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.6 (1005) : [intitule_poste] « +1+1 » Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ (protection contre les formules de tableur). À corriger : retirez ce caractère en début de cellule.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B11-intitule-256-caracteres-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.5 (1004) : [intitule_poste] « xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx » Valeur trop longue (256 caractères, maximum 255). À corriger : raccourcissez la valeur.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B12-ligne-malformee-1049.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.50 (id illisible) : [-] «  » Ligne malformée : 18 champs trouvés, 19 attendus. Il manque ou il y a en trop un séparateur ; une valeur contenant une virgule doit être entre guillemets.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B13-fin-avant-embauche-1054.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 73/inact 24) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.55 (1054) : [date_fin_contrat] « 2025-04-30 » La date de fin de contrat (2025-04-30) est antérieure à la date d'embauche (2025-05-01). À corriger : vérifiez les deux dates.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B14-code-FIN-et-date-invalide-1097.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.98 (1097) : [date_embauche] « 2020-13-01 » Date invalide : 2020-13-01 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA. ; [code_service] « FIN » Code service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- B15-date-29-02-2025.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 3 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.6 (1005) : [date_naissance] « 29/02/2025 » Date invalide : 29/02/2025 n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- C01-interim-1042.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.43 (1042, existant=true) : Type de contrat « Interim » non autorisé. Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance.
+
+- C02-code-FIN-1097.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.98 (1097, existant=true) : Code service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT.
+
+- C03-taux-80-1023.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.24 (1023, existant=true, proposition taux 0.8) : Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+
+- C04-salaire-0-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.5 (1004, existant=true) : Salaire brut mensuel nul ou négatif : 0.
+
+- C05-manager-9999-1001.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.2 (1001, existant=true) : Manager 9999 introuvable (aucun collaborateur ne porte cet identifiant).
+
+- C06-taux-0-8-pourcent-1042.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.43 (1042, existant=true) : Taux de temps de travail impossible : 0.8% est lu comme un pourcentage, soit 0,008. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein).
+
+- C07-taux-80-pourcent-1023.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.24 (1023, existant=true, proposition taux 0.8) : Taux de temps de travail hors limites : 80%. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80% → 0.8.
+
+- C08-jeu-matrice-3-9.csv
+  lues 5 | importées 0 (créées 0, maj 0, sans chgt 0; act 0/inact 0) | rejetées 0 | incoh. 5 | avert. 0 sur 0 lignes
+    incoh. l.2 (1002, existant=true) : Manager 9999 introuvable (aucun collaborateur ne porte cet identifiant).
+    incoh. l.3 (1004, existant=true) : Code service « MARKETING » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT.
+    incoh. l.4 (1005, existant=true, proposition taux 0.8) : Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+    incoh. l.5 (1091, existant=true) : Code service « PRESIDENCE » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT.
+    incoh. l.6 (1101, existant=false) : Type de contrat « Interim » non autorisé. Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance.
+
+- C10-taux-80-1024-manager.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.25 (1024, existant=true, proposition taux 0.8) : Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+
+- C09-ligne-deux-incoherences-1004.csv
+  lues 100 | importées 97 (créées 0, maj 0, sans chgt 97; act 72/inact 25) | rejetées 2 | incoh. 1 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    incoh. l.5 (1004, existant=true, proposition taux 0.8) : Code service « FIN » non autorisé. Codes autorisés : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT. ; Taux de temps de travail hors limites : 80. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : 80 → 0.8.
+
+- E01-nouvelle-personne-valide-1101.csv
+  lues 1 | importées 1 (créées 1, maj 0, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 0 sur 0 lignes
+
+- E02-nouvelle-personne-html-1101.csv
+  lues 1 | importées 0 (créées 0, maj 0, sans chgt 0; act 0/inact 0) | rejetées 0 | incoh. 1 | avert. 0 sur 0 lignes
+    incoh. l.2 (1101, existant=false) : Type de contrat « Interim » non autorisé. Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance.
+
+- E03-cdd-sans-date-de-fin-1101.csv
+  lues 1 | importées 1 (créées 1, maj 0, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+    avert. l.2 : CDD sans date de fin de contrat.
+
+- E04-solde-negatif-1101.csv
+  lues 1 | importées 1 (créées 1, maj 0, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+    avert. l.2 : Solde CP négatif : -2.0 j.
+
+- E05-age-15-ans-1101.csv
+  lues 1 | importées 1 (créées 1, maj 0, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+    avert. l.2 : Âge à l'embauche inférieur à 16 ans : vérifiez la date de naissance et la date d'embauche.
+
+- E06-classification-inconnue-1101.csv
+  lues 1 | importées 1 (créées 1, maj 0, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+    avert. l.2 : Classification « Agent de maîtrise » non reconnue : catégorie non déterminée (période d'essai non calculable).
+
+- D01-salaire-1004-9999.csv
+  lues 1 | importées 1 (créées 0, maj 1, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+    avert. l.2 : Salaire modifié.
+    journal : 1004 salaire_brut_mensuel
+
+- D02-profil-1004-rh-admin.csv
+  lues 1 | importées 1 (créées 0, maj 1, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 1 sur 1 lignes
+    avert. l.2 : Profil d'accès modifié : COLLABORATEUR → RH_ADMIN.
+    journal : 1004 profil_acces
+
+- D03-salaire-1091-6000.csv
+  lues 1 | importées 1 (créées 0, maj 1, sans chgt 0; act 1/inact 0) | rejetées 0 | incoh. 0 | avert. 3 sur 1 lignes
+    avert. l.- : Cet import modifie votre propre fiche (1091) : salaire brut mensuel.
+    avert. l.2 : Salaire modifié.
+    modifie sa propre fiche : salaire brut mensuel
+    journal : 1091 salaire_brut_mensuel
+
+- D04-profil-1002-collaborateur.csv
+  lues 100 | importées 98 (créées 0, maj 1, sans chgt 97; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 67 sur 52 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    avert. l.3 : Profil d'accès modifié : MANAGER → COLLABORATEUR.
+    avert. l.5 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+    avert. l.9 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+    avert. l.10 : Le manager 1002 n'a pas le profil MANAGER : il ne pourra pas valider les absences.
+    journal : 1002 profil_acces
+
+- D05-boucle-1094-1002.csv
+  lues 100 | importées 98 (créées 0, maj 0, sans chgt 98; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    avert. l.95 : Boucle hiérarchique détectée : 1094 → 1002 → 1094.
+
+- D06-cdd-1054-sans-fin.csv
+  lues 100 | importées 98 (créées 0, maj 1, sans chgt 97; act 74/inact 24) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    avert. l.55 : CDD sans date de fin de contrat.
+
+- D07-nom-minuscule-1001.csv
+  lues 100 | importées 98 (créées 0, maj 0, sans chgt 98; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- D08-fin-contrat-1054-2026-12-31.csv
+  lues 100 | importées 98 (créées 0, maj 1, sans chgt 97; act 74/inact 24) | rejetées 2 | incoh. 0 | avert. 60 sur 47 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+
+- D09-email-1004-majuscules.csv
+  lues 100 | importées 98 (créées 0, maj 0, sans chgt 98; act 73/inact 25) | rejetées 2 | incoh. 0 | avert. 61 sur 48 lignes
+    rejet l.39 (1038) : [email] « m.muller@entreprise.fr » Adresse déjà utilisée ligne 26 (1025). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
+    rejet l.101 (1100) : [email] « e.garcia@entreprise.fr » Adresse déjà utilisée ligne 83 (1082). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.
