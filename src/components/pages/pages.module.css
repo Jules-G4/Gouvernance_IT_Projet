@@ -48,3 +48,4 @@
 .lienBouton:hover { color: var(--jules-terracotta-fonce); }
 .libelleFiltre { font-size: 14px; font-weight: 600; }
 .titreBilan { font-size: 22px; }
+.questionFormat { margin: 0; font-size: 20px; color: inherit; }
