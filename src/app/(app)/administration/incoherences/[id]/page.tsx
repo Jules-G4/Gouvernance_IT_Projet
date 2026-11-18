@@ -20,6 +20,7 @@ import { libelleAuteur, rhAdminActif } from "@/lib/session";
 import ValeursSensibles from "./ValeursSensibles";
 import FormulaireDecision, { type ColonneACorriger } from "./FormulaireDecision";
 import { CODES_SERVICE, PROFILS_ACCES, TYPES_CONTRAT } from "@/lib/import/constantes";
+import { subordonnesDuManager } from "@/lib/import/decisions";
 import { clientServeur } from "@/lib/supabase/serveur";
 import s from "@/components/pages/pages.module.css";
 
@@ -89,6 +90,9 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
     collaborateurs = (data ?? []).map((x) => ({ id: x.id_collaborateur as number, libelle: `${x.nom} ${x.prenom}` }));
   }
 
+  // RG-GTA-35 : subordonnés déjà importés de cette ligne, calculés ici (serveur), jamais reçus du navigateur
+  const subordonnesLaisses = propre ? [] : await subordonnesDuManager(await clientServeur(), l.id_collaborateur);
+
   const cellule = (c: NomColonne, v: string | number | null | undefined, etiquette?: string) =>
     sensible(c) ? <ValeursSensibles libelleColonne={LIBELLES_COLONNES[c]} valeurs={[{ etiquette, valeur: texteValeur(c, v, noms) }]} /> : texteValeur(c, v, noms);
 
@@ -146,6 +150,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
               colonnes={aCorriger}
               conversionAcceptee={l.conversion_acceptee}
               collaborateurs={collaborateurs}
+              subordonnesLaisses={subordonnesLaisses}
             />
           )}
         </div>

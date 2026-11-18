@@ -604,6 +604,12 @@ export const MESSAGES_INC = {
     `Aucune fiche ni aucun compte ne sera créé pour ${id}.`,
   ],
   rejeterExistant: (id: number) => [`La fiche de ${id} reste inchangée : elle garde toutes ses valeurs actuelles. Les autres changements de cette ligne ne sont pas appliqués.`],
+  /** RG-GTA-35 (critère 3), maquette §6.9 : encadré avant le rejet d'un manager ; identifiants seulement, singulier et pluriel soignés. */
+  rejetSansManager: (ids: readonly number[]) =>
+    ids.length === 1
+      ? `Ce rejet laisse 1 collaborateur sans manager : ${ids[0]}. Il reste importé. Ses absences et entretiens seront traités par le RH_ADMIN désigné pour son service.`
+      : `Ce rejet laisse ${ids.length} collaborateurs sans manager : ${ids.join(", ")}. Ils restent importés. Leurs absences et entretiens seront traités par le RH_ADMIN désigné pour leur service.`,
+  traceSubordonnes: (n: number) => `Rejet laissant ${n} collaborateur${n > 1 ? "s" : ""} sans manager`,
   traceMinimale: "Seule une trace minimale (identifiant, colonne, raison, motif) sera conservée dans l'historique des rejets.",
   rejeterDefinitive: "Cette décision est définitive. Pour importer cette personne plus tard, corrigez votre fichier et réimportez-le.",
   motif: "Motif du rejet",

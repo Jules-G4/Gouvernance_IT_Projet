@@ -26,7 +26,7 @@ export interface ColonneACorriger {
 const SANS_MANAGER = "__sans_manager__";
 
 export default function FormulaireDecision({
-  id, ligne, idCollaborateur, nom, email, existant, colonnes, conversionAcceptee, collaborateurs,
+  id, ligne, idCollaborateur, nom, email, existant, colonnes, conversionAcceptee, collaborateurs, subordonnesLaisses,
 }: {
   id: string;
   ligne: number;
@@ -37,6 +37,8 @@ export default function FormulaireDecision({
   colonnes: ColonneACorriger[];
   conversionAcceptee: boolean | null;
   collaborateurs: { id: number; libelle: string }[];
+  /** Calculés par le serveur (RG-GTA-35) */
+  subordonnesLaisses: number[];
 }) {
   const routeur = useRouter();
   const [valeurs, setValeurs] = useState<Record<string, string>>({});
@@ -256,6 +258,7 @@ export default function FormulaireDecision({
             <li>{MESSAGES_INC.traceMinimale}</li>
             <li>{MESSAGES_INC.rejeterDefinitive}</li>
           </ul>
+          {subordonnesLaisses.length > 0 && <Banniere statut="attention">{MESSAGES_INC.rejetSansManager(subordonnesLaisses)}</Banniere>}
           <div className={s.pile}>
             <div className={s.pileSerree}>
               <label htmlFor="motif" className={s.libelleFiltre}>{MESSAGES_INC.motif} *</label>
