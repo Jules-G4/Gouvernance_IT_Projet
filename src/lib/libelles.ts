@@ -13,7 +13,7 @@
 
 export const MARQUE = {
   nom: "jules",
-  slogan: "Jules s'occupe de l'admin. Toi, des humains.",
+  slogan: "Trouve-toi un Jules. L'assistant RH sur qui compter.",
   piedDePage: "Projet M2 SIRH 2026-2027 · données fictives",
 };
 
@@ -98,10 +98,56 @@ export const NAVIGATION = {
   incoherences: "Incohérences à traiter",
   historiqueImports: "Historique des imports",
   historiqueRejets: "Historique des rejets",
+  suivi: "Suivi des imports",
   moi: "Moi",
+  collaborateurs: "Collaborateurs",
+  equipe: "Équipe",
+  absences: "Absences et congés",
+  conges: "Congés",
+  agenda: "Agenda",
+  delegation: "Délégation (absences)",
+  profilLien: (prenom: string, nom: string, role: string) => `Mon profil et déconnexion : ${prenom} ${nom}, ${role}`,
   seDeconnecter: "Se déconnecter",
   retour: "Retour",
   compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
+};
+
+/** Tableaux interactifs (D-052 point 8). */
+export const TABLEAU = {
+  colonnes: "Colonnes",
+  filtres: "Filtres",
+  retablir: "Rétablir l'affichage",
+  titreColonnes: "Colonnes affichées",
+  titreFiltres: "Filtrer par colonne",
+  aideColonnes: "Coche les colonnes à afficher. Au moins une colonne reste affichée.",
+  aideFiltres: "Tape le début d'un mot : « 10 » trouve 1002, pas 2010. Majuscules et accents sont ignorés.",
+  filtrer: (colonne: string) => `Filtrer : ${colonne}`,
+  redimensionner: (colonne: string) => `Largeur de la colonne ${colonne} : flèches gauche et droite pour réduire ou agrandir`,
+  largeur: (colonne: string, px: number) => `Colonne ${colonne} : ${px} pixels`,
+  nombre: (n: number, total: number) => (n === total ? `${total} ${total > 1 ? "lignes" : "ligne"}` : `${n} ${n > 1 ? "lignes" : "ligne"} sur ${total}`),
+  aucun: "Aucune ligne ne correspond à ces filtres.",
+  effacerFiltres: "Effacer les filtres",
+  actions: "Actions",
+  obligatoire: "obligatoire",
+  pagination: (de: number, a: number, total: number) => `Lignes ${de} à ${a} sur ${total}`,
+  page: (p: number, n: number) => `Page ${p} sur ${n}`,
+  precedent: "‹ Précédent",
+  suivant: "Suivant ›",
+  afficherPlus: (n: number) => `Afficher ${n} de plus`,
+  tous: "Tous",
+  trierPar: (colonne: string) => `Trier par ${colonne}`,
+  trie: (colonne: string, sens: "asc" | "desc") => `Trié par ${colonne}, ordre ${sens === "asc" ? "croissant" : "décroissant"}`,
+};
+
+/** Page à onglets « Suivi des imports » (D-052 point 4). */
+export const SUIVI = {
+  titreOnglet: "Suivi des imports",
+  filAriane: "Administration › Suivi des imports",
+  titre: "Suivi des imports",
+  ongletIncoherences: (n: number) => `Incohérences à traiter (${n})`,
+  ongletImports: "Historique des imports",
+  ongletRejets: "Historique des rejets",
+  titreOnglets: { incoherences: "Incohérences à traiter", imports: "Historique des imports", rejets: "Historique des rejets" } as Record<string, string>,
 };
 
 export const ROLES: Record<string, string> = {
@@ -170,23 +216,38 @@ export const IMPORT = {
   annuler: "Annuler",
   lancer: "Lancer l'import",
   aideAucunFichier: "Choisissez d'abord un fichier .csv.", // M-IMP-12
-  formatAttendu: "Format attendu",
+  // D-052 : le format attendu est présenté en tableau, sous une question repliable.
+  formatQuestion: "Tu te demandes comment avoir des données fiables ?",
+  formatIntro: "Voici les colonnes que Jules attend dans ton fichier, dans n'importe quel ordre. La première ligne du fichier porte les noms des colonnes.",
+  formatTitresColonnes: ["Colonne", "Obligatoire ?", "Format", "Exemple"],
+  formatLegende: "Colonnes attendues dans le fichier des collaborateurs",
+  formatColonnes: [
+    ["id_collaborateur", "Oui", "Nombre entier, unique dans le fichier", "1001"],
+    ["nom", "Oui", "Texte", "MEYER"],
+    ["prenom", "Oui", "Texte", "Sophie"],
+    ["email", "Oui", "Adresse e-mail, unique dans le fichier", "s.meyer@entreprise.fr"],
+    ["date_naissance", "Oui", "AAAA-MM-JJ (JJ/MM/AAAA est accepté et converti)", "1981-11-24"],
+    ["date_embauche", "Oui", "AAAA-MM-JJ (JJ/MM/AAAA est accepté et converti)", "2022-02-01"],
+    ["type_contrat", "Oui", "CDI, CDD, Alternance, Stage ou Freelance", "CDI"],
+    ["code_service", "Oui", "RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR ou ACHAT", "RH"],
+    ["intitule_poste", "Oui", "Texte", "Gestionnaire paie"],
+    ["niveau_classification", "Oui", "Texte", "Employé N3"],
+    ["salaire_brut_mensuel", "Oui", "Nombre, avec un point pour les décimales", "2151.01"],
+    ["taux_temps_travail", "Oui", "Nombre entre 0 et 1 (0.8 = 80 %)", "0.8"],
+    ["solde_cp", "Oui", "Nombre (repris uniquement à la création du collaborateur)", "8.4"],
+    ["solde_rtt", "Oui", "Nombre (repris uniquement à la création du collaborateur)", "0.7"],
+    ["id_manager", "Colonne oui, valeur facultative", "Identifiant d'un autre collaborateur ; vide si pas de manager", "1006"],
+    ["profil_acces", "Oui", "RH_ADMIN, MANAGER ou COLLABORATEUR", "COLLABORATEUR"],
+    ["niveau_formation", "Non", "Texte", "Bac+3"],
+    ["competences_cles", "Non", "Texte, compétences séparées par |", "SIRH|Recrutement"],
+    ["date_fin_contrat", "Non", "AAAA-MM-JJ ; attendue pour un CDD", "2027-06-30"],
+  ] as string[][],
   format: [
-    "Ligne 1 = noms des colonnes. 16 colonnes obligatoires : id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, id_manager, profil_acces. 3 colonnes facultatives : niveau_formation, competences_cles, date_fin_contrat.",
     "Séparateur : virgule (le point-virgule d'Excel est accepté et converti).",
-    "Dates : AAAA-MM-JJ (le format JJ/MM/AAAA est accepté et converti).",
     "Accents : fichier UTF-8 ou fichier Excel Windows (converti automatiquement).",
-    "Valeurs autorisées — type_contrat : CDI, CDD, Alternance, Stage, Freelance ; profil_acces : RH_ADMIN, MANAGER, COLLABORATEUR ; code_service : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT. Une valeur inconnue ne bloque pas l'import : la ligne est mise « en incohérence » et attend la décision d'un RH_ADMIN.",
-    "Taux de temps de travail : entre 0 et 1 (0.8 = 80 %).",
+    "Une valeur inconnue (type de contrat, service ou profil) ne bloque pas l'import : la ligne est mise « en incohérence » et attend la décision d'un RH_ADMIN.",
     "Aucune valeur ne doit commencer par =, +, - ou @ ; 255 caractères au plus.",
-    "Soldes CP et RTT : repris uniquement à la création du collaborateur ; un réimport ne les modifie pas.",
   ],
-  dernierImport: "Dernier import",
-  aucunImport: "Aucun import pour le moment.",
-  voirRapport: "Voir le rapport",
-  resumeDernier: (date: string, auteur: string, statut: string) => `${date} par ${auteur} — ${statut}`,
-  resumeCompteurs: (imp: number, rej: number, inc: number) =>
-    `${imp} importées, ${rej} rejetées, ${inc} en incohérence.`,
   // Confirmation (E-04, §3.3)
   confirmationTitre: "Confirmer l'import",
   confirmationIntro: (nom: string) => `Vous allez importer « ${nom} ».`,
@@ -212,11 +273,11 @@ export const IMPORT = {
   m05Vide: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.",
   m09: "Un import est déjà en cours. Réessayez dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
   m10:
-    "Import interrompu : aucune donnée n'a été enregistrée. Votre base est restée dans l'état d'avant l'import. Relancez l'import ; si le problème se reproduit, signalez-le à l'équipe projet.",
+    "L'import a été interrompu par une erreur technique, avant la fin de l'enregistrement : une partie des données a pu être enregistrée. Relancez simplement l'import avec le même fichier : il remet tout d'aplomb, sans doublon. Si le problème se reproduit, signalez-le à l'équipe projet.",
   // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
   indisponibleTitre: "Enregistrement indisponible",
   indisponible:
-    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer (variables SUPABASE_SERVICE_ROLE_KEY ou DEMO_PASSWORD absentes). Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
+    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer. Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
   importerCorrige: "Importer un fichier corrigé",
   voirHistorique: "Historique des imports",
 };
@@ -339,7 +400,8 @@ export const RAPPORT = {
   tout: "Tout",
   raison: "Raison",
   toutesRaisons: "Toutes les raisons",
-  rechercher: "Rechercher une ligne ou un identifiant",
+  rechercher: "Rechercher un identifiant",
+  rechercherAide: "Le début de l'identifiant, par exemple 10 pour 1002 et 1094.",
   colonnes: ["Ligne", "Identifiant", "Colonne", "Valeur dans le fichier", "Raison", "Niveau", "Ce qui a été fait"],
   enTete: "1 (en-tête)",
   vide: "(vide)",
@@ -376,7 +438,7 @@ export const HISTORIQUE_IMPORTS = {
   colonnes: ["Date", "Auteur", "Fichier", "Statut", "Lues", "Importées (créés / mis à jour / inchangés)", "Rejetées", "En incohérence", "Avertissements", ""],
   voirRapport: "Voir le rapport",
   voirMotif: "Voir le motif",
-  interrompu: "Interrompu — aucune donnée enregistrée",
+  interrompu: "Interrompu — relancer l'import",
   nombre: (n: number) => `${n} ${n > 1 ? "imports" : "import"}`,
   videTitre: "Aucun import pour le moment.",
   videTexte: "Le premier import (ou le pré-chargement) apparaîtra ici.",
@@ -397,8 +459,11 @@ export const HISTORIQUE_REJETS = {
     rejet_manuel: "Rejet manuel (après incohérence)",
     validee_apres_correction: "Validée après correction",
     remplacee: "Remplacée par un réimport",
+    avertissement_corrige: "Avertissement corrigé",
+    avertissement_verifie: "Avertissement vérifié",
   } as Record<string, string>,
   rechercher: "Rechercher un identifiant",
+  rechercherAide: "Le début de l'identifiant, par exemple 10 pour 1002 et 1094.",
   colonnes: ["Décision le", "Import", "Ligne", "Identifiant", "Colonne", "Valeur en cause", "Raison", "Type", "Auteur et motif"],
   importPar: (auteur: string) => `Import par ${auteur}`,
   motif: (m: string) => `Motif : ${m}`,
@@ -421,6 +486,9 @@ export const INCOHERENCES = {
   resume: (n: number, propres: number) =>
     `${n} ${n > 1 ? "lignes en attente" : "ligne en attente"}` +
     (propres > 0 ? `, dont ${propres} qui ${propres > 1 ? "concernent" : "concerne"} votre propre fiche.` : "."),
+  rechercher: "Rechercher une personne",
+  rechercherAide: "Nom, prénom, poste, e-mail ou identifiant : tape le début d'un mot (« 10 » trouve 1002).",
+  aucunResultat: "Aucune ligne ne correspond à cette recherche.",
   filtreColonne: "Colonne en cause",
   filtreImport: "Import",
   toutes: "Toutes",
@@ -536,6 +604,12 @@ export const MESSAGES_INC = {
     `Aucune fiche ni aucun compte ne sera créé pour ${id}.`,
   ],
   rejeterExistant: (id: number) => [`La fiche de ${id} reste inchangée : elle garde toutes ses valeurs actuelles. Les autres changements de cette ligne ne sont pas appliqués.`],
+  /** RG-GTA-35 (critère 3), maquette §6.9 : encadré avant le rejet d'un manager ; identifiants seulement, singulier et pluriel soignés. */
+  rejetSansManager: (ids: readonly number[]) =>
+    ids.length === 1
+      ? `Ce rejet laisse 1 collaborateur sans manager : ${ids[0]}. Il reste importé. Ses absences et entretiens seront traités par le RH_ADMIN désigné pour son service.`
+      : `Ce rejet laisse ${ids.length} collaborateurs sans manager : ${ids.join(", ")}. Ils restent importés. Leurs absences et entretiens seront traités par le RH_ADMIN désigné pour leur service.`,
+  traceSubordonnes: (n: number) => `Rejet laissant ${n} collaborateur${n > 1 ? "s" : ""} sans manager`,
   traceMinimale: "Seule une trace minimale (identifiant, colonne, raison, motif) sera conservée dans l'historique des rejets.",
   rejeterDefinitive: "Cette décision est définitive. Pour importer cette personne plus tard, corrigez votre fichier et réimportez-le.",
   motif: "Motif du rejet",
@@ -576,6 +650,9 @@ export const ASTUCES = {
   historiques: { titre: "Rien ne s'efface", texte: "Cet historique ne peut être ni modifié ni supprimé." },
   incoherences: { titre: "Tu décides", texte: "Une valeur inconnue n'est jamais gardée telle quelle : tu la corriges ou tu rejettes la ligne." },
   accueil: { titre: "Bienvenue", texte: "Je te prépare les rappels du jour dès qu'ils seront branchés." },
+  absences: { titre: "Jours ouvrés", texte: "Je compte en jours ouvrés : ni les week-ends, ni les jours fériés. Une demande en attente peut être annulée à tout moment." },
+  refus: { titre: "Un refus, un motif", texte: "Un refus demande toujours un motif : la personne le lira." },
+  delegation: { titre: "Pense à révoquer", texte: "Pense à révoquer ta délégation si tu reviens plus tôt." },
   moi: { titre: "Ton espace", texte: "Ta fiche, tes congés et tes entretiens arriveront ici." },
 };
 
@@ -583,4 +660,288 @@ export const COMMUN = {
   fermer: "Fermer",
   annuler: "Annuler",
   exemple: "exemple",
+};
+
+
+/* ---------------------------------------------------------------------------
+ * Recherche, liste et fiche collaborateur (maquette R-11 à R-19, D-060 ; RG-GTA-44 à 49, 100 à 103)
+ * ------------------------------------------------------------------------- */
+export const RECHERCHE = {
+  libelle: "Chercher un collaborateur",
+  aideRh: "Nom, prénom, poste, identifiant ou e-mail",
+  aideManager: "Nom, prénom, poste ou identifiant",
+  aideLecteur: "Tape le début d'un nom, d'un prénom, d'un poste ou d'un identifiant. Au moins 2 caractères.",
+  inclureInactifs: "Inclure les inactifs",
+  tropCourt: "Tape au moins 2 caractères.",
+  tropLong: "Recherche trop longue.",
+  chargement: "Je cherche…",
+  chargementLong: "Ça prend plus de temps que prévu…",
+  aucun: "Aucun résultat.",
+  aucunAide: "Tu peux chercher par le début d'un nom, d'un prénom ou d'un poste.",
+  voirTous: "Voir tous les résultats",
+  precise: "Précise ta recherche pour voir plus.",
+  limite: "Trop de recherches. Réessaie dans un instant.",
+  erreur: "La recherche n'a pas pu aboutir (connexion interrompue). Vérifie ta connexion, puis réessaie.",
+  reessayer: "Réessayer",
+  session: "Ta session a expiré. Reconnecte-toi pour continuer.",
+  vueChangee: "Ta vue a changé. Recharge la page.",
+  accesRefuse: "Oups, cette page n'est pas pour toi.",
+  effacer: "Effacer",
+  rechercher: "Rechercher",
+  nombre: (n: number) => (n === 1 ? "1 résultat" : `${n} résultats`),
+  toi: "Toi",
+  inactif: "Inactif",
+};
+
+export const LISTE = {
+  titreOnglet: "Collaborateurs",
+  titreRh: "Collaborateurs",
+  titreManager: "Équipe",
+  actifs: (n: number) => `${n} ${n > 1 ? "actifs" : "actif"}`,
+  collaborateursActifs: (n: number) => `${n} ${n > 1 ? "collaborateurs actifs" : "collaborateur actif"}`,
+  legende: "Liste des collaborateurs",
+  equipeVide: "Aucun collaborateur dans ton équipe pour le moment.",
+  rechercheAccueil: (n: number) => `Résultat de ta recherche : ${n} ${n > 1 ? "personnes" : "personne"}.`,
+  retirerRecherche: "Retirer la recherche",
+  erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
+  colonnes: {
+    id: "Identifiant", nom: "Nom", prenom: "Prénom", poste: "Poste", service: "Service", contrat: "Type de contrat",
+    embauche: "Date d'embauche", manager: "Manager", cp: "Solde CP", rtt: "Solde RTT", statut: "Statut", email: "E-mail",
+    categorie: "Catégorie", taux: "Taux de temps de travail", fin: "Date de fin de contrat", formation: "Niveau de formation",
+    competences: "Compétences clés",
+  },
+  actif: "Actif",
+  inactif: "Inactif",
+};
+
+export const FICHE = {
+  titreOnglet: "Fiche collaborateur",
+  retourListe: "Retour à la liste",
+  retourAccueil: "Retour à mon accueil",
+  chargement: "Je charge la fiche…",
+  erreur: "La fiche n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
+  blocs: { identite: "Identité", poste: "Poste et service", manager: "Manager", contrat: "Contrat", soldes: "Soldes", remuneration: "Rémunération", competences: "Formation et compétences" },
+  id: "Identifiant", email: "E-mail", naissance: "Date de naissance", age: "Âge", ageValeur: (n: number) => `${n} ans (calculé)`,
+  poste: "Poste", service: "Service", categorie: "Catégorie", profil: "Profil d'accès",
+  type: "Type", embauche: "Embauché le", anciennete: "Ancienneté", fin: "Fin de contrat", taux: "Taux de temps de travail",
+  ancienneteValeur: (ans: number, mois: number) => `${[ans > 0 ? `${ans} ${ans > 1 ? "ans" : "an"}` : "", mois > 0 || ans === 0 ? `${mois} mois` : ""].filter(Boolean).join(" et ")} (calculée)`,
+  cp: "Congés payés (CP)", rtt: "RTT",
+  salaire: "Salaire brut mensuel", formation: "Niveau de formation", competences: "Compétences clés",
+  vide: "(vide)",
+  masque: "••••",
+  afficher: "Afficher", masquer: "Masquer",
+  afficherChamp: (c: string) => `Afficher ${c}`,
+  masquerChamp: (c: string) => `Masquer ${c}`,
+  erreurRevelation: "La valeur n'a pas pu être affichée. Réessaie.",
+  sansManager: (service: string) => `Aucun. Absences et entretiens traités par le RH_ADMIN désigné pour le service ${service}.`,
+  managerInactif: "inactif",
+  jours: (n: number) => `${String(n).replace(".", ",")} j`,
+  negatif: (n: number) => `−${String(Math.abs(n).toFixed(1)).replace(".", ",")} j (négatif)`,
+  nonApplicable: (type: string) => `Non applicable (${type === "Freelance" ? "freelance" : "stagiaire"})`,
+  echu: (date: string) => `contrat échu le ${date}`,
+};
+
+export const VUE = {
+  etiquette: "Vue active",
+  noms: { rh: "Vue RH", manager: "Vue manager", collaborateur: "Vue collaborateur" } as Record<string, string>,
+  /** M-VUE-12 : remplace « Ta vue change ce que tu vois, jamais tes droits. » (la vue plafonne désormais les droits). */
+  aide: "Une vue ne te donne jamais plus de droits : elle limite ce que tu vois et ce que tu peux faire.",
+  /** M-VUE-13 : ce que l'on voit dans chaque vue. */
+  explications: {
+    rh: "Toute l'entreprise : import, absences à valider.",
+    manager: "Ton équipe : demandes à valider, absences.",
+    collaborateur: "Seulement tes propres informations.",
+  } as Record<string, string>,
+  changer: "Changer de vue",
+  actuelle: "(vue actuelle)",
+  ouvrirMenu: (nom: string) => `${nom}. Changer de vue`,
+  /** M-VUE-06 */
+  passe: (nom: string) => `Tu es passé(e) en ${nom}.`,
+  /** M-VUE-01 */
+  indisponible: "Cette vue n'est pas disponible pour toi.",
+  /** M-VUE-02 */
+  perimee: "Ta vue a changé. Recharge la page.",
+  recharger: "Recharger",
+  /** M-VUE-03 */
+  droitsChanges: (nom: string) => `Tes droits ont changé. Tu es passé(e) en ${nom}.`,
+  droitsChangesAide: "Si tu penses que c'est une erreur, contacte le service RH.",
+  compris: "J'ai compris",
+  /** M-VUE-11 */
+  aideCollaborateur: "Tu es en Vue collaborateur : tu vois seulement ta fiche.",
+  erreurChangement: "Le changement de vue n'a pas pu aboutir. Réessaie dans un instant.",
+  /** M-VUE-07 */
+  fenetreTitre: "Changer de vue sans enregistrer ?",
+  fenetreTexte: (formulaires: string) => `Tu as des modifications non enregistrées dans « ${formulaires} ». Si tu changes de vue, elles seront perdues.`,
+  fenetreRester: "Rester ici",
+  fenetreChanger: "Changer de vue sans enregistrer",
+  fermer: "Fermer",
+};
+
+/**
+ * Correction d'un avertissement d'import (maquette `corrections-vues-export.md` §6.1, codes M-COR-xx).
+ * Les textes venant d'une règle validée sont repris tels quels ; les phrases de guidage sont signalées « + » dans la maquette.
+ */
+export const COR = {
+  etats: { a_corriger: "À corriger", corrige: "Corrigé", verifie: "Vérifié", information: "Information" } as Record<string, string>,
+  rienACorriger: "Rien à corriger.", // M-COR-02
+  corrigeLe: (date: string, auteur: string) => `Corrigé le ${date} par ${auteur}`, // M-COR-03
+  verifieLe: (date: string, auteur: string) => `Vérifié le ${date} par ${auteur}`, // M-COR-03b
+  issuCorrection: "Issu d'une correction", // M-COR-03c
+  voirTrace: "Voir la trace",
+  propreFiche: "Tu ne peux pas corriger ta propre fiche : demande à un autre RH_ADMIN.", // M-COR-04
+  seulRh: "Aucun autre RH_ADMIN actif ne peut traiter cette fiche.", // M-COR-05
+  seulRhSuite: "Corrige la valeur dans ton fichier source, puis réimporte-le.",
+  perime: "Cet avertissement ne concerne plus la fiche actuelle.", // M-COR-06
+  pasDeFiche: "Pas encore de fiche : traite d'abord la ligne.", // M-COR-07
+  nonImportee: "Ligne non importée : corrige ton fichier, puis réimporte-le.", // M-COR-08
+  tropAncien: "Ce rapport est trop ancien pour être corrigé ici. Corrige ton fichier source, puis réimporte-le.", // M-COR-09
+  titreRefus: "La correction n'a pas été enregistrée.", // M-COR-10
+  ficheInchangee: "La fiche n'a pas été modifiée.",
+  motifManquant: "Choisis un motif de correction.", // M-COR-11
+  aucuneModification: "Aucune modification : la valeur saisie est la même que la valeur actuelle. Change-la, ou utilise « Confirmer sans modifier » si tu as vérifié qu'elle est juste.", // M-COR-12
+  dateInvalide: "Cette date n'existe pas ou n'est pas écrite au format JJ/MM/AAAA. Choisis-la dans le calendrier.", // M-COR-13
+  finObligatoire: (type: string) => `Une date de fin est obligatoire pour ${type === "Stage" ? "un stage" : "un CDD"}. Saisis la date de fin prévue au contrat.`, // M-COR-14
+  finAvantEmbauche: (fin: string, embauche: string) => `La date de fin de contrat (${fin}) est avant la date d'embauche (${embauche}). Choisis une date après le ${embauche}.`, // M-COR-15
+  managerIndisponible: "Ce manager n'est plus disponible (inactif ou introuvable). Choisis un autre manager ou « Sans manager ».", // M-COR-16
+  boucle: "Ce manager fait partie de l'équipe de cette personne : cela créerait une boucle. Choisis un autre manager ou « Sans manager ».", // M-COR-17
+  ficheModifiee: "Cette fiche a été modifiée depuis que tu as ouvert cette page. Ta correction n'a pas été enregistrée. Actualise la page pour voir les valeurs à jour.", // M-COR-18
+  dernierRh: "Cette correction rendrait inactif le dernier RH_ADMIN actif : il doit toujours en rester au moins un. Rien n'a été modifié.", // M-COR-19
+  dejaTraite: (qui: string, quand: string) => `Cet avertissement a déjà été corrigé par ${qui} le ${quand}. Ta correction n'a pas été enregistrée.`, // M-COR-20
+  champInterdit: "Champ non modifiable. Rien n'a été enregistré.", // M-COR-21
+  confirmationIndisponible: "Confirmation non disponible pour cet avertissement.", // RG-GTA-110 point 2
+  choixCdi: "Choisis « Supprimer la date de fin » ou saisis la nouvelle date.", // M-COR-22
+  confirmerStatutTitre: (id: number) => `Cette correction change le statut de ${id}`,
+  devientInactif: (id: number, date: string) => `Cette correction rendra ${id} inactif (contrat échu le ${date}) et désactivera son compte.`, // M-COR-23
+  devientActif: (id: number) => `Cette correction rendra ${id} actif : son compte sera réactivé.`,
+  confirmerCorrection: "Confirmer la correction",
+  corrigeOk: (date: string, auteur: string) => `C'est corrigé. L'avertissement est marqué « Corrigé le ${date} par ${auteur} ».`, // M-COR-24
+  subsiste: (raison: string) => `La nouvelle valeur est enregistrée, mais l'avertissement reste : ${raison}`, // M-COR-25
+  nouvelAvertissement: (raison: string) => `La correction est enregistrée. Elle fait apparaître un nouvel avertissement : ${raison} Il est ajouté au rapport avec la mention « Issu d'une correction ».`, // M-COR-26
+  verifieOk: (date: string, auteur: string) => `C'est noté. L'avertissement est marqué « Vérifié le ${date} par ${auteur} ». La fiche n'a pas été modifiée.`, // M-COR-27
+  erreurTechnique: "La correction n'a pas pu être enregistrée (connexion interrompue). Rien n'a été modifié. Vérifie ta connexion, puis réessaie.", // M-COR-28
+  rappelCommentaire: "N'indique aucune information personnelle (santé, situation familiale…).", // M-COR-29
+  resume: (aCorriger: number, corriges: number, verifies: number, infos: number) =>
+    `Aujourd'hui : ${aCorriger} à corriger · ${corriges} ${corriges > 1 ? "corrigés" : "corrigé"} · ${verifies} ${verifies > 1 ? "vérifiés" : "vérifié"} · ${infos} information${infos > 1 ? "s" : ""}`, // M-COR-30
+  aucunFiltre: "Aucun avertissement ne correspond à ce filtre.", // M-COR-31
+  droits: "Tu n'as pas les droits pour faire cette action. Si tu penses que c'est une erreur, contacte le service RH.", // M-ACC-05
+  motifs: ["Erreur de saisie dans le fichier", "Régularisation demandée par la direction", "Autre"] as readonly string[],
+  // Libellés de l'écran
+  colonneSuite: "Suite à donner",
+  corriger: "Corriger",
+  confirmerSansModifier: "Confirmer sans modifier",
+  titrePage: "Corriger un avertissement",
+  retourRapport: "Retour au rapport",
+  valeurActuelle: "Valeur actuelle",
+  nouvelleValeur: "Nouvelle valeur",
+  pourAider: "Pour t'aider (lecture seule)",
+  commentaire: "Commentaire (facultatif)",
+  motif: "Motif de la correction",
+  motifFacultatif: "Motif de la correction (facultatif)",
+  enregistrer: "Enregistrer la correction",
+  afficher: "Afficher",
+  masquer: "Masquer",
+  supprimerFin: "Supprimer la date de fin",
+  sansManager: "Sans manager",
+  etat: "État",
+  tousEtats: "Tous les états",
+  traceTypes: { corrige: "Avertissement corrigé", verifie: "Avertissement vérifié" } as Record<string, string>,
+  valeurMasquee: "valeur masquée",
+  motifTrace: (m: string | null) => `Motif : ${m ?? "—"}`,
+  aideManager1094: "C'est normal : presque toute l'entreprise dépend de cette personne.",
+};
+
+/** Export Excel (maquette C-42 à C-44, M-EXP-xx). */
+export const EXPORT = {
+  bouton: "Exporter en Excel",
+  titreFenetre: (tableau: string) => `Exporter : ${tableau}`,
+  exporter: "Exporter",
+  annuler: "Annuler",
+  fermer: "Fermer",
+  preparation: "Je prépare ton fichier…", // M-EXP-08
+  longue: "Ça prend plus de temps que prévu…", // M-EXP-09
+  pret: "C'est prêt : le fichier est téléchargé.", // M-EXP-07
+  vide: "Aucune ligne à exporter.", // M-EXP-02
+  confidentiel: "Ce fichier contient des données personnelles. Ne le transmets pas par e-mail et supprime-le dès que tu n'en as plus besoin.", // M-EXP-10
+  jamais: "Le salaire et la date de naissance ne sont jamais exportés.", // M-EXP-11
+  absences: "Le type d'absence n'est jamais exporté : seule la mention « Absent(e) » apparaît.", // M-EXP-12
+  import: "Les salaires et les dates de naissance sont remplacés par « valeur masquée ». Le fichier ne contient ni nom ni prénom.", // M-EXP-13
+  manager: "Ta liste ne contient que les colonnes courantes.", // M-EXP-14
+  contenu: (lignes: number, colonnes: number) => `${lignes} ${lignes > 1 ? "lignes" : "ligne"} · ${colonnes} ${colonnes > 1 ? "colonnes" : "colonne"} · toutes pages comprises, avec tes filtres et tes colonnes affichées.`,
+  session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
+  erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
+};
+
+/** Tableau de bord manager (docs/maquettes/tableau-de-bord-manager.md §15, M-TDB-01 à 40). Tutoiement. */
+const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+export const TDB = {
+  titreAlertes: "À faire", // M-TDB-10
+  // 15.1 Bonjour, alertes
+  heroDemandes: (n: number) => `J'ai préparé ta journée : ${n} ${pluriel(n, "demande d'absence", "demandes d'absence")} à valider.`, // M-TDB-06, 07
+  heroRien: "Rien à valider aujourd'hui, profite !", // M-TDB-08
+  alerteDemandes: (n: number, plusAncienne: string) =>
+    n > 1
+      ? `${n} demandes d'absence attendent ta décision. La plus ancienne a été envoyée le ${plusAncienne}.`
+      : `1 demande d'absence attend ta décision. Elle a été envoyée le ${plusAncienne}.`, // M-TDB-01, 02
+  alerteSoldeNegatif: (prenom: string, nom: string, type: string, solde: string) => `Solde négatif : ${prenom} ${nom}, ${type} ${solde}`, // M-TDB-04
+  autresSoldesNegatifs: (n: number) => (n > 1 ? `Voir les ${n} autres soldes négatifs` : "Voir l'autre solde négatif"), // M-TDB-05
+  voirLesDemandes: (n: number) => `Voir les demandes (${n})`,
+  poserUnConge: "Poser un congé",
+  // 15.2 Demandes à valider
+  titreDemandes: (n: number) => `Demandes à valider (${n})`, // M-TDB-11
+  aucuneDemande: "Aucune demande à valider pour le moment.", // M-TDB-12
+  voirToutesLesDemandes: (n: number) => `Voir toutes les demandes (${n})`,
+  // 15.3 Périmètre et effectif
+  afficherLes: "Afficher les chiffres de :", // M-TDB-13
+  mesEquipes: "Mes équipes",
+  toutMaLigne: "Toute ma ligne hiérarchique",
+  aidePerimetre: "Ce choix ne change pas « Demandes à valider » : tu y vois toujours les demandes que tu dois traiter toi-même.", // M-TDB-14
+  annoncePerimetre: (ligne: boolean, n: number) => `Tu vois maintenant : ${ligne ? "toute ta ligne hiérarchique" : "tes équipes"} (${n} ${pluriel(n, "personne", "personnes")}).`, // M-TDB-15
+  effectif: (ligne: boolean, personnes: number, salaries: number) =>
+    `${ligne ? "Ta ligne hiérarchique" : "Ton équipe"} : ${personnes} ${pluriel(personnes, "personne", "personnes")} · dont ${salaries} ${pluriel(salaries, "salarié", "salariés")} pris en compte dans les soldes`, // M-TDB-16, 17
+  // 15.4 Absents de la semaine
+  titreAbsents: "Qui est absent cette semaine ?", // M-TDB-18
+  absent: "Absent(e)",
+  personneAbsenteCetteSemaine: "Personne n'est absent(e) cette semaine.", // M-TDB-20
+  personneAbsenteDu: (intitule: string) => `Personne n'est absent(e) ${intitule.charAt(0).toLowerCase()}${intitule.slice(1)}.`, // M-TDB-21
+  limitePassee: (date: string) => `Tu ne peux pas remonter avant le ${date}.`, // M-TDB-22
+  limiteFuture: "Le calendrier s'arrête au 31/12/2027.", // M-TDB-23
+  semaineCourante: "(cette semaine)", // M-TDB-24
+  revenirCetteSemaine: "↺ Revenir à cette semaine",
+  semainePrecedente: "‹ Semaine précédente",
+  semaineSuivante: "Semaine suivante ›",
+  annonceSemaine: (intitule: string) => `Semaine affichée : ${intitule}`,
+  colCollaborateur: "Collaborateur",
+  colAbsence: "Absence",
+  colDates: "Dates",
+  colJours: "Jours d'absence",
+  // 15.5 Jours d'absence et solde moyen
+  titreJours: (mois: string) => `Jours d'absence en ${mois}`, // M-TDB-25
+  sousTitreJours: "Absences validées, jours à venir compris.", // M-TDB-26
+  jours: (n: number) => `${String(n).replace(".", ",")} j`, // M-TDB-27
+  joursLecteur: (prenom: string, nom: string, n: number, mois: string) =>
+    `${prenom} ${nom}, ${n === 0 ? "0 jour" : `${String(n).replace(".", ",")} ${n > 1 ? "jours" : "jour"}`} d'absence en ${mois}`,
+  affichage: (affichees: number, total: number) => `Affichage de ${affichees} ${pluriel(affichees, "personne", "personnes")} sur ${total}`, // M-TDB-28
+  afficherPlus: "Afficher 25 de plus",
+  titreSolde: "Solde moyen de l'équipe", // M-TDB-29
+  soldeMoyen: (cp: string, rtt: string) => `CP ${cp} · RTT ${rtt}`,
+  soldeSalaries: (n: number) => `(${n} ${pluriel(n, "salarié", "salariés")} ; freelances et stagiaires non comptés)`,
+  soldeNonApplicable: "Solde moyen : non applicable.", // M-TDB-30
+  soldeNonApplicableTexte: "Aucun salarié titulaire de congés payés ou de RTT dans cette équipe.",
+  equipeVideTitre: "Aucun collaborateur dans ton équipe pour le moment.", // M-TDB-31
+  equipeVideTexte: "Dès qu'une personne rejoindra ton équipe, tu verras ici ses absences et les demandes qui t'attendent.",
+  passerVueCollaborateur: "Passer en Vue collaborateur",
+  // 15.6 Chargement, erreurs, export
+  chargementBloc: "Je prépare tes chiffres…", // M-TDB-32
+  erreurBloc: "Ce bloc n'a pas pu être chargé. Recharge la page. Aucune décision n'a été perdue.", // M-TDB-33
+  chargementLong: "C'est plus long que prévu. Ça continue, tu peux rester sur la page.", // M-TDB-34
+  erreurPerimetre: "Je n'ai pas pu mettre à jour les chiffres. Vérifie ta connexion, puis réessaie.", // M-TDB-35
+  erreurPageTitre: "Oups, ça n'a pas marché.", // M-TDB-36
+  erreurPageTexte: "Ton tableau de bord n'a pas pu être chargé. Vérifie ta connexion, puis réessaie. Rien n'a été modifié.",
+  reessayer: "Réessayer",
+  exportAbsentsTitre: "les absents de la semaine", // M-TDB-39
+  exportJoursTitre: "les jours d'absence du mois",
+  exportAbsentsPeriode: (du: string, au: string, ligne: boolean) => `Semaine du ${du} au ${au} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`, // M-TDB-40
+  exportJoursPeriode: (mois: string, annee: string, ligne: boolean) => `Mois : ${mois} ${annee} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
+  exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
+  exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
 };

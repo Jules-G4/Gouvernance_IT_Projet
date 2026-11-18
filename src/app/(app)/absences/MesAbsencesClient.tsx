@@ -1,0 +1,190 @@
+"use client";
+/** A-03 et A-04 (cartes) : suivre ses demandes, annuler, reprendre ou supprimer un brouillon. */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import BadgeStatut from "@/components/absences/BadgeStatut";
+import s from "@/components/absences/absences.module.css";
+import { JulesState } from "@/components/jules/Jules";
+import { Bouton, Carte, CarteCompteur, LienBouton, Tableau } from "@/components/ui/base";
+import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
+import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
+import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
+import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
+import { ALT_JULES } from "@/lib/libelles";
+import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
+
+function mentions(l: LigneMesAbsences): string[] {
+  const m: string[] = [];
+  if (l.statut === "validee" && l.type === "Maladie") m.push(ECRAN.prisEnCompte);
+  if (l.statut === "validee" && l.indisponibilite) m.push(ECRAN.indisponibiliteDeclaree);
+  if (l.statut === "en_attente") m.push(l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh);
+  if (l.statut === "refusee" && l.motifRefus) m.push(`${ECRAN.motifPrefixe} ${l.motifRefus}`);
+  if (l.statut === "annulee") {
+    m.push(l.annulationOrigine === "rh" ? ECRAN.annuleeParRh : l.annulationOrigine === "systeme" ? (l.motifAnnulation ?? ECRAN.annuleeAuto) : ECRAN.annuleeParToi);
+    if (l.annulationOrigine === "rh" && l.motifAnnulation) m.push(`${ECRAN.motifPrefixe} ${l.motifAnnulation}`);
+  }
+  if (l.statut === "validee" && l.decideur && !l.indisponibilite && l.type !== "Maladie") m.push(ECRAN.parToiLe(l.decideur, l.decideLe ? dateSeule(l.decideLe) : ""));
+  return m;
+}
+
+export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: { donnees: MesAbsences; brouillonEnregistre: boolean }) {
+  const routeur = useRouter();
+  const [confirmer, setConfirmer] = useState<{ type: "annuler" | "supprimer"; l: LigneMesAbsences } | null>(null);
+  const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(brouillonEnregistre ? { type: "succes", texte: M.brouillonEnregistre } : null);
+  const [enCours, setEnCours] = useState(false);
+  const salarie = d.soldes.cp !== null;
+
+  const confirmerAction = async () => {
+    if (!confirmer) return;
+    setEnCours(true);
+    try {
+      if (confirmer.type === "supprimer") {
+        const r = await actionSupprimerBrouillon(confirmer.l.id);
+        setToast(r.statut === "ok" ? { type: "succes", texte: M.brouillonSupprime } : { type: "erreur", texte: ECRAN.erreurGenerale });
+      } else {
+        const r = await actionAnnuler(confirmer.l.id);
+        if (r.statut === "ok") setToast({ type: "succes", texte: r.solde !== null && r.typeSolde ? M.annuleSolde(r.typeSolde, r.solde) : M.annuleAttente(r.valideurPrenom ?? "Le service RH") });
+        else if (r.statut === "echec") setToast({ type: "erreur", texte: r.message });
+        else if (r.statut === "session") setToast({ type: "erreur", texte: M.sessionExpiree });
+        else setToast({ type: "erreur", texte: ECRAN.erreurGenerale });
+      }
+    } catch {
+      setToast({ type: "erreur", texte: ECRAN.erreurGenerale });
+    } finally {
+      setEnCours(false);
+      setConfirmer(null);
+      routeur.refresh();
+    }
+  };
+
+  const carte = (l: LigneMesAbsences) => (
+    <li key={l.id}>
+      <Carte as="article" aria-label={`${libelleType(l.type)}, ${periodeCourte(l)}`}>
+        <div className={s.ligne}>
+          <h3>{libelleType(l.type)}</h3>
+          <p>{periodeTexte(l)}{l.duree !== null ? ` · ${l.duree === 1 ? "1 jour ouvré" : `${String(l.duree).replace(".", ",")} jours ouvrés`}` : ""}</p>
+          <div className={s.rangee}>
+            <BadgeStatut statut={l.statut} />
+            {mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}
+          </div>
+          {l.apresValidation && <p className={s.meta}>{ECRAN.apresValidation(l.apresValidation.type, l.apresValidation.valeur)}</p>}
+          {l.dejaCommencee && <p className={s.meta}>{ECRAN.commencee}</p>}
+          <div className={s.actions}>
+            {l.statut === "brouillon" ? (
+              <>
+                <LienBouton href={`/absences/nouvelle?brouillon=${l.id}`} compact pleineLargeurMobile>{ECRAN.reprendre}</LienBouton>
+                <Bouton variante="secondaire" compact pleineLargeurMobile onClick={() => setConfirmer({ type: "supprimer", l })}>{ECRAN.supprimerBrouillon}</Bouton>
+              </>
+            ) : (
+              <>
+                <LienBouton href={`/absences/demande/${l.id}`} variante="secondaire" compact pleineLargeurMobile>{ECRAN.voirDetail}</LienBouton>
+                {l.peutAnnuler && <Bouton variante="secondaire" compact pleineLargeurMobile onClick={() => setConfirmer({ type: "annuler", l })}>{ECRAN.annulerDemande}</Bouton>}
+              </>
+            )}
+          </div>
+        </div>
+      </Carte>
+    </li>
+  );
+
+  const vide = d.aVenir.length === 0 && d.brouillons.length === 0 && d.historique.length === 0;
+  return (
+    <div className={s.pile}>
+      <div className={s.entre}>
+        <h1>{ECRAN.absences}</h1>
+        <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton>
+      </div>
+
+      {salarie ? (
+        <div className={s.pile}>
+          <div className={s.soldes}>
+            <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} note={(d.soldes.cp ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.cp ?? 0) < 0 ? "erreur" : undefined} />
+            <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} />
+          </div>
+          <p className={s.soldeInfo}>{ECRAN.soldesNote}</p>
+        </div>
+      ) : (
+        <Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte>
+      )}
+
+      {vide && (
+        <JulesState
+          etat="vide"
+          titre={ECRAN.videTitre}
+          texte={ECRAN.videTexte}
+          alt={ALT_JULES.ordiVide}
+          action={<LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>}
+        />
+      )}
+
+      {!vide && (
+        <>
+          <section className={s.pile} aria-labelledby="titre-a-venir">
+            <h2 id="titre-a-venir">{ECRAN.aVenir}</h2>
+            {d.aVenir.length ? <ul className={s.liste}>{d.aVenir.map(carte)}</ul> : <p className="texte-2">—</p>}
+          </section>
+          <section className={s.pile} aria-labelledby="titre-brouillons">
+            <h2 id="titre-brouillons">{ECRAN.brouillons}</h2>
+            {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
+          </section>
+          <section className={s.pile} aria-labelledby="titre-historique">
+            <h2 id="titre-historique">{ECRAN.historique}</h2>
+            {d.historique.length ? (
+              <Tableau
+                legende={ECRAN.historique}
+                colonnes={[
+                  { cle: "type", titre: "Type" }, { cle: "dates", titre: "Dates" }, { cle: "duree", titre: "Durée" }, { cle: "statut", titre: "Statut" }, { cle: "detail", titre: "" },
+                ]}
+                lignes={d.historique.map((l) => ({
+                  cle: l.id,
+                  cellules: {
+                    type: libelleType(l.type),
+                    dates: periodeCourte(l),
+                    duree: l.duree !== null ? dureeCourte(l.duree) : "—",
+                    statut: (<span className={s.statutLigne}><BadgeStatut statut={l.statut} />{mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}</span>),
+                    detail: <Link href={`/absences/demande/${l.id}`}>{ECRAN.voirDetail}</Link>,
+                  },
+                }))}
+              />
+            ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
+          </section>
+        </>
+      )}
+
+      {confirmer?.type === "annuler" && (
+        <FenetreConfirmation
+          titre={confirmer.l.statut === "en_attente" ? ECRAN.annulerAttenteTitre(periodeTexte(confirmer.l)) : ECRAN.annulerValideeTitre(periodeTexte(confirmer.l))}
+          libelleConfirmer={confirmer.l.statut === "en_attente" ? ECRAN.confirmerAnnulerDemande : ECRAN.confirmerAnnulerConge}
+          libelleAnnuler={confirmer.l.statut === "en_attente" ? ECRAN.garderDemande : ECRAN.garderConge}
+          enCours={enCours}
+          onAnnuler={() => setConfirmer(null)}
+          onConfirmer={confirmerAction}
+        >
+          <p>
+            {confirmer.l.statut === "en_attente"
+              ? ECRAN.annulerAttenteTexte(confirmer.l.chez ?? "Le service RH")
+              : ECRAN.annulerValideeTexte(
+                  confirmer.l.type === "CP" || confirmer.l.type === "RTT" ? confirmer.l.type : "",
+                  d.soldes[confirmer.l.type === "RTT" ? "rtt" : "cp"] !== null ? soldeTexte(d.soldes[confirmer.l.type === "RTT" ? "rtt" : "cp"] ?? 0) : "",
+                  d.soldes[confirmer.l.type === "RTT" ? "rtt" : "cp"] !== null ? soldeTexte(Math.round(((d.soldes[confirmer.l.type === "RTT" ? "rtt" : "cp"] ?? 0) + (confirmer.l.duree ?? 0)) * 10) / 10) : "",
+                )}
+          </p>
+        </FenetreConfirmation>
+      )}
+      {confirmer?.type === "supprimer" && (
+        <FenetreConfirmation
+          titre={ECRAN.supprimerTitre}
+          libelleConfirmer={ECRAN.supprimer}
+          libelleAnnuler={ECRAN.garder}
+          enCours={enCours}
+          onAnnuler={() => setConfirmer(null)}
+          onConfirmer={confirmerAction}
+        >
+          <p>{ECRAN.supprimerTexte}</p>
+        </FenetreConfirmation>
+      )}
+      {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+    </div>
+  );
+}

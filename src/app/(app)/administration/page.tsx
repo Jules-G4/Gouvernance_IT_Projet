@@ -1,11 +1,14 @@
 /** Rubrique « Administration » (entrée « Admin » de la barre du bas, RH_ADMIN actif uniquement). */
+import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Icone } from "@/components/ui/Icone";
 import { Badge } from "@/components/ui/base";
 import { compterIncoherences } from "@/lib/donnees-import";
+import { URL_SUIVI } from "@/lib/liens";
 import { ACCES_REFUSE, NAVIGATION } from "@/lib/libelles";
+import { estDesigne } from "@/lib/absences/valideur";
 import { rhAdminActif } from "@/lib/session";
 import s from "@/components/pages/pages.module.css";
 
@@ -14,13 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Administration() {
-  if (!(await rhAdminActif())) return <AccesRefuse />;
+  const moi = await rhAdminOuRefus("administration");
+  if (!moi) return <AccesRefuse />;
   const n = await compterIncoherences();
   const liens = [
     { href: "/administration/import", libelle: NAVIGATION.import, icone: "envoi" as const },
-    { href: "/administration/incoherences", libelle: NAVIGATION.incoherences, icone: "question" as const, compteur: n },
-    { href: "/administration/import/historique", libelle: NAVIGATION.historiqueImports, icone: "historique" as const },
-    { href: "/administration/incoherences/historique", libelle: NAVIGATION.historiqueRejets, icone: "croix" as const },
+    { href: URL_SUIVI, libelle: NAVIGATION.suivi, icone: "historique" as const, compteur: n },
+    ...(estDesigne(moi.id) ? [{ href: "/administration/delegation", libelle: NAVIGATION.delegation, icone: "personne" as const }] : []),
   ];
   return (
     <>

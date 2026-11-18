@@ -1,0 +1,1126 @@
+/**
+ * Services serveur des absences : saisie, annulation, décisions, délégation, consultation.
+ *
+ * Ces fonctions ne connaissent ni Next.js ni Supabase : l'accès aux données est injecté (adaptateurs.ts), ce qui les
+ * rend testables avec le fichier fictif (tests/absences-services.test.ts).
+ *
+ * ORDRE DES CONTRÔLES (PA-01 à PA-08, D-049), toujours AVANT de lire ou d'écrire une demande :
+ *   1. la personne est connectée, ACTIVE, et son rôle vient de la base (fourni par lireSession, jamais du navigateur) ;
+ *   2. la structure de l'organisation est chargée (identifiants, managers, profils, dates : aucune donnée sensible) ;
+ *   3. le valideur est RECALCULÉ à chaque affichage et à chaque action (RG-GTA-72, 81) ;
+ *   4. le droit de la personne sur la demande est décidé ; sinon refus NEUTRE, sans dire si la demande existe (QR-23) ;
+ *   5. seulement ensuite, lecture ou écriture. Statut, solde et trace changent EN UNE SEULE opération en base (PA-07).
+ * Le navigateur n'envoie que ses choix : type, dates, demi-journées, commentaire, et pour une décision la demande, l'action
+ * et le motif. Demandeur, durée, valideur, statut, soldes, auteur et date viennent toujours du serveur (PA-04).
+ * AUCUN type d'absence n'est jamais renvoyé à un manager pour l'absence d'un autre (PA-05) : « Absent(e) » seulement.
+ */
+import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
+import { MAX_COMMENTAIRE, auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
+import { M, MOTIFS_REFUS, VUE_PARTAGEE, type MotifRefus } from "./messages";
+import {
+  calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
+  servicesDe, type DelegationAbs, type PersonneAbs, type ProfilAbs, type Valideur,
+} from "./valideur";
+
+// ---------------------------------------------------------------------------
+// Données (accès injecté)
+// ---------------------------------------------------------------------------
+
+/** Une demande telle que lue en base. Le commentaire n'est lu que pour les personnes qui ont le droit de le voir. */
+export interface DemandeLigne {
+  id: string;
+  idCollaborateur: number;
+  type: TypeAbsence;
+  debut: DateIso;
+  fin: DateIso;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  statut: StatutDemande;
+  duree: number | null;
+  dureeDecomptee: number | null;
+  commentaire: string | null;
+  indisponibilite: boolean;
+  motifRefus: string | null;
+  commentaireRefus: string | null;
+  motifAnnulation: string | null;
+  annulationOrigine: "auteur" | "rh" | "systeme" | null;
+  decidePar: number | null;
+  decidePourCompteDe: number | null;
+  decideLe: string | null;
+  creeLe: string;
+  envoyeeLe: string | null;
+  /** Personnes qui ont été valideurs au moment de l'envoi (sert au message « Tu n'es plus le valideur », RG-GTA-81). */
+  valideursConnus: number[];
+}
+
+export interface Identite {
+  id: number;
+  nom: string;
+  prenom: string;
+  poste: string;
+}
+
+export interface EntreeBrouillon {
+  type: TypeAbsence;
+  debut: DateIso;
+  fin: DateIso;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  commentaire: string | null;
+}
+
+export interface LigneJournal {
+  id: number;
+  creeLe: string;
+  evenement: string;
+  auteurLibelle: string;
+  ancienStatut: string | null;
+  nouveauStatut: string | null;
+  duree: number | null;
+  dureeDecomptee: number | null;
+  soldeType: "cp" | "rtt" | null;
+  soldeAvant: number | null;
+  soldeApres: number | null;
+  motif: string | null;
+  pourCompteDe: number | null;
+  delegationId: string | null;
+  detail: string | null;
+}
+
+export type ResultatRpc = { ok: true; [k: string]: unknown } | { ok: false; code: string; [k: string]: unknown };
+
+export interface DepotAbsences {
+  /** Structure de l'organisation : aucune donnée sensible (ni salaire, ni naissance, ni solde). */
+  personnes(): Promise<PersonneAbs[]>;
+  identites(ids: number[]): Promise<Identite[]>;
+  soldes(id: number): Promise<{ cp: number | null; rtt: number | null }>;
+  /** Soldes de plusieurs personnes en une seule lecture (tableau de bord : moyenne et alertes, jamais renvoyés individuellement). */
+  soldesDe(ids: number[]): Promise<Map<number, { cp: number | null; rtt: number | null }>>;
+  demandesDe(idCollaborateur: number): Promise<DemandeLigne[]>;
+  demande(id: string): Promise<DemandeLigne | null>;
+  demandesEnAttente(): Promise<DemandeLigne[]>;
+  /** Absences « Validée » de ces personnes (null = tout le monde) qui touchent la fenêtre [du, au]. */
+  valideesDans(ids: number[] | null, du: DateIso, au: DateIso): Promise<DemandeLigne[]>;
+  decisionsDe(idAuteur: number): Promise<DemandeLigne[]>;
+  delegations(): Promise<DelegationAbs[]>;
+  journalDe(idDemande: string): Promise<LigneJournal[]>;
+  enregistrerBrouillon(idCollaborateur: number, e: EntreeBrouillon, idBrouillon: string | null): Promise<{ ok: true; id: string } | { ok: false }>;
+  supprimerBrouillon(idCollaborateur: number, id: string): Promise<boolean>;
+  envoyer(a: {
+    idCollaborateur: number; auteurLibelle: string; entree: EntreeBrouillon; duree: number; statut: "en_attente" | "validee";
+    idBrouillon: string | null; valideurs: number[];
+  }): Promise<ResultatRpc>;
+  decider(a: {
+    id: string; auteur: number; auteurLibelle: string; action: "valider" | "prendre_en_compte" | "refuser"; duree: number;
+    motif: string | null; commentaire: string | null; pourCompte: number | null; delegation: string | null;
+  }): Promise<ResultatRpc>;
+  annuler(a: { id: string; auteur: number; auteurLibelle: string; origine: "auteur" | "rh" | "systeme"; motif: string | null }): Promise<ResultatRpc>;
+  creerDelegation(a: { delegant: number; delegataire: number; debut: DateIso; fin: DateIso; auteurLibelle: string }): Promise<ResultatRpc>;
+  revoquerDelegation(a: { id: string; auteur: number; auteurLibelle: string }): Promise<ResultatRpc>;
+  /** Trace d'une tentative refusée : jamais de commentaire ni de valeur libre. */
+  tracer(auteur: number, auteurLibelle: string, idDemande: string | null, raison: string): Promise<void>;
+}
+
+export interface ContexteAbs {
+  moi: { id: number; profil: ProfilAbs; prenom: string; nom: string };
+  /** Vue active relue côté serveur (RG-GTA-98) : « collaborateur » ne donne que ses propres absences. */
+  vue: "rh" | "manager" | "collaborateur";
+  /** AAAA-MM-JJ, date du jour à Paris (D-014). */
+  dateRef: DateIso;
+  depot: DepotAbsences;
+}
+
+/** Refus neutre : même réponse quelle que soit la raison (demande inexistante ou hors droits). */
+export type Refus = { statut: "refuse" };
+/** Refus métier avec un message à afficher (la personne a le droit de connaître la raison). */
+export type Echec = { statut: "echec"; code: string; message: string };
+
+const refuse: Refus = { statut: "refuse" };
+const echec = (code: string, message: string): Echec => ({ statut: "echec", code, message });
+const libelleAuteur = (c: ContexteAbs) => `${c.moi.prenom} ${c.moi.nom} (${c.moi.id})`;
+const dateHeureFr = (iso: string) => {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(new Date(iso)).map((x) => [x.type, x.value]),
+  );
+  return `${p.day}/${p.month}/${p.year} à ${p.hour}:${p.minute}`;
+};
+const nom = (i: Identite | undefined) => (i ? `${i.prenom} ${i.nom}` : "");
+
+/** Seuls les rôles MANAGER et RH_ADMIN, hors vue collaborateur, traitent des demandes (RG-GTA-98). */
+const peutValider = (c: ContexteAbs) => c.moi.profil !== "COLLABORATEUR" && c.vue !== "collaborateur";
+
+const periodeDemande = (d: Pick<DemandeLigne, "debut" | "fin" | "debutApresMidi" | "finAMidi">): Periode => ({
+  debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi,
+});
+
+const comparerDates = (a: DemandeLigne, b: DemandeLigne) => a.debut.localeCompare(b.debut) || a.fin.localeCompare(b.fin);
+
+const mapPersonnes = (liste: PersonneAbs[]) => new Map(liste.map((p) => [p.id, p]));
+
+/** Lecture de l'identifiant d'une demande (UUID) : tout le reste est refusé tel quel (jamais une requête avec une valeur libre). */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const idValide = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
+
+/** Libellé du valideur pour le demandeur : prénom du manager, sinon « le service RH » sans nommer la personne (QM-02). */
+function libelleValideur(v: Valideur, identites: Map<number, Identite>): { prenom: string | null; nomComplet: string | null } {
+  if (v.via === "manager") {
+    const i = identites.get(v.ids[0]);
+    return { prenom: i?.prenom ?? null, nomComplet: i ? nom(i) : null };
+  }
+  return { prenom: null, nomComplet: null };
+}
+
+// ---------------------------------------------------------------------------
+// Annulation automatique d'une personne devenue inactive (RG-GTA-82)
+// ---------------------------------------------------------------------------
+
+/** Les demandes « En attente » d'une personne devenue inactive passent « Annulée » (auteur Système, motif « Contrat échu le … »). */
+async function balayerInactifs(c: ContexteAbs, personnes: Map<number, PersonneAbs>, enAttente: DemandeLigne[]): Promise<DemandeLigne[]> {
+  const restantes: DemandeLigne[] = [];
+  for (const d of enAttente) {
+    const p = personnes.get(d.idCollaborateur);
+    if (p && !estActifLe(p, c.dateRef) && p.dateFin) {
+      await c.depot.annuler({ id: d.id, auteur: 0, auteurLibelle: "Système", origine: "systeme", motif: `Contrat échu le ${p.dateFin.slice(8, 10)}/${p.dateFin.slice(5, 7)}/${p.dateFin.slice(0, 4)}` });
+    } else restantes.push(d);
+  }
+  return restantes;
+}
+
+/**
+ * ANO-A-01 : le balayage se fait aussi À LA CONSULTATION (détail, fiche), pas seulement à l'ouverture de « Demandes à valider ».
+ * Renvoie vrai si au moins une demande « En attente » de cette personne vient de passer « Annulée » (le lecteur relit alors).
+ */
+async function balayerPersonne(c: ContexteAbs, personnes: Map<number, PersonneAbs>, idPersonne: number): Promise<boolean> {
+  const p = personnes.get(idPersonne);
+  if (!p || estActifLe(p, c.dateRef) || !p.dateFin) return false;
+  const enAttente = (await c.depot.demandesDe(idPersonne)).filter((d) => d.statut === "en_attente");
+  if (enAttente.length === 0) return false;
+  await balayerInactifs(c, personnes, enAttente);
+  return true;
+}
+
+/** ANO-A-04 : seule la VUE RH d'un RH_ADMIN voit et traite une Maladie ; en vue manager il voit ce que voit un manager (RG-GTA-98). */
+const voitLaMaladie = (c: ContexteAbs) => c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+
+// ---------------------------------------------------------------------------
+// Poser un congé (A-02) : données du formulaire
+// ---------------------------------------------------------------------------
+
+export interface DonneesPose {
+  statut: "ok";
+  contrat: string;
+  /** Types proposés (RG-GTA-60) : calculés par le serveur, jamais lus dans le navigateur. */
+  types: TypeAbsence[];
+  soldes: { cp: number | null; rtt: number | null };
+  aujourdhui: DateIso;
+  dateEmbauche: DateIso;
+  dateFinContrat: DateIso | null;
+  /** Mes autres absences « En attente » ou « Validée » : sert à l'aperçu du calcul (chevauchement, solde prévisionnel). */
+  existantes: (AbsenceExistante & { id: string })[];
+  /** Prénom du valideur (« Envoyer à Adrien ») ; null : « le service RH » (Maladie, sans manager actif). */
+  valideurPrenom: string | null;
+  /** Prénom du valideur pour une Maladie : toujours null (le service RH). */
+  valideurPrenomMaladie: null;
+  /** Aucun valideur trouvable pour ce type (QM-01). */
+  sansValideur: boolean;
+  sansValideurMaladie: boolean;
+  brouillon: (EntreeBrouillon & { id: string }) | null;
+}
+
+const enExistante = (d: DemandeLigne): AbsenceExistante & { id: string } => ({
+  id: d.id, ...periodeDemande(d), statut: d.statut === "validee" ? "validee" : "en_attente", type: d.type, duree: d.duree ?? calculerDuree(periodeDemande(d)),
+});
+
+/** Données du formulaire « Poser un congé » (pour soi) : tout vient de la session. */
+export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promise<DonneesPose | Refus> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const [soldes, demandes] = await Promise.all([c.depot.soldes(c.moi.id), c.depot.demandesDe(c.moi.id)]);
+  const types = typesAutorises(moi.typeContrat);
+  const vCp = calculerValideur(moi, "CP", personnes, c.dateRef);
+  const vMal = calculerValideur(moi, "Maladie", personnes, c.dateRef);
+  const id = vCp.via === "manager" ? await c.depot.identites(vCp.ids) : [];
+  const existantes = demandes.filter((d) => d.statut === "en_attente" || d.statut === "validee").map(enExistante);
+  let brouillon: DonneesPose["brouillon"] = null;
+  if (idValide(idBrouillon)) {
+    const b = demandes.find((d) => d.id === idBrouillon && d.statut === "brouillon");
+    if (b) brouillon = { id: b.id, type: b.type, debut: b.debut, fin: b.fin, debutApresMidi: b.debutApresMidi, finAMidi: b.finAMidi, commentaire: b.commentaire };
+  }
+  return {
+    statut: "ok", contrat: moi.typeContrat, types, soldes, aujourdhui: c.dateRef, dateEmbauche: moi.dateEmbauche, dateFinContrat: moi.dateFin,
+    existantes: existantes.filter((e) => !brouillon || e.id !== brouillon.id),
+    valideurPrenom: libelleValideur(vCp, new Map(id.map((i) => [i.id, i]))).prenom, valideurPrenomMaladie: null,
+    sansValideur: vCp.via === "aucun", sansValideurMaladie: vMal.via === "aucun", brouillon,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Saisie : brouillon et envoi (RG-GTA-65)
+// ---------------------------------------------------------------------------
+
+export interface SaisieNavigateur {
+  type: unknown;
+  debut: unknown;
+  fin: unknown;
+  debutApresMidi: unknown;
+  finAMidi: unknown;
+  commentaire: unknown;
+  /** Brouillon repris (identifiant non prévisible). Le demandeur, lui, n'est JAMAIS lu dans la saisie. */
+  idBrouillon?: unknown;
+}
+
+const bool = (v: unknown) => v === true;
+const texte = (v: unknown) => (typeof v === "string" ? v : "");
+
+export type ReponseEnvoi =
+  | { statut: "ok"; id: string; etat: "brouillon" | "en_attente" | "validee"; duree: number; valideurPrenom: string | null; solde: number | null; typeSolde: "CP" | "RTT" | null; alerte: boolean }
+  | Echec
+  | Refus;
+
+/**
+ * Enregistre un brouillon ou envoie une demande. Le demandeur est la personne connectée, la durée et le statut sont calculés ici :
+ * toute valeur correspondante envoyée par le navigateur est ignorée (CT-ABS-05 à 08).
+ */
+export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, mode: "brouillon" | "envoyer"): Promise<ReponseEnvoi> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+
+  const type = saisie.type;
+  const idBrouillon = idValide(saisie.idBrouillon) ? saisie.idBrouillon : null;
+  const entree = {
+    type: (typeof type === "string" ? type : "") as TypeAbsence | "",
+    debut: texte(saisie.debut), fin: texte(saisie.fin), debutApresMidi: bool(saisie.debutApresMidi), finAMidi: bool(saisie.finAMidi),
+    commentaire: texte(saisie.commentaire),
+  };
+
+  if (mode === "brouillon") {
+    // Brouillon : aucun contrôle métier, seulement un type connu, des dates lisibles et un commentaire de longueur permise
+    if (!entree.type) return echec("type_manquant", M.typeManquant);
+    if (!estType(entree.type)) return echec("type_inconnu", M.typeInconnu);
+    if (!estDateIso(entree.debut) || !estDateIso(entree.fin)) return echec("date_manquante", M.dateManquante);
+    if (entree.fin < entree.debut) return echec("fin_avant_debut", M.finAvantDebut);
+    if (entree.debut === entree.fin && entree.debutApresMidi && entree.finAMidi) return echec("demi_journee", M.demiJournee);
+    if (entree.commentaire.length > MAX_COMMENTAIRE) return echec("commentaire_long", M.commentaireLong(entree.commentaire.length));
+    const r = await c.depot.enregistrerBrouillon(c.moi.id, {
+      type: entree.type, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi,
+      commentaire: commentaireRetenu(entree.type, entree.commentaire),
+    }, idBrouillon);
+    if (!r.ok) return refuse;
+    return { statut: "ok", id: r.id, etat: "brouillon", duree: calculerDuree({ debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi }), valideurPrenom: null, solde: null, typeSolde: null, alerte: false };
+  }
+
+  // Envoi : contrôles bloquants dans l'ordre de RG-GTA-65, sur MES absences seulement
+  const [demandes, soldes] = await Promise.all([c.depot.demandesDe(c.moi.id), c.depot.soldes(c.moi.id)]);
+  const existantes = demandes.filter((d) => (d.statut === "en_attente" || d.statut === "validee") && d.id !== idBrouillon).map(enExistante);
+  const controle: ContexteControle = {
+    typeContrat: moi.typeContrat, dateEmbauche: moi.dateEmbauche, dateFinContrat: moi.dateFin, aujourdhui: c.dateRef, existantes, soldes,
+  };
+  const r = controlerEnvoi(entree, controle);
+  if (!r.ok) return echec(r.code, r.message);
+  const t = entree.type as TypeAbsence;
+
+  const indispo = estIndisponibilite(moi.typeContrat, t);
+  const v = calculerValideur(moi, t, personnes, c.dateRef);
+  if (!indispo && v.via === "aucun") return echec("aucun_valideur", M.aucunValideur); // QM-01 : envoi refusé, brouillon conservé
+
+  const rpc = await c.depot.envoyer({
+    idCollaborateur: c.moi.id,
+    auteurLibelle: libelleAuteur(c),
+    entree: { type: t, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi, commentaire: commentaireRetenu(t, entree.commentaire) },
+    duree: r.duree, // calculée ici : la valeur du navigateur n'existe pas
+    statut: indispo ? "validee" : "en_attente",
+    idBrouillon,
+    valideurs: indispo ? [] : v.ids,
+  });
+  if (!rpc.ok) {
+    if (rpc.code === "chevauchement") {
+      const k = rpc.conflit as { debut: string; fin: string; statut: string } | undefined;
+      return echec("chevauchement", M.chevauchement(k?.debut ?? entree.debut, k?.fin ?? entree.fin, k?.statut === "validee" ? "Validée" : "En attente"));
+    }
+    return refuse;
+  }
+  const idsId = !indispo && v.via === "manager" ? await c.depot.identites(v.ids) : [];
+  return {
+    statut: "ok", id: String(rpc.id), etat: indispo ? "validee" : "en_attente", duree: r.duree,
+    valideurPrenom: libelleValideur(v, new Map(idsId.map((i) => [i.id, i]))).prenom,
+    solde: typeDeduitSolde(t) ? (typeDeduitSolde(t) === "cp" ? soldes.cp : soldes.rtt) : null,
+    typeSolde: typeDeduitSolde(t) ? (t as "CP" | "RTT") : null,
+    alerte: r.alerte !== null,
+  };
+}
+
+/** Suppression d'un brouillon : seulement le sien, sans trace (RG-GTA-65). */
+export async function supprimerBrouillon(c: ContexteAbs, id: unknown): Promise<{ statut: "ok" } | Refus> {
+  if (!idValide(id)) return refuse;
+  return (await c.depot.supprimerBrouillon(c.moi.id, id)) ? { statut: "ok" } : refuse;
+}
+
+// ---------------------------------------------------------------------------
+// Mes absences (A-03) et détail (A-04)
+// ---------------------------------------------------------------------------
+
+export interface LigneMesAbsences {
+  id: string;
+  type: TypeAbsence;
+  debut: DateIso;
+  fin: DateIso;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  duree: number | null;
+  statut: StatutDemande;
+  indisponibilite: boolean;
+  /** « chez Adrien FRANCOIS » (En attente) ; null : « le service RH ». */
+  chez: string | null;
+  decideur: string | null;
+  decideLe: string | null;
+  motifRefus: string | null;
+  motifAnnulation: string | null;
+  annulationOrigine: "auteur" | "rh" | "systeme" | null;
+  peutAnnuler: boolean;
+  /** Absence validée qui a déjà commencé : texte « Contacte ton service RH » au lieu du bouton. */
+  dejaCommencee: boolean;
+  /** Solde après validation pour un CP/RTT en attente (solde prévisionnel, RG-GTA-69). */
+  apresValidation: { type: "CP" | "RTT"; valeur: number } | null;
+}
+
+export interface MesAbsences {
+  statut: "ok";
+  contrat: string;
+  soldes: { cp: number | null; rtt: number | null };
+  aVenir: LigneMesAbsences[];
+  brouillons: LigneMesAbsences[];
+  historique: LigneMesAbsences[];
+}
+
+async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], personnes: Map<number, PersonneAbs>, soldes: { cp: number | null; rtt: number | null }): Promise<LigneMesAbsences[]> {
+  const moi = personnes.get(c.moi.id)!;
+  const idsNoms = new Set<number>();
+  const valideurs = new Map<string, Valideur>();
+  for (const d of demandes) {
+    if (d.decidePar) idsNoms.add(d.decidePar);
+    if (d.statut === "en_attente") {
+      const v = calculerValideur(moi, d.type, personnes, c.dateRef);
+      valideurs.set(d.id, v);
+      if (v.via === "manager") idsNoms.add(v.ids[0]);
+    }
+  }
+  const noms = new Map((idsNoms.size ? await c.depot.identites([...idsNoms]) : []).map((i) => [i.id, i]));
+  const attente = demandes.filter((d) => d.statut === "en_attente").map(enExistante);
+  return demandes.map((d): LigneMesAbsences => {
+    const v = valideurs.get(d.id);
+    const sType = typeDeduitSolde(d.type);
+    const solde = sType === "cp" ? soldes.cp : sType === "rtt" ? soldes.rtt : null;
+    return {
+      id: d.id, type: d.type, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi,
+      duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut, indisponibilite: d.indisponibilite,
+      chez: v ? libelleValideur(v, noms).nomComplet : null,
+      decideur: d.decidePar ? nom(noms.get(d.decidePar)) || null : null,
+      decideLe: d.decideLe, motifRefus: d.motifRefus,
+      // Le motif d'une annulation faite par le RH est lu par l'intéressé (rgpd §2) ; jamais montré à un manager
+      motifAnnulation: d.motifAnnulation, annulationOrigine: d.annulationOrigine,
+      peutAnnuler: d.statut === "en_attente" || (d.statut === "validee" && auteurPeutAnnulerValidee(d.debut, c.dateRef)),
+      dejaCommencee: d.statut === "validee" && !auteurPeutAnnulerValidee(d.debut, c.dateRef) && d.fin >= c.dateRef,
+      apresValidation:
+        d.statut === "en_attente" && sType && solde !== null
+          ? {
+              type: d.type as "CP" | "RTT",
+              valeur: Math.round((soldePrevisionnel(solde, attente.filter((e) => e.id !== d.id), d.type as "CP" | "RTT") - (d.duree ?? calculerDuree(periodeDemande(d)))) * 10) / 10,
+            }
+          : null,
+    };
+  });
+}
+
+/** « Mes absences » : soldes, à venir et en cours, brouillons, historique 12 mois (RG-GTA-84). Mes propres données, type compris. */
+export async function mesAbsences(c: ContexteAbs): Promise<MesAbsences | Refus> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const [soldes, demandes] = await Promise.all([c.depot.soldes(c.moi.id), c.depot.demandesDe(c.moi.id)]);
+  const lignes = await enrichirMesLignes(c, demandes, personnes, soldes);
+  const parDate = (a: LigneMesAbsences, b: LigneMesAbsences) => a.debut.localeCompare(b.debut);
+  const aVenir = lignes.filter((l) => (l.statut === "en_attente" || l.statut === "validee") && l.fin >= c.dateRef).sort(parDate);
+  const brouillons = lignes.filter((l) => l.statut === "brouillon").sort(parDate);
+  const historique = lignes
+    .filter((l) => l.statut !== "brouillon" && !aVenir.includes(l) && dansHistorique12Mois(l.fin, c.dateRef))
+    .sort((a, b) => b.debut.localeCompare(a.debut));
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aVenir, brouillons, historique };
+}
+
+export interface SuiviLigne { quand: string; texte: string }
+export interface DetailDemande {
+  statut: "ok";
+  /** « soi » : mon détail ; « rh » : un RH_ADMIN lit la demande d'un autre (journal et annulation possibles). */
+  lecteur: "soi" | "rh";
+  ligne: LigneMesAbsences;
+  demandeur: { id: number; nom: string; prenom: string };
+  commentaire: string | null;
+  commentaireRefus: string | null;
+  soldeCp: number | null;
+  soldeRtt: number | null;
+  journal: LigneJournalVue[];
+  peutAnnulerParRh: boolean;
+  suivi: SuiviLigne[];
+}
+export interface LigneJournalVue {
+  quand: string;
+  evenement: string;
+  texte: string;
+}
+
+const EVENEMENTS: Record<string, string> = {
+  envoi: "En attente", indisponibilite: "Validée (indisponibilité déclarée)", validation: "Validée", prise_en_compte: "Validée (prise en compte)",
+  refus: "Refusée", annulation_auteur: "Annulée par l'auteur", annulation_rh: "Annulée par un RH_ADMIN", annulation_systeme: "Annulée par le système",
+  delegation_creee: "Délégation créée", delegation_revoquee: "Délégation révoquée", tentative_refusee: "Tentative refusée",
+};
+
+function vueJournal(l: LigneJournal, noms: Map<number, Identite>): LigneJournalVue {
+  const solde = l.soldeType && l.soldeAvant !== null && l.soldeApres !== null
+    ? ` — ${l.soldeType.toUpperCase()} ${String(l.soldeAvant).replace(".", ",")} → ${String(l.soldeApres).replace(".", ",")}` : "";
+  const pour = l.pourCompteDe && l.evenement !== "delegation_creee" && l.evenement !== "delegation_revoquee"
+    ? ` — pour le compte de ${nom(noms.get(l.pourCompteDe)) || l.pourCompteDe} (délégation)` : "";
+  const motif = l.motif ? ` — motif : ${l.motif}` : "";
+  const detail = l.detail ? ` — ${l.detail}` : "";
+  return { quand: dateHeureFr(l.creeLe), evenement: l.evenement, texte: `${EVENEMENTS[l.evenement] ?? l.evenement} — ${l.auteurLibelle}${solde}${pour}${motif}${detail}` };
+}
+
+/**
+ * Détail d'une demande. Lisible par son auteur et par un RH_ADMIN actif (hors brouillons d'autrui). Toute autre personne,
+ * y compris 1094 pour une demande de 1004 : refus neutre, sans dire si la demande existe (QR-23).
+ */
+export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise<DetailDemande | Refus> {
+  if (!idValide(idDemande)) return refuse;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  let d = await c.depot.demande(idDemande);
+  if (!d) return refuse;
+  if (d.statut === "en_attente" && (await balayerPersonne(c, personnes, d.idCollaborateur))) {
+    d = await c.depot.demande(idDemande); // RG-GTA-82 : relu après l'annulation automatique
+    if (!d) return refuse;
+  }
+  const soi = d.idCollaborateur === c.moi.id;
+  const rh = c.moi.profil === "RH_ADMIN" && c.vue === "rh" && d.statut !== "brouillon";
+  if (!soi && !rh) {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), null, "lecture refusée");
+    return refuse;
+  }
+  const demandeur = personnes.get(d.idCollaborateur);
+  if (!demandeur) return refuse;
+  const soldes = await c.depot.soldes(d.idCollaborateur);
+  const [ligne] = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: d.idCollaborateur } }, [d], personnes, soldes);
+  const [ident] = await c.depot.identites([d.idCollaborateur]);
+  const journal = rh && !soi ? await c.depot.journalDe(d.id) : [];
+  const idsJ = new Set<number>();
+  for (const j of journal) if (j.pourCompteDe) idsJ.add(j.pourCompteDe);
+  const noms = new Map((idsJ.size ? await c.depot.identites([...idsJ]) : []).map((i) => [i.id, i]));
+  const suivi: SuiviLigne[] = [];
+  if (d.envoyeeLe) suivi.push({ quand: dateHeureFr(d.envoyeeLe), texte: d.indisponibilite ? "Indisponibilité déclarée par toi" : "Envoyée par toi" });
+  return {
+    statut: "ok", lecteur: soi ? "soi" : "rh", ligne,
+    demandeur: { id: d.idCollaborateur, nom: ident?.nom ?? "", prenom: ident?.prenom ?? "" },
+    commentaire: d.commentaire, commentaireRefus: d.commentaireRefus,
+    soldeCp: soldes.cp, soldeRtt: soldes.rtt,
+    journal: journal.map((j) => vueJournal(j, noms)),
+    peutAnnulerParRh: rh && !soi && d.statut === "validee",
+    suivi,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Annulation (RG-GTA-77, 78, 79)
+// ---------------------------------------------------------------------------
+
+export type ReponseAnnulation =
+  | { statut: "ok"; ancienStatut: StatutDemande; typeSolde: "CP" | "RTT" | null; solde: number | null; prenom: string; valideurPrenom: string | null }
+  | Echec
+  | Refus;
+
+/** Le demandeur annule SA demande : En attente à tout moment ; Validée seulement si elle commence après aujourd'hui. */
+export async function annulerMaDemande(c: ContexteAbs, idDemande: unknown): Promise<ReponseAnnulation> {
+  if (!idValide(idDemande)) return refuse;
+  const d = await c.depot.demande(idDemande);
+  if (!d || d.idCollaborateur !== c.moi.id) {
+    if (d) await c.depot.tracer(c.moi.id, libelleAuteur(c), d.id, "annulation de la demande d'un autre");
+    return refuse;
+  }
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  if (d.statut === "refusee" || d.statut === "annulee") return echec("statut_definitif", M.statutDefinitif(d.statut === "refusee" ? "refusée" : "annulée"));
+  if (d.statut === "brouillon") return refuse;
+  if (d.statut === "validee" && !auteurPeutAnnulerValidee(d.debut, c.dateRef)) {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), d.id, "annulation d'une absence commencée");
+    return echec("deja_commencee", M.dejaCommencee);
+  }
+  const v = calculerValideur(moi, d.type, personnes, c.dateRef);
+  const r = await c.depot.annuler({ id: d.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), origine: "auteur", motif: null });
+  if (!r.ok) {
+    if (r.code === "deja_commencee") return echec("deja_commencee", M.dejaCommencee);
+    if (r.code === "statut_definitif") return echec("statut_definitif", M.statutDefinitif("annulée"));
+    return refuse;
+  }
+  const idsV = v.via === "manager" ? await c.depot.identites(v.ids) : [];
+  return {
+    statut: "ok", ancienStatut: r.ancien_statut as StatutDemande, typeSolde: r.solde_type ? (String(r.solde_type).toUpperCase() as "CP" | "RTT") : null,
+    solde: typeof r.solde_apres === "number" ? r.solde_apres : null, prenom: c.moi.prenom,
+    valideurPrenom: libelleValideur(v, new Map(idsV.map((i) => [i.id, i]))).prenom,
+  };
+}
+
+export type ReponseAnnulationRh = { statut: "ok"; prenom: string; typeSolde: "CP" | "RTT" | null; solde: number | null } | Echec | Refus;
+
+/** Un RH_ADMIN actif annule l'absence VALIDÉE d'un AUTRE, avec un motif de 5 à 255 caractères (RG-GTA-78). Jamais un manager. */
+export async function annulerParRh(c: ContexteAbs, idDemande: unknown, motifBrut: unknown): Promise<ReponseAnnulationRh> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") {
+    if (idValide(idDemande)) await c.depot.tracer(c.moi.id, libelleAuteur(c), idDemande, "annulation RH sans être RH_ADMIN");
+    return refuse;
+  }
+  if (!idValide(idDemande)) return refuse;
+  const d = await c.depot.demande(idDemande);
+  if (!d || d.statut === "brouillon") return refuse;
+  const [ident] = await c.depot.identites([d.idCollaborateur]);
+  if (d.idCollaborateur === c.moi.id) return echec("propre_demande", M.annulationPropre);
+  const motif = typeof motifBrut === "string" ? motifBrut.trim() : "";
+  if (motif.length < 5) return echec("motif_court", M.motifAnnulationCourt(ident?.prenom ?? "Le collaborateur"));
+  if (motif.length > 255) return echec("motif_long", M.motifAnnulationLong);
+  if (d.statut !== "validee") return echec("statut_definitif", d.statut === "en_attente" ? M.statutDefinitif("annulée").replace("annulée", "en attente") : M.statutDefinitif(d.statut === "refusee" ? "refusée" : "annulée"));
+  const r = await c.depot.annuler({ id: d.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), origine: "rh", motif });
+  if (!r.ok) return r.code === "propre_demande" ? echec("propre_demande", M.annulationPropre) : refuse;
+  return {
+    statut: "ok", prenom: ident?.prenom ?? "", typeSolde: r.solde_type ? (String(r.solde_type).toUpperCase() as "CP" | "RTT") : null,
+    solde: typeof r.solde_apres === "number" ? r.solde_apres : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Demandes à valider (A-07, RG-GTA-86)
+// ---------------------------------------------------------------------------
+
+export interface CarteDemande {
+  id: string;
+  demandeur: { id: number; nom: string; prenom: string; poste: string };
+  /** Type affiché au seul valideur ou au RH désigné. Une Maladie n'arrive jamais à un manager (RG-GTA-61). */
+  type: TypeAbsence;
+  maladie: boolean;
+  debut: DateIso;
+  fin: DateIso;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  /** Durée recalculée par le serveur (RG-GTA-75). */
+  duree: number;
+  solde: { type: "CP" | "RTT"; actuel: number; apres: number; insuffisant: boolean } | null;
+  commentaire: string | null;
+  envoyeeLe: string | null;
+  parDelegationDe: { nom: string; jusquau: DateIso } | null;
+}
+
+export interface BanniereDelegation { pour: string; jusquau: DateIso }
+
+export interface DemandesAValider {
+  statut: "ok";
+  cartes: CarteDemande[];
+  /** « Tu remplaces … jusqu'au … » : délégations reçues en cours. */
+  remplacements: BanniereDelegation[];
+  /** « Aucun désigné actif » : bannière d'alerte du repli (QA-12). */
+  repli: string[];
+}
+
+/** Liste « Demandes à valider » : calculée par le serveur ; jamais les siennes ; jamais une Maladie pour un manager. */
+export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider | Refus> {
+  if (!peutValider(c)) return refuse;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const [delegations, enAttenteBrutes] = await Promise.all([c.depot.delegations(), c.depot.demandesEnAttente()]);
+  const enAttente = await balayerInactifs(c, personnes, enAttenteBrutes);
+
+  const retenues: { d: DemandeLigne; pour: number | null }[] = [];
+  const repli = new Set<string>();
+  for (const d of enAttente) {
+    const demandeur = personnes.get(d.idCollaborateur);
+    if (!demandeur) continue;
+    const v = calculerValideur(demandeur, d.type, personnes, c.dateRef);
+    if (v.via === "repli" && v.ids.includes(c.moi.id)) repli.add(demandeur.codeService);
+    const droit = droitDeTraiter(c.moi.id, d.idCollaborateur, v, delegations, personnes, c.dateRef);
+    if (droit.droit === "aucun") continue;
+    if (d.type === "Maladie" && !voitLaMaladie(c)) continue; // jamais de Maladie pour un manager ni en vue manager (défense en profondeur)
+    retenues.push({ d, pour: droit.droit === "delegataire" ? droit.pour : null });
+  }
+
+  const idsNoms = [...new Set([...retenues.map((r) => r.d.idCollaborateur), ...retenues.flatMap((r) => (r.pour ? [r.pour] : []))])];
+  const noms = new Map((idsNoms.length ? await c.depot.identites(idsNoms) : []).map((i) => [i.id, i]));
+  const soldesParId = new Map<number, { cp: number | null; rtt: number | null }>();
+  for (const id of new Set(retenues.map((r) => r.d.idCollaborateur))) soldesParId.set(id, await c.depot.soldes(id));
+  const attenteParPersonne = new Map<number, DemandeLigne[]>();
+  for (const d of enAttente) attenteParPersonne.set(d.idCollaborateur, [...(attenteParPersonne.get(d.idCollaborateur) ?? []), d]);
+
+  const cartes: CarteDemande[] = retenues
+    .sort((a, b) => comparerDates(a.d, b.d))
+    .map(({ d, pour }): CarteDemande => {
+      const duree = calculerDuree(periodeDemande(d));
+      const sType = typeDeduitSolde(d.type);
+      const soldes = soldesParId.get(d.idCollaborateur);
+      const actuel = sType === "cp" ? soldes?.cp : sType === "rtt" ? soldes?.rtt : null;
+      const autres = (attenteParPersonne.get(d.idCollaborateur) ?? []).filter((x) => x.id !== d.id).map(enExistante);
+      const previsionnel = sType && actuel !== null && actuel !== undefined ? soldePrevisionnel(actuel, autres, d.type as "CP" | "RTT") : null;
+      const dele = pour ? delegations.find((x) => x.idDelegant === pour && x.idDelegataire === c.moi.id && delegationEnCours(x, c.dateRef)) : undefined;
+      const i = noms.get(d.idCollaborateur);
+      return {
+        id: d.id, demandeur: { id: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", poste: i?.poste ?? "" },
+        type: d.type, maladie: d.type === "Maladie", debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, duree,
+        solde: sType && actuel !== null && actuel !== undefined && previsionnel !== null
+          ? { type: d.type as "CP" | "RTT", actuel, apres: Math.round((actuel - duree) * 10) / 10, insuffisant: duree > actuel } : null,
+        commentaire: d.type === "Maladie" ? null : d.commentaire,
+        envoyeeLe: d.envoyeeLe,
+        parDelegationDe: pour ? { nom: nom(noms.get(pour)), jusquau: dele?.dateFin ?? c.dateRef } : null,
+      };
+    });
+
+  const recues = delegations.filter((x) => x.idDelegataire === c.moi.id && delegationEnCours(x, c.dateRef));
+  const idsDel = recues.map((x) => x.idDelegant);
+  const nomsDel = new Map((idsDel.length ? await c.depot.identites(idsDel) : []).map((i) => [i.id, i]));
+  return {
+    statut: "ok", cartes,
+    remplacements: moi.profil === "RH_ADMIN" ? recues.map((x) => ({ pour: nom(nomsDel.get(x.idDelegant)), jusquau: x.dateFin })) : [],
+    repli: [...repli],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Décision : valider, prendre en compte, refuser (RG-GTA-61, 74, 75, 76, 80, 81)
+// ---------------------------------------------------------------------------
+
+export interface SaisieDecision {
+  id: unknown;
+  action: unknown;
+  motif?: unknown;
+  commentaire?: unknown;
+}
+
+export type ReponseDecision =
+  | { statut: "ok"; action: "valider" | "prendre_en_compte" | "refuser"; prenom: string; type: TypeAbsence; debut: DateIso; fin: DateIso; typeSolde: "CP" | "RTT" | null; solde: number | null; motif: string | null; resteAtraiter: number }
+  | (Echec & { action?: "refuser_solde"; details?: { solde: number; duree: number } })
+  | Refus;
+
+export async function decider(c: ContexteAbs, saisie: SaisieDecision): Promise<ReponseDecision> {
+  // 1. Rôle : un COLLABORATEUR (ou la vue collaborateur) n'a aucune décision à prendre
+  if (!peutValider(c)) {
+    if (idValide(saisie.id)) await c.depot.tracer(c.moi.id, libelleAuteur(c), saisie.id, "décision sans droit de valideur");
+    return refuse;
+  }
+  if (!idValide(saisie.id)) return refuse;
+  const actionDemandee = saisie.action === "refuser" ? "refuser" : saisie.action === "valider" || saisie.action === "prendre_en_compte" ? "valider" : null;
+  if (!actionDemandee) return refuse;
+
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const d = await c.depot.demande(saisie.id);
+  if (!d || d.statut === "brouillon") return refuse;
+  const demandeur = personnes.get(d.idCollaborateur);
+  if (!demandeur) return refuse;
+
+  // 2. Valideur recalculé maintenant ; droit de traiter (propre demande d'abord, RG-GTA-74)
+  const v = calculerValideur(demandeur, d.type, personnes, c.dateRef);
+  const delegations = await c.depot.delegations();
+  const droit = droitDeTraiter(c.moi.id, d.idCollaborateur, v, delegations, personnes, c.dateRef);
+  if (droit.droit === "aucun") {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), d.id, droit.raison === "propre_demande" ? "traitement de sa propre demande" : "pas valideur");
+    if (droit.raison === "propre_demande") return echec("propre_demande", M.propreDemande);
+    // Ancien valideur (réimport, manager devenu inactif) : seul lui apprend qu'il ne l'est plus (RG-GTA-81)
+    if (d.valideursConnus.includes(c.moi.id) && d.statut === "en_attente") return echec("plus_valideur", M.plusValideur);
+    return refuse; // neutre : on ne dit pas si la demande existe (QR-23)
+  }
+  if (d.type === "Maladie" && !voitLaMaladie(c)) return refuse; // défense en profondeur (ANO-A-04 : y compris un RH_ADMIN en vue manager)
+
+  // 3. Statut : « Refusée » et « Annulée » sont définitifs (RG-GTA-71)
+  if (d.statut === "refusee" || d.statut === "annulee") {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), d.id, `décision sur une demande ${d.statut}`);
+    return echec("statut_definitif", M.statutDefinitif(d.statut === "refusee" ? "refusée" : "annulée"));
+  }
+  const [ident] = await c.depot.identites([d.idCollaborateur]);
+  const prenom = ident?.prenom ?? "";
+
+  const pourCompte = droit.droit === "delegataire" ? droit.pour : null;
+  const delegation = droit.droit === "delegataire" ? droit.delegation : null;
+
+  // 4. Action
+  let action: "valider" | "prendre_en_compte" | "refuser";
+  let motif: string | null = null;
+  let commentaire: string | null = null;
+  if (actionDemandee === "refuser") {
+    if (d.type === "Maladie") {
+      await c.depot.tracer(c.moi.id, libelleAuteur(c), d.id, "refus d'un arrêt maladie");
+      return echec("maladie_non_refusable", M.maladieNonRefusable);
+    }
+    action = "refuser";
+    const m = typeof saisie.motif === "string" ? saisie.motif : "";
+    if (!(MOTIFS_REFUS as readonly string[]).includes(m)) return echec("motif_manquant", M.motifManquant);
+    motif = m as MotifRefus;
+    commentaire = typeof saisie.commentaire === "string" ? saisie.commentaire.trim() : "";
+    if (commentaire.length > MAX_COMMENTAIRE) return echec("commentaire_long", M.commentaireRefusLong);
+    if (motif === "Autre motif" && commentaire === "") return echec("commentaire_manquant", M.commentaireManquant(prenom));
+    if (commentaire === "") commentaire = null;
+  } else {
+    action = d.type === "Maladie" ? "prendre_en_compte" : "valider";
+  }
+
+  const duree = calculerDuree(periodeDemande(d)); // recalculée (RG-GTA-75), jamais lue dans la demande ni dans le navigateur
+  const r = await c.depot.decider({
+    id: d.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), action, duree, motif, commentaire, pourCompte, delegation,
+  });
+  if (!r.ok) {
+    switch (r.code) {
+      case "pas_en_attente": {
+        const st = String(r.statut);
+        if (st === "refusee" || st === "annulee") return echec("statut_definitif", M.statutDefinitif(st === "refusee" ? "refusée" : "annulée"));
+        const [qui] = r.decide_par ? await c.depot.identites([Number(r.decide_par)]) : [];
+        return echec("deja_traitee", M.dejaTraitee(qui ? nom(qui) : "une autre personne", r.decide_le ? dateHeureFr(String(r.decide_le)).replace(" à ", " à ") : "—"));
+      }
+      case "solde_insuffisant":
+        return { ...echec("solde_insuffisant", M.soldeInsuffisantValidation(Number(r.solde ?? 0), duree)), action: "refuser_solde", details: { solde: Number(r.solde ?? 0), duree } };
+      case "chevauchement":
+        return echec("chevauchement", M.chevauchementValidation(prenom));
+      case "propre_demande":
+        return echec("propre_demande", M.propreDemande);
+      case "maladie_non_refusable":
+        return echec("maladie_non_refusable", M.maladieNonRefusable);
+      case "motif_manquant":
+        return echec("motif_manquant", M.motifManquant);
+      case "commentaire_manquant":
+        return echec("commentaire_manquant", M.commentaireManquant(prenom));
+      default:
+        return refuse;
+    }
+  }
+  const restantes = (await demandesAValider(c)) as DemandesAValider | Refus;
+  return {
+    statut: "ok", action, prenom, type: d.type, debut: d.debut, fin: d.fin,
+    typeSolde: r.solde_type ? (String(r.solde_type).toUpperCase() as "CP" | "RTT") : null,
+    solde: typeof r.solde_apres === "number" ? r.solde_apres : null, motif,
+    resteAtraiter: restantes.statut === "ok" ? restantes.cartes.length : 0,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Mes décisions (A-11)
+// ---------------------------------------------------------------------------
+
+export interface LigneDecision {
+  id: string;
+  demandeur: { id: number; nom: string; prenom: string };
+  /** Le type est connu de celui qui a décidé : il l'a vu sur la carte (jamais une Maladie pour un manager). */
+  type: TypeAbsence;
+  debut: DateIso;
+  fin: DateIso;
+  duree: number;
+  statut: "validee" | "refusee" | "annulee";
+  maladie: boolean;
+  motifRefus: string | null;
+  decideLe: string | null;
+  annulationOrigine: "auteur" | "rh" | "systeme" | null;
+  pourCompteDe: string | null;
+  /** Décision prise par mon délégataire à ma place (je suis le RH_ADMIN désigné) : son nom. */
+  traiteePar: string | null;
+}
+
+/** Les demandes que j'ai traitées (y compris par délégation). Un manager n'y voit jamais de Maladie. */
+export async function mesDecisions(c: ContexteAbs): Promise<{ statut: "ok"; lignes: LigneDecision[] } | Refus> {
+  if (!peutValider(c)) return refuse;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const brutes = (await c.depot.decisionsDe(c.moi.id)).filter((d) => voitLaMaladie(c) || d.type !== "Maladie");
+  const ids = [...new Set([...brutes.map((d) => d.idCollaborateur), ...brutes.flatMap((d) => (d.decidePourCompteDe ? [d.decidePourCompteDe] : [])), ...brutes.flatMap((d) => (d.decidePar && d.decidePar !== c.moi.id ? [d.decidePar] : []))])];
+  const noms = new Map((ids.length ? await c.depot.identites(ids) : []).map((i) => [i.id, i]));
+  const lignes = brutes
+    .filter((d) => d.statut === "validee" || d.statut === "refusee" || d.statut === "annulee")
+    .sort((a, b) => (b.decideLe ?? "").localeCompare(a.decideLe ?? ""))
+    .map((d): LigneDecision => {
+      const i = noms.get(d.idCollaborateur);
+      return {
+        id: d.id, demandeur: { id: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "" }, type: d.type, debut: d.debut, fin: d.fin,
+        duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut as "validee" | "refusee" | "annulee", maladie: d.type === "Maladie",
+        motifRefus: d.statut === "refusee" ? d.motifRefus : null, decideLe: d.decideLe, annulationOrigine: d.annulationOrigine,
+        pourCompteDe: d.decidePar === c.moi.id && d.decidePourCompteDe ? nom(noms.get(d.decidePourCompteDe)) : null,
+        // ANO-A-02 : le désigné retrouve ici ce que son délégataire a traité POUR SON COMPTE (RG-GTA-80 point 7)
+        traiteePar: d.decidePar && d.decidePar !== c.moi.id ? nom(noms.get(d.decidePar)) : null,
+      };
+    });
+  return { statut: "ok", lignes };
+}
+
+// ---------------------------------------------------------------------------
+// Agenda de l'équipe (A-09, RG-GTA-85) et bloc « Absences » d'une fiche (A-10, A-14)
+// ---------------------------------------------------------------------------
+
+/** Ce qu'une vue partagée reçoit : « Absent(e) », des dates, rien d'autre (RG-GTA-85). Le type n'existe pas dans cette forme. */
+export interface CreneauPartage {
+  idCollaborateur: number;
+  nom: string;
+  prenom: string;
+  debut: DateIso;
+  fin: DateIso;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  libelle: typeof VUE_PARTAGEE;
+  /** Pour ses propres absences seulement (« Mon agenda ») : le type, c'est ma donnée. */
+  mien?: { type: TypeAbsence };
+}
+
+export interface Agenda {
+  statut: "ok";
+  creneaux: CreneauPartage[];
+  /** « Mon agenda » (COLLABORATEUR, ou vue collaborateur) ou « Agenda de l'équipe ». */
+  perimetre: "equipe" | "moi";
+}
+
+/** Ids de la ligne hiérarchique ACTIVE d'un manager (D-006, D-032) : traverse les inactifs, n'inclut jamais un inactif. */
+export function ligne(idManager: number, personnes: Map<number, PersonneAbs>, jour: DateIso): Set<number> {
+  const enfants = new Map<number, PersonneAbs[]>();
+  for (const p of personnes.values()) {
+    if (p.idManager === null || p.idManager === p.id) continue;
+    enfants.set(p.idManager, [...(enfants.get(p.idManager) ?? []), p]);
+  }
+  const res = new Set<number>();
+  const vus = new Set<number>([idManager]);
+  const pile = [idManager];
+  while (pile.length) {
+    const cur = pile.pop()!;
+    for (const e of enfants.get(cur) ?? []) {
+      if (vus.has(e.id)) continue;
+      vus.add(e.id);
+      if (estActifLe(e, jour)) res.add(e.id);
+      pile.push(e.id);
+    }
+  }
+  return res;
+}
+
+export function periodeAgenda(entree: unknown, dateRef: DateIso): { du: DateIso; au: DateIso } {
+  // Semaine du lundi au dimanche contenant la date demandée (aujourd'hui par défaut ou si la valeur est illisible)
+  const base = estDateIso(entree) && dansBornes(entree) ? entree : dateRef;
+  const jour = ((new Date(`${base}T00:00:00Z`).getUTCDay() + 6) % 7);
+  const lundi = ajouterJours(base, -jour);
+  return { du: lundi, au: ajouterJours(lundi, 6) };
+}
+
+export async function agenda(c: ContexteAbs, semaineDu: unknown): Promise<Agenda | Refus> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const { du, au } = periodeAgenda(semaineDu, c.dateRef);
+  const equipe = c.moi.profil !== "COLLABORATEUR" && c.vue !== "collaborateur";
+  let ids: number[] | null;
+  if (!equipe) ids = [c.moi.id];
+  else if (c.moi.profil === "RH_ADMIN" && c.vue === "rh") ids = null;
+  else {
+    const l = ligne(c.moi.id, personnes, c.dateRef);
+    l.add(c.moi.id);
+    ids = [...l];
+  }
+  const brutes = await c.depot.valideesDans(ids, du, au);
+  const actifs = (id: number) => id === c.moi.id || (personnes.get(id) !== undefined && estActifLe(personnes.get(id)!, c.dateRef));
+  const retenues = brutes.filter((d) => d.statut === "validee" && actifs(d.idCollaborateur));
+  const noms = new Map((retenues.length ? await c.depot.identites([...new Set(retenues.map((d) => d.idCollaborateur))]) : []).map((i) => [i.id, i]));
+  const creneaux = retenues.map((d): CreneauPartage => {
+    const i = noms.get(d.idCollaborateur);
+    // Liste blanche : « Absent(e) » et des dates. Le type n'est joint que pour MES absences.
+    const base: CreneauPartage = {
+      idCollaborateur: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", debut: d.debut, fin: d.fin,
+      debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, libelle: VUE_PARTAGEE,
+    };
+    return d.idCollaborateur === c.moi.id ? { ...base, mien: { type: d.type } } : base;
+  });
+  creneaux.sort((a, b) => a.debut.localeCompare(b.debut) || a.nom.localeCompare(b.nom, "fr"));
+  return { statut: "ok", creneaux, perimetre: equipe ? "equipe" : "moi" };
+}
+
+/** Bloc « Absences » de la fiche d'un collaborateur (le périmètre de la fiche a déjà été contrôlé par lireFiche). */
+export type BlocAbsences =
+  | {
+      /** Manager (ou toute personne qui ne lit pas les types) : « Absent(e) », dates, durée ; ni type, ni commentaire, ni motif. */
+      genre: "partage";
+      soldes: { cp: number | null; rtt: number | null } | null;
+      lignes: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean; duree: number; libelle: typeof VUE_PARTAGEE }[];
+    }
+  | {
+      /** RH_ADMIN (ou la personne elle-même) : type, statut, décideur, motifs. */
+      genre: "complet";
+      moi: boolean;
+      lignes: (LigneMesAbsences & { commentaire: string | null; commentaireRefus: string | null })[];
+    };
+
+export async function absencesDeLaFiche(c: ContexteAbs, idCible: number, soldes: { cp: number | null; rtt: number | null }): Promise<BlocAbsences | null> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const cible = personnes.get(idCible);
+  if (!cible) return null;
+  // ANO-A-07 : défense en profondeur, le périmètre est revérifié ICI (la page l'a déjà fait, mais la fonction ne s'y fie pas)
+  const soi = idCible === c.moi.id;
+  const rhVue = c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+  if (!soi && !rhVue) {
+    if (c.moi.profil === "COLLABORATEUR" || c.vue !== "manager" || !ligne(c.moi.id, personnes, c.dateRef).has(idCible)) return null;
+  }
+  if (await balayerPersonne(c, personnes, idCible)) { /* RG-GTA-82 : les demandes lues ci-dessous tiennent compte de l'annulation */ }
+  if (idCible === c.moi.id || (c.moi.profil === "RH_ADMIN" && c.vue === "rh")) {
+    const demandes = (await c.depot.demandesDe(idCible)).filter((d) => d.statut !== "brouillon" || idCible === c.moi.id);
+    const visibles = demandes.filter((d) => dansHistorique12Mois(d.fin, c.dateRef));
+    const lignes = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: idCible } }, visibles, personnes, soldes);
+    return {
+      genre: "complet", moi: idCible === c.moi.id,
+      lignes: lignes.map((l, i) => ({ ...l, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
+    };
+  }
+  // Manager : absences validées de la ligne, sous le seul libellé « Absent(e) » (QR-20). Le type n'est même pas lu dans la réponse.
+  const validees = (await c.depot.demandesDe(idCible)).filter((d) => d.statut === "validee" && dansHistorique12Mois(d.fin, c.dateRef));
+  return {
+    genre: "partage", soldes,
+    lignes: validees
+      .map((d) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, duree: d.duree ?? calculerDuree(periodeDemande(d)), libelle: VUE_PARTAGEE as typeof VUE_PARTAGEE }))
+      .sort((a, b) => b.debut.localeCompare(a.debut)),
+  };
+}
+
+/** Journal d'une demande : RH_ADMIN actif, vue RH (ABS-19). Aucun commentaire du collaborateur. */
+export async function journalDemande(c: ContexteAbs, idDemande: unknown): Promise<{ statut: "ok"; lignes: LigneJournalVue[] } | Refus> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh" || !idValide(idDemande)) return refuse;
+  const d = await c.depot.demande(idDemande);
+  if (!d || d.statut === "brouillon") return refuse;
+  const lignes = await c.depot.journalDe(d.id);
+  const ids = [...new Set(lignes.flatMap((l) => (l.pourCompteDe ? [l.pourCompteDe] : [])))];
+  const noms = new Map((ids.length ? await c.depot.identites(ids) : []).map((i) => [i.id, i]));
+  return { statut: "ok", lignes: lignes.map((l) => vueJournal(l, noms)) };
+}
+
+// ---------------------------------------------------------------------------
+// Délégation (A-13, RG-GTA-80)
+// ---------------------------------------------------------------------------
+
+export interface LigneDelegation {
+  id: string;
+  delegataire: { id: number; nom: string; prenom: string };
+  debut: DateIso;
+  fin: DateIso;
+  etat: "en_cours" | "a_venir" | "terminee" | "revoquee";
+  creeLe: string;
+}
+
+export interface EcranDelegation {
+  statut: "ok";
+  services: string[];
+  actuelle: LigneDelegation | null;
+  historique: LigneDelegation[];
+  candidats: { id: number; nom: string; prenom: string }[];
+}
+
+/** Écran de délégation : réservé au RH_ADMIN désigné (table fixe), pour lui-même. */
+export async function ecranDelegation(c: ContexteAbs): Promise<EcranDelegation | Refus> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh" || !estDesigne(c.moi.id)) return refuse;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const toutes = (await c.depot.delegations()).filter((d) => d.idDelegant === c.moi.id);
+  const candidatsIds = delegatairesPossibles(c.moi.id, personnes, c.dateRef);
+  const noms = new Map((await c.depot.identites([...new Set([...candidatsIds, ...toutes.map((d) => d.idDelegataire)])])).map((i) => [i.id, i]));
+  const vue = (d: DelegationAbs): LigneDelegation => ({
+    id: d.id, delegataire: { id: d.idDelegataire, nom: noms.get(d.idDelegataire)?.nom ?? "", prenom: noms.get(d.idDelegataire)?.prenom ?? "" },
+    debut: d.dateDebut, fin: d.dateFin, creeLe: "",
+    etat: d.revoqueeLe ? "revoquee" : d.dateFin < c.dateRef ? "terminee" : d.dateDebut > c.dateRef ? "a_venir" : "en_cours",
+  });
+  const lignes = toutes.map(vue);
+  const actuelle = lignes.find((l) => l.etat === "en_cours" || l.etat === "a_venir") ?? null;
+  return {
+    statut: "ok", services: servicesDe(c.moi.id), actuelle,
+    historique: lignes.filter((l) => l !== actuelle).sort((a, b) => b.debut.localeCompare(a.debut)),
+    candidats: candidatsIds.map((id) => ({ id, nom: noms.get(id)?.nom ?? "", prenom: noms.get(id)?.prenom ?? "" })),
+  };
+}
+
+export async function creerDelegation(c: ContexteAbs, saisie: { delegataire: unknown; debut: unknown; fin: unknown }): Promise<{ statut: "ok"; message: string } | Echec | Refus> {
+  // Seul le désigné crée une délégation, POUR LUI-MÊME : le délégant n'est jamais lu dans la saisie (CT-ABS-28)
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh" || !estDesigne(c.moi.id)) {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), null, "délégation sans être désigné");
+    return refuse;
+  }
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const idDeleg = typeof saisie.delegataire === "number" ? saisie.delegataire : typeof saisie.delegataire === "string" && /^\d{1,9}$/.test(saisie.delegataire) ? Number(saisie.delegataire) : 0;
+  if (!idDeleg) return echec("delegataire_manquant", M.delegataireManquant);
+  if (!estDateIso(saisie.debut) || !estDateIso(saisie.fin)) return echec("dates_manquantes", M.datesDelegationManquantes);
+  if (saisie.fin < saisie.debut) return echec("fin_avant_debut", M.finDelegationAvantDebut);
+  if (saisie.fin > DATE_MAX) return echec("fin_trop_tard", M.finDelegationTrop);
+  if (!delegatairesPossibles(c.moi.id, personnes, c.dateRef).includes(idDeleg) || JAMAIS_DELEGATAIRE.includes(idDeleg)) {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), null, "délégataire non autorisé");
+    return echec("delegataire_invalide", M.delegataireInvalide);
+  }
+  const r = await c.depot.creerDelegation({ delegant: c.moi.id, delegataire: idDeleg, debut: saisie.debut, fin: saisie.fin, auteurLibelle: libelleAuteur(c) });
+  const [i] = await c.depot.identites([idDeleg]);
+  if (!r.ok) {
+    if (r.code === "deja_active") {
+      const [ex] = await c.depot.identites([Number(r.id_delegataire)]);
+      return echec("deja_active", M.delegationExistante(nom(ex), String(r.fin)));
+    }
+    return refuse;
+  }
+  return { statut: "ok", message: M.delegationCreee(nom(i), saisie.debut, saisie.fin) };
+}
+
+export async function revoquerDelegation(c: ContexteAbs, id: unknown): Promise<{ statut: "ok"; message: string } | Refus> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh" || !estDesigne(c.moi.id) || !idValide(id)) return refuse;
+  const r = await c.depot.revoquerDelegation({ id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c) });
+  return r.ok ? { statut: "ok", message: M.delegationRevoquee } : refuse;
+}
+
+/** Remplacements en cours pour un RH_ADMIN délégataire : bannière d'accueil (A-13 §12.3). */
+export async function remplacementsEnCours(c: ContexteAbs): Promise<BanniereDelegation[]> {
+  if (c.moi.profil !== "RH_ADMIN") return [];
+  const recues = (await c.depot.delegations()).filter((d) => d.idDelegataire === c.moi.id && delegationEnCours(d, c.dateRef));
+  if (!recues.length) return [];
+  const personnes = mapPersonnes(await c.depot.personnes());
+  if (!estRhActif(personnes.get(c.moi.id), c.dateRef)) return [];
+  const noms = new Map((await c.depot.identites(recues.map((d) => d.idDelegant))).map((i) => [i.id, i]));
+  return recues.map((d) => ({ pour: nom(noms.get(d.idDelegant)), jusquau: d.dateFin }));
+}
+const estRhActif = (p: PersonneAbs | undefined, jour: DateIso) => p !== undefined && p.profil === "RH_ADMIN" && estActifLe(p, jour);
+
+/** Nombre de demandes à valider (pastille du menu) : calculé par le serveur, sans le détail. */
+export async function compterAValider(c: ContexteAbs): Promise<number> {
+  const r = await demandesAValider(c);
+  return r.statut === "ok" ? r.cartes.length : 0;
+}
+
+// ---------------------------------------------------------------------------
+// Accueil (A-01) : soldes, demandes à valider, remplacements
+// ---------------------------------------------------------------------------
+
+export interface ResumeAccueil {
+  statut: "ok";
+  contrat: string;
+  soldes: { cp: number | null; rtt: number | null };
+  /** null : la personne ne valide rien (COLLABORATEUR ou vue collaborateur). */
+  aValider: number | null;
+  remplacements: BanniereDelegation[];
+  designe: boolean;
+}
+
+export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Refus> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const soldes = await c.depot.soldes(c.moi.id);
+  let aValider: number | null = null;
+  let remplacements: BanniereDelegation[] = [];
+  if (peutValider(c)) {
+    const r = await demandesAValider(c);
+    if (r.statut === "ok") {
+      aValider = r.cartes.length;
+      remplacements = r.remplacements;
+    }
+  }
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id) };
+}

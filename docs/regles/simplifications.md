@@ -43,6 +43,8 @@ Source détaillée : `docs/regles/import-csv.md` (section 5).
     *Règle* : RG-GTA-13. *Décision* : D-013.
 17. **S-IMP-17 — Limites techniques** : 255 caractères par valeur, 1 Mo et 5 000 lignes par fichier.
     *Règles* : RG-GTA-37, 38. *Décision* : D-026.
+18. **S-IMP-18 — Pas de « tout ou rien » à l'enregistrement** : en cas d'erreur technique, l'import est « Interrompu », les écritures déjà faites restent, relancer l'import remet tout d'aplomb (idempotent). *Règle* : RG-GTA-02 (écart), matrice I-03. *Décision* : D-073.
+19. **S-IMP-19 — Salaire et date de naissance fautifs masqués dès l'écran de fin d'import** (pas de lecture en clair pour corriger la source). *Règle* : RG-GTA-03 point 6. *Décision* : D-074 (écart ANO-002).
 
 ## 2. Absences et congés (socle GTA)
 
@@ -84,3 +86,62 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
     *Règle* : RG-GTA-65.
 35. **S-ABS-18 — Pas de prise de congés au-delà du solde** (anticipation non gérée).
     *Règle* : RG-GTA-75. *Référence* : C. trav., art. L3141-12.
+
+## Rectifications D-053 (S-RX)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-RX-01 | Seuls 5 avertissements sont corrigeables, un par un, sans correction « en lot ». | Éviter qu'une retouche de masse contourne le fichier source. |
+| S-RX-02 | Une correction manuelle **n'est pas conservée au réimport** (le fichier l'emporte, D-015, D-027). Le rapport d'import n'est jamais réécrit. Il faut aussi corriger le **fichier source**. | Cohérence avec D-027 (avertissements répétés à l'identique). |
+| S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
+| S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
+| S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
+| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
+
+## Tableau de bord manager (S-TB)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-TB-01 | Les jours d'absence (semaine, mois) sont des **jours ouvrés** sur un calendrier **fixe 2026-2027** (11 fériés nationaux, Alsace-Moselle exclue, Pentecôte chômée). | C. trav., art. L3141-3 (ouvrables) ; L3133-1 | RG-GTA-120, 121 |
+| S-TB-02 | **Pas de relance** d'une demande non traitée ; seule la date de la plus ancienne est affichée. | — | RG-GTA-118 |
+| S-TB-03 | Le solde moyen est une **moyenne simple** des soldes actuels, **sans pondération** par le taux de temps de travail, sans solde prévisionnel, sans N-1. | C. trav., art. L3123-5 (mêmes droits à temps partiel) | RG-GTA-122 |
+| S-TB-04 | **Effectif** réduit à un décompte ; pas de taux d'absentéisme, pas de statistiques par service pour le manager. | — | RG-GTA-117 |
+| S-TB-05 | **Pas de validation groupée** ; un seul niveau de validation. | — | RG-GTA-119 |
+| S-TB-06 | Pas de **mise à jour en direct** : les chiffres changent à l'action ou au rechargement. | — | RG-GTA-126 |
+| S-TB-07 | Tableau de bord du **RH_ADMIN** limité ou absent (selon QTB-04). | — | RG-GTA-127 |
+
+## Liste des collaborateurs (S-LST)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-LST-01 | Tri, filtres et pagination de la liste faits **dans le navigateur** : le serveur envoie les lignes du périmètre (98 au plus) avec les seules colonnes autorisées au rôle (16 pour le RH_ADMIN, 10 pour le manager), jamais salaire ni date de naissance. **Seuil de bascule vers une pagination par le serveur : 500 lignes.** Ne vaut pas pour le tableau de bord (filtre fait par le serveur). Position de rgpd-securite : acceptée sous 6 conditions (D-064, `docs/rgpd/rectifications-d053.md` partie 10). | ~100 collaborateurs fictifs, simplicité, tri et filtres fluides. |
+
+## Module B — Recrutement (S-REC)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-REC-01 | Candidats **uniquement fictifs**, sans portail candidat ni candidature en ligne ; saisie par le RH ou le manager. | CLAUDE.md §11.5 ; CDC §7 | RG-REC-10 |
+| S-REC-02 | Liste des sources et liste des motifs de refus **fixes**. | CDC §7.2 | RG-REC-10, 13 |
+| S-REC-03 | Pas de dépublication ni de réouverture d'une offre Pourvue ou Annulée. | — | RG-REC-02 |
+| S-REC-04 | **Date de publication inscrite automatiquement** au passage en Publiée (le CDC la liste comme champ de création) : écart minime au CDC §7.1. | CDC §7.1 ; QB-18 | RG-REC-03 |
+| S-REC-05 | Un seul poste par offre ; deux recrues = deux offres. | QB-04 | RG-REC-04 |
+| S-REC-06 | Un seul manager rattaché par offre, sans suppléant ; réaffectation par le RH_ADMIN seulement. | — | RG-REC-06 |
+| S-REC-07 | Kanban : **avancée d'une colonne à la fois**, retour d'une colonne, colonnes finales définitives (précision de Q-07). | CDC §7.2 | RG-REC-11 |
+| S-REC-08 | Pas de demande de validation de l'embauche par le manager dans l'outil. | QB-03 | RG-REC-12 |
+| S-REC-09 | Pas de vivier de candidats ; une personne = une fiche par offre. | — | RG-REC-16 |
+| S-REC-10 | Comparatif de compétences par **égalité exacte** des libellés (sans accents ni casse), sans synonymes ni score. | CDC §7.3 ; D-042 QJ-12 | RG-REC-19 |
+| S-REC-11 | **Conservation** : 2 ans à partir du refus, **affichée mais sans purge réelle** pendant le projet ; pas de recueil du consentement à une durée plus longue. Référence : CNIL, référentiel recrutement (2 ans après le dernier contact). | CDC §7.3 ; D-042 QS-04 ; QB-06 | RG-REC-21 |
+| S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
+| S-REC-13 | Candidatures internes non gérées. | QB-11 | RG-REC-22 |
+| S-REC-14 | Entretiens : pas de gestion de salles, de disponibilités du candidat ni de report ; avertissement d'absence **à la journée** ; interlocuteur prévenu hors de l'application. | CDC §7.4 ; QB-17 | RG-REC-23, 24 |
+| S-REC-15 | « Intégré » **non annulable**, **même après la création du collaborateur** ; désistement après intégration traité par le fichier d'import (fin de contrat = date d'embauche), sans suppression de collaborateur. | QB-16 ; D-071 | RG-REC-28, 48 |
+| S-REC-16 | Checklist d'onboarding **fixe** (6 tâches), sans échéances ni rappels automatiques ; **un seul modèle de PDF**. | CDC §7.5 | RG-REC-30, 31, 33 |
+| S-REC-17 | **Période d'essai** : durées légales maximales (2, 3, 4 mois) pour le CDI seulement, calculées de l'arrivée au jour précédant le même quantième ; ni durée contractuelle ou conventionnelle plus courte, ni **renouvellement**, ni prise en compte d'un stage préalable ; CDD et alternance « selon le contrat », stage et freelance « sans objet ». Références : C. trav., art. L1221-19, L1242-10, L6222-16 (à revérifier). | C. trav. | RG-REC-32 |
+| S-REC-18 | **Abandonnée le 18/11/2026** (D-071 : la création du collaborateur depuis l'onboarding remplace le lien saisi à la main). Le numéro est conservé. Voir S-REC-22 à 25. | D-071 | — |
+| S-REC-19 | Statistiques calculées à la demande, **sans export** ni historique des calculs. | S-RX-06 | RG-REC-35 |
+| S-REC-20 | Délai de recrutement et recrutements par mois **datés de la décision d'embauche** (« Intégré »), pas de l'arrivée ; délai en jours **calendaires**. | QB-08, QB-10 | RG-REC-36, 39 |
+| S-REC-21 | Taux de conversion d'étape à étape uniquement, sans taux global ni coût par recrutement. | QB-09 | RG-REC-37 |
+| S-REC-22 | **Conversion candidat → collaborateur confirmée par le RH_ADMIN**, une personne à la fois (pas de conversion en lot) ; le formulaire ne reprend que les colonnes du CSV ; contrôles à la création en **refus immédiat** (et non en « incohérence »). **Écart au CDC §4** qui ne prévoit que l'import pour créer des collaborateurs. | D-071 ; CDC §4 | RG-REC-34, 42, 43 |
+| S-REC-23 | **Soldes de départ saisis à la main**, 0,0 par défaut, sans prorata ni calcul d'acquisition. Référence : C. trav., art. L3141-3 (simplifié). | S-ABS-02 ; QB-20 | RG-REC-45 |
+| S-REC-24 | Collision d'identifiant avec un futur fichier **détectée** (ligne en incohérence), non évitée ; identifiant = dernier + 1. | D-071 ; QB-19 | RG-REC-44, 47 |
+| S-REC-25 | Compte du nouveau collaborateur créé avec le **mot de passe de démonstration commun** ; pas d'invitation par courriel ni de choix du mot de passe (même limite que l'import). | D-026 ; S-IMP-10 | RG-REC-44 |

@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Banniere, Bouton, Carte, IndicateurEtapes, Repliable } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { FenetreConfirmation, ZoneDepot } from "@/components/ui/interactifs";
 import { TAILLE_MAX_OCTETS } from "@/lib/import/constantes";
 import { tailleLisible } from "@/lib/format";
@@ -26,7 +26,7 @@ function controler(f: File): string | null {
   return null;
 }
 
-export default function ImportClient({ dernier }: { dernier: { id: string; ligne1: string; ligne2: string | null } | null }) {
+export default function ImportClient() {
   const [etat, setEtat] = useState<Etat>({ phase: "attente", fichier: null, refus: null });
   const [aide, setAide] = useState(false);
   const [, demarrer] = useTransition();
@@ -147,30 +147,21 @@ export default function ImportClient({ dernier }: { dernier: { id: string; ligne
         </div>
       </Carte>
 
-      <Repliable resume={IMPORT.formatAttendu}>
-        <Carte>
+      <Repliable resume={<h2 className={s.questionFormat}>{IMPORT.formatQuestion}</h2>}>
+        <div className={s.pile}>
+          <p>{IMPORT.formatIntro}</p>
+          <TableauInteractif
+            legende={IMPORT.formatLegende}
+            colonnes={IMPORT.formatTitresColonnes.map((titre, i) => ({ cle: String(i), titre }))}
+            lignes={IMPORT.formatColonnes.map((c) => ({ cle: c[0], cellules: { "0": c[0], "1": c[1], "2": c[2], "3": c[3] } }))}
+          />
           <ul className={s.pileSerree} style={{ margin: 0, paddingLeft: "1.2em" }}>
             {IMPORT.format.map((l) => (
               <li key={l}>{l}</li>
             ))}
           </ul>
-        </Carte>
-      </Repliable>
-
-      <Carte>
-        <div className={s.pileSerree}>
-          <h2>{IMPORT.dernierImport}</h2>
-          {dernier ? (
-            <>
-              <p>{dernier.ligne1}</p>
-              {dernier.ligne2 && <p>{dernier.ligne2}</p>}
-              <p><Link href={`/administration/import/rapports/${dernier.id}`}>{IMPORT.voirRapport}</Link></p>
-            </>
-          ) : (
-            <p className="texte-2">{IMPORT.aucunImport}</p>
-          )}
         </div>
-      </Carte>
+      </Repliable>
 
       {etat.phase === "confirmation" && (
         <FenetreConfirmation

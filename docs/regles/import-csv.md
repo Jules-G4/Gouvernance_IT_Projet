@@ -135,7 +135,7 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 3. **Compteurs** : lignes lues (hors en-tête et lignes vides) ; lignes importées (créées / mises à jour / sans changement ; dont actives / inactives à la date de l'import) ; lignes rejetées ; lignes **en incohérence** (avec un lien vers l'écran « Incohérences à traiter ») ; nombre d'avertissements et nombre de lignes concernées.
 4. **Liste détaillée** : pour chaque anomalie, le numéro de ligne, l'identifiant (ou « identifiant illisible »), la colonne (libellé RH **et** nom technique, Q-UX-03), la valeur fautive, la raison en français, le niveau (Rejet / Incohérence / Avertissement). Pour une liste fermée, les valeurs autorisées sont rappelées.
 5. Filtres par **niveau** et par **raison** (Q-UX-05) ; **25 anomalies par page** (Q-UX-07).
-6. Sur cet écran, le salaire et la date de naissance fautifs sont affichés **en clair** ; ils sont **masqués** dans l'historique (RG-GTA-33) et dans tout rapport téléchargé (D-026, QR-02). Pas de téléchargement du rapport en S3 (Q-UX-04).
+6. **[Validée (D-074)]** Le salaire et la date de naissance fautifs sont **masqués** (« valeur masquée ») **dès l'écran de fin d'import**, comme dans l'historique (RG-GTA-33) et dans tout rapport téléchargé (D-026, QR-02 ; écart ANO-002 accepté). Pas de téléchargement du rapport en S3 (Q-UX-04).
 7. Après un import comportant des rejets, une **bannière** d'alerte fermable s'affiche pour le RH_ADMIN (Q-UX-06).
 8. Les **avertissements sont recalculés et répétés à l'identique à chaque réimport** (Q-UX-09) : un réimport du même fichier produit le même nombre d'avertissements.
 9. Les avertissements d'une ligne en incohérence ne sont pas comptés dans le rapport : ils sont affichés avec la ligne dans l'écran « Incohérences à traiter », et comptés quand la ligne est validée.
@@ -147,7 +147,7 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 - **Étant donné** une base de test vide, **quand** le fichier remis `collaborateurs_original_cp1252.csv` y est pré-chargé le 30/11/2026, **alors** le rapport indique : « Windows-1252 converti en UTF-8 », « point-virgule converti en virgule », « 226 dates converties », « 22 intitulés de poste corrigés », **100 lignes lues, 98 importées (73 actives, 25 inactives), 2 rejetées, 0 en incohérence, 61 avertissements sur 48 lignes**.
 - **Étant donné** le même import, **quand** le RH_ADMIN filtre sur « Rejets », **alors** il voit exactement 2 lignes (39 et 101), chacune avec la colonne « Adresse e-mail (email) », la valeur et la raison.
 - **Étant donné** la base chargée avec le fichier conforme, **quand** le RH_ADMIN 1091 réimporte le même fichier, **alors** le rapport affiche de nouveau **61 avertissements** sur 48 lignes.
-- **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `abc` (rejet), **quand** le RH_ADMIN l'importe, **alors** l'écran de fin d'import affiche « abc » en clair **et**, quand il rouvre ce rapport depuis l'historique des imports ou l'historique des rejets, **alors** la valeur est remplacée par « valeur masquée » (D-026, QR-02).
+- **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `abc` (rejet), **quand** le RH_ADMIN l'importe, **alors** l'écran de fin d'import affiche « valeur masquée » (et non « abc ») **et** l'historique des imports et l'historique des rejets affichent aussi « valeur masquée » (D-026, QR-02 ; Validée D-074).
 **Simplification assumée** : aucune.
 
 ### RG-GTA-04 — Fichier inexploitable
@@ -648,7 +648,7 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 - Pré-chargement → ses rejets figurent aussi dans l'historique (auteur « Pré-chargement (système) »).
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1091 ouvre l'historique des rejets, **alors** il voit 2 entrées « Rejet automatique » : ligne 39 (1038) et ligne 101 (1100), colonne `email`, raison « adresse déjà utilisée », sans nom ni prénom.
-- **Étant donné** une ligne rejetée pour la date de naissance `31/02/2020` (1002), **quand** le RH_ADMIN consulte l'historique, **alors** la valeur est affichée « valeur masquée », alors qu'elle était lisible sur l'écran de fin d'import.
+- **Étant donné** une ligne rejetée pour la date de naissance `31/02/2020` (1002), **quand** le RH_ADMIN consulte l'historique, **alors** la valeur est affichée « valeur masquée », comme sur l'écran de fin d'import (D-074).
 - **Étant donné** un MANAGER (1094), **quand** il appelle directement l'adresse de l'historique, **alors** l'accès est refusé.
 **Simplification assumée** : aucune.
 

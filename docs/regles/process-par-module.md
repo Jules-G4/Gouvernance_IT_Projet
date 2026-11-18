@@ -83,7 +83,7 @@
 | 5a | Application | **Rejette automatiquement** la ligne : valeur obligatoire vide, date invalide (2015-13-01, 31/02/2020), identifiant ou e-mail en double, valeur commençant par `=`, `+`, `-`, `@` (colonnes de texte), valeur de plus de 255 caractères, nombre illisible. | Les autres lignes sont importées. | [VALIDÉ D-013, D-025, D-026, D-037] |
 | 5b | Application | Met la ligne **« en incohérence »** (en attente d'un humain) : code service hors des 9 codes, type de contrat ou profil inconnu, manager inexistant, taux de temps de travail hors de ]0 ; 1] (dont « 80 », « 80% », « 0,8% »), salaire ≤ 0. | La personne n'a ni fiche visible ni compte tant que la ligne attend. | [VALIDÉ D-016, D-022, D-025, D-028, D-045] |
 | 5c | Application | Importe la ligne avec un **avertissement** : sans manager, manager inactif, freelance ou stagiaire (soldes ignorés), solde négatif, CDD sans date de fin, contrat échu (importé inactif). | Non bloquant. | [VALIDÉ D-004, D-008, D-017, D-021] |
-| 6 | RH_ADMIN | Lit le **rapport** : lues / importées / rejetées / en incohérence / avertissements, avec ligne, colonne et raison ; filtre « Raison » ; 25 anomalies par page ; libellé RH + nom technique de la colonne. Salaire et date de naissance fautifs **en clair à l'écran de fin d'import seulement**, masqués ailleurs. | Pas de téléchargement du rapport en S3. | [VALIDÉ D-026, D-027] |
+| 6 | RH_ADMIN | Lit le **rapport** : lues / importées / rejetées / en incohérence / avertissements, avec ligne, colonne et raison ; filtre « Raison » ; 25 anomalies par page ; libellé RH + nom technique de la colonne. Salaire et date de naissance fautifs **masqués (« valeur masquée ») partout, y compris à l'écran de fin d'import** (D-074). | Pas de téléchargement du rapport en S3. | [VALIDÉ D-026, D-027] |
 | 7 | **Tout RH_ADMIN actif** | Traite l'écran **« Incohérences à traiter »** : corrige la colonne en cause puis **valide**, ou **rejette** avec un motif choisi dans une liste (commentaire facultatif, 255 caractères). Il peut accepter la conversion proposée « 80 → 0,8 » et l'annuler (« Changer ») tant que la ligne n'est pas validée. | Un RH_ADMIN **ne traite pas sa propre ligne**. Une valeur inconnue n'est **jamais validée telle quelle**. Bannière **non fermable** tant qu'il reste des lignes en attente. Salaire et date de naissance masqués par défaut (bouton « Afficher »). | [VALIDÉ D-036, D-038, D-040] |
 | 8 | Application | Crée **un compte par ligne importée** (identifiant = e-mail) ; calcule la **catégorie** (Employé / TAM / Cadre) ; recalcule **chaque jour** le statut actif / inactif. | Aucun compte pour une ligne rejetée ou en attente. | [VALIDÉ D-014, D-020, D-037] |
 | 9 | RH_ADMIN | **Réimporte** plus tard : mise à jour par identifiant. | Les **soldes déjà en base ne sont jamais écrasés** ; rien n'est supprimé ; les avertissements sont répétés à l'identique. | [VALIDÉ D-015, D-027] |
@@ -137,7 +137,7 @@
 
 > **Ce qui reste à décider (comptes et connexion)**
 > - **Messages au tutoiement** : les messages validés (« Votre compte est inactif. Contactez le service RH. ») doivent être réécrits au tutoiement **en un seul lot à valider** (D-042, QJ-01). À faire valider avec ux-ui.
-> - **Liste et fiche collaborateur (CDC §5.2)** : prévues par le CDC (liste paginée pour le RH_ADMIN, filtres service / contrat / rôle, recherche, fiche complète avec âge et ancienneté calculés, lien vers le manager), **pas encore rédigées en règles**. Numéros **RG-GTA-44 à 49 réservés**. Points déjà validés qui s'y appliquent : un manager voit le **nom** d'un manager inactif avec la mention « inactif », **sans lien** (D-032) ; solde négatif visible des trois rôles (D-017) ; filtre « Statut » sur « Actifs » par défaut (D-024). **Recommandation** : rédiger RG-GTA-44 à 49 dans la foulée des absences, car le scénario 5.5 (étape 5) en dépend.
+> - **Liste et fiche collaborateur (CDC §5.2)** : prévues par le CDC (liste paginée pour le RH_ADMIN, filtres service / contrat / rôle, recherche, fiche complète avec âge et ancienneté calculés, lien vers le manager), **pas encore rédigées en règles**. Numéros **RG-GTA-44 à 49 (rédigées, `rectifications-d053.md` partie E) ; réservés**. Points déjà validés qui s'y appliquent : un manager voit le **nom** d'un manager inactif avec la mention « inactif », **sans lien** (D-032) ; solde négatif visible des trois rôles (D-017) ; filtre « Statut » sur « Actifs » par défaut (D-024). **Recommandation** : rédiger RG-GTA-44 à 49 dans la foulée des absences, car le scénario 5.5 (étape 5) en dépend.
 > - **Q-10** : voir 1a.
 
 ---
@@ -229,7 +229,7 @@
 
 ## 1d. Tableau de bord manager — prévu par le CDC, **non spécifié**
 
-> Source : CDC §5.4. Seule la liste « Demandes à valider » est rédigée (RG-GTA-86, proposée). Le reste est à spécifier. Les numéros des règles du tableau de bord seront pris **après RG-GTA-87** (RG-GTA-88 et suivants).
+> Source : CDC §5.4. Seule la liste « Demandes à valider » est rédigée (RG-GTA-86, proposée). Le reste est à spécifier. Les numéros des règles du tableau de bord seront pris **après RG-GTA-113** (RG-GTA-114 et suivants). **Règles RG-GTA-114 à 129 rédigées dans `docs/regles/tableau-de-bord-manager.md`.**
 
 ### Ce que le CDC prévoit (4 éléments)
 

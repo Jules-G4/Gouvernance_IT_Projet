@@ -7,6 +7,8 @@
  * Les décisions (conversion, corriger et valider, rejeter) demandent l'accès d'écriture serveur :
  * elles ne sont pas encore branchées (voir README).
  */
+import { rhAdminOuRefus } from "@/lib/refus";
+import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -19,6 +21,7 @@ import { libelleAuteur, rhAdminActif } from "@/lib/session";
 import ValeursSensibles from "./ValeursSensibles";
 import FormulaireDecision, { type ColonneACorriger } from "./FormulaireDecision";
 import { CODES_SERVICE, PROFILS_ACCES, TYPES_CONTRAT } from "@/lib/import/constantes";
+import { subordonnesDuManager } from "@/lib/import/decisions";
 import { clientServeur } from "@/lib/supabase/serveur";
 import s from "@/components/pages/pages.module.css";
 
@@ -54,7 +57,7 @@ function egales(a: unknown, b: unknown): boolean {
 }
 
 export default async function DetailIncoherence({ params }: { params: Promise<{ id: string }> }) {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("incoherence_page");
   if (!moi) return <AccesRefuse />;
   const { id } = await params;
   const d = await detailIncoherence(id);
@@ -63,7 +66,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
       <>
         <h1>{INCOHERENCES.titre}</h1>
         <Banniere statut="info">{INCOHERENCES.introuvable}</Banniere>
-        <p><Link href="/administration/incoherences">{INCOHERENCES.retourListe}</Link></p>
+        <p><Link href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</Link></p>
       </>
     );
   }
@@ -87,6 +90,9 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
     const { data } = await supabase.from("collaborateurs").select("id_collaborateur, nom, prenom").order("id_collaborateur");
     collaborateurs = (data ?? []).map((x) => ({ id: x.id_collaborateur as number, libelle: `${x.nom} ${x.prenom}` }));
   }
+
+  // RG-GTA-35 : subordonnés déjà importés de cette ligne, calculés ici (serveur), jamais reçus du navigateur
+  const subordonnesLaisses = propre ? [] : await subordonnesDuManager(await clientServeur(), l.id_collaborateur);
 
   const cellule = (c: NomColonne, v: string | number | null | undefined, etiquette?: string) =>
     sensible(c) ? <ValeursSensibles libelleColonne={LIBELLES_COLONNES[c]} valeurs={[{ etiquette, valeur: texteValeur(c, v, noms) }]} /> : texteValeur(c, v, noms);
@@ -145,6 +151,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
               colonnes={aCorriger}
               conversionAcceptee={l.conversion_acceptee}
               collaborateurs={collaborateurs}
+              subordonnesLaisses={subordonnesLaisses}
             />
           )}
         </div>
@@ -217,7 +224,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
         </Carte>
       )}
 
-      <p><Link href="/administration/incoherences">{INCOHERENCES.retourListe}</Link></p>
+      <p><Link href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</Link></p>
     </>
   );
 }

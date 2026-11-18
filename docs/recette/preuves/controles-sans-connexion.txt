@@ -1,0 +1,30 @@
+OK  GET / renvoie vers la connexion
+OK  GET /moi renvoie vers la connexion
+OK  GET /administration renvoie vers la connexion
+OK  GET /administration/import renvoie vers la connexion
+OK  GET /administration/import/historique renvoie vers la connexion
+OK  GET /administration/import/rapports/00000000-0000-0000-0000-000000000000 renvoie vers la connexion
+OK  GET /administration/incoherences renvoie vers la connexion
+OK  GET /administration/incoherences/historique renvoie vers la connexion
+OK  GET /administration/incoherences/00000000-0000-0000-0000-000000000000 renvoie vers la connexion
+OK  GET /administration/xyz renvoie vers la connexion
+OK  GET /dev/composants renvoie vers la connexion
+OK  GET /collaborateurs renvoie vers la connexion
+OK  POST (action serveur simulée) /administration/import refusé sans session
+OK  POST (action serveur simulée) /administration/incoherences/00000000-0000-0000-0000-000000000000 refusé sans session
+OK  PUT /administration/import refusé sans session
+OK  DELETE /administration/import refusé sans session
+OK  cookies forgés (activité + faux jeton) refusés
+OK  page de connexion accessible
+OK  fichiers du dépôt non servis (docs)
+OK  migration SQL non servie
+OK  en-tête présent : x-frame-options: DENY
+OK  en-tête présent : x-content-type-options: nosniff
+OK  en-tête présent : referrer-policy: same-origin
+OK  en-tête présent : strict-transport-security
+OK  en-tête présent : cache-control: private, no-cache, no-store
+INFO en-tête absent (recommandation, hors critère) : content-security-policy
+INFO en-tête absent (recommandation, hors critère) : permissions-policy
+OK  aucune clé secrète (sb_secret_, jeton eyJ...) dans la page et les scripts publics de la connexion
+INFO 2 nom(s) de variable secrète visible(s) dans un script public (nom seulement, pas la valeur) : voir ANO-001
+Résultat : 26 OK, 0 KO

@@ -1,0 +1,2 @@
+id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces,niveau_formation,competences_cles,date_fin_contrat
+1101,TESTEUR,Fictif,fictif1101@entreprise.fr,1990-01-01,2025-01-01,CDI,IT,Testeur fictif,Agent de maîtrise,2000.00,1.0,0,0,1002,COLLABORATEUR,Bac+3,Test,

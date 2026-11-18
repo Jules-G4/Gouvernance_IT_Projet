@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import BadgeStatutImport from "@/components/pages/BadgeStatutImport";
-import { Tableau } from "@/components/ui/base";
-import { ALT_JULES, HISTORIQUE_IMPORTS, STATUTS_IMPORT } from "@/lib/libelles";
+import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
+import { ALT_JULES, EXPORT, HISTORIQUE_IMPORTS, STATUTS_IMPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface ImportAffiche {
@@ -35,13 +36,20 @@ export default function HistoriqueImportsClient({ imports }: { imports: ImportAf
           </select>
         </div>
       </div>
-      <Tableau
+      <TableauInteractif
         legende={HISTORIQUE_IMPORTS.titre}
+        exporter={(et) => (
+          <BoutonExport
+            e={{ tableau: "import-historique", titre: HISTORIQUE_IMPORTS.titre.toLowerCase(), avertissements: [EXPORT.jamais], filtresExternes: statut === "tous" ? {} : { statut: STATUTS_IMPORT[statut] ?? statut } }}
+            {...versExport(et, { "0": "date", "1": "auteur", "2": "fichier", "3": "statut", "4": "lues", "5": "importees", "6": "rejetees", "7": "incoherences", "8": "avertissements" })}
+          />
+        )}
         colonnes={t.map((titre, i) => ({ cle: String(i), titre }))}
         lignes={visibles.map((i) => {
           const c = i.compteurs;
           return {
             cle: i.id,
+            textes: { "2": i.fichier, "3": STATUTS_IMPORT[i.statut] ?? i.statut },
             cellules: {
               "0": i.date,
               "1": i.auteur,
@@ -63,7 +71,6 @@ export default function HistoriqueImportsClient({ imports }: { imports: ImportAf
           };
         })}
       />
-      <p className="legende">{HISTORIQUE_IMPORTS.nombre(visibles.length)}</p>
     </>
   );
 }

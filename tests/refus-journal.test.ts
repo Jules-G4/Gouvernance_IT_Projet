@@ -1,0 +1,50 @@
+/**
+ * Journal des tentatives refusées de l'import (ANO-003 ; matrice §3.8 ; rgpd import-csv §5.3).
+ */
+import { describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => null }));
+vi.mock("@/lib/session", () => ({ lireSession: async () => ({ etat: "anonyme" }), rhAdminActif: async () => null }));
+import { ACTIONS_REFUSEES, REFUS_MAX_PAR_MINUTE, enregistrerRefus } from "@/lib/refus";
+
+function faux(autorise = (n: number) => n <= REFUS_MAX_PAR_MINUTE) {
+  const lignes: Record<string, unknown>[] = [];
+  let appels = 0;
+  const client = {
+    rpc: async (_n: string, _a: unknown) => ({ data: autorise(++appels), error: null }),
+    from: () => ({ insert: async (l: Record<string, unknown>) => { lignes.push(l); return { error: null }; } }),
+  } as unknown as SupabaseClient;
+  return { client, lignes };
+}
+
+describe("Tentatives refusées (matrice §3.8)", () => {
+  // Matrice §3.8 : une tentative refusée laisse une ligne (identifiant, action), sans valeur libre
+  it("écrit une ligne avec l'identifiant et l'action", async () => {
+    const { client, lignes } = faux();
+    expect(await enregistrerRefus(client, 1004, "import_page")).toBe(true);
+    expect(lignes).toEqual([{ id_collaborateur: 1004, action: "import_page" }]);
+  });
+
+  // Matrice §3.8 : l'action vient d'une liste fermée, jamais d'un texte libre
+  it("refuse une action hors liste", async () => {
+    const { client, lignes } = faux();
+    expect(await enregistrerRefus(client, 1004, "n'importe quoi <script>" as never)).toBe(false);
+    expect(lignes).toEqual([]);
+    expect(ACTIONS_REFUSEES.length).toBeGreaterThan(0);
+  });
+
+  // rgpd §4.3 : limite de débit, une rafale ne remplit pas la table
+  it("n'écrit plus au-delà de la limite par minute", async () => {
+    const { client, lignes } = faux();
+    for (let i = 0; i < 25; i++) await enregistrerRefus(client, 1002, "import_lancer");
+    expect(lignes.length).toBe(REFUS_MAX_PAR_MINUTE);
+  });
+
+  // Visiteur sans session : identifiant vide
+  it("accepte une personne non identifiée (identifiant vide)", async () => {
+    const { client, lignes } = faux();
+    await enregistrerRefus(client, null, "import_page");
+    expect(lignes[0].id_collaborateur).toBeNull();
+  });
+});

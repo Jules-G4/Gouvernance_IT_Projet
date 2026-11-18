@@ -10,14 +10,16 @@ import { Icone, type NomIcone } from "./Icone";
 import { MessageErreurChamp, cx } from "./base";
 import s from "./ui.module.css";
 
-/* ---------- C-02 Champ mot de passe avec « Afficher » ---------- */
+/* ---------- C-02 Champ mot de passe avec « Afficher » ----------
+ * D-052 : un seul contrôle. Le bouton « Afficher » est un bouton à bascule (aria-pressed, libellé constant) ;
+ * l'icône œil que certains navigateurs ajoutent d'eux-mêmes est masquée par la feuille de style (doublon). */
 export function ChampMotDePasse({
   id, libelle, erreur, libelles, ...reste
 }: {
   id: string;
   libelle: string;
   erreur?: string | null;
-  libelles: { afficher: string; masquer: string; afficherAccessible: string; masquerAccessible: string };
+  libelles: { afficher: string; afficherAccessible: string };
   ref?: React.Ref<HTMLInputElement>;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false);
@@ -36,11 +38,12 @@ export function ChampMotDePasse({
         <button
           type="button"
           className={cx(s.bouton, s.secondaire, s.compact)}
-          aria-label={visible ? libelles.masquerAccessible : libelles.afficherAccessible}
+          aria-label={libelles.afficherAccessible}
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? libelles.masquer : libelles.afficher}
+          {visible && <Icone nom="coche" taille={16} />}
+          {libelles.afficher}
         </button>
       </div>
       {erreur && <MessageErreurChamp id={`${id}-erreur`}>{erreur}</MessageErreurChamp>}

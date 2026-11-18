@@ -4,18 +4,18 @@
  * RH_ADMIN actif AVANT d'utiliser la clé de service (P-02, P-06, INC-03) ; sinon « Accès refusé ».
  * L'auteur est la personne de la session, jamais une valeur envoyée par le navigateur (P-03).
  */
+import { rhAdminOuRefus } from "@/lib/refus";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { COOKIE_MESSAGE } from "@/lib/session-constantes";
 import { choisirConversion, corrigerEtValider, rejeterLigne, type IssueDecision } from "@/lib/import/decisions";
 import { ACCES_REFUSE, IMPORT, MESSAGES_INC } from "@/lib/libelles";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
-import { rhAdminActif } from "@/lib/session";
 
 export type ResultatAction = IssueDecision | { ok: false; acces: true; message: string };
 
 async function contexte() {
-  const moi = await rhAdminActif();
+  const moi = await rhAdminOuRefus("incoherence_decision");
   if (!moi) return null;
   const admin = adminServeur();
   return { moi: { id: moi.id, libelle: `${moi.prenom} ${moi.nom}` }, admin };
@@ -25,7 +25,7 @@ async function contexte() {
 async function memoriserMessage(r: IssueDecision) {
   if (r.ok || ("retourListe" in r && r.retourListe)) {
     (await cookies()).set(COOKIE_MESSAGE, JSON.stringify({ ok: r.ok, message: r.message }), {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/administration/incoherences", maxAge: 30,
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/administration", maxAge: 30,
     });
   }
 }
@@ -54,7 +54,7 @@ export async function actionValider(id: string, corrections: Record<string, stri
   try {
     const r = await corrigerEtValider(c.admin, c.moi, String(id), corrections ?? {}, String(commentaire ?? ""), mdp);
     await memoriserMessage(r);
-    revalidatePath("/administration/incoherences");
+    revalidatePath("/administration/suivi-imports");
     return r;
   } catch {
     return { ok: false, message: MESSAGES_INC.m15 };
@@ -68,7 +68,7 @@ export async function actionRejeter(id: string, motif: string, commentaire: stri
   try {
     const r = await rejeterLigne(c.admin, c.moi, String(id), String(motif ?? ""), String(commentaire ?? ""));
     await memoriserMessage(r);
-    revalidatePath("/administration/incoherences");
+    revalidatePath("/administration/suivi-imports");
     return r;
   } catch {
     return { ok: false, message: MESSAGES_INC.m15 };

@@ -163,6 +163,16 @@ export async function corrigerEtValider(
   return { ok: true, message: l.existant ? MESSAGES_INC.valideeMaj(l.ligne, l.id_collaborateur, nom) : MESSAGES_INC.valideeCreee(l.ligne, l.id_collaborateur, nom, bilan.crees > 0) };
 }
 
+/**
+ * RG-GTA-35 (critère 3) : identifiants des collaborateurs DÉJÀ importés dont le manager est la ligne en incohérence.
+ * Calculé par le serveur à partir de la base, jamais fourni par le navigateur. Identifiants seulement (pas de noms).
+ */
+export async function subordonnesDuManager(client: SupabaseClient, idManager: number): Promise<number[]> {
+  const { data, error } = await client.from("collaborateurs").select("id_collaborateur").eq("id_manager", idManager).order("id_collaborateur");
+  if (error) throw new Error("lecture");
+  return (data ?? []).map((x) => Number((x as { id_collaborateur: number }).id_collaborateur));
+}
+
 /** « Rejeter la ligne » : motif obligatoire, commentaire facultatif (D-036 point 6) ; ligne effacée, trace minimale. */
 export async function rejeterLigne(admin: Admin, moi: Auteur, id: string, motif: string, commentaire: string): Promise<IssueDecision> {
   if (!(MOTIFS_REJET as readonly string[]).includes(motif)) return { ok: false, message: MESSAGES_INC.m11 };
@@ -170,12 +180,17 @@ export async function rejeterLigne(admin: Admin, moi: Auteur, id: string, motif:
   const l = await lireLigne(admin, id);
   if (!l) return dejaTraitee(admin, null);
   if (l.id_collaborateur === moi.id) return { ok: false, message: MESSAGES_INC.m06 };
+  const laisses = await subordonnesDuManager(admin, l.id_collaborateur);
   const pris = await admin.from("lignes_incoherence").delete().eq("id", id).select("id");
   if (pris.error) throw new Error("écriture");
   if (!pris.data || pris.data.length === 0) return dejaTraitee(admin, l.id_collaborateur);
   const { error } = await admin.from("historique_rejets").insert({
     import_id: l.import_id, ligne: l.ligne, id_collaborateur: l.id_collaborateur, type: "rejet_manuel",
-    details: l.anomalies.filter((a) => a.niveau === "incoherence").map(masquerAnomalie).map((a) => ({ colonne: a.colonne, valeur: a.valeur, raison: a.raison })),
+    details: [
+      ...l.anomalies.filter((a) => a.niveau === "incoherence").map(masquerAnomalie).map((a) => ({ colonne: a.colonne, valeur: a.valeur, raison: a.raison })),
+      // Trace du nombre de collaborateurs laissés sans manager (RG-GTA-35 pt 4) : identifiants seulement
+      ...(laisses.length > 0 ? [{ colonne: "id_manager", valeur: laisses.join(", "), raison: MESSAGES_INC.traceSubordonnes(laisses.length) }] : []),
+    ],
     auteur_id: moi.id, auteur_libelle: moi.libelle, motif, commentaire: commentaire || null,
   });
   if (error) {
