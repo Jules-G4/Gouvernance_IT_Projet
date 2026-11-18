@@ -149,3 +149,21 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-23 | **Soldes de départ saisis à la main**, 0,0 par défaut, sans prorata ni calcul d'acquisition. Référence : C. trav., art. L3141-3 (simplifié). | S-ABS-02 ; QB-20 | RG-REC-45 |
 | S-REC-24 | Collision d'identifiant avec un futur fichier **détectée** (ligne en incohérence), non évitée ; identifiant = dernier + 1. | D-071 ; QB-19 | RG-REC-44, 47 |
 | S-REC-25 | Compte du nouveau collaborateur créé avec le **mot de passe de démonstration commun** ; pas d'invitation par courriel ni de choix du mot de passe (même limite que l'import). | D-026 ; S-IMP-10 | RG-REC-44 |
+
+## Module C — Entretiens et performance (S-ENT, roadmap)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-ENT-01 | Les trois types de campagne existent mais **seul l'annuel** nourrit historique, objectifs et 9-box ; « mi-année » = formulaire annuel sans effet sur la performance ; « parcours professionnel » = formulaire allégé. **État des lieux des 8 ans, signalement des entretiens dus, entretien au retour d'une absence longue : non gérés** (C. trav., art. L6315-1, simplifié). | CDC §8.1 (bonus) ; périmètre minimal D-082 | 11, 16 |
+| S-ENT-02 | **Freelances et stagiaires exclus** des campagnes ; alternants inclus. | Évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) ; D-008, D-021 | 02 |
+| S-ENT-03 | Évaluateur = **calcul du valideur d'absence** (le manager direct, ou le suivant actif, ou le RH_ADMIN désigné), et non toujours `id_manager` comme l'écrit le CDC §8.1 ; un évaluateur freelance ou alternant est signalé, pas bloqué (D-018). | 12 actifs ont un manager inactif | 04 |
+| S-ENT-04 | Pas de compétences à noter si `competences_cles` est vide ; liste des compétences non modifiable dans l'entretien. | Source CDC | 06 |
+| S-ENT-05 | **Aucune réouverture** d'un entretien Soumis ou Signé, aucune correction après signature. Une erreur découverte après la signature est consignée hors application. | « Non modifiable » (CDC §8.3) | 05, 10 |
+| S-ENT-06 | Poids **entiers** ; 100 % exactement. | Lisibilité du contrôle | 08 |
+| S-ENT-07 | Notification **dans l'interface seulement** (pas de courriel) ; pas de signature électronique qualifiée : la « signature » = deux validations horodatées dans l'application. | CDC §8.3 ; règlement eIDAS non traité | 09 |
+| S-ENT-08 | « Complété » = Signé ; une campagne clôturée reste utilisable ; pas de relance par courriel. | Simplicité | 12 |
+| S-ENT-09 | Recalcul de l'évaluateur uniquement à l'import ou à l'inactivation ; pas de délégation de l'évaluateur absent. | QA-13 (cohérence GTA) | 14 |
+| S-ENT-10 | Comparaison des notes par **valeur ordinale** 1 à 5 (les 5 libellés), sans moyenne ni pondération. | CDC §8.5 | 17 |
+| S-ENT-11 | Potentiel : **une valeur**, sans historique des modifications. | QC-09 | 18 |
+| S-ENT-12 | 9-box : 5 niveaux ramenés à 3 colonnes (Q-04) ; personnes sans les deux données **non positionnées**. | CDC §8.5 | 19 |
+| S-ENT-13 | Population **figée au lancement** ; aucun ajout automatique des arrivants. | Simplicité | 02, 20 |
