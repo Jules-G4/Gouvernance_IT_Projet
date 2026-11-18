@@ -10,6 +10,14 @@
 .evenement { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-2); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: 14px; }
 .evenement a { font-size: 14px; display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
 .nav a { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.vide { margin: 0; color: var(--jules-brun); }
+.actionsEvenement { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.groupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.groupe h4 { margin: 0; font-size: 14px; }
+/* Aujourd'hui : repère par une bordure épaisse et un libellé (jamais la couleur seule) ; aucune nouvelle couleur */
+.aujourdhui { border-width: 2px; border-style: solid; border-color: currentColor; }
+.groupe.aujourdhui { padding: var(--jules-esp-2); border-radius: var(--jules-radius-carte); }
+.badgeAujourdhui { margin-left: var(--jules-esp-2); font-size: 12px; font-weight: 600; }
 .meta { font-size: 13px; color: var(--jules-brun); }
 @media (min-width: 1024px) {
   .bandeau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jules-esp-3); }

@@ -1,15 +1,16 @@
 /**
- * Widget « Agenda » de l'accueil (D-078) : qui est absent cette semaine, en « Absent(e) » sans type ni motif.
+ * Widget « Agenda » de l'accueil (D-078, D-083 point 4) : qui est absent cette semaine, en « Absent(e) » sans type ni motif.
  * Le périmètre vient du serveur (service `agenda`) : collaborateur = lui seul, manager = sa ligne, RH = l'entreprise.
- * Bandeau de semaine sur ordinateur, liste « À venir » sur téléphone ; fichier .ics sur chaque événement.
+ * Présentation seulement : bandeau de semaine sur ordinateur (aujourd'hui mis en avant), liste groupée par jour sur téléphone ;
+ * un seul message quand la semaine est vide ; fichier .ics sur chaque événement. Aucune règle métier ni aucun droit modifié.
  */
 import Link from "next/link";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { ajouterJours, estFerie, estWeekEnd, JOURS_FERIES } from "@/lib/absences/calendrier";
-import { ECRAN, dateFr, nomJourComplet } from "@/lib/absences/ecrans";
+import { ECRAN, dateFr, jourCourt, nomJourComplet } from "@/lib/absences/ecrans";
 import { lienIcs } from "@/lib/absences/ics";
 import { agenda, periodeAgenda, type CreneauPartage } from "@/lib/absences/services";
-import { listeMobile } from "@/lib/absences/agenda-mobile";
+import { detailCourt, grouperParJour, listeMobile } from "@/lib/absences/agenda-mobile";
 import { AGENDA } from "@/lib/libelles";
 import s from "./accueil.module.css";
 
@@ -24,14 +25,15 @@ function href(params: Params, semaine: string | null) {
 }
 
 function Evenement({ c, afficherNom, moiId }: { c: CreneauPartage; afficherNom: boolean; moiId: number }) {
+  const precision = detailCourt(c, jourCourt);
   return (
     <div className={s.evenement}>
-      <span>
-        {afficherNom ? `${c.prenom} ${c.nom} · ` : ""}{c.libelle}
+      <span>{afficherNom ? <strong>{c.prenom} {c.nom}</strong> : null}{afficherNom ? " · " : ""}{c.libelle}</span>
+      {precision && <span className={s.meta}>{precision}</span>}
+      <span className={s.actionsEvenement}>
+        <a href={lienIcs(c)} download={`absence-${c.debut}.ics`} aria-label={`${AGENDA.ajouter} : ${c.prenom} ${c.nom}, ${AGENDA.du(dateFr(c.debut), dateFr(c.fin))}`}>{AGENDA.ajouter}</a>
+        {afficherNom && c.idCollaborateur !== moiId && <Link href={`/collaborateurs/${c.idCollaborateur}`}>{ECRAN.voirFiche}</Link>}
       </span>
-      <span className={s.meta}>{AGENDA.du(dateFr(c.debut), dateFr(c.fin))}</span>
-      <a href={lienIcs(c)} download={`absence-${c.debut}.ics`}>{AGENDA.ajouter}</a>
-      {afficherNom && c.idCollaborateur !== moiId && <Link href={`/collaborateurs/${c.idCollaborateur}`}>{ECRAN.voirFiche}</Link>}
     </div>
   );
 }
@@ -50,9 +52,12 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
   const { du } = periodeAgenda(brute, g.ctx.dateRef);
   const equipe = r.perimetre === "equipe";
   const jours = Array.from({ length: 5 }, (_, i) => ajouterJours(du, i));
+  const dateRef = g.ctx.dateRef;
   // L-05 : la liste du téléphone suit la semaine affichée ; sans navigation, seulement ce qui reste à venir
-  const aVenir = listeMobile(r.creneaux, du, brute !== undefined, g.ctx.dateRef);
+  const aVenir = listeMobile(r.creneaux, du, brute !== undefined, dateRef);
+  const groupes = grouperParJour(aVenir, du);
   const moiId = g.ctx.moi.id;
+  const semaineVide = !jours.some((j) => r.creneaux.some((c) => c.debut <= j && c.fin >= j));
   return (
     <section className={s.widget} aria-labelledby="titre-agenda">
       <h2 id="titre-agenda">{equipe ? AGENDA.titreEquipe : AGENDA.titreMoi}</h2>
@@ -62,27 +67,39 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
         <Link href={href(params, ajouterJours(du, 7))} scroll={false}>{ECRAN.semaineSuivante} ›</Link>
         {brute && <Link href={href(params, null)} scroll={false}>{ECRAN.aujourdhui}</Link>}
       </nav>
-      <div className={s.bandeau}>
-        {jours.map((j) => {
-          const ici = r.creneaux.filter((c) => c.debut <= j && c.fin >= j);
-          return (
-            <section key={j} className={s.jour} aria-label={nomJourComplet(j)}>
-              <h3>{nomJourComplet(j)}</h3>
-              {estFerie(j) && <p className={s.meta}>{JOURS_FERIES[j]}, férié</p>}
-              {ici.length === 0 && !estFerie(j) && !estWeekEnd(j) && <p className={s.meta}>{AGENDA.personne}</p>}
-              {ici.map((c) => <Evenement key={c.idCollaborateur + c.debut} c={c} afficherNom={equipe} moiId={moiId} />)}
-            </section>
-          );
-        })}
-      </div>
-      <div className={s.mobile}>
-        <h3>{AGENDA.aVenir}</h3>
-        {aVenir.length === 0 ? <p className={s.meta}>{AGENDA.rienAVenir}</p> : (
-          <ul className={s.liste}>
-            {aVenir.map((c) => <li key={c.idCollaborateur + c.debut}><Evenement c={c} afficherNom={equipe} moiId={moiId} /></li>)}
-          </ul>
-        )}
-      </div>
+      {semaineVide ? (
+        <p className={s.vide}>{equipe ? AGENDA.videEquipe : AGENDA.videMoi}</p>
+      ) : (
+        <>
+          <div className={s.bandeau}>
+            {jours.map((j) => {
+              const ici = r.creneaux.filter((c) => c.debut <= j && c.fin >= j);
+              const aujourdhui = j === dateRef;
+              return (
+                <section key={j} className={aujourdhui ? `${s.jour} ${s.aujourdhui}` : s.jour} aria-label={nomJourComplet(j)} aria-current={aujourdhui ? "date" : undefined}>
+                  <h3>{nomJourComplet(j)}{aujourdhui && <span className={s.badgeAujourdhui}>{AGENDA.aujourdhuiBadge}</span>}</h3>
+                  {estFerie(j) && <p className={s.meta}>{JOURS_FERIES[j]}, férié</p>}
+                  {ici.length === 0 && !estFerie(j) && !estWeekEnd(j) && <p className={s.meta}><span aria-hidden="true">{AGENDA.jourSansAbsence}</span><span className="sr-only">{AGENDA.jourSansAbsenceLecteur}</span></p>}
+                  {ici.map((c) => <Evenement key={c.idCollaborateur + c.debut} c={c} afficherNom={equipe} moiId={moiId} />)}
+                </section>
+              );
+            })}
+          </div>
+          <div className={s.mobile}>
+            <h3>{AGENDA.aVenir}</h3>
+            {groupes.length === 0 ? <p className={s.meta}>{AGENDA.rienAVenir}</p> : (
+              groupes.map((gr) => (
+                <div key={gr.jour} className={gr.jour === dateRef ? `${s.groupe} ${s.aujourdhui}` : s.groupe}>
+                  <h4>{nomJourComplet(gr.jour)}{gr.jour === dateRef && <span className={s.badgeAujourdhui}>{AGENDA.aujourdhuiBadge}</span>}</h4>
+                  <ul className={s.liste}>
+                    {gr.creneaux.map((c) => <li key={c.idCollaborateur + c.debut}><Evenement c={c} afficherNom={equipe} moiId={moiId} /></li>)}
+                  </ul>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }

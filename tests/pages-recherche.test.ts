@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pagesRecherche } from "@/lib/pages-recherche";
-import { entreesLaterales } from "@/components/coquille/navigation";
+import { entreesBas, entreesLaterales } from "@/components/coquille/navigation";
 import { correspondRecherche } from "@/lib/recherche";
 
 // D-083 point 3 : la recherche globale propose les pages de la vue, jamais celles d'une autre vue
@@ -37,5 +37,16 @@ describe("Recherche globale : pages accessibles selon la vue (D-083)", () => {
     const rh = pagesRecherche("rh");
     expect(rh.filter((p) => correspondRecherche([p.libelle, p.motsCles], "imp")).map((p) => p.libelle)).toContain("Imports");
     expect(pagesRecherche("manager").some((p) => correspondRecherche([p.libelle, p.motsCles], "conge"))).toBe(true);
+  });
+});
+
+describe("Menu : libellés des portails (D-083 point 6)", () => {
+  it("collaborateur : « Mes absences » ; RH et manager : « Absences » (menu bureau et barre du bas)", () => {
+    expect(entreesLaterales("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Mes absences");
+    expect(entreesBas("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Congés");
+    for (const r of ["RH_ADMIN", "MANAGER"] as const) {
+      expect(entreesLaterales(r, null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
+      expect(entreesBas(r, null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
+    }
   });
 });

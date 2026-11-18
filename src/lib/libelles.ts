@@ -101,9 +101,12 @@ export const NAVIGATION = {
   moi: "Moi",
   collaborateurs: "Collaborateurs",
   equipe: "Équipe",
-  absences: "Absences et congés",
+  absences: "Absences",
   recrutement: "Recrutement",
   conges: "Congés",
+  /** D-083 point 6 : portail collaborateur = « Mes absences » ; vues RH et Manager = « Absences » (à traiter, décisions, délégations). */
+  absencesCollaborateur: "Mes absences",
+  absencesCourt: "Absences",
   agenda: "Agenda",
   delegation: "Délégation (absences)",
   profilLien: (prenom: string, nom: string, role: string) => `Mon profil et déconnexion : ${prenom} ${nom}, ${role}`,
@@ -649,12 +652,17 @@ export const IA = {
 export const AGENDA = {
   titreEquipe: "Qui est absent cette semaine ?",
   titreMoi: "Mes absences de la semaine",
+  videEquipe: "Personne n'est absent cette semaine.",
+  videMoi: "Tu n'as aucune absence cette semaine.",
+  aujourdhuiBadge: "Aujourd'hui",
+  jourSansAbsence: "—",
+  jourSansAbsenceLecteur: "Aucune absence ce jour",
   navigation: "Changer de semaine",
   personne: "Personne n'est absent.",
   aVenir: "À venir",
   rienAVenir: "Aucune absence à venir sur cette semaine.",
   du: (a: string, b: string) => `du ${a} au ${b}`,
-  ajouter: "Ajouter à mon agenda (.ics)",
+  ajouter: "Ajouter à mon agenda",
 };
 
 export const SLOGAN = { compris: "Compris" };
