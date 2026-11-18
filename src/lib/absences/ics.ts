@@ -6,16 +6,17 @@ import { ajouterJours } from "./calendrier";
 import { VUE_PARTAGEE } from "./messages";
 
 const compact = (d: string) => d.replace(/-/g, "");
-const echapper = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const echapper = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
-export function fichierIcs(e: { idCollaborateur: number; prenom: string; nom: string; debut: string; fin: string }): string {
+export function fichierIcs(e: { idCollaborateur: number; prenom: string; nom: string; debut: string; fin: string }, genereLe: Date = new Date()): string {
+  const estampille = genereLe.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Jules SIRH//Agenda//FR",
     "BEGIN:VEVENT",
     `UID:absence-${e.idCollaborateur}-${compact(e.debut)}@jules.local`,
-    `DTSTAMP:${compact(e.debut)}T000000Z`,
+    `DTSTAMP:${estampille}`,
     `DTSTART;VALUE=DATE:${compact(e.debut)}`,
     `DTEND;VALUE=DATE:${compact(ajouterJours(e.fin, 1))}`,
     `SUMMARY:${echapper(VUE_PARTAGEE)}`,

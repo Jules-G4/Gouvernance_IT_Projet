@@ -1,0 +1,52 @@
+/** Corrections de la recette des lots A et B (docs/recette/pv-lots-a-b.md). */
+import { describe, expect, it } from "vitest";
+import { CHEMIN_COOKIE_MESSAGE } from "@/lib/session-constantes";
+
+describe("L-04 : message de décision d'une incohérence", () => {
+  it("le cookie est envoyé sur /imports, où la liste est lue", () => {
+    const couvre = (chemin: string, page: string) => chemin === "/" || page === chemin || page.startsWith(chemin + "/");
+    expect(couvre(CHEMIN_COOKIE_MESSAGE, "/imports")).toBe(true);
+    expect(couvre(CHEMIN_COOKIE_MESSAGE, "/administration/incoherences")).toBe(true);
+  });
+});
+
+import { readFileSync } from "node:fs";
+import { listeMobile } from "@/lib/absences/agenda-mobile";
+import type { CreneauPartage } from "@/lib/absences/services";
+
+const cr = (debut: string, fin: string): CreneauPartage =>
+  ({ idCollaborateur: 1, nom: "N", prenom: "P", debut, fin, debutApresMidi: false, finAMidi: false, libelle: "Absent(e)" } as CreneauPartage);
+
+describe("L-05 : liste « À venir » du widget Agenda", () => {
+  it("par défaut : seulement ce qui reste à venir dans la semaine ; en navigant : tous les événements de la semaine affichée", () => {
+    const cs = [cr("2026-11-23", "2026-11-23"), cr("2026-11-25", "2026-11-26"), cr("2026-12-07", "2026-12-07")];
+    expect(listeMobile(cs, "2026-11-23", false, "2026-11-25")).toEqual([cs[1]]);
+    expect(listeMobile(cs, "2026-11-23", true, "2026-12-01")).toEqual([cs[0], cs[1]]);
+    expect(listeMobile(cs, "2026-11-16", true, "2026-12-01")).toEqual([]);
+  });
+  it("les liens du widget ont une cible tactile d'au moins 44 px", () => {
+    const css = readFileSync("src/components/accueil/accueil.module.css", "utf8");
+    expect(css).toMatch(/\.evenement a \{[^}]*min-height: var\(--jules-cible-tactile\)/);
+    expect(css).toMatch(/\.nav a \{[^}]*min-height: var\(--jules-cible-tactile\)/);
+  });
+});
+
+describe("L-03 et L-07 : liens de l'accueil et de « À valider »", () => {
+  it("L-07 : la page vide « À valider » ne renvoie plus vers /agenda", () => {
+    expect(readFileSync("src/app/(app)/absences/a-valider/AValiderClient.tsx", "utf8")).not.toContain('href="/agenda"');
+  });
+  it("L-03 : l'accueil et « Mes absences » proposent la bascule vers la Vue collaborateur", () => {
+    expect(readFileSync("src/app/(app)/page.tsx", "utf8")).toContain("<BoutonVueCollaborateur />");
+    expect(readFileSync("src/app/(app)/absences/MesAbsencesClient.tsx", "utf8")).toContain("<BoutonVueCollaborateur />");
+  });
+});
+
+import { fichierIcs } from "@/lib/absences/ics";
+
+describe("L-08 : fichier .ics", () => {
+  it("le point-virgule est échappé et DTSTAMP est l'heure de génération", () => {
+    const f = fichierIcs({ idCollaborateur: 1, prenom: "A;B", nom: "C", debut: "2026-12-01", fin: "2026-12-02" }, new Date("2026-11-20T10:15:30Z"));
+    expect(f).toContain("DESCRIPTION:A\\;B C");
+    expect(f).toContain("DTSTAMP:20261120T101530Z");
+  });
+});
