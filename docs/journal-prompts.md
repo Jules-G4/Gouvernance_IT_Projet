@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 9 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 10 | | | | | | | |
 
 ---
 
@@ -481,6 +481,76 @@ _À compléter par l'équipe_
 - `docs/decisions.md` : ajout de D-039 (validation humaine de la spécification de l'import, étape 4) et D-040 (Q-UX-11 et Q-UX-12, recommandations d'ux-ui retenues par « ok pour tout »).
 - Maquette visuelle cliquable publiée par l'IA (artefact privé « Maquette import CSV SIRH », lien à conserver par l'équipe) : 11 planches, dont 8 écrans ordinateur (connexion, accueil RH_ADMIN, import, rapport, incohérences, détail et décision, historiques, accès refusé) et 3 écrans téléphone. Sources copiées dans `docs/maquettes/visuel-import/`. Style visuel neutre, sans charte graphique.
 - En parallèle : alignement des statuts des documents de spécification par rh-metier, rgpd-securite et ux-ui (création de `docs/regles/simplifications.md`) ; lancement du développeur sur le socle technique et le moteur d'import.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 10 — Nouvelle direction artistique « jules. » et plan de refonte
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Adopter la charte graphique « jules. » et obtenir un plan de refonte écran par écran (avec une proposition séparée de liaison Google Agenda), vérifié par rgpd-securite, avant tout code. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; une archive zip était jointe) :
+
+> @"/root/.claude/uploads/19f5b6c8-9c7e-5257-bce0-e217808a4a4d/49a55444-charte-jules-pack_1.zip" Nouvelle direction artistique validée par l'équipe : on abandonne l'ancienne DA et on passe sur la charte « jules. ».
+>
+> Fichiers de référence (déjà dans le repo) :
+> - docs/charte-graphique.md : la charte complète, source de vérité pour toute l'interface
+> - docs/maquettes/charte-jules/*.png : les captures des écrans de référence, à ouvrir et regarder avant de coder chaque écran
+> - public/jules/*.webp : les images officielles de la mascotte Jules (ne pas les modifier)
+>
+> Ce que je veux :
+>
+> 1. Fais lire la charte et les maquettes à l'agent ux-ui. Il me propose un plan de refonte écran par écran : connexion, tableau de bord manager, rappels, entretien, recrutement, import CSV, collaborateurs, poser un congé, accès refusé, et les états (chargement, écran vide, succès, nouveauté).
+>    Il liste les composants communs à créer : boutons, champs, cartes, badges de statut, avatars, bulle de Jules, navigation desktop et mobile, ainsi que les 5 composants mascotte de la section 5.2 de la charte (JulesAvatar, JulesHero, JulesSidebarTip, JulesTipCard, JulesState).
+>    L'expérience doit ressembler à celle des réseaux sociaux et des applis perso du quotidien, pas à un logiciel RH classique. Concrètement :
+>    - stories en haut du tableau de bord (Instagram)
+>    - rappels sous forme de fil de messages avec réponses rapides en un clic (messagerie)
+>    - actions en 1 ou 2 clics maximum, pas de formulaires longs
+>    - navigation en barre du bas sur mobile
+>    - retours immédiats après chaque action (Jules qui confirme, animations courtes)
+>    - calendrier lisible comme Google Agenda (vue semaine, créneaux colorés)
+>
+> 2. Fais vérifier par rgpd-securite que la section 7 de la charte (contenus IA « à relire », % d'aide à la décision, 9-box masquée pour les collaborateurs, conservation des données candidats) est bien prévue dans le plan.
+>
+> 3. Attends ma validation avant de coder.
+>
+> 4. Après validation, le developpeur met en place les tokens (couleurs, polices via next/font, rayons) dans un seul fichier de thème, crée les composants communs, puis applique la charte écran par écran. Pendant cette refonte, on ne touche ni à la logique métier, ni aux droits, ni à la base de données.
+>
+> 5. Le testeur-qa vérifie chaque écran par rapport à sa maquette : contrastes, focus clavier, affichage à 390 px, textes alternatifs des images de Jules.
+>
+> 6. Mets à jour docs/decisions.md (changement de direction artistique) et ajoute l'entrée au journal de prompts.
+>
+> Fonctionnalité séparée, à traiter après la refonte visuelle : liaison avec Google Agenda.
+> - Dans le plan de l'étape 1, ajoute une proposition à part pour cette fonctionnalité : ce que voit l'utilisateur, ce qui est synchronisé (congés validés, entretiens planifiés), dans quel sens, et l'estimation d'effort.
+> - Prévois deux niveaux : une version simple (export .ics ou lien d'abonnement au calendrier, sans connexion à Google) et une version complète (connexion au compte Google via OAuth avec le minimum de permissions).
+> - rgpd-securite donne son avis : consentement explicite, données transmises à Google, possibilité de déconnecter le compte, mention dans le registre des traitements.
+> - Je choisirai le niveau au moment de valider le plan. Rien n'est codé sur cette partie sans mon accord.
+>
+> Travaille sur une branche dédiée et ouvre une PR à la fin. Si tu codes la liaison Google Agenda, fais-le sur une deuxième branche avec sa propre PR. *
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Les fichiers annoncés comme « déjà dans le repo » n'y étaient pas : l'IA les a extraits de l'archive jointe et ajoutés au dépôt (`docs/charte-graphique.md`, 14 captures dans `docs/maquettes/charte-jules/`, 8 images dans `public/jules/`), sur une nouvelle branche `claude/refonte-charte-jules`.
+- `docs/decisions.md` : ajout de D-041 (changement de direction artistique) et de la question ouverte Q-13 (niveau de la liaison Google Agenda).
+- Plan de refonte : _résultat complété une fois produit par ux-ui et vérifié par rgpd-securite._
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
