@@ -1,0 +1,607 @@
+# Règles de gestion — Rectifications D-053 : corriger les avertissements, vues multiples, recherche, export Excel
+
+> **Auteur** : agent rh-metier (appui du Product Owner RH) — **Version** : 18/11/2026.
+> **Statut du document** : **Proposée**. Rien n'est codé avant validation humaine (circuit CLAUDE.md §7, étape 4 ; D-053). Toutes les règles ci-dessous portent le statut « Proposée » ; seule l'équipe peut les passer en « Validée ».
+> **Sources** : CDC §4.2, §5.1, §5.4, §11 ; décisions D-006, D-014, D-015, D-016, D-017, D-021, D-024, D-026, D-027, D-029, D-031, D-032, D-034, D-036, D-037, D-038, D-042, D-049, D-052, D-053 ; règles `docs/regles/import-csv.md` (RG-GTA-01 à 43) et `docs/regles/gta.md` (RG-GTA-50 à 87) ; RGPD art. 5 §1 c (minimisation) et art. 32 (sécurité), règles simplifiées.
+> **Numérotation** : les règles continuent après RG-GTA-87 : **RG-GTA-88 à RG-GTA-109**. Attention : `process-par-module.md` (§1d) annonçait que le tableau de bord manager prendrait les numéros « à partir de RG-GTA-88 ». Ce lot les a pris en premier ; **le tableau de bord prendra donc les numéros à partir de RG-GTA-110** (à corriger dans `process-par-module.md` par l'orchestrateur).
+> **Date de référence des exemples** : import réalisé le lundi 30/11/2026 ; consultations et exports du mardi 15/12/2026. « Fichier conforme » = `docs/donnees/collaborateurs.csv` ; « copie » = ce fichier modifié pour le test.
+
+## Ce qu'il faut retenir (pour toute l'équipe)
+
+1. **(a) Corriger un avertissement** : seuls **5 avertissements** « de donnée » sont corrigeables (âge à l'embauche, CDD ou stage sans date de fin, CDI avec date de fin, manager = soi-même, boucle hiérarchique). Les autres sont de l'**information** (« aucun manager », « manager inactif », soldes ignorés des freelances…) : il n'y a rien à corriger. Le RH_ADMIN ne modifie **que les colonnes en cause** ; la fiche est **recontrôlée avec les mêmes règles que l'import** ; une correction invalide est **refusée** (on ne supprime jamais une personne déjà importée). Le rapport d'import **n'est jamais réécrit** : l'avertissement est simplement marqué « Corrigé ». **Point de vigilance** : au réimport, **le fichier l'emporte** (D-015, D-027) ; il faut donc aussi corriger le fichier source.
+2. **(b) Vues multiples** : un COLLABORATEUR a **1 vue**, un MANAGER **2** (manager + collaborateur), un RH_ADMIN **2 ou 3** (RH + collaborateur, et manager seulement s'il a vraiment une équipe). La vue de départ est la plus « haute ». **La vue active limite les droits réels** : en vue collaborateur, même un RH_ADMIN ne voit que **sa** fiche. Le contrôle est fait par le serveur.
+3. **(c) Recherche depuis l'accueil** : même moteur que les listes (début de mot, sans tenir compte des majuscules ni des accents) sur **nom, prénom, poste, e-mail (avant le @) et identifiant**. Périmètre : **toute l'entreprise** pour un RH_ADMIN en vue RH, **toute la ligne hiérarchique** (D-006) pour un manager. Aucun résultat hors périmètre, aucune donnée sensible dans les résultats.
+4. **(d) Export Excel** : le fichier reprend **ce que la personne voit** (filtres, colonnes affichées, toutes les pages), sans jamais dépasser ses droits. **Salaire et date de naissance sont toujours exclus**, ainsi que tout ce qui touche à la Maladie. Nom du fichier : `sirh_collaborateurs_2026-12-15_14h30.xlsx`. Chaque export est tracé (qui, quoi, combien de lignes, jamais le contenu).
+
+## Sommaire des règles
+
+| N° | Objet | Statut |
+|---|---|---|
+| **(a) Corriger les avertissements d'un rapport d'import** | | |
+| RG-GTA-88 | Quels avertissements sont corrigeables | Proposée |
+| RG-GTA-89 | Champs modifiables et valeurs autorisées | Proposée |
+| RG-GTA-90 | Recontrôle de la ligne avec les règles de l'import | Proposée |
+| RG-GTA-91 | Qui corrige, trace et concurrence | Proposée |
+| RG-GTA-92 | Devenir du rapport d'import | Proposée |
+| RG-GTA-93 | Correction et réimport | Proposée |
+| RG-GTA-94 | Cohérence avec rejets et incohérences | Proposée |
+| **(b) Vues multiples** | | |
+| RG-GTA-95 | Vues disponibles selon le profil | Proposée |
+| RG-GTA-96 | Ce que montre chaque vue | Proposée |
+| RG-GTA-97 | Vue par défaut et changement de vue | Proposée |
+| RG-GTA-98 | La vue active plafonne les droits (contrôle serveur) | Proposée |
+| RG-GTA-99 | Changement de situation pendant la session | Proposée |
+| **(c) Recherche depuis l'accueil** | | |
+| RG-GTA-100 | Périmètre de la recherche | Proposée |
+| RG-GTA-101 | Champs recherchés et mode de correspondance | Proposée |
+| RG-GTA-102 | Résultats affichés | Proposée |
+| RG-GTA-103 | Ouverture : profil, dossier, poste | Proposée |
+| **(d) Export Excel des tableaux** | | |
+| RG-GTA-104 | Tableaux exportables et qui peut exporter | Proposée |
+| RG-GTA-105 | Contenu de l'export : filtres, colonnes, lignes | Proposée |
+| RG-GTA-106 | Colonnes et données exclues | Proposée |
+| RG-GTA-107 | Sécurité du contenu et formats | Proposée |
+| RG-GTA-108 | Nom du fichier | Proposée |
+| RG-GTA-109 | Traçabilité de l'export | Proposée |
+
+---
+
+# PARTIE A — Corriger les avertissements d'un rapport d'import
+
+> **Idée directrice** : un avertissement dit « la ligne a été importée, mais elle est peut-être fausse ». Corriger un avertissement, c'est modifier la **fiche déjà importée**, après coup, sans repasser par le fichier. C'est différent d'une **incohérence** (RG-GTA-31 et 32), où la ligne n'est **pas encore importée** et attend une décision. Les deux circuits restent séparés (RG-GTA-94).
+
+### RG-GTA-88 — Quels avertissements sont corrigeables
+**Statut** : Proposée (question QRA-01)
+**Source** : CDC §4.2 ; D-053 (a) ; RG-GTA-07, 18, 20 à 28, 35, 40, 43.
+**Règle** :
+1. Une action **« Corriger »** n'existe que pour les **5 avertissements ci-dessous**, quand la fiche concernée existe en base (ligne importée, ou ligne validée après incohérence) :
+
+| Avertissement (règle d'origine) | Colonnes en cause |
+|---|---|
+| Âge à l'embauche inférieur à 16 ans (RG-GTA-20) | `date_naissance`, `date_embauche` |
+| CDD ou Stage sans date de fin de contrat (RG-GTA-21, point 1) | `date_fin_contrat` |
+| CDI, Alternance ou Freelance avec une date de fin de contrat (RG-GTA-21, point 2) | `date_fin_contrat` |
+| Manager = soi-même, importé sans manager (RG-GTA-22, point 3) | `id_manager` |
+| Boucle hiérarchique détectée (RG-GTA-22, point 4) | `id_manager` |
+
+2. **Tous les autres avertissements sont de l'information**, sans action « Corriger » (étiquette « Information ») : colonne facultative absente ou inconnue (RG-GTA-07, concerne le fichier et non une personne), aucun manager (RG-GTA-23), manager inactif (RG-GTA-24), manager sans profil MANAGER (RG-GTA-25), contrat échu importé comme inactif (RG-GTA-26), soldes ignorés d'un freelance (RG-GTA-27) ou d'un stagiaire (RG-GTA-43), solde du fichier différent du solde en base (RG-GTA-28), import qui modifie votre propre fiche (RG-GTA-40), manager en attente de décision (RG-GTA-35), **solde négatif** (RG-GTA-18, voir QRA-01).
+   *Pourquoi* : soit la situation est **normale** (le DG 1094 n'a pas de manager), soit la correction relève d'une **autre personne** ou d'un **autre acte** (changer le profil du manager, changer l'organisation, régulariser un solde), qui ne doit pas se faire par une retouche de la ligne importée.
+3. Une **conversion** (encodage, séparateur, dates, intitulés de poste) n'est pas un avertissement : elle n'est pas corrigeable.
+4. Un avertissement n'est corrigeable que **s'il porte encore sur l'état actuel de la fiche**. Si une correction ou un réimport l'a déjà fait disparaître, l'action affiche « Cet avertissement ne concerne plus la fiche actuelle ».
+5. Les lignes **rejetées** et les lignes **en attente d'incohérence** n'ont pas de fiche : aucune correction possible (RG-GTA-94).
+**Rôles concernés** : RH_ADMIN actif uniquement ; MANAGER et COLLABORATEUR : aucun accès au rapport.
+**Cas limites** :
+- Un avertissement ancien, issu d'un rapport d'il y a deux mois, dont la fiche a été retouchée depuis → point 4.
+- Fiche **inactive** (contrat échu) avec un avertissement corrigeable → corrigeable, car seul le RH_ADMIN voit les inactifs (D-024).
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où la `date_naissance` de 1077 vaut `2005-03-25`, importée le 30/11/2026 par 1091, **quand** 1091 ouvre le rapport, **alors** la ligne 78 (1077) affiche « Âge à l'embauche inférieur à 16 ans » avec l'action « Corriger », **et** l'avertissement « Freelance : soldes du fichier ignorés » de la ligne 97 (1096) affiche « Information » sans action « Corriger ».
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1091 regarde les avertissements « Manager inactif » (ex. ligne 2, 1001) et « Aucun manager » (ex. ligne 95, 1094), **alors** aucun n'a d'action « Corriger ».
+- **Étant donné** le même rapport, **quand** le COLLABORATEUR 1004 appelle directement le service de correction, **alors** l'accès est refusé et aucune fiche n'est modifiée.
+**Simplification assumée** : liste fermée de 5 avertissements, non paramétrable (S-RX-01).
+
+### RG-GTA-89 — Champs modifiables et valeurs autorisées
+**Statut** : Proposée
+**Source** : D-036 point 5 (seules les colonnes en cause sont corrigeables) ; RG-GTA-10, 11, 19, 22, 32 point 8.
+**Règle** :
+1. Le RH_ADMIN ne peut modifier **que les colonnes en cause** de l'avertissement (tableau de RG-GTA-88). Toutes les autres informations de la fiche s'affichent en **lecture seule**. Un appel direct qui tente de modifier une autre colonne (nom, e-mail, salaire, taux, type de contrat, code service, profil d'accès, soldes) est **refusé** : « Champ non modifiable ».
+2. **Dates** : une vraie date du calendrier, choisie dans un sélecteur de date. Pour « CDD ou Stage sans date de fin », la date de fin est **obligatoire** (la laisser vide ne corrige rien). Pour « CDI, Alternance ou Freelance avec date de fin », la date peut être **supprimée** ou changée.
+3. **Manager** : le RH_ADMIN choisit dans une liste limitée aux collaborateurs **actifs** de profil **MANAGER ou RH_ADMIN**, ou « Sans manager ». Sont exclus de la liste : la personne elle-même et **toute personne de sa propre ligne hiérarchique** (elle créerait une boucle). La liste évite ainsi de fabriquer de nouveaux avertissements (manager inactif, manager sans profil MANAGER).
+4. Le **type de contrat n'est jamais modifiable** par ce circuit : il commande les soldes (D-008, D-021), les types d'absence (D-019) et le statut (RG-GTA-26). Corriger un type, c'est un autre acte (réimport).
+5. La date de naissance est **masquée par défaut** dans l'écran de correction, avec un bouton « Afficher » (D-038, point 12).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Boucle : pour 1094, la liste exclut presque toute l'entreprise (tous ses subordonnés directs et indirects) ; restent « Sans manager » et les RH_ADMIN hors de sa ligne (1014, 1091, 1093, 1095…).
+- Un manager choisi dont le contrat échoit demain reste proposé aujourd'hui (le statut se calcule au jour J).
+**Critères d'acceptation** :
+- **Étant donné** l'avertissement de 1077 (naissance `2005-03-25`), **quand** 1091 clique sur « Corriger », **alors** seules la date de naissance et la date d'embauche sont modifiables **et** la date de naissance est masquée jusqu'au clic sur « Afficher ».
+- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1054 (CDD) est vidée, **quand** 1091 clique sur « Corriger », **alors** seul le champ « Date de fin de contrat » est modifiable **et** valider avec un champ vide est refusé (« Une date de fin est obligatoire pour un CDD »).
+- **Étant donné** une copie du fichier conforme où l'`id_manager` de 1004 vaut `1004`, **quand** 1091 ouvre la liste des managers, **alors** elle contient 1002 et « Sans manager » **et ne contient ni 1004 ni 1006** (inactif).
+- **Étant donné** la même situation, **quand** un appel direct tente de modifier le `salaire_brut_mensuel` de 1004, **alors** la réponse est « Champ non modifiable » et le salaire reste inchangé.
+**Simplification assumée** : pas de modification libre de fiche (module D hors périmètre).
+
+### RG-GTA-90 — Recontrôle de la ligne avec les règles de l'import
+**Statut** : Proposée
+**Source** : D-016 ; RG-GTA-02, 10, 11, 19, 20, 21, 22, 26, 29, 32 point 2, 36, 37, 39, 81.
+**Règle** : avant d'enregistrer, le serveur reconstitue la fiche **telle qu'elle serait** avec la correction et lui applique **les mêmes contrôles que l'import**, sur l'état actuel de la base. Résultat :
+1. **Anomalie de rejet automatique** (date invalide, fin de contrat antérieure à l'embauche RG-GTA-19, valeur interdite RG-GTA-36, valeur trop longue RG-GTA-37) → **correction refusée**, message en français, **fiche inchangée**. La personne n'est **jamais rejetée ni supprimée** : elle est déjà importée.
+2. **Anomalie d'incohérence** (manager inexistant, etc.) → correction **refusée** de la même façon (la liste de RG-GTA-89 l'empêche déjà ; le serveur revérifie).
+3. **Zéro RH_ADMIN actif** après la correction (RG-GTA-39) → refusée.
+4. La correction passe, l'avertissement **disparaît** → il est marqué « Corrigé » (RG-GTA-92).
+5. La correction passe, **le même avertissement subsiste** (ex. nouvelle date de naissance donnant encore moins de 16 ans) → la valeur est enregistrée, l'avertissement reste « À corriger ».
+6. La correction passe, un **nouvel avertissement** apparaît → la valeur est enregistrée et le nouvel avertissement s'ajoute au rapport avec la mention « Issu d'une correction ».
+7. **Effets recalculés** comme à l'import : statut actif/inactif (RG-GTA-26), compte de connexion activé ou désactivé (RG-GTA-29, point 4), valideur des demandes en attente (RG-GTA-81). Si le **statut change**, une fenêtre de confirmation le dit avant d'enregistrer.
+8. La correction est **tout ou rien** : si un contrôle échoue, rien n'est enregistré.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Correction qui rend inactive une personne ayant des demandes d'absence « En attente » → ces demandes passent « Annulée » au recalcul (RG-GTA-82).
+- Correction de l'`id_manager` d'une personne qui a une demande en attente → la demande change de valideur immédiatement (RG-GTA-81).
+**Critères d'acceptation** :
+- **Étant donné** la copie où la `date_fin_contrat` de 1054 est vidée (1054 importé actif le 30/11/2026), **quand** 1091 saisit `2027-03-31`, **alors** la correction est enregistrée, 1054 reste actif **et** l'avertissement « CDD sans date de fin de contrat » est marqué « Corrigé ».
+- **Étant donné** la même situation, **quand** 1091 saisit `2026-10-31`, **alors** une fenêtre indique « Cette correction rendra 1054 inactif (contrat échu le 31/10/2026) et désactivera son compte », et, après confirmation, `s.guerin@entreprise.fr` ne peut plus se connecter (« Votre compte est inactif. Contactez le service RH. »).
+- **Étant donné** la même situation, **quand** 1091 saisit `2025-04-30` (embauche le 01/05/2025), **alors** la correction est refusée (« La date de fin de contrat est antérieure à la date d'embauche »), la fiche de 1054 est inchangée **et** 1054 reste dans la liste.
+- **Étant donné** la copie où la `date_naissance` de 1077 vaut `2005-03-25`, **quand** 1091 saisit `2007-03-25`, **alors** la valeur est enregistrée **et** l'avertissement « Âge à l'embauche inférieur à 16 ans » reste « À corriger ».
+**Simplification assumée** : aucune.
+
+### RG-GTA-91 — Qui corrige, trace et concurrence
+**Statut** : Proposée
+**Source** : D-031 ; D-033 ; D-036 points 1 et 8 ; D-038 ; RG-GTA-32 points 4 et 6, RG-GTA-33.
+**Règle** :
+1. **Tout RH_ADMIN actif** peut corriger (comme pour les incohérences, D-036 point 8 : la désignation par code service ne s'applique pas).
+2. Un RH_ADMIN **ne corrige pas un avertissement qui concerne sa propre fiche** : « Tu ne peux pas corriger ta propre fiche : demande à un autre RH_ADMIN. » (séparation des tâches, D-031 et D-036 point 1). Bouton absent **et** refus du serveur.
+3. Chaque correction est **tracée** dans l'historique (page à onglets de D-052 point 4), non modifiable : date et heure, auteur, identifiant de la fiche (**jamais le nom ni le prénom**), avertissement, colonne, **valeur d'origine → nouvelle valeur**, commentaire facultatif (255 caractères au maximum). Pour `date_naissance` et `salaire_brut_mensuel`, les valeurs sont « valeur masquée » (D-026 QR-02). Type d'entrée : « Avertissement corrigé ».
+4. **Conservation** : comme l'historique des rejets (RG-GTA-33) : aucune purge pendant le projet ; en production 1 an (D-033).
+5. **Concurrence** : si deux RH_ADMIN corrigent le même avertissement, la **première** correction enregistrée l'emporte ; le second reçoit « Cet avertissement a déjà été corrigé par … le … ».
+**Rôles concernés** : RH_ADMIN (corrige et consulte la trace) ; MANAGER et COLLABORATEUR : aucun accès.
+**Cas limites** :
+- Un seul RH_ADMIN actif, concerné par l'avertissement → la correction est impossible (message : « Aucun autre RH_ADMIN actif ne peut traiter cette fiche »). C'est une limite assumée.
+- Correction **sans changement de valeur** (même date ressaisie) → refusée « Aucune modification ».
+**Critères d'acceptation** :
+- **Étant donné** la copie où la `date_naissance` de 1077 vaut `2005-03-25`, **quand** 1091 saisit `1997-03-25` le 30/11/2026 à 10 h 40, **alors** l'historique contient « Avertissement corrigé — 1077 — Date de naissance : valeur masquée → valeur masquée — par 1091 — 30/11/2026 10:40 » **sans** nom ni prénom.
+- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1091 (CDI) vaut `2030-12-31`, **quand** 1091 tente de corriger l'avertissement « Date de fin renseignée pour un CDI » de sa propre fiche, **alors** le bouton est absent **et** un appel direct est refusé avec « Tu ne peux pas corriger ta propre fiche… » ; **quand** 1093 le fait, **alors** la correction aboutit.
+- **Étant donné** que 1091 et 1093 ont ouvert la même correction, **quand** 1093 enregistre puis 1091 enregistre, **alors** 1091 reçoit « Cet avertissement a déjà été corrigé par … le … » **et** une seule ligne figure dans l'historique.
+**Simplification assumée** : aucune.
+
+### RG-GTA-92 — Devenir du rapport d'import
+**Statut** : Proposée
+**Source** : RG-GTA-03, 30, 33 ; D-026 ; D-027 (Q-UX-09) ; D-053 (a).
+**Règle** :
+1. Le **rapport d'un import est une photographie** : il n'est **jamais réécrit**. Ses compteurs d'origine (« 61 avertissements sur 48 lignes ») restent tels quels : c'est la trace de ce que le fichier a produit.
+2. Chaque avertissement corrigeable porte un **état** : « À corriger », « Corrigé le JJ/MM/AAAA par 10xx », ou « Information » (RG-GTA-88). Le rapport affiche en plus, **calculés à la consultation**, « dont N corrigés, M à corriger ». Le filtre « Niveau » reçoit un sous-filtre « État ».
+3. Les nouveaux avertissements issus d'une correction (RG-GTA-90, point 6) sont listés avec la mention « Issu d'une correction » et comptés dans « M à corriger ».
+4. Les valeurs fautives du rapport restent affichées **telles qu'elles étaient à l'import** (avec masquage du salaire et de la date de naissance dans l'historique, RG-GTA-03 point 6).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Tous les avertissements corrigeables sont corrigés → « 0 à corriger » ; la bannière d'alerte (Q-UX-06, liée aux rejets) n'est pas concernée.
+- Rapport d'un import ancien dont la fiche a été réimportée depuis → RG-GTA-88 point 4.
+**Critères d'acceptation** :
+- **Étant donné** la copie de 1077 importée le 30/11/2026 avec **62 avertissements** (61 du fichier conforme + celui de 1077), **quand** 1091 corrige 1077 (`1997-03-25`), **alors** le rapport affiche toujours « 62 avertissements », la ligne 78 affiche « Corrigé le 30/11/2026 par 1091 » **et** le résumé affiche « dont 1 corrigé » (le nombre « à corriger » baisse de 1).
+- **Étant donné** ce rapport, **quand** 1091 filtre sur Niveau « Avertissement » et État « Corrigé », **alors** il voit exactement 1 ligne (1077).
+**Simplification assumée** : le rapport garde l'état d'origine ; il n'existe pas de « rapport mis à jour » (S-RX-02).
+
+### RG-GTA-93 — Correction et réimport
+**Statut** : Proposée (question QRA-02)
+**Source** : D-015 ; D-027 (Q-UX-09) ; RG-GTA-28 points 1 et 6.
+**Règle** (recommandation « le fichier l'emporte ») :
+1. Au réimport, la fiche est mise à jour **à partir du fichier**, comme le prévoit RG-GTA-28 ; une correction manuelle dont la valeur diffère de celle du fichier est donc **remplacée**.
+2. Les avertissements sont **recalculés et répétés à l'identique** (D-027, Q-UX-09) : l'avertissement corrigé **réapparaît** « À corriger ».
+3. Le nouveau rapport signale chaque remplacement : « N correction(s) manuelle(s) remplacée(s) par le fichier : 1077 — Date de naissance » (valeurs masquées si sensibles), et l'historique garde la trace.
+4. Si la valeur du fichier est **identique** à la valeur corrigée, il n'y a **rien à signaler** : la fiche est « sans changement ».
+5. Les **soldes** ne sont jamais concernés (D-015) ; aucune correction de solde n'existe dans ce circuit.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Correction faite, puis réimport du fichier **corrigé à la source** → « sans changement », aucun message.
+- Correction d'`id_manager`, puis réimport de l'ancien fichier → le manager d'origine revient ; les demandes en attente changent de valideur (RG-GTA-81).
+**Critères d'acceptation** :
+- **Étant donné** 1077 corrigé le 30/11/2026 (naissance `1997-03-25`), **quand** 1091 réimporte la **même copie fautive** (`2005-03-25`), **alors** la fiche affiche de nouveau 25/03/2005, l'avertissement « Âge à l'embauche inférieur à 16 ans » est « À corriger » **et** le rapport contient « 1 correction manuelle remplacée par le fichier : 1077 — Date de naissance ».
+- **Étant donné** 1077 corrigé en `1997-03-25`, **quand** 1091 réimporte le **fichier conforme** (`1997-03-25`), **alors** 1077 est « sans changement » **et** aucune correction n'est signalée comme remplacée.
+**Simplification assumée** : une correction n'est pas conservée au réimport ; il faut aussi corriger le fichier source (à dire dans le README, S-RX-02).
+
+### RG-GTA-94 — Cohérence avec le traitement des rejets et des incohérences
+**Statut** : Proposée
+**Source** : D-016, D-025, D-036 ; RG-GTA-02, 03 point 9, 31 à 35.
+**Règle** : les trois circuits ne se mélangent pas.
+
+| Situation de la ligne | Ce que fait le RH_ADMIN | Règle |
+|---|---|---|
+| **Rejetée automatiquement** | Rien dans l'application : corriger le fichier et réimporter | RG-GTA-02, 33 |
+| **En incohérence** (pas encore importée) | Valider en corrigeant, ou rejeter | RG-GTA-31, 32 |
+| **Importée avec un avertissement corrigeable** | Corriger l'avertissement (cette partie) | RG-GTA-88 à 93 |
+| **Importée avec une information** | Rien à faire | RG-GTA-88 point 2 |
+
+1. Une ligne en incohérence **n'a pas de fiche** : ses avertissements sont affichés avec la ligne mais ne sont **corrigeables qu'après sa validation** (RG-GTA-03 point 9 : ils sont comptés à ce moment-là).
+2. Une correction **ne crée jamais** d'incohérence ni de rejet : elle est acceptée ou refusée (RG-GTA-90).
+3. La même règle de **séparation des tâches** s'applique (propre fiche : un autre RH_ADMIN, D-036 point 1 et RG-GTA-91).
+4. La trace d'une correction est dans la **même page à onglets** que les rejets et incohérences (D-052 point 4), avec un type distinct.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Subordonné dont le manager est en incohérence (RG-GTA-35) : son avertissement « Manager en attente de décision » est une **information**, il disparaît quand le manager est validé ou rejeté.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où 1077 a `date_naissance` `2005-03-25` **et** `taux_temps_travail` `80`, **quand** 1091 l'importe, **alors** 1077 est **en incohérence** (taux) **et** l'avertissement d'âge n'a **pas** d'action « Corriger » ; **quand** 1091 accepte la conversion 80 → 0,8, **alors** 1077 est créé **et** l'avertissement d'âge devient « À corriger » avec l'action « Corriger ».
+- **Étant donné** le fichier conforme importé, **quand** 1091 ouvre la ligne rejetée 39 (1038, e-mail en double), **alors** aucune action « Corriger » n'est proposée.
+**Simplification assumée** : aucune.
+
+---
+
+# PARTIE B — Vues multiples (RH, manager, collaborateur)
+
+> **Idée directrice** : le **rôle réel** d'une personne vient de la colonne `profil_acces` du CSV et ne change pas. Une **vue** est une façon de regarder l'application avec **l'une des casquettes** auxquelles la personne a droit. Tout le monde est aussi un collaborateur (il a sa fiche, ses congés, son entretien) : c'est la « vue collaborateur ».
+
+### RG-GTA-95 — Vues disponibles selon le profil
+**Statut** : Proposée (question QRV-02)
+**Source** : CDC §5.1 ; D-006 ; D-024 ; D-032 ; D-053 (b) ; RG-GTA-26.
+**Règle** :
+
+| Profil (`profil_acces`) | Vue RH | Vue manager | Vue collaborateur |
+|---|---|---|---|
+| COLLABORATEUR | non | non | **oui** (seule vue : pas de sélecteur) |
+| MANAGER | non | **oui, toujours** (même si l'équipe est vide) | oui |
+| RH_ADMIN | **oui** | **oui seulement s'il a au moins un subordonné actif** (direct ou indirect, D-006) | oui |
+
+1. La **vue manager d'un RH_ADMIN** n'existe que si sa ligne hiérarchique contient au moins une personne **active** ; elle se recalcule à chaque connexion et à chaque changement de vue.
+2. Une personne **inactive** n'a **aucune vue** : son compte est désactivé (RG-GTA-29, point 4).
+3. Un **MANAGER sans personne active dans sa ligne** garde sa vue manager, qui affiche « Aucun collaborateur dans ton équipe pour le moment. » ; il n'y a pas de vue « disparue » pour un MANAGER, car son profil ne change pas.
+4. Le **sélecteur de vue** n'apparaît que si la personne a **au moins 2 vues**.
+5. Les **comptes sont uniques** : on bascule sans nouvelle connexion ni nouveau mot de passe.
+**Rôles concernés** : tous.
+**Cas limites** :
+- 1015 (RH_ADMIN, **freelance**) : vue RH + vue collaborateur ; dans sa vue collaborateur, ses soldes affichent « Non applicable (freelance) » et elle ne peut poser que des absences « Autre » (D-008, D-019).
+- Personne sans manager et sans équipe (1091, 1093, 1095, 1014 dans le fichier remis) : deux vues seulement.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1004 (COLLABORATEUR) se connecte, **alors** il n'a **pas** de sélecteur de vue.
+- **Étant donné** le même import, **quand** 1002 (MANAGER) se connecte, **alors** le sélecteur propose « Vue manager » et « Vue collaborateur ».
+- **Étant donné** le même import (aucun collaborateur n'a 1091 pour manager), **quand** 1091 (RH_ADMIN) se connecte, **alors** le sélecteur propose « Vue RH » et « Vue collaborateur » **et pas** « Vue manager ».
+- **Étant donné** une copie du fichier conforme où l'`id_manager` de 1004 vaut `1091`, importée, **quand** 1091 se connecte, **alors** le sélecteur propose **3 vues** dont « Vue manager ».
+- **Étant donné** une copie du fichier conforme où la `date_fin_contrat` de 1099 (seul subordonné de 1096, MANAGER) vaut `2026-10-31`, importée le 30/11/2026, **quand** 1096 se connecte, **alors** sa « Vue manager » reste proposée **et** affiche « Aucun collaborateur dans ton équipe pour le moment. ».
+- **Étant donné** le même import, **quand** 1006 (inactif) tente de se connecter, **alors** la connexion est refusée (« Votre compte est inactif. Contactez le service RH. ») : aucune vue.
+**Simplification assumée** : pas de profil combiné « RH + manager » dans le CSV ; la vue manager d'un RH_ADMIN se déduit de la hiérarchie (S-RX-04).
+
+### RG-GTA-96 — Ce que montre chaque vue
+**Statut** : Proposée (question QRV-04)
+**Source** : CDC §5.1, §5.4 ; D-006, D-017, D-024, D-031, D-032 ; RG-GTA-72, 85, 86 ; D-053 (b).
+**Règle** :
+
+| | **Vue RH** | **Vue manager** | **Vue collaborateur** |
+|---|---|---|---|
+| **Personnes visibles** | **Toute l'entreprise** ; filtre « Statut » sur « Actifs » par défaut, les inactifs ne se voient qu'ici (D-024) | **Sa ligne hiérarchique** (directs et indirects, en traversant les managers inactifs, D-006 et D-032) + sa propre fiche ; **jamais d'inactif** | **Sa propre fiche uniquement** |
+| **Import, incohérences, historiques** | oui | non | non |
+| **Demandes d'absence à valider** | **toutes** celles dont la personne est valideur : au titre de RH désigné ou délégué (RG-GTA-73, 80) et au titre de manager direct (RG-GTA-72) | celles de **sa ligne dont elle est valideur** (RG-GTA-72, 86) | aucune |
+| **Absences** | consultation selon RG-GTA-84 et 85 | « Absent(e) » seulement, jamais le type (RG-GTA-85) | **ses** demandes, **ses** soldes (négatifs visibles, D-017), poser un congé |
+| **Indicateurs d'équipe** (absents de la semaine, jours d'absence du mois, solde moyen) | tableau de bord RH si l'équipe le retient (QTB-04) | oui (§5.4) | non |
+| **Entretiens, candidatures** | selon les modules | ceux de sa ligne, selon les modules | **son** entretien (compléter, signer) |
+| **Recherche depuis l'accueil, export Excel** | oui (RG-GTA-100, 104) | oui, dans sa ligne | **non** |
+
+1. En **vue collaborateur**, un MANAGER ou un RH_ADMIN voit **exactement ce que verrait un COLLABORATEUR** : mêmes écrans, mêmes données, mêmes messages. Ses propres demandes vont à **son** valideur (RG-GTA-72) ; il ne les traite jamais lui-même (D-031).
+2. Un RH_ADMIN qui a une vue manager y voit **uniquement sa ligne** ; la liste complète de ses demandes à valider (RH + manager) est dans la **vue RH** (recommandation QRV-04).
+**Rôles concernés** : tous.
+**Cas limites** :
+- 1094 : en vue manager, il voit les demandes de ses subordonnés directs et des 12 remontés (RG-GTA-86), pas celles de toute sa ligne.
+- RH_ADMIN désigné (1014 pour DIR) : les demandes de 1091, 1093, 1094, 1095 sont dans sa **vue RH**.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé et un CP « En attente » de 1004, **quand** 1002 ouvre sa « Vue manager », **alors** il voit la demande dans « Demandes à valider » ; **quand** il bascule en « Vue collaborateur », **alors** la liste « Demandes à valider » n'existe plus **et** il voit son propre solde (CP 8,4 j).
+- **Étant donné** le même import, **quand** 1094 envoie un CP, **alors** la demande apparaît dans la **vue RH** de 1014 (RG-GTA-73) **et** pas dans la vue manager de 1014.
+- **Étant donné** le même import, **quand** 1091 ouvre sa « Vue RH » le 15/12/2026, **alors** la liste propose le filtre « Statut » positionné sur « Actifs » (73 collaborateurs) **et**, en « Vue collaborateur », elle ne voit que sa propre fiche.
+**Simplification assumée** : aucune.
+
+### RG-GTA-97 — Vue par défaut et changement de vue
+**Statut** : Proposée (question QRV-03)
+**Source** : D-042 (QJ-09, QJ-10 : aucun état mémorisé par personne) ; D-053 (b).
+**Règle** :
+1. À la connexion, la vue ouverte est la **plus « haute »** : **RH** pour un RH_ADMIN, **manager** pour un MANAGER, **collaborateur** pour un COLLABORATEUR.
+2. Le changement de vue se fait **en un clic** depuis le sélecteur, **sans nouvelle connexion**, et ne modifie **aucune donnée**.
+3. **Rien n'est mémorisé** d'une session à l'autre (D-042, QJ-10) : à la connexion suivante, on repart de la vue par défaut. Pendant la session, la vue active **suit la page affichée** (un rechargement de page ne change pas de vue).
+4. Une adresse de page enregistrée par la personne qui appartient à une vue **à laquelle elle n'a pas droit** (ex. un MANAGER qui ouvre une adresse de la vue RH) est refusée : « Oups, cette page n'est pas pour toi. » (D-042, QJ-02).
+5. Au changement de vue, un **formulaire non enregistré** est signalé avant de quitter (point transmis à ux-ui) ; un **brouillon d'absence** enregistré est conservé (RG-GTA-65).
+**Rôles concernés** : MANAGER, RH_ADMIN.
+**Cas limites** :
+- La personne n'a qu'une vue → pas de sélecteur, vue unique.
+- Démonstration du 15/12/2026 : 1091 arrive en « Vue RH », 1002 en « Vue manager », 1004 en « Vue collaborateur ».
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1091 se connecte, **alors** elle arrive en « Vue RH » ; **quand** elle clique sur « Vue collaborateur » puis se déconnecte et se reconnecte, **alors** elle arrive de nouveau en « Vue RH ».
+- **Étant donné** 1002 connecté en « Vue manager », **quand** il ouvre directement l'adresse de la page d'import, **alors** il reçoit « Oups, cette page n'est pas pour toi. » et aucune donnée n'est affichée.
+**Simplification assumée** : aucune mémorisation de la dernière vue (choix D-042).
+
+### RG-GTA-98 — La vue active plafonne les droits (contrôle côté serveur)
+**Statut** : Proposée (question QRV-01)
+**Source** : CDC §5.1 (« droits contrôlés côté serveur ») ; D-006 ; D-031 ; D-049 ; D-053 (b) ; Q-16.
+**Règle** :
+1. Les droits réellement appliqués à chaque demande = **ce que permet le profil** (`profil_acces` lu en base) **et** **ce que permet la vue active**. La vue ne peut **jamais élargir** un droit ; elle ne fait que le **restreindre**.
+2. Le serveur **déduit la vue de chaque demande** et revérifie, à chaque fois, que la personne a droit à cette vue (RG-GTA-95). Une vue demandée mais non autorisée est refusée (« Oups, cette page n'est pas pour toi. »).
+3. En **vue collaborateur**, le serveur refuse tout accès à la fiche d'une autre personne, à l'import, aux listes, à la recherche, à l'export et aux validations, **même pour un RH_ADMIN**.
+4. En **vue manager** (RH_ADMIN compris), le périmètre est la **ligne hiérarchique** : un RH_ADMIN y voit sa ligne, pas toute l'entreprise.
+5. La **non-auto-validation** (D-031) s'applique dans toutes les vues.
+**Rôles concernés** : tous.
+**Cas limites** :
+- Une demande qui oublie de préciser la vue → traitée comme la vue **collaborateur** (la moins privilégiée), jamais comme la vue RH.
+- Un rechargement de page après un changement de profil : RG-GTA-99.
+**Critères d'acceptation** :
+- **Étant donné** 1091 en « Vue RH », **quand** elle ouvre la fiche de 1005, **alors** elle s'affiche ; **quand** elle bascule en « Vue collaborateur » et appelle directement la fiche de 1005, **alors** l'accès est refusé.
+- **Étant donné** 1002 en « Vue collaborateur » et un CP « En attente » de 1004, **quand** il appelle directement le service de validation, **alors** il est refusé **et** la demande reste « En attente » ; **quand** il passe en « Vue manager », **alors** il peut la valider.
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il appelle un service en demandant la « Vue RH », **alors** il est refusé (aucune donnée, aucune modification).
+- **Étant donné** la copie où l'`id_manager` de 1004 vaut `1091`, **quand** 1091 est en « Vue manager » et appelle la fiche de 1005 (hors de sa ligne), **alors** l'accès est refusé ; en « Vue RH », il est accepté.
+**Simplification assumée** : aucune.
+
+### RG-GTA-99 — Changement de situation pendant la session
+**Statut** : Proposée
+**Source** : D-014, D-024 ; RG-GTA-26, 29, 72, 81, 82 ; D-038 (déconnexion à 30 minutes).
+**Règle** : le serveur **revérifie** le statut et le profil de la personne à **chaque demande** (la base est la référence, pas la session) :
+1. Personne **devenue inactive** (recalcul quotidien du contrat échu) → la demande est refusée et la personne est déconnectée avec « Votre compte est inactif. Contactez le service RH. ».
+2. **Profil modifié** (réimport) : si la vue active n'est plus autorisée, la personne est redirigée vers la **vue la plus haute qui lui reste**, avec « Tes droits ont changé. Tu es passé(e) en vue … ». Les demandes d'absence en attente de ses anciens subordonnés changent de valideur (RG-GTA-72 et 81).
+3. **Vue manager d'un RH_ADMIN** : si sa ligne n'a plus aucune personne active, la vue disparaît au prochain affichage.
+**Rôles concernés** : MANAGER, RH_ADMIN.
+**Cas limites** :
+- Personne qui a une page ouverte et clique après le changement → même refus que point 1 ou 2, sans erreur technique.
+**Critères d'acceptation** :
+- **Étant donné** 1002 en « Vue manager », **quand** un RH_ADMIN réimporte une copie où le `profil_acces` de 1002 vaut `COLLABORATEUR`, **alors** au prochain clic 1002 arrive en « Vue collaborateur » avec « Tes droits ont changé… » **et** la demande « En attente » de 1004 apparaît chez 1094 (RG-GTA-72, QA-16).
+- **Étant donné** une copie où la `date_fin_contrat` de 1054 vaut `2026-12-31` et 1054 connecté le 31/12/2026, **quand** il clique le lundi 04/01/2027, **alors** il est déconnecté avec « Votre compte est inactif. Contactez le service RH. ».
+**Simplification assumée** : revérification à chaque demande (pas de session « figée »).
+
+---
+
+# PARTIE C — Recherche d'un collaborateur depuis l'accueil
+
+> **Idée directrice** : la recherche de l'accueil est **le même moteur** que le filtre des listes (D-052 point 1), avec un **périmètre** qui dépend du rôle et de la vue. Elle ne donne **jamais plus** que ce que la liste donnerait.
+
+### RG-GTA-100 — Périmètre de la recherche
+**Statut** : Proposée (question QRS-01)
+**Source** : CDC §5.1 ; D-006 ; D-024 ; D-032 ; D-052 point 1 ; D-053 (c) ; RG-GTA-31, 95, 98.
+**Règle** :
+1. **RH_ADMIN en vue RH** : toute l'entreprise, **actifs** par défaut ; une case « Inclure les inactifs » permet de trouver aussi les contrats échus (comme le filtre « Statut » de RG-GTA-26).
+2. **MANAGER en vue manager** (et RH_ADMIN en vue manager) : **sa ligne hiérarchique complète**, directs et indirects (D-006), **plus sa propre fiche**. Le calcul **traverse** les managers inactifs (1094 trouve 1001 à travers 1006, D-032). Les **inactifs ne sont jamais trouvés** (D-032).
+3. **Vue collaborateur** : **pas de recherche** (CDC : un COLLABORATEUR ne voit que sa fiche).
+4. Le périmètre est calculé **par le serveur** à chaque recherche. Le navigateur ne reçoit **jamais** la liste complète pour filtrer lui-même.
+5. Les lignes **rejetées** ou **en attente d'incohérence** n'existent pas en base : elles ne sont **jamais trouvées**.
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Un manager qui cherche l'identifiant exact d'une personne **hors de sa ligne** (1002 cherche « 1005 ») → aucun résultat ; le message ne confirme pas que la personne existe.
+- Un RH_ADMIN en vue manager cherche un collaborateur hors de sa ligne → aucun résultat (RG-GTA-98).
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1094 cherche « meyer », **alors** il trouve 1001 (Sophie MEYER, via 1006 inactif) **et ne trouve pas** 1006 (inactif).
+- **Étant donné** le même import, **quand** 1002 cherche « meyer », **alors** il obtient « Aucun collaborateur ne correspond à « meyer » dans ton périmètre. » (1001 est hors de sa ligne).
+- **Étant donné** le même import, **quand** 1091 (vue RH) cherche « durand », **alors** elle trouve au moins 1093 (Sebastien DURAND) et 1077 (Camille DURAND) **et** 1012 (Maxime DURAND, inactif) **seulement** si elle a coché « Inclure les inactifs ».
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il appelle directement le service de recherche, **alors** l'accès est refusé.
+**Simplification assumée** : la recherche ne couvre que les collaborateurs (pas les offres ni les candidats, qui relèveront du module B).
+
+### RG-GTA-101 — Champs recherchés et mode de correspondance
+**Statut** : Proposée
+**Source** : D-052 point 1 ; D-034 (intitulés corrigés) ; D-026 (QR-05) ; RG-GTA-13, 16, 41 ; D-053 (c).
+**Règle** :
+1. **Champs recherchés** : nom, prénom, **poste** (intitulé tel qu'enregistré **après** correction de RG-GTA-41), **e-mail** (la partie **avant le @** seulement : le domaine, identique pour tous, n'est pas cherché) et **identifiant**.
+2. **Mode « début de mot »** : le texte saisi est découpé en termes (séparés par des espaces) ; **chaque terme** doit être le **début d'un mot** d'au moins un des champs ; **tous les termes** doivent être satisfaits (« et »). Sont des séparateurs de mots : espace, tiret, point, apostrophe, `@`, `|`.
+3. **Ni les majuscules ni les accents ne comptent** : « helene » trouve « Helene » ; « valérie » trouve « Valerie ».
+4. **Identifiant** : « 1 » trouve tous les identifiants commençant par 1, « 1004 » trouve 1004 (D-052).
+5. **Aucun minimum de caractères** ; une saisie **vide** n'affiche **aucun** résultat. Longueur maximale **255 caractères** (cohérent avec RG-GTA-37).
+6. **Jamais cherchés** : salaire, date de naissance, taux, soldes, niveau de formation, compétences, code service, type de contrat, et **toute donnée d'absence** (type, motif, commentaire). Taper « maladie » ou « 5850 » (salaire de 1091) ne renvoie **rien** de plus.
+7. Tous les caractères saisis sont des **caractères ordinaires** (`%`, `_`, guillemets, `=`, `<`…) : ils ne sont jamais interprétés comme une commande ni une formule.
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- « sophie mey » trouve 1001 (prénom + nom).
+- « entreprise » ne trouve personne (domaine non cherché).
+- L'ancien intitulé fautif « Directeurtrice » ne trouve rien (corrigé à l'import) ; « directrice » trouve 1094 (« Directeur ou directrice général(e) »).
+- Prénom commun : « maxime » trouve **au moins** 1014 (VINCENT) et 1096 (MATHIEU), et 1012 (DURAND, inactif) si les inactifs sont inclus.
+**Critères d'acceptation** :
+- **Étant donné** 1091 en vue RH, **quand** elle saisit « fon », **alors** 1004 (Christophe FONTAINE) est trouvé ; **quand** elle saisit « chr », **alors** 1004 est trouvé (prénom) ; **quand** elle saisit « 1004 », **alors** 1004 est trouvé ; **quand** elle saisit « chargé recru », **alors** 1004 est trouvé (poste « Chargé de recrutement »).
+- **Étant donné** la même personne, **quand** elle saisit « s.mey », **alors** 1001 (s.meyer@entreprise.fr) est trouvé **et** **quand** elle saisit « entreprise », **alors** aucun résultat.
+- **Étant donné** la même personne, **quand** elle saisit « maladie » ou « 5850 », **alors** aucun résultat.
+- **Étant donné** 1091, **quand** elle saisit « 1 », **alors** les résultats sont les identifiants commençant par 1 (suggestions limitées, RG-GTA-102).
+**Simplification assumée** : correspondance par **début de mot** seulement (pas « contient »), sans tolérance aux fautes de frappe, sans recherche par service ni par date (S-RX-05).
+
+### RG-GTA-102 — Résultats affichés
+**Statut** : Proposée (question QRS-03)
+**Source** : D-006, D-017, D-032, D-042 ; D-053 (c) ; RG-GTA-85 ; minimisation (RGPD art. 5 §1 c).
+**Règle** :
+1. Chaque résultat affiche **uniquement** : **nom en majuscules et prénom**, **poste**, **service**, **identifiant** ; pour le RH_ADMIN avec les inactifs inclus, un badge « Inactif » neutre. **Rien d'autre** : ni salaire, ni date de naissance, ni solde, ni absence, ni e-mail.
+2. **8 suggestions** au plus s'affichent sous la zone de saisie, avec le lien « Voir tous les résultats (N) » qui ouvre la **liste** déjà filtrée (même périmètre, même moteur). Ordre : identifiant exact en premier, puis nom, puis prénom.
+3. Les **homonymes** sont distingués par le poste et l'identifiant.
+4. Aucun résultat : « Aucun collaborateur ne correspond à « … » dans ton périmètre. » (même message quelle que soit la cause : absent, hors périmètre, inactif).
+5. Le texte saisi **n'est jamais conservé** ni journalisé (il peut être un nom de personne).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Plus de 8 correspondances → 8 suggestions + « Voir tous les résultats (N) ».
+- Un manager sans équipe active : sa propre fiche reste trouvable.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1002 saisit « 1 », **alors** les suggestions contiennent 1002, 1004, 1009 et 1010 **et pas** 1008 ni 1011 (inactifs) **et** aucune ligne ne montre un salaire, un solde ou une absence.
+- **Étant donné** 1091 en vue RH qui saisit « 10 », **quand** il y a plus de 8 correspondances, **alors** 8 suggestions s'affichent **et** « Voir tous les résultats (N) » ouvre la liste filtrée avec les N lignes.
+**Simplification assumée** : aucune.
+
+### RG-GTA-103 — Ouverture : profil, dossier, poste
+**Statut** : Proposée (question QRS-02)
+**Source** : D-053 (c) ; RG-GTA-84, 85, 98 ; D-006 ; D-031 ; D-032.
+**Règle** (définition proposée des trois destinations, à confirmer par l'équipe : QRS-02) :
+1. **Profil** : un clic sur un résultat ouvre la **fiche** de la personne (la fiche de la liste et fiche collaborateur, déjà prévue ; données selon les droits de la vue).
+2. **Dossier** : depuis la fiche, les **rubriques accessibles selon les droits** : absences (historique de 12 mois, RG-GTA-84 ; un manager n'y voit que « Absent(e) », RG-GTA-85), puis entretiens et autres rubriques quand les modules seront spécifiés. La recherche **n'ajoute aucun droit** : une rubrique interdite l'est aussi par cette porte d'entrée.
+3. **Poste** : un clic sur l'intitulé du poste ouvre la **liste des personnes qui ont le même poste, dans le périmètre de la personne connectée** (jamais plus).
+4. Toute ouverture est **contrôlée par le serveur** : une adresse de fiche hors périmètre est refusée (« Oups, cette page n'est pas pour toi. »), que l'on vienne de la recherche ou d'une adresse tapée à la main.
+5. La fiche d'une personne **inactive** n'est ouverte que par un RH_ADMIN (D-024) ; un manager ne la voit jamais, et voit seulement le **nom** d'un manager inactif, sans lien (D-032).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Poste ouvert depuis la fiche d'un homonyme : la liste filtre sur l'intitulé corrigé (« Directeur ou directrice général(e) »).
+- Le poste « Responsable sourcing » est porté par 1096 et 1099 : un manager qui n'a ni l'un ni l'autre dans sa ligne ne les voit pas.
+**Critères d'acceptation** :
+- **Étant donné** 1091 en vue RH, **quand** elle cherche « fontaine » puis clique sur le résultat, **alors** la fiche de 1004 s'ouvre.
+- **Étant donné** 1002 qui ouvre la fiche de 1004 et clique sur « Chargé de recrutement », **quand** la liste s'affiche, **alors** elle ne contient **aucune** personne hors de la ligne de 1002.
+- **Étant donné** 1002, **quand** il ouvre directement l'adresse de la fiche de 1001 (hors de sa ligne), **alors** il reçoit « Oups, cette page n'est pas pour toi. ».
+- **Étant donné** 1002 qui ouvre la fiche de 1004, **quand** une Maladie de 1004 est « prise en compte », **alors** la rubrique absences n'affiche que « Absent(e) », jamais « Maladie ».
+**Simplification assumée** : « dossier » = rubriques de la fiche, pas de dossier RH distinct (module D hors périmètre).
+
+---
+
+# PARTIE D — Export Excel des tableaux
+
+> **Idée directrice** : un export sort les données **de l'application** : elles ne sont plus protégées par les droits. Il faut donc exporter **le strict nécessaire**, uniquement ce que la personne a déjà le droit de voir, et laisser une **trace**.
+
+### RG-GTA-104 — Tableaux exportables et qui peut exporter
+**Statut** : Proposée (questions QRE-02, QRE-04)
+**Source** : CDC §5.4, §11 ; D-017 ; D-024 ; D-026 ; D-027 (Q-UX-04) ; D-052 point 8 ; D-053 (d) ; RG-GTA-33, 85, 98.
+**Règle** :
+1. Le bouton « Exporter en Excel » (fichier `.xlsx`) existe **sur les tableaux suivants seulement** :
+
+| Tableau | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Liste des collaborateurs | oui | oui (sa ligne, actifs, + sa fiche) | **non** |
+| « Qui est absent cette semaine ? » | oui | oui | **non** |
+| Jours d'absence par collaborateur sur le mois | oui | oui | **non** |
+| Avertissements du rapport d'import | oui (QRE-02) | non | non |
+| Historique des rejets, incohérences et corrections | oui (QRE-02) | non | non |
+| Historique des imports | oui (QRE-02) | non | non |
+
+2. **Aucun autre tableau** n'est exportable pour l'instant : en particulier les **demandes d'absence**, le **journal** des absences, les **candidats** (module B, délai de conservation CNIL) et les **entretiens et évaluations** (module C). Ils pourront l'être plus tard, par une règle propre à chaque module.
+3. L'export suit la **vue active** (RG-GTA-98) : un RH_ADMIN en vue manager n'exporte que sa ligne ; en vue collaborateur, il n'a pas de bouton d'export.
+4. Le **serveur recalcule** les données au moment de l'export, avec les droits de la personne ; il ne reprend jamais un contenu envoyé par le navigateur.
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Tableau **vide** (aucune ligne après filtre) → bouton inactif, et le serveur refuse « Aucune ligne à exporter ».
+- Un COLLABORATEUR qui appelle directement le service d'export → refus.
+**Critères d'acceptation** :
+- **Étant donné** 1004 (COLLABORATEUR), **quand** il ouvre l'adresse de l'export, **alors** il reçoit « Oups, cette page n'est pas pour toi. » **et** aucun fichier n'est fourni.
+- **Étant donné** 1002 en vue manager, **quand** il appelle directement l'export de l'« Historique des imports », **alors** l'accès est refusé.
+- **Étant donné** 1091 en « Vue collaborateur », **quand** elle cherche le bouton « Exporter en Excel » sur sa fiche, **alors** il n'existe pas **et** un appel direct à l'export de la liste des collaborateurs est refusé.
+**Simplification assumée** : 6 tableaux seulement ; pas d'export PDF ni CSV via ce bouton (S-RX-06).
+
+### RG-GTA-105 — Contenu de l'export : filtres, colonnes, lignes
+**Statut** : Proposée (question QRE-03)
+**Source** : D-052 points 1 et 8 ; D-006 ; D-024 ; D-026 (QR-12) ; D-053 (d).
+**Règle** :
+1. L'export reprend **les filtres, la recherche et le tri affichés** à l'écran, sur **toutes les pages** (et non les 25 lignes de la page courante).
+2. Les **colonnes** sont celles **affichées à l'écran** (choix des colonnes de D-052 point 8), **parmi les colonnes autorisées** au profil (RG-GTA-106). Une colonne masquée à l'écran n'est pas exportée.
+3. La **première ligne** contient les en-têtes, avec les **libellés RH** de l'écran ; pour les tableaux d'import, **libellé et nom technique** (« Adresse e-mail (email) », D-027 Q-UX-03).
+4. **Limite** : **5 000 lignes** par export (comme l'import, D-026). Au-delà : « Trop de lignes : affine ta recherche ou tes filtres. » Rien n'est exporté.
+5. Une **feuille « Informations »** accompagne le tableau : titre du tableau, date et heure (heure de Paris), vue (RH ou manager), nombre de lignes, et la mention « Document confidentiel — données personnelles. Ne pas diffuser. » **Ni le texte de recherche, ni le nom de l'auteur** n'y figurent.
+6. **Liste des collaborateurs** : le filtre « Statut » est respecté (RH : « Actifs » par défaut). Les inactifs ne sortent que si le RH_ADMIN les a affichés (D-024).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Soldes d'un **freelance** : la cellule contient le texte « Non applicable (freelance) », comme à l'écran (RG-GTA-27).
+- **Solde négatif** : exporté tel quel (D-017), nombre négatif.
+- Texte de recherche contenant un nom : il filtre le contenu mais n'apparaît pas dans le fichier.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1091 exporte la liste des collaborateurs le 15/12/2026 avec le filtre « Statut : Actifs », **alors** le fichier contient **1 ligne d'en-têtes + 73 lignes** **et** la ligne de 1004 indique un solde CP de 13,4 **et** celle de 1062 (freelance) « Non applicable (freelance) ».
+- **Étant donné** la même liste affichée avec la recherche « fon » (une seule page), **quand** 1091 exporte, **alors** le fichier contient exactement les lignes affichées par le filtre, toutes pages comprises, **et** « fon » n'apparaît nulle part dans le fichier.
+- **Étant donné** que 1091 a masqué la colonne « E-mail » à l'écran, **quand** elle exporte, **alors** le fichier ne contient pas cette colonne (QRE-03 option A).
+- **Étant donné** un tableau de 5 001 lignes (jeu de test technique), **quand** le RH_ADMIN exporte, **alors** « Trop de lignes… » s'affiche **et** aucun fichier n'est créé.
+**Simplification assumée** : pas de mise en forme avancée, pas de formules, pas de graphiques (S-RX-06).
+
+### RG-GTA-106 — Colonnes et données exclues
+**Statut** : Proposée (question QRE-01)
+**Source** : D-017 ; D-026 (QR-02) ; D-038 point 12 ; D-051 (QR-18 à QR-26) ; RG-GTA-85 ; RGPD art. 5 §1 c ; D-053 (d).
+**Règle** :
+1. **Colonnes autorisées au maximum** (aucune autre ne peut être exportée) :
+
+| Tableau | RH_ADMIN | MANAGER |
+|---|---|---|
+| Liste des collaborateurs | Identifiant, nom, prénom, e-mail, poste, service, type de contrat, catégorie, taux de temps de travail, statut (et motif), date d'embauche, date de fin de contrat, manager, solde CP, solde RTT, niveau de formation, compétences clés | Identifiant, nom, prénom, e-mail, poste, service, type de contrat, date d'embauche, manager, solde CP, solde RTT |
+| Qui est absent cette semaine ? | Nom, prénom, **« Absent(e) »**, date de début, date de fin, matin / après-midi | idem |
+| Jours d'absence du mois | Nom, prénom, nombre de jours (tous types additionnés) | idem |
+| Avertissements du rapport | Ligne, identifiant, colonne (libellé + nom technique), valeur en cause (masquée si salaire ou date de naissance), raison, niveau, état | — |
+| Rejets, incohérences, corrections | Mêmes colonnes que l'historique (RG-GTA-33 et 91), **sans nom ni prénom** | — |
+| Historique des imports | Date, auteur, nom du fichier, compteurs | — |
+
+2. **Toujours exclus, pour tous les rôles, y compris le RH_ADMIN** : **salaire brut**, **date de naissance** (et tout âge qui en découle), données de connexion (identifiant de compte, mot de passe, empreintes), **type, motif et commentaire d'une absence** (jamais « Maladie », donnée de santé), motifs de refus, notes ou évaluations d'entretien, données de candidats.
+3. Les valeurs de `salaire_brut_mensuel` et de `date_naissance` éventuellement présentes dans les tableaux d'import sont **« valeur masquée »** dans le fichier, comme dans l'historique (D-026, QR-02).
+4. Le manager n'exporte **jamais** d'inactif (D-024, D-032).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- 1002 exporte « Qui est absent cette semaine ? » alors que 1004 a une Maladie validée : une seule colonne « Absent(e) », pas de type.
+- Un RH_ADMIN réclame le salaire « pour une analyse » : hors de l'export (option B de QRE-01 écartée par la recommandation).
+**Critères d'acceptation** :
+- **Étant donné** la liste des collaborateurs exportée par 1091, **quand** on ouvre le fichier, **alors** aucune colonne « salaire », « date de naissance » ou « âge » n'existe, **et** aucune cellule ne contient 5850,40 (salaire de 1091) ni 24/11/1981 (naissance de 1001).
+- **Étant donné** une Maladie de 1004 prise en compte du lundi 14/12/2026 au mardi 15/12/2026, **quand** 1002 exporte « Qui est absent cette semaine ? » le 14/12/2026, **alors** la ligne « FONTAINE Christophe — Absent(e) — 14/12/2026 — 15/12/2026 » existe **et** le mot « Maladie » n'apparaît dans **aucune** cellule ni dans la feuille « Informations ».
+- **Étant donné** la liste exportée par 1002, **quand** on l'ouvre, **alors** elle ne contient ni 1008 ni 1011 (inactifs) **et** aucune colonne « catégorie », « taux », « niveau de formation », « compétences clés » (réservées au RH_ADMIN).
+- **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `abc` (ligne rejetée), **quand** 1091 exporte l'historique des rejets, **alors** la valeur en cause est « valeur masquée » (QRE-02 option A).
+**Simplification assumée** : aucune.
+
+### RG-GTA-107 — Sécurité du contenu et formats
+**Statut** : Proposée
+**Source** : D-026 (QR-05) ; D-037 point 9 ; D-017 ; RG-GTA-36 ; RGPD art. 32 ; D-053 (d).
+**Règle** :
+1. **Neutralisation des formules** (D-026, QR-05) : toute cellule de **texte** qui commence par `=`, `+`, `-` ou `@` est enregistrée comme **texte**, jamais comme formule, de façon à ne pas s'exécuter dans Excel. Le texte reste lisible tel qu'il est.
+2. Les **nombres** (soldes, jours, taux) restent des **nombres** : un solde négatif `-2,0` n'est pas touché (D-037 point 9, D-017).
+3. **Formats** : dates en JJ/MM/AAAA, de vraies dates Excel ; soldes avec **une décimale** ; identifiants sous forme de nombres ; textes en UTF-8 avec accents ; aucune formule dans le fichier.
+4. Le fichier n'est **pas conservé** sur le serveur : il est fabriqué à la demande et envoyé à la personne (comme le fichier d'import, D-026 QR-10).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Intitulé ou nom qui ressemble à une formule : peu probable (l'import les rejette, RG-GTA-36), mais les valeurs du **rapport** (valeur en cause d'une ligne rejetée) peuvent en contenir.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où le `nom` de 1004 vaut `=1+1` (ligne 5 rejetée, RG-GTA-36), **quand** 1091 exporte les avertissements/rejets du rapport (QRE-02 option A), **alors** la cellule « Valeur en cause » contient le **texte** `=1+1` **et** Excel ne la calcule pas.
+- **Étant donné** une copie du fichier conforme où le `solde_cp` de 1004 vaut `-2.0`, **quand** 1091 exporte la liste des collaborateurs, **alors** la cellule de 1004 contient le **nombre** −2,0 (et non un texte).
+- **Étant donné** la liste exportée, **quand** on regarde la colonne « Date d'embauche » de 1001, **alors** elle contient une vraie date au format 01/02/2022.
+**Simplification assumée** : neutralisation par passage en texte (pas d'analyse du contenu).
+
+### RG-GTA-108 — Nom du fichier
+**Statut** : Proposée
+**Source** : D-053 (d) ; minimisation.
+**Règle** : le nom du fichier est `sirh_<tableau>_<AAAA-MM-JJ>_<HH>h<MM>.xlsx`, en minuscules, **sans accent ni espace**, avec la date et l'heure de Paris. Valeurs de `<tableau>` :
+
+| Tableau | `<tableau>` |
+|---|---|
+| Liste des collaborateurs | `collaborateurs` |
+| Qui est absent cette semaine ? | `absents-semaine` |
+| Jours d'absence du mois | `jours-absence-mois` |
+| Avertissements du rapport | `import-avertissements` |
+| Rejets, incohérences, corrections | `import-historique-rejets` |
+| Historique des imports | `import-historique` |
+
+Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de recherche ni un filtre (le fichier peut être déposé n'importe où).
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Deux exports dans la même minute → même nom ; le navigateur ajoute son propre suffixe, ce n'est pas un doublon applicatif.
+**Critères d'acceptation** :
+- **Étant donné** 1091 qui exporte la liste des collaborateurs le mardi 15/12/2026 à 14 h 30, **quand** le fichier est téléchargé, **alors** il s'appelle `sirh_collaborateurs_2026-12-15_14h30.xlsx`.
+- **Étant donné** 1002 qui exporte « Qui est absent cette semaine ? » le lundi 14/12/2026 à 09 h 05 après avoir cherché « fontaine », **alors** le fichier s'appelle `sirh_absents-semaine_2026-12-14_09h05.xlsx` (sans « fontaine »).
+**Simplification assumée** : aucune.
+
+### RG-GTA-109 — Traçabilité de l'export
+**Statut** : Proposée
+**Source** : CDC §11 (journalisation) ; D-033 ; D-051 (QR-22, journal des absences) ; RGPD art. 5 §2 et 32 ; D-053 (d).
+**Règle** : chaque export réussi est enregistré, **non modifiable** : date et heure, **identifiant de l'auteur**, vue active, tableau, **nombre de lignes**, **liste des colonnes** exportées, filtres de statut et de service (sans texte de recherche). Le **contenu exporté n'est jamais** copié dans le journal. Un export **refusé** (droits, vide, trop de lignes) est aussi enregistré avec son motif. Le journal est lisible par les RH_ADMIN. **Conservation** : alignée sur le journal des absences (aucune purge pendant le projet ; en production à fixer par rgpd-securite).
+**Rôles concernés** : RH_ADMIN (lecture) ; système.
+**Cas limites** :
+- Export de 0 ligne → refusé, enregistré avec « Aucune ligne à exporter ».
+**Critères d'acceptation** :
+- **Étant donné** que 1091 exporte la liste des collaborateurs le 15/12/2026 à 14 h 30 (73 lignes), **quand** un RH_ADMIN ouvre le journal, **alors** il lit « 15/12/2026 14:30 — 1091 — Vue RH — Liste des collaborateurs — 73 lignes — colonnes : … » **et** aucun nom, solde ni e-mail de collaborateur n'y figure.
+- **Étant donné** que 1004 appelle directement l'export, **quand** un RH_ADMIN ouvre le journal, **alors** il y voit « Export refusé — 1004 — droits insuffisants ».
+**Simplification assumée** : aucune.
+
+---
+
+## Simplifications assumées de ce lot (à reprendre dans `docs/regles/simplifications.md`, le README et le rapport)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-RX-01 | Seuls 5 avertissements sont corrigeables, un par un, sans correction « en lot ». | Éviter qu'une retouche de masse contourne le fichier source. |
+| S-RX-02 | Une correction manuelle **n'est pas conservée au réimport** (le fichier l'emporte, D-015, D-027). Le rapport d'import n'est jamais réécrit. Il faut aussi corriger le **fichier source**. | Cohérence avec D-027 (avertissements répétés à l'identique). |
+| S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
+| S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
+| S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date. | Prévisible et testable. |
+| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
+
+## Questions à trancher par l'équipe
+
+**(a) Corriger les avertissements**
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QRA-01** | Quels avertissements sont corrigeables ? | **A.** Les 5 avertissements de donnée (âge, CDD/Stage sans fin, CDI avec fin, manager soi-même, boucle). **B.** A + le **solde négatif**. **C.** Tous. | **A** : le solde négatif est voulu **visible et transparent** (D-017) et les soldes sont protégés (D-015) ; permettre de le retoucher ouvrirait une correction de solde hors du circuit des absences. Les autres avertissements sont normaux ou relèvent d'une autre personne. |
+| **QRA-02** | Au réimport, que devient une correction manuelle ? | **A.** Le **fichier l'emporte** : la correction est remplacée et signalée dans le rapport. **B.** La correction est **protégée** tant que la valeur du fichier n'a pas changé. **C.** Le réimport est bloqué tant qu'une correction existe. | **A** : respecte D-015 (mise à jour par le fichier) et D-027 Q-UX-09 (avertissements répétés à l'identique). B demande de mémoriser « valeur du fichier d'origine » (donnée de plus à protéger). À documenter dans le README : « corriger aussi le fichier source ». |
+| **QRA-03** | Faut-il un bouton **« Confirmer sans modifier »** (valeur vérifiée, ex. un apprenti de 15 ans, RG-GTA-20) ? | **A.** Oui : l'avertissement passe « Vérifié par 10xx le … », tracé, remis « À corriger » au réimport. **B.** Non : on ne peut que corriger ou laisser. | **A** : évite de modifier une donnée juste pour faire disparaître un avertissement (c'est le piège le plus probable). Non traité dans les règles ci-dessus tant que l'équipe n'a pas répondu. |
+
+**(b) Vues multiples**
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QRV-01** | La vue active **restreint-elle les droits réels** ou est-elle un simple affichage ? | **A.** Affichage seulement : les droits suivent toujours le profil. **B.** La vue **plafonne** les droits (RG-GTA-98). | **B** : moindre privilège, évite une action RH faite par erreur en vue collaborateur, et permet de montrer au jury ce que voit un collaborateur. |
+| **QRV-02** | Un **RH_ADMIN qui a une équipe** a-t-il une vue manager ? | **A.** Oui, **seulement s'il a au moins un subordonné actif**. **B.** Jamais (il utilise la vue RH et un filtre). **C.** Toujours. | **A** : cohérent avec D-006 et le valideur (RG-GTA-72), sans écran vide pour 1091, 1093, 1095, 1014 (personne ne dépend d'eux dans le fichier remis). |
+| **QRV-03** | Quelle **vue à la connexion** ? | **A.** La plus haute (RH > manager > collaborateur). **B.** Toujours la vue collaborateur. **C.** La dernière utilisée. | **A** : cohérent avec la démonstration (1091 arrive en vue RH) et avec D-042 (**rien n'est mémorisé** par personne, ce qui écarte C). |
+| **QRV-04** | Où apparaissent les **demandes à valider** d'un RH_ADMIN qui est valideur à la fois comme RH désigné et comme manager direct ? | **A.** Réparties : celles de son équipe en vue manager, celles de sa désignation en vue RH. **B.** **Toutes** en vue RH ; la vue manager ne montre que sa ligne. | **B** : une seule liste complète, aucune demande oubliée entre deux vues. |
+
+**(c) Recherche depuis l'accueil**
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QRS-01** | Les **inactifs** dans la recherche du RH_ADMIN ? | **A.** Exclus par défaut, case « Inclure les inactifs ». **B.** Toujours inclus avec un badge. **C.** Jamais trouvés (filtre de la liste seulement). | **A** : cohérent avec le filtre « Statut : Actifs » de RG-GTA-26 et D-024. |
+| **QRS-02** | Que veulent dire **« profil, dossier, poste »** ? | **A.** Profil = fiche ; dossier = rubriques de la fiche selon les droits ; poste = liste des personnes de même poste **dans mon périmètre**. **B.** Idem, mais « poste » ouvre l'**offre d'emploi** liée (module B). **C.** Autre sens (à préciser par l'équipe). | **A** : faisable avec la liste et la fiche prévues, sans dépendre du module B. L'équipe doit **confirmer le sens** voulu avant toute maquette. |
+| **QRS-03** | Nombre de **suggestions** ? | **A.** 8 + « Voir tous les résultats ». **B.** 5. **C.** Tous, sans limite. | **A** : lisible sur téléphone (D-035) et complet grâce au lien. |
+
+**(d) Export Excel**
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QRE-01** | **Salaire et date de naissance** dans l'export du RH_ADMIN ? | **A.** Toujours exclus, pour tous. **B.** Le RH_ADMIN peut les ajouter, avec journal. | **A** : minimisation (RGPD art. 5 §1 c) ; ces valeurs sont déjà masquées par défaut dans l'application (D-038) ; un export circule librement hors de l'application. |
+| **QRE-02** | Les **tableaux d'import** (avertissements, rejets, historique) sont-ils exportables ? Cela **lève** la décision D-027 Q-UX-04 (« pas de téléchargement du rapport en S3 »). | **A.** Oui, RH_ADMIN seulement, valeurs sensibles masquées (D-026 QR-02). **B.** Non, on garde D-027 jusqu'à plus tard. | **A** : demande de l'équipe (« tableaux »), masquage déjà prévu, utile pour travailler les corrections hors écran. |
+| **QRE-03** | Les **colonnes exportées** ? | **A.** Celles **affichées** à l'écran (parmi les autorisées). **B.** Toutes les colonnes autorisées, quel que soit l'écran. | **A** : « ce que je vois est ce que j'exporte », moins de données sortant sans nécessité. |
+| **QRE-04** | Un **COLLABORATEUR** peut-il exporter ses propres données (historique d'absences, soldes) ? | **A.** Non. **B.** Oui, ses propres absences et soldes. | **A** : le CDC ne le demande pas, risque minimal, et les données propres restent consultables à l'écran. |
+
+## Points à transmettre aux autres agents
+
+**À rgpd-securite** :
+- Matrice des droits : lignes « correction d'avertissement » (RH_ADMIN seul, pas sa propre fiche), « vue active » (plafond de droits côté serveur, vue non autorisée refusée, vue absente = vue collaborateur), « recherche » (périmètre calculé côté serveur), « export Excel » (6 tableaux, 3 profils).
+- Valider les **colonnes exclues** (RG-GTA-106), la **neutralisation des formules** (RG-GTA-107), et le **journal des exports** (contenu, durée de conservation, lecture par RH_ADMIN).
+- Confirmer que le **texte de recherche n'est ni conservé ni journalisé** (RG-GTA-102).
+- Revérification du statut à **chaque demande** et déconnexion d'un compte devenu inactif en cours de session (RG-GTA-99, y compris la cohabitation avec la déconnexion à 30 minutes de D-038).
+- **Risque de la clé `service_role` (D-049)** : les services de correction, de recherche et d'export recalculent leurs données côté serveur ; un contrôle « actif + rôle + vue » doit précéder tout usage de cette clé.
+- Impact RGPD de lever D-027 Q-UX-04 si QRE-02 option A est retenue.
+
+**À ux-ui** :
+- Libellés (tutoiement, D-042) : « Corriger », « Corrigé le … par … », « Information », « À corriger », « Issu d'une correction » ; messages des refus de RG-GTA-90 et 91 ; fenêtre de confirmation quand la correction change le statut actif/inactif ; sélecteur de vue (noms « Vue RH », « Vue manager », « Vue collaborateur » à valider), message « Tes droits ont changé… », « Aucun collaborateur dans ton équipe pour le moment. » ; zone de recherche (8 suggestions, « Voir tous les résultats (N) », message sans résultat, badge « Inactif » neutre) ; bouton « Exporter en Excel », message « Trop de lignes : affine ta recherche ou tes filtres. », « Aucune ligne à exporter ».
+- Sur mobile (D-035) : sélecteur de vue accessible dans la barre du bas (QJ-04) ; recherche en une saisie ; avertissement avant de quitter un formulaire non enregistré lors d'un changement de vue.
+- Page à onglets (D-052 point 4) : type d'entrée « Avertissement corrigé » et sous-filtre « État ».
+
+**À l'orchestrateur** : `docs/regles/process-par-module.md` §1d doit être mis à jour (numéros du tableau de bord à partir de RG-GTA-110). Les décisions à consigner après réponse de l'équipe : QRA-01 à 03, QRV-01 à 04, QRS-01 à 03, QRE-01 à 04. Les règles RG-GTA-88 à 109 resteront « Proposée » jusqu'à la validation humaine (étape 4).
