@@ -6,6 +6,8 @@ import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Badge, Carte } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
+import KanbanClient from "@/components/recrutement/KanbanClient";
+import { kanbanDe } from "@/lib/recrutement/candidats";
 import { ficheOffre } from "@/lib/recrutement/offres";
 import { dateFr, LIBELLE_STATUT } from "@/lib/recrutement/regles";
 import { ouvrirRec, pageErreurRec } from "../../garde";
@@ -18,6 +20,11 @@ export default async function PageOffre({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   try {
     const r = await ficheOffre(g.ctx, id);
+    // RH_ADMIN (vue RH) ou manager rattaché (vue manager) : Kanban ; le droit est relu en base depuis l'offre (rgpd §5.1)
+    if (r.statut === "ok" && r.offre.kanban) {
+      const k = await kanbanDe(g.ctx, id);
+      if (k.statut === "ok") return <KanbanClient kanban={k.kanban} />;
+    }
     if (r.statut !== "ok") return <AccesRefuse />;
     const o = r.offre;
     return (

@@ -1,0 +1,97 @@
+/**
+ * CT-RB-xx : accès par offre côté serveur (RG-REC-08, 12, rgpd §5.1, §6). Le serveur décide d'après l'offre relue en base,
+ * jamais d'après un paramètre du navigateur ; le supérieur du manager rattaché n'a aucun accès.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ctx, monde, brancher, CARTE, OFFRE, type Monde } from "./aides-recrutement";
+
+let m: Monde;
+let svc: typeof import("@/lib/recrutement/candidats");
+beforeEach(async () => {
+  vi.resetModules();
+  m = monde();
+  brancher(m);
+  svc = await import("@/lib/recrutement/candidats");
+});
+const ecritures = () => m.appels.filter((a) => a.nom.startsWith("rec_") && a.nom !== "rec_tracer");
+
+describe("Kanban : qui y accède (CT-RB, RG-REC-08)", () => {
+  it("le manager rattaché 1002 (vue manager) et le RH 1091 (vue RH) accèdent", async () => {
+    expect((await svc.kanbanDe(ctx(1002, "MANAGER", "manager"), OFFRE)).statut).toBe("ok");
+    expect((await svc.kanbanDe(ctx(1091, "RH_ADMIN", "rh"), OFFRE)).statut).toBe("ok");
+  });
+  it("1094 (supérieur de 1002), 1004 (collaborateur) et un RH en vue manager ou collaborateur : refus neutre, aucune donnée", async () => {
+    for (const c of [ctx(1094, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager"), ctx(1091, "RH_ADMIN", "collaborateur"), ctx(1002, "MANAGER", "collaborateur")]) {
+      expect(await svc.kanbanDe(c, OFFRE)).toEqual({ statut: "refuse" });
+    }
+  });
+  it("une adresse modifiée à la main (identifiant inconnu ou n'importe quel texte) donne le même refus neutre", async () => {
+    expect(await svc.kanbanDe(ctx(1091, "RH_ADMIN", "rh"), "33333333-3333-4333-8333-333333333333")).toEqual({ statut: "refuse" });
+    expect(await svc.kanbanDe(ctx(1091, "RH_ADMIN", "rh"), "1")).toEqual({ statut: "refuse" });
+  });
+  it("les refus sont tracés sans donnée de candidat (code d'action seulement)", async () => {
+    await svc.kanbanDe(ctx(1094, "MANAGER", "manager"), OFFRE);
+    const t = m.appels.find((a) => a.nom === "rec_tracer");
+    expect(t?.args).toMatchObject({ p_evenement: "acces_refuse", p_auteur: 1094, p_detail: "kanban_page" });
+    expect(JSON.stringify(t)).not.toMatch(/MARCHAND|lea\.marchand/);
+  });
+  it("RG-REC-09 : la liste du Kanban ne contient ni e-mail, ni téléphone, ni compétences", async () => {
+    const r = await svc.kanbanDe(ctx(1002, "MANAGER", "manager"), OFFRE);
+    if (r.statut !== "ok") throw new Error();
+    expect(Object.keys(r.kanban.cartes[0]).sort()).toEqual(["colonne", "dateCandidature", "id", "nom", "prenom", "source"]);
+    expect(JSON.stringify(r)).not.toMatch(/example\.org|06 39/);
+  });
+  it("un manager rattaché à une offre en brouillon n'y accède pas (RG-REC-07)", async () => {
+    m.tables.offres_emploi[0].statut = "brouillon";
+    expect(await svc.kanbanDe(ctx(1002, "MANAGER", "manager"), OFFRE)).toEqual({ statut: "refuse" });
+  });
+});
+
+describe("Mouvements et saisie : le droit est contrôlé avant toute écriture (CT-RB, RG-REC-10, 12)", () => {
+  const demande = { depuis: "Nouveau", vers: "Présélectionné" };
+  it("1094, 1004 et un RH hors vue RH ne déplacent rien et n'ajoutent rien", async () => {
+    for (const c of [ctx(1094, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager")]) {
+      expect(await svc.deplacerCarte(c, CARTE, demande)).toEqual({ statut: "refuse" });
+      expect(await svc.saisirCandidat(c, OFFRE, { nom: "A", prenom: "B", email: "a@example.org", source: "LinkedIn" })).toEqual({ statut: "refuse" });
+    }
+    expect(ecritures()).toEqual([]);
+  });
+  it("le serveur calcule « estRh » : le manager rattaché n'est jamais RH, quoi que dise le navigateur", async () => {
+    await svc.deplacerCarte(ctx(1002, "MANAGER", "manager"), CARTE, { ...demande, estRh: true, p_est_rh: true } as never);
+    const a = m.appels.find((x) => x.nom === "rec_deplacer");
+    expect(a?.args).toMatchObject({ p_est_rh: false, p_auteur: 1002 });
+    await svc.deplacerCarte(ctx(1091, "RH_ADMIN", "rh"), CARTE, demande);
+    expect(m.appels.filter((x) => x.nom === "rec_deplacer")[1].args).toMatchObject({ p_est_rh: true, p_auteur: 1091 });
+  });
+  it("RG-REC-13 : un refus sans motif ou avec un motif inventé n'atteint jamais la base ; motif automatique interdit à la saisie", async () => {
+    const rh = ctx(1091, "RH_ADMIN", "rh");
+    expect(await svc.deplacerCarte(rh, CARTE, { depuis: "Nouveau", vers: "Refusé" })).toMatchObject({ statut: "echec", code: "REC_MOTIF_REQUIS" });
+    expect(await svc.deplacerCarte(rh, CARTE, { depuis: "Nouveau", vers: "Refusé", motif: "Poste pourvu ou offre annulée" })).toMatchObject({ code: "REC_MOTIF_REQUIS" });
+    expect(await svc.deplacerCarte(rh, CARTE, { depuis: "Nouveau", vers: "Refusé", motif: "Autre", commentaire: "x".repeat(256) })).toMatchObject({ code: "REC_COMMENTAIRE_LONG" });
+    expect(ecritures()).toEqual([]);
+  });
+  it("RG-REC-28 : « Intégré » sans date d'arrivée valide n'atteint pas la base", async () => {
+    const rh = ctx(1091, "RH_ADMIN", "rh");
+    expect(await svc.deplacerCarte(rh, CARTE, { depuis: "Offre envoyée", vers: "Intégré" })).toMatchObject({ code: "REC_ARRIVEE_MANQUANTE" });
+    expect(await svc.deplacerCarte(rh, CARTE, { depuis: "Offre envoyée", vers: "Intégré", dateArrivee: "2027-02-30" })).toMatchObject({ code: "REC_ARRIVEE_MANQUANTE" });
+    expect(ecritures()).toEqual([]);
+  });
+  it("colonne inconnue : refusée avant la base", async () => {
+    expect(await svc.deplacerCarte(ctx(1091, "RH_ADMIN", "rh"), CARTE, { depuis: "Nouveau", vers: "Embauché" })).toMatchObject({ statut: "echec" });
+    expect(ecritures()).toEqual([]);
+  });
+  it("RG-REC-12 : le refus de la base « réservé au RH » est renvoyé au manager et tracé", async () => {
+    m.reponses.rec_deplacer = { ok: false, code: "REC_RESERVE_RH" };
+    const r = await svc.deplacerCarte(ctx(1002, "MANAGER", "manager"), CARTE, { depuis: "Entretien planifié", vers: "Offre envoyée" });
+    expect(r).toMatchObject({ statut: "echec", code: "REC_RESERVE_RH", message: "Cette étape est réservée au service RH." });
+    expect(m.appels.some((a) => a.nom === "rec_tracer" && (a.args as { p_detail: string }).p_detail === "kanban_reserve_rh")).toBe(true);
+  });
+  it("RG-REC-17 : la saisie ne reprend que les champs autorisés et valide la forme avant la base", async () => {
+    const mgr = ctx(1002, "MANAGER", "manager");
+    expect(await svc.saisirCandidat(mgr, OFFRE, { nom: "A", prenom: "B", email: "a", source: "LinkedIn" })).toMatchObject({ code: "REC_VALIDATION" });
+    await svc.saisirCandidat(mgr, OFFRE, { nom: "LEROY", prenom: "Zoé", email: "zoe@example.org", source: "Indeed", dateNaissance: "1990-01-01", nationalite: "x" });
+    const a = m.appels.find((x) => x.nom === "rec_creer_candidature");
+    expect(Object.keys(a!.args).sort()).toEqual(["p_auteur", "p_competences", "p_date", "p_email", "p_libelle", "p_nom", "p_offre", "p_prenom", "p_source", "p_tel"]);
+    expect(a!.args).toMatchObject({ p_auteur: 1002, p_offre: OFFRE });
+  });
+});
