@@ -19,8 +19,8 @@ export default async function PageDecisions() {
   try {
     r = await mesDecisions(g.ctx);
     n = await compterAValider(g.ctx);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   return (

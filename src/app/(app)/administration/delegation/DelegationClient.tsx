@@ -1,5 +1,7 @@
 "use client";
 /** A-13 : créer et révoquer une délégation. Le délégant n'est jamais envoyé : c'est la personne connectée. */
+import { texteEchecAction } from "@/lib/erreurs-base";
+import { BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import s from "@/components/absences/absences.module.css";
@@ -33,7 +35,7 @@ export default function DelegationClient({ d }: { d: EcranDelegation }) {
       const r = await actionCreerDelegation(delegataire, debut, fin);
       if (r.statut === "ok") { setToast(r.message); setDelegataire(""); setDebut(""); setFin(""); routeur.refresh(); }
       else if (r.statut === "echec") setErreur(r.message);
-      else setErreur(ECRAN.erreurGenerale);
+      else setErreur(texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR));
     } catch {
       setErreur(ECRAN.erreurGenerale);
     } finally {
@@ -46,7 +48,7 @@ export default function DelegationClient({ d }: { d: EcranDelegation }) {
     setEnCours(true);
     try {
       const r = await actionRevoquerDelegation(d.actuelle.id);
-      setToast(r.statut === "ok" ? r.message : ECRAN.erreurGenerale);
+      setToast(r.statut === "ok" ? r.message : texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR));
       routeur.refresh();
     } finally {
       setEnCours(false);

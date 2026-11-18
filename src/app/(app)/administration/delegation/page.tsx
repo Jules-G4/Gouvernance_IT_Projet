@@ -14,8 +14,8 @@ export default async function PageDelegation() {
   let r;
   try {
     r = await ecranDelegation(g.ctx);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   return <DelegationClient d={r} />;

@@ -5,6 +5,18 @@
 >
 > 🚧 _Squelette : les rubriques marquées « À compléter » sont exigées par le CDC (§11 et annexe B) et doivent être remplies avant l'envoi du **10/01/2027 à 23 h 59**._
  
+## Après chaque migration (contrôle de la base, 4 clics)
+
+Une migration oubliée dans Supabase fait planter des pages sans qu'on comprenne pourquoi. Après CHAQUE migration appliquée, vérifie que la base est à jour :
+
+1. Dans Supabase, ouvre **SQL Editor** puis **New query**.
+2. Ouvre le fichier `supabase/controle-migrations.sql` sur GitHub, copie tout son contenu et colle-le dans l'éditeur.
+3. Clique sur **Run**.
+4. Lis la **première ligne** du tableau : « **OK** » = la base est à jour ; « **À REJOUER** » = la colonne « ce qui manque » dit quelle migration rejouer (le fichier du même nom dans `supabase/migrations/`). Rejoue-la, puis refais les clics 3 et 4 jusqu'à obtenir « OK ».
+
+Ce contrôle ne modifie rien (lecture seule) et ne plante jamais, même si des tables manquent. Quand une migration est ajoutée au dépôt, ses objets doivent être ajoutés au contrôle (consigne en tête du fichier).
+Si une page affiche « La base n'est pas à jour : une migration manque. Préviens l'équipe. », lance ce contrôle : le code d'erreur et l'objet manquant sont aussi écrits dans les journaux de l'application (Vercel, rubrique Logs, mot-clé « base non à jour »).
+
 ## 1. Accès à l'application
  
 | Élément | Valeur |

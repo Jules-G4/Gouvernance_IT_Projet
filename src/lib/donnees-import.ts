@@ -6,6 +6,7 @@
  */
 import type { Compteurs, Conversions, Anomalie, ValeursLigne } from "@/lib/import/types";
 import { clientServeur } from "./supabase/serveur";
+import { erreurService } from "@/lib/erreurs-base";
 
 export interface LigneImport {
   id: string;
@@ -105,7 +106,7 @@ export async function donneesBannieres(moiId: number) {
     supabase.from("lignes_incoherence").select("id_collaborateur"),
     supabase.from("imports").select(COLONNES_IMPORT).neq("statut", "en_cours").order("debute_le", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  if (attente.error || dernier.error) throw new Error("lecture");
+  if (attente.error || dernier.error) throw erreurService(attente.error ?? dernier.error, "lecture");
   const lignes = (attente.data ?? []) as { id_collaborateur: number }[];
   return {
     enAttente: lignes.length,
@@ -117,14 +118,14 @@ export async function donneesBannieres(moiId: number) {
 export async function dernierImport(): Promise<LigneImport | null> {
   const supabase = await clientServeur();
   const { data, error } = await supabase.from("imports").select(COLONNES_IMPORT).order("debute_le", { ascending: false }).limit(1).maybeSingle();
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return (data as LigneImport | null) ?? null;
 }
 
 export async function listeImports(): Promise<LigneImport[]> {
   const supabase = await clientServeur();
   const { data, error } = await supabase.from("imports").select(COLONNES_IMPORT).order("debute_le", { ascending: false });
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return (data ?? []) as LigneImport[];
 }
 
@@ -134,7 +135,7 @@ export async function rapportImport(id: string): Promise<{ import: LigneImport; 
   if (!UUID.test(id)) return null;
   const supabase = await clientServeur();
   const { data, error } = await supabase.from("imports").select(COLONNES_IMPORT).eq("id", id).maybeSingle();
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   if (!data) return null;
   const anomalies: LigneAnomalie[] = [];
   // Lecture par pages de 1 000 (limite par défaut de l'API).
@@ -145,7 +146,7 @@ export async function rapportImport(id: string): Promise<{ import: LigneImport; 
       .eq("import_id", id)
       .order("ordre", { ascending: true })
       .range(debut, debut + 999);
-    if (r.error) throw new Error("lecture");
+    if (r.error) throw erreurService(r.error, "lecture");
     anomalies.push(...((r.data ?? []) as LigneAnomalie[]));
     if (!r.data || r.data.length < 1000) break;
   }
@@ -158,7 +159,7 @@ const COLONNES_INCOHERENCE =
 export async function listeIncoherences(): Promise<LigneIncoherence[]> {
   const supabase = await clientServeur();
   const { data, error } = await supabase.from("lignes_incoherence").select(COLONNES_INCOHERENCE);
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   const lignes = (data ?? []) as unknown as LigneIncoherence[];
   // Tri : import le plus ancien d'abord, puis numéro de ligne (§6.2).
   return lignes.sort((a, b) => (a.imports?.debute_le ?? "").localeCompare(b.imports?.debute_le ?? "") || a.ligne - b.ligne);
@@ -172,13 +173,13 @@ export async function detailIncoherence(id: string): Promise<{ ligne: LigneIncoh
   if (!UUID.test(id)) return null;
   const supabase = await clientServeur();
   const { data, error } = await supabase.from("lignes_incoherence").select(COLONNES_INCOHERENCE).eq("id", id).maybeSingle();
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   if (!data) return null;
   const ligne = data as unknown as LigneIncoherence;
   let actuelle: FicheActuelle | null = null;
   if (ligne.existant) {
     const r = await supabase.from("collaborateurs").select("*").eq("id_collaborateur", ligne.id_collaborateur).maybeSingle();
-    if (r.error) throw new Error("lecture");
+    if (r.error) throw erreurService(r.error, "lecture");
     actuelle = (r.data as FicheActuelle | null) ?? null;
   }
   // Noms des managers cités (valeur actuelle et valeur du fichier), pour l'affichage « 1094 — PERRIN Francois ».
@@ -186,7 +187,7 @@ export async function detailIncoherence(id: string): Promise<{ ligne: LigneIncoh
   const noms = new Map<number, string>();
   if (ids.length) {
     const r = await supabase.from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", ids);
-    if (r.error) throw new Error("lecture");
+    if (r.error) throw erreurService(r.error, "lecture");
     for (const c of r.data ?? []) noms.set(c.id_collaborateur as number, `${c.nom} ${c.prenom}`);
   }
   return { ligne, actuelle, noms };
@@ -199,7 +200,7 @@ export async function historiqueRejets(): Promise<LigneRejet[]> {
     .select("id, import_id, ligne, id_collaborateur, type, details, corrections, auteur_id, auteur_libelle, decide_le, motif, commentaire, imports(debute_le, nom_fichier)")
     .order("decide_le", { ascending: false })
     .limit(5000);
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return (data ?? []) as unknown as LigneRejet[];
 }
 
@@ -211,7 +212,7 @@ export async function correctionsDuRapport(importId: string): Promise<TraceCorre
     .from("corrections_avertissements")
     .select("anomalie_id, type, id_collaborateur, changements, motif, commentaire, auteur_id, cree_le")
     .eq("import_id", importId);
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return (data ?? []) as TraceCorrection[];
 }
 
@@ -223,6 +224,6 @@ export async function historiqueCorrections(): Promise<TraceCorrection[]> {
     .select("anomalie_id, type, id_collaborateur, changements, motif, commentaire, auteur_id, cree_le, import_id, imports(debute_le, nom_fichier)")
     .order("cree_le", { ascending: false })
     .limit(5000);
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return (data ?? []) as unknown as TraceCorrection[];
 }

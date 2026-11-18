@@ -25,7 +25,8 @@ import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { JulesState } from "@/components/jules/Jules";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
-import { ACCUEIL, ALT_JULES, BANNIERES, TDB, VUE } from "@/lib/libelles";
+import { ACCUEIL, ALT_JULES, BANNIERES, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
+import { texteSelonErreur } from "@/lib/erreurs-base";
 import { lireSession } from "@/lib/session";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import s from "@/components/pages/pages.module.css";
@@ -102,10 +103,10 @@ async function TableauManager({ prenom, params }: { prenom: string; params: { pe
   let r;
   try {
     r = await tableauDeBord(c.ctx, { perimetre: params.perimetre, semaine });
-  } catch {
+  } catch (e) {
     return (
       <JulesState
-        etat="erreur" titre={TDB.erreurPageTitre} texte={TDB.erreurPageTexte} alt={ALT_JULES.oups} niveauTitre={1}
+        etat="erreur" titre={TDB.erreurPageTitre} texte={texteSelonErreur(e, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} alt={ALT_JULES.oups} niveauTitre={1}
         action={<LienBouton href="/">{TDB.reessayer}</LienBouton>}
       />
     );

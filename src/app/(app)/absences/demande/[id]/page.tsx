@@ -19,8 +19,8 @@ export default async function PageDetail({ params }: { params: Promise<{ id: str
   let r;
   try {
     r = await detailDemande(g.ctx, id);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   return <DetailClient d={r} />;
