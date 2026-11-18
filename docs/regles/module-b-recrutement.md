@@ -1,0 +1,860 @@
+# Module B — Recrutement (ATS léger) avec onboarding : règles de gestion RG-REC
+
+> **Auteur** : agent rh-metier (appui du Product Owner RH) — **Création** : 18/11/2026.
+> **Statut du document** : **Proposée**. Aucune règle n'est validée. Seule l'équipe peut les faire passer à « Validée » (circuit CLAUDE.md §7, étape 4). Le module B est lancé par D-069.
+> **Sources** : CDC §7.1 à §7.6 et scénario de démonstration, §11 (persistance, export PDF, journalisation recommandée), annexe C ; `docs/regles/process-par-module.md` (partie 2, questions Q-07 et QB-01 à QB-11) ; décisions D-001, D-006, D-009, D-014, D-020, D-024, D-031, D-032, D-034, D-037, D-042 (QJ-12, QJ-14, QS-04), D-043, D-046 (points 3 et 5), D-048, D-050, D-052 à D-069 ; règles liées RG-GTA-26, 28, 29, 42, 51, 52, 56, 58, 82, 85, 108 ; `docs/regles/simplifications.md`.
+> **Numérotation** : RG-REC-01 à RG-REC-41, continue et stable. Une règle abandonnée garde son numéro (statut « Abandonnée »).
+> **Aucun code** : ce document dit *quoi*, pas *comment*.
+
+## 0. Lecture rapide (pour l'équipe)
+
+**Le module en une phrase.** Le RH_ADMIN publie une offre rattachée à un manager ; des candidats fictifs sont saisis et avancent dans un tableau Kanban (Nouveau, Présélectionné, Entretien planifié, Offre envoyée, puis Intégré ou Refusé) ; des entretiens sont planifiés ; l'embauche génère une fiche d'onboarding (checklist, fin de période d'essai, PDF) ; des statistiques résument le recrutement.
+
+**Ce qui est dans le CDC (non discutable)** : champs de l'offre, 4 statuts, une offre = un manager qui suit les candidatures, colonnes fixes du Kanban, motif de refus obligatoire, historique horodaté, fiche candidat et ses champs, notes visibles du seul RH_ADMIN et du manager responsable, durée de conservation affichée, planification des entretiens et rappel à 7 jours, fiche d'onboarding générée à « Intégré », checklist cochée par le manager, export PDF, 4 statistiques.
+
+**Ce que ce document ajoute (à valider)** : les transitions autorisées du Kanban (Q-07), qui fait quoi (QB-01 à QB-03), les définitions de calcul des statistiques (QB-08 à QB-10), le calcul de la fin de période d'essai, le lien avec la fiche collaborateur, et les cas limites.
+
+**Questions à trancher** : section 9 (Q-07, QB-01 à QB-11 reprises, QB-12 à QB-18 nouvelles), chacune avec une recommandation.
+
+### Glossaire du module
+
+| Terme | Sens dans ce document |
+|---|---|
+| **Offre** | Une offre d'emploi (RG-REC-01). Elle porte sur **un seul poste** (QB-04). |
+| **Manager rattaché** | Le MANAGER actif désigné sur l'offre ; il suit ses candidatures (RG-REC-06). |
+| **Candidature / carte** | Une candidature d'une personne à **une** offre ; elle apparaît comme une carte du Kanban. |
+| **Colonne active** | Nouveau, Présélectionné, Entretien planifié ou Offre envoyée. |
+| **Colonne finale** | Intégré ou Refusé : la carte n'en sort plus. |
+| **Poste de référence** | Intitulé de poste existant dans le fichier collaborateurs, choisi sur l'offre pour le comparatif de compétences (RG-REC-19). |
+| **Titulaire** | Collaborateur **actif** dont l'`intitule_poste` (après correction D-034) est le poste de référence. |
+| **Fiche d'onboarding** | Document de suivi généré à l'« Intégré » (RG-REC-30). |
+| **Fiche collaborateur** | La fiche du socle GTA, créée **uniquement par l'import CSV** (RG-GTA-28, D-050). |
+
+### Synthèse des droits (indicative ; la matrice officielle est tenue par rgpd-securite)
+
+| Action | RH_ADMIN | MANAGER rattaché à l'offre | Autre MANAGER | COLLABORATEUR |
+|---|---|---|---|---|
+| Voir la liste des offres **Publiées** | oui | oui | oui | oui (lecture seule, sans candidats) |
+| Voir une offre Brouillon | oui | non | non | non |
+| Voir une offre Pourvue ou Annulée | oui | oui (la sienne) | non | non |
+| Créer, modifier, publier, annuler, réaffecter une offre | oui | non | non | non |
+| Voir le Kanban et les fiches candidats de l'offre | oui | oui (la sienne) | non | non |
+| Saisir un candidat | oui | oui | non | non |
+| Déplacer une carte jusqu'à « Entretien planifié » ou en arrière | oui | oui | non | non |
+| Déplacer vers « Offre envoyée » ou « Intégré » | oui | non | non | non |
+| Refuser une candidature | oui | oui | non | non |
+| Planifier un entretien, écrire une note | oui | oui | non | non |
+| Voir les notes d'entretien | oui | oui (sa propre offre) | non | non |
+| Cocher la checklist d'onboarding | « Accueil RH » seulement | les autres tâches | non | non |
+| Exporter le PDF d'onboarding | oui | oui (sa propre offre) | non | non |
+| Statistiques de recrutement | oui | non | non | non |
+
+Tous les contrôles sont faits **côté serveur** (CDC §5.1), y compris pour l'appel direct à l'interface de programmation et l'adresse modifiée à la main.
+
+---
+
+## 1. Offres d'emploi
+
+### RG-REC-01 — Champs d'une offre et contrôles
+**Statut** : Proposée
+**Source** : CDC §7.1 ; D-005 ; D-020 ; D-034 ; RG-GTA-42 ; process-par-module.md (étapes 1, 1 bis, 1 ter, INC-RH-08, INC-RH-09)
+**Règle** :
+1. Champs d'une offre : **intitulé** ; **service** (un des 9 codes de D-005) ; **type de contrat** (CDI, CDD, Alternance, Stage, Freelance) ; **niveau de classification cible** (liste fermée des 9 libellés du fichier : Employé N1, N2, N3 ; TAM N1, N2, N3 ; Cadre, Cadre confirmé, Cadre dirigeant ; l'application en déduit la catégorie Employé / TAM / Cadre selon RG-GTA-42) ; **date de publication** (RG-REC-03) ; **date de clôture** ; **description du poste** ; **profil recherché** ; **compétences souhaitées** (liste libre) ; **poste de référence** (RG-REC-19) ; **manager rattaché** (RG-REC-06).
+2. **Brouillon** : seul l'intitulé est obligatoire. **Pour publier** : tous les champs ci-dessus sont obligatoires, sauf le poste de référence (sans lui, le comparatif est « impossible », RG-REC-19) ; au moins 1 compétence souhaitée.
+3. La **date de clôture** doit être **postérieure ou égale** à la date de publication.
+4. Limites de saisie : intitulé 100 caractères ; description et profil 2 000 caractères ; chaque compétence 50 caractères, 20 compétences au plus.
+5. Une valeur de texte commençant par `=`, `+`, `-` ou `@` est refusée (même protection que D-026 QR-05).
+6. Une offre n'est **jamais supprimée** : elle est annulée (RG-REC-02).
+**Rôles concernés** : RH_ADMIN (saisie).
+**Cas limites** :
+- Publication d'une offre sans profil recherché → refusée, la liste des champs manquants est indiquée.
+- Clôture avant la publication (clôture 10/12/2026, publication 14/12/2026) → refusée.
+- Niveau cible saisi en texte libre (« Cadre sup ») → impossible : liste fermée.
+**Critères d'acceptation** :
+- **Étant donné** le RH_ADMIN 1091 qui crée l'offre « Chargé(e) de paie » (service RH, CDI, Employé N3, clôture 29/01/2027, manager 1002), **quand** il enregistre en Brouillon avec le seul intitulé, **alors** l'offre est créée en « Brouillon ».
+- **Étant donné** la même offre sans description, **quand** 1091 clique sur « Publier », **alors** la publication est refusée avec « Description du poste » parmi les champs manquants **et** l'offre reste en Brouillon.
+- **Étant donné** une offre dont le service vaut `INFO`, **quand** 1091 enregistre, **alors** l'enregistrement est refusé : service hors des 9 codes.
+**Simplification assumée** : niveau de classification limité aux 9 libellés du fichier, sans grille conventionnelle (S-IMP-08).
+
+### RG-REC-02 — Statuts de l'offre et transitions
+**Statut** : Proposée
+**Source** : CDC §7.1 (« Brouillon / Publiée / Pourvue / Annulée ») ; D-046 point 5 ; process-par-module.md (étape 2)
+**Règle** :
+| De | Vers | Qui / comment |
+|---|---|---|
+| Brouillon | Publiée | RH_ADMIN, si les contrôles de RG-REC-01 sont satisfaits et le manager rattaché est actif |
+| Brouillon | Annulée | RH_ADMIN |
+| Publiée | Pourvue | **Automatique** au passage d'une carte en « Intégré » (RG-REC-29) |
+| Publiée | Annulée | RH_ADMIN, avec confirmation (RG-REC-15) |
+
+Toute autre transition est **interdite** : Publiée vers Brouillon (pas de dépublication), Pourvue vers n'importe quel statut, Annulée vers n'importe quel statut. **Pourvue** et **Annulée** sont **définitifs** ; une offre dans ces statuts ne reçoit plus de candidature (RG-REC-10) et son Kanban passe en **lecture seule**.
+Chaque changement de statut est **horodaté** avec son auteur.
+**Rôles concernés** : RH_ADMIN ; système (Pourvue).
+**Cas limites** :
+- Annuler une offre Publiée qui a 2 cartes actives → RG-REC-15.
+- Rouvrir une offre Annulée par erreur → impossible ; on recrée une offre (limite assumée).
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Chargé(e) de paie » en Brouillon, **quand** 1091 la publie le lundi 14/12/2026, **alors** son statut est « Publiée » **et** elle apparaît dans la liste des offres actives de tous les rôles.
+- **Étant donné** l'offre en « Annulée », **quand** 1091 tente (appel direct) de la repasser en « Publiée », **alors** le serveur refuse.
+- **Étant donné** l'offre en « Publiée », **quand** 1091 tente de la repasser en « Brouillon », **alors** le serveur refuse.
+**Simplification assumée** : pas de dépublication ni de réouverture (S-REC-03).
+
+### RG-REC-03 — Date de publication, date de clôture, clôture dépassée
+**Statut** : Proposée (questions QB-05 et QB-18)
+**Source** : CDC §7.1 ; QB-05, QB-08
+**Règle** :
+1. La **date de publication** est **inscrite par l'application au passage en « Publiée »** (date du jour, fuseau Europe/Paris) ; elle n'est pas modifiable ensuite. Elle sert de point de départ au délai de recrutement (RG-REC-36). Avant publication, le champ affiche « Renseignée à la publication ».
+2. Une offre **Publiée** dont la date de clôture est **dépassée** (date du jour **strictement supérieure** à la date de clôture) **reste Publiée** et affiche le badge « Clôture dépassée ». Rien n'est changé automatiquement (QB-05, option A).
+3. Sur une offre « Clôture dépassée », la saisie d'une **nouvelle** candidature reste possible avec un **avertissement non bloquant** (« La date de clôture est dépassée »).
+4. La date de clôture peut être **prolongée** par le RH_ADMIN tant que l'offre est Publiée (modification tracée).
+**Rôles concernés** : RH_ADMIN ; système.
+**Cas limites** :
+- Date du jour **égale** à la date de clôture → pas de badge (la clôture se fait en fin de journée).
+- Publication un samedi → autorisée (la date du jour est enregistrée telle quelle).
+**Critères d'acceptation** :
+- **Étant donné** l'offre publiée le 14/12/2026 avec clôture le 29/01/2027, **quand** on la consulte le 29/01/2027, **alors** aucun badge ; **le 30/01/2027**, le badge « Clôture dépassée » apparaît **et** le statut reste « Publiée ».
+- **Étant donné** la même offre le 30/01/2027, **quand** le RH_ADMIN 1091 saisit un candidat, **alors** la candidature est créée avec l'avertissement de clôture dépassée.
+**Simplification assumée** : le CDC liste « dates de publication et de clôture » parmi les champs de création ; la date de publication est ici **inscrite automatiquement** pour garantir un délai de recrutement fiable (S-REC-04).
+
+### RG-REC-04 — Un seul poste par offre
+**Statut** : Proposée (question QB-04)
+**Source** : QB-04 ; process-par-module.md (étape 12)
+**Règle** : une offre porte sur **un poste** ; il n'existe **pas** de champ « nombre de postes ». Dès qu'une carte de l'offre passe en « Intégré », l'offre passe en « Pourvue » (RG-REC-29). Un second « Intégré » sur la même offre est **impossible**.
+**Rôles concernés** : système.
+**Cas limites** :
+- Recruter deux personnes pour le même poste → créer **deux offres** (limite assumée).
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Chargé(e) de paie » avec la carte de Julie ROUSSEAU « Intégré » (offre « Pourvue »), **quand** 1091 tente (appel direct) de passer Léa MARCHAND en « Intégré » sur la même offre, **alors** le serveur refuse.
+**Simplification assumée** : pas de multi-postes (S-REC-05).
+
+### RG-REC-05 — Qui crée, modifie, publie et annule une offre
+**Statut** : Proposée (question QB-01)
+**Source** : CDC §7.1 et scénario (« Le RH_ADMIN publie une offre ») ; QB-01 ; CDC §5.1
+**Règle** : **seul le RH_ADMIN** crée, modifie, publie, annule et réaffecte une offre. Un MANAGER ne peut pas créer d'offre ; il exprime son besoin au RH hors de l'application. Une offre est modifiable en Brouillon et en Publiée (chaque modification est tracée, RG-REC-40), **figée** en Pourvue et Annulée.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Modifier le **service** d'une offre Publiée qui a déjà des candidats → autorisé, tracé ; les statistiques par service suivent le service **actuel** de l'offre.
+**Critères d'acceptation** :
+- **Étant donné** le MANAGER 1002, **quand** il envoie directement une création d'offre à l'interface, **alors** le serveur refuse **et** aucune offre n'est créée.
+- **Étant donné** une offre Annulée, **quand** 1091 tente de modifier sa description, **alors** le serveur refuse.
+**Simplification assumée** : aucune.
+
+### RG-REC-06 — Manager rattaché : conditions, réaffectation, manager devenu inactif
+**Statut** : Proposée
+**Source** : CDC §7.1 (« Chaque offre est rattachée à un MANAGER qui suit les candidatures ») ; D-006 ; D-024 ; D-032 ; process-par-module.md (étape 1)
+**Règle** :
+1. Le manager rattaché est **obligatoire pour publier**. Il doit être un collaborateur **actif** dont le `profil_acces` est **MANAGER**. Un RH_ADMIN, un COLLABORATEUR ou un inactif ne peut pas être choisi.
+2. Si le service du manager diffère du service de l'offre, un **avertissement non bloquant** est affiché (« Le manager appartient à un autre service »).
+3. Le RH_ADMIN peut **réaffecter** l'offre à un autre manager (même contrôle). Le nouveau manager voit aussitôt toutes les candidatures de l'offre ; l'ancien n'y a **plus aucun accès**. Réaffectation tracée (ancien, nouveau, date, auteur).
+4. Si le manager rattaché devient **inactif** (RG-GTA-26, D-014), l'offre **n'est pas** transférée automatiquement (les données de candidats ne suivent pas la ligne hiérarchique, RG-REC-08). L'offre affiche « Manager inactif : à réaffecter » aux seuls RH_ADMIN ; seul le RH_ADMIN accède au Kanban dans l'intervalle. **Publier** une offre avec un manager inactif est interdit.
+**Rôles concernés** : RH_ADMIN (désignation), MANAGER (consultation).
+**Cas limites** :
+- Choisir 1006 (CDD échu, inactif) → refusé : « Choisissez un manager actif ».
+- Choisir 1091 (RH_ADMIN) comme manager rattaché → refusé.
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Chargé(e) de paie » (service RH), **quand** 1091 choisit 1002 (MANAGER actif, service RH), **alors** l'enregistrement est accepté sans avertissement.
+- **Étant donné** la même offre, **quand** 1091 choisit 1006 (inactif), **alors** le choix est refusé.
+- **Étant donné** l'offre rattachée à 1002 puis réaffectée à 1094, **quand** 1002 ouvre le Kanban de l'offre, **alors** l'accès est refusé avec le message neutre « Oups, cette page n'est pas pour toi. » **et** 1094 voit les 3 candidatures.
+**Simplification assumée** : pas de manager suppléant ni de co-manager (S-REC-06).
+
+### RG-REC-07 — Liste des offres et visibilité par rôle
+**Statut** : Proposée
+**Source** : CDC §7.1 (« Liste des offres actives visible par tous les rôles ») ; process-par-module.md (étape 2)
+**Règle** : une offre est « **active** » quand son statut est **Publiée**. La liste des offres actives est visible de **tous les rôles** (RH_ADMIN, MANAGER, COLLABORATEUR). Pour un COLLABORATEUR ou un MANAGER non rattaché, la fiche d'une offre affiche son contenu (champs de RG-REC-01) mais **ni le nombre de candidatures, ni aucun nom de candidat**. Le Brouillon n'est visible que du RH_ADMIN ; Pourvue et Annulée sont visibles du RH_ADMIN et du manager rattaché.
+**Rôles concernés** : tous.
+**Cas limites** :
+- Offre en « Clôture dépassée » → toujours listée comme active, avec son badge.
+- Aucune offre active → message « Aucune offre active pour le moment. ».
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Chargé(e) de paie » Publiée le 14/12/2026, **quand** le COLLABORATEUR 1004 ouvre la liste des offres, **alors** il voit l'offre **sans** nombre de candidatures.
+- **Étant donné** une offre en Brouillon, **quand** 1004 appelle directement son adresse, **alors** le serveur refuse avec un message neutre (sans révéler que l'offre existe).
+- **Étant donné** l'offre Pourvue rattachée à 1002, **quand** le MANAGER 1094 (non rattaché) la demande, **alors** le serveur refuse.
+**Simplification assumée** : pas de candidature par le collaborateur lui-même (limite, QB-11).
+
+### RG-REC-08 — Périmètre du manager sur les candidatures (ligne hiérarchique non étendue)
+**Statut** : Proposée (question QB-13)
+**Source** : CDC §7.1, §7.3 ; D-006 ; D-031 ; D-042 (QJ-14)
+**Règle** : l'extension de la vue du manager à **toute sa ligne hiérarchique** (D-006) ne s'applique **qu'aux collaborateurs**, **pas aux candidats**. Un manager n'accède aux candidatures, notes, entretiens et fiches d'onboarding **que des offres qui lui sont rattachées**. Le supérieur hiérarchique du manager rattaché (1094 pour 1002) n'y a pas accès, sauf s'il est lui-même rattaché ou RH_ADMIN.
+**Rôles concernés** : MANAGER.
+**Cas limites** :
+- Un manager rattaché à une offre de poste **dans le service d'un autre manager** → il suit uniquement les candidatures de **son** offre.
+**Critères d'acceptation** :
+- **Étant donné** l'offre rattachée à 1002, **quand** 1094 (DG, supérieur de 1002) demande le Kanban de cette offre, **alors** le serveur refuse **et** aucune donnée de candidat n'est renvoyée.
+**Simplification assumée** : aucune (c'est la lecture stricte du CDC).
+
+---
+
+## 2. Pipeline candidats (Kanban)
+
+### RG-REC-09 — Colonnes et contenu d'une carte
+**Statut** : Proposée
+**Source** : CDC §7.2 ; D-042 (QJ-12, QJ-14)
+**Règle** :
+1. Le Kanban d'une offre a **6 colonnes fixes**, dans cet ordre : **Nouveau → Présélectionné → Entretien planifié → Offre envoyée → Intégré** et **Refusé**. Les colonnes ne sont ni renommables ni supprimables.
+2. Chaque carte affiche : **nom, prénom, date de candidature, source**. Aucune note chiffrée, aucun score, aucun pourcentage de correspondance (D-042 QJ-12).
+3. Dans chaque colonne, les cartes sont triées par **date de candidature croissante** (la plus ancienne en haut), puis par nom.
+4. Le déplacement se fait par **glisser-déposer** et par **boutons de déplacement** équivalents (CDC §7.2 « à défaut » ; accessibilité au clavier, CDC §11). Les deux passent par les mêmes contrôles serveur (RG-REC-11).
+5. L'en-tête de chaque colonne affiche le **nombre de cartes**.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Offre sans candidature → colonnes vides avec « Aucune candidature ».
+- Deux cartes avec la même date de candidature → tri alphabétique sur le nom.
+**Critères d'acceptation** :
+- **Étant donné** le Kanban de « Chargé(e) de paie » avec Léa MARCHAND (candidature le 15/12/2026), Karim BENALI (16/12/2026) et Julie ROUSSEAU (17/12/2026) en « Nouveau », **quand** 1002 ouvre le Kanban, **alors** la colonne « Nouveau » affiche le nombre 3 et les cartes dans l'ordre MARCHAND, BENALI, ROUSSEAU, chacune avec nom, prénom, date et source.
+**Simplification assumée** : pas de colonne personnalisable.
+
+### RG-REC-10 — Saisie d'une candidature : qui, quand, où elle atterrit
+**Statut** : Proposée (question QB-02)
+**Source** : CDC §7.2, §7.3 ; QB-02 ; CLAUDE.md §11.5
+**Règle** :
+1. Le **RH_ADMIN** et le **manager rattaché** peuvent saisir une candidature (QB-02, option B). Le **candidat n'a pas de compte** et ne peut pas candidater lui-même.
+2. Une candidature est rattachée à **une seule offre Publiée**. Refusée si l'offre est en Brouillon, Pourvue ou Annulée.
+3. La carte est créée en colonne **« Nouveau »** avec la **date de candidature** (par défaut : date du jour).
+4. La date de candidature ne peut **pas être future**, ni **antérieure à la date de publication** de l'offre.
+5. **Source** : liste fermée **LinkedIn, Indeed, Candidature spontanée, Cooptation, Autre**. Une « candidature spontanée » est tout de même rattachée à une offre (pas de vivier).
+6. Seules des **personnes fictives** sont saisies (CLAUDE.md §11.5) ; un bandeau le rappelle sur le formulaire.
+**Rôles concernés** : RH_ADMIN, MANAGER (rattaché).
+**Cas limites** :
+- Date de candidature le 10/12/2026 pour une offre publiée le 14/12/2026 → refusée.
+- Saisie par le manager 1094 (non rattaché) → refusée.
+**Critères d'acceptation** :
+- **Étant donné** l'offre publiée le 14/12/2026, **quand** le manager 1002 saisit Léa MARCHAND (`lea.marchand@example.org`, source LinkedIn, candidature 15/12/2026), **alors** la carte apparaît en « Nouveau » **et** l'historique contient « Candidature créée en Nouveau, 15/12/2026, par 1002 ».
+- **Étant donné** la même offre, **quand** 1002 saisit une candidature datée du 10/12/2026, **alors** elle est refusée.
+- **Étant donné** l'offre en « Pourvue », **quand** 1091 saisit un candidat, **alors** la saisie est refusée.
+**Simplification assumée** : pas de portail candidat ni de candidature en ligne (le CDC n'en prévoit pas).
+
+### RG-REC-11 — Transitions autorisées et interdites du Kanban
+**Statut** : Proposée (question Q-07, option A précisée)
+**Source** : CDC §7.2 ; Q-07 ; process-par-module.md (étape 5)
+**Règle** : l'ordre des colonnes actives est 1 Nouveau, 2 Présélectionné, 3 Entretien planifié, 4 Offre envoyée.
+| Mouvement | Autorisé ? |
+|---|---|
+| **Avancer d'une colonne** (1→2, 2→3, 3→4) | Oui |
+| **Sauter une colonne** (1→3, 1→4, 2→4) | **Non** : une carte ne saute pas d'étape (sinon les taux de conversion seraient faussés) |
+| **Reculer d'une colonne**, depuis une colonne active (2→1, 3→2, 4→3) | Oui, **tracé** dans l'historique |
+| **Reculer de plusieurs colonnes** | Non (on recule d'une colonne à la fois) |
+| **Vers « Refusé »** depuis **toute colonne active** | Oui, avec motif obligatoire (RG-REC-13) |
+| **Vers « Intégré »** | Oui **uniquement depuis « Offre envoyée »**, avec date d'arrivée (RG-REC-28) |
+| **Depuis « Intégré » ou « Refusé »** vers n'importe quelle colonne | **Non** : colonnes finales, **définitives** |
+| **Vers la colonne actuelle** | Sans effet (aucun mouvement enregistré) |
+
+Conditions complémentaires :
+- Entrer en « **Entretien planifié** » exige qu'**au moins un entretien au statut « Planifié »** existe pour la candidature (RG-REC-25).
+- **Reculer** depuis « Entretien planifié » est refusé tant qu'un entretien « Planifié » **à venir** existe : il faut d'abord l'annuler (RG-REC-25).
+- Une offre **Pourvue ou Annulée** n'accepte plus aucun mouvement.
+Chaque refus est signifié par un message explicite ; la carte revient à sa place.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché (selon RG-REC-12).
+**Cas limites** :
+- Glisser Léa MARCHAND de « Nouveau » à « Offre envoyée » → refusé.
+- Reculer de « Offre envoyée » à « Entretien planifié » : autorisé, tracé ; la carte garde ses entretiens passés.
+- Mouvement simultané par deux utilisateurs sur la même carte → le **second** reçoit « Cette candidature a été déplacée entre-temps » et rien n'est écrasé.
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND en « Nouveau », **quand** 1002 la glisse vers « Présélectionné », **alors** la carte change de colonne **et** l'historique contient une ligne « Nouveau → Présélectionné, date et heure, par 1002 ».
+- **Étant donné** Léa MARCHAND en « Nouveau », **quand** 1091 tente (appel direct) de la passer en « Offre envoyée », **alors** le serveur refuse **et** la carte reste en « Nouveau ».
+- **Étant donné** Karim BENALI en « Refusé », **quand** 1091 tente de le remettre en « Présélectionné », **alors** le serveur refuse.
+- **Étant donné** Léa MARCHAND en « Présélectionné » **sans** entretien planifié, **quand** 1002 la glisse en « Entretien planifié », **alors** le déplacement est refusé avec « Planifiez d'abord un entretien ».
+**Simplification assumée** : pas de déplacement libre ; avancée d'une colonne à la fois (S-REC-07).
+
+### RG-REC-12 — Qui déplace quelle carte
+**Statut** : Proposée (question QB-03, option B)
+**Source** : CDC §7.2 ; QB-03
+**Règle** :
+- Le **RH_ADMIN** et le **manager rattaché** peuvent déplacer une carte entre **Nouveau, Présélectionné et Entretien planifié** (avancer et reculer) et vers **Refusé** depuis toute colonne active.
+- Seul le **RH_ADMIN** peut déplacer une carte **vers « Offre envoyée »** (engagement de l'entreprise) et **vers « Intégré »** (décision d'embauche).
+- Un manager qui reçoit un refus de contrôle sur ces deux colonnes voit « Cette étape est réservée au service RH ».
+- Le **reculer depuis « Offre envoyée »** vers « Entretien planifié » est réservé au RH_ADMIN (annulation d'une offre).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Le manager veut proposer l'embauche → il le signale au RH hors de l'application (limite : pas de demande de passage dans l'outil).
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU en « Entretien planifié », **quand** 1002 tente de la glisser en « Offre envoyée », **alors** le serveur refuse **et** l'interface affiche « Cette étape est réservée au service RH ».
+- **Étant donné** la même carte, **quand** 1091 la glisse en « Offre envoyée », **alors** le déplacement est accepté.
+- **Étant donné** Karim BENALI en « Présélectionné », **quand** 1002 le refuse avec le motif « Compétences insuffisantes », **alors** le refus est accepté.
+**Simplification assumée** : pas de demande de validation de l'embauche par le manager dans l'outil (S-REC-08).
+
+### RG-REC-13 — Motif de refus obligatoire
+**Statut** : Proposée
+**Source** : CDC §7.2 (« Motif de refus obligatoire ») ; C. trav., art. L1132-1 (non-discrimination) ; CNIL (minimisation) ; process-par-module.md (étape 10a, MAN-RH-15)
+**Règle** :
+1. Le passage en « Refusé » exige un **motif choisi dans une liste fermée** : « Profil ne correspondant pas au poste », « Compétences insuffisantes », « Autre candidat retenu », « Désistement du candidat », « Prétentions salariales incompatibles », « Autre ». Le motif « Poste pourvu ou offre annulée » est réservé aux clôtures automatiques (RG-REC-15) et n'est pas proposé à la saisie.
+2. Un **commentaire facultatif de 255 caractères au plus** peut s'ajouter. Au-dessus du champ : « Indiquez uniquement des éléments objectifs en lien avec le poste. ».
+3. Sans motif, **le serveur refuse** le passage en Refusé, quel que soit le chemin (glisser-déposer, bouton, appel direct).
+4. Le motif et le commentaire sont enregistrés dans l'historique ; ils sont visibles du RH_ADMIN et du manager rattaché uniquement.
+5. Passage en Refusé = **point de départ de la durée de conservation** (RG-REC-21) ; la carte devient en **lecture seule** (plus de note, plus d'entretien).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Commentaire de 256 caractères → refusé.
+- Motif « Autre » sans commentaire → accepté (commentaire facultatif, cf. D-063).
+- Candidat qui se désiste avant « Offre envoyée » → « Désistement du candidat ».
+**Critères d'acceptation** :
+- **Étant donné** Karim BENALI en « Présélectionné », **quand** 1002 le glisse en « Refusé » sans choisir de motif, **alors** le passage est refusé avec « Choisissez un motif de refus » **et** Karim reste en « Présélectionné ».
+- **Étant donné** la même situation, **quand** 1002 choisit « Compétences insuffisantes » le 17/12/2026, **alors** Karim est en « Refusé » **et** l'historique contient « Présélectionné → Refusé, motif : Compétences insuffisantes, 17/12/2026, par 1002 ».
+- **Étant donné** Karim BENALI en « Refusé », **quand** 1091 tente d'ajouter une note, **alors** le serveur refuse (lecture seule).
+**Simplification assumée** : le contenu des commentaires n'est pas contrôlé automatiquement ; seule la consigne d'objectivité est affichée (non-discrimination, art. L1132-1 ; S-REC-12).
+
+### RG-REC-14 — Historique horodaté des mouvements
+**Statut** : Proposée
+**Source** : CDC §7.2 (« Historique horodaté »), §7.3 (« Historique complet des étapes franchies avec dates »), §11 (journalisation recommandée)
+**Règle** : chaque candidature a un **historique** composé de lignes **non modifiables et non supprimables**, chacune avec : événement, colonne de départ, colonne d'arrivée, **date et heure** (fuseau Europe/Paris, format JJ/MM/AAAA HH:MM), **auteur** (nom et identifiant du collaborateur), motif pour un refus. Sont enregistrés : création de la candidature, tous les mouvements (avancée, retour en arrière, refus, intégration), la clôture automatique (RG-REC-15). L'historique est affiché du plus ancien au plus récent sur la fiche (RG-REC-17) et visible du RH_ADMIN et du manager rattaché.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché (lecture).
+**Cas limites** :
+- Retour en arrière : la ligne existe comme les autres, avec la mention « Retour en arrière ».
+- Auteur devenu inactif plus tard → son nom reste affiché dans l'historique, avec la mention « inactif ».
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND déplacée de « Nouveau » à « Présélectionné » le 16/12/2026 à 09:30 par 1002 puis à « Entretien planifié » le 17/12/2026 à 11:00 par 1091, **quand** 1002 ouvre sa fiche, **alors** l'historique affiche 3 lignes (création, puis les deux mouvements) avec dates, heures et auteurs.
+- **Étant donné** une ligne d'historique, **quand** un utilisateur tente de la modifier ou la supprimer (appel direct), **alors** le serveur refuse.
+**Simplification assumée** : aucune.
+
+### RG-REC-15 — Clôture d'une offre : sort des cartes restantes
+**Statut** : Proposée (question QB-12)
+**Source** : process-par-module.md (étape 12 : « les cartes restantes sont à clore ») ; QB-05 ; RG-REC-02
+**Règle** : quand l'offre passe en **Pourvue** (automatique) ou en **Annulée** (RH_ADMIN), toutes les cartes encore en **colonne active** passent automatiquement en **« Refusé »** avec le motif « Poste pourvu ou offre annulée » ; l'historique l'enregistre (auteur : « Système », événement déclenché par l'utilisateur concerné). La durée de conservation de ces candidats démarre à cette date (RG-REC-21). Avant une annulation, une **confirmation** indique le nombre de cartes concernées.
+**Rôles concernés** : RH_ADMIN ; système.
+**Cas limites** :
+- Offre sans carte active → aucune clôture.
+- Offre annulée en Brouillon → aucune carte (impossible d'en avoir).
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Chargé(e) de paie » avec Julie ROUSSEAU « Intégré » le 22/12/2026, Léa MARCHAND en « Entretien planifié » et Karim BENALI déjà « Refusé », **quand** l'offre passe en « Pourvue », **alors** Léa passe en « Refusé » avec le motif « Poste pourvu ou offre annulée » **et** Karim et Julie ne changent pas.
+**Simplification assumée** : pas de message envoyé au candidat (l'application n'envoie aucun courriel).
+
+### RG-REC-16 — Candidatures multiples et doublons
+**Statut** : Proposée
+**Source** : CDC §7.3 ; CNIL (minimisation)
+**Règle** : sur **une même offre**, deux candidatures ne peuvent pas avoir le **même e-mail** (insensible à la casse) : « Une candidature avec cet e-mail existe déjà pour cette offre ». Sur **des offres différentes**, la même personne peut avoir **une candidature par offre** (deux fiches indépendantes, pas de fusion). L'e-mail est contrôlé en forme seulement (pas de vérification d'existence).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- `LEA.MARCHAND@example.org` et `lea.marchand@example.org` sur la même offre → doublon.
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND déjà candidate à « Chargé(e) de paie », **quand** 1002 saisit une seconde candidature avec `LEA.MARCHAND@example.org` sur la même offre, **alors** la saisie est refusée.
+**Simplification assumée** : pas de vivier de candidats ni de détection d'un même candidat sur plusieurs offres (S-REC-09).
+
+---
+
+## 3. Fiche candidat
+
+### RG-REC-17 — Contenu de la fiche et données autorisées
+**Statut** : Proposée
+**Source** : CDC §7.3 ; C. trav., art. L1221-6 (informations demandées au candidat : lien direct et nécessaire avec l'emploi, **simplifié**), L1132-1 (non-discrimination) ; D-042 (QJ-14) ; CNIL
+**Règle** :
+1. Données **de la fiche** (liste limitative) : nom, prénom, e-mail, téléphone, source, date de candidature, CV (RG-REC-18), compétences déclarées (RG-REC-19), notes d'entretien (RG-REC-20), historique (RG-REC-14), date de fin de conservation (RG-REC-21).
+2. L'application **ne demande ni ne stocke** : date de naissance, âge, sexe, photo, nationalité, adresse, situation familiale, état de santé, opinions, rémunération actuelle, numéro de sécurité sociale. Aucun champ libre « autre information personnelle » n'est proposé.
+3. La fiche s'ouvre en **panneau superposé** sur le Kanban (D-042 QJ-14). Elle est visible du **RH_ADMIN** et du **manager rattaché** uniquement ; tout autre rôle reçoit un refus du serveur.
+4. Contrôles de forme : nom et prénom obligatoires ; e-mail valide et obligatoire ; téléphone facultatif (chiffres, espaces, points, tirets et « + », 20 caractères au plus) ; source obligatoire.
+5. **Données de démonstration** : adresses en `@example.org` et numéros du type 06 39 98 xx xx (plage de numéros réservés à la fiction).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Téléphone « abc » → refusé.
+- Nom en majuscules / minuscules : conservé tel que saisi (pas de transformation).
+**Critères d'acceptation** :
+- **Étant donné** le formulaire de saisie d'un candidat, **quand** on inspecte les champs proposés, **alors** il n'existe aucun champ date de naissance, photo, nationalité, adresse ni situation familiale.
+- **Étant donné** Léa MARCHAND saisie par 1002, **quand** 1004 (COLLABORATEUR) appelle directement sa fiche, **alors** le serveur refuse **et** aucune donnée n'est renvoyée.
+- **Étant donné** une saisie avec l'e-mail `lea.marchand` (sans `@`), **quand** 1002 enregistre, **alors** la saisie est refusée.
+**Simplification assumée** : le contenu des notes libres n'est pas analysé pour détecter des critères discriminatoires (S-REC-12).
+
+### RG-REC-18 — CV joint
+**Statut** : Proposée
+**Source** : CDC §7.3 (« upload PDF ou lien URL ») ; D-026 (limites de dépôt)
+**Règle** : le CV est **facultatif**. Au choix : (a) **fichier PDF** (reconnu par son contenu et son extension, **2 Mo au plus**) ; (b) **lien URL** commençant par `https://` (255 caractères au plus). Un seul CV par candidature ; le remplacer écrase le précédent. Le fichier est stocké dans un espace **non public** ; il n'est lisible que par le RH_ADMIN et le manager rattaché via l'application. Tout autre format est refusé (« Seuls les fichiers PDF sont acceptés »).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Fichier `.pdf` qui est en réalité une image renommée → refusé.
+- PDF de 2,5 Mo → refusé (« 2 Mo au plus »).
+- Lien `http://exemple.org/cv` → refusé (HTTPS exigé).
+**Critères d'acceptation** :
+- **Étant donné** la fiche de Léa MARCHAND, **quand** 1002 joint `cv-lea-marchand.pdf` de 300 Ko, **alors** le CV est enregistré et ouvrable depuis la fiche par 1002 et 1091.
+- **Étant donné** la même fiche, **quand** 1002 joint `cv.docx`, **alors** l'envoi est refusé.
+**Simplification assumée** : pas d'analyse automatique du CV ; l'éventuel résumé par IA relève de D-043, hors de ce document.
+
+### RG-REC-19 — Compétences déclarées et comparatif automatique
+**Statut** : Proposée
+**Source** : CDC §7.3 (« Comparatif automatique entre les compétences du candidat et les competences_cles des collaborateurs occupant le poste cible »), §7 (colonnes exploitées) ; D-024 ; D-034 ; D-042 (QJ-12) ; process-par-module.md (étapes 1 ter, 6)
+**Règle** :
+1. **Compétences déclarées** : liste libre, 20 au plus, 50 caractères chacune.
+2. **Titulaires** du poste de référence = collaborateurs **actifs** (D-024, inactifs exclus) dont l'`intitule_poste` est celui de l'offre. Leurs `competences_cles` (séparées par `|` dans le fichier) sont **réunies** sans doublon.
+3. Comparaison : **sans tenir compte des majuscules, des accents ni des espaces de début et de fin** ; l'égalité doit être **exacte** sur le reste (« Excel » est différent de « Microsoft Excel »).
+4. Résultat affiché en **trois listes** : **communes**, **manquantes** (du poste, absentes chez le candidat), **supplémentaires** (chez le candidat seulement). **Aucun score, aucun pourcentage, aucun tri des candidats** (D-042 QJ-12) : le comparatif aide à la lecture, il ne décide pas.
+5. Si l'offre n'a pas de poste de référence ou si **aucun titulaire actif** n'existe : « Aucun collaborateur actif n'occupe ce poste : comparatif impossible. ».
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Compétence « SIRH » chez le candidat et « sirh » dans le fichier → commune.
+- Compétence vide ou espaces seulement → ignorée.
+- Poste de référence dont les titulaires sont tous inactifs → « comparatif impossible ».
+**Critères d'acceptation** :
+- **Étant donné** l'offre de poste de référence « Gestionnaire paie » (seule titulaire active : 1001, compétences Communication|SIRH|Recrutement|GPEC|Gestion admin RH) et Léa MARCHAND qui déclare « SIRH, Paie, Recrutement, Excel », **quand** 1002 ouvre la fiche, **alors** les **communes** sont SIRH et Recrutement, les **manquantes** Communication, GPEC et Gestion admin RH, les **supplémentaires** Paie et Excel, **et** aucun score n'est affiché.
+- **Étant donné** une offre dont le poste de référence n'a plus de titulaire actif, **quand** on ouvre une fiche, **alors** le message « comparatif impossible » apparaît.
+**Simplification assumée** : égalité exacte des libellés, sans synonymes ni proximité (S-REC-10).
+
+### RG-REC-20 — Notes d'entretien : horodatage et visibilité
+**Statut** : Proposée
+**Source** : CDC §7.3 (« Notes d'entretien horodatées, visibles uniquement par RH_ADMIN et le MANAGER responsable ») ; D-043 ; C. trav., art. L1221-6, L1132-1
+**Règle** :
+1. Une **note** est un texte libre de **2 000 caractères au plus**, enregistré avec **date et heure** et **auteur**. Elle peut être rattachée à un entretien (facultatif).
+2. Une note est **ajoutée, non modifiable** et **non supprimable** ; une correction se fait par une nouvelle note.
+3. Les notes sont visibles **uniquement** du **RH_ADMIN** et du **manager rattaché** à l'offre ; **le serveur** applique cette règle pour chaque lecture. Un MANAGER non rattaché ou un COLLABORATEUR n'y accède pas, **même s'il est interlocuteur d'un entretien** (RG-REC-24).
+4. Au-dessus de la zone de saisie : « Notez uniquement des éléments objectifs en lien avec le poste. ». **Aucune note chiffrée, aucun score, aucune décision n'est générée par l'application** (RG-REC-27).
+5. Aucune note ne peut être ajoutée une fois la carte en « Refusé » ou « Intégré » (lecture seule).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Note de 2 001 caractères → refusée.
+- Le manager rattaché devient inactif : ses notes restent lisibles par le RH_ADMIN, avec son nom et la mention « inactif ».
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND en « Entretien planifié », **quand** 1002 ajoute le 07/01/2027 à 15:10 la note « Bonne maîtrise de la paie, à confirmer sur la DSN », **alors** la note apparaît avec « 07/01/2027 15:10 — 1002 ».
+- **Étant donné** cette note, **quand** 1094 (non rattaché) ou 1004 (interlocuteur de l'entretien) demande les notes de Léa, **alors** le serveur refuse **et** ne renvoie aucun texte.
+- **Étant donné** cette note, **quand** 1002 tente de la modifier (appel direct), **alors** le serveur refuse.
+**Simplification assumée** : pas de modification de note ; pas de contrôle du contenu (S-REC-12).
+
+### RG-REC-21 — Durée de conservation affichée
+**Statut** : Proposée (question QB-06)
+**Source** : CDC §7.3 (encadré « Données des candidats ») ; annexe C (« 2 ans après le dernier contact », CNIL — référentiel recrutement) ; D-042 (QS-04) ; QB-06
+**Règle** :
+1. Pour un candidat **Refusé** : **date de fin de conservation = date du passage en Refusé + 2 ans** (même jour et même mois ; si le jour n'existe pas, par exemple le 29/02, le dernier jour du mois : 28/02). Affichée sur la fiche : « Conservation jusqu'au JJ/MM/AAAA (2 ans après la fin de la candidature) ».
+2. Une carte Refusée étant en **lecture seule** (RG-REC-13), la date du refus **est** la date du dernier contact.
+3. Candidature **en cours** (colonne active) : « Conservation : calculée à la décision (2 ans après un refus) ».
+4. Candidat **Intégré** : « Durée de conservation non applicable : les données sont reprises dans le dossier du salarié ».
+5. **Aucune purge n'est exécutée pendant le projet** (D-042 QS-04) ; la mention est informative. Le texte précise : « En production, les candidatures non retenues seraient supprimées ou anonymisées à cette date. ».
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché (lecture).
+**Cas limites** :
+- Refus le 28/02/2027 → conservation jusqu'au 28/02/2029.
+- Refus le 29/02/2028 → conservation jusqu'au 28/02/2030.
+- Candidature clôturée automatiquement (RG-REC-15) → même calcul à la date de clôture.
+**Critères d'acceptation** :
+- **Étant donné** Karim BENALI refusé le 17/12/2026, **quand** 1002 ouvre sa fiche, **alors** elle affiche « Conservation jusqu'au 17/12/2028 ».
+- **Étant donné** Léa MARCHAND en « Entretien planifié », **quand** on ouvre sa fiche, **alors** elle affiche « Conservation : calculée à la décision ».
+- **Étant donné** Julie ROUSSEAU « Intégrée », **quand** on ouvre sa fiche, **alors** elle affiche « Durée de conservation non applicable ».
+**Simplification assumée** : durée fixée à 2 ans à partir du refus, sans recueil du consentement à une conservation plus longue ni purge réelle (S-REC-11).
+
+### RG-REC-22 — Candidat interne (un collaborateur qui postule)
+**Statut** : Proposée (question QB-11)
+**Source** : QB-11 ; D-006
+**Règle** : le module **ne gère pas** les candidatures internes. Une personne qui travaille déjà dans l'entreprise n'est pas reliée à sa fiche collaborateur ; si le RH la saisit comme candidate, elle est traitée comme un candidat externe (fiche indépendante). Aucun contrôle ne rapproche l'e-mail d'un candidat de celui d'un collaborateur. Limite documentée dans le README.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Un candidat saisi avec l'e-mail `c.fontaine@entreprise.fr` (celui de 1004) → accepté, sans lien ni alerte.
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Chargé(e) de paie », **quand** 1091 saisit un candidat avec l'e-mail de 1004, **alors** la candidature est créée **et** aucune donnée de la fiche de 1004 (service, salaire, solde) n'apparaît sur la fiche candidat.
+**Simplification assumée** : candidatures internes non gérées (S-REC-13).
+
+---
+
+## 4. Entretiens de recrutement
+
+### RG-REC-23 — Planification d'un entretien
+**Statut** : Proposée
+**Source** : CDC §7.4 ; RG-GTA-51, 52, 58 (jours ouvrés, fériés, calendrier 2026-2027)
+**Règle** :
+1. Le bouton « **Planifier un entretien** » est sur la fiche d'un candidat dont la carte est en **colonne active** ; il est absent pour un candidat Refusé ou Intégré et sur une offre Pourvue ou Annulée.
+2. Champs : **type** (Téléphonique, Visio, Présentiel), **date**, **heure de début**, **durée** (en minutes, de 15 à 240, par pas de 15), **interlocuteur(s)** (RG-REC-24). Tous obligatoires, **1 à 5 interlocuteurs**.
+3. L'**instant** de début doit être **dans le futur** (heure Europe/Paris).
+4. Un **avertissement non bloquant** est affiché si la date est un **samedi, un dimanche ou un jour férié** (calendrier de RG-GTA-52).
+5. Un entretien a un statut : **Planifié → Réalisé** ou **Planifié → Annulé** (RG-REC-25).
+6. Qui planifie : RH_ADMIN et manager rattaché.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Entretien le vendredi 01/01/2027 (Jour de l'an) → avertissement « jour férié ».
+- Entretien le samedi 09/01/2027 → avertissement « week-end ».
+- Durée 50 minutes → refusée (pas de 15).
+- Aucun contrôle de chevauchement entre deux entretiens du même candidat (limite).
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND en « Présélectionné », **quand** 1002 planifie une visio le jeudi 07/01/2027 à 14:00, 45 minutes, avec 1002 et 1004 comme interlocuteurs, **alors** l'entretien est enregistré au statut « Planifié » **et** apparaît au calendrier le 07/01/2027 à 14:00.
+- **Étant donné** la même saisie à la date du vendredi 01/01/2027, **quand** 1002 enregistre, **alors** l'entretien est accepté **avec** l'avertissement « jour férié ».
+- **Étant donné** une saisie à une date et heure déjà passées, **quand** 1002 enregistre, **alors** elle est refusée.
+**Simplification assumée** : pas de gestion des salles ni de disponibilités des candidats (S-REC-14).
+
+### RG-REC-24 — Interlocuteurs et lien avec les absences (GTA)
+**Statut** : Proposée (question QB-17)
+**Source** : CDC §7.4 (« interlocuteur(s) choisis parmi les collaborateurs du CSV ») ; D-024 ; D-044 ; RG-GTA-61, 85 ; process-par-module.md (étape 7, NOUV-RH-06)
+**Règle** :
+1. Les interlocuteurs sont choisis parmi les **collaborateurs actifs** (les inactifs sont absents de la liste, D-024) ; tout profil est admis (RH_ADMIN, MANAGER, COLLABORATEUR).
+2. Si un interlocuteur a, **le jour de l'entretien**, une absence **validée ou « prise en compte »** (Maladie comprise) selon le socle GTA, un **avertissement non bloquant** s'affiche : « [Nom] est absent(e) ce jour-là. ». **Le type d'absence n'est jamais indiqué** (RG-GTA-85, D-044) ; une demande **en attente** ne déclenche pas d'avertissement. Le matin / l'après-midi n'est pas distingué : tout jour d'absence, même une demi-journée, déclenche l'avertissement.
+3. Être interlocuteur **ne donne aucun droit** sur le candidat, ses notes ou l'offre (RG-REC-20). Le collaborateur interlocuteur **ne voit pas** l'entretien dans l'application (option A de QB-17).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Interlocuteur 1006 (inactif) → absent de la liste de choix.
+- Interlocuteur freelance avec une absence « Autre » déclarée ce jour → avertissement identique.
+- Interlocuteur choisi qui devient inactif après la planification → l'entretien reste, son nom est suivi de « inactif ».
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec une absence validée du lundi 04/01/2027 au vendredi 08/01/2027 (quel qu'en soit le type), **quand** 1002 planifie l'entretien de Léa le 07/01/2027 avec 1004 comme interlocuteur, **alors** l'avertissement « FONTAINE Christophe est absent(e) ce jour-là. » apparaît **sans** mention du type **et** l'entretien peut être enregistré.
+- **Étant donné** 1004 sans aucune absence le 07/01/2027, **quand** la même planification est saisie, **alors** aucun avertissement.
+- **Étant donné** la liste de choix des interlocuteurs, **quand** on la consulte, **alors** 1006 n'y figure pas.
+**Simplification assumée** : avertissement à la journée seulement ; pas de blocage ; l'interlocuteur est prévenu hors de l'application (S-REC-14).
+
+### RG-REC-25 — Statuts d'un entretien et lien avec la colonne « Entretien planifié »
+**Statut** : Proposée (question QB-15)
+**Source** : CDC §7.2 (colonne « Entretien planifié »), §7.4 ; process-par-module.md (scénario du CDC : « déplacé jusqu'à Entretien planifié avec un entretien au calendrier »)
+**Règle** :
+1. Statuts : **Planifié** (à la création), **Réalisé**, **Annulé**. Transitions : Planifié → Réalisé (à partir de l'**heure de début**), Planifié → Annulé. Réalisé et Annulé sont définitifs. Seuls le RH_ADMIN et le manager rattaché les changent.
+2. **Lien avec le Kanban** : une carte ne peut **entrer** en « Entretien planifié » que si au moins un entretien « Planifié » existe pour elle (RG-REC-11). En pratique, l'interface propose « Planifier un entretien » dès que le déplacement est tenté sans entretien, puis déplace la carte une fois l'entretien enregistré.
+3. Annuler le **dernier** entretien « Planifié » d'une carte en « Entretien planifié » **ne la fait pas reculer** automatiquement : le RH décide. En revanche, tant qu'un entretien « Planifié » à venir existe, la carte ne peut pas reculer (RG-REC-11).
+4. Un entretien « Planifié » dont l'heure de début est passée affiche « À renseigner » jusqu'à ce qu'il soit passé en Réalisé ou Annulé ; il reste visible au calendrier.
+5. Le **compte rendu** de l'entretien est constitué des **notes** rattachées (RG-REC-20) ; il n'est pas obligatoire pour passer l'entretien en Réalisé.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Passer en Réalisé un entretien du 07/01/2027 14:00 le 07/01/2027 à 13:00 → refusé (pas encore commencé).
+- Un candidat avec deux entretiens (téléphonique puis présentiel) : la carte reste en « Entretien planifié ».
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND en « Présélectionné » avec l'entretien du 07/01/2027 à 14:00 « Planifié », **quand** 1002 la glisse en « Entretien planifié », **alors** le déplacement est accepté.
+- **Étant donné** la même carte en « Entretien planifié » avec cet entretien « Planifié », **quand** 1002 tente de la reculer en « Présélectionné », **alors** le déplacement est refusé avec « Annulez d'abord l'entretien planifié ».
+- **Étant donné** l'entretien du 07/01/2027 à 14:00, **quand** 1002 le passe en « Réalisé » le 07/01/2027 à 15:10, **alors** le statut devient « Réalisé ».
+**Simplification assumée** : pas de report d'entretien (annuler puis replanifier).
+
+### RG-REC-26 — Calendrier des entretiens et rappel des 7 prochains jours
+**Statut** : Proposée
+**Source** : CDC §7.4 (« Calendrier hebdomadaire ou mensuel » ; « Rappel dans le tableau de bord : entretiens des 7 prochains jours ») ; RG-GTA-118 (alertes) ; D-066 (QTR-02 : nombres seulement dans les stories)
+**Règle** :
+1. Le **calendrier** propose une vue **semaine** et une vue **mois**. Il affiche les entretiens **Planifiés et Réalisés** (les Annulés sont masqués).
+2. Il est visible du **RH_ADMIN** (tous les entretiens) et du **manager rattaché** (**ses offres seulement**). Un COLLABORATEUR n'y a pas accès.
+3. **Rappel des 7 prochains jours** : entretiens au statut **Planifié** dont la date est **comprise entre aujourd'hui et aujourd'hui + 6 jours inclus** (7 jours calendaires, aujourd'hui compris), affichés dans le tableau de bord du RH_ADMIN et du manager rattaché, avec date, heure, type, candidat et poste. Dans une story ou une notification, **seul le nombre** est indiqué.
+4. L'heure d'un entretien déjà commencé aujourd'hui reste visible jusqu'à la fin de la journée.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Entretien le 07/01/2027 : le rappel apparaît du 01/01/2027 au 07/01/2027 inclus ; **absent** le 31/12/2026 (J+7) et **présent** le 01/01/2027 (J+6).
+- Aucun entretien dans les 7 jours → « Aucun entretien dans les 7 prochains jours. ».
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de Léa le 07/01/2027 à 14:00 (offre de 1002), **quand** 1002 ouvre le tableau de bord le 01/01/2027, **alors** le rappel affiche cet entretien ; **le 31/12/2026**, il ne l'affiche pas.
+- **Étant donné** le même entretien, **quand** 1094 (non rattaché) ouvre le calendrier, **alors** l'entretien n'y figure pas.
+**Simplification assumée** : pas de synchronisation avec un agenda externe ; l'export .ics éventuel dépend de D-048.
+
+### RG-REC-27 — Aucune note chiffrée, aucune décision automatique
+**Statut** : Proposée
+**Source** : D-043 (« Jules ne note jamais ») ; RGPD art. 22 (décision individuelle automatisée) ; D-042 (QJ-12)
+**Règle** : l'application **ne calcule ni score, ni note, ni classement, ni recommandation d'embauche** pour un candidat. Le comparatif de compétences (RG-REC-19) est une aide à la lecture ; les déplacements de cartes et les décisions de refus ou d'embauche sont **toujours le fait d'un humain** identifié dans l'historique. Toute fonction d'IA ultérieure (D-043) passe par le circuit complet et ne remplace jamais cette règle.
+**Rôles concernés** : tous.
+**Cas limites** :
+- Tri des cartes « par pertinence » → absent (RG-REC-09).
+**Critères d'acceptation** :
+- **Étant donné** le Kanban de « Chargé(e) de paie », **quand** on inspecte les cartes et la fiche de Léa MARCHAND, **alors** aucun score, pourcentage ni classement n'est affiché.
+**Simplification assumée** : aucune.
+
+---
+
+## 5. Décision d'embauche
+
+### RG-REC-28 — Passage en « Intégré » : date d'arrivée, confirmation, caractère définitif
+**Statut** : Proposée (questions QB-03, QB-16)
+**Source** : CDC §7.2, §7.5 ; QB-03 ; Q-07 ; process-par-module.md (étape 10b)
+**Règle** :
+1. Le passage en « Intégré » est **réservé au RH_ADMIN** et possible **uniquement depuis « Offre envoyée »** (RG-REC-11, RG-REC-12).
+2. Il exige la saisie de la **date d'arrivée**, qui doit être **supérieure ou égale à la date du jour**. Un **avertissement non bloquant** apparaît si ce jour est un samedi, un dimanche ou un férié (RG-GTA-52). Une **fenêtre de confirmation** rappelle que l'action est définitive et que l'offre passera en « Pourvue ».
+3. La **date du passage en Intégré** (date et heure de l'action) et la **date d'arrivée** sont deux données distinctes, toutes deux enregistrées.
+4. « Intégré » est **définitif** (Q-07). En revanche, le RH_ADMIN peut **corriger la date d'arrivée** de la fiche d'onboarding (correction tracée) ; la fin de période d'essai est alors recalculée (RG-REC-32).
+5. Le passage en Intégré **déclenche** la génération de la fiche d'onboarding (RG-REC-30) et la clôture de l'offre (RG-REC-29).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Date d'arrivée dans le passé (21/12/2026 saisie le 22/12/2026) → refusée.
+- Date d'arrivée le samedi 02/01/2027 → acceptée avec avertissement.
+- Embauche passée le 22/12/2026 pour une arrivée le 04/01/2027 : le recrutement est daté du **22/12/2026** pour les statistiques (RG-REC-36, 39).
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU en « Offre envoyée », **quand** 1091 la passe en « Intégré » le mardi 22/12/2026 avec une date d'arrivée au lundi 04/01/2027 et confirme, **alors** la carte est en « Intégré », la fiche d'onboarding est générée **et** l'offre est « Pourvue ».
+- **Étant donné** la même action sans date d'arrivée, **quand** 1091 valide, **alors** elle est refusée.
+- **Étant donné** Julie ROUSSEAU « Intégré », **quand** 1091 tente (appel direct) de la remettre en « Offre envoyée », **alors** le serveur refuse.
+**Simplification assumée** : décision d'embauche non annulable ; pas de gestion d'un désistement après « Intégré » (S-REC-15).
+
+### RG-REC-29 — L'offre passe automatiquement en « Pourvue »
+**Statut** : Proposée
+**Source** : D-046 point 5 (« offre Pourvue reliée au Kanban ») ; QB-04
+**Règle** : au passage d'une carte en « Intégré », l'offre passe **immédiatement** en « Pourvue » dans la même opération (tout réussit ou tout échoue). Les cartes restantes sont traitées selon RG-REC-15. L'offre disparaît de la liste des offres actives (RG-REC-07).
+**Rôles concernés** : système.
+**Cas limites** :
+- Échec de la génération de la fiche d'onboarding → le passage en Intégré est annulé et un message d'erreur l'indique ; l'offre reste Publiée.
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU passée en « Intégré » le 22/12/2026, **quand** le COLLABORATEUR 1004 ouvre la liste des offres actives, **alors** « Chargé(e) de paie » n'y figure plus **et** 1091 la voit en « Pourvue ».
+**Simplification assumée** : aucune.
+
+---
+
+## 6. Onboarding et intégration
+
+### RG-REC-30 — Génération automatique de la fiche d'onboarding
+**Statut** : Proposée
+**Source** : CDC §7.5 ; D-046 point 5 ; process-par-module.md (étapes 11 et 13)
+**Règle** :
+1. **Une** fiche d'onboarding est créée **automatiquement** pour chaque carte passée en « Intégré », et ne l'est qu'une seule fois.
+2. Elle reprend : identité du nouvel arrivant (nom, prénom), intitulé et service de l'offre, type de contrat, niveau de classification cible (et catégorie), **manager rattaché**, **date d'arrivée**, **date du passage en Intégré**, **fin de période d'essai** (RG-REC-32).
+3. **Checklist de 6 tâches fixes** (CDC §7.5), non modifiables : 1 **Accueil RH** ; 2 **Remise du matériel** ; 3 **Accès informatiques** ; 4 **Présentation de l'équipe** ; 5 **Formation d'intégration** ; 6 **Fin de période d'essai** (jalon, RG-REC-32).
+4. La fiche ne contient **ni notes d'entretien, ni motif de refus, ni e-mail, ni téléphone, ni CV**.
+5. Visible du **RH_ADMIN** et du **manager rattaché** ; reste consultable après « Pourvue ».
+**Rôles concernés** : système (génération) ; RH_ADMIN, MANAGER rattaché (consultation).
+**Cas limites** :
+- Un second « Intégré » sur la même offre est impossible (RG-REC-04) : pas de seconde fiche.
+- Aucune tâche cochée à la création : avancement 0 / 6 (0 %).
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU « Intégrée » le 22/12/2026 (arrivée le 04/01/2027), **quand** 1002 ouvre sa fiche d'onboarding, **alors** il voit les 6 tâches non cochées, le manager (1002), le service RH, le type CDI, la date d'arrivée 04/01/2027 **et** aucun e-mail ni note d'entretien.
+- **Étant donné** la fiche d'onboarding de Julie, **quand** 1094 (non rattaché) l'appelle directement, **alors** le serveur refuse.
+**Simplification assumée** : liste de tâches **fixe**, non paramétrable par service (S-REC-16).
+
+### RG-REC-31 — Qui coche quoi, traçabilité et avancement
+**Statut** : Proposée (question QB-07, option B)
+**Source** : CDC §7.5 (« Checklist d'intégration que le MANAGER coche au fur et à mesure ») ; QB-07 ; D-031
+**Règle** :
+1. La tâche **1 Accueil RH** est cochée par le **RH_ADMIN** ; les tâches **2 à 5** (et 6, RG-REC-32) par le **manager rattaché** ; le RH_ADMIN peut aussi cocher les tâches 2 à 6 (dépannage). Un manager **ne peut pas** cocher la tâche 1.
+2. Chaque case cochée enregistre **date, heure et auteur** ; on peut **décocher** (même droit que cocher) ; chaque cochage et décochage est tracé.
+3. **Avancement** = tâches cochées ÷ tâches applicables, en pourcentage **arrondi à l'unité**. La tâche 6 « Sans objet » (RG-REC-32) n'est pas comptée : l'avancement est alors sur 5.
+4. Les cases sont modifiables tant que l'offre est suivie ; **aucune échéance** n'est inventée, sauf la fin de période d'essai.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- 3 tâches cochées sur 6 → 50 %.
+- 2 tâches cochées sur 5 → 40 %.
+- 1 tâche sur 6 → 17 % (16,67 arrondi).
+**Critères d'acceptation** :
+- **Étant donné** la fiche d'onboarding de Julie, **quand** 1002 coche « Remise du matériel » le 04/01/2027 à 09:00, **alors** la tâche affiche « 04/01/2027 09:00 — 1002 » **et** l'avancement vaut 17 %.
+- **Étant donné** la même fiche, **quand** 1002 tente de cocher « Accueil RH » (appel direct), **alors** le serveur refuse.
+- **Étant donné** « Accueil RH » cochée par 1091 puis « Remise du matériel » et « Accès informatiques » par 1002, **quand** on consulte la fiche, **alors** l'avancement vaut 50 %.
+**Simplification assumée** : pas de rappels automatiques ni d'échéances par tâche (S-REC-16).
+
+### RG-REC-32 — Fin de période d'essai (jalon)
+**Statut** : Proposée
+**Source** : C. trav., art. L1221-19 (2 mois employés, 3 mois agents de maîtrise et techniciens, 4 mois cadres — **simplifié**), L1242-10 (CDD), L6222-16 (apprentissage, à revérifier sur Légifrance) ; D-020 ; D-037 ; D-046 point 5 ; RG-GTA-42 ; CDC §9.2
+**Règle** :
+1. **CDI uniquement** : durée maximale légale selon la **catégorie** déduite du niveau cible de l'offre (RG-GTA-42) : **Employé 2 mois, TAM 3 mois, Cadre 4 mois**.
+2. **Date de fin** = le **jour précédant** le même quantième dans le mois d'échéance, à partir de la **date d'arrivée**. Si ce quantième n'existe pas dans le mois d'échéance, la fin est le **dernier jour de ce mois**.
+3. Affichage : « Fin de période d'essai : JJ/MM/AAAA (durée maximale légale ; la durée réelle est celle du contrat ; renouvellement non géré) ».
+4. **CDD, Alternance** : « Selon le contrat (art. L1242-10 pour le CDD ; art. L6222-16 pour l'apprentissage), non calculée ». **Stage, Freelance** : « Sans objet ». La tâche 6 est alors « Sans objet » et sort de l'avancement (RG-REC-31).
+5. La tâche 6 peut être cochée **à partir de la date de fin** ; avant, elle est affichée « À venir ».
+6. Si le RH_ADMIN corrige la date d'arrivée (RG-REC-28), la date de fin est **recalculée** immédiatement.
+**Rôles concernés** : système ; RH_ADMIN, MANAGER rattaché (lecture et cochage).
+**Cas limites** :
+| Arrivée | Catégorie | Calcul | Fin |
+|---|---|---|---|
+| lundi 04/01/2027 | Employé (2 mois) | 04/03/2027 moins 1 jour | **03/03/2027** |
+| lundi 04/01/2027 | TAM (3 mois) | 04/04/2027 moins 1 jour | **03/04/2027** (samedi, non décalée) |
+| lundi 04/01/2027 | Cadre (4 mois) | 04/05/2027 moins 1 jour | **03/05/2027** |
+| mardi 29/12/2026 | Employé | 29/02/2027 n'existe pas | **28/02/2027** (dernier jour du mois) |
+| jeudi 31/12/2026 | Employé | 31/02/2027 n'existe pas | **28/02/2027** |
+| lundi 28/12/2026 | Employé | 28/02/2027 moins 1 jour | **27/02/2027** |
+- Arrivée un 31/05/2027, TAM (3 mois) → 31/08/2027 moins 1 jour = **30/08/2027**.
+- Le **renouvellement** est hors périmètre (RG-REC-32 ne le calcule pas).
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU (offre CDI, niveau cible Employé N3, arrivée le 04/01/2027), **quand** 1002 ouvre la fiche, **alors** « Fin de période d'essai : 03/03/2027 ».
+- **Étant donné** la même fiche, **quand** 1091 corrige la date d'arrivée au lundi 11/01/2027, **alors** la fin devient **10/03/2027**.
+- **Étant donné** une offre CDD avec arrivée le 04/01/2027, **quand** on ouvre la fiche, **alors** « Selon le contrat… non calculée » **et** l'avancement est calculé sur 5 tâches.
+- **Étant donné** une offre Stage, **quand** on ouvre la fiche, **alors** « Sans objet ».
+**Simplification assumée** : durées légales **maximales** ; pas de durée contractuelle ni conventionnelle plus courte, ni de renouvellement, ni de prise en compte d'un stage préalable (S-REC-17).
+
+### RG-REC-33 — Export PDF de la fiche d'onboarding
+**Statut** : Proposée
+**Source** : CDC §7.5 (« Export PDF »), §11 (export PDF obligatoire), critère de qualité (« utilisable le jour J ») ; D-042 (QJ-14) ; D-046 point 5 ; RG-GTA-108 (nom de fichier)
+**Règle** :
+1. Le **RH_ADMIN** et le **manager rattaché** peuvent exporter la fiche en PDF, **généré par le serveur**.
+2. Modèle commun « **document officiel** », **sans Jules** : en-tête de l'entreprise fictive, mention « Document fictif — projet pédagogique », **date et heure d'édition**, **pagination** (« Page 1 / 1 »), **zones de signature** (nouvel arrivant, manager, RH).
+3. Contenu : identité (nom, prénom), intitulé, service, type de contrat, niveau, manager (nom), date d'arrivée, **fin de période d'essai** (ou la mention de RG-REC-32), **les 6 tâches** avec case cochée ou non, responsable, date et auteur du cochage, **avancement**.
+4. **Jamais** dans le PDF : e-mail, téléphone, CV, notes d'entretien, motif de refus, salaire, date de naissance.
+5. Nom du fichier : `onboarding_NOM_Prenom_AAAA-MM-JJ.pdf` (date d'arrivée ; sans accents ni espaces).
+6. Le PDF reflète l'**état au moment de l'export** ; chaque export est tracé (RG-REC-40).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Export juste après la génération (aucune case cochée) → PDF utilisable, cases vides.
+- Nom composé (« DE LA ROCHE ») → remplacé par `DE_LA_ROCHE` dans le nom de fichier.
+**Critères d'acceptation** :
+- **Étant donné** la fiche de Julie ROUSSEAU avec « Remise du matériel » cochée le 04/01/2027 à 09:00, **quand** 1002 exporte le PDF, **alors** le fichier `onboarding_ROUSSEAU_Julie_2027-01-04.pdf` contient le nom, le poste « Chargé(e) de paie », la date d'arrivée 04/01/2027, la fin de période d'essai 03/03/2027, les 6 tâches dont 1 cochée, l'avancement 17 %, la mention « Document fictif — projet pédagogique », la date d'édition **et** aucune note d'entretien.
+- **Étant donné** la même fiche, **quand** 1004 (COLLABORATEUR) appelle l'export (appel direct), **alors** le serveur refuse.
+**Simplification assumée** : un seul modèle de PDF, sans personnalisation (S-REC-16).
+
+### RG-REC-34 — Lien avec la fiche collaborateur et l'import CSV
+**Statut** : Proposée (question QB-14)
+**Source** : D-006 ; D-024 ; D-050 ; RG-GTA-28 (réimport), RG-GTA-29 (comptes) ; process-par-module.md (« Lien candidat → collaborateur », MAN-RH-01, NOUV-RH-08)
+**Règle** :
+1. **Aucune** fiche collaborateur ni **aucun compte** n'est créé automatiquement à l'« Intégré » : un collaborateur n'existe dans l'application que par l'**import CSV** (RG-GTA-28, 29).
+2. La fiche d'onboarding affiche un **récapitulatif à reprendre dans le fichier d'import** : nom, prénom, e-mail, `type_contrat`, `code_service`, `intitule_poste`, `niveau_classification`, `id_manager` (identifiant du manager rattaché), `date_embauche` (= date d'arrivée). Ce récapitulatif **n'est pas un export de fichier** et **n'inclut ni salaire ni date de naissance**.
+3. Une fois la ligne ajoutée au fichier et importée, le RH_ADMIN peut **relier** la fiche d'onboarding à l'**identifiant** du collaborateur créé (par exemple 1101). Contrôles : l'identifiant **existe** et le collaborateur est **actif** ; sinon refus. **Avertissements non bloquants** si l'`id_manager` du collaborateur diffère du manager rattaché, ou si sa `date_embauche` diffère de la date d'arrivée.
+4. Une fois reliée, la fiche d'onboarding affiche le lien vers la **fiche collaborateur** pour les seuls utilisateurs qui y ont déjà droit (RG-GTA-47, D-006).
+5. Un **réimport** ne supprime ni ne modifie les candidatures, fiches d'onboarding ni liens (RG-GTA-28 point 5). Un collaborateur relié devenu **inactif** (RG-GTA-26) garde le lien, affiché « inactif », sans lien cliquable pour un manager (D-032).
+6. Le **nouvel arrivant n'a pas accès** aux données du recrutement le concernant dans le cadre du projet (limite).
+**Rôles concernés** : RH_ADMIN (lien) ; MANAGER rattaché (lecture).
+**Cas limites** :
+- Identifiant `1101` saisi alors qu'il n'est pas importé → refusé : « Ce collaborateur n'existe pas ».
+- Identifiant d'un collaborateur **déjà relié** à une autre fiche → refusé.
+- Lien vers `1006` (inactif) → refusé.
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU « Intégrée » et le fichier de démonstration **sans** ligne 1101, **quand** 1091 ouvre la fiche d'onboarding, **alors** elle affiche « Fiche collaborateur non créée : ajoutez la ligne au fichier d'import » avec le récapitulatif, **sans** salaire ni date de naissance.
+- **Étant donné** une ligne 1101 (ROUSSEAU Julie, CDI, RH, `id_manager` 1002, `date_embauche` 2027-01-04) importée, **quand** 1091 saisit « 1101 » comme lien, **alors** le lien est enregistré **sans** avertissement.
+- **Étant donné** la même ligne avec `id_manager` 1094, **quand** 1091 saisit « 1101 », **alors** le lien est enregistré **avec** l'avertissement « Le manager du collaborateur diffère du manager de l'offre ».
+- **Étant donné** le fichier réimporté, **quand** le rapport est affiché, **alors** les candidatures et la fiche d'onboarding de Julie sont inchangées.
+**Simplification assumée** : pas de création automatique du collaborateur ni du compte ; rapprochement par un lien saisi à la main (S-REC-18).
+
+---
+
+## 7. Statistiques de recrutement
+
+### RG-REC-35 — Accès aux statistiques et tableau de bord RH
+**Statut** : Proposée
+**Source** : CDC §7.1 (« Tableau de bord RH : offres actives, candidatures reçues par offre »), §7.6 ; D-024 ; D-052 point 8 ; D-053 (export)
+**Règle** :
+1. Les statistiques sont réservées au **RH_ADMIN**, calculées **par le serveur** sur l'ensemble des offres, **à la demande** (pas de mise à jour en direct).
+2. **Tableau de bord RH** : (a) nombre d'**offres actives** (Publiées) ; (b) **candidatures reçues par offre**, c'est-à-dire **toutes** les cartes créées sur l'offre, **quelle que soit leur colonne actuelle** (y compris Refusé et Intégré).
+3. Un manager rattaché voit, sur ses propres offres, le **nombre de cartes par colonne** (Kanban) mais pas les statistiques de recrutement.
+4. **Aucun export** des candidats ni des statistiques nominatives (S-RX-06 : aucun export des candidats).
+5. Les collaborateurs **inactifs** n'interviennent pas dans les statistiques de recrutement, qui ne portent que sur des offres et des candidatures.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Aucune offre → « Aucune statistique disponible ».
+- Offre sans candidature → comptée **0**.
+**Critères d'acceptation** :
+- **Étant donné** « Chargé(e) de paie » avec Léa, Karim et Julie (Léa en « Entretien planifié », Karim « Refusé », Julie « Intégrée ») et 1 autre offre Publiée sans candidature, **quand** 1091 ouvre le tableau de bord RH le 05/01/2027, **alors** « candidatures reçues » vaut **3** pour « Chargé(e) de paie », **0** pour l'autre, **et** « offres actives » vaut **1** (« Chargé(e) de paie » étant Pourvue).
+- **Étant donné** les mêmes données, **quand** 1002 appelle directement les statistiques, **alors** le serveur refuse.
+**Simplification assumée** : statistiques calculées à la demande, sans export ni historique des calculs (S-REC-19).
+
+### RG-REC-36 — Délai moyen de recrutement, par poste et par service
+**Statut** : Proposée (question QB-08, option A)
+**Source** : CDC §7.6 ; QB-08 ; RG-REC-03, 28
+**Règle** :
+1. **Délai d'une offre** = nombre de **jours calendaires** entre la **date de publication** (RG-REC-03) et la **date du passage en « Intégré »** (RG-REC-28, **pas** la date d'arrivée).
+2. **Délai moyen** = moyenne arithmétique des délais des offres **Pourvues**, arrondie à **0,1 jour**. Les offres Annulées, Publiées et Brouillon sont **exclues**.
+3. Deux regroupements : **par poste** (`intitulé` de l'offre) et **par service**.
+4. Aucun regroupement vide : « — » (jamais « 0 »). Un regroupement basé sur une seule offre est affiché avec la mention « 1 offre ».
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Publication et Intégré le même jour → délai **0 jour**.
+- Deux offres du même intitulé dans deux services → regroupées dans « par poste », séparées dans « par service ».
+- Offre Pourvue en 2026 et en 2027 → le délai court d'une année à l'autre sans coupure.
+**Critères d'acceptation** :
+- **Étant donné** « Chargé(e) de paie » (service RH) publiée le 14/12/2026 et Julie « Intégrée » le 22/12/2026, **quand** 1091 ouvre les statistiques, **alors** le délai de cette offre est **8 jours**.
+- **Étant donné** en plus « Chargé(e) de recrutement » (service RH) publiée le 02/11/2026 et pourvue le 30/11/2026 (28 jours), **quand** 1091 consulte « par service », **alors** RH affiche **18,0 jours** ((8 + 28) ÷ 2) **et** « par poste » affiche 8,0 et 28,0.
+- **Étant donné** une offre Annulée, **quand** les statistiques sont calculées, **alors** elle n'entre dans aucune moyenne.
+**Simplification assumée** : délai en jours calendaires, de la publication à la décision d'embauche (pas de la date d'arrivée) (S-REC-20).
+
+### RG-REC-37 — Taux de conversion par étape du Kanban
+**Statut** : Proposée (question QB-09, option A)
+**Source** : CDC §7.6 ; QB-09 ; RG-REC-14
+**Règle** :
+1. Une candidature **a atteint** une étape si sa **colonne a été occupée au moins une fois** (d'après l'historique, RG-REC-14), même si elle est revenue en arrière ensuite. Un retour en arrière ne compte qu'**une fois**.
+2. Quatre taux, pour la chaîne **Nouveau → Présélectionné → Entretien planifié → Offre envoyée → Intégré** :
+   taux de l'étape X vers Y = **candidatures ayant atteint Y ÷ candidatures ayant atteint X**, en pourcentage **arrondi à 0,1 %**.
+3. « Refusé » n'est pas une étape de la chaîne : une carte refusée depuis X a atteint X mais n'atteint pas Y.
+4. Périmètre : **toutes les candidatures de toutes les offres** (hors offres en Brouillon), avec un **filtre par offre**. Dénominateur nul : « — » (pas 0 %).
+5. Une carte clôturée automatiquement (RG-REC-15) est comptée avec les étapes qu'elle a atteintes.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Léa MARCHAND passe en « Présélectionné », revient en « Nouveau », puis repasse en « Présélectionné » → atteint « Présélectionné » **une fois**.
+- Aucune candidature n'a atteint « Offre envoyée » → les taux dont le dénominateur est « Offre envoyée » valent « — ».
+**Critères d'acceptation** :
+- **Étant donné** Léa (atteint Nouveau, Présélectionné, Entretien planifié ; **actuellement** en « Entretien planifié »), Karim (Nouveau, Présélectionné ; refusé) et Julie (toutes les étapes jusqu'à Intégré), **quand** 1091 consulte les taux, **alors** Nouveau → Présélectionné = **100,0 %** (3 ÷ 3), Présélectionné → Entretien planifié = **66,7 %** (2 ÷ 3), Entretien planifié → Offre envoyée = **50,0 %** (1 ÷ 2), Offre envoyée → Intégré = **100,0 %** (1 ÷ 1).
+- **Étant donné** Léa déplacée plus tard en « Offre envoyée » puis « Refusé », **quand** les taux sont recalculés, **alors** Entretien planifié → Offre envoyée = **100,0 %** (2 ÷ 2) **et** Offre envoyée → Intégré = **50,0 %** (1 ÷ 2).
+**Simplification assumée** : taux d'étape à étape, pas de taux global candidatures ÷ embauches par source (S-REC-21).
+
+### RG-REC-38 — Répartition des sources de candidature
+**Statut** : Proposée
+**Source** : CDC §7.2, §7.6
+**Règle** : pour toutes les candidatures (hors offres en Brouillon), nombre et **pourcentage** par source (**LinkedIn, Indeed, Candidature spontanée, Cooptation, Autre**), pourcentage arrondi à **0,1 %**. Les sources sans candidature sont affichées à 0. Total des candidatures indiqué ; avec le **filtre par offre** possible. Le total des pourcentages peut différer de 100 % à cause des arrondis (par exemple 99,9 %).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Aucune candidature → « Aucune candidature » et aucun pourcentage (pas de division par zéro).
+**Critères d'acceptation** :
+- **Étant donné** Léa (LinkedIn), Karim (Indeed) et Julie (Cooptation), **quand** 1091 consulte la répartition, **alors** LinkedIn = 1 (33,3 %), Indeed = 1 (33,3 %), Cooptation = 1 (33,3 %), Candidature spontanée = 0, Autre = 0, total 3.
+**Simplification assumée** : la liste des sources est fixe ; le nom du collaborateur qui coopte n'est pas enregistré.
+
+### RG-REC-39 — Recrutements par mois sur l'année
+**Statut** : Proposée (question QB-10, option A)
+**Source** : CDC §7.6 (« Nombre de recrutements par mois sur l'année en cours ») ; QB-10
+**Règle** :
+1. Un **recrutement** = une carte passée en « Intégré ». Il est compté dans le **mois de la date du passage en Intégré** (RG-REC-28), et non dans celui de la date d'arrivée.
+2. Affichage : 12 mois (janvier à décembre) d'une **année civile**, avec un **sélecteur d'année** (2026 et 2027). L'année affichée par défaut est l'**année en cours**.
+3. Les mois sans recrutement affichent **0** ; l'année en cours affiche aussi les mois à venir à 0.
+4. Un **graphique** (barres) illustre cette répartition (CDC §11, recommandé).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Intégré le 29/12/2026 avec arrivée le 04/01/2027 → compté en **décembre 2026**.
+- Consultation le 13/01/2027 : l'année 2027 est presque vide ; 2026 est disponible par le sélecteur.
+**Critères d'acceptation** :
+- **Étant donné** Julie « Intégrée » le 22/12/2026 (arrivée le 04/01/2027), **quand** 1091 consulte 2026, **alors** décembre vaut **1** et les 11 autres mois **0** ; **quand** il consulte 2027, **alors** janvier vaut **0**.
+- **Étant donné** la consultation du 13/01/2027, **quand** 1091 ouvre la page, **alors** l'année par défaut est **2027**.
+**Simplification assumée** : recrutement daté de la décision d'embauche (S-REC-20).
+
+---
+
+## 8. Transverses
+
+### RG-REC-40 — Journalisation des actions sensibles
+**Statut** : Proposée
+**Source** : CDC §11 (« Journalisation : historique des actions sensibles avec auteur et date », recommandé) ; D-051 (journal des absences)
+**Règle** : sont journalisés, avec **auteur, date et heure**, sans le **contenu** des notes ni des commentaires : création, modification, publication, annulation et réaffectation d'une offre ; création d'une candidature ; chaque mouvement de carte et chaque refus (motif inclus) ; planification, réalisation et annulation d'un entretien ; ajout d'une note (**sans son texte**) ; passage en Intégré ; cochage et décochage d'une tâche ; correction de la date d'arrivée ; lien avec un collaborateur ; chaque export PDF d'onboarding. La durée et l'écran de lecture de ce journal relèvent de rgpd-securite.
+**Rôles concernés** : système.
+**Cas limites** :
+- Tentative d'action refusée par le serveur (par exemple un manager qui tente « Intégré ») → événement « accès refusé » journalisé (sans donnée du candidat).
+**Critères d'acceptation** :
+- **Étant donné** l'export PDF de la fiche de Julie par 1002 le 04/01/2027, **quand** on consulte le journal, **alors** il contient « Export PDF onboarding, 04/01/2027, 1002 » **et** aucune donnée de santé ni contenu de note.
+**Simplification assumée** : aucune.
+
+### RG-REC-41 — Données et déroulé de la démonstration (scénario du CDC §7)
+**Statut** : Proposée
+**Source** : CDC §7 (scénario de démonstration) ; CLAUDE.md §11.5 ; D-046 point 3
+**Règle** : le jeu de démonstration, **entièrement fictif**, est le suivant.
+| Élément | Valeur |
+|---|---|
+| Offre | « Chargé(e) de paie », service RH, CDI, Employé N3, poste de référence « Gestionnaire paie », manager rattaché **1002**, publiée le **14/12/2026**, clôture **29/01/2027** |
+| Léa MARCHAND | `lea.marchand@example.org`, 06 39 98 00 01, LinkedIn, candidature 15/12/2026, compétences SIRH, Paie, Recrutement, Excel ; jusqu'à « Entretien planifié » ; entretien visio le 07/01/2027 à 14:00 (45 min, interlocuteurs 1002 et 1004) |
+| Karim BENALI | `karim.benali@example.org`, 06 39 98 00 02, Indeed, candidature 16/12/2026 ; « Refusé » le 17/12/2026, motif « Compétences insuffisantes » |
+| Julie ROUSSEAU | `julie.rousseau@example.org`, 06 39 98 00 03, Cooptation, candidature 17/12/2026 ; « Intégrée » le 22/12/2026, arrivée 04/01/2027 ; fiche d'onboarding et PDF |
+Déroulé : (1) 1091 publie l'offre ; (2) trois candidats saisis, Léa avancée jusqu'à « Entretien planifié » avec un entretien au calendrier ; (3) refus de Karim, motif exigé ; (4) Julie « Intégrée », fiche d'onboarding générée et exportée en PDF ; (5) statistiques : délai 8 jours, taux 100,0 / 66,7 / 50,0 / 100,0 %, sources 1-1-1, décembre 2026 = 1 recrutement. Le déplacement de Léa et de Julie par un RH est nécessaire au-delà de « Entretien planifié » (RG-REC-12).
+**Rôles concernés** : RH_ADMIN (1091), MANAGER (1002), COLLABORATEUR (1004, pour les refus de droits).
+**Cas limites** :
+- Démonstration du 13/01/2027 : les dates du scénario sont **antérieures** à la soutenance ; les données sont pré-chargées (fonctionnement identique, y compris l'avertissement « Clôture dépassée » non déclenché avant le 30/01/2027).
+**Critères d'acceptation** :
+- **Étant donné** les données ci-dessus, **quand** l'équipe joue le scénario de bout en bout avec les 3 rôles, **alors** toutes les règles RG-REC-01 à 39 listées dans le procès-verbal sont vérifiées, y compris les refus de droits de 1004 et de 1094.
+**Simplification assumée** : candidats fictifs créés par l'équipe uniquement.
+
+---
+
+## 9. Questions ouvertes à trancher par l'équipe
+
+Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. Les réponses retenues deviennent des lignes D-xxx dans `docs/decisions.md` (à consigner par l'orchestrateur). Q-07 et QB-01 à QB-11 sont **reprises** du récapitulatif `process-par-module.md` ; QB-12 à QB-18 sont **nouvelles**.
+
+| N° | Question | Options | Recommandation (argument) | Règles touchées |
+|---|---|---|---|---|
+| **Q-07** | Kanban : « Refusé » accessible depuis toutes les colonnes ? retour en arrière ? sauts de colonne ? | A. « Refusé » depuis toute colonne active ; **retour d'une colonne** ; **avancée d'une colonne à la fois** ; Intégré et Refusé définitifs ; B. Avancée colonne par colonne, **sans** retour ; C. Déplacement libre | **A (précisée)** : un candidat peut être écarté à tout moment et une présélection peut être revue ; interdire les sauts garantit des taux de conversion exacts (RG-REC-37) | RG-REC-11, 12, 37 |
+| **QB-01** | Qui crée et publie une offre ? | A. RH_ADMIN seul ; B. RH_ADMIN, et le MANAGER pour son service (brouillon, publiée par le RH) | **A** : le scénario du CDC fait publier le RH_ADMIN ; plus simple à sécuriser | RG-REC-05 |
+| **QB-02** | Qui saisit un candidat ? | A. RH_ADMIN seul ; B. RH_ADMIN et manager rattaché | **B** : le CDC veut éviter les pertes d'information entre la RH et les managers | RG-REC-10 |
+| **QB-03** | Qui déplace les cartes et prononce « Intégré » ? | A. RH_ADMIN et manager rattaché partout ; B. idem, mais « Offre envoyée » et « Intégré » **réservés au RH_ADMIN** | **B** : la décision d'embauche engage l'entreprise ; le manager reste autonome sur le reste (Kanban « utilisable sans formation par un MANAGER ») | RG-REC-12, 28 |
+| **QB-04** | Nombre de postes par offre | A. Toujours 1 ; B. champ « nombre de postes » (1 par défaut) | **A** : suffit au CDC et à la démo ; B complique « Pourvue », les statistiques et la clôture des cartes | RG-REC-04, 29 |
+| **QB-05** | Date de clôture dépassée | A. L'offre reste « Publiée » avec un badge ; B. passage automatique en « Annulée » | **A** : on ne perd pas des candidatures en cours ; précision proposée : une nouvelle candidature reste possible avec un avertissement | RG-REC-03 |
+| **QB-06** | Point de départ des 2 ans de conservation | A. Date du passage en « Refusé » ; B. date du dernier mouvement ou de la dernière note | **A** : le CDC et la CNIL parlent de « dernier contact » ; la carte refusée étant en lecture seule, la date du refus **est** le dernier contact ; date simple et visible. Candidat intégré : non applicable (**à confirmer par rgpd-securite**) | RG-REC-13, 21 |
+| **QB-07** | Qui coche quoi dans l'onboarding ? | A. Le manager coche tout (lecture stricte du CDC) ; B. le RH_ADMIN coche « Accueil RH », le manager le reste | **B** : réaliste ; l'accueil RH est une tâche du service RH ; le manager reste l'acteur principal | RG-REC-31 |
+| **QB-08** | Délai de recrutement | A. Publication → passage en « Intégré », en jours calendaires ; B. publication → date d'arrivée | **A** : les deux dates existent toujours, l'arrivée peut être dans le futur au moment de l'affichage | RG-REC-36 |
+| **QB-09** | Taux de conversion par étape | A. Candidats **ayant atteint** l'étape suivante ÷ candidats ayant atteint l'étape (historique) ; B. photographie des colonnes à l'instant T | **A** : définition RH usuelle ; B fausse le taux dès qu'un candidat avance ou est refusé | RG-REC-37 |
+| **QB-10** | Recrutements par mois « sur l'année en cours » | A. Année civile avec **sélecteur** 2026 / 2027 ; B. 12 derniers mois glissants (écart au CDC) | **A** : à la soutenance du 13/01/2027, 2027 est presque vide ; le sélecteur montre 2026 sans s'écarter du CDC. Précision : le mois compté est celui de la **décision** (Intégré), pas de l'arrivée | RG-REC-39 |
+| **QB-11** | Candidat interne (un collaborateur qui postule) | A. Non géré (limite documentée) ; B. fiche candidat reliée à la fiche collaborateur | **A** : hors CDC ; B mélange les droits (le manager verrait un collaborateur en tant que candidat) | RG-REC-22 |
+| **QB-12** (nouvelle) | Cartes encore actives quand l'offre est Pourvue ou Annulée | A. **Passage automatique en « Refusé »** avec le motif « Poste pourvu ou offre annulée » ; B. blocage de l'annulation tant qu'il reste des cartes actives (le RH les refuse une à une) ; C. cartes laissées en l'état, figées | **A** : évite des cartes orphelines et lance la durée de conservation, sans saisie lourde ; une confirmation précise le nombre de cartes | RG-REC-15 |
+| **QB-13** (nouvelle) | Le supérieur hiérarchique du manager rattaché (D-006) voit-il les candidatures de l'offre ? | A. **Non** : seuls le RH_ADMIN et le manager rattaché ; B. oui, toute la ligne hiérarchique | **A** : le CDC dit « offres qui lui sont rattachées » ; minimisation des données de candidats ; le RH peut réaffecter l'offre à 1094 si besoin | RG-REC-08 |
+| **QB-14** (nouvelle) | Lien avec la fiche collaborateur à l'embauche | A. Aucun lien : l'équipe ajoute la ligne au CSV, limite documentée ; B. **récapitulatif à reprendre dans le fichier + lien saisi à la main** après import ; C. création automatique de la fiche et du compte | **B** : montre le lien GTA ↔ module sans contourner l'import (seule voie de création, D-050) ni créer de compte sans contrôle ; C est trop lourd et contredit RG-GTA-28/29 | RG-REC-34 |
+| **QB-15** (nouvelle) | Lien entre la colonne « Entretien planifié » et les entretiens | A. La colonne exige **au moins un entretien Planifié** ; l'interface ouvre la planification si besoin ; B. colonne et entretiens indépendants | **A** : le scénario du CDC dit « déplacé jusqu'à Entretien planifié avec un entretien au calendrier » ; évite des cartes vides de sens | RG-REC-11, 25 |
+| **QB-16** (nouvelle) | Candidat « Intégré » qui ne vient finalement pas | A. « Intégré » **définitif** ; on corrige seulement la date d'arrivée ; limite documentée ; B. le RH_ADMIN peut **annuler l'intégration** avec motif (retour en Offre envoyée, offre rouverte) | **A** : cohérent avec Q-07 et les statistiques ; une fenêtre de confirmation protège contre un clic malheureux ; B ajoute une transition rare | RG-REC-28 |
+| **QB-17** (nouvelle) | Le collaborateur désigné interlocuteur d'un entretien le voit-il dans l'application ? | A. **Non** : il est prévenu hors de l'application ; B. oui, ligne « Entretien de recrutement le … » **sans** nom de candidat, dans son espace | **A** pour le projet : aucun droit supplémentaire à contrôler ; B si le temps le permet (rgpd-securite et ux-ui à consulter) | RG-REC-24 |
+| **QB-18** (nouvelle) | Date de publication de l'offre | A. **Inscrite par l'application** au passage en Publiée ; B. saisie librement par le RH_ADMIN (peut être passée ou future) | **A** : garantit un délai de recrutement fiable et simple à tester ; **écart minime au CDC §7.1** qui la liste parmi les champs de création | RG-REC-03, 36 |
+
+---
+
+## 10. Simplifications assumées du module B (à reprendre dans `simplifications.md`, le README et le rapport)
+
+| N° | Simplification | Référence | Règle |
+|---|---|---|---|
+| S-REC-01 | Candidats **uniquement fictifs**, sans portail candidat ni candidature en ligne ; saisie par le RH ou le manager. | CLAUDE.md §11.5 ; CDC §7 | RG-REC-10 |
+| S-REC-02 | Liste des sources et liste des motifs de refus **fixes**. | CDC §7.2 | RG-REC-10, 13 |
+| S-REC-03 | Pas de dépublication ni de réouverture d'une offre Pourvue ou Annulée. | — | RG-REC-02 |
+| S-REC-04 | **Date de publication inscrite automatiquement** au passage en Publiée (le CDC la liste comme champ de création) : écart minime au CDC §7.1. | CDC §7.1 ; QB-18 | RG-REC-03 |
+| S-REC-05 | Un seul poste par offre ; deux recrues = deux offres. | QB-04 | RG-REC-04 |
+| S-REC-06 | Un seul manager rattaché par offre, sans suppléant ; réaffectation par le RH_ADMIN seulement. | — | RG-REC-06 |
+| S-REC-07 | Kanban : **avancée d'une colonne à la fois**, retour d'une colonne, colonnes finales définitives (précision de Q-07). | CDC §7.2 | RG-REC-11 |
+| S-REC-08 | Pas de demande de validation de l'embauche par le manager dans l'outil. | QB-03 | RG-REC-12 |
+| S-REC-09 | Pas de vivier de candidats ; une personne = une fiche par offre. | — | RG-REC-16 |
+| S-REC-10 | Comparatif de compétences par **égalité exacte** des libellés (sans accents ni casse), sans synonymes ni score. | CDC §7.3 ; D-042 QJ-12 | RG-REC-19 |
+| S-REC-11 | **Conservation** : 2 ans à partir du refus, **affichée mais sans purge réelle** pendant le projet ; pas de recueil du consentement à une durée plus longue. Référence : CNIL, référentiel recrutement (2 ans après le dernier contact). | CDC §7.3 ; D-042 QS-04 ; QB-06 | RG-REC-21 |
+| S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
+| S-REC-13 | Candidatures internes non gérées. | QB-11 | RG-REC-22 |
+| S-REC-14 | Entretiens : pas de gestion de salles, de disponibilités du candidat ni de report ; avertissement d'absence **à la journée** ; interlocuteur prévenu hors de l'application. | CDC §7.4 ; QB-17 | RG-REC-23, 24 |
+| S-REC-15 | « Intégré » **non annulable** ; pas de gestion d'un désistement après intégration. | QB-16 | RG-REC-28 |
+| S-REC-16 | Checklist d'onboarding **fixe** (6 tâches), sans échéances ni rappels automatiques ; **un seul modèle de PDF**. | CDC §7.5 | RG-REC-30, 31, 33 |
+| S-REC-17 | **Période d'essai** : durées légales maximales (2, 3, 4 mois) pour le CDI seulement, calculées de l'arrivée au jour précédant le même quantième ; ni durée contractuelle ou conventionnelle plus courte, ni **renouvellement**, ni prise en compte d'un stage préalable ; CDD et alternance « selon le contrat », stage et freelance « sans objet ». Références : C. trav., art. L1221-19, L1242-10, L6222-16 (à revérifier). | C. trav. | RG-REC-32 |
+| S-REC-18 | Pas de **création automatique** de la fiche collaborateur ni du compte à l'embauche : l'import CSV reste la seule voie ; lien saisi à la main. | D-050 ; QB-14 | RG-REC-34 |
+| S-REC-19 | Statistiques calculées à la demande, **sans export** ni historique des calculs. | S-RX-06 | RG-REC-35 |
+| S-REC-20 | Délai de recrutement et recrutements par mois **datés de la décision d'embauche** (« Intégré »), pas de l'arrivée ; délai en jours **calendaires**. | QB-08, QB-10 | RG-REC-36, 39 |
+| S-REC-21 | Taux de conversion d'étape à étape uniquement, sans taux global ni coût par recrutement. | QB-09 | RG-REC-37 |
+
+---
+
+## 11. Références légales (vérifiées de mémoire, à revérifier sur Légifrance et sur cnil.fr avant le rendu)
+
+- **Période d'essai du CDI** : C. trav., art. L1221-19 (2 mois ouvriers et employés, 3 mois agents de maîtrise et techniciens, 4 mois cadres), art. L1221-21 (renouvellement : **hors périmètre**). Citée par le CDC annexe C.
+- **Période d'essai du CDD** : C. trav., art. L1242-10. **Apprentissage** : art. L6222-16 (à revérifier).
+- **Non-discrimination à l'embauche** : C. trav., art. L1132-1 (aucune personne ne peut être écartée d'une procédure de recrutement en raison de l'origine, du sexe, des mœurs, de l'orientation sexuelle, de l'âge, de la situation de famille, de l'état de santé, du handicap, des opinions, etc.).
+- **Informations demandées aux candidats** : C. trav., art. L1221-6 (lien direct et nécessaire avec l'emploi proposé), L1221-8 (information préalable sur les méthodes de recrutement).
+- **Conservation des candidatures** : CNIL, référentiel relatif au recrutement (2 ans après le dernier contact avec la personne ; au-delà, accord de la personne), cité par le CDC annexe C.
+- **Décision automatisée** : RGPD, art. 22 (ici, aucune décision automatisée, RG-REC-27).

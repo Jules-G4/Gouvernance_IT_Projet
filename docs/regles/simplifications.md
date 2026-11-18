@@ -113,3 +113,29 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | N° | Simplification | Pourquoi |
 |---|---|---|
 | S-LST-01 | Tri, filtres et pagination de la liste faits **dans le navigateur** : le serveur envoie les lignes du périmètre (98 au plus) avec les seules colonnes autorisées au rôle (16 pour le RH_ADMIN, 10 pour le manager), jamais salaire ni date de naissance. **Seuil de bascule vers une pagination par le serveur : 500 lignes.** Ne vaut pas pour le tableau de bord (filtre fait par le serveur). Position de rgpd-securite : acceptée sous 6 conditions (D-064, `docs/rgpd/rectifications-d053.md` partie 10). | ~100 collaborateurs fictifs, simplicité, tri et filtres fluides. |
+
+## Module B — Recrutement (S-REC)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-REC-01 | Candidats **uniquement fictifs**, sans portail candidat ni candidature en ligne ; saisie par le RH ou le manager. | CLAUDE.md §11.5 ; CDC §7 | RG-REC-10 |
+| S-REC-02 | Liste des sources et liste des motifs de refus **fixes**. | CDC §7.2 | RG-REC-10, 13 |
+| S-REC-03 | Pas de dépublication ni de réouverture d'une offre Pourvue ou Annulée. | — | RG-REC-02 |
+| S-REC-04 | **Date de publication inscrite automatiquement** au passage en Publiée (le CDC la liste comme champ de création) : écart minime au CDC §7.1. | CDC §7.1 ; QB-18 | RG-REC-03 |
+| S-REC-05 | Un seul poste par offre ; deux recrues = deux offres. | QB-04 | RG-REC-04 |
+| S-REC-06 | Un seul manager rattaché par offre, sans suppléant ; réaffectation par le RH_ADMIN seulement. | — | RG-REC-06 |
+| S-REC-07 | Kanban : **avancée d'une colonne à la fois**, retour d'une colonne, colonnes finales définitives (précision de Q-07). | CDC §7.2 | RG-REC-11 |
+| S-REC-08 | Pas de demande de validation de l'embauche par le manager dans l'outil. | QB-03 | RG-REC-12 |
+| S-REC-09 | Pas de vivier de candidats ; une personne = une fiche par offre. | — | RG-REC-16 |
+| S-REC-10 | Comparatif de compétences par **égalité exacte** des libellés (sans accents ni casse), sans synonymes ni score. | CDC §7.3 ; D-042 QJ-12 | RG-REC-19 |
+| S-REC-11 | **Conservation** : 2 ans à partir du refus, **affichée mais sans purge réelle** pendant le projet ; pas de recueil du consentement à une durée plus longue. Référence : CNIL, référentiel recrutement (2 ans après le dernier contact). | CDC §7.3 ; D-042 QS-04 ; QB-06 | RG-REC-21 |
+| S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
+| S-REC-13 | Candidatures internes non gérées. | QB-11 | RG-REC-22 |
+| S-REC-14 | Entretiens : pas de gestion de salles, de disponibilités du candidat ni de report ; avertissement d'absence **à la journée** ; interlocuteur prévenu hors de l'application. | CDC §7.4 ; QB-17 | RG-REC-23, 24 |
+| S-REC-15 | « Intégré » **non annulable** ; pas de gestion d'un désistement après intégration. | QB-16 | RG-REC-28 |
+| S-REC-16 | Checklist d'onboarding **fixe** (6 tâches), sans échéances ni rappels automatiques ; **un seul modèle de PDF**. | CDC §7.5 | RG-REC-30, 31, 33 |
+| S-REC-17 | **Période d'essai** : durées légales maximales (2, 3, 4 mois) pour le CDI seulement, calculées de l'arrivée au jour précédant le même quantième ; ni durée contractuelle ou conventionnelle plus courte, ni **renouvellement**, ni prise en compte d'un stage préalable ; CDD et alternance « selon le contrat », stage et freelance « sans objet ». Références : C. trav., art. L1221-19, L1242-10, L6222-16 (à revérifier). | C. trav. | RG-REC-32 |
+| S-REC-18 | Pas de **création automatique** de la fiche collaborateur ni du compte à l'embauche : l'import CSV reste la seule voie ; lien saisi à la main. | D-050 ; QB-14 | RG-REC-34 |
+| S-REC-19 | Statistiques calculées à la demande, **sans export** ni historique des calculs. | S-RX-06 | RG-REC-35 |
+| S-REC-20 | Délai de recrutement et recrutements par mois **datés de la décision d'embauche** (« Intégré »), pas de l'arrivée ; délai en jours **calendaires**. | QB-08, QB-10 | RG-REC-36, 39 |
+| S-REC-21 | Taux de conversion d'étape à étape uniquement, sans taux global ni coût par recrutement. | QB-09 | RG-REC-37 |
