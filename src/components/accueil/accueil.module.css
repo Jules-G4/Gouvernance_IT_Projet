@@ -8,7 +8,8 @@
 .jour { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); min-height: 72px; }
 .jour h3 { margin: 0; font-size: 14px; }
 .evenement { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-2); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: 14px; }
-.evenement a { font-size: 13px; }
+.evenement a { font-size: 14px; display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.nav a { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
 .meta { font-size: 13px; color: var(--jules-brun); }
 @media (min-width: 1024px) {
   .bandeau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jules-esp-3); }

@@ -9,6 +9,7 @@ import { ajouterJours, estFerie, estWeekEnd, JOURS_FERIES } from "@/lib/absences
 import { ECRAN, dateFr, nomJourComplet } from "@/lib/absences/ecrans";
 import { lienIcs } from "@/lib/absences/ics";
 import { agenda, periodeAgenda, type CreneauPartage } from "@/lib/absences/services";
+import { listeMobile } from "@/lib/absences/agenda-mobile";
 import { AGENDA } from "@/lib/libelles";
 import s from "./accueil.module.css";
 
@@ -49,7 +50,8 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
   const { du } = periodeAgenda(brute, g.ctx.dateRef);
   const equipe = r.perimetre === "equipe";
   const jours = Array.from({ length: 5 }, (_, i) => ajouterJours(du, i));
-  const aVenir = r.creneaux.filter((c) => c.fin >= g.ctx.dateRef);
+  // L-05 : la liste du téléphone suit la semaine affichée ; sans navigation, seulement ce qui reste à venir
+  const aVenir = listeMobile(r.creneaux, du, brute !== undefined, g.ctx.dateRef);
   const moiId = g.ctx.moi.id;
   return (
     <section className={s.widget} aria-labelledby="titre-agenda">
