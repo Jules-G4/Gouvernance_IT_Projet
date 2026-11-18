@@ -11,6 +11,7 @@ vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
 
 import KanbanClient from "@/components/recrutement/KanbanClient";
+import PanneauCandidat from "@/components/recrutement/PanneauCandidat";
 import OffresClient from "@/components/recrutement/OffresClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import type { OffreVue } from "@/lib/recrutement/offres";
@@ -43,5 +44,9 @@ describe("Écrans du module B", () => {
     const html = renderToString(<KanbanClient kanban={k} />);
     for (const c of ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Intégré", "Refusé"]) expect(html).toContain(c);
     expect(html).toContain("Léa");
+  });
+  it("RB-10 : le panneau candidat s'ouvre sur la carte (nom du candidat) sans planter", () => {
+    const carte = { id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Site", colonne: "Nouveau" } as KanbanVue["cartes"][number];
+    expect(() => renderToString(<PanneauCandidat carte={carte} ouverte={true} onFermer={() => {}} />)).not.toThrow();
   });
 });
