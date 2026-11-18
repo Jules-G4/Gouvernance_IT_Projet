@@ -210,12 +210,13 @@ export const IMPORT = {
   m02: (taille: string) =>
     `Fichier trop volumineux : ${taille} pour 1 Mo maximum. Vérifiez qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistrez-le de nouveau au format CSV.`,
   m05Vide: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.",
+  m09: "Un import est déjà en cours. Réessayez dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
   m10:
     "Import interrompu : aucune donnée n'a été enregistrée. Votre base est restée dans l'état d'avant l'import. Relancez l'import ; si le problème se reproduit, signalez-le à l'équipe projet.",
   // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
-  indisponibleTitre: "Enregistrement pas encore branché",
+  indisponibleTitre: "Enregistrement indisponible",
   indisponible:
-    "Le fichier a été reçu et contrôlé (type et taille), mais l'enregistrement dans la base n'est pas encore activé sur cette version. Aucun collaborateur n'a été importé ni modifié.",
+    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer (variables SUPABASE_SERVICE_ROLE_KEY ou DEMO_PASSWORD absentes). Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
   importerCorrige: "Importer un fichier corrigé",
   voirHistorique: "Historique des imports",
 };
@@ -288,6 +289,8 @@ export const RAPPORT = {
   statut: "Statut",
   depuisHistorique:
     "Rapport consulté depuis l'historique. Les salaires et dates de naissance fautifs sont masqués : consultez votre fichier source si besoin.",
+  // Écart assumé : les valeurs fautives sensibles sont enregistrées masquées, donc masquées dès la fin de l'import.
+  masquesFin: "Les salaires et dates de naissance fautifs sont masqués : consultez votre fichier source si besoin.",
   bilanImportes: (imp: number, lues: number, actifs: number, inactifs: number) =>
     `${imp} ${imp > 1 ? "collaborateurs" : "collaborateur"} sur ${lues} ${imp > 1 ? "ont été importés" : "a été importé"} (${actifs} ${actifs > 1 ? "actifs" : "actif"}, ${inactifs} ${inactifs > 1 ? "inactifs" : "inactif"}).`,
   bilanRejets: (n: number) =>
@@ -483,6 +486,84 @@ export const BADGES = {
   naFreelance: "Non applicable (freelance)",
   naStagiaire: "Non applicable (stagiaire)",
   negatif: "(négatif)",
+};
+
+
+/* ---------------------------------------------------------------------------
+ * Décisions sur les incohérences (E-09, §6.9 et §6.10 de import-csv.md)
+ * ------------------------------------------------------------------------- */
+const FORMAT_DECISION = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const dateDecision = (iso: string) => {
+  const p = Object.fromEntries(FORMAT_DECISION.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} à ${p.hour}:${p.minute}`;
+};
+const LIBELLES_COURTS: Record<string, string> = {
+  type_contrat: "Type de contrat", profil_acces: "Profil d'accès", code_service: "Code service", id_manager: "Manager",
+  taux_temps_travail: "Taux de temps de travail", salaire_brut_mensuel: "Salaire brut mensuel",
+};
+
+export const MESSAGES_INC = {
+  libelle: (c: string) => LIBELLES_COURTS[c] ?? c,
+  m01: (auteur: string, iso: string) => `Cette ligne a déjà été traitée par ${auteur} le ${dateDecision(iso)}. Votre décision n'a pas été enregistrée.`,
+  m01Inconnu: "Cette ligne a déjà été traitée. Votre décision n'a pas été enregistrée.",
+  m02: (choisi: string, ligne: string) => `Ce choix de manager crée une boucle hiérarchique : ${choisi} a déjà ${ligne} au-dessus de lui (directement ou non). Choisissez un autre manager ou « Sans manager ».`,
+  m03: (id: string) => `Ce manager n'existe pas : aucun collaborateur ne porte l'identifiant ${id}. Choisissez un collaborateur dans la liste ou « Sans manager ».`,
+  m04: "Profil d'accès inconnu : choisissez RH_ADMIN, MANAGER ou COLLABORATEUR.",
+  m05: "Validation refusée : plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Choisissez un autre profil d'accès, ou rejetez la ligne.",
+  m06: "Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN.",
+  m07: (libelle: string) => `Choisissez une valeur pour ${libelle}.`,
+  m08: "Le taux de temps de travail doit être supérieur à 0 et au plus égal à 1 (ex. 0.8 pour 80 %).",
+  m09: "Le salaire doit être supérieur à 0. Saisissez le salaire brut mensuel en euros (ex. 2150.00).",
+  m10: "Nombre attendu : chiffres uniquement, avec un point décimal (ex. 2150.00), sans espace ni symbole € ou %.",
+  m11: "Choisissez un motif de rejet.",
+  m12: (n: number) => `Commentaire trop long : ${n} caractères pour 255 au maximum.`,
+  m13: "Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @.",
+  m14: (raison: string) => `La ligne n'a pas pu être validée et a été rejetée : ${raison} Elle figure dans l'historique des rejets. Pour l'importer, corrigez votre fichier et réimportez-le.`,
+  m15: "Votre décision n'a pas pu être enregistrée (connexion interrompue). La ligne est toujours en attente. Réessayez.",
+  valideeCreee: (ligne: number, id: number, nom: string, compte: boolean) =>
+    `Ligne ${ligne} (${id}) validée : la fiche de ${nom} a été créée${compte ? " et son compte ouvert" : ""}.`,
+  valideeMaj: (ligne: number, id: number, nom: string) => `Ligne ${ligne} (${id}) validée : la fiche de ${nom} a été mise à jour.`,
+  rejetee: (ligne: number, id: number) => `Ligne ${ligne} (${id}) rejetée. Elle figure dans l'historique des rejets.`,
+  // Fenêtres (§6.9)
+  validerTitre: (ligne: number, id: number) => `Valider la ligne ${ligne} (${id}) ?`,
+  validerNouvelle: (id: number, nom: string) => `La fiche de ${id} (${nom}) sera créée avec les valeurs corrigées.`,
+  validerCompte: (email: string) => `Un compte de connexion sera ouvert pour ${email} (si la personne est active).`,
+  validerExistant: (id: number, nom: string) => `La fiche de ${id} (${nom}) sera mise à jour. Ses soldes CP et RTT ne seront pas modifiés.`,
+  definitive: "Cette décision est définitive. Pour la modifier ensuite, il faudra réimporter une ligne corrigée.",
+  rejeterTitre: (ligne: number, id: number) => `Rejeter la ligne ${ligne} (${id}) ?`,
+  rejeterNouvelle: (id: number) => [
+    "La ligne ne sera pas importée et son contenu sera effacé.",
+    `Aucune fiche ni aucun compte ne sera créé pour ${id}.`,
+  ],
+  rejeterExistant: (id: number) => [`La fiche de ${id} reste inchangée : elle garde toutes ses valeurs actuelles. Les autres changements de cette ligne ne sont pas appliqués.`],
+  traceMinimale: "Seule une trace minimale (identifiant, colonne, raison, motif) sera conservée dans l'historique des rejets.",
+  rejeterDefinitive: "Cette décision est définitive. Pour importer cette personne plus tard, corrigez votre fichier et réimportez-le.",
+  motif: "Motif du rejet",
+  choisirMotif: "Choisissez un motif",
+  commentaire: "Commentaire (facultatif)",
+  compteur: (n: number) => `${n} / 255`,
+  rappelCommentaire: "N'indiquez aucune information personnelle (santé, situation familiale…).",
+  validerLigne: "Valider la ligne",
+  rejeterLigne: "Rejeter la ligne",
+  corrigerValider: "Corriger et valider",
+  nouvelleValeur: "Nouvelle valeur",
+  choisirValeur: (libelle: string) => `Choisissez : ${libelle}`,
+  accepterConversion: "Accepter la conversion",
+  refuserConversion: "Refuser la conversion",
+  conversionAcceptee: (v: string) => `Conversion acceptée : ${v}`,
+  changer: "Changer",
+  changerAccessible: "Changer le choix de conversion du taux de temps de travail",
+  conversionRefusee: "Conversion refusée. Saisissez le taux :",
+  resteAValider: "Il ne reste plus qu'à valider la ligne.",
+  nouveauTaux: "Nouveau taux",
+  aideTaux: "ex. 0.8 pour 80 %, 1.0 pour un temps plein",
+  nouveauManager: "Nouveau manager",
+  choisirCollaborateur: "Choisir un collaborateur (identifiant)",
+  sansManager: "Sans manager",
+  aideSansManager: "Ses absences et entretiens seront traités par le RH_ADMIN désigné pour son service.",
+  nouveauSalaire: "Nouveau salaire brut mensuel (en euros)",
+  aideSalaire: "ex. 2150.00",
+  envoi: "Envoi…",
 };
 
 export const IA = {

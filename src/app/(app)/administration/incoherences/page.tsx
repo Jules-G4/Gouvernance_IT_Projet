@@ -4,7 +4,10 @@
  * seules les informations affichées sont envoyées au navigateur.
  */
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { COOKIE_MESSAGE } from "@/lib/session-constantes";
 import AccesRefuse from "@/components/pages/AccesRefuse";
+import { Banniere } from "@/components/ui/base";
 import OngletsIncoherences from "@/components/pages/OngletsIncoherences";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { listeIncoherences } from "@/lib/donnees-import";
@@ -23,6 +26,13 @@ export default async function Incoherences() {
   const moi = await rhAdminActif();
   if (!moi) return <AccesRefuse />;
   const lignes = await listeIncoherences();
+  let flash: { ok: boolean; message: string } | null = null;
+  try {
+    const brut = (await cookies()).get(COOKIE_MESSAGE)?.value;
+    flash = brut ? JSON.parse(brut) : null;
+  } catch {
+    flash = null;
+  }
   const affichees: IncoherenceAffichee[] = lignes.map((l) => {
     const enCause = l.anomalies.filter((a) => a.niveau === "incoherence");
     return {
@@ -51,6 +61,8 @@ export default async function Incoherences() {
         <h1>{INCOHERENCES.titre}</h1>
         <p className={s.intro}>{INCOHERENCES.intro}</p>
       </div>
+      {/* Message après une décision (§6.9) : texte affiché comme du texte, jamais interprété */}
+      {flash && <Banniere statut={flash.ok ? "succes" : "erreur"}>{String(flash.message).slice(0, 600)}</Banniere>}
       <OngletsIncoherences actif="liste" n={affichees.length} />
       <ListeIncoherencesClient lignes={affichees} resume={affichees.length > 0 ? INCOHERENCES.resume(affichees.length, propres) : null} />
     </>

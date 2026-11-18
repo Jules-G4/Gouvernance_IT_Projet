@@ -17,6 +17,9 @@ import { dateCourte, dateHeure, nombreFrancais } from "@/lib/format";
 import { ACCES_REFUSE, INCOHERENCES } from "@/lib/libelles";
 import { libelleAuteur, rhAdminActif } from "@/lib/session";
 import ValeursSensibles from "./ValeursSensibles";
+import FormulaireDecision, { type ColonneACorriger } from "./FormulaireDecision";
+import { CODES_SERVICE, PROFILS_ACCES, TYPES_CONTRAT } from "@/lib/import/constantes";
+import { clientServeur } from "@/lib/supabase/serveur";
 import s from "@/components/pages/pages.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,6 +74,19 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
   const avertissements = l.anomalies.filter((a) => a.niveau === "avertissement");
   const valeurs = l.valeurs as Record<NomColonne, string>;
   const act = (actuelle ?? {}) as FicheActuelle;
+  const LISTES: Partial<Record<NomColonne, readonly string[]>> = { type_contrat: TYPES_CONTRAT, profil_acces: PROFILS_ACCES, code_service: CODES_SERVICE };
+  const aCorriger: ColonneACorriger[] = [...colonnesEnCause].map((c) => ({
+    colonne: c,
+    libelle: LIBELLES_COLONNES[c],
+    options: LISTES[c] ? [...LISTES[c]!] : null,
+    proposition: c === "taux_temps_travail" && l.proposition_taux !== null ? nombreFrancais(Number(l.proposition_taux)) : null,
+  }));
+  let collaborateurs: { id: number; libelle: string }[] = [];
+  if (!propre && colonnesEnCause.has("id_manager")) {
+    const supabase = await clientServeur();
+    const { data } = await supabase.from("collaborateurs").select("id_collaborateur, nom, prenom").order("id_collaborateur");
+    collaborateurs = (data ?? []).map((x) => ({ id: x.id_collaborateur as number, libelle: `${x.nom} ${x.prenom}` }));
+  }
 
   const cellule = (c: NomColonne, v: string | number | null | undefined, etiquette?: string) =>
     sensible(c) ? <ValeursSensibles libelleColonne={LIBELLES_COLONNES[c]} valeurs={[{ etiquette, valeur: texteValeur(c, v, noms) }]} /> : texteValeur(c, v, noms);
@@ -118,6 +134,19 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
               </div>
             );
           })}
+          {!propre && (
+            <FormulaireDecision
+              id={l.id}
+              ligne={l.ligne}
+              idCollaborateur={l.id_collaborateur}
+              nom={`${l.nom} ${l.prenom}`}
+              email={valeurs.email}
+              existant={l.existant}
+              colonnes={aCorriger}
+              conversionAcceptee={l.conversion_acceptee}
+              collaborateurs={collaborateurs}
+            />
+          )}
         </div>
       </Carte>
 
@@ -187,8 +216,6 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
           </div>
         </Carte>
       )}
-
-      {!propre && <Banniere statut="info">{INCOHERENCES.decisionsIndisponibles}</Banniere>}
 
       <p><Link href="/administration/incoherences">{INCOHERENCES.retourListe}</Link></p>
     </>

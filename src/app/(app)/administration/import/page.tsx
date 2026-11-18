@@ -7,6 +7,9 @@ import { ACCES_REFUSE, IMPORT, STATUTS_IMPORT } from "@/lib/libelles";
 import { libelleAuteur, rhAdminActif } from "@/lib/session";
 import ImportClient from "./ImportClient";
 
+// Création des comptes de connexion : l'enregistrement peut prendre plusieurs dizaines de secondes.
+export const maxDuration = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await rhAdminActif()) ? IMPORT.titreOnglet : ACCES_REFUSE.titreOnglet };
 }

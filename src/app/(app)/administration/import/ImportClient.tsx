@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -29,6 +30,7 @@ export default function ImportClient({ dernier }: { dernier: { id: string; ligne
   const [etat, setEtat] = useState<Etat>({ phase: "attente", fichier: null, refus: null });
   const [aide, setAide] = useState(false);
   const [, demarrer] = useTransition();
+  const routeur = useRouter();
 
   const choisir = useCallback((f: File) => {
     setAide(false);
@@ -47,6 +49,11 @@ export default function ImportClient({ dernier }: { dernier: { id: string; ligne
     demarrer(async () => {
       try {
         const resultat = await lancerImport(fd);
+        if (resultat.type === "rapport") {
+          routeur.push(`/administration/import/rapports/${resultat.id}?fin=1`);
+          routeur.refresh();
+          return;
+        }
         setEtat({ phase: "resultat", fichier, resultat });
       } catch {
         setEtat({ phase: "resultat", fichier, resultat: { type: "refus", message: IMPORT.m10 } });

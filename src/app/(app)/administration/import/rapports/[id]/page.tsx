@@ -22,10 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await rhAdminActif()) ? RAPPORT.titreOnglet : ACCES_REFUSE.titreOnglet };
 }
 
-export default async function PageRapport({ params }: { params: Promise<{ id: string }> }) {
+export default async function PageRapport({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ fin?: string }> }) {
   const moi = await rhAdminActif();
   if (!moi) return <AccesRefuse />; // rôle vérifié AVANT toute lecture (P-07)
   const { id } = await params;
+  const { fin } = await searchParams;
   const donnees = await rapportImport(id);
   if (!donnees) {
     return (
@@ -70,7 +71,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
         </p>
       </div>
 
-      <Banniere statut="info">{RAPPORT.depuisHistorique}</Banniere>
+      <Banniere statut="info">{fin ? RAPPORT.masquesFin : RAPPORT.depuisHistorique}</Banniere>
 
       {/* Carte bilan : un seul grand Jules, loin du tableau des anomalies (RJ-06) */}
       <Carte grande>
