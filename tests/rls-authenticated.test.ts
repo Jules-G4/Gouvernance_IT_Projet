@@ -56,7 +56,7 @@ beforeAll(async () => {
   )).rows[0] as { r: { id: string } };
   offre = o.r.id;
   await db.query("select rec_publier_offre($1, 1091, 'RH')", [offre]);
-  await db.query("select rec_creer_candidature($1,'MARCHAND','Léa','c1@example.org',null,'LinkedIn',current_date,array['SIRH'],1091,'RH')", [offre]);
+  await db.query("select rec_creer_candidature($1,'MARCHAND','Léa','c1@example.org',null,'LinkedIn',public.date_du_jour_paris(),array['SIRH'],1091,'RH')", [offre]);
   await db.query("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut) values (1004,'CP','2027-03-01','2027-03-02','en_attente')");
   await db.query("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut) values (1009,'CP','2027-04-01','2027-04-02','en_attente')");
   await db.query("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut) values (1009,'CP','2027-05-03','2027-05-04','brouillon')");

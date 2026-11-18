@@ -11,6 +11,8 @@ import { renderToString as rendre } from "react-dom/server";
 import type { ReactElement } from "react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { ctx, monde, brancher, type Monde } from "./aides-recrutement";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { ajouterJours } from "@/lib/absences/calendrier";
 
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
@@ -25,8 +27,8 @@ const fn = async (sql: string, p: unknown[] = []) => (await q(sql, p))[0].r as R
 const personne = (id: number, svc: string, mgr: number | null, profil: string) =>
   db.query(`insert into collaborateurs (id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,categorie,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces)
     values ($1,'N','P',$2,'1990-01-01','2020-01-01','CDI',$3,'x','x','Cadre',3000,1,1,1,$4,$5)`, [id, `${id}@x.fr`, svc, mgr, profil]);
-const aujourdhui = new Date().toISOString().slice(0, 10);
-const plusJours = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const aujourdhui = dateDuJourParis();
+const plusJours = (n: number) => ajouterJours(dateDuJourParis(), n);
 
 async function dumper(): Promise<Monde> {
   const m = monde();

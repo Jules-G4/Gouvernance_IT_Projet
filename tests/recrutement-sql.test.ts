@@ -5,6 +5,8 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { ajouterJours } from "@/lib/absences/calendrier";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const DOSSIER = path.resolve(__dirname, "..", "supabase", "migrations");
@@ -39,7 +41,7 @@ const candidat = async (offre: string, o: { email?: string; date?: string } = {}
   compteur++;
   const r = await fn(
     "select rec_creer_candidature($1,'MARCHAND','Léa',$2,null,'LinkedIn',$3,array['SIRH'],1002,'Manager') as r",
-    [offre, o.email ?? `c${compteur}@example.org`, o.date ?? new Date().toISOString().slice(0, 10)],
+    [offre, o.email ?? `c${compteur}@example.org`, o.date ?? dateDuJourParis()],
   );
   expect(r.ok).toBe(true);
   return r.id as string;
@@ -47,7 +49,7 @@ const candidat = async (offre: string, o: { email?: string; date?: string } = {}
 const deplacer = (carte: string, depuis: string, vers: string, o: { rh?: boolean; motif?: string | null; arrivee?: string | null } = {}) =>
   fn("select rec_deplacer($1,$2,$3,1091,'RH',$4,$5,null,$6) as r", [carte, depuis, vers, o.rh ?? true, o.motif ?? null, o.arrivee ?? null]);
 const colonne = async (id: string) => (await q("select colonne from candidatures where id=$1", [id]))[0].colonne;
-const demain = () => new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10);
+const demain = () => ajouterJours(dateDuJourParis(), 2);
 const planifier = (carte: string) =>
   fn("select rec_planifier_entretien($1,'Visio', now() + interval '3 days', 45, array[1004], 1002, 'Manager') as r", [carte]);
 
@@ -77,7 +79,7 @@ describe("Offres (RG-REC-01 à 06)", () => {
     const id = await offrePubliee();
     const o = (await q("select statut, date_publication::text d from offres_emploi where id=$1", [id]))[0];
     expect(o.statut).toBe("publiee");
-    expect(o.d).toBe(new Date().toISOString().slice(0, 10));
+    expect(o.d).toBe(dateDuJourParis());
     expect(await erreur("update offres_emploi set statut='brouillon' where id=$1", [id])).toMatch(/Dépublication/);
     expect(await erreur("update offres_emploi set date_publication='2020-01-01' where id=$1", [id])).toMatch(/Date de publication/);
     expect(await fn("select rec_publier_offre($1, 1091, 'RH') as r", [id])).toMatchObject({ ok: false, code: "REC_TRANSITION_OFFRE" });
@@ -117,17 +119,17 @@ describe("Candidatures (RG-REC-10, 16)", () => {
   });
   it("RG-REC-10 : refus sur une offre non publiée ; date future ; date avant la publication", async () => {
     const brouillon = await nouvelleOffre();
-    expect(await fn("select rec_creer_candidature($1,'A','B','a@example.org',null,'LinkedIn',current_date,'{}',1091,'RH') as r", [brouillon])).toMatchObject({ code: "REC_OFFRE_NON_PUBLIEE" });
+    expect(await fn("select rec_creer_candidature($1,'A','B','a@example.org',null,'LinkedIn',public.date_du_jour_paris(),'{}',1091,'RH') as r", [brouillon])).toMatchObject({ code: "REC_OFFRE_NON_PUBLIEE" });
     const o = await offrePubliee();
-    expect(await fn("select rec_creer_candidature($1,'A','B','a@example.org',null,'LinkedIn',current_date + 3,'{}',1091,'RH') as r", [o])).toMatchObject({ code: "REC_DATE_FUTURE" });
-    expect(await fn("select rec_creer_candidature($1,'A','B','a@example.org',null,'LinkedIn',current_date - 3,'{}',1091,'RH') as r", [o])).toMatchObject({ code: "REC_AVANT_PUBLICATION" });
+    expect(await fn("select rec_creer_candidature($1,'A','B','a@example.org',null,'LinkedIn',public.date_du_jour_paris() + 3,'{}',1091,'RH') as r", [o])).toMatchObject({ code: "REC_DATE_FUTURE" });
+    expect(await fn("select rec_creer_candidature($1,'A','B','a@example.org',null,'LinkedIn',public.date_du_jour_paris() - 3,'{}',1091,'RH') as r", [o])).toMatchObject({ code: "REC_AVANT_PUBLICATION" });
   });
   it("RG-REC-16 : doublon d'e-mail sur la même offre (casse ignorée), autorisé sur une autre offre", async () => {
     const o = await offrePubliee();
     await candidat(o, { email: "lea@example.org" });
-    expect(await fn("select rec_creer_candidature($1,'A','B','LEA@example.org',null,'LinkedIn',current_date,'{}',1002,'M') as r", [o])).toMatchObject({ code: "REC_DOUBLON" });
+    expect(await fn("select rec_creer_candidature($1,'A','B','LEA@example.org',null,'LinkedIn',public.date_du_jour_paris(),'{}',1002,'M') as r", [o])).toMatchObject({ code: "REC_DOUBLON" });
     const autre = await offrePubliee();
-    expect((await fn("select rec_creer_candidature($1,'A','B','lea@example.org',null,'LinkedIn',current_date,'{}',1002,'M') as r", [autre])).ok).toBe(true);
+    expect((await fn("select rec_creer_candidature($1,'A','B','lea@example.org',null,'LinkedIn',public.date_du_jour_paris(),'{}',1002,'M') as r", [autre])).ok).toBe(true);
   });
 });
 
@@ -259,7 +261,7 @@ describe("Intégré, offre pourvue, onboarding (RG-REC-04, 15, 28 à 31)", () =>
     const c = await jusquOffreEnvoyee(await offrePubliee());
     const ob = (await deplacer(c, "Offre envoyée", "Intégré", { arrivee: demain() })).onboarding as string;
     expect(await fn("select rec_corriger_arrivee($1,'2020-01-01',1091,'RH') as r", [ob])).toMatchObject({ code: "REC_ARRIVEE_PASSEE" });
-    expect((await fn("select rec_corriger_arrivee($1, current_date + 10,1091,'RH') as r", [ob])).ok).toBe(true);
+    expect((await fn("select rec_corriger_arrivee($1, public.date_du_jour_paris() + 10,1091,'RH') as r", [ob])).ok).toBe(true);
   });
 });
 
@@ -335,11 +337,11 @@ describe("Création du collaborateur (D-071, RG-REC-34, 44, 46)", () => {
   it("RG-REC-28 : reporter l'arrivée met à jour la date d'embauche tant que l'arrivée n'est pas atteinte", async () => {
     const { ob } = await integre();
     const r = await fn("select rec_creer_collaborateur($1, null, $2::jsonb, 1091, 'RH') as r", [ob, valeurs("j7@entreprise.fr")]);
-    expect((await fn("select rec_corriger_arrivee($1, current_date + 20, 1091, 'RH') as r", [ob])).ok).toBe(true);
-    const d = (await q("select (date_embauche - current_date)::int j from collaborateurs where id_collaborateur=$1", [r.id]))[0].j;
+    expect((await fn("select rec_corriger_arrivee($1, public.date_du_jour_paris() + 20, 1091, 'RH') as r", [ob])).ok).toBe(true);
+    const d = (await q("select (date_embauche - public.date_du_jour_paris())::int j from collaborateurs where id_collaborateur=$1", [r.id]))[0].j;
     expect(d).toBe(20);
-    await q("update onboardings set date_arrivee = current_date - 1 where id=$1", [ob]);
-    expect(await fn("select rec_corriger_arrivee($1, current_date + 5, 1091, 'RH') as r", [ob])).toMatchObject({ code: "REC_ARRIVEE_ATTEINTE" });
+    await q("update onboardings set date_arrivee = public.date_du_jour_paris() - 1 where id=$1", [ob]);
+    expect(await fn("select rec_corriger_arrivee($1, public.date_du_jour_paris() + 5, 1091, 'RH') as r", [ob])).toMatchObject({ code: "REC_ARRIVEE_ATTEINTE" });
   });
 });
 
@@ -390,7 +392,7 @@ describe("Jeu de démonstration (RG-REC-41)", () => {
     expect(o[0].ic).toBeNull();
     // Julie peut être intégrée en direct : l'offre passe en Pourvue, Léa est refusée (RG-REC-15)
     const julie = (await lignes(d, "select id from candidatures where nom='ROUSSEAU'"))[0].id as string;
-    expect((await f1(d, "select rec_deplacer($1,'Offre envoyée','Intégré',1091,'RH',true,null,null,current_date + 30) as r", [julie])).ok).toBe(true);
+    expect((await f1(d, "select rec_deplacer($1,'Offre envoyée','Intégré',1091,'RH',true,null,null,public.date_du_jour_paris() + 30) as r", [julie])).ok).toBe(true);
     expect((await lignes(d, "select colonne from candidatures where nom='MARCHAND'"))[0].colonne).toBe("Refusé");
     await d.close();
   });

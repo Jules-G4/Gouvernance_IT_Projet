@@ -5,6 +5,7 @@ import { actionCreerCollaborateur } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, LienBouton } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import type { FormulaireCreation } from "@/lib/recrutement/onboarding";
+import { dateDuJourParis } from "@/lib/import/outils";
 import { dateFr, NIVEAUX } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
@@ -107,7 +108,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
           <ul className={s.liste}>
             <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email}) seront créés ensemble.</li>
             <li>Le mot de passe de démonstration commun s'applique (voir le README).</li>
-            <li>{f.arrivee > new Date().toISOString().slice(0, 10) ? `Embauche à venir le ${dateFr(f.arrivee)} : la personne sera inactive et invisible des managers jusqu'à son arrivée.` : "La date d'arrivée est atteinte : la personne sera active tout de suite."}</li>
+            <li>{f.arrivee > dateDuJourParis() ? `Embauche à venir le ${dateFr(f.arrivee)} : la personne sera inactive et invisible des managers jusqu'à son arrivée.` : "La date d'arrivée est atteinte : la personne sera active tout de suite."}</li>
             <li>Un collaborateur ne se supprime pas dans l'application.</li>
           </ul>
         </FenetreConfirmation>
