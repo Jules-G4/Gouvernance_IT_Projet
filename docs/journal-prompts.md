@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 11 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 12 | | | | | | | |
 
 ---
 
@@ -596,6 +596,41 @@ _À compléter par l'équipe_
 - `docs/decisions.md` : ajout de D-042 (validation du plan de refonte), D-043 (fonctions d'IA voulues avant le 10/01, à faire passer par le circuit), D-044 (contenu transmis à Google Agenda), D-045 (taux « 0,8% » lu en pourcentage), D-046 (top 5 de rh-metier), D-047 (mot de passe de démo dans le README, points différés) ; Q-11, Q-12 et Q-14 marquées tranchées.
 - L'IA a constaté que la PR de la branche `claude/refonte-charte-jules` avait été fusionnée dans `main` par l'équipe ; elle a replacé son dernier commit au-dessus de `main`.
 - Précisions demandées sur les points 17 et 18 (niveau de la liaison Google Agenda) : fournies par l'IA dans sa réponse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 12 — Choix du niveau Google Agenda et demande de la maquette dans la nouvelle charte
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Choisir le niveau de la liaison Google Agenda, reporter les choix sur l'IA et voir la maquette avec la charte « jules. ». |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> pour le point 17-18 : niveau 1 avec la version simple
+> Pour l'ia : on choisira plus tard, j'aimerais voir la maquette avec la nouvelle charte graphique
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-048 (Google Agenda niveau 1, export .ics sans lien d'abonnement) ; Q-13 marquée tranchée.
+- Maquette visuelle : _résultat complété une fois produite._
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
