@@ -87,6 +87,8 @@ export const ECRAN = {
   aVenir: "À venir et en cours",
   brouillons: "Brouillons (visibles par toi seul)",
   aucunBrouillon: "Aucun brouillon.",
+  masquerSection: "Masquer",
+  afficherSection: "Afficher",
   historique: "Historique (12 derniers mois)",
   aucunHistorique: "Aucune absence sur les 12 derniers mois.",
   videTitre: "Rien de prévu pour l'instant",

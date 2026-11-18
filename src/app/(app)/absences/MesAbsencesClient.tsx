@@ -12,6 +12,7 @@ import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES } from "@/lib/libelles";
+import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
 
 function mentions(l: LigneMesAbsences): string[] {
@@ -124,12 +125,10 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
             <h2 id="titre-a-venir">{ECRAN.aVenir}</h2>
             {d.aVenir.length ? <ul className={s.liste}>{d.aVenir.map(carte)}</ul> : <p className="texte-2">—</p>}
           </section>
-          <section className={s.pile} aria-labelledby="titre-brouillons">
-            <h2 id="titre-brouillons">{ECRAN.brouillons}</h2>
+          <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut>
             {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
-          </section>
-          <section className={s.pile} aria-labelledby="titre-historique">
-            <h2 id="titre-historique">{ECRAN.historique}</h2>
+          </SectionRepliable>
+          <SectionRepliable id="historique" titre={ECRAN.historique} nombre={d.historique.length} ouvertParDefaut={false}>
             {d.historique.length ? (
               <Tableau
                 legende={ECRAN.historique}
@@ -148,7 +147,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
                 }))}
               />
             ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
-          </section>
+          </SectionRepliable>
         </>
       )}
 

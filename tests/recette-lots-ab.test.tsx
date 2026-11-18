@@ -1,4 +1,3 @@
-/** Corrections de la recette des lots A et B (docs/recette/pv-lots-a-b.md). */
 import { describe, expect, it } from "vitest";
 import { CHEMIN_COOKIE_MESSAGE } from "@/lib/session-constantes";
 
@@ -52,5 +51,24 @@ describe("L-08 : fichier .ics", () => {
     const f = fichierIcs({ idCollaborateur: 1, prenom: "A;B", nom: "C", debut: "2026-12-01", fin: "2026-12-02" }, new Date("2026-11-20T10:15:30Z"));
     expect(f).toContain("DESCRIPTION:A\\;B C");
     expect(f).toContain("DTSTAMP:20261120T101530Z");
+  });
+});
+
+import { renderToString } from "react-dom/server";
+import SectionRepliable, { CLE_SECTION } from "@/app/(app)/absences/SectionRepliable";
+
+describe("D-083 point 5 : historique et brouillons masquables", () => {
+  it("l'historique est replié au chargement (contenu masqué), les brouillons sont ouverts ; bouton avec état annoncé", () => {
+    const h = renderToString(<SectionRepliable id="historique" titre="Historique" nombre={3} ouvertParDefaut={false}><p>contenu</p></SectionRepliable>);
+    expect(h).toMatch(/aria-expanded="false"/);
+    expect(h).toMatch(/<div[^>]*hidden/);
+    expect(h).toContain("Afficher");
+    const b = renderToString(<SectionRepliable id="brouillons" titre="Brouillons" nombre={1} ouvertParDefaut><p>contenu</p></SectionRepliable>);
+    expect(b).toMatch(/aria-expanded="true"/);
+    expect(b).not.toMatch(/<div[^>]*hidden/);
+    expect(b).toContain("Masquer");
+  });
+  it("l'état est mémorisé sous une clé de l'appareil, sans donnée d'absence", () => {
+    expect(CLE_SECTION("historique")).toBe("jules.absences.historique");
   });
 });
