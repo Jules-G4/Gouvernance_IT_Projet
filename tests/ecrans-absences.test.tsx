@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 import AValiderClient from "@/app/(app)/absences/a-valider/AValiderClient";
 import MesAbsencesClient from "@/app/(app)/absences/MesAbsencesClient";
 import FormulairePose from "@/app/(app)/absences/nouvelle/FormulairePose";
-import DelegationClient from "@/app/(app)/administration/delegation/DelegationClient";
+import DelegationClient from "@/app/(app)/absences/delegation/DelegationClient";
 import FicheClient from "@/app/(app)/collaborateurs/[id]/FicheClient";
 import { lireFiche } from "@/lib/collaborateurs/services";
 import { absencesDeLaFiche, creerDelegation, decider, demandesAValider, ecranDelegation, envoyerDemande, mesAbsences, preparerPose } from "@/lib/absences/services";

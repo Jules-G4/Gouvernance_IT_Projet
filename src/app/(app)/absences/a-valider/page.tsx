@@ -7,7 +7,7 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { demandesAValider } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
-import OngletsAbsences from "../OngletsAbsences";
+import OngletsAbsences, { delegationVisible } from "../OngletsAbsences";
 import AValiderClient from "./AValiderClient";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletAValider };
@@ -24,7 +24,7 @@ export default async function PageAValider() {
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <>
-      <OngletsAbsences actif="valider" role={g.ctx.moi.profil} aValider={r.cartes.length} />
+      <OngletsAbsences actif="valider" role={g.ctx.moi.profil} aValider={r.cartes.length} delegation={delegationVisible(g.ctx)} />
       <AValiderClient cartes={r.cartes} remplacements={r.remplacements} repli={r.repli} rh={g.ctx.moi.profil === "RH_ADMIN"} />
     </>
   );

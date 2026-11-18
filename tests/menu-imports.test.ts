@@ -18,3 +18,15 @@ describe("Menu M3 (D-076)", () => {
     expect(urlSuivi("incoherences")).toBe("/imports?onglet=a-traiter");
   });
 });
+
+// RG-GTA-80 point 8 : l'onglet « Délégation » n'existe que pour un RH désigné en vue RH
+import { delegationVisible } from "@/app/(app)/absences/OngletsAbsences";
+describe("Onglet Délégation (RG-GTA-80, RG-GTA-98)", () => {
+  const c = (id: number, profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR", vue: "rh" | "manager" | "collaborateur") => ({ moi: { id, profil, prenom: "", nom: "" }, vue });
+  it("visible pour 1091 en vue RH ; invisible en vue collaborateur, pour un manager et pour un RH non désigné", () => {
+    expect(delegationVisible(c(1091, "RH_ADMIN", "rh"))).toBe(true);
+    expect(delegationVisible(c(1091, "RH_ADMIN", "collaborateur"))).toBe(false);
+    expect(delegationVisible(c(1002, "MANAGER", "manager"))).toBe(false);
+    expect(delegationVisible(c(1015, "RH_ADMIN", "rh"))).toBe(false);
+  });
+});

@@ -8,7 +8,7 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { compterAValider, mesAbsences } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "./garde";
 import MesAbsencesClient from "./MesAbsencesClient";
-import OngletsAbsences from "./OngletsAbsences";
+import OngletsAbsences, { delegationVisible } from "./OngletsAbsences";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletMesAbsences };
 
@@ -27,7 +27,7 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <>
-      <OngletsAbsences actif="mes" role={g.ctx.moi.profil} aValider={n} />
+      <OngletsAbsences actif="mes" role={g.ctx.moi.profil} aValider={n} delegation={delegationVisible(g.ctx)} />
       <MesAbsencesClient donnees={r} brouillonEnregistre={brouillon === "ok"} />
     </>
   );

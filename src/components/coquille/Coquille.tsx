@@ -36,7 +36,6 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (chemin === "/absences/nouvelle") return { titre: "", retour: "/absences" };
   if (/^\/absences\/demande\/[^/]+$/.test(chemin)) return { titre: "", retour: "/absences" };
   if (chemin.startsWith("/absences")) return { titre: NAVIGATION.absences, retour: "/" };
-  if (chemin === "/administration/delegation") return { titre: NAVIGATION.delegation, retour: "/absences" };
   if (chemin.startsWith(URL_IMPORTS)) return { titre: NAVIGATION.imports, retour: "/" };
   if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: urlSuivi("imports") };
   if (chemin.startsWith("/administration/import")) return { titre: NAVIGATION.import, retour: URL_IMPORTS };
