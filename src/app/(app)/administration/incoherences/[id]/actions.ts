@@ -7,7 +7,7 @@
 import { rhAdminOuRefus } from "@/lib/refus";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { COOKIE_MESSAGE } from "@/lib/session-constantes";
+import { CHEMIN_COOKIE_MESSAGE, COOKIE_MESSAGE } from "@/lib/session-constantes";
 import { choisirConversion, corrigerEtValider, rejeterLigne, type IssueDecision } from "@/lib/import/decisions";
 import { ACCES_REFUSE, IMPORT, MESSAGES_INC } from "@/lib/libelles";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
@@ -25,7 +25,7 @@ async function contexte() {
 async function memoriserMessage(r: IssueDecision) {
   if (r.ok || ("retourListe" in r && r.retourListe)) {
     (await cookies()).set(COOKIE_MESSAGE, JSON.stringify({ ok: r.ok, message: r.message }), {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/administration", maxAge: 30,
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: CHEMIN_COOKIE_MESSAGE, maxAge: 30,
     });
   }
 }
