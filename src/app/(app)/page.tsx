@@ -2,6 +2,11 @@
  * Accueil (R-02, coquille) : bandeau de Jules + bannières d'alerte du RH_ADMIN (E-02).
  * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
  */
+import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
+import { ECRAN } from "@/lib/absences/ecrans";
+import { soldeTexte } from "@/lib/absences/messages";
+import { LienBouton } from "@/components/ui/base";
 import { urlSuivi } from "@/lib/liens";
 import { peutRechercher } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -67,14 +72,43 @@ async function recherchePermise(): Promise<{ permise: boolean; rh: boolean }> {
   }
 }
 
+async function resume(): Promise<ResumeAccueil | null> {
+  try {
+    const c = await contexteAbsences();
+    if (c.etat !== "actif") return null;
+    const r = await resumeAccueil(c.ctx);
+    return r.statut === "ok" ? r : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function Accueil() {
   const session = await lireSession();
   if (session.etat !== "actif") return null; // le layout a déjà redirigé
   const { moi } = session;
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false } : await recherchePermise();
+  const r = await resume();
+  const texteHero = r
+    ? r.soldes.cp !== null && r.soldes.rtt !== null ? ECRAN.accueilSolde(soldeTexte(r.soldes.cp), soldeTexte(r.soldes.rtt)) : ECRAN.accueilSansSolde
+    : ACCUEIL.texteHero;
   return (
     <>
-      <JulesHero titre={ACCUEIL.salut(moi.prenom)} texte={ACCUEIL.texteHero} alt={ALT_JULES.coucou} />
+      <JulesHero
+        titre={ACCUEIL.salut(moi.prenom)}
+        texte={texteHero}
+        alt={ALT_JULES.coucou}
+        actions={r && (
+          <>
+            <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>
+            <LienBouton href="/absences" variante="secondaire">{ECRAN.voirMesAbsences}</LienBouton>
+          </>
+        )}
+      />
+      {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
+      {r && r.aValider !== null && r.aValider > 0 && (
+        <Banniere statut="attention" titre={ECRAN.accueilATraiter(r.aValider)} action={<LienBouton href="/absences/a-valider" compact>{ECRAN.voirLesDemandes(r.aValider)}</LienBouton>} />
+      )}
       {moi.role === "RH_ADMIN" && (
         <div className={s.pile} aria-label={BANNIERES.traiter}>
           <BannieresRh moiId={moi.id} />

@@ -26,10 +26,10 @@
 | RG-GTA-117 | Effectif de l'équipe | Proposée |
 | RG-GTA-118 | Alertes visibles dès la connexion | Proposée (QTB-05, QTB-08) |
 | RG-GTA-119 | Bloc « Demandes à valider » | Proposée |
-| RG-GTA-120 | Bloc « Qui est absent cette semaine ? » | Proposée (QTB-09) |
+| RG-GTA-120 | Bloc « Qui est absent cette semaine ? » | Proposée (QTB-09, QTR-01) |
 | RG-GTA-121 | Bloc « Jours d'absence du mois » | Proposée (QTB-03, QTB-06) |
-| RG-GTA-122 | Bloc « Solde moyen de l'équipe » (CP et RTT) | Proposée (QTB-02) |
-| RG-GTA-123 | Données de santé et indices indirects : jamais affichés | Proposée |
+| RG-GTA-122 | Bloc « Solde moyen de l'équipe » (CP et RTT) | Proposée (QTB-02, QTR-03) |
+| RG-GTA-123 | Données de santé et indices indirects : jamais affichés | Proposée (QTR-02) |
 | RG-GTA-124 | Équipe vide et blocs sans donnée | Proposée |
 | RG-GTA-125 | Export des tableaux « absents de la semaine » et « jours d'absence du mois » | Proposée |
 | RG-GTA-126 | Calcul par le serveur, date de référence et cohérence entre blocs | Proposée |
@@ -129,7 +129,7 @@ Aucun autre chiffre (pas de taux d'absentéisme, pas de pyramide des âges).
 Aucune **relance** automatique et aucun badge « en attente depuis plus de n jours » (option A de QTB-05, limite documentée). Les alertes n'enregistrent **aucun état par personne** (« lu / non lu », D-042).
 **Rôles concernés** : MANAGER, RH_ADMIN (vue manager).
 **Cas limites** :
-- La story et le rappel de l'accueil reprennent **le même nombre** que la bannière et la liste.
+- La story et le rappel de l'accueil reprennent **le même nombre** que la bannière et la liste, **sans nom ni solde** (RG-GTA-123, point 7) : l'alerte nominative de solde négatif reste dans le tableau de bord.
 - La personne en solde négatif est un freelance : aucun solde, donc aucune alerte (« Non applicable »).
 - Alertes sur l'entretien (module C) ou les candidatures (module B) : **hors socle GTA**, ajoutées avec ces modules.
 **Critères d'acceptation** :
@@ -270,6 +270,8 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 - **Étant donné** une Maladie de 1004 du 14/12/2026 au 15/12/2026 prise en compte par 1091, **quand** 1002 ouvre son tableau de bord le 14/12/2026 **et** qu'on inspecte la réponse du serveur, **alors** on lit « Absent(e) », aucun champ « type » n'existe, et le mot « Maladie » n'apparaît nulle part.
 - **Étant donné** la même situation, **quand** 1002 consulte « Jours d'absence en décembre », **alors** 1004 affiche 2 j **sans** aucune mention du type.
 - **Étant donné** une Maladie de 1004 « En attente », **quand** 1002 appelle directement le service de prise en compte, **alors** il reçoit « Oups, cette page n'est pas pour toi. » **et** la demande reste « En attente ».
+- **Étant donné** une Maladie de 1004 prise en compte le 16/12/2026 pour le lundi 14/12/2026 (déclarée après coup) et un CP de 1009 validé, **quand** 1002 ouvre « Qui est absent cette semaine ? » et « Jours d'absence en décembre » et qu'on inspecte la réponse du serveur, **alors** chaque ligne ne contient que nom, prénom, « Absent(e) », dates (ou total de jours) **et** aucun champ de date de saisie, d'identifiant de demande, de statut ni de valideur n'existe.
+- **Étant donné** une copie du fichier où le `solde_cp` de 1010 vaut `-2.0` et 2 demandes en attente chez 1002, **quand** 1002 reçoit la story ou le rappel de l'accueil, **alors** il lit « 2 demandes à traiter » **et** ni « Jean ROUSSEL » ni « −2,0 j » n'apparaissent dans la story, le rappel, la notification, le titre de l'onglet ou l'export ; l'alerte nominative reste visible dans le tableau de bord seulement.
 **Simplification assumée** : aucune (c'est un choix de protection des données, à valoriser en soutenance).
 
 ### RG-GTA-124 — Équipe vide et blocs sans donnée
@@ -403,6 +405,9 @@ Les 5 managers **inactifs** (1006, 1007, 1035, 1061, 1089) n'ont pas de tableau 
 | **QTB-07** (nouvelle) | Le **manager** figure-t-il dans les blocs absents, jours d'absence et effectif ? | A. Non, seulement dans ses propres écrans (« Mes absences ») ; B. Oui, comme membre de sa ligne (D-006) | **A**. Cohérent avec QTB-02 ; il connaît ses propres absences ; évite de mélanger équipe et manager dans un bloc. |
 | **QTB-08** (nouvelle) | **Solde négatif** (D-017) : comment le montrer dans le tableau de bord ? | A. Une ligne d'alerte **nominative** (« Solde négatif : Jean ROUSSEL, CP −2,0 j ») en haut ; B. Seulement dans la moyenne et sur la fiche | **A**. D-017 demande la visibilité dans le tableau de bord ; une alerte est plus utile qu'une moyenne ; le manager a déjà accès à cette valeur. |
 | **QTB-09** (nouvelle) | **Vue « Mois » en calendrier** (le bouton « Semaine / Mois » de la maquette A-05) et navigation entre mois | A. Seulement la **semaine** + l'indicateur « Jours d'absence du mois » exigés par le CDC (mois en cours seulement) ; B. Ajouter une vue calendrier du mois, mêmes données et mêmes règles que RG-GTA-120 | **A** pour le 15/12 ; **B** en S8 si le temps le permet. Le CDC n'exige que la vue hebdomadaire ; le calendrier mensuel est du confort. |
+| **QTR-01** (rgpd-securite) | **Navigation vers le passé** dans « Qui est absent cette semaine ? » | A. Limitée à **12 mois** (RG-GTA-120) ; B. Jusqu'au 01/01/2026 | **A** : pas d'utilité de pilotage à reconstituer plus d'un an d'absences. Sans effet avant janvier 2027. |
+| **QTR-02** (rgpd-securite) | **Stories, rappels, notifications** : nom ou solde ? | A. **Nombres seulement** (RG-GTA-123) ; B. Mêmes alertes que le tableau de bord | **A** : une notification s'affiche sur un écran verrouillé. |
+| **QTR-03** (rgpd-securite) | **Seuil de taille d'équipe** ou plafond d'affichage | A. Aucun (RG-GTA-122) ; B. Seuil de 3 salariés pour le solde moyen | **A** : B ne protège rien (soldes déjà visibles) et supprimerait l'indicateur pour 7 managers sur 15. |
 
 ## Simplifications assumées (à reprendre dans `simplifications.md`, le README et le rapport)
 

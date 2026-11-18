@@ -6,6 +6,13 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import AnnulationRh, { type CibleAnnulation } from "@/components/absences/AnnulationRh";
+import BadgeStatut from "@/components/absences/BadgeStatut";
+import { Toast } from "@/components/ui/interactifs";
+import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
+import { VUE_PARTAGEE } from "@/lib/absences/messages";
+import type { BlocAbsences } from "@/lib/absences/services";
 import { Avatar, BadgeInactif, Carte, Definitions } from "@/components/ui/base";
 import { dateCourte } from "@/lib/format";
 import { FICHE } from "@/lib/libelles";
@@ -60,7 +67,55 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
   );
 }
 
-export default function FicheClient({ fiche: f, soi }: { fiche: Fiche; soi: boolean }) {
+/** A-10 (manager : « Absent(e) », ni type ni motif) et A-14 (RH_ADMIN : tout, avec annulation et journal). Textes affichés comme du texte (P-09). */
+function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
+  const routeur = useRouter();
+  const [annuler, setAnnuler] = useState<CibleAnnulation | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const soldes = fiche.soldes.cp !== null && fiche.soldes.rtt !== null ? ECRAN.soldesFiche(FICHE.jours(fiche.soldes.cp), FICHE.jours(fiche.soldes.rtt)) : `Soldes : ${ECRAN.nonApplicable(fiche.contrat.type)}`;
+  return (
+    <Carte className={s.blocFiche} aria-labelledby="bloc-absences">
+      <h2 id="bloc-absences">{ECRAN.blocAbsences}</h2>
+      <p>{soldes}</p>
+      {b.genre === "partage" ? (
+        <>
+          <h3>{ECRAN.absencesValidees}</h3>
+          {b.lignes.length === 0 ? <p>{ECRAN.aucuneAbsenceValidee}</p> : (
+            <ul>
+              {b.lignes.map((l) => (
+                <li key={l.debut + l.fin}>{VUE_PARTAGEE} · {periodeCourte(l)} · {dureeCourte(l.duree)}</li>
+              ))}
+            </ul>
+          )}
+          <p>{ECRAN.noteManager}</p>
+        </>
+      ) : b.lignes.length === 0 ? <p>{ECRAN.aucuneAbsence}</p> : (
+        <ul>
+          {b.lignes.map((l) => (
+            <li key={l.id}>
+              {libelleType(l.type)} · {periodeCourte(l)} · {l.duree !== null ? dureeCourte(l.duree) : "—"} <BadgeStatut statut={l.statut} />
+              {l.statut === "refusee" && l.motifRefus ? ` · ${ECRAN.motifPrefixe} ${l.motifRefus}` : ""}
+              {l.commentaire ? ` · « ${l.commentaire} »` : ""}
+              {" "}
+              {!b.moi && <Link href={`/absences/demande/${l.id}`}>{ECRAN.journal}</Link>}
+              {!b.moi && l.statut === "validee" && (
+                <>
+                  {" · "}
+                  <button type="button" className={s.boutonAfficher} onClick={() => setAnnuler({ id: l.id, prenom: fiche.prenom, nom: fiche.nom, type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi, duree: l.duree, soldeActuel: l.type === "RTT" ? fiche.soldes.rtt : fiche.soldes.cp })}>{ECRAN.annulerAbsence}</button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {b.genre === "complet" && !b.moi && <p>{ECRAN.noteBrouillons}</p>}
+      {annuler && <AnnulationRh cible={annuler} onFerme={() => setAnnuler(null)} onFait={(m) => { setAnnuler(null); setToast(m); routeur.refresh(); }} />}
+      {toast && <Toast onFermer={() => setToast(null)}>{toast}</Toast>}
+    </Carte>
+  );
+}
+
+export default function FicheClient({ fiche: f, soi, absences }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null }) {
   const peutVoirTout = f.niveau !== "manager";
   const revelable = (c: Champ) => f.revelables.includes(c);
   const manager = f.manager ? (
@@ -153,6 +208,8 @@ export default function FicheClient({ fiche: f, soi }: { fiche: Fiche; soi: bool
             />
           </Carte>
         )}
+
+        {absences && <BlocAbsencesFiche b={absences} fiche={f} />}
 
         {peutVoirTout && (
           <Carte className={s.blocFiche} aria-labelledby="bloc-formation">

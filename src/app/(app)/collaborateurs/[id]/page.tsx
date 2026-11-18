@@ -7,6 +7,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { JulesState } from "@/components/jules/Jules";
+import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { absencesDeLaFiche, type BlocAbsences } from "@/lib/absences/services";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { lireFiche } from "@/lib/collaborateurs/services";
 import { ALT_JULES, ERREUR, FICHE } from "@/lib/libelles";
@@ -28,5 +30,13 @@ export default async function PageFiche({ params }: { params: Promise<{ id: stri
   }
   if (r.statut === "vue_changee") redirect("/");
   if (r.statut !== "ok") return <AccesRefuse />;
-  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} />;
+  // Bloc « Absences » : seulement APRÈS le contrôle du périmètre de la fiche ; le manager n'y reçoit jamais de type (QR-20).
+  let absences: BlocAbsences | null = null;
+  try {
+    const a = await contexteAbsences();
+    if (a.etat === "actif") absences = await absencesDeLaFiche(a.ctx, r.fiche.id, r.fiche.soldes);
+  } catch {
+    absences = null;
+  }
+  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} />;
 }
