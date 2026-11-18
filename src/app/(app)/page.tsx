@@ -11,6 +11,7 @@ import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
+import Slogan from "@/components/accueil/Slogan";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -120,7 +121,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const { moi } = session;
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params: await searchParams });
-    if (manager) return manager;
+    if (manager) return <>{manager}<Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
@@ -152,9 +153,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
-      <Carte>
-        <p className="texte-2">{ACCUEIL.aVenir}</p>
-      </Carte>
+      <Slogan />
     </>
   );
 }

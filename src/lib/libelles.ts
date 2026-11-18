@@ -645,6 +645,8 @@ export const IA = {
   mention: "Proposé par Jules — à relire",
 };
 
+export const SLOGAN = { compris: "Compris" };
+
 export const COMMUN = {
   fermer: "Fermer",
   annuler: "Annuler",
