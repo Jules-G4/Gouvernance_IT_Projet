@@ -235,3 +235,7 @@ select.saisie { padding-right: var(--jules-esp-8); }
 .repliable > summary::-webkit-details-marker { display: none; }
 .repliable > summary::before { content: "▸"; display: inline-block; transition: transform var(--jules-duree); }
 .repliable[open] > summary::before { transform: rotate(90deg); }
+
+/* D-052 : une seule commande d'affichage du mot de passe (celle de Jules) ; on retire l'œil natif d'Edge / IE. */
+.saisieAvecBouton input::-ms-reveal, .saisieAvecBouton input::-ms-clear { display: none; }
+.saisieAvecBouton button[aria-pressed="true"] { background: var(--jules-poudre); border-color: var(--jules-terracotta); color: var(--jules-terracotta-fonce); }
