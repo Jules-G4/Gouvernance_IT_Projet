@@ -407,6 +407,8 @@
 - **Étant donné** 1002 en « Vue collaborateur » et un CP « En attente » de 1004, **quand** il appelle directement le service de validation, **alors** il est refusé **et** la demande reste « En attente » ; **quand** il passe en « Vue manager », **alors** il peut la valider.
 - **Étant donné** 1004 (COLLABORATEUR), **quand** il appelle un service en demandant la « Vue RH », **alors** il est refusé (aucune donnée, aucune modification).
 - **Étant donné** la copie où l'`id_manager` de 1004 vaut `1091`, **quand** 1091 est en « Vue manager » et appelle la fiche de 1005 (hors de sa ligne), **alors** l'accès est refusé ; en « Vue RH », il est accepté.
+- **Étant donné** 1002 en « Vue manager », **quand** il appelle directement l'envoi d'un CP du lundi 11/01/2027 au mardi 12/01/2027, **alors** il est refusé (« Oups, cette page n'est pas pour toi. ») **et** aucune demande n'est créée ; **quand** il passe en « Vue collaborateur » et envoie la même demande, **alors** elle est « En attente » chez **1094**.
+- **Étant donné** 1093 (désigné IT, MKT) en « Vue collaborateur », **quand** il appelle directement la création d'une délégation du lundi 21/12/2026 au vendredi 01/01/2027, **alors** elle est refusée ; en « Vue RH », elle est acceptée.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-99 — Changement de situation pendant la session
