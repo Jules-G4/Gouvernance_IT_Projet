@@ -1,0 +1,177 @@
+/** Onboarding, PDF et création du collaborateur : droits et contrôles (RG-REC-28 à 34, 42 à 48 ; CT-RB-53 à 72). */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { controlerCreation, lireSaisieCreation, ageA } from "@/lib/recrutement/creation";
+import { enWinAnsi, genererPdfOnboarding } from "@/lib/recrutement/pdf";
+import { appelsAuth, ctx, monde, brancher, CARTE, ONBOARDING, type Monde } from "./aides-recrutement";
+
+let m: Monde;
+let o: typeof import("@/lib/recrutement/onboarding");
+beforeEach(async () => {
+  vi.resetModules();
+  appelsAuth.length = 0;
+  m = monde();
+  m.tables.candidatures[0].colonne = "Intégré";
+  m.tables.candidatures[0].nom = "ROUSSEAU"; m.tables.candidatures[0].prenom = "Julie";
+  m.tables.collaborateurs = [{ id_collaborateur: 1002, nom: "FRANCOIS", prenom: "Adrien", profil_acces: "MANAGER", date_embauche: "2020-01-01", date_fin_contrat: null },
+    { id_collaborateur: 1091, nom: "LEFEVRE", prenom: "Isabelle", profil_acces: "RH_ADMIN", date_embauche: "2020-01-01", date_fin_contrat: null },
+    { id_collaborateur: 1015, nom: "X", prenom: "Y", profil_acces: "RH_ADMIN", date_embauche: "2020-01-01", date_fin_contrat: null }];
+  brancher(m);
+  o = await import("@/lib/recrutement/onboarding");
+});
+const rh = { ...ctx(1091, "RH_ADMIN", "rh"), dateRef: "2026-12-22" };
+const mgr = { ...ctx(1002, "MANAGER", "manager"), dateRef: "2027-01-04" };
+const valide = { nom: "rousseau", prenom: "Julie", email: "j.rousseau@entreprise.fr", dateNaissance: "1990-05-14", salaire: "2100,00", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: "Employé N3", intitule: "Chargé(e) de paie", confirmation: true };
+
+describe("Fiche d'onboarding : lecture (RG-REC-30)", () => {
+  it("le manager rattaché voit les 6 tâches, 17 %, la fin d'essai du 03/03/2027, sans e-mail, sans identifiant de collaborateur", async () => {
+    const r = await o.ficheOnboarding(mgr, ONBOARDING);
+    if (r.statut !== "ok") throw new Error();
+    expect(r.fiche.taches).toHaveLength(6);
+    expect(r.fiche.avancement).toEqual({ faites: 1, total: 6, pourcent: 17 });
+    expect(r.fiche.essai).toEqual({ genre: "date", fin: "2027-03-03", mois: 2 });
+    expect(JSON.stringify(r)).not.toMatch(/example\.org|@|06 39/);
+    expect(r.fiche.collaborateur).toEqual({ cree: false, peutCreer: false });
+    expect(r.fiche.nomPdf).toBe("onboarding_ROUSSEAU_Julie_2027-01-04.pdf");
+  });
+  it("RG-REC-30 : 1094, 1004 et un RH en vue manager n'y accèdent pas, même par l'adresse", async () => {
+    for (const c of [ctx(1094, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager")]) {
+      expect(await o.ficheOnboarding(c, ONBOARDING)).toEqual({ statut: "refuse" });
+      expect(await o.donneesPdf(c, ONBOARDING)).toEqual({ statut: "refuse" });
+    }
+  });
+  it("RG-REC-32 : tâche 6 « À venir » avant la fin d'essai ; CDD : sans objet et avancement sur 5", async () => {
+    const r = await o.ficheOnboarding(rh, ONBOARDING);
+    expect(r.statut === "ok" && r.fiche.taches[5].etat).toBe("a_venir");
+    m.tables.offres_emploi[0].type_contrat = "CDD";
+    const cdd = await o.ficheOnboarding(rh, ONBOARDING);
+    expect(cdd.statut === "ok" && cdd.fiche.avancement.total).toBe(5);
+    expect(cdd.statut === "ok" && cdd.fiche.taches[5].etat).toBe("sans_objet");
+  });
+});
+
+describe("Cochage et correction (RG-REC-28, 31)", () => {
+  it("RG-REC-31 : le manager ne coche pas « Accueil RH » : la base refuse, le serveur ne se fie pas au navigateur", async () => {
+    m.reponses.rec_cocher_tache = { ok: false, code: "REC_TACHE_RESERVEE_RH" };
+    expect(await o.cocherTache(mgr, ONBOARDING, 1, true)).toMatchObject({ statut: "echec", code: "REC_TACHE_RESERVEE_RH" });
+    expect(m.appels.find((a) => a.nom === "rec_cocher_tache")?.args).toMatchObject({ p_est_rh: false, p_auteur: 1002 });
+  });
+  it("la tâche 6 d'un CDD est sans objet ; un numéro hors 1 à 6 est refusé avant la base", async () => {
+    m.tables.offres_emploi[0].type_contrat = "CDD";
+    expect(await o.cocherTache(rh, ONBOARDING, 6, true)).toMatchObject({ code: "REC_TACHE_SANS_OBJET" });
+    expect(await o.cocherTache(rh, ONBOARDING, 7, true)).toMatchObject({ statut: "echec" });
+    expect(m.appels.some((a) => a.nom === "rec_cocher_tache")).toBe(false);
+  });
+  it("RG-REC-28 : le manager ne corrige pas la date d'arrivée (refus tracé)", async () => {
+    expect(await o.corrigerArrivee(mgr, ONBOARDING, "2027-01-11")).toEqual({ statut: "refuse" });
+    expect(m.appels.some((a) => a.nom === "rec_corriger_arrivee")).toBe(false);
+  });
+});
+
+describe("Créer le collaborateur : droits AVANT la clé de service (CT-RB-53 à 72, RG-REC-34)", () => {
+  it("le manager rattaché 1002, 1094, 1004, un RH en vue manager et le freelance 1015 : refusés, aucun compte ni fiche créés", async () => {
+    for (const c of [mgr, ctx(1094, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager"), ctx(1015, "RH_ADMIN", "rh")]) {
+      expect(await o.creerCollaborateur(c, ONBOARDING, valide)).toEqual({ statut: "refuse" });
+      expect(await o.formulaireCreation(c, ONBOARDING)).toEqual({ statut: "refuse" });
+    }
+    expect(appelsAuth).toEqual([]);
+    expect(m.appels.some((a) => a.nom === "rec_creer_collaborateur")).toBe(false);
+  });
+  it("le bouton n'est proposé qu'au RH (1015 exclu) sur la fiche", async () => {
+    const r = await o.ficheOnboarding(rh, ONBOARDING);
+    expect(r.statut === "ok" && r.fiche.collaborateur).toEqual({ cree: false, peutCreer: true });
+    const f = await o.ficheOnboarding(ctx(1015, "RH_ADMIN", "rh"), ONBOARDING);
+    expect(f.statut === "ok" && f.fiche.collaborateur).toEqual({ cree: false, peutCreer: false });
+  });
+  it("candidat non « Intégré » : refus ; déjà créé : « Un collaborateur a déjà été créé »", async () => {
+    m.tables.candidatures[0].colonne = "Entretien planifié";
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_NON_INTEGRE" });
+    m.tables.candidatures[0].colonne = "Intégré";
+    m.tables.onboardings[0].id_collaborateur = 1101;
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_DEJA_CREE", message: expect.stringContaining("1101") });
+    expect(appelsAuth).toEqual([]);
+  });
+  it("RG-REC-43 : e-mail déjà utilisé : refusé avant tout compte", async () => {
+    m.tables.collaborateurs.push({ id_collaborateur: 1004, email: "j.rousseau@entreprise.fr", profil_acces: "COLLABORATEUR", date_embauche: "2020-01-01", date_fin_contrat: null, nom: "F", prenom: "C" });
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_EMAIL_PRIS" });
+    expect(appelsAuth).toEqual([]);
+  });
+  it("RG-REC-44 : création réussie, profil forcé à COLLABORATEUR même si le navigateur en envoie un autre ; compte désactivé jusqu'à l'arrivée", async () => {
+    m.reponses.rec_creer_collaborateur = { ok: true, id: 1101 };
+    const r = await o.creerCollaborateur(rh, ONBOARDING, { ...valide, profil_acces: "RH_ADMIN", profilAcces: "RH_ADMIN", idManager: "1091" });
+    expect(r).toMatchObject({ statut: "ok", id: 1101, actif: false });
+    const rpc = m.appels.find((a) => a.nom === "rec_creer_collaborateur")!;
+    expect(JSON.stringify(rpc.args)).not.toMatch(/RH_ADMIN/);
+    expect(rpc.args.p_v).toMatchObject({ nom: "ROUSSEAU", email: "j.rousseau@entreprise.fr", id_manager: "1002", niveau_classification: "Employé N3" });
+    expect(appelsAuth[0]).toMatchObject({ nom: "createUser", args: { email: "j.rousseau@entreprise.fr", ban_duration: "876000h", email_confirm: true } });
+  });
+  it("atomicité : si la fiche échoue, le compte créé est supprimé", async () => {
+    m.reponses.rec_creer_collaborateur = { ok: false, code: "REC_EMAIL_PRIS" };
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_EMAIL_PRIS" });
+    expect(appelsAuth.map((a) => a.nom)).toEqual(["createUser", "deleteUser"]);
+  });
+  it("RG-REC-44 pt 3 : manager de l'offre inactif : un autre manager actif est exigé (ou « aucun » confirmé)", async () => {
+    m.tables.collaborateurs.find((c) => c.id_collaborateur === 1002)!.date_fin_contrat = "2026-01-01";
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_VALIDATION", champs: { idManager: expect.any(String) } });
+    expect(appelsAuth).toEqual([]);
+  });
+});
+
+describe("Contrôles de saisie à la création (RG-REC-43, 45)", () => {
+  const c = (o2: Record<string, unknown> = {}, ctxc = { arrivee: "2027-01-04", typeContrat: "CDI", soldesForces: false }) => controlerCreation(lireSaisieCreation({ ...valide, ...o2 }), ctxc);
+  it("saisie complète : acceptée, nom en majuscules, e-mail en minuscules", () => {
+    const r = c({ email: "J.Rousseau@Entreprise.fr" });
+    expect(r.erreurs).toEqual({});
+    expect(r.valeurs).toMatchObject({ nom: "ROUSSEAU", email: "j.rousseau@entreprise.fr", salaire: 2100, taux: 1, solde_cp: 0 });
+  });
+  it("taux « 80 » ou « 80 % », salaire à 3 décimales, solde négatif ou au centième, naissance le jour de l'arrivée : refusés", () => {
+    expect(c({ taux: "80" }).erreurs.taux).toBe("Saisis un taux entre 0 et 1, par exemple 0,8.");
+    expect(c({ taux: "80 %" }).erreurs.taux).toBeDefined();
+    expect(c({ salaire: "2100,005" }).erreurs.salaire).toBeDefined();
+    expect(c({ soldeCp: "-2,0" }).erreurs.soldeCp).toBeDefined();
+    expect(c({ soldeCp: "2,55" }).erreurs.soldeCp).toBeDefined();
+    expect(c({ dateNaissance: "2027-01-04" }).erreurs.dateNaissance).toContain("04/01/2027");
+  });
+  it("âge de 14 ans : accepté avec avertissement ; CDD sans fin : avertissement ; fin avant l'arrivée : refusée", () => {
+    expect(c({ dateNaissance: "2012-06-01" }).avertissements).toContain("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");
+    expect(c({}, { arrivee: "2027-01-04", typeContrat: "CDD", soldesForces: false }).avertissements.join()).toContain("CDD sans date de fin");
+    expect(c({ dateFinContrat: "2027-01-03" }).erreurs.dateFinContrat).toBeDefined();
+  });
+  it("formules refusées ; confirmation obligatoire ; Stage : soldes forcés à 0", () => {
+    expect(c({ nom: "=1+1" }).erreurs.nom).toBeDefined();
+    expect(c({ confirmation: false }).erreurs.confirmation).toBeDefined();
+    const st = c({ soldeCp: "5" }, { arrivee: "2027-01-04", typeContrat: "Stage", soldesForces: true });
+    expect(st.valeurs?.solde_cp).toBe(0);
+  });
+  it("RG-REC-32 pt 7 : le niveau retenu fixe la catégorie (TAM N1 → TAM)", () => {
+    expect(c({ niveau: "TAM N1" }).valeurs?.categorie).toBe("TAM");
+    expect(ageA("1990-05-14", "2027-01-04")).toBe(36);
+  });
+});
+
+describe("PDF d'onboarding (RG-REC-33)", () => {
+  const fiche = async () => { const r = await o.ficheOnboarding(rh, ONBOARDING); if (r.statut !== "ok") throw new Error(); return r.fiche; };
+  const texte = (b: Uint8Array) => Buffer.from(b).toString("latin1");
+  it("PDF valide, mention fictive, nom, poste, date d'arrivée, fin d'essai, 6 tâches, avancement 17 %, signatures ; aucune donnée interdite", async () => {
+    const pdf = genererPdfOnboarding(await fiche(), null, new Date("2027-01-04T08:00:00Z"));
+    const t = texte(pdf);
+    expect(t.startsWith("%PDF-1.4")).toBe(true);
+    expect(t).toContain(texte(enWinAnsi("Document fictif — projet pédagogique")));
+    for (const mot of ["ROUSSEAU Julie", "Chargé(e) de paie", "04/01/2027", "03/03/2027", "Accueil RH", "Remise du matériel", "Accès informatiques", "Présentation de l'équipe", "Formation d'intégration", "Fin de période d'essai", "17 %", "Non créé", "Page 1 / 1", "Le nouvel arrivant"]) {
+      expect(t, mot).toContain(texte(enWinAnsi(mot)).replace(/[()\\]/g, (c) => "\\" + c));
+    }
+    expect(t).not.toMatch(/@|example\.org|Bonne maîtrise|Compétences insuffisantes|salaire|naissance/i);
+    const xref = Number(/startxref\n(\d+)/.exec(t)![1]);
+    expect(t.slice(xref, xref + 4)).toBe("xref");
+  });
+  it("le PDF d'un manager rattaché est produit avec le même contenu et l'export est tracé sans donnée de candidat", async () => {
+    const d = await o.donneesPdf(mgr, ONBOARDING);
+    expect(d.statut).toBe("ok");
+    const t = m.appels.find((a) => a.nom === "rec_tracer" && (a.args as { p_evenement: string }).p_evenement === "export_pdf");
+    expect(t?.args).toMatchObject({ p_auteur: 1002, p_detail: "MANAGER" });
+    expect(JSON.stringify(t)).not.toMatch(/ROUSSEAU|Julie/);
+    void CARTE;
+  });
+  it("RG-REC-33 : caractères accentués et signes encodés en WinAnsi (tiret long = 0x97)", () => {
+    expect([...enWinAnsi("é—")]).toEqual([0xe9, 0x97]);
+  });
+});

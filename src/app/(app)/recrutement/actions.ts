@@ -8,6 +8,7 @@ import { contexteRec, type CtxRec } from "@/lib/recrutement/contexte";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
+import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
 import { annulerOffre, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
@@ -75,4 +76,14 @@ export async function actionPlanifierEntretien(carteId: string, saisie: SaisieEn
 }
 export async function actionStatutEntretien(entretienId: string, statut: string) {
   return avecCtx((ctx) => changerStatutEntretien(ctx, entretienId, statut));
+}
+
+export async function actionCocherTache(onboardingId: string, numero: number, cochee: boolean) {
+  return avecCtx((ctx) => cocherTache(ctx, onboardingId, numero, cochee));
+}
+export async function actionCorrigerArrivee(onboardingId: string, date: string) {
+  return avecCtx((ctx) => corrigerArrivee(ctx, onboardingId, date));
+}
+export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
+  return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
 }
