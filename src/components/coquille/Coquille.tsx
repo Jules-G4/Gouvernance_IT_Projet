@@ -7,7 +7,7 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -43,6 +43,15 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   return { titre: "", retour: "/" };
 }
 
+type EtatBarre = "ouvert" | "compact" | "ferme";
+const CLE_BARRE = "jules.barre-laterale";
+const SUITE: Record<EtatBarre, EtatBarre> = { ouvert: "compact", compact: "ferme", ferme: "ouvert" };
+const TEXTE_BARRE: Record<EtatBarre, string> = {
+  ouvert: "Réduire le menu (icônes seules)",
+  compact: "Fermer le menu",
+  ferme: "Ouvrir le menu",
+};
+
 export default function Coquille({
   profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, children,
 }: {
@@ -61,21 +70,37 @@ export default function Coquille({
   children: ReactNode;
 }) {
   const chemin = usePathname() ?? "/";
+  // Barre latérale à 3 états (D-080), mémorisée dans le navigateur de l'appareil ; sans effet sous 1024 px (barre du bas inchangée)
+  const [barre, setBarre] = useState<EtatBarre>("ouvert");
+  useEffect(() => {
+    try {
+      const v = window.localStorage.getItem(CLE_BARRE);
+      if (v === "compact" || v === "ferme" || v === "ouvert") setBarre(v);
+    } catch { /* stockage indisponible : on reste ouvert */ }
+  }, []);
+  const basculer = () => {
+    const n = SUITE[barre];
+    setBarre(n);
+    try { window.localStorage.setItem(CLE_BARRE, n); } catch { /* ignoré */ }
+  };
   const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
   const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
   const enTete = enTetePour(chemin);
   let groupeCourant: string | undefined;
 
   return (
-    <div className={s.app}>
+    <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
+      <button type="button" className={s.bascule} onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
+        <Icone nom="menu" taille={20} />
+      </button>
       <nav className={s.laterale} aria-label={NAVIGATION.etiquette}>
         <Link href="/" className={s.logo}>
           jules<span className={s.point}>.</span>
           <span className="sr-only"> — {NAVIGATION.accueil}</span>
         </Link>
         <p className={s.espace}>{NAVIGATION.espace[profil.role]}</p>
-        {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="laterale" />}
+        {vue && vues && vues.length >= 2 && barre !== "compact" && <SelecteurVue vue={vue} vues={vues} variante="laterale" />}
         <ul className={s.liens}>
           {lat.map((e) => {
             const titreGroupe = e.groupe && e.groupe !== groupeCourant ? e.groupe : null;
@@ -84,8 +109,9 @@ export default function Coquille({
             return (
               <li key={e.href}>
                 {titreGroupe && <p className={s.groupe} aria-hidden="true">{titreGroupe}</p>}
-                <Link href={e.href} className={s.lien} aria-current={actif ? "page" : undefined}>
-                  <span>{e.libelle}</span>
+                <Link href={e.href} className={s.lien} title={e.libelle} aria-current={actif ? "page" : undefined}>
+                  <span className={s.iconeLien} aria-hidden="true"><Icone nom={e.icone} taille={20} /></span>
+                  <span className={s.texteLien}>{e.libelle}</span>
                   {e.compteur !== undefined && (
                     <span className={s.compteur}>
                       <span aria-hidden="true">({e.compteur})</span>

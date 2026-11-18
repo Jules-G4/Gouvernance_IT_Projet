@@ -126,3 +126,25 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
   .contenu { padding-bottom: calc(var(--jules-hauteur-barre-bas) + 44px + var(--jules-esp-4)); }
 }
 @media (min-width: 1024px) { .declencheurBande { display: none; } }
+
+/* Barre latérale à 3 états (D-080) : ouvert (défaut), compact (icônes), fermé. Sans effet sous 1024 px. */
+.bascule { display: none; }
+.iconeLien { display: none; }
+@media (min-width: 1024px) {
+  .bascule {
+    display: inline-flex; align-items: center; justify-content: center; position: fixed; top: var(--jules-esp-2); left: calc(var(--jules-largeur-nav) + var(--jules-esp-2)); z-index: 30;
+    width: var(--jules-cible-tactile); height: var(--jules-cible-tactile); background: var(--jules-blanc); border: 1px solid var(--jules-bordure);
+    border-radius: var(--jules-radius-champ); color: var(--jules-brun); cursor: pointer;
+  }
+  .bascule:hover { background: var(--jules-surface-2); }
+  .compact .laterale { width: 72px; padding-left: var(--jules-esp-2); padding-right: var(--jules-esp-2); align-items: center; }
+  .compact .bascule { left: calc(72px + var(--jules-esp-2)); }
+  .compact .iconeLien { display: inline-flex; }
+  .compact .texteLien, .compact .espace, .compact .groupe, .compact .profilTexte { display: none; }
+  .compact .logo { font-size: 24px; padding: 0; }
+  .compact .lien { justify-content: center; padding: var(--jules-esp-2); position: relative; }
+  .compact .compteur { position: absolute; top: 0; right: 0; margin: 0; font-size: 11px; }
+  .compact .deconnexion { font-size: 0; padding: 0; }
+  .ferme .laterale { display: none; }
+  .ferme .bascule { left: var(--jules-esp-2); }
+}
