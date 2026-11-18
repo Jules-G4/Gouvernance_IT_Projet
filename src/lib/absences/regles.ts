@@ -1,0 +1,162 @@
+/**
+ * Contrôles de saisie et soldes : FONCTIONS PURES, partagées par le serveur (qui décide) et l'écran (aperçu).
+ * Tests : tests/absences-regles.test.ts.
+ *
+ * Règles : RG-GTA-59 (5 types), RG-GTA-60 (types selon le contrat), RG-GTA-64 (indisponibilité du freelance),
+ * RG-GTA-65 (ordre des contrôles), RG-GTA-66 (période du contrat), RG-GTA-67 (passé), RG-GTA-68 (chevauchement),
+ * RG-GTA-69 (solde prévisionnel), RG-GTA-70 (commentaire), RG-GTA-75 (solde à la validation), RG-GTA-79 (recrédit).
+ * Rien ici ne lit une valeur envoyée par le navigateur sans la contrôler.
+ */
+import { calculerDuree, dansBornes, estDateIso, seChevauchent, type DateIso, type Periode } from "./calendrier";
+import { LIBELLES_STATUTS, M, type CodeErreurSaisie } from "./messages";
+
+export type TypeAbsence = "CP" | "RTT" | "Maladie" | "ANR" | "Autre";
+export const TYPES: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "ANR", "Autre"];
+export const estType = (v: unknown): v is TypeAbsence => typeof v === "string" && (TYPES as readonly string[]).includes(v);
+
+export type StatutDemande = "brouillon" | "en_attente" | "validee" | "refusee" | "annulee";
+export type TypeContrat = "CDI" | "CDD" | "Alternance" | "Stage" | "Freelance";
+
+/** Seuls CP et RTT touchent un solde, et seulement à la validation (RG-GTA-59, 75). */
+export const typeDeduitSolde = (t: TypeAbsence): "cp" | "rtt" | null => (t === "CP" ? "cp" : t === "RTT" ? "rtt" : null);
+
+/** Types proposés selon le contrat (RG-GTA-60) : freelance et stage → « Autre » seulement (D-019, D-021). */
+export function typesAutorises(contrat: TypeContrat | string): TypeAbsence[] {
+  return contrat === "Freelance" || contrat === "Stage" ? ["Autre"] : [...TYPES];
+}
+export const libelleContrat = (contrat: string) => (contrat === "Stage" ? "stagiaire" : "freelance");
+/** Indisponibilité déclarée (RG-GTA-64) : freelance + « Autre » → directement « Validée », sans valideur. */
+export const estIndisponibilite = (contrat: string, type: TypeAbsence) => contrat === "Freelance" && type === "Autre";
+
+export const MAX_COMMENTAIRE = 255;
+
+export interface EntreeDemande {
+  type: TypeAbsence | "" | null;
+  debut: string;
+  fin: string;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  commentaire: string;
+}
+
+/** Une autre absence déjà enregistrée du même collaborateur (statut « En attente » ou « Validée » seulement). */
+export interface AbsenceExistante extends Periode {
+  statut: "en_attente" | "validee";
+  type: TypeAbsence;
+  duree: number;
+}
+
+export interface ContexteControle {
+  typeContrat: TypeContrat | string;
+  dateEmbauche: DateIso;
+  dateFinContrat: DateIso | null;
+  /** Date du jour à Paris (horloge du serveur). */
+  aujourdhui: DateIso;
+  existantes: readonly AbsenceExistante[];
+  /** Soldes actuels ; null = non applicable (freelance, stagiaire). */
+  soldes: { cp: number | null; rtt: number | null };
+}
+
+export interface Alerte {
+  type: "CP" | "RTT";
+  /** Solde prévisionnel = solde actuel − durées des autres demandes « En attente » du même type (RG-GTA-69). */
+  soldePrevisionnel: number;
+  duree: number;
+}
+
+export type ResultatControle =
+  | { ok: false; code: CodeErreurSaisie; message: string }
+  | { ok: true; duree: number; alerte: Alerte | null; soldePrevisionnel: number | null };
+
+const erreur = (code: CodeErreurSaisie, message: string): ResultatControle => ({ ok: false, code, message });
+
+/** Solde prévisionnel d'un type (RG-GTA-69) : solde − somme des autres demandes « En attente » du même type. */
+export function soldePrevisionnel(solde: number, existantes: readonly AbsenceExistante[], type: "CP" | "RTT"): number {
+  const attente = existantes.filter((e) => e.statut === "en_attente" && e.type === type).reduce((s, e) => s + e.duree, 0);
+  return Math.round((solde - attente) * 10) / 10;
+}
+
+export const periodeDe = (e: Pick<EntreeDemande, "debut" | "fin" | "debutApresMidi" | "finAMidi">): Periode => ({
+  debut: e.debut, fin: e.fin, debutApresMidi: e.debutApresMidi, finAMidi: e.finAMidi,
+});
+
+/**
+ * Contrôles BLOQUANTS d'un envoi, dans l'ordre de RG-GTA-65 ; on renvoie le premier message rencontré.
+ * (a) champs obligatoires ; (b) fin ≥ début ; (c) bornes 2026-2027 ; (d) type autorisé ; (e) période du contrat ;
+ * (f) passé ; (g) durée > 0 ; (h) chevauchement. Puis l'alerte NON bloquante de solde (RG-GTA-69).
+ * Le commentaire (255 caractères) est contrôlé juste après les champs obligatoires.
+ */
+export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatControle {
+  // (a) champs obligatoires
+  if (!e.type) return erreur("type_manquant", M.typeManquant);
+  if (!estDateIso(e.debut) || !estDateIso(e.fin)) return erreur("date_manquante", M.dateManquante);
+  if (!estType(e.type)) return erreur("type_inconnu", M.typeInconnu);
+  const type: TypeAbsence = e.type;
+  if (e.commentaire.length > MAX_COMMENTAIRE) return erreur("commentaire_long", M.commentaireLong(e.commentaire.length));
+  // (b) fin ≥ début
+  if (e.fin < e.debut) return erreur("fin_avant_debut", M.finAvantDebut);
+  if (e.debut === e.fin && e.debutApresMidi && e.finAMidi) return erreur("demi_journee", M.demiJournee);
+  // (c) bornes
+  if (!dansBornes(e.debut) || !dansBornes(e.fin)) return erreur("hors_bornes", M.horsBornes);
+  // (d) type autorisé pour le contrat
+  if (!typesAutorises(c.typeContrat).includes(type)) return erreur("type_interdit", M.typeInterdit(libelleContrat(c.typeContrat)));
+  // (e) période du contrat
+  if (e.debut < c.dateEmbauche) return erreur("hors_contrat", M.horsContrat("debut", c.dateEmbauche));
+  if (c.dateFinContrat && e.fin > c.dateFinContrat) return erreur("hors_contrat", M.horsContrat("fin", c.dateFinContrat));
+  // (f) passé : interdit sauf Maladie (RG-GTA-67)
+  if (type !== "Maladie" && e.debut < c.aujourdhui) return erreur("passe", M.passe);
+  // (g) durée > 0
+  const periode = periodeDe(e);
+  const duree = calculerDuree(periode);
+  if (duree <= 0) return erreur("aucun_jour_ouvre", M.aucunJourOuvre);
+  // (h) chevauchement avec une absence « En attente » ou « Validée »
+  const conflit = c.existantes.find((x) => seChevauchent(periode, x));
+  if (conflit) return erreur("chevauchement", M.chevauchement(conflit.debut, conflit.fin, LIBELLES_STATUTS[conflit.statut]));
+
+  // Alerte de solde, non bloquante (CP et RTT seulement)
+  const sType = typeDeduitSolde(type);
+  if (sType) {
+    const solde = sType === "cp" ? c.soldes.cp : c.soldes.rtt;
+    if (solde !== null) {
+      const prev = soldePrevisionnel(solde, c.existantes, type as "CP" | "RTT");
+      return { ok: true, duree, soldePrevisionnel: prev, alerte: duree > prev ? { type: type as "CP" | "RTT", soldePrevisionnel: prev, duree } : null };
+    }
+  }
+  return { ok: true, duree, alerte: null, soldePrevisionnel: null };
+}
+
+/** Texte de commentaire retenu : jamais pour une Maladie (QR-26), espaces de bord retirés, vide → null. */
+export function commentaireRetenu(type: TypeAbsence, commentaire: string): string | null {
+  if (type === "Maladie") return null;
+  const t = commentaire.trim();
+  return t === "" ? null : t;
+}
+
+// ---------------------------------------------------------------------------
+// Décisions
+// ---------------------------------------------------------------------------
+
+/** Résultat du contrôle de solde à la validation (RG-GTA-75 point 3, option A de QA-04) : jamais de solde négatif. */
+export function soldeSuffisantPourValider(solde: number | null, duree: number): boolean {
+  return solde !== null && duree <= solde;
+}
+
+/** Solde après une validation : 13,4 − 3 = 10,4 (arrondi au dixième, jamais d'erreur de virgule flottante). */
+export const soldeApresDeduction = (solde: number, duree: number): number => Math.round((solde - duree) * 10) / 10;
+/** Recrédit exact de la durée décomptée à la validation (RG-GTA-79), jamais d'une durée recalculée. */
+export const soldeApresRecredit = (solde: number, dureeDecomptee: number): number => Math.round((solde + dureeDecomptee) * 10) / 10;
+
+/** Annulation par l'auteur d'une absence validée : seulement si le début est STRICTEMENT après aujourd'hui (RG-GTA-77). */
+export const auteurPeutAnnulerValidee = (debut: DateIso, aujourdhui: DateIso) => debut > aujourdhui;
+
+/** Un manager ne voit une absence d'un membre de sa ligne qu'une fois « Validée », sous le seul libellé « Absent(e) » (RG-GTA-85). */
+export const estVisibleDansVueDePartage = (statut: StatutDemande) => statut === "validee";
+
+/** Historique : demandes dont la date de fin est ≥ aujourd'hui − 12 mois, plus toutes les demandes à venir (RG-GTA-84). */
+export function dansHistorique12Mois(fin: DateIso, aujourdhui: DateIso): boolean {
+  const [a, m, j] = aujourdhui.split("-").map(Number);
+  const limite = new Date(Date.UTC(a - 1, m - 1, j));
+  // 29/02 → 28/02 de l'année précédente si besoin : on retombe sur le dernier jour du mois
+  if (limite.getUTCMonth() !== m - 1) limite.setUTCDate(0);
+  return fin >= limite.toISOString().slice(0, 10);
+}
