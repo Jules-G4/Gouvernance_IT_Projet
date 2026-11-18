@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { controlerCreation, lireSaisieCreation, ageA } from "@/lib/recrutement/creation";
 import { enWinAnsi, genererPdfOnboarding } from "@/lib/recrutement/pdf";
-import { appelsAuth, ctx, monde, brancher, CARTE, ONBOARDING, type Monde } from "./aides-recrutement";
+import { appelsAuth, ctx, faussaire, monde, brancher, CARTE, ONBOARDING, type Monde } from "./aides-recrutement";
 
 let m: Monde;
 let o: typeof import("@/lib/recrutement/onboarding");
@@ -113,6 +113,59 @@ describe("Créer le collaborateur : droits AVANT la clé de service (CT-RB-53 à
     m.tables.collaborateurs.find((c) => c.id_collaborateur === 1002)!.date_fin_contrat = "2026-01-01";
     expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_VALIDATION", champs: { idManager: expect.any(String) } });
     expect(appelsAuth).toEqual([]);
+  });
+});
+
+describe("Création du collaborateur : atomicité en cas de panne (RG-REC-44, D-071 ; B-8)", () => {
+  /** Remplace la couche « comptes » et la fonction SQL par des comportements choisis par le test. */
+  const rebrancher = async (surcharge: { rpc?: (n: number) => unknown; deleteUser?: () => Promise<unknown> }) => {
+    let n = 0;
+    vi.resetModules();
+    vi.doMock("@/lib/supabase/admin", () => {
+      const f = faussaire(m);
+      const base = f.rpc;
+      return {
+        motDePasseDemo: () => "demo-test",
+        adminServeur: () => ({
+          ...f,
+          auth: { admin: { ...f.auth.admin, ...(surcharge.deleteUser ? { deleteUser: async (id: string) => { appelsAuth.push({ nom: "deleteUser", args: { id } }); return surcharge.deleteUser!(); } } : {}) } },
+          rpc: async (nom: string, args: Record<string, unknown>) => {
+            if (nom === "rec_creer_collaborateur" && surcharge.rpc) { n += 1; m.appels.push({ nom, args }); return surcharge.rpc(n); }
+            return base(nom, args);
+          },
+        }),
+      };
+    });
+    o = await import("@/lib/recrutement/onboarding");
+  };
+
+  it("la fonction SQL plante (erreur réseau ou base) : le compte est supprimé, message « rien n'a été créé »", async () => {
+    await rebrancher({ rpc: () => ({ data: null, error: { message: "panne" } }) });
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ statut: "echec", code: "REC_COMPTE" });
+    expect(appelsAuth.map((a) => a.nom)).toEqual(["createUser", "deleteUser"]);
+  });
+
+  it("la suppression du compte échoue après un échec de la fiche : le refus métier est quand même rendu, sans exception ni fiche", async () => {
+    await rebrancher({ rpc: () => ({ data: { ok: false, code: "REC_EMAIL_PRIS" }, error: null }), deleteUser: async () => ({ error: { message: "refus" } }) });
+    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ statut: "echec", code: "REC_EMAIL_PRIS" });
+    expect(appelsAuth.filter((a) => a.nom === "deleteUser")).toHaveLength(1);
+  });
+
+  it("la suppression du compte plante (exception) : l'erreur n'est pas masquée en succès et aucune fiche n'est annoncée", async () => {
+    await rebrancher({ rpc: () => ({ data: { ok: false, code: "REC_EMAIL_PRIS" }, error: null }), deleteUser: async () => { throw new Error("réseau"); } });
+    const r = await o.creerCollaborateur(rh, ONBOARDING, valide).catch((e: Error) => e);
+    expect(r instanceof Error || (r as { statut: string }).statut !== "ok").toBe(true);
+  });
+
+  it("double soumission simultanée : une seule fiche, la seconde reçoit « déjà créé » et son compte est supprimé", async () => {
+    await rebrancher({ rpc: (n) => ({ data: n === 1 ? { ok: true, id: 1101 } : { ok: false, code: "REC_DEJA_CREE", id: 1101 }, error: null }) });
+    const [a, b] = await Promise.all([o.creerCollaborateur(rh, ONBOARDING, valide), o.creerCollaborateur(rh, ONBOARDING, valide)]);
+    const rep = [a, b];
+    expect(rep.filter((r) => r.statut === "ok")).toHaveLength(1);
+    const perdante = rep.find((r) => r.statut !== "ok");
+    expect(perdante).toMatchObject({ statut: "echec", code: "REC_DEJA_CREE", message: expect.stringContaining("1101") });
+    expect(appelsAuth.filter((x) => x.nom === "createUser")).toHaveLength(2);
+    expect(appelsAuth.filter((x) => x.nom === "deleteUser")).toHaveLength(1);
   });
 });
 
