@@ -671,6 +671,10 @@ export const COMMUN = {
  * ------------------------------------------------------------------------- */
 export const RECHERCHE = {
   libelle: "Chercher un collaborateur",
+  libelleGlobal: "Rechercher",
+  aideGlobale: "Une personne ou une page : nom, poste, Absences, Imports…",
+  aidePages: "Une page : Absences, Recrutement…",
+  page: "Page",
   aideRh: "Nom, prénom, poste, identifiant ou e-mail",
   aideManager: "Nom, prénom, poste ou identifiant",
   aideLecteur: "Tape le début d'un nom, d'un prénom, d'un poste ou d'un identifiant. Au moins 2 caractères.",

@@ -24,7 +24,7 @@ export default async function PageAValider() {
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <>
-      <OngletsAbsences actif="valider" role={g.ctx.moi.profil} aValider={r.cartes.length} delegation={delegationVisible(g.ctx)} />
+      <OngletsAbsences actif="valider" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={r.cartes.length} delegation={delegationVisible(g.ctx)} />
       <AValiderClient cartes={r.cartes} remplacements={r.remplacements} repli={r.repli} rh={g.ctx.moi.profil === "RH_ADMIN"} />
     </>
   );

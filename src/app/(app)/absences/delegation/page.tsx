@@ -29,7 +29,7 @@ export default async function PageDelegation() {
   }
   return (
     <>
-      <OngletsAbsences actif="delegation" role={g.ctx.moi.profil} aValider={0} delegation={delegationVisible(g.ctx)} />
+      <OngletsAbsences actif="delegation" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={0} delegation={delegationVisible(g.ctx)} />
       <DelegationClient d={r} />
       <p className="texte-2">{ECRAN.delegationAstuce}</p>
     </>

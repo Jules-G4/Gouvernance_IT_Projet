@@ -35,9 +35,13 @@ describe("L-03 et L-07 : liens de l'accueil et de « À valider »", () => {
   it("L-07 : la page vide « À valider » ne renvoie plus vers /agenda", () => {
     expect(readFileSync("src/app/(app)/absences/a-valider/AValiderClient.tsx", "utf8")).not.toContain('href="/agenda"');
   });
-  it("L-03 : l'accueil et « Mes absences » proposent la bascule vers la Vue collaborateur", () => {
-    expect(readFileSync("src/app/(app)/page.tsx", "utf8")).toContain("<BoutonVueCollaborateur />");
-    expect(readFileSync("src/app/(app)/absences/MesAbsencesClient.tsx", "utf8")).toContain("<BoutonVueCollaborateur />");
+  it("D-083 points 2 et 6 : plus aucun bouton « Passer en vue collaborateur » (le sélecteur de vue suffit)", () => {
+    for (const f of ["src/app/(app)/page.tsx", "src/app/(app)/absences/MesAbsencesClient.tsx", "src/app/(app)/absences/nouvelle/page.tsx", "src/components/tableau-de-bord/TableauDeBordManager.tsx"]) {
+      expect(readFileSync(f, "utf8")).not.toContain("BoutonVueCollaborateur");
+    }
+  });
+  it("D-083 point 6 : « Mes absences » redirige les vues RH et Manager vers « À traiter »", () => {
+    expect(readFileSync("src/app/(app)/absences/page.tsx", "utf8")).toContain('redirect("/absences/a-valider")');
   });
 });
 

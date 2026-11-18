@@ -25,7 +25,7 @@ export default async function PageDecisions() {
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <>
-      <OngletsAbsences actif="decisions" role={g.ctx.moi.profil} aValider={n} delegation={delegationVisible(g.ctx)} />
+      <OngletsAbsences actif="decisions" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={n} delegation={delegationVisible(g.ctx)} />
       <div className={s.pile}>
         <h1>{ECRAN.mesDecisions}</h1>
         {r.lignes.length === 0 ? (

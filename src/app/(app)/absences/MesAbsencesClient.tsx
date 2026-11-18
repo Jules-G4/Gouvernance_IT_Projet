@@ -1,6 +1,5 @@
 "use client";
 /** A-03 et A-04 (cartes) : suivre ses demandes, annuler, reprendre ou supprimer un brouillon. */
-import { BoutonVueCollaborateur } from "@/components/tableau-de-bord/Interactifs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -96,7 +95,6 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
         <h1>{ECRAN.absences}</h1>
         {peutPoser ? <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : null}
       </div>
-      {!peutPoser && <div><p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /></div>}
 
       {salarie ? (
         <div className={s.pile}>

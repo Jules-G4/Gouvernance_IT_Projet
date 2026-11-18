@@ -16,7 +16,7 @@ import { ACCUEIL, ALT_JULES, EXPORT, TDB } from "@/lib/libelles";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { urlTableau } from "@/lib/tableau-de-bord/liens";
 import type { BlocAbsents, BlocAlertes, BlocEffectif, BlocSolde, TableauDeBord, TableauDeBordVide } from "@/lib/tableau-de-bord/services";
-import { BlocErreur, BlocJoursClient, BoutonVueCollaborateur, FiltrePerimetre, LienChiffres } from "./Interactifs";
+import { BlocErreur, BlocJoursClient, FiltrePerimetre, LienChiffres } from "./Interactifs";
 import s from "./tdb.module.css";
 
 const NB_SOLDES_VISIBLES = 3; // QTD-04 : 3 lignes puis « Voir les n autres »
@@ -87,7 +87,7 @@ export default function TableauDeBordManager({
   donnees: TableauDeBord | TableauDeBordVide;
   /** Semaine demandée dans l'adresse (pour la conserver quand on change de périmètre) ; null = semaine en cours. */
   semaine: string | null;
-  /** Barre de recherche d'accueil (R-11), posée sous le bonjour. */
+  /** Barre de recherche d'accueil (R-11), posée AVANT le bonjour (point d'entrée principal, D-083 point 3). */
   recherche?: ReactNode;
   /** Widget Agenda de l'accueil (D-078) : remplace l'ancien bloc « Absents de la semaine ». */
   agenda?: ReactNode;
@@ -97,7 +97,6 @@ export default function TableauDeBordManager({
     return (
       <JulesState
         etat="vide" titre={TDB.equipeVideTitre} texte={TDB.equipeVideTexte} alt={ALT_JULES.ordiVide} niveauTitre={1}
-        action={<div className={s.actionsVide}><BoutonVueCollaborateur /></div>}
       />
     );
   }
@@ -105,6 +104,7 @@ export default function TableauDeBordManager({
   const nbDemandes = donnees.demandes?.length ?? donnees.alertes?.enAttente?.nombre ?? 0;
   return (
     <div className={s.page}>
+      {recherche}
       <JulesHero
         surtitre={jourEnToutesLettres(dateRef).replace(/ \d{4}$/, "")}
         titre={ACCUEIL.salut(prenom)}
@@ -116,7 +116,6 @@ export default function TableauDeBordManager({
           </>
         }
       />
-      {recherche}
       <Alertes a={donnees.alertes} />
       {donnees.demandes === null ? <BlocErreur /> : <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
       {donnees.selecteurPerimetre && (

@@ -1,0 +1,37 @@
+/**
+ * Pages et fonctionnalités proposées dans la recherche globale de l'accueil (D-083 point 3).
+ * Fonction pure, appelée sur le SERVEUR avec la vue active relue en base : le navigateur ne reçoit que les entrées de sa vue
+ * et ne peut pas en demander d'autres. Masquer une entrée ne protège rien : chaque page revérifie les droits.
+ * Aucune donnée personnelle ici : seulement des libellés de navigation. Le texte tapé n'est ni journalisé ni envoyé au serveur
+ * pour cette partie (filtrage local sur la liste reçue).
+ */
+import { urlImports, URL_IMPORTS } from "@/lib/liens";
+
+export type VueRecherche = "rh" | "manager" | "collaborateur";
+export interface PageRecherche {
+  href: string;
+  libelle: string;
+  /** Mots supplémentaires qui retrouvent la page (« congé » trouve « Absences »). */
+  motsCles?: string;
+}
+
+export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolean } = {}): PageRecherche[] {
+  const p: PageRecherche[] = [];
+  if (vue === "collaborateur") {
+    p.push({ href: "/absences", libelle: "Mes absences", motsCles: "absences conges solde historique brouillons" });
+    p.push({ href: "/absences/nouvelle", libelle: "Poser un congé", motsCles: "absence demande" });
+  } else {
+    p.push({ href: "/absences/a-valider", libelle: "Absences : à traiter", motsCles: "absences conges demandes valider" });
+    p.push({ href: "/absences/mes-decisions", libelle: "Absences : mes décisions", motsCles: "absences decisions historique" });
+    if (vue === "rh" && options.delegation) p.push({ href: "/absences/delegation", libelle: "Absences : délégations", motsCles: "absences delegation" });
+    p.push({ href: "/collaborateurs", libelle: vue === "rh" ? "Collaborateurs" : "Équipe", motsCles: "liste fiches personnes" });
+  }
+  p.push({ href: "/recrutement", libelle: "Recrutement", motsCles: "offres candidats entretiens onboarding" });
+  if (vue === "rh") {
+    p.push({ href: URL_IMPORTS, libelle: "Imports", motsCles: "import csv collaborateurs fichier" });
+    p.push({ href: urlImports("a-traiter"), libelle: "Imports : incohérences à traiter", motsCles: "imports anomalies" });
+    p.push({ href: urlImports("historique"), libelle: "Imports : historique et rejets", motsCles: "imports rejets rapports" });
+  }
+  p.push({ href: "/moi", libelle: "Mon profil", motsCles: "moi fiche compte" });
+  return p;
+}

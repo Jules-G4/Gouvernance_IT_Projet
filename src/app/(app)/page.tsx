@@ -23,7 +23,8 @@ import BanniereRejets from "@/components/pages/BanniereRejets";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere, Carte } from "@/components/ui/base";
-import { BoutonVueCollaborateur } from "@/components/tableau-de-bord/Interactifs";
+import { estDesigne } from "@/lib/absences/valideur";
+import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { JulesState } from "@/components/jules/Jules";
@@ -115,7 +116,7 @@ async function TableauManager({ prenom, params }: { prenom: string; params: Reco
     );
   }
   if (r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
-  return <TableauDeBordManager agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} />} />;
+  return <TableauDeBordManager agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} />} />;
 }
 
 export default async function Accueil({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -125,23 +126,29 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params });
-    // L-03 (RG-GTA-65 pt 6) : en vue manager, rappel et lien de bascule pour poser son propre congé
-    if (manager) return <>{manager}<RappelEntretiens /><p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /><Slogan /></>;
+    // D-083 points 2 et 6 : plus de bouton de bascule ; le sélecteur de vue est le seul moyen de passer en vue collaborateur
+    if (manager) return <>{manager}<RappelEntretiens /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
-  const texteHero = r
+  const vueActive: VueRecherche = recherche.vue ?? "collaborateur";
+  const portailCollaborateur = vueActive === "collaborateur";
+  const pages = pagesRecherche(vueActive, { delegation: moi.role === "RH_ADMIN" && vueActive === "rh" && estDesigne(moi.id) });
+  // Les soldes appartiennent au portail collaborateur (D-083 point 6)
+  const texteHero = r && portailCollaborateur
     ? r.soldes.cp !== null && r.soldes.rtt !== null ? ECRAN.accueilSolde(soldeTexte(r.soldes.cp), soldeTexte(r.soldes.rtt)) : ECRAN.accueilSansSolde
     : ACCUEIL.texteHero;
   return (
     <>
+      {/* D-083 point 3 : la recherche est le point d'entrée principal, avant le bonjour ; pages filtrées par vue sur le serveur */}
+      <BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} />
       <JulesHero
         titre={ACCUEIL.salut(moi.prenom)}
         texte={texteHero}
         alt={ALT_JULES.coucou}
-        actions={r && (
+        actions={r && portailCollaborateur && (
           <>
-            {recherche.vue === "collaborateur" && <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>}
+            <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>
             <LienBouton href="/absences" variante="secondaire">{ECRAN.voirMesAbsences}</LienBouton>
           </>
         )}
@@ -151,16 +158,12 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <Banniere statut="attention" titre={ECRAN.accueilATraiter(r.aValider)} action={<LienBouton href="/absences/a-valider" compact>{ECRAN.voirLesDemandes(r.aValider)}</LienBouton>} />
       )}
       {recherche.vue === "collaborateur" && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
-      {moi.role !== "COLLABORATEUR" && recherche.vue !== "collaborateur" && (
-        <div><p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /></div>
-      )}
       {/* Les alertes d'import sont celles de la VUE RH (C-41 b) : ni en vue manager ni en vue collaborateur */}
       {moi.role === "RH_ADMIN" && recherche.rh && (
         <div className={s.pile} aria-label={BANNIERES.traiter}>
           <BannieresRh moiId={moi.id} />
         </div>
       )}
-      {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
       <RappelEntretiens />
       <WidgetAgenda params={params} />
       <Slogan />

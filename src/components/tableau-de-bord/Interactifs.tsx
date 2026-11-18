@@ -7,7 +7,6 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { actionBlocTableauDeBord } from "@/app/(app)/tableau-de-bord/actions";
-import { actionChangerVue } from "@/app/(app)/collaborateurs/actions";
 import { Bouton, Tableau } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
@@ -68,25 +67,6 @@ export function BlocErreur() {
       <p>{TDB.erreurBloc}</p>
       <Bouton variante="secondaire" compact onClick={() => routeur.refresh()}>{TDB.reessayer}</Bouton>
     </div>
-  );
-}
-
-export function BoutonVueCollaborateur() {
-  const [occupe, setOccupe] = useState(false);
-  return (
-    <Bouton
-      variante="secondaire" pleineLargeurMobile disabled={occupe}
-      onClick={async () => {
-        setOccupe(true);
-        try {
-          const r = await actionChangerVue("collaborateur");
-          if (r.statut === "ok") { window.location.assign("/"); return; }
-        } catch { /* le choix reste possible dans le sélecteur de vue */ }
-        setOccupe(false);
-      }}
-    >
-      {TDB.passerVueCollaborateur}
-    </Bouton>
   );
 }
 
