@@ -59,7 +59,7 @@ export interface LigneExport {
 
 /** Ce que la source a établi côté serveur : droits, vue, colonnes autorisées et lignes du périmètre. */
 export type Preparation =
-  | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; filtrerRecherche?: (l: LigneExport, terme: string) => boolean }
+  | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; /** Codes (périmètre, semaine, mois) ajoutés à la trace : jamais un nom ni un contenu. */ trace?: Record<string, string>; filtrerRecherche?: (l: LigneExport, terme: string) => boolean }
   | { ok: false; motif: "droits" | "vue" | "indisponible"; auteurId?: number; profil?: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue?: string };
 
 export interface TraceExport {
@@ -165,6 +165,7 @@ export async function produireExport(
   const tracable = { colonnes: colonnes.map((c) => c.cle), filtres: { ...filtres, ...(recherche ? { recherche: true } : {}) } as Record<string, string | boolean> };
   // Les filtres de TEXTE libre ne sont jamais copiés : seuls les filtres par liste (codes) le sont
   for (const k of Object.keys(tracable.filtres)) if (k !== "recherche" && autorisees.get(k)?.choix !== true) tracable.filtres[k] = true;
+  Object.assign(tracable.filtres, prep.trace ?? {});
   if (lignes.length === 0) return refus("vide", MESSAGES_EXPORT.vide, id, { ...tracable, nbLignes: 0 });
   if (lignes.length > PLAFOND_LIGNES) return refus("plafond", MESSAGES_EXPORT.trop(lignes.length), id, { ...tracable, nbLignes: lignes.length });
 

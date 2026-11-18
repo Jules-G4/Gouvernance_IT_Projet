@@ -880,7 +880,7 @@ export interface Agenda {
 }
 
 /** Ids de la ligne hiérarchique ACTIVE d'un manager (D-006, D-032) : traverse les inactifs, n'inclut jamais un inactif. */
-function ligne(idManager: number, personnes: Map<number, PersonneAbs>, jour: DateIso): Set<number> {
+export function ligne(idManager: number, personnes: Map<number, PersonneAbs>, jour: DateIso): Set<number> {
   const enfants = new Map<number, PersonneAbs[]>();
   for (const p of personnes.values()) {
     if (p.idManager === null || p.idManager === p.id) continue;
