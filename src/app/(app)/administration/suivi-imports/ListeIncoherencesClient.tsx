@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import { Badge, BadgeNiveau, LienBouton, Tableau } from "@/components/ui/base";
+import { urlSuivi } from "@/lib/liens";
 import { correspondRecherche } from "@/lib/recherche";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { ALT_JULES, INCOHERENCES } from "@/lib/libelles";
@@ -41,7 +42,7 @@ export default function ListeIncoherencesClient({ lignes, resume }: { lignes: In
         titre={INCOHERENCES.videTitre}
         texte={<p>{INCOHERENCES.videTexte}</p>}
         alt={ALT_JULES.ordiVide}
-        action={<LienBouton href="/administration/incoherences/historique" variante="secondaire">{INCOHERENCES.voirHistorique}</LienBouton>}
+        action={<LienBouton href={urlSuivi("rejets")} variante="secondaire">{INCOHERENCES.voirHistorique}</LienBouton>}
       />
     );
   }

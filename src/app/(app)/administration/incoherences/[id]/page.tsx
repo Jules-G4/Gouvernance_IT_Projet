@@ -7,6 +7,7 @@
  * Les décisions (conversion, corriger et valider, rejeter) demandent l'accès d'écriture serveur :
  * elles ne sont pas encore branchées (voir README).
  */
+import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -63,7 +64,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
       <>
         <h1>{INCOHERENCES.titre}</h1>
         <Banniere statut="info">{INCOHERENCES.introuvable}</Banniere>
-        <p><Link href="/administration/incoherences">{INCOHERENCES.retourListe}</Link></p>
+        <p><Link href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</Link></p>
       </>
     );
   }
@@ -217,7 +218,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
         </Carte>
       )}
 
-      <p><Link href="/administration/incoherences">{INCOHERENCES.retourListe}</Link></p>
+      <p><Link href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</Link></p>
     </>
   );
 }

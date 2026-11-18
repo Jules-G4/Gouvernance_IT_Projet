@@ -2,6 +2,7 @@
  * Accueil (R-02, coquille) : bandeau de Jules + bannières d'alerte du RH_ADMIN (E-02).
  * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
  */
+import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -35,12 +36,12 @@ async function BannieresRh({ moiId }: { moiId: number }) {
         <Banniere statut="attention" titre={BANNIERES.incoherences(d.enAttente)}>
           <p>{BANNIERES.incoherencesSuite}</p>
           {d.propres > 0 && <p>{BANNIERES.dontPropreFiche(d.propres)}</p>}
-          <p><Link href="/administration/incoherences">{BANNIERES.traiter}</Link></p>
+          <p><Link href={urlSuivi("incoherences")}>{BANNIERES.traiter}</Link></p>
         </Banniere>
       )}
       {d.enAttente > 0 && autres === 0 && (
         <Banniere statut="info" titre={BANNIERES.toutesPropreFiche(d.propres)}>
-          <p><Link href="/administration/incoherences">{BANNIERES.consulter}</Link></p>
+          <p><Link href={urlSuivi("incoherences")}>{BANNIERES.consulter}</Link></p>
         </Banniere>
       )}
       {dernier && rejets > 0 && fermee !== dernier.id && (

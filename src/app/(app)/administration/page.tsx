@@ -5,6 +5,7 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Icone } from "@/components/ui/Icone";
 import { Badge } from "@/components/ui/base";
 import { compterIncoherences } from "@/lib/donnees-import";
+import { URL_SUIVI } from "@/lib/liens";
 import { ACCES_REFUSE, NAVIGATION } from "@/lib/libelles";
 import { rhAdminActif } from "@/lib/session";
 import s from "@/components/pages/pages.module.css";
@@ -18,9 +19,7 @@ export default async function Administration() {
   const n = await compterIncoherences();
   const liens = [
     { href: "/administration/import", libelle: NAVIGATION.import, icone: "envoi" as const },
-    { href: "/administration/incoherences", libelle: NAVIGATION.incoherences, icone: "question" as const, compteur: n },
-    { href: "/administration/import/historique", libelle: NAVIGATION.historiqueImports, icone: "historique" as const },
-    { href: "/administration/incoherences/historique", libelle: NAVIGATION.historiqueRejets, icone: "croix" as const },
+    { href: URL_SUIVI, libelle: NAVIGATION.suivi, icone: "historique" as const, compteur: n },
   ];
   return (
     <>

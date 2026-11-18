@@ -3,6 +3,7 @@
  * Seules les rubriques réellement disponibles sont listées : jamais de rubrique grisée.
  * Masquer une entrée ne protège rien : chaque page revérifie le rôle sur le serveur.
  */
+import { URL_SUIVI } from "@/lib/liens";
 import { NAVIGATION } from "@/lib/libelles";
 
 export type Role = "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
@@ -21,9 +22,7 @@ export function entreesLaterales(role: Role, incoherences: number | null): Entre
   if (role === "RH_ADMIN") {
     e.push(
       { href: "/administration/import", libelle: NAVIGATION.import, icone: "envoi", groupe: NAVIGATION.administration },
-      { href: "/administration/incoherences", libelle: NAVIGATION.incoherences, icone: "question", compteur: incoherences ?? 0, groupe: NAVIGATION.administration },
-      { href: "/administration/import/historique", libelle: NAVIGATION.historiqueImports, icone: "historique", groupe: NAVIGATION.administration },
-      { href: "/administration/incoherences/historique", libelle: NAVIGATION.historiqueRejets, icone: "croix", groupe: NAVIGATION.administration },
+      { href: URL_SUIVI, libelle: NAVIGATION.suivi, icone: "historique", compteur: incoherences ?? 0, groupe: NAVIGATION.administration },
     );
   }
   e.push({ href: "/moi", libelle: NAVIGATION.moi, icone: "personne" });

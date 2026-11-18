@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { JulesAvatar, JulesSidebarTip } from "@/components/jules/Jules";
 import { Avatar, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
+import { URL_SUIVI, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, ASTUCES, NAVIGATION, ROLES } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
 import { entreesBas, entreesLaterales, estActive, type Role } from "./navigation";
@@ -25,9 +26,7 @@ export interface ProfilCoquille {
 /** Astuce de la barre latérale selon la page ; null = zone sans Jules (détail d'une incohérence). */
 function astucePour(chemin: string) {
   if (/^\/administration\/incoherences\/(?!historique)[^/]+$/.test(chemin)) return null; // E-08 : données sensibles
-  if (chemin.startsWith("/administration/import/historique") || chemin.startsWith("/administration/incoherences/historique"))
-    return { ...ASTUCES.historiques, pose: "officiel" as const, alt: ALT_JULES.officiel };
-  if (chemin.startsWith("/administration/incoherences")) return { ...ASTUCES.incoherences, pose: "reflechit" as const, alt: ALT_JULES.reflechit };
+  if (chemin.startsWith(URL_SUIVI)) return { ...ASTUCES.historiques, pose: "officiel" as const, alt: ALT_JULES.officiel };
   if (chemin.startsWith("/administration")) return { ...ASTUCES.import, pose: "ordi" as const, alt: ALT_JULES.ordi };
   if (chemin.startsWith("/moi")) return { ...ASTUCES.moi, pose: "presente" as const, alt: ALT_JULES.presente };
   return { ...ASTUCES.accueil, pose: "officiel" as const, alt: ALT_JULES.officiel };
@@ -38,12 +37,10 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (chemin === "/") return null;
   if (chemin === "/moi") return { titre: NAVIGATION.moi, retour: "/" };
   if (chemin === "/administration") return { titre: NAVIGATION.administration, retour: "/" };
-  if (chemin.startsWith("/administration/import/historique")) return { titre: NAVIGATION.historiqueImports, retour: "/administration" };
-  if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: "/administration/import/historique" };
+  if (chemin.startsWith(URL_SUIVI)) return { titre: NAVIGATION.suivi, retour: "/administration" };
+  if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: urlSuivi("imports") };
   if (chemin.startsWith("/administration/import")) return { titre: NAVIGATION.import, retour: "/administration" };
-  if (chemin.startsWith("/administration/incoherences/historique")) return { titre: NAVIGATION.historiqueRejets, retour: "/administration" };
-  if (/^\/administration\/incoherences\/[^/]+$/.test(chemin)) return { titre: NAVIGATION.incoherences, retour: "/administration/incoherences" };
-  if (chemin.startsWith("/administration/incoherences")) return { titre: NAVIGATION.incoherences, retour: "/administration" };
+  if (/^\/administration\/incoherences\/[^/]+$/.test(chemin)) return { titre: NAVIGATION.incoherences, retour: urlSuivi("incoherences") };
   return { titre: "", retour: "/" };
 }
 

@@ -4,6 +4,7 @@
  * Les listes ne proposent que les valeurs autorisées (une valeur inconnue n'est jamais gardée, D-036).
  * « Corriger et valider » reste actif : s'il manque une valeur, le message s'affiche sous le champ.
  */
+import { urlSuivi } from "@/lib/liens";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -57,7 +58,7 @@ export default function FormulaireDecision({
     if ("acces" in r) return setAcces(false);
     if (r.ok) return apresSucces();
     if ("retourListe" in r && r.retourListe) {
-      routeur.push("/administration/incoherences");
+      routeur.push(urlSuivi("incoherences"));
       return;
     }
     setFenetre(null);
@@ -98,7 +99,7 @@ export default function FormulaireDecision({
       if (modeManager === "sans") corrections.id_manager = SANS_MANAGER;
       if (corrections.id_manager && corrections.id_manager !== SANS_MANAGER) corrections.id_manager = corrections.id_manager.split(/\s/)[0];
       const r = await actionValider(id, corrections, commentaire);
-      traiter(r, () => routeur.push("/administration/incoherences"));
+      traiter(r, () => routeur.push(urlSuivi("incoherences")));
     });
 
   const rejeter = () => {
@@ -108,7 +109,7 @@ export default function FormulaireDecision({
     }
     demarrer(async () => {
       const r = await actionRejeter(id, motif, commentaire);
-      traiter(r, () => routeur.push("/administration/incoherences"));
+      traiter(r, () => routeur.push(urlSuivi("incoherences")));
     });
   };
 

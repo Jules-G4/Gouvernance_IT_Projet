@@ -2,6 +2,7 @@
  * E-06 Rapport d'import, rouvert depuis l'historique (§4.4) : salaires et dates de naissance masqués.
  * RH_ADMIN actif uniquement (I-04, I-05). Adresse avec un identifiant technique non prévisible.
  */
+import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -93,7 +94,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
                 <Icone nom="question" />
                 <span>
                   {c.incoherences > 0 ? RAPPORT.bilanIncoherences(c.incoherences) : RAPPORT.bilanAucuneIncoherence}
-                  {c.incoherences > 0 && <> <Link href="/administration/incoherences">{RAPPORT.voirIncoherences}</Link></>}
+                  {c.incoherences > 0 && <> <Link href={urlSuivi("incoherences")}>{RAPPORT.voirIncoherences}</Link></>}
                 </span>
               </li>
               <li><Icone nom="attention" /> <span>{c.avertissements > 0 ? RAPPORT.bilanAvertissements(c.avertissements, c.lignesAvecAvertissement) : RAPPORT.bilanAucunAvertissement}</span></li>
@@ -158,7 +159,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
                 statut="attention"
                 icone="question"
                 note={RAPPORT.carteIncoherencesNote(c.incoherences)}
-                lien={<Link href="/administration/incoherences">{RAPPORT.voirIncoherences}</Link>}
+                lien={<Link href={urlSuivi("incoherences")}>{RAPPORT.voirIncoherences}</Link>}
               />
               <CarteCompteur
                 titre={RAPPORT.carteAvertissements}

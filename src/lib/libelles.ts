@@ -98,10 +98,22 @@ export const NAVIGATION = {
   incoherences: "Incohérences à traiter",
   historiqueImports: "Historique des imports",
   historiqueRejets: "Historique des rejets",
+  suivi: "Suivi des imports",
   moi: "Moi",
   seDeconnecter: "Se déconnecter",
   retour: "Retour",
   compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
+};
+
+/** Page à onglets « Suivi des imports » (D-052 point 4). */
+export const SUIVI = {
+  titreOnglet: "Suivi des imports",
+  filAriane: "Administration › Suivi des imports",
+  titre: "Suivi des imports",
+  ongletIncoherences: (n: number) => `Incohérences à traiter (${n})`,
+  ongletImports: "Historique des imports",
+  ongletRejets: "Historique des rejets",
+  titreOnglets: { incoherences: "Incohérences à traiter", imports: "Historique des imports", rejets: "Historique des rejets" } as Record<string, string>,
 };
 
 export const ROLES: Record<string, string> = {

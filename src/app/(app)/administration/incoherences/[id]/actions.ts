@@ -25,7 +25,7 @@ async function contexte() {
 async function memoriserMessage(r: IssueDecision) {
   if (r.ok || ("retourListe" in r && r.retourListe)) {
     (await cookies()).set(COOKIE_MESSAGE, JSON.stringify({ ok: r.ok, message: r.message }), {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/administration/incoherences", maxAge: 30,
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/administration", maxAge: 30,
     });
   }
 }
@@ -54,7 +54,7 @@ export async function actionValider(id: string, corrections: Record<string, stri
   try {
     const r = await corrigerEtValider(c.admin, c.moi, String(id), corrections ?? {}, String(commentaire ?? ""), mdp);
     await memoriserMessage(r);
-    revalidatePath("/administration/incoherences");
+    revalidatePath("/administration/suivi-imports");
     return r;
   } catch {
     return { ok: false, message: MESSAGES_INC.m15 };
@@ -68,7 +68,7 @@ export async function actionRejeter(id: string, motif: string, commentaire: stri
   try {
     const r = await rejeterLigne(c.admin, c.moi, String(id), String(motif ?? ""), String(commentaire ?? ""));
     await memoriserMessage(r);
-    revalidatePath("/administration/incoherences");
+    revalidatePath("/administration/suivi-imports");
     return r;
   } catch {
     return { ok: false, message: MESSAGES_INC.m15 };
