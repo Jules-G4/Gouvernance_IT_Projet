@@ -34,6 +34,21 @@ export interface LigneAnomalie {
   code: string;
   raison: string;
   action: string;
+  /** Avertissement ajouté au rapport par une correction (RG-GTA-90 point 6). */
+  issu_correction: boolean;
+}
+
+export interface TraceCorrection {
+  anomalie_id: number;
+  type: "corrige" | "verifie";
+  id_collaborateur: number;
+  changements: { colonne: string; avant: string | null; apres: string | null }[] | null;
+  motif: string | null;
+  commentaire: string | null;
+  auteur_id: number;
+  cree_le: string;
+  import_id?: string;
+  imports?: { debute_le: string; nom_fichier: string } | null;
 }
 
 export interface LigneIncoherence {
@@ -126,7 +141,7 @@ export async function rapportImport(id: string): Promise<{ import: LigneImport; 
   for (let debut = 0; ; debut += 1000) {
     const r = await supabase
       .from("anomalies_import")
-      .select("id, ordre, ligne, id_collaborateur, colonne, valeur, niveau, code, raison, action")
+      .select("id, ordre, ligne, id_collaborateur, colonne, valeur, niveau, code, raison, action, issu_correction")
       .eq("import_id", id)
       .order("ordre", { ascending: true })
       .range(debut, debut + 999);
@@ -188,3 +203,26 @@ export async function historiqueRejets(): Promise<LigneRejet[]> {
   return (data ?? []) as unknown as LigneRejet[];
 }
 
+
+/** Traces de correction et de vérification d'un rapport (lecture RH_ADMIN : RLS). */
+export async function correctionsDuRapport(importId: string): Promise<TraceCorrection[]> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("corrections_avertissements")
+    .select("anomalie_id, type, id_collaborateur, changements, motif, commentaire, auteur_id, cree_le")
+    .eq("import_id", importId);
+  if (error) throw new Error("lecture");
+  return (data ?? []) as TraceCorrection[];
+}
+
+/** Toutes les traces de correction (page « Suivi des imports › Rejets », C-38). */
+export async function historiqueCorrections(): Promise<TraceCorrection[]> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("corrections_avertissements")
+    .select("anomalie_id, type, id_collaborateur, changements, motif, commentaire, auteur_id, cree_le, import_id, imports(debute_le, nom_fichier)")
+    .order("cree_le", { ascending: false })
+    .limit(5000);
+  if (error) throw new Error("lecture");
+  return (data ?? []) as unknown as TraceCorrection[];
+}

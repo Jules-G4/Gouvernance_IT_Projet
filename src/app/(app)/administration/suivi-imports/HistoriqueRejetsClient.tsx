@@ -22,7 +22,7 @@ export interface RejetAffiche {
   commentaire: string | null;
 }
 
-const STATUT_TYPE: Record<string, Statut> = { rejet_automatique: "erreur", rejet_manuel: "erreur", validee_apres_correction: "succes", remplacee: "neutre" };
+const STATUT_TYPE: Record<string, Statut> = { rejet_automatique: "erreur", rejet_manuel: "erreur", validee_apres_correction: "succes", remplacee: "neutre", avertissement_corrige: "succes", avertissement_verifie: "info" };
 const PAR_PAGE = 25;
 
 export default function HistoriqueRejetsClient({ lignes }: { lignes: RejetAffiche[] }) {

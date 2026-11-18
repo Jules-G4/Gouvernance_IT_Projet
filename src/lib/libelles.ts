@@ -459,6 +459,8 @@ export const HISTORIQUE_REJETS = {
     rejet_manuel: "Rejet manuel (après incohérence)",
     validee_apres_correction: "Validée après correction",
     remplacee: "Remplacée par un réimport",
+    avertissement_corrige: "Avertissement corrigé",
+    avertissement_verifie: "Avertissement vérifié",
   } as Record<string, string>,
   rechercher: "Rechercher un identifiant",
   rechercherAide: "Le début de l'identifiant, par exemple 10 pour 1002 et 1094.",
@@ -767,4 +769,77 @@ export const VUE = {
   fenetreRester: "Rester ici",
   fenetreChanger: "Changer de vue sans enregistrer",
   fermer: "Fermer",
+};
+
+/**
+ * Correction d'un avertissement d'import (maquette `corrections-vues-export.md` §6.1, codes M-COR-xx).
+ * Les textes venant d'une règle validée sont repris tels quels ; les phrases de guidage sont signalées « + » dans la maquette.
+ */
+export const COR = {
+  etats: { a_corriger: "À corriger", corrige: "Corrigé", verifie: "Vérifié", information: "Information" } as Record<string, string>,
+  rienACorriger: "Rien à corriger.", // M-COR-02
+  corrigeLe: (date: string, auteur: string) => `Corrigé le ${date} par ${auteur}`, // M-COR-03
+  verifieLe: (date: string, auteur: string) => `Vérifié le ${date} par ${auteur}`, // M-COR-03b
+  issuCorrection: "Issu d'une correction", // M-COR-03c
+  voirTrace: "Voir la trace",
+  propreFiche: "Tu ne peux pas corriger ta propre fiche : demande à un autre RH_ADMIN.", // M-COR-04
+  seulRh: "Aucun autre RH_ADMIN actif ne peut traiter cette fiche.", // M-COR-05
+  seulRhSuite: "Corrige la valeur dans ton fichier source, puis réimporte-le.",
+  perime: "Cet avertissement ne concerne plus la fiche actuelle.", // M-COR-06
+  pasDeFiche: "Pas encore de fiche : traite d'abord la ligne.", // M-COR-07
+  nonImportee: "Ligne non importée : corrige ton fichier, puis réimporte-le.", // M-COR-08
+  tropAncien: "Ce rapport est trop ancien pour être corrigé ici. Corrige ton fichier source, puis réimporte-le.", // M-COR-09
+  titreRefus: "La correction n'a pas été enregistrée.", // M-COR-10
+  ficheInchangee: "La fiche n'a pas été modifiée.",
+  motifManquant: "Choisis un motif de correction.", // M-COR-11
+  aucuneModification: "Aucune modification : la valeur saisie est la même que la valeur actuelle. Change-la, ou utilise « Confirmer sans modifier » si tu as vérifié qu'elle est juste.", // M-COR-12
+  dateInvalide: "Cette date n'existe pas ou n'est pas écrite au format JJ/MM/AAAA. Choisis-la dans le calendrier.", // M-COR-13
+  finObligatoire: (type: string) => `Une date de fin est obligatoire pour ${type === "Stage" ? "un stage" : "un CDD"}. Saisis la date de fin prévue au contrat.`, // M-COR-14
+  finAvantEmbauche: (fin: string, embauche: string) => `La date de fin de contrat (${fin}) est avant la date d'embauche (${embauche}). Choisis une date après le ${embauche}.`, // M-COR-15
+  managerIndisponible: "Ce manager n'est plus disponible (inactif ou introuvable). Choisis un autre manager ou « Sans manager ».", // M-COR-16
+  boucle: "Ce manager fait partie de l'équipe de cette personne : cela créerait une boucle. Choisis un autre manager ou « Sans manager ».", // M-COR-17
+  ficheModifiee: "Cette fiche a été modifiée depuis que tu as ouvert cette page. Ta correction n'a pas été enregistrée. Actualise la page pour voir les valeurs à jour.", // M-COR-18
+  dernierRh: "Cette correction rendrait inactif le dernier RH_ADMIN actif : il doit toujours en rester au moins un. Rien n'a été modifié.", // M-COR-19
+  dejaTraite: (qui: string, quand: string) => `Cet avertissement a déjà été corrigé par ${qui} le ${quand}. Ta correction n'a pas été enregistrée.`, // M-COR-20
+  champInterdit: "Champ non modifiable. Rien n'a été enregistré.", // M-COR-21
+  confirmationIndisponible: "Confirmation non disponible pour cet avertissement.", // RG-GTA-110 point 2
+  choixCdi: "Choisis « Supprimer la date de fin » ou saisis la nouvelle date.", // M-COR-22
+  confirmerStatutTitre: (id: number) => `Cette correction change le statut de ${id}`,
+  devientInactif: (id: number, date: string) => `Cette correction rendra ${id} inactif (contrat échu le ${date}) et désactivera son compte.`, // M-COR-23
+  devientActif: (id: number) => `Cette correction rendra ${id} actif : son compte sera réactivé.`,
+  confirmerCorrection: "Confirmer la correction",
+  corrigeOk: (date: string, auteur: string) => `C'est corrigé. L'avertissement est marqué « Corrigé le ${date} par ${auteur} ».`, // M-COR-24
+  subsiste: (raison: string) => `La nouvelle valeur est enregistrée, mais l'avertissement reste : ${raison}`, // M-COR-25
+  nouvelAvertissement: (raison: string) => `La correction est enregistrée. Elle fait apparaître un nouvel avertissement : ${raison} Il est ajouté au rapport avec la mention « Issu d'une correction ».`, // M-COR-26
+  verifieOk: (date: string, auteur: string) => `C'est noté. L'avertissement est marqué « Vérifié le ${date} par ${auteur} ». La fiche n'a pas été modifiée.`, // M-COR-27
+  erreurTechnique: "La correction n'a pas pu être enregistrée (connexion interrompue). Rien n'a été modifié. Vérifie ta connexion, puis réessaie.", // M-COR-28
+  rappelCommentaire: "N'indique aucune information personnelle (santé, situation familiale…).", // M-COR-29
+  resume: (aCorriger: number, corriges: number, verifies: number, infos: number) =>
+    `Aujourd'hui : ${aCorriger} à corriger · ${corriges} ${corriges > 1 ? "corrigés" : "corrigé"} · ${verifies} ${verifies > 1 ? "vérifiés" : "vérifié"} · ${infos} information${infos > 1 ? "s" : ""}`, // M-COR-30
+  aucunFiltre: "Aucun avertissement ne correspond à ce filtre.", // M-COR-31
+  droits: "Tu n'as pas les droits pour faire cette action. Si tu penses que c'est une erreur, contacte le service RH.", // M-ACC-05
+  motifs: ["Erreur de saisie dans le fichier", "Régularisation demandée par la direction", "Autre"] as readonly string[],
+  // Libellés de l'écran
+  colonneSuite: "Suite à donner",
+  corriger: "Corriger",
+  confirmerSansModifier: "Confirmer sans modifier",
+  titrePage: "Corriger un avertissement",
+  retourRapport: "Retour au rapport",
+  valeurActuelle: "Valeur actuelle",
+  nouvelleValeur: "Nouvelle valeur",
+  pourAider: "Pour t'aider (lecture seule)",
+  commentaire: "Commentaire (facultatif)",
+  motif: "Motif de la correction",
+  motifFacultatif: "Motif de la correction (facultatif)",
+  enregistrer: "Enregistrer la correction",
+  afficher: "Afficher",
+  masquer: "Masquer",
+  supprimerFin: "Supprimer la date de fin",
+  sansManager: "Sans manager",
+  etat: "État",
+  tousEtats: "Tous les états",
+  traceTypes: { corrige: "Avertissement corrigé", verifie: "Avertissement vérifié" } as Record<string, string>,
+  valeurMasquee: "valeur masquée",
+  motifTrace: (m: string | null) => `Motif : ${m ?? "—"}`,
+  aideManager1094: "C'est normal : presque toute l'entreprise dépend de cette personne.",
 };

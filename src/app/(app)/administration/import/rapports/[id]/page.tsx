@@ -12,7 +12,14 @@ import BadgeStatutImport from "@/components/pages/BadgeStatutImport";
 import { Banniere, Carte, CarteCompteur, LienBouton, Repliable } from "@/components/ui/base";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Icone } from "@/components/ui/Icone";
-import { listeIncoherences, rapportImport } from "@/lib/donnees-import";
+import { correctionsDuRapport, listeIncoherences, rapportImport } from "@/lib/donnees-import";
+import { depotCorrections } from "@/lib/import/corrections-adaptateur";
+import { rapportCorrigeable } from "@/lib/import/corrections";
+import { resumeRapport, suiteAvertissement } from "@/lib/import/etat-rapport";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { estActif } from "@/lib/import/moteur";
+import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
+import { COR } from "@/lib/libelles";
 import { dateHeure } from "@/lib/format";
 import { ACCES_REFUSE, ALT_JULES, IMPORT, RAPPORT, STATUTS_IMPORT } from "@/lib/libelles";
 import { valeurAffichee } from "@/lib/masquage";
@@ -44,9 +51,36 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
   const enAttente = (await listeIncoherences()).filter((l) => l.import_id === imp.id);
   const lienTraiter = Object.fromEntries(enAttente.map((l) => [l.id_collaborateur, l.id]));
 
+  // État de chaque avertissement (RG-GTA-92) : calculé ici, jamais écrit dans le rapport
+  const dateRef = dateDuJourParis();
+  let fiches = new Map<number, import("@/lib/import/types").Collaborateur>();
+  const admin = adminServeur();
+  const mdp = motDePasseDemo();
+  if (admin && mdp) {
+    try { fiches = (await depotCorrections(admin, mdp, { id: moi.id, libelle: "" }).fiches()).fiches; } catch { /* sans les fiches, aucune action n'est proposée */ }
+  }
+  const traces = (await correctionsDuRapport(imp.id).catch(() => [])).map((t) => ({ anomalieId: t.anomalie_id, type: t.type, auteurId: t.auteur_id, creeLe: t.cree_le }));
+  const autreRhActif = [...fiches.values()].some((f) => f.profil_acces === "RH_ADMIN" && f.id_collaborateur !== moi.id && estActif(f, dateRef));
+  const rapportOuvert = rapportCorrigeable(dateDuJourParis(new Date(imp.debute_le)), dateRef);
+  const suites = new Map(donnees.anomalies.map((a) => [a.id, suiteAvertissement(
+    { id: a.id, code: a.code, niveau: a.niveau, idCollaborateur: a.id_collaborateur }, traces,
+    { fiches, moiId: moi.id, rapportOuvert, autreRhActif },
+  )]));
+  const resume = resumeRapport([...suites.values()]);
+
   const anomalies: AnomalieAffichee[] = donnees.anomalies
     .filter((a) => a.niveau !== "conversion")
     .map((a) => ({
+      issu: a.issu_correction,
+      suite: suites.get(a.id)
+        ? {
+            etat: suites.get(a.id)!.etat,
+            trace: suites.get(a.id)!.trace ? { type: suites.get(a.id)!.trace!.type, auteurId: suites.get(a.id)!.trace!.auteurId, date: suites.get(a.id)!.trace!.creeLe.slice(0, 10) } : null,
+            bloque: suites.get(a.id)!.bloque ?? null,
+            lien: suites.get(a.id)!.agir ? `/administration/import/rapports/${imp.id}/corriger/${a.id}` : null,
+            confirmable: suites.get(a.id)!.confirmable,
+          }
+        : null,
       cle: String(a.id),
       ligne: a.ligne,
       id: a.id_collaborateur,
@@ -173,6 +207,9 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
             </div>
           </section>
 
+          {(resume.a_corriger + resume.corrige + resume.verifie) > 0 && (
+            <p className="texte-2" role="status">{COR.resume(resume.a_corriger, resume.corrige, resume.verifie, resume.information)}</p>
+          )}
           <AnomaliesClient anomalies={anomalies} />
 
           <div className={s.ligneActions}>
