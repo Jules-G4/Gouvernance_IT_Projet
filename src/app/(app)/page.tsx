@@ -22,6 +22,7 @@ import BanniereRejets from "@/components/pages/BanniereRejets";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere, Carte } from "@/components/ui/base";
+import { BoutonVueCollaborateur } from "@/components/tableau-de-bord/Interactifs";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { JulesState } from "@/components/jules/Jules";
@@ -123,7 +124,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params });
-    if (manager) return <>{manager}<Slogan /></>;
+    // L-03 (RG-GTA-65 pt 6) : en vue manager, rappel et lien de bascule pour poser son propre congé
+    if (manager) return <>{manager}<p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
@@ -148,6 +150,9 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <Banniere statut="attention" titre={ECRAN.accueilATraiter(r.aValider)} action={<LienBouton href="/absences/a-valider" compact>{ECRAN.voirLesDemandes(r.aValider)}</LienBouton>} />
       )}
       {recherche.vue === "collaborateur" && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
+      {moi.role !== "COLLABORATEUR" && recherche.vue !== "collaborateur" && (
+        <div><p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /></div>
+      )}
       {/* Les alertes d'import sont celles de la VUE RH (C-41 b) : ni en vue manager ni en vue collaborateur */}
       {moi.role === "RH_ADMIN" && recherche.rh && (
         <div className={s.pile} aria-label={BANNIERES.traiter}>
