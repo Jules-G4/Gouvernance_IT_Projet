@@ -277,6 +277,23 @@ describe("Lignes en incohérence (D-016, D-022, D-025, D-028)", () => {
     expect(r4.incoherences[0].propositionTaux).toBeNull();
   });
 
+  // RG-GTA-18 / D-045 : « 0,8% » est lu comme un pourcentage (0,008) → incohérence sans proposition
+  it("taux « 0,8% » (1023) → lu 0,008, incohérence sans proposition (D-045)", () => {
+    // Fichier à point-virgule (virgule décimale, comme le fichier remis) : « 0,8% »
+    const pointVirgule = copieModifiee({ 1023: { taux_temps_travail: "0#8%" } }).replaceAll(",", ";").replace("0#8%", "0,8%");
+    const r = importer(pointVirgule);
+    expect(r.incoherences.map((i) => i.idCollaborateur)).toEqual([1023]);
+    expect(r.incoherences[0].anomalies[0].valeur).toBe("0.8%");
+    // Fichier à virgule : « 0.8% »
+    expect(importer(copieModifiee({ 1023: { taux_temps_travail: "0.8%" } })).incoherences[0].propositionTaux).toBeNull();
+    expect(r.incoherences[0].propositionTaux).toBeNull();
+    expect(r.incoherences[0].anomalies[0].raison).toContain("lu comme un pourcentage, soit 0,008");
+    expect(baseApres(r).has(1023)).toBe(false);
+    // « 100% » = 1 → proposition 1 (même traitement que « 100 », D-028) ; « 1% » = 0,01 → sans proposition
+    expect(importer(copieModifiee({ 1023: { taux_temps_travail: "100%" } })).incoherences[0].propositionTaux).toBe(1);
+    expect(importer(copieModifiee({ 1023: { taux_temps_travail: "1%" } })).incoherences[0].propositionTaux).toBeNull();
+  });
+
   // RG-GTA-18 / D-022 : salaire 0
   it("salaire 0 (1004) → incohérence sans proposition", () => {
     const r = importer(copieModifiee({ 1004: { salaire_brut_mensuel: "0" } }));

@@ -188,6 +188,7 @@ export function analyserLigne(
 
   // 5. Nombres (RG-GTA-17) et virgule décimale d'un fichier à point-virgule (RG-GTA-06).
   const nombres: Partial<Record<NomColonne, number>> = {};
+  let tauxEnPourcentage = false;
   for (const c of COLONNES_DECIMALES) {
     if (!ok(c)) continue;
     let v = valeurs[c];
@@ -195,8 +196,12 @@ export function analyserLigne(
       v = v.replace(",", ".");
       nombresConvertis++;
     }
-    // D-037 (10) : « 80% » ou « 80 % » dans le taux suit le même traitement que « 80 ».
-    if (c === "taux_temps_travail") v = v.replace(/\s*%$/, "");
+    // D-037 (10) et D-045 : un taux saisi avec « % » (« 80% », « 0,8 % ») est lu comme un
+    // pourcentage ; la valeur avant le signe est gardée ici et divisée par 100 à l'étape 8.
+    if (c === "taux_temps_travail" && /\s*%$/.test(v)) {
+      tauxEnPourcentage = true;
+      v = v.replace(/\s*%$/, "");
+    }
     const n = lireDecimal(v);
     if (n === null) {
       rejet(
@@ -276,8 +281,30 @@ export function analyserLigne(
   // 8. Plages (RG-GTA-18, D-022, D-028).
   let propositionTaux: number | null = null;
   const taux = nombres.taux_temps_travail;
-  if (taux !== undefined && !(taux > 0 && taux <= 1)) {
-    if (taux > 1 && taux <= 100) propositionTaux = Math.round((taux / 100) * 100000) / 100000;
+  const arrondi = (x: number) => Math.round(x * 100000) / 100000;
+  if (taux !== undefined && tauxEnPourcentage) {
+    // D-045 : « p % » = p ÷ 100. Toujours en incohérence (D-037 : même traitement que « 80 ») ;
+    // proposition de conversion seulement si p est strictement supérieur à 1 et au plus 100 (D-028).
+    if (taux > 1 && taux <= 100) {
+      propositionTaux = arrondi(taux / 100);
+      incoherence(
+        "M-IMP-33",
+        "taux_temps_travail",
+        `${valeurs.taux_temps_travail}%`,
+        `Taux de temps de travail hors limites : ${valeurs.taux_temps_travail}%. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein). Proposition : ${valeurs.taux_temps_travail}% → ${propositionTaux}.`,
+        propositionTaux,
+      );
+    } else {
+      const lu = String(arrondi(taux / 100)).replace(".", ",");
+      incoherence(
+        "M-IMP-33",
+        "taux_temps_travail",
+        `${valeurs.taux_temps_travail}%`,
+        `Taux de temps de travail impossible : ${valeurs.taux_temps_travail}% est lu comme un pourcentage, soit ${lu}. Attendu : entre 0 et 1 (ex. 0.8 pour 80 %, 1.0 pour un temps plein).`,
+      );
+    }
+  } else if (taux !== undefined && !(taux > 0 && taux <= 1)) {
+    if (taux > 1 && taux <= 100) propositionTaux = arrondi(taux / 100);
     incoherence(
       "M-IMP-33",
       "taux_temps_travail",
