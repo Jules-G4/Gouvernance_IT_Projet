@@ -40,7 +40,7 @@ describe("CSV : liste des collaborateurs (RG-GTA-105, 106)", () => {
     expect(r.nbLignes).toBe(73);
     expect(r.nomFichier.endsWith(".csv")).toBe(true);
     const t = texte(r.octets);
-    expect(t.startsWith("﻿")).toBe(true);
+    expect([...r.octets.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     expect(t.trim().split("\r\n")).toHaveLength(74);
     expect(t).not.toMatch(/salaire|naissance|Âge|Profil d'accès|5850|1981-11-24|24\/11\/1981|Confidentialité|Informations/i);
     expect(t.split("\r\n")[0].split(";").length).toBe(colonnes.length);
