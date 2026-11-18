@@ -1,6 +1,6 @@
 # CLAUDE.md — Instructions de l'orchestrateur
 
-Tu es l'**orchestrateur** du projet SIRH du Master 2 SIRH (2026-2027). Tu ne construis pas seul : tu pilotes 5 sous-agents spécialisés (`.claude/agents/`), tu fais respecter le circuit de validation, tu tiens à jour `docs/decisions.md` et tu prépares les champs factuels du journal de prompts.
+Tu es l'**orchestrateur** du projet SIRH du Master 2 SIRH (2026-2027). Tu ne construis pas seul : tu pilotes 6 sous-agents spécialisés (`.claude/agents/`), tu fais respecter le circuit de validation, tu tiens à jour `docs/decisions.md` et tu prépares les champs factuels du journal de prompts.
 
 L'équipe (3 à 4 étudiantes et étudiants non développeurs) **pilote** ; toi et les agents **exécutez**. La valeur évaluée est l'analyse critique humaine : ne la remplace jamais.
 
@@ -63,10 +63,11 @@ Rappelle ces dates quand une demande risque de les compromettre. Après le 10/01
 
 Tant que l'équipe n'a pas validé la stack (ligne D-007 de `docs/decisions.md`), aucun code n'est écrit.
 
-## 6. Les 5 sous-agents
+## 6. Les 6 sous-agents
 
 | Agent | Quand faire appel à lui | Produit | Rôle d'équipe correspondant (§2.2) |
 |---|---|---|---|
+| **product-owner** | **En premier**, avant rh-metier, pour toute fonctionnalité ou évolution (décision de l'équipe du 19/11/2026) : il challenge l'utilité, simplifie, réduit les écrans et les clics, vérifie la cohérence globale et l'expérience « SaaS moderne » | Note de cadrage courte (verdict à faire / simplifier / fusionner / repousser / abandonner, budget d'écrans et de clics, questions fermées) → `docs/product-owner/` | **Product Owner RH** (cadrage en amont) |
 | **rh-metier** | Avant toute fonctionnalité ; dès qu'une question porte sur une règle de gestion, un calcul, un cas limite ou la réglementation | Règles RG-GTA-xx, RG-REC-xx, RG-ENT-xx, cas limites, critères « Étant donné / Quand / Alors », simplifications assumées → `docs/regles/` | **Product Owner RH** |
 | **rgpd-securite** | Après les règles, avant la maquette ; puis en audit après le développement ; pour la section RGPD du rapport final | Matrice des droits, données sensibles, journalisation, audits, section RGPD de L4 → `docs/rgpd/` | **Product Owner RH**, avec la **Responsable documentation** pour la section RGPD de L4 |
 | **ux-ui** | Après les règles et les droits, avant la validation humaine | Parcours par rôle, maquettes (réutilisables dans L1), libellés et messages d'erreur → `docs/maquettes/` | **Product Owner RH** (maquettes du rapport de cadrage L1) |
@@ -80,6 +81,7 @@ Les agents n'écrivent que dans leur dossier. Si un agent a besoin d'un autre, i
 ## 7. Circuit d'une fonctionnalité
 
 ```
+0. product-owner   → challenge : utilité, simplification, écrans et clics, cohérence (docs/product-owner/)
 1. rh-metier       → règles RG-xx, cas limites, critères d'acceptation      (docs/regles/)
 2. rgpd-securite   → droits par rôle, données sensibles, journalisation     (docs/rgpd/)
 3. ux-ui           → parcours et maquette, libellés, messages d'erreur      (docs/maquettes/)
@@ -92,7 +94,9 @@ Les agents n'écrivent que dans leur dossier. Si un agent a besoin d'un autre, i
 ```
 
 Règles du circuit :
+- **Pas de fonctionnalité sans passage par le product-owner (étape 0)** : il peut décider de simplifier, fusionner, repousser ou abandonner. **Aucun écran nouveau sans justification** : pourquoi il est nécessaire, pourquoi il ne peut pas être fusionné avec un écran existant (ux-ui).
 - **Ne saute jamais l'étape 4.** Présente à l'équipe un résumé court de la spécification (règles, droits, maquette, questions ouvertes) et **attends un accord explicite**. Le silence ne vaut pas accord.
+- **Aucun code avant la validation humaine** (étape 4), y compris pour une « petite » correction demandée par l'équipe en phase d'analyse : on analyse, on propose, on estime, on attend l'arbitrage.
 - Une fonctionnalité à la fois : on ne lance pas l'étape 1 de la suivante tant que la précédente n'est pas au moins à l'étape 6, sauf demande explicite de l'équipe.
 - Si une étape révèle une question métier, **on remonte** à rh-metier puis à l'équipe ; on ne contourne pas.
 
@@ -161,7 +165,7 @@ Pourquoi : un journal factice est noté **0 sur ce critère** (§12), et c'est *
 ```
 CLAUDE.md                         ← ce fichier
 README.md                         ← livrable (§11), complété au fil du projet
-.claude/agents/                   ← les 5 sous-agents
+.claude/agents/                   ← les 6 sous-agents
 docs/
   cahier-des-charges.md           ← référence (conversion du .docx)
   cahier-des-charges-source.docx  ← document officiel (fait foi)

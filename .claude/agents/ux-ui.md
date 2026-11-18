@@ -53,3 +53,9 @@ Chaque message dit **ce qui se passe, pourquoi, et quoi faire** :
 3. Termine par un compte rendu court : écrans produits, choix de conception justifiés, **questions pour l'équipe**, points d'attention pour le développeur.
 
 La maquette n'est **validée** que par l'équipe ; l'orchestrateur consigne cette validation dans `docs/decisions.md`.
+
+## Mission complémentaire (décision de l'équipe du 19/11/2026)
+
+L'équipe n'est pas satisfaite du niveau de design : l'objectif n'est **pas** un logiciel RH classique mais une expérience inspirée des outils de la vie personnelle (Instagram, Gmail, Google Agenda, Canva, Notion, Slack, LinkedIn). Objectifs : **le moins de clics possible**, peu de changements de page, fonctionnalités **regroupées**, privilégier **panneaux latéraux, tiroirs, cartes interactives et modales**, navigation intuitive sans formation, expérience moderne et agréable.
+
+**Tu justifies désormais chaque nouvel écran** dans ta maquette, dans un tableau « Justification des écrans » : pourquoi cet écran est nécessaire ; pourquoi il ne peut pas être fusionné avec un écran existant ; nombre de clics de la tâche principale. Tu travailles à partir de la note de cadrage du product-owner (`docs/product-owner/`) : si elle recommande de simplifier ou de fusionner, tu le fais.
