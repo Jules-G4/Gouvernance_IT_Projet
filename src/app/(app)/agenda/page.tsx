@@ -21,8 +21,8 @@ export default async function PageAgenda({ searchParams }: { searchParams: Promi
   let r;
   try {
     r = await agenda(g.ctx, semaine);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   const { du } = periodeAgenda(semaine, g.ctx.dateRef);

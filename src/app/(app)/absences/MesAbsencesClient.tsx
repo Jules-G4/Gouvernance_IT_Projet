@@ -1,5 +1,6 @@
 "use client";
 /** A-03 et A-04 (cartes) : suivre ses demandes, annuler, reprendre ou supprimer un brouillon. */
+import { texteEchecAction } from "@/lib/erreurs-base";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
-import { ALT_JULES } from "@/lib/libelles";
+import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
 
 function mentions(l: LigneMesAbsences): string[] {
@@ -41,13 +42,13 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
     try {
       if (confirmer.type === "supprimer") {
         const r = await actionSupprimerBrouillon(confirmer.l.id);
-        setToast(r.statut === "ok" ? { type: "succes", texte: M.brouillonSupprime } : { type: "erreur", texte: ECRAN.erreurGenerale });
+        setToast(r.statut === "ok" ? { type: "succes", texte: M.brouillonSupprime } : { type: "erreur", texte: texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR) });
       } else {
         const r = await actionAnnuler(confirmer.l.id);
         if (r.statut === "ok") setToast({ type: "succes", texte: r.solde !== null && r.typeSolde ? M.annuleSolde(r.typeSolde, r.solde) : M.annuleAttente(r.valideurPrenom ?? "Le service RH") });
         else if (r.statut === "echec") setToast({ type: "erreur", texte: r.message });
         else if (r.statut === "session") setToast({ type: "erreur", texte: M.sessionExpiree });
-        else setToast({ type: "erreur", texte: ECRAN.erreurGenerale });
+        else setToast({ type: "erreur", texte: texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR) });
       }
     } catch {
       setToast({ type: "erreur", texte: ECRAN.erreurGenerale });

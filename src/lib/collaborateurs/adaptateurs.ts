@@ -17,6 +17,7 @@ import { estVue, type CandidatRecherche, type Noeud, type Profil } from "./acces
 import { COLONNES_FICHE, type ChampSensible, type LigneFiche } from "./fiche";
 import { COLONNES_LISTE, type LigneListeBrute } from "./liste";
 import type { Contexte, Depot, InfoManagerBrute, Journal, Limiteur } from "./services";
+import { erreurService } from "@/lib/erreurs-base";
 
 const PLAFOND_LIGNES = 5000; // même plafond que l'import
 
@@ -37,7 +38,7 @@ function creerDepot(moiId: number, profil: Profil, session: SupabaseClient): Dep
         .from("collaborateurs")
         .select("id_collaborateur, id_manager, profil_acces, date_embauche, date_fin_contrat")
         .limit(PLAFOND_LIGNES);
-      if (error) throw new Error("structure");
+      if (error) throw erreurService(error, "structure");
       return (data as LigneStructure[]).map((r): Noeud => ({
         id: r.id_collaborateur, idManager: r.id_manager, profil: r.profil_acces, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat,
       }));
@@ -49,7 +50,7 @@ function creerDepot(moiId: number, profil: Profil, session: SupabaseClient): Dep
       // ANO-004 : le statut « actif » (RG-GTA-26) est appliqué dans la requête elle-même
       if (actifsAu) q = q.lte("date_embauche", actifsAu).or(`date_fin_contrat.is.null,date_fin_contrat.gte.${actifsAu}`);
       const { data, error } = await q.limit(PLAFOND_LIGNES);
-      if (error) throw new Error("candidats");
+      if (error) throw erreurService(error, "candidats");
       return (data ?? []).map((r): CandidatRecherche => ({
         id: r.id_collaborateur, nom: r.nom, prenom: r.prenom, email: r.email, intitulePoste: r.intitule_poste,
         codeService: r.code_service, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat,
@@ -57,30 +58,30 @@ function creerDepot(moiId: number, profil: Profil, session: SupabaseClient): Dep
     },
     async fiche(id, niveau) {
       const { data, error } = await client(id).from("collaborateurs").select(COLONNES_FICHE[niveau]).eq("id_collaborateur", id).maybeSingle();
-      if (error) throw new Error("fiche");
+      if (error) throw erreurService(error, "fiche");
       return (data as unknown as LigneFiche | null) ?? null;
     },
     async manager(id): Promise<InfoManagerBrute | null> {
       // Nom du manager : toujours affiché (D-032) ; seules 5 colonnes sont lues.
       const { data, error } = await client(id).from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").eq("id_collaborateur", id).maybeSingle();
-      if (error) throw new Error("manager");
+      if (error) throw erreurService(error, "manager");
       return data ? { id: data.id_collaborateur, nom: data.nom, prenom: data.prenom, dateEmbauche: data.date_embauche, dateFin: data.date_fin_contrat } : null;
     },
     async liste(ids, niveau) {
       let q = client().from("collaborateurs").select(COLONNES_LISTE[niveau]);
       if (ids !== null) q = q.in("id_collaborateur", ids);
       const { data, error } = await q.limit(PLAFOND_LIGNES);
-      if (error) throw new Error("liste");
+      if (error) throw erreurService(error, "liste");
       return (data ?? []) as unknown as LigneListeBrute[];
     },
     async nomsManagers(ids) {
       const { data, error } = await client().from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", ids);
-      if (error) throw new Error("noms");
+      if (error) throw erreurService(error, "noms");
       return (data ?? []).map((r) => ({ id: r.id_collaborateur, nom: r.nom, prenom: r.prenom, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat }));
     },
     async valeurSensible(id: number, champ: ChampSensible) {
       const { data, error } = await client(id).from("collaborateurs").select(champ).eq("id_collaborateur", id).maybeSingle();
-      if (error) throw new Error("sensible");
+      if (error) throw erreurService(error, "sensible");
       return data ? ((data as unknown as Record<string, string | number>)[champ] ?? null) : null;
     },
   };

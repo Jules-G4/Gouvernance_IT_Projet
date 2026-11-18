@@ -14,6 +14,7 @@ import { lireSession } from "@/lib/session";
 import { adminServeur } from "@/lib/supabase/admin";
 import type { DelegationAbs, PersonneAbs } from "./valideur";
 import type { ContexteAbs, DemandeLigne, DepotAbsences, Identite, LigneJournal, ResultatRpc } from "./services";
+import { erreurService } from "@/lib/erreurs-base";
 
 const PLAFOND = 5000;
 
@@ -47,7 +48,7 @@ const enDemande = (r: LigneBase): DemandeLigne => ({
 
 const rpc = async (nom: string, args: Record<string, unknown>): Promise<ResultatRpc> => {
   const { data, error } = await admin().rpc(nom, args);
-  if (error || !data || typeof data !== "object") throw new Error(`rpc ${nom}`);
+  if (error || !data || typeof data !== "object") throw erreurService(error, `rpc ${nom}`);
   return data as ResultatRpc;
 };
 
@@ -58,7 +59,7 @@ function creerDepot(): DepotAbsences {
         .from("collaborateurs")
         .select("id_collaborateur, id_manager, profil_acces, date_embauche, date_fin_contrat, code_service, type_contrat")
         .limit(PLAFOND);
-      if (error) throw new Error("personnes");
+      if (error) throw erreurService(error, "personnes");
       return (data ?? []).map((r): PersonneAbs => ({
         id: r.id_collaborateur, idManager: r.id_manager, profil: r.profil_acces, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat,
         codeService: r.code_service, typeContrat: r.type_contrat,
@@ -67,52 +68,52 @@ function creerDepot(): DepotAbsences {
     async identites(ids) {
       if (!ids.length) return [];
       const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, intitule_poste").in("id_collaborateur", ids);
-      if (error) throw new Error("identites");
+      if (error) throw erreurService(error, "identites");
       return (data ?? []).map((r): Identite => ({ id: r.id_collaborateur, nom: r.nom, prenom: r.prenom, poste: r.intitule_poste }));
     },
     async soldes(id) {
       const { data, error } = await admin().from("collaborateurs").select("solde_cp, solde_rtt").eq("id_collaborateur", id).maybeSingle();
-      if (error) throw new Error("soldes");
+      if (error) throw erreurService(error, "soldes");
       return { cp: data?.solde_cp === null || data?.solde_cp === undefined ? null : Number(data.solde_cp), rtt: data?.solde_rtt === null || data?.solde_rtt === undefined ? null : Number(data.solde_rtt) };
     },
     async soldesDe(ids) {
       const res = new Map<number, { cp: number | null; rtt: number | null }>();
       if (!ids.length) return res;
       const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, solde_cp, solde_rtt").in("id_collaborateur", ids).limit(PLAFOND);
-      if (error) throw new Error("soldesDe");
+      if (error) throw erreurService(error, "soldesDe");
       for (const r of data ?? []) res.set(r.id_collaborateur, { cp: r.solde_cp === null ? null : Number(r.solde_cp), rtt: r.solde_rtt === null ? null : Number(r.solde_rtt) });
       return res;
     },
     async demandesDe(id) {
       const { data, error } = await admin().from("demandes_absence").select(COLONNES).eq("id_collaborateur", id).limit(PLAFOND);
-      if (error) throw new Error("demandesDe");
+      if (error) throw erreurService(error, "demandesDe");
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },
     async demande(id) {
       const { data, error } = await admin().from("demandes_absence").select(COLONNES).eq("id", id).maybeSingle();
-      if (error) throw new Error("demande");
+      if (error) throw erreurService(error, "demande");
       return data ? enDemande(data as unknown as LigneBase) : null;
     },
     async demandesEnAttente() {
       const { data, error } = await admin().from("demandes_absence").select(COLONNES).eq("statut", "en_attente").limit(PLAFOND);
-      if (error) throw new Error("enAttente");
+      if (error) throw erreurService(error, "enAttente");
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },
     async valideesDans(ids, du, au) {
       let q = admin().from("demandes_absence").select(COLONNES).eq("statut", "validee").lte("date_debut", au).gte("date_fin", du);
       if (ids !== null) q = q.in("id_collaborateur", ids);
       const { data, error } = await q.limit(PLAFOND);
-      if (error) throw new Error("validees");
+      if (error) throw erreurService(error, "validees");
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },
     async decisionsDe(auteur) {
       const { data, error } = await admin().from("demandes_absence").select(COLONNES).or(`decide_par.eq.${Number(auteur)},decide_pour_compte_de.eq.${Number(auteur)}`).limit(PLAFOND); // le désigné retrouve aussi ce que son délégataire a traité pour son compte (ANO-A-02)
-      if (error) throw new Error("decisions");
+      if (error) throw erreurService(error, "decisions");
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },
     async delegations() {
       const { data, error } = await admin().from("delegations_absences").select("id, id_delegant, id_delegataire, date_debut, date_fin, revoquee_le").limit(PLAFOND);
-      if (error) throw new Error("delegations");
+      if (error) throw erreurService(error, "delegations");
       return (data ?? []).map((r): DelegationAbs => ({
         id: r.id, idDelegant: r.id_delegant, idDelegataire: r.id_delegataire, dateDebut: r.date_debut, dateFin: r.date_fin, revoqueeLe: r.revoquee_le,
       }));
@@ -124,7 +125,7 @@ function creerDepot(): DepotAbsences {
         .eq("demande_id", id)
         .order("id", { ascending: true })
         .limit(500);
-      if (error) throw new Error("journal");
+      if (error) throw erreurService(error, "journal");
       return (data ?? []).map((r): LigneJournal => ({
         id: r.id, creeLe: r.cree_le, evenement: r.evenement, auteurLibelle: r.auteur_libelle, ancienStatut: r.ancien_statut, nouveauStatut: r.nouveau_statut,
         duree: r.duree === null ? null : Number(r.duree), dureeDecomptee: r.duree_decomptee === null ? null : Number(r.duree_decomptee),

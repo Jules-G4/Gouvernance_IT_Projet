@@ -7,12 +7,13 @@
  * Rien n'est écrit dans les journaux techniques (P-10) : ni type, ni commentaire, ni motif.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { reponseErreur } from "@/lib/erreurs-base";
 import {
   annulerMaDemande, annulerParRh, creerDelegation, decider, envoyerDemande, revoquerDelegation, supprimerBrouillon,
   type ReponseAnnulation, type ReponseAnnulationRh, type ReponseDecision, type ReponseEnvoi, type SaisieNavigateur,
 } from "@/lib/absences/services";
 
-export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
+export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur"; base?: true };
 
 async function avecContexte<T>(f: (c: Extract<Awaited<ReturnType<typeof contexteAbsences>>, { etat: "actif" }>["ctx"]) => Promise<T>): Promise<ReponseAction<T>> {
   const c = await contexteAbsences();
@@ -20,8 +21,8 @@ async function avecContexte<T>(f: (c: Extract<Awaited<ReturnType<typeof contexte
   if (c.etat === "erreur") return { statut: "erreur" };
   try {
     return await f(c.ctx);
-  } catch {
-    return { statut: "erreur" };
+  } catch (e) {
+    return reponseErreur(e);
   }
 }
 

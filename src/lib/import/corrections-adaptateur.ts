@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { dateDuJourParis } from "./outils";
 import { lireEtatBase, synchroniserComptes } from "./persistance";
 import type { AnomalieRapport, DepotCorrections } from "./corrections-service";
+import { erreurService } from "@/lib/erreurs-base";
 
 export function depotCorrections(admin: SupabaseClient, motDePasse: string, auteur: { id: number; libelle: string }): DepotCorrections {
   return {
@@ -15,7 +16,7 @@ export function depotCorrections(admin: SupabaseClient, motDePasse: string, aute
         .select("id, import_id, ligne, id_collaborateur, colonne, code, niveau, imports(debute_le)")
         .eq("id", id)
         .maybeSingle();
-      if (error) throw new Error("lecture");
+      if (error) throw erreurService(error, "lecture");
       if (!data) return null;
       const imp = data.imports as unknown as { debute_le: string } | { debute_le: string }[] | null;
       const debut = Array.isArray(imp) ? imp[0]?.debute_le : imp?.debute_le;
@@ -27,7 +28,7 @@ export function depotCorrections(admin: SupabaseClient, motDePasse: string, aute
     },
     async traces(anomalieId) {
       const { data, error } = await admin.from("corrections_avertissements").select("type, auteur_id, auteur_libelle, cree_le").eq("anomalie_id", anomalieId);
-      if (error) throw new Error("lecture");
+      if (error) throw erreurService(error, "lecture");
       return (data ?? []).map((t) => ({ type: t.type, auteurId: t.auteur_id, auteurLibelle: t.auteur_libelle, creeLe: t.cree_le }));
     },
     async fiches() {
@@ -40,7 +41,7 @@ export function depotCorrections(admin: SupabaseClient, motDePasse: string, aute
         p_colonnes: p.colonnes, p_attendu: p.attendu, p_changements: p.changements, p_motif: p.motif, p_commentaire: p.commentaire,
         p_journal: p.journal, p_nouveaux: p.nouveaux,
       });
-      if (error) throw new Error("écriture");
+      if (error) throw erreurService(error, "écriture");
       const r = data as { statut: string; par?: string; par_id?: number; le?: string };
       if (r.statut === "ok") return { statut: "ok" };
       if (r.statut === "deja") return { statut: "deja", par: r.par ?? "", parId: r.par_id ?? 0, le: r.le ?? new Date().toISOString() };

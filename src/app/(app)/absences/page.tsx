@@ -21,8 +21,8 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
   try {
     r = await mesAbsences(g.ctx);
     n = g.ctx.moi.profil === "COLLABORATEUR" ? 0 : await compterAValider(g.ctx);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   return (

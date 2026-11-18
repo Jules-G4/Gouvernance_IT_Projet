@@ -1,5 +1,7 @@
 "use client";
 /** A-04 / A-14 : détail d'une demande, annulation, journal (RH_ADMIN seulement). Textes affichés comme du texte, jamais interprétés (P-09). */
+import { texteEchecAction } from "@/lib/erreurs-base";
+import { BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import AnnulationRh from "@/components/absences/AnnulationRh";
@@ -31,7 +33,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
         setToast({ type: "succes", texte: r.solde !== null && r.typeSolde ? M.annuleSolde(r.typeSolde, r.solde) : M.annuleAttente(r.valideurPrenom ?? "Le service RH") });
         routeur.refresh();
       } else if (r.statut === "echec") setToast({ type: "erreur", texte: r.message });
-      else setToast({ type: "erreur", texte: ECRAN.erreurGenerale });
+      else setToast({ type: "erreur", texte: texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR) });
     } catch {
       setToast({ type: "erreur", texte: ECRAN.erreurGenerale });
     } finally {
