@@ -30,7 +30,8 @@
 @media (max-width: 1023px) { .filtreChamp { min-width: 0; width: 100%; } .masqueMobile { display: none; } }
 @media (min-width: 1024px) { .masqueOrdinateur { display: none; } }
 .pagination { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; color: var(--jules-texte-2); }
-.valeurCode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; overflow-wrap: anywhere; }
+/* D-052 : même police que le reste du tableau (la charte ne prévoit pas de chasse fixe). */
+.valeurCode { font-family: inherit; font-size: inherit; overflow-wrap: anywhere; }
 .technique { color: var(--jules-texte-3); font-size: 13px; }
 .mention { font-size: 13px; color: var(--jules-texte-3); }
 .liensAdmin { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }

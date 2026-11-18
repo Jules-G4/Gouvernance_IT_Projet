@@ -367,6 +367,45 @@ _À compléter._ Évaluations, note globale, potentiel, 9-box : jamais accessibl
 
 _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine.
 
+## 10. Rectifications D-053 (Q-16) : correction d'avertissements, vues, recherche, export Excel
+
+> Mise à jour du 18/11/2026 (étape 2 du circuit). Détail, risques, questions QD-01 à QD-22 et cas de contournement CT-COR, CT-VUE, CT-REC, CT-EXP : **`docs/rgpd/rectifications-d053.md`**. Toutes les lignes sont **Proposées** (rien n'est codé avant validation, D-053).
+
+### 10.1 Principes propres à ces rectifications
+
+| N° | Principe | Gravité si non respecté | Statut |
+|---|---|---|---|
+| PV-01 | **Une vue n'est pas un droit** : la vue active (RH, manager, collaborateur) ne peut que **réduire** le périmètre ; elle est conservée **côté serveur** et **revalidée à chaque requête** contre le rôle relu en base (P-02). Jamais dans l'adresse, un champ caché, un cookie cru tel quel ou les « métadonnées utilisateur ». | Bloquante | Proposée |
+| PV-02 | Changement de vue par **POST** avec contrôle de l'origine, jamais par lien ; vue non autorisée → refus neutre, vue inchangée. | Majeure | Proposée |
+| PV-03 | Les **écritures réservées au RH** exigent la **vue RH active** en plus du rôle RH_ADMIN réel (QD-07). | Majeure | Proposée |
+| PV-04 | **Recherche et export** : périmètre appliqué **dans la requête** à la base, jamais filtré après coup ni dans le navigateur ; réponse **identique** pour « hors périmètre » et « inexistant » ; on ne cherche et ne filtre que sur des colonnes que le rôle peut voir. | Bloquante | Proposée |
+| PV-05 | **Export** : fichier recalculé par le serveur (même requête que l'écran), colonnes comparées à une liste autorisée par rôle, **jamais conservé**, trace obligatoire, cellules de texte protégées contre les formules. | Bloquante | Proposée |
+
+### 10.2 Droits par action
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu (API + base) | Règle liée | Contournement à tester | Gravité | Statut |
+|---|---|---|---|---|---|---|---|---|
+| **COR-01. Corriger un avertissement** d'un rapport d'import | Oui (actif), **sauf** une fiche qui le concerne (autre RH_ADMIN) ; colonnes visées seulement ; motif obligatoire pour salaire, profil, e-mail, manager | Non | Non | **API** : rôle et statut relus ; avertissement existant, non déjà corrigé, rapport conservé ; fiche relue dans l'avertissement (jamais dans la requête) ; contrôle d'actualité de la valeur actuelle ; mêmes contrôles de valeurs que l'import ; fiche, marque « Corrigé » et traces en une seule opération ; atomique. **Base** : aucune écriture directe. | D-031, D-036 (esprit), INC-03, I-08 | CT-COR-01 à 13 | Bloquante | Proposée (QD-01 à QD-05) |
+| **COR-02. Consulter les traces de correction** (avant/après) | Oui ; salaire et date de naissance masqués par défaut | Non | Non | **API** + **Base** : lecture réservée aux RH_ADMIN actifs ; valeurs sensibles dans le journal des modifications sensibles seulement | CDC §11 | CT-COR-05, 06 | Majeure | Proposée |
+| **COR-03. Modifier ou supprimer** une trace de correction ou un rapport | Non | Non | Non | **Base** : modification et suppression refusées pour tous | I-08 | CT-COR-06 | Majeure | Proposée |
+| **VUE-01. Changer de vue** | Vues autorisées : RH, collaborateur, manager si subordonné actif | Manager, collaborateur | Collaborateur seulement | **API** : vues autorisées recalculées en base ; `POST` + origine ; vue demandée parmi les autorisées, sinon refus neutre | PV-01, PV-02 | CT-VUE-01 à 04, 07, 10, 12 | Bloquante | Proposée (QD-06 à QD-09) |
+| **VUE-02. Lecture selon la vue active** | Vue RH : tous ; vue manager : sa ligne ; vue collaborateur : soi | Vue manager : sa ligne + soi ; vue collaborateur : soi | Soi | **API** : périmètre = le plus petit entre rôle réel et vue ; vue revalidée à chaque requête ; bascule automatique si le rôle change | P-02, P-04 | CT-VUE-05, 08, 09 | Bloquante | Proposée |
+| **VUE-03. Écriture réservée au RH** (import, incohérences, correction d'avertissement, annulation d'absence par le RH, délégation, export RH) | Oui **si vue RH active** | Non | Non | **API** : rôle réel RH_ADMIN **et** vue RH active | PV-03 | CT-VUE-06, 11, CT-EXP-11 | Majeure | Proposée (QD-07) |
+| **REC-01. Rechercher un collaborateur** (accueil) | Toute l'entreprise (actifs ; inactifs avec filtre) | Sa ligne complète (D-006) + lui-même, actifs (D-032) | **Aucune recherche** (champ absent, service refusé) | **API** : rôle et vue relus ; périmètre dans la requête ; champs interrogeables : nom, prénom, identifiant, poste (e-mail pour RH_ADMIN) ; 2 caractères minimum, 10 résultats, 60 par minute ; réponse seule `identifiant, nom, prénom, poste, service` | D-006, D-024, D-032, D-052 | CT-REC-01 à 13 | Bloquante | Proposée (QD-11 à QD-14) |
+| **REC-02. Ouvrir profil, dossier, poste depuis un résultat** | Tous | Sa ligne | Soi | **API** : chaque page recontrôle le périmètre ; refus **identique** pour hors périmètre et inexistant | P-04, P-07 | CT-REC-09, 10 | Bloquante | Proposée |
+| **EXP-01. Exporter un tableau en Excel** | Oui (vue RH) : toute l'entreprise, filtres de l'écran, colonnes autorisées | Oui : sa ligne, colonnes courantes seulement (QD-17) | **Non** | **API** : rôle, vue, périmètre et filtres recalculés ; colonnes demandées comparées à la liste autorisée (refus de tout l'export sinon) ; 5 000 lignes, 5 exports par 10 minutes ; fichier non conservé ; trace écrite avant l'envoi | PV-04, PV-05 | CT-EXP-01 à 15 | Bloquante | Proposée (QD-16 à QD-21) |
+| **EXP-02. Colonnes exclues de tout export** | Salaire, date de naissance, profil d'accès, commentaires et motifs ; type « Maladie » remplacé par « Absent(e) » | Idem + e-mail, contrat, soldes, type d'absence (« Absent(e) ») | — | **API** : liste fermée côté serveur | `absences.md` §3, D-038 | CT-EXP-03, 05, 07 | Bloquante | Proposée (QD-16, QD-19) |
+| **EXP-03. Protection contre les formules** | Cellules de texte commençant par `=`, `+`, `-`, `@`, tabulation, retour chariot (après retrait des espaces et caractères invisibles) préfixées d'une apostrophe ; nombres écrits comme nombres ; aucun lien externe ni macro | Idem | — | **API** : appliquée à **toutes** les colonnes de texte | `import-csv.md` §7.2 | CT-EXP-06 | Majeure | Validée en principe (D-026 QR-05) ; extension : Proposée |
+| **EXP-04. Consulter le journal des exports** | Oui | Non | Non | **API** + **Base** : lecture réservée aux RH_ADMIN actifs ; contenu : qui, quand, tableau, colonnes, nombre de lignes, filtres par code, résultat ; ni contenu ni noms | CDC §11 | CT-EXP-08 | Majeure | Proposée (QD-22) |
+| **EXP-05. Modifier ou supprimer** une trace d'export | Non | Non | Non | **Base** : refus pour tous | RG-GTA-30 | CT-EXP-08 | Majeure | Proposée |
+| **EXP-06. Exporter les journaux** (modifications sensibles, absences, exports), le rapport de correction | Non | Non | Non | **API** : aucun service d'export pour ces tables | `import-csv.md` §5.2 | CT-EXP-13 | Bloquante | Proposée |
+
+### 10.3 Cas particuliers
+
+- **Aucun RH_ADMIN du fichier remis n'a de subordonné** : la vue manager d'un RH_ADMIN ne se teste que sur une copie fictive (CT-VUE-10).
+- **Le valideur d'une absence ne dépend jamais de la vue** (RG-GTA-72) : changer de vue ne fait ni gagner ni perdre le droit de valider ; la validation se fait en vue manager.
+- **Les inactifs** restent hors de la recherche et des exports d'un MANAGER (D-024, D-032).
+
 ---
 
 ## Historique du document
@@ -376,4 +415,5 @@ _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine
 | 17/11/2026 | Création : principes communs, périmètres, connexion et comptes, import CSV, cas de contournement. Statut « Proposée ». | agent rgpd-securite |
 | 17/11/2026 | Arbitrage du PO RH (D-012 à D-035) : colonne « Statut » ajoutée ; points tranchés passés en « Validée (D-xxx) » ; principes P-12 (auto-validation, D-031) et P-13 (téléphone, D-035) ; nouvel écran « Incohérences à traiter » (parties 3.5 à 3.9, INC-01 à INC-11, CT-INC-01 à 22) ; I-11 (bannière), I-12 (intitulés, D-034) ; CT-IMP-26 à 29 ; absences et entretiens complétés (D-012, D-023, D-029, D-030, D-031). | agent rgpd-securite |
 | 17/11/2026 | Validation humaine de la spécification de l'import (D-039), avec D-036, D-038, D-040 : principes P-01 à P-13, connexion, import et écran « Incohérences à traiter » passés en « Validée (D-xxx) » ; ajout d'INC-04 bis (annulation d'une conversion acceptée, trace, D-040 Q-UX-12) et de sa variante dans CT-INC-12. Sections 4 à 9 (fiche, absences, tableau de bord, modules B et C, PDF) inchangées. | agent rgpd-securite |
+| 18/11/2026 | Rectifications D-053 (étape 2) : partie 10 ajoutée (PV-01 à PV-05, COR-01 à 03, VUE-01 à 03, REC-01 à 02, EXP-01 à 06) ; détail et CT-COR, CT-VUE, CT-REC, CT-EXP dans `docs/rgpd/rectifications-d053.md` ; statut « Proposée ». Parties 0 à 9 inchangées. | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
