@@ -8,6 +8,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { CONNEXION } from "@/lib/libelles";
+import { fabriquerActivite } from "@/lib/activite";
 import { COOKIE_ACTIVITE } from "@/lib/session-constantes";
 import { clientServeur } from "@/lib/supabase/serveur";
 
@@ -58,7 +59,7 @@ export async function seConnecter(_precedent: EtatConnexion, donnees: FormData):
   }
 
   const magasin = await cookies();
-  magasin.set(COOKIE_ACTIVITE, String(Date.now()), {
+  magasin.set(COOKIE_ACTIVITE, await fabriquerActivite(Date.now(), data.user.id), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

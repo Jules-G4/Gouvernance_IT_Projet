@@ -7,7 +7,8 @@
  */
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_ACTIVITE, DUREE_INACTIVITE_MS } from "@/lib/session-constantes";
+import { fabriquerActivite, verifierActivite } from "@/lib/activite";
+import { COOKIE_ACTIVITE } from "@/lib/session-constantes";
 
 const PUBLIQUES = ["/connexion", "/deconnexion"];
 
@@ -34,9 +35,11 @@ export async function proxy(request: NextRequest) {
   });
 
   let connecte = false;
+  let utilisateur = "";
   try {
     const { data } = await supabase.auth.getUser();
     connecte = Boolean(data.user);
+    utilisateur = data.user?.id ?? "";
   } catch {
     connecte = false;
   }
@@ -53,17 +56,25 @@ export async function proxy(request: NextRequest) {
     return rediriger("/connexion");
   }
 
-  // Inactivité : la date de la dernière demande est gardée dans un cookie technique (sans donnée personnelle).
-  const derniere = Number(request.cookies.get(COOKIE_ACTIVITE)?.value ?? "");
+  // Inactivité : date de la dernière demande, SIGNÉE (ANO-006). Un cookie absent, modifié ou expiré ferme la session :
+  // supprimer le cookie ne permet plus de contourner les 30 minutes.
   const maintenant = Date.now();
-  if (Number.isFinite(derniere) && derniere > 0 && maintenant - derniere > DUREE_INACTIVITE_MS && chemin !== "/deconnexion") {
-    await supabase.auth.signOut();
-    const r = rediriger("/connexion?motif=expiree");
-    r.cookies.delete(COOKIE_ACTIVITE);
-    return r;
+  if (chemin !== "/deconnexion") {
+    const etat = await verifierActivite(request.cookies.get(COOKIE_ACTIVITE)?.value, utilisateur, maintenant);
+    if (etat !== "valide") {
+      // Jamais de cookie renouvelé pour une date invalide ou expirée, même sur une page publique
+      await supabase.auth.signOut();
+      if (publique) {
+        reponse.cookies.delete(COOKIE_ACTIVITE);
+        return reponse;
+      }
+      const r = rediriger("/connexion?motif=expiree");
+      r.cookies.delete(COOKIE_ACTIVITE);
+      return r;
+    }
   }
 
-  reponse.cookies.set(COOKIE_ACTIVITE, String(maintenant), {
+  reponse.cookies.set(COOKIE_ACTIVITE, await fabriquerActivite(maintenant, utilisateur), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
