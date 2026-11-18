@@ -185,6 +185,22 @@ async function balayerInactifs(c: ContexteAbs, personnes: Map<number, PersonneAb
   return restantes;
 }
 
+/**
+ * ANO-A-01 : le balayage se fait aussi À LA CONSULTATION (détail, fiche), pas seulement à l'ouverture de « Demandes à valider ».
+ * Renvoie vrai si au moins une demande « En attente » de cette personne vient de passer « Annulée » (le lecteur relit alors).
+ */
+async function balayerPersonne(c: ContexteAbs, personnes: Map<number, PersonneAbs>, idPersonne: number): Promise<boolean> {
+  const p = personnes.get(idPersonne);
+  if (!p || estActifLe(p, c.dateRef) || !p.dateFin) return false;
+  const enAttente = (await c.depot.demandesDe(idPersonne)).filter((d) => d.statut === "en_attente");
+  if (enAttente.length === 0) return false;
+  await balayerInactifs(c, personnes, enAttente);
+  return true;
+}
+
+/** ANO-A-04 : seule la VUE RH d'un RH_ADMIN voit et traite une Maladie ; en vue manager il voit ce que voit un manager (RG-GTA-98). */
+const voitLaMaladie = (c: ContexteAbs) => c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+
 // ---------------------------------------------------------------------------
 // Poser un congé (A-02) : données du formulaire
 // ---------------------------------------------------------------------------
@@ -478,8 +494,12 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
   const personnes = mapPersonnes(await c.depot.personnes());
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
-  const d = await c.depot.demande(idDemande);
+  let d = await c.depot.demande(idDemande);
   if (!d) return refuse;
+  if (d.statut === "en_attente" && (await balayerPersonne(c, personnes, d.idCollaborateur))) {
+    d = await c.depot.demande(idDemande); // RG-GTA-82 : relu après l'annulation automatique
+    if (!d) return refuse;
+  }
   const soi = d.idCollaborateur === c.moi.id;
   const rh = c.moi.profil === "RH_ADMIN" && c.vue === "rh" && d.statut !== "brouillon";
   if (!soi && !rh) {
@@ -625,7 +645,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
     if (v.via === "repli" && v.ids.includes(c.moi.id)) repli.add(demandeur.codeService);
     const droit = droitDeTraiter(c.moi.id, d.idCollaborateur, v, delegations, personnes, c.dateRef);
     if (droit.droit === "aucun") continue;
-    if (d.type === "Maladie" && c.moi.profil !== "RH_ADMIN") continue; // jamais de Maladie pour un manager (défense en profondeur)
+    if (d.type === "Maladie" && !voitLaMaladie(c)) continue; // jamais de Maladie pour un manager ni en vue manager (défense en profondeur)
     retenues.push({ d, pour: droit.droit === "delegataire" ? droit.pour : null });
   }
 
@@ -713,7 +733,7 @@ export async function decider(c: ContexteAbs, saisie: SaisieDecision): Promise<R
     if (d.valideursConnus.includes(c.moi.id) && d.statut === "en_attente") return echec("plus_valideur", M.plusValideur);
     return refuse; // neutre : on ne dit pas si la demande existe (QR-23)
   }
-  if (d.type === "Maladie" && c.moi.profil !== "RH_ADMIN") return refuse; // défense en profondeur
+  if (d.type === "Maladie" && !voitLaMaladie(c)) return refuse; // défense en profondeur (ANO-A-04 : y compris un RH_ADMIN en vue manager)
 
   // 3. Statut : « Refusée » et « Annulée » sont définitifs (RG-GTA-71)
   if (d.statut === "refusee" || d.statut === "annulee") {
@@ -802,6 +822,8 @@ export interface LigneDecision {
   decideLe: string | null;
   annulationOrigine: "auteur" | "rh" | "systeme" | null;
   pourCompteDe: string | null;
+  /** Décision prise par mon délégataire à ma place (je suis le RH_ADMIN désigné) : son nom. */
+  traiteePar: string | null;
 }
 
 /** Les demandes que j'ai traitées (y compris par délégation). Un manager n'y voit jamais de Maladie. */
@@ -810,8 +832,8 @@ export async function mesDecisions(c: ContexteAbs): Promise<{ statut: "ok"; lign
   const personnes = mapPersonnes(await c.depot.personnes());
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
-  const brutes = (await c.depot.decisionsDe(c.moi.id)).filter((d) => c.moi.profil === "RH_ADMIN" || d.type !== "Maladie");
-  const ids = [...new Set([...brutes.map((d) => d.idCollaborateur), ...brutes.flatMap((d) => (d.decidePourCompteDe ? [d.decidePourCompteDe] : []))])];
+  const brutes = (await c.depot.decisionsDe(c.moi.id)).filter((d) => voitLaMaladie(c) || d.type !== "Maladie");
+  const ids = [...new Set([...brutes.map((d) => d.idCollaborateur), ...brutes.flatMap((d) => (d.decidePourCompteDe ? [d.decidePourCompteDe] : [])), ...brutes.flatMap((d) => (d.decidePar && d.decidePar !== c.moi.id ? [d.decidePar] : []))])];
   const noms = new Map((ids.length ? await c.depot.identites(ids) : []).map((i) => [i.id, i]));
   const lignes = brutes
     .filter((d) => d.statut === "validee" || d.statut === "refusee" || d.statut === "annulee")
@@ -822,7 +844,9 @@ export async function mesDecisions(c: ContexteAbs): Promise<{ statut: "ok"; lign
         id: d.id, demandeur: { id: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "" }, type: d.type, debut: d.debut, fin: d.fin,
         duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut as "validee" | "refusee" | "annulee", maladie: d.type === "Maladie",
         motifRefus: d.statut === "refusee" ? d.motifRefus : null, decideLe: d.decideLe, annulationOrigine: d.annulationOrigine,
-        pourCompteDe: d.decidePourCompteDe ? nom(noms.get(d.decidePourCompteDe)) : null,
+        pourCompteDe: d.decidePar === c.moi.id && d.decidePourCompteDe ? nom(noms.get(d.decidePourCompteDe)) : null,
+        // ANO-A-02 : le désigné retrouve ici ce que son délégataire a traité POUR SON COMPTE (RG-GTA-80 point 7)
+        traiteePar: d.decidePar && d.decidePar !== c.moi.id ? nom(noms.get(d.decidePar)) : null,
       };
     });
   return { statut: "ok", lignes };
@@ -933,6 +957,13 @@ export async function absencesDeLaFiche(c: ContexteAbs, idCible: number, soldes:
   const personnes = mapPersonnes(await c.depot.personnes());
   const cible = personnes.get(idCible);
   if (!cible) return null;
+  // ANO-A-07 : défense en profondeur, le périmètre est revérifié ICI (la page l'a déjà fait, mais la fonction ne s'y fie pas)
+  const soi = idCible === c.moi.id;
+  const rhVue = c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+  if (!soi && !rhVue) {
+    if (c.moi.profil === "COLLABORATEUR" || c.vue !== "manager" || !ligne(c.moi.id, personnes, c.dateRef).has(idCible)) return null;
+  }
+  if (await balayerPersonne(c, personnes, idCible)) { /* RG-GTA-82 : les demandes lues ci-dessous tiennent compte de l'annulation */ }
   if (idCible === c.moi.id || (c.moi.profil === "RH_ADMIN" && c.vue === "rh")) {
     const demandes = (await c.depot.demandesDe(idCible)).filter((d) => d.statut !== "brouillon" || idCible === c.moi.id);
     const visibles = demandes.filter((d) => dansHistorique12Mois(d.fin, c.dateRef));

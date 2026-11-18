@@ -98,7 +98,7 @@ function creerDepot(): DepotAbsences {
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },
     async decisionsDe(auteur) {
-      const { data, error } = await admin().from("demandes_absence").select(COLONNES).eq("decide_par", auteur).limit(PLAFOND);
+      const { data, error } = await admin().from("demandes_absence").select(COLONNES).or(`decide_par.eq.${Number(auteur)},decide_pour_compte_de.eq.${Number(auteur)}`).limit(PLAFOND); // le désigné retrouve aussi ce que son délégataire a traité pour son compte (ANO-A-02)
       if (error) throw new Error("decisions");
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },

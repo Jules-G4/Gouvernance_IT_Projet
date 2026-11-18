@@ -49,7 +49,7 @@ export default async function PageDecisions() {
                     <BadgeStatut statut={l.statut} />
                     <span className={s.meta}>
                       {l.statut === "refusee" && l.motifRefus ? l.motifRefus : l.statut === "annulee" ? (l.annulationOrigine === "rh" ? ECRAN.annuleeParRh : l.annulationOrigine === "systeme" ? ECRAN.annuleeAuto : "par le collaborateur") : l.maladie ? ECRAN.prisEnCompte : ""}
-                      {l.decideLe ? ` le ${dateSeule(l.decideLe)}` : ""}{l.pourCompteDe ? ` · ${ECRAN.parDelegation(l.pourCompteDe)}` : ""}
+                      {l.decideLe ? ` le ${dateSeule(l.decideLe)}` : ""}{l.pourCompteDe ? ` · ${ECRAN.parDelegation(l.pourCompteDe)}` : ""}{l.traiteePar ? ` · ${ECRAN.traiteParDelegataire(l.traiteePar)}` : ""}
                     </span>
                   </span>
                 ),

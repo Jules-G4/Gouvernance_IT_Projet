@@ -84,7 +84,7 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       etat.lectures.push("validees");
       return etat.demandes.filter((d) => d.statut === "validee" && d.debut <= au && d.fin >= du && (ids === null || ids.includes(d.idCollaborateur))).map((d) => ({ ...d }));
     },
-    async decisionsDe(id) { return etat.demandes.filter((d) => d.decidePar === id).map((d) => ({ ...d })); },
+    async decisionsDe(id) { return etat.demandes.filter((d) => d.decidePar === id || d.decidePourCompteDe === id).map((d) => ({ ...d })); },
     async delegations() { return etat.delegations.map((d) => ({ ...d })); },
     async journalDe(id) { return etat.journal.filter((j) => j.demandeId === id).map(({ demandeId: _d, ...j }) => j); },
     async enregistrerBrouillon(collab, e, idBrouillon) {

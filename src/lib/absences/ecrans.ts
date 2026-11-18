@@ -200,6 +200,7 @@ export const ECRAN = {
   envoyeeLe: (d: string) => `Envoyée le ${d}`,
   declareeLe: (d: string) => `Déclarée le ${d}`,
   parDelegation: (nom: string) => `par délégation de ${nom}`,
+  traiteParDelegataire: (nom: string) => `traitée par ${nom}, ton délégataire, pour ton compte`,
   parDelegationJusqu: (nom: string, d: string) => `par délégation de ${nom} (jusqu'au ${dateFr(d)})`,
   refuserAvecSolde: "Refuser avec le motif « Solde insuffisant »",
   aucuneDemandeAValider: "Rien à valider",
