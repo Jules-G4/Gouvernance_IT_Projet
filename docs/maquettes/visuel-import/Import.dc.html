@@ -2,161 +2,154 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Import des collaborateurs — SIRH</title>
+<title>Import — jules.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F6F9}
-a{color:#1F5FAF}a:hover{color:#174A88}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
-.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
-.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
-.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
-.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
-.side a,.side span{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
-.side a:hover{background:#EEF2F7;color:#1B1F24}
-.side .on{background:#E3ECF8;color:#163F73;font-weight:600}
-.side .grp{font-size:12px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
-.side .count{font-size:12px;font-weight:700;background:#5B3FA8;color:#FFFFFF;border-radius:999px;padding:1px 8px}
-.main{flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
-.crumb{font-size:13px;color:#4A5361}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
-.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
-.btn-ghost{border-color:#8A93A0;color:#1B1F24}.btn-ghost:hover{background:#EEF2F7;color:#1B1F24}
-.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
-.drop{border:2px dashed #8A93A0;border-radius:12px;background:#FFFFFF;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.box{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
-.overlay{position:absolute;inset:0;background:rgba(20,24,31,0.45);display:flex;align-items:flex-start;justify-content:center;padding:80px 16px;box-sizing:border-box}
-.modal{background:#FFFFFF;border-radius:12px;max-width:560px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,0.2);display:flex;flex-direction:column}
-.step{display:flex;gap:10px;align-items:center;font-size:15px}
+body{margin:0;background:#FBF6F2}
+a{color:#B5472A}a:hover{color:#7A2A14}
+.t{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800}
+.app{display:flex;flex-wrap:wrap;align-items:stretch}
+.side{flex:1 1 230px;max-width:100%;background:#FFFFFF;border-right:1px solid #ECE4DF;padding:24px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.logo{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800;font-size:32px;letter-spacing:-1px;color:#33261F;text-decoration:none;padding:0 12px 4px}
+.logo span{color:#B5472A}
+.role{font-size:12px;color:#7A6A61;padding:0 12px 14px}
+.side a.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;color:#33261F;text-decoration:none}
+.side a.nav:hover{background:#F3EEEA;color:#33261F}
+.side a.on{background:#F6DDD3;color:#7A2A14;font-weight:700}
+.grp{font-size:12px;font-weight:700;letter-spacing:1px;color:#7A6A61;text-transform:uppercase;padding:16px 12px 6px}
+.count{font-size:12px;font-weight:700;background:#B5472A;color:#FFFFFF;border-radius:999px;padding:2px 9px}
+.tip{margin-top:auto;background:#F6DDD3;border-radius:20px;padding:16px 16px 0;display:flex;flex-direction:column;gap:6px}
+.tip .bust{position:relative;height:120px;overflow:hidden}
+.tip .bust img{position:absolute;left:50%;transform:translateX(-50%);top:0;height:270px}
+.main{flex:999 1 560px;min-width:0;padding:32px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box}
+.btn-p{background:#B5472A;color:#FFFFFF}.btn-p:hover{background:#7A2A14;color:#FFFFFF}
+.btn-s{background:#FFFFFF;border-color:#E2D7D0;color:#33261F}.btn-s:hover{background:#F3EEEA;color:#33261F}
+.card{background:#FFFFFF;border:1px solid #ECE4DF;border-radius:20px;padding:20px 24px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.state{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.arch{width:200px;height:240px;background:#F6DDD3;border-radius:999px 999px 24px 24px;position:relative;overflow:hidden;flex:none}
+.arch img{position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:230px}
+.overlay{position:absolute;inset:0;background:rgba(51,38,31,0.45);display:flex;align-items:flex-start;justify-content:center;padding:100px 16px;box-sizing:border-box}
+.modal{background:#FFFFFF;border-radius:24px;max-width:560px;width:100%;box-shadow:0 12px 32px rgba(51,38,31,0.12);padding:28px;display:flex;flex-direction:column;gap:16px}
+.foot{font-size:12px;color:#7A6A61}
 </style>
 </helmet>
-<div style="position:relative;min-height:900px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
-  <header class="top">
-    <a class="logo" href="Accueil.dc.html">SIRH</a>
-    <div class="who"><span>Isabelle LEFEVRE · RH_ADMIN</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
-  </header>
-  <div class="wrap">
-    <nav class="side" aria-label="Menu principal">
-      <a href="Accueil.dc.html">Accueil</a>
-      <a href="#">Collaborateurs</a>
-      <a href="#">Absences</a>
-      <a href="#">Recrutement</a>
-      <a href="#">Entretiens</a>
-      <span class="grp">Administration</span>
-      <a class="on" href="Import.dc.html">Import des collaborateurs</a>
-      <a href="Incoherences.dc.html">Incohérences à traiter <span class="count">6</span></a>
-      <a href="Historique.dc.html">Historique des imports</a>
-      <a href="Historique.dc.html">Historique des rejets</a>
-    </nav>
-    <main class="main">
-      <div class="crumb">Administration › Import des collaborateurs</div>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <h1 style="margin:0;font-size:26px;font-weight:700">Import des collaborateurs</h1>
-        <p style="margin:0;font-size:15px;color:#4A5361;max-width:720px">Importez le fichier CSV des collaborateurs. Les collaborateurs déjà présents sont mis à jour à partir de leur identifiant ; personne n'est supprimé.</p>
-      </div>
-
-      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
-        <div class="drop">
-          <div style="font-size:17px;font-weight:600">Déposez votre fichier .csv ici</div>
-          <div style="font-size:14px;color:#4A5361">ou</div>
-          <button type="button" class="btn btn-primary" onClick="{{choose}}">Choisir un fichier</button>
-          <div style="font-size:13px;color:#4A5361">Fichier .csv · 1 Mo maximum · 5 000 lignes maximum</div>
-          <button type="button" class="btn btn-ghost" onClick="{{chooseXlsx}}" style="min-height:36px;font-size:13px">Simuler un fichier Excel (.xlsx)</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{isReady}}" hint-placeholder-val="{{ false }}">
-        <div class="box" style="border-color:#A9D3B6;background:#F3FAF5">
-          <div style="display:flex;gap:10px;align-items:center"><span class="pill" style="background:#1E6B3A;color:#FFFFFF">Prêt</span><strong>Fichier prêt : collaborateurs_original_cp1252.csv</strong></div>
-          <div style="font-size:14px;color:#4A5361">Taille : 20 Ko environ</div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between">
-            <button type="button" class="btn btn-ghost" onClick="{{reset}}">Changer de fichier</button>
-            <div style="display:flex;gap:10px"><button type="button" class="btn btn-ghost" onClick="{{reset}}">Annuler</button><button type="button" class="btn btn-primary" onClick="{{confirm}}">Lancer l'import</button></div>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{isRefused}}" hint-placeholder-val="{{ false }}">
-        <div class="box" role="alert" style="border-color:#F4B7B1;background:#FEF5F4">
-          <div style="display:flex;gap:10px;align-items:center"><span class="pill" style="background:#B42318;color:#FFFFFF">Refusé</span><strong>Seuls les fichiers .csv sont acceptés.</strong></div>
-          <div style="font-size:14px;line-height:1.5">« collaborateurs.xlsx » est un classeur Excel. Dans Excel, choisissez Fichier › Enregistrer sous › « CSV UTF-8 » ou « CSV (séparateur : point-virgule) », puis déposez le nouveau fichier.</div>
-          <div><button type="button" class="btn btn-ghost" onClick="{{reset}}">Choisir un autre fichier</button></div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{isRunning}}" hint-placeholder-val="{{ false }}">
-        <div class="box" role="status">
-          <strong style="font-size:16px">Import en cours… Ne fermez pas cette page.</strong>
-          <div class="step"><span class="pill" style="background:#1E6B3A;color:#FFFFFF">Fait</span>Lecture et conversion du fichier</div>
-          <div class="step"><span class="pill" style="background:#1E6B3A;color:#FFFFFF">Fait</span>Contrôle des 100 lignes</div>
-          <div class="step"><span class="pill" style="background:#1F5FAF;color:#FFFFFF">En cours</span>Enregistrement des collaborateurs</div>
-          <div class="step" style="color:#4A5361"><span class="pill" style="background:#E6E9EE;color:#4A5361">À venir</span>Création des comptes et du rapport</div>
-          <div><a class="btn btn-primary" href="Rapport.dc.html">Voir le rapport (fin de l'import)</a></div>
-        </div>
-      </sc-if>
-
-      <details class="box">
-        <summary style="font-weight:600;cursor:pointer;min-height:28px">Format attendu</summary>
-        <ul style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:#1B1F24">
-          <li>Ligne 1 = noms des colonnes : 16 obligatoires, 3 facultatives (niveau_formation, competences_cles, date_fin_contrat).</li>
-          <li>Séparateur : virgule (le point-virgule d'Excel est accepté et converti).</li>
-          <li>Dates : AAAA-MM-JJ (le format JJ/MM/AAAA est accepté et converti).</li>
-          <li>Accents : fichier UTF-8 ou fichier Excel Windows (converti automatiquement).</li>
-          <li>Valeurs autorisées : type_contrat CDI, CDD, Alternance, Stage, Freelance · profil_acces RH_ADMIN, MANAGER, COLLABORATEUR · code_service RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT. Une valeur inconnue met la ligne « en incohérence ».</li>
-          <li>Aucune valeur de texte ne doit commencer par =, +, - ou @ ; 255 caractères au plus.</li>
-          <li>Soldes CP et RTT : repris uniquement à la création ; un réimport ne les modifie pas.</li>
-        </ul>
-      </details>
-
-      <div class="box" style="flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center">
-        <div style="font-size:14px"><strong>Dernier import :</strong> 30/11/2026 à 10:15 par Isabelle LEFEVRE — Terminé — 98 importées, 2 rejetées, 0 en incohérence.</div>
-        <a href="Rapport.dc.html" style="font-size:14px;font-weight:600">Voir le rapport</a>
-      </div>
-    </main>
-  </div>
-
-  <sc-if value="{{isConfirm}}" hint-placeholder-val="{{ false }}">
-    <div class="overlay">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titre-confirm">
-        <div style="padding:20px 22px;border-bottom:1px solid #DDE2E9"><h2 id="titre-confirm" style="margin:0;font-size:19px">Lancer l'import de collaborateurs_original_cp1252.csv ?</h2></div>
-        <ul style="margin:0;padding:18px 22px 18px 40px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:6px">
-          <li>Les nouvelles personnes seront créées, avec un compte de connexion.</li>
-          <li>Les collaborateurs déjà présents seront mis à jour ; <strong>leurs soldes CP et RTT ne seront pas modifiés</strong>.</li>
-          <li>Les lignes en erreur seront rejetées ou mises en incohérence ; un rapport détaillé s'affichera à la fin.</li>
-          <li>Personne ne sera supprimé.</li>
-        </ul>
-        <div style="padding:16px 22px;border-top:1px solid #DDE2E9;display:flex;justify-content:flex-end;gap:10px">
-          <button type="button" class="btn btn-ghost" onClick="{{cancel}}">Annuler</button>
-          <button type="button" class="btn btn-primary" onClick="{{run}}">Lancer l'import</button>
-        </div>
-      </div>
+<div class="app" style="min-height:940px;font-family:Figtree, system-ui, sans-serif;color:#33261F">
+  <nav class="side" aria-label="Menu principal">
+    <a class="logo" href="Accueil.dc.html">jules<span>.</span></a>
+    <div class="role">Espace RH · Isabelle LEFEVRE</div>
+    <a class="nav" href="Accueil.dc.html">Accueil</a>
+    <a class="nav" href="#">Collaborateurs</a>
+    <a class="nav" href="#">Absences et congés</a>
+    <a class="nav" href="#">Agenda</a>
+    <a class="nav" href="#">Recrutement</a>
+    <a class="nav" href="#">Entretiens</a>
+    <div class="grp">Administration</div>
+    <a class="nav on" href="Import.dc.html">Import</a>
+    <a class="nav" href="Incoherences.dc.html">Incohérences <span class="count">6</span></a>
+    <a class="nav" href="Historique.dc.html">Historiques</a>
+    <div class="tip" style="margin-top:24px">
+      <div class="t" style="font-size:17px">Jules vérifie</div>
+      <div style="font-size:13px;line-height:1.45;color:#7A2A14">Chaque import est contrôlé : formats, doublons, managers inconnus. Personne n'est supprimé.</div>
+      <div class="bust"><img src="/_blob/3990a2b0b112edb335111a2cb0d1bac1" alt="Jules qui tape sur son ordinateur"></div>
     </div>
-  </sc-if>
+  </nav>
+  <main class="main">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:14px;color:#6B5A50">Administration › Import</div>
+      <h1 class="t" style="margin:0;font-size:36px;letter-spacing:-1px;line-height:1.05">Importer les collaborateurs</h1>
+      <p style="margin:0;font-size:16px;color:#6B5A50;max-width:680px">Dépose ton fichier CSV. Je mets à jour les collaborateurs déjà présents grâce à leur identifiant, et je ne supprime personne.</p>
+    </div>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+      <div style="border:2px dashed #E2D7D0;border-radius:24px;background:#FFFFFF;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+        <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#B5472A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>
+        <div class="t" style="font-size:20px">Dépose ton fichier .csv ici</div>
+        <div style="font-size:14px;color:#6B5A50">ou</div>
+        <button type="button" class="btn btn-p" onClick="{{choose}}">Choisir un fichier</button>
+        <div style="font-size:13px;color:#7A6A61">Fichier .csv · 1 Mo maximum · 5 000 lignes maximum</div>
+        <button type="button" class="btn btn-s" onClick="{{chooseXlsx}}" style="min-height:36px;font-size:13px;padding:0 14px">Maquette : simuler un fichier Excel</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isReady}}" hint-placeholder-val="{{ false }}">
+      <div style="border:2px dashed #E2D7D0;border-radius:24px;background:#FFFFFF;padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:14px;align-items:center">
+          <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#B5472A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>
+          <div><div style="font-weight:700;font-size:16px">collaborateurs_original_cp1252.csv</div><div style="font-size:13px;color:#7A6A61">20 Ko environ · prêt à importer</div></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-s" onClick="{{reset}}">Changer de fichier</button><button type="button" class="btn btn-p" onClick="{{confirm}}">Lancer l'import</button></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRefused}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" class="card" style="background:#FBE4E0;border-color:#FBE4E0;color:#8A1F12;display:flex;flex-direction:column;gap:8px">
+        <div style="font-weight:700;font-size:16px">✕ J'accepte seulement les fichiers .csv.</div>
+        <div style="font-size:15px;line-height:1.5">« collaborateurs.xlsx » est un classeur Excel. Dans Excel, choisis Fichier › Enregistrer sous › « CSV UTF-8 » ou « CSV (séparateur : point-virgule) », puis dépose le nouveau fichier.</div>
+        <div><button type="button" class="btn btn-s" onClick="{{reset}}">Choisir un autre fichier</button></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRunning}}" hint-placeholder-val="{{ false }}">
+      <div class="card state" role="status">
+        <div class="arch"><img src="/_blob/3990a2b0b112edb335111a2cb0d1bac1" alt="Jules qui tape sur son ordinateur pendant l'import"></div>
+        <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px">
+          <div class="t" style="font-size:24px">Je m'en occupe…</div>
+          <div style="font-size:15px;line-height:1.6">✓ Lecture et conversion du fichier<br>✓ Contrôle des 100 lignes<br>… Enregistrement des collaborateurs<br><span style="color:#7A6A61">Ensuite : comptes et rapport</span></div>
+          <div style="font-size:13px;color:#6B5A50">Ne ferme pas cette page.</div>
+          <div><a class="btn btn-p" href="Rapport.dc.html">Voir le rapport</a></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <details class="card">
+      <summary style="font-weight:700;cursor:pointer;min-height:28px">Le format attendu</summary>
+      <ul style="margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.7">
+        <li>Ligne 1 = noms des colonnes : 16 obligatoires, 3 facultatives.</li>
+        <li>Séparateur virgule (le point-virgule d'Excel est converti), dates AAAA-MM-JJ (JJ/MM/AAAA converti), accents UTF-8 ou Excel Windows.</li>
+        <li>Une valeur inconnue ne bloque pas l'import : la ligne passe « en incohérence » et un RH décide.</li>
+        <li>Aucune valeur de texte ne commence par =, +, - ou @ ; 255 caractères au plus.</li>
+        <li>Les soldes CP et RTT ne sont repris qu'à la création ; un réimport ne les touche pas.</li>
+      </ul>
+    </details>
+    <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:14px">
+      <span><strong>Dernier import</strong> · 30/11 à 10 h 15 par Isabelle LEFEVRE · <span class="pill" style="background:#DDF3E6;color:#145C38">✓ Terminé</span> 98 importées, 2 rejetées, 0 en incohérence</span>
+      <a href="Rapport.dc.html" style="font-weight:700">Voir le rapport</a>
+    </div>
+    <div class="foot">Projet M2 SIRH 2026-2027 · données fictives</div>
+
+    <sc-if value="{{isConfirm}}" hint-placeholder-val="{{ false }}">
+      <div class="overlay">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tc">
+          <h2 id="tc" class="t" style="margin:0;font-size:22px">On lance l'import ?</h2>
+          <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.6">
+            <li>Je crée les nouvelles personnes, avec leur compte de connexion.</li>
+            <li>Je mets à jour celles déjà présentes, <strong>sans toucher à leurs soldes CP et RTT</strong>.</li>
+            <li>Les lignes en erreur sont rejetées ou mises en incohérence. Je t'explique tout dans le rapport.</li>
+            <li>Personne n'est supprimé.</li>
+          </ul>
+          <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-s" onClick="{{cancel}}">Annuler</button><button type="button" class="btn btn-p" onClick="{{run}}">Lancer l'import</button></div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
 class Component extends DCLogic {
   renderVals() {
     const s = (this.state && this.state.step) || 'vide';
     const go = (step) => () => this.setState({ step: step });
     return {
-      isEmpty: s === 'vide',
-      isReady: s === 'pret' || s === 'confirm',
-      isRefused: s === 'refuse',
-      isRunning: s === 'encours',
-      isConfirm: s === 'confirm',
-      choose: go('pret'),
-      chooseXlsx: go('refuse'),
-      reset: go('vide'),
-      confirm: go('confirm'),
-      cancel: go('pret'),
-      run: go('encours')
+      isEmpty: s === 'vide', isReady: s === 'pret' || s === 'confirm', isRefused: s === 'refuse', isRunning: s === 'encours', isConfirm: s === 'confirm',
+      choose: go('pret'), chooseXlsx: go('refuse'), reset: go('vide'), confirm: go('confirm'), cancel: go('pret'), run: go('encours')
     };
   }
 }

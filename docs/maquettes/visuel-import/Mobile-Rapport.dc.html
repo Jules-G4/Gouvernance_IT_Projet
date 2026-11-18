@@ -2,73 +2,62 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Rapport d'import (téléphone) — SIRH</title>
+<title>Accueil mobile — jules.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#1F5FAF}a:hover{color:#174A88}
-.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.card{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
-.kv{display:flex;justify-content:space-between;gap:10px}
-.kv span:first-child{color:#4A5361}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
-.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #8A93A0;background:#FFFFFF;font-family:inherit;font-size:13px;font-weight:600;color:#1B1F24}
+a{color:#B5472A}
+.t{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800}
+.bubble{background:#FFFFFF;border:1px solid #ECE4DF;border-radius:20px 20px 20px 6px;padding:12px 14px;font-size:15px;line-height:1.45;max-width:300px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid transparent;font-family:inherit;box-sizing:border-box;cursor:pointer}
+.btn-p{background:#B5472A;color:#FFFFFF}
+.btn-s{background:#FFFFFF;border-color:#E2D7D0;color:#33261F}
+.navb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#6B5A50;text-decoration:none;min-width:64px;min-height:48px;justify-content:center}
+.navb.on{color:#B5472A;font-weight:700}
 </style>
 </helmet>
-<div style="width:390px;height:1240px;box-sizing:border-box;background:#F4F6F9;font-family:Inter, system-ui, sans-serif;color:#1B1F24;display:flex;flex-direction:column;overflow:hidden">
-  <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FFFFFF;border-bottom:1px solid #DDE2E9">
-    <button type="button" aria-label="Ouvrir le menu" style="width:44px;height:44px;border:1px solid #DDE2E9;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#1B1F24" stroke-width="2" stroke-linecap="round"></path></svg>
-    </button>
-    <span style="font-size:18px;font-weight:700;color:#1F5FAF">SIRH</span>
-    <a class="btn" href="Main.dc.html" style="min-height:40px;border-color:#8A93A0;color:#1B1F24;font-size:13px">Déconnexion</a>
+<div style="width:390px;height:1000px;box-sizing:border-box;background:#FBF6F2;font-family:Figtree, system-ui, sans-serif;color:#33261F;display:flex;flex-direction:column;overflow:hidden">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FFFFFF;border-bottom:1px solid #ECE4DF">
+    <div style="display:flex;gap:10px;align-items:center">
+      <img src="/_blob/7708ff1eddfda7e7842cabc200b971dd" alt="Jules" style="width:44px;height:44px;border-radius:999px;background:#F6DDD3;object-fit:cover">
+      <div><div class="t" style="font-size:20px;letter-spacing:-0.5px">jules<span style="color:#B5472A">.</span></div><div style="font-size:12px;color:#6B5A50">Tes rappels du jour</div></div>
+    </div>
+    <span style="background:#B5472A;color:#FFFFFF;border-radius:999px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700" aria-label="2 rappels">2</span>
   </header>
-  <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
-    <div style="font-size:12px;color:#4A5361">Administration › Rapport d'import</div>
-    <h1 style="margin:0;font-size:22px">Rapport d'import</h1>
-    <div style="font-size:13px;color:#4A5361">collaborateurs_original_cp1252.csv · 30/11/2026 10:15 · <span class="pill" style="background:#E8F5EC;color:#1E6B3A">Terminé</span></div>
-    <div class="card" style="gap:8px">
-      <div><strong>98 sur 100 importés</strong> (73 actifs, 25 inactifs).</div>
-      <div><span class="pill" style="background:#B42318;color:#FFFFFF">Rejets</span> 2 lignes rejetées : corrigez-les puis réimportez.</div>
-      <div><span class="pill" style="background:#5B3FA8;color:#FFFFFF">Incohérences</span> Aucune ligne à traiter.</div>
-      <div><span class="pill" style="background:#8A4B00;color:#FFFFFF">Avertissements</span> 61 sur 48 lignes.</div>
+  <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+    <section style="background:#F6DDD3;border-radius:28px;display:flex;overflow:hidden;min-height:130px">
+      <div style="flex:1;padding:18px;display:flex;flex-direction:column;gap:6px">
+        <div class="t" style="font-size:22px">Salut Isabelle !</div>
+        <div style="font-size:14px;color:#7A2A14;line-height:1.4">2 petites choses aujourd'hui, je t'ai tout préparé.</div>
+      </div>
+      <div style="width:110px;position:relative;overflow:hidden"><img src="/_blob/16d352822c19e1ff3f71affdb856b04f" alt="Jules qui fait coucou" style="position:absolute;left:50%;transform:translateX(-50%);top:8px;height:300px"></div>
+    </section>
+    <div style="text-align:center;font-size:12px;color:#7A6A61">Aujourd'hui, 8 h 30</div>
+    <div class="bubble">Hey Isabelle ! 6 lignes d'import attendent ta décision. On s'en occupe ?</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn btn-p" href="Mobile-Incoherences.dc.html">Voir les lignes</a>
+      <button type="button" class="btn btn-s">Plus tard</button>
     </div>
-    <details class="card"><summary style="font-weight:600;min-height:28px">1. Conversions (4)</summary>
-      <div>Accents : Windows-1252 → UTF-8</div><div>Séparateur : ; → ,</div><div>226 dates converties</div><div>22 intitulés corrigés</div>
-    </details>
-    <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
-      <div class="card"><span style="color:#4A5361;font-size:12px">Lues</span><strong style="font-size:24px">100</strong></div>
-      <div class="card"><span style="color:#4A5361;font-size:12px">Importées</span><strong style="font-size:24px;color:#1E6B3A">98</strong></div>
-      <div class="card"><span style="color:#4A5361;font-size:12px">Rejetées</span><strong style="font-size:24px;color:#B42318">2</strong></div>
-      <div class="card"><span style="color:#4A5361;font-size:12px">Avertissements</span><strong style="font-size:24px;color:#8A4B00">61</strong></div>
-    </div>
-    <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#4A5361">3. Anomalies</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="chip" style="background:#1F5FAF;color:#FFFFFF;border-color:#1F5FAF">Tout (63)</button><button type="button" class="chip">Rejets (2)</button><button type="button" class="chip">Avertissements (61)</button></div>
-    <div class="card" style="border-left-width:1px">
-      <div class="kv"><strong>Ligne 39 · 1038</strong><span class="pill" style="background:#FEECEB;color:#8C1D13">Rejet</span></div>
-      <div class="kv"><span>Colonne</span><span>Adresse e-mail</span></div>
-      <div class="kv"><span>Valeur</span><span>m.muller@entreprise.fr</span></div>
-      <div>Adresse déjà utilisée ligne 26 (1025).</div>
-      <div style="color:#4A5361">Ligne non importée, aucun compte créé.</div>
-    </div>
-    <div class="card">
-      <div class="kv"><strong>Ligne 2 · 1001</strong><span class="pill" style="background:#FFF4E5;color:#7A4100">Avertissement</span></div>
-      <div class="kv"><span>Colonne</span><span>Manager</span></div>
-      <div class="kv"><span>Valeur</span><span>1006</span></div>
-      <div>Manager 1006 inactif (contrat échu le 28/10/2024).</div>
-      <div style="color:#4A5361">Importé ; équipe suivie par 1094.</div>
-    </div>
-    <a class="btn" href="#" style="border-color:#8A93A0;color:#1B1F24">Afficher 20 de plus</a>
+    <div class="bubble">Le dernier import a 2 lignes rejetées : deux e-mails en double. Corrige-les dans ton fichier, puis réimporte-le.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-s" href="Rapport.dc.html">Voir le rapport</a></div>
+    <div style="align-self:flex-end;background:#B5472A;color:#FFFFFF;border-radius:20px 20px 6px 20px;padding:12px 14px;font-size:15px;max-width:260px">Merci Jules, je regarde ça à midi</div>
+    <div style="font-size:12px;color:#7A6A61;line-height:1.4">« Plus tard » masque le rappel jusqu'à ta prochaine connexion. Rien n'est enregistré (D-042).</div>
   </div>
+  <nav aria-label="Navigation principale" style="display:flex;justify-content:space-around;background:#FFFFFF;border-top:1px solid #ECE4DF;padding:6px 4px 10px">
+    <a class="navb on" href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="navb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path></svg>Agenda</a>
+    <a class="navb" href="Mobile-Incoherences.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>Admin · 6</a>
+    <a class="navb" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Moi</a>
+  </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

@@ -630,7 +630,8 @@ _À compléter par l'équipe_
 **Résultat brut** (résumé ou extrait de ce qui a été produit) :
 
 - `docs/decisions.md` : ajout de D-048 (Google Agenda niveau 1, export .ics sans lien d'abonnement) ; Q-13 marquée tranchée.
-- Maquette visuelle : _résultat complété une fois produite._
+- Maquette visuelle cliquable refaite par l'IA dans la charte « jules. », sur le même lien que la précédente : 12 planches (connexion, accueil RH_ADMIN avec JulesHero, stories et fil de rappels, import, rapport, incohérences, détail et décision, historiques, accès refusé, 3 écrans téléphone avec barre de navigation en bas, planche des états de Jules). Textes au tutoiement provisoires. Images officielles de Jules utilisées sans modification. Sources copiées dans `docs/maquettes/visuel-import/`.
+- En parallèle (lancés à l'entrée 11) : ux-ui a mis à jour le plan (statut « Validé (D-042) ») et proposé le lot de messages au tutoiement (`docs/maquettes/messages-tutoiement.md`, 5 questions Q-TU-01 à 05) ; le développeur a corrigé la lecture du taux « 0,8% » (D-045) et commencé le thème et les composants.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 

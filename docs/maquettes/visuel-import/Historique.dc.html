@@ -2,114 +2,99 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Historiques — SIRH</title>
+<title>Historiques — jules.</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F4F6F9}
-a{color:#1F5FAF}a:hover{color:#174A88}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
-.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
-.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
-.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
-.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
-.side a,.side span{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
-.side a:hover{background:#EEF2F7;color:#1B1F24}
-.side .on{background:#E3ECF8;color:#163F73;font-weight:600}
-.side .grp{font-size:12px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
-.side .count{font-size:12px;font-weight:700;background:#5B3FA8;color:#FFFFFF;border-radius:999px;padding:1px 8px}
-.main{flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
-.crumb{font-size:13px;color:#4A5361}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
-.btn-ghost{border-color:#8A93A0;color:#1B1F24}.btn-ghost:hover{background:#EEF2F7;color:#1B1F24}
-.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.tabs{display:flex;gap:4px;border-bottom:1px solid #DDE2E9}
-.tab{min-height:44px;padding:0 16px;font-size:15px;font-weight:600;color:#4A5361;background:none;border:none;border-bottom:3px solid transparent;font-family:inherit;cursor:pointer}
+body{margin:0;background:#FBF6F2}
+a{color:#B5472A}a:hover{color:#7A2A14}
+.t{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800}
+.app{display:flex;flex-wrap:wrap;align-items:stretch}
+.side{flex:1 1 230px;max-width:100%;background:#FFFFFF;border-right:1px solid #ECE4DF;padding:24px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.logo{font-family:'Bricolage Grotesque', system-ui, sans-serif;font-weight:800;font-size:32px;letter-spacing:-1px;color:#33261F;text-decoration:none;padding:0 12px 4px}
+.logo span{color:#B5472A}
+.role{font-size:12px;color:#7A6A61;padding:0 12px 14px}
+.side a.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;color:#33261F;text-decoration:none}
+.side a.on{background:#F6DDD3;color:#7A2A14;font-weight:700}
+.grp{font-size:12px;font-weight:700;letter-spacing:1px;color:#7A6A61;text-transform:uppercase;padding:16px 12px 6px}
+.count{font-size:12px;font-weight:700;background:#B5472A;color:#FFFFFF;border-radius:999px;padding:2px 9px}
+.main{flex:999 1 560px;min-width:0;padding:32px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
+.card{background:#FFFFFF;border:1px solid #ECE4DF;border-radius:20px;padding:8px 20px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.tabs{display:flex;gap:6px;background:#F3EEEA;border-radius:999px;padding:4px;align-self:flex-start}
+.tab{min-height:40px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;color:#6B5A50;background:transparent;border:none;font-family:inherit;cursor:pointer}
 table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
-th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.4px;color:#4A5361;padding:10px 12px;border-bottom:2px solid #DDE2E9;background:#F8F9FB}
-td{padding:12px;border-bottom:1px solid #E6E9EE;vertical-align:top;line-height:1.45}
-.masked{font-style:italic;color:#4A5361}
+th{text-align:left;font-size:13px;font-weight:600;color:#7A6A61;padding:12px;border-bottom:1px solid #ECE4DF}
+td{padding:14px 12px;border-bottom:1px solid #ECE4DF;vertical-align:middle;line-height:1.45}
+.foot{font-size:12px;color:#7A6A61}
 </style>
 </helmet>
-<div style="min-height:980px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
-  <header class="top">
-    <a class="logo" href="Accueil.dc.html">SIRH</a>
-    <div class="who"><span>Isabelle LEFEVRE · RH_ADMIN</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
-  </header>
-  <div class="wrap">
-    <nav class="side" aria-label="Menu principal">
-      <a href="Accueil.dc.html">Accueil</a>
-      <a href="#">Collaborateurs</a>
-      <a href="#">Absences</a>
-      <a href="#">Recrutement</a>
-      <a href="#">Entretiens</a>
-      <span class="grp">Administration</span>
-      <a href="Import.dc.html">Import des collaborateurs</a>
-      <a href="Incoherences.dc.html">Incohérences à traiter <span class="count">6</span></a>
-      <a class="on" href="Historique.dc.html">Historique des imports</a>
-      <a class="on" href="Historique.dc.html">Historique des rejets</a>
-    </nav>
-    <main class="main">
-      <div class="crumb">Administration › Historiques</div>
-      <h1 style="margin:0;font-size:26px;font-weight:700">Historiques</h1>
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab" role="tab" aria-selected="{{selImports}}" style="{{tImports}}" onClick="{{showImports}}">Historique des imports</button>
-        <button type="button" class="tab" role="tab" aria-selected="{{selRejets}}" style="{{tRejets}}" onClick="{{showRejets}}">Historique des rejets</button>
+<div class="app" style="min-height:900px;font-family:Figtree, system-ui, sans-serif;color:#33261F">
+  <nav class="side" aria-label="Menu principal">
+    <a class="logo" href="Accueil.dc.html">jules<span>.</span></a>
+    <div class="role">Espace RH · Isabelle LEFEVRE</div>
+    <a class="nav" href="Accueil.dc.html">Accueil</a>
+    <a class="nav" href="#">Collaborateurs</a>
+    <a class="nav" href="#">Absences et congés</a>
+    <a class="nav" href="#">Agenda</a>
+    <a class="nav" href="#">Recrutement</a>
+    <a class="nav" href="#">Entretiens</a>
+    <div class="grp">Administration</div>
+    <a class="nav" href="Import.dc.html">Import</a>
+    <a class="nav" href="Incoherences.dc.html">Incohérences <span class="count">6</span></a>
+    <a class="nav on" href="Historique.dc.html">Historiques</a>
+  </nav>
+  <main class="main">
+    <div style="font-size:14px;color:#6B5A50">Administration › Historiques</div>
+    <h1 class="t" style="margin:0;font-size:36px;letter-spacing:-1px">Historiques</h1>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" aria-selected="{{selI}}" style="{{tI}}" onClick="{{showI}}">Imports</button>
+      <button type="button" class="tab" role="tab" aria-selected="{{selR}}" style="{{tR}}" onClick="{{showR}}">Rejets</button>
+    </div>
+    <sc-if value="{{isI}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p style="margin:0;font-size:15px;color:#6B5A50">Tous les imports, même refusés. Rien ne peut être modifié ni supprimé.</p>
+        <div class="card" style="overflow-x:auto"><table>
+          <thead><tr><th>Quand</th><th>Par</th><th>Fichier</th><th>Statut</th><th>Importées</th><th>Rejetées</th><th>Incohérences</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>02/12 · 14 h 30</td><td>Isabelle LEFEVRE</td><td>copie_test_incoherences.csv <span style="color:#7A6A61">(exemple)</span></td><td><span class="pill" style="background:#DDF3E6;color:#145C38">✓ Terminé</span></td><td>94</td><td>2</td><td>6</td><td><a href="Rapport.dc.html" style="font-weight:700">Rapport</a></td></tr>
+            <tr><td>30/11 · 10 h 15</td><td>Isabelle LEFEVRE</td><td>collaborateurs_original_cp1252.csv</td><td><span class="pill" style="background:#DDF3E6;color:#145C38">✓ Terminé</span></td><td>98</td><td>2</td><td>0</td><td><a href="Rapport.dc.html" style="font-weight:700">Rapport</a></td></tr>
+            <tr><td>30/11 · 10 h 02</td><td>Isabelle LEFEVRE</td><td>copie_sans_email.csv <span style="color:#7A6A61">(exemple)</span></td><td><span class="pill" style="background:#FBE4E0;color:#8A1F12">✕ Refusé</span></td><td>—</td><td>—</td><td>—</td><td><a href="#" style="font-weight:700">Motif</a></td></tr>
+          </tbody>
+        </table></div>
       </div>
-
-      <sc-if value="{{isImports}}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <p style="margin:0;font-size:14px;color:#4A5361">Tous les imports, y compris refusés et interrompus. Aucune modification ni suppression n'est possible. Les valeurs sensibles des rapports rouverts sont masquées.</p>
-          <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px">
-            <table>
-              <thead><tr><th>Date et heure</th><th>Auteur</th><th>Fichier</th><th>Statut</th><th>Importées</th><th>Rejetées</th><th>En incohérence</th><th>Avertissements</th><th><span style="position:absolute;left:-9999px">Rapport</span></th></tr></thead>
-              <tbody>
-                <tr><td>02/12/2026 14:30</td><td>Isabelle LEFEVRE (1091)</td><td>copie_test_incoherences.csv <em style="color:#4A5361">(exemple)</em></td><td><span class="pill" style="background:#E8F5EC;color:#1E6B3A">Terminé</span></td><td>94</td><td>2</td><td>6</td><td>59</td><td><a href="Rapport.dc.html">Voir le rapport</a></td></tr>
-                <tr><td>30/11/2026 10:15</td><td>Isabelle LEFEVRE (1091)</td><td>collaborateurs_original_cp1252.csv</td><td><span class="pill" style="background:#E8F5EC;color:#1E6B3A">Terminé</span></td><td>98</td><td>2</td><td>0</td><td>61</td><td><a href="Rapport.dc.html">Voir le rapport</a></td></tr>
-                <tr><td>30/11/2026 10:02</td><td>Isabelle LEFEVRE (1091)</td><td>copie_sans_email.csv <em style="color:#4A5361">(exemple)</em></td><td><span class="pill" style="background:#FEECEB;color:#8C1D13">Refusé</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td><a href="Rapport.dc.html">Voir le motif</a></td></tr>
-                <tr><td>27/11/2026 18:00</td><td>Pré-chargement (déploiement)</td><td>collaborateurs.csv</td><td><span class="pill" style="background:#E8F5EC;color:#1E6B3A">Terminé</span></td><td>98</td><td>2</td><td>0</td><td>61</td><td><a href="Rapport.dc.html">Voir le rapport</a></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{isRejets}}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <p style="margin:0;font-size:14px;color:#4A5361">Rejets automatiques et décisions sur les incohérences. Les personnes sont désignées par leur identifiant ; aucun nom, valeurs sensibles masquées. Lecture seule.</p>
-          <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px">
-            <table>
-              <thead><tr><th>Date</th><th>Import</th><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Valeur</th><th>Type</th><th>Motif</th><th>Décidé par</th></tr></thead>
-              <tbody>
-                <tr><td>02/12/2026 15:05</td><td>02/12/2026 14:30</td><td>103</td><td>1102</td><td>Salaire brut mensuel</td><td><span class="masked">valeur masquée</span></td><td><span class="pill" style="background:#F1EDFB;color:#3C2775">Rejet manuel</span></td><td>Erreur de saisie dans le fichier</td><td>Paul ROUX (1093)</td></tr>
-                <tr><td>30/11/2026 10:15</td><td>30/11/2026 10:15</td><td>101</td><td>1100</td><td>Adresse e-mail</td><td>e.garcia@entreprise.fr</td><td><span class="pill" style="background:#FEECEB;color:#8C1D13">Rejet automatique</span></td><td>Adresse déjà utilisée (1082)</td><td>Import</td></tr>
-                <tr><td>30/11/2026 10:15</td><td>30/11/2026 10:15</td><td>39</td><td>1038</td><td>Adresse e-mail</td><td>m.muller@entreprise.fr</td><td><span class="pill" style="background:#FEECEB;color:#8C1D13">Rejet automatique</span></td><td>Adresse déjà utilisée (1025)</td><td>Import</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p style="margin:0;font-size:13px;color:#4A5361">Le nom du RH_ADMIN 1093 est un exemple de maquette.</p>
-        </div>
-      </sc-if>
-    </main>
-  </div>
+    </sc-if>
+    <sc-if value="{{isR}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p style="margin:0;font-size:15px;color:#6B5A50">Identifiants seulement, jamais de nom ; salaires et dates de naissance masqués.</p>
+        <div class="card" style="overflow-x:auto"><table>
+          <thead><tr><th>Quand</th><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Valeur</th><th>Type</th><th>Motif</th><th>Par</th></tr></thead>
+          <tbody>
+            <tr><td>02/12 · 15 h 05</td><td>103</td><td>1102</td><td>Salaire brut mensuel</td><td style="color:#6B5A50">valeur masquée</td><td><span class="pill" style="background:#ECE8F2;color:#3D3359">Rejet manuel</span></td><td>Erreur de saisie</td><td>1093</td></tr>
+            <tr><td>30/11 · 10 h 15</td><td>101</td><td>1100</td><td>E-mail</td><td>e.garcia@entreprise.fr</td><td><span class="pill" style="background:#FBE4E0;color:#8A1F12">✕ Automatique</span></td><td>Adresse déjà utilisée (1082)</td><td>Import</td></tr>
+            <tr><td>30/11 · 10 h 15</td><td>39</td><td>1038</td><td>E-mail</td><td>m.muller@entreprise.fr</td><td><span class="pill" style="background:#FBE4E0;color:#8A1F12">✕ Automatique</span></td><td>Adresse déjà utilisée (1025)</td><td>Import</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </sc-if>
+    <div class="foot">Projet M2 SIRH 2026-2027 · données fictives</div>
+  </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    const t = (this.state && this.state.t) || 'imports';
-    const on = 'color:#163F73;border-bottom-color:#1F5FAF';
+    const t = (this.state && this.state.t) || 'i';
+    const on = 'background:#FFFFFF;color:#33261F;box-shadow:0 1px 2px rgba(51,38,31,0.06)';
     return {
-      isImports: t === 'imports', isRejets: t === 'rejets',
-      selImports: t === 'imports' ? 'true' : 'false', selRejets: t === 'rejets' ? 'true' : 'false',
-      tImports: t === 'imports' ? on : '', tRejets: t === 'rejets' ? on : '',
-      showImports: () => this.setState({ t: 'imports' }),
-      showRejets: () => this.setState({ t: 'rejets' })
+      isI: t === 'i', isR: t === 'r', selI: t === 'i' ? 'true' : 'false', selR: t === 'r' ? 'true' : 'false',
+      tI: t === 'i' ? on : '', tR: t === 'r' ? on : '',
+      showI: () => this.setState({ t: 'i' }), showR: () => this.setState({ t: 'r' })
     };
   }
 }
