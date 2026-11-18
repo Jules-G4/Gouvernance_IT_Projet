@@ -87,14 +87,14 @@ describe("Navigation selon la vue (RG-GTA-98, C-41 b)", () => {
   it("la vue collaborateur d'un RH_ADMIN n'affiche ni Collaborateurs, ni Import, ni Suivi", () => {
     const hrefs = entreesLaterales(profilDeVue("collaborateur"), null).map((e) => e.href);
     expect(hrefs).not.toContain("/collaborateurs");
-    expect(hrefs.some((h) => h.startsWith("/administration"))).toBe(false);
-    expect(entreesBas("COLLABORATEUR", null).map((e) => e.href)).not.toContain("/administration");
+    expect(hrefs.some((h) => h.startsWith("/administration") || h.startsWith("/imports"))).toBe(false);
+    expect(entreesBas("COLLABORATEUR", null).map((e) => e.href)).not.toContain("/imports");
   });
   it("la vue RH garde l'administration ; la vue manager propose l'équipe sans administration", () => {
-    expect(entreesLaterales(profilDeVue("rh"), 0).map((e) => e.href)).toContain("/administration/import");
+    expect(entreesLaterales(profilDeVue("rh"), 0).map((e) => e.href)).toContain("/imports");
     const m = entreesLaterales(profilDeVue("manager"), null).map((e) => e.href);
     expect(m).toContain("/collaborateurs");
-    expect(m.some((h) => h.startsWith("/administration"))).toBe(false);
+    expect(m.some((h) => h.startsWith("/administration") || h.startsWith("/imports"))).toBe(false);
   });
 });
 

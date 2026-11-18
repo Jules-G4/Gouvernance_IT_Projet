@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { JulesAvatar, JulesSidebarTip } from "@/components/jules/Jules";
 import { Avatar, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
-import { URL_SUIVI, urlSuivi } from "@/lib/liens";
+import { URL_IMPORTS, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, ASTUCES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
@@ -35,7 +35,7 @@ function astucePour(chemin: string, role: Role) {
   if (chemin.startsWith("/absences/demande") || chemin.startsWith("/absences/mes-decisions") || chemin.startsWith("/absences/nouvelle") || chemin.startsWith("/agenda")) return null;
   if (chemin.startsWith("/administration/delegation")) return { ...ASTUCES.delegation, pose: "officiel" as const, alt: ALT_JULES.officiel };
   if (chemin.startsWith("/absences")) return { ...ASTUCES.absences, pose: "officiel" as const, alt: ALT_JULES.officiel };
-  if (chemin.startsWith(URL_SUIVI)) return { ...ASTUCES.historiques, pose: "officiel" as const, alt: ALT_JULES.officiel };
+  if (chemin.startsWith(URL_IMPORTS)) return { ...ASTUCES.historiques, pose: "officiel" as const, alt: ALT_JULES.officiel };
   if (chemin.startsWith("/administration")) return { ...ASTUCES.import, pose: "ordi" as const, alt: ALT_JULES.ordi };
   if (chemin.startsWith("/moi")) return { ...ASTUCES.moi, pose: "presente" as const, alt: ALT_JULES.presente };
   return { ...ASTUCES.accueil, pose: "officiel" as const, alt: ALT_JULES.officiel };
@@ -51,11 +51,10 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (/^\/absences\/demande\/[^/]+$/.test(chemin)) return { titre: "", retour: "/absences" };
   if (chemin.startsWith("/absences")) return { titre: NAVIGATION.absences, retour: "/" };
   if (chemin === "/agenda") return { titre: NAVIGATION.agenda, retour: "/" };
-  if (chemin === "/administration/delegation") return { titre: NAVIGATION.delegation, retour: "/administration" };
-  if (chemin === "/administration") return { titre: NAVIGATION.administration, retour: "/" };
-  if (chemin.startsWith(URL_SUIVI)) return { titre: NAVIGATION.suivi, retour: "/administration" };
+  if (chemin === "/administration/delegation") return { titre: NAVIGATION.delegation, retour: "/absences" };
+  if (chemin.startsWith(URL_IMPORTS)) return { titre: NAVIGATION.imports, retour: "/" };
   if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: urlSuivi("imports") };
-  if (chemin.startsWith("/administration/import")) return { titre: NAVIGATION.import, retour: "/administration" };
+  if (chemin.startsWith("/administration/import")) return { titre: NAVIGATION.import, retour: URL_IMPORTS };
   if (/^\/administration\/incoherences\/[^/]+$/.test(chemin)) return { titre: NAVIGATION.incoherences, retour: urlSuivi("incoherences") };
   return { titre: "", retour: "/" };
 }

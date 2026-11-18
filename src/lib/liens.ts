@@ -1,17 +1,25 @@
 /**
- * Adresses de la page « Suivi des imports » (D-052 point 4) : une seule page, trois onglets.
- * Les anciennes adresses (/administration/import/historique, /administration/incoherences,
- * /administration/incoherences/historique) redirigent vers le bon onglet.
+ * Page « Imports » (D-076, menu M3) : une seule page, trois onglets : Importer, À traiter, Historique.
+ * Les anciennes adresses (/administration/import, /administration/suivi-imports, /administration/incoherences...)
+ * redirigent vers le bon onglet ; le contrôle des droits est fait par chaque onglet sur le serveur.
  */
-export const ONGLETS_SUIVI = ["imports", "rejets", "incoherences"] as const;
-export type OngletSuivi = (typeof ONGLETS_SUIVI)[number];
+export const ONGLETS_IMPORTS = ["importer", "a-traiter", "historique"] as const;
+export type OngletImports = (typeof ONGLETS_IMPORTS)[number];
+/** Anciens noms d'onglets du « Suivi des imports » (D-052), toujours acceptés dans l'adresse. */
+export type OngletSuivi = "imports" | "rejets" | "incoherences";
 
-export const URL_SUIVI = "/administration/suivi-imports";
+export const URL_IMPORTS = "/imports";
+export const URL_SUIVI = URL_IMPORTS;
 
-export const urlSuivi = (onglet: OngletSuivi) => `${URL_SUIVI}?onglet=${onglet}`;
+export const urlImports = (onglet: OngletImports) => `${URL_IMPORTS}?onglet=${onglet}`;
+/** Compatible avec les anciens appels : incohérences → À traiter ; imports et rejets → Historique. */
+export const urlSuivi = (onglet: OngletSuivi) => urlImports(onglet === "incoherences" ? "a-traiter" : "historique");
 
-/** Onglet demandé dans l'adresse ; « imports » si la valeur est absente ou inconnue. */
-export function ongletDepuis(valeur: string | string[] | undefined): OngletSuivi {
-  const v = Array.isArray(valeur) ? valeur[0] : valeur;
-  return (ONGLETS_SUIVI as readonly string[]).includes(v ?? "") ? (v as OngletSuivi) : "imports";
+const ANCIENS: Record<string, OngletImports> = { imports: "historique", rejets: "historique", incoherences: "a-traiter" };
+
+/** Onglet demandé dans l'adresse ; « importer » si la valeur est absente ou inconnue. */
+export function ongletDepuis(valeur: string | string[] | undefined): OngletImports {
+  const v = (Array.isArray(valeur) ? valeur[0] : valeur) ?? "";
+  if ((ONGLETS_IMPORTS as readonly string[]).includes(v)) return v as OngletImports;
+  return ANCIENS[v] ?? "importer";
 }

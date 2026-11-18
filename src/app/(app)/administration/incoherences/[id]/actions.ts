@@ -54,7 +54,7 @@ export async function actionValider(id: string, corrections: Record<string, stri
   try {
     const r = await corrigerEtValider(c.admin, c.moi, String(id), corrections ?? {}, String(commentaire ?? ""), mdp);
     await memoriserMessage(r);
-    revalidatePath("/administration/suivi-imports");
+    revalidatePath("/imports");
     return r;
   } catch {
     return { ok: false, message: MESSAGES_INC.m15 };
@@ -68,7 +68,7 @@ export async function actionRejeter(id: string, motif: string, commentaire: stri
   try {
     const r = await rejeterLigne(c.admin, c.moi, String(id), String(motif ?? ""), String(commentaire ?? ""));
     await memoriserMessage(r);
-    revalidatePath("/administration/suivi-imports");
+    revalidatePath("/imports");
     return r;
   } catch {
     return { ok: false, message: MESSAGES_INC.m15 };

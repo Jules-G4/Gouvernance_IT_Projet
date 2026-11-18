@@ -92,8 +92,7 @@ export const NAVIGATION = {
   etiquetteBas: "Navigation (téléphone)",
   espace: { RH_ADMIN: "Espace RH", MANAGER: "Espace manager", COLLABORATEUR: "Mon espace" } as Record<string, string>,
   accueil: "Accueil",
-  administration: "Administration",
-  adminCourt: "Admin",
+  imports: "Imports",
   import: "Import des collaborateurs",
   incoherences: "Incohérences à traiter",
   historiqueImports: "Historique des imports",
@@ -141,13 +140,14 @@ export const TABLEAU = {
 
 /** Page à onglets « Suivi des imports » (D-052 point 4). */
 export const SUIVI = {
-  titreOnglet: "Suivi des imports",
-  filAriane: "Administration › Suivi des imports",
-  titre: "Suivi des imports",
-  ongletIncoherences: (n: number) => `Incohérences à traiter (${n})`,
-  ongletImports: "Historique des imports",
-  ongletRejets: "Historique des rejets",
-  titreOnglets: { incoherences: "Incohérences à traiter", imports: "Historique des imports", rejets: "Historique des rejets" } as Record<string, string>,
+  titreOnglet: "Imports",
+  titre: "Imports",
+  ongletImporter: "Importer",
+  ongletATraiter: (n: number) => `À traiter (${n})`,
+  ongletHistorique: "Historique",
+  titreImports: "Historique des imports",
+  titreRejets: "Historique des rejets",
+  titreATraiter: "Incohérences à traiter",
 };
 
 export const ROLES: Record<string, string> = {

@@ -140,8 +140,8 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
               <h2 className={s.titreBilan}>{imp.statut === "interrompu" ? IMPORT.m10 : imp.motif_refus ?? STATUTS_IMPORT[imp.statut]}</h2>
               <p>{RAPPORT.refuseAucun}</p>
               <div className={s.ligneActions}>
-                <Link href="/administration/import">{RAPPORT.voirFormat}</Link>
-                <LienBouton href="/administration/import">{RAPPORT.importerCorrige}</LienBouton>
+                <Link href="/imports?onglet=importer">{RAPPORT.voirFormat}</Link>
+                <LienBouton href="/imports?onglet=importer">{RAPPORT.importerCorrige}</LienBouton>
               </div>
             </div>
           )}
@@ -214,7 +214,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
           <AnomaliesClient anomalies={anomalies} rapportId={imp.id} />
 
           <div className={s.ligneActions}>
-            <LienBouton href="/administration/import" pleineLargeurMobile>{RAPPORT.importerCorrige}</LienBouton>
+            <LienBouton href="/imports?onglet=importer" pleineLargeurMobile>{RAPPORT.importerCorrige}</LienBouton>
           </div>
         </>
       )}

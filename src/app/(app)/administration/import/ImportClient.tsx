@@ -92,8 +92,7 @@ export default function ImportClient() {
   return (
     <>
       <div className={s.entete}>
-        <p className={`${s.filAriane} ${s.masqueMobile}`}>{IMPORT.filAriane}</p>
-        <h1>{IMPORT.titre}</h1>
+        <h2>{IMPORT.titre}</h2>
         <p className={s.intro}>{IMPORT.intro}</p>
       </div>
 
