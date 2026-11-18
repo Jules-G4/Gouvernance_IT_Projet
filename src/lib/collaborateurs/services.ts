@@ -1,0 +1,236 @@
+/**
+ * Services serveur : recherche, lecture de fiche, changement de vue.
+ *
+ * Ces fonctions ne connaissent ni Next.js ni Supabase : l'accès aux données, au journal, au limiteur
+ * de débit et à la vue enregistrée est injecté (voir adaptateurs.ts). Elles sont ainsi testables avec
+ * le CSV fictif (tests/collaborateurs-services.test.ts).
+ *
+ * ORDRE DES CONTRÔLES (RG-GTA-98, 99 ; D-049), toujours AVANT toute lecture de données personnelles :
+ *   1. la personne est connectée, ACTIVE, et son rôle vient de la base (fourni par lireSession) ;
+ *   2. un COLLABORATEUR est refusé immédiatement, sans rien lire ;
+ *   3. limite de débit (recherche) ;
+ *   4. structure de l'organisation (identifiants et liens hiérarchiques seulement, aucune donnée personnelle) ;
+ *   5. la vue enregistrée côté serveur est revérifiée contre les vues autorisées aujourd'hui ;
+ *   6. le périmètre est calculé ; ensuite seulement, lecture des données.
+ * Le navigateur n'envoie JAMAIS la vue : elle est lue côté serveur (jamais URL, champ caché ni cookie cru).
+ */
+import {
+  calculerPerimetre,
+  controlerTerme,
+  LIMITE_PAR_MINUTE,
+  noeudActif,
+  peutChangerVers,
+  peutLireFiche,
+  peutRechercher,
+  rechercher,
+  resoudreVue,
+  vuesDisponibles,
+  type CandidatRecherche,
+  type Noeud,
+  type PersonneConnectee,
+  type ResultatRecherche,
+  type Vue,
+} from "./acces";
+import { construireFiche, niveauLecture, type Fiche, type InfoManager, type LigneFiche, type NiveauLecture } from "./fiche";
+
+export interface InfoManagerBrute {
+  id: number;
+  nom: string;
+  prenom: string;
+  dateEmbauche: string;
+  dateFin: string | null;
+}
+
+/** Accès aux données : n'est appelé qu'après les contrôles ci-dessus. */
+export interface Depot {
+  /** Identifiants, managers, profils et dates : AUCUNE donnée personnelle. */
+  structure(): Promise<Noeud[]>;
+  /** Champs de recherche de ces personnes seulement (null = toute l'entreprise). */
+  candidats(ids: number[] | null): Promise<CandidatRecherche[]>;
+  fiche(id: number, niveau: NiveauLecture): Promise<LigneFiche | null>;
+  manager(id: number): Promise<InfoManagerBrute | null>;
+}
+
+export type EvenementAcces =
+  | "limite_recherche"
+  | "recherche_refusee"
+  | "fiche_refusee"
+  | "vue_rh"
+  | "vue_refusee"
+  | "vue_changee";
+
+/** Journal minimal : jamais le texte recherché, jamais un nom (P-10). */
+export interface Journal {
+  noter(auteurId: number, evenement: EvenementAcces, detail?: string): Promise<void>;
+}
+
+export interface Limiteur {
+  /** Compte une demande ; renvoie false si la limite par minute est dépassée. */
+  consommer(cle: string, max: number): Promise<boolean>;
+}
+
+export interface Contexte {
+  moi: PersonneConnectee;
+  /** Vue enregistrée côté serveur pour la session (undefined = nouvelle session). Jamais envoyée par le navigateur. */
+  vueEnregistree: unknown;
+  /** AAAA-MM-JJ, date du jour à Paris (D-014). */
+  dateRef: string;
+  depot: Depot;
+  journal: Journal;
+  limiteur: Limiteur;
+  enregistrerVue(vue: Vue): Promise<void>;
+}
+
+export const AUCUN_RESULTAT = "Aucun résultat.";
+
+type Refus = { statut: "refuse" } | { statut: "vue_changee"; vue: Vue };
+
+type Acces = { ok: true; vue: Vue; disponibles: Vue[]; noeuds: Noeud[] } | { ok: false; refus: Refus };
+
+/** Étapes 4 et 5 : structure puis vue revérifiée. Un COLLABORATEUR ne déclenche aucune lecture. */
+async function resoudreAcces(ctx: Contexte): Promise<Acces> {
+  const noeuds = ctx.moi.profil === "COLLABORATEUR" ? [] : await ctx.depot.structure();
+  const disponibles = vuesDisponibles(ctx.moi, noeuds, ctx.dateRef);
+  const r = resoudreVue(ctx.vueEnregistree, disponibles, ctx.moi.profil);
+  if (!r.ok) {
+    await ctx.enregistrerVue(r.repli);
+    await ctx.journal.noter(ctx.moi.id, "vue_changee");
+    return { ok: false, refus: { statut: "vue_changee", vue: r.repli } };
+  }
+  return { ok: true, vue: r.vue, disponibles, noeuds };
+}
+
+// ---------------------------------------------------------------------------
+// Vue active (RG-GTA-95 à 99)
+// ---------------------------------------------------------------------------
+
+export interface EtatVue {
+  vue: Vue;
+  disponibles: Vue[];
+  /** La vue enregistrée n'était plus autorisée : retour à la vue par défaut (« Ta vue a changé »). */
+  changee: boolean;
+}
+
+/** Vue à afficher (pastille, menus) : jamais une vue non autorisée. */
+export async function etatVue(ctx: Contexte): Promise<EtatVue> {
+  const noeuds = ctx.moi.profil === "COLLABORATEUR" ? [] : await ctx.depot.structure();
+  const disponibles = vuesDisponibles(ctx.moi, noeuds, ctx.dateRef);
+  const r = resoudreVue(ctx.vueEnregistree, disponibles, ctx.moi.profil);
+  if (r.ok) return { vue: r.vue, disponibles, changee: false };
+  await ctx.enregistrerVue(r.repli);
+  return { vue: r.repli, disponibles, changee: true };
+}
+
+export type ReponseChangementVue = { statut: "ok"; vue: Vue } | { statut: "refuse" };
+
+/** Changement de vue : accepté seulement parmi les vues autorisées AUJOURD'HUI (RG-GTA-98 point 2). */
+export async function changerVue(ctx: Contexte, demandee: unknown): Promise<ReponseChangementVue> {
+  const noeuds = ctx.moi.profil === "COLLABORATEUR" ? [] : await ctx.depot.structure();
+  const disponibles = vuesDisponibles(ctx.moi, noeuds, ctx.dateRef);
+  if (!peutChangerVers(demandee, disponibles)) {
+    // Seul le nom d'une vue connue ou « inconnue » est journalisé : jamais une valeur libre du navigateur.
+    const connue = typeof demandee === "string" && ["rh", "manager", "collaborateur"].includes(demandee);
+    await ctx.journal.noter(ctx.moi.id, "vue_refusee", connue ? (demandee as string) : "inconnue");
+    return { statut: "refuse" };
+  }
+  await ctx.enregistrerVue(demandee);
+  if (demandee === "rh") await ctx.journal.noter(ctx.moi.id, "vue_rh");
+  return { statut: "ok", vue: demandee };
+}
+
+// ---------------------------------------------------------------------------
+// Recherche (RG-GTA-100 à 102)
+// ---------------------------------------------------------------------------
+
+export type ReponseRecherche =
+  | { statut: "ok"; resultats: ResultatRecherche[]; plusDeResultats: boolean }
+  | { statut: "terme_court" }
+  | { statut: "terme_long" }
+  | { statut: "limite" }
+  | Refus;
+
+export async function rechercherCollaborateurs(
+  ctx: Contexte,
+  entree: { terme: unknown; inclureInactifs?: unknown },
+): Promise<ReponseRecherche> {
+  // 2. Un COLLABORATEUR n'a aucune recherche : refus avant toute lecture (CT-REC-01)
+  if (ctx.moi.profil === "COLLABORATEUR") {
+    await ctx.journal.noter(ctx.moi.id, "recherche_refusee");
+    return { statut: "refuse" };
+  }
+  const t = controlerTerme(entree.terme);
+  if (!t.ok) return { statut: t.raison === "trop_court" ? "terme_court" : "terme_long" };
+
+  // 3. 60 recherches par minute et par compte
+  if (!(await ctx.limiteur.consommer(`recherche:${ctx.moi.id}`, LIMITE_PAR_MINUTE))) {
+    await ctx.journal.noter(ctx.moi.id, "limite_recherche");
+    return { statut: "limite" };
+  }
+
+  // 4-5. structure puis vue
+  const a = await resoudreAcces(ctx);
+  if (!a.ok) return a.refus;
+  if (!peutRechercher(ctx.moi, a.vue)) {
+    await ctx.journal.noter(ctx.moi.id, "recherche_refusee");
+    return { statut: "refuse" };
+  }
+
+  // 6. périmètre, puis lecture des seuls champs de recherche des personnes du périmètre
+  const perimetre = calculerPerimetre({
+    moi: ctx.moi,
+    vue: a.vue,
+    noeuds: a.noeuds,
+    dateRef: ctx.dateRef,
+    inclureInactifs: entree.inclureInactifs === true, // ignoré hors vue RH
+  });
+  if (perimetre.genre === "aucun") return { statut: "refuse" };
+  const ids = perimetre.genre === "ids" ? [...perimetre.ids] : null;
+  const candidats = await ctx.depot.candidats(ids);
+  const { resultats, plusDeResultats } = rechercher(candidats, t.terme, perimetre, a.vue, ctx.moi.id, ctx.dateRef);
+  return { statut: "ok", resultats, plusDeResultats };
+}
+
+// ---------------------------------------------------------------------------
+// Fiche (RG-GTA-103 réduite au Profil, D-057 ; D-032)
+// ---------------------------------------------------------------------------
+
+export type ReponseFiche = { statut: "ok"; fiche: Fiche; vue: Vue } | Refus;
+
+/**
+ * Lit la fiche. Hors périmètre, inexistante et inactive (pour un manager) donnent EXACTEMENT la même réponse :
+ * `{ statut: "refuse" }` (CT-REC-10). Le périmètre est recontrôlé à chaque ouverture.
+ */
+export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<ReponseFiche> {
+  const texte = typeof idDemande === "number" ? String(idDemande) : idDemande;
+  const refuserNeutre = async (): Promise<ReponseFiche> => {
+    await ctx.journal.noter(ctx.moi.id, "fiche_refusee");
+    return { statut: "refuse" };
+  };
+  if (typeof texte !== "string" || !/^[1-9]\d{0,8}$/.test(texte)) return refuserNeutre();
+  const id = Number(texte);
+
+  const a = await resoudreAcces(ctx);
+  if (!a.ok) return a.refus;
+  const perimetre = calculerPerimetre({ moi: ctx.moi, vue: a.vue, noeuds: a.noeuds, dateRef: ctx.dateRef, inclureInactifs: true });
+
+  // Statut de la cible : lu dans la structure (déjà chargée), jamais déduit d'un paramètre du navigateur.
+  const cible = a.noeuds.find((n) => n.id === id);
+  const cibleActive = cible ? noeudActif(cible, ctx.dateRef) : id === ctx.moi.id; // un collaborateur actif lit la sienne
+  const autorise = peutLireFiche(perimetre, id, cibleActive) && (cible !== undefined || id === ctx.moi.id);
+  if (!autorise) return refuserNeutre();
+
+  const niveau = niveauLecture(a.vue, id, ctx.moi.id);
+  const ligne = await ctx.depot.fiche(id, niveau);
+  if (!ligne) return refuserNeutre();
+
+  // Manager : nom toujours (D-032) ; lien seulement si sa fiche est autorisée (QF-17)
+  let manager: InfoManager | null = null;
+  if (ligne.id_manager !== null) {
+    const m = await ctx.depot.manager(ligne.id_manager);
+    if (m) {
+      const actifM = noeudActif({ id: m.id, idManager: null, profil: "MANAGER", dateEmbauche: m.dateEmbauche, dateFin: m.dateFin }, ctx.dateRef);
+      manager = { id: m.id, nom: m.nom, prenom: m.prenom, actif: actifM, lien: peutLireFiche(perimetre, m.id, actifM) };
+    }
+  }
+  return { statut: "ok", fiche: construireFiche(ligne, niveau, cibleActive, manager, ctx.dateRef), vue: a.vue };
+}
