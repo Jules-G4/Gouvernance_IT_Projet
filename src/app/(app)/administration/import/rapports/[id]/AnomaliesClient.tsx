@@ -7,12 +7,13 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BadgeNiveau } from "@/components/ui/base";
+import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Puces } from "@/components/ui/interactifs";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { correspondRecherche } from "@/lib/recherche";
-import { COR, NIVEAUX, RAISONS_COURTES, RAPPORT } from "@/lib/libelles";
+import { COR, EXPORT, NIVEAUX, RAISONS_COURTES, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface AnomalieAffichee {
@@ -75,7 +76,7 @@ function libelleColonne(c: string | null) {
   );
 }
 
-export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffichee[] }) {
+export default function AnomaliesClient({ anomalies, rapportId }: { anomalies: AnomalieAffichee[]; rapportId: string }) {
   const mobile = useEcranMobile();
   const [niveau, setNiveau] = useState<Filtre>("tout");
   const [raison, setRaison] = useState("toutes");
@@ -162,6 +163,20 @@ export default function AnomaliesClient({ anomalies }: { anomalies: AnomalieAffi
             </p>
           ) : (
             <TableauInteractif
+              exporter={(et) => (
+                <BoutonExport
+                  e={{
+                    tableau: "import-avertissements", titre: RAPPORT.anomaliesTitre.toLowerCase(), rapportId, avertissements: [EXPORT.import],
+                    // filtres de la page (niveau, état, début d'identifiant) : mêmes critères dans le fichier
+                    filtresExternes: {
+                      ...(niveau !== "tout" ? { niveau: NIVEAUX[niveau]?.libelle ?? niveau } : {}),
+                      ...(etat !== "tous" ? { etat: COR.etats[etat] ?? etat } : {}),
+                      ...(recherche.trim() ? { id: recherche.trim() } : {}),
+                    },
+                  }}
+                  {...versExport(et, { "0": "ligne", "1": "id", "2": "colonne", "3": "valeur", "4": "raison", "5": "niveau", "7": "etat" })}
+                />
+              )}
               parPage={PAR_PAGE}
               legende={RAPPORT.anomaliesTitre}
               colonnes={[...RAPPORT.colonnes, COR.colonneSuite].map((t, i) => ({ cle: String(i), titre: t, libelleCarte: i === 5 ? "" : t }))}

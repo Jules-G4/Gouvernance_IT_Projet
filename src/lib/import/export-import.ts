@@ -24,7 +24,7 @@ export function preparerAvertissements(moi: Moi, anomalies: LigneAnomalie[], eta
   const cles = ["ligne", "id", "colonne", "valeur", "raison", "niveau", "etat"];
   const colonnes: ColonneExport[] = [
     { cle: "ligne", titre: "Ligne" }, { cle: "id", titre: "Identifiant" }, { cle: "colonne", titre: "Colonne" }, { cle: "valeur", titre: "Valeur en cause" },
-    { cle: "raison", titre: "Raison" }, { cle: "niveau", titre: "Niveau", choix: true }, { cle: "etat", titre: "État", choix: true },
+    { cle: "raison", titre: "Raison" }, { cle: "niveau", titre: "Niveau", choix: true }, { cle: "etat", titre: "État" },
   ];
   return ok(moi, colonnes, anomalies.filter((a) => a.niveau !== "conversion").map((a) =>
     ligne(cles, [a.ligne, a.id_collaborateur, colonneLibelle(a.colonne), valeurAffichee(a.colonne, a.valeur) ?? "", a.raison, NIVEAUX[a.niveau]?.libelle ?? a.niveau, etat(a)]),

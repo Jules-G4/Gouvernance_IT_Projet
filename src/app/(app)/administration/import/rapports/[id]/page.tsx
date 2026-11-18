@@ -210,7 +210,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
           {(resume.a_corriger + resume.corrige + resume.verifie) > 0 && (
             <p className="texte-2" role="status">{COR.resume(resume.a_corriger, resume.corrige, resume.verifie, resume.information)}</p>
           )}
-          <AnomaliesClient anomalies={anomalies} />
+          <AnomaliesClient anomalies={anomalies} rapportId={imp.id} />
 
           <div className={s.ligneActions}>
             <LienBouton href="/administration/import" pleineLargeurMobile>{RAPPORT.importerCorrige}</LienBouton>

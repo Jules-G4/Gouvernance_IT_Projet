@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import { Badge, type Statut } from "@/components/ui/base";
+import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { correspondRecherche } from "@/lib/recherche";
-import { ALT_JULES, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
+import { ALT_JULES, EXPORT, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface RejetAffiche {
@@ -55,6 +56,12 @@ export default function HistoriqueRejetsClient({ lignes }: { lignes: RejetAffich
         <TableauInteractif
           parPage={PAR_PAGE}
           legende={HISTORIQUE_REJETS.titre}
+          exporter={(et) => (
+            <BoutonExport
+              e={{ tableau: "import-historique-rejets", titre: HISTORIQUE_REJETS.titre.toLowerCase(), avertissements: [EXPORT.import], filtresExternes: type === "tous" ? {} : { type: HISTORIQUE_REJETS.types[type] ?? type } }}
+              {...versExport(et, { "0": "decision", "1": "import", "2": "ligne", "3": "id", "4": "colonne", "5": "valeur", "6": "raison", "7": "type", "8": "auteur" })}
+            />
+          )}
           colonnes={t.map((titre, i) => ({ cle: String(i), titre }))}
           lignes={filtrees.map((l) => ({
             cle: l.cle,
