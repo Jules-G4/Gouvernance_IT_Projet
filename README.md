@@ -26,9 +26,9 @@ Mot de passe **commun à tous les comptes** (CDC §4) : `_À compléter par l'é
 
 | Brique | Choix |
 |---|---|
-| Application | _À confirmer (proposition : Next.js)_ |
-| Base de données et authentification | _À confirmer (proposition : Supabase)_ |
-| Hébergement | _À confirmer (proposition : Vercel)_ |
+| Application | Next.js 16 (TypeScript) — décision D-007 |
+| Base de données et authentification | Supabase (PostgreSQL + Supabase Auth, règles d'accès RLS sur toutes les tables) — D-007 |
+| Hébergement | Vercel — D-007 (pas encore déployé) |
 | Génération de PDF | _À compléter_ |
 | Outils d'IA utilisés | Claude Code (orchestrateur + 5 sous-agents, voir `CLAUDE.md`) ; _autres outils à compléter_ |
 
@@ -46,6 +46,18 @@ Mot de passe **commun à tous les comptes** (CDC §4) : `_À compléter par l'é
 Fichiers fournis :
 - `docs/donnees/collaborateurs.csv` : version conforme (données **pré-chargées** sur la version en ligne).
 - `docs/donnees/collaborateurs_original_cp1252.csv` : fichier remis d'origine, utile pour tester la conversion.
+
+### État du développement de l'import (17/11/2026)
+
+- **Fait** : moteur d'import (conversion Windows-1252 / point-virgule / dates JJ/MM/AAAA, contrôles, rejets, lignes en incohérence, avertissements, correction des 14 intitulés, catégorie, statut actif/inactif, réimport sans écraser les soldes, refus si plus aucun RH_ADMIN actif) ; 88 tests automatisés (`npm test`) ; schéma de base `supabase/migrations/` avec RLS.
+- **À faire** : écrans (connexion, import, rapport, incohérences, historiques), services serveur protégés, création des comptes, pré-chargement, déploiement.
+
+### Installation pour les développeurs
+
+1. `npm install`, puis `npm test` (tests du moteur, aucune base nécessaire).
+2. Copier `.env.example` en `.env.local` et renseigner les valeurs (jamais commitées).
+3. Appliquer `supabase/migrations/*.sql` au projet Supabase (éditeur SQL ou `supabase db push`).
+4. `npm run dev`.
 
 ## 5. Simplifications réglementaires assumées
 

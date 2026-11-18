@@ -15,11 +15,10 @@
 | _Membre 1_ | 0 |
 | _Membre 2_ | 0 |
 | _Membre 3_ | 0 |
-| _Membre 4 (le cas échéant)_ | 0 |
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 2 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 10 | | | | | | | |
 
 ---
 
@@ -195,5 +194,378 @@ _À compléter par l'équipe_
 _À compléter par l'équipe_
 
 **Apprentissage** :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 03 — Validation de la stack et lancement du circuit de l'import CSV
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Consigner la validation de la stack et lancer le circuit de spécification de l'import CSV (règles, droits, maquette) jusqu'à la validation humaine, avant tout code. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Ne modifie aucun fichier avant que je t'aie donné mon accord sur ton plan.
+>
+> Décisions de l'équipe :
+> - Stack validée : Next.js + Supabase + Vercel (D-007).
+> - rh-metier couvre bien le module C, pas de 6e agent.
+> Mets à jour docs/decisions.md avec ces deux points.
+>
+> Lance ensuite le circuit pour le premier lot : l'import CSV (§4.2).
+> 1. Demande à rh-metier les règles de gestion de l'import et ses propositions de réponse aux questions Q-01 à Q-03. Présente-les-nous pour arbitrage : c'est notre PO RH qui tranche.
+> 2. Puis rgpd-securite pour les droits, et ux-ui pour l'écran d'import et le rapport d'import.
+> 3. Arrête-toi à la validation humaine, avant tout code.
+> Prépare aussi l'entrée correspondante dans le journal de prompts.
+
+Échange intermédiaire : l'IA a présenté un plan (étapes A à D) et demandé trois noms (auteur du prompt, « Décidée par », PO RH). Réponse envoyée, mot pour mot :
+
+> ok
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : D-007 passée au statut « Validée » ; ajout de D-011 (rh-metier couvre le module C, pas de 6e agent). Les noms n'ayant pas été fournis, « Décidée par » reste « _Équipe — nom à compléter_ ».
+- `docs/regles/import-csv.md` (rh-metier) : règles RG-GTA-01 à RG-GTA-30 au statut « Proposée », cas limites chiffrés, critères d'acceptation, simplifications S-IMP-01 à S-IMP-11, propositions sur Q-01 à Q-03 et 9 nouvelles questions. Constats signalés : 2 e-mails en double dans le CSV (1025/1038, 1082/1100) ; 26 contrats échus et non 25 comme écrit dans D-004.
+- `docs/rgpd/matrice-droits.md` et `docs/rgpd/import-csv.md` (rgpd-securite) : principes P-01 à P-11, droits de l'import (actions I-01 à I-10), 33 cas de contournement, données sensibles, conservation, journalisation, 12 questions QR-01 à QR-12. Contradiction relevée entre le CDC §4 (mot de passe de démo dans le README) et un critère de RG-GTA-29.
+- `docs/maquettes/import-csv.md` (ux-ui) : parcours par rôle, maquettes ordinateur et téléphone (import, rapport, historique, connexion, accès refusé), catalogue de messages M-IMP-01 à 65, recommandation sur Q-05 et 10 questions Q-UX-01 à Q-UX-10. Erreur signalée dans les règles : 8 salaires à une décimale et non 4.
+- Aucun code écrit ; circuit arrêté à l'étape 4 (validation humaine).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 04 — Arbitrage par le PO RH des propositions de rh-metier sur l'import CSV
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Trancher les propositions de rh-metier (Q-01 à Q-03 et 9 nouvelles questions) sur la spécification de l'import CSV. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; il reprend en partie le texte d'une réponse précédente de l'IA, annoté par l'équipe) :
+
+> je reponds au proposition du RH métiers : Ce que propose rh-metier
+>
+> * Q-01 (collaborateurs sans manager) :
+>    * absences : elles sont validées par n’importe quel RH_ADMIN actif, sauf la personne qui demande l’absence ; Non il faut que ça soit le RH admin désigné.
+>    * entretiens : ils sont conduits par un RH_ADMIN désigné.
+> * Q-02 (stagiaires) : ni CP ni RTT. Les congés prévus par leur convention de stage se posent avec le type « Autre » (C. éduc. art. L124-13). Remarque : aucun stagiaire n’est encore actif dans le fichier. Pourquoi pas les CP ?
+> * Q-03 (contrats échus) :
+>    * les comptes des personnes inactives sont désactivés ;
+>    * leurs équipes remontent automatiquement au premier manager actif au-dessus d’elles (1094 pour 12 personnes), sans modifier le fichier ;
+>    * les inactifs n’apparaissent ni dans les statistiques ni dans les campagnes. Seul le RH_ADMIN les voit, grâce à un filtre.
+>
+> Neuf nouvelles questions, avec la recommandation de rh-metier
+>
+> 1. E-mails en double : appliquer le §4.2 et rejeter 1038 et 1100, ou corriger le fichier pré-chargé ? Recommandation : les rejeter. Oui, on rejette
+> 2. Statut actif ou inactif : le recalculer chaque jour (recommandé) ou le figer au moment de l’import ? oui effectivement, recalculer.
+> 3. Réimport d’un fichier : mettre à jour chaque collaborateur sans écraser ses soldes (recommandé) ? Oui.
+> 4. Corriger D-004 : 26 contrats échus au lieu de 25.oui corrige.
+> 5. Code service inconnu : rejeter la ligne (recommandé) ? Tous ce qui est inconnu, mettre en incohérence, et demander un rejet manuel ou validation par RH. Garde un historique des rejets.
+> 6. Valeurs hors limites :
+>    * taux de temps de travail hors de ]0 ; 1] ou salaire ≤ 0 : la ligne est rejetée ; donne moi des précisions pour ce point
+>    * solde négatif : simple avertissement mais visible par chaque personne concerné : RH, manager et collaborateur.
+> 7. Incohérences du fichier fictif (3 PDG, stagiaires managers, CDD de plus de 18 mois…) : ne pas les contrôler et les mentionner dans les limites du README (recommandé) ? ok
+> 8. Un freelance ne peut poser que des absences de type « Autre » (recommandé) ? ok
+> 9. Calculer à l’import la catégorie Employé / TAM / Cadre, utile pour la période d’essai (recommandé) ? OUI
+>
+> Rien n’est encore tranché. Je ne vous demande pas d’arbitrer maintenant : je vous présenterai le résumé complet, avec les droits et la maquette, quand rgpd-securite puis ux-ui auront terminé. Vous pouvez quand même lire docs/regles/import-csv.md dès maintenant.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : D-004 corrigée (26 contrats échus au lieu de 25) ; ajout de D-012 à D-020 (RH_ADMIN désigné pour les absences des collaborateurs sans manager, rejet des e-mails en double, statut recalculé chaque jour, réimport sans écraser les soldes, valeurs inconnues placées « en incohérence » avec décision manuelle RH et historique des rejets, solde négatif visible par RH, manager et collaborateur, incohérences du fichier fictif non contrôlées, freelances limités au type « Autre », catégorie calculée à l'import).
+- L'IA a répondu à la question « Pourquoi pas les CP ? » (Q-02) et apporté les précisions demandées sur les valeurs hors limites (point 6), sans trancher. Elle a demandé une confirmation explicite pour la partie « entretiens » de Q-01 et pour Q-03, restées sans commentaire.
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 05 — Fin de l'arbitrage Q-01 à Q-03 et demande de la liste des décisions restantes
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Terminer l'arbitrage des questions Q-01 à Q-03 et des valeurs hors limites, puis obtenir la liste de tout ce qui reste à décider avant le développement de l'import et la première maquette. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Q-02 : option A 
+> Point 6 : je valide la proposition avec la mise en incoherence
+> Q-01 : oui, c'est normal pour la DRH Inactif : suppleant = la personne peut choisir de délégué à qui elle veut pendant ses temps de repos
+> Q_03 : oui on accepte
+> Q04 : ok
+>
+> Renvoie nous tout ce qui necessite encore une décision pour pouvoir lancer le dev et avoir notre premiere maquette
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-021 (stagiaires, option A), D-022 (valeurs impossibles en incohérence), D-023 (entretiens par le RH_ADMIN désigné, délégation pendant ses absences), D-024 (contrats échus), D-025 (périmètre de la mise en incohérence). Q-01, Q-02 et Q-03 marquées « tranchées ». La réponse « Q04 : ok » a été interprétée par l'IA comme l'accord sur le point 4 de sa liste (périmètre de D-016), et non sur la question Q-04 (9-box) : interprétation signalée à l'équipe pour confirmation.
+- L'IA a listé les décisions restantes : celles qui bloquent le développement de l'import, et celles qui peuvent attendre.
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 06 — Validation des recommandations restantes et demande de précisions sur Q-05
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Valider les recommandations restantes des agents sur l'import CSV, préciser Q-01 et D-023, et obtenir des précisions sur Q-05. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> apporte des précision sur Q05. On valide tout le reste sauf Q-05 dont on veut des précisions.
+>
+> Pour Q-01 : chacun gère le périmetre par Code service. 
+> D-023 : RH OBLIGATOIRE
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-026 à D-033 (sécurité et RGPD de l'import, ergonomie de l'import, taux saisi en pourcentage, RH_ADMIN désigné par code service, délégation obligatoirement à un RH_ADMIN actif, auto-validation interdite, ce que le manager voit des inactifs, freelance RH_ADMIN et durées de conservation) ; interprétation de D-025 confirmée ; Q-09 marquée tranchée sauf Q-05.
+- L'IA a présenté la liste des 14 intitulés mal formés, des propositions de correction et les options de Q-05, et a demandé la table « code service → RH_ADMIN désigné ».
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 07 — Arbitrage de Q-05, exigence mobile et demande de la spécification finale de l'import
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Trancher Q-05, ajouter l'exigence d'affichage sur téléphone mobile et obtenir la spécification finale de l'import CSV. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Q-05 : option B en toutes lettres, liste validée
+>
+> Pour info, rajoute dans la spec qu'il faudra que ce soit convertir sur téléphone mobile 
+>
+> On verra plus tard pour Q01! Envoie la spec finale
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-034 (Q-05, option B en toutes lettres, liste de 14 correspondances) et D-035 (écrans adaptés au téléphone mobile) ; table « code service → RH_ADMIN » de D-029 reportée à la spécification des absences.
+- Mise à jour par rh-metier de `docs/regles/import-csv.md` (règles RG-GTA-01 à 43, compteurs attendus : 100 lues, 98 importées, 2 rejetées, 0 en incohérence, 61 avertissements, 226 dates et 22 intitulés convertis) et par rgpd-securite de `docs/rgpd/` (droits de l'écran « Incohérences à traiter », cas de test CT-INC-01 à 22). Nouvelles questions posées : R-01 à R-08 et QR-13 à QR-17.
+- Correction factuelle de D-034 : 11 intitulés après correction, et non 10 (erreur de comptage de l'IA).
+- Mise à jour par ux-ui de `docs/maquettes/import-csv.md` : maquette finale proposée (13 écrans ou éléments E-01 à E-13, chacun en version ordinateur et téléphone), nouvel écran « Incohérences à traiter » et historique des rejets avec un exemple fictif (lignes 1101 et 1102), messages M-INC-01 à 16, nouvelles questions Q-UX-11 et Q-UX-12.
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 08 — Validation des 14 nouveaux points sur l'import CSV
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Trancher les 14 points soulevés par rh-metier et rgpd-securite en intégrant les décisions précédentes. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; précédé de la question « ok on attend la spec finale ; on a des trucs à valider de nouveaux ? ») :
+
+> recommandations retenues pour les 14 points
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-036 (circuit « en incohérence »), D-037 (contrôles de l'import, table des catégories), D-038 (masquage, conservation, déconnexion automatique) et de la question ouverte Q-10 (plus aucun RH_ADMIN actif sans import).
+- Aucun code écrit.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 09 — Validation de la spécification de l'import CSV et demande de la maquette visuelle
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 17/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Valider la spécification complète de l'import CSV (étape 4 du circuit) et obtenir une maquette visuelle cliquable, réutilisable dans le rapport de cadrage L1. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> ok pour tout. Produit la maquette visuelle oui !!
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-039 (validation humaine de la spécification de l'import, étape 4) et D-040 (Q-UX-11 et Q-UX-12, recommandations d'ux-ui retenues par « ok pour tout »).
+- Maquette visuelle cliquable publiée par l'IA (artefact privé « Maquette import CSV SIRH », lien à conserver par l'équipe) : 11 planches, dont 8 écrans ordinateur (connexion, accueil RH_ADMIN, import, rapport, incohérences, détail et décision, historiques, accès refusé) et 3 écrans téléphone. Sources copiées dans `docs/maquettes/visuel-import/`. Style visuel neutre, sans charte graphique.
+- En parallèle : alignement des statuts des documents de spécification par rh-metier, rgpd-securite et ux-ui (création de `docs/regles/simplifications.md`) ; lancement du développeur sur le socle technique et le moteur d'import.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 10 — Nouvelle direction artistique « jules. » et plan de refonte
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Adopter la charte graphique « jules. » et obtenir un plan de refonte écran par écran (avec une proposition séparée de liaison Google Agenda), vérifié par rgpd-securite, avant tout code. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; une archive zip était jointe) :
+
+> @"/root/.claude/uploads/19f5b6c8-9c7e-5257-bce0-e217808a4a4d/49a55444-charte-jules-pack_1.zip" Nouvelle direction artistique validée par l'équipe : on abandonne l'ancienne DA et on passe sur la charte « jules. ».
+>
+> Fichiers de référence (déjà dans le repo) :
+> - docs/charte-graphique.md : la charte complète, source de vérité pour toute l'interface
+> - docs/maquettes/charte-jules/*.png : les captures des écrans de référence, à ouvrir et regarder avant de coder chaque écran
+> - public/jules/*.webp : les images officielles de la mascotte Jules (ne pas les modifier)
+>
+> Ce que je veux :
+>
+> 1. Fais lire la charte et les maquettes à l'agent ux-ui. Il me propose un plan de refonte écran par écran : connexion, tableau de bord manager, rappels, entretien, recrutement, import CSV, collaborateurs, poser un congé, accès refusé, et les états (chargement, écran vide, succès, nouveauté).
+>    Il liste les composants communs à créer : boutons, champs, cartes, badges de statut, avatars, bulle de Jules, navigation desktop et mobile, ainsi que les 5 composants mascotte de la section 5.2 de la charte (JulesAvatar, JulesHero, JulesSidebarTip, JulesTipCard, JulesState).
+>    L'expérience doit ressembler à celle des réseaux sociaux et des applis perso du quotidien, pas à un logiciel RH classique. Concrètement :
+>    - stories en haut du tableau de bord (Instagram)
+>    - rappels sous forme de fil de messages avec réponses rapides en un clic (messagerie)
+>    - actions en 1 ou 2 clics maximum, pas de formulaires longs
+>    - navigation en barre du bas sur mobile
+>    - retours immédiats après chaque action (Jules qui confirme, animations courtes)
+>    - calendrier lisible comme Google Agenda (vue semaine, créneaux colorés)
+>
+> 2. Fais vérifier par rgpd-securite que la section 7 de la charte (contenus IA « à relire », % d'aide à la décision, 9-box masquée pour les collaborateurs, conservation des données candidats) est bien prévue dans le plan.
+>
+> 3. Attends ma validation avant de coder.
+>
+> 4. Après validation, le developpeur met en place les tokens (couleurs, polices via next/font, rayons) dans un seul fichier de thème, crée les composants communs, puis applique la charte écran par écran. Pendant cette refonte, on ne touche ni à la logique métier, ni aux droits, ni à la base de données.
+>
+> 5. Le testeur-qa vérifie chaque écran par rapport à sa maquette : contrastes, focus clavier, affichage à 390 px, textes alternatifs des images de Jules.
+>
+> 6. Mets à jour docs/decisions.md (changement de direction artistique) et ajoute l'entrée au journal de prompts.
+>
+> Fonctionnalité séparée, à traiter après la refonte visuelle : liaison avec Google Agenda.
+> - Dans le plan de l'étape 1, ajoute une proposition à part pour cette fonctionnalité : ce que voit l'utilisateur, ce qui est synchronisé (congés validés, entretiens planifiés), dans quel sens, et l'estimation d'effort.
+> - Prévois deux niveaux : une version simple (export .ics ou lien d'abonnement au calendrier, sans connexion à Google) et une version complète (connexion au compte Google via OAuth avec le minimum de permissions).
+> - rgpd-securite donne son avis : consentement explicite, données transmises à Google, possibilité de déconnecter le compte, mention dans le registre des traitements.
+> - Je choisirai le niveau au moment de valider le plan. Rien n'est codé sur cette partie sans mon accord.
+>
+> Travaille sur une branche dédiée et ouvre une PR à la fin. Si tu codes la liaison Google Agenda, fais-le sur une deuxième branche avec sa propre PR. *
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Les fichiers annoncés comme « déjà dans le repo » n'y étaient pas : l'IA les a extraits de l'archive jointe et ajoutés au dépôt (`docs/charte-graphique.md`, 14 captures dans `docs/maquettes/charte-jules/`, 8 images dans `public/jules/`), sur une nouvelle branche `claude/refonte-charte-jules`.
+- `docs/decisions.md` : ajout de D-041 (changement de direction artistique) et de la question ouverte Q-13 (niveau de la liaison Google Agenda).
+- `docs/maquettes/plan-refonte-jules.md` (ux-ui, statut « Proposé ») : 10 fiches d'écran (27 vues), 27 composants dont les 5 composants de Jules, ordre de réalisation, grille de vérification, proposition Google Agenda en deux niveaux ; 17 nouveautés non validées repérées dans les captures (N-01 à N-17), 16 écarts avec l'existant validé (X-01 à X-16), 18 questions (QJ-01 à QJ-18).
+- `docs/rgpd/audit-plan-refonte-jules.md`, `docs/rgpd/registre-traitement-agenda.md` et section 6.5 du plan (rgpd-securite) : vérification de la section 7 de la charte (2 points conformes, 4 à corriger), 14 corrections RJ-01 à RJ-14, cas de test CT-JUL et CT-AGD, 8 questions QS-01 à QS-08, recommandation du niveau 1 (.ics) pour l'agenda.
+- `docs/decisions.md` : ajout de la question ouverte Q-14. Aucun code écrit ; en attente de la validation de l'équipe.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_

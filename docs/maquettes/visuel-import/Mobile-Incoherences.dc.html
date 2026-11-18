@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Incohérences à traiter (téléphone) — SIRH</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5FAF}a:hover{color:#174A88}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.card{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.kv{display:flex;justify-content:space-between;gap:10px}
+.kv span:first-child{color:#4A5361}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid #8A93A0;font-family:inherit;box-sizing:border-box;background:#FFFFFF;color:#1B1F24}
+.masked{font-style:italic;color:#4A5361}
+</style>
+</helmet>
+<div style="width:390px;height:1240px;box-sizing:border-box;background:#F4F6F9;font-family:Inter, system-ui, sans-serif;color:#1B1F24;display:flex;flex-direction:column;overflow:hidden">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FFFFFF;border-bottom:1px solid #DDE2E9">
+    <button type="button" aria-label="Ouvrir le menu" style="width:44px;height:44px;border:1px solid #DDE2E9;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="#1B1F24" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+    <span style="font-size:18px;font-weight:700;color:#1F5FAF">SIRH</span>
+    <a class="btn" href="Main.dc.html" style="min-height:40px;font-size:13px">Déconnexion</a>
+  </header>
+  <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:12px;color:#4A5361">Administration › Incohérences</div>
+    <h1 style="margin:0;font-size:22px">Incohérences à traiter</h1>
+    <div style="font-size:13px;color:#4A5361;line-height:1.45">6 lignes en attente, dont 1 qui concerne votre propre fiche. <em>Exemple fictif.</em></div>
+    <div style="display:flex;gap:6px"><span class="pill" style="background:#5B3FA8;color:#FFFFFF;min-height:32px">À traiter (6)</span><a href="Historique.dc.html" class="pill" style="background:#FFFFFF;border:1px solid #8A93A0;color:#1B1F24;min-height:32px;text-decoration:none">Historique des rejets</a></div>
+
+    <div class="card">
+      <div class="kv"><strong>Ligne 6 · 1005 (en base)</strong><span class="pill" style="background:#EAF1FB;color:#163F73">80 → 0,8 ?</span></div>
+      <div>BARON Thierry</div>
+      <div class="kv"><span>En cause</span><span>Taux de temps de travail</span></div>
+      <div class="kv"><span>Valeur</span><span>80</span></div>
+      <div style="color:#4A5361">Taux hors limites (attendu entre 0 et 1).</div>
+      <a class="btn" href="Mobile-Detail.dc.html" style="background:#1F5FAF;color:#FFFFFF;border-color:#1F5FAF">Ouvrir</a>
+    </div>
+    <div class="card">
+      <div class="kv"><strong>Ligne 102 · 1101 (nouvelle)</strong></div>
+      <div>GIRAUD Inès</div>
+      <div class="kv"><span>En cause</span><span>Type de contrat</span></div>
+      <div class="kv"><span>Valeur</span><span>Interim</span></div>
+      <div style="color:#4A5361">Type de contrat non autorisé.</div>
+      <a class="btn" href="Detail.dc.html">Ouvrir</a>
+    </div>
+    <div class="card">
+      <div class="kv"><strong>Ligne 103 · 1102 (nouvelle)</strong></div>
+      <div>MARCHAND Hugo</div>
+      <div class="kv"><span>En cause</span><span>Salaire brut mensuel</span></div>
+      <div class="kv"><span>Valeur</span><span class="masked">valeur masquée (salaire)</span></div>
+      <div style="color:#4A5361">Salaire nul ou négatif.</div>
+      <a class="btn" href="#">Ouvrir</a>
+    </div>
+    <div class="card" style="background:#F7F5FC;border-color:#CFC3EE">
+      <div class="kv"><strong>Ligne 92 · 1091 (en base)</strong></div>
+      <div>LEFEVRE Isabelle · <strong style="color:#3C2775">Concerne votre propre fiche</strong></div>
+      <div class="kv"><span>En cause</span><span>Code service</span></div>
+      <div class="kv"><span>Valeur</span><span>PRESIDENCE</span></div>
+      <div style="color:#3C2775">Doit être traitée par une autre personne RH_ADMIN.</div>
+      <a class="btn" href="#">Consulter</a>
+    </div>
+    <a class="btn" href="#">Afficher 2 de plus</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

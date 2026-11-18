@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion — SIRH</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F9}
+a{color:#1F5FAF}a:hover{color:#174A88}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box}
+.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600;color:#1B1F24}
+.field input{min-height:44px;border:1px solid #8A93A0;border-radius:8px;padding:0 12px;font-size:15px;font-family:inherit;color:#1B1F24;background:#FFFFFF}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.45}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+</style>
+</helmet>
+<div style="min-height:760px;font-family:Inter, system-ui, sans-serif;color:#1B1F24;display:flex;align-items:center;justify-content:center;padding:48px 16px;box-sizing:border-box">
+  <div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
+      <div style="font-size:28px;font-weight:700;letter-spacing:-0.5px;color:#1F5FAF">SIRH</div>
+      <div style="font-size:15px;color:#4A5361">Gestion des temps, des absences et des talents</div>
+    </div>
+    <form style="background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:18px">
+      <h1 style="margin:0;font-size:22px;font-weight:700">Connexion</h1>
+      <div class="field">
+        <label for="email">Adresse e-mail professionnelle</label>
+        <input id="email" type="email" value="i.lefevre@entreprise.fr">
+      </div>
+      <div class="field">
+        <label for="mdp">Mot de passe</label>
+        <input id="mdp" type="password" value="motdepasse">
+      </div>
+      <sc-if value="{{showError}}" hint-placeholder-val="{{ false }}">
+        <div class="msg" role="alert" style="background:#FEECEB;color:#8C1D13;border:1px solid #F4B7B1">
+          <strong>Identifiant ou mot de passe incorrect.</strong>
+        </div>
+      </sc-if>
+      <a class="btn btn-primary" href="Accueil.dc.html" style="width:100%">Se connecter</a>
+      <p style="margin:0;font-size:14px;color:#4A5361;text-align:center">Mot de passe oublié ? Contactez le service RH.</p>
+    </form>
+    <div style="background:#FFFFFF;border:1px dashed #B6BEC9;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:13px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px">Messages prévus (maquette)</div>
+      <div class="msg" style="background:#FEECEB;color:#8C1D13">« Identifiant ou mot de passe incorrect. » — même message pour un e-mail inconnu et un mauvais mot de passe.</div>
+      <div class="msg" style="background:#FFF4E5;color:#7A4100">« Votre compte est inactif. Contactez le service RH. » — affiché seulement après un mot de passe correct.</div>
+      <div class="msg" style="background:#EAF1FB;color:#163F73">« Votre session a expiré. Reconnectez-vous pour continuer. » — après 30 minutes sans action (D-038).</div>
+      <button type="button" class="btn" onClick="{{toggle}}" style="background:#FFFFFF;border-color:#8A93A0;color:#1B1F24;align-self:flex-start;min-height:40px;font-size:14px">{{toggleLabel}}</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const showError = !!(this.state && this.state.err);
+    return {
+      showError: showError,
+      toggleLabel: showError ? 'Masquer l’exemple d’erreur' : 'Voir un exemple d’erreur',
+      toggle: () => this.setState({ err: !showError })
+    };
+  }
+}
+</script>
+</body>
+</html>

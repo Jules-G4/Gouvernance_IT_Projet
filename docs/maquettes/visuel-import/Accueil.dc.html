@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil — SIRH</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F9}
+a{color:#1F5FAF}a:hover{color:#174A88}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
+.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
+.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
+.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
+.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.side a,.side span{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
+.side a:hover{background:#EEF2F7;color:#1B1F24}
+.side .on{background:#E3ECF8;color:#163F73;font-weight:600}
+.side .grp{font-size:12px;font-weight:700;color:#4A5361;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
+.side .count{font-size:12px;font-weight:700;background:#5B3FA8;color:#FFFFFF;border-radius:999px;padding:1px 8px}
+.main{flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
+.crumb{font-size:13px;color:#4A5361}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
+.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
+.btn-ghost{border-color:#8A93A0;color:#1B1F24}.btn-ghost:hover{background:#EEF2F7;color:#1B1F24}
+.banner{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:10px;font-size:15px;line-height:1.45}
+.card{background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+</style>
+</helmet>
+<div style="min-height:820px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
+  <header class="top">
+    <a class="logo" href="Accueil.dc.html">SIRH</a>
+    <div class="who"><span>Isabelle LEFEVRE · RH_ADMIN</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
+  </header>
+  <div class="wrap">
+    <nav class="side" aria-label="Menu principal">
+      <a class="on" href="Accueil.dc.html">Accueil</a>
+      <a href="#">Collaborateurs</a>
+      <a href="#">Absences</a>
+      <a href="#">Recrutement</a>
+      <a href="#">Entretiens</a>
+      <span class="grp">Administration</span>
+      <a href="Import.dc.html">Import des collaborateurs</a>
+      <a href="Incoherences.dc.html">Incohérences à traiter <span class="count">6</span></a>
+      <a href="Historique.dc.html">Historique des imports</a>
+      <a href="Historique.dc.html">Historique des rejets</a>
+    </nav>
+    <main class="main">
+      <div class="crumb">Accueil</div>
+      <h1 style="margin:0;font-size:26px;font-weight:700">Bonjour Isabelle</h1>
+
+      <section class="banner" role="status" style="background:#F1EDFB;border:1px solid #CFC3EE;color:#3C2775">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span class="pill" style="background:#5B3FA8;color:#FFFFFF">Incohérences</span>
+          <div><strong>6 lignes d'import attendent votre décision.</strong> Tant qu'elles ne sont pas traitées, ces personnes n'ont pas de compte ou leur fiche reste inchangée.</div>
+        </div>
+        <a class="btn btn-primary" href="Incoherences.dc.html" style="background:#5B3FA8">Traiter les incohérences</a>
+      </section>
+
+      <sc-if value="{{showRejets}}" hint-placeholder-val="{{ true }}">
+        <section class="banner" role="status" style="background:#FEECEB;border:1px solid #F4B7B1;color:#7A1A11">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span class="pill" style="background:#B42318;color:#FFFFFF">Rejets</span>
+            <div><strong>Dernier import (30/11/2026 à 10:15) : 2 lignes rejetées.</strong> Corrigez-les dans votre fichier, puis réimportez-le.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <a class="btn btn-ghost" href="Rapport.dc.html">Voir le rapport</a>
+            <button type="button" class="btn btn-ghost" aria-label="Fermer l'alerte des rejets" onClick="{{close}}">Fermer</button>
+          </div>
+        </section>
+      </sc-if>
+      <p style="margin:-8px 0 0;font-size:13px;color:#4A5361">La bannière des incohérences ne peut pas être fermée tant qu'il reste des lignes à traiter (D-040). Celle des rejets peut l'être (D-027).</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px">
+        <div class="card"><div style="font-size:13px;color:#4A5361">Collaborateurs actifs</div><div style="font-size:30px;font-weight:700">73</div><a href="#" style="font-size:14px">Voir la liste</a></div>
+        <div class="card"><div style="font-size:13px;color:#4A5361">Inactifs (contrats échus)</div><div style="font-size:30px;font-weight:700">25</div><a href="#" style="font-size:14px">Filtrer « Inactifs »</a></div>
+        <div class="card"><div style="font-size:13px;color:#4A5361">Dernier import</div><div style="font-size:17px;font-weight:600">30/11/2026 · Terminé</div><a href="Rapport.dc.html" style="font-size:14px">Ouvrir le rapport</a></div>
+      </div>
+      <div><a class="btn btn-primary" href="Import.dc.html">Importer un fichier CSV</a></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const closed = !!(this.state && this.state.closed);
+    return { showRejets: !closed, close: () => this.setState({ closed: true }) };
+  }
+}
+</script>
+</body>
+</html>

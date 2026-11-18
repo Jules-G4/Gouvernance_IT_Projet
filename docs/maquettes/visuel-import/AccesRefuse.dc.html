@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accès refusé — SIRH</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F9}
+a{color:#1F5FAF}a:hover{color:#174A88}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#FFFFFF;border-bottom:1px solid #DDE2E9}
+.logo{font-size:20px;font-weight:700;color:#1F5FAF;text-decoration:none}
+.who{display:flex;gap:12px;align-items:center;font-size:14px;color:#4A5361}
+.wrap{display:flex;flex-wrap:wrap;align-items:flex-start}
+.side{flex:1 1 220px;max-width:100%;background:#FFFFFF;border-right:1px solid #DDE2E9;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
+.side a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:#1B1F24;text-decoration:none}
+.side a:hover{background:#EEF2F7;color:#1B1F24}
+.main{flex:999 1 560px;min-width:0;padding:48px 32px;box-sizing:border-box;display:flex;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;box-sizing:border-box;background:#FFFFFF}
+.btn-primary{background:#1F5FAF;color:#FFFFFF}.btn-primary:hover{background:#174A88;color:#FFFFFF}
+.btn-ghost{border-color:#8A93A0;color:#1B1F24}
+</style>
+</helmet>
+<div style="min-height:640px;font-family:Inter, system-ui, sans-serif;color:#1B1F24">
+  <header class="top">
+    <a class="logo" href="#">SIRH</a>
+    <div class="who"><span>Adrien FRANCOIS · MANAGER</span><a class="btn btn-ghost" href="Main.dc.html" style="min-height:40px">Se déconnecter</a></div>
+  </header>
+  <div class="wrap">
+    <nav class="side" aria-label="Menu principal">
+      <a href="#">Accueil</a>
+      <a href="#">Mon équipe</a>
+      <a href="#">Absences</a>
+      <a href="#">Recrutement</a>
+      <a href="#">Entretiens</a>
+    </nav>
+    <main class="main">
+      <div style="max-width:520px;background:#FFFFFF;border:1px solid #DDE2E9;border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:14px;align-self:flex-start">
+        <h1 style="margin:0;font-size:24px;font-weight:700">Accès refusé.</h1>
+        <p style="margin:0;font-size:15px;line-height:1.55;color:#4A5361">Vous n'avez pas les droits nécessaires pour afficher cette page. Si vous pensez qu'il s'agit d'une erreur, contactez le service RH.</p>
+        <div><a class="btn btn-primary" href="#">Retour à l'accueil</a></div>
+      </div>
+    </main>
+  </div>
+  <div style="padding:0 32px 24px;font-size:13px;color:#4A5361;max-width:900px">Maquette : le MANAGER 1002 a saisi à la main l'adresse /administration/import. La rubrique Administration n'apparaît pas dans son menu, et le serveur refuse aussi l'appel direct. Le message ne dit pas si la page existe.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
