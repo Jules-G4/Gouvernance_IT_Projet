@@ -12,7 +12,7 @@
 
 | Membre | Nombre d'entrées (≥ 4) |
 |---|---|
-| Elsa PAYAN | 9 (entrées 16 à 24) ; les entrées 1 à 15 sont signées « Équipe 4 » : auteur à préciser par l équipe |
+| Elsa PAYAN | 10 (entrées 16 à 25) ; les entrées 1 à 15 sont signées « Équipe 4 » : auteur à préciser par l équipe |
 | _Membre 2_ | 0 |
 | _Membre 3_ | 0 |
 
@@ -2243,6 +2243,246 @@ _À compléter par l'équipe_
 
 - `docs/decisions.md` D-082 ; `docs/recette/demo-en-ligne.md` (migrations, pré-chargement, parcours à jouer) ; `docs/recette/pv-lot-c-et-reprises.md`.
 - `docs/regles/module-c-entretiens.md` : RG-ENT-01 à 20, S-ENT-01 à 13, droits, scénario du CDC §8 ; stabilisation de la barre latérale (857 tests au dernier commit).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 25 — Revue produit et UX avant validation en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Faire une dernière passe UX sur 7 irritants de la préversion (colonnes de l'import, doublon de vue, recherche centrale, agenda, absences, portails, aide à l'import) sans nouvelle fonctionnalité. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> REVUE PRODUIT ET UX – CORRECTIONS AVANT VALIDATION EN LIGNE
+>
+> Avant toute fusion de la PR n°4 ou tout travail sur le module C, je souhaite une dernière passe Produit / UX sur les écrans existants.
+>
+> L'objectif n'est pas de créer de nouvelles fonctionnalités.
+>
+> L'objectif est de supprimer les derniers irritants UX observés dans la préversion.
+>
+> Merci d'analyser les points ci-dessous et de :
+>
+> - vérifier si le constat est exact ;
+> - proposer la meilleure solution UX ;
+> - identifier les impacts techniques ;
+> - corriger immédiatement lorsque cela est simple et non bloquant ;
+> - soumettre les arbitrages uniquement si plusieurs options pertinentes existent.
+>
+> Je privilégie systématiquement :
+>
+> - simplicité ;
+> - lisibilité ;
+> - cohérence des rôles ;
+> - réduction des clics ;
+> - cohérence globale du produit.
+>
+> ---
+>
+> # 1. Import – tableau des incohérences
+>
+> Constat :
+>
+> Certaines colonnes affichent des intitulés techniques ou peu compréhensibles.
+>
+> Exemple :
+>
+> "Colonne"
+>
+> au lieu de
+>
+> "Mail"
+>
+> Attendu :
+>
+> - vérifier tous les intitulés de colonnes ;
+> - utiliser des noms métier compréhensibles ;
+> - analyser l'ergonomie des filtres ;
+> - analyser la gestion de l'affichage des colonnes ;
+> - proposer toute amélioration simple augmentant la lisibilité.
+>
+> ---
+>
+> # 2. Accueil – changement de vue
+>
+> Constat :
+>
+> Le bouton ou lien :
+>
+> "Passer en vue collaborateur"
+>
+> fait doublon avec le système de changement de vue déjà présent.
+>
+> Attendu :
+>
+> - supprimer les doublons ;
+> - conserver une seule méthode cohérente de changement de vue.
+>
+> ---
+>
+> # 3. Accueil – recherche globale
+>
+> Constat :
+>
+> La recherche n'est pas suffisamment mise en avant.
+>
+> Attendu :
+>
+> - placer la recherche avant le bloc de bienvenue ;
+> - faire de la recherche le principal point d'entrée du produit ;
+> - permettre la recherche :
+>   - de collaborateurs ;
+>   - d'utilisateurs inactifs ;
+>   - de fonctionnalités ;
+>   - de pages ;
+>   - d'informations métier ;
+> - afficher clairement le statut "Inactif" lorsqu'une personne est inactive.
+>
+> Objectif :
+>
+> Une expérience proche des modèles Gmail, Notion ou Slack où la recherche est centrale.
+>
+> ---
+>
+> # 4. Agenda de l'accueil
+>
+> Constat :
+>
+> L'agenda est fonctionnel mais son UX reste perfectible.
+>
+> Attendu :
+>
+> - revoir l'organisation des informations ;
+> - améliorer la lisibilité ;
+> - réduire la charge cognitive ;
+> - rendre l'information immédiatement compréhensible.
+>
+> Attention :
+>
+> Je ne demande aucune modification métier.
+>
+> Uniquement une amélioration UX.
+>
+> ---
+>
+> # 5. Gestion des absences
+>
+> Constat :
+>
+> La page contient trop d'informations visibles simultanément.
+>
+> Attendu :
+>
+> - permettre de masquer ou afficher :
+>   - l'historique ;
+>   - les brouillons ;
+> - réduire le bruit visuel.
+>
+> ---
+>
+> # 6. Portails RH et Manager
+>
+> Constat :
+>
+> Des éléments destinés au portail Collaborateur restent visibles.
+>
+> Exemples :
+>
+> - "Passer en vue collaborateur"
+> - "Mes absences"
+>
+> Attendu :
+>
+> Portail RH et Manager :
+>
+> - A traiter
+> - Mes décisions
+> - Délégations
+>
+> Portail Collaborateur :
+>
+> - Mes absences
+> - Solde
+> - Historique
+> - Brouillons
+>
+> Vérifier la cohérence complète des vues.
+>
+> ---
+>
+> # 7. Tableau d'aide à l'import
+>
+> Vérifier que les informations suivantes apparaissent explicitement :
+>
+> - Séparateur : virgule recommandée ; point-virgule Excel accepté et converti automatiquement.
+> - Encodage : UTF-8 ou Excel Windows accepté.
+> - Valeurs inconnues : mise en incohérence et traitement RH_ADMIN.
+> - Valeurs interdites : = + - @ en début de cellule.
+> - Longueur maximale : 255 caractères.
+>
+> L'objectif est qu'un utilisateur puisse réussir un import sans consulter d'autres documents.
+>
+> ---
+>
+> # Cadre important
+>
+> Ne démarrez pas de nouvelle réflexion sur :
+>
+> - la charte graphique ;
+> - les couleurs ;
+> - le branding ;
+> - Jules ;
+> - le design global.
+>
+> Je constate que certains ajustements visuels seront probablement nécessaires.
+>
+> Toutefois, la refonte graphique sera réalisée dans une phase dédiée après :
+>
+> - validation en ligne du GTA ;
+> - validation en ligne du module B ;
+> - cadrage du module C.
+>
+> Pour le moment, concentrez-vous uniquement sur l'UX, la lisibilité et la cohérence produit.
+>
+> ---
+>
+> # Livrable attendu
+>
+> Je souhaite un retour synthétique :
+>
+> 1. Point validé tel quel.
+> 2. Point corrigé.
+> 3. Point nécessitant arbitrage.
+> 4. Impact technique estimé.
+> 5. Date de prise en compte prévue.
+>
+> Maximum 2 pages.
+>
+> Je ne souhaite ni nouvel audit global, ni nouvelle réflexion stratégique.
+> Je souhaite uniquement finaliser l'expérience utilisateur avant la validation en ligne.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` D-083 ; `docs/produit/revue-ux-finale.md` (tableau des 7 points, 4 arbitrages avec options) ; 6 commits de code (intitulés métier, un seul sélecteur de vue, recherche avant le bonjour avec pages, agenda, sections repliables, portails RH / manager / collaborateur, aide à l'import en 5 phrases vérifiées dans le moteur).
+- Un défaut de test découvert (30 tests dépendants de l'heure de Paris, après 23 h UTC) et corrigé (commit `48e70a1`) ; 870 tests verts.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
