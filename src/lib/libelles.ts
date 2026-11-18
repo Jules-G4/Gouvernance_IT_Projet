@@ -247,10 +247,11 @@ export const IMPORT = {
     ["date_fin_contrat", "Facultatif. AAAA-MM-JJ ; attendue pour un CDD", "2027-06-30"],
   ] as string[][],
   format: [
-    "Séparateur : virgule (le point-virgule d'Excel est accepté et converti).",
-    "Accents : fichier UTF-8 ou fichier Excel Windows (converti automatiquement).",
-    "Une valeur inconnue (type de contrat, service ou profil) ne bloque pas l'import : la ligne est mise « en incohérence » et attend la décision d'un RH_ADMIN.",
-    "Aucune valeur ne doit commencer par =, +, - ou @ ; 255 caractères au plus.",
+    "Séparateur : la virgule est recommandée. Le point-virgule d'Excel est accepté et converti automatiquement (le rapport le signale).",
+    "Encodage : UTF-8 de préférence. Un fichier Excel Windows (accents en Windows-1252) est accepté et converti automatiquement.",
+    "Valeur inconnue (type de contrat, code service ou profil d'accès) : l'import n'est pas bloqué ; la ligne est mise « en incohérence » et un RH_ADMIN la traite ensuite.",
+    "Dans les colonnes de texte, une valeur ne doit pas commencer par =, +, - ou @ (protection contre les formules de tableur) : la ligne est rejetée.",
+    "Longueur maximale : 255 caractères par valeur ; au-delà, la ligne est rejetée.",
   ],
   // Confirmation (E-04, §3.3)
   confirmationTitre: "Confirmer l'import",
