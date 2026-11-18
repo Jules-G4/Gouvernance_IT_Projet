@@ -11,7 +11,9 @@ export function monde(): Monde {
   return {
     tables: {
       offres_emploi: [{ id: OFFRE, intitule: "Chargé(e) de paie", id_manager: 1002, statut: "publiee", date_publication: "2026-12-14", date_cloture: "2027-01-29" }],
-      candidatures: [{ id: CARTE, offre_id: OFFRE, nom: "MARCHAND", prenom: "Léa", email: "lea.marchand@example.org", telephone: "06 39 98 00 01", source: "LinkedIn", date_candidature: "2026-12-15", colonne: "Nouveau", competences: ["SIRH"] }],
+      notes_candidature: [{ id: "n1", candidature_id: CARTE, cree_le: "2027-01-07T14:10:00Z", auteur_id: 1002, auteur_libelle: "Adrien FRANCOIS", texte: "Bonne maîtrise de la paie", entretien_id: null }],
+      historique_candidature: [], entretiens_recrutement: [], collaborateurs: [],
+      candidatures: [{ id: CARTE, offre_id: OFFRE, cv_type: "pdf", cv_chemin: "o/f.pdf", cv_nom: "cv.pdf", cv_lien: null, refuse_le: null, nom: "MARCHAND", prenom: "Léa", email: "lea.marchand@example.org", telephone: "06 39 98 00 01", source: "LinkedIn", date_candidature: "2026-12-15", colonne: "Nouveau", competences: ["SIRH"] }],
     },
     appels: [],
     reponses: {},
@@ -32,8 +34,9 @@ export function faussaire(m: Monde) {
     b.then = (ok: (v: unknown) => unknown) => ok({ data: lignes(), error: null, count: lignes().length });
     return b;
   };
+  const storage = { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: null }), createSignedUrl: async (c: string) => ({ data: { signedUrl: `https://stockage.test/${c}?jeton=x` }, error: null }) }) };
   return {
-    from,
+    from, storage,
     rpc: async (nom: string, args: Record<string, unknown>) => {
       m.appels.push({ nom, args });
       if (nom === "consommer_debit") return { data: true, error: null };

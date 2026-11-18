@@ -6,6 +6,7 @@
  */
 import { contexteRec, type CtxRec } from "@/lib/recrutement/contexte";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
+import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { annulerOffre, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
@@ -39,4 +40,25 @@ export async function actionSaisirCandidat(offreId: string, brut: Record<string,
 }
 export async function actionDeplacer(carteId: string, demande: DemandeMouvement) {
   return avecCtx((ctx) => deplacerCarte(ctx, carteId, typeof demande === "object" && demande ? demande : { depuis: null, vers: null }));
+}
+
+export async function actionFiche(carteId: string) {
+  return avecCtx((ctx) => ficheCandidat(ctx, carteId));
+}
+export async function actionNotes(carteId: string) {
+  return avecCtx((ctx) => notesCandidat(ctx, carteId));
+}
+export async function actionAjouterNote(carteId: string, texte: string, entretienId: string | null) {
+  return avecCtx((ctx) => ajouterNote(ctx, carteId, texte, entretienId));
+}
+export async function actionLienCv(carteId: string, lien: string) {
+  return avecCtx((ctx) => definirCvLien(ctx, carteId, lien));
+}
+export async function actionFichierCv(formData: FormData) {
+  const carteId = formData.get("carteId");
+  const f = formData.get("fichier");
+  return avecCtx(async (ctx) => {
+    if (!(f instanceof File)) return { statut: "echec" as const, code: "REC_CV_VIDE", message: "Ce fichier est vide." };
+    return definirCvFichier(ctx, carteId, f.name, new Uint8Array(await f.arrayBuffer()));
+  });
 }

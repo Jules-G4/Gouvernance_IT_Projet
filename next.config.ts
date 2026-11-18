@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  // Le fichier d'import peut faire jusqu'à 1 Mo (RG-GTA-38) : marge pour que notre propre
+  // Import (1 Mo, RG-GTA-38) et CV de candidat (2 Mo, RG-REC-18) : marge pour que notre propre
   // message « Fichier trop volumineux » s'affiche plutôt qu'une erreur technique.
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [
       {
