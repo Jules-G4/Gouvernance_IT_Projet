@@ -18,7 +18,7 @@
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 13 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 14 | | | | | | | |
 
 ---
 
@@ -666,6 +666,40 @@ _À compléter par l'équipe_
 
 - `docs/decisions.md` : ajout de D-049 (usage serveur de la clé `service_role` après vérification du rôle) et D-050 (pré-chargement par workflow GitHub Actions).
 - L'IA a expliqué que la connexion échoue parce qu'aucun compte n'existe encore dans la base, et a signalé une autre cause possible (variables Vercel non cochées pour l'environnement « Preview ») ; le développeur a été relancé pour coder l'écriture côté serveur et le workflow de pré-chargement.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 14 — Validation de la spécification des absences et question sur la connexion aux prévisualisations
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Équipe 4 · Claude Code, session cloud (modèle : claude-sonnet-5-5, après changement de modèle demandé par l'équipe en cours de session) |
+| **Objectif** | Valider la spécification des absences et congés (règles, droits, maquette) et savoir s'il est possible de charger les comptes pour se connecter ou s'il faut attendre. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Recommandations retenues pour tout. Normalement on a tout bien fait dans Versel c'est pour ça que je suis frustrée de ne pas pouvoir me connecter et voir les pages en court de création. Peut il charger les mails ? Pour qu'on puisse se co où vaut il mieux attendre encore ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : ajout de D-051 (spécification des absences validée avec toutes les recommandations ; QD-07 remplacé par un motif neutre) ; Q-06 marquée tranchée.
+- L'IA a vérifié l'avancement du développeur : le code d'enregistrement de l'import et des décisions est en cours d'écriture, le bouton de pré-chargement GitHub n'existe pas encore ; réponse détaillée donnée à l'équipe.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 
