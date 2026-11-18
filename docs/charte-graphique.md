@@ -9,7 +9,7 @@
 ## 1. Positionnement
 
 - **Nom du produit** : `jules.` (toujours en minuscules, avec le point final en couleur poudré ou terracotta).
-- **Slogan** : *Jules s'occupe de l'admin. Toi, des humains.*
+- **Slogan** : *Trouve-toi un Jules. L'assistant RH sur qui compter.* (D-052 ; remplace « Jules s'occupe de l'admin. Toi, des humains. »)
 - **Accroches secondaires** : « Dis bonjour à Jules. » · « Jules te rappelle, tu décides. » · « Moins de saisie, plus d'humain. »
 - **Promesse** : un SIRH rapide et efficace qui prend en charge les tâches opérationnelles (congés, import, rappels, préparation des entretiens) pour que les RH et les managers gardent leur temps pour la stratégie et les personnes.
 - **Inspirations d'usage** : applis du quotidien. Notion (sobriété, blocs), Instagram (stories, avatars ronds), TikTok (feed de cartes courtes), Google Agenda (créneaux, calendrier). **Pas** l'esthétique « logiciel RH d'entreprise » grise et dense.

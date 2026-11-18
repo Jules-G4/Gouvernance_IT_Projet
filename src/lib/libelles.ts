@@ -13,7 +13,7 @@
 
 export const MARQUE = {
   nom: "jules",
-  slogan: "Jules s'occupe de l'admin. Toi, des humains.",
+  slogan: "Trouve-toi un Jules. L'assistant RH sur qui compter.",
   piedDePage: "Projet M2 SIRH 2026-2027 · données fictives",
 };
 
