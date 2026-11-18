@@ -656,27 +656,181 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 - **Étant donné** la même fiche, **quand** 1004 (COLLABORATEUR) appelle l'export (appel direct), **alors** le serveur refuse.
 **Simplification assumée** : un seul modèle de PDF, sans personnalisation (S-REC-16).
 
-### RG-REC-34 — Lien avec la fiche collaborateur et l'import CSV
-**Statut** : Proposée (question QB-14)
-**Source** : D-006 ; D-024 ; D-050 ; RG-GTA-28 (réimport), RG-GTA-29 (comptes) ; process-par-module.md (« Lien candidat → collaborateur », MAN-RH-01, NOUV-RH-08)
+### RG-REC-34 — Création du collaborateur depuis la fiche d'onboarding (principe, droits, lien durable)
+**Statut** : Proposée — **réécrite le 18/11/2026** (D-071 : QB-14 tranchée en option C encadrée ; remplace la version « lien saisi à la main »)
+**Source** : D-071 ; D-006 ; D-024 ; D-049 ; D-050 ; D-032 ; RG-GTA-26, 28, 29, 47
 **Règle** :
-1. **Aucune** fiche collaborateur ni **aucun compte** n'est créé automatiquement à l'« Intégré » : un collaborateur n'existe dans l'application que par l'**import CSV** (RG-GTA-28, 29).
-2. La fiche d'onboarding affiche un **récapitulatif à reprendre dans le fichier d'import** : nom, prénom, e-mail, `type_contrat`, `code_service`, `intitule_poste`, `niveau_classification`, `id_manager` (identifiant du manager rattaché), `date_embauche` (= date d'arrivée). Ce récapitulatif **n'est pas un export de fichier** et **n'inclut ni salaire ni date de naissance**.
-3. Une fois la ligne ajoutée au fichier et importée, le RH_ADMIN peut **relier** la fiche d'onboarding à l'**identifiant** du collaborateur créé (par exemple 1101). Contrôles : l'identifiant **existe** et le collaborateur est **actif** ; sinon refus. **Avertissements non bloquants** si l'`id_manager` du collaborateur diffère du manager rattaché, ou si sa `date_embauche` diffère de la date d'arrivée.
-4. Une fois reliée, la fiche d'onboarding affiche le lien vers la **fiche collaborateur** pour les seuls utilisateurs qui y ont déjà droit (RG-GTA-47, D-006).
-5. Un **réimport** ne supprime ni ne modifie les candidatures, fiches d'onboarding ni liens (RG-GTA-28 point 5). Un collaborateur relié devenu **inactif** (RG-GTA-26) garde le lien, affiché « inactif », sans lien cliquable pour un manager (D-032).
-6. Le **nouvel arrivant n'a pas accès** aux données du recrutement le concernant dans le cadre du projet (limite).
-**Rôles concernés** : RH_ADMIN (lien) ; MANAGER rattaché (lecture).
+1. Quand une carte est « Intégré », la fiche d'onboarding est générée (RG-REC-30) et son bloc « Collaborateur » propose le bouton « **Créer le collaborateur** ». **Aucune création n'est automatique** : rien n'est créé tant que le RH_ADMIN n'a pas rempli et validé le formulaire (RG-REC-42).
+2. Le bouton et l'action sont réservés au **RH_ADMIN actif** : le serveur **revérifie en base** que l'appelant est RH_ADMIN actif avant toute création (D-049). Le MANAGER rattaché ne le voit pas et son appel direct est refusé.
+3. Le bouton n'existe que si **toutes** les conditions sont réunies : carte « Intégré » ; fiche d'onboarding non encore reliée à un collaborateur (RG-REC-46) ; offre **non** liée à un autre collaborateur.
+4. **Lien durable** : après création, la fiche d'onboarding mémorise l'**identifiant** du collaborateur créé, la date et l'auteur de la création. Le lien est enregistré par identifiant : il **survit aux réimports** (RG-REC-47) et à un passage du collaborateur en inactif. La fiche d'onboarding affiche « Fiche collaborateur créée : identifiant 1101 » avec un lien vers la fiche **uniquement** pour les utilisateurs qui ont déjà droit à cette fiche (RG-GTA-47, D-006) ; un manager ne reçoit **pas** de lien vers un collaborateur **inactif** (D-032). Sur la fiche du collaborateur, la mention « Issu du recrutement (offre … ) » n'est visible que du **RH_ADMIN** et du **manager rattaché à l'offre**.
+5. La création est **tracée** (RG-REC-40). Le **nouvel arrivant n'a pas accès** aux données de recrutement le concernant (limite).
+6. Le **CSV reste la voie de chargement initial** et de mise à jour en masse ; la création depuis l'onboarding n'est prévue que pour un candidat intégré.
+**Rôles concernés** : RH_ADMIN (création) ; MANAGER rattaché (lecture du lien).
 **Cas limites** :
-- Identifiant `1101` saisi alors qu'il n'est pas importé → refusé : « Ce collaborateur n'existe pas ».
-- Identifiant d'un collaborateur **déjà relié** à une autre fiche → refusé.
-- Lien vers `1006` (inactif) → refusé.
+- Le RH_ADMIN ne crée jamais le collaborateur : la fiche d'onboarding reste utilisable (checklist, PDF) avec « Fiche collaborateur non créée » ; aucune échéance.
+- Candidat **non intégré** (Refusé, ou colonne active) : aucun bouton, appel direct refusé.
+- RH_ADMIN dont le contrat vient d'expirer (devenu inactif) → refus par le serveur.
 **Critères d'acceptation** :
-- **Étant donné** Julie ROUSSEAU « Intégrée » et le fichier de démonstration **sans** ligne 1101, **quand** 1091 ouvre la fiche d'onboarding, **alors** elle affiche « Fiche collaborateur non créée : ajoutez la ligne au fichier d'import » avec le récapitulatif, **sans** salaire ni date de naissance.
-- **Étant donné** une ligne 1101 (ROUSSEAU Julie, CDI, RH, `id_manager` 1002, `date_embauche` 2027-01-04) importée, **quand** 1091 saisit « 1101 » comme lien, **alors** le lien est enregistré **sans** avertissement.
-- **Étant donné** la même ligne avec `id_manager` 1094, **quand** 1091 saisit « 1101 », **alors** le lien est enregistré **avec** l'avertissement « Le manager du collaborateur diffère du manager de l'offre ».
-- **Étant donné** le fichier réimporté, **quand** le rapport est affiché, **alors** les candidatures et la fiche d'onboarding de Julie sont inchangées.
-**Simplification assumée** : pas de création automatique du collaborateur ni du compte ; rapprochement par un lien saisi à la main (S-REC-18).
+- **Étant donné** Julie ROUSSEAU « Intégrée » le 22/12/2026, **quand** 1091 (RH_ADMIN actif) ouvre sa fiche d'onboarding, **alors** il voit « Fiche collaborateur non créée » et le bouton « Créer le collaborateur », **et** 1002 (manager rattaché) ouvre la même fiche **sans** ce bouton.
+- **Étant donné** la même fiche, **quand** 1002 envoie directement la demande de création, **alors** le serveur refuse **et** aucune fiche collaborateur ni compte n'est créé.
+- **Étant donné** Léa MARCHAND en « Entretien planifié », **quand** 1091 appelle directement la création pour elle, **alors** le serveur refuse.
+- **Étant donné** Julie dont le collaborateur 1101 est créé, **quand** le fichier conforme est réimporté, **alors** la fiche d'onboarding affiche toujours « identifiant 1101 ».
+**Simplification assumée** : conversion **confirmée par le RH_ADMIN** et non entièrement automatique (D-071) ; pas de conversion en lot (S-REC-22).
+
+### RG-REC-42 — Formulaire « Créer le collaborateur » : champs et valeurs préremplies
+**Statut** : Proposée (D-071)
+**Source** : D-071 ; CDC §4.1 (colonnes du CSV, 16 obligatoires) ; D-005 ; D-020 ; D-034 ; D-037 ; RG-GTA-42
+**Règle** : le formulaire reprend les 19 colonnes du CDC §4.1, hors l'identifiant (attribué, RG-REC-44). Pour chacune, d'où vient la valeur :
+| Colonne | Valeur | Modifiable par le RH ? |
+|---|---|---|
+| `nom`, `prenom` | du candidat (nom en **majuscules**, prénom tel que saisi) | oui |
+| `email` | **préremplie avec l'e-mail du candidat** ; le formulaire invite à saisir l'**adresse professionnelle**, qui sert d'identifiant de connexion | oui |
+| `date_embauche` | **date d'arrivée** de la fiche d'onboarding | **non** (se corrige par RG-REC-28) |
+| `type_contrat` | de l'offre | **non** |
+| `code_service` | de l'offre | **non** |
+| `intitule_poste` | **intitulé de l'offre** (100 caractères au plus) | oui |
+| `niveau_classification` | **niveau cible de l'offre** (liste des 9 libellés) ; la catégorie est déduite (RG-GTA-42) | oui, dans la liste |
+| `id_manager` | **manager rattaché à l'offre** (RG-REC-44 si inactif) | non, sauf manager inactif |
+| `profil_acces` | **COLLABORATEUR** | **non** |
+| `date_naissance` | **vide, à saisir** | obligatoire |
+| `salaire_brut_mensuel` | **vide, à saisir** (euros, 2 décimales) | obligatoire |
+| `taux_temps_travail` | **1,0** | oui, dans ]0 ; 1] |
+| `solde_cp`, `solde_rtt` | **0,0 et 0,0** (RG-REC-45) | oui |
+| `niveau_formation` (facultatif) | vide | oui |
+| `competences_cles` (facultatif) | **compétences déclarées du candidat**, séparées par `\|` | oui |
+| `date_fin_contrat` (facultatif) | vide | oui |
+Les données **recueillies à la création** (date de naissance, salaire) sont enregistrées **uniquement sur la fiche collaborateur** : elles ne sont **jamais** copiées sur la fiche candidat (RG-REC-17). Elles suivent ensuite les droits de la fiche collaborateur (masquées par défaut, RG-GTA-48).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Offre « Stage » ou « Freelance » → les soldes sont **forcés à 0,0 et grisés** (RG-GTA-27, 43 ; D-008, D-021).
+- Le candidat n'a aucune compétence déclarée → `competences_cles` vide (facultatif).
+- Une valeur de texte commençant par `=`, `+`, `-` ou `@` est refusée (D-026 QR-05, comme à l'import).
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU « Intégrée » (offre « Chargé(e) de paie », service RH, CDI, Employé N3, manager 1002, arrivée le 04/01/2027), **quand** 1091 ouvre le formulaire, **alors** il voit nom « ROUSSEAU », prénom « Julie », e-mail `julie.rousseau@example.org`, `date_embauche` 2027-01-04 et `type_contrat` CDI, `code_service` RH, `profil_acces` COLLABORATEUR, `id_manager` 1002 **non modifiables**, niveau « Employé N3 » modifiable, taux 1,0, soldes 0,0 / 0,0, **date de naissance et salaire vides et obligatoires**.
+- **Étant donné** le formulaire de Julie, **quand** 1091 tente (appel direct) de forcer `profil_acces` à RH_ADMIN, **alors** le serveur ignore ou refuse la valeur et le profil reste COLLABORATEUR.
+- **Étant donné** la création de 1101, **quand** on ouvre la fiche candidat de Julie, **alors** elle ne contient ni date de naissance ni salaire.
+**Simplification assumée** : le formulaire n'ouvre que les champs que le CSV exige ; pas de photo, d'adresse ni de pièces (S-REC-22).
+
+### RG-REC-43 — Contrôles de saisie à la création
+**Statut** : Proposée (D-071)
+**Source** : D-071 ; CDC §4.2 ; RG-GTA-12, 13, 18, 22 (contrôles de l'import, appliqués ici **avec refus immédiat** au lieu de la mise en incohérence)
+**Règle** : l'enregistrement est **refusé** (rien n'est créé) tant qu'une de ces conditions n'est pas remplie, chaque erreur désignant le champ :
+1. Champs **obligatoires** renseignés : nom, prénom, e-mail, date de naissance, salaire, taux, soldes, niveau de classification, intitulé.
+2. **E-mail** : forme valide et **absent** des e-mails des collaborateurs en base, **actifs ou inactifs**, sans tenir compte de la casse (doublon refusé, comme à l'import, D-013).
+3. **Date de naissance** : date valide, strictement **antérieure** à la date d'arrivée ; **avertissement non bloquant** si l'âge à l'arrivée est **inférieur à 16 ans** (comme RG-GTA-20 à l'import ; C. trav., art. L4153-1, simplifié).
+4. **Salaire** : strictement supérieur à 0, deux décimales au plus.
+5. **Taux de temps de travail** : dans ]0 ; 1] ; une saisie « 80 » ou « 80 % » est refusée (aucune conversion automatique : le RH corrige).
+6. **Soldes** : nombres **supérieurs ou égaux à 0**, au dixième (RG-GTA-50) ; un solde négatif est refusé.
+7. **Date de fin de contrat** facultative : si elle est renseignée, elle est **postérieure ou égale** à la date d'arrivée. Une offre CDD ou Stage **sans** date de fin donne un **avertissement non bloquant** (comme à l'import, CDC §4.2).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Salaire 2 100,005 → refusé (deux décimales).
+- Date de naissance le 04/01/2027 pour une arrivée le 04/01/2027 → refusée (pas strictement antérieure).
+- Date de naissance le 2012-06-01 pour une arrivée le 04/01/2027 (14 ans) → acceptée **avec** l'avertissement « Âge à l'embauche inférieur à 16 ans : vérifier les dates ».
+- E-mail `c.fontaine@entreprise.fr` (celui de 1004) → refusé : doublon.
+- E-mail d'un collaborateur **inactif** (1006, `c.meyer@entreprise.fr`) → refusé : doublon.
+**Critères d'acceptation** :
+- **Étant donné** le formulaire de Julie avec l'e-mail `c.fontaine@entreprise.fr`, **quand** 1091 valide, **alors** il est refusé avec « Cet e-mail est déjà utilisé par un collaborateur » **et** aucun collaborateur n'est créé.
+- **Étant donné** le même formulaire avec le taux « 80 », **quand** 1091 valide, **alors** il est refusé (« Saisissez un taux entre 0 et 1, par exemple 0,8 »).
+- **Étant donné** un solde de CP de -2,0, **quand** 1091 valide, **alors** il est refusé.
+- **Étant donné** une offre CDD sans date de fin de contrat, **quand** 1091 valide avec les autres champs corrects, **alors** la création est acceptée **avec** l'avertissement « CDD sans date de fin ».
+**Simplification assumée** : refus immédiat à la place du circuit « en incohérence » de l'import, car le RH est présent pour corriger sur place ; âge minimal en avertissement seulement et aucun contrôle des durées légales de contrat (S-IMP-07, D-018).
+
+### RG-REC-44 — Création de la fiche et du compte : identifiant, manager, statut, atomicité
+**Statut** : Proposée (D-071 ; question QB-21)
+**Source** : D-071 ; D-049 ; D-024 ; D-032 ; RG-GTA-23, 24, 26, 29
+**Règle** :
+1. **Identifiant** : le **plus grand identifiant présent en base + 1** (1101 sur les données de démonstration, 1100 étant le dernier du fichier). Il est **vérifié libre** au moment de l'enregistrement ; s'il vient d'être pris, un nouvel identifiant libre est attribué ou, à défaut, l'enregistrement est refusé avec « Réessayez » (aucun écrasement possible).
+2. **Rôle** : COLLABORATEUR (fixe). **Date d'embauche** = date d'arrivée.
+3. **Manager** : `id_manager` = manager rattaché à l'offre. Si ce manager est **inactif** (RG-GTA-26), le champ est vide et le RH_ADMIN doit **choisir un autre MANAGER actif** ; il peut aussi choisir « Aucun manager » après confirmation (le collaborateur est alors traité comme « sans manager », RG-GTA-23, D-012, D-029). L'`id_manager` d'un manager inactif n'est jamais enregistré. Une **remontée** (RG-GTA-24) ne change pas ce principe.
+4. **Statut actif / inactif** : calculé par RG-GTA-26 (la date du jour J, recalculée chaque jour) : **actif** si la date d'arrivée est ≤ J (et la date de fin de contrat vide ou ≥ J) ; sinon **inactif « Embauche à venir le JJ/MM/AAAA »**. Un collaborateur à embauche à venir est **invisible des managers** et exclu des statistiques, tableaux de bord et campagnes (D-024) ; seul le RH_ADMIN le voit (filtre « Inactifs »). Il devient actif **automatiquement** le jour d'arrivée, sans action.
+5. **Compte de connexion** : créé **dans la même opération** (identifiant de connexion = e-mail ; mot de passe de démonstration commun, RG-GTA-29 ; jamais affiché ni stocké en clair). Le compte d'un collaborateur à embauche à venir est **désactivé** jusqu'au jour d'arrivée (RG-GTA-29 point 4).
+6. **Atomicité** : la fiche, le compte et le lien avec la fiche d'onboarding sont créés **ensemble ou pas du tout** ; si la création du compte échoue, aucune fiche n'est créée et un message d'erreur le dit. Le **rapport d'import n'est pas utilisé** : aucune ligne « importée » n'est créée.
+7. Les soldes saisis sont enregistrés tels quels et suivent ensuite RG-GTA-28 (jamais écrasés par un réimport).
+**Rôles concernés** : RH_ADMIN ; système.
+**Cas limites** :
+- **Date d'arrivée future** (Julie créée le 22/12/2026 pour le 04/01/2027) → inactif « Embauche à venir » ; compte désactivé ; connexion refusée avec « Votre compte est inactif. Contactez le service RH. » jusqu'au 04/01/2027.
+- **Date d'arrivée passée** (création le mardi 05/01/2027 pour une arrivée le lundi 04/01/2027) → **actif immédiatement**, compte actif ; la `date_embauche` reste le 04/01/2027.
+- **Date d'arrivée = jour de la création** → actif.
+- **Manager rattaché inactif** → choix d'un autre manager actif obligatoire (ou « Aucun manager »).
+- Le serveur plante après la création de la fiche mais avant celle du compte → retour arrière complet.
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU, arrivée le lundi 04/01/2027, et le fichier conforme importé (dernier identifiant 1100), **quand** 1091 valide le formulaire le 22/12/2026 (salaire 2 100,00 ; naissance 1990-05-14 ; e-mail `j.rousseau@entreprise.fr` ; soldes 0,0 / 0,0), **alors** la fiche 1101 est créée (ROUSSEAU Julie, COLLABORATEUR, service RH, manager 1002, `date_embauche` 2027-01-04), son statut est « Inactif — Embauche à venir le 04/01/2027 » **et** un compte `j.rousseau@entreprise.fr` existe, désactivé.
+- **Étant donné** ce collaborateur 1101, **quand** le lundi 04/01/2027 elle se connecte avec `j.rousseau@entreprise.fr` et le mot de passe de démonstration, **alors** la connexion réussit avec le rôle COLLABORATEUR **et** 1002 la voit dans son équipe ; **et le 31/12/2026**, la connexion est refusée avec « Votre compte est inactif. Contactez le service RH. ».
+- **Étant donné** une création le 05/01/2027 pour une arrivée le 04/01/2027, **quand** 1091 valide, **alors** 1101 est « Actif » aussitôt.
+- **Étant donné** le manager de l'offre 1006 (inactif), **quand** 1091 ouvre le formulaire, **alors** `id_manager` est vide et un choix parmi les MANAGER actifs est exigé ; **quand** il choisit 1094, **alors** 1101 a `id_manager` 1094.
+**Simplification assumée** : identifiant = dernier + 1 ; compte avec mot de passe de démonstration commun, sans « mot de passe oublié » (S-IMP-10, D-026).
+
+### RG-REC-45 — Soldes de départ du nouveau collaborateur
+**Statut** : Proposée (question QB-20)
+**Source** : D-071 ; C. trav., art. L3141-3 (2,5 jours ouvrables par mois, **simplifié**) ; D-008 ; D-021 ; RG-GTA-27, 43, 50 ; S-ABS-02
+**Règle** :
+1. Les soldes de CP et de RTT de départ sont **saisis par le RH_ADMIN** ; ils sont **préremplis à 0,0** et **aucun prorata n'est calculé** par l'application (cohérent avec S-ABS-02 : pas d'acquisition mensuelle ni de période de référence).
+2. Valeurs ≥ 0, au dixième, en **jours ouvrés** (RG-GTA-50).
+3. **Freelance et Stage** : soldes forcés à 0,0, non modifiables (D-008, D-021) ; leurs absences passent par « Autre ».
+4. Aucune alerte n'est affichée si les deux soldes valent 0,0.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Arrivée un 04/01/2027 : un RH peut saisir 0,0 en CP (aucun jour acquis à l'arrivée, ce qui est le comportement attendu en début d'exercice) ; il peut aussi saisir 2,1 s'il le souhaite : l'application n'impose rien.
+- Solde 2,55 → refusé (dixième seulement).
+**Critères d'acceptation** :
+- **Étant donné** le formulaire de Julie, **quand** 1091 laisse les soldes à 0,0 et 0,0 et valide, **alors** 1101 a `solde_cp` 0,0 et `solde_rtt` 0,0 **et** une demande de CP de Julie est bloquée (solde insuffisant, RG-GTA-75) tant qu'elle n'a pas de solde.
+- **Étant donné** une offre de type « Freelance », **quand** 1091 ouvre le formulaire, **alors** les soldes sont à 0,0 et non modifiables.
+**Simplification assumée** : pas de prorata ni de calcul d'acquisition (S-ABS-02, S-REC-23).
+
+### RG-REC-46 — Candidat déjà converti et créations simultanées
+**Statut** : Proposée (D-071)
+**Source** : D-071 ; RG-REC-34
+**Règle** :
+1. **Une** fiche d'onboarding donne **au plus un** collaborateur. Une fois le lien posé (RG-REC-34), le bouton « Créer le collaborateur » **disparaît** et le serveur refuse toute seconde création : « Un collaborateur a déjà été créé pour cette candidature (1101) ».
+2. Si **deux** RH_ADMIN valident en même temps, **un seul** gagne ; l'autre reçoit le message ci-dessus et **rien n'est dupliqué** (aucun second compte).
+3. La **même personne** candidate à deux offres et intégrée deux fois donne deux fiches d'onboarding distinctes ; la seconde création est refusée par le contrôle d'e-mail (RG-REC-43).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Création faite, puis fiche rouverte → bouton absent, identifiant 1101 affiché.
+- Double clic sur « Créer » → une seule création.
+**Critères d'acceptation** :
+- **Étant donné** Julie dont le collaborateur 1101 existe, **quand** 1091 (ou un autre RH_ADMIN, 1093) envoie de nouveau la création pour la même fiche, **alors** le serveur refuse avec « Un collaborateur a déjà été créé pour cette candidature (1101) » **et** la base contient toujours un seul 1101 et un seul compte.
+- **Étant donné** deux RH_ADMIN (1091 et 1093) qui valident la création de Julie à la même seconde, **quand** les deux requêtes arrivent, **alors** une seule fiche est créée.
+**Simplification assumée** : aucune.
+
+### RG-REC-47 — Réimport du fichier après la création d'un collaborateur
+**Statut** : Proposée (question QB-19)
+**Source** : D-071 ; D-015 ; D-036 ; RG-GTA-13, 28, 31 à 35
+**Règle** :
+1. Un collaborateur créé par RG-REC-34 est **un collaborateur comme les autres** de la base : au réimport, RG-GTA-28 s'applique. **Il n'est ni supprimé ni désactivé** s'il ne figure pas dans le fichier (point 4 de RG-GTA-28) ; le rapport l'ajoute au décompte « N collaborateurs en base absents du fichier ».
+2. S'il **figure** dans le fichier (même identifiant **et** même e-mail), la ligne le **met à jour** : les valeurs descriptives du fichier **écrasent** celles saisies à la création (nom, e-mail, niveau, manager, dates, etc.) ; **les soldes ne sont jamais écrasés** (D-015).
+3. **Collision d'identifiant** : si le fichier contient l'**identifiant** d'un collaborateur créé depuis le recrutement mais avec **un autre e-mail** et un autre nom, la ligne est mise **« en incohérence »** (« Identifiant déjà attribué à un collaborateur créé depuis le recrutement ») et **n'écrase rien** tant que le RH_ADMIN ne l'a pas traitée (circuit D-036).
+4. Si le fichier contient **l'e-mail** du collaborateur créé sous **un autre identifiant**, la ligne est **rejetée** comme doublon d'e-mail (RG-GTA-13).
+5. Le **lien** avec la fiche d'onboarding et les candidatures ne sont **jamais** modifiés par un réimport (RG-GTA-28 point 5).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Réimport du fichier conforme (sans ligne 1101) le 23/12/2026 → 1101 inchangé, rapport « 1 collaborateur en base absent du fichier ».
+- Fichier contenant `1101,ROUSSEAU,Julie,j.rousseau@entreprise.fr,…` avec `date_embauche` 2027-01-11 → mise à jour de la date d'embauche, soldes conservés.
+- Fichier contenant `1101,DUPONT,Marc,m.dupont@entreprise.fr,…` → ligne en incohérence ; 1101 reste ROUSSEAU Julie.
+**Critères d'acceptation** :
+- **Étant donné** 1101 créée (soldes 0,0 / 0,0) puis absente du fichier, **quand** 1091 réimporte le fichier conforme le 23/12/2026, **alors** 1101 est toujours présente et son compte aussi **et** le rapport indique qu'un collaborateur en base est absent du fichier.
+- **Étant donné** un fichier avec la ligne `1101,ROUSSEAU,Julie,j.rousseau@entreprise.fr,…` dont `solde_cp` vaut 5,0, **quand** 1091 l'importe, **alors** `solde_cp` de 1101 reste **0,0** avec l'avertissement « Solde CP du fichier (5.0) différent du solde en base (0.0) : non modifié ».
+- **Étant donné** un fichier avec `1101,DUPONT,Marc,m.dupont@entreprise.fr,…`, **quand** 1091 l'importe, **alors** la ligne est « en incohérence » **et** la fiche 1101 de Julie n'est pas modifiée.
+**Simplification assumée** : la collision d'identifiant est détectée, pas évitée (pas de plage d'identifiants réservée) (S-REC-24).
+
+### RG-REC-48 — Retour arrière après « Intégré » et création du collaborateur
+**Statut** : Proposée (question QB-16)
+**Source** : QB-16 ; Q-07 ; D-071 ; RG-GTA-26
+**Règle** :
+1. « Intégré » est **définitif**, **avant et après** la création du collaborateur (RG-REC-28) : il n'existe pas de bouton « Annuler l'intégration » et **aucun collaborateur n'est supprimé** de l'application.
+2. **Avant** la création : si la personne ne vient finalement pas, le RH_ADMIN **ne crée simplement pas** le collaborateur ; la fiche d'onboarding reste telle quelle (limite documentée, S-REC-15).
+3. **Après** la création : si la personne ne vient finalement pas, le RH_ADMIN **reporte l'arrivée** tant qu'elle n'est pas atteinte (RG-REC-28) **ou** met fin au contrat **par le fichier d'import** en renseignant `date_fin_contrat` = `date_embauche` (l'import rejette une fin **antérieure** à l'embauche, RG-GTA-19) : le collaborateur est alors actif **le seul jour d'arrivée**, puis inactif « Contrat échu » dès le lendemain, compte désactivé (RG-GTA-26, 29). Aucune action n'est ajoutée au module pour ce cas rare (limite assumée).
+4. Le désistement n'**ouvre pas de nouvelle** offre et ne **rouvre pas** l'offre « Pourvue » ; pour recruter à nouveau, on crée une nouvelle offre (RG-REC-04).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Désistement le 02/01/2027 d'une candidate dont 1101 est créée (arrivée le 04/01/2027) : réimport d'une ligne 1101 avec `date_fin_contrat` 2027-01-04 → 1101 « Inactif — Embauche à venir » jusqu'au 03/01/2027, **actif le 04/01/2027**, **inactif le 05/01/2027** (« Contrat échu le 04/01/2027 »).
+- Ligne 1101 avec `date_fin_contrat` 2027-01-03 (avant l'embauche) → **rejetée** par l'import ; 1101 inchangée.
+**Critères d'acceptation** :
+- **Étant donné** Julie « Intégrée » dont 1101 est créée, **quand** 1091 cherche dans l'application un moyen d'annuler l'intégration ou de supprimer 1101, **alors** aucune action n'est proposée **et** un appel direct de suppression est refusé.
+- **Étant donné** 1101 créée avec arrivée le 04/01/2027, **quand** 1091 réimporte le 28/12/2026 une ligne 1101 avec `date_fin_contrat` 2027-01-04, **alors** 1101 est « Actif » le 04/01/2027 et « Inactif — contrat échu le 04/01/2027 » le 05/01/2027 **et** son compte est désactivé à cette dernière date.
+**Simplification assumée** : pas d'annulation d'embauche ; désistement traité par le fichier (S-REC-15, S-REC-25).
 
 ---
 
@@ -691,6 +845,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 3. Un manager rattaché voit, sur ses propres offres, le **nombre de cartes par colonne** (Kanban) mais pas les statistiques de recrutement.
 4. **Aucun export** des candidats ni des statistiques nominatives (S-RX-06 : aucun export des candidats).
 5. Les collaborateurs **inactifs** n'interviennent pas dans les statistiques de recrutement, qui ne portent que sur des offres et des candidatures.
+6. Les statistiques **ne dépendent pas** de la création du collaborateur (RG-REC-34) : un recrutement est compté dès « Intégré », que la fiche collaborateur existe ou non, et qu'elle soit « Embauche à venir » ou active. La création d'un collaborateur n'ajoute **aucune** ligne aux statistiques de recrutement ; en revanche, les indicateurs du socle GTA (effectifs, tableau de bord manager) ne comptent le nouveau collaborateur qu'à partir de son jour d'arrivée (RG-REC-44, D-024).
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
 - Aucune offre → « Aucune statistique disponible ».
@@ -764,6 +919,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Critères d'acceptation** :
 - **Étant donné** Julie « Intégrée » le 22/12/2026 (arrivée le 04/01/2027), **quand** 1091 consulte 2026, **alors** décembre vaut **1** et les 11 autres mois **0** ; **quand** il consulte 2027, **alors** janvier vaut **0**.
 - **Étant donné** la consultation du 13/01/2027, **quand** 1091 ouvre la page, **alors** l'année par défaut est **2027**.
+- **Étant donné** Julie « Intégrée » le 22/12/2026 dont 1101 est créée le 22/12/2026 (embauche à venir le 04/01/2027), **quand** 1091 consulte 2026 et 2027, **alors** décembre 2026 vaut toujours **1** et janvier 2027 **0** (le recrutement n'est pas recompté à l'arrivée ni à la création).
 **Simplification assumée** : recrutement daté de la décision d'embauche (S-REC-20).
 
 ---
@@ -791,19 +947,21 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 | Léa MARCHAND | `lea.marchand@example.org`, 06 39 98 00 01, LinkedIn, candidature 15/12/2026, compétences SIRH, Paie, Recrutement, Excel ; jusqu'à « Entretien planifié » ; entretien visio le 07/01/2027 à 14:00 (45 min, interlocuteurs 1002 et 1004) |
 | Karim BENALI | `karim.benali@example.org`, 06 39 98 00 02, Indeed, candidature 16/12/2026 ; « Refusé » le 17/12/2026, motif « Compétences insuffisantes » |
 | Julie ROUSSEAU | `julie.rousseau@example.org`, 06 39 98 00 03, Cooptation, candidature 17/12/2026 ; « Intégrée » le 22/12/2026, arrivée 04/01/2027 ; fiche d'onboarding et PDF |
-Déroulé : (1) 1091 publie l'offre ; (2) trois candidats saisis, Léa avancée jusqu'à « Entretien planifié » avec un entretien au calendrier ; (3) refus de Karim, motif exigé ; (4) Julie « Intégrée », fiche d'onboarding générée et exportée en PDF ; (5) statistiques : délai 8 jours, taux 100,0 / 66,7 / 50,0 / 100,0 %, sources 1-1-1, décembre 2026 = 1 recrutement. Le déplacement de Léa et de Julie par un RH est nécessaire au-delà de « Entretien planifié » (RG-REC-12).
+Déroulé : (1) 1091 publie l'offre ; (2) trois candidats saisis, Léa avancée jusqu'à « Entretien planifié » avec un entretien au calendrier ; (3) refus de Karim, motif exigé ; (4) Julie « Intégrée », fiche d'onboarding générée et exportée en PDF ; (4 bis) 1091 clique « Créer le collaborateur » : formulaire prérempli, saisie de la date de naissance (1990-05-14), du salaire (2 100,00), de l'e-mail professionnel `j.rousseau@entreprise.fr`, soldes 0,0 / 0,0 ; la fiche **1101** et son compte sont créés, statut « Embauche à venir le 04/01/2027 » (RG-REC-34, 42 à 46) ; (5) statistiques : délai 8 jours, taux 100,0 / 66,7 / 50,0 / 100,0 %, sources 1-1-1, décembre 2026 = 1 recrutement. Le déplacement de Léa et de Julie par un RH est nécessaire au-delà de « Entretien planifié » (RG-REC-12).
 **Rôles concernés** : RH_ADMIN (1091), MANAGER (1002), COLLABORATEUR (1004, pour les refus de droits).
 **Cas limites** :
-- Démonstration du 13/01/2027 : les dates du scénario sont **antérieures** à la soutenance ; les données sont pré-chargées (fonctionnement identique, y compris l'avertissement « Clôture dépassée » non déclenché avant le 30/01/2027).
+- Démonstration du 13/01/2027 : les dates du scénario sont **antérieures** à la soutenance ; les données sont pré-chargées (fonctionnement identique, y compris l'avertissement « Clôture dépassée » non déclenché avant le 30/01/2027). Le 13/01/2027, 1101 est **déjà active** (arrivée le 04/01/2027).
+- Pour **rejouer** la création en direct, il faut conserver un second candidat « Intégré » dont le collaborateur n'est pas créé (par exemple une seconde offre) : une fois créé, 1101 ne peut pas être recréée (RG-REC-46) et aucun collaborateur ne se supprime (RG-REC-48).
+- Le fichier d'import de démonstration **ne doit pas contenir** la ligne 1101 d'un autre collaborateur (RG-REC-47).
 **Critères d'acceptation** :
-- **Étant donné** les données ci-dessus, **quand** l'équipe joue le scénario de bout en bout avec les 3 rôles, **alors** toutes les règles RG-REC-01 à 39 listées dans le procès-verbal sont vérifiées, y compris les refus de droits de 1004 et de 1094.
+- **Étant donné** les données ci-dessus, **quand** l'équipe joue le scénario de bout en bout avec les 3 rôles, **alors** toutes les règles RG-REC-01 à 48 listées dans le procès-verbal sont vérifiées, y compris les refus de droits de 1004 et de 1094.
 **Simplification assumée** : candidats fictifs créés par l'équipe uniquement.
 
 ---
 
 ## 9. Questions ouvertes à trancher par l'équipe
 
-Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. Les réponses retenues deviennent des lignes D-xxx dans `docs/decisions.md` (à consigner par l'orchestrateur). Q-07 et QB-01 à QB-11 sont **reprises** du récapitulatif `process-par-module.md` ; QB-12 à QB-18 sont **nouvelles**.
+Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. Les réponses retenues deviennent des lignes D-xxx dans `docs/decisions.md` (à consigner par l'orchestrateur). Q-07 et QB-01 à QB-11 sont **reprises** du récapitulatif `process-par-module.md` ; QB-12 à QB-18 sont **nouvelles** ; QB-14 est **tranchée (D-071)** ; QB-19 à QB-22 ont été **ajoutées le 18/11/2026** après D-071.
 
 | N° | Question | Options | Recommandation (argument) | Règles touchées |
 |---|---|---|---|---|
@@ -821,7 +979,11 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 | **QB-11** | Candidat interne (un collaborateur qui postule) | A. Non géré (limite documentée) ; B. fiche candidat reliée à la fiche collaborateur | **A** : hors CDC ; B mélange les droits (le manager verrait un collaborateur en tant que candidat) | RG-REC-22 |
 | **QB-12** (nouvelle) | Cartes encore actives quand l'offre est Pourvue ou Annulée | A. **Passage automatique en « Refusé »** avec le motif « Poste pourvu ou offre annulée » ; B. blocage de l'annulation tant qu'il reste des cartes actives (le RH les refuse une à une) ; C. cartes laissées en l'état, figées | **A** : évite des cartes orphelines et lance la durée de conservation, sans saisie lourde ; une confirmation précise le nombre de cartes | RG-REC-15 |
 | **QB-13** (nouvelle) | Le supérieur hiérarchique du manager rattaché (D-006) voit-il les candidatures de l'offre ? | A. **Non** : seuls le RH_ADMIN et le manager rattaché ; B. oui, toute la ligne hiérarchique | **A** : le CDC dit « offres qui lui sont rattachées » ; minimisation des données de candidats ; le RH peut réaffecter l'offre à 1094 si besoin | RG-REC-08 |
-| **QB-14** (nouvelle) | Lien avec la fiche collaborateur à l'embauche | A. Aucun lien : l'équipe ajoute la ligne au CSV, limite documentée ; B. **récapitulatif à reprendre dans le fichier + lien saisi à la main** après import ; C. création automatique de la fiche et du compte | **B** : montre le lien GTA ↔ module sans contourner l'import (seule voie de création, D-050) ni créer de compte sans contrôle ; C est trop lourd et contredit RG-GTA-28/29 | RG-REC-34 |
+| **QB-14** | ✅ **Tranchée par D-071 le 18/11/2026** : option C **encadrée** (création confirmée par le RH_ADMIN, formulaire prérempli, pas de création entièrement automatique). rh-metier avait recommandé B (lien saisi à la main) ; l'équipe a préféré C. | — | Décision de l'équipe, à appliquer | RG-REC-34, 42 à 48 |
+| **QB-19** (nouvelle) | **Collision d'identifiant** : l'identifiant créé (1101) peut être réutilisé plus tard par une ligne d'un fichier d'import pour une autre personne | A. **Détecter** : ligne en incohérence si identifiant identique et e-mail différent, rien n'est écrasé ; B. **Réserver une plage** (par exemple à partir de 2001) pour les créations de l'application ; C. ne rien faire (le fichier écrase) | **A** : respecte D-071 (« identifiant suivant ») et D-036, sans changer la numérotation ; C écraserait silencieusement une personne | RG-REC-44, 47 |
+| **QB-20** (nouvelle) | **Soldes de départ** du nouveau collaborateur | A. Saisis par le RH, **0,0 par défaut, aucun calcul** ; B. proposition de **prorata** calculée (2,5 j ouvrables par mois, art. L3141-3, converti en jours ouvrés) que le RH accepte ou corrige ; C. soldes imposés à 0,0 | **A** : B demande de fixer une période de référence (1er juin au 31 mai) et contredit S-ABS-02 (pas d'acquisition) ; C empêche un RH de reprendre un solde réel | RG-REC-45 |
+| **QB-21** (nouvelle) | **Manager de l'offre inactif** au moment de la création | A. Choisir **un autre MANAGER actif** (ou « Aucun manager » après confirmation) ; B. refuser la création tant que l'offre n'a pas un manager actif ; C. créer sans manager automatiquement | **A** : l'offre « Pourvue » est figée (RG-REC-02), donc B bloquerait ; C cache le choix au RH ; « sans manager » est déjà prévu (RG-GTA-23, D-012) | RG-REC-44 |
+| **QB-22** (nouvelle) | **Report de la date d'arrivée** après la création du collaborateur | A. Verrouillé dès la création ; B. modifiable **tant que l'arrivée n'est pas atteinte**, la `date_embauche` suit | **B** : un report est fréquent (préavis) et évite un désaccord entre onboarding et fiche ; limité par la date d'arrivée pour ne pas réécrire l'historique | RG-REC-28, 44 |
 | **QB-15** (nouvelle) | Lien entre la colonne « Entretien planifié » et les entretiens | A. La colonne exige **au moins un entretien Planifié** ; l'interface ouvre la planification si besoin ; B. colonne et entretiens indépendants | **A** : le scénario du CDC dit « déplacé jusqu'à Entretien planifié avec un entretien au calendrier » ; évite des cartes vides de sens | RG-REC-11, 25 |
 | **QB-16** (nouvelle) | Candidat « Intégré » qui ne vient finalement pas | A. « Intégré » **définitif** ; on corrige seulement la date d'arrivée ; limite documentée ; B. le RH_ADMIN peut **annuler l'intégration** avec motif (retour en Offre envoyée, offre rouverte) | **A** : cohérent avec Q-07 et les statistiques ; une fenêtre de confirmation protège contre un clic malheureux ; B ajoute une transition rare | RG-REC-28 |
 | **QB-17** (nouvelle) | Le collaborateur désigné interlocuteur d'un entretien le voit-il dans l'application ? | A. **Non** : il est prévenu hors de l'application ; B. oui, ligne « Entretien de recrutement le … » **sans** nom de candidat, dans son espace | **A** pour le projet : aucun droit supplémentaire à contrôler ; B si le temps le permet (rgpd-securite et ux-ui à consulter) | RG-REC-24 |
@@ -847,13 +1009,17 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 | S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
 | S-REC-13 | Candidatures internes non gérées. | QB-11 | RG-REC-22 |
 | S-REC-14 | Entretiens : pas de gestion de salles, de disponibilités du candidat ni de report ; avertissement d'absence **à la journée** ; interlocuteur prévenu hors de l'application. | CDC §7.4 ; QB-17 | RG-REC-23, 24 |
-| S-REC-15 | « Intégré » **non annulable** ; pas de gestion d'un désistement après intégration. | QB-16 | RG-REC-28 |
+| S-REC-15 | « Intégré » **non annulable**, **même après la création du collaborateur** ; désistement après intégration traité par le fichier d'import (fin de contrat = date d'embauche), sans suppression de collaborateur. | QB-16 ; D-071 | RG-REC-28, 48 |
 | S-REC-16 | Checklist d'onboarding **fixe** (6 tâches), sans échéances ni rappels automatiques ; **un seul modèle de PDF**. | CDC §7.5 | RG-REC-30, 31, 33 |
 | S-REC-17 | **Période d'essai** : durées légales maximales (2, 3, 4 mois) pour le CDI seulement, calculées de l'arrivée au jour précédant le même quantième ; ni durée contractuelle ou conventionnelle plus courte, ni **renouvellement**, ni prise en compte d'un stage préalable ; CDD et alternance « selon le contrat », stage et freelance « sans objet ». Références : C. trav., art. L1221-19, L1242-10, L6222-16 (à revérifier). | C. trav. | RG-REC-32 |
-| S-REC-18 | Pas de **création automatique** de la fiche collaborateur ni du compte à l'embauche : l'import CSV reste la seule voie ; lien saisi à la main. | D-050 ; QB-14 | RG-REC-34 |
+| S-REC-18 | **Abandonnée le 18/11/2026** (D-071 : la création du collaborateur depuis l'onboarding remplace le lien saisi à la main). Le numéro est conservé. Voir S-REC-22 à 25. | D-071 | — |
 | S-REC-19 | Statistiques calculées à la demande, **sans export** ni historique des calculs. | S-RX-06 | RG-REC-35 |
 | S-REC-20 | Délai de recrutement et recrutements par mois **datés de la décision d'embauche** (« Intégré »), pas de l'arrivée ; délai en jours **calendaires**. | QB-08, QB-10 | RG-REC-36, 39 |
 | S-REC-21 | Taux de conversion d'étape à étape uniquement, sans taux global ni coût par recrutement. | QB-09 | RG-REC-37 |
+| S-REC-22 | **Conversion candidat → collaborateur confirmée par le RH_ADMIN**, une personne à la fois (pas de conversion en lot) ; le formulaire ne reprend que les colonnes du CSV ; contrôles à la création en **refus immédiat** (et non en « incohérence »). **Écart au CDC §4** qui ne prévoit que l'import pour créer des collaborateurs. | D-071 ; CDC §4 | RG-REC-34, 42, 43 |
+| S-REC-23 | **Soldes de départ saisis à la main**, 0,0 par défaut, sans prorata ni calcul d'acquisition. Référence : C. trav., art. L3141-3 (simplifié). | S-ABS-02 ; QB-20 | RG-REC-45 |
+| S-REC-24 | Collision d'identifiant avec un futur fichier **détectée** (ligne en incohérence), non évitée ; identifiant = dernier + 1. | D-071 ; QB-19 | RG-REC-44, 47 |
+| S-REC-25 | Compte du nouveau collaborateur créé avec le **mot de passe de démonstration commun** ; pas d'invitation par courriel ni de choix du mot de passe (même limite que l'import). | D-026 ; S-IMP-10 | RG-REC-44 |
 
 ---
 
