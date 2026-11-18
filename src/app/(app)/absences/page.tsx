@@ -28,7 +28,7 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
   return (
     <>
       <OngletsAbsences actif="mes" role={g.ctx.moi.profil} aValider={n} delegation={delegationVisible(g.ctx)} />
-      <MesAbsencesClient donnees={r} brouillonEnregistre={brouillon === "ok"} />
+      <MesAbsencesClient donnees={r} brouillonEnregistre={brouillon === "ok"} peutPoser={g.ctx.vue === "collaborateur"} />
     </>
   );
 }

@@ -90,3 +90,5 @@ Les collaborateurs du fichier `docs/donnees/collaborateurs.csv` et leurs comptes
 
 **Variables de Vercel** (Settings › Environment Variables, pour Production **et** Preview) : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement, jamais préfixée `NEXT_PUBLIC_`), `DEMO_PASSWORD`. Redéployer après une modification.
 
+
+- **Phase de livraison (D-076 à D-080)** : menu simplifié (« Collaborateurs » et « Imports » à 3 onglets Importer / À traiter / Historique ; plus de groupe « Administration » ; anciennes adresses redirigées), widget Agenda sur l'accueil (« Absent(e) » sans type, fichier .ics par événement, remplace « Absents de la semaine » et la page Agenda), Jules retiré de la barre latérale, slogan sur l'accueil, délégation en 4e onglet de « Absences et congés », valideur nommé « Prénom NOM (rôle) » au demandeur seul (Maladie : « service RH », sans nom), congés posés depuis la vue Collaborateur seulement. **Limites** : l'export Excel « Absents de la semaine » n'a plus de bouton (le moteur reste) ; l'export CSV et la barre latérale à 3 états viennent après le module B (D-080).

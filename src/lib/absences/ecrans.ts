@@ -262,6 +262,7 @@ export const ECRAN = {
   journalTitre: "Journal de la demande",
   // Délégation
   titreDelegation: "Délégation (absences)",
+  poserEnVueCollaborateur: "Pour poser ton propre congé, passe en Vue collaborateur.",
   delegationAutreVue: "Passe en Vue RH pour gérer ta délégation.",
   delegationAstuce: "Pense à révoquer ta délégation si tu reviens plus tôt.",
   delegationIntro: (services: string) => `Tu traites les demandes d'absence des services ${services}. Pendant ton absence, une autre personne RH_ADMIN peut les traiter à ta place. Tu gardes toi aussi le droit de les traiter.`,

@@ -138,7 +138,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         alt={ALT_JULES.coucou}
         actions={r && (
           <>
-            <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>
+            {recherche.vue === "collaborateur" && <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>}
             <LienBouton href="/absences" variante="secondaire">{ECRAN.voirMesAbsences}</LienBouton>
           </>
         )}

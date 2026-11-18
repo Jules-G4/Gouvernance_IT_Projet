@@ -97,7 +97,7 @@ export default function TableauDeBordManager({
     return (
       <JulesState
         etat="vide" titre={TDB.equipeVideTitre} texte={TDB.equipeVideTexte} alt={ALT_JULES.ordiVide} niveauTitre={1}
-        action={<div className={s.actionsVide}><LienBouton href="/absences/nouvelle">{TDB.poserUnConge}</LienBouton><BoutonVueCollaborateur /></div>}
+        action={<div className={s.actionsVide}><BoutonVueCollaborateur /></div>}
       />
     );
   }
@@ -113,7 +113,6 @@ export default function TableauDeBordManager({
         actions={
           <>
             {nbDemandes > 0 && <LienBouton href="#demandes-a-valider">{TDB.voirLesDemandes(nbDemandes)}</LienBouton>}
-            <LienBouton href="/absences/nouvelle" variante={nbDemandes > 0 ? "secondaire" : "principal"}>{TDB.poserUnConge}</LienBouton>
           </>
         }
       />

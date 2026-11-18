@@ -147,6 +147,9 @@ const dateHeureFr = (iso: string) => {
 };
 const nom = (i: Identite | undefined) => (i ? `${i.prenom} ${i.nom}` : "");
 
+/** On pose, brouillonne et envoie ses congés depuis la vue Collaborateur seulement (RG-GTA-65 point 6, RG-GTA-98 point 6 ; D-077). */
+const peutPoser = (c: ContexteAbs) => c.vue === "collaborateur";
+
 /** Seuls les rôles MANAGER et RH_ADMIN, hors vue collaborateur, traitent des demandes (RG-GTA-98). */
 const peutValider = (c: ContexteAbs) => c.moi.profil !== "COLLABORATEUR" && c.vue !== "collaborateur";
 
@@ -240,6 +243,7 @@ const enExistante = (d: DemandeLigne): AbsenceExistante & { id: string } => ({
 
 /** Données du formulaire « Poser un congé » (pour soi) : tout vient de la session. */
 export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promise<DonneesPose | Refus> {
+  if (!peutPoser(c)) return refuse;
   const personnes = mapPersonnes(await c.depot.personnes());
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
@@ -290,6 +294,7 @@ export type ReponseEnvoi =
  * toute valeur correspondante envoyée par le navigateur est ignorée (CT-ABS-05 à 08).
  */
 export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, mode: "brouillon" | "envoyer"): Promise<ReponseEnvoi> {
+  if (!peutPoser(c)) return refuse;
   const personnes = mapPersonnes(await c.depot.personnes());
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;

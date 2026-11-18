@@ -8,6 +8,7 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { preparerPose } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
+import { BoutonVueCollaborateur } from "@/components/tableau-de-bord/Interactifs";
 import FormulairePose from "./FormulairePose";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletPose };
@@ -22,6 +23,12 @@ export default async function PagePose({ searchParams }: { searchParams: Promise
   } catch {
     return pageErreur();
   }
-  if (d.statut !== "ok") return <AccesRefuse />;
+  if (d.statut !== "ok") {
+    // RH ou manager hors vue collaborateur : le serveur a refusé ; message d'orientation (RG-GTA-65 point 6)
+    if (g.ctx.moi.profil !== "COLLABORATEUR" && g.ctx.vue !== "collaborateur") {
+      return <div><p>{ECRAN.poserEnVueCollaborateur}</p><BoutonVueCollaborateur /></div>;
+    }
+    return <AccesRefuse />;
+  }
   return <FormulairePose donnees={d} />;
 }

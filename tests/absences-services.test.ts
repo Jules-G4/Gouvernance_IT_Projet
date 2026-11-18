@@ -81,7 +81,7 @@ describe("Scénario 5.5 du CDC, de bout en bout (RG-GTA-75, 87)", () => {
 
   it("RG-GTA-73 : 1094 envoie un CP : il apparaît chez 1014 et chez personne d'autre", async () => {
     const { ctx } = monde();
-    ok(await envoyerDemande(ctx(1094), saisie(), "envoyer"));
+    ok(await envoyerDemande(ctx(1094, J, "collaborateur"), saisie(), "envoyer"));
     expect(ok(await demandesAValider(ctx(1014))).cartes).toHaveLength(1);
     for (const id of [1091, 1093, 1095, 1002]) expect(ok(await demandesAValider(ctx(id))).cartes, String(id)).toHaveLength(0);
   });
@@ -210,7 +210,7 @@ describe("Maladie : prise en compte par le RH désigné, jamais refusée, manage
   });
   it("RG-GTA-62 : la demande Maladie d'un freelance, d'un manager ou d'un RH_ADMIN va au désigné de SON service", async () => {
     const { ctx } = monde();
-    ok(await envoyerDemande(ctx(1091, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
+    ok(await envoyerDemande(ctx(1091, "2026-12-09", "collaborateur"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
     expect(ok(await demandesAValider(ctx(1014, "2026-12-09"))).cartes.map((c) => c.demandeur.id)).toEqual([1091]);
     expect(ok(await demandesAValider(ctx(1091, "2026-12-09"))).cartes).toHaveLength(0);
   });
@@ -271,7 +271,7 @@ describe("Contournements de droits et valeurs du navigateur (RG-GTA-55, 65 ; PA-
   });
   it("CT-ABS-02 : 1002 ne voit pas sa propre demande et ne peut pas la traiter (elle est chez 1094)", async () => {
     const { ctx, etat } = monde();
-    const e = ok(await envoyerDemande(ctx(1002), saisie(), "envoyer"));
+    const e = ok(await envoyerDemande(ctx(1002, J, "collaborateur"), saisie(), "envoyer"));
     expect(ok(await demandesAValider(ctx(1002))).cartes).toHaveLength(0);
     for (const action of ["valider", "refuser"]) {
       expect(await decider(ctx(1002), { id: e.id, action, motif: "Nécessités de service" })).toMatchObject({ statut: "echec", code: "propre_demande" });
@@ -298,7 +298,7 @@ describe("Contournements de droits et valeurs du navigateur (RG-GTA-55, 65 ; PA-
   });
   it("RG-GTA-98 : un RH_ADMIN en vue collaborateur ne traite plus rien (la vue réduit les droits)", async () => {
     const { ctx } = monde();
-    ok(await envoyerDemande(ctx(1094), saisie(), "envoyer"));
+    ok(await envoyerDemande(ctx(1094, J, "collaborateur"), saisie(), "envoyer"));
     expect(await demandesAValider(ctx(1014, J, "collaborateur"))).toEqual({ statut: "refuse" });
     expect(ok(await demandesAValider(ctx(1014))).cartes).toHaveLength(1);
   });
@@ -363,10 +363,10 @@ describe("Contournements de droits et valeurs du navigateur (RG-GTA-55, 65 ; PA-
   });
   it("QM-01 : aucun valideur trouvable : envoi refusé avec le message prévu, brouillon conservable", async () => {
     const { ctx, etat } = monde({ 1014: { profil: "MANAGER" }, 1091: { profil: "MANAGER" }, 1093: { profil: "MANAGER" }, 1095: { profil: "MANAGER" } });
-    const r = await envoyerDemande(ctx(1094), saisie(), "envoyer");
+    const r = await envoyerDemande(ctx(1094, J, "collaborateur"), saisie(), "envoyer");
     expect(r).toMatchObject({ statut: "echec", code: "aucun_valideur" });
     expect(etat.demandes).toHaveLength(0);
-    expect(ok(await envoyerDemande(ctx(1094), saisie(), "brouillon")).etat).toBe("brouillon");
+    expect(ok(await envoyerDemande(ctx(1094, J, "collaborateur"), saisie(), "brouillon")).etat).toBe("brouillon");
   });
 });
 
@@ -430,7 +430,7 @@ describe("Annulation et recrédit (RG-GTA-77, 78, 79)", () => {
   });
   it("CT-ABS-14 : 1091 ne peut pas annuler sa PROPRE absence par la voie RH", async () => {
     const { ctx } = monde();
-    const e = ok(await envoyerDemande(ctx(1091), saisie({ type: "ANR" }), "envoyer"));
+    const e = ok(await envoyerDemande(ctx(1091, J, "collaborateur"), saisie({ type: "ANR" }), "envoyer"));
     ok(await decider(ctx(1014), { id: e.id, action: "valider" }));
     expect(await annulerParRh(ctx(1091, "2026-12-22"), e.id, "Changement de situation")).toMatchObject({ statut: "echec", code: "propre_demande" });
   });
@@ -457,7 +457,7 @@ describe("Délégation du RH_ADMIN désigné (RG-GTA-80, CT-ABS-23, 27 à 30)", 
   it("RG-GTA-80 : la délégation couvre aussi les CP des services de 1091 ; mention « par délégation » et bannière « Tu remplaces »", async () => {
     const { ctx } = await deleguer();
     ok(await envoyerDemande(ctx(1031, "2026-12-22"), saisie({ debut: "2026-12-28", fin: "2026-12-28" }), "envoyer")); // 1031 COMPTA → 1094 (manager inactif)
-    ok(await envoyerDemande(ctx(1091, "2026-12-22"), saisie({ debut: "2026-12-28", fin: "2026-12-28" }), "envoyer")); // 1091 → 1014
+    ok(await envoyerDemande(ctx(1091, "2026-12-22", "collaborateur"), saisie({ debut: "2026-12-28", fin: "2026-12-28" }), "envoyer")); // 1091 → 1014
     const l = ok(await demandesAValider(ctx(1014, "2026-12-22")));
     expect(l.cartes.map((c) => c.demandeur.id)).toEqual([1091]);
     const rem = await remplacementsEnCours(ctx(1093, "2026-12-22"));
@@ -466,7 +466,7 @@ describe("Délégation du RH_ADMIN désigné (RG-GTA-80, CT-ABS-23, 27 à 30)", 
   it("CT-ABS-03, RG-GTA-74 : 1093 délègue à 1014 ; 1014 pose un CP (IT) : il reste chez 1093 seul, 1014 ne peut pas le traiter", async () => {
     const { ctx, etat } = monde();
     ok(await creerDelegation(ctx(1093), { delegataire: 1014, debut: "2026-12-21", fin: "2027-01-01" }));
-    const e = ok(await envoyerDemande(ctx(1014, "2026-12-21"), saisie({ debut: "2026-12-22", fin: "2026-12-22" }), "envoyer"));
+    const e = ok(await envoyerDemande(ctx(1014, "2026-12-21", "collaborateur"), saisie({ debut: "2026-12-22", fin: "2026-12-22" }), "envoyer"));
     expect(ok(await demandesAValider(ctx(1014, "2026-12-21"))).cartes).toHaveLength(0);
     expect(await decider(ctx(1014, "2026-12-21"), { id: e.id, action: "valider" })).toMatchObject({ statut: "echec", code: "propre_demande" });
     expect(ok(await demandesAValider(ctx(1093, "2026-12-21"))).cartes).toHaveLength(1);
@@ -542,7 +542,7 @@ describe("Valideur recalculé (RG-GTA-81) et repli (RG-GTA-73, QA-12)", () => {
   it("QA-12 : si le désigné n'est plus RH_ADMIN actif, tout RH_ADMIN actif (sauf 1015 et le demandeur) traite, avec bannière", async () => {
     const m = fabriquerDepotAbs({ 1014: { profil: "MANAGER" } });
     const c = (id: number) => contexteAbs(m.depot, id, J);
-    ok(await envoyerDemande(c(1094), saisie(), "envoyer"));
+    ok(await envoyerDemande(contexteAbs(m.depot, 1094, J, "collaborateur"), saisie(), "envoyer"));
     for (const id of [1091, 1093, 1095]) {
       const l = ok(await demandesAValider(c(id)));
       expect(l.cartes, String(id)).toHaveLength(1);
@@ -660,7 +660,7 @@ describe("Valideur nommé au demandeur seul (D-077, D-080 ; RG-GTA-72 point 8)",
   });
   it("RG-GTA-72 : un CP de 1094 (DIR) est chez le RH référent·e Maxime VINCENT", async () => {
     const { ctx } = monde();
-    ok(await envoyerDemande(ctx(1094), saisie(), "envoyer"));
+    ok(await envoyerDemande(ctx(1094, J, "collaborateur"), saisie(), "envoyer"));
     expect(ok(await mesAbsences(ctx(1094))).aVenir[0].chez).toBe("Maxime VINCENT (RH référent·e)");
   });
   it("D-080 : pour une Maladie, aucun nom (service RH), ni au formulaire ni dans la liste", async () => {
@@ -675,5 +675,21 @@ describe("Valideur nommé au demandeur seul (D-077, D-080 ; RG-GTA-72 point 8)",
     ok(await envoyerDemande(ctx(1004), saisie({ debut: "2026-12-16", fin: "2026-12-16" }), "envoyer"));
     const a = JSON.stringify(ok(await agenda(ctx(1002), "2026-12-16")));
     expect(a).not.toMatch(/RH référent|\(manager\)/);
+  });
+});
+
+describe("On pose ses congés en vue Collaborateur seulement (RG-GTA-65 point 6, RG-GTA-98 ; D-077)", () => {
+  it("un RH en vue RH et un manager en vue manager : préparer, brouillon et envoi refusés par le serveur", async () => {
+    const { ctx } = monde();
+    for (const c of [ctx(1091, J, "rh"), ctx(1002, J, "manager")]) {
+      expect((await preparerPose(c)).statut).toBe("refuse");
+      expect((await envoyerDemande(c, saisie(), "brouillon")).statut).toBe("refuse");
+      expect((await envoyerDemande(c, saisie(), "envoyer")).statut).toBe("refuse");
+    }
+  });
+  it("les mêmes personnes en vue collaborateur peuvent poser", async () => {
+    const { ctx } = monde();
+    expect((await preparerPose(ctx(1091, J, "collaborateur"))).statut).toBe("ok");
+    ok(await envoyerDemande(ctx(1002, J, "collaborateur"), saisie(), "envoyer"));
   });
 });

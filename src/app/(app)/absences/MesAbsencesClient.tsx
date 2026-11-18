@@ -28,7 +28,7 @@ function mentions(l: LigneMesAbsences): string[] {
   return m;
 }
 
-export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: { donnees: MesAbsences; brouillonEnregistre: boolean }) {
+export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peutPoser = true }: { donnees: MesAbsences; brouillonEnregistre: boolean; peutPoser?: boolean }) {
   const routeur = useRouter();
   const [confirmer, setConfirmer] = useState<{ type: "annuler" | "supprimer"; l: LigneMesAbsences } | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(brouillonEnregistre ? { type: "succes", texte: M.brouillonEnregistre } : null);
@@ -93,8 +93,9 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
     <div className={s.pile}>
       <div className={s.entre}>
         <h1>{ECRAN.absences}</h1>
-        <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton>
+        {peutPoser ? <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : null}
       </div>
+      {!peutPoser && <p className="texte-2">{ECRAN.poserEnVueCollaborateur}</p>}
 
       {salarie ? (
         <div className={s.pile}>
@@ -114,7 +115,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
           titre={ECRAN.videTitre}
           texte={ECRAN.videTexte}
           alt={ALT_JULES.ordiVide}
-          action={<LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>}
+          action={peutPoser ? <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton> : undefined}
         />
       )}
 
