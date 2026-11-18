@@ -3,14 +3,15 @@
 > **Auteur** : agent rh-metier (appui du Product Owner RH) — **Version** : 18/11/2026.
 > **Statut du document** : **Proposée**. Rien n'est codé avant validation humaine (circuit CLAUDE.md §7, étape 4 ; D-053). Toutes les règles ci-dessous portent le statut « Proposée » ; seule l'équipe peut les passer en « Validée ».
 > **Sources** : CDC §4.2, §5.1, §5.4, §11 ; décisions D-006, D-014, D-015, D-016, D-017, D-021, D-024, D-026, D-027, D-029, D-031, D-032, D-034, D-036, D-037, D-038, D-042, D-049, D-052, D-053 ; règles `docs/regles/import-csv.md` (RG-GTA-01 à 43) et `docs/regles/gta.md` (RG-GTA-50 à 87) ; RGPD art. 5 §1 c (minimisation) et art. 32 (sécurité), règles simplifiées.
-> **Numérotation** : les règles continuent après RG-GTA-87 : **RG-GTA-88 à RG-GTA-109**. Attention : `process-par-module.md` (§1d) annonçait que le tableau de bord manager prendrait les numéros « à partir de RG-GTA-88 ». Ce lot les a pris en premier ; **le tableau de bord prendra donc les numéros à partir de RG-GTA-110** (à corriger dans `process-par-module.md` par l'orchestrateur).
+> **Mise à jour du 18/11/2026 (D-057, D-059, D-060)** : RG-GTA-100 à 103, 105 et 106 alignées sur la maquette validée ; **RG-GTA-44 à 49 écrites** (liste et fiche collaborateur, partie E en fin de fichier). Les numéros 44 à 49, annoncés « réservés » dans `gta.md`, sont donc pris par ce fichier.
+> **Numérotation** : les règles continuent après RG-GTA-87 : **RG-GTA-88 à RG-GTA-109**, plus **RG-GTA-44 à 49** (partie E). Attention : `process-par-module.md` (§1d) annonçait que le tableau de bord manager prendrait les numéros « à partir de RG-GTA-88 ». Ce lot les a pris en premier ; **le tableau de bord prendra donc les numéros à partir de RG-GTA-110** (à corriger dans `process-par-module.md` par l'orchestrateur).
 > **Date de référence des exemples** : import réalisé le lundi 30/11/2026 ; consultations et exports du mardi 15/12/2026. « Fichier conforme » = `docs/donnees/collaborateurs.csv` ; « copie » = ce fichier modifié pour le test.
 
 ## Ce qu'il faut retenir (pour toute l'équipe)
 
 1. **(a) Corriger un avertissement** : seuls **5 avertissements** « de donnée » sont corrigeables (âge à l'embauche, CDD ou stage sans date de fin, CDI avec date de fin, manager = soi-même, boucle hiérarchique). Les autres sont de l'**information** (« aucun manager », « manager inactif », soldes ignorés des freelances…) : il n'y a rien à corriger. Le RH_ADMIN ne modifie **que les colonnes en cause** ; la fiche est **recontrôlée avec les mêmes règles que l'import** ; une correction invalide est **refusée** (on ne supprime jamais une personne déjà importée). Le rapport d'import **n'est jamais réécrit** : l'avertissement est simplement marqué « Corrigé ». **Point de vigilance** : au réimport, **le fichier l'emporte** (D-015, D-027) ; il faut donc aussi corriger le fichier source.
 2. **(b) Vues multiples** : un COLLABORATEUR a **1 vue**, un MANAGER **2** (manager + collaborateur), un RH_ADMIN **2 ou 3** (RH + collaborateur, et manager seulement s'il a vraiment une équipe). La vue de départ est la plus « haute ». **La vue active limite les droits réels** : en vue collaborateur, même un RH_ADMIN ne voit que **sa** fiche. Le contrôle est fait par le serveur.
-3. **(c) Recherche depuis l'accueil** : même moteur que les listes (début de mot, sans tenir compte des majuscules ni des accents) sur **nom, prénom, poste, e-mail (avant le @) et identifiant**. Périmètre : **toute l'entreprise** pour un RH_ADMIN en vue RH, **toute la ligne hiérarchique** (D-006) pour un manager. Aucun résultat hors périmètre, aucune donnée sensible dans les résultats.
+3. **(c) Recherche depuis l'accueil** : même moteur que les listes (début de mot, sans tenir compte des majuscules ni des accents) sur **nom, prénom, poste, identifiant** et, **pour le RH_ADMIN seulement, e-mail (avant le @)**. **2 caractères minimum, 50 au maximum.** Périmètre : **toute l'entreprise** pour un RH_ADMIN en vue RH, **toute la ligne hiérarchique** (D-006) pour un manager. Un clic sur un résultat ouvre **uniquement la fiche** (D-057). Message unique « Aucun résultat. ». Aucun résultat hors périmètre, aucune donnée sensible dans les résultats.
 4. **(d) Export Excel** : le fichier reprend **ce que la personne voit** (filtres, colonnes affichées, toutes les pages), sans jamais dépasser ses droits. **Salaire et date de naissance sont toujours exclus**, ainsi que tout ce qui touche à la Maladie. Nom du fichier : `sirh_collaborateurs_2026-12-15_14h30.xlsx`. Chaque export est tracé (qui, quoi, combien de lignes, jamais le contenu).
 
 ## Sommaire des règles
@@ -35,7 +36,7 @@
 | RG-GTA-100 | Périmètre de la recherche | Proposée |
 | RG-GTA-101 | Champs recherchés et mode de correspondance | Proposée |
 | RG-GTA-102 | Résultats affichés | Proposée |
-| RG-GTA-103 | Ouverture : profil, dossier, poste | Proposée |
+| RG-GTA-103 | Ouverture d'un résultat : la fiche Profil uniquement (réécrite, D-057) | Proposée |
 | **(d) Export Excel des tableaux** | | |
 | RG-GTA-104 | Tableaux exportables et qui peut exporter | Proposée |
 | RG-GTA-105 | Contenu de l'export : filtres, colonnes, lignes | Proposée |
@@ -43,6 +44,13 @@
 | RG-GTA-107 | Sécurité du contenu et formats | Proposée |
 | RG-GTA-108 | Nom du fichier | Proposée |
 | RG-GTA-109 | Traçabilité de l'export | Proposée |
+| **(e) Liste et fiche collaborateur (partie E, fin du fichier)** | | |
+| RG-GTA-44 | Liste : colonnes autorisées et colonnes par défaut selon le rôle | Proposée |
+| RG-GTA-45 | Liste : tri A→Z, 25 lignes par page, filtres | Proposée |
+| RG-GTA-46 | Liste : statut inactif et périmètre | Proposée |
+| RG-GTA-47 | Fiche : blocs et champs visibles selon le rôle | Proposée |
+| RG-GTA-48 | Fiche : salaire et date de naissance masqués, bouton « Afficher » | Proposée |
+| RG-GTA-49 | Fiche : lien vers le manager et accès refusé | Proposée |
 
 ---
 
@@ -322,8 +330,8 @@
 > **Idée directrice** : la recherche de l'accueil est **le même moteur** que le filtre des listes (D-052 point 1), avec un **périmètre** qui dépend du rôle et de la vue. Elle ne donne **jamais plus** que ce que la liste donnerait.
 
 ### RG-GTA-100 — Périmètre de la recherche
-**Statut** : Proposée (question QRS-01)
-**Source** : CDC §5.1 ; D-006 ; D-024 ; D-032 ; D-052 point 1 ; D-053 (c) ; RG-GTA-31, 95, 98.
+**Statut** : Proposée (QRS-01 tranchée : recommandation A, D-059)
+**Source** : CDC §5.1 ; D-006 ; D-024 ; D-032 ; D-052 point 1 ; D-053 (c) ; D-059 ; D-060 ; RG-GTA-31, 95, 98.
 **Règle** :
 1. **RH_ADMIN en vue RH** : toute l'entreprise, **actifs** par défaut ; une case « Inclure les inactifs » permet de trouver aussi les contrats échus (comme le filtre « Statut » de RG-GTA-26).
 2. **MANAGER en vue manager** (et RH_ADMIN en vue manager) : **sa ligne hiérarchique complète**, directs et indirects (D-006), **plus sa propre fiche**. Le calcul **traverse** les managers inactifs (1094 trouve 1001 à travers 1006, D-032). Les **inactifs ne sont jamais trouvés** (D-032).
@@ -336,72 +344,79 @@
 - Un RH_ADMIN en vue manager cherche un collaborateur hors de sa ligne → aucun résultat (RG-GTA-98).
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme importé le 30/11/2026, **quand** 1094 cherche « meyer », **alors** il trouve 1001 (Sophie MEYER, via 1006 inactif) **et ne trouve pas** 1006 (inactif).
-- **Étant donné** le même import, **quand** 1002 cherche « meyer », **alors** il obtient « Aucun collaborateur ne correspond à « meyer » dans ton périmètre. » (1001 est hors de sa ligne).
+- **Étant donné** le même import, **quand** 1002 cherche « meyer », **alors** il obtient « Aucun résultat. » (1001 est hors de sa ligne) **et** le message ne reprend pas le texte saisi.
 - **Étant donné** le même import, **quand** 1091 (vue RH) cherche « durand », **alors** elle trouve au moins 1093 (Sebastien DURAND) et 1077 (Camille DURAND) **et** 1012 (Maxime DURAND, inactif) **seulement** si elle a coché « Inclure les inactifs ».
 - **Étant donné** 1004 (COLLABORATEUR), **quand** il appelle directement le service de recherche, **alors** l'accès est refusé.
 **Simplification assumée** : la recherche ne couvre que les collaborateurs (pas les offres ni les candidats, qui relèveront du module B).
 
 ### RG-GTA-101 — Champs recherchés et mode de correspondance
-**Statut** : Proposée
-**Source** : D-052 point 1 ; D-034 (intitulés corrigés) ; D-026 (QR-05) ; RG-GTA-13, 16, 41 ; D-053 (c).
+**Statut** : Proposée (modifiée le 18/11/2026 : D-060, QF-01 et QF-02)
+**Source** : D-052 point 1 ; D-034 (intitulés corrigés) ; D-026 (QR-05) ; RG-GTA-13, 16, 41 ; D-053 (c) ; D-060.
 **Règle** :
-1. **Champs recherchés** : nom, prénom, **poste** (intitulé tel qu'enregistré **après** correction de RG-GTA-41), **e-mail** (la partie **avant le @** seulement : le domaine, identique pour tous, n'est pas cherché) et **identifiant**.
+1. **Champs recherchés** : nom, prénom, **poste** (intitulé tel qu'enregistré **après** correction de RG-GTA-41) et **identifiant** pour tous les rôles ; **e-mail** (la partie **avant le @** seulement : le domaine, identique pour tous, n'est pas cherché) **pour le RH_ADMIN uniquement**. Pour un MANAGER, l'e-mail n'est ni cherché ni affiché : « s.mey » ne renvoie rien (D-060, minimisation).
 2. **Mode « début de mot »** : le texte saisi est découpé en termes (séparés par des espaces) ; **chaque terme** doit être le **début d'un mot** d'au moins un des champs ; **tous les termes** doivent être satisfaits (« et »). Sont des séparateurs de mots : espace, tiret, point, apostrophe, `@`, `|`.
 3. **Ni les majuscules ni les accents ne comptent** : « helene » trouve « Helene » ; « valérie » trouve « Valerie ».
 4. **Identifiant** : « 1 » trouve tous les identifiants commençant par 1, « 1004 » trouve 1004 (D-052).
-5. **Aucun minimum de caractères** ; une saisie **vide** n'affiche **aucun** résultat. Longueur maximale **255 caractères** (cohérent avec RG-GTA-37).
+5. **Minimum 2 caractères** (un identifiant d'un seul chiffre, ex. « 1 », est accepté : voir cas limites) et **maximum 50 caractères** (D-060, QF-02). En dessous du minimum, aucune recherche n'est lancée et aucune suggestion ne s'affiche. Au-delà de 50, le serveur refuse la saisie (« Recherche trop longue. ») et le champ n'accepte pas plus de 50 caractères.
 6. **Jamais cherchés** : salaire, date de naissance, taux, soldes, niveau de formation, compétences, code service, type de contrat, et **toute donnée d'absence** (type, motif, commentaire). Taper « maladie » ou « 5850 » (salaire de 1091) ne renvoie **rien** de plus.
 7. Tous les caractères saisis sont des **caractères ordinaires** (`%`, `_`, guillemets, `=`, `<`…) : ils ne sont jamais interprétés comme une commande ni une formule.
 **Rôles concernés** : RH_ADMIN, MANAGER.
 **Cas limites** :
 - « sophie mey » trouve 1001 (prénom + nom).
 - « entreprise » ne trouve personne (domaine non cherché).
+- Une saisie d'**un seul caractère** : une **lettre** (« f ») ne lance aucune recherche ; un **chiffre** (« 1 ») est accepté, car il cherche les identifiants commençant par ce chiffre (option « 1 chiffre accepté » de QF-02, à confirmer par l'équipe si elle l'entend autrement).
+- Saisie de 51 caractères (collage) → refusée, aucun résultat.
+- Une saisie faite uniquement d'espaces compte pour **0 caractère utile** : aucune recherche.
 - L'ancien intitulé fautif « Directeurtrice » ne trouve rien (corrigé à l'import) ; « directrice » trouve 1094 (« Directeur ou directrice général(e) »).
 - Prénom commun : « maxime » trouve **au moins** 1014 (VINCENT) et 1096 (MATHIEU), et 1012 (DURAND, inactif) si les inactifs sont inclus.
 **Critères d'acceptation** :
 - **Étant donné** 1091 en vue RH, **quand** elle saisit « fon », **alors** 1004 (Christophe FONTAINE) est trouvé ; **quand** elle saisit « chr », **alors** 1004 est trouvé (prénom) ; **quand** elle saisit « 1004 », **alors** 1004 est trouvé ; **quand** elle saisit « chargé recru », **alors** 1004 est trouvé (poste « Chargé de recrutement »).
-- **Étant donné** la même personne, **quand** elle saisit « s.mey », **alors** 1001 (s.meyer@entreprise.fr) est trouvé **et** **quand** elle saisit « entreprise », **alors** aucun résultat.
+- **Étant donné** 1091 (RH_ADMIN, vue RH), **quand** elle saisit « s.mey », **alors** 1001 (s.meyer@entreprise.fr) est trouvé **et** **quand** elle saisit « entreprise », **alors** « Aucun résultat. ».
+- **Étant donné** 1094 (MANAGER), dont la ligne contient 1001, **quand** il saisit « s.mey », **alors** « Aucun résultat. » (l'e-mail n'est pas cherché pour un manager) **et** **quand** il saisit « meyer », **alors** 1001 est trouvé (par le nom).
+- **Étant donné** 1091, **quand** elle saisit « f » (1 lettre), **alors** aucune suggestion ; **quand** elle saisit « fo », **alors** 1004 est trouvé ; **quand** elle saisit 51 caractères, **alors** la saisie est refusée.
 - **Étant donné** la même personne, **quand** elle saisit « maladie » ou « 5850 », **alors** aucun résultat.
 - **Étant donné** 1091, **quand** elle saisit « 1 », **alors** les résultats sont les identifiants commençant par 1 (suggestions limitées, RG-GTA-102).
-**Simplification assumée** : correspondance par **début de mot** seulement (pas « contient »), sans tolérance aux fautes de frappe, sans recherche par service ni par date (S-RX-05).
+**Simplification assumée** : correspondance par **début de mot** seulement (pas « contient »), sans tolérance aux fautes de frappe, sans recherche par service ni par date (S-RX-05). Minimum 2 caractères (sauf un chiffre) pour limiter l'énumération de l'annuaire.
 
 ### RG-GTA-102 — Résultats affichés
 **Statut** : Proposée (question QRS-03)
 **Source** : D-006, D-017, D-032, D-042 ; D-053 (c) ; RG-GTA-85 ; minimisation (RGPD art. 5 §1 c).
 **Règle** :
-1. Chaque résultat affiche **uniquement** : **nom en majuscules et prénom**, **poste**, **service**, **identifiant** ; pour le RH_ADMIN avec les inactifs inclus, un badge « Inactif » neutre. **Rien d'autre** : ni salaire, ni date de naissance, ni solde, ni absence, ni e-mail.
-2. **8 suggestions** au plus s'affichent sous la zone de saisie, avec le lien « Voir tous les résultats (N) » qui ouvre la **liste** déjà filtrée (même périmètre, même moteur). Ordre : identifiant exact en premier, puis nom, puis prénom.
+1. Chaque résultat affiche **uniquement** : **nom en majuscules et prénom**, **poste**, **service**, **identifiant** ; pour le RH_ADMIN avec les inactifs inclus, un badge « Inactif » neutre. **Rien d'autre** : ni salaire, ni date de naissance, ni solde, ni absence, ni **e-mail** (même pour le RH_ADMIN : l'e-mail sert à chercher et à lire la fiche, pas à remplir les suggestions).
+2. **8 suggestions** au plus s'affichent sous la zone de saisie. Le **serveur ne renvoie jamais plus de 10 résultats** (plafond de sécurité, D-060) ; l'écran n'en montre que 8. Sous les suggestions, le lien **« Voir tous les résultats »** (**sans nombre** : aucun décompte révélateur, QF-05) ouvre la **liste** déjà filtrée (même périmètre, même moteur ; le texte tapé n'est pas mis dans l'adresse, QF-06). Le lien n'apparaît que s'il y a **plus de 8** correspondances. Ordre : identifiant exact en premier, puis nom, puis prénom.
 3. Les **homonymes** sont distingués par le poste et l'identifiant.
-4. Aucun résultat : « Aucun collaborateur ne correspond à « … » dans ton périmètre. » (même message quelle que soit la cause : absent, hors périmètre, inactif).
+4. Aucun résultat : le message est **« Aucun résultat. »**, seul, **sans reprendre le texte saisi** et sans « dans ton périmètre » (même message quelle que soit la cause : absent, hors périmètre, inactif, texte trop court après nettoyage).
 5. Le texte saisi **n'est jamais conservé** ni journalisé (il peut être un nom de personne).
 **Rôles concernés** : RH_ADMIN, MANAGER.
 **Cas limites** :
-- Plus de 8 correspondances → 8 suggestions + « Voir tous les résultats (N) ».
+- Exactement 8 correspondances → 8 suggestions, **pas** de lien « Voir tous les résultats ».
+- 9 correspondances → 8 suggestions + le lien (la liste en montre 9).
+- Plus de 10 correspondances → le serveur n'envoie que 10 ; 8 sont affichées ; le lien mène à la liste complète filtrée (qui, elle, est paginée par 25, RG-GTA-45).
 - Un manager sans équipe active : sa propre fiche reste trouvable.
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé, **quand** 1002 saisit « 1 », **alors** les suggestions contiennent 1002, 1004, 1009 et 1010 **et pas** 1008 ni 1011 (inactifs) **et** aucune ligne ne montre un salaire, un solde ou une absence.
-- **Étant donné** 1091 en vue RH qui saisit « 10 », **quand** il y a plus de 8 correspondances, **alors** 8 suggestions s'affichent **et** « Voir tous les résultats (N) » ouvre la liste filtrée avec les N lignes.
+- **Étant donné** le fichier conforme importé, **quand** 1002 saisit « 1 », **alors** les suggestions contiennent des identifiants commençant par 1, parmi lesquels 1002 et 1004, **et pas** 1008 ni 1011 (inactifs) **et** aucune ligne ne montre un salaire, un solde, une absence ni un e-mail.
+- **Étant donné** 1091 en vue RH qui saisit « 10 » (plus de 10 identifiants commencent par 10), **quand** la liste de suggestions s'affiche, **alors** **8** lignes sont visibles **et** le lien « Voir tous les résultats » est présent **sans aucun nombre** **et** un appel direct au service de recherche renvoie **10 lignes au plus**.
+- **Étant donné** 1091, **quand** elle saisit « zzzz », **alors** le message est exactement « Aucun résultat. » (sans « zzzz »).
 **Simplification assumée** : aucune.
 
-### RG-GTA-103 — Ouverture : profil, dossier, poste
-**Statut** : Proposée (question QRS-02)
-**Source** : D-053 (c) ; RG-GTA-84, 85, 98 ; D-006 ; D-031 ; D-032.
-**Règle** (définition proposée des trois destinations, à confirmer par l'équipe : QRS-02) :
-1. **Profil** : un clic sur un résultat ouvre la **fiche** de la personne (la fiche de la liste et fiche collaborateur, déjà prévue ; données selon les droits de la vue).
-2. **Dossier** : depuis la fiche, les **rubriques accessibles selon les droits** : absences (historique de 12 mois, RG-GTA-84 ; un manager n'y voit que « Absent(e) », RG-GTA-85), puis entretiens et autres rubriques quand les modules seront spécifiés. La recherche **n'ajoute aucun droit** : une rubrique interdite l'est aussi par cette porte d'entrée.
-3. **Poste** : un clic sur l'intitulé du poste ouvre la **liste des personnes qui ont le même poste, dans le périmètre de la personne connectée** (jamais plus).
-4. Toute ouverture est **contrôlée par le serveur** : une adresse de fiche hors périmètre est refusée (« Oups, cette page n'est pas pour toi. »), que l'on vienne de la recherche ou d'une adresse tapée à la main.
-5. La fiche d'une personne **inactive** n'est ouverte que par un RH_ADMIN (D-024) ; un manager ne la voit jamais, et voit seulement le **nom** d'un manager inactif, sans lien (D-032).
-**Rôles concernés** : RH_ADMIN, MANAGER.
+### RG-GTA-103 — Ouverture d'un résultat : la fiche Profil uniquement
+**Statut** : Proposée (réécrite le 18/11/2026 : D-057 ; QRS-02 retirée)
+**Source** : D-057 ; D-059 point 1 ; D-060 ; D-006 ; D-024 ; D-031 ; D-032 ; RG-GTA-98 ; RG-GTA-47 à 49.
+**Règle** :
+1. **Un clic sur un résultat ouvre la fiche « Profil » de la personne, et rien d'autre.** Le Profil est la fiche collaborateur décrite par RG-GTA-47 : **identité, poste et service, manager, contrat** (et soldes, D-060). Il n'y a **ni rubrique « Dossier »**, **ni rubrique « Poste »** (la liste des personnes de même poste est abandonnée), **ni onglets**. Les « fiches de poste » ne sont pas une fonctionnalité séparée : le poste est un champ de la fiche (D-059).
+2. Les **données affichées** sont celles que le rôle a le droit de voir (RG-GTA-47) : **la recherche n'ajoute aucun droit**.
+3. Toute ouverture est **contrôlée par le serveur**, à chaque ouverture (RG-GTA-98) : une fiche **hors périmètre**, **inexistante** ou **inactive (pour un manager)** reçoit **la même réponse** : « Oups, cette page n'est pas pour toi. », que l'on vienne de la recherche, de la liste ou d'une adresse tapée à la main. Rien ne permet de savoir si la personne existe.
+4. La fiche d'une personne **inactive** n'est ouverte que par un RH_ADMIN en vue RH (D-024) ; un manager ne la voit jamais et ne voit que le **nom** d'un manager inactif, sans lien (D-032).
+**Rôles concernés** : RH_ADMIN, MANAGER (le COLLABORATEUR n'a pas de recherche, RG-GTA-100 point 3).
 **Cas limites** :
-- Poste ouvert depuis la fiche d'un homonyme : la liste filtre sur l'intitulé corrigé (« Directeur ou directrice général(e) »).
-- Le poste « Responsable sourcing » est porté par 1096 et 1099 : un manager qui n'a ni l'un ni l'autre dans sa ligne ne les voit pas.
+- Un clic sur le **poste** dans la fiche n'ouvre rien : le poste est un simple texte.
+- Une personne ouvre la fiche, puis son périmètre change (réimport, RG-GTA-99) : à l'ouverture suivante, la règle du point 3 s'applique.
 **Critères d'acceptation** :
-- **Étant donné** 1091 en vue RH, **quand** elle cherche « fontaine » puis clique sur le résultat, **alors** la fiche de 1004 s'ouvre.
-- **Étant donné** 1002 qui ouvre la fiche de 1004 et clique sur « Chargé de recrutement », **quand** la liste s'affiche, **alors** elle ne contient **aucune** personne hors de la ligne de 1002.
-- **Étant donné** 1002, **quand** il ouvre directement l'adresse de la fiche de 1001 (hors de sa ligne), **alors** il reçoit « Oups, cette page n'est pas pour toi. ».
-- **Étant donné** 1002 qui ouvre la fiche de 1004, **quand** une Maladie de 1004 est « prise en compte », **alors** la rubrique absences n'affiche que « Absent(e) », jamais « Maladie ».
-**Simplification assumée** : « dossier » = rubriques de la fiche, pas de dossier RH distinct (module D hors périmètre).
+- **Étant donné** 1091 en vue RH, **quand** elle cherche « fontaine » puis clique sur le résultat, **alors** la fiche de 1004 (FONTAINE Christophe, Chargé de recrutement, service RH, manager 1002) s'ouvre **et** la page ne contient **aucun** onglet ni rubrique « Dossier » ou « Poste ».
+- **Étant donné** 1002 qui ouvre la fiche de 1004, **quand** il clique sur le texte « Chargé de recrutement », **alors** rien ne se passe (aucune liste de personnes de même poste).
+- **Étant donné** 1002 (MANAGER), **quand** il ouvre directement l'adresse de la fiche de 1001 (hors de sa ligne), **alors** il reçoit « Oups, cette page n'est pas pour toi. » ; **et** il reçoit **exactement la même page** pour un identifiant technique qui n'existe pas.
+- **Étant donné** 1094 (MANAGER), **quand** il ouvre la fiche de 1006 (inactif, contrat échu le 28/10/2024), **alors** il reçoit « Oups, cette page n'est pas pour toi. » ; **quand** 1091 (vue RH) l'ouvre, **alors** elle s'affiche avec le badge « Inactif ».
+**Simplification assumée** : pas de « dossier » ni de liste par poste ; la fiche unique suffit au périmètre du projet (module D hors périmètre).
 
 ---
 
