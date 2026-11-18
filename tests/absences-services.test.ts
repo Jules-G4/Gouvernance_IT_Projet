@@ -31,14 +31,14 @@ describe("Scénario 5.5 du CDC, de bout en bout (RG-GTA-75, 87)", () => {
     // Étape 2 : 1004 pose un CP du lundi 21/12 au mercredi 23/12/2026
     const pose = ok(await preparerPose(ctx(1004)));
     expect(pose.soldes).toEqual({ cp: 13.4, rtt: 2 });
-    expect(pose.valideurPrenom).toBe("Adrien");
+    expect(pose.valideurPrenom).toBe("Adrien FRANCOIS");
     const envoi = ok(await envoyerDemande(ctx(1004), saisie(), "envoyer"));
-    expect(envoi).toMatchObject({ etat: "en_attente", duree: 3, valideurPrenom: "Adrien", solde: 13.4, alerte: false });
+    expect(envoi).toMatchObject({ etat: "en_attente", duree: 3, valideurPrenom: "Adrien FRANCOIS", solde: 13.4, alerte: false });
     // RG-GTA-75 point 1 : aucun solde ne bouge à l'envoi
     expect(etat.soldes.get(1004)).toEqual({ cp: 13.4, rtt: 2 });
     const apres = ok(await mesAbsences(ctx(1004)));
     expect(apres.soldes.cp).toBe(13.4);
-    expect(apres.aVenir[0]).toMatchObject({ statut: "en_attente", duree: 3, chez: "Adrien FRANCOIS", apresValidation: { type: "CP", valeur: 10.4 } });
+    expect(apres.aVenir[0]).toMatchObject({ statut: "en_attente", duree: 3, chez: "Adrien FRANCOIS (manager)", apresValidation: { type: "CP", valeur: 10.4 } });
 
     // Étape 3 : 1002 se connecte, la demande est dans « Demandes à valider » avec le décompte
     const liste = ok(await demandesAValider(ctx(1002)));
@@ -394,7 +394,7 @@ describe("Annulation et recrédit (RG-GTA-77, 78, 79)", () => {
   it("RG-GTA-77, 79 : annuler une demande En attente ne change aucun solde", async () => {
     const { ctx, etat } = monde();
     const e = ok(await envoyerDemande(ctx(1004), saisie(), "envoyer"));
-    expect(ok(await annulerMaDemande(ctx(1004), e.id))).toMatchObject({ ancienStatut: "en_attente", solde: null, valideurPrenom: "Adrien" });
+    expect(ok(await annulerMaDemande(ctx(1004), e.id))).toMatchObject({ ancienStatut: "en_attente", solde: null, valideurPrenom: "Adrien FRANCOIS" });
     expect(etat.soldes.get(1004)?.cp).toBe(13.4);
     expect(ok(await demandesAValider(ctx(1002))).cartes).toHaveLength(0);
   });
@@ -649,5 +649,31 @@ describe("Cas du fichier : soldes et types (RG-GTA-50, 59, 63)", () => {
   it("RG-GTA-66 : 1054 (CDD à 2026-12-31) ne peut pas dépasser la fin de son contrat", async () => {
     const { ctx } = monde({ 1054: { dateFin: "2026-12-31" } });
     expect(await envoyerDemande(ctx(1054), saisie({ type: "ANR", debut: "2026-12-28", fin: "2027-01-05" }), "envoyer")).toMatchObject({ code: "hors_contrat" });
+  });
+});
+
+describe("Valideur nommé au demandeur seul (D-077, D-080 ; RG-GTA-72 point 8)", () => {
+  it("RG-GTA-72 : un CP de 1004 est « chez Adrien FRANCOIS (manager) »", async () => {
+    const { ctx } = monde();
+    ok(await envoyerDemande(ctx(1004), saisie(), "envoyer"));
+    expect(ok(await mesAbsences(ctx(1004))).aVenir[0].chez).toBe("Adrien FRANCOIS (manager)");
+  });
+  it("RG-GTA-72 : un CP de 1094 (DIR) est chez le RH référent·e Maxime VINCENT", async () => {
+    const { ctx } = monde();
+    ok(await envoyerDemande(ctx(1094), saisie(), "envoyer"));
+    expect(ok(await mesAbsences(ctx(1094))).aVenir[0].chez).toBe("Maxime VINCENT (RH référent·e)");
+  });
+  it("D-080 : pour une Maladie, aucun nom (service RH), ni au formulaire ni dans la liste", async () => {
+    const { ctx } = monde();
+    const e = ok(await envoyerDemande(ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
+    expect(e.valideurPrenom).toBeNull();
+    const liste = ok(await mesAbsences(ctx(1004, "2026-12-09")));
+    expect(JSON.stringify(liste)).not.toMatch(/LEFEVRE/);
+  });
+  it("RG-GTA-85 : le manager ne voit ni le nom du valideur ni le type dans l'agenda", async () => {
+    const { ctx } = monde();
+    ok(await envoyerDemande(ctx(1004), saisie({ debut: "2026-12-16", fin: "2026-12-16" }), "envoyer"));
+    const a = JSON.stringify(ok(await agenda(ctx(1002), "2026-12-16")));
+    expect(a).not.toMatch(/RH référent|\(manager\)/);
   });
 });

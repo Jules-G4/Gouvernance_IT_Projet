@@ -113,7 +113,7 @@ describe("Écrans des absences", () => {
     const html = renderToString(<FormulairePose donnees={d} />);
     expect(html).toContain("13,4 j");
     expect(html).toContain("aria-pressed=\"true\"");
-    expect(html).toContain("Envoyer à Adrien");
+    expect(html).toContain("Envoyer à Adrien FRANCOIS");
     expect(html).toContain("Choisis ton premier jour, puis ton dernier jour");
   });
   it("A-13 : écran de délégation de 1091 : candidats 1014, 1093, 1095, jamais 1015 ni un manager", async () => {
