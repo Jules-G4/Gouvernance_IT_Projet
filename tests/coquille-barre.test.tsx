@@ -13,3 +13,10 @@ describe("Barre latérale", () => {
     expect(html).toContain("Accueil");
   });
 });
+
+import { ECRAN } from "@/lib/absences/ecrans";
+describe("L-06 / RG-GTA-72 pt 8", () => {
+  it("le message de solde cite le valideur avec son rôle", () => {
+    expect(ECRAN.ceSoldeNeBougePas("Adrien FRANCOIS (manager)")).toContain("Adrien FRANCOIS (manager)");
+  });
+});

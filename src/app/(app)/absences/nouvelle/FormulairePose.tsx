@@ -99,7 +99,7 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
         <span className={s.bulleLigne}><span>{ECRAN.soldeActuel(type)}</span><strong>{soldeTexte(soldeActuel)}</strong></span>
         {enAttenteMemeType > 0 && <span className={s.bulleLigne}><span>{ECRAN.dejaDemande(`${nombreJours(enAttenteMemeType)} j`)}</span></span>}
         <span className={s.bulleLigne}><span>{ECRAN.soldeApres}</span><strong>{soldeTexte(Math.round((soldeActuel - enAttenteMemeType - dd) * 10) / 10)}</strong></span>
-        <span>{ECRAN.ceSoldeNeBougePas(valideurPrenom)}</span>
+        <span>{ECRAN.ceSoldeNeBougePas(maladie ? null : d.valideurComplet)}</span>
       </>
     ) : null;
     return (

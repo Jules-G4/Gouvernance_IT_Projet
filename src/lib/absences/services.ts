@@ -230,6 +230,8 @@ export interface DonneesPose {
   existantes: (AbsenceExistante & { id: string })[];
   /** « Prénom NOM » du valideur (« Envoyer à Adrien FRANCOIS ») ; null : « le service RH » (Maladie, sans manager actif). */
   valideurPrenom: string | null;
+  /** « Prénom NOM (rôle) » du valideur, pour le message de solde (RG-GTA-72 pt 8, L-06). */
+  valideurComplet: string | null;
   /** Prénom du valideur pour une Maladie : toujours null (le service RH). */
   valideurPrenomMaladie: null;
   /** Aucun valideur trouvable pour ce type (QM-01). */
@@ -262,7 +264,7 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   return {
     statut: "ok", contrat: moi.typeContrat, types, soldes, aujourdhui: c.dateRef, dateEmbauche: moi.dateEmbauche, dateFinContrat: moi.dateFin,
     existantes: existantes.filter((e) => !brouillon || e.id !== brouillon.id),
-    valideurPrenom: libelleValideur(vCp, new Map(id.map((i) => [i.id, i])), "CP").prenom, valideurPrenomMaladie: null,
+    valideurPrenom: libelleValideur(vCp, new Map(id.map((i) => [i.id, i])), "CP").prenom, valideurComplet: libelleValideur(vCp, new Map(id.map((i) => [i.id, i])), "CP").nomComplet, valideurPrenomMaladie: null,
     sansValideur: vCp.via === "aucun", sansValideurMaladie: vMal.via === "aucun", brouillon,
   };
 }
