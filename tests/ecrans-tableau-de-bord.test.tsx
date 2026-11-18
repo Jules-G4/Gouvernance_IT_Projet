@@ -64,10 +64,8 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).toContain("Refuser");
     expect(html).toContain("Solde insuffisant (1,7 j pour 2 j)");
     expect(html).toContain("Ton équipe : 3 personnes · dont 3 salariés pris en compte dans les soldes");
-    expect(html).toContain("Qui est absent cette semaine ?");
-    expect(html).toContain("Du 14 au 20 décembre 2026 (cette semaine)");
-    expect(html).toContain("Jean ROUSSEL");
-    expect(html).toContain("Absent(e)");
+    // D-078 : « Absents de la semaine » est remplacé par le widget Agenda de l'accueil (testé dans agenda-widget.test.ts)
+    expect(html).not.toContain("Qui est absent cette semaine ?");
     expect(html).toContain("Jours d&#x27;absence en décembre");
     expect(html).toContain("Absences validées, jours à venir compris.");
     expect(html).toContain("Solde moyen de l&#x27;équipe");
@@ -84,17 +82,11 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     poser(etat, 1010, "2026-12-18", "2026-12-18", { type: "RTT" });
     poser(etat, 1004, "2026-12-14", "2026-12-15", { type: "Maladie" });
     const html = await page(ctx(1002, "2026-12-14"), "Adrien");
-    const absents = bloc(html, "titre-absents");
-    expect(absents).toContain("14/12 au 15/12");
-    expect(absents).toContain("18/12");
-    expect(absents.match(/Absent\(e\)/g)).toHaveLength(2);
     expect(html).not.toMatch(/Maladie|arrêt|santé/i);
-    expect(absents).not.toMatch(/RTT/);
     expect(html).toContain("2 j"); // 1004 : 2 j
   });
   it("RG-GTA-124 : sans absence, « Personne n'est absent(e) cette semaine. » ; sans demande, « Rien à valider aujourd'hui, profite ! » et aucune zone « À faire »", async () => {
     const html = await page(monde().ctx(1002), "Adrien");
-    expect(html).toContain("Personne n&#x27;est absent(e) cette semaine.");
     expect(html).toContain("Rien à valider aujourd&#x27;hui, profite !");
     expect(html).toContain("Aucune demande à valider pour le moment.");
     expect(html).not.toContain("À faire");
@@ -114,27 +106,10 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).not.toContain("0,0 j");
     expect(html).toContain("dont 0 salarié pris en compte");
   });
-  it("RG-GTA-120 point 5 : le 13/01/2027, à la plus ancienne semaine, « Semaine précédente » est inactive avec son explication", async () => {
-    const html = await page(monde().ctx(1002, "2027-01-13"), "Adrien", { semaine: "2026-01-12" });
-    expect(html).toContain("Tu ne peux pas remonter avant le 13/01/2026.");
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>‹ Semaine précédente/);
-    expect(html).toContain("Revenir à cette semaine");
-    expect(html).toContain("Personne n&#x27;est absent(e) du 12 au 18 janvier 2026.");
-  });
   it("un seul grand Jules par écran, aucun salaire ni donnée personnelle (charte §5.2, RG-GTA-123)", async () => {
     const html = await page(monde().ctx(1002), "Adrien");
     expect(html.match(/mascotte/g)).toHaveLength(1);
     expect(html).not.toMatch(/salaire|naissance|@entreprise/i);
-  });
-  it("CT-TB-34 : un nom piégé reste du texte (jamais de balise interprétée)", async () => {
-    const { ctx, etat } = monde();
-    etat.demandes.length = 0;
-    poser(etat, 1004, "2026-12-16", "2026-12-16");
-    const r = (await tableauDeBord(ctx(1002))) as TableauDeBord;
-    r.absents!.lignes[0].nom = "<img src=x onerror=alert(1)>";
-    const html = renderToString(<TableauDeBordManager prenom="Adrien" dateRef={J} donnees={r} semaine={null} />);
-    expect(html).not.toContain("<img src=x");
-    expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
   });
 });
 

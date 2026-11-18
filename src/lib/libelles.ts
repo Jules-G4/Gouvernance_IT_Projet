@@ -645,6 +645,17 @@ export const IA = {
   mention: "Proposé par Jules — à relire",
 };
 
+export const AGENDA = {
+  titreEquipe: "Qui est absent cette semaine ?",
+  titreMoi: "Mes absences de la semaine",
+  navigation: "Changer de semaine",
+  personne: "Personne n'est absent.",
+  aVenir: "À venir",
+  rienAVenir: "Aucune absence à venir sur cette semaine.",
+  du: (a: string, b: string) => `du ${a} au ${b}`,
+  ajouter: "Ajouter à mon agenda (.ics)",
+};
+
 export const SLOGAN = { compris: "Compris" };
 
 export const COMMUN = {

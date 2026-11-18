@@ -11,6 +11,7 @@ import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
+import WidgetAgenda from "@/components/accueil/WidgetAgenda";
 import Slogan from "@/components/accueil/Slogan";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
@@ -94,7 +95,7 @@ async function resume(): Promise<ResumeAccueil | null> {
  * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
  * Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
  */
-async function TableauManager({ prenom, params }: { prenom: string; params: { perimetre?: string | string[]; semaine?: string | string[] } }) {
+async function TableauManager({ prenom, params }: { prenom: string; params: Record<string, string | string[] | undefined> }) {
   const c = await contexteAbsences();
   if (c.etat !== "actif" || c.ctx.vue !== "manager" || c.ctx.moi.profil === "COLLABORATEUR") return null;
   // Une semaine illisible dans l'adresse (modifiée à la main) : on retombe sur la semaine en cours, sans message technique (TB-07).
@@ -112,15 +113,16 @@ async function TableauManager({ prenom, params }: { prenom: string; params: { pe
     );
   }
   if (r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
-  return <TableauDeBordManager prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} />} />;
+  return <TableauDeBordManager agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} />} />;
 }
 
-export default async function Accueil({ searchParams }: { searchParams: Promise<{ perimetre?: string | string[]; semaine?: string | string[] }> }) {
+export default async function Accueil({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await lireSession();
   if (session.etat !== "actif") return null; // le layout a déjà redirigé
   const { moi } = session;
+  const params = await searchParams;
   if (moi.role !== "COLLABORATEUR") {
-    const manager = await TableauManager({ prenom: moi.prenom, params: await searchParams });
+    const manager = await TableauManager({ prenom: moi.prenom, params });
     if (manager) return <>{manager}<Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
@@ -153,6 +155,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
+      <WidgetAgenda params={params} />
       <Slogan />
     </>
   );
