@@ -13,13 +13,13 @@
 | Tableau de bord manager | ✅ | ✅ | ⬜ | ? préversion |
 | Accueil collaborateur (soldes, demandes) | ◐ | ◐ | ⬜ | ? |
 | Tableau de bord RH | ⬜ (reporté, roadmap) | ⬜ | ⬜ | ⬜ |
-| Recrutement (module B) | ✅ non validée | ⬜ | ⬜ | ⬜ |
+| Recrutement (module B) | ✅ validée (D-081) | ⬜ démarre après lots A et B | ⬜ | ⬜ |
 | Entretiens et performance (module C) | Roadmap (D-080) | — | — | — |
 | Navigation simplifiée M3, Jules hors menus, widget Agenda | ✅ (D-076, D-078) | ⬜ en cours | ⬜ | ⬜ |
 
 ## Module B — Recrutement (officiel, D-080)
 
-> Spécifiée = règles, droits et maquette **rédigés** ; **non validés** par l'équipe (Q-23 à Q-25, QMB-01 à 17). Code : aucun. Estimations d'ordre de grandeur de l'orchestrateur, à affiner au premier lot.
+> Spécifiée = règles, droits et maquette rédigés et validés par l équipe (D-081). Code : aucun. Estimations d'ordre de grandeur de l'orchestrateur, à affiner au premier lot.
 
 | Fonction du module B | Spécifiée | Codée | Testée | Déployée |
 |---|---|---|---|---|
