@@ -229,7 +229,7 @@
 
 ## 1d. Tableau de bord manager — prévu par le CDC, **non spécifié**
 
-> Source : CDC §5.4. Seule la liste « Demandes à valider » est rédigée (RG-GTA-86, proposée). Le reste est à spécifier. Les numéros des règles du tableau de bord seront pris **après RG-GTA-109** (RG-GTA-110 et suivants).
+> Source : CDC §5.4. Seule la liste « Demandes à valider » est rédigée (RG-GTA-86, proposée). Le reste est à spécifier. Les numéros des règles du tableau de bord seront pris **après RG-GTA-113** (RG-GTA-114 et suivants).
 
 ### Ce que le CDC prévoit (4 éléments)
 
