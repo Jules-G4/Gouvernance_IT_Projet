@@ -358,7 +358,72 @@ Abréviations : **Ligne** = ligne hiérarchique (D-006, actifs seulement, D-032)
 
 ## 7. Module B — Recrutement et onboarding (CDC §7)
 
-_À compléter._ Notes d'entretien : RH_ADMIN et MANAGER responsable de l'offre uniquement (§7.3) ; durée de conservation des candidats non retenus : 2 ans après le dernier contact (CNIL).
+> Mise à jour du 18/11/2026 (étape 2 du circuit, D-069, Q-23, D-071). Détail (inventaire, base légale, conservation, stockage des CV, journal, risques R-RB-01 à 27, positions sur Q-07 et QB-01 à 18, questions QRB-01 à 16) et cas **CT-RB-01 à 72** : **`docs/rgpd/module-b-recrutement.md`**. Toutes les lignes sont **Proposées**, sauf D-071 (conversion du candidat en collaborateur, décidée) et les points déjà validés cités. Références juridiques citées de mémoire, non vérifiées.
+
+### 7.1 Principes propres au module B
+
+| N° | Principe | Gravité si non respecté | Statut |
+|---|---|---|---|
+| PB-01 | **Droit par offre** : les données de candidats (cartes, fiches, notes, entretiens, CV, onboarding) ne sont accessibles qu'au **RH_ADMIN actif** et au **MANAGER actif rattaché à l'offre**. **Aucune extension par la ligne hiérarchique** (D-006 ne vaut que pour les collaborateurs) : le supérieur du manager n'a **aucun** accès, même par appel direct. | Bloquante | Proposée (RG-REC-08, QB-13) |
+| PB-02 | Le navigateur n'envoie que ses choix (colonne cible, motif, texte, fichier, valeurs du formulaire). **Offre, colonne de départ, auteur, dates, statut, identifiant, profil d'accès, durée de conservation sont calculés par le serveur** ; toute valeur reçue en plus est ignorée ou refusée. | Bloquante | Proposée |
+| PB-03 | Le rattachement est relu **en base depuis la ressource** (carte, note, entretien, CV, onboarding), jamais depuis l'offre fournie dans l'adresse (anti-mélange d'identifiants entre deux offres). | Bloquante | Proposée |
+| PB-04 | Réponses par **liste blanche** par écran ; les **notes** ne sont jamais envoyées avec la liste ou la carte. | Bloquante | Proposée |
+| PB-05 | **Aucune donnée de candidat** dans la recherche d'accueil, les exports, les stories et notifications (nombres seulement), les fichiers agenda (titre sans nom), les journaux techniques, les adresses, les titres d'onglets, les caches. **Aucun export de candidats** (S-REC-19). | Bloquante | Proposée |
+| PB-06 | Historique, notes, journal : **ajout seulement**, ni modification ni suppression, même par un RH_ADMIN. | Majeure | Proposée |
+| PB-07 | **CV dans un espace privé** : aucune lecture ni écriture directe, ouverture par adresse temporaire créée après contrôle, nom généré, PDF 2 Mo reconnu par son contenu. | Bloquante | Proposée |
+| PB-08 | Refus **neutre** et identique pour « interdit » et « inexistant » (« Oups, cette page n'est pas pour toi. »). | Majeure | Proposée |
+| PB-09 | **Aucune décision automatisée** : ni score, ni tri, ni appel à une IA avec une donnée de candidat (RGPD art. 22, D-043). | Majeure | Proposée (RG-REC-27) |
+| PB-10 | **Candidats fictifs uniquement** (adresses `@example.org`). | Majeure | Proposée (CLAUDE.md §11.5) |
+| PB-11 | **Vue active** : aucune donnée de candidat hors vue RH (RH_ADMIN) ou vue manager (MANAGER) ; les écritures RH exigent la vue RH (PV-03). | Majeure | Proposée (QRB-04) |
+| PB-12 | **Création d'un collaborateur et d'un compte (D-071)** : RH_ADMIN actif **en vue RH**, contrôle **avant** la clé de service (P-06, D-049), rôle **forcé à COLLABORATEUR**, identifiant attribué par le serveur, une seule fois par fiche d'onboarding, opération **tout ou rien**, mot de passe jamais visible. | Bloquante | **Décidée (D-071)** ; garde-fous : Proposée |
+
+### 7.2 Droits par action
+
+« Rattaché » = MANAGER actif désigné sur l'offre (PB-01). « Autre MANAGER » inclut le supérieur du manager rattaché.
+
+| Ressource / action | RH_ADMIN | MANAGER rattaché | Autre MANAGER | COLLABORATEUR | Contrôle serveur attendu (API + base) | Règle liée | Contournement à tester | Gravité | Statut |
+|---|---|---|---|---|---|---|---|---|---|
+| **RB-01. Liste et fiche des offres Publiées** | Oui | Oui | Oui (sans candidats) | Oui (sans candidats) | **API** : liste blanche, **sans** nombre de candidatures, nom, poste de référence, historique ni indicateur « manager inactif » | RG-REC-07 | CT-RB-04 | Majeure | Proposée |
+| **RB-02. Offre Brouillon** | Oui | Non | Non | Non | Refus neutre, identique à « inexistante » | RG-REC-07 | CT-RB-02 | Majeure | Proposée |
+| **RB-03. Offre Pourvue ou Annulée** | Oui | La sienne | Non | Non | Rattachement relu en base | RG-REC-07 | CT-RB-03 | Majeure | Proposée |
+| **RB-04. Créer, modifier, publier, annuler, réaffecter une offre** | Oui (vue RH) | Non | Non | Non | **API** : rôle, statut, vue RH ; offre Annulée ou Pourvue figée ; statut, date de publication, identifiant ignorés s'ils viennent du navigateur. **Base** : aucune écriture directe | RG-REC-01 à 06 | CT-RB-01, 05, 06 | Bloquante | Proposée (QB-01) |
+| **RB-05. Désigner le manager rattaché** | Oui | Non | Non | Non | Manager = **MANAGER actif** relu en base ; refus d'un RH_ADMIN, d'un COLLABORATEUR, d'un inactif ; effet immédiat de la réaffectation | RG-REC-06 | CT-RB-06, 10, 11 | Majeure | Proposée |
+| **RB-06. Voir le Kanban** | Oui | Sa propre offre | **Non** (dont le supérieur 1094) | Non | **API** : droit par offre (PB-01) ; liste blanche (nom, prénom, date, source) | RG-REC-08, 09 | CT-RB-07 à 12 | **Bloquante** | Proposée (QB-13) |
+| **RB-07. Voir la fiche candidat** (identité, e-mail, téléphone, compétences, comparatif, historique, motif de refus, date de conservation) | Oui | Sa propre offre | Non | Non | Idem, rattachement relu **depuis la carte** (PB-03) ; comparatif sans identifiant de titulaire | RG-REC-17, 19 | CT-RB-07 à 09, 12 | **Bloquante** | Proposée |
+| **RB-08. Saisir un candidat** | Oui | Sa propre offre, Publiée | Non | Non | **API** : offre Publiée ; colonne « Nouveau », auteur, dates fixés par le serveur ; champs interdits (naissance, sexe, photo…) ignorés ; doublon d'e-mail contrôlé | RG-REC-10, 16, 17 | CT-RB-13, 14 | Bloquante | Proposée (QB-02) |
+| **RB-09. Déplacer jusqu'à « Entretien planifié », reculer, refuser** | Oui | Sa propre offre | Non | Non | **API** : transitions de RG-REC-11 relues en base, motif en liste, une seule réussit en cas de simultanéité, origine contrôlée | RG-REC-11 à 14 | CT-RB-15 à 17, 20 | Bloquante | Proposée (Q-07) |
+| **RB-10. Déplacer vers « Offre envoyée », « Intégré » ; reculer depuis « Offre envoyée »** | Oui (vue RH) | **Non** | Non | Non | **API** : rôle RH_ADMIN ; un seul « Intégré » par offre ; date d'arrivée obligatoire | RG-REC-12, 28 | CT-RB-15, 18 | Bloquante | Proposée (QB-03) |
+| **RB-11. Lire l'historique et les motifs de refus** | Oui | Sa propre offre | Non | Non | Idem RB-07 | RG-REC-13, 14 | CT-RB-07 | Majeure | Proposée |
+| **RB-12. Modifier ou supprimer** une ligne d'historique, une note, une trace du journal | **Personne** | Personne | Personne | Personne | **Base** : modification et suppression refusées pour tous | RG-REC-14, 20 | CT-RB-22, 48 | Majeure | Proposée |
+| **RB-13. Ajouter une note d'entretien** | Oui | Sa propre offre | Non | Non | **API** : carte en colonne active ; 2 000 caractères ; auteur et horodatage serveur ; texte traité comme du texte | RG-REC-20 | CT-RB-24 | Bloquante | Proposée |
+| **RB-14. Lire les notes** | Oui | Sa propre offre | **Non** | **Non, même interlocuteur** | **API** : appel **distinct**, jamais avec la liste ; **Base** : table à part, règles plus strictes ; absentes du PDF, du journal, des statistiques, de la recherche | RG-REC-20, 24 | CT-RB-21, 23 | **Bloquante** | Proposée (CDC §7.3) |
+| **RB-15. Déposer ou remplacer un CV** | Oui | Sa propre offre | Non | Non | **API** : PDF reconnu par son contenu, 2 Mo, nom généré ; ancien fichier supprimé ; lien `https` sans identifiants | RG-REC-18 | CT-RB-27 à 29 | Majeure | Proposée |
+| **RB-16. Ouvrir un CV** | Oui | Sa propre offre | Non | Non | **API** : adresse temporaire créée après contrôle ; **Base et stockage** : aucune lecture directe ; pièce jointe, `no-store` | RG-REC-18 | CT-RB-25, 26 | **Bloquante** | Proposée |
+| **RB-17. Planifier, réaliser, annuler un entretien** | Oui | Sa propre offre | Non | Non | **API** : statut relu ; instant futur ; 1 à 5 interlocuteurs actifs | RG-REC-23, 25 | CT-RB-33 | Majeure | Proposée |
+| **RB-18. Liste des interlocuteurs** | Oui | Oui (offre rattachée) | Non | Non | Service dédié : identifiant, nom, prénom, service, actifs ; **exception à D-006 à consigner** | RG-REC-24 | CT-RB-31 | Majeure | Proposée (QRB-02) |
+| **RB-19. Avertissement d'absence d'un interlocuteur** | Oui | Oui (offre rattachée) | Non | Non | Calculé **uniquement** dans la planification ; **jamais le type** ; demande en attente ignorée ; **aucun service autonome** | RG-REC-24 ; RG-GTA-85, D-044 | CT-RB-32 | **Bloquante** (art. 9) | Proposée (QRB-03) |
+| **RB-20. Calendrier et rappel des 7 jours** | Tous | Ses offres | Non | Non (même interlocuteur) | Filtre par rattachement côté serveur ; stories : nombres seulement | RG-REC-26 ; D-066 | CT-RB-30, 42 | Majeure | Proposée |
+| **RB-21. Voir la fiche d'onboarding** | Oui | Sa propre offre | Non | Non | Contenu de RG-REC-30 ; **ni e-mail (manager), téléphone, CV, notes, motif** | RG-REC-30 | CT-RB-34, 35 | Majeure | Proposée |
+| **RB-22. Cocher une tâche** | « Accueil RH » (+ dépannage) | Tâches 2 à 6 | Non | Non | **API** : droit par tâche ; auteur et date serveur | RG-REC-31 | CT-RB-34 | Bloquante | Proposée (QB-07) |
+| **RB-23. Exporter le PDF d'onboarding** | Oui | Sa propre offre | Non | Non | **API** : mêmes droits que l'écran ; contenu minimal ; **non conservé** ; trace | RG-REC-33 | CT-RB-36 | Majeure | Proposée |
+| **RB-24. Créer le collaborateur et son compte** (D-071) | **Oui : actif, vue RH, une fois par fiche** | **Non** | Non | Non | **API**, dans l'ordre : session ; rôle et statut relus ; vue RH ; origine et confirmation ; fiche d'onboarding « Intégré » sans collaborateur ; **valeurs reçues ignorées sauf le formulaire** (identifiant, profil = COLLABORATEUR, manager et poste de l'offre, date d'embauche = arrivée) ; contrôles de l'import ; **puis seulement** la clé de service (D-049) ; une opération tout ou rien ; unicité en base. **Base** : aucune écriture directe | D-071 ; PB-12 | CT-RB-53 à 62, 67, 70 à 72 | **Bloquante** | **Décidée (D-071)** ; garde-fous Proposés |
+| **RB-25. Formulaire prérempli** (e-mail du candidat, date de naissance, salaire, soldes) | Oui (vue RH) | Non | Non | Non | Le service de préremplissage refuse tout autre rôle ; **aucun champ** de naissance ou de salaire sur la fiche candidat | D-071 ; RG-REC-17 | CT-RB-64, 65 | Majeure | Proposée |
+| **RB-26. Compte de connexion créé** | Système, via RB-24 | — | — | — | Mot de passe initial = mot de passe de démo (RG-GTA-29, D-047), **variable Vercel**, jamais affiché, jamais journalisé ; compte inactif jusqu'à la date d'arrivée (D-014) | RG-GTA-29 | CT-RB-63 | Bloquante | Proposée (QRB-14) |
+| **RB-27. Fiche collaborateur créée : reprise du recrutement** | — | — | — | — | Ne reprend **ni CV, notes, motif, source, téléphone, compétences déclarées** ; aucune référence au recrutement visible de la ligne hiérarchique | D-071 | CT-RB-64 | Majeure | Proposée |
+| **RB-28. Statistiques de recrutement** | Oui (vue RH) | Non (nombre de cartes par colonne de **ses** offres seulement) | Non | Non | **API** : agrégats seuls, aucun nom | RG-REC-35 | CT-RB-39 | Majeure | Proposée |
+| **RB-29. Exporter ou rechercher des candidats** | **Non** | Non | Non | Non | Aucun service d'export ni de recherche ; tables du module absentes de la liste fermée de l'export Excel | S-REC-19 ; PV-04, PV-05 | CT-RB-40, 41 | **Bloquante** | Proposée |
+| **RB-30. Clôture automatique des cartes** (offre Pourvue ou Annulée) | Système | — | — | — | Auteur « Système, déclenché par X » ; motif non sélectionnable à la main | RG-REC-15 | CT-RB-19 | Majeure | Proposée (QB-12) |
+| **RB-31. Lire le journal du module** | Oui | Non | Non | Non | **API** + **Base** : RH_ADMIN actif ; aucune donnée de candidat dans les accès refusés | RG-REC-40 | CT-RB-48 | Majeure | Proposée |
+| **RB-32. Lecture ou écriture directe** des tables et du stockage du module | Aucune écriture directe | Lecture limitée à sa propre offre si QRB-01 B ; aucune écriture | Non | Non | **Base** : RLS sur **toutes** les tables (P-05) ; stockage sans règle publique ; temps réel désactivé | P-05 ; PB-07 | CT-RB-43 à 45 | **Bloquante** | Proposée (QRB-01) |
+| **RB-33. Freelances 1015 (RH_ADMIN) et 1096 (MANAGER)** | Mêmes droits (D-033) ; actions tracées ; création de collaborateur : QRB-13 | Idem si rattaché | — | — | Aucune restriction nouvelle sans décision | D-033 | CT-RB-50, 69 | Majeure (risque à signaler) | Proposée (QRB-08, QRB-13) |
+| **RB-34. Décision automatisée** | — | — | — | — | Aucun score, tri ni appel à une IA avec une donnée de candidat | RG-REC-27 | CT-RB-51 | Majeure | Proposée |
+
+### 7.3 Cas particuliers
+
+- **Supérieur du manager rattaché (1094 pour 1002)** : voit toute la ligne de 1002 (D-006) mais **aucun candidat** de ses offres ; le RH_ADMIN peut lui réaffecter l'offre (tracé).
+- **Interlocuteur d'un entretien (1004)** : aucun droit sur le candidat, l'entretien ni les notes (QB-17).
+- **Collaborateur créé par D-071** : inactif jusqu'à la date d'arrivée ; un réimport ne le supprime pas (RG-GTA-28 point 4).
+- **1015** : lit tous les candidats et peut créer des comptes (risque R-RB-01 et R-RB-21, à citer dans le rapport).
 
 ## 8. Module C — Entretiens et performance (CDC §8)
 
@@ -458,4 +523,5 @@ _À compléter._ Chaque export applique les mêmes droits que l'écran d'origine
 | 17/11/2026 | Validation humaine de la spécification de l'import (D-039), avec D-036, D-038, D-040 : principes P-01 à P-13, connexion, import et écran « Incohérences à traiter » passés en « Validée (D-xxx) » ; ajout d'INC-04 bis (annulation d'une conversion acceptée, trace, D-040 Q-UX-12) et de sa variante dans CT-INC-12. Sections 4 à 9 (fiche, absences, tableau de bord, modules B et C, PDF) inchangées. | agent rgpd-securite |
 | 18/11/2026 | Rectifications D-053 (étape 2) : partie 10 ajoutée (PV-01 à PV-05, COR-01 à 03, VUE-01 à 03, REC-01 à 02, EXP-01 à 06) ; détail et CT-COR, CT-VUE, CT-REC, CT-EXP dans `docs/rgpd/rectifications-d053.md` ; statut « Proposée ». Parties 0 à 9 inchangées. | agent rgpd-securite |
 | 18/11/2026 | Tableau de bord manager (étape 2, D-065) : partie 11 ajoutée (PT-01 à PT-06, TBM-01 à TBM-14) ; détail, CT-TB-01 à 40 et positions sur QTB-01 à 09 dans `docs/rgpd/tableau-de-bord-manager.md` ; pointeur ajouté en partie 6. Statut « Proposée ». | agent rgpd-securite |
+| 18/11/2026 | Module B (étape 2, D-069, D-071) : partie 7 rédigée (PB-01 à PB-12, RB-01 à RB-34, dont RB-24 à RB-27 pour la création du collaborateur et du compte) ; détail et CT-RB-01 à 72 dans `docs/rgpd/module-b-recrutement.md`. Statut « Proposée » sauf D-071. | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
