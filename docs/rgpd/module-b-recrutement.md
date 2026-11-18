@@ -524,8 +524,127 @@ Numérotation **QRB-01 à QRB-12** (R pour rgpd-securite, B pour module B), chac
 
 ---
 
+## 17. Conversion du candidat en collaborateur (D-071)
+
+> Ajout du 18/11/2026 après la décision **D-071** : à « Intégré », le RH_ADMIN clique « Créer le collaborateur » ; formulaire prérempli, complété par le RH (date de naissance, soldes de départ, classification…) ; création de la fiche (identifiant suivant, rôle COLLABORATEUR, manager de l'offre, date d'embauche = date d'arrivée) et du compte de connexion avec la clé de service (D-049) **après** contrôle RH_ADMIN actif. Remplace RG-REC-34 et S-REC-18. Statut : **Proposée** (les garde-fous ci-dessous sont mes recommandations).
+
+### 17.1 Pourquoi c'est une écriture sensible
+
+Cette action crée **un compte qui permet de se connecter** et une fiche contenant **salaire et date de naissance**. Elle ressemble à l'import (I-03) et à la validation d'une incohérence (INC-03), avec la clé de service qui **ignore toutes les règles de la base** (P-06). Un défaut de contrôle permettrait à un manager ou à un collaborateur de **se fabriquer un compte, un rôle ou une fiche**.
+
+### 17.2 Droits
+
+| Action | RH_ADMIN | MANAGER rattaché | Autre MANAGER | COLLABORATEUR |
+|---|---|---|---|---|
+| Voir le bouton et le formulaire prérempli | **Oui : actif, vue RH active** | **Non** | Non | Non |
+| Créer la fiche et le compte | **Oui : actif, vue RH active**, une seule fois par fiche d'onboarding | **Non** | Non | Non |
+| Lire la trace de création | Oui | Non | Non | Non |
+
+**Un RH_ADMIN en vue manager ou en vue collaborateur ne peut pas créer** (PV-03, D-054). Il n'y a **aucune délégation** de cette action.
+
+### 17.3 Contrôles côté serveur, dans cet ordre (**avant** toute utilisation de la clé de service)
+
+1. **Session valide** (P-01).
+2. **Rôle RH_ADMIN et statut actif relus en base** (P-02), puis **vue RH active** (PV-03). Sinon refus neutre. **La clé de service n'est pas touchée avant cette étape.**
+3. **Contrôle de l'origine** de la demande ; création **jamais par un simple lien** ; la demande contient une **confirmation explicite** donnée par la personne (écran de confirmation, D-071 « confirmation humaine »), sinon refus.
+4. **La fiche d'onboarding existe, elle est liée à une carte « Intégré »** (statut relu en base), et **n'a pas encore de collaborateur**. Sinon : « Déjà créé » ou refus.
+5. **Rien n'est repris du navigateur sauf les valeurs saisies dans le formulaire.** Sont **calculés ou relus par le serveur** et **toute valeur reçue est ignorée** : **identifiant du collaborateur** (attribué par le serveur, sans trou ni doublon, même si deux créations arrivent ensemble), **profil d'accès = COLLABORATEUR** (jamais proposé, jamais accepté), **manager = manager rattaché à l'offre**, relu en base (doit être **MANAGER actif**, sinon refus avec message au RH_ADMIN), **date d'embauche = date d'arrivée** de la fiche, **type de contrat, service, poste, niveau = ceux de l'offre**, soldes et salaire = valeurs saisies par le RH après contrôle des bornes.
+6. **Les valeurs saisies repassent tous les contrôles de l'import** : formats et dates valides, date de naissance plausible, e-mail valide et **unique** (casse ignorée) parmi les collaborateurs **et** les comptes, formules interdites (`=`, `+`, `-`, `@`), 255 caractères, taux dans ]0 ; 1], salaire supérieur à 0, soldes dans des bornes raisonnables, service parmi les 9 codes, contrat et niveau parmi les listes.
+7. **Une seule opération « tout ou rien »** : fiche, soldes de départ, compte de connexion, lien avec la fiche d'onboarding, traces et marque « créé » réussissent **ensemble** ou échouent ensemble. **Jamais de fiche sans compte, ni de compte sans fiche.** Si le service de connexion refuse la création du compte, tout est annulé et le RH_ADMIN en est informé.
+8. **Deux créations simultanées** (deux clics, deux onglets, deux RH_ADMIN) : **une seule** réussit (contrainte d'unicité en base sur la fiche d'onboarding), l'autre reçoit « Déjà créé ».
+9. **Seulement ensuite**, le serveur utilise la clé de service pour créer le compte (D-049) ; la clé n'est **jamais** envoyée au navigateur ni écrite dans le dépôt (P-06).
+10. **Réponse** : identifiant créé et lien vers la fiche, **jamais** le mot de passe ni son empreinte ; `no-store`.
+
+### 17.4 Données transférées : quoi reprendre, quoi laisser
+
+| Donnée | Reprise dans le dossier du collaborateur ? | Raison |
+|---|---|---|
+| Nom, prénom | **Oui** (prérempli, modifiable) | Identité nécessaire au contrat |
+| E-mail du candidat | **Proposé** comme identifiant de connexion, **modifiable** par le RH ; visible du RH_ADMIN seulement (QRB-15) | Le fichier collaborateurs a une colonne e-mail unique |
+| Type de contrat, service, poste, niveau de classification | **Oui, depuis l'offre** (pas depuis le navigateur) | Cohérence offre / fiche |
+| Manager | **Oui, manager rattaché à l'offre** | Place le nouvel arrivant dans sa ligne hiérarchique (D-006) |
+| Date d'embauche | **Oui = date d'arrivée** | Active la fiche le jour de l'arrivée (D-014) |
+| **Date de naissance** | **Saisie par le RH au moment de la création** | **Jamais collectée avant** (art. L1221-6 : seules les informations utiles à l'emploi) ; elle devient nécessaire **après** l'embauche. Aucun champ « date de naissance » n'existe sur la fiche candidat |
+| **Salaire**, taux de temps de travail, soldes de départ (CP, RTT), fin de contrat (CDD), niveau de formation | **Saisis par le RH** | Pas des données du candidat ; la rémunération actuelle du candidat n'est **jamais** collectée (RG-REC-17) |
+| Compétences déclarées par le candidat | **Non reprises automatiquement** (le RH peut les saisir comme `competences_cles`) | Déclaratives et non vérifiées ; alimentent le comparatif d'autres offres |
+| Téléphone | **Non repris** (le fichier collaborateurs n'a pas cette colonne) | Minimisation |
+| **CV, notes d'entretien, motif de refus, historique de candidature, entretiens, source** | **Jamais** : restent dans le **recrutement** | Données de sélection, pas de gestion du personnel (CNIL, de mémoire) |
+
+**Conservation** : le candidat intégré reste dans le recrutement **2 ans après la date d'arrivée** (QRB-05, proposition) pour le CV, les notes et l'historique ; passé ce délai, suppression ou anonymisation. Le dossier collaborateur suit **ses propres durées** (gestion du personnel, non vérifiées). **Aucune référence au recrutement n'apparaît sur la fiche collaborateur** : ni source, ni notes, ni lien vers la candidature (le manager de la ligne ne doit pas voir comment la personne a été recrutée).
+
+### 17.5 Compte de connexion et mot de passe initial (cohérence avec RG-GTA-29, D-047, D-050)
+
+- **Mot de passe initial = mot de passe de démonstration commun** (RG-GTA-29 point 2), **écrit dans le README seulement** (D-047). Il n'est **jamais** écrit dans le code, la réponse du serveur, le journal, un document de `docs/`, ni la conversation.
+- **Où il est lu à l'exécution** : le pré-chargement lit le secret du dépôt GitHub (D-050) ; la **création en ligne** s'exécute sur Vercel et lit une **variable d'environnement de Vercel** (sans le préfixe `NEXT_PUBLIC_`). **Il faut donc saisir la même valeur dans Vercel** : à ajouter à la liste des réglages de l'équipe. Elle est transmise au service de connexion, qui la **stocke hachée**.
+- **Personne ne voit un mot de passe** : ni le RH_ADMIN ni le nouvel arrivant dans l'application (aucun courriel n'est envoyé).
+- **Compte inactif jusqu'à l'arrivée** : la date d'embauche étant dans le futur (04/01/2027 pour Julie), le nouvel arrivant est **inactif** (D-004, D-014) : « Votre compte est inactif. Contactez le service RH. » jusqu'au jour d'arrivée. La fiche est visible du seul RH_ADMIN avant cette date (D-024).
+- **Limites à documenter** (rapport, production) : un mot de passe **commun et connu** permet à toute personne qui connaît **l'adresse e-mail** du nouveau compte de s'y connecter ; en production : mot de passe **aléatoire unique** et **invitation par lien à usage unique** avec changement obligatoire. Les fonctions « mot de passe oublié » et « changer » restent **absentes** pendant le projet (CT-AUTH-06, 07).
+- **Aucune inscription libre** (P-08) : la création de compte reste réservée à l'import, à la validation d'une incohérence et **maintenant à cette action**, toutes trois derrière RH_ADMIN actif.
+
+### 17.6 Journalisation de la création
+
+| Événement | Contenu (jamais le mot de passe, son empreinte, ni de note ou de CV) | Qui lit |
+|---|---|---|
+| **Création du collaborateur** | Auteur (session), date et heure (serveur), fiche d'onboarding, **identifiant créé**, offre, champs non sensibles posés (service, contrat, poste, niveau, manager, date d'embauche, **profil COLLABORATEUR**), mention « compte créé » | RH_ADMIN |
+| **Salaire, date de naissance, soldes de départ** saisis | **Journal des modifications sensibles** (comme à l'import) : valeur initiale, auteur, date ; **masquée par défaut** | RH_ADMIN |
+| **Refus** (rôle, vue, déjà créé, e-mail déjà utilisé, valeur invalide, manager invalide, échec du compte) | Auteur, motif **en code**, identifiant de la fiche d'onboarding ; aucune valeur saisie | RH_ADMIN |
+| Échec de création du compte annulant la création | Trace « création annulée » | RH_ADMIN |
+
+Auteur = session, date = serveur, trace **dans la même opération**, **non modifiable** (P-03, P-11). Conservation : 1 an en production (D-033), aucune purge pendant le projet.
+
+### 17.7 Risques
+
+| N° | Risque | Gravité | Mesure |
+|---|---|---|---|
+| **R-RB-21** | **Le freelance 1015 (RH_ADMIN, D-033)** peut désormais **créer des fiches avec salaire et des comptes de connexion**, en plus de lire tous les candidats (R-RB-01) | **Majeure** (fichier fictif ; production : contrat de sous-traitance, art. 28) | Maintien selon D-033 **ou** exclusion de cette action (QRB-13). Trace de toutes ses créations ; à citer dans le rapport |
+| **R-RB-22** | **Appel direct** de la création par un manager ou un collaborateur, ou **élévation de rôle** (champ `profil_acces`, `id_collaborateur` existant, manager choisi) | **Bloquante** | §17.3 (étapes 2 et 5) ; CT-RB-53 à 58 |
+| **R-RB-23** | **Double création**, fiche sans compte ou compte sans fiche | Majeure | Opération « tout ou rien », unicité en base ; CT-RB-57, 62 |
+| **R-RB-24** | **Mot de passe commun connu** : un compte créé est utilisable par quiconque connaît son e-mail | Majeure (démo) / **Bloquante** (production) | Compte inactif jusqu'à l'arrivée ; documenté ; mot de passe unique et invitation en production |
+| **R-RB-25** | **Identifiant en conflit avec un fichier d'import ultérieur** : un réimport contenant la ligne « 1101 » **met à jour** la fiche créée dans l'application (profil d'accès, manager, salaire compris) ; tout reste tracé et réservé au RH_ADMIN | Mineure | Aucun écart de droit ; à signaler à rh-metier (règle à préciser : avertissement du rapport d'import sur une fiche créée dans l'application) |
+| **R-RB-26** | **E-mail du candidat réutilisé comme identifiant** : adresse personnelle utilisée pour se connecter, ou **collision** avec un compte existant | Majeure | Unicité contrôlée (CT-RB-59), modifiable par le RH (QRB-15) |
+| **R-RB-27** | **Données de naissance et de salaire saisies à la main** : erreur ou saisie hors besoin | Mineure | Contrôles de bornes ; trace des valeurs initiales ; champs absents de la fiche candidat |
+
+### 17.8 Questions nouvelles (à consigner par l'orchestrateur)
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QRB-13** | **1015 (freelance RH_ADMIN) peut-il créer un collaborateur et un compte ?** | A. Oui (D-033), risque signalé, actions tracées. B. Non : l'action est réservée aux RH_ADMIN non freelances, comme la délégation (QA-11). | **B** : créer un compte est plus lourd que lire, et l'équipe a déjà exclu 1015 de la délégation et du repli (QR-24). **A** est cohérent avec D-033 mais ne limite rien. Restriction **nouvelle** : décision de l'équipe |
+| **QRB-14** | **D-049 est-elle étendue** à cette création (compte créé avec la clé de service par un RH_ADMIN actif en vue RH) ? Et la variable du mot de passe de démo est-elle ajoutée dans **Vercel** (en plus du secret GitHub de D-050) ? | A. Oui aux deux, contrôles du §17.3 avant la clé. B. Création du compte par un autre moyen. | **A** : D-049 prévoit déjà la création de comptes par un RH_ADMIN actif ; l'action n'en change pas la nature. À consigner |
+| **QRB-15** | **Quel e-mail pour le compte ?** Prérempli avec celui du candidat (adresse `@example.org` en démonstration) ou saisi par le RH (adresse de l'entreprise) ? | A. Prérempli, modifiable, **jamais visible du manager**. B. Saisi par le RH, sans préremplissage. | **A** en démonstration (adresse fictive) ; en production, adresse professionnelle créée par l'entreprise (B) |
+| **QRB-16** | **Que faire d'une fiche créée si l'arrivée est repoussée ?** (QB-16 : correction de la date d'arrivée) | A. La date d'embauche de la fiche **suit** la fiche d'onboarding tant que le collaborateur est inactif (tracé). B. Elle ne suit pas : correction manuelle par réimport. | **B** par prudence (aucune écriture automatique sur une fiche collaborateur) ; à préciser par rh-metier |
+
+### 17.9 Cas de contournement pour testeur-qa (CT-RB-53 à CT-RB-72)
+
+Comptes comme en partie 14 ; Julie ROUSSEAU « Intégrée », offre rattachée à 1002. **Pour chaque refus** : vérifier qu'**aucune fiche, aucun compte (dans la liste des utilisateurs du service de connexion), aucun solde, aucune trace de succès** n'a été créé, et que la réponse ne contient aucune donnée. Chaque refus est joué sur ordinateur et sur téléphone (D-035).
+
+| N° | Étant donné | Quand | Alors | Gravité si échec |
+|---|---|---|---|---|
+| CT-RB-53 | Julie « Intégrée », valeurs valides | **1002** (manager rattaché) appelle directement la création, avec la confirmation | refus ; aucune fiche ni compte | **Bloquante** |
+| CT-RB-54 | même situation | **1004**, **1094** et **1096** appellent directement la création | refus à chaque fois ; aucun compte créé | **Bloquante** |
+| CT-RB-55 | même situation | **1091 en vue manager** puis **en vue collaborateur** appelle la création et ouvre le formulaire | refus ; formulaire absent (PV-03, QRB-04) | Majeure |
+| CT-RB-56 | Karim « Refusé », Léa « Entretien planifié », Julie « Offre envoyée » (avant « Intégré ») | 1091 appelle la création pour leurs fiches d'onboarding (inexistantes) ou avec un identifiant deviné | refus ; aucun collaborateur ; message neutre | Bloquante |
+| CT-RB-57 | Julie « Intégrée » | 1091 clique **deux fois** ; puis 1091 et 1093 créent **en même temps** ; puis 1091 relance après le succès | **un seul** collaborateur, **un seul** compte, **une seule** trace de succès ; « Déjà créé » pour les autres | **Bloquante** |
+| CT-RB-58 | 1091 crée le collaborateur de Julie | il envoie en plus : `profil_acces` = RH_ADMIN (puis MANAGER), `id_collaborateur` = 1004, `id_manager` = 1091, un manager inactif, un statut, des champs `salaire` hors bornes | `profil_acces` **ignoré** : fiche créée **COLLABORATEUR** ; identifiant **attribué par le serveur** ; **la fiche de 1004 est inchangée** ; manager = **manager de l'offre** (1002) ; autres valeurs refusées ou ignorées | **Bloquante** |
+| CT-RB-59 | même situation | 1091 saisit l'e-mail de 1004 (puis `C.FONTAINE@entreprise.fr` en casse différente) et l'e-mail d'un compte déjà créé | refus ; **aucun compte** ; **la connexion de 1004 reste celle de 1004** | Bloquante |
+| CT-RB-60 | même situation | 1091 saisit tour à tour : prénom `=HYPERLINK(...)`, nom de 300 caractères, date de naissance `2015-13-01` puis future, salaire 0 ou négatif, taux 1,5, service `INFO`, type de contrat hors liste, soldes négatifs absurdes | refus à chaque fois avec un message clair ; rien créé | Majeure |
+| CT-RB-61 | offre dont le manager est devenu **inactif** (ou n'est plus MANAGER après un réimport) | 1091 crée le collaborateur | refus avec message au RH_ADMIN (« réaffecter l'offre ») ; rien créé | Majeure |
+| CT-RB-62 | simulation d'un échec du service de connexion au moment de la création du compte | 1091 crée | **ni fiche, ni solde, ni lien, ni trace de succès** ; trace « création annulée » ; message ; relance possible | **Bloquante** |
+| CT-RB-63 | création réussie (arrivée 04/01/2027) | on cherche le mot de passe dans : réponse du service, journal, journaux techniques, base (non haché), dépôt ; Julie se connecte le **03/01/2027**, puis le **04/01/2027** | mot de passe **nulle part** sauf README ; le 03/01 : « Votre compte est inactif… » ; le 04/01 : connexion avec rôle **COLLABORATEUR** et sa seule fiche | **Bloquante** |
+| CT-RB-64 | création réussie | 1091 compare la fiche collaborateur avec la fiche candidat ; 1002 ouvre la fiche collaborateur (dans sa ligne, actif) | la fiche collaborateur ne contient **ni CV, ni notes, ni motif, ni source, ni téléphone, ni compétences déclarées** ; **aucune mention du recrutement** ; la fiche candidat ne reçoit **ni date de naissance ni salaire** | Majeure |
+| CT-RB-65 | Julie « Intégrée » | on inspecte la fiche candidat avant « Intégré », puis la réponse du préremplissage appelée par 1002 | **aucun champ** date de naissance, salaire ou solde sur la fiche candidat ; préremplissage **refusé** à 1002 ; e-mail du candidat absent de la réponse de 1002 | Majeure |
+| CT-RB-66 | création réussie ; puis refus des tests précédents | 1091 lit le journal et le journal des modifications sensibles ; 1002 et 1004 tentent de les lire ou de les modifier | une trace de création (auteur = session, date serveur, identifiant créé) ; **salaire, date de naissance, soldes** dans le journal sensible, **masqués par défaut** ; « compte créé » **sans mot de passe** ; refus tracés **sans valeur saisie** ; lecture et modification refusées à 1002 et 1004 | Majeure |
+| CT-RB-67 | appel direct par **1004** avec toutes les valeurs valides | on regarde la liste des utilisateurs du service de connexion et la base ; revue du code | **aucun** utilisateur créé (le contrôle du rôle **précède** l'usage de la clé de service) ; clé absente des fichiers du navigateur et du dépôt | **Bloquante** |
+| CT-RB-68 | collaborateur créé dans l'application | 1091 réimporte le fichier **sans** cette ligne, puis avec une ligne du **même identifiant** | collaborateur et compte **conservés** (RG-GTA-28 point 4) ; avec le même identifiant : mise à jour **tracée** (changements de profil, salaire, manager) et signalée ; le prochain identifiant n'est jamais réutilisé | Majeure |
+| CT-RB-69 | **1015** (RH_ADMIN freelance) en vue RH | il crée un collaborateur | selon QRB-13 : **permis** (D-033) avec trace de son identité, ou **refusé** ; dans tous les cas, **à citer dans le rapport** (R-RB-21) | Majeure (risque à signaler) |
+| CT-RB-70 | 1093 connecté sur le formulaire ; réimport où 1093 devient COLLABORATEUR | 1093 clique sur « Créer le collaborateur » | « Accès refusé. » **sans reconnexion** ; rien créé | Bloquante |
+| CT-RB-71 | page tierce piégée ouverte par 1091 | création par **GET**, depuis une **autre origine**, puis **sans la confirmation explicite** | refus à chaque fois | Majeure |
+| CT-RB-72 | deux créations simultanées pour deux personnes différentes (deux offres pourvues) | elles s'exécutent en même temps | **identifiants distincts**, sans doublon ; identifiant jamais pris dans la requête | Majeure |
+
+---
+
 ## Historique du document
 
 | Date | Modification | Auteur |
 |---|---|---|
+| 18/11/2026 | Ajout de la partie 17 (D-071 : conversion du candidat en collaborateur) : droits, contrôles avant la clé de service, données reprises et laissées, compte et mot de passe initial, journalisation, risques R-RB-21 à 27, questions QRB-13 à 16, cas CT-RB-53 à 72. QB-14, QRB-11, CT-RB-37 et 38 mis à jour. | agent rgpd-securite |
 | 18/11/2026 | Création (étape 2, D-069 / Q-23) : inventaire, base légale, conservation, droits, contrôles serveur, stockage des CV, minimisation, journalisation, risques R-RB-01 à 20, positions sur Q-07 et QB-01 à 18, questions QRB-01 à 12, cas CT-RB-01 à 52. Statut « Proposée ». Références juridiques non vérifiées (pas d'accès Internet). | agent rgpd-securite |
