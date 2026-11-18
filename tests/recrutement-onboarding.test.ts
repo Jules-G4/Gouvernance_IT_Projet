@@ -175,3 +175,13 @@ describe("PDF d'onboarding (RG-REC-33)", () => {
     expect([...enWinAnsi("é—")]).toEqual([0xe9, 0x97]);
   });
 });
+
+describe("PDF : champs longs coupés (PV M, mineure 10)", () => {
+  it("un poste de 100 caractères ne déborde pas de la page", async () => {
+    const r = await o.ficheOnboarding(ctx(1091, "RH_ADMIN", "rh"), ONBOARDING);
+    if (r.statut !== "ok") throw new Error("refus");
+    const pdf = Buffer.from(genererPdfOnboarding({ ...r.fiche, poste: "P".repeat(100) }, null, new Date("2027-01-04T08:00:00Z"))).toString("latin1");
+    expect(pdf).not.toContain("P".repeat(80));
+    expect(pdf).toContain("P".repeat(65) + "...");
+  });
+});

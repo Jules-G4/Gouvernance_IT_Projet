@@ -33,9 +33,13 @@ describe("Planification (RG-REC-23, 24)", () => {
     m.tables.demandes_absence = [];
     const r = await e.planifierEntretien(mgr, CARTE, { ...saisie, date: "2099-01-07" });
     expect(r.statut === "ok" && r.avertissements).toEqual([]);
-    const f = await e.planifierEntretien(mgr, CARTE, { ...saisie, date: "2027-01-01", heure: "23:59" });
-    // 01/01/2027 est passé à la date réelle d'exécution des tests : refusé ; on vérifie alors la règle pure ailleurs
-    expect(["ok", "echec"]).toContain(f.statut);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-16T09:00:00Z")); // horloge fixée : le 01/01/2027 est dans le futur
+    try {
+      const f = await e.planifierEntretien(mgr, CARTE, { ...saisie, date: "2027-01-01", heure: "10:00" });
+      if (f.statut !== "ok") throw new Error(JSON.stringify(f));
+      expect(f.avertissements.join(" ")).toContain("jour férié");
+    } finally { vi.useRealTimers(); }
   });
   it("instant passé, durée hors pas de 15, 6 interlocuteurs : refusés avant la base", async () => {
     expect(await e.planifierEntretien(mgr, CARTE, { ...saisie, date: "2020-01-07" })).toMatchObject({ code: "REC_VALIDATION" });

@@ -4,25 +4,14 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
-import { contexteRec, type CtxRec } from "@/lib/recrutement/contexte";
+import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
 import { annulerOffre, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
-export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
-
-export async function avecCtx<T>(f: (ctx: CtxRec) => Promise<T>): Promise<ReponseAction<T>> {
-  const c = await contexteRec();
-  if (c.etat === "anonyme" || c.etat === "inactif") return { statut: "session" };
-  if (c.etat === "erreur") return { statut: "erreur" };
-  try {
-    return await f(c.ctx);
-  } catch {
-    return { statut: "erreur" };
-  }
-}
+export type { ReponseAction };
 
 export async function actionEnregistrerOffre(id: string | null, brut: Record<string, unknown>) {
   return avecCtx((ctx) => enregistrerOffre(ctx, id, typeof brut === "object" && brut ? brut : {}));

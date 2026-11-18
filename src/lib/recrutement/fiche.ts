@@ -121,7 +121,13 @@ export async function definirCvFichier(ctx: CtxRec, carteId: unknown, nom: strin
   const a = admin();
   const up = await a.storage.from(BUCKET).upload(chemin, octets, { contentType: "application/pdf", upsert: false });
   if (up.error) throw new Error("stockage");
-  const r = await rpc("rec_definir_cv", { p_carte: d.carte.id, p_type: "pdf", p_chemin: chemin, p_nom: nomAffichable(nom), p_lien: null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  let r: Awaited<ReturnType<typeof rpc>>;
+  try {
+    r = await rpc("rec_definir_cv", { p_carte: d.carte.id, p_type: "pdf", p_chemin: chemin, p_nom: nomAffichable(nom), p_lien: null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  } catch (e) {
+    await a.storage.from(BUCKET).remove([chemin]); // pas de fichier orphelin dans l'espace privé
+    throw e;
+  }
   if (!r.ok) { await a.storage.from(BUCKET).remove([chemin]); return echec(r.code); }
   if (typeof r.ancien_chemin === "string" && r.ancien_chemin) await a.storage.from(BUCKET).remove([r.ancien_chemin]); // l'ancien fichier est supprimé (rgpd §7)
   return { statut: "ok" };

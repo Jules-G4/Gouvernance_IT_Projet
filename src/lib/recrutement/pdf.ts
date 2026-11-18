@@ -81,7 +81,7 @@ export function genererPdfOnboarding(f: OnboardingVue, identifiant: number | nul
     ["Manager", f.manager ?? "Non renseigné"], ["Date d'arrivée", dateFr(f.arrivee)],
   ];
   y -= 6;
-  for (const [k, v] of champs) { p.texte(40, (y -= 15), `${k} :`, 10, true); p.texte(190, y, v, 10); }
+  for (const [k, v] of champs) { p.texte(40, (y -= 15), `${k} :`, 10, true); p.texte(190, y, v.length > 68 ? `${v.slice(0, 65)}...` : v, 10); }
   p.texte(40, (y -= 15), "Fin de période d'essai :", 10, true);
   const essai = couper(libelleEssai(f.essai), 78);
   p.texte(190, y, essai[0], 10);

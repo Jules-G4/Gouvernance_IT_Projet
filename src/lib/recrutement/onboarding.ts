@@ -193,7 +193,7 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   if (Object.keys(ctl.erreurs).length || !ctl.valeurs) return echec("REC_VALIDATION", { champs: ctl.erreurs });
   const v = ctl.valeurs;
   // 4. e-mail unique parmi les collaborateurs, actifs ou inactifs, casse ignorée
-  const dup = await admin().from("collaborateurs").select("id_collaborateur").ilike("email", v.email).limit(1);
+  const dup = await admin().from("collaborateurs").select("id_collaborateur").ilike("email", v.email.replace(/[\\%_]/g, "\\$&")).limit(1);
   if (dup.error) throw new Error("email");
   if ((dup.data ?? []).length) return echec("REC_EMAIL_PRIS", { champs: { email: "Cet e-mail est déjà utilisé par un collaborateur. Saisis une autre adresse." } });
   // 5. compte de connexion, puis fiche et lien en UNE opération ; si la fiche échoue, le compte est supprimé (atomicité)
@@ -226,6 +226,7 @@ export async function donneesPdf(ctx: CtxRec, onboardingId: unknown): Promise<{ 
   if (r.statut !== "ok") return r;
   const ob = await admin().from("onboardings").select("id_collaborateur, candidature_id").eq("id", r.fiche.id).single();
   if (ob.error || !ob.data) throw new Error("onboarding");
-  await admin().rpc("rec_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_offre: r.fiche.offreId, p_carte: ob.data.candidature_id, p_detail: ctx.estRh ? "RH_ADMIN" : "MANAGER" });
+  const trace = await admin().rpc("rec_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_offre: r.fiche.offreId, p_carte: ob.data.candidature_id, p_detail: ctx.estRh ? "RH_ADMIN" : "MANAGER" });
+  if (trace.error) throw new Error("trace"); // pas de PDF sans trace
   return { statut: "ok", fiche: r.fiche, identifiant: ob.data.id_collaborateur };
 }
