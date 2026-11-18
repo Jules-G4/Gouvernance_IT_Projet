@@ -21,7 +21,7 @@ function solde(valeur: number | null, type: string): string {
   return valeur < 0 ? FICHE.negatif(valeur) : FICHE.jours(valeur);
 }
 
-export default function ListeClient({ niveau, lignes }: { niveau: NiveauListe; lignes: LigneListe[] }) {
+export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau: NiveauListe; lignes: LigneListe[]; panneauInitial?: "colonnes" | "filtres" }) {
   const rh = niveau === "rh";
   // Texte venu de la barre d'accueil : lu une fois dans la mémoire de l'onglet puis effacé (jamais dans l'adresse)
   const [recherche, setRecherche] = useState<{ terme: string; inactifs: boolean } | null>(null);
@@ -103,6 +103,7 @@ export default function ListeClient({ niveau, lignes }: { niveau: NiveauListe; l
           lignes={tableLignes}
           parPage={25}
           triParDefaut={{ cle: "nom", sens: "asc" }}
+          panneauInitial={panneauInitial}
           cleStockage={`liste-collaborateurs-${niveau}`}
           masqueesParDefaut={masqueesParDefaut}
           filtresParDefaut={filtreStatut}
