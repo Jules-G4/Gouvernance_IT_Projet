@@ -182,3 +182,15 @@ export async function rappelEntretiens(ctx: CtxRec): Promise<CreneauVue[] | null
   const c = await creneaux(ctx, ctx.dateRef, ajouterJours(ctx.dateRef, 6), ["planifie"]);
   return c === null ? null : c.filter((x) => dansLes7Jours(x.date, ctx.dateRef));
 }
+
+/** QMB-04 : nombre (seulement) de candidatures dans « Nouveau », pour le RH et le manager rattaché ; null = rien à montrer. */
+export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | null> {
+  const vis = await offresVisibles(ctx);
+  if (vis === null) return null;
+  if (vis !== "toutes" && vis.length === 0) return 0;
+  let q = admin().from("candidatures").select("id", { count: "exact", head: true }).eq("colonne", "Nouveau");
+  if (vis !== "toutes") q = q.in("offre_id", vis);
+  const { count, error } = await q;
+  if (error) throw new Error("nouveaux");
+  return count ?? 0;
+}
