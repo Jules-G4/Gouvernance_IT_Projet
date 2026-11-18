@@ -1,6 +1,6 @@
 /**
  * Les 5 composants mascotte (charte §5.2, plan §3.2) : JulesAvatar, JulesHero,
- * JulesSidebarTip, JulesTipCard, JulesState.
+ * JulesTipCard, JulesState.
  * Règles : images de public/jules/ jamais modifiées ; `alt` obligatoire (prop requise) ;
  * fond toujours clair ; un seul grand Jules par écran (Hero, TipCard ou State) ;
  * jamais sur la 9-box, les salaires, la notation ni les données sensibles.
@@ -62,20 +62,6 @@ export function JulesHero({
       </div>
       <Buste pose={pose} alt={alt} className={s.heroJules} sizes="200px" />
     </section>
-  );
-}
-
-/* ---------- M-03 JulesSidebarTip (masqué sous 1024 px par la coquille) ---------- */
-export function JulesSidebarTip({
-  titre, texte, pose = "officiel", alt, lien,
-}: { titre: string; texte: string; pose?: "officiel" | "ordi" | "presente" | "reflechit"; alt: string; lien?: ReactNode }) {
-  return (
-    <aside className={s.astuce} aria-label={titre}>
-      <p className={s.titreAstuce}>{titre}</p>
-      <p>{texte}</p>
-      {lien}
-      <Buste pose={pose} alt={alt} className={s.astuceJules} sizes="180px" />
-    </aside>
   );
 }
 

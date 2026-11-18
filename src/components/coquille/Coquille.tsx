@@ -8,11 +8,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { JulesAvatar, JulesSidebarTip } from "@/components/jules/Jules";
+import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { URL_IMPORTS, urlSuivi } from "@/lib/liens";
-import { ALT_JULES, ASTUCES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
+import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
@@ -25,20 +25,6 @@ export interface ProfilCoquille {
   prenom: string;
   nom: string;
   role: Role;
-}
-
-/** Astuce de la barre latérale selon la page ; null = zone sans Jules (détail d'une incohérence). */
-function astucePour(chemin: string, role: Role) {
-  if (/^\/administration\/incoherences\/(?!historique)[^/]+$/.test(chemin)) return null; // E-08 : données sensibles
-  // Absences : jamais de Jules sur une page qui peut contenir une Maladie (liste du RH, détail, décisions) : charte §5.2
-  if (chemin.startsWith("/absences/a-valider")) return role === "RH_ADMIN" ? null : { ...ASTUCES.refus, pose: "officiel" as const, alt: ALT_JULES.officiel };
-  if (chemin.startsWith("/absences/demande") || chemin.startsWith("/absences/mes-decisions") || chemin.startsWith("/absences/nouvelle") || chemin.startsWith("/agenda")) return null;
-  if (chemin.startsWith("/administration/delegation")) return { ...ASTUCES.delegation, pose: "officiel" as const, alt: ALT_JULES.officiel };
-  if (chemin.startsWith("/absences")) return { ...ASTUCES.absences, pose: "officiel" as const, alt: ALT_JULES.officiel };
-  if (chemin.startsWith(URL_IMPORTS)) return { ...ASTUCES.historiques, pose: "officiel" as const, alt: ALT_JULES.officiel };
-  if (chemin.startsWith("/administration")) return { ...ASTUCES.import, pose: "ordi" as const, alt: ALT_JULES.ordi };
-  if (chemin.startsWith("/moi")) return { ...ASTUCES.moi, pose: "presente" as const, alt: ALT_JULES.presente };
-  return { ...ASTUCES.accueil, pose: "officiel" as const, alt: ALT_JULES.officiel };
 }
 
 /** Titre et retour de l'en-tête mobile selon la page. */
@@ -79,7 +65,6 @@ export default function Coquille({
   const chemin = usePathname() ?? "/";
   const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
   const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
-  const astuce = astucePour(chemin, profil.role);
   const enTete = enTetePour(chemin);
   let groupeCourant: string | undefined;
 
@@ -115,7 +100,6 @@ export default function Coquille({
           })}
         </ul>
         <div className={s.basLaterale}>
-          {astuce && <JulesSidebarTip titre={astuce.titre} texte={astuce.texte} pose={astuce.pose} alt={astuce.alt} />}
           <Link href="/moi" className={s.profil} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
             <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
             <span className={s.profilTexte} aria-hidden="true">
