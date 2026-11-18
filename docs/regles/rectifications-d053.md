@@ -475,14 +475,14 @@
 **Simplification assumée** : pas de mise en forme avancée, pas de formules, pas de graphiques (S-RX-06).
 
 ### RG-GTA-106 — Colonnes et données exclues
-**Statut** : Proposée (question QRE-01)
-**Source** : D-017 ; D-026 (QR-02) ; D-038 point 12 ; D-051 (QR-18 à QR-26) ; RG-GTA-85 ; RGPD art. 5 §1 c ; D-053 (d).
+**Statut** : Proposée (QRE-01 tranchée ; e-mail retiré des colonnes du manager le 18/11/2026, D-060)
+**Source** : D-060 ; D-017 ; D-026 (QR-02) ; D-038 point 12 ; D-051 (QR-18 à QR-26) ; RG-GTA-85 ; RGPD art. 5 §1 c ; D-053 (d).
 **Règle** :
 1. **Colonnes autorisées au maximum** (aucune autre ne peut être exportée) :
 
 | Tableau | RH_ADMIN | MANAGER |
 |---|---|---|
-| Liste des collaborateurs | Identifiant, nom, prénom, e-mail, poste, service, type de contrat, catégorie, taux de temps de travail, statut (et motif), date d'embauche, date de fin de contrat, manager, solde CP, solde RTT, niveau de formation, compétences clés | Identifiant, nom, prénom, e-mail, poste, service, type de contrat, date d'embauche, manager, solde CP, solde RTT |
+| Liste des collaborateurs | Identifiant, nom, prénom, e-mail, poste, service, type de contrat, catégorie, taux de temps de travail, statut (et motif), date d'embauche, date de fin de contrat, manager, solde CP, solde RTT, niveau de formation, compétences clés | Identifiant, nom, prénom, poste, service, type de contrat, date d'embauche, manager, solde CP, solde RTT (**sans e-mail**, D-060) |
 | Qui est absent cette semaine ? | Nom, prénom, **« Absent(e) »**, date de début, date de fin, matin / après-midi | idem |
 | Jours d'absence du mois | Nom, prénom, nombre de jours (tous types additionnés) | idem |
 | Avertissements du rapport | Ligne, identifiant, colonne (libellé + nom technique), valeur en cause (masquée si salaire ou date de naissance), raison, niveau, état | — |
@@ -499,7 +499,7 @@
 **Critères d'acceptation** :
 - **Étant donné** la liste des collaborateurs exportée par 1091, **quand** on ouvre le fichier, **alors** aucune colonne « salaire », « date de naissance » ou « âge » n'existe, **et** aucune cellule ne contient 5850,40 (salaire de 1091) ni 24/11/1981 (naissance de 1001).
 - **Étant donné** une Maladie de 1004 prise en compte du lundi 14/12/2026 au mardi 15/12/2026, **quand** 1002 exporte « Qui est absent cette semaine ? » le 14/12/2026, **alors** la ligne « FONTAINE Christophe — Absent(e) — 14/12/2026 — 15/12/2026 » existe **et** le mot « Maladie » n'apparaît dans **aucune** cellule ni dans la feuille « Informations ».
-- **Étant donné** la liste exportée par 1002, **quand** on l'ouvre, **alors** elle ne contient ni 1008 ni 1011 (inactifs) **et** aucune colonne « catégorie », « taux », « niveau de formation », « compétences clés » (réservées au RH_ADMIN).
+- **Étant donné** la liste exportée par 1002, **quand** on l'ouvre, **alors** elle ne contient ni 1008 ni 1011 (inactifs) **et** aucune colonne « e-mail », « catégorie », « taux », « niveau de formation », « compétences clés » (réservées au RH_ADMIN) ; **quand** 1002 tente d'ajouter la colonne e-mail par un appel direct à l'export, **alors** le serveur la refuse et aucun fichier n'est fourni.
 - **Étant donné** une copie du fichier conforme où le `salaire_brut_mensuel` de 1004 vaut `abc` (ligne rejetée), **quand** 1091 exporte l'historique des rejets, **alors** la valeur en cause est « valeur masquée » (QRE-02 option A).
 **Simplification assumée** : aucune.
 
@@ -565,7 +565,7 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 | S-RX-02 | Une correction manuelle **n'est pas conservée au réimport** (le fichier l'emporte, D-015, D-027). Le rapport d'import n'est jamais réécrit. Il faut aussi corriger le **fichier source**. | Cohérence avec D-027 (avertissements répétés à l'identique). |
 | S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
 | S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
-| S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date. | Prévisible et testable. |
+| S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
 | S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
 
 ## Questions à trancher par l'équipe
@@ -592,7 +592,7 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 | N° | Question | Options | Recommandation |
 |---|---|---|---|
 | **QRS-01** | Les **inactifs** dans la recherche du RH_ADMIN ? | **A.** Exclus par défaut, case « Inclure les inactifs ». **B.** Toujours inclus avec un badge. **C.** Jamais trouvés (filtre de la liste seulement). | **A** : cohérent avec le filtre « Statut : Actifs » de RG-GTA-26 et D-024. |
-| **QRS-02** | Que veulent dire **« profil, dossier, poste »** ? | **A.** Profil = fiche ; dossier = rubriques de la fiche selon les droits ; poste = liste des personnes de même poste **dans mon périmètre**. **B.** Idem, mais « poste » ouvre l'**offre d'emploi** liée (module B). **C.** Autre sens (à préciser par l'équipe). | **A** : faisable avec la liste et la fiche prévues, sans dépendre du module B. L'équipe doit **confirmer le sens** voulu avant toute maquette. |
+| ~~QRS-02~~ | **Retirée** (D-057, D-059) : la recherche mène uniquement à la fiche Profil ; plus de « dossier » ni de « poste » (RG-GTA-103 réécrite). | — | — |
 | **QRS-03** | Nombre de **suggestions** ? | **A.** 8 + « Voir tous les résultats ». **B.** 5. **C.** Tous, sans limite. | **A** : lisible sur téléphone (D-035) et complet grâce au lien. |
 
 **(d) Export Excel**
