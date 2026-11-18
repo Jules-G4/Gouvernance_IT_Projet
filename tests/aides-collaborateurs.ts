@@ -5,6 +5,7 @@
 import { importer, texteConforme } from "./aides";
 import type { CandidatRecherche, Noeud, Profil, Vue } from "@/lib/collaborateurs/acces";
 import { COLONNES_FICHE, type LigneFiche, type NiveauLecture } from "@/lib/collaborateurs/fiche";
+import { COLONNES_LISTE, type LigneListeBrute } from "@/lib/collaborateurs/liste";
 import type { Collaborateur } from "@/lib/import/types";
 import type { Contexte, Depot, EvenementAcces } from "@/lib/collaborateurs/services";
 
@@ -41,6 +42,19 @@ export function fabriquerDepot(base: Collaborateur[], lectures: string[] = []): 
       const ligne: Record<string, unknown> = {};
       for (const k of voulues) ligne[k] = (c as unknown as Record<string, unknown>)[k];
       return ligne as unknown as LigneFiche;
+    },
+    async liste(ids, niveau) {
+      lectures.push("liste");
+      const voulues = COLONNES_LISTE[niveau].split(",").map((x) => x.trim());
+      return base.filter((c) => ids === null || ids.includes(c.id_collaborateur)).map((c) => {
+        const l: Record<string, unknown> = {};
+        for (const k of voulues) l[k] = (c as unknown as Record<string, unknown>)[k];
+        return l as unknown as LigneListeBrute;
+      });
+    },
+    async nomsManagers(ids) {
+      lectures.push("noms");
+      return base.filter((c) => ids.includes(c.id_collaborateur)).map((c) => ({ id: c.id_collaborateur, nom: c.nom, prenom: c.prenom, dateEmbauche: c.date_embauche, dateFin: c.date_fin_contrat }));
     },
     async valeurSensible(id, champ) {
       lectures.push("sensible:" + champ);

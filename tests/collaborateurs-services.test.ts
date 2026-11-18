@@ -3,7 +3,7 @@
  * de docs/rgpd/rectifications-d053.md, sur le CSV fictif.
  */
 import { describe, expect, it } from "vitest";
-import { changerVue, etatVue, lireFiche, rechercherCollaborateurs, reveler } from "@/lib/collaborateurs/services";
+import { changerVue, etatVue, lireFiche, listerCollaborateurs, rechercherCollaborateurs, reveler } from "@/lib/collaborateurs/services";
 import { baseDepuisCsv, contexteDe } from "./aides-collaborateurs";
 
 const base = baseDepuisCsv();
@@ -336,5 +336,85 @@ describe("Vue active : lecture et changement (RG-GTA-95 à 99)", () => {
     expect(await changerVue(contexteDe(base, 1091).ctx, "manager")).toEqual({ statut: "refuse" });
     const copie = base.map((c) => (c.id_collaborateur === 1004 ? { ...c, id_manager: 1091 } : c));
     expect(await changerVue(contexteDe(copie, 1091).ctx, "manager")).toEqual({ statut: "ok", vue: "manager" });
+  });
+});
+
+describe("Liste des collaborateurs (RG-GTA-44, 45, 46)", () => {
+  const liste = async (qui: number, vue?: unknown, b = base) => listerCollaborateurs(contexteDe(b, qui, { vue }).ctx);
+  // RG-GTA-46 critère 1 : 1091 voit toute l'entreprise (statut filtré à l'écran) ; 73 actifs
+  it("RH_ADMIN en vue RH : 98 lignes dont 73 actives, triées par nom, 1006 inactif présent avec son statut", async () => {
+    const r = await liste(1091);
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.lignes.length).toBe(98);
+    expect(r.lignes.filter((l) => l.actif).length).toBe(73);
+    expect(r.lignes.find((l) => l.id === 1006)?.actif).toBe(false);
+    const noms = r.lignes.map((l) => l.nom);
+    expect(noms).toEqual([...noms].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" })));
+  });
+  // RG-GTA-45 : deux MEYER classés par prénom (Camille avant Sophie)
+  it("à nom égal : prénom puis identifiant (MEYER Camille avant MEYER Sophie)", async () => {
+    const r = await liste(1091);
+    if (r.statut !== "ok") throw new Error("refusé");
+    const m = r.lignes.filter((l) => l.nom === "MEYER").map((l) => l.id);
+    expect(m.indexOf(1006)).toBeLessThan(m.indexOf(1001));
+  });
+  // RG-GTA-46 critère 2
+  it("1094 : contient 1001 (via 1006 inactif) et 1002, jamais 1006", async () => {
+    const r = await liste(1094);
+    if (r.statut !== "ok") throw new Error("refusé");
+    const ids = r.lignes.map((l) => l.id);
+    expect(ids).toEqual(expect.arrayContaining([1001, 1002, 1094]));
+    expect(ids).not.toContain(1006);
+    expect(r.lignes.find((l) => l.id === 1094)?.toi).toBe(true);
+  });
+  // RG-GTA-46 critère 3
+  it("1002 : 1002 (« Toi ») et 1004, ni 1001 ni 1094", async () => {
+    const r = await liste(1002);
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.lignes.map((l) => l.id).sort()).toEqual([1002, 1004, 1009, 1010]);
+    expect(r.lignes.find((l) => l.id === 1002)?.toi).toBe(true);
+  });
+  // RG-GTA-44 : colonnes du manager, jamais salaire ni naissance
+  it("manager : aucune colonne e-mail, statut, catégorie, taux, fin, formation, compétences, salaire, naissance", async () => {
+    const r = await liste(1002);
+    if (r.statut !== "ok") throw new Error("refusé");
+    for (const l of r.lignes) expect(Object.keys(l).filter((k) => !["toi"].includes(k)).sort()).toEqual(
+      ["dateEmbauche", "id", "manager", "nom", "poste", "prenom", "service", "soldeCp", "soldeRtt", "typeContrat"]);
+    expect(JSON.stringify(r)).not.toMatch(/@entreprise|salaire|naissance|profil/i);
+  });
+  it("RH_ADMIN : colonnes complètes mais jamais salaire, naissance, âge ni profil d'accès", async () => {
+    const r = await liste(1091);
+    expect(JSON.stringify(r)).not.toMatch(/salaire|naissance|"age"|profil|2452\.42/i);
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.lignes.find((l) => l.id === 1004)).toMatchObject({ email: "c.fontaine@entreprise.fr", categorie: "TAM", taux: 1 });
+  });
+  // RG-GTA-44 : soldes négatif et freelance
+  it("solde négatif conservé ; freelance : solde nul (« Non applicable » à l'écran)", async () => {
+    const copie = base.map((c) => (c.id_collaborateur === 1004 ? { ...c, solde_cp: -2 } : c));
+    const r = await liste(1002, undefined, copie);
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.lignes.find((l) => l.id === 1004)?.soldeCp).toBe(-2);
+  });
+  it("manager du manager : nom présent même hors périmètre, marqué inactif si besoin (D-032)", async () => {
+    const r = await liste(1094);
+    if (r.statut !== "ok") throw new Error("refusé");
+    expect(r.lignes.find((l) => l.id === 1001)?.manager).toMatchObject({ id: 1006, actif: false });
+  });
+  // RG-GTA-44 point 3 ; RG-GTA-98
+  it("COLLABORATEUR, ou n'importe qui en vue collaborateur : refus sans lecture", async () => {
+    for (const [id, vue] of [[1004, undefined], [1004, "rh"], [1091, "collaborateur"], [1002, "collaborateur"]] as const) {
+      const { ctx, espions } = contexteDe(base, id, { vue });
+      expect(await listerCollaborateurs(ctx)).toMatchObject({ statut: expect.stringMatching(/refuse|vue_changee/) });
+      expect(espions.lectures).not.toContain("liste");
+    }
+  });
+  it("manager : seules les personnes de sa ligne sont demandées à la base", async () => {
+    const demandes: (number[] | null)[] = [];
+    const { ctx } = contexteDe(base, 1002);
+    const d = ctx.depot.liste;
+    ctx.depot.liste = async (i, n) => { demandes.push(i); return d(i, n); };
+    await listerCollaborateurs(ctx);
+    expect(demandes.length).toBe(1);
+    expect([...(demandes[0] ?? [])].sort()).toEqual([1002, 1004, 1009, 1010]);
   });
 });

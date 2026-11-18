@@ -31,6 +31,7 @@ import {
   type ResultatRecherche,
   type Vue,
 } from "./acces";
+import { construireLigneListe, trierListe, type LigneListe, type LigneListeBrute, type NiveauListe, type NomManager } from "./liste";
 import { construireFiche, estChampSensible, niveauLecture, type ChampSensible, type Fiche, type InfoManager, type LigneFiche, type NiveauLecture } from "./fiche";
 
 export interface InfoManagerBrute {
@@ -49,6 +50,10 @@ export interface Depot {
   candidats(ids: number[] | null): Promise<CandidatRecherche[]>;
   fiche(id: number, niveau: NiveauLecture): Promise<LigneFiche | null>;
   manager(id: number): Promise<InfoManagerBrute | null>;
+  /** Lignes de la liste (colonnes selon le niveau ; null = toute l'entreprise). */
+  liste(ids: number[] | null, niveau: NiveauListe): Promise<LigneListeBrute[]>;
+  /** Nom des managers cités (nom, prénom et dates seulement). */
+  nomsManagers(ids: number[]): Promise<NomManager[]>;
   /** Une seule valeur sensible, lue seulement à la demande « Afficher » (RG-GTA-48). */
   valeurSensible(id: number, champ: ChampSensible): Promise<string | number | null>;
 }
@@ -273,4 +278,36 @@ export async function reveler(ctx: Contexte, idDemande: unknown, champ: unknown)
     await ctx.journal.noter(ctx.moi.id, "revelation", `${champ === "salaire_brut_mensuel" ? "salaire" : "naissance"}:${o.id}`);
   }
   return { statut: "ok", champ, valeur: String(v) };
+}
+
+// ---------------------------------------------------------------------------
+// Liste (RG-GTA-44, 46)
+// ---------------------------------------------------------------------------
+
+export type ReponseListe = { statut: "ok"; niveau: NiveauListe; lignes: LigneListe[]; vue: Vue } | Refus;
+
+/**
+ * Liste du périmètre : RH_ADMIN en vue RH (toute l'entreprise, actifs et inactifs : le filtre « Statut » est
+ * à l'écran), MANAGER en vue manager (sa ligne active + lui). Jamais pour un COLLABORATEUR ni en vue collaborateur.
+ * Seules les colonnes autorisées du niveau sont lues et envoyées.
+ */
+export async function listerCollaborateurs(ctx: Contexte): Promise<ReponseListe> {
+  if (ctx.moi.profil === "COLLABORATEUR") {
+    await ctx.journal.noter(ctx.moi.id, "recherche_refusee");
+    return { statut: "refuse" };
+  }
+  const a = await resoudreAcces(ctx);
+  if (!a.ok) return a.refus;
+  if (!peutRechercher(ctx.moi, a.vue)) {
+    await ctx.journal.noter(ctx.moi.id, "recherche_refusee");
+    return { statut: "refuse" };
+  }
+  const perimetre = calculerPerimetre({ moi: ctx.moi, vue: a.vue, noeuds: a.noeuds, dateRef: ctx.dateRef, inclureInactifs: true });
+  if (perimetre.genre === "aucun") return { statut: "refuse" };
+  const niveau: NiveauListe = a.vue === "rh" ? "rh" : "manager";
+  const brutes = await ctx.depot.liste(perimetre.genre === "ids" ? [...perimetre.ids] : null, niveau);
+  const idsManagers = [...new Set(brutes.map((r) => r.id_manager).filter((x): x is number => x !== null))];
+  const noms = new Map((idsManagers.length ? await ctx.depot.nomsManagers(idsManagers) : []).map((m) => [m.id, m]));
+  const lignes = trierListe(brutes.map((r) => construireLigneListe(r, niveau, noms, ctx.moi.id, ctx.dateRef)));
+  return { statut: "ok", niveau, lignes, vue: a.vue };
 }

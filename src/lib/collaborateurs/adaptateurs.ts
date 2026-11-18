@@ -15,6 +15,7 @@ import { adminServeur } from "@/lib/supabase/admin";
 import { clientServeur } from "@/lib/supabase/serveur";
 import { estVue, type CandidatRecherche, type Noeud, type Profil } from "./acces";
 import { COLONNES_FICHE, type ChampSensible, type LigneFiche } from "./fiche";
+import { COLONNES_LISTE, type LigneListeBrute } from "./liste";
 import type { Contexte, Depot, InfoManagerBrute, Journal, Limiteur } from "./services";
 
 const PLAFOND_LIGNES = 5000; // même plafond que l'import
@@ -62,6 +63,18 @@ function creerDepot(moiId: number, profil: Profil, session: SupabaseClient): Dep
       const { data, error } = await client(id).from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").eq("id_collaborateur", id).maybeSingle();
       if (error) throw new Error("manager");
       return data ? { id: data.id_collaborateur, nom: data.nom, prenom: data.prenom, dateEmbauche: data.date_embauche, dateFin: data.date_fin_contrat } : null;
+    },
+    async liste(ids, niveau) {
+      let q = client().from("collaborateurs").select(COLONNES_LISTE[niveau]);
+      if (ids !== null) q = q.in("id_collaborateur", ids);
+      const { data, error } = await q.limit(PLAFOND_LIGNES);
+      if (error) throw new Error("liste");
+      return (data ?? []) as unknown as LigneListeBrute[];
+    },
+    async nomsManagers(ids) {
+      const { data, error } = await client().from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", ids);
+      if (error) throw new Error("noms");
+      return (data ?? []).map((r) => ({ id: r.id_collaborateur, nom: r.nom, prenom: r.prenom, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat }));
     },
     async valeurSensible(id: number, champ: ChampSensible) {
       const { data, error } = await client(id).from("collaborateurs").select(champ).eq("id_collaborateur", id).maybeSingle();
