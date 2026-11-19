@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
-import { Avatar, PiedDePage } from "@/components/ui/base";
+import { Avatar, Bouton, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { URL_IMPORTS, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
@@ -120,9 +120,9 @@ export default function Coquille({
             </span>
           </Link>
           <form action={seDeconnecter}>
-            <button type="submit" className={s.deconnexion}>
+            <Bouton type="submit" variante="secondaire" pleineLargeur className={s.deconnexion}>
               <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}
-            </button>
+            </Bouton>
           </form>
         </div>
       </nav>

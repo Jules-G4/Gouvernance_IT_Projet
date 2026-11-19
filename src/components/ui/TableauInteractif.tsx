@@ -17,7 +17,7 @@ import { useEcranMobile } from "@/lib/ecran-mobile";
 import { TABLEAU } from "@/lib/libelles";
 import { basculerTri, correspondFiltre, pagePar, trierPar, type Tri } from "@/lib/tableau";
 import type { ColonneTableau, LigneTableau } from "./base";
-import { Bouton } from "./base";
+import { Bouton, EtatVide } from "./base";
 import s from "./ui.module.css";
 
 const LARGEUR_MIN = 64;
@@ -204,20 +204,20 @@ export function TableauInteractif({
   return (
     <div className={s.tableauInteractif}>
       <div className={s.barreTableau}>
-        <button
-          type="button" ref={(el) => { refsBoutons.current.colonnes = el; }}
-          className={s.boutonBarre} aria-expanded={panneau === "colonnes"} aria-controls={idColonnes}
+        <Bouton
+          variante="secondaire" compact ref={(el) => { refsBoutons.current.colonnes = el; }}
+          aria-expanded={panneau === "colonnes"} aria-controls={idColonnes}
           onClick={() => basculerPanneau("colonnes")}
         >
           {TABLEAU.colonnes} ({visibles.filter((c) => c.titre !== "").length}/{modifiables.length})
-        </button>
-        <button
-          type="button" ref={(el) => { refsBoutons.current.filtres = el; }}
-          className={s.boutonBarre} aria-expanded={panneau === "filtres"} aria-controls={idFiltres}
+        </Bouton>
+        <Bouton
+          variante="secondaire" compact ref={(el) => { refsBoutons.current.filtres = el; }}
+          aria-expanded={panneau === "filtres"} aria-controls={idFiltres}
           onClick={() => basculerPanneau("filtres")}
         >
           {TABLEAU.filtres}{filtresActifs > 0 ? ` (${filtresActifs})` : ""}
-        </button>
+        </Bouton>
         {modifie && <Bouton variante="discret" compact onClick={retablir}>{TABLEAU.retablir}</Bouton>}
         {exporter && exporter({
           colonnes: filtrables.map((c) => c.cle),
@@ -237,7 +237,7 @@ export function TableauInteractif({
               const derniere = (affichee && visibles.filter((v) => v.titre !== "").length <= 1) || c.obligatoire === true;
               return (
                 <li key={c.cle}>
-                  <label>
+                  <label className={s.choixLigne}>
                     <input type="checkbox" checked={affichee} disabled={derniere} onChange={() => basculerColonne(c.cle)} /> {c.titre}{c.obligatoire ? ` (${TABLEAU.obligatoire})` : ""}
                   </label>
                 </li>
@@ -253,10 +253,10 @@ export function TableauInteractif({
           <div className={s.grilleFiltresTableau}>
             {filtrables.map((c) => (
               <div key={c.cle} className={s.filtreTableau}>
-                <label htmlFor={`${idBase}-f-${c.cle}`}>{c.titre}</label>
+                <label htmlFor={`${idBase}-f-${c.cle}`} className={s.libelle}>{c.titre}</label>
                 {c.choix ? (
                   <select
-                    id={`${idBase}-f-${c.cle}`} value={filtres[c.cle] ?? ""} aria-label={TABLEAU.filtrer(c.titre)}
+                    id={`${idBase}-f-${c.cle}`} className={s.saisie} value={filtres[c.cle] ?? ""} aria-label={TABLEAU.filtrer(c.titre)}
                     onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
                   >
                     <option value="">{TABLEAU.tous}</option>
@@ -264,7 +264,7 @@ export function TableauInteractif({
                   </select>
                 ) : (
                   <input
-                    id={`${idBase}-f-${c.cle}`} type="search" value={filtres[c.cle] ?? ""}
+                    id={`${idBase}-f-${c.cle}`} className={s.saisie} type="search" value={filtres[c.cle] ?? ""}
                     aria-label={TABLEAU.filtrer(c.titre)}
                     onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
                   />
@@ -281,7 +281,7 @@ export function TableauInteractif({
       <span className="sr-only" role="status" aria-live="polite">{annonce}</span>
 
       {filtrees.length === 0 ? (
-        <p>{TABLEAU.aucun}</p>
+        <EtatVide titre={TABLEAU.aucun} />
       ) : (
         <div className={s.tableauCadre}>
           <table className={s.tableau} data-fixe={fixe ? "oui" : undefined} style={fixe ? { width: sommeLargeurs } : undefined}>
@@ -317,7 +317,7 @@ export function TableauInteractif({
             </thead>
             <tbody>
               {affichees.map((l) => (
-                <tr key={l.cle}>
+                <tr key={l.cle} data-inactif={l.inactif ? "oui" : undefined}>
                   {visibles.map((c) => (
                     <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre}>{l.cellules[c.cle]}</td>
                   ))}

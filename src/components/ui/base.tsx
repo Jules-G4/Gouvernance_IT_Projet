@@ -26,7 +26,7 @@ const classeBouton = (p: PropsCommunesBouton) =>
 
 export function Bouton({
   variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, ...reste
-}: PropsCommunesBouton & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+}: PropsCommunesBouton & { ref?: React.Ref<HTMLButtonElement> } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
   return (
     <button type="button" {...reste} className={cx(classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children }), reste.className)}>
       {icone && <Icone nom={icone} />}
@@ -46,11 +46,12 @@ export function LienBouton({
   );
 }
 
-/* ---------- C-02 Champ ---------- */
-export function Champ({
-  id, libelle, erreur, aide, obligatoire, largeur, ...reste
-}: { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; largeur?: "auto" | "plein"; ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
-  const decrit = [erreur ? `${id}-erreur` : null, aide ? `${id}-aide` : null].filter(Boolean).join(" ") || undefined;
+/* ---------- C-02 Champ, liste, zone de texte, case, radio (mêmes libellés, bordures, erreurs partout) ---------- */
+interface PropsEnveloppe { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; largeur?: "auto" | "plein" }
+const decritPar = (id: string, erreur?: string | null, aide?: string) =>
+  [erreur ? `${id}-erreur` : null, aide ? `${id}-aide` : null].filter(Boolean).join(" ") || undefined;
+
+function EnveloppeChamp({ id, libelle, erreur, aide, obligatoire, largeur, children }: PropsEnveloppe & { children: ReactNode }) {
   return (
     <div className={cx(s.champ, largeur === "auto" && s.champAuto, largeur === "plein" && s.champPlein)}>
       <label htmlFor={id} className={s.libelle}>
@@ -62,10 +63,67 @@ export function Champ({
           </>
         )}
       </label>
-      <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decrit} required={obligatoire} {...reste} />
+      {children}
       {aide && <p id={`${id}-aide`} className={s.aide}>{aide}</p>}
       {erreur && <MessageErreurChamp id={`${id}-erreur`}>{erreur}</MessageErreurChamp>}
     </div>
+  );
+}
+
+export function Champ({
+  id, libelle, erreur, aide, obligatoire, largeur, ...reste
+}: PropsEnveloppe & { ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur }}>
+      <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />
+    </EnveloppeChamp>
+  );
+}
+
+/** Liste déroulante : même libellé, même bordure et même message d'erreur qu'un champ. */
+export function Selecteur({
+  id, libelle, erreur, aide, obligatoire, largeur, children, ...reste
+}: PropsEnveloppe & { children: ReactNode; ref?: React.Ref<HTMLSelectElement> } & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur }}>
+      <select id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste}>
+        {children}
+      </select>
+    </EnveloppeChamp>
+  );
+}
+
+/** Zone de texte multiligne (120 px minimum). */
+export function ZoneTexte({
+  id, libelle, erreur, aide, obligatoire, largeur, ...reste
+}: PropsEnveloppe & { ref?: React.Ref<HTMLTextAreaElement> } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur }}>
+      <textarea id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />
+    </EnveloppeChamp>
+  );
+}
+
+/** Case à cocher ou bouton radio : boîte de 22 px, zone cliquable de 44 px, libellé cliquable. */
+export function Choix({
+  type = "checkbox", children, ...reste
+}: { type?: "checkbox" | "radio"; children: ReactNode } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "children">) {
+  return (
+    <label className={s.choixLigne}>
+      <input type={type} {...reste} />
+      <span>{children}</span>
+    </label>
+  );
+}
+
+/** Groupe de cases ou de radios sous une légende (fieldset). */
+export function GroupeChoix({ legende, children, erreur, id }: { legende: ReactNode; children: ReactNode; erreur?: string | null; id?: string }) {
+  return (
+    <fieldset className={s.groupeChoix}>
+      <legend className={s.libelle}>{legende}</legend>
+      {children}
+      {erreur && id && <MessageErreurChamp id={`${id}-erreur`}>{erreur}</MessageErreurChamp>}
+    </fieldset>
   );
 }
 
@@ -158,10 +216,10 @@ export function Bulle({ echo, children }: { echo?: boolean; children: ReactNode 
 /* ---------- C-12 Bannière (version non fermable) ---------- */
 const ICONE_BANNIERE: Record<string, NomIcone> = { attention: "question", erreur: "croix", succes: "coche", info: "info" };
 export function Banniere({
-  statut, icone, titre, children, action,
-}: { statut: "attention" | "erreur" | "succes" | "info"; icone?: NomIcone; titre?: ReactNode; children?: ReactNode; action?: ReactNode }) {
+  statut, icone, titre, children, action, role, ref, tabIndex,
+}: { statut: "attention" | "erreur" | "succes" | "info"; icone?: NomIcone; titre?: ReactNode; children?: ReactNode; action?: ReactNode; role?: "alert" | "status"; ref?: React.Ref<HTMLDivElement>; tabIndex?: number }) {
   return (
-    <div className={cx(s.banniere, s[statut])} role={statut === "erreur" ? "alert" : "status"}>
+    <div ref={ref} tabIndex={tabIndex} className={cx(s.banniere, s[statut])} role={role ?? (statut === "erreur" ? "alert" : "status")}>
       <Icone nom={icone ?? ICONE_BANNIERE[statut]} taille={22} />
       <div className={s.banniereCorps}>
         {titre && <p className={s.banniereTitre}>{titre}</p>}
@@ -184,11 +242,18 @@ export interface LigneTableau {
   cle: string; cellules: Record<string, ReactNode>; textes?: Record<string, string>;
   /** Valeur de tri quand elle diffère du texte affiché (nombres, dates ISO, soldes). */
   tris?: Record<string, string | number | null>;
+  /** Ligne inactive (collaborateur sorti, offre clôturée) : texte atténué (data-inactif) ; le badge « Inactif » reste dans une cellule. */
+  inactif?: boolean;
 }
-export function Tableau({ legende, colonnes, lignes }: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[] }) {
+export function Tableau({
+  legende, colonnes, lignes, vide, compact,
+}: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; vide?: { titre: string; texte?: ReactNode; action?: ReactNode }; compact?: boolean }) {
+  if (lignes.length === 0 && vide) {
+    return <EtatVide titre={vide.titre} action={vide.action}>{vide.texte}</EtatVide>;
+  }
   return (
     <div className={s.tableauCadre}>
-      <table className={s.tableau}>
+      <table className={cx(s.tableau, compact && s.tableauCompact)}>
         <caption className="sr-only">{legende}</caption>
         <thead>
           <tr>
@@ -199,7 +264,7 @@ export function Tableau({ legende, colonnes, lignes }: { legende: string; colonn
         </thead>
         <tbody>
           {lignes.map((l) => (
-            <tr key={l.cle}>
+            <tr key={l.cle} data-inactif={l.inactif ? "oui" : undefined}>
               {colonnes.map((c) => (
                 <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre}>{l.cellules[c.cle]}</td>
               ))}

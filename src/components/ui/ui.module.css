@@ -64,6 +64,9 @@ textarea.saisie { height: auto; min-height: 120px; padding: var(--jules-esp-3) v
 }
 .choixLigne input:disabled { cursor: not-allowed; }
 .choixLigne:has(input:disabled) { color: var(--jules-texte-2); cursor: not-allowed; }
+.choixLigne input:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
+.groupeChoix { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.groupeChoix legend { padding: 0 0 var(--jules-esp-2); }
 
 /* ---------- C-05 Carte ---------- */
 .carte {
@@ -195,7 +198,8 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .tableau tbody tr:last-child td { border-bottom: none; }
 .tableau tbody tr:hover { background: var(--jules-surface-2); }
 .tableau tbody tr:focus-within { background: var(--jules-surface-2); }
-.tableau tbody tr[data-inactif="oui"] { color: var(--jules-texte-2); }
+.tableau tbody tr[data-inactif="oui"] { color: var(--jules-texte-2); background: var(--jules-surface-2); }
+.tableau tbody tr[data-inactif="oui"]:hover { background: var(--jules-inactif-fond); }
 .tableauCompact td { height: 40px; padding-top: var(--jules-esp-1); padding-bottom: var(--jules-esp-1); }
 @media (max-width: 1023px) {
   .tableauCadre { background: transparent; border: none; overflow: visible; }
@@ -290,28 +294,14 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 /* ---------- C-16 bis Tableau interactif (D-052 point 8) ---------- */
 .tableauInteractif { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
 .barreTableau { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
-.boutonBarre {
-  min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); border-radius: var(--jules-radius-champ); cursor: pointer;
-  background: var(--jules-blanc); border: 1px solid var(--jules-bordure-champ); color: var(--jules-brun); font: inherit; font-weight: 600; font-size: var(--jules-t-md);
-}
-.boutonBarre:hover { background: var(--jules-surface-2); }
-.boutonBarre[aria-expanded="true"] { background: var(--jules-poudre); border-color: var(--jules-terracotta); color: var(--jules-terracotta-fonce); }
+.bouton[aria-expanded="true"] { background: var(--jules-poudre); border-color: var(--jules-terracotta); color: var(--jules-terracotta-fonce); }
 .compteTableau { margin: 0 0 0 auto; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .panneauTableau {
   display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4);
   background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte);
 }
 .panneauTableau ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-5); }
-.panneauTableau li label { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); cursor: pointer; }
-.panneauTableau input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--jules-terracotta); }
-.grilleFiltresTableau { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--jules-esp-3); }
-.filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
-.filtreTableau label { font-size: var(--jules-t-sm); font-weight: 600; color: var(--jules-texte-2); }
-.filtreTableau input {
-  height: var(--jules-cible-tactile); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ);
-  background: var(--jules-blanc); padding: 0 var(--jules-esp-3); font: inherit; font-size: var(--jules-t-base); min-width: 0;
-}
-.filtreTableau input:focus-visible, .panneauTableau input[type="checkbox"]:focus-visible, .boutonBarre:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
+.filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
 .paginationTableau { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
 .actionsTableau { display: flex; gap: var(--jules-esp-3); align-items: center; }
 
@@ -334,6 +324,6 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 }
 @media (max-width: 1023px) {
   .compteTableau { margin-left: 0; width: 100%; }
-  .barreTableau .boutonBarre { flex: 1 1 auto; }
+  .barreTableau .bouton { flex: 1 1 auto; }
   .tableau colgroup { display: none; }
 }
