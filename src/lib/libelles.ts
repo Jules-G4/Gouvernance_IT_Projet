@@ -976,3 +976,31 @@ export const TDB = {
   exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
   exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
 };
+
+/* ---------------------------------------------------------------------------
+ * Carte « À faire maintenant » de l'accueil (D-091, docs/produit/a-faire-maintenant.md) : tutoiement, nombres seulement.
+ * Les textes des demandes d'absence (RG-GTA-118, 133, 134) restent ceux de TDB et ECRAN : ils ne sont pas répétés ici.
+ * ------------------------------------------------------------------------- */
+export const FAIRE = {
+  titre: "À faire maintenant",
+  aJour: "Tout est à jour.",
+  lireEntretien: "Ton entretien est prêt à lire.",
+  lienLireEntretien: "Lire mon entretien",
+  objectifsEnRetard: (n: number) => `Tu as ${n} ${pluriel(n, "objectif", "objectifs")} en retard.`,
+  lienObjectifs: "Mettre à jour",
+  entretiensATraiter: (n: number, enRetard: number) =>
+    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
+  lienEntretiens: "Voir les entretiens",
+  demandesATraiter: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."),
+  lienDemandes: "Voir les demandes",
+  candidatures: (n: number) => (n > 1 ? `${n} candidatures attendent dans « Nouveau ».` : "1 candidature attend dans « Nouveau »."),
+  lienTableau: "Voir le tableau",
+  importAttente: (n: number) => (n > 1 ? `${n} lignes d'import attendent ta correction.` : "1 ligne d'import attend ta correction."),
+  lienTraiterLignes: "Traiter les lignes",
+  importPropres: (n: number) => (n > 1 ? `${n} lignes d'import concernent ta propre fiche.` : "1 ligne d'import concerne ta propre fiche."),
+  lienConsulter: "Consulter",
+  importRejets: (n: number) => `Le dernier import a rejeté ${n} ${pluriel(n, "ligne", "lignes")}.`,
+  lienRapport: "Voir le rapport",
+  voirLeMotif: "Voir le motif",
+  voirMaDemande: "Voir ma demande",
+};

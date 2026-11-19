@@ -1,0 +1,84 @@
+// @vitest-environment node
+/**
+ * Carte « À faire maintenant » (D-091, docs/produit/a-faire-maintenant.md sections 1, 2.2, 3.3, 6) : règles d'ordre et de plafond (fonction pure)
+ * et trois états d'affichage. Règles : RG-GTA-137 (« Tout est à jour. », « Ce bloc n'a pas pu être chargé »), RG-GTA-139 (aucun état mémorisé).
+ */
+import { renderToString as rendre } from "react-dom/server";
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/" }));
+import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
+import { composerCarte, MAX_LIGNES_FAIRE, ordonner, sourceOk, sourcePanne, type LigneFaire } from "@/lib/accueil-faire-maintenant";
+
+const rendu = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
+const l = (id: string, ordre: number, extra: Partial<LigneFaire> = {}): LigneFaire => ({ id, ordre, texte: `Texte ${id}.`, lien: { href: `/${id}`, libelle: `Lien ${id}` }, ...extra });
+
+describe("Carte « À faire maintenant » : ordre et plafond", () => {
+  it("RG-GTA-137 : 3 lignes au plus, même avec 5 sources pleines", () => {
+    const c = composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4), l("e", 5)])]);
+    expect(MAX_LIGNES_FAIRE).toBe(3);
+    expect(c).toMatchObject({ etat: "lignes" });
+    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["a", "b", "c"]);
+  });
+  it("ordre figé : l'ordre du tableau, quel que soit l'ordre de réception des sources", () => {
+    expect(ordonner([l("c", 3), l("a", 1), l("b", 2)]).map((x) => x.id)).toEqual(["a", "b", "c"]);
+  });
+  it("les actions passent toujours avant les informations", () => {
+    const o = ordonner([l("info", 1, { information: true }), l("action", 5)]);
+    expect(o.map((x) => x.id)).toEqual(["action", "info"]);
+  });
+  it("une information ne cache jamais une action quand le plafond est atteint", () => {
+    const c = composerCarte([sourceOk([l("i1", 1, { information: true }), l("i2", 2, { information: true }), l("a1", 3), l("a2", 4), l("a3", 5)])]);
+    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["a1", "a2", "a3"]);
+  });
+  it("à ordre égal, l'ordre de réception est conservé (rappels plus récent d'abord)", () => {
+    expect(ordonner([l("r1", 4), l("r2", 4), l("r3", 4)]).map((x) => x.id)).toEqual(["r1", "r2", "r3"]);
+  });
+  it("plusieurs sources : les lignes sont fusionnées puis ordonnées ensemble", () => {
+    const c = composerCarte([sourceOk([l("x", 3)]), sourceOk([l("y", 1)]), sourceOk([null, l("z", 2)])]);
+    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["y", "z", "x"]);
+  });
+  it("RG-GTA-139 : aucun état mémorisé, deux calculs identiques donnent le même résultat et n'altèrent pas les lignes reçues", () => {
+    const src = [sourceOk([l("b", 2), l("a", 1)])];
+    const avant = JSON.stringify(src);
+    expect(composerCarte(src)).toEqual(composerCarte(src));
+    expect(JSON.stringify(src)).toBe(avant);
+  });
+});
+
+describe("Carte « À faire maintenant » : états", () => {
+  it("RG-GTA-137 : tout est lu et vide : « Tout est à jour. »", () => {
+    expect(composerCarte([sourceOk(), sourceOk()])).toEqual({ etat: "a_jour" });
+    const h = rendu(<CarteFaireMaintenant carte={{ etat: "a_jour" }} />);
+    expect(h).toContain("À faire maintenant");
+    expect(h).toContain("Tout est à jour.");
+  });
+  it("une source en panne n'efface pas les autres", () => {
+    const c = composerCarte([sourcePanne, sourceOk([l("a", 1)])]);
+    expect(c).toMatchObject({ etat: "lignes" });
+  });
+  it("une source en panne et rien d'autre : jamais « Tout est à jour. », mais « Ce bloc n'a pas pu être chargé »", () => {
+    const c = composerCarte([sourcePanne, sourceOk()]);
+    expect(c).toEqual({ etat: "panne" });
+    const h = rendu(<CarteFaireMaintenant carte={c} />);
+    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
+    expect(h).toContain("Réessayer");
+    expect(h).not.toContain("Tout est à jour");
+  });
+  it("toutes les sources en panne : même message, jamais un faux « Tout est à jour. »", () => {
+    expect(composerCarte([sourcePanne, sourcePanne])).toEqual({ etat: "panne" });
+  });
+  it("aucune source : « Tout est à jour. » (rien à lire, rien en panne)", () => {
+    expect(composerCarte([])).toEqual({ etat: "a_jour" });
+  });
+  it("accessibilité : région nommée par son titre, liste de lignes, un seul lien par ligne, retard annoncé par un mot", () => {
+    const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [l("a", 1, { attention: true }), l("b", 2)] }} />);
+    expect(h).toContain('aria-labelledby="titre-faire-maintenant"');
+    expect(h).toContain('id="titre-faire-maintenant"');
+    expect(h).toContain("<ul");
+    expect(h.match(/<li/g)).toHaveLength(2);
+    for (const li of h.split("<li").slice(1)) expect(li.split("</li>")[0].match(/<a /g)).toHaveLength(1);
+    expect(h).toContain("Attention : ");
+    expect(h).toContain("Texte a.");
+  });
+});
