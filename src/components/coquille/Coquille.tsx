@@ -102,7 +102,7 @@ export default function Coquille({
                 <Link href={e.href} className={s.lien} title={e.libelle} aria-current={actif ? "page" : undefined}>
                   <span className={s.iconeLien} aria-hidden="true"><Icone nom={e.icone} taille={20} /></span>
                   <span className={s.texteLien}>{e.libelle}</span>
-                  {e.compteur !== undefined && (
+                  {e.compteur !== undefined && e.compteur > 0 && (
                     <span className={s.compteur}>
                       <span aria-hidden="true">({e.compteur})</span>
                       <span className="sr-only">, {(e.texteCompteur ?? NAVIGATION.compteurAccessible)(e.compteur)}</span>
@@ -122,7 +122,7 @@ export default function Coquille({
             </span>
           </Link>
           <form action={seDeconnecter}>
-            <Bouton type="submit" variante="secondaire" pleineLargeur className={s.deconnexion}>
+            <Bouton type="submit" variante="discret" pleineLargeur className={s.deconnexion}>
               <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}
             </Bouton>
           </form>
