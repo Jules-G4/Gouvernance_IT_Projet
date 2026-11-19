@@ -30,6 +30,8 @@ Les couleurs sont déjà centralisées (seulement 2 valeurs en dur hors thème).
 
 Palette principale conservée (identité) ; **secondaire** = brun d'encre + poudre ; ajout d'un **bleu d'information** distinct du violet réservé à l'IA.
 
+> **Palette « Sauge & corail » (D-094, 19/11/2026) : prévaut sur ce tableau.** `--jules-action` `#4F6B49` (survol `#405839`, pressé `#2F4429`) remplace le terracotta pour boutons, liens, focus, onglet actif et cases ; `--jules-sauge-doux` `#E6ECDC` + `--jules-sauge-texte` `#2F4429` remplacent le poudre pour la navigation active et les bascules enfoncées ; le terracotta devient la couleur de Jules et de l'émotion (logo, avatar, phrase d'accueil, surtitre, « nouveau »). Fond `#FAF7F0`, encre `#2A2622`, texte secondaire `#62594F`, surface douce `#F1ECE2`, pêche `#FFE2C8` ; aplats `--jules-corail-doux` `#F4A58A` et `--jules-jaune-chaud` `#F6C453`. Contrastes : voir `docs/charte-graphique.md`. Là où ce tableau et les lignes de composants ci-dessous disent « terracotta » pour une action, lire « action » (sauge).
+
 | Token | Valeur | Rôle |
 |---|---|---|
 | `--jules-terracotta` | `#B5472A` | Principale : bouton primaire, liens, focus, élément actif |

@@ -49,13 +49,13 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
 .jour:hover:not(:disabled) { background: var(--jules-surface-2); }
-.jour:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 1px; }
+.jour:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 1px; }
 .jour:disabled { color: var(--jules-texte-2); cursor: not-allowed; background: transparent; }
 .jourWeekEnd { color: var(--jules-texte-2); }
 .jourFerie .numero { text-decoration: line-through; }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .jourInclus { background: var(--jules-poudre); }
-.jourBorne { border-color: var(--jules-terracotta); background: var(--jules-poudre); font-weight: 700; }
+.jourBorne { border-color: var(--jules-action); background: var(--jules-sauge-doux); font-weight: 700; }
 .jourAujourdhui .numero { text-decoration: underline; text-underline-offset: 3px; }
 .vide { min-height: 48px; }
 .legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
