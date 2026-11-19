@@ -85,4 +85,47 @@ export const exemplesAide = (profil: ProfilAssistant, vue: VueAssistant, fiches:
 // ---------------------------------------------------------------------------
 // Les fiches du lot D-091 (ajoutées étape par étape)
 // ---------------------------------------------------------------------------
-export const FICHES: Fiche[] = [];
+const fiche = (f: Fiche): Fiche => f;
+const lien = (href: string, libelle: string, menu: string): LienFiche => ({ href, libelle, menu });
+
+// --- Navigation : où ? ---------------------------------------------------------------------------------------------------------------
+const FICHE_01 = fiche({
+  numero: 1, code: "FICHE_01", exemple: "Où créer une offre ?",
+  questions: ["Où créer une offre ?", "Comment créer une offre d'emploi ?", "Où ouvrir un poste ?", "Comment publier une offre ?"],
+  groupes: [["creer", "offre"], ["cree", "offre"], ["creation", "offre"], ["publier", "offre"], ["ajouter", "offre"], ["ouvrir", "poste"]],
+  droits: RH_SEUL, sources: ["RG-REC-02", "RG-REC-05"],
+  contenu: () => ({
+    texte: "Va dans Recrutement, puis clique sur « Nouvelle offre ». L'offre démarre en brouillon : tu la publies quand elle est prête.",
+    lien: lien("/recrutement/offres/nouvelle", "Ouvrir « Nouvelle offre »", "/recrutement"),
+  }),
+});
+
+/** Onglets réels : voir `ongletsDisponibles` (src/lib/entretiens/onglets.ts) ; un test compare ces textes à ce calcul. */
+const FICHE_02 = fiche({
+  numero: 2, code: "FICHE_02", exemple: "Où retrouver un entretien ?",
+  questions: ["Où retrouver un entretien ?", "Où trouver mon entretien ?", "Où est mon entretien ?"],
+  groupes: [["retrouv", "entretien"], ["trouv", "entretien"], ["ou", "est", "entretien"]],
+  droits: TOUS, sources: ["D-084"],
+  contenu: (profil, vue) => {
+    const l = lien("/entretiens", "Ouvrir « Entretiens »", "/entretiens");
+    if (profil === "COLLABORATEUR" || vue === "collaborateur") return { texte: "Ouvre Entretiens : tu y retrouves ton entretien.", lien: l };
+    if (vue === "manager") {
+      return { texte: "Ouvre Entretiens, puis choisis l'onglet :", lien: l, lignes: ["« À réaliser » : les entretiens que tu conduis.", "« Mon équipe » : le suivi de ta ligne hiérarchique.", "« Mes entretiens » : le tien."] };
+    }
+    return { texte: "Ouvre Entretiens, puis choisis l'onglet :", lien: l, lignes: ["« Campagnes » : le suivi des campagnes.", "« À réaliser » : les entretiens que tu conduis.", "« Mes entretiens » : le tien."] };
+  },
+});
+
+const FICHE_04 = fiche({
+  numero: 4, code: "FICHE_04", exemple: "Où valider les demandes de mon équipe ?",
+  questions: ["Où valider les demandes de mon équipe ?", "Comment valider une demande d'absence ?", "Où traiter les demandes de congé ?"],
+  groupes: [["valider", "demande"], ["valider", "absence"], ["valider", "conge"], ["traiter", "demande"], ["approuver", "demande"], ["refuser", "demande"]],
+  droits: RH_MANAGER, sources: ["RG-GTA-86"],
+  contenu: () => ({
+    texte: "Ouvre Absences, puis l'onglet « À traiter » (page « Demandes à valider »).",
+    lignes: ["Tu y trouves les demandes dont tu es le valideur : tu peux les valider ou les refuser (un refus demande un motif).", "Tes propres demandes n'y figurent jamais."],
+    lien: lien("/absences/a-valider", "Ouvrir « Demandes à valider »", "/absences"),
+  }),
+});
+
+export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04];

@@ -1,0 +1,131 @@
+// @vitest-environment node
+/**
+ * Fiches de Jules Copilot (D-091) : réponse par rôle et par vue, réponse NEUTRE commune hors rôle, liens du menu réel, aucune lecture.
+ * Les sources de données de ces tests lèvent une erreur si elles sont appelées : une fiche ne lit rien.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { FICHES } from "@/lib/assistant/fiches";
+import { poserQuestion } from "@/lib/assistant/service";
+import type { ContexteAssistant, ProfilAssistant, ReponseAssistant, VueAssistant } from "@/lib/assistant/types";
+import { entreesLaterales } from "@/components/coquille/navigation";
+import { roleDuMenu } from "@/lib/assistant/fiches";
+import { ongletsDisponibles } from "@/lib/entretiens/onglets";
+import { LIBELLE_ONGLET } from "@/components/entretiens/OngletsEntretiens";
+
+export const NEUTRE = "Je n'ai pas cette information pour toi.";
+/** Les trois comptes fictifs du jeu de démonstration : 1091 (RH), 1002 (manager), 1004 (collaborateur). */
+export const PERSONNES = {
+  rh: { id: 1091, profil: "RH_ADMIN" as ProfilAssistant, vue: "rh" as VueAssistant },
+  rhCollab: { id: 1091, profil: "RH_ADMIN" as ProfilAssistant, vue: "collaborateur" as VueAssistant },
+  rhManager: { id: 1091, profil: "RH_ADMIN" as ProfilAssistant, vue: "manager" as VueAssistant },
+  manager: { id: 1002, profil: "MANAGER" as ProfilAssistant, vue: "manager" as VueAssistant },
+  managerCollab: { id: 1002, profil: "MANAGER" as ProfilAssistant, vue: "collaborateur" as VueAssistant },
+  collab: { id: 1004, profil: "COLLABORATEUR" as ProfilAssistant, vue: "collaborateur" as VueAssistant },
+};
+export type Qui = keyof typeof PERSONNES;
+
+export function contexteSansLecture(qui: Qui) {
+  const p = PERSONNES[qui];
+  const lecture = vi.fn(async () => { throw new Error("lecture interdite pour une fiche"); });
+  const notes: Parameters<ContexteAssistant["journal"]["noter"]>[0][] = [];
+  const c: ContexteAssistant = {
+    moi: { id: p.id, profil: p.profil }, vue: p.vue,
+    limiteur: { consommer: async () => true },
+    journal: { noter: async (e) => { notes.push(e); } },
+    sources: {
+      soldes: lecture as never, offresEnCours: lecture as never, candidatsEnAttenteEntretien: lecture as never,
+      moduleC: { entretiensARealiser: lecture as never, objectifsEnRetard: lecture as never, talentsFortPotentiel: lecture as never, campagnesIncompletes: lecture as never },
+    },
+  };
+  return { c, lecture, notes };
+}
+export const demander = (qui: Qui, q: string): Promise<ReponseAssistant> => poserQuestion(contexteSansLecture(qui).c, q);
+export const toutLeTexte = (r: ReponseAssistant) => [r.texte, ...r.lignes, r.lien?.libelle ?? ""].join("\n");
+
+describe("Fiche 1 : Où créer une offre ? (RG-REC-02, RG-REC-05)", () => {
+  it("RH en vue RH : explication et lien vers la création, aucune lecture", async () => {
+    const x = contexteSansLecture("rh");
+    const r = await poserQuestion(x.c, "Où créer une offre ?");
+    expect(r.statut).toBe("ok");
+    expect(r.texte).toContain("Nouvelle offre");
+    expect(r.texte).toContain("brouillon");
+    expect(r.lien).toEqual({ href: "/recrutement/offres/nouvelle", libelle: "Ouvrir « Nouvelle offre »" });
+    expect(x.lecture).not.toHaveBeenCalled();
+    expect(x.notes).toEqual([{ code: "FICHE_01", role: "RH_ADMIN", vue: "rh", resultat: "ok" }]);
+  });
+  it("autres formulations, dont « offre d'emploi » (collision avec la liste d'offres)", async () => {
+    for (const q of FICHES[0].questions) expect((await demander("rh", q)).lien?.href, q).toBe("/recrutement/offres/nouvelle");
+  });
+  it("manager, collaborateur, RH en vue Collaborateur ou Manager : réponse neutre, sans lien", async () => {
+    for (const qui of ["manager", "managerCollab", "collab", "rhCollab", "rhManager"] as Qui[]) {
+      expect(await demander(qui, "Où créer une offre ?"), qui).toEqual({ statut: "refuse", texte: NEUTRE, lignes: [], lien: null });
+    }
+  });
+});
+
+describe("Fiche 2 : Où retrouver un entretien ? (D-084)", () => {
+  it("trois textes selon le rôle et la vue, un seul lien vers Entretiens", async () => {
+    const col = await demander("collab", "Où retrouver un entretien ?");
+    expect(col.texte).toBe("Ouvre Entretiens : tu y retrouves ton entretien.");
+    expect(col.lignes).toEqual([]);
+    const mgr = await demander("manager", "Où retrouver un entretien ?");
+    expect(mgr.lignes.join("|")).toContain("« À réaliser »");
+    expect(mgr.lignes.join("|")).toContain("« Mon équipe »");
+    expect(mgr.lignes.join("|")).not.toContain("Campagnes");
+    const rh = await demander("rh", "Où retrouver un entretien ?");
+    expect(rh.lignes.join("|")).toContain("« Campagnes »");
+    expect(rh.lignes.join("|")).not.toContain("Mon équipe");
+    for (const r of [col, mgr, rh]) expect(r.lien).toEqual({ href: "/entretiens", libelle: "Ouvrir « Entretiens »" });
+  });
+  it("la vue prime sur le rôle : RH ou manager en vue Collaborateur reçoivent le texte du collaborateur", async () => {
+    for (const qui of ["rhCollab", "managerCollab"] as Qui[]) expect((await demander(qui, "Où trouver mon entretien ?")).texte, qui).toBe("Ouvre Entretiens : tu y retrouves ton entretien.");
+  });
+  it("jamais un onglet absent : chaque onglet cité est visible (comparaison avec ongletsDisponibles)", async () => {
+    const citeIci = (lignes: string[]) => lignes.map((l) => /« (.+?) »/.exec(l)![1]);
+    const cas: { qui: Qui; estRh: boolean }[] = [{ qui: "manager", estRh: false }, { qui: "rh", estRh: true }];
+    for (const { qui, estRh } of cas) {
+      const p = PERSONNES[qui];
+      const attendus = ongletsDisponibles({ moi: { id: p.id, profil: p.profil, prenom: "P", nom: "N" }, vue: p.vue, dateRef: "2026-12-16", libelle: "P N", estRh }).map((o) => LIBELLE_ONGLET[o]);
+      const cites = citeIci((await demander(qui, "Où retrouver un entretien ?")).lignes);
+      expect(cites.length, qui).toBeGreaterThan(0);
+      for (const o of cites) expect(attendus, `${qui} : « ${o} » n'est pas un onglet visible`).toContain(o); // jamais un onglet absent pour la personne
+    }
+    // collaborateur et vue Collaborateur : un seul onglet, donc pas de barre d'onglets et aucun onglet cité
+    for (const qui of ["collab", "rhCollab", "managerCollab"] as Qui[]) {
+      const p = PERSONNES[qui];
+      expect(ongletsDisponibles({ moi: { id: p.id, profil: p.profil, prenom: "P", nom: "N" }, vue: p.vue, dateRef: "2026-12-16", libelle: "P N", estRh: false })).toEqual(["mes"]);
+    }
+  });
+});
+
+describe("Fiche 4 : Où valider les demandes de mon équipe ? (RG-GTA-86)", () => {
+  it("manager et RH : onglet « À traiter », lien vers les demandes à valider ; aucun nombre ni nom", async () => {
+    for (const qui of ["manager", "rh"] as Qui[]) {
+      const r = await demander(qui, "Où valider les demandes de mon équipe ?");
+      expect(r.statut).toBe("ok");
+      expect(r.texte).toContain("« À traiter »");
+      expect(r.lien?.href).toBe("/absences/a-valider");
+      expect(toutLeTexte(r)).not.toMatch(/\d/);
+    }
+  });
+  it("autres formulations", async () => {
+    for (const q of FICHES.find((f) => f.numero === 4)!.questions) expect((await demander("manager", q)).lien?.href, q).toBe("/absences/a-valider");
+  });
+  it("collaborateur et vue Collaborateur : réponse neutre, sans lien", async () => {
+    for (const qui of ["collab", "rhCollab", "managerCollab"] as Qui[]) {
+      expect(await demander(qui, "Où valider les demandes de mon équipe ?"), qui).toEqual({ statut: "refuse", texte: NEUTRE, lignes: [], lien: null });
+    }
+  });
+});
+
+describe("Liens de navigation : toujours pris dans le menu réel", () => {
+  it("chaque lien donné par une fiche appartient à une rubrique du menu de la personne", async () => {
+    for (const f of FICHES) for (const qui of Object.keys(PERSONNES) as Qui[]) {
+      const r = await demander(qui, f.exemple);
+      if (!r.lien) continue;
+      const p = PERSONNES[qui];
+      const menu = entreesLaterales(roleDuMenu(p.profil, p.vue), null).map((e) => e.href);
+      expect(menu.some((h) => r.lien!.href === h || r.lien!.href.startsWith(h + "/")), `${f.code} ${qui} ${r.lien.href}`).toBe(true);
+    }
+  });
+});
