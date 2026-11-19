@@ -65,7 +65,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
           {visibles.map((o) => (
             <li key={o.id}>
               <Carte as="article" className={s.offre}>
-                <h2><Link href={`/recrutement/offres/${o.id}`}>{o.intitule}</Link></h2>
+                <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
                 <div className={s.badges}>
                   <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
                   {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}

@@ -88,7 +88,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     }
-    return <>{<OngletsEntretiens actif={onglet} disponibles={dispo} />}{contenu}</>;
+    return <><div className={s.entete}><h1>Entretiens</h1></div><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
   } catch {
     return pageErreurRec();
   }

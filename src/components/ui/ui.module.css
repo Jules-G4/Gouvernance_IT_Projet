@@ -233,7 +233,16 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .puce[aria-pressed="true"]:focus-visible { outline-color: var(--jules-terracotta); }
 
 /* ---------- C-04 Onglets : une seule famille, soulignée (actif : brun + barre 3 px terracotta) ---------- */
-.onglets { display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin; }
+.onglets {
+  display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin;
+  /* Indication de défilement : une ombre apparaît sur le bord où d'autres onglets sont cachés (ANO mineure Palier 1) */
+  background:
+    linear-gradient(to right, var(--jules-papier) 30%, transparent) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--jules-papier) 30%, transparent) right center / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(60, 40, 20, 0.22), transparent) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(60, 40, 20, 0.22), transparent) right center / 10px 100% no-repeat scroll;
+}
+@media (max-width: 480px) { .onglets { gap: 0; } .onglet { padding: 0 var(--jules-esp-3); } }
 .onglet {
   position: relative; min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap;
   padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-action); font-weight: 600;
