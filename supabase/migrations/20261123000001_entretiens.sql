@@ -209,13 +209,20 @@ create trigger entretiens_proteges before update on public.entretiens
   for each row execute function public.ent_proteger_entretien();
 
 -- Compétences et objectifs : contenu modifiable seulement tant que l'entretien est Brouillon ou En cours
-create or replace function public.ent_proteger_contenu() returns trigger language plpgsql security definer set search_path = public as $$
+create or replace function public.ent_proteger_competences() returns trigger language plpgsql security definer set search_path = public as $$
 declare st text; eid uuid;
 begin
   eid := case when tg_op = 'DELETE' then old.entretien_id else new.entretien_id end;
   select statut into st from public.entretiens where id = eid;
-  if tg_table_name = 'entretien_objectifs' and tg_op = 'UPDATE'
-     and (new.rang, new.intitule, new.indicateur, new.echeance, new.poids, new.entretien_id)
+  if st not in ('brouillon','en_cours') then raise exception 'Contenu figé (%).', st; end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+create or replace function public.ent_proteger_objectifs() returns trigger language plpgsql security definer set search_path = public as $$
+declare st text; eid uuid;
+begin
+  eid := case when tg_op = 'DELETE' then old.entretien_id else new.entretien_id end;
+  select statut into st from public.entretiens where id = eid;
+  if tg_op = 'UPDATE' and (new.rang, new.intitule, new.indicateur, new.echeance, new.poids, new.entretien_id)
          is not distinct from (old.rang, old.intitule, old.indicateur, old.echeance, old.poids, old.entretien_id) then
     -- suivi seulement (statut, commentaire) : permis après la signature, et seulement après (RG-ENT-15)
     if (new.statut_suivi, new.commentaire_suivi) is distinct from (old.statut_suivi, old.commentaire_suivi) and st <> 'signe' then
@@ -227,9 +234,9 @@ begin
   return case when tg_op = 'DELETE' then old else new end;
 end $$;
 create trigger entretien_competences_protegees before insert or update or delete on public.entretien_competences
-  for each row execute function public.ent_proteger_contenu();
+  for each row execute function public.ent_proteger_competences();
 create trigger entretien_objectifs_proteges before insert or update or delete on public.entretien_objectifs
-  for each row execute function public.ent_proteger_contenu();
+  for each row execute function public.ent_proteger_objectifs();
 
 -- -----------------------------------------------------------------------------
 -- Fonctions (security definer, clé de service uniquement)
@@ -591,7 +598,8 @@ revoke insert, update, delete on public.campagnes_entretien, public.entretiens, 
 -- Fonctions sensibles : le serveur seul (clé de service), jamais public, anon ni authenticated
 revoke all on function public.ent_interdire_suppression() from public, anon, authenticated;
 revoke all on function public.ent_proteger_entretien() from public, anon, authenticated;
-revoke all on function public.ent_proteger_contenu() from public, anon, authenticated;
+revoke all on function public.ent_proteger_competences() from public, anon, authenticated;
+revoke all on function public.ent_proteger_objectifs() from public, anon, authenticated;
 revoke all on function public.ent_controler_soumission(uuid) from public, anon, authenticated;
 revoke all on function public.ent_journaliser(text, integer, text, uuid, uuid, text, text, text) from public, anon, authenticated;
 revoke all on function public.ent_tracer(text, integer, text, uuid, text) from public, anon, authenticated;
