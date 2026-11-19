@@ -15,7 +15,9 @@ vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unkn
 import type { CtxRec } from "@/lib/entretiens/contexte";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, suiviCampagne, supprimerCampagne } from "@/lib/entretiens/campagnes";
 import { compteursEntretiens, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien } from "@/lib/entretiens/entretien";
+import { confirmerLotPotentiel, preparerLotPotentiel, type RecapLot } from "@/lib/entretiens/lot-potentiel";
 import { donneesPdf } from "@/lib/entretiens/pdf";
+import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
 
 const AUJOURDHUI = dateDuJourParis();
 const ctx = (id: number, profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({
@@ -240,5 +242,115 @@ describe("RG-ENT-22 : annuler une campagne", () => {
       expect(await annulerCampagne(ctx(1095, "RH_ADMIN", "rh"), id2, { motif: "autre", confirmation: await comptage(id2) })).toMatchObject({ statut: "echec", code: "ENT_TROP_DE_DEMANDES" });
     } finally { client.rpc = rpcOrigine; }
     expect((await ligne(id2)).statut).toBe("lancee");
+  });
+});
+
+describe("RG-ENT-23 : potentiel en lot", () => {
+  const RH95 = ctx(1095, "RH_ADMIN", "rh");
+  const recapDe = async (c: CtxRec, lignes: unknown) => (await preparerLotPotentiel(c, lignes)) as { statut: "ok"; recap: RecapLot };
+  const valeur = async (id: number) => (await db.query("select valeur v from potentiels where id_collaborateur=$1", [id])).rows[0] as { v: number } | undefined;
+  const saisie = [{ id: 1048, valeur: 2 }, { id: 1052, valeur: 3 }, { id: 1095, valeur: 3 }, { id: 1099, valeur: 4 }];
+
+  it("1095 prépare 1048 (2), 1052 (3), 1095 (3), 1099 (4) : le récapitulatif refuse sa propre ligne et la valeur 4, sans révéler son propre potentiel", async () => {
+    const r = await recapDe(RH95, saisie);
+    expect(r.statut).toBe("ok");
+    expect(r.recap).toMatchObject({ aEnregistrer: 2, inchanges: 0, refuses: 2 });
+    const par = Object.fromEntries(r.recap.lignes.map((l) => [l.id, l]));
+    expect(par[1048]).toMatchObject({ etat: "enregistre", ancienne: null, nouvelle: 2 });
+    expect(par[1095]).toMatchObject({ etat: "refuse", motif: "Tu ne peux pas saisir ton propre potentiel", ancienne: null, ancienneCommuniquee: false });
+    expect(par[1099]).toMatchObject({ etat: "refuse", motif: "Valeur comprise entre 1 et 3" });
+    expect(await valeur(1048)).toBeUndefined();                       // rien n'est enregistré avant la confirmation
+  });
+  it("RG-ENT-23 : confirmation unique : 1048 et 1052 enregistrés, rapport des refus (1095, 1099) ; le même lot rejoué est refusé (CT-ENT-37)", async () => {
+    const { recap } = await recapDe(RH95, saisie);
+    const r = await confirmerLotPotentiel(RH95, recap.jeton, saisie);
+    expect(r).toMatchObject({ statut: "ok", rapport: { enregistres: 2, inchanges: 0 } });
+    expect((r as { rapport: { refuses: { id: number; motif: string }[] } }).rapport.refuses).toEqual([
+      { id: 1095, nom: expect.any(String), motif: "Tu ne peux pas saisir ton propre potentiel" }, { id: 1099, nom: expect.any(String), motif: "Valeur comprise entre 1 et 3" },
+    ]);
+    expect([(await valeur(1048))?.v, (await valeur(1052))?.v, await valeur(1095), await valeur(1099)]).toEqual([2, 3, undefined, undefined]);
+    expect(await confirmerLotPotentiel(RH95, recap.jeton, [{ id: 1048, valeur: 1 }])).toMatchObject({ statut: "echec", code: "ENT_LOT_JETON" });
+    expect(await confirmerLotPotentiel(RH95, recap.jeton, saisie)).toMatchObject({ statut: "echec", code: "ENT_LOT_REJOUE", message: "Ce lot a déjà été traité : rien n'a été enregistré une seconde fois." });
+    expect((await valeur(1048))?.v).toBe(2);
+    expect(await nb("select count(*) n from journal_entretiens where evenement='potentiel_lot' and detail='collaborateur 1048'")).toBe(1);
+  });
+  it("CT-ENT-36 : lignes modifiées après le récapitulatif, ancienne valeur ou périmètre falsifiés : ignorés ou refusés, le serveur recalcule", async () => {
+    const lignes = [{ id: 1053, valeur: 1 }, { id: 1055, valeur: 2 }];
+    const { recap } = await recapDe(RH, lignes);
+    expect(recap.lignes.find((l) => l.id === 1053)).toMatchObject({ etat: "refuse", motif: "Personne inactive" });
+    // une autre valeur ou une autre personne que celles du récapitulatif : refus du jeton, rien d'enregistré
+    expect(await confirmerLotPotentiel(RH, recap.jeton, [{ id: 1055, valeur: 3 }, { id: 1053, valeur: 1 }])).toMatchObject({ statut: "echec", code: "ENT_LOT_JETON" });
+    expect(await confirmerLotPotentiel(RH, recap.jeton, [...lignes, { id: 1056, valeur: 1 }])).toMatchObject({ statut: "echec", code: "ENT_LOT_JETON" });
+    // champs en trop (ancienne valeur, périmètre) : jamais lus
+    const avecExtras = lignes.map((l) => ({ ...l, ancienne: 9, service: "TOUS", perimetre: "entreprise" }));
+    const { recap: r2 } = await recapDe(RH, avecExtras);
+    expect(r2.lignes.find((l) => l.id === 1055)).toMatchObject({ ancienne: null, nouvelle: 2 });
+    expect(await confirmerLotPotentiel(RH, r2.jeton, avecExtras)).toMatchObject({ statut: "ok", rapport: { enregistres: 1 } });
+    expect((await valeur(1055))?.v).toBe(2);
+  });
+  it("CT-ENT-35 : freelance, stagiaire, inactif et personne en double refusés avec leur motif ; la valeur identique est « inchangée »", async () => {
+    await db.query("update collaborateurs set date_fin_contrat = null where id_collaborateur = 1061");       // un stagiaire en poste (les stagiaires du fichier sont tous sortis)
+    const lignes = [{ id: 1049, valeur: 2 }, { id: 1061, valeur: 2 }, { id: 1053, valeur: 2 }, { id: 1056, valeur: 1 }, { id: 1056, valeur: 3 }, { id: 1048, valeur: 2 }];
+    const { recap } = await recapDe(RH, lignes);
+    expect(recap.lignes.map((l) => l.motif ?? l.etat)).toEqual(["Freelance ou stagiaire : non évalué", "Freelance ou stagiaire : non évalué", "Personne inactive", "enregistre", "Personne en double dans le lot", "inchange"]);
+    const r = await confirmerLotPotentiel(RH, recap.jeton, lignes);
+    expect(r).toMatchObject({ statut: "ok", rapport: { enregistres: 1, inchanges: 1 } });
+    expect((await valeur(1056))?.v).toBe(1);
+    expect(await valeur(1049)).toBeUndefined();
+  });
+  it("CT-ENT-34 : 51 lignes, lot vide, lot sans aucune valeur, forme invalide : refusés en entier, rien ne change", async () => {
+    const avant = await nb("select count(*) n from potentiels");
+    const trop = Array.from({ length: 51 }, (_, i) => ({ id: 1040 + i, valeur: 2 }));
+    expect(await preparerLotPotentiel(RH, trop)).toMatchObject({ statut: "echec", code: "ENT_LOT_TAILLE" });
+    expect(await preparerLotPotentiel(RH, [])).toMatchObject({ statut: "echec", code: "ENT_LOT_TAILLE" });
+    expect(await preparerLotPotentiel(RH, "oui")).toMatchObject({ statut: "echec", code: "ENT_LOT_TAILLE" });
+    expect(await preparerLotPotentiel(RH, [{ id: "1048", valeur: 2 }])).toMatchObject({ statut: "echec", code: "ENT_LOT_TAILLE" });
+    expect(await preparerLotPotentiel(RH, [{ id: 1048 }, { id: 1052, valeur: null }])).toMatchObject({ statut: "echec", code: "ENT_LOT_VIDE" });
+    expect(await confirmerLotPotentiel(RH, "00000000-0000-4000-8000-000000000000", trop)).toMatchObject({ statut: "echec", code: "ENT_LOT_TAILLE" });
+    expect(await confirmerLotPotentiel(RH, "pas-un-jeton", saisie)).toMatchObject({ statut: "echec", code: "ENT_LOT_JETON" });
+    expect(await nb("select count(*) n from potentiels")).toBe(avant);
+    const cinquante = Array.from({ length: 50 }, (_, i) => ({ id: 1040 + i, valeur: 2 }));
+    expect((await preparerLotPotentiel(RH, cinquante)).statut).toBe("ok");
+  });
+  it.each(SANS_DROIT)("CT-ENT-34, 27, 28 : %s appelle directement le lot (récapitulatif et confirmation) : refusé, aucune valeur ne change", async (_n, c) => {
+    const { recap } = await recapDe(RH, [{ id: 1057, valeur: 3 }]);
+    expect(await preparerLotPotentiel(c, [{ id: 1057, valeur: 3 }])).toEqual({ statut: "refuse" });
+    expect(await confirmerLotPotentiel(c, recap.jeton, [{ id: 1057, valeur: 3 }])).toEqual({ statut: "refuse" });
+    expect(await valeur(1057)).toBeUndefined();
+  });
+  it("Un jeton préparé par un autre RH ne sert pas", async () => {
+    const { recap } = await recapDe(RH, [{ id: 1058, valeur: 3 }]);
+    expect(await confirmerLotPotentiel(RH95, recap.jeton, [{ id: 1058, valeur: 3 }])).toMatchObject({ statut: "echec", code: "ENT_LOT_JETON" });
+    expect(await valeur(1058)).toBeUndefined();
+  });
+  it("CT-ENT-38 : la trace compte une ligne par personne (auteur, date, lot, nature) et AUCUNE valeur de potentiel", async () => {
+    const lignes = [{ id: 1068, valeur: 2 }, { id: 1060, valeur: 3 }];
+    const { recap } = await recapDe(RH, lignes);
+    await confirmerLotPotentiel(RH, recap.jeton, lignes);
+    const t = (await db.query("select auteur_id, cree_le is not null as daté, lot_id::text lot, detail, ancienne_valeur a, nouvelle_valeur n from journal_entretiens where lot_id=$1 order by detail", [recap.jeton])).rows;
+    expect(t).toEqual([
+      { auteur_id: 1091, "daté": true, lot: recap.jeton, detail: "collaborateur 1060", a: null, n: "renseigne" },
+      { auteur_id: 1091, "daté": true, lot: recap.jeton, detail: "collaborateur 1068", a: null, n: "renseigne" },
+    ]);
+  });
+  it("CT-ENT-43 : 1052 après un potentiel saisi en lot : fiche, listes, compteurs, appel direct du lot et de la grille : aucun potentiel, aucune case", async () => {
+    const c1052 = ctx(1052, "COLLABORATEUR", "collaborateur");
+    expect((await valeur(1052))?.v).toBe(3);
+    expect(await grille9box(c1052, null)).toEqual({ statut: "refuse" });
+    expect(await saisirPotentiel(c1052, 1052, 3)).toEqual({ statut: "refuse" });
+    expect(await preparerLotPotentiel(c1052, [{ id: 1052, valeur: 1 }])).toEqual({ statut: "refuse" });
+    const tout = JSON.stringify([await listeEntretiens(c1052, "mes"), await compteursEntretiens(c1052)]);
+    expect(tout).not.toMatch(/potentiel|9-box|non positionn/i);
+    expect((await valeur(1052))?.v).toBe(3);
+  });
+  it("Limitation de débit : plus de 10 récapitulatifs par minute : message neutre ; limiteur indisponible : refusé", async () => {
+    const rafale = [];
+    for (let i = 0; i < 13; i++) rafale.push(await preparerLotPotentiel(RH, [{ id: 1057, valeur: 3 }]));
+    expect(rafale.filter((r) => (r as { code?: string }).code === "ENT_TROP_DE_DEMANDES").length).toBeGreaterThan(0);
+    await db.query("delete from limites_debit");
+    const client = (globalThis as unknown as { __client: { rpc: unknown } }).__client;
+    const origine = client.rpc as (n: string, a: Record<string, unknown>) => Promise<unknown>;
+    client.rpc = async (nom: string, args: Record<string, unknown>) => (nom === "consommer_debit" ? { data: false, error: null } : origine(nom, args));
+    try { expect(await preparerLotPotentiel(RH, [{ id: 1057, valeur: 3 }])).toMatchObject({ statut: "echec", code: "ENT_TROP_DE_DEMANDES" }); } finally { client.rpc = origine; }
   });
 });

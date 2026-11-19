@@ -7,6 +7,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { majObjectif } from "@/lib/entretiens/objectifs";
+import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
 import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
 
 export type { ReponseAction };
@@ -30,3 +31,5 @@ export async function actionMajObjectif(id: string, statut: string, commentaire:
 
 export async function actionGrille(service: string | null) { return avecCtx((ctx) => grille9box(ctx, service)); }
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }
+export async function actionPreparerLot(lignes: unknown) { return avecCtx((ctx) => preparerLotPotentiel(ctx, lignes)); }
+export async function actionConfirmerLot(jeton: string, lignes: unknown) { return avecCtx((ctx) => confirmerLotPotentiel(ctx, jeton, lignes)); }

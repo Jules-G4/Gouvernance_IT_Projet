@@ -6,10 +6,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionPotentiel } from "@/app/(app)/entretiens/actions";
-import { Badge, Bouton, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
+import { Badge, Bouton, Choix, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { LIBELLE_PERF, LIBELLE_POTENTIEL } from "@/lib/entretiens/regles";
 import type { Grille, PersonneBox } from "@/lib/entretiens/talents";
+import LotPotentiel from "./LotPotentiel";
+import { LOT_MAX } from "@/lib/entretiens/lot";
 import c from "./entretiens.module.css";
 
 /** Libellés de la colonne « Il manque » (la règle de calcul reste côté serveur : on ne fait qu'afficher). */
@@ -18,7 +20,7 @@ const MANQUES: Record<string, string> = { "entretien manquant": "Entretien manqu
 const Jeton = ({ p }: { p: PersonneBox }) => <span title={`${p.prenom} ${p.nom}`}><Badge statut="neutre">{p.prenom} {p.nom[0]}.</Badge></span>;
 
 /** Saisie du potentiel : un état par personne (valeur choisie et message), un seul tableau commun. */
-function TableauPotentiel({ saisie }: { saisie: NonNullable<Grille["saisie"]> }) {
+function TableauPotentiel({ saisie, lot, basculer }: { saisie: NonNullable<Grille["saisie"]>; lot: Record<number, string>; basculer: (id: number) => void }) {
   const routeur = useRouter();
   const [valeurs, setValeurs] = useState<Record<number, string>>(() => Object.fromEntries(saisie.map((p) => [p.id, p.potentiel ? String(p.potentiel) : ""])));
   const [messages, setMessages] = useState<Record<number, string>>({});
@@ -33,10 +35,11 @@ function TableauPotentiel({ saisie }: { saisie: NonNullable<Grille["saisie"]> })
   return (
     <div className={c.defilant}><Tableau
       legende="Potentiel des collaborateurs"
-      colonnes={[{ cle: "personne", titre: "Personne" }, { cle: "service", titre: "Service" }, { cle: "perf", titre: "Performance" }, { cle: "potentiel", titre: "Potentiel" }, { cle: "enregistrer", titre: "" }]}
+      colonnes={[{ cle: "lot", titre: "Lot", sansTri: true }, { cle: "personne", titre: "Personne" }, { cle: "service", titre: "Service" }, { cle: "perf", titre: "Performance" }, { cle: "potentiel", titre: "Potentiel" }, { cle: "enregistrer", titre: "" }]}
       lignes={saisie.map((p) => ({
         cle: String(p.id),
         cellules: {
+          lot: <Choix checked={p.id in lot} disabled={!(p.id in lot) && Object.keys(lot).length >= LOT_MAX} onChange={() => basculer(p.id)}><span className="sr-only">Ajouter {p.prenom} {p.nom} au lot</span></Choix>,
           personne: `${p.prenom} ${p.nom}`, service: p.service, perf: p.evaluation ?? "—",
           potentiel: (
             <Selecteur id={`potentiel-${p.id}`} libelle={`Potentiel de ${p.prenom} ${p.nom}`} libelleMasque largeur="auto" value={valeurs[p.id] ?? ""} onChange={(x) => setValeurs((v) => ({ ...v, [p.id]: x.target.value }))}>
@@ -57,6 +60,11 @@ function TableauPotentiel({ saisie }: { saisie: NonNullable<Grille["saisie"]> })
 
 export default function TalentsClient({ grille }: { grille: Grille }) {
   const routeur = useRouter();
+  const [lot, setLot] = useState<Record<number, string>>({});
+  const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
+  const noms: Record<number, string> = {};
+  for (const p of grille.saisie ?? []) noms[p.id] = `${p.prenom} ${p.nom}`;
+  for (const p of grille.nonPositionnes) noms[p.id] = `${p.prenom} ${p.nom}`;
   return (
     <div className={c.pile}>
       <div className={c.entete}>
@@ -106,8 +114,9 @@ export default function TalentsClient({ grille }: { grille: Grille }) {
       )}
       {grille.saisie && (
         <>
+          <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
           <h3>Saisir le potentiel</h3>
-          <TableauPotentiel saisie={grille.saisie} />
+          <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />
         </>
       )}
     </div>

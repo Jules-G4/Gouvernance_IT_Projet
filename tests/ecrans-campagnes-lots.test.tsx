@@ -6,12 +6,15 @@ import { describe, expect, it, vi } from "vitest";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
 vi.mock("@/app/(app)/entretiens/actions", () => Object.fromEntries(
-  "actionCampagnes actionCreerCampagne actionModifierCampagne actionSupprimerCampagne actionAnnulerCampagne actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
+  "actionCampagnes actionCreerCampagne actionModifierCampagne actionSupprimerCampagne actionAnnulerCampagne actionPreparerLot actionConfirmerLot actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
 ));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/entretiens" }));
 
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import ModifierCampagne from "@/components/entretiens/ModifierCampagne";
+import LotPotentiel from "@/components/entretiens/LotPotentiel";
+import TalentsClient from "@/components/entretiens/TalentsClient";
+import type { Grille } from "@/lib/entretiens/talents";
 import ActionsCampagne from "@/components/entretiens/ActionsCampagne";
 import SuiviCampagne from "@/components/entretiens/SuiviCampagne";
 import type { CampagneVue, SuiviVue } from "@/lib/entretiens/campagnes";
@@ -80,5 +83,26 @@ describe("RG-ENT-22 : boutons sur la page de suivi", () => {
     expect(h).toContain("Actions sur la campagne");
     expect(h).not.toContain("Motif");
     expect(h).toMatch(/danger[^"]*"[^>]*>Annuler la campagne/);
+  });
+});
+
+describe("RG-ENT-23 : potentiel en lot (page Talent, RH seul)", () => {
+  const grille = (saisie: Grille["saisie"]): Grille => ({
+    cases: [0, 1, 2].map(() => [0, 1, 2].map(() => [])), nonPositionnes: [], services: ["VENTES"], filtre: null, talents: [], peutSaisir: saisie !== null, saisie,
+  });
+  const ligne = (id: number, prenom: string) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", evaluation: null, potentiel: null });
+  it("le RH voit le panneau « Saisie du potentiel en lot » et une case « Lot » par personne", () => {
+    const h = renderToString(<TalentsClient grille={grille([ligne(1048, "Alice"), ligne(1052, "Bob")])} />);
+    for (const t of ["Saisie du potentiel en lot", "Coche des personnes", "50 au plus", "Ajouter Alice Durand au lot", "Lot"]) expect(h).toContain(t);
+    expect(h.match(/type="checkbox"/g)).toHaveLength(2);
+  });
+  it("le manager ne voit ni panneau, ni case, ni saisie", () => {
+    const h = renderToString(<TalentsClient grille={grille(null)} />);
+    for (const t of ["Saisie du potentiel en lot", "Saisir le potentiel", "au lot"]) expect(h).not.toContain(t);
+  });
+  it("lot rempli : valeur par personne, « même valeur pour tous », récapitulatif sur demande ; confirmation absente avant le récapitulatif", () => {
+    const h = renderToString(<LotPotentiel lot={{ 1048: "2", 1052: "" }} noms={{ 1048: "Alice Durand", 1052: "Bob Durand" }} onChange={() => {}} onFini={() => {}} />);
+    for (const t of ["2 / 50", "Même valeur pour tout le lot", "Appliquer à tout le lot", "Vider le lot", "Potentiel de Alice Durand", "Voir le récapitulatif"]) expect(h).toContain(t);
+    expect(h).not.toContain("Confirmer le lot");
   });
 });
