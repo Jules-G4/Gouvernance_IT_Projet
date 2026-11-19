@@ -54,7 +54,7 @@ describe("Accueil par vue (D-083)", () => {
     const h = await accueil();
     expect(h).toContain("Salut Isabelle");
     expect(h).toContain("Une personne ou une page");
-    expect(h).toContain("Inclure les inactifs");
+    expect(h).not.toContain("Inclure les inactifs");
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
     expect(h).not.toContain('href="/absences/nouvelle"');
   });

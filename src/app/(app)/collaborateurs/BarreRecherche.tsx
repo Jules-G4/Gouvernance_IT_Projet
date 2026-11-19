@@ -47,7 +47,6 @@ export default function BarreRecherche({
   const router = useRouter();
   const champ = useRef<HTMLInputElement>(null);
   const [terme, setTerme] = useState("");
-  const [inclure, setInclure] = useState(false);
   const [etat, setEtat] = useState<EtatRecherche>(etatInitial ?? { t: "repos" });
   const [actif, setActif] = useState(-1);
   const sequence = useRef(0);
@@ -65,7 +64,7 @@ export default function BarreRecherche({
     return () => window.removeEventListener("keydown", quandTouche);
   }, []);
 
-  const lancer = (texte: string, inactifs: boolean) => {
+  const lancer = (texte: string) => {
     const net = texte.trim();
     const n = ++sequence.current;
     if (!personnes) return;
@@ -77,7 +76,7 @@ export default function BarreRecherche({
     const minuteur = setTimeout(() => {
       if (n === sequence.current) setEtat((e) => (e.t === "attente" ? { t: "attente", lent: true } : e));
     }, 5000);
-    actionRechercher(net, inactifs).then(
+    actionRechercher(net).then(
       (r) => {
         clearTimeout(minuteur);
         if (n !== sequence.current) return; // une saisie plus récente a pris le relais
@@ -99,10 +98,10 @@ export default function BarreRecherche({
 
   // 300 ms après la dernière frappe
   useEffect(() => {
-    const m = setTimeout(() => lancer(terme, inclure), DELAI_MS);
+    const m = setTimeout(() => lancer(terme), DELAI_MS);
     return () => clearTimeout(m);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [terme, inclure]);
+  }, [terme]);
 
   const resultats = etat.t === "ok" ? etat.resultats : [];
   const visibles = resultats.slice(0, AFFICHEES);
@@ -117,7 +116,7 @@ export default function BarreRecherche({
 
   const memoriserPourListe = () => {
     try {
-      sessionStorage.setItem(CLE_RECHERCHE_ACCUEIL, JSON.stringify({ terme: terme.trim(), inactifs: inclure }));
+      sessionStorage.setItem(CLE_RECHERCHE_ACCUEIL, JSON.stringify({ terme: terme.trim(), inactifs: avecInactifs }));
     } catch {
       /* mémoire de l'onglet indisponible : la liste s'ouvre sans filtre */
     }
@@ -171,11 +170,6 @@ export default function BarreRecherche({
         )}
       </div>
       <p id={`${id}-aide`} className="sr-only">{personnes ? RECHERCHE.aideLecteur : RECHERCHE.aideLecteurPages}</p>
-      {avecInactifs && personnes && (
-        <label className={s.caseInactifs}>
-          <input type="checkbox" checked={inclure} onChange={(e) => setInclure(e.target.checked)} /> {RECHERCHE.inclureInactifs}
-        </label>
-      )}
 
       <div className={s.zoneResultats} aria-live="polite">
         {message && <p className={s.messageRecherche} role="status">{message}</p>}
@@ -183,7 +177,7 @@ export default function BarreRecherche({
         {etat.t === "erreur" && (
           <div className={s.messageRecherche} role="alert">
             <p>{RECHERCHE.erreur}</p>
-            <button type="button" className={s.boutonLien} onClick={() => lancer(terme, inclure)}>{RECHERCHE.reessayer}</button>
+            <button type="button" className={s.boutonLien} onClick={() => lancer(terme)}>{RECHERCHE.reessayer}</button>
           </div>
         )}
         {etat.t === "ok" && resultats.length === 0 && nbPages === 0 && (

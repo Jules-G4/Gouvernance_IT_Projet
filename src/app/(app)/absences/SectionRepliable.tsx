@@ -29,7 +29,7 @@ export default function SectionRepliable({
     try { localStorage.setItem(CLE_SECTION(id), n ? "ouvert" : "replie"); } catch { /* le choix vaut pour cette page seulement */ }
   };
   return (
-    <section className={s.pile} aria-labelledby={`titre-${id}`}>
+    <section className={s.pile} id={id} aria-labelledby={`titre-${id}`}>
       <div className={s.entre}>
         <h2 id={`titre-${id}`}>{titre} <span className={s.meta}>({nombre})</span></h2>
         <Bouton variante="secondaire" compact aria-expanded={ouvert} aria-controls={corps} onClick={basculer}>

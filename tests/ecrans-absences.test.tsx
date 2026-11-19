@@ -39,6 +39,11 @@ describe("Écrans des absences", () => {
     expect(html).toContain("chez Adrien FRANCOIS");
     expect(html).toContain("Après validation : CP 10,4 j");
     expect(html).toContain("Annuler ma demande");
+    // D-084 : ligne de liens « Solde · À venir · Brouillons · Historique » vers les sections de la page
+    for (const [lien, ancre] of [["Solde", "solde"], ["À venir", "a-venir"], ["Brouillons", "brouillons"], ["Historique", "historique"]]) {
+      expect(html).toContain(`<a href="#${ancre}">${lien}</a>`);
+      expect(html).toContain(`id="${ancre}"`);
+    }
   });
   it("A-07 : 1002 voit le décompte sur la carte (3 jours, 13,4 j → 10,4 j) avec Valider et Refuser", async () => {
     const m = fabriquerDepotAbs();

@@ -84,14 +84,11 @@ describe("Recherche : contrôles avant lecture", () => {
     expect(ids(await rechercherCollaborateurs(ctx, { terme: "meyer" }))).toEqual([1045, 1001]);
   });
   // CT-REC-02
-  it("1091 : la case « Inclure les inactifs » n'a d'effet qu'en vue RH, et seulement si elle vaut vrai", async () => {
+  it("1091 trouve toujours les inactifs, sans case à cocher (D-084) ; un manager n'en voit jamais, même en forçant le paramètre (D-032)", async () => {
     const { ctx } = contexteDe(base, 1091);
-    expect(ids(await rechercherCollaborateurs(ctx, { terme: "1008" }))).toEqual([]);
-    expect(ids(await rechercherCollaborateurs(ctx, { terme: "1008", inclureInactifs: true }))).toEqual([1008]);
-    expect(ids(await rechercherCollaborateurs(ctx, { terme: "1008", inclureInactifs: "true" }))).toEqual([]);
-    // un manager qui envoie la case : sans effet (D-032)
+    expect(ids(await rechercherCollaborateurs(ctx, { terme: "1008" }))).toEqual([1008]);
     const m = contexteDe(base, 1002).ctx;
-    expect(ids(await rechercherCollaborateurs(m, { terme: "1008", inclureInactifs: true }))).toEqual([]);
+    expect(ids(await rechercherCollaborateurs(m, { terme: "1008", inclureInactifs: true } as never))).toEqual([]);
   });
   it("RH_ADMIN en vue collaborateur ne reçoit rien ; manager en vue collaborateur non plus", async () => {
     expect(await rechercherCollaborateurs(contexteDe(base, 1002, { vue: "collaborateur" }).ctx, { terme: "fo" })).toEqual({ statut: "refuse" });
@@ -118,7 +115,7 @@ describe("Recherche : contrôles avant lecture", () => {
     expect(lues).toEqual([[1004, 1009, 1010, 1002].sort((a, b) => a - b)].map((l) => expect.arrayContaining(l)));
   });
   it("la réponse ne contient aucun champ sensible (CT-REC-07)", async () => {
-    const r = await rechercherCollaborateurs(contexteDe(base, 1091).ctx, { terme: "10", inclureInactifs: true });
+    const r = await rechercherCollaborateurs(contexteDe(base, 1091).ctx, { terme: "10" });
     expect(JSON.stringify(r)).not.toMatch(/@entreprise|salaire|naissance|solde|profil|id_manager/i);
   });
 });

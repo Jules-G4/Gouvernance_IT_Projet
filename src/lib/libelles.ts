@@ -688,7 +688,6 @@ export const RECHERCHE = {
   aideManager: "Nom, prénom, poste ou identifiant",
   aideLecteur: "Tape le début d'un nom, d'un prénom, d'un poste ou d'un identifiant. Au moins 2 caractères.",
   aideLecteurPages: "Tape le début du nom d'une page. Au moins 2 caractères.",
-  inclureInactifs: "Inclure les inactifs",
   tropCourt: "Tape au moins 2 caractères.",
   tropLong: "Recherche trop longue.",
   chargement: "Je cherche…",

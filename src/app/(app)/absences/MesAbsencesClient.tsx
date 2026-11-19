@@ -97,8 +97,14 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
         {peutPoser ? <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : null}
       </div>
 
+      {!vide && (
+        <nav aria-label={ECRAN.sommaire} className={s.meta}>
+          <a href="#solde">{ECRAN.lienSolde}</a> · <a href="#a-venir">{ECRAN.lienAVenir}</a> · <a href="#brouillons">{ECRAN.lienBrouillons}</a> · <a href="#historique">{ECRAN.lienHistorique}</a>
+        </nav>
+      )}
+
       {salarie ? (
-        <div className={s.pile}>
+        <div className={s.pile} id="solde">
           <div className={s.soldes}>
             <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} note={(d.soldes.cp ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.cp ?? 0) < 0 ? "erreur" : undefined} />
             <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} />
@@ -106,7 +112,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
           <p className={s.soldeInfo}>{ECRAN.soldesNote}</p>
         </div>
       ) : (
-        <Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte>
+        <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
       )}
 
       {vide && (
@@ -121,7 +127,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
 
       {!vide && (
         <>
-          <section className={s.pile} aria-labelledby="titre-a-venir">
+          <section className={s.pile} id="a-venir" aria-labelledby="titre-a-venir">
             <h2 id="titre-a-venir">{ECRAN.aVenir}</h2>
             {d.aVenir.length ? <ul className={s.liste}>{d.aVenir.map(carte)}</ul> : <p className="texte-2">—</p>}
           </section>

@@ -11,12 +11,12 @@ import type { Vue } from "@/lib/collaborateurs/acces";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
 
-export async function actionRechercher(terme: string, inclureInactifs: boolean): Promise<ReponseAction<ReponseRecherche>> {
+export async function actionRechercher(terme: string): Promise<ReponseAction<ReponseRecherche>> {
   const c = await contexteServeur();
   if (c.etat === "anonyme" || c.etat === "inactif") return { statut: "session" };
   if (c.etat === "erreur") return { statut: "erreur" };
   try {
-    return await rechercherCollaborateurs(c.ctx, { terme, inclureInactifs });
+    return await rechercherCollaborateurs(c.ctx, { terme });
   } catch {
     return { statut: "erreur" };
   }
