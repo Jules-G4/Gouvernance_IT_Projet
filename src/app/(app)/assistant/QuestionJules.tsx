@@ -1,7 +1,7 @@
 "use client";
 /** Zone de saisie de l'assistant (D-084) sur les composants communs. Le texte part seul : rien d'autre n'est envoyé. */
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Banniere, Bouton, Carte, Champ } from "@/components/ui/base";
 import s from "./assistant.module.css";
 import { poserQuestionAction } from "./actions";
@@ -12,6 +12,11 @@ type Etat = { t: "repos" } | { t: "attente" } | { t: "ok"; r: ReponseAssistant }
 export default function QuestionJules({ suggestions = [] }: { suggestions?: string[] }) {
   const [texte, setTexte] = useState("");
   const [etat, setEtat] = useState<Etat>({ t: "repos" });
+  const zoneReponse = useRef<HTMLDivElement>(null);
+  // ANO-CF-06 : la réponse est affichée au-dessus des suggestions ; on y amène la vue et le focus (lecteurs d'écran) dès qu'elle arrive
+  useEffect(() => {
+    if (etat.t === "ok" || etat.t === "erreur" || etat.t === "session") zoneReponse.current?.focus();
+  }, [etat]);
   const poser = async (question: string) => {
     if (!question.trim()) return;
     setEtat({ t: "attente" });
@@ -32,17 +37,7 @@ export default function QuestionJules({ suggestions = [] }: { suggestions?: stri
           <div><Bouton type="submit">Demander</Bouton></div>
         </div>
       </Carte>
-      {suggestions.length > 0 && (
-        <section aria-labelledby="jules-sait-faire" className={s.pile}>
-          <h2 id="jules-sait-faire">Ce que Jules sait faire pour toi</h2>
-          <ul className={s.suggestions}>
-            {suggestions.map((q) => (
-              <li key={q}><Bouton variante="secondaire" compact onClick={() => { setTexte(q); void poser(q); }}>{q}</Bouton></li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <div aria-live="polite" className={s.pile}>
+      <div ref={zoneReponse} tabIndex={-1} aria-live="polite" className={s.pile}>
         {etat.t === "attente" && <p>Je cherche…</p>}
         {etat.t === "session" && <Banniere statut="attention"><p>Ta session a expiré. <Link href="/connexion">Te reconnecter</Link></p></Banniere>}
         {etat.t === "erreur" && <Banniere statut="erreur"><p>Je n&apos;ai pas pu répondre. Réessaie dans un instant.</p></Banniere>}
@@ -56,6 +51,16 @@ export default function QuestionJules({ suggestions = [] }: { suggestions?: stri
           </Carte>
         )}
       </div>
+      {suggestions.length > 0 && (
+        <section aria-labelledby="jules-sait-faire" className={s.pile}>
+          <h2 id="jules-sait-faire">Ce que Jules sait faire pour toi</h2>
+          <ul className={s.suggestions}>
+            {suggestions.map((q) => (
+              <li key={q}><Bouton variante="secondaire" compact onClick={() => { setTexte(q); void poser(q); }}>{q}</Bouton></li>
+            ))}
+          </ul>
+        </section>
+      )}
     </form>
   );
 }
