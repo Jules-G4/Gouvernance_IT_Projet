@@ -95,3 +95,53 @@ Source : `src/lib/accueil-phrases.ts`, `VisiteGuidee.tsx`, `visite-guidee.ts`, `
 4. **Question inline**. Même composant et même action serveur `poserQuestionAction` que `/assistant` : seul le texte est envoyé, identité, rôle et vue sont relus côté serveur, limite de débit appliquée dans l'adaptateur (refus si le limiteur est indisponible), journal sans texte saisi. Mêmes contrôles : conforme. Les puces d'accueil sont les 3 premières du rôle.
 
 **Non-conformité réelle : aucune.** Risques de soutenance : (a) l'exemption de l'art. 82 est une position argumentée, pas une certitude : la présenter comme telle ; (b) le point « à soumettre à rgpd-securite (b) » de la maquette est ainsi traité ; le point (a) « demandes traitées cette semaine » reste non retenu et non autorisé (suivi d'activité d'un manager, finalité et durée à décider) ; (c) le CT-AST-13 (rafale) et le CT-AST-12 (journal) doivent être rejoués par testeur-qa sur l'accueil.
+
+## Campagnes modifiables, lots et tableau non positionnés (RG-ENT-21 à 26)
+
+Avis du 2026-11-19 sur des règles au statut « Proposée ». Rappel : D-092 arrête les nouvelles fonctionnalités ; ces contrôles ne valent que si l'équipe valide l'exception.
+
+**Droits retenus (conformes à la matrice)**
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Modifier, supprimer ou annuler une campagne (21, 22) | Oui | Refus | Refus |
+| Potentiel en lot (23) | Oui, sauf sa propre ligne | Refus | Refus |
+| Relancer les évaluateurs (24) | Oui | Reçoit seulement un nombre | Jamais concerné |
+| Tableau « non positionnés » (25) | Toute l'entreprise (valeur du potentiel visible) | Lecture, sa ligne (D-006), sans sa propre ligne, **sans valeur de potentiel** | Refus total |
+
+Contrôle serveur : identité, rôle **et vue active** relus côté serveur à chaque appel (vue Manager ou Collaborateur du RH_ADMIN = refus, RG-GTA-98). Le périmètre, les personnes du lot et l'« ancienne valeur » du récapitulatif sont recalculés par le serveur, jamais crus sur la requête du navigateur. Le masquage d'une colonne ne protège pas : la donnée interdite ne doit pas figurer dans la réponse.
+
+**Non-conformités réelles et corrections**
+
+1. **Motif d'annulation (RG-ENT-22), Majeure.** Un texte libre peut contenir une donnée de santé ou un jugement sur une personne, et il serait conservé. Correction : **liste fermée** de motifs (ex. campagne créée par erreur, changement de calendrier, réorganisation, autre). Si un complément est maintenu : 200 caractères maximum, avertissement « ne mentionne aucune personne ni donnée de santé », visible du seul RH_ADMIN, **jamais** affiché au manager ni au collaborateur, **jamais** copié dans le journal ni l'assistant (le journal garde le code du motif).
+2. **Trace du potentiel en lot (RG-ENT-23 et CT-ENT-20), Majeure (écart avec S-ENT-11).** Écrire ancienne et nouvelle valeur par personne recrée, par le journal, l'historique des potentiels que S-ENT-11 écarte, et multiplie des copies d'une donnée d'évaluation. Solution la plus sobre : la trace contient **auteur, date, identifiant du lot, personne concernée, nature (« potentiel renseigné », « modifié », « inchangé »), sans la valeur** ; la valeur courante reste dans la saisie ordinaire (une valeur, date, auteur). Trace lisible du seul RH_ADMIN, conservée selon la durée du journal. Si l'équipe veut tout de même la valeur, elle le décide dans `docs/decisions.md` avec sa justification. Aligner RG-ENT-23 et CT-ENT-20 sur ce choix.
+3. **Ligne du RH_ADMIN dans le tableau (RG-ENT-25), Majeure.** La règle liste « toute l'entreprise » avec la valeur du potentiel : le RH_ADMIN pourrait lire son propre potentiel, contre D-031. Correction : sa propre ligne n'affiche jamais la valeur (« non communiqué ») ; elle n'est pas cochable pour le lot.
+4. **Filtre et tri côté manager (RG-ENT-25), Mineure.** Si le manager peut trier ou filtrer sur le potentiel, il le déduit sans le voir. Correction : filtres limités à service, donnée manquante, évaluateur ; tri sur potentiel refusé côté serveur pour le manager. La colonne « Évaluation globale » ne porte que sur un annuel **Signé**.
+5. **Lot : personnes non évaluables et confirmation (RG-ENT-23), Mineure.** Freelances et stagiaires ne sont pas listés comme refusés, et la confirmation unique n'est exigée que par l'écran. Correction : refus par ligne des non évaluables (RG-ENT-02) ; le serveur refuse l'appel sans jeton de confirmation lié au récapitulatif, et un double clic ou rejeu ne crée pas une seconde série de saisies.
+6. **Annulation : notification (RG-ENT-22 contre RG-ENT-26), Mineure.** RG-ENT-22 dit « aucune nouvelle notification », RG-ENT-26 parle de notifications d'annulation. À trancher : aucune, ou un nombre d'entretiens sans motif ni nom. Dans tous les cas le motif n'est jamais envoyé au collaborateur ni au manager.
+7. **Limitation de débit (RG-ENT-23, 24), Mineure.** Seule la relance a une limite (une par évaluateur et par jour). Correction : limite par utilisateur sur la saisie en lot (ex. 10 lots par minute) et sur l'annulation, message neutre ; refus si le limiteur est indisponible.
+
+**Sans anomalie** : journal des campagnes (nom, dates, nombres : pas de donnée de personne) ; relances avec des nombres seulement ; aucun export nominatif (RG-ENT-24 l'écarte) ; collaborateur sans accès au tableau, au lot, au potentiel, à la case (RG-ENT-26). **Assistant et accueil** : aucune question de la liste fermée ne doit porter sur les non positionnés, le potentiel, les lots ou le motif d'annulation ; la carte « À faire maintenant » ne reçoit que des nombres. PDF : jamais de potentiel ni de motif.
+
+**Cas de test CT-ENT (suite)**
+
+| N° | Cas | Résultat attendu |
+|---|---|---|
+| CT-ENT-26 | 1043 (manager) appelle directement modification, suppression, annulation | Refus, base inchangée |
+| CT-ENT-27 | 1042 (collab.) appelle les mêmes services et le tableau non positionnés | Refus, aucune donnée |
+| CT-ENT-28 | 1091 en vue Manager puis Collaborateur : modifier, annuler, lot, relance | Refus (RG-GTA-98) |
+| CT-ENT-29 | 1091 modifie début ou périmètre d'une campagne lancée, ou une campagne Annulée, par appel direct | Refus, campagne inchangée |
+| CT-ENT-30 | Annulation ou suppression sans confirmation, ou avec un nombre d'entretiens falsifié | Refus ; le serveur recalcule |
+| CT-ENT-31 | Annulation avec motif hors liste, ou texte de plus de 200 caractères | Refus |
+| CT-ENT-32 | Après annulation : 1042 et 1046 consultent entretien, accueil, notifications, PDF | Statut « Annulé » seulement, motif absent partout |
+| CT-ENT-33 | Lire la trace et le journal après annulation et modification | Auteur, date, code du motif ; aucun texte libre |
+| CT-ENT-34 | Lot : 1043 appelle le service ; lot de 51 lignes ; lot vide | Refus ; aucune valeur modifiée |
+| CT-ENT-35 | Lot avec la ligne 1095 (soi-même), un inactif, un freelance, une valeur 4 | Lignes refusées avec rapport, valides enregistrées |
+| CT-ENT-36 | Lot avec « ancienne valeur » ou périmètre falsifiés dans la requête | Ignorés ; le serveur recalcule |
+| CT-ENT-37 | Même lot rejoué (double clic, rejeu de la requête) | Pas de seconde série de saisies |
+| CT-ENT-38 | Trace après un lot | Une ligne par personne : auteur, date, lot, nature ; **aucune valeur de potentiel** |
+| CT-ENT-39 | 1046 ouvre le tableau, tente tri ou filtre sur le potentiel, ou la colonne par appel direct | Aucune valeur ; tri refusé ; sans 1043 ni personne hors ligne |
+| CT-ENT-40 | 1095 ouvre le tableau : sa propre ligne | Potentiel non communiqué, non cochable |
+| CT-ENT-41 | 1043 appelle la relance en masse ; 1091 relance deux fois le même jour | Refus ; une seule relance par évaluateur, nombres seulement |
+| CT-ENT-42 | Rafale de 100 lots ou annulations en une minute | Limitation, message neutre |
+| CT-ENT-43 | 1052 après un potentiel saisi en lot : fiche, accueil, PDF, Jules, appel direct | Aucun potentiel, case ni statut « non positionné » |
