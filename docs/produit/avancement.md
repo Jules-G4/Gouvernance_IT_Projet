@@ -2,7 +2,7 @@
 
 > Mis à jour à chaque compte-rendu (D-079). ✅ fait · ◐ en partie · ⬜ non fait · ? non vérifié d'ici (pas d'accès à Vercel ni à Supabase).
 > **Déployée** : l'URL de production suit `main` ; le travail récent est sur la branche `claude/wonderful-ride-030mxc` ; **PR n°7 ouverte vers `main`** (V1 gelée, D-089) ; la PR n°4 a été fusionnée le 18/11. Migrations, bucket `cv-candidats` et pré-chargement : **bloqués côté accès Supabase** (D-084) ; l'avancement n'en dépend plus.
-> Tests automatiques : **1056 verts** (lint et build verts) au 19/11/2026.
+> Tests automatiques : **1121 verts** (lint et build verts) au 19/11/2026.
 
 | Fonction | Spécifiée | Codée | Testée | Déployée |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@
 | Tableau de bord RH | ⬜ roadmap | ⬜ | ⬜ | ⬜ |
 | Passe graphique globale (design system, D-087) | ✅ `design-system.md` | ✅ lots 1 à 6 | ◐ recette visuelle : 8 anomalies corrigées, à re-tester ; captures d'exemple | ? |
 | Palier 1 (D-090 : « Offres ouvertes », raccourci « / » et Ctrl+K, barre du bas RH à 5 entrées, « Tout est à jour », vocabulaire « Entretiens », passe 390 px) | ✅ `quick-wins-et-innovation.md` Q2 à Q7 | ✅ 6 étapes, 6 commits ; temps réel (horloge `date -u`) : 13:32 → 13:33, 13:33 → 13:36, 13:36 → 13:37, 13:37 → 13:39, 13:39 → 13:40, 13:40 → 13:50, soit environ 18 min contre 10 h estimées | ◐ tests 1059 → 1075 ; passe visuelle sur pages d'exemple (12 captures `palier1-*.png`) ; contrôle à l'œil sur l'URL publique à faire par l'équipe | ? |
+| Priorité 2 (D-090 : 4 mineures du Palier 1, recherche dans les listes d'entretiens, fiche Talent allégée, liste nominative à la clôture d'une offre, campagnes préremplies, modèles de refus à copier) | ✅ `quick-wins-et-innovation.md` V1, V5 à V8 | ✅ 6 étapes, 5 commits sur 6 (étape 0 groupée avec les mineures) ; temps réel (`date -u`) : étape 0 13:51 → 13:54 (3 min), étape 1 13:54 → 13:55 (1 min), étape 2 13:55 → 13:58 (3 min), étape 3 13:58 → 14:00 (2 min), étape 4 14:00 → 14:02 (2 min), étape 5 14:02 → 14:03 (2 min), soit environ 13 min ; « prochain entretien attendu » non fait : aucune règle écrite | ◐ tests 1075 → 1121 ; aucune migration ; contrôle à l'œil à 390 px et sur l'URL publique à faire par l'équipe | ? |
 
 ## Module C — avancement ≈ 92 %
 
