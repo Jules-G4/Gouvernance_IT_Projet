@@ -60,23 +60,21 @@ describe("Accueil par vue (D-083)", () => {
     expect(h).toContain('aria-keyshortcuts="/ Control+K Meta+K"'); // Palier 1, Q3
     expect(h).not.toContain("Inclure les inactifs");
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
-    expect(h).toContain("MARQUEUR-TOUT-A-JOUR"); // Palier 1, Q5 : vue RH seulement
+    expect(h).toContain("MARQUEUR-A-FAIRE-MAINTENANT"); // D-091 : la carte (qui porte « Tout est à jour. ») remplace les bannières de la vue RH
     expect(h).not.toContain('href="/absences/nouvelle"');
   });
-  it("1091 en vue collaborateur : pas d'état « Tout est à jour » (réservé à la vue RH)", async () => {
+  it("1091 en vue collaborateur : la carte est celle du portail collaborateur (le composant serveur relit la vue)", async () => {
     qui(1091, "Isabelle", "RH_ADMIN", "collaborateur");
-    expect(await accueil()).not.toContain("MARQUEUR-TOUT-A-JOUR");
+    expect(await accueil()).toContain("MARQUEUR-A-FAIRE-MAINTENANT");
   });
   it("1002 en vue manager : le tableau de bord de l'équipe, pas l'accueil habituel", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     const h = await accueil();
     expect(h).toContain("MARQUEUR-TABLEAU-MANAGER");
-    expect(h).not.toContain("MARQUEUR-TOUT-A-JOUR");
   });
   it("1004 collaborateur : recherche de pages seulement, boutons pour poser un congé, pas de case des inactifs", async () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
     const h = await accueil();
-    expect(h).not.toContain("MARQUEUR-TOUT-A-JOUR");
     expect(h).toContain("Une page : Absences, Offres…");
     expect(h).toContain('aria-keyshortcuts="/"'); // Palier 1, Q3 : pas de Ctrl+K pour le collaborateur
     expect(h).not.toContain("Une personne ou une page");

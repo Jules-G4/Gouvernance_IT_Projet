@@ -1,79 +1,36 @@
 /**
- * Accueil (R-02, coquille) : bandeau de Jules + bannières d'alerte du RH_ADMIN (E-02).
- * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
+ * Accueil : bandeau de Jules + carte « À faire maintenant » (D-091), qui remplace les bannières d'alerte (import, demandes, entretiens)
+ * et le fil « Jules te rappelle ». Le manager a la même carte dans son tableau de bord (CDC §5.4).
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { LienBouton } from "@/components/ui/base";
 import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
-import { sourceDemandesManager } from "@/lib/accueil-faire-maintenant";
-import { urlSuivi } from "@/lib/liens";
+import { sourceDemandesManager, sourceDemandesRh } from "@/lib/accueil-faire-maintenant";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import WidgetAgenda from "@/components/accueil/WidgetAgenda";
 import Slogan from "@/components/accueil/Slogan";
 import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
-import AccueilEntretiens from "@/components/entretiens/AccueilEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import Link from "next/link";
 import { JulesHero } from "@/components/jules/Jules";
-import BanniereRejets from "@/components/pages/BanniereRejets";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
-import { Banniere, Carte } from "@/components/ui/base";
+import { Banniere } from "@/components/ui/base";
 import { estDesigne } from "@/lib/absences/valideur";
 import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
-import AccueilAJour from "@/components/accueil/AccueilAJour";
-import { absencesAValiderPourAJour } from "@/lib/accueil-a-jour";
 import { JulesState } from "@/components/jules/Jules";
-import { donneesBannieres } from "@/lib/donnees-import";
-import { dateHeure } from "@/lib/format";
-import { ACCUEIL, ALT_JULES, BANNIERES, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
+import { ACCUEIL, ALT_JULES, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
 import { texteSelonErreur } from "@/lib/erreurs-base";
 import { lireSession } from "@/lib/session";
-import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import s from "@/components/pages/pages.module.css";
 
 export const metadata: Metadata = { title: ACCUEIL.titreOnglet };
-
-async function BannieresRh({ moiId }: { moiId: number }) {
-  let d;
-  try {
-    d = await donneesBannieres(moiId);
-  } catch {
-    return null;
-  }
-  const fermee = (await cookies()).get(COOKIE_BANNIERE_FERMEE)?.value;
-  const dernier = d.dernierImport;
-  const rejets = dernier?.statut === "termine" ? dernier.compteurs?.rejetees ?? 0 : 0;
-  const autres = d.enAttente - d.propres;
-  return (
-    <>
-      {d.enAttente > 0 && autres > 0 && (
-        // Non fermable tant qu'il reste des lignes en attente (D-040, Q-UX-11)
-        <Banniere statut="attention" titre={BANNIERES.incoherences(d.enAttente)}>
-          <p>{BANNIERES.incoherencesSuite}</p>
-          {d.propres > 0 && <p>{BANNIERES.dontPropreFiche(d.propres)}</p>}
-          <p><Link href={urlSuivi("incoherences")}>{BANNIERES.traiter}</Link></p>
-        </Banniere>
-      )}
-      {d.enAttente > 0 && autres === 0 && (
-        <Banniere statut="info" titre={BANNIERES.toutesPropreFiche(d.propres)}>
-          <p><Link href={urlSuivi("incoherences")}>{BANNIERES.consulter}</Link></p>
-        </Banniere>
-      )}
-      {dernier && rejets > 0 && fermee !== dernier.id && (
-        <BanniereRejets importId={dernier.id} date={dateHeure(dernier.debute_le)} rejets={rejets} />
-      )}
-    </>
-  );
-}
 
 /** Barre de recherche : seulement si la VUE ACTIVE (relue sur le serveur) l'autorise ; jamais pour un COLLABORATEUR (R-11). */
 async function recherchePermise(): Promise<{ permise: boolean; rh: boolean; vue: Vue | null }> {
@@ -133,7 +90,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params });
     // D-083 points 2 et 6 : plus de bouton de bascule ; le sélecteur de vue est le seul moyen de passer en vue collaborateur
-    if (manager) return <>{manager}<RappelEntretiens masqueeSiVide /><Slogan /></>;
+    if (manager) return <>{manager}<RappelEntretiens /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
@@ -159,22 +116,11 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           </>
         )}
       />
-      {/* D-091 : la carte « À faire maintenant » remplace le fil « Jules te rappelle » et les bannières d'entretien du portail collaborateur */}
-      {portailCollaborateur && <AFaireMaintenant />}
       {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
-      {r && r.aValider !== null && r.aValider > 0 && (
-        <Banniere statut="attention" titre={ECRAN.accueilATraiter(r.aValider)} action={<LienBouton href="/absences/a-valider" compact>{ECRAN.voirLesDemandes(r.aValider)}</LienBouton>} />
-      )}
+      {/* D-091 : la carte « À faire maintenant » remplace le fil « Jules te rappelle », les bannières d'import, de demandes à valider et d'entretiens.
+          Le serveur relit la vue : portail collaborateur, ou vue RH (le manager a sa carte dans son tableau de bord). */}
+      <AFaireMaintenant demandes={sourceDemandesRh(r)} />
       {recherche.vue === "collaborateur" && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
-      {/* Les alertes d'import sont celles de la VUE RH (C-41 b) : ni en vue manager ni en vue collaborateur */}
-      {moi.role === "RH_ADMIN" && recherche.rh && (
-        <div className={s.pile} aria-label={BANNIERES.traiter}>
-          <BannieresRh moiId={moi.id} />
-        </div>
-      )}
-      {/* Palier 1, Q5 : état positif, vue RH seulement (jamais en vue manager ni collaborateur) */}
-      {moi.role === "RH_ADMIN" && recherche.rh && <AccueilAJour moiId={moi.id} aValider={absencesAValiderPourAJour(r)} />}
-      {!portailCollaborateur && <AccueilEntretiens />}
       <RappelEntretiens />
       <WidgetAgenda params={params} />
       <Slogan />

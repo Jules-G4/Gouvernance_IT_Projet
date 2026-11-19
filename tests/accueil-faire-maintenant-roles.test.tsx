@@ -18,6 +18,7 @@ const H = vi.hoisted(() => ({
     candidatures: 0 as number | null | "erreur",
     imports: { enAttente: 0, propres: 0, dernier: null as null | { id: string; statut: string; debute_le: string; compteurs: { rejetees: number } } } as unknown,
     cookieFerme: undefined as string | undefined,
+    aVenir: 0 as number | null | "erreur",
     appels: [] as string[],
   },
 }));
@@ -40,6 +41,11 @@ vi.mock("@/lib/entretiens/tableaux", () => ({
 }));
 vi.mock("@/lib/recrutement/entretiens", () => ({
   nbNouvellesCandidatures: async () => { etat.appels.push("candidatures"); if (etat.candidatures === "erreur") throw new Error("x"); return etat.candidatures; },
+  rappelEntretiens: async () => {
+    etat.appels.push("rappel-recrutement");
+    if (etat.aVenir === "erreur") throw new Error("x");
+    return etat.aVenir === null ? null : Array.from({ length: etat.aVenir }, (_, i) => ({ id: String(i) }));
+  },
 }));
 vi.mock("@/lib/donnees-import", () => ({
   donneesBannieres: async () => {
@@ -52,7 +58,7 @@ vi.mock("@/lib/donnees-import", () => ({
 
 import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
 import { decider, envoyerDemande, type SaisieNavigateur } from "@/lib/absences/services";
-import { sourceDemandesManager, sourcePanne, type SourceFaire } from "@/lib/accueil-faire-maintenant";
+import { sourceDemandesManager, sourceDemandesRh, sourcePanne, type SourceFaire } from "@/lib/accueil-faire-maintenant";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
 
@@ -79,7 +85,7 @@ beforeEach(() => {
   m = fabriquerDepotAbs();
   Object.assign(etat, {
     ctxEtat: "actif", entretiens: { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 0 }, candidatures: 0,
-    imports: { enAttente: 0, propres: 0, dernier: null }, cookieFerme: undefined, appels: [],
+    imports: { enAttente: 0, propres: 0, dernier: null }, cookieFerme: undefined, appels: [], aVenir: 0,
   });
   connecter(1004);
 });
@@ -311,5 +317,138 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     const h = await carte(sourceDemandesManager({ vide: true }));
     expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter. Voir les entretiens"]);
     expect(etat.appels).not.toContain("imports");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// RH (palier 4)
+// ---------------------------------------------------------------------------
+const rejets = (n: number, id = "imp-1") => ({ id, statut: "termine", debute_le: "2026-12-14T09:00:00Z", compteurs: { rejetees: n } });
+const resumeRh = (aValider: number | null) => sourceDemandesRh({ aValider });
+
+describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
+  beforeEach(() => connecter(1091, "rh"));
+  it("rien à faire : « Tout est à jour. »", async () => {
+    const h = await carte(resumeRh(0));
+    expect(h).toContain("Tout est à jour.");
+    expect(h).not.toContain("<li");
+  });
+  it("lignes d'import d'autres personnes : « N lignes d'import attendent ta correction. », lien « Traiter les lignes » vers l'onglet à traiter", async () => {
+    etat.imports = { enAttente: 4, propres: 0, dernier: null };
+    const h = await carte(resumeRh(0));
+    expect(lignes(h)).toEqual(["4 lignes d'import attendent ta correction. Traiter les lignes"]);
+    expect(h).toContain('href="/imports?onglet=a-traiter"');
+  });
+  it("toutes les lignes en attente sont les siennes : « 2 lignes d'import concernent ta propre fiche. », lien « Consulter »", async () => {
+    etat.imports = { enAttente: 2, propres: 2, dernier: null };
+    expect(lignes(await carte(resumeRh(0)))).toEqual(["2 lignes d'import concernent ta propre fiche. Consulter"]);
+  });
+  it("import avant demandes : l'import passe en premier, puis les demandes comptées sans nom ni type", async () => {
+    etat.imports = { enAttente: 1, propres: 0, dernier: null };
+    const l = lignes(await carte(resumeRh(2)));
+    expect(l).toEqual(["1 ligne d'import attend ta correction. Traiter les lignes", "2 demandes d'absence attendent ta décision. Voir les demandes"]);
+  });
+  it("demandes à valider (RH désigné, délégataire ou repli) : un nombre, jamais un nom ni un type ; la Maladie est comptée sans être nommée", async () => {
+    const h = await carte(resumeRh(1));
+    expect(lignes(h)).toEqual(["1 demande d'absence attend ta décision. Voir les demandes"]);
+    expect(h).not.toMatch(/maladie|arrêt|FONTAINE|solde/i);
+  });
+  it("RH non désigné (aucune validation à sa charge, aValider = null) : pas de ligne de demandes", async () => {
+    expect(await carte(resumeRh(null))).toContain("Tout est à jour.");
+  });
+  it("dernier import avec rejets : « Le dernier import a rejeté 3 lignes. » vers le rapport ; fermé avec le cookie existant, il ne revient pas", async () => {
+    etat.imports = { enAttente: 0, propres: 0, dernier: rejets(3) };
+    const h = await carte(resumeRh(0));
+    expect(lignes(h)).toEqual(["Le dernier import a rejeté 3 lignes. Voir le rapport"]);
+    expect(h).toContain('href="/administration/import/rapports/imp-1"');
+    etat.cookieFerme = "imp-1";
+    expect(await carte(resumeRh(0))).toContain("Tout est à jour.");
+    etat.cookieFerme = "autre-import"; // un nouvel import avec rejets revient
+    expect(lignes(await carte(resumeRh(0)))).toHaveLength(1);
+  });
+  it("entretiens à traiter, dont en retard, puis candidatures « Nouveau » (toutes les offres)", async () => {
+    etat.entretiens = { aLire: 0, aTraiter: 3, enRetard: 1, objectifsEnRetard: 0 };
+    etat.candidatures = 2;
+    const h = await carte(resumeRh(0));
+    expect(lignes(h)).toEqual(["Attention : Tu as 3 entretiens à traiter, dont 1 en retard. Voir les entretiens", "2 candidatures attendent dans « Nouveau ». Voir le tableau"]);
+    expect(h).toContain('href="/entretiens?onglet=a_realiser"');
+    expect(h).toContain('href="/recrutement"');
+  });
+  it("4 sources pleines : plafond à 3 lignes, dans l'ordre import, demandes, entretiens ; candidatures et rejets écartés", async () => {
+    etat.imports = { enAttente: 4, propres: 1, dernier: rejets(3) };
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
+    etat.candidatures = 6;
+    const l = lignes(await carte(resumeRh(5)));
+    expect(l).toHaveLength(3);
+    expect(l[0]).toMatch(/^3 lignes d'import attendent ta correction/);
+    expect(l[1]).toMatch(/^5 demandes d'absence/);
+    expect(l[2]).toMatch(/^Tu as 2 entretiens à traiter/);
+  });
+  it("les informations ne cachent jamais une action : les rejets passent après toutes les actions", async () => {
+    etat.imports = { enAttente: 0, propres: 0, dernier: rejets(2) };
+    etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
+    etat.candidatures = 1;
+    const l = lignes(await carte(resumeRh(1)));
+    expect(l.map((x) => x.split(" ")[0])).toEqual(["1", "Tu", "1"]);
+    expect(l.join(" ")).not.toContain("rejeté");
+  });
+  it("une lecture des demandes qui échoue ne produit jamais un faux « Tout est à jour. » (ANO-P2-01)", async () => {
+    const h = await carte(sourceDemandesRh(null));
+    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
+    expect(h).not.toContain("Tout est à jour");
+  });
+  it("import en panne : les autres lignes s'affichent ; import, entretiens et candidatures en panne et rien d'autre : bloc non chargé", async () => {
+    etat.imports = new Error("x");
+    etat.candidatures = 1;
+    expect(lignes(await carte(resumeRh(0)))).toEqual(["1 candidature attend dans « Nouveau ». Voir le tableau"]);
+    etat.candidatures = 0;
+    const h = await carte(resumeRh(0));
+    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
+    expect(h).not.toContain("Tout est à jour");
+  });
+  it("ANO-P2-02 : entretiens de recrutement annoncés dans les 7 jours : jamais « Tout est à jour. » à côté ; lecture impossible : bloc non chargé", async () => {
+    etat.aVenir = 2;
+    expect(await carte(resumeRh(0))).toBe("");
+    etat.aVenir = "erreur";
+    const h = await carte(resumeRh(0));
+    expect(h).not.toContain("Tout est à jour");
+    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
+    etat.aVenir = 0;
+    expect(await carte(resumeRh(0))).toContain("Tout est à jour.");
+  });
+  it("entretiens de recrutement annoncés ET autre ligne à faire : la carte reste, la carte séparée est à côté", async () => {
+    etat.aVenir = 2;
+    etat.candidatures = 1;
+    expect(lignes(await carte(resumeRh(0)))).toHaveLength(1);
+  });
+  it("RH inactif : ni carte ni chiffre, aucune lecture", async () => {
+    etat.ctxEtat = "inactif";
+    expect(await carte(resumeRh(3))).toBe("");
+    expect(etat.appels).toEqual([]);
+  });
+  it("RH sans équipe : aucune ligne « manager » (le tableau de bord n'existe pas, la carte RH est normale)", async () => {
+    etat.entretiens = { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 0 };
+    expect(await carte(resumeRh(0))).toContain("Tout est à jour.");
+  });
+  it("un manager (1002) en vue RH impossible : un MANAGER n'a jamais la carte RH ni ses lignes d'import (le serveur relit rôle et vue)", async () => {
+    connecter(1002, "rh");
+    etat.imports = { enAttente: 9, propres: 0, dernier: null };
+    expect(await carte(resumeRh(0))).toBe("");
+    expect(etat.appels).not.toContain("imports");
+  });
+  it("un collaborateur (1004) ne reçoit jamais les lignes manager ni RH, même si la page lui passe des demandes", async () => {
+    connecter(1004);
+    etat.imports = { enAttente: 9, propres: 0, dernier: null };
+    etat.candidatures = 7;
+    const h = await carte(resumeRh(8));
+    expect(h).not.toMatch(/import|candidature|décision/);
+    expect(etat.appels).not.toContain("imports");
+    expect(etat.appels).not.toContain("candidatures");
+  });
+  it("aucun nom de personne, aucun potentiel, aucune 9-box dans la réponse RH", async () => {
+    etat.imports = { enAttente: 2, propres: 1, dernier: rejets(1) };
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 1, objectifsEnRetard: 1 };
+    etat.candidatures = 3;
+    expect(await carte(resumeRh(2))).not.toMatch(/potentiel|9-box|Isabelle|FONTAINE|ROUSSEL/i);
   });
 });

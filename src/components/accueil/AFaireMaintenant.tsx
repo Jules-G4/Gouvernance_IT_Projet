@@ -3,13 +3,16 @@
  * (jamais un paramètre du navigateur) puis interroge uniquement les services déjà contrôlés qui nourrissaient les anciennes bannières.
  * Chaque source est protégée : une panne n'efface pas les autres (RG-GTA-137). Rien n'est mémorisé (RG-GTA-139).
  */
+import { cookies } from "next/headers";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { rappelsCollaborateur } from "@/lib/absences/services";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { contexteRec } from "@/lib/recrutement/contexte";
-import { nbNouvellesCandidatures } from "@/lib/recrutement/entretiens";
+import { donneesBannieres } from "@/lib/donnees-import";
+import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
+import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import {
-  composerCarte, ligneCandidatures, ligneRappel, lignesEntretiensCollaborateur, lignesEntretiensGestion, sourceOk, sourcePanne, type SourceFaire,
+  composerCarte, ligneCandidatures, ligneRappel, lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceOk, sourcePanne, type CarteFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
 import CarteFaireMaintenant from "./CarteFaireMaintenant";
 
@@ -45,6 +48,33 @@ async function sourceCandidatures(ordre: number): Promise<SourceFaire> {
   }
 }
 
+/** RH (vue RH) : lignes d'import en attente et dernier import avec rejets (service des anciennes bannières, cookie « fermée » conservé). */
+async function sourceImport(moiId: number): Promise<SourceFaire> {
+  try {
+    const d = await donneesBannieres(moiId);
+    const fermee = (await cookies()).get(COOKIE_BANNIERE_FERMEE)?.value;
+    return sourceOk(lignesImport(d, fermee));
+  } catch {
+    return sourcePanne;
+  }
+}
+
+/**
+ * ANO-P2-02 : la carte séparée « Entretiens de recrutement » (CDC §7.4) annonce des entretiens à venir : « Tout est à jour. » n'est jamais
+ * écrit à côté d'elle. Lecture seulement quand tout est vide. Entretiens annoncés : pas de carte ; lecture impossible : « bloc non chargé ».
+ */
+async function verifierRappelRecrutement(carte: CarteFaire): Promise<CarteFaire | null> {
+  if (carte.etat !== "a_jour") return carte;
+  try {
+    const c = await contexteRec();
+    if (c.etat !== "actif") return { etat: "panne" };
+    const aVenir = await rappelEntretiens(c.ctx);
+    return aVenir !== null && aVenir.length > 0 ? null : carte;
+  } catch {
+    return { etat: "panne" };
+  }
+}
+
 async function sourceRappels(): Promise<SourceFaire> {
   try {
     const c = await contexteAbsences();
@@ -63,12 +93,14 @@ async function sourceRappels(): Promise<SourceFaire> {
 export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {
   let vue: string;
   let profil: string;
+  let moiId: number;
   try {
     const c = await contexteAbsences();
     if (c.etat === "inactif" || c.etat === "anonyme") return null; // statut actif relu : ni carte, ni chiffre
     if (c.etat !== "actif") return <CarteFaireMaintenant carte={{ etat: "panne" }} />;
     vue = c.ctx.vue;
     profil = c.ctx.moi.profil;
+    moiId = c.ctx.moi.id;
   } catch {
     return <CarteFaireMaintenant carte={{ etat: "panne" }} />;
   }
@@ -79,7 +111,14 @@ export default async function AFaireMaintenant({ demandes }: { demandes?: Source
   if (vue === "manager" && profil !== "COLLABORATEUR") {
     // Ordre : demandes (1), entretiens à traiter (2), candidatures (3), puis mes entretiens
     const sources = await Promise.all([Promise.resolve(demandes ?? sourcePanne), sourceEntretiensGestion(2), sourceCandidatures(3)]);
-    return <CarteFaireMaintenant carte={composerCarte(sources)} />;
+    const carte = await verifierRappelRecrutement(composerCarte(sources));
+    return carte && <CarteFaireMaintenant carte={carte} />;
+  }
+  if (vue === "rh" && profil === "RH_ADMIN") {
+    // Ordre : import (1), demandes (2), entretiens à traiter (3), candidatures (4), rejets du dernier import (information)
+    const sources = await Promise.all([sourceImport(moiId), Promise.resolve(demandes ?? sourcePanne), sourceEntretiensGestion(3), sourceCandidatures(4)]);
+    const carte = await verifierRappelRecrutement(composerCarte(sources));
+    return carte && <CarteFaireMaintenant carte={carte} />;
   }
   return null;
 }

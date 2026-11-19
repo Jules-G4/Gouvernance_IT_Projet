@@ -11,6 +11,7 @@
  */
 import { FAIRE, TDB } from "@/lib/libelles";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
+import { urlSuivi } from "@/lib/liens";
 import { texteRappel } from "@/lib/absences/rappels";
 import type { RappelCollab } from "@/lib/absences/services";
 
@@ -109,4 +110,33 @@ export function sourceDemandesManager(d: { vide: boolean; alertes?: { enAttente:
   if (d.vide) return sourceOk();
   if (!d.alertes) return sourcePanne;
   return sourceOk([d.alertes.enAttente ? ligneDemandesManager(d.alertes.enAttente.nombre, d.alertes.enAttente.plusAncienneLe) : null]);
+}
+
+/** RH : demandes à valider (RH désigné, délégataire ou repli), comptées sans nommer personne ni le type (la Maladie y est comptée, pour lui seul). */
+export function sourceDemandesRh(r: { aValider: number | null } | null): SourceFaire {
+  if (r === null) return sourcePanne;
+  const n = r.aValider;
+  return sourceOk([n && n > 0 ? { id: "demandes-a-valider", ordre: 2, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null]);
+}
+
+/** Ce que `donneesBannieres` renvoie : lignes d'import en attente (dont celles de la personne) et dernier import. */
+export interface DonneesImportFaire {
+  enAttente: number;
+  propres: number;
+  dernierImport: { id: string; statut: string; compteurs?: { rejetees?: number } | null } | null;
+}
+
+/**
+ * RH : import avant demandes (des données fausses faussent les droits et les soldes des autres). Lignes en attente d'autres personnes,
+ * ou seulement les siennes ; puis, en information, le dernier import avec rejets s'il n'a pas été fermé (cookie existant conservé).
+ */
+export function lignesImport(d: DonneesImportFaire, fermee: string | undefined): LigneFaire[] {
+  const autres = d.enAttente - d.propres;
+  const dernier = d.dernierImport;
+  const rejets = dernier?.statut === "termine" ? dernier.compteurs?.rejetees ?? 0 : 0;
+  return [
+    d.enAttente > 0 && autres > 0 ? { id: "import-attente", ordre: 1, texte: FAIRE.importAttente(autres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienTraiterLignes } } : null,
+    d.enAttente > 0 && autres === 0 ? { id: "import-propres", ordre: 1, texte: FAIRE.importPropres(d.propres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienConsulter } } : null,
+    dernier && rejets > 0 && fermee !== dernier.id ? { id: "import-rejets", ordre: 5, information: true, texte: FAIRE.importRejets(rejets), lien: { href: `/administration/import/rapports/${dernier.id}`, libelle: FAIRE.lienRapport } } : null,
+  ].filter((l): l is LigneFaire => l !== null);
 }
