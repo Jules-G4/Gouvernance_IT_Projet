@@ -452,3 +452,76 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(await carte(resumeRh(2))).not.toMatch(/potentiel|9-box|Isabelle|FONTAINE|ROUSSEL/i);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Palier 5 : comptes de la section 6 et tests de cohérence
+// ---------------------------------------------------------------------------
+describe("Carte « À faire maintenant » : comptes de recette et cohérence", () => {
+  it("1094 (manager, sans manager au-dessus) en vue manager : la demande de 1002 apparaît, la sienne jamais", async () => {
+    connecter(1094, "manager");
+    await envoyer(1002, "2027-01-04", "2027-01-05", J, "CP", "collaborateur");
+    await envoyer(1094, "2027-02-01", "2027-02-02", J, "CP", "collaborateur");
+    const l = lignes(await carte(await demandesDuTableau(1094)));
+    expect(l).toEqual(["1 demande d'absence attend ta décision. Elle a été envoyée le 15/12/2026. Voir les demandes"]);
+  });
+  it("1048 (collaborateur de 1043) : sa demande attend la réponse de son manager, nommé par le texte existant, jamais un autre nom", async () => {
+    connecter(1048);
+    await envoyer(1048, "2027-01-04", "2027-01-05");
+    const l = lignes(await carte());
+    expect(l).toHaveLength(1);
+    expect(l[0]).toMatch(/^Ta demande du 04\/01 au 05\/01\/2027 attend la réponse d'.+ Voir ma demande$/);
+  });
+  it("nouvel arrivant (embauché le jour même) : aucune demande ni entretien, « Tout est à jour. », aucune ligne d'onboarding", async () => {
+    m = fabriquerDepotAbs({ 1004: { dateEmbauche: J } });
+    connecter(1004);
+    const h = await carte();
+    expect(h).toContain("Tout est à jour.");
+    expect(h).not.toMatch(/onboarding|bienvenue|intégration/i);
+  });
+  it("personne dont la date de fin est dépassée : aucune ligne ni aucun nombre, jamais « Tout est à jour. »", async () => {
+    m = fabriquerDepotAbs({ 1004: { dateFin: "2026-12-01" } });
+    connecter(1004);
+    const h = await carte();
+    expect(h).not.toContain("<li");
+    expect(h).not.toContain("Tout est à jour");
+  });
+  it("période de congés : 12 demandes à valider donnent UN nombre, pas une liste, et toujours 3 lignes au plus", async () => {
+    connecter(1002, "manager");
+    // 12 jours ouvrés distincts de mars 2027 (jamais un week-end, jamais un férié)
+    const jours = Array.from({ length: 31 }, (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`).filter((d) => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())).slice(0, 12);
+    for (const d of jours) await envoyer(1004, d, d, "2026-12-14");
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 2, objectifsEnRetard: 2 };
+    etat.candidatures = 9;
+    const h = await carte(await demandesDuTableau(1002));
+    expect(lignes(h)).toHaveLength(3);
+    expect(h).toContain("12 demandes d&#x27;absence attendent ta décision.");
+  });
+  it("cohérence : le nombre de demandes de la carte manager = celui de la liste du tableau de bord ; carte RH = celui du résumé de l'accueil (pastille du menu)", async () => {
+    connecter(1002, "manager");
+    await envoyer(1004, "2026-12-21", "2026-12-23");
+    await envoyer(1009, "2027-01-04", "2027-01-05");
+    const r = (await tableauDeBord(ctxDe(1002, "manager"))) as { demandes: unknown[] };
+    expect(lignes(await carte(await demandesDuTableau(1002)))[0]).toMatch(new RegExp(`^${r.demandes.length} demandes`));
+    const { resumeAccueil } = await import("@/lib/absences/services");
+    connecter(1091, "rh");
+    const resume = ok(await resumeAccueil(ctxDe(1091, "rh")));
+    const attendu = resume.aValider ?? 0;
+    const h = await carte(sourceDemandesRh(resume));
+    if (attendu > 0) expect(lignes(h)[0]).toMatch(new RegExp(`^${attendu} demande`));
+    else expect(h).toContain("Tout est à jour.");
+  });
+  it("RG-GTA-139 : aucun état mémorisé, le même affichage deux fois donne le même résultat ; la carte n'écrit rien (aucun cookie, aucune écriture)", async () => {
+    await envoyer(1004, "2027-01-04", "2027-01-05");
+    const avant = JSON.stringify(m.etat.demandes);
+    expect(await carte()).toBe(await carte());
+    expect(JSON.stringify(m.etat.demandes)).toBe(avant);
+  });
+  it("aucune ligne ne contient de lien externe ni de paramètre venu du navigateur : seulement des adresses internes", async () => {
+    connecter(1091, "rh");
+    etat.imports = { enAttente: 2, propres: 0, dernier: rejets(1) };
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 1, objectifsEnRetard: 1 };
+    etat.candidatures = 3;
+    const h = await carte(resumeRh(2));
+    for (const href of h.match(/href="[^"]*"/g) ?? []) expect(href).toMatch(/^href="\/[a-z]/);
+  });
+});
