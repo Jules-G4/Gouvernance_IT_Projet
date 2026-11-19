@@ -42,3 +42,16 @@ describe("ANO-PG-03 : poignée de colonne", () => {
     expect(ui).toMatch(/\.poignee::after \{[^}]*width: 2px/);
   });
 });
+
+describe("ANO-PG-04 : Hero compact (design system : 112 px, hors actions)", () => {
+  const hero = readFileSync("src/components/jules/jules.module.css", "utf8");
+  it("garde 112 px de hauteur minimale et un remplissage vertical réduit (12 px)", () => {
+    expect(hero).toMatch(/\.hero \{[^}]*min-height: 112px/);
+    expect(hero).toMatch(/\.heroTexte \{[^}]*padding: var\(--jules-esp-3\) var\(--jules-esp-8\)/);
+    expect(hero).toMatch(/\.heroTexte \{[^}]*gap: var\(--jules-esp-1\)/);
+    expect(hero).toMatch(/\.heroActions \{[^}]*margin-top: var\(--jules-esp-1\)/);
+  });
+  it("le texte reste en terracotta foncé sur poudre (contraste)", () => {
+    expect(hero).toMatch(/\.heroTexte p \{ color: var\(--jules-terracotta-fonce\)/);
+  });
+});
