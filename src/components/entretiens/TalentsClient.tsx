@@ -70,7 +70,7 @@ export default function TalentsClient({ grille }: { grille: Grille }) {
           <div key={pot} className={c.rangeeNeuf} role="row">
             <div className={c.axe} role="rowheader">{LIBELLE_POTENTIEL[pot]}</div>
             {[0, 1, 2].map((perf) => (
-              <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${grille.cases[perf][pot].length} personne(s)`}>
+              <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${grille.cases[perf][pot].length} ${grille.cases[perf][pot].length > 1 ? "personnes" : "personne"}`}>
                 {grille.cases[perf][pot].map((p) => <Jeton key={p.id} p={p} />)}
               </div>
             ))}

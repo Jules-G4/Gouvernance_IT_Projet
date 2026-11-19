@@ -16,7 +16,7 @@ export default async function AccueilEntretiens() {
     return (
       <>
         {r.aLire > 0 && (
-          <Banniere statut="info" titre="Votre entretien est prêt à lire" action={<LienBouton href={onglet("mes")} compact>Lire mon entretien</LienBouton>} />
+          <Banniere statut="info" titre="Ton entretien est prêt à lire" action={<LienBouton href={onglet("mes")} compact>Lire mon entretien</LienBouton>} />
         )}
         {r.aTraiter > 0 && (
           <Banniere

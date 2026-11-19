@@ -90,7 +90,7 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const ongletEquipe = c.vue === "manager" ? "equipe" : "campagnes";
       const liens: Record<string, LienReponse> = {
         ENTRETIENS_A_REALISER: { href: "/entretiens?onglet=a_realiser", libelle: "Ouvrir « À réaliser »" },
-        OBJECTIFS_EN_RETARD: soi ? { href: "/entretiens", libelle: "Ouvrir « Mon entretien »" } : { href: `/entretiens?onglet=${ongletEquipe}`, libelle: c.vue === "manager" ? "Ouvrir « Mon équipe »" : "Ouvrir « Campagnes »" },
+        OBJECTIFS_EN_RETARD: soi ? { href: "/entretiens", libelle: "Ouvrir « Mes entretiens »" } : { href: `/entretiens?onglet=${ongletEquipe}`, libelle: c.vue === "manager" ? "Ouvrir « Mon équipe »" : "Ouvrir « Campagnes »" },
         TALENTS_FORT_POTENTIEL: { href: "/entretiens?onglet=talents", libelle: "Ouvrir « Talents »" },
         CAMPAGNES_INCOMPLETES: { href: "/entretiens", libelle: "Ouvrir « Campagnes »" },
       };

@@ -79,7 +79,7 @@ describe("Entretiens à réaliser", () => {
 });
 
 describe("Objectifs en retard", () => {
-  it("1048 reçoit ses propres objectifs en retard, avec lien vers « Mon entretien » ; aucune autre personne", async () => {
+  it("1048 reçoit ses propres objectifs en retard, avec lien vers « Mes entretiens » ; aucune autre personne", async () => {
     const r = await demander(1048, Q.obj);
     expect(r.statut).toBe("ok");
     expect(r.lignes).toHaveLength(1);

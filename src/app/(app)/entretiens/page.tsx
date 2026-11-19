@@ -1,6 +1,6 @@
 /**
  * « Entretiens » : UNE entrée de menu, des onglets selon le rôle et la vue active (relus sur le serveur).
- * RH : Campagnes · À réaliser · Talents · Mon entretien. Manager : À réaliser · Mon équipe · Talents · Mon entretien. Collaborateur : Mon entretien.
+ * RH : Campagnes · À réaliser · Talents · Mes entretiens. Manager : À réaliser · Mon équipe · Talents · Mes entretiens. Collaborateur : Mes entretiens.
  * Chaque onglet recontrôle le droit côté serveur avant toute lecture ; une adresse modifiée à la main donne la page « refusée » habituelle.
  */
 import type { Metadata } from "next";
@@ -82,7 +82,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const bloc = await blocEntretiensFiche(ctx, ctx.moi.id);
       contenu = (
         <div className={s.pile}>
-          <h2>Mon entretien</h2>
+          <h2>Mes entretiens</h2>
           <ListeEntretiens lignes={r.lignes} vide="Aucun entretien ne te concerne pour l'instant." montrerEvaluateur montrerEvalue={false} />
           {bloc && <ObjectifsBloc bloc={bloc} titre="Mes objectifs" />}
         </div>

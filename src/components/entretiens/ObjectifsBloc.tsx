@@ -1,6 +1,6 @@
 "use client";
 /**
- * Objectifs du dernier entretien annuel signé et 3 derniers entretiens (RG-ENT-15, 17) : sur la fiche collaborateur et dans « Mon entretien ».
+ * Objectifs du dernier entretien annuel signé et 3 derniers entretiens (RG-ENT-15, 17) : sur la fiche collaborateur et dans « Mes entretiens ».
  * Statut et commentaire modifiables par l'évalué et l'évaluateur d'origine SEULEMENT (C1) ; les autres lisent. Aucun potentiel ni case 9-box (C3).
  */
 import { useState } from "react";

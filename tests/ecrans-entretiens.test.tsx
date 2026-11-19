@@ -24,7 +24,7 @@ import type { Grille } from "@/lib/entretiens/talents";
 const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ moi: { id: 1, profil, prenom: "P", nom: "N" }, vue, dateRef: "2027-01-04", libelle: "P N", estRh: profil === "RH_ADMIN" && vue === "rh" });
 
 describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
-  it("RH : Campagnes, À réaliser, Talents, Mon entretien ; manager : sans Campagnes, avec Mon équipe ; collaborateur : Mon entretien seulement", () => {
+  it("RH : Campagnes, À réaliser, Talents, Mes entretiens ; manager : sans Campagnes, avec Mon équipe ; collaborateur : Mes entretiens seulement", () => {
     expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "a_realiser", "talents", "mes"]);
     expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["a_realiser", "equipe", "talents", "mes"]);
     expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
@@ -34,7 +34,7 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
   it("un seul onglet : aucune barre d'onglets ; plusieurs : libellés lisibles", () => {
     expect(renderToString(<OngletsEntretiens actif="mes" disponibles={["mes"]} />)).toBe("");
     const h = renderToString(<OngletsEntretiens actif="talents" disponibles={["campagnes", "talents", "mes"]} />);
-    for (const l of ["Campagnes", "Talents", "Mon entretien"]) expect(h).toContain(l);
+    for (const l of ["Campagnes", "Talents", "Mes entretiens"]) expect(h).toContain(l);
   });
   it("menu : une seule entrée « Entretiens » pour les trois rôles, sur écran large et sur téléphone", () => {
     for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
@@ -46,8 +46,8 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
 
 describe("Listes et campagnes", () => {
   it("liste : statut, retard, notification de la personne évaluée", () => {
-    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, notification: "Votre entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
-    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Votre entretien est prêt à lire"]) expect(h).toContain(t);
+    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, notification: "Ton entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
+    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
   it("campagnes : avancement en % et mention des retards", () => {
