@@ -22,7 +22,10 @@ export function couper(t: string, max: number): string[] {
   const res: string[] = [];
   for (const para of t.split(/\r?\n/)) {
     let cur = "";
-    for (const mot of para.split(/\s+/).filter(Boolean)) {
+    for (let mot of para.split(/\s+/).filter(Boolean)) {
+      // un mot plus long qu'une ligne est coupé (sinon il déborde de la marge)
+      const m = Math.max(1, Math.floor(max * 0.6));   // marge : des majuscules sont plus larges que la moyenne
+      while (mot.length > m) { if (cur) { res.push(cur); cur = ""; } res.push(mot.slice(0, m)); mot = mot.slice(m); }
       if ((cur + " " + mot).trim().length > max) { if (cur) res.push(cur); cur = mot; } else cur = (cur + " " + mot).trim();
     }
     res.push(cur);
@@ -93,8 +96,8 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   const parcours = e.campagne.type === "parcours";
 
   d.titre(parcours ? "1 — Bilan du parcours" : "1 — Bilan de l'année");
-  d.saut(4); d.texte(40, "Évaluateur", 9, true); d.paragraphe(e.bilanEvaluateur);
-  d.saut(4); d.place(14); d.texte(40, "Personne évaluée", 9, true); d.paragraphe(e.bilanEvalue);
+  d.saut(16); d.place(30); d.texte(40, "Évaluateur", 9, true); d.paragraphe(e.bilanEvaluateur);
+  d.saut(14); d.place(30); d.texte(40, "Personne évaluée", 9, true); d.paragraphe(e.bilanEvalue);
   if (!parcours) {
     d.titre("2 — Compétences");
     if (!e.competences.length) d.paragraphe("Aucune compétence renseignée.");
@@ -125,8 +128,9 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   d.paragraphe(e.commentaireEvalue);
   if (e.accordEvalue) { d.saut(4); d.place(14); d.saut(10); d.texte(40, `Position exprimée : ${e.accordEvalue === "accord" ? "d'accord" : "pas d'accord"}`, 10); }
 
+  d.place(190);                       // « Signatures » reste avec ses cadres : jamais seul en bas de page
   d.titre("Signatures");
-  d.saut(14); d.place(110);
+  d.saut(14);
   d.texte(40, `Vu et pris connaissance par la personne évaluée le ${e.vuLe ? dateHeure(e.vuLe) : "—"}`, 10);
   d.saut(14); d.texte(40, `Finalisé par l'évaluateur le ${e.finaliseLe ? dateHeure(e.finaliseLe) : "—"}`, 10);
   d.saut(20);
