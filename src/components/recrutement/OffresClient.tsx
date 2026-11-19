@@ -4,12 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionAnnulerOffre, actionCartesActives, actionPublierOffre } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, LienBouton, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
-import { JulesState } from "@/components/jules/Jules";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import type { OffreVue } from "@/lib/recrutement/offres";
-import { ALT_JULES } from "@/lib/libelles";
 import s from "./recrutement.module.css";
 
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
@@ -48,22 +46,19 @@ export default function OffresClient({ offres, rh }: { offres: OffreVue[]; rh: b
         <h1>{rh ? "Recrutement" : "Offres d'emploi"}</h1>
         <div className={s.actions}>
           {rh && (
-            <label className={s.libelle}>
-              <span className="sr-only">Filtrer par statut</span>
-              <select className={s.choix} value={filtre} onChange={(e) => setFiltre(e.target.value as "tous" | StatutOffre)}>
-                <option value="tous">Tous les statuts</option>
-                {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).map((k) => <option key={k} value={k}>{LIBELLE_STATUT[k]}</option>)}
-              </select>
-            </label>
+            <Selecteur id="filtre-statut-offre" libelle="Filtrer par statut" largeur="auto" value={filtre} onChange={(e) => setFiltre(e.target.value as "tous" | StatutOffre)}>
+              <option value="tous">Tous les statuts</option>
+              {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).map((k) => <option key={k} value={k}>{LIBELLE_STATUT[k]}</option>)}
+            </Selecteur>
           )}
           {rh && <LienBouton href="/recrutement/offres/nouvelle">Nouvelle offre</LienBouton>}
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {offres.length === 0 ? (
-        <JulesState etat="vide" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."} texte={rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."} alt={ALT_JULES.ordiVide} />
+        <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
       ) : visibles.length === 0 ? (
-        <p>Aucune offre ne correspond à ce filtre. <Bouton variante="discret" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton></p>
+        <EtatVide titre="Aucune offre ne correspond à ce filtre." action={<Bouton variante="secondaire" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton>} />
       ) : (
         <ul className={s.cartesOffres}>
           {visibles.map((o) => (
@@ -101,6 +96,7 @@ export default function OffresClient({ offres, rh }: { offres: OffreVue[]; rh: b
           titre={confirmer.genre === "publier" ? `Publier « ${confirmer.offre.intitule} » ?` : `Annuler « ${confirmer.offre.intitule} » ?`}
           libelleConfirmer={confirmer.genre === "publier" ? "Publier" : "Annuler l'offre"}
           libelleAnnuler={confirmer.genre === "publier" ? "Pas maintenant" : "Garder l'offre"}
+          danger={confirmer.genre === "annuler"}
           onConfirmer={valider} onAnnuler={() => setConfirmer(null)} enCours={occupe}
         >
           {confirmer.genre === "publier"

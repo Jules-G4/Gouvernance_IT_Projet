@@ -172,6 +172,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 }
 .fenetrePanneau { width: min(560px, 100%); height: 100%; max-height: none; border-radius: var(--jules-radius-grande-carte) 0 0 var(--jules-radius-grande-carte); }
 .fenetrePanneauLarge { width: min(760px, 100%); }
+.fenetreTitres { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
 .fenetreEntete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-4); }
 .fenetreActions { display: flex; justify-content: flex-end; gap: var(--jules-esp-3); flex-wrap: wrap; }
 .boutonIcone {
@@ -234,9 +235,10 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
   position: relative; min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap;
   padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-action); font-weight: 600;
 }
+button.onglet { background: none; border: 0; font-family: inherit; cursor: pointer; }
 .onglet:hover { color: var(--jules-brun); background: var(--jules-surface-2); }
-.onglet[aria-current="page"] { color: var(--jules-brun); font-weight: 700; }
-.onglet[aria-current="page"]::after {
+.onglet[aria-current="page"], .onglet[aria-selected="true"] { color: var(--jules-brun); font-weight: 700; }
+.onglet[aria-current="page"]::after, .onglet[aria-selected="true"]::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--jules-terracotta);
 }
 

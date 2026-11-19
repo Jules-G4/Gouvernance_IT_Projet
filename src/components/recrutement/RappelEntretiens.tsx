@@ -20,7 +20,7 @@ export default async function RappelEntretiens() {
     return (
       <Carte aria-labelledby="titre-rappel-entretiens">
         <h2 id="titre-rappel-entretiens">Entretiens de recrutement</h2>
-        {l.length === 0 ? <p className={s.vide}>Aucun entretien dans les 7 prochains jours.</p> : (
+        {l.length === 0 ? <p className="vide">Aucun entretien dans les 7 prochains jours.</p> : (
           <>
             <p className={s.meta}>{l.length} entretien{l.length > 1 ? "s" : ""} de recrutement dans les 7 prochains jours.</p>
             <ul className={s.liste}>

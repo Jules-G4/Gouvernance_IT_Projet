@@ -3,9 +3,10 @@
  * RB-10 : fiche candidat en panneau superposé (CDC §7.3). Les données arrivent à l'OUVERTURE ; les notes à l'ouverture de leur onglet.
  * Aucun score, aucun pourcentage, aucun classement (RG-REC-27). Textes affichés comme du texte (aucun HTML interprété).
  */
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { actionAjouterNote, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
-import { Bouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, ZoneTexte } from "@/components/ui/base";
+import { OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
 import { dateFr } from "@/lib/recrutement/regles";
@@ -17,11 +18,9 @@ type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
 export default function PanneauCandidat({ carte, ouverte, onFermer }: { carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void }) {
-  const idTitre = useId();
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
-  const refPanneau = useRef<HTMLDivElement>(null);
 
   const charger = useCallback(async () => {
     try {
@@ -32,38 +31,23 @@ export default function PanneauCandidat({ carte, ouverte, onFermer }: { carte: C
   }, [carte.id]);
   useEffect(() => { charger(); }, [charger]);
 
-  useEffect(() => {
-    const precedent = document.activeElement as HTMLElement | null;
-    refPanneau.current?.focus();
-    const touche = (e: KeyboardEvent) => { if (e.key === "Escape") onFermer(); };
-    document.addEventListener("keydown", touche);
-    return () => { document.removeEventListener("keydown", touche); precedent?.focus?.(); };
-  }, [onFermer]);
-
   return (
-    <div className={s.voile} onClick={(e) => { if (e.target === e.currentTarget) onFermer(); }}>
-      <div ref={refPanneau} className={s.panneau} role="dialog" aria-modal="true" aria-labelledby={idTitre} tabIndex={-1}>
-        <div className={s.panneauEntete}>
-          <div>
-            <h2 id={idTitre}>{carte.prenom} {carte.nom}</h2>
-            <p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>
-          </div>
-          <Bouton variante="secondaire" compact onClick={onFermer}>Fermer</Bouton>
-        </div>
-        <div className={s.onglets} role="tablist" aria-label="Sections de la fiche">
-          {(["candidature", "notes", "historique"] as Onglet[]).map((o) => (
-            <button key={o} type="button" role="tab" id={`onglet-${o}`} aria-selected={onglet === o} aria-controls={`panneau-${o}`} className={s.onglet} onClick={() => setOnglet(o)}>
-              {o === "candidature" ? "Candidature" : o === "notes" ? "Notes" : "Historique"}
-            </button>
-          ))}
-        </div>
-        {erreur && <p className={s.erreurChamp} role="alert">{erreur}</p>}
+    <PanneauLateral
+      titre={`${carte.prenom} ${carte.nom}`} sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
+      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile
+    >
+      <div className={s.pile}>
+        <OngletsEtat
+          etiquette="Sections de la fiche" actif={onglet} onChoisir={setOnglet}
+          onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes" }, { id: "historique", libelle: "Historique" }]}
+        />
+        {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
         {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
-    </div>
+    </PanneauLateral>
   );
 }
 
@@ -104,11 +88,11 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
       </dl>
       <section aria-labelledby="h-comp">
         <h3 id="h-comp">Compétences déclarées</h3>
-        {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x} className={s.pastille}>{x}</li>)}</ul> : <p className={s.vide}>Aucune compétence déclarée.</p>}
+        {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
       <section aria-labelledby="h-cmp">
         <h3 id="h-cmp">Comparatif de compétences</h3>
-        <p className={s.aide}>Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
+        <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
         {fiche.comparatif === null ? <p>Aucun collaborateur actif n'occupe ce poste : comparatif impossible.</p> : (
           <div className={s.trois}>
             <div><h4>En commun</h4>{liste(fiche.comparatif.communes)}</div>
@@ -121,18 +105,16 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
         <h3 id="h-cv">CV</h3>
         {fiche.cv?.type === "pdf" && <p><a href={`/recrutement/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a></p>}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
-        {!fiche.cv && <p className={s.vide}>Aucun CV.</p>}
+        {!fiche.cv && <p className="vide">Aucun CV.</p>}
         {modifiable && (
           <div className={s.pile}>
-            {fiche.cv && <p className={s.aide}>Le CV actuel sera supprimé.</p>}
-            <label className={s.libelle} htmlFor="cv-fichier">Joindre un PDF (2 Mo au plus)</label>
-            <input id="cv-fichier" type="file" accept="application/pdf,.pdf" disabled={occupe} onChange={(e) => { televerser(e.target.files?.[0]); e.target.value = ""; }} />
-            <label className={s.libelle} htmlFor="cv-lien">… ou un lien https://</label>
-            <input id="cv-lien" className={s.choix} value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />
+            {fiche.cv && <p className="legende">Le CV actuel sera supprimé.</p>}
+            <Champ id="cv-fichier" type="file" libelle="Joindre un PDF (2 Mo au plus)" accept="application/pdf,.pdf" disabled={occupe} onChange={(e) => { televerser(e.target.files?.[0]); e.target.value = ""; }} />
+            <Champ id="cv-lien" libelle="… ou un lien https://" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />
             <Bouton variante="secondaire" compact disabled={occupe || !lien.trim()} onClick={enregistrerLien}>Enregistrer le lien</Bouton>
           </div>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && <Banniere statut="info"><p>{message}</p></Banniere>}
       </section>
       <section aria-labelledby="h-cons">
         <h3 id="h-cons">Conservation</h3>
@@ -145,7 +127,7 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
   );
 }
 
-const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) => <li key={x}>{x}</li>)}</ul> : <p className={s.vide}>Aucune.</p>);
+const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="vide">Aucune.</p>);
 
 function OngletNotes({ fiche }: { fiche: FicheVue }) {
   const [notes, setNotes] = useState<NoteVue[] | null>(null);
@@ -172,22 +154,19 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
   }
   return (
     <div id="panneau-notes" role="tabpanel" aria-labelledby="onglet-notes" className={s.pile}>
-      <p className={s.aide}>Visible seulement du service RH et du manager de l'offre. Une note ne se modifie pas : pour corriger, ajoute une nouvelle note.</p>
-      {notes === null ? <p>Je prépare les notes…</p> : notes.length === 0 ? <p className={s.vide}>Aucune note pour le moment.</p> : (
+      <p className="legende">Visible seulement du service RH et du manager de l'offre. Une note ne se modifie pas : pour corriger, ajoute une nouvelle note.</p>
+      {notes === null ? <p>Je prépare les notes…</p> : notes.length === 0 ? <p className="vide">Aucune note pour le moment.</p> : (
         <ul className={s.chronologie}>
           {notes.map((n) => <li key={n.id}><span className={s.meta}>{dateHeure(n.quand)} — {n.auteur}{n.auteurInactif ? " (inactif)" : ""}</span><div className={s.note}>{n.texte}</div></li>)}
         </ul>
       )}
       {modifiable ? (
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="note">Ajouter une note</label>
-          <p className={s.aide}>Note uniquement des éléments objectifs en lien avec le poste.</p>
-          <textarea id="note" className={s.zone} value={texte} onChange={(e) => setTexte(e.target.value)} />
-          <p className={s.aide}>{texte.length} / 2 000 caractères</p>
-          <Bouton compact disabled={occupe || !texte.trim()} onClick={ajouter}>Ajouter la note</Bouton>
+        <div className={s.pile}>
+          <ZoneTexte id="note" libelle="Ajouter une note" value={texte} onChange={(e) => setTexte(e.target.value)} aide={`Note uniquement des éléments objectifs en lien avec le poste. ${texte.length} / 2 000 caractères`} />
+          <div><Bouton compact disabled={occupe || !texte.trim()} onClick={ajouter}>Ajouter la note</Bouton></div>
         </div>
-      ) : <p className={s.aide}>Cette candidature est « {fiche.colonne} » : tu ne peux plus ajouter de note.</p>}
-      {message && <p role="status">{message}</p>}
+      ) : <p className="legende">Cette candidature est « {fiche.colonne} » : tu ne peux plus ajouter de note.</p>}
+      {message && <Banniere statut="info"><p>{message}</p></Banniere>}
     </div>
   );
 }

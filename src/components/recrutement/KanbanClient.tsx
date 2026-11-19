@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { actionDeplacer, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, LienBouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, type Colonne } from "@/lib/recrutement/regles";
@@ -85,7 +85,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
       </div>
       {!ouverte && <Banniere statut="info"><p>Cette offre est {offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
-      {kanban.cartes.length === 0 && <p>Aucune candidature pour le moment.{ouverte ? " Ajoute la première avec « Ajouter un candidat »." : ""}</p>}
+      {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (
         <Toast type={toast.type} onFermer={fermerToast}>
           {toast.texte} {toast.lien && <Link href={toast.lien.href}>{toast.lien.texte}</Link>}
@@ -108,15 +108,14 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
                 if (c && ouverte) demander(c, col);
               }}
             >
-              <h3><span>{col}</span><span className={s.compte} aria-hidden="true">{cartes.length}</span></h3>
-              {col === "Intégré" || col === "Refusé" ? null : null}
-              {cartes.length === 0 ? <p className={s.vide}>Aucune candidature.</p> : (
+              <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre">{cartes.length}</Badge></span></h3>
+              {cartes.length === 0 ? <EtatVide titre="Aucune candidature." /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
                     const mouvements = mouvementsPossibles(c.colonne, estRh, ouverte);
                     return (
                       <li key={c.id} className={s.carte} draggable={ouverte && mouvements.length > 0} onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
-                        <button type="button" className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</button>
+                        <Bouton variante="discret" compact className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
                         <span className={s.meta}>Source : {c.source}</span>
                         {mouvements.length > 0 && (
@@ -127,7 +126,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
                                 {mouvements.map((m) => (
                                   <li key={m.vers}>
                                     <Bouton variante="discret" compact aria-disabled={!m.autorise} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
-                                    {!m.autorise && m.raison && <span className={s.aide}> {m.raison}</span>}
+                                    {!m.autorise && m.raison && <span className="legende"> {m.raison}</span>}
                                   </li>
                                 ))}
                               </ul>
@@ -158,7 +157,7 @@ function DialogueRefus({ carte, occupe, onAnnuler, onConfirmer }: { carte: Carte
   const [erreur, setErreur] = useState<string | null>(null);
   return (
     <FenetreConfirmation
-      titre={`Refuser la candidature de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" enCours={occupe} onAnnuler={onAnnuler}
+      titre={`Refuser la candidature de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" danger enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => {
         if (!motif) { setErreur("Choisis un motif de refus."); return; }
         if (commentaire.length > 255) { setErreur(`Ton commentaire dépasse 255 caractères. Raccourcis-le (il en compte ${commentaire.length}).`); return; }
@@ -166,19 +165,12 @@ function DialogueRefus({ carte, occupe, onAnnuler, onConfirmer }: { carte: Carte
       }}
     >
       <div className={s.formulaire}>
-        <p className={s.aide}>Indique uniquement des éléments objectifs en lien avec le poste. Seuls le service RH et le manager de l'offre liront le motif et le commentaire.</p>
-        {erreur && <p className={s.erreurChamp} role="alert">{erreur}</p>}
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="motif">Motif de refus <span aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></label>
-          <select id="motif" className={s.choix} value={motif} onChange={(e) => { setMotif(e.target.value); setErreur(null); }}>
-            <option value="">À choisir</option>{MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </div>
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="comm-refus">Commentaire (facultatif)</label>
-          <textarea id="comm-refus" className={s.zone} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
-          <p className={s.aide}>{commentaire.length} / 255 caractères</p>
-        </div>
+        <p className="legende">Indique uniquement des éléments objectifs en lien avec le poste. Seuls le service RH et le manager de l'offre liront le motif et le commentaire.</p>
+        {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
+        <Selecteur id="motif" libelle="Motif de refus" obligatoire value={motif} onChange={(e) => { setMotif(e.target.value); setErreur(null); }}>
+          <option value="">À choisir</option>{MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
+        </Selecteur>
+        <ZoneTexte id="comm-refus" libelle="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
       </div>
     </FenetreConfirmation>
   );
@@ -200,12 +192,9 @@ function DialogueIntegre({ carte, occupe, onAnnuler, onConfirmer }: { carte: Car
           <li>Les autres candidatures en cours passeront en « Refusé » (motif : poste pourvu ou offre annulée).</li>
           <li>La fiche d'onboarding sera créée.</li>
         </ul>
-        {erreur && <p className={s.erreurChamp} role="alert">{erreur}</p>}
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="arrivee">Date d'arrivée <span aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></label>
-          <input id="arrivee" type="date" className={s.choix} value={date} onChange={(e) => { setDate(e.target.value); setErreur(null); }} />
-        </div>
-        {avert && <p className={s.avertissement}>{avert}</p>}
+        {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
+        <Champ id="arrivee" type="date" libelle="Date d'arrivée" obligatoire value={date} onChange={(e) => { setDate(e.target.value); setErreur(null); }} />
+        {avert && <Banniere statut="attention"><p>{avert}</p></Banniere>}
       </div>
     </FenetreConfirmation>
   );
@@ -218,11 +207,7 @@ function DialogueSaisie({ offreId, onFermer, onAjoute }: { offreId: string; onFe
   const [occupe, setOccupe] = useState(false);
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
   const champ = (k: keyof typeof v, libelle: string, type = "text", obligatoire = false) => (
-    <div className={s.champ}>
-      <label className={s.libelle} htmlFor={`c-${k}`}>{libelle}{obligatoire && <> <span aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></>}</label>
-      <input id={`c-${k}`} type={type} className={s.choix} value={v[k]} onChange={(e) => maj(k, e.target.value)} aria-invalid={!!erreurs[k]} />
-      {erreurs[k] && <p className={s.erreurChamp}>{erreurs[k]}</p>}
-    </div>
+    <Champ id={`c-${k}`} type={type} libelle={libelle} obligatoire={obligatoire} value={v[k]} onChange={(e) => maj(k, e.target.value)} erreur={erreurs[k]} />
   );
   return (
     <FenetreConfirmation
@@ -239,19 +224,15 @@ function DialogueSaisie({ offreId, onFermer, onAjoute }: { offreId: string; onFe
       }}
     >
       <div className={s.formulaire}>
-        <p className={s.bandeauFictif}>Personnes fictives uniquement. Utilise une adresse en @example.org.</p>
-        {global && <p className={s.erreurChamp} role="alert">{global}</p>}
+        <Banniere statut="attention"><p>Personnes fictives uniquement. Utilise une adresse en @example.org.</p></Banniere>
+        {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
         {champ("nom", "Nom", "text", true)}
         {champ("prenom", "Prénom", "text", true)}
         {champ("email", "Adresse e-mail", "email", true)}
         {champ("telephone", "Téléphone (facultatif)", "tel")}
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="c-source">Source <span aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></label>
-          <select id="c-source" className={s.choix} value={v.source} onChange={(e) => maj("source", e.target.value)}>
-            <option value="">À choisir</option>{SOURCES.map((x) => <option key={x} value={x}>{x}</option>)}
-          </select>
-          {erreurs.source && <p className={s.erreurChamp}>{erreurs.source}</p>}
-        </div>
+        <Selecteur id="c-source" libelle="Source" obligatoire value={v.source} onChange={(e) => maj("source", e.target.value)} erreur={erreurs.source}>
+          <option value="">À choisir</option>{SOURCES.map((x) => <option key={x} value={x}>{x}</option>)}
+        </Selecteur>
         {champ("dateCandidature", "Date de candidature (par défaut : aujourd'hui)", "date")}
         {champ("competences", "Compétences déclarées (séparées par des virgules)")}
       </div>

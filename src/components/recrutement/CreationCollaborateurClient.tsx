@@ -2,7 +2,7 @@
 /** RB-15 : formulaire « Créer le collaborateur » (D-071). Rien n'est créé tant que la confirmation n'est pas donnée. */
 import { useState } from "react";
 import { actionCreerCollaborateur } from "@/app/(app)/recrutement/actions";
-import { Banniere, Bouton, LienBouton } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, Choix, LienBouton, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import type { FormulaireCreation } from "@/lib/recrutement/onboarding";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -21,12 +21,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   const [occupe, setOccupe] = useState(false);
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
   const champ = (k: keyof typeof v, libelle: string, o: { type?: string; aide?: string; lecture?: boolean; obligatoire?: boolean } = {}) => (
-    <div className={s.champ}>
-      <label className={s.libelle} htmlFor={`f-${k}`}>{libelle}{o.obligatoire && <> <span aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></>}</label>
-      <input id={`f-${k}`} type={o.type ?? "text"} className={s.choix} value={String(v[k])} readOnly={o.lecture} disabled={o.lecture} onChange={(e) => maj(k, e.target.value)} aria-invalid={!!erreurs[k]} aria-describedby={o.aide ? `a-${k}` : undefined} />
-      {o.aide && <p id={`a-${k}`} className={s.aide}>{o.aide}</p>}
-      {erreurs[k] && <p className={s.erreurChamp}>{erreurs[k]}</p>}
-    </div>
+    <Champ id={`f-${k}`} type={o.type ?? "text"} libelle={libelle} obligatoire={o.obligatoire} aide={o.aide} erreur={erreurs[k]} value={String(v[k])} readOnly={o.lecture} disabled={o.lecture} onChange={(e) => maj(k, e.target.value)} />
   );
 
   async function creer() {
@@ -46,7 +41,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       <div className={s.pile}>
         <Banniere statut="succes" titre="C'est créé !">
           <p>La fiche {fait.id} de {f.prenom} {f.nom} existe.{fait.actif ? " Son compte est actif." : ` Statut : Inactif — Embauche à venir le ${dateFr(fait.arrivee)}. Elle deviendra active toute seule le jour de son arrivée.`}</p>
-          {fait.avertissements.map((a) => <p key={a} className={s.avertissement}>{a}</p>)}
+          {fait.avertissements.map((a) => <p key={a}>{a}</p>)}
           <p>Le mot de passe de démonstration commun est indiqué dans le README.</p>
         </Banniere>
         <div className={s.actions}>
@@ -59,36 +54,30 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); setConfirmer(true); }} noValidate>
       <h1>Créer le collaborateur</h1>
-      <p className={s.aide}>Rien n'est créé tant que tu n'as pas validé. Les champs grisés viennent de l'offre : ils ne se modifient pas ici. Cette action crée la fiche ET le compte de connexion.</p>
-      {global && <p className={s.erreurs} role="alert">{global}</p>}
+      <p className="legende">Rien n'est créé tant que tu n'as pas validé. Les champs grisés viennent de l'offre : ils ne se modifient pas ici. Cette action crée la fiche ET le compte de connexion.</p>
+      {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
       <div className={s.grille2}>
         {champ("nom", "Nom", { obligatoire: true })}
         {champ("prenom", "Prénom", { obligatoire: true })}
       </div>
       {champ("email", "Adresse e-mail professionnelle", { type: "email", obligatoire: true, aide: "Saisis l'adresse professionnelle de la personne : elle servira d'identifiant de connexion." })}
       <div className={s.grille2}>
-        <div className={s.champ}><span className={s.libelle}>Date d'embauche</span><input className={s.choix} value={dateFr(f.arrivee)} disabled readOnly aria-label="Date d'embauche (date d'arrivée)" /></div>
-        <div className={s.champ}><span className={s.libelle}>Type de contrat</span><input className={s.choix} value={f.contrat} disabled readOnly aria-label="Type de contrat" /></div>
-        <div className={s.champ}><span className={s.libelle}>Service</span><input className={s.choix} value={f.service} disabled readOnly aria-label="Service" /></div>
-        <div className={s.champ}><span className={s.libelle}>Profil d'accès</span><input className={s.choix} value="COLLABORATEUR" disabled readOnly aria-label="Profil d'accès" /></div>
+        <Champ id="f-ro-embauche" libelle="Date d'embauche" value={dateFr(f.arrivee)} disabled readOnly aria-label="Date d'embauche (date d'arrivée)" />
+        <Champ id="f-ro-contrat" libelle="Type de contrat" value={f.contrat} disabled readOnly aria-label="Type de contrat" />
+        <Champ id="f-ro-service" libelle="Service" value={f.service} disabled readOnly aria-label="Service" />
+        <Champ id="f-ro-profil" libelle="Profil d'accès" value="COLLABORATEUR" disabled readOnly aria-label="Profil d'accès" />
       </div>
       {champ("intitule", "Intitulé du poste", { obligatoire: true })}
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="f-niveau">Niveau de classification</label>
-        <select id="f-niveau" className={s.choix} value={v.niveau} onChange={(e) => maj("niveau", e.target.value)}>{NIVEAUX.map((n) => <option key={n}>{n}</option>)}</select>
-        {erreurs.niveau && <p className={s.erreurChamp}>{erreurs.niveau}</p>}
-      </div>
+      <Selecteur id="f-niveau" libelle="Niveau de classification" value={v.niveau} onChange={(e) => maj("niveau", e.target.value)} erreur={erreurs.niveau}>{NIVEAUX.map((n) => <option key={n}>{n}</option>)}</Selecteur>
       {f.managerInactif ? (
-        <div className={s.champ}>
-          <p className={s.avertissement}>Le manager de l'offre n'est plus actif. Choisis un autre manager.</p>
-          <label className={s.libelle} htmlFor="f-manager">Manager</label>
-          <select id="f-manager" className={s.choix} value={v.idManager} onChange={(e) => maj("idManager", e.target.value)}>
+        <div className={s.pile}>
+          <Banniere statut="attention"><p>Le manager de l'offre n'est plus actif. Choisis un autre manager.</p></Banniere>
+          <Selecteur id="f-manager" libelle="Manager" value={v.idManager} onChange={(e) => maj("idManager", e.target.value)} erreur={erreurs.idManager}>
             <option value="">À choisir</option>{f.managers.map((m) => <option key={m.id} value={m.id}>{m.prenom} {m.nom}</option>)}
-          </select>
-          <label><input type="checkbox" checked={v.sansManager} onChange={(e) => setV({ ...v, sansManager: e.target.checked })} /> Créer sans manager (ses demandes d'absence iront au service RH)</label>
-          {erreurs.idManager && <p className={s.erreurChamp}>{erreurs.idManager}</p>}
+          </Selecteur>
+          <Choix checked={v.sansManager} onChange={(e) => setV({ ...v, sansManager: e.target.checked })}>Créer sans manager (ses demandes d'absence iront au service RH)</Choix>
         </div>
-      ) : <div className={s.champ}><span className={s.libelle}>Manager</span><input className={s.choix} value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" /></div>}
+      ) : <Champ id="f-ro-manager" libelle="Manager" value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" />}
       <div className={s.grille2}>
         {champ("dateNaissance", "Date de naissance", { type: "date", obligatoire: true })}
         {champ("salaire", "Salaire brut mensuel (euros)", { obligatoire: true, aide: "Deux décimales au plus." })}

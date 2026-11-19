@@ -2,7 +2,7 @@
 /** RB-11 : entretiens d'une candidature : planifier (avertissements non bloquants), marquer réalisé, annuler (RG-REC-23 à 25). */
 import { useEffect, useState } from "react";
 import { actionAvertissementsEntretien, actionInterlocuteurs, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
-import { Badge, Bouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { FicheVue } from "@/lib/recrutement/fiche";
@@ -29,12 +29,12 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
   return (
     <section aria-labelledby="h-ent">
       <h3 id="h-ent">Entretiens</h3>
-      {fiche.entretiens.length === 0 ? <p className={s.vide}>Aucun entretien.</p> : (
+      {fiche.entretiens.length === 0 ? <EtatVide titre="Aucun entretien." /> : (
         <ul className={s.chronologie}>
           {fiche.entretiens.map((e) => (
             <li key={e.id}>
               <strong>{e.type}</strong> le {dateHeure(e.debut)} ({e.dureeMinutes} min) <Badge statut={e.statut === "realise" ? "succes" : e.statut === "annule" ? "neutre" : "info"}>{STATUT[e.statut]}</Badge>
-              {e.aRenseigner && <p className={s.avertissement}>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p>}
+              {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
               <br /><span className={s.meta}>Interlocuteurs : {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</span>
               {modifiable && e.statut === "planifie" && (
                 <div className={s.actions}>
@@ -46,11 +46,11 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
           ))}
         </ul>
       )}
-      {message && <p role="alert" className={s.erreurChamp}>{message}</p>}
-      {modifiable ? <Bouton variante="secondaire" compact onClick={() => setOuvert(true)}>Planifier un entretien</Bouton> : <p className={s.aide}>Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
+      {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
+      {modifiable ? <Bouton variante="secondaire" compact onClick={() => setOuvert(true)}>Planifier un entretien</Bouton> : <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
       {annuler && (
-        <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
+        <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
           <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
         </FenetreConfirmation>
       )}
@@ -90,45 +90,30 @@ function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: string; o
       }}
     >
       <div className={s.formulaire}>
-        {global && <p className={s.erreurChamp} role="alert">{global}</p>}
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="e-type">Type d'entretien</label>
-          <select id="e-type" className={s.choix} value={v.type} onChange={(e) => setV({ ...v, type: e.target.value })}>
-            <option value="">À choisir</option>{TYPES_ENTRETIEN.map((t) => <option key={t}>{t}</option>)}
-          </select>{erreurs.type && <p className={s.erreurChamp}>{erreurs.type}</p>}
-        </div>
+        {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
+        <Selecteur id="e-type" libelle="Type d'entretien" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value })} erreur={erreurs.type}>
+          <option value="">À choisir</option>{TYPES_ENTRETIEN.map((t) => <option key={t}>{t}</option>)}
+        </Selecteur>
         <div className={s.grille2}>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="e-date">Date</label>
-            <input id="e-date" type="date" className={s.choix} value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} />
-          </div>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="e-heure">Heure de début</label>
-            <input id="e-heure" type="time" className={s.choix} value={v.heure} onChange={(e) => setV({ ...v, heure: e.target.value })} />
-          </div>
+          <Champ id="e-date" type="date" libelle="Date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} erreur={erreurs.date} />
+          <Champ id="e-heure" type="time" libelle="Heure de début" value={v.heure} onChange={(e) => setV({ ...v, heure: e.target.value })} />
         </div>
-        {erreurs.date && <p className={s.erreurChamp}>{erreurs.date}</p>}
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="e-duree">Durée</label>
-          <select id="e-duree" className={s.choix} value={v.duree} onChange={(e) => setV({ ...v, duree: e.target.value })}>
-            {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
-          </select>{erreurs.duree && <p className={s.erreurChamp}>{erreurs.duree}</p>}
-        </div>
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="e-inter">Interlocuteurs (1 à 5)</label>
+        <Selecteur id="e-duree" libelle="Durée" value={v.duree} onChange={(e) => setV({ ...v, duree: e.target.value })} erreur={erreurs.duree}>
+          {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
+        </Selecteur>
+        <div className={s.pile}>
           <div className={s.actions}>
-            <select id="e-inter" className={s.choix} value={ajout} onChange={(e) => setAjout(e.target.value)}>
+            <Selecteur id="e-inter" libelle="Interlocuteurs (1 à 5)" largeur="plein" value={ajout} onChange={(e) => setAjout(e.target.value)} erreur={erreurs.interlocuteurs}>
               <option value="">À choisir</option>
               {personnes.filter((p) => !choisis.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.prenom} {p.nom} ({p.service})</option>)}
-            </select>
-            <Bouton variante="secondaire" compact disabled={!ajout || choisis.length >= 5} onClick={() => { setChoisis([...choisis, Number(ajout)]); setAjout(""); }}>Ajouter</Bouton>
+            </Selecteur>
+            <Bouton variante="secondaire" disabled={!ajout || choisis.length >= 5} onClick={() => { setChoisis([...choisis, Number(ajout)]); setAjout(""); }}>Ajouter</Bouton>
           </div>
           <ul className={s.pastilles}>
-            {choisis.map((id) => <li key={id} className={s.pastille}>{nom(id)} <button type="button" onClick={() => setChoisis(choisis.filter((x) => x !== id))} aria-label={`Retirer ${nom(id)}`}>×</button></li>)}
+            {choisis.map((id) => <li key={id}><Badge statut="neutre">{nom(id)}</Badge><Bouton variante="discret" compact onClick={() => setChoisis(choisis.filter((x) => x !== id))} aria-label={`Retirer ${nom(id)}`}>×</Bouton></li>)}
           </ul>
-          {erreurs.interlocuteurs && <p className={s.erreurChamp}>{erreurs.interlocuteurs}</p>}
         </div>
-        {avert.map((a) => <p key={a} className={s.avertissement}>{a}</p>)}
+        {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
       </div>
     </FenetreConfirmation>
   );

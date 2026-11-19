@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, LienBouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { OnboardingVue } from "@/lib/recrutement/onboarding";
@@ -58,9 +58,8 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
         </dl>
         {f.peutCorrigerArrivee && (
           <div className={s.actions}>
-            <label className={s.libelle} htmlFor="nouvelle-arrivee">Corriger la date d'arrivée</label>
-            <input id="nouvelle-arrivee" type="date" className={s.choix} value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
-            <Bouton variante="secondaire" compact disabled={!nouvelle || occupe} onClick={corriger}>Corriger</Bouton>
+            <Champ id="nouvelle-arrivee" type="date" libelle="Corriger la date d'arrivée" largeur="auto" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
+            <Bouton variante="secondaire" disabled={!nouvelle || occupe} onClick={corriger}>Corriger</Bouton>
           </div>
         )}
       </Carte>
@@ -70,15 +69,12 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
         <ul className={s.taches}>
           {f.taches.map((t) => (
             <li key={t.numero} className={s.tache}>
-              <label>
-                <input type="checkbox" checked={t.cochee} disabled={occupe || !t.peutBasculer} onChange={(e) => basculer(t.numero, e.target.checked)} />
-                {t.libelle}
-              </label>
+              <Choix checked={t.cochee} disabled={occupe || !t.peutBasculer} onChange={(e) => basculer(t.numero, e.target.checked)}>{t.libelle}</Choix>
               <span className={s.meta}>Responsable : {t.responsable}</span>
               {t.etat === "a_venir" && <Badge statut="neutre">À venir</Badge>}
               {t.etat === "sans_objet" && <Badge statut="neutre">Sans objet</Badge>}
               {t.cochee && t.quand && <span className={s.meta}>{dateHeure(t.quand)} — {t.par}</span>}
-              {!t.peutBasculer && t.etat === "normal" && <span className={s.aide}>Cette tâche est réservée au service RH.</span>}
+              {!t.peutBasculer && t.etat === "normal" && <span className="legende">Cette tâche est réservée au service RH.</span>}
             </li>
           ))}
         </ul>

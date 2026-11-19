@@ -213,23 +213,44 @@ export function FenetreConfirmation({
 
 /** Panneau latéral (fiche candidat, entretien) : même coque que la fenêtre de confirmation, à droite, 560 px (760 px si `large`). */
 export function PanneauLateral({
-  titre, children, libelleFermer, onFermer, large,
-}: { titre: string; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean }) {
+  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile,
+}: { titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean }) {
   const idTitre = useId();
   const refPanneau = useRef<HTMLDivElement>(null);
   const refFermer = useRef<HTMLButtonElement>(null);
   useCoque(refPanneau, refFermer, onFermer);
   return (
-    <div className={cx(s.voile, s.voilePanneau)}>
+    <div className={cx(s.voile, s.voilePanneau)} onClick={fermerSurVoile ? (e) => { if (e.target === e.currentTarget) onFermer(); } : undefined}>
       <div ref={refPanneau} className={cx(s.fenetre, s.fenetrePanneau, large && s.fenetrePanneauLarge)} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
         <div className={s.fenetreEntete}>
-          <h2 id={idTitre}>{titre}</h2>
+          <div className={s.fenetreTitres}>
+            <h2 id={idTitre}>{titre}</h2>
+            {sousTitre}
+          </div>
           <button ref={refFermer} type="button" className={s.boutonIcone} onClick={onFermer} aria-label={libelleFermer}>
             <Icone nom="croix" />
           </button>
         </div>
         <div>{children}</div>
       </div>
+    </div>
+  );
+}
+
+/* ---------- C-04 bis Onglets d'un panneau (changent le contenu sans changer de page) : mêmes onglets soulignés ---------- */
+export function OngletsEtat<T extends string>({
+  etiquette, onglets, actif, onChoisir, prefixe = "",
+}: { etiquette: string; onglets: { id: T; libelle: string }[]; actif: T; onChoisir: (id: T) => void; prefixe?: string }) {
+  return (
+    <div className={s.onglets} role="tablist" aria-label={etiquette}>
+      {onglets.map((o) => (
+        <button
+          key={o.id} type="button" role="tab" id={`${prefixe}onglet-${o.id}`} aria-selected={actif === o.id}
+          aria-controls={`${prefixe}panneau-${o.id}`} className={s.onglet} onClick={() => onChoisir(o.id)}
+        >
+          {o.libelle}
+        </button>
+      ))}
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
-import { Bouton, LienBouton } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
@@ -59,77 +59,41 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
   }
 
   const libelleOffre = (m: PersonneChoix) => `${m.prenom} ${m.nom} (${m.service})`;
-  const champErr = (k: string) => (erreurs[k] ? <p className={s.erreurChamp} id={`err-${k}`}>{erreurs[k]}</p> : null);
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
       <h1>{offre ? "Modifier l'offre" : "Nouvelle offre"}</h1>
       {global && (
-        <div ref={resume} tabIndex={-1} role="alert" className={s.erreurs}>
+        <Banniere ref={resume} tabIndex={-1} statut="erreur">
           <p>{global}</p>
           {Object.keys(erreurs).length > 0 && <ul>{Object.entries(erreurs).map(([k, m]) => <li key={k}>{m}</li>)}</ul>}
-        </div>
+        </Banniere>
       )}
-      {avert.map((a) => <p key={a} className={s.avertissement}>{a}</p>)}
-      <p className={s.aide}>Pour un brouillon, seul l'intitulé est obligatoire. Pour publier, tout le reste l'est aussi (sauf le poste de référence). La date de publication est inscrite par l'application à la publication.</p>
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="intitule">Intitulé du poste <span aria-hidden="true">*</span><span className="sr-only"> (obligatoire)</span></label>
-        <input id="intitule" className={s.choix} value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} aria-invalid={!!erreurs.intitule} aria-describedby={erreurs.intitule ? "err-intitule" : undefined} />
-        {champErr("intitule")}
-      </div>
+      {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
+      <p className="legende">Pour un brouillon, seul l'intitulé est obligatoire. Pour publier, tout le reste l'est aussi (sauf le poste de référence). La date de publication est inscrite par l'application à la publication.</p>
+      <Champ id="intitule" libelle="Intitulé du poste" obligatoire value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
       <div className={s.grille2}>
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="service">Service</label>
-          <select id="service" className={s.choix} value={v.codeService} onChange={(e) => maj("codeService", e.target.value)}>
-            <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>{champErr("codeService")}
-        </div>
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="contrat">Type de contrat</label>
-          <select id="contrat" className={s.choix} value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)}>
-            <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>{champErr("typeContrat")}
-        </div>
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="niveau">Niveau de classification cible</label>
-          <select id="niveau" className={s.choix} value={v.niveau} onChange={(e) => maj("niveau", e.target.value)}>
-            <option value="">À choisir</option>{NIVEAUX.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>{champErr("niveau")}
-        </div>
-        <div className={s.champ}>
-          <label className={s.libelle} htmlFor="cloture">Date de clôture</label>
-          <input id="cloture" type="date" className={s.choix} value={v.dateCloture} onChange={(e) => maj("dateCloture", e.target.value)} />
-          {champErr("dateCloture")}
-        </div>
+        <Selecteur id="service" libelle="Service" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
+          <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
+        </Selecteur>
+        <Selecteur id="contrat" libelle="Type de contrat" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
+          <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
+        </Selecteur>
+        <Selecteur id="niveau" libelle="Niveau de classification cible" value={v.niveau} onChange={(e) => maj("niveau", e.target.value)} erreur={erreurs.niveau}>
+          <option value="">À choisir</option>{NIVEAUX.map((c) => <option key={c} value={c}>{c}</option>)}
+        </Selecteur>
+        <Champ id="cloture" type="date" libelle="Date de clôture" value={v.dateCloture} onChange={(e) => maj("dateCloture", e.target.value)} erreur={erreurs.dateCloture} />
       </div>
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="manager">Manager qui suit les candidatures</label>
-        <select id="manager" className={s.choix} value={manager} onChange={(e) => setManager(e.target.value)}>
-          <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
-        </select>{champErr("idManager")}
-      </div>
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="description">Description du poste</label>
-        <textarea id="description" className={s.zone} value={v.description} onChange={(e) => maj("description", e.target.value)} />
-        <p className={s.aide}>{v.description.length} / 2 000 caractères</p>{champErr("description")}
-      </div>
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="profil">Profil recherché</label>
-        <textarea id="profil" className={s.zone} value={v.profil} onChange={(e) => maj("profil", e.target.value)} />
-        <p className={s.aide}>{v.profil.length} / 2 000 caractères</p>{champErr("profil")}
-      </div>
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="competences">Compétences souhaitées</label>
-        <input id="competences" className={s.choix} value={v.competences} onChange={(e) => maj("competences", e.target.value)} aria-describedby="aide-comp" />
-        <p id="aide-comp" className={s.aide}>Sépare les compétences par des virgules (20 au plus, 50 caractères chacune).</p>{champErr("competences")}
-      </div>
-      <div className={s.champ}>
-        <label className={s.libelle} htmlFor="poste">Poste de référence (pour le comparatif de compétences)</label>
-        <select id="poste" className={s.choix} value={v.posteReference} onChange={(e) => maj("posteReference", e.target.value)}>
-          <option value="">Aucun</option>
-          {postes.map((p) => <option key={p} value={p}>{p}</option>)}
-          {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
-        </select>{champErr("posteReference")}
-      </div>
+      <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
+        <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
+      </Selecteur>
+      <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
+      <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
+      <Champ id="competences" libelle="Compétences souhaitées" value={v.competences} onChange={(e) => maj("competences", e.target.value)} aide="Sépare les compétences par des virgules (20 au plus, 50 caractères chacune)." erreur={erreurs.competences} />
+      <Selecteur id="poste" libelle="Poste de référence (pour le comparatif de compétences)" value={v.posteReference} onChange={(e) => maj("posteReference", e.target.value)} erreur={erreurs.posteReference}>
+        <option value="">Aucun</option>
+        {postes.map((p) => <option key={p} value={p}>{p}</option>)}
+        {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
+      </Selecteur>
       <div className={s.actions}>
         <Bouton type="submit" disabled={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
         {(!offre || offre.statut === "brouillon") && <Bouton variante="secondaire" disabled={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}

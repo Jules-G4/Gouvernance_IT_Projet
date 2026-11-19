@@ -38,7 +38,7 @@ export default async function PageOffre({ params }: { params: Promise<{ id: stri
           <h2>Description du poste</h2><p>{o.description}</p>
           <h2>Profil recherché</h2><p>{o.profil}</p>
           <h2>Compétences souhaitées</h2>
-          <ul className={s.pastilles}>{o.competences.map((c) => <li key={c} className={s.pastille}>{c}</li>)}</ul>
+          <ul className={s.pastilles}>{o.competences.map((c) => <li key={c}><Badge statut="neutre">{c}</Badge></li>)}</ul>
           {o.managerNom && <p className={s.meta}>Manager de l'offre : {o.managerNom}</p>}
         </Carte>
       </div>

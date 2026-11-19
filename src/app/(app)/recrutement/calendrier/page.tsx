@@ -3,6 +3,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EtatVide, LienBouton } from "@/components/ui/base";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
@@ -37,16 +38,16 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
       <div className={s.entete}>
         <h1>Calendrier des entretiens</h1>
         <div className={s.actions}>
-          <Link href={lien("semaine", r.reference)} aria-current={r.vue === "semaine" ? "page" : undefined}>Semaine</Link>
-          <Link href={lien("mois", r.reference)} aria-current={r.vue === "mois" ? "page" : undefined}>Mois</Link>
+          <LienBouton href={lien("semaine", r.reference)} variante={r.vue === "semaine" ? "principal" : "secondaire"} compact aria-current={r.vue === "semaine" ? "page" : undefined}>Semaine</LienBouton>
+          <LienBouton href={lien("mois", r.reference)} variante={r.vue === "mois" ? "principal" : "secondaire"} compact aria-current={r.vue === "mois" ? "page" : undefined}>Mois</LienBouton>
         </div>
       </div>
       <nav className={s.actions} aria-label="Navigation du calendrier">
-        {prec >= DATE_MIN ? <Link href={lien(r.vue, prec)}>‹ Précédent</Link> : <span className={s.aide}>Tu ne peux pas remonter avant le 01/01/2026.</span>}
+        {prec >= DATE_MIN ? <LienBouton href={lien(r.vue, prec)} variante="secondaire" compact>‹ Précédent</LienBouton> : <span className="legende">Tu ne peux pas remonter avant le 01/01/2026.</span>}
         <strong>{titre}</strong>
-        {suiv <= DATE_MAX ? <Link href={lien(r.vue, suiv)}>Suivant ›</Link> : <span className={s.aide}>Le calendrier s&apos;arrête au 31/12/2027.</span>}
+        {suiv <= DATE_MAX ? <LienBouton href={lien(r.vue, suiv)} variante="secondaire" compact>Suivant ›</LienBouton> : <span className="legende">Le calendrier s&apos;arrête au 31/12/2027.</span>}
       </nav>
-      {r.creneaux.length === 0 && <p>Aucun entretien du {dateFr(r.du)} au {dateFr(r.au)}.</p>}
+      {r.creneaux.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
       <div className={s.semaine}>
         {r.vue === "mois" && Array.from({ length: jourSemaineIso(r.du) - 1 }, (_, i) => <div key={`v${i}`} aria-hidden="true" className={s.videCal} />)}
         {jours.map((j) => {
