@@ -11,7 +11,7 @@ const BADGE = { en_retard: "attention", en_cours: "info", rien_en_cours: "neutre
 export default function CarteTalent({ carte, className }: { carte: Donnees; className?: string }) {
   const elements = [
     { cle: "campagne", terme: "Campagne en cours", valeur: carte.campagneEnCours ? <>{carte.campagneEnCours.nom} ({carte.campagneEnCours.type}) · clôture le {dateFr(carte.campagneEnCours.dateCloture)}{carte.campagneEnCours.enRetard ? " · en retard" : ""}</> : "Aucune" },
-    { cle: "dernier", terme: "Dernier entretien", valeur: carte.dernier ? <>{carte.dernier.campagne} · {carte.dernier.statutLibelle} · {carte.dernier.dateLibelle} {dateFr(carte.dernier.date)}</> : "Aucun" },
+    { cle: "dernier", terme: "Dernier entretien", valeur: carte.dernier ? <>{carte.dernier.campagne} · {carte.dernier.statutLibelle} · {carte.dernier.dateLibelle} {dateFr(carte.dernier.date)}</> : "Aucun entretien signé" },
   ];
   return (
     <Carte className={className} aria-labelledby="bloc-talent">

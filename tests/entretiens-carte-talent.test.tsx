@@ -48,7 +48,8 @@ describe("Calcul de la carte (fonction pure)", () => {
       brut({ statut: "en_cours", campagne: "Mi-année 2027", type: "mi_annee", dateDebut: "2027-06-01", dateCloture: "2027-07-15" }),
       brut({ statut: "non_realise_depart", campagne: "Ancienne", dateDebut: "2028-01-01", dateCloture: "2028-02-01" }),
     ], "2027-06-20");
-    expect(c.dernier).toMatchObject({ campagne: "Mi-année 2027", statutLibelle: "En cours", dateLibelle: "Campagne ouverte le", date: "2027-06-01" });
+    // ANO-P2-04 : le dernier entretien est le dernier SIGNÉ, pas l'entretien en cours
+    expect(c.dernier).toMatchObject({ campagne: "Annuel 2026", statutLibelle: "Signé", dateLibelle: "Signé le", date: "2026-02-10" });
     expect(c.campagneEnCours).toMatchObject({ nom: "Mi-année 2027", type: "Mi-année" });
   });
   it("la carte ne contient aucun champ de potentiel, de 9-box, de note ou de texte libre", () => {
@@ -61,7 +62,8 @@ describe("Calcul de la carte (fonction pure)", () => {
 describe("Affichage de la carte", () => {
   it("statut global, campagne en cours, dernier entretien ; pas de mention de potentiel ni de prochain entretien", () => {
     const h = renderToString(<CarteTalent carte={syntheseCarteTalent([brut({})], "2027-02-01")} />);
-    for (const t of ["Talent", "Entretien en cours", "Campagne en cours", "Annuel 2027", "31/03/2027", "Dernier entretien", "Brouillon", "Campagne ouverte le 04/01/2027"]) expect(h).toContain(t);
+    for (const t of ["Talent", "Entretien en cours", "Campagne en cours", "Annuel 2027", "31/03/2027", "Dernier entretien", "Aucun entretien signé"]) expect(h).toContain(t);
+    expect(h).not.toContain("Campagne ouverte le");
     for (const interdit of ["otentiel", "9-box", "Prochain"]) expect(h).not.toContain(interdit);
   });
   it("sans entretien : « Aucune » et « Aucun »", () => {
@@ -81,8 +83,8 @@ describe("Périmètre côté serveur (1091, 1002, 1004, 1094, 1048)", () => {
   }, 60000);
   afterAll(async () => { await db.close(); });
 
-  it("1091 (RH, vue RH) voit la carte de 1004 : campagne en cours, dernier entretien Brouillon", async () => {
-    expect(await carteTalent(RH, 1004)).toMatchObject({ statutGlobal: "en_cours", campagneEnCours: { nom: "Entretien annuel RH 2027" }, dernier: { statutLibelle: "Brouillon" } });
+  it("1091 (RH, vue RH) voit la carte de 1004 : campagne en cours, aucun dernier entretien signé", async () => {
+    expect(await carteTalent(RH, 1004)).toMatchObject({ statutGlobal: "en_cours", campagneEnCours: { nom: "Entretien annuel RH 2027" }, dernier: null });
   });
   it("1002 voit la carte de 1004 (son subordonné) ; 1094 aussi (ligne indirecte, D-006)", async () => {
     expect(await carteTalent(M1002, 1004)).toMatchObject({ statutGlobal: "en_cours" });

@@ -18,7 +18,7 @@ export interface EntretienBrut { statut: StatutEntretien; finaliseLe: string | n
 export interface CarteTalent {
   statutGlobal: StatutGlobal; statutGlobalLibelle: string;
   campagneEnCours: { nom: string; type: string; dateCloture: string; enRetard: boolean } | null;
-  dernier: { campagne: string; type: string; statutLibelle: string; date: string; dateLibelle: "Signé le" | "Campagne ouverte le" } | null;
+  dernier: { campagne: string; type: string; statutLibelle: string; date: string; dateLibelle: "Signé le" } | null;
 }
 
 /** Calcul pur (testé) : à partir des seuls statuts et dates des entretiens de la personne. Les départs (« non réalisé ») sont ignorés. */
@@ -29,14 +29,16 @@ export function syntheseCarteTalent(entretiens: readonly EntretienBrut[], jour: 
   const enCours = ouverts[0] ?? null;
   const retard = ouverts.some((e) => estRetardataire(e.statut, e.dateCloture, jour));
   const statutGlobal: StatutGlobal = !utiles.length ? "aucun" : retard ? "en_retard" : enCours ? "en_cours" : "rien_en_cours";
-  const d = utiles[0] ?? null;
+  // ANO-P2-04 : « dernier entretien » = le dernier entretien SIGNÉ (date de signature) ; l'entretien en cours reste dans « campagne en cours »
+  const d = utiles.filter((e) => e.statut === "signe")
+    .sort((p, q) => (q.finaliseLe ?? q.dateDebut).localeCompare(p.finaliseLe ?? p.dateDebut))[0] ?? null;
   return {
     statutGlobal, statutGlobalLibelle: LIBELLE_STATUT_GLOBAL[statutGlobal],
     campagneEnCours: enCours ? { nom: enCours.campagne, type: LIBELLE_TYPE[enCours.type], dateCloture: enCours.dateCloture, enRetard: estRetardataire(enCours.statut, enCours.dateCloture, jour) } : null,
     dernier: d ? {
       campagne: d.campagne, type: LIBELLE_TYPE[d.type], statutLibelle: LIBELLE_STATUT[d.statut],
-      date: d.statut === "signe" && d.finaliseLe ? d.finaliseLe.slice(0, 10) : d.dateDebut,
-      dateLibelle: d.statut === "signe" && d.finaliseLe ? "Signé le" : "Campagne ouverte le",
+      date: d.finaliseLe ? d.finaliseLe.slice(0, 10) : d.dateDebut,
+      dateLibelle: "Signé le",
     } : null,
   };
 }
