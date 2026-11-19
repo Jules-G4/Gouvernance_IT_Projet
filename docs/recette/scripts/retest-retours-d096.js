@@ -47,10 +47,10 @@ const VP = { 390: { width: 390, height: 844 }, 768: { width: 768, height: 1024 }
     await p.screenshot({ path: `${OUT}/retours-retest-suivi-campagne-390.png`, fullPage: true }); await ctx.close(); }
   // 4. Coche d'onboarding
   { const ctx = await b.newContext({ viewport: VP[390] }); const p = await ctx.newPage(); await p.goto(BASE + '/demo-onb', { waitUntil: 'networkidle' });
-    const cases = p.locator('input[type=checkbox]'); const n = await cases.count(); const avant = await p.locator('role=status').first().innerText().catch(() => '');
-    const t0 = Date.now(); await cases.nth(1).check(); const dt = Date.now() - t0; const coche1 = await cases.nth(1).isChecked();
+    await fetch(BASE + '/demo-compteur?raz=1'); await p.reload({ waitUntil: 'networkidle' }); const cases = p.locator('input[type=checkbox]'); const n = await cases.count(); const avant = await p.locator('role=status').first().innerText().catch(() => '');
+    const t0 = Date.now(); await cases.nth(1).check(); const dt = Date.now() - t0; const coche1 = await cases.nth(1).isChecked(); const avImmediat = await p.locator('[role=status]:has-text("Avancement")').innerText();
     await cases.nth(1).uncheck({ force: true }).catch(() => {}); // clic pendant l'enregistrement
-    await p.waitForTimeout(1600);
+    await p.waitForTimeout(1800);
     const appels1 = await (await fetch(BASE + '/demo-compteur')).json();
     const apres = await p.locator('[role=status]:has-text("Avancement")').innerText();
     // échec : case 3 (numero 3)
@@ -62,7 +62,7 @@ const VP = { 390: { width: 390, height: 844 }, 768: { width: 768, height: 1024 }
     // rechargement
     await p.reload({ waitUntil: 'networkidle' }); const rech = await p.locator('input[type=checkbox]').evaluateAll((l) => l.map((x) => x.checked));
     const appels = await (await fetch(BASE + '/demo-compteur')).json();
-    R.coche = { nbCases: n, delaiAffichageMs: dt, coche1Immediate: coche1, avancementAvant: avant, avancementApresCoche: apres, appelsApresCase2: appels1.map((a) => `${a.numero}:${a.cochee}`), cochee2Immediat, attenteAffichee: attente, cochee2ApresEchec: cochee2Apres, messageErreur: msg, avancementApresEchec: avancementApres, etatApresRechargement: rech.slice(0, 4), appelsTotal: appels.map((a) => `${a.numero}:${a.cochee}`) };
+    R.coche = { nbCases: n, delaiAffichageMs: dt, coche1Immediate: coche1, avancementImmediat: avImmediat, avancementAvant: avant, avancementApresCoche: apres, appelsApresCase2: appels1.map((a) => `${a.numero}:${a.cochee}`), cochee2Immediat, attenteAffichee: attente, cochee2ApresEchec: cochee2Apres, messageErreur: msg, avancementApresEchec: avancementApres, etatApresRechargement: rech.slice(0, 4), appelsTotal: appels.map((a) => `${a.numero}:${a.cochee}`) };
     await ctx.close(); }
   console.log(JSON.stringify(R, null, 1)); await b.close();
 })();
