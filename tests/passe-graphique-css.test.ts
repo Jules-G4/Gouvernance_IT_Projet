@@ -32,3 +32,13 @@ describe("ANO-PG-02 : liens autonomes", () => {
     expect(src.slice(Math.max(0, i - 160), i)).toContain("lien-autonome");
   });
 });
+
+describe("ANO-PG-03 : poignée de colonne", () => {
+  it("a une zone de saisie d'au moins 24 px de large", () => {
+    const m = ui.match(/\.poignee \{[^}]*width: (\d+)px/);
+    expect(Number(m?.[1])).toBeGreaterThanOrEqual(24);
+  });
+  it("garde un trait visuel de 2 px", () => {
+    expect(ui).toMatch(/\.poignee::after \{[^}]*width: 2px/);
+  });
+});
