@@ -1,9 +1,15 @@
-.neuf { display: grid; grid-template-columns: 90px repeat(3, minmax(120px, 1fr)); gap: var(--jules-esp-2); align-items: stretch; }
-.case { background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); min-height: 84px; padding: var(--jules-esp-2); display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
+.neuf { display: grid; grid-template-columns: 56px repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-1); align-items: stretch; min-width: 0; max-width: 100%; }
+@media (min-width: 640px) { .neuf { grid-template-columns: 90px repeat(3, minmax(120px, 1fr)); gap: var(--jules-esp-2); } }
+.case { min-width: 0; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); min-height: 84px; padding: var(--jules-esp-2); display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
 .caseTalent { background: var(--jules-poudre); }
-.axe { font-size: 13px; color: var(--jules-texte-2); display: flex; align-items: center; justify-content: center; text-align: center; }
-.jeton { background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-3); font-size: 14px; min-height: 28px; display: inline-flex; align-items: center; }
+.axe { font-size: 11px; overflow-wrap: anywhere; min-width: 0; color: var(--jules-texte-2); display: flex; align-items: center; justify-content: center; text-align: center; }
+.jeton { max-width: 100%; overflow-wrap: anywhere; background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-3); font-size: 14px; min-height: 28px; display: inline-flex; align-items: center; }
 .ligneObjectif { display: grid; gap: var(--jules-esp-2); grid-template-columns: 1fr; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); background: var(--jules-blanc); }
 @media (min-width: 640px) { .ligneObjectif { grid-template-columns: 2fr 2fr 1fr 80px; } }
 .retard { color: var(--jules-erreur-texte); font-weight: 600; }
-.defilant { overflow-x: auto; }
+.defilant { overflow-x: auto; max-width: 100%; min-width: 0; }
+.defilant td, .defilant th { white-space: nowrap; }
+/* le bouton « Ouvrir » (dernière colonne) reste visible quand le tableau défile (390 px) */
+.defilant td:last-child { position: sticky; right: 0; background: var(--jules-blanc); }
+
+@media (min-width: 640px) { .axe { font-size: 13px; } }
