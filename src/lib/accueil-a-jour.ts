@@ -20,3 +20,8 @@ export function toutEstAJour(e: ElementsAccueilRh): boolean {
   return e.importsEnAttente === 0 && e.rejetsAffiches === false && e.absencesAValider === 0
     && e.entretiensAttendus === 0 && e.nouvellesCandidatures === 0;
 }
+
+/** ANO-P2-01 : un nombre de demandes inconnu (lecture échouée, valeur absente) reste inconnu ; jamais converti en 0. */
+export function absencesAValiderPourAJour(r: { aValider: number | null } | null): number | null {
+  return r ? r.aValider : null;
+}

@@ -12,7 +12,7 @@ vi.mock("@/lib/recrutement/contexte", () => ({ contexteRec: async () => ({ etat:
 vi.mock("@/lib/entretiens/tableaux", () => ({ resumeAccueilEntretiens: async () => ({ aLire: etat.aLire, aTraiter: etat.aTraiter, enRetard: 0, objectifsEnRetard: etat.objectifs }) }));
 vi.mock("@/lib/recrutement/entretiens", () => ({ nbNouvellesCandidatures: async () => etat.nouveaux }));
 import AccueilAJour from "@/components/accueil/AccueilAJour";
-import { toutEstAJour } from "@/lib/accueil-a-jour";
+import { absencesAValiderPourAJour, toutEstAJour } from "@/lib/accueil-a-jour";
 
 const rendu = async (aValider: number | null = 0) => {
   const { prelude } = await prerender((await AccueilAJour({ moiId: 1091, aValider })) as ReactElement);
@@ -47,5 +47,11 @@ describe("Accueil RH : « Tout est à jour »", () => {
     const ok = { importsEnAttente: 0, rejetsAffiches: false, absencesAValider: 0, entretiensAttendus: 0, nouvellesCandidatures: 0 };
     expect(toutEstAJour(ok)).toBe(true);
     for (const k of Object.keys(ok) as (keyof typeof ok)[]) expect(toutEstAJour({ ...ok, [k]: null })).toBe(false);
+  });
+  it("ANO-P2-01 : une valeur inconnue des demandes à valider n'est jamais transformée en 0", async () => {
+    expect(absencesAValiderPourAJour(null)).toBeNull();
+    expect(absencesAValiderPourAJour({ aValider: null })).toBeNull();
+    expect(absencesAValiderPourAJour({ aValider: 0 })).toBe(0);
+    expect(await rendu(absencesAValiderPourAJour({ aValider: null }))).not.toContain("Tout est à jour");
   });
 });

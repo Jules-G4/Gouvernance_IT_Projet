@@ -29,6 +29,7 @@ import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import AccueilAJour from "@/components/accueil/AccueilAJour";
+import { absencesAValiderPourAJour } from "@/lib/accueil-a-jour";
 import { JulesState } from "@/components/jules/Jules";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
@@ -182,7 +183,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {/* Palier 1, Q5 : état positif, vue RH seulement (jamais en vue manager ni collaborateur) */}
-      {moi.role === "RH_ADMIN" && recherche.rh && <AccueilAJour moiId={moi.id} aValider={r ? r.aValider ?? 0 : null} />}
+      {moi.role === "RH_ADMIN" && recherche.rh && <AccueilAJour moiId={moi.id} aValider={absencesAValiderPourAJour(r)} />}
       <AccueilEntretiens />
       <RappelEntretiens />
       {fil && <RappelsJules rappels={fil} />}
