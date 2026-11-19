@@ -9,13 +9,18 @@ import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/ent
 import { dateFr } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
-export default async function RappelEntretiens() {
+/**
+ * `masqueeSiVide` (D-091) : la ligne « candidatures dans Nouveau » est dans la carte « À faire maintenant » ; la carte reste séparée
+ * (rappel nominatif imposé par le CDC §7.4) et disparaît quand aucun entretien n'est annoncé.
+ */
+export default async function RappelEntretiens({ masqueeSiVide = false }: { masqueeSiVide?: boolean } = {}) {
   try {
     const c = await contexteRec();
     if (c.etat !== "actif") return null;
     const l = await rappelEntretiens(c.ctx);
     if (l === null) return null;
-    const nouveaux = (await nbNouvellesCandidatures(c.ctx).catch(() => 0)) ?? 0;
+    if (masqueeSiVide && l.length === 0) return null;
+    const nouveaux = masqueeSiVide ? 0 : (await nbNouvellesCandidatures(c.ctx).catch(() => 0)) ?? 0;
     if (l.length === 0 && !c.ctx.estRh && nouveaux === 0) return null;
     return (
       <Carte aria-labelledby="titre-rappel-entretiens">

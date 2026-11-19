@@ -905,7 +905,7 @@ export const EXPORT = {
 /** Tableau de bord manager (docs/maquettes/tableau-de-bord-manager.md §15, M-TDB-01 à 40). Tutoiement. */
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 export const TDB = {
-  titreAlertes: "À faire", // M-TDB-10
+  titreAlertes: "Alertes", // M-TDB-10 ; D-091 : « À faire maintenant » est le titre de la carte
   // 15.1 Bonjour, alertes
   heroDemandes: (n: number) => `J'ai préparé ta journée : ${n} ${pluriel(n, "demande d'absence", "demandes d'absence")} à valider.`, // M-TDB-06, 07
   heroRien: "Rien à valider aujourd'hui, profite !", // M-TDB-08

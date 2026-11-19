@@ -9,7 +9,8 @@
  * - aucun score, aucun état mémorisé : tout est recalculé à chaque affichage ;
  * - une source en panne n'efface pas les autres ; si rien d'autre ne s'affiche, on le dit (« panne »), jamais un faux « Tout est à jour ».
  */
-import { FAIRE } from "@/lib/libelles";
+import { FAIRE, TDB } from "@/lib/libelles";
+import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { texteRappel } from "@/lib/absences/rappels";
 import type { RappelCollab } from "@/lib/absences/services";
 
@@ -71,4 +72,41 @@ export function ligneRappel(r: RappelCollab): LigneFaire {
   const href = `/absences/demande/${r.idDemande}`;
   if (r.genre === "refusee") return { id: `rappel-${r.idDemande}`, ordre: 2, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirLeMotif } };
   return { id: `rappel-${r.idDemande}`, ordre: r.genre === "attente" ? 4 : 5, information: true, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirMaDemande } };
+}
+
+/** Ordre des lignes d'entretien « mon entretien à lire » et « mes objectifs » pour un manager ou le RH : après les lignes de gestion. */
+const ORDRE_MES_ENTRETIENS = 20;
+
+/**
+ * Manager et RH (vue de gestion) : les entretiens qu'ils conduisent (à traiter, dont en retard) puis, après les lignes de gestion,
+ * leur propre entretien à lire et leurs propres objectifs en retard (anciennes bannières de l'accueil).
+ */
+export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: number): LigneFaire[] {
+  return [
+    e.aTraiter > 0 ? { id: "entretiens-a-traiter", ordre: ordreATraiter, attention: e.enRetard > 0, texte: FAIRE.entretiensATraiter(e.aTraiter, e.enRetard), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
+    e.aLire > 0 ? { id: "entretien-a-lire", ordre: ORDRE_MES_ENTRETIENS, texte: FAIRE.lireEntretien, lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienLireEntretien } } : null,
+    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: ORDRE_MES_ENTRETIENS + 1, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienObjectifs } } : null,
+  ].filter((l): l is LigneFaire => l !== null);
+}
+
+/** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */
+export function ligneCandidatures(n: number | null, ordre: number): LigneFaire | null {
+  return n && n > 0 ? { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href: "/recrutement", libelle: FAIRE.lienTableau } } : null;
+}
+
+/** Manager : demandes à valider, texte RG-GTA-118 inchangé (nombre et date d'envoi de la plus ancienne, aucun nom). */
+export function ligneDemandesManager(nombre: number, plusAncienneLe: string | null): LigneFaire | null {
+  if (nombre <= 0) return null;
+  return {
+    id: "demandes-a-valider", ordre: 1,
+    texte: TDB.alerteDemandes(nombre, plusAncienneLe ? dateComplete(plusAncienneLe) : "—"),
+    lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes },
+  };
+}
+
+/** Source « demandes à valider » du manager, tirée des chiffres que le tableau de bord a déjà calculés (aucune lecture de plus). */
+export function sourceDemandesManager(d: { vide: boolean; alertes?: { enAttente: { nombre: number; plusAncienneLe: string | null } | null } | null }): SourceFaire {
+  if (d.vide) return sourceOk();
+  if (!d.alertes) return sourcePanne;
+  return sourceOk([d.alertes.enAttente ? ligneDemandesManager(d.alertes.enAttente.nombre, d.alertes.enAttente.plusAncienneLe) : null]);
 }

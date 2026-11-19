@@ -30,19 +30,12 @@ function Alertes({ a }: { a: BlocAlertes | null }) {
       <p>{TDB.alerteSoldeNegatif(x.prenom, x.nom, x.type, soldeTexte(x.valeur))}</p>
     </Banniere>
   );
-  // Le bloc n'existe pas quand il n'y a rien à signaler (pas de « Aucune alerte »)
-  if (!a.enAttente && a.soldesNegatifs.length === 0) return null;
+  // Le bloc n'existe pas quand il n'y a rien à signaler (pas de « Aucune alerte »). D-091 : les demandes en attente sont
+  // dans la carte « À faire maintenant » ; ici restent les soldes négatifs nominatifs (RG-GTA-118).
+  if (a.soldesNegatifs.length === 0) return null;
   return (
     <section className={s.alertes} aria-labelledby="titre-alertes" role="status">
       <h2 id="titre-alertes">{TDB.titreAlertes}</h2>
-      {a.enAttente && (
-        <Banniere
-          statut="attention" icone="historique"
-          action={<LienBouton href="#demandes-a-valider" compact variante="secondaire">{TDB.voirLesDemandes(a.enAttente.nombre).replace(/ \(\d+\)$/, "")}</LienBouton>}
-        >
-          <p>{TDB.alerteDemandes(a.enAttente.nombre, a.enAttente.plusAncienneLe ? dateComplete(a.enAttente.plusAncienneLe) : "—")}</p>
-        </Banniere>
-      )}
       {visibles.map(ligne)}
       {autres.length > 0 && (
         <Repliable resume={TDB.autresSoldesNegatifs(autres.length)}>
@@ -79,7 +72,7 @@ function Effectif({ e, ligne }: { e: BlocEffectif; ligne: boolean }) {
 }
 
 export default function TableauDeBordManager({
-  prenom, dateRef, donnees, semaine, recherche, agenda,
+  prenom, dateRef, donnees, semaine, recherche, agenda, carte,
 }: {
   prenom: string;
   dateRef: string;
@@ -90,13 +83,18 @@ export default function TableauDeBordManager({
   recherche?: ReactNode;
   /** Widget Agenda de l'accueil (D-078) : remplace l'ancien bloc « Absents de la semaine ». */
   agenda?: ReactNode;
+  /** Carte « À faire maintenant » (D-091) : juste sous le bonjour ; remplace la ligne « demandes en attente » des alertes. */
+  carte?: ReactNode;
 }) {
   if (donnees.vide) {
     // TB-11 : un seul grand Jules (l'état vide), aucun bloc à zéro, aucune moyenne, aucun export, aucune bannière
     return (
-      <JulesState
-        etat="vide" titre={TDB.equipeVideTitre} texte={TDB.equipeVideTexte} alt={ALT_JULES.ordiVide} niveauTitre={1}
-      />
+      <>
+        <JulesState
+          etat="vide" titre={TDB.equipeVideTitre} texte={TDB.equipeVideTexte} alt={ALT_JULES.ordiVide} niveauTitre={1}
+        />
+        {carte}
+      </>
     );
   }
   const ligne = donnees.perimetre === "ligne";
@@ -115,6 +113,7 @@ export default function TableauDeBordManager({
           </>
         }
       />
+      {carte}
       <Alertes a={donnees.alertes} />
       {donnees.demandes === null ? <BlocErreur /> : <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
       {donnees.selecteurPerimetre && (

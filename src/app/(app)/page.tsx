@@ -7,6 +7,7 @@ import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { LienBouton } from "@/components/ui/base";
 import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
+import { sourceDemandesManager } from "@/lib/accueil-faire-maintenant";
 import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -120,7 +121,8 @@ async function TableauManager({ prenom, params }: { prenom: string; params: Reco
     );
   }
   if (r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
-  return <TableauDeBordManager agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} />} />;
+  // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus)
+  return <TableauDeBordManager carte={<AFaireMaintenant demandes={sourceDemandesManager(r)} />} agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} />} />;
 }
 
 export default async function Accueil({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -131,7 +133,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params });
     // D-083 points 2 et 6 : plus de bouton de bascule ; le sélecteur de vue est le seul moyen de passer en vue collaborateur
-    if (manager) return <>{manager}<AccueilEntretiens /><RappelEntretiens /><Slogan /></>;
+    if (manager) return <>{manager}<RappelEntretiens masqueeSiVide /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();

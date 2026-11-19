@@ -52,6 +52,8 @@ vi.mock("@/lib/donnees-import", () => ({
 
 import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
 import { decider, envoyerDemande, type SaisieNavigateur } from "@/lib/absences/services";
+import { sourceDemandesManager, sourcePanne, type SourceFaire } from "@/lib/accueil-faire-maintenant";
+import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
 
 const J = "2026-12-15";
@@ -64,8 +66,8 @@ const ctxDe = (id: number, vue?: Vue, date = J) => contexteAbs(m.depot as DepotA
 /** Connecte la personne : le « serveur » relit session et vue (jamais un paramètre du navigateur). */
 const connecter = (id: number, vue?: Vue, date = J) => { etat.ctxAbs = () => ctxDe(id, vue, date); };
 
-const carte = async (): Promise<string> => {
-  const el = await AFaireMaintenant();
+const carte = async (demandes?: SourceFaire): Promise<string> => {
+  const el = await AFaireMaintenant({ demandes });
   if (el === null) return "";
   const { prelude } = await prerender(el as ReactElement);
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
@@ -198,5 +200,116 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 2 };
     const h = await carte();
     expect(h).not.toMatch(/potentiel|9-box|9 box|solde/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Manager (palier 3)
+// ---------------------------------------------------------------------------
+/** Les chiffres que le tableau de bord manager calcule déjà : la carte les reçoit, elle ne relit rien. */
+const demandesDuTableau = async (id: number, vue: Vue = "manager"): Promise<SourceFaire> => sourceDemandesManager((await tableauDeBord(ctxDe(id, vue))) as never);
+const envoyer = async (id: number, debut: string, fin: string, date = J, type = "CP", vue?: Vue) => {
+  m.etat.maintenant = `${date}T10:00:00.000Z`; // l'horloge du dépôt donne la date d'envoi
+  return ok(await envoyerDemande(ctxDe(id, vue, date), saisie({ debut, fin, type: type as never }), "envoyer"));
+};
+
+describe("Carte « À faire maintenant » : manager (1002) en vue manager", () => {
+  beforeEach(() => connecter(1002, "manager"));
+  it("RG-GTA-118 : 2 demandes dont la plus ancienne : texte inchangé, lien « Voir les demandes », aucun nom", async () => {
+    await envoyer(1004, "2026-12-21", "2026-12-23", "2026-12-14");
+    await envoyer(1009, "2027-01-04", "2027-01-05");
+    const h = await carte(await demandesDuTableau(1002));
+    expect(lignes(h)).toEqual(["2 demandes d'absence attendent ta décision. La plus ancienne a été envoyée le 14/12/2026. Voir les demandes"]);
+    expect(h).toContain('href="/absences/a-valider"');
+    expect(h).not.toMatch(/FONTAINE|ROUSSEL|solde/i);
+  });
+  it("sa propre demande n'est jamais comptée ; une Maladie non plus (elle va au service RH)", async () => {
+    await envoyer(1002, "2027-01-04", "2027-01-05", J, "CP", "collaborateur");
+    await envoyer(1004, "2026-12-07", "2026-12-08", "2026-12-09", "Maladie");
+    const h = await carte(await demandesDuTableau(1002));
+    expect(h).toContain("Tout est à jour.");
+    expect(h).not.toMatch(/demande/i);
+  });
+  it("entretiens à traiter dont en retard : lien vers l'onglet « à réaliser », accent attention ; sans retard : pas d'accent", async () => {
+    etat.entretiens = { aLire: 0, aTraiter: 3, enRetard: 1, objectifsEnRetard: 0 };
+    let h = await carte(await demandesDuTableau(1002));
+    expect(lignes(h)).toEqual(["Attention : Tu as 3 entretiens à traiter, dont 1 en retard. Voir les entretiens"]);
+    expect(h).toContain('href="/entretiens?onglet=a_realiser"');
+    etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
+    h = await carte(await demandesDuTableau(1002));
+    expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter. Voir les entretiens"]);
+  });
+  it("candidatures « Nouveau » de ses offres : un nombre et un lien vers le tableau ; offre non rattachée : service muet, aucune ligne", async () => {
+    etat.candidatures = 2;
+    expect(lignes(await carte(await demandesDuTableau(1002)))).toEqual(["2 candidatures attendent dans « Nouveau ». Voir le tableau"]);
+    etat.candidatures = 1;
+    expect(lignes(await carte(await demandesDuTableau(1002)))).toEqual(["1 candidature attend dans « Nouveau ». Voir le tableau"]);
+    etat.candidatures = null;
+    expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
+  });
+  it("ordre figé et plafond : demandes, entretiens, candidatures ; son entretien à lire est écarté au-delà de 3 lignes", async () => {
+    await envoyer(1004, "2026-12-21", "2026-12-23");
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
+    etat.candidatures = 5;
+    const l = lignes(await carte(await demandesDuTableau(1002)));
+    expect(l).toHaveLength(3);
+    expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
+    expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
+    expect(l[2]).toMatch(/^5 candidatures/);
+  });
+  it("son entretien à lire et ses objectifs en retard restent visibles quand il y a de la place (anciennes bannières)", async () => {
+    etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };
+    const l = lignes(await carte(await demandesDuTableau(1002)));
+    expect(l).toEqual(["Ton entretien est prêt à lire. Lire mon entretien", "Attention : Tu as 1 objectif en retard. Mettre à jour"]);
+  });
+  it("équipe sans personne active : la carte montre quand même entretiens ou candidatures, sinon « Tout est à jour. »", async () => {
+    const vide = sourceDemandesManager({ vide: true });
+    etat.candidatures = 1;
+    expect(lignes(await carte(vide))).toEqual(["1 candidature attend dans « Nouveau ». Voir le tableau"]);
+    etat.candidatures = 0;
+    expect(await carte(vide)).toContain("Tout est à jour.");
+  });
+  it("bloc des demandes du tableau en erreur : les autres lignes restent ; rien d'autre : « Ce bloc n'a pas pu être chargé », jamais « Tout est à jour. »", async () => {
+    const panne = sourceDemandesManager({ vide: false, alertes: null });
+    expect(panne).toEqual(sourcePanne);
+    etat.candidatures = 2;
+    expect(lignes(await carte(panne))).toHaveLength(1);
+    etat.candidatures = 0;
+    const h = await carte(panne);
+    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
+    expect(h).not.toContain("Tout est à jour");
+  });
+  it("source des demandes absente (oubli de la page) : traitée comme une panne, jamais un faux « Tout est à jour. »", async () => {
+    expect(await carte()).not.toContain("Tout est à jour");
+  });
+  it("une panne du module Entretiens ou Recrutement n'efface pas les demandes", async () => {
+    await envoyer(1004, "2026-12-21", "2026-12-23");
+    etat.entretiens = new Error("x");
+    etat.candidatures = "erreur";
+    expect(lignes(await carte(await demandesDuTableau(1002)))).toHaveLength(1);
+  });
+  it("manager inactif : ni carte ni chiffre ; aucune lecture n'est faite", async () => {
+    etat.ctxEtat = "inactif";
+    expect(await carte(sourceDemandesManager({ vide: true }))).toBe("");
+    expect(etat.appels).toEqual([]);
+  });
+  it("aucun nom de personne ni potentiel ni 9-box dans la réponse manager", async () => {
+    await envoyer(1004, "2026-12-21", "2026-12-23");
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 1, objectifsEnRetard: 1 };
+    etat.candidatures = 3;
+    expect(await carte(await demandesDuTableau(1002))).not.toMatch(/potentiel|9-box|FONTAINE|ROUSSEL|Camille|Christophe|Julie/i);
+  });
+  it("une personne en vue collaborateur n'a jamais les lignes manager ; en vue manager elle n'a pas les lignes collaborateur (rappels)", async () => {
+    await envoyer(1002, "2027-01-11", "2027-01-12", J, "CP", "collaborateur");
+    const h = await carte(await demandesDuTableau(1002));
+    expect(h).not.toContain("attend la réponse");
+  });
+  it("RH (1091) en vue manager : les lignes manager de son périmètre, jamais d'import", async () => {
+    connecter(1091, "manager");
+    etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
+    etat.imports = { enAttente: 4, propres: 0, dernier: null };
+    const h = await carte(sourceDemandesManager({ vide: true }));
+    expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter. Voir les entretiens"]);
+    expect(etat.appels).not.toContain("imports");
   });
 });
