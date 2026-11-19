@@ -1,6 +1,6 @@
 /**
  * Accueil « copilote » des trois vues (D-094, D-095) : « Bonjour {prénom} » avec la phrase de Jules et l'état du jour, « Comment puis-je t'aider ? »,
- * puis la carte « À faire maintenant » (D-091), l'agenda et les cartes de contexte. Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
+ * puis la carte « À faire maintenant » (D-091) et les cartes de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
  * Mise en page : src/components/accueil/AccueilCopilote.tsx ; phrases : src/lib/accueil-phrases.ts.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -15,7 +15,6 @@ import { sourceDemandesManager, sourceDemandesRh, sourcePanne } from "@/lib/accu
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
-import WidgetAgenda from "@/components/accueil/WidgetAgenda";
 import Progression from "@/components/accueil/Progression";
 import Slogan from "@/components/accueil/Slogan";
 import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
@@ -60,7 +59,7 @@ async function resume(): Promise<ResumeAccueil | null> {
 }
 
 /**
- * Accueil de la « Vue manager » (CDC §5.4, D-094) : bandeau, aide, carte « À faire maintenant », agenda, puis le tableau de bord de l'équipe, REPLIÉ.
+ * Accueil de la « Vue manager » (CDC §5.4, D-094) : bandeau, aide, carte « À faire maintenant », puis le tableau de bord de l'équipe, REPLIÉ.
  * Le serveur relit la session, le rôle, le statut actif et la vue active à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine
  * (adresse). Rien n'est mémorisé d'une connexion à l'autre. Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
  * Un périmètre ou une semaine dans l'adresse ouvre le tableau : les liens de semaine et de périmètre marchent comme avant.
@@ -91,7 +90,6 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
       contexte={(
         <>
           <RappelEntretiens />
-          <WidgetAgenda params={params} />
           <Progression />
           {r ? (
             <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
@@ -139,7 +137,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
         </>
       )}
-      contexte={<><RappelEntretiens /><WidgetAgenda params={params} /><Progression /></>}
+      contexte={<><RappelEntretiens /><Progression /></>}
       signature={<Slogan />}
     />
   );

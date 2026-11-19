@@ -174,10 +174,11 @@ describe("Liste d'aide : ce que Jules sait faire, par rôle et par vue", () => {
       "À quoi sert la vue Collaborateur ?", "Que peut faire un manager ?", "Qui voit mes absences ?",
     ]);
   });
-  it("question non comprise : la liste d'aide du rôle est proposée, avec les fiches", async () => {
+  it("question non comprise : UN seul exemple du rôle est proposé (pas toute la liste)", async () => {
     const r = await demander("manager", "Quelle heure est-il ?");
     expect(r.statut).toBe("inconnue");
-    expect(r.lignes).toContain("Comment avancer un candidat ?");
+    expect(r.lignes).toHaveLength(1);
+    expect(exemplesAide(PERSONNES.manager.profil, PERSONNES.manager.vue)).toContain(r.lignes[0]);
     expect(r.lignes).not.toContain("Où créer une offre ?");
   });
   it("chaque question d'aide, posée par le rôle concerné, donne une réponse utile (jamais « je n'ai pas compris »)", async () => {

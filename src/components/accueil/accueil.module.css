@@ -49,12 +49,12 @@
 .etatPanne { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
 .etatPanne a { color: inherit; font-weight: 700; }
 
-.aide { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
-.aide h2 { margin: 0; font-size: var(--jules-t-lg); }
+/* « Demander à Jules » : le bloc le plus visible après le bandeau (fond poudre, filet corail, grand champ) */
+.aide { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-5); background: var(--jules-poudre); border: 1px solid var(--jules-terracotta); border-radius: var(--jules-radius-carte); }
+.aide h2 { margin: 0; font-size: var(--jules-t-xl); color: var(--jules-terracotta-fonce); }
 .aide > p { margin: 0; }
-.aideActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
-.aideActions a { width: 100%; }
-@media (min-width: 640px) { .aideActions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.aide input[type="text"] { min-height: 56px; font-size: var(--jules-t-base); border-width: 2px; border-color: var(--jules-terracotta); background: var(--jules-blanc); }
+@media (max-width: 1023px) { .aide { padding: var(--jules-esp-4); } }
 .touche { display: inline-block; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-petit); padding: 0 var(--jules-esp-2); font-size: var(--jules-t-sm); background: var(--jules-blanc); }
 
 .contexte { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); }
@@ -66,3 +66,13 @@
 .pied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
 .pied p { margin: 0; }
 .accueil { display: flex; flex-direction: column; gap: var(--jules-esp-6); min-width: 0; }
+
+/* Différenciation des blocs de l'accueil (recette du 19/11/2026) : titres, fonds, espacement ; couleurs de la palette uniquement.
+   Bandeau Jules = hero ; « Demander à Jules » = poudre ; « À faire maintenant » = carte blanche, filet sauge à gauche ; contexte = fond crème sombre. */
+.accueil { gap: var(--jules-esp-8); }
+.accueil .faire { border-left: 6px solid var(--jules-action); padding-left: var(--jules-esp-5); }
+.accueil .faire h2 { color: var(--jules-sauge-texte); font-size: var(--jules-t-xl); }
+.contexteBloc { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+.contexteBloc > section { background: var(--jules-surface-2); border-color: var(--jules-bordure); box-shadow: none; }
+.contexteBloc h2 { font-size: var(--jules-t-lg); color: var(--jules-texte-2); }
+@media (max-width: 639px) { .accueil .faire { border-left-width: 4px; padding-left: var(--jules-esp-4); } }

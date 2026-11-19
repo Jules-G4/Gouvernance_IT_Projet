@@ -12,7 +12,7 @@ type Etat = { t: "repos" } | { t: "attente" } | { t: "ok"; r: ReponseAssistant }
 
 /**
  * `inline` : version de l'accueil copilote (D-094, D-095). Même action serveur, mêmes contrôles : seule la présentation change
- * (pas de grande carte, 3 puces au plus, lien vers la page des questions possibles). La réponse s'affiche sur place avec son lien.
+ * (pas de grande carte, ni puces ni lien vers la liste des questions : un seul champ). La réponse s'affiche sur place avec son lien.
  */
 export default function QuestionJules({ suggestions = [], inline = false }: { suggestions?: string[]; inline?: boolean }) {
   const [texte, setTexte] = useState("");
@@ -66,14 +66,6 @@ export default function QuestionJules({ suggestions = [], inline = false }: { su
           </Carte>
         )}
       </div>
-      {inline && suggestions.length > 0 && (
-        <ul className={s.suggestions} aria-label={COPILOTE.questionsPossibles}>
-          {suggestions.slice(0, 3).map((q) => (
-            <li key={q}><Bouton variante="secondaire" compact onClick={() => { setTexte(q); void poser(q); }}>{q}</Bouton></li>
-          ))}
-        </ul>
-      )}
-      {inline && <p><Link href="/assistant" className="lien-autonome">{COPILOTE.toutesQuestions}</Link></p>}
       {!inline && suggestions.length > 0 && (
         <section aria-labelledby="jules-sait-faire" className={s.pile}>
           <h2 id="jules-sait-faire">Ce que Jules sait faire pour toi</h2>

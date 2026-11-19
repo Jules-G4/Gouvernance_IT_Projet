@@ -2,7 +2,7 @@
  * Mise en page de l'accueil « copilote » (D-094, D-095) pour les trois vues. Composant de présentation : toutes les données
  * (carte « À faire maintenant », solde, questions du rôle) arrivent déjà lues et contrôlées par la page ; rien n'est lu ici.
  * Ordre (identique pour les trois rôles, section 1 de la spécification) :
- * barre fine, bandeau « Bonjour », « Comment puis-je t'aider ? », « À faire maintenant », puis agenda et cartes de contexte, pied.
+ * barre fine, bandeau « Bonjour », « Comment puis-je t'aider ? », « À faire maintenant », puis cartes de contexte (l'agenda n'est plus affiché : voir docs/produit/roadmap.md), pied.
  * L'ordre du DOM est l'ordre visuel : l'ordre de focus au clavier le suit.
  */
 import type { ReactNode } from "react";
@@ -48,10 +48,10 @@ export default function AccueilCopilote(p: PropsAccueilCopilote) {
         etat={etat}
         pose={poseAccueil(p.carte)}
       />
-      <BlocAide vue={p.vue} rechercheDePersonnes={p.rechercheDePersonnes} questions={p.questions} />
+      <BlocAide questions={p.questions} />
       {p.avant}
       {p.carte && <CarteFaireMaintenant carte={p.carte} />}
-      {p.contexte}
+      {p.contexte && <div className={st.contexteBloc}>{p.contexte}</div>}
       <div className={st.pied}><LienRevoirVisite /></div>
       {p.signature}
       <VisiteGuidee cartes={cartesVisite(p.vue, p.questions)} />

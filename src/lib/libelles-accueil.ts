@@ -19,7 +19,7 @@ export const COPILOTE = {
   // Bloc (3)
   chercher: "Chercher une personne ou une page :",
   chercherTouche: "tape",
-  questionLibelle: "Pose ta question à Jules",
+  questionLibelle: "Demander à Jules",
   questionExemple: (q: string) => `Par exemple : ${q}`,
   toutesQuestions: "Voir toutes mes questions possibles",
   questionsPossibles: "Questions possibles",
@@ -107,7 +107,7 @@ export const VISITE = {
   textes: {
     collaborateur: [
       "Je te montre ce qui t'attend : ta demande, ton entretien.",
-      "Tes absences, ton entretien, ton agenda : tout part de l'accueil.",
+      "Tes absences, ton entretien : tout part de l'accueil.",
     ],
     manager: [
       "Je te montre les demandes et les entretiens qui attendent ta décision.",

@@ -89,7 +89,7 @@ describe("Accueil par vue (D-083)", () => {
     expect(h).toContain('aria-keyshortcuts="/"'); // Palier 1, Q3 : pas de Ctrl+K pour le collaborateur
     expect(h).not.toContain("Une personne ou une page");
     expect(h).not.toContain("Inclure les inactifs");
-    expect(h).toContain('href="/absences/nouvelle"');
+    expect(h).not.toContain('href="/absences/nouvelle"');
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
     expect(h).toContain("MARQUEUR-A-FAIRE-MAINTENANT"); // D-091 : la carte remplace le fil « Jules te rappelle » et les bannières d'entretien
   });
@@ -112,14 +112,15 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
     const ordre = ['aria-keyshortcuts="/"', "Bonjour Camille", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
-  it("1004 : état du jour = nombre de lignes de la carte (région status), région nommée « Comment puis-je t'aider ? », question inline, 4 actions du collaborateur", async () => {
+  it("1004 : état du jour = nombre de lignes de la carte (région status), région nommée « Comment puis-je t'aider ? », question inline, aucun bouton d'action directe", async () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
     const h = await accueil();
     expect(h).toContain("1 action demande ton attention");
     expect(h).toContain('role="status"');
     expect(h).toContain('aria-labelledby="titre-aide"');
     expect(h).toContain('id="question-jules"');
-    for (const a of ['href="/absences/nouvelle"', 'href="/absences"', 'href="/entretiens"', 'href="/agenda"']) expect(h).toContain(a);
+    // retour de recette du 19/11/2026 : les boutons d'action directe de l'accueil sont retirés (la barre latérale suffit)
+    for (const a of ['href="/absences/nouvelle"', 'href="/agenda"']) expect(h).not.toContain(a);
   });
   it("1004 : aucune recherche de personnes, aucune action de gestion ni d'import (R-11 inchangée)", async () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
@@ -136,7 +137,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
       const h = await accueil();
       expect(h).toContain(`<h1>Bonjour ${prenom}</h1>`);
       expect(h).toContain("Tu es en Vue collaborateur : tu vois seulement ta fiche.");
-      expect(h).toContain('href="/absences/nouvelle"');
+      expect(h).not.toContain('href="/absences/nouvelle"');
       expect(h).not.toContain("Chercher une personne");
       expect(h).not.toContain("/imports");
       expect(h).not.toContain("/absences/a-valider");
@@ -153,11 +154,10 @@ describe("Accueil copilote : RH (D-094, D-095)", () => {
     const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Isabelle", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
-  it("1091 : 4 actions RH ; « Lancer une campagne » mène à l'onglet Campagnes de /entretiens (D-095) ; ni action collaborateur ni action manager", async () => {
+  it("1091 : plus de boutons d'action directe RH (Importer, Nouvelle offre, Lancer une campagne, incohérences) ; ni action collaborateur ni action manager", async () => {
     const h = await accueil();
-    for (const a of ['href="/imports"', 'href="/recrutement/offres/nouvelle"', 'href="/entretiens?onglet=campagnes"', 'href="/imports?onglet=a-traiter"']) expect(h).toContain(a);
-    expect(h).toContain("Lancer une campagne");
-    expect(h).toContain("Chercher une personne ou une page");
+    for (const m of ["Importer", "Nouvelle offre", "Lancer une campagne", "Voir les incohérences"]) expect(h).not.toContain(m);
+    expect(h).not.toContain("Chercher une personne ou une page");
     expect(h).not.toContain('href="/absences/nouvelle"');
     expect(h).not.toContain('href="/agenda"');
   });
@@ -183,11 +183,11 @@ describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend 
     expect(detailsOuvert(await accueil({ perimetre: "ligne" }))).toBe(true);
     expect(detailsOuvert(await accueil({ semaine: "2026-12-14" }))).toBe(true);
   });
-  it("1002 : recherche de personnes et de pages, 4 actions du manager, aucune action RH ni collaborateur", async () => {
+  it("1002 : recherche de personnes et de pages, aucun bouton d'action directe, aucune action RH ni collaborateur", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     const h = await accueil();
-    expect(h).toContain("Chercher une personne ou une page");
-    for (const a of ['href="/absences/a-valider"', 'href="/entretiens?onglet=a_realiser"', 'href="/recrutement"', 'href="/collaborateurs"']) expect(h).toContain(a);
+    expect(h).not.toContain("Chercher une personne ou une page");
+    for (const a of ['href="/absences/a-valider"', 'href="/entretiens?onglet=a_realiser"', 'href="/recrutement"', 'href="/collaborateurs"']) expect(h).not.toContain(a);
     expect(h).not.toContain("/imports");
     expect(h).not.toContain('href="/absences/nouvelle"');
     expect(h).not.toContain("/recrutement/offres/nouvelle");

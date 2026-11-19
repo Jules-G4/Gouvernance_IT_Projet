@@ -7,7 +7,7 @@
  */
 import { soldeTexte } from "@/lib/absences/messages";
 import { INTENTIONS, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
-import { choisir, exemplesAide, lienAutorise, type Fiche } from "./fiches";
+import { choisir, exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { ContexteAssistant, LienReponse, LigneListe, ReponseAssistant } from "./types";
 
@@ -19,7 +19,7 @@ export const MAX_LIGNES_AIDE = 25;
 export const MESSAGES = {
   neutre: "Je n'ai pas cette information pour toi.",
   limite: "Tu poses beaucoup de questions à la suite. Réessaie dans une minute.",
-  inconnue: "Je n'ai pas compris ta question. Voici ce que je sais faire :",
+  inconnue: "Je n'ai pas compris ta question. Tu peux par exemple demander :",
   aide: "Voici les questions que je sais traiter :",
   pasEncore: "Cette information n'est pas encore disponible dans Jules.",
   aucun: "Rien à signaler pour le moment.",
@@ -27,8 +27,9 @@ export const MESSAGES = {
 
 const reponse = (statut: ReponseAssistant["statut"], texte: string, lignes: string[] = [], lien: LienReponse | null = null, max = MAX_LIGNES): ReponseAssistant =>
   ({ statut, texte, lignes: lignes.slice(0, max), lien });
+// Question non comprise : UN seul exemple (le premier de la liste du rôle), pas toute la liste ; la liste complète reste pour « Que sais-tu faire ? ».
 const reponseAide = (statut: "ok" | "inconnue", texte: string, c: ContexteAssistant) =>
-  reponse(statut, texte, exemplesAide(c.moi.profil, c.vue), null, MAX_LIGNES_AIDE);
+  reponse(statut, texte, statut === "inconnue" ? suggestionsPour(c.moi.profil, c.vue).slice(0, 1) : exemplesAide(c.moi.profil, c.vue), null, MAX_LIGNES_AIDE);
 
 /** Réponse d'une fiche : texte fixe, aucune lecture ; le lien est contrôlé contre le menu réel de la personne. */
 function repondreFiche(c: ContexteAssistant, f: Fiche): ReponseAssistant {

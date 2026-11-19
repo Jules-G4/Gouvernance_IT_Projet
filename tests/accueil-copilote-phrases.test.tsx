@@ -156,39 +156,28 @@ describe("Bandeau « Bonjour {prénom} »", () => {
   });
 });
 
-describe("Bloc « Comment puis-je t'aider ? » (section 4)", () => {
+describe("Bloc « Comment puis-je t'aider ? » (section 4, simplifié par la recette du 19/11/2026)", () => {
   const bloc = (vue: "collaborateur" | "manager" | "rh", personnes: boolean) => renderToString(<BlocAide vue={vue} rechercheDePersonnes={personnes} questions={suggestionsPour(vue === "collaborateur" ? "COLLABORATEUR" : vue === "manager" ? "MANAGER" : "RH_ADMIN", vue)} />);
-  it("région nommée, champ de question inline, 3 puces au plus, lien vers toutes les questions", () => {
-    const h = bloc("manager", true);
-    expect(h).toContain('aria-labelledby="titre-aide"');
-    expect(h).toContain("Comment puis-je t&#x27;aider ?");
-    expect(h).toContain("Pose ta question à Jules");
-    expect(h).toContain("Voir toutes mes questions possibles");
-    expect(h).toContain('href="/assistant"');
-    expect((h.match(/<li><button/g) ?? []).length).toBeLessThanOrEqual(3);
+  it("région nommée, champ « Demander à Jules » ; plus de puces, de lien « toutes les questions » ni de mention « tape / »", () => {
+    for (const [v, p] of [["manager", true], ["rh", true], ["collaborateur", false]] as const) {
+      const h = bloc(v, p);
+      expect(h).toContain('aria-labelledby="titre-aide"');
+      expect(h).toContain("Comment puis-je t&#x27;aider ?");
+      expect(h).toContain("Demander à Jules");
+      expect(h).not.toContain("Voir toutes");
+      expect(h).not.toContain("Chercher une personne");
+      expect(h).not.toContain("<kbd");
+      expect((h.match(/<li><button/g) ?? []).length).toBe(0);
+    }
   });
-  it("« Chercher… tape / » seulement pour qui cherche des personnes (manager, RH) : absent pour le collaborateur, pas grisé", () => {
-    expect(bloc("manager", true)).toContain("Chercher une personne ou une page");
-    expect(bloc("rh", true)).toContain("Chercher une personne ou une page");
-    expect(bloc("collaborateur", false)).not.toContain("Chercher");
+  it("plus de boutons d'action directe (doublon avec la barre latérale) : ni import, ni nouvelle offre, ni campagne, ni incohérences", () => {
+    for (const v of ["collaborateur", "manager", "rh"] as const) {
+      const h = bloc(v, v !== "collaborateur");
+      for (const a of ACTIONS_AIDE[v]) expect(h).not.toContain(`href="${a.href}"`);
+      for (const mot of ["Importer", "Nouvelle offre", "Lancer une campagne", "Voir les incohérences"]) expect(h).not.toContain(mot);
+    }
   });
-  it("actions par vue : seules celles de la vue ; aucune action de gestion pour le collaborateur", () => {
-    const c = bloc("collaborateur", false);
-    for (const a of ACTIONS_AIDE.collaborateur) expect(c).toContain(`href="${a.href}"`);
-    expect(c).not.toContain("/imports");
-    expect(c).not.toContain("/absences/a-valider");
-    expect(c).not.toContain("/recrutement");
-    const m = bloc("manager", true);
-    expect(m).toContain('href="/absences/a-valider"');
-    expect(m).not.toContain("/imports");
-    expect(m).not.toContain("/absences/nouvelle");
-    const r = bloc("rh", true);
-    expect(r).toContain('href="/imports"');
-    expect(r).toContain('href="/recrutement/offres/nouvelle"');
-    expect(r).toContain('href="/entretiens?onglet=campagnes"'); // D-095 : « Lancer une campagne » mène à l'onglet Campagnes
-    expect(r).not.toContain("/absences/nouvelle");
-  });
-  it("chaque vue propose 4 actions ; le lien des incohérences est celui de la page Imports", () => {
+  it("les données des actions restent dans la bibliothèque (non affichées) : 4 par vue, lien des incohérences = page Imports", () => {
     for (const v of ["collaborateur", "manager", "rh"] as const) expect(actionsAide(v)).toHaveLength(4);
     expect(ACTIONS_AIDE.rh[3].href).toBe(urlImports("a-traiter"));
     expect(ACTIONS_AIDE.rh[0].href).toBe("/imports");
