@@ -92,7 +92,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
                   <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
                   {rh && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
-                  {rh && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="discret" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
+                  {rh && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
                 </div>
               </Carte>
             </li>
