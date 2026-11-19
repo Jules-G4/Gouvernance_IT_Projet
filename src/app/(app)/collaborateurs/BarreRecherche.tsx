@@ -192,6 +192,9 @@ export default function BarreRecherche({
             <p>{RECHERCHE.aucunAide}</p>
           </div>
         )}
+        {!personnes && terme.trim().length >= 2 && nbPages === 0 && (
+          <div className={s.messageRecherche} role="status"><p><strong>{RECHERCHE.aucun}</strong></p></div>
+        )}
         {(nbPages > 0 || (etat.t === "ok" && resultats.length > 0)) && (
           <>
             <ul id={idListe} role="listbox" aria-label={RECHERCHE.libelle} className={s.listeResultats}>
