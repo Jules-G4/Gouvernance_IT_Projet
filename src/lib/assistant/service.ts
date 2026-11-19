@@ -7,7 +7,7 @@
  */
 import { soldeTexte } from "@/lib/absences/messages";
 import { INTENTIONS, contientSujetInterdit, estAutorisee, exemplesPour, reconnaitre, type CodeIntention, type Intention } from "./intentions";
-import { LONGUEUR_MAX, estQuestionSurSoi, typeDeSolde } from "./normalisation";
+import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { ContexteAssistant, LienReponse, LigneListe, ReponseAssistant } from "./types";
 
 export const LIMITE_PAR_MINUTE = 60;
@@ -74,6 +74,9 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
     case "CAMPAGNES_INCOMPLETES": {
       const m = S.moduleC;
       if (!m) return reponse("ok", MESSAGES.pasEncore);
+      const soi = i.code === "OBJECTIFS_EN_RETARD" && c.vue === "collaborateur";
+      // vue Collaborateur : uniquement SES objectifs ; une autre personne désignée (nom, équipe, numéro) : réponse neutre
+      if (soi && designeUneAutrePersonne(texte)) return neutre();
       const appel = {
         ENTRETIENS_A_REALISER: () => m.entretiensARealiser(), OBJECTIFS_EN_RETARD: () => m.objectifsEnRetard(),
         TALENTS_FORT_POTENTIEL: () => m.talentsFortPotentiel(), CAMPAGNES_INCOMPLETES: () => m.campagnesIncompletes(),
@@ -81,10 +84,18 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const l = await appel();
       if (!l) return neutre();
       const titres: Record<string, string> = {
-        ENTRETIENS_A_REALISER: "Collaborateurs avec un entretien à réaliser", OBJECTIFS_EN_RETARD: "Objectifs en retard",
+        ENTRETIENS_A_REALISER: "Collaborateurs avec un entretien à réaliser", OBJECTIFS_EN_RETARD: soi ? "Tes objectifs en retard" : "Objectifs en retard",
         TALENTS_FORT_POTENTIEL: "Talents à fort potentiel", CAMPAGNES_INCOMPLETES: "Managers avec une campagne incomplète",
       };
-      return liste(titres[i.code], sansMoi(c, l), { href: "/performance", libelle: "Ouvrir Talent & Performance" });
+      const ongletEquipe = c.vue === "manager" ? "equipe" : "campagnes";
+      const liens: Record<string, LienReponse> = {
+        ENTRETIENS_A_REALISER: { href: "/entretiens?onglet=a_realiser", libelle: "Ouvrir « À réaliser »" },
+        OBJECTIFS_EN_RETARD: soi ? { href: "/entretiens", libelle: "Ouvrir « Mon entretien »" } : { href: `/entretiens?onglet=${ongletEquipe}`, libelle: c.vue === "manager" ? "Ouvrir « Mon équipe »" : "Ouvrir « Campagnes »" },
+        TALENTS_FORT_POTENTIEL: { href: "/entretiens?onglet=talents", libelle: "Ouvrir « Talents »" },
+        CAMPAGNES_INCOMPLETES: { href: "/entretiens", libelle: "Ouvrir « Campagnes »" },
+      };
+      // la personne elle-même est retirée des listes de la ligne ; ses propres objectifs (vue Collaborateur) restent
+      return liste(titres[i.code], soi ? l.map((x) => x.libelle) : sansMoi(c, l), liens[i.code]);
     }
   }
 }

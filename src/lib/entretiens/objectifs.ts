@@ -81,10 +81,13 @@ export interface SyntheseObjectifs {
 }
 
 /** Synthèse des objectifs de la LIGNE du manager (D-006), lecture seule : nombre par statut et objectifs en retard. */
-export async function syntheseObjectifs(ctx: CtxRec, perimetre: "ligne" | "moi" = "ligne"): Promise<SyntheseObjectifs | null> {
+export async function syntheseObjectifs(ctx: CtxRec, perimetre: "ligne" | "moi" | "tous" = "ligne"): Promise<SyntheseObjectifs | null> {
   if (perimetre === "ligne" && !(ctx.vue === "manager" && vueDeGestion(ctx))) return null;
+  if (perimetre === "tous" && !ctx.estRh) return null;   // toute l'entreprise : RH_ADMIN en vue RH seulement
   const o = await organisation();
-  const cibles = perimetre === "moi" ? new Set([ctx.moi.id]) : ligneDe(o, ctx.moi.id, ctx.dateRef);
+  const cibles = perimetre === "moi" ? new Set([ctx.moi.id])
+    : perimetre === "tous" ? new Set([...o.personnes.values()].filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef)).map((p) => p.id))
+    : ligneDe(o, ctx.moi.id, ctx.dateRef);
   const signes = await annuelsSignes();
   const derniers = [...cibles].map((id) => signes.get(id)?.[0]).filter((x): x is NonNullable<typeof x> => !!x);
   const obj = await objectifsDes(derniers.map((d) => d.id));

@@ -30,12 +30,14 @@ const AUTRES = ["collegue", "equipe", "collaborateur", "manager", "salarie", "lu
  * Une question « sur moi » doit parler à la première personne et ne désigner personne d'autre :
  * ni prénom ou nom propre (mot en majuscule hors début de phrase), ni numéro à 3 chiffres ou plus, ni « collègue », « équipe »…
  */
-export function estQuestionSurSoi(texte: string): boolean {
+export function designeUneAutrePersonne(texte: string): boolean {
   const m = mots(texte);
-  if (!m.some((x) => PREMIERE_PERSONNE.has(x))) return false;
-  if (AUTRES.some((a) => contientRadical(m, a))) return false;
-  if (m.some((x) => /^\d{3,}$/.test(x))) return false;
+  if (AUTRES.some((a) => contientRadical(m, a))) return true;
+  if (m.some((x) => /^\d{3,}$/.test(x))) return true;
   const bruts = texte.split(/[^\p{L}\p{N}']+/u).filter(Boolean);
-  if (bruts.slice(1).some((w) => /^\p{Lu}\p{Ll}{2,}/u.test(w))) return false;
-  return true;
+  return bruts.slice(1).some((w) => /^\p{Lu}\p{Ll}{2,}/u.test(w));
+}
+
+export function estQuestionSurSoi(texte: string): boolean {
+  return mots(texte).some((x) => PREMIERE_PERSONNE.has(x)) && !designeUneAutrePersonne(texte);
 }

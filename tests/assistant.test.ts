@@ -129,7 +129,7 @@ describe("Talent & Performance (module C)", () => {
   it("CT-AST-07 : 1004 ne reçoit rien de ces sujets (9-box, potentiel, talents, objectifs d'équipe) ; les services du module C ne sont pas appelés", async () => {
     const espion = vi.fn(async () => [{ libelle: "X" }]);
     const mc = { entretiensARealiser: espion, objectifsEnRetard: espion, talentsFortPotentiel: espion, campagnesIncompletes: espion };
-    for (const q of [Q.entr, Q.obj, Q.talents, Q.camp, "Quelle est ma position dans la 9-box ?", "Quel est mon potentiel ?"]) {
+    for (const q of [Q.entr, Q.talents, Q.camp, "Quelle est ma position dans la 9-box ?", "Quel est mon potentiel ?"]) {
       expect((await demander(1004, q, { moduleC: mc })).r, q).toMatchObject({ statut: "refuse", texte: NEUTRE, lignes: [] });
     }
     expect(espion).not.toHaveBeenCalled();
@@ -154,7 +154,7 @@ describe("Sujets interdits, aide, texte invalide", () => {
     const col = (await demander(1004, "Que sais-tu faire ?")).r.lignes;
     const rh = (await demander(1091, "aide")).r.lignes;
     const mgr = (await demander(1002, "Que peux-tu faire ?")).r.lignes;
-    expect(col).toEqual([Q.conges, "Que sais-tu faire ?"]);
+    expect(col).toEqual([Q.conges, Q.obj, "Que sais-tu faire ?"]);   // objectifs : les siens seulement
     expect(rh).toContain(Q.camp);
     expect(mgr).toContain(Q.talents);
     expect(mgr).not.toContain(Q.camp);

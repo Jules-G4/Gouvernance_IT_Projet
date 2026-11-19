@@ -21,7 +21,7 @@
 | GTA | Demandes à traiter, agenda, tableau de bord manager | `demandesAValider`, `tableauDeBord` et blocs (`lib/tableau-de-bord/services.ts`) | Prévu, pas encore demandé |
 | Recrutement | Offres, candidatures par offre | `listeOffres`, `kanbanDe` (`lib/recrutement/`) | Branché |
 | Recrutement | Entretiens, onboarding, statistiques | `calendrierEntretiens`, `rappelEntretiens`, `lib/recrutement/onboarding.ts`, `statistiques.ts` | Prévu |
-| Talent & Performance | Campagnes, entretiens, objectifs, potentiel | Services du module C, **pas encore poussés** | À brancher (port `moduleC`) |
+| Talent & Performance | Campagnes, entretiens, objectifs, potentiel | `src/lib/entretiens/` | Branché |
 
 ## 3. Cas d'usage
 
@@ -30,13 +30,13 @@
 | Combien de jours de congés me reste-t-il ? | Tous, sur soi seulement | GTA | `mesAbsences` |
 | Quels recrutements sont en cours ? | RH (vue RH), manager (ses offres) | Recrutement | `listeOffres` |
 | Quels candidats sont en attente d'entretien ? | RH, manager rattaché | Recrutement | `listeOffres` + `kanbanDe` (colonne « Présélectionné ») |
-| Quels collaborateurs ont un entretien à réaliser ? | RH, manager (sa ligne) | Talent & Performance | `moduleC.entretiensARealiser` |
-| Quels objectifs sont en retard ? | RH, manager (sa ligne) | Talent & Performance | `moduleC.objectifsEnRetard` |
-| Quels talents à fort potentiel sont identifiés ? | RH, manager (sa ligne, sans lui-même) | Talent & Performance | `moduleC.talentsFortPotentiel` |
-| Quels managers ont des campagnes incomplètes ? | RH seul | Talent & Performance | `moduleC.campagnesIncompletes` |
+| Quels collaborateurs ont un entretien à réaliser ? | RH (vue RH), manager (vue manager) : entretiens non signés dont il est l'évaluateur | Talent & Performance | `listeEntretiens(« a_realiser »)` ; lien « Entretiens » > À réaliser |
+| Quels objectifs sont en retard ? | Collaborateur : ses propres objectifs seulement ; manager : sa ligne, sans lui-même ; RH (vue RH) : toute l'entreprise, sans elle-même | Talent & Performance | `syntheseObjectifs` (périmètre moi / ligne / tous) ; lien « Mon entretien », « Mon équipe » ou « Campagnes » |
+| Quels talents à fort potentiel sont identifiés ? | RH (vue RH), manager (sa ligne, sans lui-même) ; jamais le collaborateur ni une vue Collaborateur | Talent & Performance | `grille9box` (case « performance forte, potentiel fort », noms seulement, aucune valeur de potentiel) ; lien « Entretiens » > Talents |
+| Quels managers ont des campagnes incomplètes ? | RH seul (vue RH) | Talent & Performance | `listeCampagnes` + `suiviCampagne` (campagnes lancées sous 100 %) ; lien « Entretiens » > Campagnes |
 | Que sais-tu faire ? | Tous | Aucune | Liste filtrée par rôle et vue |
 
-Le module C n'ayant pas encore de services, ces quatre intentions répondent « pas encore disponible » (rôle et vue déjà contrôlés). Le branchement consiste à renseigner `moduleC` dans `sources.ts` avec ses services, **sans requête concurrente sur ses tables**.
+Branché (`moduleC` dans `sources.ts`) sur les services de `src/lib/entretiens/`, **sans requête concurrente sur ses tables**. Rôle et vue sont contrôlés avant toute lecture, puis une seconde fois par le service. Pas de seuil d'effectif : la déduction par questions répétées ne donne que ce que l'onglet correspondant montre déjà au même rôle ; limite de 60 questions par minute.
 
 ## 4. Accès et limites
 

@@ -38,7 +38,8 @@ export const INTENTIONS: Intention[] = [
     groupes: [["candidat", "entretien"], ["candidat", "attente"], ["candidat"], ["candidature"]] },
   { code: "ENTRETIENS_A_REALISER", exemple: "Quels collaborateurs ont un entretien à réaliser ?", droits: RH_MANAGER,
     groupes: [["entretien", "realiser"], ["entretien", "faire"], ["entretien", "mener"], ["entretien", "conduire"], ["entretien", "collaborateur"]] },
-  { code: "OBJECTIFS_EN_RETARD", exemple: "Quels objectifs sont en retard ?", droits: RH_MANAGER,
+  { code: "OBJECTIFS_EN_RETARD", exemple: "Quels objectifs sont en retard ?", droits: TOUS, // collaborateur : ses propres objectifs seulement (RGPD B)
+   
     groupes: [["objectif", "retard"], ["objectif"]] },
   { code: "TALENTS_FORT_POTENTIEL", exemple: "Quels talents à fort potentiel sont identifiés ?", droits: RH_MANAGER,
     groupes: [["talent"], ["potentiel"], ["box"]] },
