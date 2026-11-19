@@ -205,7 +205,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 @media (max-width: 1023px) {
   .tableauCadre { background: transparent; border: none; overflow: visible; }
   .tableau, .tableau tbody, .tableau tr, .tableau td { display: block; width: 100%; }
-  .tableau thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tableau thead { display: none; } /* ANO-PG-01 : retire aussi du clavier les boutons de tri et les poignées */
   .tableau tr {
     background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte);
     padding: var(--jules-esp-3) var(--jules-esp-4); margin-bottom: var(--jules-esp-3);
