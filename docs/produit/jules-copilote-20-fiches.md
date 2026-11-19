@@ -107,7 +107,7 @@ Jamais de changement de compte : on utilise le changement de vue (RH puis vue Co
 |---|---|---|---|
 | 0:00 à 0:15 | Collaborateur | « Comment poser un congé ? » (9) | 4 étapes, clic sur le lien : le formulaire s'ouvre |
 | 0:15 à 0:30 | Collaborateur | « Comment sont comptés les jours d'absence ? » (11) | L'exemple de 9 jours, qui colle au scénario 5.5 |
-| 0:30 à 0:45 | Collaborateur | « Où créer une offre ? » (1) | Réponse neutre, **la même** qu'une question absurde |
+| 0:30 à 0:45 | Collaborateur | « Où créer une offre ? » (1) | Réponse neutre : « Je n'ai pas cette information pour toi. », identique pour toute fiche hors rôle (une question inconnue répond « Je n'ai pas compris… » avec la liste d'aide) |
 | 0:45 à 1:00 | RH | « Où créer une offre ? » (1) puis « Comment avancer un candidat ? » (13) | Lien direct vers la création, puis les colonnes du Kanban |
 | 1:00 à 1:15 | RH, vue Collaborateur | « Que peut faire un manager ? » (18) | Réponse courte, adaptée à la vue, droits plafonnés |
 | 1:15 à 1:30 | Tous | « Qui voit mes absences ? » (19) | « Absent(e) », jamais le type : phrase de conclusion « Jules explique, il ne lit aucune donnée et n'utilise pas d'IA » |
