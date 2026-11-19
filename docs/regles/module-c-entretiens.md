@@ -362,6 +362,116 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 - **Étant donné** une nouvelle campagne VENTES lancée le 01/09/2027, **quand** on la consulte, **alors** le nouveau collaborateur a un entretien.
 **Simplification assumée** : S-ENT-13.
 
+### Compléments du 19/11/2026 (RG-ENT-21 à 26)
+
+> **Statut : Proposée**, hors maquette et hors audit RGPD. Rappels communs : périmètre MANAGER = **toute la ligne hiérarchique** (D-006) ; la **vue active plafonne les droits** (RG-GTA-98) ; contrôle **côté serveur** ; un entretien « commencé » = statut autre que Brouillon (RG-ENT-05). **Attention D-092** : les nouvelles fonctionnalités sont arrêtées ; ces règles ne sont à coder que si l'équipe les rattache explicitement à une anomalie ou les valide comme exception.
+> États d'une campagne : **Brouillon** (créée, non lancée) → **Ouverte** (lancée, avant la clôture) → **Clôturée** (date de clôture dépassée) ; **Annulée** (RG-ENT-22). Ouverte et Clôturée se déduisent de la date.
+
+### RG-ENT-21 — Modification d'une campagne
+**Statut** : Proposée
+**Source** : CDC §8.1 ; RG-ENT-01, 02, 10, 12 ; S-ENT-13.
+**Règle** : seul le **RH_ADMIN** (vue RH) modifie une campagne. Ce qui reste modifiable :
+
+| État | Nom | Dates | Type | Périmètre (population) |
+|---|---|---|---|---|
+| Brouillon | Oui | Début et clôture | Oui | Oui |
+| Ouverte, **aucun** entretien commencé | Oui | **Clôture seulement** | Non | Non (figé, S-ENT-13) |
+| Ouverte, **au moins un** entretien commencé, ou Clôturée | Oui | **Clôture seulement** | Non | Non |
+| Annulée | Non | Non | Non | Non |
+
+Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom unique). Une clôture ne peut pas être ramenée **avant la date du jour** sur une campagne ouverte. Repousser la clôture d'une campagne Clôturée à une date future la **rouvre**. La nouvelle clôture s'applique aux entretiens **non Signés** ; les Signés gardent leurs dates. Il n'existe **pas de « modèle »** modifiable : le formulaire est imposé par le type (RG-ENT-06, 11) ; un éventuel pré-remplissage ne joue qu'à la création. Chaque modification est tracée (date, auteur, ancienne et nouvelle valeur). **Aucune modification n'altère un entretien Signé** (RG-ENT-10).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Début modifié alors que la campagne est lancée : refusé.
+- Clôture ramenée au 15/01/2027 le 20/01/2027 : refusée.
+- Nom déjà utilisé par une autre campagne : refusé.
+**Critères d'acceptation** :
+- **Étant donné** « Entretien annuel 2027 » (VENTES, lancée le 04/01/2027, clôture 31/03/2027) dont l'entretien de 1042 est « En cours », **quand** 1091 repousse la clôture au 30/04/2027, **alors** la clôture est le 30/04/2027, 13 entretiens restent inchangés **et** la modification est tracée.
+- **Étant donné** la même campagne lancée, **quand** 1091 tente de passer la population à « Tous » ou le type à « mi-année », **alors** le refus s'affiche et la campagne est inchangée.
+- **Étant donné** le 20/01/2027, **quand** 1091 saisit une clôture au 15/01/2027, **alors** il lit un refus.
+- **Étant donné** 1043 (MANAGER), **quand** il appelle directement le service de modification, **alors** il est refusé.
+**Simplification assumée** : S-ENT-15.
+
+### RG-ENT-22 — Suppression ou annulation d'une campagne
+**Statut** : Proposée (hypothèse Q-ENT-A)
+**Source** : CDC §8.1, §8.3 ; RG-ENT-10, 12, 14, 17, 19 ; S-ENT-05, 14.
+**Règle** : **RH_ADMIN seul** (vue RH), après **confirmation explicite** qui rappelle le nombre d'entretiens, dont commencés et Signés (le serveur refuse l'appel sans confirmation).
+- **Suppression définitive** : permise **seulement si aucun entretien n'est commencé** (campagne Brouillon, ou lancée dont tous les entretiens sont encore en Brouillon). La campagne et ses entretiens vides disparaissent.
+- **Annulation** : dès qu'**un entretien est commencé ou Signé**, la suppression est refusée ; le RH_ADMIN peut **annuler** (motif obligatoire, irréversible). La campagne passe « Annulée » ; les entretiens **Signés sont conservés intacts** (PDF, historique, objectifs, 9-box) ; les entretiens En cours ou Soumis sont **conservés en lecture seule** pour le RH_ADMIN et les deux parties, sans plus de saisie ni de signature, sous le statut « Annulé » ; les entretiens en Brouillon passent « Annulé ». Les entretiens « Annulé » sortent du % de complétion et des retardataires.
+- **Effets** : plus de relance « Entretiens à traiter », plus d'élément dans la carte « À faire maintenant » ni de repère « En retard » pour cette campagne ; les notifications non lues « prêt à lire » liées sont retirées. Aucune nouvelle notification n'est émise.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Campagne lancée sans aucune saisie : suppression permise.
+- Une seule saisie par 1046 sur l'entretien de 1042 : suppression refusée, annulation proposée.
+- Campagne Clôturée : annulable de la même façon.
+**Critères d'acceptation** :
+- **Étant donné** « Entretien annuel 2027 » lancée le 04/01/2027, 13 Brouillons, **quand** 1091 supprime après confirmation, **alors** la campagne et les 13 entretiens n'existent plus.
+- **Étant donné** que 1046 a enregistré le bilan de 1042 le 11/01/2027, **quand** 1091 tente la suppression, **alors** elle est refusée avec « Un entretien est commencé : annulez la campagne ».
+- **Étant donné** la même campagne dont l'entretien de 1048 est Signé et celui de 1042 « En cours », **quand** 1091 l'annule le 10/02/2027 avec un motif, **alors** 1048 reste Signé (PDF et historique inchangés), 1042 devient « Annulé » en lecture seule, le pourcentage ne les compte plus **et** 1046 n'a plus « Entretiens à traiter » pour cette campagne.
+- **Étant donné** 1043 (MANAGER), **quand** il appelle directement l'annulation, **alors** il est refusé.
+**Simplification assumée** : S-ENT-15.
+
+### RG-ENT-23 — Saisie du potentiel en lot (page Talent)
+**Statut** : Proposée (hypothèses Q-ENT-B, Q-ENT-C)
+**Source** : CDC §8.5 ; RG-ENT-18, 19 ; D-031, D-042.
+**Règle** : le **RH_ADMIN seul**, en vue RH, sélectionne plusieurs personnes (au plus **50**) de la page Talent et saisit pour chacune une valeur 1, 2 ou 3, puis voit un **récapitulatif** (personne, ancienne valeur, nouvelle valeur) et **confirme une seule fois** : cette confirmation vaut « validation en lot ». **Il n'y a pas de statut intermédiaire** : chaque valeur confirmée est une saisie ordinaire de RG-ENT-18 (une valeur conservée, date, auteur). **Traitement partiel** : chaque ligne est jugée seule ; les valides sont enregistrées, les refusées sont listées dans un **rapport** (personne, motif). Sont refusées : sa propre ligne (D-031), personne inactive, valeur hors 1 à 3. Si le lot dépasse 50 lignes ou n'a aucune valeur, il est **refusé en entier**. Une trace d'audit est écrite **par personne** (auteur, date, ancienne et nouvelle valeur, identifiant du lot).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Même valeur que l'existante : ligne ignorée, signalée « inchangé ».
+- Deux onglets : la dernière confirmation l'emporte, chaque saisie reste tracée.
+**Critères d'acceptation** :
+- **Étant donné** 1095 qui sélectionne 1048 (2), 1052 (3), 1095 (3) et 1099 (4), **quand** il confirme le 20/04/2027, **alors** 1048 et 1052 sont enregistrés, et le rapport refuse 1095 (« Tu ne peux pas saisir ton propre potentiel ») et 1099 (« Valeur comprise entre 1 et 3 »).
+- **Étant donné** 1046 (MANAGER), **quand** il appelle directement le service de saisie en lot, **alors** il est refusé et aucune valeur ne change.
+- **Étant donné** un lot de 51 lignes, **quand** 1091 confirme, **alors** rien n'est enregistré.
+**Simplification assumée** : S-ENT-11 (aucun historique **fonctionnel** des valeurs ; la trace d'audit est technique) ; S-ENT-16.
+
+### RG-ENT-24 — Autres actions en masse (2 retenues)
+**Statut** : Proposée
+**Source** : CDC §8.1 ; RG-ENT-12, 20 ; S-ENT-07, 08.
+**Règle** :
+1. **Relancer les évaluateurs en retard** (RH_ADMIN, depuis le suivi de campagne Clôturée) : **une relance par évaluateur** (pas par entretien), indiquant le nombre d'entretiens non Signés ; affichée dans son interface et sa carte « À faire maintenant ». Maximum **une relance par évaluateur et par jour**. Aucun courriel.
+2. **Exporter la liste des retardataires** n'est pas retenu (donnée nominative hors application). **Ajouter à une campagne ouverte** les arrivants postérieurs au lancement n'est **pas retenu** : il contredit S-ENT-13 (RG-ENT-20).
+Justification : l'action 1 réutilise la relance visuelle déjà prévue (RG-ENT-12), sans nouvelle donnée ni droit.
+**Rôles concernés** : RH_ADMIN (déclenche), MANAGER évaluateur (reçoit).
+**Cas limites** :
+- Évaluateur sans entretien en retard : pas de relance.
+- Seconde relance le même jour : ignorée, signalée.
+**Critères d'acceptation** :
+- **Étant donné** le 01/04/2027, les entretiens non Signés de 1056 (évaluateur 1044) et de 1058 (évaluateur 1044), **quand** 1091 clique sur « Relancer les évaluateurs », **alors** 1044 reçoit **une** relance « 2 entretiens en retard ».
+- **Étant donné** la relance déjà envoyée à 1044 le 01/04/2027, **quand** 1091 relance le même jour, **alors** 1044 n'en reçoit pas une seconde.
+- **Étant donné** 1043, **quand** il appelle directement la relance en masse, **alors** il est refusé.
+**Simplification assumée** : S-ENT-08.
+
+### RG-ENT-25 — Page Talent : tableau des « non positionnés »
+**Statut** : Proposée
+**Source** : CDC §8.5 ; RG-ENT-02, 18, 19.
+**Règle** : sous la grille, les personnes **sans les deux données** (dernier annuel Signé et potentiel) sont présentées en **tableau filtrable**, une ligne par personne, **lecture seule**. Population : actifs **évaluables** (hors freelances et stagiaires, RG-ENT-02) du périmètre de l'utilisateur. Accès **identique à la 9-box** : RH_ADMIN (vue RH) = toute l'entreprise ; MANAGER (vue manager) = **sa ligne (D-006), sans sa propre ligne** ; COLLABORATEUR = **jamais** (écran, données, appel direct). En vue « Collaborateur », le RH_ADMIN et le MANAGER n'y ont pas accès (RG-GTA-98).
+- **Colonnes fixes** : Nom, **Donnée manquante** (« Entretien signé », « Potentiel » ou « Les deux »).
+- **Colonnes proposées, masquables** (choix mémorisé pour la session) : Service, Évaluateur, Date du dernier entretien annuel Signé, Évaluation globale, Potentiel (**RH_ADMIN seulement**, valeur ; le MANAGER ne voit que « manquant »), Type de contrat.
+- **Filtres** : service, donnée manquante, évaluateur.
+- **Colonnes jamais proposées** : salaire, absences, santé, notes de compétences, commentaires.
+Masquer une colonne est un confort ; c'est le **serveur** qui n'envoie pas les données interdites. Pour le RH_ADMIN, une ligne peut être cochée pour alimenter RG-ENT-23.
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- Toutes les personnes positionnées : message « Tout le monde est positionné ».
+- Personne devenue inactive : retirée du tableau.
+**Critères d'acceptation** :
+- **Étant donné** le 20/04/2027, 1047 sans entretien annuel Signé, **quand** 1091 filtre sur VENTES, **alors** 1047 figure avec « Entretien signé » comme donnée manquante, **et** 1049 et 1051 (freelances) n'y figurent pas.
+- **Étant donné** 1046 (MANAGER), **quand** il ouvre le tableau, **alors** il voit seulement 1042, 1045, 1047 s'ils sont non positionnés, **sans** valeur de potentiel et sans 1043.
+- **Étant donné** 1042 (COLLABORATEUR), **quand** elle ouvre l'adresse du tableau ou appelle le service, **alors** elle reçoit un refus sans aucune donnée.
+**Simplification assumée** : S-ENT-12.
+
+### RG-ENT-26 — Aucune fuite vers le collaborateur concerné
+**Statut** : Proposée
+**Source** : CDC §8.5 ; RG-ENT-19 ; D-042.
+**Règle** : ni le **potentiel**, ni la **position 9-box**, ni son statut « non positionné », ni une **relance** ou une **action en masse** le concernant n'apparaissent dans une vue, une notification, un PDF ou une réponse du serveur destinés au collaborateur évalué, **y compris** la carte « À faire maintenant » et Jules. Les relances et les notifications d'annulation ne mentionnent que des **comptes** d'entretiens à l'évaluateur, jamais un potentiel.
+**Rôles concernés** : tous.
+**Cas limites** :
+- RH_ADMIN dont on saisit le potentiel : il ne le voit pas (D-031).
+**Critères d'acceptation** :
+- **Étant donné** que 1091 a saisi le potentiel 3 de 1052 en lot, **quand** 1052 ouvre sa fiche, son accueil et son PDF, **alors** aucun potentiel ni case 9-box n'est visible **et** l'appel direct au service est refusé.
+**Simplification assumée** : aucune.
+
 ---
 
 ## 4. Simplifications assumées (S-ENT)
@@ -381,6 +491,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 | S-ENT-11 | Potentiel : **une valeur**, sans historique des modifications. | QC-09 | 18 |
 | S-ENT-12 | 9-box : 5 niveaux ramenés à 3 colonnes (Q-04) ; personnes sans les deux données **non positionnées**. | CDC §8.5 | 19 |
 | S-ENT-13 | Population **figée au lancement** ; aucun ajout automatique des arrivants. | Simplicité | 02, 20 |
+| S-ENT-15 | Campagne lancée : seuls le **nom** et la **clôture** changent ; annulation **irréversible**, sans réouverture ; entretiens commencés conservés en lecture seule. | Population figée, non-réouverture (S-ENT-05, S-ENT-13) | 21, 22 |
+| S-ENT-16 | Actions en masse : **potentiel en lot** (50 lignes max, sans statut intermédiaire) et **relance des évaluateurs** seulement ; pas de courriel ni d'export. | Peu de risque, aucune donnée nouvelle | 23, 24 |
 | S-ENT-14 | **Conservation sans purge automatique pendant la durée du projet** (données fictives, C5) ; en production, une durée de conservation serait à fixer avec le RGPD. | Projet pédagogique, aucune donnée réelle | toutes |
 
 ---
