@@ -507,13 +507,16 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 2. Il est visible du **RH_ADMIN** (tous les entretiens) et du **manager rattaché** (**ses offres seulement**). Un COLLABORATEUR n'y a pas accès.
 3. **Rappel des 7 prochains jours** : entretiens au statut **Planifié** dont la date est **comprise entre aujourd'hui et aujourd'hui + 6 jours inclus** (7 jours calendaires, aujourd'hui compris), affichés dans le tableau de bord du RH_ADMIN et du manager rattaché, avec date, heure, type, candidat et poste. Dans une story ou une notification, **seul le nombre** est indiqué.
 4. L'heure d'un entretien déjà commencé aujourd'hui reste visible jusqu'à la fin de la journée.
+5. (D-091) Ce rappel reste une **carte séparée** de la carte « À faire maintenant » (rappel nominatif imposé par le CDC §7.4). Elle est **masquée quand elle est vide** (le texte « Aucun entretien dans les 7 prochains jours. » n'est plus affiché sur l'accueil) et « Tout est à jour. » n'apparaît **jamais à côté d'elle** (RG-GTA-141). Les candidatures « Nouveau » ne sont plus dans cette carte mais une ligne de « À faire maintenant ».
 **Rôles concernés** : RH_ADMIN, MANAGER rattaché.
 **Cas limites** :
 - Entretien le 07/01/2027 : le rappel apparaît du 01/01/2027 au 07/01/2027 inclus ; **absent** le 31/12/2026 (J+7) et **présent** le 01/01/2027 (J+6).
-- Aucun entretien dans les 7 jours → « Aucun entretien dans les 7 prochains jours. ».
+- Aucun entretien dans les 7 jours → la carte est **masquée** sur l'accueil (D-091) ; le texte « Aucun entretien dans les 7 prochains jours. » peut rester dans le calendrier lui-même.
 **Critères d'acceptation** :
 - **Étant donné** l'entretien de Léa le 07/01/2027 à 14:00 (offre de 1002), **quand** 1002 ouvre le tableau de bord le 01/01/2027, **alors** le rappel affiche cet entretien ; **le 31/12/2026**, il ne l'affiche pas.
 - **Étant donné** le même entretien, **quand** 1094 (non rattaché) ouvre le calendrier, **alors** l'entretien n'y figure pas.
+- **Étant donné** 1002 sans entretien de recrutement du 01/01/2027 au 07/01/2027, **quand** il ouvre l'accueil le 01/01/2027, **alors** la carte « Entretiens de recrutement » n'est pas affichée (pas de carte vide).
+- **Étant donné** 1002 avec l'entretien de Léa le 07/01/2027 et aucune autre ligne à faire, **quand** il ouvre l'accueil le 01/01/2027, **alors** la carte de recrutement est affichée et « Tout est à jour. » n'apparaît pas.
 **Simplification assumée** : pas de synchronisation avec un agenda externe ; l'export .ics éventuel dépend de D-048.
 
 ### RG-REC-27 — Aucune note chiffrée, aucune décision automatique

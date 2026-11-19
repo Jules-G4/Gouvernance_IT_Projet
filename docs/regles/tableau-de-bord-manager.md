@@ -123,7 +123,7 @@ Aucun autre chiffre (pas de taux d'absentéisme, pas de pyramide des âges).
 **Statut** : Proposée (questions QTB-05 et QTB-08)
 **Source** : CDC §5.3 (« alerte si le solde est insuffisant »), §5.4 ; D-017 ; D-042 (QJ-09 : les stories et rappels reprennent seulement des alertes déjà spécifiées) ; RG-GTA-69, 85, 86 ; TB-05.
 **Règle** : sans aucun clic, le haut du tableau de bord affiche **au plus trois alertes**, toutes **calculées par le serveur** :
-1. **Demandes en attente** : « n demande(s) d'absence attend(ent) ta décision. La plus ancienne a été envoyée le JJ/MM/AAAA. » (date d'**envoi**). Absente si n = 0. Le nombre est **celui de la liste** (RG-GTA-119), jamais plus (pas de demande de Maladie, pas la propre demande du manager).
+1. **Demandes en attente** (D-091 : ce texte devient la **ligne 1 de la carte « À faire maintenant »**, RG-GTA-141, et n'est plus répété dans le bloc Alertes ; texte, nombre et date inchangés) : « n demande(s) d'absence attend(ent) ta décision. La plus ancienne a été envoyée le JJ/MM/AAAA. » (date d'**envoi**). Absente si n = 0. Le nombre est **celui de la liste** (RG-GTA-119), jamais plus (pas de demande de Maladie, pas la propre demande du manager).
 2. **Solde insuffisant** : sur la carte de chaque demande concernée, l'alerte de RG-GTA-69 (non bloquante pour l'envoi ; elle annonce que la validation sera refusée, RG-GTA-75).
 3. **Solde négatif dans l'équipe** (D-017) : une ligne par personne et par type, « Solde négatif : Prénom NOM, CP −2,0 j » (option A de QTB-08).
 Aucune **relance** automatique et aucun badge « en attente depuis plus de n jours » (option A de QTB-05, limite documentée). Les alertes n'enregistrent **aucun état par personne** (« lu / non lu », D-042).
@@ -136,6 +136,7 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 - **Étant donné** un CP « En attente » de 1004 (lundi 21/12/2026 au mercredi 23/12/2026) envoyé le 14/12/2026 et un CP « En attente » de 1009 (lundi 04/01/2027 au mardi 05/01/2027) envoyé le 15/12/2026, **quand** 1002 se connecte le 15/12/2026, **alors** il lit « 2 demandes d'absence attendent ta décision. La plus ancienne a été envoyée le 14/12/2026. » **et** la carte de 1009 porte l'alerte « Solde CP 1,7 j : insuffisant (−0,3 j) ».
 - **Étant donné** une copie du fichier où le `solde_cp` de 1010 vaut `-2.0` (D-017), importée, **quand** 1002 se connecte, **alors** il lit « Solde négatif : Jean ROUSSEL, CP −2,0 j ».
 - **Étant donné** que 1002 a envoyé lui-même un CP « En attente », **quand** il ouvre son tableau de bord, **alors** cette demande n'est ni dans la bannière ni dans le compteur (D-031).
+- **Étant donné** les mêmes 2 demandes (D-091), **quand** 1002 se connecte le 15/12/2026 en vue manager, **alors** la phrase « 2 demandes d'absence attendent ta décision. La plus ancienne a été envoyée le 14/12/2026. » est la ligne 1 de la carte « À faire maintenant » et n'apparaît **pas** une seconde fois dans le bloc Alertes ; les soldes négatifs nominatifs y restent.
 **Simplification assumée** : pas de relance des demandes non traitées (S-TB-02).
 
 ### RG-GTA-119 — Bloc « Demandes à valider »
