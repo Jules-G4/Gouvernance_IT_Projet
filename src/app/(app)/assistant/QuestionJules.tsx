@@ -9,21 +9,21 @@ import type { ReponseAssistant } from "@/lib/assistant/types";
 
 type Etat = { t: "repos" } | { t: "attente" } | { t: "ok"; r: ReponseAssistant } | { t: "session" } | { t: "erreur" };
 
-export default function QuestionJules() {
+export default function QuestionJules({ suggestions = [] }: { suggestions?: string[] }) {
   const [texte, setTexte] = useState("");
   const [etat, setEtat] = useState<Etat>({ t: "repos" });
-  const envoyer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!texte.trim()) return;
+  const poser = async (question: string) => {
+    if (!question.trim()) return;
     setEtat({ t: "attente" });
     try {
-      const r = await poserQuestionAction(texte);
+      const r = await poserQuestionAction(question);
       if ("texte" in r) setEtat({ t: "ok", r });
       else setEtat({ t: r.statut === "session" ? "session" : "erreur" });
     } catch {
       setEtat({ t: "erreur" });
     }
   };
+  const envoyer = (e: React.FormEvent) => { e.preventDefault(); void poser(texte); };
   return (
     <form onSubmit={envoyer} className={s.formulaire}>
       <Carte>
@@ -32,6 +32,16 @@ export default function QuestionJules() {
           <div><Bouton type="submit">Demander</Bouton></div>
         </div>
       </Carte>
+      {suggestions.length > 0 && (
+        <section aria-labelledby="jules-sait-faire" className={s.pile}>
+          <h2 id="jules-sait-faire">Ce que Jules sait faire pour toi</h2>
+          <ul className={s.suggestions}>
+            {suggestions.map((q) => (
+              <li key={q}><Bouton variante="secondaire" compact onClick={() => { setTexte(q); void poser(q); }}>{q}</Bouton></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div aria-live="polite" className={s.pile}>
         {etat.t === "attente" && <p>Je cherche…</p>}
         {etat.t === "session" && <Banniere statut="attention"><p>Ta session a expiré. <Link href="/connexion">Te reconnecter</Link></p></Banniere>}

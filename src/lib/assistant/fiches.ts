@@ -246,3 +246,28 @@ const FICHE_19 = fiche({
 });
 
 export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11, FICHE_13, FICHE_15, FICHE_17, FICHE_18, FICHE_19];
+
+// ---------------------------------------------------------------------------
+// Vitrine : scénario de démonstration de 90 secondes (docs/produit/jules-copilote-20-fiches.md, section 6)
+// ---------------------------------------------------------------------------
+export interface EtapeDemo { temps: string; qui: "collaborateur" | "rh" | "rh_vue_collaborateur" | "tous"; fiche: number }
+/** Pas de changement de compte : la vue Collaborateur de la personne RH suffit. La fiche 1 posée par le collaborateur montre la réponse neutre. */
+export const SCENARIO_DEMO: readonly EtapeDemo[] = [
+  { temps: "0:00 à 0:15", qui: "collaborateur", fiche: 9 },
+  { temps: "0:15 à 0:30", qui: "collaborateur", fiche: 11 },
+  { temps: "0:30 à 0:45", qui: "collaborateur", fiche: 1 },
+  { temps: "0:45 à 1:00", qui: "rh", fiche: 1 },
+  { temps: "0:45 à 1:00", qui: "rh", fiche: 13 },
+  { temps: "1:00 à 1:15", qui: "rh_vue_collaborateur", fiche: 18 },
+  { temps: "1:15 à 1:30", qui: "tous", fiche: 19 },
+];
+
+/** Questions proposées sur la page /assistant : d'abord celles du scénario de démonstration (dans l'ordre), puis le reste de ce que Jules sait faire. */
+export function suggestionsPour(profil: ProfilAssistant, vue: VueAssistant, fiches: readonly Fiche[] = FICHES): string[] {
+  const connues = exemplesAide(profil, vue, fiches);
+  const demo = [...new Set(SCENARIO_DEMO.map((e) => e.fiche))]
+    .map((n) => fiches.find((f) => f.numero === n))
+    .filter((f): f is Fiche => !!f && connues.includes(f.exemple))
+    .map((f) => f.exemple);
+  return [...demo, ...connues.filter((q) => !demo.includes(q))];
+}
