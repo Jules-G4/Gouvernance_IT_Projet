@@ -102,7 +102,6 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
 .aideVue { margin: var(--jules-esp-1) var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .erreurVue { margin: var(--jules-esp-2) var(--jules-esp-3) 0; font-size: var(--jules-t-sm); color: var(--jules-erreur-texte); }
 .bandeVue { display: none; }
-.notificationVue { position: fixed; z-index: 60; top: var(--jules-esp-4); left: 50%; transform: translateX(-50%); width: min(92vw, 420px); }
 @media (max-width: 1023px) {
   .selecteurVue { display: none; }
   .bandeVue {

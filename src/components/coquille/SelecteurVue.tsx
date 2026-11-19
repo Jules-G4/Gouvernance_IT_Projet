@@ -141,7 +141,7 @@ export function NotificationVue() {
     } catch { /* mémoire de l'onglet indisponible */ }
   }, []);
   if (!nom) return null;
-  return <div className={s.notificationVue}><Toast type="info" onFermer={() => setNom(null)}>{VUE.passe(nom)}</Toast></div>;
+  return <Toast type="info" onFermer={() => setNom(null)}>{VUE.passe(nom)}</Toast>;
 }
 
 /** Encadré « Tes droits ont changé » (RG-GTA-99 point 2, M-VUE-03) : ne se ferme pas tout seul ; « J'ai compris » ne mémorise rien. */
