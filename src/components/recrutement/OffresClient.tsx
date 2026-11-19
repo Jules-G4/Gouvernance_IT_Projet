@@ -1,9 +1,11 @@
 "use client";
 /** RB-02 / RB-03 : liste des offres. RH : toutes, avec actions ; autres rôles : offres Publiées en lecture seule (RG-REC-07). */
+import ListeAClore from "./ListeAClore";
+import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionAnnulerOffre, actionCartesActives, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionAnnulerOffre, actionCandidaturesAClore, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
@@ -17,13 +19,14 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
-  const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number } | null>(null);
+  const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const visibles = offres.filter((o) => filtre === "tous" || o.statut === filtre);
 
   async function demanderAnnulation(o: OffreVue) {
-    const n = await actionCartesActives(o.id);
-    setConfirmer({ genre: "annuler", offre: o, cartes: typeof n === "number" ? n : 0 });
+    const liste = await actionCandidaturesAClore(o.id);
+    const l = Array.isArray(liste) ? liste : [];
+    setConfirmer({ genre: "annuler", offre: o, cartes: l.length, liste: l });
   }
   async function valider() {
     if (!confirmer) return;
@@ -83,7 +86,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
                 <div className={s.actions}>
                   <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
-                  {rh && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0 })}>Publier</Bouton>}
+                  {rh && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="discret" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
                 </div>
               </Carte>
@@ -102,7 +105,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
         >
           {confirmer.genre === "publier"
             ? <p>L'offre sera visible de tous les rôles. Elle ne pourra plus repasser en brouillon.</p>
-            : <p>C'est définitif : l'offre ne pourra plus être rouverte.{confirmer.cartes > 0 ? ` ${confirmer.cartes} candidature${confirmer.cartes > 1 ? "s" : ""} en cours ${confirmer.cartes > 1 ? "passeront" : "passera"} en « Refusé » (motif : poste pourvu ou offre annulée).` : ""}</p>}
+            : <><p>C'est définitif : l'offre ne pourra plus être rouverte.</p><ListeAClore lignes={confirmer.liste} /></>}
         </FenetreConfirmation>
       )}
     </div>
