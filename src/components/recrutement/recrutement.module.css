@@ -5,51 +5,29 @@
 .pile { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
 .cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); height: 100%; }
-.offre h2, .offre h3 { margin: 0; font-size: 18px; }
-.meta { font-size: 14px; color: var(--jules-texte-2); margin: 0; }
+.offre h2, .offre h3 { margin: 0; font-size: var(--jules-t-lg); }
+.meta { font-size: var(--jules-t-md); color: var(--jules-texte-2); margin: 0; }
 .badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
-.aide { font-size: 13px; color: var(--jules-texte-2); margin: 0; }
 
 /* Formulaires */
 .formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-4); max-width: 720px; }
 .grille2 { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .grille2 { grid-template-columns: 1fr 1fr; } }
-.champ { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.libelle { font-size: 14px; font-weight: 600; color: var(--jules-brun); }
-.zone { width: 100%; min-height: 120px; padding: var(--jules-esp-3) var(--jules-esp-4); font: inherit; font-size: 16px; color: var(--jules-brun);
-  background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); resize: vertical; }
-.zone:focus-visible, .choix:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
-.choix { height: var(--jules-hauteur-champ); width: 100%; padding: 0 var(--jules-esp-4); font: inherit; font-size: 16px; color: var(--jules-brun);
-  background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); }
-.erreurs { margin: 0; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-radius: var(--jules-radius-champ); }
-.erreurs ul { margin: var(--jules-esp-2) 0 0; padding-left: var(--jules-esp-5); }
-.erreurChamp { color: var(--jules-erreur-texte); font-size: 14px; margin: 0; }
-.avertissement { color: var(--jules-attention-texte); background: var(--jules-attention-fond); padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); font-size: 14px; margin: 0; }
-.bandeauFictif { background: var(--jules-attention-fond); color: var(--jules-attention-texte); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); margin: 0; font-weight: 600; }
 
 /* Kanban */
 .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: var(--jules-esp-4); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-3); min-height: 180px; scroll-snap-align: start; }
 .colonneSurvol { outline: 2px dashed var(--jules-terracotta); outline-offset: 2px; }
-.colonne h3 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: var(--jules-esp-2); }
-.compte { background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-3); font-size: 14px; min-width: 28px; text-align: center; }
+.colonne h3 { margin: 0; font-size: var(--jules-t-base); display: flex; justify-content: space-between; gap: var(--jules-esp-2); }
 .cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .carte { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .carte[draggable="true"] { cursor: grab; }
 .carte .carteNom { justify-content: flex-start; height: auto; min-height: var(--jules-cible-tactile); padding: 0; color: var(--jules-brun); text-align: left; }
 .carte .carteNom:hover { color: var(--jules-brun); }
 .menuDeplacer { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin: 0; padding: 0; list-style: none; }
-.vide { margin: 0; color: var(--jules-texte-2); font-size: 14px; }
 .annonce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Panneau superposé et fenêtres */
-.voile { position: fixed; inset: 0; background: var(--jules-voile); z-index: 40; display: flex; justify-content: flex-end; }
-.panneau { background: var(--jules-papier); width: min(560px, 100%); height: 100%; overflow-y: auto; padding: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-4); box-shadow: var(--jules-ombre-flottante); }
-.panneauEntete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); }
-.panneauEntete h2 { margin: 0; }
-.onglets { display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); }
-.onglet { min-height: 44px; padding: 0 var(--jules-esp-4); background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; font-weight: 600; cursor: pointer; color: var(--jules-texte-2); }
-.onglet[aria-selected="true"] { color: var(--jules-brun); border-bottom-color: var(--jules-terracotta); }
 .liste { margin: 0; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .chronologie { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .chronologie li { border-left: 3px solid var(--jules-bordure); padding-left: var(--jules-esp-3); }
@@ -58,19 +36,15 @@
 @media (min-width: 720px) { .trois { grid-template-columns: repeat(3, 1fr); } }
 .pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
 .pastilles li { display: inline-flex; align-items: center; gap: var(--jules-esp-1); }
-.pastille { background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule); padding: 2px var(--jules-esp-3); font-size: 14px; }
 
 /* Calendrier, onboarding, statistiques */
-.tableauSimple { width: 100%; border-collapse: collapse; background: var(--jules-blanc); }
-.tableauSimple th, .tableauSimple td { text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: top; }
-.tableauSimple caption { text-align: left; font-weight: 700; padding: var(--jules-esp-2) 0; }
 .semaine { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
 @media (min-width: 900px) { .semaine { grid-template-columns: repeat(7, 1fr); } }
 .jourCal { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); min-height: 90px; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.jourCal h3 { margin: 0; font-size: 14px; }
-.creneau { background: var(--jules-poudre); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2); font-size: 14px; }
+.jourCal h3 { margin: 0; font-size: var(--jules-t-md); }
+.creneau { background: var(--jules-poudre); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2); font-size: var(--jules-t-md); }
 .barres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
-.barre { display: grid; grid-template-columns: 90px 1fr 40px; gap: var(--jules-esp-3); align-items: center; font-size: 14px; }
+.barre { display: grid; grid-template-columns: 90px 1fr 40px; gap: var(--jules-esp-3); align-items: center; font-size: var(--jules-t-md); }
 .barreFond { background: var(--jules-surface-2); border-radius: var(--jules-radius-petit); height: 18px; }
 .barreValeur { display: block; background: var(--jules-terracotta); height: 18px; border-radius: var(--jules-radius-petit); min-width: 2px; }
 .taches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }

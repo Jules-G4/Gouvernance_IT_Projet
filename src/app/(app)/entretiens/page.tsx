@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Banniere } from "@/components/ui/base";
+import { Banniere, EtatVide } from "@/components/ui/base";
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
@@ -18,7 +18,7 @@ import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objecti
 import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
-import s from "@/components/recrutement/recrutement.module.css";
+import s from "@/components/entretiens/entretiens.module.css";
 
 export const metadata: Metadata = { title: "Entretiens" };
 
@@ -60,10 +60,10 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       contenu = (
         <div className={s.pile}>
           <h2>Entretiens de mon équipe</h2>
-          <p className={s.aide}>Toute ta ligne hiérarchique, en lecture. Seul l&apos;évaluateur désigné remplit et finalise un entretien.</p>
+          <p className="legende">Toute ta ligne hiérarchique, en lecture. Seul l&apos;évaluateur désigné remplit et finalise un entretien.</p>
           <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />
           <h3>Objectifs de l&apos;équipe</h3>
-          {!syn || syn.total === 0 ? <p className={s.vide}>Aucun objectif fixé.</p> : (
+          {!syn || syn.total === 0 ? <EtatVide titre="Aucun objectif fixé." /> : (
             <>
               <p>{(Object.keys(syn.parStatut) as (keyof typeof syn.parStatut)[]).map((k) => `${syn.parStatut[k]} ${LIBELLE_OBJECTIF[k].toLowerCase()}`).join(" · ")}</p>
               {syn.enRetard.length > 0 && (

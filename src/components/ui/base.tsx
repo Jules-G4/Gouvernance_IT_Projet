@@ -47,14 +47,14 @@ export function LienBouton({
 }
 
 /* ---------- C-02 Champ, liste, zone de texte, case, radio (mêmes libellés, bordures, erreurs partout) ---------- */
-interface PropsEnveloppe { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; largeur?: "auto" | "plein" }
+interface PropsEnveloppe { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; largeur?: "auto" | "plein"; /** Libellé réservé aux lecteurs d'écran (champ dans une ligne de saisie dont le sens est donné par le contexte). */ libelleMasque?: boolean }
 const decritPar = (id: string, erreur?: string | null, aide?: string) =>
   [erreur ? `${id}-erreur` : null, aide ? `${id}-aide` : null].filter(Boolean).join(" ") || undefined;
 
-function EnveloppeChamp({ id, libelle, erreur, aide, obligatoire, largeur, children }: PropsEnveloppe & { children: ReactNode }) {
+function EnveloppeChamp({ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, children }: PropsEnveloppe & { children: ReactNode }) {
   return (
     <div className={cx(s.champ, largeur === "auto" && s.champAuto, largeur === "plein" && s.champPlein)}>
-      <label htmlFor={id} className={s.libelle}>
+      <label htmlFor={id} className={cx(s.libelle, libelleMasque && "sr-only")}>
         {libelle}
         {obligatoire && (
           <>
@@ -71,10 +71,10 @@ function EnveloppeChamp({ id, libelle, erreur, aide, obligatoire, largeur, child
 }
 
 export function Champ({
-  id, libelle, erreur, aide, obligatoire, largeur, ...reste
+  id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, ...reste
 }: PropsEnveloppe & { ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur }}>
+    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />
     </EnveloppeChamp>
   );
@@ -82,10 +82,10 @@ export function Champ({
 
 /** Liste déroulante : même libellé, même bordure et même message d'erreur qu'un champ. */
 export function Selecteur({
-  id, libelle, erreur, aide, obligatoire, largeur, children, ...reste
+  id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, children, ...reste
 }: PropsEnveloppe & { children: ReactNode; ref?: React.Ref<HTMLSelectElement> } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur }}>
+    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <select id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste}>
         {children}
       </select>
@@ -95,10 +95,10 @@ export function Selecteur({
 
 /** Zone de texte multiligne (120 px minimum). */
 export function ZoneTexte({
-  id, libelle, erreur, aide, obligatoire, largeur, ...reste
+  id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, ...reste
 }: PropsEnveloppe & { ref?: React.Ref<HTMLTextAreaElement> } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur }}>
+    <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <textarea id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />
     </EnveloppeChamp>
   );

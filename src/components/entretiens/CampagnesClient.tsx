@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionCreerCampagne, actionLancerCampagne, actionSuivi } from "@/app/(app)/entretiens/actions";
-import { Badge, Bouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
 import type { CampagneVue, SuiviVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
-import s from "@/components/recrutement/recrutement.module.css";
-import c from "./entretiens.module.css";
+import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
 
 const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
@@ -58,53 +57,31 @@ export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[
         <Bouton onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>
       </div>
       <div aria-live="polite">
-        {erreur && <p className={s.erreurs} role="alert">{erreur}</p>}
-        {info && <p className={s.aide}>{info}</p>}
+        {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
+        {info && <Banniere statut="succes"><p>{info}</p></Banniere>}
       </div>
       {creation && (
         <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); creer(); }}>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="camp-nom">Nom</label>
-            <input id="camp-nom" className={s.choix} value={f.nom} maxLength={100} placeholder="Entretien annuel 2027" onChange={(x) => setF({ ...f, nom: x.target.value })} />
-            {champs.nom && <p className={s.erreurChamp}>{champs.nom}</p>}
-          </div>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="camp-type">Type</label>
-            <select id="camp-type" className={s.choix} value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
-              {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}
-            </select>
-          </div>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="camp-debut">Date de début</label>
-            <input id="camp-debut" type="date" className={s.choix} value={f.debut} onChange={(x) => setF({ ...f, debut: x.target.value })} />
-            {champs.debut && <p className={s.erreurChamp}>{champs.debut}</p>}
-          </div>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="camp-cloture">Date de clôture</label>
-            <input id="camp-cloture" type="date" className={s.choix} value={f.cloture} onChange={(x) => setF({ ...f, cloture: x.target.value })} />
-            {champs.cloture && <p className={s.erreurChamp}>{champs.cloture}</p>}
-          </div>
-          <div className={s.champ}>
-            <label className={s.libelle} htmlFor="camp-pop">Population</label>
-            <select id="camp-pop" className={s.choix} value={f.population} onChange={(x) => setF({ ...f, population: x.target.value, valeur: "" })}>
-              <option value="tous">Tous les collaborateurs</option><option value="service">Un service</option><option value="contrat">Un type de contrat</option>
-            </select>
-          </div>
+          <Champ id="camp-nom" libelle="Nom" value={f.nom} maxLength={100} placeholder="Entretien annuel 2027" onChange={(x) => setF({ ...f, nom: x.target.value })} erreur={champs.nom} />
+          <Selecteur id="camp-type" libelle="Type" value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
+            {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}
+          </Selecteur>
+          <Champ id="camp-debut" type="date" libelle="Date de début" value={f.debut} onChange={(x) => setF({ ...f, debut: x.target.value })} erreur={champs.debut} />
+          <Champ id="camp-cloture" type="date" libelle="Date de clôture" value={f.cloture} onChange={(x) => setF({ ...f, cloture: x.target.value })} erreur={champs.cloture} />
+          <Selecteur id="camp-pop" libelle="Population" value={f.population} onChange={(x) => setF({ ...f, population: x.target.value, valeur: "" })}>
+            <option value="tous">Tous les collaborateurs</option><option value="service">Un service</option><option value="contrat">Un type de contrat</option>
+          </Selecteur>
           {f.population !== "tous" && (
-            <div className={s.champ}>
-              <label className={s.libelle} htmlFor="camp-valeur">{f.population === "service" ? "Service" : "Type de contrat"}</label>
-              <select id="camp-valeur" className={s.choix} value={f.valeur} onChange={(x) => setF({ ...f, valeur: x.target.value })}>
-                <option value="">Choisis…</option>
-                {(f.population === "service" ? SERVICES : CONTRATS).map((v) => <option key={v}>{v}</option>)}
-              </select>
-              {champs.valeur && <p className={s.erreurChamp}>{champs.valeur}</p>}
-            </div>
+            <Selecteur id="camp-valeur" libelle={f.population === "service" ? "Service" : "Type de contrat"} value={f.valeur} onChange={(x) => setF({ ...f, valeur: x.target.value })} erreur={champs.valeur}>
+              <option value="">Choisis…</option>
+              {(f.population === "service" ? SERVICES : CONTRATS).map((v) => <option key={v}>{v}</option>)}
+            </Selecteur>
           )}
-          <p className={s.aide}>Les freelances, les stagiaires et les personnes inactives ne sont pas évalués.</p>
+          <p className="legende">Les freelances, les stagiaires et les personnes inactives ne sont pas évalués.</p>
           <div className={s.actions}><Bouton type="submit" disabled={occupe}>Créer la campagne</Bouton></div>
         </form>
       )}
-      {campagnes.length === 0 ? <p className={s.vide}>Aucune campagne pour l&apos;instant.</p> : (
+      {campagnes.length === 0 ? <EtatVide titre="Aucune campagne pour l'instant." /> : (
         <ul className={s.cartes}>
           {campagnes.map((k) => (
             <li key={k.id} className={s.carte}>
@@ -115,8 +92,8 @@ export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[
               <p className={s.meta}>{k.typeLibelle} · du {dateFr(k.dateDebut)} au {dateFr(k.dateCloture)} · {k.population}</p>
               {k.lancee ? (
                 <>
-                  <p style={{ margin: 0 }}>
-                    <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={c.retard}>{k.retardataires} en retard</span> : "aucun retard"}
+                  <p>
+                    <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
                   </p>
                   <div><Bouton variante="secondaire" compact onClick={() => { setOuvert(k.id); voir(k.id); }}>Voir le suivi</Bouton></div>
                 </>
@@ -135,21 +112,18 @@ export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[
               <ul className={s.liste}>{suivi.managersIncomplets.map((m) => <li key={m.id}>{m.nom} : {m.restants} sur {m.total} à terminer</li>)}</ul>
             </>
           )}
-          <div className={c.defilant}>
-            <table className={s.tableauSimple}>
-              <caption className="sr-only">Entretiens de la campagne</caption>
-              <thead><tr><th scope="col">Personne évaluée</th><th scope="col">Évaluateur</th><th scope="col">Statut</th><th scope="col"><span className="sr-only">Ouvrir</span></th></tr></thead>
-              <tbody>
-                {suivi.lignes.map((l) => (
-                  <tr key={l.id}>
-                    <td>{l.evalue}</td><td>{l.evaluateur}</td>
-                    <td>{l.statutLibelle}{l.enRetard ? <span className={c.retard}> · En retard</span> : null}</td>
-                    <td><Bouton variante="secondaire" compact onClick={() => setPanneau(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <div className={s.defilant}><Tableau
+            legende="Entretiens de la campagne"
+            colonnes={[{ cle: "evalue", titre: "Personne évaluée" }, { cle: "evaluateur", titre: "Évaluateur" }, { cle: "statut", titre: "Statut" }, { cle: "ouvrir", titre: "" }]}
+            lignes={suivi.lignes.map((l) => ({
+              cle: l.id,
+              cellules: {
+                evalue: l.evalue, evaluateur: l.evaluateur,
+                statut: <>{l.statutLibelle}{l.enRetard ? <span className={s.retard}> · En retard</span> : null}</>,
+                ouvrir: <Bouton variante="secondaire" compact onClick={() => setPanneau(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>,
+              },
+            }))}
+          /></div>
         </section>
       )}
       {panneau && <PanneauEntretien id={panneau} onFermer={() => setPanneau(null)} />}
