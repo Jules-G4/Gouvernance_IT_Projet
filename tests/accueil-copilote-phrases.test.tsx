@@ -88,7 +88,7 @@ describe("Phrase de Jules par rôle (section 2) : la première condition vraie g
   it("RH : lignes d'import d'abord, puis demandes et entretiens, puis aucune phrase si tout est fait", () => {
     const imp = lignesImport({ enAttente: 4, propres: 0, dernierImport: null }, undefined);
     const dem = sourceDemandesRh({ aValider: 2 });
-    expect(phraseJules("rh", carte(sourceOk(imp), dem))).toBe("4 lignes d'import attendent ta décision.");
+    expect(phraseJules("rh", carte(sourceOk(imp), dem))).toBe("4 lignes d'import attendent ta correction.");
     expect(phraseJules("rh", carte(dem, sourceOk(lignesEntretiensGestion(e({ aTraiter: 3 }), 3))))).toBe("2 demandes d'absence et 3 entretiens sont à traiter.");
     expect(phraseJules("rh", carte(dem))).toBe("2 demandes d'absence sont à traiter.");
     expect(phraseJules("rh", aJour)).toBeNull();
@@ -247,5 +247,13 @@ describe("Progression (section 7) : seulement des nombres déjà calculés", () 
     expect(phraseEtape("soumis", "Soumis")).toBe("Ton entretien : étape 3 sur 4 (Soumis)");
     expect(phraseEtape("signe", "Signé")).toBe("Ton entretien : étape 4 sur 4 (Signé)");
     expect(phraseEtape("non_realise_depart", "Non réalisé — départ")).toBeNull();
+  });
+});
+
+describe("ANO-AC-01 : l'état du jour ne compte que les vraies actions", () => {
+  it("une carte faite seulement de lignes d'information ne dit pas « 1 action »", () => {
+    const info: CarteFaire = { etat: "lignes", lignes: [{ id: "x", ordre: 9, texte: "Ta demande est en attente", information: true } as never] };
+    expect(etatDuJour(info)).toEqual({ genre: "a_jour" });
+    expect(toutEstFait(info)).toBe(false);
   });
 });

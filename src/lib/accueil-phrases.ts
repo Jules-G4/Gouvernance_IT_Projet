@@ -53,7 +53,10 @@ export function etatDuJour(carte: CarteFaire | null): EtatJour | null {
   if (carte === null) return null;
   if (carte.etat === "a_jour") return { genre: "a_jour" };
   if (carte.etat === "panne") return { genre: "panne" };
-  return { genre: "actions", total: carte.lignes.length + (carte.autres ?? 0), enRetard: carte.lignes.filter((l) => l.attention).length };
+  // ANO-AC-01 : seules les vraies actions comptent, pas les lignes d'information
+  const total = carte.lignes.filter((l) => !l.information).length + (carte.autres ?? 0);
+  if (total === 0) return { genre: "a_jour" };
+  return { genre: "actions", total, enRetard: carte.lignes.filter((l) => l.attention).length };
 }
 
 /** « Tout fait » pour la phrase d'accueil humoristique : seulement une carte à jour (jamais une panne, un retard ou un refus). */

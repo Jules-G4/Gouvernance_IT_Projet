@@ -125,7 +125,7 @@ export function analyserLigne(
       continue;
     }
     if (v === "" && VALEURS_OBLIGATOIRES.includes(c)) {
-      rejet("M-IMP-20", c, "(vide)", `Valeur obligatoire manquante. À corriger : renseignez ${c}.`);
+      rejet("M-IMP-20", c, "(vide)", `Valeur obligatoire manquante. À corriger : renseigne ${c}.`);
       bloquee.add(c);
     }
   }

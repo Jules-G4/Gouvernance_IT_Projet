@@ -31,8 +31,8 @@ export const PHRASES = {
   collabReponse: "Une réponse t'attend, je te montre où.",
   managerAJour: "Tes demandes sont à jour.",
   managerEntretiens: (n: number) => `${n} ${pluriel(n, "entretien attend", "entretiens attendent")} ta main.`,
-  managerRien: "Rien à décider ce matin. Tu as un peu de temps devant toi.",
-  rhImport: (n: number) => `${n} ${pluriel(n, "ligne d'import attend", "lignes d'import attendent")} ta décision.`,
+  managerRien: "Rien à décider pour l'instant. Tu as un peu de temps devant toi.",
+  rhImport: (n: number) => `${n} ${pluriel(n, "ligne d'import attend", "lignes d'import attendent")} ta correction.`,
   // Deux sujets : le verbe est toujours au pluriel
   rhDemandesEntretiens: (n: number, m: number) =>
     `${n} ${pluriel(n, "demande d'absence", "demandes d'absence")} et ${m} ${pluriel(m, "entretien", "entretiens")} sont à traiter.`,

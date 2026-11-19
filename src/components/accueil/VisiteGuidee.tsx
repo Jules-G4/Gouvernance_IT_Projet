@@ -39,7 +39,7 @@ export default function VisiteGuidee({ cartes }: { cartes: CarteVisite[] }) {
       <p id={`${id}-texte`}>{carte.texte}</p>
       <div className={st.actions}>
         {derniere ? <Bouton onClick={fermer} autoFocus>{VISITE.terminer}</Bouton> : <Bouton onClick={() => setRang(rang + 1)} autoFocus>{VISITE.suivant}</Bouton>}
-        {!derniere && <Bouton variante="discret" onClick={fermer}>{VISITE.passer}</Bouton>}
+        <Bouton variante="discret" onClick={fermer}>{VISITE.passer}</Bouton>
       </div>
     </dialog>
   );

@@ -504,7 +504,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
         valeur: a.valeurs.email,
         niveau: "rejet",
         code: "M-IMP-27",
-        raison: `Adresse déjà utilisée ligne ${memeEmail.ligne} (${memeEmail.idCollaborateur}). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donnez une adresse différente à l'un des deux.`,
+        raison: `Adresse déjà utilisée ligne ${memeEmail.ligne} (${memeEmail.idCollaborateur}). L'e-mail sert d'identifiant de connexion et doit être unique. À corriger : donne une adresse différente à l'un des deux.`,
         action: ACTION_REJET,
       });
       continue;

@@ -61,3 +61,19 @@ Aucune anomalie bloquante ni majeure ouverte.
 4. Question inline : réponse neutre hors rôle, message de limite après 60 questions.
 5. Rendu 13 pouces et tablette réels : taille de Jules, repli du tableau manager, chiffres du tableau identiques à l'ancienne page.
 6. Aucun écart d'hydratation dans la console du navigateur ; poses de Jules (« bravo » sur « Tout est à jour »).
+
+## 7. Corrections (lot du 19/11/2026)
+
+| # | Statut | Correction |
+|---|---|---|
+| ANO-AC-01 | Corrigée | L'état du jour ne compte que les vraies actions ; une carte faite seulement de lignes d'information affiche « Tout est à jour ». Test ajouté. |
+| ANO-AC-02 | Corrigée | « renseigne » et « donne » dans les messages d'import (aucun test n'avait besoin de changer). |
+| ANO-AC-03 | Non faite | Lien d'évitement : à décider (nouvelle fonction). |
+| ANO-AC-04 | Corrigée | « Passer la visite » reste visible sur la dernière carte. |
+| ANO-AC-05 | Corrigée | Le lien « Voir qui est absent ces jours-là » prend la cible de 44 px au tactile. |
+| ANO-AC-06 | Corrigée | « Rien à décider pour l'instant. » |
+| ANO-AC-07 | Non faite | Phrase « prochaine absence » : à coder ou à retirer de la spec (décision de l'équipe). |
+| ANO-AC-08 | Corrigée (à voir à l'œil) | Jules plafonné à 120 px de haut en tablette (une ligne de CSS). |
+| ANO-AC-09 | Corrigée | La phrase RH dit « ta correction », comme la ligne de la carte. |
+
+À re-tester par testeur-qa, y compris en ligne.

@@ -32,7 +32,7 @@
 .heroGrand .heroTexte { gap: var(--jules-esp-2); padding-block: var(--jules-esp-5); }
 @media (max-width: 1023px) {
   .heroGrand { min-height: 120px; }
-  .heroGrand .heroJules { width: 130px; }
+  .heroGrand .heroJules { width: 130px; height: 120px; align-self: center; }
 }
 @media (max-width: 639px) {
   .heroGrand { flex-direction: column; min-height: 0; gap: 0; }
