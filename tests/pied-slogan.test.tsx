@@ -8,7 +8,7 @@ import { MARQUE } from "@/lib/libelles";
 describe("Pied de page et slogan (D-094)", () => {
   it("affiche « Trouve-toi un Jules. L'assistant RH sur qui compter. » par défaut", () => {
     const h = renderToStaticMarkup(<PiedDePage />);
-    expect(h).toContain(MARQUE.slogan);
+    expect(h.replace(/&#x27;/g, "'")).toContain(MARQUE.slogan);
     expect(MARQUE.slogan).toBe("Trouve-toi un Jules. L'assistant RH sur qui compter.");
   });
   it("peut l'omettre sur la connexion, où le panneau le montre déjà", () => {
