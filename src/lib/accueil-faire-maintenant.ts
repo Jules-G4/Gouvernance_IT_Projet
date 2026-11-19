@@ -28,6 +28,8 @@ export interface LigneFaire {
   attention?: boolean;
   texte: string;
   lien: { href: string; libelle: string };
+  /** Identifiant d'import : ouvrir le lien ferme la ligne (cookie « fermée », ANO-CF-01). */
+  fermeImport?: string;
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
@@ -134,9 +136,10 @@ export function lignesImport(d: DonneesImportFaire, fermee: string | undefined):
   const autres = d.enAttente - d.propres;
   const dernier = d.dernierImport;
   const rejets = dernier?.statut === "termine" ? dernier.compteurs?.rejetees ?? 0 : 0;
-  return [
+  const lignes: (LigneFaire | null)[] = [
     d.enAttente > 0 && autres > 0 ? { id: "import-attente", ordre: 1, texte: FAIRE.importAttente(autres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienTraiterLignes } } : null,
     d.enAttente > 0 && autres === 0 ? { id: "import-propres", ordre: 1, texte: FAIRE.importPropres(d.propres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienConsulter } } : null,
-    dernier && rejets > 0 && fermee !== dernier.id ? { id: "import-rejets", ordre: 5, information: true, texte: FAIRE.importRejets(rejets), lien: { href: `/administration/import/rapports/${dernier.id}`, libelle: FAIRE.lienRapport } } : null,
-  ].filter((l): l is LigneFaire => l !== null);
+    dernier && rejets > 0 && fermee !== dernier.id ? { id: "import-rejets", ordre: 5, information: true, texte: FAIRE.importRejets(rejets), lien: { href: `/administration/import/rapports/${dernier.id}`, libelle: FAIRE.lienRapport }, fermeImport: dernier.id } : null,
+  ];
+  return lignes.filter((l): l is LigneFaire => l !== null);
 }

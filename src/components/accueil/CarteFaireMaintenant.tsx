@@ -5,6 +5,7 @@
  */
 import { Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
+import LienFermeRejets from "./LienFermeRejets";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { FAIRE } from "@/lib/libelles";
 import type { CarteFaire } from "@/lib/accueil-faire-maintenant";
@@ -22,7 +23,9 @@ export default function CarteFaireMaintenant({ carte }: { carte: CarteFaire }) {
             <li key={l.id} className={st.faireLigne}>
               <span className={st.faireIcone} aria-hidden="true"><Icone nom={l.attention ? "attention" : "info"} taille={20} /></span>
               <p>{l.attention && <span className="sr-only">Attention : </span>}{l.texte}</p>
-              <LienBouton href={l.lien.href} variante="secondaire" compact>{l.lien.libelle}</LienBouton>
+              {l.fermeImport
+                ? <LienFermeRejets importId={l.fermeImport} href={l.lien.href}>{l.lien.libelle}</LienFermeRejets>
+                : <LienBouton href={l.lien.href} variante="secondaire" compact>{l.lien.libelle}</LienBouton>}
             </li>
           ))}
         </ul>

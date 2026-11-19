@@ -82,3 +82,21 @@ describe("Carte « À faire maintenant » : états", () => {
     expect(h).toContain("Texte a.");
   });
 });
+
+describe("ANO-CF-01 : la ligne des rejets d'import se ferme en ouvrant le rapport", () => {
+  it("RG-GTA-137 : la ligne porte l'identifiant de l'import et ouvrir le rapport pose le cookie de fermeture", async () => {
+    const { lignesImport } = await import("@/lib/accueil-faire-maintenant");
+    const { COOKIE_BANNIERE_FERMEE } = await import("@/lib/session-constantes");
+    const { default: LienFermeRejets } = await import("@/components/accueil/LienFermeRejets");
+    const [ligne] = lignesImport({ enAttente: 0, propres: 0, dernierImport: { id: "imp-7", statut: "termine", compteurs: { rejetees: 2 } } }, undefined);
+    expect(ligne.fermeImport).toBe("imp-7");
+    expect(rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne] }} />)).toContain("/administration/import/rapports/imp-7");
+    const doc = { cookie: "" };
+    vi.stubGlobal("document", doc);
+    const el = LienFermeRejets({ importId: "imp-7", href: ligne.lien.href, children: "Voir le rapport" }) as ReactElement<{ onClick: () => void }>;
+    el.props.onClick();
+    vi.unstubAllGlobals();
+    expect(doc.cookie).toContain(`${COOKIE_BANNIERE_FERMEE}=imp-7`);
+    expect(lignesImport({ enAttente: 0, propres: 0, dernierImport: { id: "imp-7", statut: "termine", compteurs: { rejetees: 2 } } }, "imp-7")).toEqual([]);
+  });
+});
