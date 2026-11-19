@@ -128,4 +128,38 @@ const FICHE_04 = fiche({
   }),
 });
 
-export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04];
+// --- Processus GTA : comment ? ---------------------------------------------------------------------------------------------------------
+/** On pose ses congés depuis la Vue collaborateur seulement (RG-GTA-65 point 6, D-077) : ailleurs, pas de lien vers le formulaire. */
+const FICHE_09 = fiche({
+  numero: 9, code: "FICHE_09", exemple: "Comment poser un congé ?",
+  questions: ["Comment poser un congé ?", "Comment prendre des congés ?", "Comment demander un RTT ?", "Comment poser un CP ?"],
+  groupes: [["poser", "conge"], ["prendre", "conge"], ["demander", "conge"], ["poser", "absence"], ["demander", "absence"], ["poser", "rtt"], ["demander", "rtt"], ["poser", "cp"], ["demander", "cp"]],
+  sauf: ["combien", "rest", "solde"], // « Combien de RTT puis-je poser ? » reste une question de solde
+  droits: TOUS, sources: ["RG-GTA-54", "RG-GTA-65", "RG-GTA-69", "RG-GTA-75", "D-077"],
+  contenu: (profil, vue) => {
+    const etapes = [
+      "1. Ouvre Mes absences, puis « Poser un congé ».",
+      "2. Choisis le type et les dates (demi-journée possible au premier et au dernier jour).",
+      "3. Vérifie la durée en jours ouvrés et ton solde après validation.",
+      "4. Envoie ta demande, ou enregistre-la en brouillon. Ton solde ne bouge qu'à la validation.",
+    ];
+    if (profil === "COLLABORATEUR" || vue === "collaborateur") return { texte: "Voici les étapes pour poser un congé :", lignes: etapes, lien: lien("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") };
+    return { texte: "On pose ses congés depuis la Vue collaborateur : choisis-la dans « Changer de vue » (en haut), puis suis ces étapes :", lignes: etapes };
+  },
+});
+
+/** Exemple chiffré vérifié par un test avec le calcul réel (src/lib/absences/calendrier.ts) : 21/12/2026 au 04/01/2027 = 9 jours ouvrés. */
+const FICHE_11 = fiche({
+  numero: 11, code: "FICHE_11", exemple: "Comment sont comptés les jours d'absence ?",
+  questions: ["Comment sont comptés les jours d'absence ?", "Comment est calculée la durée d'un congé ?", "Les jours fériés comptent-ils ?", "Une demi-journée compte combien ?"],
+  groupes: [["compt", "jour"], ["compt", "absence"], ["compt", "conge"], ["calcul", "jour"], ["calcul", "duree"], ["jour", "ouvre"], ["ferie", "compt"], ["ferie", "conge"], ["ferie", "absence"], ["demi", "journee"]],
+  sauf: ["rest", "solde"],
+  droits: TOUS, sources: ["RG-GTA-50", "RG-GTA-51", "RG-GTA-52", "RG-GTA-55"],
+  contenu: (profil, vue) => ({
+    texte: "Les jours sont comptés en jours ouvrés : du lundi au vendredi, sans les jours fériés. Une demi-journée compte 0,5 jour.",
+    lignes: ["Exemple : du 21/12/2026 au 04/01/2027, cela fait 9 jours ouvrés (le 25/12 et le 01/01 sont fériés)."],
+    lien: profil === "COLLABORATEUR" || vue === "collaborateur" ? lien("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") : null,
+  }),
+});
+
+export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11];

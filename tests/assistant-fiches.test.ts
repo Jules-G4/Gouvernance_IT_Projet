@@ -129,3 +129,58 @@ describe("Liens de navigation : toujours pris dans le menu réel", () => {
     }
   });
 });
+
+describe("Fiche 9 : Comment poser un congé ? (RG-GTA-54, 65, 69, 75, D-077)", () => {
+  it("collaborateur : 4 étapes, lien vers le formulaire ; le solde ne bouge qu'à la validation", async () => {
+    const x = contexteSansLecture("collab");
+    const r = await poserQuestion(x.c, "Comment poser un congé ?");
+    expect(r.statut).toBe("ok");
+    expect(r.lignes).toHaveLength(4);
+    expect(r.lignes[0]).toContain("Poser un congé");
+    expect(r.lignes[3]).toContain("ne bouge qu'à la validation");
+    expect(r.lien).toEqual({ href: "/absences/nouvelle", libelle: "Ouvrir « Poser un congé »" });
+    expect(x.lecture).not.toHaveBeenCalled();
+  });
+  it("autres formulations : « RTT », « CP », « prendre des congés »", async () => {
+    for (const q of FICHES.find((f) => f.numero === 9)!.questions) expect((await demander("collab", q)).lignes, q).toHaveLength(4);
+  });
+  it("RH et manager hors vue Collaborateur : on les envoie vers la Vue collaborateur, sans lien vers un formulaire qui les refuserait", async () => {
+    for (const qui of ["rh", "manager"] as Qui[]) {
+      const r = await demander(qui, "Comment poser un congé ?");
+      expect(r.texte, qui).toContain("Vue collaborateur");
+      expect(r.lien, qui).toBeNull();
+      expect(r.lignes).toHaveLength(4);
+    }
+    for (const qui of ["rhCollab", "managerCollab"] as Qui[]) expect((await demander(qui, "Comment poser un congé ?")).lien?.href, qui).toBe("/absences/nouvelle");
+  });
+  it("une question de solde ne devient pas une fiche : « Combien de RTT puis-je poser ? » donne le solde", async () => {
+    const r = await poserQuestion({ ...contexteSansLecture("collab").c, sources: { soldes: async () => ({ cp: 13.4, rtt: 4 }), offresEnCours: async () => [], candidatsEnAttenteEntretien: async () => [] } }, "Combien de RTT puis-je poser ?");
+    expect(r.texte).toContain("RTT");
+    expect(r.texte).toContain("Il te reste");
+  });
+});
+
+describe("Fiche 11 : Comment sont comptés les jours d'absence ? (RG-GTA-50, 51, 52, 55)", () => {
+  it("l'exemple de la fiche (21/12/2026 au 04/01/2027 = 9 jours ouvrés) est confirmé par le calcul réel", async () => {
+    const { calculerDuree, estFerie } = await import("@/lib/absences/calendrier");
+    expect(calculerDuree({ debut: "2026-12-21", fin: "2027-01-04", debutApresMidi: false, finAMidi: false })).toBe(9);
+    expect(estFerie("2026-12-25")).toBe(true);
+    expect(estFerie("2027-01-01")).toBe(true);
+    expect(calculerDuree({ debut: "2026-12-22", fin: "2026-12-22", debutApresMidi: false, finAMidi: true })).toBe(0.5); // « Une demi-journée compte 0,5 »
+    const r = await demander("collab", "Comment sont comptés les jours d'absence ?");
+    expect(r.lignes[0]).toContain("du 21/12/2026 au 04/01/2027, cela fait 9 jours ouvrés");
+    expect(r.texte).toContain("du lundi au vendredi, sans les jours fériés");
+    expect(r.texte).toContain("0,5");
+  });
+  it("tous les rôles ont la fiche ; le lien vers le formulaire seulement en Vue collaborateur", async () => {
+    for (const qui of ["collab", "rhCollab", "managerCollab"] as Qui[]) expect((await demander(qui, "Comment sont comptés les jours d'absence ?")).lien?.href, qui).toBe("/absences/nouvelle");
+    for (const qui of ["rh", "manager"] as Qui[]) {
+      const r = await demander(qui, "Comment sont comptés les jours d'absence ?");
+      expect(r.statut).toBe("ok");
+      expect(r.lien).toBeNull();
+    }
+  });
+  it("autres formulations", async () => {
+    for (const q of FICHES.find((f) => f.numero === 11)!.questions) expect((await demander("collab", q)).lignes[0], q).toContain("9 jours ouvrés");
+  });
+});
