@@ -147,6 +147,9 @@ const dateHeureFr = (iso: string) => {
 };
 const nom = (i: Identite | undefined) => (i ? `${i.prenom} ${i.nom}` : "");
 
+/** On pose, brouillonne et envoie ses congés depuis la vue Collaborateur seulement (RG-GTA-65 point 6, RG-GTA-98 point 6 ; D-077). */
+const peutPoser = (c: ContexteAbs) => c.vue === "collaborateur";
+
 /** Seuls les rôles MANAGER et RH_ADMIN, hors vue collaborateur, traitent des demandes (RG-GTA-98). */
 const peutValider = (c: ContexteAbs) => c.moi.profil !== "COLLABORATEUR" && c.vue !== "collaborateur";
 
@@ -162,13 +165,20 @@ const mapPersonnes = (liste: PersonneAbs[]) => new Map(liste.map((p) => [p.id, p
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const idValide = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
-/** Libellé du valideur pour le demandeur : prénom du manager, sinon « le service RH » sans nommer la personne (QM-02). */
-function libelleValideur(v: Valideur, identites: Map<number, Identite>): { prenom: string | null; nomComplet: string | null } {
-  if (v.via === "manager") {
-    const i = identites.get(v.ids[0]);
-    return { prenom: i?.prenom ?? null, nomComplet: i ? nom(i) : null };
-  }
-  return { prenom: null, nomComplet: null };
+/** Rôle exercé dans l'application (RG-GTA-72 point 8), pas le poste du CSV ; écriture neutre. */
+const ROLE_MANAGER = "manager";
+const ROLE_RH = "RH référent·e";
+
+/**
+ * Libellé du valideur pour le DEMANDEUR seul (D-077, D-080) : « Prénom NOM » et « Prénom NOM (rôle) ».
+ * Maladie : jamais de nom (« le service RH », D-080). Jamais utilisé dans une vue partagée (RG-GTA-85).
+ */
+function libelleValideur(v: Valideur, identites: Map<number, Identite>, type?: TypeAbsence): { prenom: string | null; nomComplet: string | null } {
+  // RG-GTA-72 pt 8 (L-01) : un nom n'est donné que pour le manager ou le RH désigné ; en repli ou sans valideur : « le service RH »
+  if (type === "Maladie" || (v.via !== "manager" && v.via !== "designe")) return { prenom: null, nomComplet: null };
+  const i = identites.get(v.ids[0]);
+  if (!i) return { prenom: null, nomComplet: null };
+  return { prenom: nom(i), nomComplet: `${nom(i)} (${v.via === "manager" ? ROLE_MANAGER : ROLE_RH})` };
 }
 
 // ---------------------------------------------------------------------------
@@ -218,8 +228,10 @@ export interface DonneesPose {
   dateFinContrat: DateIso | null;
   /** Mes autres absences « En attente » ou « Validée » : sert à l'aperçu du calcul (chevauchement, solde prévisionnel). */
   existantes: (AbsenceExistante & { id: string })[];
-  /** Prénom du valideur (« Envoyer à Adrien ») ; null : « le service RH » (Maladie, sans manager actif). */
+  /** « Prénom NOM » du valideur (« Envoyer à Adrien FRANCOIS ») ; null : « le service RH » (Maladie, sans manager actif). */
   valideurPrenom: string | null;
+  /** « Prénom NOM (rôle) » du valideur, pour le message de solde (RG-GTA-72 pt 8, L-06). */
+  valideurComplet: string | null;
   /** Prénom du valideur pour une Maladie : toujours null (le service RH). */
   valideurPrenomMaladie: null;
   /** Aucun valideur trouvable pour ce type (QM-01). */
@@ -234,6 +246,7 @@ const enExistante = (d: DemandeLigne): AbsenceExistante & { id: string } => ({
 
 /** Données du formulaire « Poser un congé » (pour soi) : tout vient de la session. */
 export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promise<DonneesPose | Refus> {
+  if (!peutPoser(c)) return refuse;
   const personnes = mapPersonnes(await c.depot.personnes());
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
@@ -241,7 +254,7 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   const types = typesAutorises(moi.typeContrat);
   const vCp = calculerValideur(moi, "CP", personnes, c.dateRef);
   const vMal = calculerValideur(moi, "Maladie", personnes, c.dateRef);
-  const id = vCp.via === "manager" ? await c.depot.identites(vCp.ids) : [];
+  const id = vCp.via !== "aucun" ? await c.depot.identites(vCp.ids) : [];
   const existantes = demandes.filter((d) => d.statut === "en_attente" || d.statut === "validee").map(enExistante);
   let brouillon: DonneesPose["brouillon"] = null;
   if (idValide(idBrouillon)) {
@@ -251,7 +264,7 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   return {
     statut: "ok", contrat: moi.typeContrat, types, soldes, aujourdhui: c.dateRef, dateEmbauche: moi.dateEmbauche, dateFinContrat: moi.dateFin,
     existantes: existantes.filter((e) => !brouillon || e.id !== brouillon.id),
-    valideurPrenom: libelleValideur(vCp, new Map(id.map((i) => [i.id, i]))).prenom, valideurPrenomMaladie: null,
+    valideurPrenom: libelleValideur(vCp, new Map(id.map((i) => [i.id, i])), "CP").prenom, valideurComplet: libelleValideur(vCp, new Map(id.map((i) => [i.id, i])), "CP").nomComplet, valideurPrenomMaladie: null,
     sansValideur: vCp.via === "aucun", sansValideurMaladie: vMal.via === "aucun", brouillon,
   };
 }
@@ -284,6 +297,7 @@ export type ReponseEnvoi =
  * toute valeur correspondante envoyée par le navigateur est ignorée (CT-ABS-05 à 08).
  */
 export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, mode: "brouillon" | "envoyer"): Promise<ReponseEnvoi> {
+  if (!peutPoser(c)) return refuse;
   const personnes = mapPersonnes(await c.depot.personnes());
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
@@ -342,10 +356,10 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
     }
     return refuse;
   }
-  const idsId = !indispo && v.via === "manager" ? await c.depot.identites(v.ids) : [];
+  const idsId = !indispo && t !== "Maladie" && v.via !== "aucun" ? await c.depot.identites(v.ids) : [];
   return {
     statut: "ok", id: String(rpc.id), etat: indispo ? "validee" : "en_attente", duree: r.duree,
-    valideurPrenom: libelleValideur(v, new Map(idsId.map((i) => [i.id, i]))).prenom,
+    valideurPrenom: libelleValideur(v, new Map(idsId.map((i) => [i.id, i])), t).prenom,
     solde: typeDeduitSolde(t) ? (typeDeduitSolde(t) === "cp" ? soldes.cp : soldes.rtt) : null,
     typeSolde: typeDeduitSolde(t) ? (t as "CP" | "RTT") : null,
     alerte: r.alerte !== null,
@@ -404,7 +418,7 @@ async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], perso
     if (d.statut === "en_attente") {
       const v = calculerValideur(moi, d.type, personnes, c.dateRef);
       valideurs.set(d.id, v);
-      if (v.via === "manager") idsNoms.add(v.ids[0]);
+      if (v.via !== "aucun" && d.type !== "Maladie") idsNoms.add(v.ids[0]);
     }
   }
   const noms = new Map((idsNoms.size ? await c.depot.identites([...idsNoms]) : []).map((i) => [i.id, i]));
@@ -416,7 +430,7 @@ async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], perso
     return {
       id: d.id, type: d.type, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi,
       duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut, indisponibilite: d.indisponibilite,
-      chez: v ? libelleValideur(v, noms).nomComplet : null,
+      chez: v ? libelleValideur(v, noms, d.type).nomComplet : null,
       decideur: d.decidePar ? nom(noms.get(d.decidePar)) || null : null,
       decideLe: d.decideLe, motifRefus: d.motifRefus,
       // Le motif d'une annulation faite par le RH est lu par l'intéressé (rgpd §2) ; jamais montré à un manager
@@ -511,7 +525,9 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
   const demandeur = personnes.get(d.idCollaborateur);
   if (!demandeur) return refuse;
   const soldes = await c.depot.soldes(d.idCollaborateur);
-  const [ligne] = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: d.idCollaborateur } }, [d], personnes, soldes);
+  const [ligneBrute] = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: d.idCollaborateur } }, [d], personnes, soldes);
+  // L-02 (RG-GTA-72 pt 8-9, RG-GTA-85) : le nom du valideur n'est lu que par le demandeur
+  const ligne = soi ? ligneBrute : { ...ligneBrute, chez: null };
   const [ident] = await c.depot.identites([d.idCollaborateur]);
   const journal = rh && !soi ? await c.depot.journalDe(d.id) : [];
   const idsJ = new Set<number>();
@@ -563,11 +579,11 @@ export async function annulerMaDemande(c: ContexteAbs, idDemande: unknown): Prom
     if (r.code === "statut_definitif") return echec("statut_definitif", M.statutDefinitif("annulée"));
     return refuse;
   }
-  const idsV = v.via === "manager" ? await c.depot.identites(v.ids) : [];
+  const idsV = v.via !== "aucun" && d.type !== "Maladie" ? await c.depot.identites(v.ids) : [];
   return {
     statut: "ok", ancienStatut: r.ancien_statut as StatutDemande, typeSolde: r.solde_type ? (String(r.solde_type).toUpperCase() as "CP" | "RTT") : null,
     solde: typeof r.solde_apres === "number" ? r.solde_apres : null, prenom: c.moi.prenom,
-    valideurPrenom: libelleValideur(v, new Map(idsV.map((i) => [i.id, i]))).prenom,
+    valideurPrenom: libelleValideur(v, new Map(idsV.map((i) => [i.id, i])), d.type).prenom,
   };
 }
 
@@ -972,7 +988,7 @@ export async function absencesDeLaFiche(c: ContexteAbs, idCible: number, soldes:
     const lignes = await enrichirMesLignes({ ...c, moi: { ...c.moi, id: idCible } }, visibles, personnes, soldes);
     return {
       genre: "complet", moi: idCible === c.moi.id,
-      lignes: lignes.map((l, i) => ({ ...l, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
+      lignes: lignes.map((l, i) => ({ ...l, chez: idCible === c.moi.id ? l.chez : null, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
     };
   }
   // Manager : absences validées de la ligne, sous le seul libellé « Absent(e) » (QR-20). Le type n'est même pas lu dans la réponse.

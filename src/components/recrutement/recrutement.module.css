@@ -1,0 +1,56 @@
+/* Module B : Recrutement. Variables de la charte « jules. ». */
+.entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.entete h1 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.pile { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); height: 100%; }
+.offre h2, .offre h3 { margin: 0; font-size: var(--jules-t-lg); }
+.meta { font-size: var(--jules-t-md); color: var(--jules-texte-2); margin: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+
+/* Formulaires */
+.formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-4); max-width: 720px; }
+.grille2 { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
+@media (min-width: 720px) { .grille2 { grid-template-columns: 1fr 1fr; } }
+
+/* Kanban */
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: var(--jules-esp-4); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+.colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-3); min-height: 180px; scroll-snap-align: start; }
+.colonneSurvol { outline: 2px dashed var(--jules-terracotta); outline-offset: 2px; }
+.colonne h3 { margin: 0; font-size: var(--jules-t-base); display: flex; justify-content: space-between; gap: var(--jules-esp-2); }
+.cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.carte { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.carte[draggable="true"] { cursor: grab; }
+.carte .carteNom { justify-content: flex-start; height: auto; min-height: var(--jules-cible-tactile); padding: 0; color: var(--jules-brun); text-align: left; }
+.carte .carteNom:hover { color: var(--jules-brun); }
+.menuDeplacer { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin: 0; padding: 0; list-style: none; }
+.annonce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Panneau superposé et fenêtres */
+.liste { margin: 0; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.chronologie { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.chronologie li { border-left: 3px solid var(--jules-bordure); padding-left: var(--jules-esp-3); }
+.note { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); white-space: pre-wrap; overflow-wrap: anywhere; }
+.trois { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
+@media (min-width: 720px) { .trois { grid-template-columns: repeat(3, 1fr); } }
+.pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.pastilles li { display: inline-flex; align-items: center; gap: var(--jules-esp-1); }
+
+/* Calendrier, onboarding, statistiques */
+.semaine { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .semaine { grid-template-columns: repeat(7, 1fr); } }
+.jourCal { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); min-height: 90px; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.jourCal h3 { margin: 0; font-size: var(--jules-t-md); }
+.creneau { background: var(--jules-poudre); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2); font-size: var(--jules-t-md); }
+.barres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.barre { display: grid; grid-template-columns: 90px 1fr 40px; gap: var(--jules-esp-3); align-items: center; font-size: var(--jules-t-md); }
+.barreFond { background: var(--jules-surface-2); border-radius: var(--jules-radius-petit); height: 18px; }
+.barreValeur { display: block; background: var(--jules-terracotta); height: 18px; border-radius: var(--jules-radius-petit); min-width: 2px; }
+.taches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.tache { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); min-height: 56px; }
+.tache label { display: inline-flex; gap: var(--jules-esp-3); align-items: center; min-height: 44px; font-weight: 600; }
+.grandChiffre { font-size: var(--jules-t-chiffre); margin: 0; }
+.grilleChiffres { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+@media (prefers-reduced-motion: reduce) { .colonne, .carte { transition: none; } }
+@media (max-width: 899px) { .videCal { display: none; } }

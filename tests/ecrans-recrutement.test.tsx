@@ -1,0 +1,52 @@
+// @vitest-environment node
+/** Rendu des écrans du module B (RB-02, RB-05, onglets) : ce que la personne lit, sans accès à la base. */
+import { renderToString as rendre } from "react-dom/server";
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
+
+vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
+  "actionEnregistrerOffre actionPublierOffre actionAnnulerOffre actionCartesActives actionSaisirCandidat actionDeplacer actionFiche actionNotes actionAjouterNote actionLienCv actionFichierCv actionInterlocuteurs actionAvertissementsEntretien actionPlanifierEntretien actionStatutEntretien actionCocherTache actionCorrigerArrivee actionCreerCollaborateur".split(" ").map((n) => [n, vi.fn()]),
+));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
+
+import KanbanClient from "@/components/recrutement/KanbanClient";
+import PanneauCandidat from "@/components/recrutement/PanneauCandidat";
+import OffresClient from "@/components/recrutement/OffresClient";
+import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
+import type { OffreVue } from "@/lib/recrutement/offres";
+import type { KanbanVue } from "@/lib/recrutement/candidats";
+
+const offre = (p: Partial<OffreVue> = {}): OffreVue => ({
+  id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé de recrutement", codeService: null, typeContrat: "CDI", niveau: null, description: null, profil: null,
+  competences: [], statut: "publiee", datePublication: "2026-12-01", dateCloture: null, clotureDepassee: false, managerNom: "Adrien FRANCOIS",
+  posteReference: null, idManager: 1002, managerInactif: false, candidatures: 2, kanban: true, ...p,
+});
+
+describe("Écrans du module B", () => {
+  it("onglets : Statistiques pour le RH seulement", () => {
+    expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).toContain("Statistiques");
+    expect(renderToString(<OngletsRecrutement actif="offres" rh={false} />)).not.toContain("Statistiques");
+  });
+  it("RB-02 : le RH voit l'offre et son intitulé ; une offre publiée s'affiche", () => {
+    const html = renderToString(<OffresClient offres={[offre()]} rh={true} />);
+    expect(html).toContain("Chargé de recrutement");
+  });
+  it("RB-02 : sans offre, pas de plantage", () => {
+    expect(() => renderToString(<OffresClient offres={[]} rh={false} />)).not.toThrow();
+  });
+  it("RB-05 : le Kanban affiche les 6 colonnes et la carte du candidat fictif", () => {
+    const k: KanbanVue = {
+      offre: { id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé de recrutement", statut: "publiee", clotureDepassee: false, datePublication: "2026-12-01", dateCloture: null },
+      estRh: true, ouverte: true,
+      cartes: [{ id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Site", colonne: "Nouveau" } as KanbanVue["cartes"][number]],
+    };
+    const html = renderToString(<KanbanClient kanban={k} />);
+    for (const c of ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Intégré", "Refusé"]) expect(html).toContain(c);
+    expect(html).toContain("Léa");
+  });
+  it("RB-10 : le panneau candidat s'ouvre sur la carte (nom du candidat) sans planter", () => {
+    const carte = { id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Site", colonne: "Nouveau" } as KanbanVue["cartes"][number];
+    expect(() => renderToString(<PanneauCandidat carte={carte} ouverte={true} onFermer={() => {}} />)).not.toThrow();
+  });
+});

@@ -33,3 +33,13 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
         run: npm run precharger
+      - name: Pré-chargement du recrutement (offres et candidats fictifs)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run precharger:recrutement
+      - name: Pré-chargement des entretiens (campagnes, entretiens signés, objectifs et potentiels fictifs)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run precharger:entretiens

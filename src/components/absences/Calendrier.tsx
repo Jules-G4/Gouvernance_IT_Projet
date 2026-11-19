@@ -93,7 +93,7 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
             onClick={() => setMois(decaler(mois.a, mois.m, 1))}
             aria-label={ECRAN.moisSuivant}
           >
-            <span style={{ display: "inline-flex", transform: "rotate(180deg)" }}><Icone nom="retour" /></span>
+            <span className={s.flecheSuivante}><Icone nom="retour" /></span>
           </button>
         </div>
         <div className={s.grilleMois} role="group" aria-labelledby={`mois-${a}-${m}`}>

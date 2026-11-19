@@ -11,6 +11,7 @@
  * l'envoi (sinon pas d'export) → 6. fichier fabriqué en mémoire, jamais conservé.
  */
 import { correspondFiltre, trierPar, type Sens, type ValeurTri } from "@/lib/tableau";
+import { construireCsv } from "./csv";
 import { construireXlsx, type Cellule, type ColonneFeuille } from "./xlsx";
 
 export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique";
@@ -26,6 +27,7 @@ export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
 };
 export const estTableau = (v: unknown): v is TableauId => typeof v === "string" && Object.prototype.hasOwnProperty.call(TABLEAUX, v);
 
+export type FormatExport = "xlsx" | "csv";
 export const PLAFOND_LIGNES = 5000;
 export const EXPORTS_PAR_TRANCHE = 5;
 export const TRANCHE_SECONDES = 600;
@@ -67,6 +69,7 @@ export interface TraceExport {
   profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
   vue: string;
   tableau: TableauId;
+  format?: FormatExport;
   colonnes: string[];
   nbLignes: number | null;
   /** Filtres PAR CODE (service, statut, contrat) ; un texte de recherche libre n'est qu'un « présent » (RG-GTA-109). */
@@ -87,18 +90,20 @@ export interface DemandeExport {
   filtres?: unknown;
   tri?: unknown;
   recherche?: unknown;
+  /** « xlsx » (défaut) ou « csv ». */
+  format?: unknown;
 }
 export type ReponseExport =
   | { statut: "ok"; nomFichier: string; octets: Uint8Array; nbLignes: number }
   | { statut: "refus"; motif: MotifRefus; message: string };
 
 /** Nom du fichier : sirh_<tableau>_AAAA-MM-JJ_HHhMM.xlsx, heure de Paris, jamais un nom, un identifiant ni un filtre (RG-GTA-108). */
-export function nomFichier(tableau: TableauId, maintenant: Date): string {
+export function nomFichier(tableau: TableauId, maintenant: Date, format: FormatExport = "xlsx"): string {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
       .formatToParts(maintenant).map((x) => [x.type, x.value]),
   );
-  return `sirh_${TABLEAUX[tableau].slug}_${p.year}-${p.month}-${p.day}_${p.hour}h${p.minute}.xlsx`;
+  return `sirh_${TABLEAUX[tableau].slug}_${p.year}-${p.month}-${p.day}_${p.hour}h${p.minute}.${format}`;
 }
 const dateHeureParis = (d: Date) => {
   const p = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
@@ -116,8 +121,10 @@ export async function produireExport(
 ): Promise<ReponseExport> {
   if (!estTableau(tableauDemande)) return { statut: "refus", motif: "droits", message: MESSAGES_EXPORT.droits };
   const tableau = tableauDemande;
+  if (demande.format !== undefined && demande.format !== "xlsx" && demande.format !== "csv") return { statut: "refus", motif: "droits", message: MESSAGES_EXPORT.droits };
+  const format: FormatExport = demande.format === "csv" ? "csv" : "xlsx";
   const refus = async (motif: MotifRefus, message: string, p: { auteurId: number; profil: TraceExport["profil"]; vue: string }, extra: Partial<TraceExport> = {}): Promise<ReponseExport> => {
-    await depot.tracer({ ...p, tableau, colonnes: [], nbLignes: null, filtres: {}, resultat: "refuse" as const, motif, ...extra }).catch(() => false);
+    await depot.tracer({ ...p, tableau, format, colonnes: [], nbLignes: null, filtres: {}, resultat: "refuse" as const, motif, ...extra }).catch(() => false);
     return { statut: "refus", motif, message };
   };
 
@@ -170,10 +177,14 @@ export async function produireExport(
   if (lignes.length > PLAFOND_LIGNES) return refus("plafond", MESSAGES_EXPORT.trop(lignes.length), id, { ...tracable, nbLignes: lignes.length });
 
   // 5. la trace d'abord : si elle ne peut pas être écrite, pas d'export
-  const ecrite = await depot.tracer({ ...id, tableau, ...tracable, nbLignes: lignes.length, resultat: "reussi", motif: null }).catch(() => false);
+  const ecrite = await depot.tracer({ ...id, tableau, format, ...tracable, nbLignes: lignes.length, resultat: "reussi", motif: null }).catch(() => false);
   if (!ecrite) return { statut: "refus", motif: "journal", message: MESSAGES_EXPORT.technique };
 
   // 6. fabrication en mémoire (RG-GTA-105 points 3 et 5)
+  if (format === "csv") {
+    const octets = construireCsv(colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")));
+    return { statut: "ok", nomFichier: nomFichier(tableau, maintenant, "csv"), octets, nbLignes: lignes.length };
+  }
   const octets = construireXlsx([
     { nom: TABLEAUX[tableau].titre.replace(/[\\/?*[\]:]/g, " ").slice(0, 31), colonnes: colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes: lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")) },
     {

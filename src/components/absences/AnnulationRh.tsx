@@ -3,6 +3,7 @@
 import { texteEchecAction } from "@/lib/erreurs-base";
 import { BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { useState } from "react";
+import { Banniere, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { ECRAN, periodeCourte, soldeTexte } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
@@ -51,6 +52,7 @@ export default function AnnulationRh({ cible, onFerme, onFait }: { cible: CibleA
       titre={ECRAN.annulerAbsenceTitre(`${cible.prenom} ${cible.nom}`)}
       libelleConfirmer={ECRAN.annulerAbsence}
       libelleAnnuler={ECRAN.nePasAnnuler}
+      danger
       enCours={enCours}
       onAnnuler={onFerme}
       onConfirmer={valider}
@@ -58,12 +60,11 @@ export default function AnnulationRh({ cible, onFerme, onFait }: { cible: CibleA
       <div className={s.pile}>
         <p>{LIBELLES_TYPES[cible.type]} · {periodeCourte(cible)}{cible.duree !== null ? ` · ${String(cible.duree).replace(".", ",")} jours ouvrés décomptés` : ""}</p>
         {deduit && cible.soldeActuel !== null && apres !== null && <p>Son solde {cible.type} repassera de {soldeTexte(cible.soldeActuel)} à {soldeTexte(apres)}.</p>}
-        <div className={s.pileSerree}>
-          <label htmlFor="motif-annulation" className="libelle">{ECRAN.motifAnnulation} *</label>
-          <textarea id="motif-annulation" className={s.zoneCommentaire} value={motif} onChange={(e) => setMotif(e.target.value)} maxLength={400} aria-invalid={erreur ? true : undefined} aria-describedby="motif-annulation-aide" />
-          <p id="motif-annulation-aide" className={s.compteCaracteres}>{motif.length} / 255 · {ECRAN.motifAnnulationAide(cible.prenom)}</p>
-        </div>
-        {erreur && <p className={s.erreurLigne} role="alert">{erreur}</p>}
+        <ZoneTexte
+          id="motif-annulation" libelle={`${ECRAN.motifAnnulation} *`} value={motif} onChange={(e) => setMotif(e.target.value)} maxLength={400}
+          aria-invalid={erreur ? true : undefined} aide={`${motif.length} / 255 · ${ECRAN.motifAnnulationAide(cible.prenom)}`}
+        />
+        {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         <p className="texte-2">{ECRAN.actionDefinitive}</p>
       </div>
     </FenetreConfirmation>

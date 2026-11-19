@@ -1,6 +1,6 @@
 /**
  * Les 5 composants mascotte (charte §5.2, plan §3.2) : JulesAvatar, JulesHero,
- * JulesSidebarTip, JulesTipCard, JulesState.
+ * JulesTipCard, JulesState.
  * Règles : images de public/jules/ jamais modifiées ; `alt` obligatoire (prop requise) ;
  * fond toujours clair ; un seul grand Jules par écran (Hero, TipCard ou State) ;
  * jamais sur la 9-box, les salaires, la notation ni les données sensibles.
@@ -65,20 +65,6 @@ export function JulesHero({
   );
 }
 
-/* ---------- M-03 JulesSidebarTip (masqué sous 1024 px par la coquille) ---------- */
-export function JulesSidebarTip({
-  titre, texte, pose = "officiel", alt, lien,
-}: { titre: string; texte: string; pose?: "officiel" | "ordi" | "presente" | "reflechit"; alt: string; lien?: ReactNode }) {
-  return (
-    <aside className={s.astuce} aria-label={titre}>
-      <p className={s.titreAstuce}>{titre}</p>
-      <p>{texte}</p>
-      {lien}
-      <Buste pose={pose} alt={alt} className={s.astuceJules} sizes="180px" />
-    </aside>
-  );
-}
-
 /* ---------- M-04 JulesTipCard ---------- */
 export function JulesTipCard({
   titre, texte, actions, pose = "officiel", alt, variante = "blanc",
@@ -126,7 +112,7 @@ export function JulesState({
   const Titre = niveauTitre === 1 ? "h1" : "h2";
   return (
     <div
-      className={`${s.etat} ${pleinePage ? s.etatPleinePage : ""}`}
+      className={`${s.etat} ${pleinePage ? s.etatPleinePage : ""} ${etat === "vide" ? s.etatVide : ""}`}
       role={etat === "erreur" ? "alert" : etat === "chargement" || etat === "travail" ? "status" : undefined}
     >
       {tete ? (

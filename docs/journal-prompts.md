@@ -12,7 +12,7 @@
 
 | Membre | Nombre d'entrées (≥ 4) |
 |---|---|
-| _Membre 1_ | 0 |
+| Elsa PAYAN | 10 (entrées 16 à 25) ; les entrées 1 à 15 sont signées « Équipe 4 » : auteur à préciser par l équipe |
 | _Membre 2_ | 0 |
 | _Membre 3_ | 0 |
 
@@ -735,6 +735,1754 @@ _À compléter par l'équipe_
 - L'IA a constaté que l'autre session avait poussé 80 commits sur `claude/wonderful-ride-030mxc` (recherche, liste et fiche collaborateur, absences, export Excel, corrections d'avertissements, règles et droits du module B, début du tableau de bord manager, décisions jusqu'à D-071). Le travail en double de cette session (absences, règles de la liste) a été mis de côté sans suppression (stash local) ; la décision D-052 de cette session, en collision de numéro avec celle de l'autre session, n'a pas été reprise.
 - Sur la branche de l'autre session : ajout de la recette de l'import et de la connexion (plan de 169 cas, procès-verbal, anomalies ANO-001 à 006, check-list pour l'équipe, 51 CSV piégés, scripts) ; le développeur a livré le tableau de bord manager (écrans TB-01 à TB-13, export des deux tableaux, 650 tests verts, aucune migration à appliquer).
 - Une pull request de cette branche vers `main` (n° 4) était déjà ouverte.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 16 — Rectifications du premier rendu et reprise des tâches des agents
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Reprendre les tâches en cours des agents et appliquer 14 rectifications demandées sur le premier rendu (recherche, import, historiques, « Moi », vues multiples, mot de passe, tableaux, export Excel, slogan). |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Peux tu reprendre les taches en cours lancer par les agents ? De plus j'ai des rectifications sur ce qui a déjà ete produit : 
+>
+> Choses à modifié sur le premier rendu : 
+>
+> * Barre de recherche pas assez performante : seulement recherche par ligne ou identifiant. Enlève la recherche par ligne et ajoute par nom / prénom / poste / mail. Aussi, il faut que si on écrit le début du mot cela va chercher. Exemple : je mets “1” et ça sort tout ce qui commence par 1.
+>
+>
+> * On ne peut pas modifier les avertissements qui se trouvent dans les détails du rapport : en tant que RH on devrait avoir la main dessus pour corriger.
+> * Dans “Import des collaborateurs” il y a le Le “dernier rapport”. Celui ci est déjà accessible via “Historique des rapports” donc supprime l’accès dans Import. 
+>
+>
+> * Dans Import des collaborateurs : Le format n’est pas claire. Créer des indications sous forme de tableau plus lisible. De plus, met le sous forme de question “Tu te demande comment avoir des données fiables” avec un Point d'interrogation et là tu mets le tableau.
+>
+>
+> * Fusionner histo import et histo rejet + incohérences à traiter qui peuvent se regrouper pour limiter les pages multiples et rendre le site plus lisible avec moins de click (plus UX/UI).
+>
+>
+>
+>
+>
+>
+> * L’onglet “MOI”à regrouper avec l’onglet qui donne le nom de la personne (on garde celui qui ecrit le role et le non)
+> * Pour les manager , RH = plusieurs vu possible : vu RH, du manager et vu en tant que collaborateur car ils ont selon les profils ces différents rôles.
+> * problème d’affichage pour le mdp lors de la connexion, on retrouve oeil + afficher
+>
+>
+> * en tant que RH, ou manager on doit pouvoir chercher un collaborateurs via une barre de recherche et avoir accès à son profil, dossier et poste, de manière fluide. (depuis la page d’accueil au moins).
+> * Dans Historique des rejets : Valeur en cause possède une typo différente, c’est pas lisible.
+> * Pour chaque tableau : pouvoir agrandit / diminuer les cases et choisir les filtres du tableau (colonne imparent).
+> * Capacité d’extraire les tableaux en excel à créer.
+> * Sur la page d’accueil : modifier avec le Nouveau Slogan : Trouve-toi un Jules. L’assistant RH sur qui compter.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` : D-052 (rectifications appliquées directement) et D-053 (points touchant aux droits, spécification d'abord) ; question Q-16.
+- Trois agents lancés en parallèle : développeur (8 points D-052, commits `c22697f` à `aeb2fbc`), rh-metier (`docs/regles/rectifications-d053.md`, RG-GTA-88 à 109) et rgpd-securite (`docs/rgpd/rectifications-d053.md`, matrice partie 10, 53 cas de test). Tests : 103 au dernier commit du lot.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 17 — Priorité du jour : GTA, corrections et fiches de poste
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Demander la livraison de la GTA, des corrections et des « fiches de poste » le soir même. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je voudrais la GTA, les corrections et les fiches de poste ce soir
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- L'IA a demandé le sens de « fiches de poste » (réponse : le poste dans la fiche collaborateur) et la validation des règles de correction ; `docs/decisions.md` D-059 (fiche de poste = Profil, règles des corrections validées, ordre de développement).
+- Estimation donnée à l'équipe : le point recherche, liste et fiche d'abord, les absences et les corrections ensuite ; objectif présenté comme non garanti.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 18 — Conversion du candidat en collaborateur à l'embauche
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Contester la recommandation « pas de création automatique du collaborateur » du module B et demander un workflow candidat → collaborateur. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Pas de création automatique du collaborateur à l’embauche : l’import reste la seule voie. : on ne peut pas créer un workflow qui permet l'onboarding et converti le recruter en collaborateur ??
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- L'IA a confirmé la faisabilité et proposé trois options ; l'équipe a choisi la conversion confirmée par le RH (`docs/decisions.md` D-071).
+- `docs/regles/module-b-recrutement.md` : RG-REC-34 réécrite et RG-REC-42 à 48 ajoutées (conversion, contrôles, soldes de départ, réimport) ; `docs/rgpd/module-b-recrutement.md` complété (partie 17).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 19 — Reprise après limite d'usage : récapitulatif des agents et état des lieux
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Obtenir un récapitulatif de ce que les agents ont fait depuis l'arrêt (une autre session ayant travaillé en parallèle), créer le rôle Product Owner et qualifier 22 demandes sans développement. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand tu repars fais d'abord un recap de ce que les agents ont fait depuis l'arret car une autre IA a continuer le projet en attendant le reset.
+>
+> Quand tu repars fais d'abord un recap de ce que les agents ont fait depuis l'arret car une autre IA a travaillé dessus.
+>
+> Voici le derniers prompt envoyé à cette IA que tu peux reprendre : 
+>
+> Avant toute nouvelle production, je veux un état des lieux complet du travail réalisé depuis votre dernier arrêt.
+>
+> 1. Compte-rendu obligatoire des agents
+>
+> Je veux d'abord un récapitulatif structuré :
+>
+> Pour chaque agent :
+> rh-metier
+> rgpd-securite
+> ux-ui
+> developpeur
+> testeur-qa
+>
+> Indiquer :
+>
+> ce qui a été produit depuis le dernier arrêt ;
+> quels fichiers ont été modifiés ;
+> quelles décisions ont été prises ;
+> quels points restent ouverts ;
+> quelles nouvelles questions nécessitent mon arbitrage.
+>
+> Je veux également un tableau :
+>
+> Sujet	Terminé	En cours	Bloqué	Validation requise
+> 2. Nouvelle règle d'organisation des agents
+>
+> Je constate que le projet devient complexe et que certaines fonctionnalités génèrent trop d'écrans, trop de sous-pages et des parcours parfois peu intuitifs.
+>
+> À partir de maintenant, je veux qu'un rôle de Product Owner soit ajouté au fonctionnement de l'équipe.
+>
+> Mission :
+>
+> challenger systématiquement chaque fonctionnalité avant sa conception ;
+> réduire le nombre d'écrans ;
+> réduire le nombre de clics ;
+> éviter les fonctionnalités inutiles ;
+> vérifier la cohérence globale du produit ;
+> s'assurer que l'expérience ressemble davantage à un produit SaaS moderne qu'à un logiciel RH traditionnel.
+>
+> Le processus devient :
+>
+> Product Owner ↓ rh-metier ↓ rgpd-securite ↓ ux-ui ↓ Validation humaine ↓ developpeur ↓ testeur-qa
+>
+> 3. Nouvelle mission pour l'agent UX/UI
+>
+> Je ne suis pas satisfaite du niveau actuel du design.
+>
+> L'objectif n'est pas de produire un logiciel RH classique.
+>
+> Je veux une expérience inspirée des outils utilisés dans la vie personnelle :
+>
+> Instagram
+> Gmail
+> Google Agenda
+> Canva
+> Notion
+> Slack
+> LinkedIn
+>
+> Objectifs UX :
+>
+> le moins de clics possible ;
+> limiter les changements de page ;
+> regrouper les fonctionnalités ;
+> privilégier les panneaux latéraux, tiroirs, cartes interactives et modales ;
+> n'ajouter un écran que lorsqu'il est réellement nécessaire ;
+> navigation intuitive même sans formation ;
+> expérience moderne et agréable.
+>
+> Je veux que UX/UI justifie désormais chaque nouvel écran créé :
+>
+> pourquoi cet écran est nécessaire ;
+> pourquoi il ne peut pas être fusionné avec un écran existant.
+> 4. Corrections fonctionnelles et UX à intégrer
+>
+> Je souhaite que ces points soient analysés par Product Owner, UX/UI, RH Métier et Développeur.
+>
+> Pour chaque point :
+>
+> indiquer si c'est déjà corrigé ;
+> sinon proposer une correction ;
+> estimer l'effort ;
+> attendre mon arbitrage avant développement.
+> Navigation et structure
+> Supprimer ce texte
+>
+> Supprimer :
+>
+> Une vue ne te donne jamais plus de droits : elle limite ce que tu vois et ce que tu peux faire.
+>
+> Barre latérale
+>
+> Je veux pouvoir :
+>
+> réduire la largeur ;
+> agrandir la largeur ;
+> la replier si nécessaire.
+> Réorganisation du menu
+>
+> L'objectif est d'avoir une navigation beaucoup plus claire.
+>
+> Je souhaite plusieurs propositions UX pour :
+>
+> Collaborateurs
+> Import des collaborateurs
+> Suivi des collaborateurs
+>
+> Je suspecte qu'ils peuvent être regroupés.
+>
+> Je veux au moins 3 propositions de menu avec avantages et inconvénients.
+>
+> Agenda
+>
+> Je ne souhaite pas d'onglet Agenda.
+>
+> Je souhaite :
+>
+> un widget Agenda directement sur l'accueil ;
+> une future synchronisation Google Agenda ;
+> aucun élément "Agenda" dans le menu principal.
+> 5. Jules
+> Conseils de Jules
+>
+> Les bulles de conseils de Jules ne doivent plus encombrer la barre latérale.
+>
+> Je préfère les retrouver :
+>
+> dans les cartes ;
+> dans les écrans vides ;
+> dans les pages d'accueil ;
+> dans les confirmations d'actions.
+> Évolution future
+>
+> À noter dans la roadmap :
+>
+> Ajouter plus tard :
+>
+> "Poser une question à Jules"
+>
+> Jules deviendra un chatbot RH sans IA.
+>
+> Objectif :
+>
+> répondre aux questions fréquentes ;
+> guider les utilisateurs ;
+> aider à trouver une action ou une information.
+>
+> Ce point est seulement à noter pour plus tard.
+>
+> Aucun développement pour le moment.
+>
+> 6. Module Absences
+> Commentaire facultatif
+>
+> Quand on clique sur :
+>
+> "Commentaire (facultatif)"
+>
+> On peut l'ouvrir mais pas le refermer.
+>
+> À corriger.
+>
+> Message RH
+>
+> Je refuse les formulations du type :
+>
+> La RH risque de refuser.
+>
+> C'est politiquement maladroit et cela véhicule un mauvais message.
+>
+> Je veux une reformulation plus neutre.
+>
+> Personne qui valide
+>
+> Quand une validation est nécessaire :
+>
+> Ne pas afficher uniquement :
+>
+> RH
+> Manager
+>
+> Je veux afficher :
+>
+> Prénom Nom + Rôle
+>
+> Exemple :
+>
+> Marie Dupont Responsable RH
+>
+> ou
+>
+> Thomas Martin Manager Commercial
+>
+> RH référente
+>
+> Quand le système indique :
+>
+> envoyé à la RH
+>
+> Je veux afficher :
+>
+> envoyé à Marie Dupont (RH référente)
+>
+> ou le nom de la personne réellement affectée.
+>
+> Délégations
+>
+> Déplacer les délégations dans :
+>
+> Gestion des absences
+>
+> Contenu :
+>
+> Poser un congé
+> Mes demandes
+> Solde
+> Délégations
+> Vue RH
+>
+> Une personne RH qui pose un congé doit le faire depuis sa vue Collaborateur.
+>
+> Elle ne doit pas déposer ses propres congés depuis la vue RH.
+>
+> 7. Import collaborateurs
+> Barre de recherche
+>
+> La recherche actuelle est insuffisante.
+>
+> Je souhaite :
+>
+> Recherche par :
+>
+> identifiant
+> nom
+> prénom
+> poste
+> email
+>
+> Je ne souhaite plus la recherche par numéro de ligne.
+>
+> La recherche doit être partielle.
+>
+> Exemples :
+>
+> "mar"
+>
+> → Martin → Martinez
+>
+> "1"
+>
+> → tous les identifiants commençant par 1
+>
+> Avertissements
+>
+> Dans le rapport d'import :
+>
+> les avertissements doivent pouvoir être corrigés par les RH.
+>
+> Aujourd'hui ils semblent en lecture seule.
+>
+> Je souhaite une analyse de cette évolution.
+>
+> Dernier rapport
+>
+> Le bloc :
+>
+> "dernier rapport"
+>
+> semble redondant avec :
+>
+> "historique des rapports"
+>
+> Je propose sa suppression.
+>
+> Aide au format
+>
+> L'explication actuelle du format attendu n'est pas assez lisible.
+>
+> Je souhaite remplacer cela par :
+>
+> Tu te demandes comment avoir des données fiables ?
+>
+> Puis afficher un tableau clair :
+>
+> | Donnée | Format attendu | Exemple |
+>
+> Fusion des écrans
+>
+> Étudier la fusion :
+>
+> Historique des imports
+> Historique des rejets
+> Incohérences à traiter
+>
+> Objectif :
+>
+> réduire le nombre de pages et le nombre de clics.
+>
+> 8. Navigation générale
+> Onglet Moi
+>
+> Fusionner :
+>
+> Moi
+>
+> avec
+>
+> le profil utilisateur affichant déjà le nom et le rôle.
+>
+> Ne conserver qu'un seul accès.
+>
+> Recherche globale
+>
+> Depuis la page d'accueil :
+>
+> un RH ou un manager doit pouvoir rechercher directement un collaborateur.
+>
+> Objectif :
+>
+> accéder rapidement :
+>
+> à son profil ;
+> à son dossier ;
+> à son poste.
+> Tableaux
+>
+> Je souhaite :
+>
+> masquer des colonnes ;
+> afficher des colonnes ;
+> redimensionner les colonnes ;
+> personnaliser l'affichage.
+>
+> Comme Excel, Airtable ou Notion.
+>
+> Export
+>
+> Tous les grands tableaux doivent permettre :
+>
+> export Excel ;
+> export CSV.
+> Typographie
+>
+> Dans l'historique des rejets :
+>
+> la colonne :
+>
+> "Valeur en cause"
+>
+> a une typographie incohérente.
+>
+> À corriger.
+>
+> 9. Identité produit
+>
+> Je souhaite remplacer le slogan actuel.
+>
+> Nouveau slogan :
+>
+> Trouve-toi un Jules.
+> L'assistant RH sur qui compter.
+>
+> Je veux plusieurs propositions d'intégration dans la page d'accueil.
+>
+> 10. Livrables attendus
+>
+> Je ne veux pas de développement immédiat.
+>
+> Je veux d'abord :
+>
+> Le récapitulatif des travaux des agents.
+> L'analyse de chacune de mes demandes.
+> Les propositions UX/UI.
+> Les impacts techniques.
+> Les arbitrages qui nécessitent ma décision.
+>
+> Aucun code avant ma validation.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fusion de la branche de l'autre session (tableau de bord manager, recette de l'import) ; `docs/produit/etat-des-lieux.md`, `docs/produit/demandes-equipe.md` (22 demandes).
+- `.claude/agents/product-owner.md` ; `CLAUDE.md` §6 et §7 (étape 0 du circuit) ; `docs/decisions.md` D-075 (gel du développement). Quatre analyses lancées : audit UX, analyse métier, avis RGPD, impacts techniques.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 20 — Recadrage produit, priorité absolue
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Imposer une lecture produit de toutes les propositions : moins d'écrans et de clics, notation sur 50, Jules utile, audit UX global avec objectif de −20 à −30 % d'écrans. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Pour faire suite à mon prompt : 
+>
+> RECADRAGE PRODUIT - PRIORITÉ ABSOLUE
+>
+> Avant toute nouvelle fonctionnalité, toute nouvelle maquette et tout nouveau développement, je veux que l'ensemble de l'équipe d'agents prenne en compte ce retour stratégique.
+>
+> Le projet commence à entrer dans une phase où le risque principal n'est plus la technique ou les règles métier.
+>
+> Le risque principal devient :
+>
+> la complexité du produit ;
+> la multiplication des écrans ;
+> la multiplication des menus ;
+> la perte de simplicité pour l'utilisateur final.
+>
+> Je veux donc que toutes les propositions futures soient évaluées sous l'angle produit avant d'être évaluées sous l'angle technique.
+>
+> Notre vision produit
+>
+> Je veux que vous gardiez cette phrase en tête :
+>
+> Trouve-toi un Jules.
+> L'assistant RH sur qui compter.
+>
+> Notre ambition n'est pas de créer un logiciel RH traditionnel.
+>
+> Notre ambition est de créer un assistant RH moderne, simple, humain et facile à adopter.
+>
+> Je veux que l'expérience se rapproche davantage de produits comme :
+>
+> Gmail
+> Google Agenda
+> Canva
+> Notion
+> Slack
+> LinkedIn
+> Linear
+>
+> que des logiciels RH classiques.
+>
+> Nouveau rôle : Product Owner
+>
+> À partir de maintenant, je veux qu'un rôle Product Owner soit intégré au raisonnement collectif.
+>
+> Sa mission :
+>
+> challenger chaque fonctionnalité ;
+> challenger chaque écran ;
+> challenger chaque menu ;
+> challenger chaque parcours utilisateur ;
+> vérifier la cohérence globale du produit ;
+> limiter la complexité ;
+> éviter la création de nouvelles pages inutiles ;
+> défendre l'intérêt utilisateur.
+>
+> Pour chaque nouvelle proposition :
+>
+> Je veux voir :
+>
+> Valeur utilisateur
+>
+> Quel problème est résolu ?
+>
+> Simplicité
+>
+> Peut-on faire plus simple ?
+>
+> Réduction des clics
+>
+> Combien de clics sont nécessaires ?
+>
+> Réduction des écrans
+>
+> Peut-on fusionner avec un écran existant ?
+>
+> Nouveau principe UX
+>
+> Je ne veux plus que l'équipe raisonne :
+>
+> "une fonctionnalité = une page"
+>
+> Je veux qu'elle raisonne :
+>
+> "un besoin utilisateur = une expérience"
+>
+> Avant de créer un écran, je veux une justification explicite :
+>
+> pourquoi cet écran est nécessaire ;
+> pourquoi il ne peut pas être fusionné ;
+> quelles alternatives ont été étudiées.
+> Ce qui me préoccupe aujourd'hui
+>
+> J'ai l'impression que certaines fonctionnalités ont été créées sous forme d'écrans indépendants alors qu'elles pourraient être regroupées.
+>
+> Je veux donc un audit UX global qui identifie :
+>
+> les écrans pouvant être fusionnés ;
+> les menus pouvant être simplifiés ;
+> les parcours pouvant être raccourcis ;
+> les clics inutiles ;
+> les redondances.
+>
+> Je veux un objectif clair :
+>
+> Réduire de 20 à 30 % le nombre total d'écrans et de parcours si cela n'impacte pas les fonctionnalités.
+> Retour spécifique sur Jules
+>
+> Je ne veux pas que Jules devienne un élément décoratif.
+>
+> Aujourd'hui je veux que Jules soit utilisé uniquement lorsqu'il apporte une réelle valeur :
+>
+> aide ;
+> accompagnement ;
+> pédagogie ;
+> rappel ;
+> onboarding ;
+> confirmation.
+>
+> Je ne veux pas que Jules encombre :
+>
+> la barre latérale ;
+> les menus ;
+> les zones de travail.
+>
+> Les conseils de Jules doivent être placés dans un contexte utile.
+>
+> Vision future de Jules
+>
+> À noter dans la roadmap :
+>
+> Poser une question à Jules
+>
+> À terme, Jules devra devenir un assistant conversationnel RH.
+>
+> Attention :
+>
+> ce n'est pas une IA ;
+> ce n'est pas un ChatGPT ;
+> ce n'est pas une fonctionnalité à développer maintenant.
+>
+> Objectif futur :
+>
+> guider l'utilisateur ;
+> répondre aux questions fréquentes ;
+> retrouver une information ;
+> expliquer un processus.
+>
+> Pour l'instant ce point reste uniquement dans la roadmap.
+>
+> Retour UX supplémentaire
+>
+> Je souhaite que UX/UI monte en niveau sur la partie design.
+>
+> Le produit doit davantage s'inspirer :
+>
+> des réseaux sociaux ;
+> des applications grand public ;
+> des outils SaaS modernes.
+>
+> Attention :
+>
+> Je ne souhaite pas copier Instagram.
+>
+> Je souhaite comprendre pourquoi ces applications sont faciles à adopter :
+>
+> peu de clics ;
+> peu de friction ;
+> information immédiatement visible ;
+> navigation intuitive.
+> Évaluation obligatoire des prochaines propositions
+>
+> Je veux que chaque proposition soit notée sur les critères suivants :
+>
+> Critère	Note /5
+> Réduction des clics
+> Simplicité
+> Valeur utilisateur
+> Respect du CDC
+> Respect RGPD
+> Compatibilité mobile
+> Cohérence avec Jules
+> Cohérence avec le reste du produit
+> Niveau de modernité
+> Impact soutenance jury
+>
+> Total /50
+>
+> Ce que je veux maintenant
+>
+> Avant toute nouvelle ligne de code :
+>
+> Récapitulatif complet du travail produit depuis le dernier arrêt.
+> État des lieux du projet.
+> Audit UX global.
+> Liste des écrans fusionnables.
+> Liste des menus simplifiables.
+> Réponse à l'ensemble de mes demandes précédemment transmises.
+> Estimation d'effort.
+> Liste des arbitrages nécessitant ma validation.
+>
+> Aucun développement tant que cette analyse n'a pas été produite et validée.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/produit/audit-ux-global.md` (34 écrans, 22 après fusions, menu M3 noté 45/50), `analyse-metier.md`, `avis-rgpd.md`, `impacts-techniques.md` (56 h en 7 lots), `synthese-arbitrages.md` (15 arbitrages).
+- `docs/decisions.md` D-076 (menu M3, cible prudente), D-077 (nom du valideur, révisée ensuite), D-078 (widget Agenda unique).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 21 — Changement de phase : passage en livraison
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Quitter la phase de cadrage, imposer un format de compte-rendu synthétique et un tableau d'avancement unique, geler les nouvelles idées. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Changement de phase
+>
+> Nous quittons maintenant la phase principale de cadrage et de réflexion.
+>
+> Le projet entre en phase de livraison.
+>
+> Les audits produits, UX, RGPD et techniques réalisés sont considérés comme suffisants pour avancer.
+>
+> Je ne souhaite plus ouvrir de nouveaux chantiers de réflexion sauf blocage majeur.
+>
+> L'objectif n'est plus de produire davantage d'analyses.
+>
+> L'objectif est désormais de produire une application démontrable, cohérente, testée et déployée.
+>
+> Nouvelle priorité
+>
+> Ordre de priorité obligatoire :
+>
+> Fonctionnalités démontrables
+> Expérience utilisateur
+> Fiabilité
+> Performance
+> Documentation complémentaire
+>
+> Je préfère une fonctionnalité visuellement propre et fonctionnelle qu'un nouveau rapport de 50 pages.
+>
+> Règle de sobriété
+>
+> Avant toute nouvelle proposition :
+>
+> Posez-vous les questions suivantes :
+>
+> Cette fonctionnalité apporte-t-elle une vraie valeur ?
+> Est-elle nécessaire avant la soutenance ?
+> Peut-elle attendre après le gel ?
+> Peut-on obtenir le même résultat plus simplement ?
+>
+> Tout ce qui n'apporte pas de valeur immédiate à l'utilisateur doit être reporté.
+>
+> Stop aux nouvelles fonctionnalités
+>
+> À partir de maintenant :
+>
+> Pas de nouveau module.
+> Pas d'IA.
+> Pas de nouvelles expériences complexes.
+> Pas de nouvelles idées produit non demandées.
+> Pas de nouveaux audits complets.
+> Pas de nouveaux registres sauf nécessité.
+>
+> Les idées futures vont dans une roadmap.
+>
+> Elles ne doivent plus perturber le planning actuel.
+>
+> Gestion des arbitrages
+>
+> Je ne veux plus recevoir :
+>
+> 20 questions isolées ;
+> 15 mini arbitrages ;
+> plusieurs séries de décisions fragmentées.
+>
+> Je veux :
+>
+> Un seul bloc d'arbitrages regroupés.
+>
+> Maximum :
+>
+> critique ;
+> important ;
+> secondaire.
+>
+> Ne remontez que les décisions réellement bloquantes.
+>
+> Objectif des agents
+> Product Owner
+>
+> Mission principale :
+>
+> défendre la simplicité ;
+> supprimer plutôt qu'ajouter ;
+> surveiller le nombre d'écrans ;
+> surveiller le nombre de clics.
+>
+> Objectif :
+>
+> réduire les parcours ;
+> réduire les menus ;
+> réduire les doublons.
+> RH Métier
+>
+> Ne plus élargir le périmètre.
+>
+> Concentrer l'effort sur :
+>
+> validation des règles existantes ;
+> vérification des cas limites ;
+> cohérence GTA ;
+> cohérence Recrutement.
+>
+> Nouvelles idées → roadmap uniquement.
+>
+> RGPD Sécurité
+>
+> Ne remonter que :
+>
+> les non-conformités réelles ;
+> les blocages ;
+> les risques de soutenance.
+>
+> Pas de nouveaux audits exhaustifs.
+>
+> UX/UI
+>
+> Priorité absolue :
+>
+> simplifier ;
+> fusionner ;
+> améliorer l'expérience.
+>
+> Je ne veux plus voir apparaître de nouveaux écrans sans justification forte.
+>
+> Pour chaque écran :
+>
+> utilité ;
+> nombre de clics ;
+> possibilité de fusion.
+>
+> Références :
+>
+> Gmail
+> Google Agenda
+> Canva
+> Notion
+> Slack
+> Linear
+>
+> Je veux moins d'écrans et davantage d'expérience utilisateur.
+>
+> Développeur
+>
+> Priorité :
+>
+> produire du fonctionnel.
+>
+> Lorsque les décisions sont validées :
+>
+> développer ;
+> tester ;
+> déployer.
+>
+> Je veux voir :
+>
+> des PR ;
+> des écrans ;
+> des parcours ;
+> des captures ;
+> des URL.
+>
+> Moins de commentaires. Plus de livrables.
+>
+> Testeur QA
+>
+> À partir de maintenant :
+>
+> tester systématiquement :
+>
+> desktop ;
+> mobile ;
+> 390 px ;
+> rôles ;
+> droits ;
+> parcours réels.
+>
+> Je veux des anomalies priorisées :
+>
+> Bloquant
+> Majeur
+> Mineur
+>
+> Maximum 10 anomalies prioritaires à la fois.
+>
+> Pilotage
+>
+> Je souhaite désormais recevoir un tableau d'avancement unique :
+>
+> Fonction	Spécifiée	Codée	Testée	Déployée
+>
+> Exemples :
+>
+> Connexion
+> GTA
+> Absences
+> Gestion collaborateurs
+> Import CSV
+> Recrutement
+> Tableau de bord collaborateur
+> Tableau de bord manager
+> Tableau de bord RH
+>
+> À mettre à jour à chaque compte-rendu.
+>
+> Focus Soutenance
+>
+> À chaque décision :
+>
+> posez-vous la question :
+>
+> "Est-ce que cela améliore réellement la démonstration devant le jury ?"
+>
+> Si non :
+>
+> reporter ;
+> mettre en roadmap ;
+> ne pas développer maintenant.
+> Définition du succès
+>
+> Le succès n'est plus :
+>
+> "avoir plus de fonctionnalités".
+>
+> Le succès est :
+>
+> un produit cohérent ;
+> une navigation simple ;
+> des parcours fluides ;
+> des droits conformes ;
+> une démonstration convaincante ;
+> une application en ligne fonctionnelle.
+>
+> Je préfère 10 fonctionnalités excellentes et démontrables que 30 fonctionnalités incomplètes.
+>
+> Format des prochains comptes-rendus
+>
+> Maximum :
+>
+> Avancement global.
+> Tableau Spécifié / Codé / Testé / Déployé.
+> Travaux réalisés.
+> Blocages.
+> Arbitrages indispensables.
+> Prochain objectif.
+>
+> Tous les détails techniques restent dans les fichiers.
+>
+> Je veux désormais des comptes-rendus synthétiques orientés décision.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` D-079 ; `docs/produit/avancement.md` (tableau Fonction / Spécifiée / Codée / Testée / Déployée).
+- Lancement du développeur sur le lot A (navigation et corrections rapides), le lot B (absences) et le lot C (export CSV) ; rh-metier réaligne les règles des absences. Menu M3, widget Agenda, Jules hors de la barre latérale livrés ensuite.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 22 — Arbitrages de livraison : module B officiel, module C en roadmap
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Valider B comme module complémentaire officiel, mettre C en roadmap, fixer l'ordre des lots, la barre latérale à 3 états et la règle du valideur pour une Maladie. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je valide les arbitrages suivants afin d'éviter toute nouvelle phase d'analyse et permettre l'avancement du développement.
+>
+> Arbitrages
+> Module complémentaire
+>
+> ✅ Je valide le module B Recrutement comme module complémentaire officiel du projet.
+>
+> ❌ Le module C Entretiens / Performance passe intégralement en roadmap.
+>
+> Justification :
+>
+> le module B est déjà le plus avancé ;
+> il dispose déjà de spécifications ;
+> il est présent dans le périmètre retenu ;
+> le module C n'est pas suffisamment mature ;
+> je préfère un module B démontrable et correctement finalisé qu'une tentative de faire B + C incomplètement.
+>
+> Je souhaite que tous les travaux futurs tiennent compte de cette décision.
+>
+> Priorité des lots
+>
+> Je valide l'ordre suivant :
+>
+> Priorité 1
+>
+> Lot A
+>
+> Menu M3
+> Suppression du texte sous les vues
+> Commentaire repliable
+> Message RH reformulé
+> Aide au format améliorée
+> Suppression des conseils Jules dans la barre latérale
+> Slogan sur l'accueil
+> Widget Agenda unique
+>
+> Objectif : obtenir rapidement une démonstration plus fluide et une UX plus cohérente.
+>
+> Priorité 2
+>
+> Lot B
+>
+> Affichage du valideur
+> Délégations regroupées dans Gestion des absences
+> RH posant ses congés uniquement depuis la vue Collaborateur
+> Priorité 3
+>
+> Module B Recrutement
+>
+> Une fois les corrections UX prioritaires réalisées, je souhaite que l'effort se concentre principalement sur le module B.
+>
+> Priorité 4
+>
+> Lot C
+>
+> Export CSV
+> Barre latérale
+>
+> ✅ Barre latérale repliable.
+>
+> ❌ Pas de redimensionnement complexe.
+>
+> Je considère que le gain utilisateur ne justifie pas l'effort supplémentaire.
+>
+> Je souhaite uniquement :
+>
+> état ouvert ;
+> état compact ;
+> état fermé.
+> Agenda
+>
+> ✅ Je valide le widget Agenda sur l'accueil.
+>
+> Je demande de le fusionner avec le bloc :
+>
+> "Absents de la semaine"
+>
+> afin d'éviter tout doublon.
+>
+> Je confirme également :
+>
+> ❌ pas d'onglet Agenda.
+>
+> ✅ présence uniquement dans l'accueil.
+>
+> ✅ export .ics conservé.
+>
+> ❌ pas de connexion Google avancée à ce stade.
+>
+> Jules
+>
+> Je confirme les orientations déjà données :
+>
+> ✅ Jules comme assistant et guide.
+>
+> ✅ Jules dans :
+>
+> accueil ;
+> cartes ;
+> écrans vides ;
+> confirmations ;
+> onboarding.
+>
+> ❌ Jules dans la barre latérale.
+>
+> ❌ Jules décoratif.
+>
+> Le futur module :
+>
+> "Poser une question à Jules"
+>
+> reste uniquement dans la roadmap.
+>
+> Aucun développement à ce sujet pour le moment.
+>
+> RH référente
+>
+> Je valide la recommandation RGPD.
+>
+> ✅ Pour une maladie :
+>
+> "Envoyé au service RH"
+>
+> sans nom.
+>
+> ✅ Pour les autres cas :
+>
+> Prénom Nom + rôle.
+>
+> Demande complémentaire
+>
+> Avant de démarrer ou d'intensifier le développement du module B, je souhaite recevoir un tableau synthétique unique :
+>
+> Fonction du module B	Spécifiée	Codée	Testée	Déployée
+>
+> avec :
+>
+> taux d'avancement global ;
+> principaux manques ;
+> estimation restante.
+>
+> Je ne veux pas un audit complet.
+>
+> Je veux un état d'avancement simple orienté livraison.
+>
+> Rappel du mode de fonctionnement
+>
+> Je confirme le mode livraison.
+>
+> Je ne souhaite plus :
+>
+> de nouveaux audits globaux ;
+> de nouveaux registres ;
+> de nouvelles listes de questions non bloquantes ;
+> de nouvelles fonctionnalités hors périmètre.
+>
+> Les nouvelles idées doivent aller dans une roadmap.
+>
+> Je souhaite désormais :
+>
+> des développements ;
+> des tests ;
+> des PR ;
+> des captures ;
+> des démonstrations ;
+> des fonctionnalités terminées.
+> Format des prochains retours
+>
+> Maximum 6 sections :
+>
+> Avancement global
+> Tableau Spécifié / Codé / Testé / Déployé
+> Travaux réalisés
+> Blocages
+> Arbitrages indispensables
+> Prochain objectif
+>
+> Les détails restent dans les fichiers.
+>
+> Objectif : produire une application démontrable, cohérente, simple à utiliser et prête pour la soutenance, plutôt que multiplier les analyses.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` D-080 (révise D-077 : « Envoyé au service RH » sans nom pour une Maladie) ; `docs/produit/roadmap.md` ; tableau du module B dans `docs/produit/avancement.md` (environ 15 %, 55 à 75 h restantes).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 23 — Validation du module B et confirmation des priorités
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Valider la spécification du module B (règles RG-REC-01 à 48, droits, maquette, conversion) et confirmer l'ordre des lots. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Vos arbitrages et votre changement de mode sont validés.
+> Le passage de la phase d'analyse à la phase de livraison est conforme à ce que j'attendais.
+> Je souhaite maintenant maintenir ce rythme et éviter tout retour vers des cycles d'analyses supplémentaires.
+> Validation du module B
+> ✅ Oui.
+> Je valide la spécification du module B Recrutement telle qu'elle est rédigée actuellement.
+> Je valide également :
+>
+> * les règles RG-REC-01 à 48 ;
+> * les droits associés ;
+> * les recommandations des agents ;
+> * la maquette actuelle ;
+> * le processus de conversion candidat → collaborateur ;
+> * les recommandations métier, UX, RGPD et techniques déjà documentées.
+>
+> Sauf blocage majeur ou contradiction avec le cahier des charges, aucune nouvelle phase de validation fonctionnelle n'est nécessaire avant le développement.
+> Le développement du module B pourra démarrer dès que les lots A et B seront livrés et testés.
+> Confirmation des priorités
+> Je confirme l'ordre de priorité suivant :
+> Priorité 1 : Lot A
+>
+> * Menu M3
+> * Suppression du texte sous les vues
+> * Commentaire repliable
+> * Message RH reformulé
+> * Aide au format améliorée
+> * Retrait de Jules de la barre latérale
+> * Slogan sur l'accueil
+> * Widget Agenda fusionné avec « Absents de la semaine »
+>
+> Objectif :
+> améliorer immédiatement l'expérience utilisateur et simplifier la navigation.
+> Priorité 2 : Lot B
+>
+> * Valideur identifié
+> * Délégations regroupées dans Gestion des absences
+> * RH utilisant la vue Collaborateur pour ses propres demandes
+>
+> Priorité 3 : Module B Recrutement
+> Une fois les lots A et B terminés et testés :
+> l'effort principal doit se concentrer sur le recrutement.
+> Il s'agit désormais du principal enjeu du projet.
+> Priorité 4 : Lot C
+>
+> * Export CSV
+>
+> Priorité 5
+> Barre latérale avancée.
+> Je maintiens :
+> ✅ mode ouvert
+> ✅ mode compact
+> ✅ mode fermé
+> ❌ pas de redimensionnement complexe
+> ❌ pas de développement lourd sur ce sujet avant la fin du module B
+> Module C
+> Le module C est officiellement placé en roadmap.
+> Aucun développement.
+> Aucune nouvelle spécification.
+> Aucune estimation détaillée supplémentaire.
+> Nous nous concentrons sur la réussite du socle GTA et du module B.
+> Attendus pour les prochains retours
+> Je souhaite conserver le format synthétique actuellement mis en place.
+> Pour chaque point d'avancement :
+>
+> 1. Avancement global
+> 2. Tableau Spécifiée / Codée / Testée / Déployée
+> 3. Travaux réalisés
+> 4. Blocages
+> 5. Arbitrages indispensables uniquement
+> 6. Prochain objectif
+>
+> Je ne souhaite plus de nouvelles séries de questions non bloquantes.
+> Je ne souhaite plus de nouveaux audits globaux.
+> Je ne souhaite plus de nouvelles listes d'améliorations hors périmètre.
+> Les idées futures doivent être placées dans la roadmap.
+> Focus des équipes
+> Développeur
+> Priorité :
+> livrer du visible.
+> Je privilégie :
+>
+> * écrans fonctionnels ;
+> * parcours complets ;
+> * démonstrations ;
+> * préversions ;
+> * captures ;
+> * URL testables.
+>
+> UX/UI
+> Je souhaite que l'effort reste concentré sur :
+>
+> * simplification ;
+> * réduction des clics ;
+> * regroupement des fonctionnalités ;
+> * cohérence avec la vision « Trouve-toi un Jules. L'assistant RH sur qui compter. »
+>
+> Pas de nouveaux écrans sans nécessité démontrée.
+> Testeur QA
+> Tester systématiquement :
+>
+> * les 3 rôles ;
+> * desktop ;
+> * mobile ;
+> * largeur 390 px ;
+> * droits ;
+> * parcours réels.
+>
+> Prioriser les anomalies :
+>
+> * Bloquant
+> * Majeur
+> * Mineur
+>
+> Objectif projet
+> Le succès n'est plus d'ajouter de nouvelles fonctionnalités.
+> Le succès est :
+>
+> * une application démontrable ;
+> * un parcours utilisateur simple ;
+> * des fonctionnalités cohérentes ;
+> * un GTA fonctionnel ;
+> * un module B fonctionnel ;
+> * une démonstration convaincante pour le jury.
+>
+> Je préfère moins de fonctionnalités mais entièrement terminées, testées et démontrables.
+> Poursuivez en mode livraison. Aucun nouveau chantier ne doit être ouvert sans blocage réel ou validation explicite de ma part.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` D-081.
+- Module B développé en 8 étapes (migrations `20261121000001` et `20261121000002`, offres, Kanban, fiche candidat, entretiens, onboarding et PDF, création du collaborateur, statistiques, jeu de démonstration) ; recette locale `docs/recette/pv-module-b-local.md` (3 majeures, corrigées ensuite) ; 838 tests à la fin du lot.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 24 — Priorité à la validation en ligne et socle métier du module C
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Prioriser la validation en ligne, ne pas fusionner la PR n°4, préparer la recette en ligne et les livrables, et autoriser rh-metier seul à préparer le socle métier du module C. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Le développement du GTA, des lots A/B/C et du module B est prioritaire jusqu'à validation en ligne.
+>
+> Je ne dispose pas actuellement des accès Supabase nécessaires pour appliquer les migrations et exécuter les étapes de docs/recette/demo-en-ligne.md.
+>
+> Les actions ont été transmises à la personne disposant des accès. Elles devraient être réalisées dès que possible.
+>
+> En attendant :
+>
+> 1. Ne fusionnez pas encore la PR n°4 dans main.
+> 2. Continuez les corrections et la stabilisation éventuelles du GTA et du module B.
+> 3. Préparez la recette en ligne et les parcours de démonstration.
+> 4. Préparez les livrables (README, rapport de cadrage, journal de prompts et rapport final) lorsque cela n'interfère pas avec le développement.
+>
+> Concernant le module C Talent / Performance :
+>
+> Je ne souhaite pas démarrer l'UX, le développement ou la recette du module C tant que la préversion du GTA et du module B n'a pas été validée.
+>
+> En revanche, j'autorise uniquement rh-metier à préparer le socle métier du module C.
+>
+> Livrables attendus :
+>
+> - périmètre fonctionnel minimal conforme au cahier des charges ;
+> - règles de gestion numérotées ;
+> - rôles concernés ;
+> - droits associés ;
+> - critères d'acceptation ;
+> - simplifications éventuelles explicitement documentées.
+>
+> Je ne souhaite pas :
+>
+> - de maquettes ;
+> - de développement ;
+> - de nouvelles analyses UX ;
+> - de nouveaux audits RGPD ;
+> - de nouvelles propositions hors périmètre.
+>
+> Objectif : être prêts à démarrer le module C dès validation en ligne du GTA et du module B, sans ouvrir un nouveau chantier complet dès maintenant.
+>
+> Continuez à me remonter uniquement :
+> - les livraisons ;
+> - les anomalies réelles ;
+> - les blocages ;
+> - l'avancement du socle métier du module C.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` D-082 ; `docs/recette/demo-en-ligne.md` (migrations, pré-chargement, parcours à jouer) ; `docs/recette/pv-lot-c-et-reprises.md`.
+- `docs/regles/module-c-entretiens.md` : RG-ENT-01 à 20, S-ENT-01 à 13, droits, scénario du CDC §8 ; stabilisation de la barre latérale (857 tests au dernier commit).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 25 — Revue produit et UX avant validation en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 18/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Faire une dernière passe UX sur 7 irritants de la préversion (colonnes de l'import, doublon de vue, recherche centrale, agenda, absences, portails, aide à l'import) sans nouvelle fonctionnalité. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> REVUE PRODUIT ET UX – CORRECTIONS AVANT VALIDATION EN LIGNE
+>
+> Avant toute fusion de la PR n°4 ou tout travail sur le module C, je souhaite une dernière passe Produit / UX sur les écrans existants.
+>
+> L'objectif n'est pas de créer de nouvelles fonctionnalités.
+>
+> L'objectif est de supprimer les derniers irritants UX observés dans la préversion.
+>
+> Merci d'analyser les points ci-dessous et de :
+>
+> - vérifier si le constat est exact ;
+> - proposer la meilleure solution UX ;
+> - identifier les impacts techniques ;
+> - corriger immédiatement lorsque cela est simple et non bloquant ;
+> - soumettre les arbitrages uniquement si plusieurs options pertinentes existent.
+>
+> Je privilégie systématiquement :
+>
+> - simplicité ;
+> - lisibilité ;
+> - cohérence des rôles ;
+> - réduction des clics ;
+> - cohérence globale du produit.
+>
+> ---
+>
+> # 1. Import – tableau des incohérences
+>
+> Constat :
+>
+> Certaines colonnes affichent des intitulés techniques ou peu compréhensibles.
+>
+> Exemple :
+>
+> "Colonne"
+>
+> au lieu de
+>
+> "Mail"
+>
+> Attendu :
+>
+> - vérifier tous les intitulés de colonnes ;
+> - utiliser des noms métier compréhensibles ;
+> - analyser l'ergonomie des filtres ;
+> - analyser la gestion de l'affichage des colonnes ;
+> - proposer toute amélioration simple augmentant la lisibilité.
+>
+> ---
+>
+> # 2. Accueil – changement de vue
+>
+> Constat :
+>
+> Le bouton ou lien :
+>
+> "Passer en vue collaborateur"
+>
+> fait doublon avec le système de changement de vue déjà présent.
+>
+> Attendu :
+>
+> - supprimer les doublons ;
+> - conserver une seule méthode cohérente de changement de vue.
+>
+> ---
+>
+> # 3. Accueil – recherche globale
+>
+> Constat :
+>
+> La recherche n'est pas suffisamment mise en avant.
+>
+> Attendu :
+>
+> - placer la recherche avant le bloc de bienvenue ;
+> - faire de la recherche le principal point d'entrée du produit ;
+> - permettre la recherche :
+>   - de collaborateurs ;
+>   - d'utilisateurs inactifs ;
+>   - de fonctionnalités ;
+>   - de pages ;
+>   - d'informations métier ;
+> - afficher clairement le statut "Inactif" lorsqu'une personne est inactive.
+>
+> Objectif :
+>
+> Une expérience proche des modèles Gmail, Notion ou Slack où la recherche est centrale.
+>
+> ---
+>
+> # 4. Agenda de l'accueil
+>
+> Constat :
+>
+> L'agenda est fonctionnel mais son UX reste perfectible.
+>
+> Attendu :
+>
+> - revoir l'organisation des informations ;
+> - améliorer la lisibilité ;
+> - réduire la charge cognitive ;
+> - rendre l'information immédiatement compréhensible.
+>
+> Attention :
+>
+> Je ne demande aucune modification métier.
+>
+> Uniquement une amélioration UX.
+>
+> ---
+>
+> # 5. Gestion des absences
+>
+> Constat :
+>
+> La page contient trop d'informations visibles simultanément.
+>
+> Attendu :
+>
+> - permettre de masquer ou afficher :
+>   - l'historique ;
+>   - les brouillons ;
+> - réduire le bruit visuel.
+>
+> ---
+>
+> # 6. Portails RH et Manager
+>
+> Constat :
+>
+> Des éléments destinés au portail Collaborateur restent visibles.
+>
+> Exemples :
+>
+> - "Passer en vue collaborateur"
+> - "Mes absences"
+>
+> Attendu :
+>
+> Portail RH et Manager :
+>
+> - A traiter
+> - Mes décisions
+> - Délégations
+>
+> Portail Collaborateur :
+>
+> - Mes absences
+> - Solde
+> - Historique
+> - Brouillons
+>
+> Vérifier la cohérence complète des vues.
+>
+> ---
+>
+> # 7. Tableau d'aide à l'import
+>
+> Vérifier que les informations suivantes apparaissent explicitement :
+>
+> - Séparateur : virgule recommandée ; point-virgule Excel accepté et converti automatiquement.
+> - Encodage : UTF-8 ou Excel Windows accepté.
+> - Valeurs inconnues : mise en incohérence et traitement RH_ADMIN.
+> - Valeurs interdites : = + - @ en début de cellule.
+> - Longueur maximale : 255 caractères.
+>
+> L'objectif est qu'un utilisateur puisse réussir un import sans consulter d'autres documents.
+>
+> ---
+>
+> # Cadre important
+>
+> Ne démarrez pas de nouvelle réflexion sur :
+>
+> - la charte graphique ;
+> - les couleurs ;
+> - le branding ;
+> - Jules ;
+> - le design global.
+>
+> Je constate que certains ajustements visuels seront probablement nécessaires.
+>
+> Toutefois, la refonte graphique sera réalisée dans une phase dédiée après :
+>
+> - validation en ligne du GTA ;
+> - validation en ligne du module B ;
+> - cadrage du module C.
+>
+> Pour le moment, concentrez-vous uniquement sur l'UX, la lisibilité et la cohérence produit.
+>
+> ---
+>
+> # Livrable attendu
+>
+> Je souhaite un retour synthétique :
+>
+> 1. Point validé tel quel.
+> 2. Point corrigé.
+> 3. Point nécessitant arbitrage.
+> 4. Impact technique estimé.
+> 5. Date de prise en compte prévue.
+>
+> Maximum 2 pages.
+>
+> Je ne souhaite ni nouvel audit global, ni nouvelle réflexion stratégique.
+> Je souhaite uniquement finaliser l'expérience utilisateur avant la validation en ligne.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `docs/decisions.md` D-083 ; `docs/produit/revue-ux-finale.md` (tableau des 7 points, 4 arbitrages avec options) ; 6 commits de code (intitulés métier, un seul sélecteur de vue, recherche avant le bonjour avec pages, agenda, sections repliables, portails RH / manager / collaborateur, aide à l'import en 5 phrases vérifiées dans le moteur).
+- Un défaut de test découvert (30 tests dépendants de l'heure de Paris, après 23 h UTC) et corrigé (commit `48e70a1`) ; 870 tests verts.
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 

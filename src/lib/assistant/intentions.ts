@@ -1,0 +1,77 @@
+/**
+ * Registre des intentions de l'assistant (D-084). Liste FERMÉE : chaque intention a ses mots-clés, ses rôles et vues autorisés.
+ * Le texte tapé ne sert qu'à choisir une intention ; il n'est jamais transmis à un service ni journalisé.
+ * Un groupe de radicaux est reconnu quand TOUS ses radicaux apparaissent ; l'intention la plus précise (le plus de radicaux) l'emporte.
+ */
+import { contientRadical, mots } from "./normalisation";
+import type { ProfilAssistant, VueAssistant } from "./types";
+
+export type CodeIntention =
+  | "CONGES_SOLDE" | "RECRUTEMENTS_EN_COURS" | "CANDIDATS_ATTENTE_ENTRETIEN"
+  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "AIDE";
+
+export interface Intention {
+  code: CodeIntention;
+  /** Libellé de la question proposée dans l'aide. */
+  exemple: string;
+  groupes: string[][];
+  /** Couples (profil, vue) autorisés. Le profil et la vue viennent du serveur. */
+  droits: { profil: ProfilAssistant; vue: VueAssistant }[];
+  /** Question sur la personne elle-même : exige la première personne et aucune autre personne nommée. */
+  surSoi?: boolean;
+}
+
+const TOUS: Intention["droits"] = [
+  { profil: "RH_ADMIN", vue: "rh" }, { profil: "RH_ADMIN", vue: "collaborateur" },
+  { profil: "MANAGER", vue: "manager" }, { profil: "MANAGER", vue: "collaborateur" },
+  { profil: "COLLABORATEUR", vue: "collaborateur" },
+];
+const RH_MANAGER: Intention["droits"] = [{ profil: "RH_ADMIN", vue: "rh" }, { profil: "MANAGER", vue: "manager" }];
+const RH_SEUL: Intention["droits"] = [{ profil: "RH_ADMIN", vue: "rh" }];
+
+export const INTENTIONS: Intention[] = [
+  { code: "CONGES_SOLDE", exemple: "Combien de jours de congés me reste-t-il ?", surSoi: true, droits: TOUS,
+    groupes: [["solde"], ["conge", "rest"], ["jour", "rest"], ["rtt"], ["cp"], ["conge", "combien"]] },
+  { code: "RECRUTEMENTS_EN_COURS", exemple: "Quels recrutements sont en cours ?", droits: RH_MANAGER,
+    groupes: [["recrutement"], ["offre", "emploi"], ["offre", "cours"], ["offre"], ["poste", "ouvert"]] },
+  { code: "CANDIDATS_ATTENTE_ENTRETIEN", exemple: "Quels candidats sont en attente d'entretien ?", droits: RH_MANAGER,
+    groupes: [["candidat", "entretien"], ["candidat", "attente"], ["candidat"], ["candidature"]] },
+  { code: "ENTRETIENS_A_REALISER", exemple: "Quels collaborateurs ont un entretien à réaliser ?", droits: RH_MANAGER,
+    groupes: [["entretien", "realiser"], ["entretien", "faire"], ["entretien", "mener"], ["entretien", "conduire"], ["entretien", "collaborateur"]] },
+  { code: "OBJECTIFS_EN_RETARD", exemple: "Quels objectifs sont en retard ?", droits: TOUS, // collaborateur : ses propres objectifs seulement (RGPD B)
+   
+    groupes: [["objectif", "retard"], ["objectif"]] },
+  { code: "TALENTS_FORT_POTENTIEL", exemple: "Quels talents à fort potentiel sont identifiés ?", droits: RH_MANAGER,
+    groupes: [["talent"], ["potentiel"], ["box"]] },
+  { code: "CAMPAGNES_INCOMPLETES", exemple: "Quels managers ont des campagnes incomplètes ?", droits: RH_SEUL,
+    groupes: [["campagne", "incomplet"], ["campagne", "manager"], ["campagne"]] },
+  { code: "AIDE", exemple: "Que sais-tu faire ?", droits: TOUS,
+    groupes: [["aide"], ["sais", "faire"], ["peux", "faire"], ["questions"], ["quoi", "demander"]] },
+];
+
+/** Sujets que l'assistant ne traite jamais, quel que soit le rôle (CT-AST-04, 09 ; D-051) : même refus neutre qu'une donnée absente. */
+const INTERDITS = ["salaire", "remuneration", "naissance", "maladie", "arret", "medical", "sante", "motif", "diagnostic"];
+
+export const contientSujetInterdit = (texte: string): boolean => {
+  const m = mots(texte);
+  return INTERDITS.some((r) => contientRadical(m, r));
+};
+
+/** Intention reconnue (la plus précise) ou null. Aucune lecture de donnée. */
+export function reconnaitre(texte: string): Intention | null {
+  const m = mots(texte);
+  let meilleure: { i: Intention; score: number } | null = null;
+  for (const i of INTENTIONS) {
+    for (const g of i.groupes) {
+      if (g.every((r) => contientRadical(m, r)) && (!meilleure || g.length > meilleure.score)) meilleure = { i, score: g.length };
+    }
+  }
+  return meilleure ? meilleure.i : null;
+}
+
+export const estAutorisee = (i: Intention, profil: ProfilAssistant, vue: VueAssistant): boolean =>
+  i.droits.some((d) => d.profil === profil && d.vue === vue);
+
+/** Questions que Jules sait traiter POUR CETTE PERSONNE (rôle et vue). */
+export const exemplesPour = (profil: ProfilAssistant, vue: VueAssistant): string[] =>
+  INTENTIONS.filter((i) => estAutorisee(i, profil, vue)).map((i) => i.exemple);

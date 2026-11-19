@@ -13,6 +13,7 @@ import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
+import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
 
 function mentions(l: LigneMesAbsences): string[] {
@@ -29,7 +30,7 @@ function mentions(l: LigneMesAbsences): string[] {
   return m;
 }
 
-export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: { donnees: MesAbsences; brouillonEnregistre: boolean }) {
+export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peutPoser = true }: { donnees: MesAbsences; brouillonEnregistre: boolean; peutPoser?: boolean }) {
   const routeur = useRouter();
   const [confirmer, setConfirmer] = useState<{ type: "annuler" | "supprimer"; l: LigneMesAbsences } | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(brouillonEnregistre ? { type: "succes", texte: M.brouillonEnregistre } : null);
@@ -94,11 +95,17 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
     <div className={s.pile}>
       <div className={s.entre}>
         <h1>{ECRAN.absences}</h1>
-        <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton>
+        {peutPoser ? <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : null}
       </div>
 
+      {!vide && (
+        <nav aria-label={ECRAN.sommaire} className={s.meta}>
+          <a href="#solde">{ECRAN.lienSolde}</a> · <a href="#a-venir">{ECRAN.lienAVenir}</a> · <a href="#brouillons">{ECRAN.lienBrouillons}</a> · <a href="#historique">{ECRAN.lienHistorique}</a>
+        </nav>
+      )}
+
       {salarie ? (
-        <div className={s.pile}>
+        <div className={s.pile} id="solde">
           <div className={s.soldes}>
             <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} note={(d.soldes.cp ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.cp ?? 0) < 0 ? "erreur" : undefined} />
             <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} />
@@ -106,7 +113,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
           <p className={s.soldeInfo}>{ECRAN.soldesNote}</p>
         </div>
       ) : (
-        <Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte>
+        <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
       )}
 
       {vide && (
@@ -115,22 +122,20 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
           titre={ECRAN.videTitre}
           texte={ECRAN.videTexte}
           alt={ALT_JULES.ordiVide}
-          action={<LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>}
+          action={peutPoser ? <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton> : undefined}
         />
       )}
 
       {!vide && (
         <>
-          <section className={s.pile} aria-labelledby="titre-a-venir">
+          <section className={s.pile} id="a-venir" aria-labelledby="titre-a-venir">
             <h2 id="titre-a-venir">{ECRAN.aVenir}</h2>
             {d.aVenir.length ? <ul className={s.liste}>{d.aVenir.map(carte)}</ul> : <p className="texte-2">—</p>}
           </section>
-          <section className={s.pile} aria-labelledby="titre-brouillons">
-            <h2 id="titre-brouillons">{ECRAN.brouillons}</h2>
+          <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut>
             {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
-          </section>
-          <section className={s.pile} aria-labelledby="titre-historique">
-            <h2 id="titre-historique">{ECRAN.historique}</h2>
+          </SectionRepliable>
+          <SectionRepliable id="historique" titre={ECRAN.historique} nombre={d.historique.length} ouvertParDefaut={false}>
             {d.historique.length ? (
               <Tableau
                 legende={ECRAN.historique}
@@ -149,7 +154,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
                 }))}
               />
             ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
-          </section>
+          </SectionRepliable>
         </>
       )}
 
@@ -158,6 +163,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
           titre={confirmer.l.statut === "en_attente" ? ECRAN.annulerAttenteTitre(periodeTexte(confirmer.l)) : ECRAN.annulerValideeTitre(periodeTexte(confirmer.l))}
           libelleConfirmer={confirmer.l.statut === "en_attente" ? ECRAN.confirmerAnnulerDemande : ECRAN.confirmerAnnulerConge}
           libelleAnnuler={confirmer.l.statut === "en_attente" ? ECRAN.garderDemande : ECRAN.garderConge}
+          danger
           enCours={enCours}
           onAnnuler={() => setConfirmer(null)}
           onConfirmer={confirmerAction}
@@ -177,6 +183,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre }: {
         <FenetreConfirmation
           titre={ECRAN.supprimerTitre}
           libelleConfirmer={ECRAN.supprimer}
+          danger
           libelleAnnuler={ECRAN.garder}
           enCours={enCours}
           onAnnuler={() => setConfirmer(null)}

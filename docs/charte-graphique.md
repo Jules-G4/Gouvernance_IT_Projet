@@ -4,6 +4,8 @@
 > Elle remplace la direction artistique précédente.
 > Maquettes de référence : `docs/maquettes/charte-jules/` (captures PNG, à ouvrir avant de coder un écran).
 
+> **Mise à jour du 19/11/2026 (D-087)** : pour les **tokens et les composants** (palette et statuts, échelle typographique, rayons 10/14/16/20 px avec pilule réservée aux badges, puces et avatars, ombres, espacements, boutons, champs, tableaux, onglets, alertes, panneaux), la référence est **`docs/maquettes/design-system.md`**, qui prévaut sur les valeurs ci-dessous en cas de différence. L'identité « jules. » (terracotta, nom, mascotte) est inchangée. Slogan : *Trouve-toi un Jules. L'assistant RH sur qui compter.*
+
 ---
 
 ## 1. Positionnement

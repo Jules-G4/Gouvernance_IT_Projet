@@ -1,0 +1,234 @@
+/**
+ * Entretien (RG-ENT-05 à 10, 13) : lecture masquée selon le rôle dans l'entretien, écriture réservée à l'évaluateur (ses sections)
+ * et à la personne évaluée (les siennes). Le rôle est RECALCULÉ ici depuis la base (jamais depuis le navigateur) ; la vue active
+ * plafonne les droits (RG-GTA-98). Le potentiel et la case 9-box n'apparaissent JAMAIS ici (C3).
+ */
+import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
+import {
+  estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, libelleNiveau, LIMITES, type StatutEntretien, type StatutObjectif, type TypeCampagne,
+} from "./regles";
+
+export type RoleEntretien = "evalue" | "evaluateur" | "lecture";
+
+export interface LigneEntretien {
+  id: string; campagne_id: string; id_evalue: number; id_evaluateur: number; statut: StatutEntretien;
+  bilan_evaluateur: string | null; bilan_evalue: string | null; souhait_mobilite: string | null; souhait_formation: string | null; souhait_evolution: string | null;
+  actions_formation: string | null; evaluation_globale: number | null; commentaire_evalue: string | null; accord_evalue: string | null;
+  soumis_le: string | null; vu_le: string | null; finalise_le: string | null;
+}
+const COLONNES = "id, campagne_id, id_evalue, id_evaluateur, statut, bilan_evaluateur, bilan_evalue, souhait_mobilite, souhait_formation, souhait_evolution, actions_formation, evaluation_globale, commentaire_evalue, accord_evalue, soumis_le, vu_le, finalise_le";
+
+export interface DroitEntretien { role: RoleEntretien; e: LigneEntretien; type: TypeCampagne; campagne: { id: string; nom: string; date_debut: string; date_cloture: string } }
+
+/**
+ * Droit sur UN entretien, relu en base à chaque appel :
+ *  - la personne évaluée voit le sien (toute vue) ; l'évaluateur agit en vue RH ou manager seulement ;
+ *  - le RH_ADMIN (vue RH) lit tout ; le MANAGER (vue manager) lit les entretiens de sa ligne hiérarchique actuelle (D-006), sans écrire.
+ * Sinon : refus neutre et tracé (même réponse pour « n'existe pas » et « interdit »).
+ */
+export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, org?: Organisation): Promise<DroitEntretien | null> {
+  if (!idOpaque(id)) { await tracerRefus(ctx, action, null); return null; }
+  const a = admin();
+  const r = await a.from("entretiens").select(COLONNES).eq("id", id).maybeSingle();
+  if (r.error) throw new Error("entretien");
+  const e = r.data as LigneEntretien | null;
+  if (!e) { await tracerRefus(ctx, action, null); return null; }
+  const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture").eq("id", e.campagne_id).maybeSingle();
+  if (c.error || !c.data) throw new Error("campagne");
+  const base = { e, type: c.data.type_campagne as TypeCampagne, campagne: { id: c.data.id, nom: c.data.nom, date_debut: c.data.date_debut, date_cloture: c.data.date_cloture } };
+  const moi = ctx.moi.id;
+  if (e.id_evalue === moi && e.statut !== "non_realise_depart") return { role: "evalue", ...base };
+  if (e.id_evaluateur === moi && vueDeGestion(ctx) && e.statut !== "non_realise_depart") return { role: "evaluateur", ...base };
+  if (ctx.estRh) return { role: "lecture", ...base };
+  if (ctx.vue === "manager" && vueDeGestion(ctx) && e.statut !== "non_realise_depart") {
+    const o = org ?? (await organisation());
+    if (ligneDe(o, moi, ctx.dateRef).has(e.id_evalue)) return { role: "lecture", ...base };
+  }
+  await tracerRefus(ctx, action, e.id);
+  return null;
+}
+
+export interface CompetenceVue { rang: number; competence: string; note: number | null; commentaire: string | null }
+export interface ObjectifVue { id: string; rang: number; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; commentaire: string | null; majLe: string | null }
+export interface EntretienVue {
+  id: string; campagne: { nom: string; type: TypeCampagne; typeLibelle: string; dateDebut: string; dateCloture: string };
+  evalue: { id: number; nom: string; poste: string }; evaluateur: { id: number; nom: string }; managerInactif: string | null;
+  statut: StatutEntretien; statutLibelle: string; role: RoleEntretien; masque: boolean; enRetard: boolean;
+  bilanEvaluateur: string | null; bilanEvalue: string | null; souhaitMobilite: string | null; souhaitFormation: string | null; souhaitEvolution: string | null;
+  actionsFormation: string | null; evaluationGlobale: number | null; evaluationLibelle: string | null; commentaireEvalue: string | null; accordEvalue: string | null;
+  competences: CompetenceVue[]; objectifs: ObjectifVue[]; soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
+  droits: { editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
+}
+
+export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretien: EntretienVue } | Refus> {
+  const o = await organisation();
+  const d = await droitEntretien(ctx, id, "entretien_lecture", o);
+  if (!d) return refuse;
+  const { e, role, type } = d;
+  const a = admin();
+  const masque = role === "evalue" && (e.statut === "brouillon" || e.statut === "en_cours");   // RG-ENT-06 : avant « Soumis », seulement SES sections
+  let competences: CompetenceVue[] = [];
+  let objectifs: ObjectifVue[] = [];
+  if (!masque && type !== "parcours") {
+    const c = await a.from("entretien_competences").select("rang, competence, note, commentaire").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(50);
+    const ob = await a.from("entretien_objectifs").select("id, rang, intitule, indicateur, echeance, poids, statut_suivi, commentaire_suivi, maj_le").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20);
+    if (c.error || ob.error) throw new Error("contenu");
+    competences = (c.data ?? []).map((x) => ({ rang: x.rang, competence: x.competence, note: x.note, commentaire: x.commentaire }));
+    objectifs = (ob.data ?? []).map((x) => ({ id: x.id, rang: x.rang, intitule: x.intitule, indicateur: x.indicateur, echeance: x.echeance, poids: x.poids, statut: x.statut_suivi, commentaire: x.commentaire_suivi, majLe: x.maj_le }));
+  }
+  const ouvert = e.statut === "brouillon" || e.statut === "en_cours";
+  const eval_ = role === "evaluateur";
+  const evalue = role === "evalue";
+  const m = o.personnes.get(e.id_evalue)?.idManager ?? null;
+  const mp = m === null ? undefined : o.personnes.get(m);
+  const managerInactif = mp && !(mp.dateEmbauche <= ctx.dateRef && (mp.dateFin === null || mp.dateFin >= ctx.dateRef)) ? nomDe(o, m) : null;
+  const i = o.identites.get(e.id_evalue);
+  return {
+    statut: "ok",
+    entretien: {
+      id: e.id, campagne: { nom: d.campagne.nom, type, typeLibelle: LIBELLE_TYPE[type], dateDebut: d.campagne.date_debut, dateCloture: d.campagne.date_cloture },
+      evalue: { id: e.id_evalue, nom: nomDe(o, e.id_evalue), poste: i?.poste ?? "" }, evaluateur: { id: e.id_evaluateur, nom: nomDe(o, e.id_evaluateur) }, managerInactif,
+      statut: e.statut, statutLibelle: LIBELLE_STATUT[e.statut], role, masque, enRetard: estRetardataire(e.statut, d.campagne.date_cloture, ctx.dateRef),
+      bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
+      souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
+      evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
+      competences, objectifs, soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      droits: {
+        editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
+        commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
+        vu: evalue && e.statut === "soumis" && e.vu_le === null, finaliser: eval_ && e.statut === "soumis" && e.vu_le !== null, pdf: e.statut === "signe",
+      },
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Écritures : le navigateur n'envoie que ses choix
+// ---------------------------------------------------------------------------
+const TEXTES_EVALUATEUR: Record<string, number> = { bilan_evaluateur: LIMITES.bilan, actions_formation: LIMITES.actions };
+const TEXTES_EVALUE: Record<string, number> = {
+  bilan_evalue: LIMITES.bilan, souhait_mobilite: LIMITES.souhait, souhait_formation: LIMITES.souhait, souhait_evolution: LIMITES.souhait, commentaire_evalue: LIMITES.commentaire,
+};
+
+/** Garde les seules clés connues, avec le bon type ; la base refuse ensuite toute clé hors de la section du rôle. */
+export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<string, unknown>; champs: Record<string, string> } {
+  const v: Record<string, unknown> = {};
+  const champs: Record<string, string> = {};
+  for (const [k, max] of [...Object.entries(TEXTES_EVALUATEUR), ...Object.entries(TEXTES_EVALUE)]) {
+    if (!(k in brut)) continue;
+    const t = brut[k];
+    if (t !== null && typeof t !== "string") { champs[k] = "Texte attendu."; continue; }
+    if (typeof t === "string" && t.length > max) champs[k] = `Ton texte dépasse ${max} caractères (il en compte ${t.length}). Raccourcis-le.`;
+    v[k] = t === "" ? null : t;
+  }
+  if ("accord_evalue" in brut) v.accord_evalue = brut.accord_evalue === "accord" || brut.accord_evalue === "desaccord" ? brut.accord_evalue : null;
+  if ("evaluation_globale" in brut) {
+    const g = brut.evaluation_globale;
+    if (g === null || g === "") v.evaluation_globale = null;
+    else if (Number.isInteger(Number(g))) v.evaluation_globale = Number(g);
+    else champs.evaluation_globale = `La note doit être un nombre entier de 1 à 5 (tu as saisi « ${String(g).slice(0, 20)} »). Ta valeur précédente est conservée.`;
+  }
+  if (Array.isArray(brut.competences)) {
+    v.competences = brut.competences.map((c) => {
+      const x = (c ?? {}) as Record<string, unknown>;
+      const vide = x.note === null || x.note === "" || x.note === undefined;
+      const note = vide ? null : Number(x.note);
+      if (!vide && !Number.isInteger(note)) champs[`competence_${String(x.rang)}`] = `La note doit être un nombre entier de 1 à 5 (tu as saisi « ${String(x.note).slice(0, 20)} »). Ta valeur précédente est conservée.`;
+      return { rang: Number(x.rang), note, commentaire: typeof x.commentaire === "string" ? x.commentaire.slice(0, LIMITES.commentaireCompetence) : null };
+    });
+  } else if ("competences" in brut) v.competences = "invalide";
+  if (Array.isArray(brut.objectifs)) {
+    v.objectifs = brut.objectifs.map((o) => {
+      const x = (o ?? {}) as Record<string, unknown>;
+      const p = x.poids === "" || x.poids === null || x.poids === undefined ? 0 : Number(x.poids);
+      return { intitule: typeof x.intitule === "string" ? x.intitule : "", indicateur: typeof x.indicateur === "string" ? x.indicateur : null, echeance: typeof x.echeance === "string" && x.echeance ? x.echeance : null, poids: Number.isFinite(p) ? p : -1 };
+    });
+  } else if ("objectifs" in brut) v.objectifs = "invalide";
+  return { v, champs };
+}
+
+export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<{ statut: "ok"; etat: string } | Refus | Echec> {
+  const d = await droitEntretien(ctx, id, "entretien_ecriture");
+  if (!d || (d.role !== "evaluateur" && d.role !== "evalue")) { if (d) await tracerRefus(ctx, "entretien_ecriture", d.e.id); return refuse; }
+  const { v, champs } = nettoyerSaisie(brut);
+  if (Object.keys(champs).length) return echec("ENT_VALIDATION", { champs });
+  const r = await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
+  return r.ok ? { statut: "ok", etat: String(r.statut) } : echec(r.code, { somme: r.somme as number, nombre: r.nombre as number, valeur: r.valeur });
+}
+
+type Transition = "soumettre" | "vu" | "finaliser";
+const RPC: Record<Transition, [string, RoleEntretien]> = { soumettre: ["ent_soumettre", "evaluateur"], vu: ["ent_prendre_connaissance", "evalue"], finaliser: ["ent_finaliser", "evaluateur"] };
+
+export async function changerEtat(ctx: CtxRec, id: unknown, t: Transition): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitEntretien(ctx, id, `entretien_${t}`);
+  if (!d) return refuse;
+  const [fonction, roleRequis] = RPC[t];
+  if (d.role !== roleRequis) {
+    // lecture seule : message explicite (le droit de lire est acquis) ; pas d'écriture
+    await tracerRefus(ctx, `entretien_${t}`, d.e.id);
+    return echec(roleRequis === "evaluateur" ? "ENT_PAS_EVALUATEUR" : "ENT_PAS_EVALUE");
+  }
+  const r = await rpc(fonction, { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code, { somme: r.somme as number, nombre: r.nombre as number });
+}
+export const soumettreEntretien = (ctx: CtxRec, id: unknown) => changerEtat(ctx, id, "soumettre");
+export const prendreConnaissance = (ctx: CtxRec, id: unknown) => changerEtat(ctx, id, "vu");
+export const finaliserEntretien = (ctx: CtxRec, id: unknown) => changerEtat(ctx, id, "finaliser");
+
+// ---------------------------------------------------------------------------
+// Listes
+// ---------------------------------------------------------------------------
+export interface LigneListe {
+  id: string; evalue: string; evalueId: number; evaluateur: string; campagne: string; type: string; statut: StatutEntretien; statutLibelle: string; enRetard: boolean;
+  /** « Votre entretien est prêt à lire » (évalué) ou « À finaliser » (évaluateur). */
+  notification: string | null;
+}
+export type Mode = "a_realiser" | "equipe" | "mes";
+
+export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut: "ok"; lignes: LigneListe[] } | Refus> {
+  if (mode !== "mes" && !vueDeGestion(ctx)) { await tracerRefus(ctx, "entretiens_liste", null); return refuse; }
+  if (mode === "equipe" && ctx.vue !== "manager") { await tracerRefus(ctx, "entretiens_liste", null); return refuse; }
+  const o = await organisation();
+  await synchroniser(ctx, o);
+  const a = admin();
+  let ids: number[] | null = null;
+  let q = a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").limit(5000);
+  if (mode === "mes") q = q.eq("id_evalue", ctx.moi.id);
+  else if (mode === "a_realiser") q = q.eq("id_evaluateur", ctx.moi.id);
+  else ids = [...ligneDe(o, ctx.moi.id, ctx.dateRef)];
+  const r = await q;
+  if (r.error) throw new Error("liste");
+  const campagnes = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_cloture").limit(500);
+  if (campagnes.error) throw new Error("campagnes");
+  const cp = new Map((campagnes.data ?? []).map((c) => [c.id as string, c]));
+  const lignes = (r.data ?? [])
+    .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart")
+    .map((x): LigneListe => {
+      const c = cp.get(x.campagne_id)!;
+      const notification = mode === "mes" && x.statut === "soumis" ? "Votre entretien est prêt à lire" : mode === "a_realiser" && x.statut === "soumis" ? "À finaliser si la personne a pris connaissance" : null;
+      return {
+        id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
+        statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
+      };
+    })
+    .sort((p, q2) => Number(p.statut === "signe") - Number(q2.statut === "signe") || p.evalue.localeCompare(q2.evalue, "fr"));
+  return { statut: "ok", lignes };
+}
+
+/** Nombre d'entretiens non signés à évaluer (relance visuelle du manager, RG-ENT-12) et notifications de la personne évaluée. */
+export async function compteursEntretiens(ctx: CtxRec): Promise<{ aTraiter: number; enRetard: number; aLire: number }> {
+  const a = admin();
+  const evalr = await a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").eq("id_evaluateur", ctx.moi.id).limit(5000);
+  const evale = await a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").eq("id_evalue", ctx.moi.id).limit(5000);
+  if (evalr.error || evale.error) throw new Error("compteurs");
+  const r = { data: [...(evalr.data ?? []), ...(evale.data ?? [])] };
+  const c = await a.from("campagnes_entretien").select("id, date_cloture").limit(500);
+  if (c.error) throw new Error("campagnes");
+  const cl = new Map((c.data ?? []).map((x) => [x.id as string, x.date_cloture as string]));
+  const mesEvals = vueDeGestion(ctx) ? (r.data ?? []).filter((x) => x.id_evaluateur === ctx.moi.id && ["brouillon", "en_cours", "soumis"].includes(x.statut)) : [];
+  return {
+    aTraiter: mesEvals.length,
+    enRetard: mesEvals.filter((x) => estRetardataire(x.statut, cl.get(x.campagne_id) ?? "9999-12-31", ctx.dateRef)).length,
+    aLire: (r.data ?? []).filter((x) => x.id_evalue === ctx.moi.id && x.statut === "soumis").length,
+  };
+}

@@ -1,0 +1,23 @@
+.widget { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.widget h2 { margin: 0; font-size: var(--jules-t-lg); }
+.nav { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+.bandeau { display: none; }
+.mobile { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.mobile h3 { margin: 0; font-size: var(--jules-t-action); }
+.liste { display: flex; flex-direction: column; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.jour { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); min-height: 72px; }
+.jour h3 { margin: 0; font-size: var(--jules-t-md); }
+.evenement { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-2); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); }
+.evenement a { font-size: var(--jules-t-md); display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.nav a { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.actionsEvenement { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.groupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.groupe h4 { margin: 0; font-size: var(--jules-t-md); }
+/* Aujourd'hui : repère par une bordure épaisse et un libellé (jamais la couleur seule) ; aucune nouvelle couleur */
+.aujourdhui { border-width: 2px; border-style: solid; border-color: currentColor; }
+.groupe.aujourdhui { padding: var(--jules-esp-2); border-radius: var(--jules-radius-carte); }
+.meta { font-size: var(--jules-t-sm); color: var(--jules-brun); }
+@media (min-width: 1024px) {
+  .bandeau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jules-esp-3); }
+  .mobile { display: none; }
+}

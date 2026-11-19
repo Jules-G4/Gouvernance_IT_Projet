@@ -8,16 +8,16 @@
   background: var(--jules-blanc); border-right: 1px solid var(--jules-bordure-douce);
   padding: var(--jules-esp-6) var(--jules-esp-3) var(--jules-esp-4); overflow-y: auto;
 }
-.logo { font-family: var(--jules-font-titre); font-weight: 800; font-size: 32px; letter-spacing: -1.5px; line-height: 1; color: var(--jules-brun); text-decoration: none; padding: 0 var(--jules-esp-3); }
+.logo { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-chiffre); letter-spacing: -1.5px; line-height: 1; color: var(--jules-brun); text-decoration: none; padding: 0 var(--jules-esp-3); }
 .logo:hover { color: var(--jules-brun); }
 .point { color: var(--jules-terracotta); }
-.espace { font-size: 13px; color: var(--jules-texte-3); padding: 0 var(--jules-esp-3); margin-top: calc(-1 * var(--jules-esp-2)); }
+.espace { font-size: var(--jules-t-sm); color: var(--jules-texte-2); padding: 0 var(--jules-esp-3); margin-top: calc(-1 * var(--jules-esp-2)); }
 .liens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
-.groupe { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--jules-texte-3); padding: var(--jules-esp-3) var(--jules-esp-3) var(--jules-esp-1); }
+.groupe { font-size: var(--jules-t-xs); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--jules-texte-2); padding: var(--jules-esp-3) var(--jules-esp-3) var(--jules-esp-1); }
 .lien {
   display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile);
   padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ);
-  color: var(--jules-brun); text-decoration: none; font-size: 15px; line-height: 1.25;
+  color: var(--jules-brun); text-decoration: none; font-size: var(--jules-t-action); line-height: 1.25;
 }
 .lien:hover { background: var(--jules-surface-2); color: var(--jules-brun); }
 .lien[aria-current="page"] { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); font-weight: 700; }
@@ -28,14 +28,9 @@
   border-radius: var(--jules-radius-champ); color: var(--jules-brun); text-decoration: none;
 }
 .profil:hover, .profil[aria-current="page"] { background: var(--jules-surface-2); color: var(--jules-brun); }
-.profilTexte { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.3; }
-.profilRole { font-size: 12px; color: var(--jules-texte-3); }
-.deconnexion {
-  display: flex; align-items: center; gap: var(--jules-esp-2); width: 100%; min-height: var(--jules-cible-tactile);
-  background: transparent; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-pilule);
-  color: var(--jules-brun); cursor: pointer; justify-content: center; font-weight: 600; font-size: 14px;
-}
-.deconnexion:hover { background: var(--jules-surface-2); }
+.profilTexte { display: flex; flex-direction: column; min-width: 0; font-size: var(--jules-t-md); line-height: 1.3; }
+.profilRole { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+/* Bouton « Se déconnecter » : composant Bouton secondaire ; seul le mode compact de la barre adapte sa taille */
 
 .principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .contenu { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: var(--jules-esp-10) var(--jules-esp-14) var(--jules-esp-6); display: flex; flex-direction: column; gap: var(--jules-esp-6); }
@@ -50,15 +45,15 @@
     background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); padding: var(--jules-esp-3) var(--jules-esp-4); min-height: 64px;
   }
   .enTeteMarque { display: flex; flex-direction: column; line-height: 1.1; }
-  .enTeteMarque .logo { font-size: 24px; padding: 0; }
+  .enTeteMarque .logo { font-size: var(--jules-t-xl); padding: 0; }
   .profilEnTete {
     margin-left: auto; display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); min-width: var(--jules-cible-tactile);
     color: var(--jules-brun); text-decoration: none; border-radius: var(--jules-radius-champ);
   }
-  .profilTexteEnTete { display: none; flex-direction: column; min-width: 0; font-size: 13px; line-height: 1.3; text-align: right; }
-  .sousTitre { font-size: 13px; color: var(--jules-texte-2); }
+  .profilTexteEnTete { display: none; flex-direction: column; min-width: 0; font-size: var(--jules-t-sm); line-height: 1.3; text-align: right; }
+  .sousTitre { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
   .retour { display: inline-flex; align-items: center; gap: var(--jules-esp-1); min-height: var(--jules-cible-tactile); color: var(--jules-terracotta); font-weight: 600; text-decoration: none; }
-  .titreEnTete { font-family: var(--jules-font-titre); font-weight: 800; font-size: 18px; margin: 0; }
+  .titreEnTete { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-lg); margin: 0; }
   .contenu { padding: var(--jules-esp-5) var(--jules-esp-4) calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-4)); gap: var(--jules-esp-5); }
   .barreBas {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--jules-hauteur-barre-bas);
@@ -68,12 +63,12 @@
   .barreBas li { flex: 1; }
   .entree {
     position: relative; height: 100%; min-height: var(--jules-cible-tactile); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: var(--jules-texte-3); text-decoration: none; font-size: 12px; font-weight: 600; border-top: 3px solid transparent;
+    color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-xs); font-weight: 600; border-top: 3px solid transparent;
   }
   .entree[aria-current="page"] { color: var(--jules-terracotta); border-top-color: var(--jules-terracotta); font-weight: 800; }
   .pastille {
     position: absolute; top: 6px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--jules-radius-pilule);
-    background: var(--jules-terracotta); color: var(--jules-blanc); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--jules-terracotta); color: var(--jules-blanc); font-size: var(--jules-t-xs); font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
   }
 }
 @media (min-width: 480px) and (max-width: 1023px) { .profilTexteEnTete { display: flex; } }
@@ -83,7 +78,7 @@
 .pastilleVue {
   margin: 0 0 0 auto; width: fit-content; display: inline-flex; align-items: center; gap: var(--jules-esp-1);
   padding: var(--jules-esp-1) var(--jules-esp-3); border-radius: var(--jules-radius-pilule);
-  background: var(--jules-poudre); color: var(--jules-terracotta-fonce); font-size: 13px; font-weight: 700;
+  background: var(--jules-poudre); color: var(--jules-terracotta-fonce); font-size: var(--jules-t-sm); font-weight: 700;
   border: 1px solid var(--jules-bordure); border-bottom: 3px solid var(--jules-terracotta);
 }
 .pastilleVue[data-vue="manager"] { border-bottom-color: var(--jules-brun); }
@@ -95,22 +90,19 @@
 .selecteurVue { position: relative; }
 button.pastilleVue { cursor: pointer; font-family: inherit; min-height: 36px; }
 button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
-.menuVue, .feuilleVue { list-style: none; margin: var(--jules-esp-2) var(--jules-esp-3) 0; padding: var(--jules-esp-2); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); box-shadow: 0 6px 18px rgba(51, 38, 31, 0.14); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.menuVue, .feuilleVue { list-style: none; margin: var(--jules-esp-2) var(--jules-esp-3) 0; padding: var(--jules-esp-2); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .menuVue { position: absolute; z-index: 40; left: 0; right: 0; min-width: 260px; }
 .choixVue { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); cursor: pointer; min-height: 44px; }
 .choixVue:hover:not(:disabled) { background: var(--jules-poudre); }
 .choixVue:disabled { cursor: default; background: var(--jules-surface-2); }
 .choixVue[aria-checked="true"] { font-weight: 700; }
 .choixVueTitre { display: inline-flex; align-items: center; gap: var(--jules-esp-1); font-weight: 700; color: var(--jules-brun); }
-.choixVueAide { font-size: 13px; color: var(--jules-texte-2); }
-.vueActuelle { font-weight: 400; color: var(--jules-texte-2); font-size: 13px; }
-.aideVue { margin: var(--jules-esp-1) var(--jules-esp-2); font-size: 13px; color: var(--jules-texte-2); }
-.erreurVue { margin: var(--jules-esp-2) var(--jules-esp-3) 0; font-size: 13px; color: var(--jules-erreur-texte); }
+.choixVueAide { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.vueActuelle { font-weight: 400; color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.aideVue { margin: var(--jules-esp-1) var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.erreurVue { margin: var(--jules-esp-2) var(--jules-esp-3) 0; font-size: var(--jules-t-sm); color: var(--jules-erreur-texte); }
 .bandeVue { display: none; }
 .notificationVue { position: fixed; z-index: 60; top: var(--jules-esp-4); left: 50%; transform: translateX(-50%); width: min(92vw, 420px); }
-.droitsChanges { display: flex; align-items: center; gap: var(--jules-esp-3); flex-wrap: wrap; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-attention-fond); color: var(--jules-attention-texte); border: 1px solid var(--jules-attention-texte); border-radius: var(--jules-radius-champ); }
-.droitsChanges p { margin: 0; flex: 1 1 240px; }
-.boutonCompris { min-height: 44px; padding: 0 var(--jules-esp-4); border-radius: var(--jules-radius-champ); border: 1px solid var(--jules-attention-texte); background: var(--jules-blanc); color: var(--jules-attention-texte); font-weight: 700; cursor: pointer; font-family: inherit; }
 @media (max-width: 1023px) {
   .selecteurVue { display: none; }
   .bandeVue {
@@ -126,3 +118,29 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
   .contenu { padding-bottom: calc(var(--jules-hauteur-barre-bas) + 44px + var(--jules-esp-4)); }
 }
 @media (min-width: 1024px) { .declencheurBande { display: none; } }
+
+/* Barre latérale à 3 états (D-080) : ouvert (défaut), compact (icônes), fermé. Sans effet sous 1024 px. */
+.bascule { display: none; }
+.iconeLien { display: none; }
+@media (min-width: 1024px) {
+  .bascule {
+    display: inline-flex; align-items: center; justify-content: center; position: fixed; top: var(--jules-esp-2); left: calc(var(--jules-largeur-nav) + var(--jules-esp-2)); z-index: 30;
+    width: var(--jules-cible-tactile); height: var(--jules-cible-tactile); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-champ);
+    border-radius: var(--jules-radius-champ); color: var(--jules-brun); cursor: pointer;
+  }
+  .bascule:hover { background: var(--jules-surface-2); }
+  .compact .laterale { width: 72px; padding-left: var(--jules-esp-2); padding-right: var(--jules-esp-2); align-items: center; }
+  .compact .bascule { left: calc(72px + var(--jules-esp-2)); }
+  .compact .iconeLien { display: inline-flex; }
+  .compact .texteLien, .compact .espace, .compact .groupe, .compact .profilTexte { display: none; }
+  .compact .logo { font-size: var(--jules-t-xl); padding: 0; }
+  .compact .lien { justify-content: center; padding: var(--jules-esp-2); position: relative; }
+  .compact .compteur { position: absolute; top: 0; right: 0; margin: 0; font-size: var(--jules-t-xs); }
+  .compact .deconnexion { font-size: 0; padding: 0; gap: 0; }
+  /* N2 : en compact, le sélecteur de vue reste accessible sous forme d'icône (nom accessible conservé) */
+  .compact .laterale .pastilleVue { margin: 0; padding: var(--jules-esp-2); min-width: 44px; justify-content: center; }
+  .compact .laterale .pastilleVue > span { display: none; }
+  .compact .laterale .menuVue { left: 0; right: auto; width: 280px; margin-left: var(--jules-esp-2); }
+  .ferme .laterale { display: none; }
+  .ferme .bascule { left: var(--jules-esp-2); }
+}

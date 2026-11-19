@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
-import { Banniere, Bouton, Carte } from "@/components/ui/base";
+import { Banniere, Bouton, Carte, Champ, Choix, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { dateCourte } from "@/lib/format";
 import { COR } from "@/lib/libelles";
@@ -97,59 +97,44 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
         <form onSubmit={(e) => { e.preventDefault(); void envoyer("corriger"); }} className={s.pile}>
           {estAge && (
             <>
-              <div>
-                <label htmlFor="naissance">{COR.nouvelleValeur} : date de naissance</label>
-                {naissance === null ? (
+              {naissance === null ? (
+                <div className={s.pileSerree}>
+                  <span className={s.libelleFiltre}>{COR.nouvelleValeur} : date de naissance</span>
                   <p>•••• <Bouton variante="secondaire" compact onClick={afficher}>{COR.afficher}</Bouton></p>
-                ) : (
-                  <input id="naissance" type="date" value={naissance} onChange={(e) => setNaissance(e.target.value)} />
-                )}
-              </div>
-              <div>
-                <label htmlFor="embauche">{COR.nouvelleValeur} : date d&apos;embauche</label>
-                <input id="embauche" type="date" value={embauche} onChange={(e) => setEmbauche(e.target.value)} />
-              </div>
+                </div>
+              ) : (
+                <Champ id="naissance" type="date" libelle={`${COR.nouvelleValeur} : date de naissance`} value={naissance} onChange={(e) => setNaissance(e.target.value)} />
+              )}
+              <Champ id="embauche" type="date" libelle={`${COR.nouvelleValeur} : date d'embauche`} value={embauche} onChange={(e) => setEmbauche(e.target.value)} />
             </>
           )}
           {estFin && (
-            <div>
-              <label htmlFor="fin">{COR.valeurActuelle} : {d.dateFin ? dateCourte(d.dateFin) : "—"} · {COR.nouvelleValeur} : date de fin de contrat</label>
+            <div className={s.pileSerree}>
+              <Champ id="fin" type="date" libelle={`${COR.valeurActuelle} : ${d.dateFin ? dateCourte(d.dateFin) : "—"} · ${COR.nouvelleValeur} : date de fin de contrat`} value={fin} disabled={supprimer} onChange={(e) => setFin(e.target.value)} />
               {d.code === "M-IMP-50" && (
-                <label><input type="checkbox" checked={supprimer} onChange={(e) => setSupprimer(e.target.checked)} /> {COR.supprimerFin}</label>
+                <Choix checked={supprimer} onChange={(e) => setSupprimer(e.target.checked)}>{COR.supprimerFin}</Choix>
               )}
-              <input id="fin" type="date" value={fin} disabled={supprimer} onChange={(e) => setFin(e.target.value)} />
             </div>
           )}
           {estManager && (
-            <div>
-              <label htmlFor="manager">{COR.nouvelleValeur} : manager</label>
-              <select id="manager" value={manager} onChange={(e) => setManager(e.target.value)} required>
-                <option value="">—</option>
-                <option value="__aucun__">{COR.sansManager}</option>
-                {d.managers.map((m) => <option key={m.id} value={m.id}>{m.id} — {m.nom} {m.prenom}</option>)}
-              </select>
-              {d.managers.length < 8 && <p className="legende">{COR.aideManager1094}</p>}
-            </div>
-          )}
-          <div>
-            <label htmlFor="motif">{estManager ? COR.motif : COR.motifFacultatif}</label>
-            <select id="motif" value={motif} onChange={(e) => setMotif(e.target.value)} required={estManager}>
+            <Selecteur id="manager" libelle={`${COR.nouvelleValeur} : manager`} value={manager} onChange={(e) => setManager(e.target.value)} required aide={d.managers.length < 8 ? COR.aideManager1094 : undefined}>
               <option value="">—</option>
-              {COR.motifs.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="commentaire">{COR.commentaire}</label>
-            <textarea id="commentaire" maxLength={255} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aria-describedby="aide-commentaire" />
-            <p id="aide-commentaire" className="legende">{COR.rappelCommentaire}</p>
-          </div>
+              <option value="__aucun__">{COR.sansManager}</option>
+              {d.managers.map((m) => <option key={m.id} value={m.id}>{m.id} — {m.nom} {m.prenom}</option>)}
+            </Selecteur>
+          )}
+          <Selecteur id="motif" libelle={estManager ? COR.motif : COR.motifFacultatif} value={motif} onChange={(e) => setMotif(e.target.value)} required={estManager}>
+            <option value="">—</option>
+            {COR.motifs.map((m) => <option key={m} value={m}>{m}</option>)}
+          </Selecteur>
+          <ZoneTexte id="commentaire" libelle={COR.commentaire} maxLength={255} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={COR.rappelCommentaire} />
           <div className={s.ligneActions}>
             <Bouton type="submit" disabled={enCours}>{COR.enregistrer}</Bouton>
             {d.confirmable && <Bouton variante="secondaire" disabled={enCours} onClick={() => void envoyer("confirmer")}>{COR.confirmerSansModifier}</Bouton>}
           </div>
         </form>
       )}
-      <p><Link href={d.retour}>{COR.retourRapport}</Link></p>
+      <p><Link href={d.retour} className="lien-autonome">{COR.retourRapport}</Link></p>
       {confirmation && (
         <FenetreConfirmation
           titre={COR.confirmerStatutTitre(d.idCollaborateur)} libelleAnnuler="Annuler" libelleConfirmer={COR.confirmerCorrection}

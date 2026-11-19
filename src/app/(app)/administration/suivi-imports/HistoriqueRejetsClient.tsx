@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
-import { JulesState } from "@/components/jules/Jules";
-import { Badge, type Statut } from "@/components/ui/base";
+import { Badge, Champ, EtatVide, Selecteur, type Statut } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { correspondRecherche } from "@/lib/recherche";
-import { ALT_JULES, EXPORT, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
+import { EXPORT, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface RejetAffiche {
@@ -30,28 +29,21 @@ export default function HistoriqueRejetsClient({ lignes }: { lignes: RejetAffich
   const [type, setType] = useState("tous");
   const [recherche, setRecherche] = useState("");
   if (lignes.length === 0) {
-    return <JulesState etat="vide" titre={HISTORIQUE_REJETS.videTitre} texte={<p>{HISTORIQUE_REJETS.videTexte}</p>} alt={ALT_JULES.ordiVide} />;
+    return <EtatVide titre={HISTORIQUE_REJETS.videTitre}>{HISTORIQUE_REJETS.videTexte}</EtatVide>;
   }
   const filtrees = lignes.filter((l) => (type === "tous" || l.type === type) && correspondRecherche([l.id], recherche));
   const t = HISTORIQUE_REJETS.colonnes;
   return (
     <>
       <div className={s.filtres}>
-        <div className={s.filtreChamp}>
-          <label htmlFor="filtre-type">{HISTORIQUE_REJETS.type}</label>
-          <select id="filtre-type" value={type} onChange={(e) => { setType(e.target.value); }}>
+        <Selecteur id="filtre-type" libelle={HISTORIQUE_REJETS.type} value={type} onChange={(e) => { setType(e.target.value); }}>
             <option value="tous">{HISTORIQUE_REJETS.tous}</option>
             {Object.entries(HISTORIQUE_REJETS.types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
-        </div>
-        <div className={s.filtreChamp}>
-          <label htmlFor="filtre-id">{HISTORIQUE_REJETS.rechercher}</label>
-          <input id="filtre-id" type="search" inputMode="numeric" aria-describedby="aide-recherche-rejets" value={recherche} onChange={(e) => { setRecherche(e.target.value); }} />
-          <span id="aide-recherche-rejets" className="legende">{HISTORIQUE_REJETS.rechercherAide}</span>
-        </div>
+          </Selecteur>
+        <Champ id="filtre-id" libelle={HISTORIQUE_REJETS.rechercher} type="search" inputMode="numeric" value={recherche} onChange={(e) => { setRecherche(e.target.value); }} aide={HISTORIQUE_REJETS.rechercherAide} />
       </div>
       {filtrees.length === 0 ? (
-        <p>{RAPPORT.aucunResultat}</p>
+        <EtatVide titre={RAPPORT.aucunResultat} />
       ) : (
         <TableauInteractif
           parPage={PAR_PAGE}

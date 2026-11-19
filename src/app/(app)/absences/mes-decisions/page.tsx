@@ -7,7 +7,7 @@ import { Tableau } from "@/components/ui/base";
 import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
 import { compterAValider, mesDecisions } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
-import OngletsAbsences from "../OngletsAbsences";
+import OngletsAbsences, { delegationVisible } from "../OngletsAbsences";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletDecisions };
 
@@ -25,13 +25,11 @@ export default async function PageDecisions() {
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <>
-      <OngletsAbsences actif="decisions" role={g.ctx.moi.profil} aValider={n} />
+      <OngletsAbsences actif="decisions" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={n} delegation={delegationVisible(g.ctx)} />
       <div className={s.pile}>
         <h1>{ECRAN.mesDecisions}</h1>
-        {r.lignes.length === 0 ? (
-          <p>{ECRAN.aucuneDecision}</p>
-        ) : (
-          <Tableau
+        <Tableau
+            vide={{ titre: ECRAN.aucuneDecision }}
             legende={ECRAN.mesDecisions}
             colonnes={[
               { cle: "c", titre: ECRAN.decColonnes.collaborateur }, { cle: "t", titre: ECRAN.decColonnes.type }, { cle: "d", titre: ECRAN.decColonnes.dates },
@@ -56,7 +54,6 @@ export default async function PageDecisions() {
               },
             }))}
           />
-        )}
         <p className={s.meta}>{ECRAN.decisionsNote}</p>
       </div>
     </>

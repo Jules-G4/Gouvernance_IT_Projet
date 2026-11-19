@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
-import { Banniere, Bouton, Carte, LienBouton } from "@/components/ui/base";
+import { Banniere, Bouton, Carte, Choix, GroupeChoix, LienBouton, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, libelleType, periodeTexte } from "@/lib/absences/ecrans";
 import { M, MOTIFS_REFUS } from "@/lib/absences/messages";
@@ -98,7 +98,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         rh || aMaladie ? <p>{ECRAN.aucuneDemandeRh}</p> : cartes.length > 0 ? (
           <JulesState etat="succes" titre={ECRAN.toutTraiteTitre} texte={ECRAN.toutTraiteTexte} alt={ALT_JULES.bravo} action={<LienBouton href="/">{"Retour à l'accueil"}</LienBouton>} />
         ) : (
-          <JulesState etat="vide" titre={ECRAN.aucuneDemandeAValider} texte={ECRAN.aucuneDemandeTexte} alt={ALT_JULES.ordiVide} action={<LienBouton href="/agenda">{ECRAN.voirAgenda}</LienBouton>} />
+          <JulesState etat="vide" titre={ECRAN.aucuneDemandeAValider} texte={ECRAN.aucuneDemandeTexte} alt={ALT_JULES.ordiVide} action={<LienBouton href="/">{ECRAN.voirAgenda}</LienBouton>} />
         )
       ) : (
         <ul className={integre ? `${s.liste} ${s.listeIntegree}` : s.liste}>
@@ -120,19 +120,21 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                     ) : (
                       <>
                         {c.solde && <p>{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
-                        {c.solde?.insuffisant && <div className={s.alerte} role="status"><span aria-hidden="true">⚠</span><span>{ECRAN.alerteInsuffisant(c.solde.actuel, c.duree)}</span></div>}
+                        {c.solde?.insuffisant && <Banniere statut="attention" icone="attention">{ECRAN.alerteInsuffisant(c.solde.actuel, c.duree)}</Banniere>}
                         <p className={s.meta}>{ECRAN.detailCommentaire} : {c.commentaire ?? "—"}</p>
                       </>
                     )}
                     <p className={s.meta}>
                       {c.envoyeeLe ? (c.maladie ? ECRAN.declareeLe(dateSeule(c.envoyeeLe)) : ECRAN.envoyeeLe(dateSeule(c.envoyeeLe))) : ""}
-                      {!c.maladie && <> · <Link href={`/agenda?semaine=${c.debut}`}>{ECRAN.voirQuiAbsent}</Link></>}
+                      {!c.maladie && <> · <Link href={`/?agenda=${c.debut}`}>{ECRAN.voirQuiAbsent}</Link></>}
                     </p>
                     {e && (
-                      <div role="alert" className={s.erreurLigne}>
+                      <Banniere
+                        statut="erreur"
+                        action={e.solde ? <Bouton variante="secondaire" compact onClick={() => ouvrirRefus(c, "Solde insuffisant")}>{ECRAN.refuserAvecSolde}</Bouton> : undefined}
+                      >
                         <p>{e.message}</p>
-                        {e.solde && <Bouton variante="secondaire" compact onClick={() => ouvrirRefus(c, "Solde insuffisant")}>{ECRAN.refuserAvecSolde}</Bouton>}
-                      </div>
+                      </Banniere>
                     )}
                     <div className={s.actions}>
                       {!c.maladie && <Bouton variante="secondaire" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
@@ -153,6 +155,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         <FenetreConfirmation
           titre={ECRAN.refuserTitre(refus.carte.demandeur.prenom)}
           libelleConfirmer={ECRAN.refuser}
+          danger
           libelleAnnuler={ECRAN.neRienRefuser}
           enCours={occupe === refus.carte.id}
           onAnnuler={() => setRefus(null)}
@@ -160,18 +163,16 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         >
           <div className={s.pile}>
             <p>{libelleType(refus.carte.type)} · {periodeTexte(refus.carte)}</p>
-            <fieldset className={s.groupeRadio}>
-              <legend>{ECRAN.motifRefus} * ({ECRAN.obligatoire})</legend>
+            <GroupeChoix legende={`${ECRAN.motifRefus} * (${ECRAN.obligatoire})`}>
               {MOTIFS_REFUS.map((m) => (
-                <label key={m} className={s.radio}><input type="radio" name="motif-refus" checked={refus.motif === m} onChange={() => setRefus({ ...refus, motif: m })} />{m}</label>
+                <Choix key={m} type="radio" name="motif-refus" checked={refus.motif === m} onChange={() => setRefus({ ...refus, motif: m })}>{m}</Choix>
               ))}
-            </fieldset>
-            <div className={s.pileSerree}>
-              <label htmlFor="commentaire-refus" className="libelle">{ECRAN.commentaireRefus}</label>
-              <textarea id="commentaire-refus" className={s.zoneCommentaire} value={commentaire} onChange={(ev) => setCommentaire(ev.target.value)} />
-              <p className={s.compteCaracteres}>{commentaire.length} / 255 · {ECRAN.refusLecteur(refus.carte.demandeur.prenom)} {M.rappelMaladie.split(". ")[1]}</p>
-            </div>
-            {erreurRefus && <p className={s.erreurLigne} role="alert">{erreurRefus}</p>}
+            </GroupeChoix>
+            <ZoneTexte
+              id="commentaire-refus" libelle={ECRAN.commentaireRefus} value={commentaire} onChange={(ev) => setCommentaire(ev.target.value)}
+              aide={`${commentaire.length} / 255 · ${ECRAN.refusLecteur(refus.carte.demandeur.prenom)} ${M.rappelMaladie.split(". ")[1]}`}
+            />
+            {erreurRefus && <Banniere statut="erreur"><p>{erreurRefus}</p></Banniere>}
           </div>
         </FenetreConfirmation>
       )}

@@ -1,0 +1,155 @@
+/**
+ * Fiche candidat en panneau (RG-REC-17 à 22), notes (appel SÉPARÉ, RG-REC-20) et CV (RG-REC-18, espace privé).
+ * Les données de la fiche ne sont envoyées qu'à l'ouverture explicite d'une carte ; les notes qu'à l'ouverture de leur onglet.
+ */
+import { dateDuJourParis } from "@/lib/import/outils";
+import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
+import { comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
+
+const BUCKET = "cv-candidats";
+
+export interface LigneHistorique { quand: string; evenement: string; de: string | null; vers: string; auteur: string; auteurInactif: boolean; motif: string | null; commentaire: string | null }
+export interface EntretienVue {
+  id: string; type: string; debut: string; dureeMinutes: number; statut: "planifie" | "realise" | "annule";
+  interlocuteurs: { id: number; nom: string; prenom: string; inactif: boolean }[]; aRenseigner: boolean;
+}
+export interface FicheVue {
+  id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
+  colonne: Colonne; lectureSeule: boolean;
+  cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
+  /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
+  conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
+  historique: LigneHistorique[];
+  entretiens: EntretienVue[];
+}
+
+export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
+  const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
+  if (!d) return refuse;
+  const a = admin();
+  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien").eq("id", d.carte.id).single();
+  if (c.error || !c.data) throw new Error("carte");
+  const o = await a.from("offres_emploi").select("poste_reference").eq("id", c.data.offre_id).single();
+  if (o.error) throw new Error("offre");
+  let comp: Comparatif | null = null;
+  if (o.data?.poste_reference) {
+    const t = await a.from("collaborateurs").select("competences_cles, date_embauche, date_fin_contrat").eq("intitule_poste", o.data.poste_reference).limit(500);
+    if (t.error) throw new Error("titulaires");
+    const actifs = (t.data ?? []).filter((x) => x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef));
+    if (actifs.length > 0) comp = comparatif(c.data.competences ?? [], actifs.map((x) => x.competences_cles ?? "").filter(Boolean));
+  }
+  const h = await a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500);
+  if (h.error) throw new Error("historique");
+  const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
+  if (e.error) throw new Error("entretiens");
+  const ids = new Set<number>();
+  for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
+  for (const x of e.data ?? []) for (const i of x.interlocuteurs as number[]) ids.add(i);
+  const pers = new Map<number, { nom: string; prenom: string; inactif: boolean }>();
+  if (ids.size) {
+    const p = await a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", [...ids]);
+    if (p.error) throw new Error("personnes");
+    for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
+  }
+  const colonne = c.data.colonne as Colonne;
+  const maintenant = Date.now();
+  return {
+    statut: "ok",
+    fiche: {
+      id: c.data.id, nom: c.data.nom, prenom: c.data.prenom, email: c.data.email, telephone: c.data.telephone, source: c.data.source,
+      dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne),
+      cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
+      comparatif: comp,
+      conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
+      historique: (h.data ?? []).map((l) => ({
+        quand: l.cree_le, evenement: l.evenement, de: l.colonne_depart, vers: l.colonne_arrivee,
+        auteur: l.auteur_libelle, auteurInactif: l.auteur_id ? pers.get(l.auteur_id)?.inactif ?? false : false, motif: l.motif, commentaire: l.commentaire,
+      })),
+      entretiens: (e.data ?? []).map((x) => ({
+        id: x.id, type: x.type_entretien, debut: x.debut, dureeMinutes: x.duree_minutes, statut: x.statut,
+        interlocuteurs: (x.interlocuteurs as number[]).map((i) => ({ id: i, nom: pers.get(i)?.nom ?? "", prenom: pers.get(i)?.prenom ?? "", inactif: pers.get(i)?.inactif ?? false })),
+        aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant,
+      })),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Notes (RG-REC-20) : table séparée, appel séparé, jamais copiées dans le journal
+// ---------------------------------------------------------------------------
+export interface NoteVue { id: string; quand: string; auteur: string; auteurInactif: boolean; texte: string; entretienId: string | null }
+
+export async function notesCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; notes: NoteVue[] } | Refus> {
+  const d = await droitSurCarte(ctx, carteId, "notes_lecture");
+  if (!d) return refuse;
+  const n = await admin().from("notes_candidature").select("id, cree_le, auteur_id, auteur_libelle, texte, entretien_id").eq("candidature_id", d.carte.id).order("cree_le", { ascending: true }).limit(500);
+  if (n.error) throw new Error("notes");
+  const ids = [...new Set((n.data ?? []).map((x) => x.auteur_id).filter((x): x is number => !!x))];
+  const inactifs = new Set<number>();
+  if (ids.length) {
+    const p = await admin().from("collaborateurs").select("id_collaborateur, date_embauche, date_fin_contrat").in("id_collaborateur", ids);
+    if (p.error) throw new Error("auteurs");
+    for (const x of p.data ?? []) if (!(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef))) inactifs.add(x.id_collaborateur);
+  }
+  return { statut: "ok", notes: (n.data ?? []).map((x) => ({ id: x.id, quand: x.cree_le, auteur: x.auteur_libelle, auteurInactif: !!x.auteur_id && inactifs.has(x.auteur_id), texte: x.texte, entretienId: x.entretien_id })) };
+}
+
+export async function ajouterNote(ctx: CtxRec, carteId: unknown, texte: unknown, entretienId: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "note_ecriture");
+  if (!d) return refuse;
+  if (typeof texte !== "string") return echec("REC_NOTE_VIDE");
+  if (texte.length > 2000) return echec("REC_NOTE_LONGUE");
+  const r = await rpc("rec_ajouter_note", { p_carte: d.carte.id, p_entretien: idOpaque(entretienId) ? entretienId : null, p_texte: texte, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+// ---------------------------------------------------------------------------
+// CV (RG-REC-18) : fichier PDF dans l'espace privé, ou lien https
+// ---------------------------------------------------------------------------
+function nomAffichable(nom: string): string {
+  return nom.replace(/[\\/]/g, "_").replace(/[^\p{L}\p{N} ._()-]/gu, "_").slice(0, 100);
+}
+
+/** `fichier` : octets lus par la couche d'appel ; le nom d'origine ne sert qu'à l'affichage (nettoyé), le fichier stocké a un nom aléatoire. */
+export async function definirCvFichier(ctx: CtxRec, carteId: unknown, nom: string, octets: Uint8Array): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "cv_ecriture");
+  if (!d) return refuse;
+  const ctl = controlerFichierCv(nom, octets);
+  if (ctl !== "ok") return echec({ extension: "REC_CV_EXTENSION", vide: "REC_CV_VIDE", taille: "REC_CV_TAILLE", contenu: "REC_CV_CONTENU" }[ctl]);
+  if (!estColonne(d.carte.colonne) || !estActive(d.carte.colonne)) return echec("REC_CARTE_FERMEE");
+  const chemin = `${d.offre.id}/${crypto.randomUUID()}.pdf`;
+  const a = admin();
+  const up = await a.storage.from(BUCKET).upload(chemin, octets, { contentType: "application/pdf", upsert: false });
+  if (up.error) throw new Error("stockage");
+  let r: Awaited<ReturnType<typeof rpc>>;
+  try {
+    r = await rpc("rec_definir_cv", { p_carte: d.carte.id, p_type: "pdf", p_chemin: chemin, p_nom: nomAffichable(nom), p_lien: null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  } catch (e) {
+    await a.storage.from(BUCKET).remove([chemin]); // pas de fichier orphelin dans l'espace privé
+    throw e;
+  }
+  if (!r.ok) { await a.storage.from(BUCKET).remove([chemin]); return echec(r.code); }
+  if (typeof r.ancien_chemin === "string" && r.ancien_chemin) await a.storage.from(BUCKET).remove([r.ancien_chemin]); // l'ancien fichier est supprimé (rgpd §7)
+  return { statut: "ok" };
+}
+
+export async function definirCvLien(ctx: CtxRec, carteId: unknown, lien: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "cv_ecriture");
+  if (!d) return refuse;
+  if (typeof lien !== "string" || !lienCvValide(lien.trim())) return echec("REC_CV_LIEN");
+  const r = await rpc("rec_definir_cv", { p_carte: d.carte.id, p_type: "lien", p_chemin: null, p_nom: null, p_lien: lien.trim(), p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return echec(r.code);
+  if (typeof r.ancien_chemin === "string" && r.ancien_chemin) await admin().storage.from(BUCKET).remove([r.ancien_chemin]);
+  return { statut: "ok" };
+}
+
+/** Adresse temporaire (60 secondes) créée APRÈS le contrôle de droit ; jamais enregistrée ni journalisée (rgpd §7). */
+export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; url: string } | Refus> {
+  const d = await droitSurCarte(ctx, carteId, "cv_lecture");
+  if (!d) return refuse;
+  const c = await admin().from("candidatures").select("cv_type, cv_chemin").eq("id", d.carte.id).single();
+  if (c.error || !c.data || c.data.cv_type !== "pdf" || !c.data.cv_chemin) return refuse;
+  const s = await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
+  if (s.error || !s.data) throw new Error("adresse");
+  return { statut: "ok", url: s.data.signedUrl };
+}

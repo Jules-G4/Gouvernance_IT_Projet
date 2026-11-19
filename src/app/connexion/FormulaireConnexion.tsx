@@ -20,7 +20,7 @@ export default function FormulaireConnexion() {
   }, [etat]);
 
   return (
-    <form action={action} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--jules-esp-5)" }}>
+    <form action={action} noValidate className={s.champs}>
       <Champ
         ref={refEmail}
         id="email"

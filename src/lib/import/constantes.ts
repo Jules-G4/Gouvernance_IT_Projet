@@ -65,7 +65,7 @@ export const LIBELLES_COLONNES: Record<NomColonne, string> = {
   id_collaborateur: "Identifiant",
   nom: "Nom",
   prenom: "Prénom",
-  email: "Adresse e-mail",
+  email: "E-mail",
   date_naissance: "Date de naissance",
   date_embauche: "Date d'embauche",
   type_contrat: "Type de contrat",

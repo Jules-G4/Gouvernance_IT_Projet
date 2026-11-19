@@ -1,0 +1,423 @@
+# Module C — Entretiens et performance : socle métier (RG-ENT)
+
+> **Statut : Proposée** — rédigé par rh-metier le 18/11/2026, **sans** maquette, UX, audit RGPD ni développement (D-082).
+> **Sources** : CDC §8 (8.1 à 8.5) ; `docs/regles/process-par-module.md` partie 3 ; D-001, D-006, D-012, D-018, D-023, D-024, D-029, D-031, D-043, D-046 (points 3 et 4) ; RG-GTA-72, 73, 74, 81, 82, 95 à 99 ; RG-REC (conversion d'un candidat en collaborateur, D-071).
+> **Population de référence** : `docs/donnees/collaborateurs.csv`, importé le 30/11/2026. Les valeurs « actif / inactif » suivent D-004 (contrat échu = inactif).
+> Seule l'équipe peut passer une règle à « Validée ». Les règles qui dépendent d'une question de la fin du fichier portent la mention « (hypothèse) » : elles appliquent la recommandation de rh-metier en attendant la réponse.
+
+---
+
+## 1. Périmètre fonctionnel minimal
+
+### Inclus (obligatoire selon le CDC §8)
+
+| # | Fonction | CDC |
+|---|---|---|
+| 1 | Campagnes d'entretiens : nom, type, dates, population ; génération d'un entretien par personne ciblée ; suivi (% complétés, retardataires) ; relance visuelle des managers | §8.1 |
+| 2 | Formulaire en 5 sections (bilan, compétences, objectifs N+1, souhaits, évaluation globale) ; statuts Brouillon / En cours / Soumis / Signé | §8.2 |
+| 3 | Soumission, notification du collaborateur, double validation, signature, non-modifiabilité, export PDF | §8.3 |
+| 4 | Suivi des objectifs en cours d'année (statut, commentaire, historique) et synthèse de l'équipe | §8.4 |
+| 5 | Historique des 3 derniers entretiens annuels signés ; matrice 9-box (RH_ADMIN, et MANAGER pour sa ligne si QC-10 = A) | §8.5 |
+
+Les trois types de campagne du CDC sont conservés : **annuel d'évaluation**, **parcours professionnel**, **mi-année**.
+
+### Exclu (et dit comme tel)
+
+- **Bonus « parcours professionnel dû »** (CDC §8.1, signalement des personnes dont l'entretien est dû) : **non traité** (QC-05, option C). Le RH_ADMIN choisit lui-même la population de la campagne « parcours professionnel ».
+- **État des lieux récapitulatif des 8 ans** (C. trav., art. L6315-1) : non géré.
+- **Entretien au retour d'une absence longue**, abondement du compte personnel de formation, sanctions de l'employeur : hors périmètre.
+- **Fonctions d'IA** du module C (D-043) : hors de ce socle, à traiter **après** le module complet. Jamais de note proposée par l'IA.
+- **Plan de formation, bonus de rémunération, avancement** : aucun lien avec le module A, D ou E.
+- **Réouverture d'un entretien signé**, délégation de l'évaluateur, double évaluateur : non gérés.
+
+---
+
+## 2. Rôles et droits par vue (synthèse, sans audit RGPD)
+
+Le rôle vient de `profil_acces`. **La vue active plafonne les droits** (RG-GTA-98) : un RH_ADMIN en vue « Collaborateur » n'a que les droits d'un collaborateur. Tous les droits sont **contrôlés côté serveur**. L'évaluateur est celui de RG-ENT-04 (pas forcément le manager direct).
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR (vue collaborateur) |
+|---|---|---|---|
+| Créer, lancer, suivre une campagne | Oui | Non (voit seulement ses entretiens à traiter) | Non |
+| Voir un entretien | Tous | Ceux de sa ligne hiérarchique (D-006) ; lecture seule s'il n'est pas l'évaluateur | **Le sien seulement**, évaluations visibles **après « Soumis »** (hypothèse QC-06) |
+| Remplir sections 1, 2, 3, 5 | Seulement s'il est l'évaluateur désigné (RG-ENT-04) | Seulement s'il est l'évaluateur | Non |
+| Remplir sections 1 (sa partie) et 4, commenter | Non (sauf pour son propre entretien, en vue collaborateur) | Pour son propre entretien, en tant qu'évalué | Oui, son entretien |
+| Soumettre, « Finalisé » | Si évaluateur | Si évaluateur | Non |
+| « Vu et pris connaissance » | Pour son propre entretien | Pour son propre entretien | Oui |
+| Modifier un entretien Signé | Non | Non | Non |
+| Mettre à jour le statut d'un objectif | Non | Oui, pour sa ligne | Oui, ses objectifs |
+| Saisir le potentiel (1 à 3) | **Oui, seul** | Non | Non |
+| Voir la 9-box | Oui | Sa ligne, sans sa propre case (hypothèse QC-10) | **Jamais** (écran et serveur) |
+| Voir l'historique des 3 derniers entretiens | Tous | Sa ligne | Le sien |
+| Exporter le PDF d'un entretien Signé | Tous | Sa ligne | Le sien |
+
+Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entretien dont on est l'évalué se remplit comme un collaborateur.
+
+---
+
+## 3. Règles de gestion
+
+### RG-ENT-01 — Création d'une campagne
+**Statut** : Proposée
+**Source** : CDC §8.1.
+**Règle** : seul le RH_ADMIN crée une campagne avec : un **nom** (obligatoire, ex. « Entretien annuel 2027 »), un **type** (annuel d'évaluation / parcours professionnel / mi-année), une **date de début**, une **date de clôture** strictement postérieure au début, et une **population** (tous / un service / un type de contrat). Le service est l'un des 9 codes autorisés (D-005). Tant qu'elle n'est pas lancée, la campagne n'a aucun entretien.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Clôture antérieure ou égale au début : refus avec message.
+- Nom vide ou déjà utilisé par une autre campagne : refus.
+- Population qui ne contient aucun actif : lancement refusé (« Aucune personne à évaluer »).
+**Critères d'acceptation** :
+- **Étant donné** 1091 (RH_ADMIN), **quand** elle crée « Entretien annuel 2027 », type annuel, début 04/01/2027, clôture 31/03/2027, population service VENTES, **alors** la campagne est enregistrée sans aucun entretien.
+- **Étant donné** la même saisie avec clôture au 31/12/2026, **quand** elle valide, **alors** elle lit un refus et rien n'est enregistré.
+- **Étant donné** 1043 (MANAGER), **quand** il appelle directement le service de création, **alors** il est refusé (le statut de la base reste inchangé).
+**Simplification assumée** : aucune.
+
+### RG-ENT-02 — Population cible et personnes exclues
+**Statut** : Proposée (hypothèse Q-08 option A, QC-03 option A)
+**Source** : CDC §8.1 ; D-004, D-008, D-021, D-024 ; Q-08, QC-03.
+**Règle** : au lancement, la population = les collaborateurs **actifs** du filtre choisi, **moins** : les **freelances** (non évalués : un prestataire n'est pas subordonné, C. trav., art. L8221-6, simplifié) et les **stagiaires** (non salariés). Les **alternants** et les CDD, CDI actifs sont inclus. Les inactifs (contrats échus) ne sont jamais inclus (D-024). La liste est **figée au lancement** : une personne qui devient active ensuite n'est pas ajoutée.
+**Rôles concernés** : RH_ADMIN (lance), système.
+**Cas limites** :
+- Population « par type de contrat = Freelance » : liste vide, lancement refusé (RG-ENT-01).
+- 1049 et 1051 (VENTES, freelances) : aucun entretien.
+- 1050, 1053, 1054, 1059 (VENTES, CDD échus) : aucun entretien.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** le RH_ADMIN lance « Entretien annuel 2027 » pour VENTES le 04/01/2027, **alors** **13 entretiens** sont créés : 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1052, 1055, 1056, 1057, 1058, 1060, **et aucun** pour 1049, 1051 (freelances) ni 1050, 1053, 1054, 1059 (inactifs).
+- **Étant donné** la même campagne, **quand** on consulte 1045 et 1058 (alternants), **alors** leur entretien existe.
+**Simplification assumée** : S-ENT-02.
+
+### RG-ENT-03 — Génération des entretiens
+**Statut** : Proposée
+**Source** : CDC §8.1.
+**Règle** : au lancement, l'application crée **un seul entretien par personne ciblée et par campagne**, au statut **Brouillon**, avec l'évalué, l'évaluateur (RG-ENT-04) et les dates de la campagne. Une campagne lancée ne peut pas l'être une seconde fois (pas de doublons).
+**Rôles concernés** : RH_ADMIN, système.
+**Cas limites** :
+- Deuxième clic sur « Lancer » : refusé, aucun doublon.
+- Une personne déjà présente dans une autre campagne de même type : un entretien par campagne, sans contrôle croisé.
+**Critères d'acceptation** :
+- **Étant donné** la campagne VENTES lancée, **quand** le RH_ADMIN relance, **alors** le message indique « Campagne déjà lancée » **et** le total reste 13.
+- **Étant donné** la campagne lancée, **quand** 1042 ouvre « Mes entretiens », **alors** elle voit 1 entretien « Brouillon » avec 1046 comme évaluateur.
+**Simplification assumée** : aucune.
+
+### RG-ENT-04 — Désignation de l'évaluateur
+**Statut** : Proposée (hypothèse QC-01 option A)
+**Source** : CDC §8.1 (« son `id_manager` comme évaluateur ») ; D-006, D-012, D-023, D-024, D-029, D-031 ; RG-GTA-72, 73 ; Q-01.
+**Règle** : l'évaluateur est le **même calcul que le valideur des absences** (RG-GTA-72, hors exception Maladie) : manager direct si **actif et MANAGER ou RH_ADMIN** ; sinon on remonte au premier manager actif au-dessus ; sinon (sans manager ou chaîne sans valideur possible) le **RH_ADMIN désigné du code service** (RG-GTA-73). L'évaluateur est **figé à la génération**, sauf cas de RG-ENT-14. Il ne peut jamais être l'évalué (D-031). Les autres managers de la ligne **voient** l'entretien sans l'évaluer.
+**Rôles concernés** : système ; MANAGER, RH_ADMIN (évaluateurs).
+**Cas limites** :
+- 1001 (RH) : manager 1006 inactif, donc évaluateur **1094**.
+- 1094, 1091, 1093, 1095 (DIR) sans manager : évaluateur 1014 (désigné DIR). 1014 : évaluateur 1093 (désigné IT).
+- Évaluateur freelance (1096 pour 1099, ACHAT) : **écart assumé (recette locale ANO-C6)** : le freelance n'est pas retenu comme évaluateur, il est **remplacé par le RH_ADMIN désigné du service** (1095 pour ACHAT), sans avertissement ni blocage ; l'entretien est généré normalement. Ce comportement est celui du code et du README ; à confirmer par l'équipe dans `docs/decisions.md`.
+**Critères d'acceptation** :
+- **Étant donné** la campagne VENTES, **quand** on consulte les entretiens, **alors** 1046 évalue 1042, 1045, 1047 ; 1043 évalue 1048, 1052, 1055, 1057, 1060 ; 1044 évalue 1056 et 1058 ; **1094** évalue 1043, 1044 et 1046.
+- **Étant donné** une campagne « tous » lancée, **quand** on consulte l'entretien de 1001, **alors** l'évaluateur est 1094 **et** la fiche indique « Manager : Camille MEYER — inactif ».
+- **Étant donné** la même campagne, **quand** on consulte l'entretien de 1091, **alors** l'évaluateur est 1014, **jamais** 1091.
+**Simplification assumée** : S-ENT-03.
+
+### RG-ENT-05 — Statuts du formulaire et transitions
+**Statut** : Proposée
+**Source** : CDC §8.2, §8.3 ; INC-RH-10.
+**Règle** : statuts **Brouillon → En cours → Soumis → Signé**, sans retour arrière.
+- Brouillon → En cours : à la **première saisie** enregistrée par l'évaluateur ou l'évalué.
+- En cours → Soumis : par l'évaluateur seul, si les contrôles de RG-ENT-08 passent.
+- Soumis → Signé : quand les deux validations de RG-ENT-09 sont faites.
+Statut de fin hors parcours normal : « Non réalisé — départ » (RG-ENT-14). L'enregistrement à tout moment est possible sans contrôle bloquant, sauf après **Signé** (RG-ENT-10).
+**Rôles concernés** : MANAGER/RH_ADMIN évaluateur, COLLABORATEUR.
+**Cas limites** :
+- Soumission depuis Brouillon (aucune saisie) : refusée par les contrôles (RG-ENT-08).
+- Tentative de repasser un entretien Soumis en En cours : refusée (aucune réouverture, S-ENT-05).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1042 en Brouillon, **quand** 1046 enregistre le bilan le 11/01/2027, **alors** le statut devient « En cours ».
+- **Étant donné** un entretien « Soumis », **quand** l'évaluateur appelle directement le service pour le repasser en « En cours », **alors** il est refusé et le statut reste « Soumis ».
+**Simplification assumée** : S-ENT-05.
+
+### RG-ENT-06 — Qui remplit quoi (contrôlé côté serveur)
+**Statut** : Proposée (hypothèse QC-06 option A)
+**Source** : CDC §8.2, §8.3.
+**Règle** :
+
+| Section | Contenu | Évaluateur | Évalué |
+|---|---|---|---|
+| 1 — Bilan de l'année | Texte libre | Son texte | Son texte |
+| 2 — Compétences | Issues de `competences_cles` + note 1 à 5 + commentaire | Oui | Non |
+| 3 — Objectifs N+1 | 3 à 5 objectifs : intitulé, indicateur, échéance, poids % | Oui | Non |
+| 4 — Souhaits d'évolution | Mobilité, formation souhaitée, évolution de poste | Non | Oui |
+| 5 — Évaluation globale | Insuffisant / À améliorer / Atteint / Dépasse les attentes / Exceptionnel | Oui | Non |
+
+Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'évalué voit **ses** sections seulement. Après « Soumis », il voit tout, **ajoute des commentaires**, sans modifier les évaluations de l'évaluateur. Le formulaire **annuel** et le formulaire **mi-année** (hypothèse QC-04 option A) comportent les 5 sections ; le type **parcours professionnel** suit RG-ENT-11.
+**Rôles concernés** : évaluateur, évalué.
+**Cas limites** :
+- `competences_cles` vide : la section 2 est affichée « Aucune compétence renseignée » et n'est pas contrôlée.
+- L'évalué appelle directement le service pour changer la note d'une compétence : refusé.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1042 (compétences Négociation, Salesforce, Excel), **quand** 1046 ouvre la section 2, **alors** les 3 compétences sont proposées, chacune avec une note de 1 à 5.
+- **Étant donné** l'entretien de 1042 « En cours », **quand** 1042 l'ouvre avant la soumission, **alors** elle ne voit ni les notes ni l'évaluation globale.
+- **Étant donné** l'entretien de 1042 « Soumis », **quand** 1042 appelle directement le service pour changer l'évaluation globale, **alors** elle est refusée.
+**Simplification assumée** : S-ENT-04.
+
+### RG-ENT-07 — Notation à 5 niveaux
+**Statut** : Proposée
+**Source** : CDC §8.2.
+**Règle** : la note d'une compétence est un entier de **1 à 5** (pas de décimale, pas de 0). L'évaluation globale est choisie parmi 5 libellés, qui correspondent à 1 Insuffisant, 2 À améliorer, 3 Atteint, 4 Dépasse les attentes, 5 Exceptionnel (valeur utilisée seulement pour **comparer** deux années, RG-ENT-17). L'évaluation globale est **saisie par l'évaluateur**, elle n'est pas une moyenne calculée.
+**Rôles concernés** : évaluateur.
+**Cas limites** :
+- Note 0, 6 ou 3,5 : refusée.
+- Notes de compétences toutes à 5 mais évaluation globale « Atteint » : acceptée (jugement de l'évaluateur).
+**Critères d'acceptation** :
+- **Étant donné** 1046 qui note « Excel » de 1042, **quand** il saisit 6, **alors** il lit « La note doit être comprise entre 1 et 5 » et rien n'est enregistré.
+- **Étant donné** les notes 4, 4, 3 de 1042, **quand** 1046 choisit « Atteint », **alors** l'évaluation globale enregistrée est « Atteint ».
+**Simplification assumée** : aucune.
+
+### RG-ENT-08 — Objectifs N+1 : nombre, poids = 100 %, contrôles à la soumission
+**Statut** : Proposée
+**Source** : CDC §8.2 (« somme = 100 %, contrôlée »).
+**Règle** : à la **soumission** (et jamais à l'enregistrement), l'application contrôle : (a) **3 à 5 objectifs** ; (b) chaque objectif a un intitulé, un indicateur, une échéance et un poids **entier > 0** ; (c) **somme des poids = 100 % exactement** ; (d) toutes les compétences sont notées ; (e) l'évaluation globale est choisie. Si un contrôle échoue, le statut reste inchangé et le message cite la valeur : « La somme des poids fait 99 % : elle doit faire 100 %. »
+**Rôles concernés** : évaluateur.
+**Cas limites** :
+- 33 / 33 / 33 = 99 % : bloqué. 34 / 33 / 33 = 100 % : accepté.
+- 2 objectifs, ou 6 objectifs : bloqué.
+- Un objectif à poids 0 : bloqué.
+- Échéance antérieure à la date de début de la campagne : acceptée (non contrôlé).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1042 avec 3 objectifs à 33 / 33 / 33, **quand** 1046 clique sur « Soumettre », **alors** il lit « La somme des poids fait 99 % : elle doit faire 100 %. » **et** le statut reste « En cours ».
+- **Étant donné** les poids 40 / 30 / 30, toutes compétences notées et l'évaluation globale choisie, **quand** 1046 soumet le 15/02/2027, **alors** le statut est « Soumis ».
+- **Étant donné** 6 objectifs, **quand** 1046 soumet, **alors** il lit « Un entretien comporte 3 à 5 objectifs » et le statut reste « En cours ».
+**Simplification assumée** : poids entiers seulement (S-ENT-06).
+
+### RG-ENT-09 — Soumission, notification et double validation
+**Statut** : Proposée (hypothèse QC-07 option A)
+**Source** : CDC §8.3 ; D-046 point 4.
+**Règle** :
+1. À la soumission, l'évalué reçoit une **notification dans l'interface** (aucun courriel).
+2. L'évalué peut ajouter ses commentaires et indiquer son accord ou désaccord (facultatif), puis coche **« Vu et pris connaissance »** : cela n'exprime **pas** un accord.
+3. **Ensuite seulement**, l'évaluateur clique sur **« Finalisé »**.
+4. Après les deux validations, le statut devient **Signé** et l'application enregistre les **deux dates** (prise de connaissance, finalisation).
+« Finalisé » avant « Vu et pris connaissance » est refusé.
+**Rôles concernés** : évalué (prise de connaissance), évaluateur (finalisation).
+**Cas limites** :
+- L'évalué ne répond jamais : l'entretien reste « Soumis » et compte parmi les retardataires (RG-ENT-12). Aucune signature automatique.
+- L'évalué est lui-même manager (1043) : il coche « Vu et pris connaissance » dans sa propre vue, et l'évaluateur est 1094 (D-031).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1042 soumis le 15/02/2027, **quand** 1042 ouvre l'application, **alors** une notification « Votre entretien est prêt à lire » est visible.
+- **Étant donné** le même entretien, **quand** 1046 clique sur « Finalisé » avant la prise de connaissance, **alors** il lit « La personne évaluée doit d'abord prendre connaissance » et le statut reste « Soumis ».
+- **Étant donné** que 1042 a coché « Vu et pris connaissance » le 16/02/2027, **quand** 1046 clique sur « Finalisé » le 17/02/2027, **alors** le statut est « Signé » avec les dates 16/02/2027 et 17/02/2027.
+**Simplification assumée** : S-ENT-07.
+
+### RG-ENT-10 — Entretien Signé : non modifiable ; export PDF
+**Statut** : Proposée
+**Source** : CDC §8.3.
+**Règle** : un entretien **Signé** n'est modifiable par **personne** (évaluateur, évalué, RH_ADMIN), **y compris par un appel direct au serveur** : sections, objectifs, poids, notes, commentaires et potentiel lié ne changent plus. Exceptions : le **statut et le commentaire des objectifs** (RG-ENT-15). L'export **PDF** n'est proposé que pour un entretien Signé et présente un document officiel signable : nom de l'évalué et de l'évaluateur, type et campagne, contenu des sections, les **deux dates** de signature, mention « Document fictif ».
+**Rôles concernés** : tous (lecture, PDF), personne (modification).
+**Cas limites** :
+- Évaluateur réattribué après la signature (changement de manager) : l'entretien signé **garde** son évaluateur d'origine.
+- Demande de PDF d'un entretien « Soumis » : refusée.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien Signé de 1042, **quand** 1046 appelle directement le service pour changer un poids, **alors** il est refusé **et** l'entretien est inchangé.
+- **Étant donné** le même entretien, **quand** 1042 exporte le PDF, **alors** le document montre 1046 comme évaluateur et les dates 16/02/2027 et 17/02/2027.
+- **Étant donné** un entretien « Soumis », **quand** l'évaluateur demande le PDF, **alors** il est refusé.
+**Simplification assumée** : S-ENT-05.
+
+### RG-ENT-11 — Entretien de parcours professionnel (formulaire allégé)
+**Statut** : Proposée (INC-RH-06, D-046 point 4)
+**Source** : CDC §8, repère réglementaire ; C. trav., art. L6315-1 (loi n° 2025-989 du 24/10/2025), règle simplifiée.
+**Règle** : un entretien d'une campagne de type « parcours professionnel » ne contient **ni note de compétence, ni objectifs, ni évaluation globale**. Il contient : le bilan du parcours (texte des deux), les souhaits d'évolution et de formation (évalué), les actions de formation envisagées (évaluateur). Il suit les statuts et la double validation de RG-ENT-05 et 09 (« Soumis » sans contrôle de poids). Il **n'alimente jamais** l'historique des notes ni la 9-box.
+**Rôles concernés** : évaluateur, évalué.
+**Cas limites** :
+- Tentative d'enregistrer une évaluation globale sur un entretien de parcours : refusée par le serveur.
+- Dernier entretien d'une personne = parcours : sa position 9-box reste celle du dernier **annuel** signé.
+**Critères d'acceptation** :
+- **Étant donné** une campagne « Parcours professionnel 2027 » (service LOG), **quand** 1069 (évalué) ouvre son entretien, **alors** aucun champ de note, d'objectif ni d'évaluation globale n'est affiché.
+- **Étant donné** un entretien de parcours Signé pour 1042, **quand** le RH_ADMIN affiche la 9-box, **alors** la case de 1042 ne change pas.
+**Simplification assumée** : S-ENT-01.
+
+### RG-ENT-12 — Suivi de campagne et retardataires
+**Statut** : Proposée
+**Source** : CDC §8.1.
+**Règle** : le tableau de suivi (RH_ADMIN) donne : nombre d'entretiens, **% complétés = entretiens Signés ÷ entretiens de la campagne** (hors « Non réalisé — départ »), la répartition par statut, la liste des **retardataires** (non Signés après la **date de clôture**, avec évaluateur et statut). Les managers concernés voient, dans leur interface, une **relance visuelle** (« Entretiens à traiter : n ») dès qu'il leur reste un entretien non Signé à évaluer, et un repère « En retard » après la clôture. Une campagne clôturée **n'empêche pas** de terminer un entretien commencé.
+**Rôles concernés** : RH_ADMIN (suivi), MANAGER évaluateur (relance).
+**Cas limites** :
+- Campagne sans entretien Signé : 0 %.
+- Arrondi : pourcentage entier arrondi à l'unité la plus proche.
+**Critères d'acceptation** :
+- **Étant donné** la campagne VENTES (13 entretiens) dont 2 Signés, **quand** le RH_ADMIN ouvre le suivi, **alors** il lit **15 %** (2 ÷ 13 = 15,4 %).
+- **Étant donné** le 01/04/2027 et l'entretien de 1056 non Signé, **quand** le RH_ADMIN affiche les retardataires, **alors** 1056 y figure avec l'évaluateur 1044.
+- **Étant donné** 1044 avec 2 entretiens à évaluer non Signés, **quand** il ouvre l'application, **alors** il lit « Entretiens à traiter : 2 ».
+**Simplification assumée** : S-ENT-08.
+
+### RG-ENT-13 — Étendue de lecture du manager
+**Statut** : Proposée
+**Source** : D-006 ; RG-GTA-95 à 98 ; process-par-module.md (étape 3 bis).
+**Règle** : un MANAGER **voit** (lecture) les entretiens de toute sa ligne hiérarchique (subordonnés directs et indirects) et le sien, mais ne **remplit, soumet et finalise** que ceux dont il est l'évaluateur (RG-ENT-04). En vue « Collaborateur » (RG-GTA-98), il ne voit que le sien.
+**Rôles concernés** : MANAGER.
+**Cas limites** :
+- 1094 voit l'entretien de 1042 (ligne indirecte) mais ne peut pas le soumettre.
+- 1021 (alternant, MANAGER) évalue ses subordonnés actifs : risque signalé (D-018), aucune règle nouvelle.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1042 (évaluateur 1046), **quand** 1094 l'ouvre, **alors** il le lit en lecture seule **et** appelle en vain le service de soumission (refus « Tu n'es pas l'évaluateur de cet entretien »).
+- **Étant donné** 1043, **quand** il ouvre l'entretien de 1049 (hors campagne), **alors** aucun entretien n'existe pour 1049.
+- **Étant donné** 1042 (COLLABORATEUR), **quand** elle modifie l'URL vers l'entretien de 1047, **alors** l'accès est refusé.
+**Simplification assumée** : aucune.
+
+### RG-ENT-14 — Changement de situation : manager, départ, absence de manager
+**Statut** : Proposée (hypothèses QC-02 A, QC-11 A)
+**Source** : D-012, D-023, D-024 ; RG-GTA-81, 82, 99 ; QC-02, QC-11.
+**Règle** :
+1. **Changement de manager** (réimport modifiant `id_manager`) ou **évaluateur devenu inactif** : l'évaluateur de tout entretien **non Signé** est **recalculé** (RG-ENT-04) et le changement est tracé (date, ancien et nouvel évaluateur). Un entretien **Signé** garde son évaluateur.
+2. **Évalué devenu inactif** avant la signature : l'entretien passe en « **Non réalisé — départ** », sort du % de complétion et des retardataires, et reste consultable en lecture par le RH_ADMIN.
+3. **Collaborateur sans manager** : évaluateur = RH_ADMIN désigné du service (RG-GTA-73), sans autre étape.
+4. **Évaluateur devenu l'évalué** de lui-même après un recalcul : le recalcul passe au valideur suivant (D-031).
+**Rôles concernés** : système, RH_ADMIN.
+**Cas limites** :
+- Un entretien « Soumis » dont l'évaluateur est remplacé : le nouvel évaluateur peut le finaliser après la prise de connaissance.
+- Réimport qui rend 1014 MANAGER : voir repli de RG-GTA-73 (point 5).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien non signé de 1047 (évaluateur 1046), **quand** un réimport remplace l'`id_manager` de 1047 par 1044, **alors** l'évaluateur devient 1044 **et** 1046 ne le voit plus dans « À évaluer ».
+- **Étant donné** l'entretien Signé de 1047, **quand** le même réimport est fait, **alors** l'évaluateur reste 1046.
+- **Étant donné** l'entretien « En cours » de 1055, **quand** un réimport lui met une date de fin de contrat au 31/01/2027 et que la date du jour est le 01/02/2027, **alors** l'entretien passe en « Non réalisé — départ » **et** le pourcentage de la campagne ne le compte plus.
+**Simplification assumée** : S-ENT-09.
+
+### RG-ENT-15 — Objectifs en cours d'année
+**Statut** : Proposée (hypothèse QC-08 option A)
+**Source** : CDC §8.4.
+**Règle** : les objectifs d'une personne sont ceux de son **dernier entretien annuel Signé** (affichés sur sa fiche). Pour chaque objectif : statut **Non démarré** (par défaut) / **En cours** / **Atteint** / **Non atteint**, commentaire, date de dernière mise à jour. L'évalué et l'évaluateur (ou le MANAGER de la ligne) peuvent mettre à jour statut et commentaire ; **chaque mise à jour est historisée** (date, auteur, ancien et nouveau statut). L'intitulé, l'indicateur, l'échéance et le poids ne changent plus. Dès qu'un nouvel entretien annuel est Signé, les anciens objectifs sont **clos** (dernier statut figé). Tableau de bord MANAGER : nombre d'objectifs de sa ligne par statut.
+**Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (lecture).
+**Cas limites** :
+- Pas encore d'entretien Signé : message « Aucun objectif fixé » et synthèse à zéro.
+- Entretien de mi-année ou de parcours Signé : n'a **aucun effet** sur les objectifs affichés.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien Signé de 1042 avec 3 objectifs, **quand** 1042 passe l'objectif 1 de « Non démarré » à « En cours » le 22/03/2027 avec un commentaire, **alors** la date de mise à jour est 22/03/2027 **et** l'historique garde la ligne (auteur 1042).
+- **Étant donné** la même situation, **quand** 1046 appelle directement le service pour changer le poids de l'objectif 1, **alors** il est refusé.
+- **Étant donné** que 1042 est dans la ligne de 1094, **quand** 1094 consulte la synthèse, **alors** les objectifs de 1042 sont comptés dans les statuts de sa ligne.
+**Simplification assumée** : aucune.
+
+### RG-ENT-16 — Type « mi-année » (hypothèse QC-04 option A)
+**Statut** : Proposée
+**Source** : CDC §8.1 ; QC-04.
+**Règle** : un entretien d'une campagne « mi-année » a le **même formulaire** que l'annuel (RG-ENT-06 à 10) mais est **exclu** de l'historique des 3 derniers entretiens, de la 9-box et du choix des objectifs de RG-ENT-15.
+**Rôles concernés** : évaluateur, évalué.
+**Cas limites** :
+- Entretien de mi-année Signé plus récent que l'annuel : la 9-box garde l'annuel.
+**Critères d'acceptation** :
+- **Étant donné** un entretien de mi-année Signé pour 1042 le 15/07/2027 avec « Dépasse les attentes », **quand** le RH_ADMIN affiche la 9-box, **alors** la case de 1042 reste celle de son dernier annuel Signé.
+**Simplification assumée** : S-ENT-01.
+
+### RG-ENT-17 — Historique des 3 derniers entretiens
+**Statut** : Proposée
+**Source** : CDC §8.5.
+**Règle** : sur la fiche, on affiche les **3 derniers entretiens annuels Signés** de la personne (campagne, date de signature, évaluation globale), du plus récent au plus ancien, avec pour chaque entretien l'**évolution** par rapport au précédent : ↑ (niveau supérieur), ↓ (niveau inférieur), = (identique), selon les valeurs 1 à 5 de RG-ENT-07. Moins de 3 entretiens : on affiche ceux qui existent. Les entretiens de parcours, de mi-année, non Signés ou « Non réalisés » n'y figurent pas.
+**Rôles concernés** : RH_ADMIN, MANAGER (sa ligne), COLLABORATEUR (le sien).
+**Cas limites** :
+- Un seul entretien : aucune évolution affichée.
+- Quatre entretiens Signés : le plus ancien n'est pas affiché.
+**Critères d'acceptation** :
+- **Étant donné** 1048 avec 2 entretiens annuels Signés pré-chargés (2025 « Atteint », 2026 « Dépasse les attentes »), **quand** 1043 ouvre son historique, **alors** il lit 2 lignes : 2026 « Dépasse les attentes ↑ », 2025 « Atteint » (pas d'évolution sur la plus ancienne).
+- **Étant donné** le même historique, **quand** l'entretien « Entretien annuel 2027 » lancé en direct pendant la démonstration est Signé avec « Atteint », **alors** 1043 lit 3 lignes : 2027 « Atteint ↓ », 2026 « Dépasse les attentes ↑ », 2025 « Atteint ». Aucun entretien 2027 n'est pré-chargé (il serait postérieur à la date réelle de 2026).
+- **Étant donné** 1047 sans aucun entretien Signé, **quand** 1046 ouvre l'historique, **alors** il lit « Aucun entretien signé ».
+**Simplification assumée** : S-ENT-10.
+
+### RG-ENT-18 — Potentiel (axe Y)
+**Statut** : Proposée (hypothèse QC-09 option A)
+**Source** : CDC §8.5.
+**Règle** : le **RH_ADMIN seul** saisit le potentiel d'une personne : entier **1, 2 ou 3** (1 faible, 3 fort). Une **seule valeur** est conservée, avec la **date et l'auteur** de la dernière saisie. Aucun autre rôle ne peut saisir ni lire le potentiel d'un collaborateur (hors 9-box RG-ENT-19).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Valeur 0 ou 4 : refusée.
+- Un RH_ADMIN saisit son propre potentiel : refusé (D-031).
+**Critères d'acceptation** :
+- **Étant donné** 1095, **quand** il saisit le potentiel 3 pour 1052 le 20/04/2027, **alors** la fiche garde « 3 — 1095 — 20/04/2027 ».
+- **Étant donné** 1046 (MANAGER), **quand** il appelle directement le service de saisie du potentiel de 1042, **alors** il est refusé.
+**Simplification assumée** : S-ENT-11.
+
+### RG-ENT-19 — Matrice 9-box : correspondance et accès
+**Statut** : Proposée (hypothèses Q-04 option A, QC-10 option A)
+**Source** : CDC §8.5 ; D-042 (QS-02) ; Q-04, QC-10.
+**Règle** :
+- **Axe X (performance)** = évaluation globale du **dernier entretien annuel Signé** : Insuffisant et À améliorer → **faible (colonne 1)** ; Atteint → **moyen (colonne 2)** ; Dépasse les attentes et Exceptionnel → **fort (colonne 3)**.
+- **Axe Y (potentiel)** = valeur 1, 2 ou 3 (RG-ENT-18).
+- Une personne n'apparaît **que si elle a les deux données** ; les autres sont listées sous la grille « Non positionnés » avec la donnée manquante.
+- Chaque case affiche **initiales ou prénoms** ; **filtre par service**.
+- Accès : RH_ADMIN (tous) ; MANAGER (sa ligne, **sans sa propre case**) ; **COLLABORATEUR : jamais**, ni l'écran, ni les données, ni l'appel direct au serveur.
+**Rôles concernés** : RH_ADMIN, MANAGER.
+**Cas limites** :
+- 5 niveaux : « Atteint » seul au centre ; un entretien de parcours ou de mi-année ne déplace personne.
+- RH_ADMIN en vue « Collaborateur » : pas de 9-box (RG-GTA-98).
+**Critères d'acceptation** :
+- **Étant donné** 1052 (dernier annuel Signé « Dépasse les attentes », potentiel 3), **quand** 1091 affiche la 9-box, **alors** 1052 est dans la case performance **forte** / potentiel **3**.
+- **Étant donné** 1048 (« Atteint », potentiel 2), **quand** 1091 filtre sur VENTES, **alors** 1048 est dans la case centrale.
+- **Étant donné** 1047 sans entretien Signé, **quand** 1091 affiche la 9-box, **alors** 1047 est dans « Non positionnés — entretien manquant ».
+- **Étant donné** 1042 (COLLABORATEUR), **quand** elle ouvre l'adresse de la 9-box ou appelle directement le service, **alors** elle reçoit un refus (aucune donnée).
+- **Étant donné** 1043, **quand** il affiche la 9-box, **alors** il voit sa ligne (1048, 1052, 1055, 1057, 1060) **sans** sa propre case.
+**Simplification assumée** : S-ENT-12.
+
+### RG-ENT-20 — Nouvel arrivant issu du module B
+**Statut** : Proposée
+**Source** : D-071 ; RG-REC (conversion) ; RG-ENT-02.
+**Règle** : un collaborateur créé par conversion d'un candidat est un collaborateur comme les autres. Il est inclus dans une campagne **seulement si elle est lancée après sa création** et qu'il correspond à la population. Il **n'est pas ajouté** à une campagne déjà lancée. Aucun seuil d'ancienneté minimal n'est imposé : l'entretien annuel d'un arrivant récent est possible. Pour une campagne **parcours professionnel**, le RH_ADMIN le cible lui-même (pas de signalement, bonus exclu).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Arrivant en cours d'essai : aucune règle d'essai dans le module C.
+- Arrivant sans manager renseigné : RG-ENT-04 (RH_ADMIN désigné).
+**Critères d'acceptation** :
+- **Étant donné** la campagne VENTES lancée le 04/01/2027 (13 entretiens) et un nouveau collaborateur VENTES créé le 05/01/2027 par conversion, **quand** on consulte la campagne, **alors** elle contient toujours 13 entretiens.
+- **Étant donné** une nouvelle campagne VENTES lancée le 01/09/2027, **quand** on la consulte, **alors** le nouveau collaborateur a un entretien.
+**Simplification assumée** : S-ENT-13.
+
+---
+
+## 4. Simplifications assumées (S-ENT)
+
+| N° | Simplification | Pourquoi | Règle |
+|---|---|---|---|
+| S-ENT-01 | Les trois types de campagne existent mais **seul l'annuel** nourrit historique, objectifs et 9-box ; « mi-année » = formulaire annuel sans effet sur la performance ; « parcours professionnel » = formulaire allégé. **État des lieux des 8 ans, signalement des entretiens dus, entretien au retour d'une absence longue : non gérés** (C. trav., art. L6315-1, simplifié). | CDC §8.1 (bonus) ; périmètre minimal D-082 | 11, 16 |
+| S-ENT-02 | **Freelances et stagiaires exclus** des campagnes ; alternants inclus. | Évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) ; D-008, D-021 | 02 |
+| S-ENT-03 | Évaluateur = **calcul du valideur d'absence** (le manager direct, ou le suivant actif, ou le RH_ADMIN désigné), et non toujours `id_manager` comme l'écrit le CDC §8.1 ; un évaluateur **freelance est remplacé** par le RH_ADMIN désigné du service (écart à la version initiale « signalé, pas bloqué », ANO-C6) ; un alternant évaluateur est accepté (D-018). | 12 actifs ont un manager inactif | 04 |
+| S-ENT-04 | Pas de compétences à noter si `competences_cles` est vide ; liste des compétences non modifiable dans l'entretien. | Source CDC | 06 |
+| S-ENT-05 | **Aucune réouverture** d'un entretien Soumis ou Signé, aucune correction après signature. Une erreur découverte après la signature est consignée hors application. | « Non modifiable » (CDC §8.3) | 05, 10 |
+| S-ENT-06 | Poids **entiers** ; 100 % exactement. | Lisibilité du contrôle | 08 |
+| S-ENT-07 | Notification **dans l'interface seulement** (pas de courriel) ; pas de signature électronique qualifiée : la « signature » = deux validations horodatées dans l'application : « Vu et pris connaissance » de l'évalué (**commentaire facultatif**, sans valeur d'accord) puis « Finalisé » de l'évaluateur. | CDC §8.3 ; règlement eIDAS non traité | 09 |
+| S-ENT-08 | « Complété » = Signé ; une campagne clôturée reste utilisable ; pas de relance par courriel. | Simplicité | 12 |
+| S-ENT-09 | Recalcul de l'évaluateur uniquement à l'import ou à l'inactivation ; pas de délégation de l'évaluateur absent. | QA-13 (cohérence GTA) | 14 |
+| S-ENT-10 | Comparaison des notes par **valeur ordinale** 1 à 5 (les 5 libellés), sans moyenne ni pondération. | CDC §8.5 | 17 |
+| S-ENT-11 | Potentiel : **une valeur**, sans historique des modifications. | QC-09 | 18 |
+| S-ENT-12 | 9-box : 5 niveaux ramenés à 3 colonnes (Q-04) ; personnes sans les deux données **non positionnées**. | CDC §8.5 | 19 |
+| S-ENT-13 | Population **figée au lancement** ; aucun ajout automatique des arrivants. | Simplicité | 02, 20 |
+| S-ENT-14 | **Conservation sans purge automatique pendant la durée du projet** (données fictives, C5) ; en production, une durée de conservation serait à fixer avec le RGPD. | Projet pédagogique, aucune donnée réelle | toutes |
+
+---
+
+## 5. Scénario de démonstration du CDC §8 (valeurs de référence)
+
+Préalable (données préchargées) : entretiens annuels **2025 et 2026 Signés** pour 1048, 1052 et 1055, avec objectifs (certains en retard) et potentiel saisi (D-046 point 3), sinon la 9-box et l'historique sont vides ; plus une campagne de **mi-année en cours** (service LOG). **Aucun entretien 2027 n'est préchargé** : « Entretien annuel 2027 » est lancé en direct (étape 1). Le formulaire comporte **5 sections** (CDC §8.2 ; RG-ENT-06).
+
+| # | Étape (CDC §8) | Valeurs attendues | Règles |
+|---|---|---|---|
+| 1 | **1091 (RH_ADMIN)** crée et lance « Entretien annuel 2027 », type annuel, début 04/01/2027, clôture 31/03/2027, population **VENTES** | 13 entretiens (1049 et 1051 exclus, Q-08 A) ; évaluateurs 1043, 1044, 1046, 1094 | 01 à 04 |
+| 2 | **1046 (MANAGER)** remplit l'entretien de **1042** (formulaire en 5 sections) : 3 compétences notées, 3 objectifs ; il essaie 33 / 33 / 33 puis 40 / 30 / 30 | Refus « La somme des poids fait 99 % : elle doit faire 100 % » puis statut « Soumis » | 06 à 08 |
+| 3 | **1042 (COLLABORATEUR)** reçoit la notification, coche « Vu et pris connaissance » (commentaire facultatif) ; 1046 clique « Finalisé » | Statut « Signé » ; modification refusée ; PDF disponible | 09, 10 |
+| 4 | **1091** affiche la 9-box, filtre VENTES ; **1042** tente d'ouvrir la 9-box | 1091 voit la grille ; 1042 : refus | 18, 19 |
+
+---
+
+## 6. Questions ouvertes qui bloquent (5 au maximum)
+
+Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitées par la recommandation de rh-metier** dans les règles ci-dessus, marquées « hypothèse » : elles ne bloquent pas la rédaction du développement.
+
+### Critique
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **Q-04** | **9-box** : comment passer des 5 niveaux d'évaluation aux 3 colonnes de performance ? | A. Insuffisant et À améliorer → faible ; Atteint → moyen ; Dépasse et Exceptionnel → fort. B. Insuffisant → faible ; À améliorer et Atteint → moyen ; Dépasse et Exceptionnel → fort | **A** : « Atteint » = la performance attendue, au centre ; lecture symétrique. Sans réponse, la 9-box (scénario étape 4) ne peut pas être codée. |
+| **Q-08** | **Freelances** : inclus ou non dans les campagnes ? | A. Exclus comme évalués (donc 13 entretiens pour VENTES). B. Inclus (15) | **A** : évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6, simplifié) ; cohérent avec D-008 et D-019. Change les chiffres de la démo. |
+
+### Important
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QC-01** | Qui évalue quand le manager direct est inactif (12 actifs concernés dont 1001, 1003, 1005) ? | A. Même calcul que le valideur d'absences, figé à la génération. B. Choisi à la main par le RH_ADMIN | **A** : une seule règle à expliquer et à tester ; 1094 évalue alors ces 12 personnes en plus de ses 3 managers VENTES. |
+| **QC-10** | Un MANAGER voit-il la 9-box de sa ligne ? | A. Oui, limitée à sa ligne, sans sa propre case. B. Non, RH_ADMIN seulement | **A** : le CDC parle de « confidentiel RH / management » ; D-042 (QS-02) suppose qu'un manager y a accès. Si B, la 9-box est une seule vue RH. |
+
+### Secondaire
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QC-04** | Formulaire « mi-année » | A. Identique à l'annuel, sans effet sur historique ni 9-box. B. Allégé, sans note | **A** : aucun formulaire de plus à développer. |

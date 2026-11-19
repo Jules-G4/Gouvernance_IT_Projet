@@ -5,6 +5,7 @@
  * les deux valeurs d'une même ligne (actuelle et fichier) pour comparer (§6.5).
  */
 import { useState } from "react";
+import { Bouton } from "@/components/ui/base";
 import { INCOHERENCES } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
@@ -18,15 +19,15 @@ export default function ValeursSensibles({ valeurs, libelleColonne }: { valeurs:
           {visible ? <span className={s.valeurCode}>{v.valeur || "(vide)"}</span> : <span className="texte-2">{INCOHERENCES.valeurMasquee}</span>}
         </span>
       ))}
-      <button
-        type="button"
-        className={s.lienBouton}
+      <Bouton
+        variante="discret"
+        compact
         aria-pressed={visible}
         aria-label={`${visible ? INCOHERENCES.masquer : INCOHERENCES.afficher} — ${libelleColonne}`}
         onClick={() => setVisible((x) => !x)}
       >
         {visible ? INCOHERENCES.masquer : INCOHERENCES.afficher}
-      </button>
+      </Bouton>
     </span>
   );
 }

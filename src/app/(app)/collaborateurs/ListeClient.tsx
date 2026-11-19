@@ -6,11 +6,11 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, BadgeInactif, Bouton, Carte, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import { Badge, BadgeInactif, Banniere, Bouton, Carte, EtatVide, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { dateCourte, nombreFrancais } from "@/lib/format";
-import { EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
+import { BADGES, EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
@@ -53,19 +53,19 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
     () => retenues.map((l) => {
       const nomManager = l.manager ? `${l.manager.nom} ${l.manager.prenom}${l.manager.actif ? "" : ` (${FICHE.managerInactif})`}` : FICHE.vide;
       const vide = (v: string | null | undefined) => (v === null || v === undefined || v === "" ? FICHE.vide : v);
-      const statut = l.actif === false ? LISTE.inactif : LISTE.actif;
       return {
         cle: String(l.id),
+        inactif: l.actif === false,
         cellules: {
           id: l.id,
           nom: (
             <>
-              <Link href={`/collaborateurs/${l.id}`}>{l.nom}</Link>{" "}
+              <Link href={`/collaborateurs/${l.id}`} className="lien-autonome">{l.nom}</Link>{" "}
               {l.toi && <Badge statut="poudre" icone={null}>{RECHERCHE.toi}</Badge>}
             </>
           ),
           prenom: l.prenom, poste: l.poste, service: l.service, contrat: l.typeContrat,
-          statut: l.actif === false ? <BadgeInactif libelle={LISTE.inactif} /> : LISTE.actif,
+          statut: l.actif === false ? <BadgeInactif libelle={l.aVenirLe ? BADGES.inactifAVenir(dateCourte(l.aVenirLe)) : LISTE.inactif} /> : LISTE.actif,
           embauche: dateCourte(l.dateEmbauche), manager: nomManager,
           cp: solde(l.soldeCp, l.typeContrat), rtt: solde(l.soldeRtt, l.typeContrat),
           email: vide(l.email), categorie: vide(l.categorie), taux: l.taux !== undefined ? `${nombreFrancais(Math.round(l.taux * 100))} %` : FICHE.vide,
@@ -92,12 +92,11 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
         <h1>{titre} · {rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</h1>
       </div>
       {recherche && (
-        <div className={s.bandeauRecherche} role="status">
-          <span>{LISTE.rechercheAccueil(retenues.length)}</span>
-          <Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>
-        </div>
+        <Banniere statut="info" action={<Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>}>
+          <p>{LISTE.rechercheAccueil(retenues.length)}</p>
+        </Banniere>
       )}
-      {equipeVide && <p>{LISTE.equipeVide}</p>}
+      {equipeVide && <EtatVide icone="info" titre={LISTE.equipeVide} />}
       <Carte>
         <TableauInteractif
           key={recherche ? "recherche" : "tout"}

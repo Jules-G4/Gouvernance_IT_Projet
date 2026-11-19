@@ -10,7 +10,8 @@
 :root {
   /* Palette principale (§2.1) */
   --jules-terracotta: #B5472A;
-  --jules-terracotta-fonce: #7A2A14;
+  --jules-terracotta-survol: #9C3B20; /* survol du bouton primaire (blanc dessus : 6,9:1) */
+  --jules-terracotta-fonce: #7A2A14;  /* pressé ; texte sur poudre */
   --jules-poudre: #F6DDD3;
   --jules-brun: #33261F;
   --jules-papier: #FBF6F2;
@@ -18,9 +19,9 @@
   --jules-peche: #FFD9C2;
 
   /* Neutres (§2.2) — texte-deco : décoratif uniquement */
-  --jules-texte-2: #6B5A50;
-  --jules-texte-3: #7A6A61;
+  --jules-texte-2: #6B5A50;           /* SEUL texte secondaire (6,6:1 sur blanc, 5,7:1 sur surface-2) */
   --jules-texte-deco: #9A8A80;
+  --jules-bordure-champ: #8C7C72;     /* contour des champs, cases, boutons secondaires : 4,0:1 sur blanc (WCAG 1.4.11) */
   --jules-bordure: #E2D7D0;
   --jules-bordure-douce: #ECE4DF;
   --jules-surface-2: #F3EEEA;
@@ -29,35 +30,57 @@
   --jules-succes-fond: #DDF3E6;    --jules-succes-texte: #145C38;
   --jules-attention-fond: #FFF0D6; --jules-attention-texte: #7A4A00;
   --jules-erreur-fond: #FBE4E0;    --jules-erreur-texte: #8A1F12;
-  --jules-info-fond: #ECE8F2;      --jules-info-texte: #3D3359; /* réservé à l'IA */
+  --jules-info-fond: #ECE8F2;      --jules-info-texte: #3D3359; /* ALIAS historique : réservé à l'IA */
+  --jules-ia-fond: var(--jules-info-fond); --jules-ia-texte: var(--jules-info-texte);
+  --jules-information-fond: #E3EEF8; --jules-information-texte: #1B4668; /* information générale (8,4:1) */
+  --jules-inactif-fond: #ECEAE8;   --jules-inactif-texte: #5C534D;       /* sorti, clôturée, désactivé (6,3:1) */
+  --jules-danger: #8A1F12;         --jules-danger-survol: #6E170C;       /* fond du bouton danger (blanc dessus : 9,2:1) */
 
   /* Polices (§3) */
   --jules-font-titre: var(--police-bricolage, 'Bricolage Grotesque'), system-ui, sans-serif;
   --jules-font-texte: var(--police-figtree, 'Figtree'), system-ui, sans-serif;
 
   /* Rayons (§2.5) */
-  --jules-radius-champ: 12px;
-  --jules-radius-carte: 20px;
-  --jules-radius-grande-carte: 24px;
-  --jules-radius-bandeau: 28px;
-  --jules-radius-pilule: 999px;
-  --jules-radius-arche: 999px 999px 24px 24px;
-  --jules-radius-bulle: 20px 20px 20px 6px;
-  --jules-radius-bulle-echo: 20px 20px 6px 20px;
+  --jules-radius-champ: 10px;         /* champs, boutons, cartes Kanban, jours de calendrier */
+  --jules-radius-carte: 14px;
+  --jules-radius-grande-carte: 16px;  /* modale, panneau */
+  --jules-radius-bandeau: 20px;       /* Hero */
+  --jules-radius-pilule: 999px;       /* RÉSERVÉ aux badges, puces, avatars */
+  --jules-radius-arche: 999px 999px 16px 16px;
+  --jules-radius-bulle: 16px 16px 16px 4px;
+  --jules-radius-bulle-echo: 16px 16px 4px 16px;
+  --jules-radius-petit: 4px;          /* contour de focus d'un lien ou d'un bouton de tri */
 
   /* Ombres (§2.5) */
   --jules-ombre-carte: 0 1px 2px rgba(51, 38, 31, 0.06);
-  --jules-ombre-flottante: 0 12px 32px rgba(51, 38, 31, 0.12);
+  --jules-ombre-menu: 0 4px 12px rgba(51, 38, 31, 0.10);       /* menus, toast */
+  --jules-ombre-flottante: 0 12px 32px rgba(51, 38, 31, 0.16); /* modale, panneau */
   --jules-voile: rgba(51, 38, 31, 0.4); /* fond des fenêtres de confirmation */
 
   /* Espacements (multiples de 4 px, §4) */
   --jules-esp-1: 4px;  --jules-esp-2: 8px;  --jules-esp-3: 12px; --jules-esp-4: 16px;
   --jules-esp-5: 20px; --jules-esp-6: 24px; --jules-esp-8: 32px; --jules-esp-10: 40px;
-  --jules-esp-14: 56px;
+  --jules-esp-12: 48px; --jules-esp-14: 56px;
+
+  /* Échelle typographique (design system §2.2) */
+  --jules-t-xs: 12px;   /* minimum */
+  --jules-t-sm: 13px;   /* légende */
+  --jules-t-md: 14px;   /* tableau, libellé */
+  --jules-t-action: 15px; /* boutons, onglets, liens de navigation */
+  --jules-t-base: 16px; /* corps, champs (16 : pas de zoom mobile) */
+  --jules-t-lg: 18px;   /* H3 */
+  --jules-t-xl: 22px;   /* H2 */
+  --jules-t-2xl: clamp(26px, 4vw, 32px); /* H1 */
+  --jules-t-chiffre: 32px;
+  --jules-t-slogan: 50px; /* slogan de la page de connexion seulement */
 
   /* Dimensions */
   --jules-cible-tactile: 44px;
   --jules-hauteur-champ: 48px;
+  --jules-hauteur-ligne-tableau: 48px;
+  --jules-hauteur-entete-tableau: 40px;
+  --jules-hauteur-bouton: 44px;
+  --jules-hauteur-bouton-dense: 36px; /* souris seulement (pointer: fine), dans un tableau */
   --jules-largeur-nav: 220px;
   --jules-hauteur-barre-bas: 64px;
 
@@ -87,13 +110,16 @@ body {
 }
 
 h1, h2, h3 { font-family: var(--jules-font-titre); font-weight: 800; color: var(--jules-brun); margin: 0; }
-h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.05; letter-spacing: -1px; }
-h2 { font-size: clamp(20px, 2.6vw, 24px); line-height: 1.15; letter-spacing: -0.5px; }
-h3 { font-size: 18px; line-height: 1.2; font-weight: 700; }
+h1 { font-size: var(--jules-t-2xl); line-height: 1.1; letter-spacing: -0.5px; }
+h2 { font-size: var(--jules-t-xl); line-height: 1.2; letter-spacing: -0.25px; }
+h3 { font-family: var(--jules-font-texte); font-size: var(--jules-t-lg); line-height: 1.25; font-weight: 700; }
 p { margin: 0; }
 
 a { color: var(--jules-terracotta); text-decoration: underline; text-underline-offset: 2px; }
 a:hover { color: var(--jules-terracotta-fonce); }
+/* Lien autonome (seul sur sa ligne ou dans une cellule) : texte inchangé, zone cliquable 24 px minimum, 44 px au tactile (ANO-PG-02) */
+.lien-autonome { display: inline-flex; align-items: center; min-height: 24px; }
+@media (pointer: coarse) { .lien-autonome { min-height: var(--jules-cible-tactile); } }
 
 img { max-width: 100%; }
 
@@ -109,6 +135,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fond-sombre :focus-visible { outline-color: var(--jules-blanc); }
 
 /* Texte réservé aux lecteurs d'écran */
+svg { flex-shrink: 0; } /* icônes : jamais écrasées dans une ligne flex (ANO-PG-08) */
+
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -117,13 +145,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Surtitre (eyebrow) */
 .surtitre {
   font-family: var(--jules-font-texte);
-  font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+  font-weight: 700; font-size: var(--jules-t-sm); letter-spacing: 1px; text-transform: uppercase;
   color: var(--jules-terracotta);
 }
 
 /* Texte secondaire et légendes */
 .texte-2 { color: var(--jules-texte-2); }
-.legende { font-size: 13px; color: var(--jules-texte-3); line-height: 1.4; }
+.legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: 1.4; }
 .vide { font-style: normal; color: var(--jules-texte-2); }
 
 /* Chiffres clés (§3) */

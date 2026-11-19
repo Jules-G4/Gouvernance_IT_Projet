@@ -23,7 +23,7 @@ export default async function PanneauRejets() {
       import: r.imports ? `${dateHeure(r.imports.debute_le)} · ${r.imports.nom_fichier}` : "—",
       ligne: r.ligne,
       id: r.id_collaborateur,
-      colonnes: details.map((d) => (d.colonne ? `${LIBELLES_COLONNES[d.colonne as NomColonne] ?? d.colonne} (${d.colonne})` : "—")).join(" ; "),
+      colonnes: details.map((d) => (d.colonne ? LIBELLES_COLONNES[d.colonne as NomColonne] ?? d.colonne : "—")).join(" ; "),
       valeurs: details
         .map((d) => {
           const v = valeurAffichee(d.colonne ?? null, d.valeur ?? null) ?? "(vide)";
@@ -48,7 +48,7 @@ export default async function PanneauRejets() {
       import: c.imports ? `${dateHeure(c.imports.debute_le)} · ${c.imports.nom_fichier}` : "—",
       ligne: null,
       id: c.id_collaborateur,
-      colonnes: ch.map((x) => `${LIBELLES_COLONNES[x.colonne as NomColonne] ?? x.colonne} (${x.colonne})`).join(" ; ") || "—",
+      colonnes: ch.map((x) => LIBELLES_COLONNES[x.colonne as NomColonne] ?? x.colonne).join(" ; ") || "—",
       valeurs: ch.map((x) => `${x.avant ?? "(vide)"} → ${x.apres ?? "(vide)"}`).join(" ; ") || "—",
       raisons: c.type === "corrige" ? COR.traceTypes.corrige : COR.traceTypes.verifie,
       type: c.type === "corrige" ? "avertissement_corrige" : "avertissement_verifie",

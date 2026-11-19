@@ -165,7 +165,7 @@ export type ReponseRecherche =
 
 export async function rechercherCollaborateurs(
   ctx: Contexte,
-  entree: { terme: unknown; inclureInactifs?: unknown },
+  entree: { terme: unknown },
 ): Promise<ReponseRecherche> {
   // 2. Un COLLABORATEUR n'a aucune recherche : refus avant toute lecture (CT-REC-01)
   if (ctx.moi.profil === "COLLABORATEUR") {
@@ -195,7 +195,7 @@ export async function rechercherCollaborateurs(
     vue: a.vue,
     noeuds: a.noeuds,
     dateRef: ctx.dateRef,
-    inclureInactifs: entree.inclureInactifs === true, // ignoré hors vue RH
+    inclureInactifs: true, // D-084 : le RH_ADMIN trouve toujours les inactifs (badge « Inactif ») ; le manager jamais (D-032, calcul du périmètre)
   });
   if (perimetre.genre === "aucun") return { statut: "refuse" };
   const ids = perimetre.genre === "ids" ? [...perimetre.ids] : null;

@@ -1,0 +1,29 @@
+"use server";
+/**
+ * Actions serveur du module Entretiens. AUCUNE ne reçoit le rôle, la vue, l'auteur, l'évaluateur, le statut ou une date calculée :
+ * tout est relu ou recalculé sur le serveur (contexteRec, droitEntretien). Le navigateur n'envoie que ses choix.
+ */
+import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
+import { creerCampagne, lancerCampagne, listeCampagnes, suiviCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
+import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
+import { majObjectif } from "@/lib/entretiens/objectifs";
+import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
+
+export type { ReponseAction };
+const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v ? (v as Record<string, unknown>) : {});
+
+export async function actionCampagnes() { return avecCtx((ctx) => listeCampagnes(ctx)); }
+export async function actionCreerCampagne(saisie: SaisieCampagne) { return avecCtx((ctx) => creerCampagne(ctx, obj(saisie))); }
+export async function actionLancerCampagne(id: string) { return avecCtx((ctx) => lancerCampagne(ctx, id)); }
+export async function actionSuivi(id: string) { return avecCtx((ctx) => suiviCampagne(ctx, id)); }
+
+export async function actionListe(mode: Mode) { return avecCtx((ctx) => listeEntretiens(ctx, mode === "equipe" || mode === "mes" ? mode : "a_realiser")); }
+export async function actionEntretien(id: string) { return avecCtx((ctx) => ficheEntretien(ctx, id)); }
+export async function actionEnregistrer(id: string, saisie: Record<string, unknown>) { return avecCtx((ctx) => enregistrerEntretien(ctx, id, obj(saisie))); }
+export async function actionSoumettre(id: string) { return avecCtx((ctx) => soumettreEntretien(ctx, id)); }
+export async function actionVu(id: string) { return avecCtx((ctx) => prendreConnaissance(ctx, id)); }
+export async function actionFinaliser(id: string) { return avecCtx((ctx) => finaliserEntretien(ctx, id)); }
+export async function actionMajObjectif(id: string, statut: string, commentaire: string) { return avecCtx((ctx) => majObjectif(ctx, id, statut, commentaire)); }
+
+export async function actionGrille(service: string | null) { return avecCtx((ctx) => grille9box(ctx, service)); }
+export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }

@@ -6,3 +6,6 @@ export const COOKIE_ACTIVITE = "jules_activite";
 export const COOKIE_BANNIERE_FERMEE = "jules_banniere_import_fermee";
 /** Cookie technique : message de confirmation après une décision sur une incohérence (30 s). */
 export const COOKIE_MESSAGE = "jules_message_decision";
+
+/** L-04 : le message est lu sur /imports (suivi) ; le cookie doit y être envoyé, d'où le chemin « / » (30 secondes, httpOnly). */
+export const CHEMIN_COOKIE_MESSAGE = "/";

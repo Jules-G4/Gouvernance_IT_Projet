@@ -22,6 +22,12 @@ export default async function PagePose({ searchParams }: { searchParams: Promise
   } catch (e) {
     return pageErreur(e);
   }
-  if (d.statut !== "ok") return <AccesRefuse />;
+  if (d.statut !== "ok") {
+    // RH ou manager hors vue collaborateur : le serveur a refusé ; message d'orientation (RG-GTA-65 point 6)
+    if (g.ctx.moi.profil !== "COLLABORATEUR" && g.ctx.vue !== "collaborateur") {
+      return <p>{ECRAN.poserEnVueCollaborateur}</p>;
+    }
+    return <AccesRefuse />;
+  }
   return <FormulairePose donnees={d} />;
 }

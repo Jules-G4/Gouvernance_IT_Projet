@@ -1,0 +1,196 @@
+/**
+ * Entretiens de recrutement (RG-REC-23 à 26). Planifier et changer le statut : RH_ADMIN (vue RH) et manager rattaché (vue manager).
+ * Calendrier et rappel : RH (tous) et manager rattaché (SES offres seulement). Le collaborateur interlocuteur n'y a aucun accès (RG-REC-24).
+ * L'avertissement d'absence ne dit JAMAIS le type d'absence (RG-GTA-85) et n'est calculé que pour les interlocuteurs choisis.
+ */
+import { ajouterJours, estDateIso, DATE_MAX, DATE_MIN } from "@/lib/absences/calendrier";
+import { estActifLe } from "@/lib/absences/valideur";
+import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { avertissementJour, dansLes7Jours, dureeValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
+import type { PersonneChoix } from "./offres";
+
+/** Collaborateurs ACTIFS, champs minimaux (QRB-02) : identifiant, nom, prénom, service. */
+export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; personnes: PersonneChoix[] } | Refus> {
+  const d = await droitSurCarte(ctx, carteId, "entretien_ecriture");
+  if (!d) return refuse;
+  const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat").limit(5000);
+  if (error) throw new Error("interlocuteurs");
+  return {
+    statut: "ok",
+    personnes: (data ?? [])
+      .filter((p) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef))
+      .map((p) => ({ id: p.id_collaborateur, nom: p.nom, prenom: p.prenom, service: p.code_service }))
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr")),
+  };
+}
+
+/** Interlocuteurs absents ce jour-là (absence validée ou prise en compte, Maladie comprise) : NOMS seulement, jamais le type ni le statut. */
+async function absentsLe(jour: string, ids: number[]): Promise<number[]> {
+  if (!ids.length) return [];
+  const { data, error } = await admin().from("demandes_absence").select("id_collaborateur").eq("statut", "validee").in("id_collaborateur", ids).lte("date_debut", jour).gte("date_fin", jour).limit(200);
+  if (error) throw new Error("absences");
+  return [...new Set((data ?? []).map((x) => x.id_collaborateur as number))];
+}
+
+export interface SaisieEntretien { type: unknown; date: unknown; heure: unknown; duree: unknown; interlocuteurs: unknown }
+
+export type ReponsePlanification = { statut: "ok"; id: string; avertissements: string[] } | Refus | Echec;
+
+export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: SaisieEntretien): Promise<ReponsePlanification> {
+  const d = await droitSurCarte(ctx, carteId, "entretien_ecriture");
+  if (!d) return refuse;
+  const champs: Record<string, string> = {};
+  if (typeof brut.type !== "string" || !(TYPES_ENTRETIEN as readonly string[]).includes(brut.type)) champs.type = "Choisis le type d'entretien.";
+  const date = typeof brut.date === "string" ? brut.date : "";
+  const heure = typeof brut.heure === "string" ? brut.heure : "";
+  const instant = estDateIso(date) ? parisVersUtc(date, heure) : null;
+  if (!instant) champs.date = "Choisis une date et une heure valides.";
+  else if (new Date(instant).getTime() <= Date.now()) champs.date = "La date et l'heure sont déjà passées. Choisis un moment à venir.";
+  const duree = typeof brut.duree === "number" ? brut.duree : Number(brut.duree);
+  if (!dureeValide(duree)) champs.duree = "Choisis une durée entre 15 et 240 minutes, par pas de 15.";
+  const ids = Array.isArray(brut.interlocuteurs) ? brut.interlocuteurs.map(Number) : [];
+  if (ids.length < 1 || ids.length > 5 || ids.some((i) => !Number.isInteger(i) || i <= 0) || new Set(ids).size !== ids.length) champs.interlocuteurs = "Choisis de 1 à 5 interlocuteurs.";
+  if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  const r = await rpc("rec_planifier_entretien", { p_carte: d.carte.id, p_type: brut.type, p_debut: instant, p_duree: duree, p_interlocuteurs: ids, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return echec(r.code, r.code === "REC_INTERLOCUTEURS" ? { champs: { interlocuteurs: "Choisis de 1 à 5 interlocuteurs actifs." } } : {});
+  const avertissements: string[] = [];
+  const j = avertissementJour(date);
+  if (j) avertissements.push(j);
+  const absents = await absentsLe(date, ids);
+  if (absents.length) {
+    const p = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", absents);
+    if (p.error) throw new Error("noms");
+    for (const x of p.data ?? []) avertissements.push(`${x.prenom} ${x.nom} est absent(e) ce jour-là. Tu peux continuer, mais la personne n'est pas prévenue par l'application.`);
+  }
+  return { statut: "ok", id: String(r.id), avertissements };
+}
+
+/** Avertissement d'absence AVANT l'enregistrement (formulaire) : pour la date choisie et les interlocuteurs choisis seulement. */
+export async function avertissementsEntretien(ctx: CtxRec, carteId: unknown, date: unknown, interlocuteurs: unknown): Promise<{ statut: "ok"; avertissements: string[] } | Refus> {
+  const d = await droitSurCarte(ctx, carteId, "entretien_ecriture");
+  if (!d) return refuse;
+  if (typeof date !== "string" || !estDateIso(date) || date < ajouterJours(ctx.dateRef, -1) || date > ajouterJours(ctx.dateRef, 366)) return { statut: "ok", avertissements: [] };
+  const ids = Array.isArray(interlocuteurs) ? interlocuteurs.map(Number).filter((i) => Number.isInteger(i) && i > 0).slice(0, 5) : [];
+  const avertissements: string[] = [];
+  const j = avertissementJour(date);
+  if (j) avertissements.push(j);
+  const absents = await absentsLe(date, ids);
+  if (absents.length) {
+    const p = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", absents);
+    if (p.error) throw new Error("noms");
+    for (const x of p.data ?? []) avertissements.push(`${x.prenom} ${x.nom} est absent(e) ce jour-là.`);
+  }
+  return { statut: "ok", avertissements };
+}
+
+export async function changerStatutEntretien(ctx: CtxRec, entretienId: unknown, statut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!idOpaque(entretienId)) { await tracerRefus(ctx, "entretien_ecriture", null, null); return refuse; }
+  const e = await admin().from("entretiens_recrutement").select("id, candidature_id").eq("id", entretienId).maybeSingle();
+  if (e.error) throw new Error("entretien");
+  if (!e.data) { await tracerRefus(ctx, "entretien_ecriture", null, null); return refuse; }
+  const d = await droitSurCarte(ctx, e.data.candidature_id, "entretien_ecriture");
+  if (!d) return refuse;
+  if (statut !== "realise" && statut !== "annule") return echec("REC_TRANSITION_ENTRETIEN");
+  const r = await rpc("rec_statut_entretien", { p_id: e.data.id, p_statut: statut, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+// ---------------------------------------------------------------------------
+// Calendrier (RG-REC-26) et rappel des 7 prochains jours
+// ---------------------------------------------------------------------------
+export interface CreneauVue {
+  id: string; date: string; heure: string; dureeMinutes: number; type: string; statut: "planifie" | "realise"; aRenseigner: boolean;
+  candidat: string; poste: string; offreId: string; interlocuteurs: string[];
+}
+
+/** Périmètre du calendrier : RH en vue RH = tout ; manager en vue manager = ses offres ; sinon refus (null). */
+async function offresVisibles(ctx: CtxRec): Promise<string[] | "toutes" | null> {
+  if (ctx.estRh) return "toutes";
+  if (ctx.moi.profil === "MANAGER" && ctx.vue === "manager") {
+    const { data, error } = await admin().from("offres_emploi").select("id").eq("id_manager", ctx.moi.id).in("statut", ["publiee", "pourvue", "annulee"]);
+    if (error) throw new Error("offres");
+    return (data ?? []).map((o) => o.id as string);
+  }
+  return null;
+}
+
+async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie" | "realise")[]): Promise<CreneauVue[] | null> {
+  const vis = await offresVisibles(ctx);
+  if (vis === null) return null;
+  if (vis !== "toutes" && vis.length === 0) return [];
+  const a = admin();
+  let qc = a.from("candidatures").select("id, nom, prenom, offre_id").limit(5000);
+  if (vis !== "toutes") qc = qc.in("offre_id", vis);
+  const c = await qc;
+  if (c.error) throw new Error("cartes");
+  const cartes = new Map((c.data ?? []).map((x) => [x.id as string, x]));
+  if (cartes.size === 0) return [];
+  // fenêtre élargie d'un jour de chaque côté : le filtre exact se fait sur la date de Paris
+  const e = await a.from("entretiens_recrutement").select("id, candidature_id, type_entretien, debut, duree_minutes, interlocuteurs, statut")
+    .in("candidature_id", [...cartes.keys()]).in("statut", statuts).gte("debut", `${ajouterJours(du, -1)}T00:00:00Z`).lte("debut", `${ajouterJours(au, 1)}T23:59:59Z`).limit(2000);
+  if (e.error) throw new Error("entretiens");
+  const offres = await a.from("offres_emploi").select("id, intitule").limit(2000);
+  if (offres.error) throw new Error("offres");
+  const titre = new Map((offres.data ?? []).map((o) => [o.id as string, o.intitule as string]));
+  const idsP = [...new Set((e.data ?? []).flatMap((x) => x.interlocuteurs as number[]))];
+  const noms = new Map<number, string>();
+  if (idsP.length) {
+    const p = await a.from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", idsP);
+    if (p.error) throw new Error("noms");
+    for (const x of p.data ?? []) noms.set(x.id_collaborateur, `${x.prenom} ${x.nom}`);
+  }
+  const maintenant = Date.now();
+  return (e.data ?? [])
+    .map((x): CreneauVue => {
+      const carte = cartes.get(x.candidature_id)!;
+      const { date, heure } = utcVersParis(x.debut);
+      return {
+        id: x.id, date, heure, dureeMinutes: x.duree_minutes, type: x.type_entretien, statut: x.statut, aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant,
+        candidat: `${carte.prenom} ${carte.nom}`, poste: titre.get(carte.offre_id) ?? "", offreId: carte.offre_id,
+        interlocuteurs: (x.interlocuteurs as number[]).map((i) => noms.get(i) ?? ""),
+      };
+    })
+    .filter((x) => x.date >= du && x.date <= au)
+    .sort((x, y) => (x.date + x.heure).localeCompare(y.date + y.heure));
+}
+
+export type ReponseCalendrier = { statut: "ok"; vue: "semaine" | "mois"; du: string; au: string; reference: string; creneaux: CreneauVue[] } | Refus;
+
+export async function calendrierEntretiens(ctx: CtxRec, vueBrute: unknown, dateBrute: unknown): Promise<ReponseCalendrier> {
+  const vue = vueBrute === "mois" ? "mois" : "semaine";
+  let ref = typeof dateBrute === "string" && estDateIso(dateBrute) ? dateBrute : ctx.dateRef;
+  if (ref < DATE_MIN) ref = DATE_MIN;
+  if (ref > DATE_MAX) ref = DATE_MAX;
+  let du: string, au: string;
+  if (vue === "semaine") {
+    const [a, m, j] = ref.split("-").map(Number);
+    const jourSem = ((new Date(Date.UTC(a, m - 1, j)).getUTCDay() + 6) % 7);
+    du = ajouterJours(ref, -jourSem);
+    au = ajouterJours(du, 6);
+  } else {
+    du = `${ref.slice(0, 7)}-01`;
+    const [a, m] = ref.split("-").map(Number);
+    au = `${ref.slice(0, 7)}-${String(new Date(Date.UTC(a, m, 0)).getUTCDate()).padStart(2, "0")}`;
+  }
+  const c = await creneaux(ctx, du, au, ["planifie", "realise"]);
+  if (c === null) { await tracerRefus(ctx, "calendrier_page", null, null); return refuse; }
+  return { statut: "ok", vue, du, au, reference: ref, creneaux: c };
+}
+
+/** Rappel : entretiens PLANIFIÉS d'aujourd'hui à aujourd'hui + 6 jours inclus. null : la personne n'est pas concernée (pas de bloc). */
+export async function rappelEntretiens(ctx: CtxRec): Promise<CreneauVue[] | null> {
+  const c = await creneaux(ctx, ctx.dateRef, ajouterJours(ctx.dateRef, 6), ["planifie"]);
+  return c === null ? null : c.filter((x) => dansLes7Jours(x.date, ctx.dateRef));
+}
+
+/** QMB-04 : nombre (seulement) de candidatures dans « Nouveau », pour le RH et le manager rattaché ; null = rien à montrer. */
+export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | null> {
+  const vis = await offresVisibles(ctx);
+  if (vis === null) return null;
+  if (vis !== "toutes" && vis.length === 0) return 0;
+  let q = admin().from("candidatures").select("id", { count: "exact", head: true }).eq("colonne", "Nouveau");
+  if (vis !== "toutes") q = q.in("offre_id", vis);
+  const { count, error } = await q;
+  if (error) throw new Error("nouveaux");
+  return count ?? 0;
+}

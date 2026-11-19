@@ -60,6 +60,12 @@ export function dateHeure(iso: string): string {
 }
 export const dateSeule = (iso: string) => dateHeure(iso).slice(0, 10);
 
+/** « tant que Paul » / « tant qu'Adrien » (élision devant voyelle ou h muet). */
+function tantQue(v: string | null): string {
+  const n = v ?? "le service RH";
+  return /^[aeiouyhàâéèêëîïôùûAEIOUYHÀÂÉÈÊ]/.test(n) ? `tant qu'${n}` : `tant que ${n}`;
+}
+
 const ECRAN_ACCUEIL_SANS_SOLDE = "Tes congés se gèrent hors solde : pose une absence « Autre » quand tu n'es pas disponible.";
 
 export const ECRAN = {
@@ -70,19 +76,26 @@ export const ECRAN = {
   titreOngletAValider: "Demandes à valider",
   titreOngletDecisions: "Mes décisions",
   titreOngletAgenda: "Agenda",
-  titreOngletDelegation: "Délégation",
+  titreOngletDelegation: "Délégations",
   poser: "Poser un congé",
   absences: "Absences et congés",
   etiquetteOnglets: "Absences et congés",
   mesAbsences: "Mes absences",
-  aValider: (n: number, rh: boolean) => `${rh ? "À traiter" : "À valider"} (${n})`,
+  aValider: (n: number) => `À traiter (${n})`,
   mesDecisions: "Mes décisions",
   soldesNote: "Soldes en jours ouvrés. Ils bougent seulement quand une demande est validée ou annulée.",
   nonApplicable: (contrat: string) => `Non applicable (${contrat === "Stage" ? "stagiaire" : "freelance"})`,
   soldeNegatif: "solde négatif",
   aVenir: "À venir et en cours",
+  sommaire: "Aller à une section",
+  lienSolde: "Solde",
+  lienAVenir: "À venir",
+  lienBrouillons: "Brouillons",
+  lienHistorique: "Historique",
   brouillons: "Brouillons (visibles par toi seul)",
   aucunBrouillon: "Aucun brouillon.",
+  masquerSection: "Masquer",
+  afficherSection: "Afficher",
   historique: "Historique (12 derniers mois)",
   aucunHistorique: "Aucune absence sur les 12 derniers mois.",
   videTitre: "Rien de prévu pour l'instant",
@@ -148,6 +161,7 @@ export const ECRAN = {
   apresMidiSeulement: "Après-midi seulement",
   commentaire: "Commentaire (facultatif)",
   ajouterCommentaire: "Ajouter un commentaire (facultatif)",
+  retirerCommentaire: "Retirer le commentaire",
   aideCommentaire: "Facultatif. N'écris aucune information médicale.",
   maladieSansCommentaire: "Pas de commentaire pour un arrêt : n'écris aucune information médicale ici.",
   commentaireEfface: "Le commentaire n'est pas disponible pour un arrêt maladie : je l'ai effacé.",
@@ -164,7 +178,7 @@ export const ECRAN = {
   soldeActuel: (type: string) => `Solde ${type} actuel`,
   soldeApres: "Après validation",
   dejaDemande: (n: string) => `Déjà demandé (en attente) : ${n}`,
-  ceSoldeNeBougePas: (v: string | null) => `Ton solde ne bouge pas tant que ${v ?? "le service RH"} n'a pas validé.`,
+  ceSoldeNeBougePas: (v: string | null) => `Ton solde ne bouge pas ${tantQue(v)} n'a pas validé.`,
   sansSolde: "Ce type d'absence ne touche pas tes soldes.",
   freelanceBulle: "Ton indisponibilité sera enregistrée tout de suite ; ton manager verra « Absent(e) ».",
   maladieEncart: (duree: string) => `${duree}. Un arrêt maladie ne touche pas tes soldes. Il sera pris en compte par le service RH. Ton manager verra seulement « Absent(e) ».`,
@@ -174,7 +188,7 @@ export const ECRAN = {
   jeCompte: "Je compte…",
   succesTitre: (valideur: string | null) => (valideur ? `C'est envoyé à ${valideur} !` : "C'est envoyé au service RH !"),
   succesTexte: (p: string, d: string, v: string | null, solde: string | null) =>
-    `Ta demande ${p} (${d}) est En attente.${solde ? ` Ton solde reste à ${solde} tant que ${v ?? "le service RH"} n'a pas validé.` : ""}`,
+    `Ta demande ${p} (${d}) est En attente.${solde ? ` Ton solde reste à ${solde} ${tantQue(v)} n'a pas validé.` : ""}`,
   succesIndispoTitre: "C'est noté !",
   succesMaladieTitre: "Ton arrêt est déclaré.",
   voirMesDemandes: "Voir mes demandes",
@@ -198,7 +212,7 @@ export const ECRAN = {
   aucunSoldeUtilise: "Aucun solde utilisé.",
   soldeActuelApres: (type: string, a: number, b: number) => `Solde ${type} actuel ${soldeTexte(a)} → après validation ${soldeTexte(b)}`,
   soldeInsuffisantApres: (type: string, a: number, b: number) => `Solde ${type} actuel ${soldeTexte(a)} → après validation : insuffisant (${soldeTexte(b)})`,
-  alerteInsuffisant: (a: number, d: number) => `Solde insuffisant (${soldeTexte(a)} pour ${nombreJours(d).replace(",0", "")} j) : la validation sera refusée. Tu peux refuser la demande avec le motif « Solde insuffisant ».`,
+  alerteInsuffisant: (a: number, d: number) => `Solde insuffisant (${soldeTexte(a)} pour ${nombreJours(d).replace(",0", "")} j) : la validation dépend du solde disponible. Tu peux refuser la demande avec le motif « Solde insuffisant ».`,
   envoyeeLe: (d: string) => `Envoyée le ${d}`,
   declareeLe: (d: string) => `Déclarée le ${d}`,
   parDelegation: (nom: string) => `par délégation de ${nom}`,
@@ -257,6 +271,9 @@ export const ECRAN = {
   journalTitre: "Journal de la demande",
   // Délégation
   titreDelegation: "Délégation (absences)",
+  poserEnVueCollaborateur: "Pour poser ton propre congé, choisis la Vue collaborateur dans le sélecteur de vue.",
+  delegationAutreVue: "Passe en Vue RH pour gérer ta délégation.",
+  delegationAstuce: "Pense à révoquer ta délégation si tu reviens plus tôt.",
   delegationIntro: (services: string) => `Tu traites les demandes d'absence des services ${services}. Pendant ton absence, une autre personne RH_ADMIN peut les traiter à ta place. Tu gardes toi aussi le droit de les traiter.`,
   delegataire: "Délégataire",
   choisisPersonne: "Choisis une personne",

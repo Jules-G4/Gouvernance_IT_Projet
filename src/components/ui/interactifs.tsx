@@ -82,7 +82,7 @@ export function Toast({
   }, [type, pause, onFermer]);
   return (
     <div
-      className={cx(s.toast, type === "erreur" && s.toastErreur)}
+      className={cx(s.toast, type === "erreur" && s.toastErreur, type === "succes" && s.toastSucces, type === "info" && s.toastInfo)}
       role={type === "erreur" ? "alert" : "status"}
       onMouseEnter={() => setPause(true)}
       onMouseLeave={() => setPause(false)}
@@ -135,32 +135,19 @@ export function BanniereFermable({
   );
 }
 
-/* ---------- C-13 Fenêtre de confirmation ---------- */
-export function FenetreConfirmation({
-  titre, children, libelleConfirmer, libelleAnnuler, onConfirmer, onAnnuler, enCours,
-}: {
-  titre: string;
-  children: ReactNode;
-  libelleConfirmer: string;
-  libelleAnnuler: string;
-  onConfirmer: () => void;
-  onAnnuler: () => void;
-  enCours?: boolean;
-}) {
-  const idTitre = useId();
-  const refFenetre = useRef<HTMLDivElement>(null);
-  const refAnnuler = useRef<HTMLButtonElement>(null);
+/* ---------- C-13 Coque unique modale / panneau latéral : focus piégé, Échap ferme, retour au déclencheur ---------- */
+function useCoque(refCoque: React.RefObject<HTMLElement | null>, refFocus: React.RefObject<HTMLElement | null>, onFermer: () => void) {
   useEffect(() => {
     const precedent = document.activeElement as HTMLElement | null;
-    refAnnuler.current?.focus(); // focus sur « Annuler » à l'ouverture
+    refFocus.current?.focus(); // focus initial : « Annuler » pour une confirmation, « Fermer » pour un panneau
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onAnnuler();
+        onFermer();
       }
-      if (e.key === "Tab" && refFenetre.current) {
+      if (e.key === "Tab" && refCoque.current) {
         // Piège du focus dans la fenêtre
-        const f = refFenetre.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input, select, textarea");
+        const f = refCoque.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input, select, textarea");
         if (f.length === 0) return;
         const premier = f[0];
         const dernier = f[f.length - 1];
@@ -181,7 +168,26 @@ export function FenetreConfirmation({
       document.body.style.overflow = overflow;
       precedent?.focus?.();
     };
-  }, [onAnnuler]);
+  }, [onFermer, refCoque, refFocus]);
+}
+
+export function FenetreConfirmation({
+  titre, children, libelleConfirmer, libelleAnnuler, onConfirmer, onAnnuler, enCours, danger,
+}: {
+  titre: string;
+  children: ReactNode;
+  libelleConfirmer: string;
+  libelleAnnuler: string;
+  onConfirmer: () => void;
+  onAnnuler: () => void;
+  enCours?: boolean;
+  /** Apparence seulement : bouton de confirmation rouge (Refuser, Supprimer). */
+  danger?: boolean;
+}) {
+  const idTitre = useId();
+  const refFenetre = useRef<HTMLDivElement>(null);
+  const refAnnuler = useRef<HTMLButtonElement>(null);
+  useCoque(refFenetre, refAnnuler, onAnnuler);
   return (
     <div className={s.voile}>
       <div ref={refFenetre} className={s.fenetre} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
@@ -196,11 +202,55 @@ export function FenetreConfirmation({
           <button ref={refAnnuler} type="button" className={cx(s.bouton, s.secondaire)} onClick={onAnnuler}>
             {libelleAnnuler}
           </button>
-          <button type="button" className={cx(s.bouton, s.principal)} onClick={onConfirmer} disabled={enCours}>
+          <button type="button" className={cx(s.bouton, danger ? s.danger : s.principal)} onClick={onConfirmer} disabled={enCours}>
             {libelleConfirmer}
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Panneau latéral (fiche candidat, entretien) : même coque que la fenêtre de confirmation, à droite, 560 px (760 px si `large`). */
+export function PanneauLateral({
+  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile,
+}: { titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean }) {
+  const idTitre = useId();
+  const refPanneau = useRef<HTMLDivElement>(null);
+  const refFermer = useRef<HTMLButtonElement>(null);
+  useCoque(refPanneau, refFermer, onFermer);
+  return (
+    <div className={cx(s.voile, s.voilePanneau)} onClick={fermerSurVoile ? (e) => { if (e.target === e.currentTarget) onFermer(); } : undefined}>
+      <div ref={refPanneau} className={cx(s.fenetre, s.fenetrePanneau, large && s.fenetrePanneauLarge)} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
+        <div className={s.fenetreEntete}>
+          <div className={s.fenetreTitres}>
+            <h2 id={idTitre}>{titre}</h2>
+            {sousTitre}
+          </div>
+          <button ref={refFermer} type="button" className={s.boutonIcone} onClick={onFermer} aria-label={libelleFermer}>
+            <Icone nom="croix" />
+          </button>
+        </div>
+        <div>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- C-04 bis Onglets d'un panneau (changent le contenu sans changer de page) : mêmes onglets soulignés ---------- */
+export function OngletsEtat<T extends string>({
+  etiquette, onglets, actif, onChoisir, prefixe = "",
+}: { etiquette: string; onglets: { id: T; libelle: string }[]; actif: T; onChoisir: (id: T) => void; prefixe?: string }) {
+  return (
+    <div className={s.onglets} role="tablist" aria-label={etiquette}>
+      {onglets.map((o) => (
+        <button
+          key={o.id} type="button" role="tab" id={`${prefixe}onglet-${o.id}`} aria-selected={actif === o.id}
+          aria-controls={`${prefixe}panneau-${o.id}`} className={s.onglet} onClick={() => onChoisir(o.id)}
+        >
+          {o.libelle}
+        </button>
+      ))}
     </div>
   );
 }

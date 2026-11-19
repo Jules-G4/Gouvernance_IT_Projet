@@ -11,6 +11,10 @@ import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
+import WidgetAgenda from "@/components/accueil/WidgetAgenda";
+import Slogan from "@/components/accueil/Slogan";
+import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
+import AccueilEntretiens from "@/components/entretiens/AccueilEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -20,6 +24,8 @@ import BanniereRejets from "@/components/pages/BanniereRejets";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere, Carte } from "@/components/ui/base";
+import { estDesigne } from "@/lib/absences/valideur";
+import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { JulesState } from "@/components/jules/Jules";
@@ -106,7 +112,7 @@ async function rappels(): Promise<RappelCollab[] | null> {
  * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
  * Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
  */
-async function TableauManager({ prenom, params }: { prenom: string; params: { perimetre?: string | string[]; semaine?: string | string[] } }) {
+async function TableauManager({ prenom, params }: { prenom: string; params: Record<string, string | string[] | undefined> }) {
   const c = await contexteAbsences();
   if (c.etat !== "actif" || c.ctx.vue !== "manager" || c.ctx.moi.profil === "COLLABORATEUR") return null;
   // Une semaine illisible dans l'adresse (modifiée à la main) : on retombe sur la semaine en cours, sans message technique (TB-07).
@@ -124,30 +130,39 @@ async function TableauManager({ prenom, params }: { prenom: string; params: { pe
     );
   }
   if (r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
-  return <TableauDeBordManager prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} />} />;
+  return <TableauDeBordManager agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} />} />;
 }
 
-export default async function Accueil({ searchParams }: { searchParams: Promise<{ perimetre?: string | string[]; semaine?: string | string[] }> }) {
+export default async function Accueil({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await lireSession();
   if (session.etat !== "actif") return null; // le layout a déjà redirigé
   const { moi } = session;
+  const params = await searchParams;
   if (moi.role !== "COLLABORATEUR") {
-    const manager = await TableauManager({ prenom: moi.prenom, params: await searchParams });
-    if (manager) return manager;
+    const manager = await TableauManager({ prenom: moi.prenom, params });
+    // D-083 points 2 et 6 : plus de bouton de bascule ; le sélecteur de vue est le seul moyen de passer en vue collaborateur
+    if (manager) return <>{manager}<AccueilEntretiens /><RappelEntretiens /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
-  const fil = recherche.vue === "collaborateur" ? await rappels() : null;
-  const texteHero = r
+  const vueActive: VueRecherche = recherche.vue ?? "collaborateur";
+  const portailCollaborateur = vueActive === "collaborateur";
+  const pages = pagesRecherche(vueActive, { delegation: moi.role === "RH_ADMIN" && vueActive === "rh" && estDesigne(moi.id) });
+  // Fil « Jules te rappelle » (RG-GTA-130 à 140) : uniquement dans le portail collaborateur
+  const fil = portailCollaborateur ? await rappels() : null;
+  // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
+  const texteHero = r && portailCollaborateur
     ? ECRAN.accueilTexte(r.contrat, r.soldes)
     : ACCUEIL.texteHero;
   return (
     <>
+      {/* D-083 point 3 : la recherche est le point d'entrée principal, avant le bonjour ; pages filtrées par vue sur le serveur */}
+      <BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} />
       <JulesHero
         titre={ACCUEIL.salut(moi.prenom)}
         texte={texteHero}
         alt={ALT_JULES.coucou}
-        actions={r && (
+        actions={r && portailCollaborateur && (
           <>
             <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>
             <LienBouton href="/absences" variante="secondaire">{ECRAN.voirMesAbsences}</LienBouton>
@@ -165,14 +180,11 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           <BannieresRh moiId={moi.id} />
         </div>
       )}
-      {recherche.permise && <BarreRecherche avecInactifs={recherche.rh} />}
-      {fil ? (
-        <RappelsJules rappels={fil} />
-      ) : (
-        <Carte>
-          <p className="texte-2">{ACCUEIL.aVenir}</p>
-        </Carte>
-      )}
+      <AccueilEntretiens />
+      <RappelEntretiens />
+      {fil && <RappelsJules rappels={fil} />}
+      <WidgetAgenda params={params} />
+      <Slogan />
     </>
   );
 }

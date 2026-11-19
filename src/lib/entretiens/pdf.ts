@@ -1,0 +1,156 @@
+/**
+ * PDF d'un entretien SIGNÉ (RG-ENT-10) : « document officiel » signable, sans Jules, texte réel, Helvetica (WinAnsi), plusieurs pages A4,
+ * noir et blanc, mention « Document fictif — projet pédagogique ». Écrit à la main (aucune dépendance), comme le PDF d'onboarding.
+ * C3 : ne contient JAMAIS le potentiel ni la case 9-box ; aucune donnée de salaire, de naissance ni de santé.
+ */
+import { dateHeure } from "@/lib/format";
+import { enWinAnsi } from "@/lib/recrutement/pdf";
+import { admin, tracerRefus, type CtxRec } from "./contexte";
+import { droitEntretien, ficheEntretien, type EntretienVue } from "./entretien";
+import { dateFr, FICTIF_BANDEAU } from "./regles";
+
+const octets = (...parties: (string | Uint8Array)[]) => {
+  const l = parties.map((p) => (typeof p === "string" ? new TextEncoder().encode(p) : p));
+  const r = new Uint8Array(l.reduce((n, x) => n + x.length, 0));
+  let i = 0;
+  for (const x of l) { r.set(x, i); i += x.length; }
+  return r;
+};
+const echapper = (b: Uint8Array) => { const o: number[] = []; for (const x of b) { if (x === 0x28 || x === 0x29 || x === 0x5c) o.push(0x5c); o.push(x); } return Uint8Array.from(o); };
+
+export function couper(t: string, max: number): string[] {
+  const res: string[] = [];
+  for (const para of t.split(/\r?\n/)) {
+    let cur = "";
+    for (let mot of para.split(/\s+/).filter(Boolean)) {
+      // un mot plus long qu'une ligne est coupé (sinon il déborde de la marge)
+      const m = Math.max(1, Math.floor(max * 0.6));   // marge : des majuscules sont plus larges que la moyenne
+      while (mot.length > m) { if (cur) { res.push(cur); cur = ""; } res.push(mot.slice(0, m)); mot = mot.slice(m); }
+      if ((cur + " " + mot).trim().length > max) { if (cur) res.push(cur); cur = mot; } else cur = (cur + " " + mot).trim();
+    }
+    res.push(cur);
+  }
+  return res.length ? res : [""];
+}
+
+class Document {
+  pages: Uint8Array[][] = [[]];
+  y = 800;
+  cur() { return this.pages[this.pages.length - 1]; }
+  place(h: number) { if (this.y - h < 60) { this.pages.push([]); this.y = 800; } }
+  texte(x: number, t: string, taille = 10, gras = false) {
+    this.cur().push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${this.y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
+  }
+  ligneH(ep = 0.6) { this.cur().push(octets(`${ep} w 40 ${this.y} m 555 ${this.y} l S\n`)); }
+  rect(x: number, y: number, l: number, h: number) { this.cur().push(octets(`0.6 w ${x} ${y} ${l} ${h} re S\n`)); }
+  saut(h: number) { this.y -= h; }
+  titre(t: string) { this.place(40); this.saut(22); this.texte(40, t, 12, true); this.saut(6); this.ligneH(0.8); }
+  paragraphe(t: string | null, x = 40, max = 100, taille = 10) {
+    for (const l of couper(t && t.trim() ? t : "—", max)) { this.place(14); this.saut(14); this.texte(x, l, taille); }
+  }
+  champ(k: string, v: string) { this.place(14); this.saut(14); this.texte(40, `${k} :`, 10, true); this.texte(200, v.length > 70 ? `${v.slice(0, 67)}...` : v, 10); }
+}
+
+function assembler(pages: Uint8Array[][]): Uint8Array {
+  const parts: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let pos = 0;
+  const ecrire = (...x: (string | Uint8Array)[]) => { const b = octets(...x); parts.push(b); pos += b.length; };
+  const n = pages.length;
+  ecrire("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const objet = (num: number, ...corps: (string | Uint8Array)[]) => { offsets[num] = pos; ecrire(`${num} 0 obj\n`, ...corps, "\nendobj\n"); };
+  const idPage = (i: number) => 5 + i * 2;
+  objet(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  objet(2, `<< /Type /Pages /Kids [${pages.map((_, i) => `${idPage(i)} 0 R`).join(" ")}] /Count ${n} >>`);
+  objet(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objet(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  pages.forEach((p, i) => {
+    const pied = octets(`BT /F1 9 Tf 250 30 Td (Page ${i + 1} / ${n}) Tj ET\n`);
+    const contenu = octets(...p, pied);
+    objet(idPage(i), `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${idPage(i) + 1} 0 R >>`);
+    objet(idPage(i) + 1, `<< /Length ${contenu.length} >>\nstream\n`, contenu, "\nendstream");
+  });
+  const total = 5 + n * 2;
+  const xref = pos;
+  ecrire(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let k = 1; k < total; k++) ecrire(`${String(offsets[k]).padStart(10, "0")} 00000 n \n`);
+  ecrire(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return octets(...parts);
+}
+
+const COMPT = (n: number | null) => (n === null ? "—" : `${n} / 5`);
+
+export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "Entreprise fictive (projet SIRH M2)"): Uint8Array {
+  const d = new Document();
+  d.texte(40, entreprise, 11, true);
+  d.saut(22); d.texte(40, "Compte rendu d'entretien", 18, true);
+  d.saut(18); d.texte(40, `${e.campagne.typeLibelle} — ${e.campagne.nom}`, 11, true);
+  d.saut(15); d.texte(40, FICTIF_BANDEAU, 10, true);
+  d.saut(14); d.texte(40, `Édité le ${dateHeure(edite.toISOString())}`, 9);
+  d.saut(10); d.ligneH(1);
+  d.champ("Personne évaluée", e.evalue.nom);
+  d.champ("Poste", e.evalue.poste);
+  d.champ("Évaluateur", e.evaluateur.nom);
+  d.champ("Campagne", `${e.campagne.nom} (du ${dateFr(e.campagne.dateDebut)} au ${dateFr(e.campagne.dateCloture)})`);
+  d.champ("Statut", e.statutLibelle);
+  const parcours = e.campagne.type === "parcours";
+
+  d.titre(parcours ? "1 — Bilan du parcours" : "1 — Bilan de l'année");
+  d.saut(16); d.place(30); d.texte(40, "Évaluateur", 9, true); d.paragraphe(e.bilanEvaluateur);
+  d.saut(14); d.place(30); d.texte(40, "Personne évaluée", 9, true); d.paragraphe(e.bilanEvalue);
+  if (!parcours) {
+    d.titre("2 — Compétences");
+    if (!e.competences.length) d.paragraphe("Aucune compétence renseignée.");
+    for (const c of e.competences) {
+      d.place(28); d.saut(15); d.texte(40, c.competence, 10, true); d.texte(450, COMPT(c.note), 10, true);
+      if (c.commentaire) d.paragraphe(c.commentaire, 50, 95, 9);
+    }
+    d.titre("3 — Objectifs");
+    d.place(16); d.saut(14); d.texte(40, "Intitulé", 9, true); d.texte(280, "Indicateur", 9, true); d.texte(430, "Échéance", 9, true); d.texte(500, "Poids", 9, true);
+    for (const o of e.objectifs) {
+      const lig = couper(o.intitule, 40);
+      d.place(14 * lig.length + 4); d.saut(14);
+      d.texte(40, lig[0], 9); d.texte(280, (o.indicateur ?? "").slice(0, 30), 9); d.texte(430, dateFr(o.echeance), 9); d.texte(500, `${o.poids} %`, 9);
+      for (const l of lig.slice(1)) { d.saut(11); d.texte(40, l, 9); }
+    }
+    d.saut(14); d.place(14); d.texte(40, `Total des poids : ${e.objectifs.reduce((n, o) => n + o.poids, 0)} %`, 10, true);
+  }
+  d.titre(parcours ? "2 — Souhaits d'évolution et de formation" : "4 — Souhaits d'évolution");
+  d.champ("Mobilité", e.souhaitMobilite ?? "—");
+  d.champ("Formation souhaitée", e.souhaitFormation ?? "—");
+  d.champ("Évolution de poste", e.souhaitEvolution ?? "—");
+  if (parcours) { d.titre("3 — Actions de formation envisagées"); d.paragraphe(e.actionsFormation); }
+  else {
+    d.titre("5 — Évaluation globale");
+    d.saut(16); d.place(16); d.texte(40, e.evaluationLibelle ?? "—", 12, true);
+  }
+  d.titre("Commentaires de la personne évaluée");
+  d.paragraphe(e.commentaireEvalue);
+  if (e.accordEvalue) { d.saut(4); d.place(14); d.saut(10); d.texte(40, `Position exprimée : ${e.accordEvalue === "accord" ? "d'accord" : "pas d'accord"}`, 10); }
+
+  d.place(190);                       // « Signatures » reste avec ses cadres : jamais seul en bas de page
+  d.titre("Signatures");
+  d.saut(14);
+  d.texte(40, `Vu et pris connaissance par la personne évaluée le ${e.vuLe ? dateHeure(e.vuLe) : "—"}`, 10);
+  d.saut(14); d.texte(40, `Finalisé par l'évaluateur le ${e.finaliseLe ? dateHeure(e.finaliseLe) : "—"}`, 10);
+  d.saut(20);
+  for (const [i, nom] of [`${e.evalue.nom} (personne évaluée)`, `${e.evaluateur.nom} (évaluateur)`].entries()) {
+    const x = 40 + i * 260;
+    d.rect(x, d.y - 60, 250, 70);
+    d.cur().push(octets(`BT /F2 9 Tf ${x + 6} ${d.y} Td (`, echapper(enWinAnsi(nom)), ") Tj ET\n"));
+    d.cur().push(octets(`BT /F1 7 Tf ${x + 6} ${d.y - 54} Td (Date et signature) Tj ET\n`));
+  }
+  d.saut(75);
+  return assembler(d.pages);
+}
+
+export async function donneesPdf(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretien: EntretienVue; nom: string } | { statut: "refuse" }> {
+  const droit = await droitEntretien(ctx, id, "entretien_pdf");
+  if (!droit) return { statut: "refuse" };
+  if (droit.e.statut !== "signe") { await tracerRefus(ctx, "entretien_pdf_non_signe", droit.e.id); return { statut: "refuse" }; }
+  const f = await ficheEntretien(ctx, id);
+  if (f.statut !== "ok") return { statut: "refuse" };
+  try { await admin().rpc("ent_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_entretien: droit.e.id, p_detail: "pdf" }); } catch { /* la trace ne bloque pas */ }
+  const slug = f.entretien.evalue.nom.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return { statut: "ok", entretien: f.entretien, nom: `entretien-${slug}-${f.entretien.campagne.dateDebut.slice(0, 4)}.pdf` };
+}

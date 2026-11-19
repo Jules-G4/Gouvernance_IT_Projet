@@ -51,7 +51,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
             <BadgeStatut statut={l.statut} />
             {l.statut === "validee" && l.type === "Maladie" && <span className={s.meta}>{ECRAN.prisEnCompte}{l.decideLe ? ` le ${dateHeure(l.decideLe)}` : ""}</span>}
             {l.statut === "validee" && l.indisponibilite && <span className={s.meta}>{ECRAN.indisponibiliteDeclaree}</span>}
-            {l.statut === "en_attente" && <span className={s.meta}>{l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh}</span>}
+            {l.statut === "en_attente" && soi && <span className={s.meta}>{l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh}</span>}
             {l.statut === "refusee" && l.decideur && <span className={s.meta}>{ECRAN.parToiLe(l.decideur, l.decideLe ? dateHeure(l.decideLe).slice(0, 10) : "")}</span>}
           </div>
           <p>{periodeTexte(l, true)}</p>
@@ -107,6 +107,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
           titre={l.statut === "en_attente" ? ECRAN.annulerAttenteTitre(periodeTexte(l)) : ECRAN.annulerValideeTitre(periodeTexte(l))}
           libelleConfirmer={l.statut === "en_attente" ? ECRAN.confirmerAnnulerDemande : ECRAN.confirmerAnnulerConge}
           libelleAnnuler={l.statut === "en_attente" ? ECRAN.garderDemande : ECRAN.garderConge}
+          danger
           enCours={enCours}
           onAnnuler={() => setConfirmer(false)}
           onConfirmer={annuler}

@@ -298,12 +298,15 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 **Statut** : Proposée (question QA-06)
 **Source** : CSS, art. R321-2 et C. trav., art. L1226-1 (transmission de l'arrêt de travail dans les 48 heures, simplifié) ; minimisation des données de santé (RGPD, art. 9).
 **Règle** (option A recommandée) : l'application **ne reçoit aucun fichier** (pas d'arrêt de travail scanné). À l'envoi d'une demande Maladie, le message suivant s'affiche : « Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans le commentaire. »
+Complément (D-077) : le **message de justificatif ci-dessus ne change pas** (« service RH » = destinataire du justificatif papier, hors application). Complément (D-080, qui révise D-077 conformément à l'avis de rgpd-securite) : pour une **Maladie**, le demandeur voit, dans l'encart du formulaire et dans sa liste, « **Envoyé au service RH** » **sans aucun nom** (RG-GTA-72 point 8). L'encart ajoute : « Ton manager verra seulement « Absent(e) ». » Aucun nom de valideur n'est affiché pour la Maladie, ni au demandeur, ni au manager, ni en vue partagée.
 **Rôles concernés** : tous (déclaration).
 **Cas limites** :
 - Le RH_ADMIN prend en compte l'arrêt même si le justificatif n'est pas encore arrivé (le suivi du justificatif se fait hors application).
+- Le RH désigné est le demandeur (1091 déclare une Maladie) : l'affichage reste « Envoyé au service RH » (aucun nom) ; le traitement revient à son valideur (1014), jamais à elle-même.
 **Critères d'acceptation** :
 - **Étant donné** 1004, **quand** il choisit le type Maladie, **alors** le formulaire n'offre **aucun** champ de dépôt de fichier **et** le message ci-dessus s'affiche à l'envoi.
-**Simplification assumée** : justificatif hors application (S-ABS-09).
+- **Étant donné** 1004 (service RH), **quand** il ouvre le formulaire Maladie, **alors** l'encart indique « Envoyé au service RH. Ton manager verra seulement « Absent(e) ». » **sans** « Isabelle LEFEVRE » ; **quand** 1002 ouvre « Qui est absent cette semaine ? » après la prise en compte, **alors** il lit « Absent(e) » **sans** « Isabelle LEFEVRE » ni « Maladie ».
+**Simplification assumée** : justificatif hors application (S-ABS-09) ; aucun nom de valideur pour la Maladie, conformément à l'avis de rgpd-securite (D-080, S-ABS-19).
 
 ### RG-GTA-63 — Absence non rémunérée et Autre
 **Statut** : Proposée
@@ -341,14 +344,18 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 3. **Envoyer** : le serveur applique les contrôles **bloquants** dans cet ordre et affiche le premier message rencontré : (a) champs obligatoires ; (b) fin ≥ début (RG-GTA-55) ; (c) bornes 2026-2027 (RG-GTA-58) ; (d) type autorisé (RG-GTA-60) ; (e) période dans le contrat (RG-GTA-66) ; (f) date dans le passé (RG-GTA-67) ; (g) durée > 0 (RG-GTA-56) ; (h) chevauchement (RG-GTA-68). Puis l'**alerte non bloquante** de solde (RG-GTA-69).
 4. Une demande envoyée (« En attente ») **n'est plus modifiable** : pour changer les dates, le collaborateur l'annule (RG-GTA-77) et en crée une nouvelle.
 5. Chacun ne saisit que **ses propres** absences ; l'identité vient de la session (P-03), jamais d'un identifiant envoyé par le navigateur.
-**Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (pour eux-mêmes).
+6. (D-077) **On pose ses congés depuis la vue Collaborateur seulement** (RG-GTA-96, 98). En vue RH ou manager, le bouton « Poser un congé » n'existe pas et le serveur refuse de préparer, d'enregistrer en brouillon ou d'envoyer une demande (« Oups, cette page n'est pas pour toi. »). À la place : « Pour poser ton propre congé, passe en Vue collaborateur. » avec un lien de bascule (RG-GTA-97).
+**Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (pour eux-mêmes, en vue collaborateur).
 **Cas limites** :
+- Appel direct à la page ou au service de pose en vue RH ou manager, ou sans vue précisée (traitée comme collaborateur, RG-GTA-98) : refus pour les vues RH et manager ; accepté pour la vue collaborateur.
+- Brouillon commencé en vue collaborateur puis bascule vers la vue RH : conservé, retrouvé au retour en vue collaborateur.
 - Saisie pour le compte d'un autre (arrêt reçu par courrier) : **non prévue** (MAN-RH-12, hors top 5) ; à citer comme limite.
 - Brouillon dont les dates sont dépassées : reste en brouillon ; l'envoi suivra RG-GTA-67.
 **Critères d'acceptation** :
 - **Étant donné** 1004, **quand** il enregistre un brouillon de CP du 21/12/2026 au 23/12/2026, **alors** 1002 ne le voit nulle part **et** le solde de 1004 est inchangé.
 - **Étant donné** 1004 connecté, **quand** un appel direct au service d'envoi contient l'identifiant 1005, **alors** la demande est créée **pour 1004** (identifiant de session) ou refusée, **jamais** pour 1005.
-**Simplification assumée** : pas de saisie pour autrui.
+- **Étant donné** 1091 en « Vue RH », **quand** elle ouvre l'accueil, **alors** aucun bouton « Poser un congé » n'apparaît mais la ligne « Pour poser ton propre congé, passe en Vue collaborateur. » ; **quand** elle appelle directement l'envoi d'un CP du lundi 21/12/2026 au mardi 22/12/2026 en vue RH, **alors** il est refusé ; **quand** elle bascule en « Vue collaborateur » et l'envoie, **alors** la demande est « En attente » chez **1014**.
+**Simplification assumée** : pas de saisie pour autrui (S-ABS-17) ; pose réservée à la vue collaborateur (S-ABS-20).
 
 ### RG-GTA-66 — Absence hors de la période du contrat
 **Statut** : Proposée
@@ -399,8 +406,8 @@ Le contrôle est **refait à la validation** (deux demandes envoyées presque en
 **Règle** (option A recommandée) :
 1. Pour CP et RTT uniquement, le **solde prévisionnel** = solde actuel − somme des durées des **autres** demandes du même type « En attente ».
 2. Avant l'envoi, l'écran affiche : « 3 jours ouvrés — solde CP actuel 13,4 j — après validation 10,4 j ».
-3. Si la durée **dépasse** le solde prévisionnel → **alerte non bloquante** : « Attention : ton solde CP prévisionnel (1,7 j) est insuffisant pour cette demande (2 j). Elle risque d'être refusée. » L'envoi reste possible (le CDC parle d'« alerte »).
-4. La même alerte apparaît pour le valideur dans « Demandes à valider » (RG-GTA-86).
+3. Si la durée **dépasse** le solde prévisionnel → **alerte non bloquante**, au **ton neutre** (D-077 / analyse-metier point 7 : le blocage vient de la règle de solde, pas d'une personne) : « Attention : ton solde CP prévisionnel (1,7 j) est inférieur à la durée demandée (2 j). Tu peux envoyer ta demande quand même : elle ne pourra être validée que si ton solde le permet. Tu peux aussi réduire la période ou choisir un autre type. » L'envoi reste possible (le CDC parle d'« alerte »). Aucune mention de « la RH » ni d'un refus probable.
+4. Pour le valideur, dans « Demandes à valider » (RG-GTA-86) : « Solde insuffisant (1,7 j pour 2 j) : la demande ne peut pas être validée en l'état. Tu peux la refuser avec le motif « Solde insuffisant ». »
 5. Le blocage a lieu **à la validation** (RG-GTA-75, point 3).
 **Rôles concernés** : COLLABORATEUR (saisie) ; valideur (liste).
 **Cas limites** :
@@ -408,7 +415,8 @@ Le contrôle est **refait à la validation** (deux demandes envoyées presque en
 - Solde négatif importé (D-017) → toute demande CP déclenche l'alerte.
 - Deux demandes en attente de 1009 (CP 1,7) : 1 j puis 1 j → pas d'alerte pour la 1re (1 ≤ 1,7), alerte pour la 2e (1 > 0,7).
 **Critères d'acceptation** :
-- **Étant donné** 1009 (CP 1,7 j), **quand** elle saisit un CP du lundi 04/01/2027 au mardi 05/01/2027, **alors** l'alerte s'affiche avec « 1,7 j » et « 2 j » **et** elle peut quand même envoyer la demande.
+- **Étant donné** 1009 (CP 1,7 j), **quand** elle saisit un CP du lundi 04/01/2027 au mardi 05/01/2027, **alors** l'alerte s'affiche avec « 1,7 j » et « 2 j » **et** elle peut quand même envoyer la demande ; **et** le texte ne contient ni « risque d'être refusée » ni « la RH ».
+- **Étant donné** cette demande en attente, **quand** 1002 ouvre « Demandes à valider », **alors** il lit « Solde insuffisant (1,7 j pour 2 j) : la demande ne peut pas être validée en l'état. » avec le motif de refus « Solde insuffisant » proposé.
 - **Étant donné** 1004 (CP 13,4 j) sans autre demande, **quand** il saisit 3 jours de CP, **alors** aucune alerte ne s'affiche **et** l'écran indique « après validation 10,4 j ».
 **Simplification assumée** : aucune.
 
@@ -463,7 +471,9 @@ Le contrôle est **refait à la validation** (deux demandes envoyées presque en
 5. Exception Maladie (option B de QA-05) : toujours le RH_ADMIN désigné du code service de C.
 6. Le valideur **ne peut jamais être C** (RG-GTA-74).
 7. Les autres managers de la ligne hiérarchique **voient** l'absence une fois validée (vues partagées, D-006) mais **ne peuvent pas** la valider ni la refuser.
-**Rôles concernés** : système ; MANAGER, RH_ADMIN (valideurs).
+8. **Affichage du valideur au demandeur (D-077 révisée par D-080)** : pour une **Maladie**, le demandeur lit « **Envoyé au service RH** » **sans aucun nom** ni rôle (conforme à l'avis de rgpd-securite). Pour **tous les autres types**, le **demandeur** voit, pour **ses propres** demandes, « prénom NOM (rôle) » du valideur, le rôle étant le **rôle exercé dans l'application** (pas le poste du CSV) : « Adrien FRANCOIS (manager) » ou « Isabelle LEFEVRE (RH référent·e) » (écriture neutre : aucune donnée de genre dans le CSV). Libellés : bouton « Envoyer à Adrien FRANCOIS » ; « Ton solde ne bouge pas tant qu'Adrien FRANCOIS (manager) n'a pas validé. » ; « C'est envoyé à Adrien FRANCOIS ! » ; liste « chez Adrien FRANCOIS (manager) ». Le poste du CSV n'apparaît que dans le détail d'une demande. Le **RH désigné** n'est nommé que lorsqu'il est le valideur d'une absence **autre que Maladie** (sans manager, chaîne sans valideur possible). **Repli** (plusieurs RH possibles, QA-12) ou aucun valideur : « le service RH ». Un manager **inactif** traversé n'est **jamais** nommé (D-032) ; 1015 n'est jamais nommé. En délégation, on affiche le **désigné** ; le délégataire n'est nommé qu'au moment où il décide (RG-GTA-83). Le nom suit le recalcul (RG-GTA-81).
+9. **Jamais en vue partagée** : le nom et le rôle du valideur ne figurent ni dans « Qui est absent cette semaine ? », ni dans les indicateurs, l'agenda, les stories, les rappels, le fichier `.ics`, ni dans les écrans d'un manager qui n'est pas le valideur (RG-GTA-85). Un manager voit une absence de sa ligne comme « Absent(e) » **sans type**.
+**Rôles concernés** : système ; MANAGER, RH_ADMIN (valideurs) ; tous les demandeurs (lecture du nom).
 **Cas réels du fichier (importé le 30/11/2026)** :
 
 | Collaborateur | Chaîne | Valideur |
@@ -488,7 +498,11 @@ Au total, **12** collaborateurs actifs remontent à 1094 (liste de RG-GTA-24).
 - **Étant donné** la même demande en attente, **quand** 1094 appelle directement le service de validation, **alors** il reçoit « Tu n'es pas le valideur de cette demande. » **et** le statut reste « En attente ».
 - **Étant donné** 1001, **quand** elle envoie un CP, **alors** la demande apparaît chez **1094** (1006 étant inactif) **et** la fiche de 1001 indique « Manager : Camille MEYER — inactif ».
 - **Étant donné** une copie du fichier où le `profil_acces` de 1002 vaut COLLABORATEUR, importée, **quand** 1004 envoie un CP, **alors** la demande apparaît chez 1094 (option A de QA-16).
-**Simplification assumée** : un seul niveau de validation (pas de double validation N+1 / N+2).
+- **Étant donné** 1004 qui prépare un CP, **quand** il consulte l'écran, **alors** le bouton indique « Envoyer à Adrien FRANCOIS » **et** sa liste affiche « chez Adrien FRANCOIS (manager) » après l'envoi.
+- **Étant donné** 1004 qui déclare une Maladie du lundi 07/12/2026 au mardi 08/12/2026, **quand** il consulte sa liste, **alors** il lit « Envoyé au service RH » **sans** « Isabelle LEFEVRE » ; **quand** 1094 (même ligne, non valideur) ouvre « Qui est absent cette semaine ? » après la prise en compte, **alors** il lit « Absent(e) » **sans** nom de valideur ni « Maladie » (écran et réponse du serveur).
+- **Étant donné** 1094 qui envoie un CP, **quand** il consulte sa liste, **alors** il lit « chez Maxime VINCENT (RH référent·e) » (DIR → 1014).
+- **Étant donné** une copie où 1002 est inactif et 1004 envoie un CP, **quand** il consulte sa liste, **alors** il lit le nom du **nouveau** valideur (1094) et **jamais** celui de 1002.
+**Simplification assumée** : un seul niveau de validation (pas de double validation N+1 / N+2) ; nom du valideur affiché au demandeur pour tous les types **sauf Maladie** (« Envoyé au service RH », D-080, S-ABS-19).
 
 ### RG-GTA-73 — Table « code service → RH_ADMIN désigné »
 **Statut** : Proposée (question QA-10)
@@ -512,7 +526,7 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 1. **1015 (freelance) n'est désigné pour aucun service** (INC-RH-04, D-033 : risque de requalification).
 2. Avec cette table, **aucun RH_ADMIN n'est désigné pour son propre service** quand il est sans manager : aucune demande ne revient à son auteur, sans suppléant permanent.
 3. La table est **fixe**, écrite dans l'application (comme les 9 codes, RG-GTA-15) ; la modifier = une décision D-xxx puis une évolution du développeur.
-4. Le message d'import de RG-GTA-23 peut désormais citer le nom : « Aucun manager : absences et entretiens traités par le RH_ADMIN désigné pour le service DIR (Maxime VINCENT, 1014) » (INC-RH-13).
+4. (D-077, révisée par D-080) Le désigné est **nommé au demandeur** avec le rôle « RH référent·e » pour les absences **autres que Maladie** (RG-GTA-72 point 8) ; pour une Maladie, « Envoyé au service RH » sans nom. L'étiquette est une fonction applicative de la table fixe, pas un titre. Risque R-ABS-03 (ne vaut plus pour la Maladie) à citer dans le rapport L4 : dans le fichier fictif, les RH désignés (1091, 1093, 1095, 1014) sont des PDG et des DSI. Le message d'import de RG-GTA-23 peut aussi citer le nom : « Aucun manager : absences et entretiens traités par le RH_ADMIN désigné pour le service DIR (Maxime VINCENT, 1014) » (INC-RH-13).
 5. **Repli** si le désigné n'est plus RH_ADMIN actif (Q-10, MAN-RH-05) : voir QA-12 (recommandation : tout RH_ADMIN actif autre que le demandeur, avec une bannière d'alerte).
 **Option B** (INC-RH-03 initiale) : IT → 1014 ; DIR → 1091 ; les 7 autres → 1093 ; elle oblige 1014 et 1091 à avoir un **suppléant permanent** pour leurs propres demandes (D-023, MAN-RH-04).
 **Rôles concernés** : RH_ADMIN désignés ; collaborateurs sans manager.
@@ -523,6 +537,7 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 - **Étant donné** le fichier conforme importé, **quand** 1094 envoie un CP, **alors** la demande apparaît dans « Demandes à valider » de **1014**.
 - **Étant donné** la même situation, **quand** 1091 envoie un CP, **alors** la demande apparaît chez **1014** ; **quand** 1014 envoie un CP, **alors** elle apparaît chez **1093**.
 - **Étant donné** la même situation, **quand** on consulte la table, **alors** 1015 n'y figure pas.
+- **Étant donné** la même situation, **quand** 1091 envoie un CP, **alors** elle lit « chez Maxime VINCENT (RH référent·e) » et **jamais** son propre nom.
 **Simplification assumée** : table fixe, non modifiable dans l'application (S-ABS-15).
 
 ### RG-GTA-74 — Auto-validation interdite
@@ -621,8 +636,11 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 5. **Contrôles à chaque action** : le délégataire est relu en base (actif, RH_ADMIN) ; s'il ne l'est plus, la délégation est sans effet. Pas de sous-délégation. Jamais d'auto-validation (RG-GTA-74).
 6. **Trace** : création, révocation et chaque décision prise par délégation (« validé par 1093 pour le compte de 1091, délégation du 21/12/2026 au 03/01/2027 »).
 7. Une demande traitée par délégation est visible dans l'historique du désigné.
+8. **Emplacement (D-077)** : la gestion de la délégation est le **4e onglet « Délégation »** de « Absences et congés » (après Mes absences, À traiter, Mes décisions), visible **seulement** par un RH désigné **en vue RH** (1014, 1091, 1093, 1095). Plus d'entrée dans « Administration » ; l'ancienne adresse redirige vers l'onglet. Droits inchangés : le serveur exige RH_ADMIN, vue RH et désigné (RG-GTA-98).
 **Rôles concernés** : RH_ADMIN désignés (1014, 1091, 1093, 1095 selon RG-GTA-73) ; délégataires.
 **Cas limites** :
+- Désigné en **vue collaborateur** ou manager : l'onglet n'existe pas ; message d'aide « Passe en Vue RH pour gérer ta délégation. » (pas de page d'erreur) ; appel direct au service de création → refusé.
+- Le délégataire voit la bannière « Tu remplaces … » sur l'accueil ; il ne voit pas l'onglet « Délégation » du désigné.
 - Délégation créée par 1095 au profit de 1015 → refusée (option A).
 - Délégation qui se termine alors qu'une demande est en attente → la demande revient au seul désigné.
 - Le désigné devient inactif pendant la délégation → repli QA-12 (la délégation tombe avec lui).
@@ -631,6 +649,7 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 - **Étant donné** 1091 (désigné RH) qui délègue à 1093 du lundi 21/12/2026 au dimanche 03/01/2027, **quand** 1004 (sans autre absence ce jour-là) déclare une Maladie le mardi 22/12/2026, **alors** 1093 **et** 1091 la voient dans « Demandes à valider » ; **quand** 1093 la prend en compte, **alors** le journal indique « par 1093 pour le compte de 1091 ».
 - **Étant donné** la même délégation, **quand** 1093 tente de prendre en compte une Maladie de 1004 le lundi 04/01/2027, **alors** l'action est refusée (délégation terminée).
 - **Étant donné** 1091, **quand** il tente de créer une délégation au profit de 1002 (MANAGER), **alors** elle est refusée : « Tu ne peux déléguer qu'à un RH_ADMIN actif. »
+- **Étant donné** 1091 en « Vue RH » sur « Absences et congés », **quand** elle regarde les onglets, **alors** elle voit 4 onglets dont « Délégation » **et** « Administration » n'a plus d'entrée « Délégation » ; **quand** elle passe en « Vue collaborateur », **alors** l'onglet disparaît ; **quand** 1002 (MANAGER) ouvre directement l'ancienne adresse, **alors** « Oups, cette page n'est pas pour toi. »
 **Simplification assumée** : délégation réservée aux RH_ADMIN désignés et aux absences (S-ABS-16).
 
 ### RG-GTA-81 — Changement de valideur pendant qu'une demande attend
@@ -675,8 +694,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 ### RG-GTA-84 — Historique des 12 derniers mois
 **Statut** : Proposée
 **Source** : CDC §5.3 (« historique des absences par collaborateur, 12 derniers mois »).
-**Règle** : l'historique d'un collaborateur liste ses demandes (tous statuts sauf Brouillon) dont la **date de fin** est **postérieure ou égale à la date du jour moins 12 mois**, ainsi que toutes les demandes à venir, triées de la plus récente à la plus ancienne. Chaque ligne : type, dates, demi-journées, durée, statut, motif de refus. Le collaborateur voit le sien ; le RH_ADMIN voit celui de tous. Ce que le **manager** voit dans la fiche d'un membre de sa ligne (type ou « Absent(e) ») est à fixer par rgpd-securite, dans le respect de RG-GTA-85.
-**Rôles concernés** : COLLABORATEUR, RH_ADMIN ; MANAGER (à préciser).
+**Règle** : l'historique d'un collaborateur liste ses demandes (tous statuts sauf Brouillon) dont la **date de fin** est **postérieure ou égale à la date du jour moins 12 mois**, ainsi que toutes les demandes à venir, triées de la plus récente à la plus ancienne. Chaque ligne : type, dates, demi-journées, durée, statut, motif de refus. Le collaborateur voit le sien ; le RH_ADMIN voit celui de tous. Le **manager** voit, dans la fiche d'un membre de sa ligne, « Absent(e) » avec les dates **sans type** (RG-GTA-85, D-077) ; il ne voit jamais le valideur.
+**Rôles concernés** : COLLABORATEUR, RH_ADMIN ; MANAGER (« Absent(e) » seulement).
 **Cas limites** :
 - Absence qui finit exactement à J − 12 mois → affichée.
 - Absence à cheval sur la limite → affichée (c'est la date de fin qui compte).
@@ -688,13 +707,13 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 ### RG-GTA-85 — Vues partagées : « Absent(e) »
 **Statut** : Proposée (application de D-042, QS-03, validée)
 **Source** : D-042 (QS-03), D-044 ; audit RJ-02 ; Q-06.
-**Règle** : dans toutes les **vues partagées** — « Qui est absent cette semaine ? » (§5.4), indicateurs du tableau de bord, stories, rappels, calendrier d'équipe, agenda — une absence s'affiche **« Absent(e) »**, avec les dates et la mention « matin » / « après-midi » le cas échéant, **quel que soit son type**. On n'y affiche **jamais** : le type, le commentaire, le solde, le valideur, le motif de refus. Seules les absences **« Validée »** y figurent.
+**Règle** : dans toutes les **vues partagées** — « Qui est absent cette semaine ? » (§5.4), indicateurs du tableau de bord, stories, rappels, calendrier d'équipe, agenda — une absence s'affiche **« Absent(e) »**, avec les dates et la mention « matin » / « après-midi » le cas échéant, **quel que soit son type** (le manager voit donc « Absent(e) » **sans type**, D-077). On n'y affiche **jamais** : le type, le commentaire, le solde, **le nom ou le rôle du valideur** (visible du seul demandeur, RG-GTA-72 point 8), le motif de refus. Seules les absences **« Validée »** y figurent.
 **Rôles concernés** : MANAGER, COLLABORATEUR, RH_ADMIN (dans ces vues).
 **Cas limites** :
 - Le valideur voit le type dans sa propre liste « Demandes à valider » (RG-GTA-86), qui n'est pas une vue partagée (sauf Maladie, option B de QA-05).
 - Le nombre de jours d'absence du mois (§5.4) additionne tous les types sans les distinguer.
 **Critères d'acceptation** :
-- **Étant donné** une Maladie de 1004 prise en compte du lundi 14/12/2026 au mardi 15/12/2026, **quand** 1002 ouvre « Qui est absent cette semaine ? » le 14/12/2026, **alors** il lit « Christophe FONTAINE — Absent(e) — 14/12 au 15/12 » **et** le mot « Maladie » n'apparaît nulle part (écran ni réponse du serveur).
+- **Étant donné** une Maladie de 1004 prise en compte du lundi 14/12/2026 au mardi 15/12/2026, **quand** 1002 ouvre « Qui est absent cette semaine ? » le 14/12/2026, **alors** il lit « Christophe FONTAINE — Absent(e) — 14/12 au 15/12 » **et** le mot « Maladie » n'apparaît nulle part (écran ni réponse du serveur) **ni** le nom du RH qui a pris l'arrêt en compte (Isabelle LEFEVRE).
 **Simplification assumée** : aucune.
 
 ### RG-GTA-86 — Liste « Demandes à valider »
@@ -767,6 +786,8 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 | S-ABS-16 | **Délégation** réservée aux RH_ADMIN désignés et aux absences ; pas de délégation pour les managers. | D-023, D-030 | RG-GTA-80 |
 | S-ABS-17 | Pas de **saisie pour le compte d'un autre** collaborateur. | MAN-RH-12 | RG-GTA-65 |
 | S-ABS-18 | Pas de prise de congés **au-delà du solde** (anticipation). | art. L3141-12 | RG-GTA-75 |
+| S-ABS-19 | **Nom et rôle du valideur affichés au demandeur pour tous les types sauf Maladie** (« Envoyé au service RH », sans nom) ; jamais en vue partagée. Risque R-ABS-03 écarté pour la Maladie. | D-077 révisée par D-080 ; RGPD art. 9 | RG-GTA-62, 72, 85 |
+| S-ABS-20 | **Congés posés depuis la vue Collaborateur seulement** (RH et manager y compris). | D-077 | RG-GTA-65, 96, 98 |
 
 ---
 

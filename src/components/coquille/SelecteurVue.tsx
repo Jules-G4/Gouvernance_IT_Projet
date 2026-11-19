@@ -8,6 +8,7 @@
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { actionChangerVue } from "@/app/(app)/collaborateurs/actions";
+import { Banniere, Bouton } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import type { Vue } from "@/lib/collaborateurs/acces";
@@ -97,7 +98,6 @@ export default function SelecteurVue({
           </button>
         </li>
       ))}
-      <li role="none"><p className={s.aideVue}>{VUE.aide}</p></li>
     </ul>
   );
 
@@ -149,10 +149,11 @@ export function EncadreDroitsChanges({ vue }: { vue: Vue }) {
   const [ferme, setFerme] = useState(false);
   if (ferme) return null;
   return (
-    <div className={s.droitsChanges} role="alert">
-      <Icone nom="attention" taille={22} />
+    <Banniere
+      statut="attention" role="alert" icone="attention"
+      action={<Bouton variante="secondaire" onClick={() => setFerme(true)}>{VUE.compris}</Bouton>}
+    >
       <p><strong>{VUE.droitsChanges(VUE.noms[vue])}</strong> {VUE.droitsChangesAide}</p>
-      <button type="button" className={s.boutonCompris} onClick={() => setFerme(true)}>{VUE.compris}</button>
-    </div>
+    </Banniere>
   );
 }

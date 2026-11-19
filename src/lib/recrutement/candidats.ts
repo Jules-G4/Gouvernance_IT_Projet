@@ -1,0 +1,123 @@
+/**
+ * Kanban et candidatures (RG-REC-09 à 16). Toutes les fonctions contrôlent d'abord le droit PAR OFFRE (droitSurOffre / droitSurCarte :
+ * RH_ADMIN en vue RH ou manager rattaché en vue manager, jamais la ligne hiérarchique) AVANT de lire ou d'écrire une ligne.
+ * Le Kanban n'envoie que : identifiant opaque, nom, prénom, date de candidature, source, colonne (liste blanche, RG-REC-09).
+ */
+import { estDateIso } from "@/lib/absences/calendrier";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { admin, droitSurCarte, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import {
+  avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, trierCartes, validerCandidat,
+  type Colonne, type StatutOffre,
+} from "./regles";
+
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne }
+
+export interface KanbanVue {
+  offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
+  /** RH_ADMIN en vue RH : seul à pouvoir aller en « Offre envoyée » et « Intégré » (RG-REC-12). */
+  estRh: boolean;
+  /** Offre Publiée : saisie et mouvements possibles ; sinon lecture seule (RG-REC-02). */
+  ouverte: boolean;
+  cartes: CarteVue[];
+}
+
+export type ReponseKanban = { statut: "ok"; kanban: KanbanVue } | Refus;
+
+export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKanban> {
+  const d = await droitSurOffre(ctx, offreId, "kanban_page");
+  if (!d) return refuse;
+  const a = admin();
+  const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture").eq("id", d.offre.id).single();
+  if (o.error || !o.data) throw new Error("offre");
+  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne").eq("offre_id", d.offre.id).limit(2000);
+  if (c.error) throw new Error("cartes");
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne }))
+    .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
+  return {
+    statut: "ok",
+    kanban: {
+      offre: { id: o.data.id, intitule: o.data.intitule, statut: o.data.statut, clotureDepassee: clotureDepassee(o.data.statut, o.data.date_cloture, ctx.dateRef), datePublication: o.data.date_publication, dateCloture: o.data.date_cloture },
+      estRh: d.acces === "rh", ouverte: o.data.statut === "publiee", cartes,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Saisie d'une candidature (RG-REC-10, 16, 17)
+// ---------------------------------------------------------------------------
+export type ReponseSaisie = { statut: "ok"; id: string; avertissements: string[] } | Refus | Echec;
+
+export async function saisirCandidat(ctx: CtxRec, offreId: unknown, brut: Record<string, unknown>): Promise<ReponseSaisie> {
+  const d = await droitSurOffre(ctx, offreId, "candidat_saisie");
+  if (!d) return refuse;
+  const t = (k: string) => (typeof brut[k] === "string" ? (brut[k] as string).trim() : "");
+  const s = {
+    nom: t("nom"), prenom: t("prenom"), email: t("email"), telephone: t("telephone"), source: t("source"),
+    dateCandidature: t("dateCandidature") || ctx.dateRef, competences: lireCompetences(t("competences")),
+  };
+  const champs = validerCandidat(s, ctx.dateRef);
+  if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  const r = await rpc("rec_creer_candidature", {
+    p_offre: d.offre.id, p_nom: s.nom, p_prenom: s.prenom, p_email: s.email, p_tel: s.telephone || null, p_source: s.source,
+    p_date: s.dateCandidature, p_competences: s.competences, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+  });
+  if (!r.ok) {
+    if (r.code === "REC_DOUBLON") return echec(r.code, { champs: { email: "Une candidature avec cet e-mail existe déjà pour cette offre." } });
+    if (r.code === "REC_AVANT_PUBLICATION") return echec(r.code, { champs: { dateCandidature: "La date de candidature ne peut pas être avant la publication de l'offre." } });
+    return echec(r.code);
+  }
+  const avertissements: string[] = [];
+  if (!estEmailFictif(s.email)) avertissements.push("Utilise une adresse fictive (en @example.org). Tu peux enregistrer quand même, mais ne saisis jamais une vraie personne.");
+  if (r.cloture_depassee) avertissements.push("La date de clôture est dépassée. Pense à prolonger l'offre ou à l'annuler.");
+  return { statut: "ok", id: String(r.id), avertissements };
+}
+
+// ---------------------------------------------------------------------------
+// Mouvements (RG-REC-11, 12, 13, 28)
+// ---------------------------------------------------------------------------
+export type ReponseMouvement =
+  | { statut: "ok"; vers: Colonne; onboarding: string | null; conservationJusqua: string | null; cartesClose: number; avertissement: string | null }
+  | Refus
+  | Echec;
+
+export interface DemandeMouvement { depuis: unknown; vers: unknown; motif?: unknown; commentaire?: unknown; dateArrivee?: unknown }
+
+/**
+ * Déplacer une carte. Le navigateur envoie seulement la carte, la colonne qu'il voyait, la colonne voulue et, selon le cas, motif,
+ * commentaire et date d'arrivée. Le rôle (RH ou non), l'auteur, l'offre et la date viennent du serveur ; la base décide et rend le
+ * refus explicite (saut, réservé RH, entretien requis, déplacée entre-temps…).
+ */
+export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: DemandeMouvement): Promise<ReponseMouvement> {
+  const d = await droitSurCarte(ctx, carteId, "kanban_mouvement");
+  if (!d) return refuse;
+  if (!estColonne(demande.depuis) || !estColonne(demande.vers)) return echec("REC_ERREUR");
+  const motif = typeof demande.motif === "string" ? demande.motif : null;
+  if (demande.vers === "Refusé" && !(motif && (MOTIFS_REFUS as readonly string[]).includes(motif))) return echec("REC_MOTIF_REQUIS");
+  const commentaire = typeof demande.commentaire === "string" ? demande.commentaire.trim() : null;
+  if (commentaire && commentaire.length > 255) return echec("REC_COMMENTAIRE_LONG");
+  let arrivee: string | null = null;
+  if (demande.vers === "Intégré") {
+    if (typeof demande.dateArrivee !== "string" || demande.dateArrivee === "") return echec("REC_ARRIVEE_MANQUANTE");
+    if (!estDateIso(demande.dateArrivee)) return echec("REC_ARRIVEE_MANQUANTE");
+    arrivee = demande.dateArrivee;
+  }
+  const r = await rpc("rec_deplacer", {
+    p_carte: d.carte.id, p_depuis: demande.depuis, p_vers: demande.vers, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+    p_est_rh: d.acces === "rh", p_motif: demande.vers === "Refusé" ? motif : null, p_commentaire: demande.vers === "Refusé" ? commentaire : null, p_date_arrivee: arrivee,
+  });
+  if (!r.ok) {
+    if (r.code === "REC_RESERVE_RH") await tracerRefus(ctx, "kanban_reserve_rh", d.offre.id, d.carte.id);
+    if (r.code === "REC_OFFRE_FERMEE" && d.offre.statut === "pourvue" && demande.vers === "Intégré") return echec("REC_OFFRE_POURVUE");
+    return echec(r.code);
+  }
+  let conservation: string | null = null;
+  if (demande.vers === "Refusé") conservation = r.refuse_le ? dateDuJourParis(new Date(String(r.refuse_le))) : ctx.dateRef;
+  return {
+    statut: "ok", vers: demande.vers, onboarding: typeof r.onboarding === "string" ? r.onboarding : null, conservationJusqua: conservation,
+    cartesClose: Number(r.cartes_closes ?? 0), avertissement: arrivee ? avertissementJour(arrivee) : null,
+  };
+}
+
+export { COLONNES };
+export { idOpaque };

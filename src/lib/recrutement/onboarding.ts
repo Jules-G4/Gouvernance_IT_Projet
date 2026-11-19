@@ -1,0 +1,232 @@
+/**
+ * Onboarding (RG-REC-28 à 34, 42 à 48). Droit PAR OFFRE relu depuis la fiche d'onboarding (onboarding → candidature → offre) AVANT toute lecture.
+ * Création du collaborateur (D-071) : RH_ADMIN ACTIF en vue RH uniquement, revérifié en base AVANT d'utiliser la clé de service (D-049) ;
+ * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
+ */
+import { estDateIso } from "@/lib/absences/calendrier";
+import { estActifLe } from "@/lib/absences/valideur";
+import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
+import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { controlerCreation, lireSaisieCreation } from "./creation";
+import {
+  avancement, categorieDuNiveau, nomFichierOnboarding, nomMajuscules, periodeEssai, TACHES, tacheSixApplicable, type PeriodeEssai,
+} from "./regles";
+
+export const ID_FREELANCE_RH = 1015;
+
+export interface TacheVue { numero: number; libelle: string; cochee: boolean; quand: string | null; par: string | null; responsable: string; etat: "normal" | "a_venir" | "sans_objet"; peutBasculer: boolean }
+export interface OnboardingVue {
+  id: string; nom: string; prenom: string; poste: string; service: string; contrat: string; niveau: string; categorie: string | null;
+  manager: string | null; arrivee: string; integreLe: string;
+  essai: PeriodeEssai; taches: TacheVue[]; avancement: { faites: number; total: number; pourcent: number };
+  collaborateur: { cree: false; peutCreer: boolean } | { cree: true; id: number | null; le: string; par: string | null };
+  /** RH seulement, et seulement tant que c'est possible (RG-REC-28 pt 4). */ peutCorrigerArrivee: boolean;
+  nomPdf: string; offreId: string;
+}
+
+type Ligne = {
+  ob: { id: string; candidature_id: string; date_arrivee: string; integre_le: string; niveau_retenu: string | null; id_collaborateur: number | null; collaborateur_cree_le: string | null; collaborateur_cree_par_libelle: string | null };
+  carte: { id: string; nom: string; prenom: string; offre_id: string };
+  offre: { id: string; intitule: string; code_service: string; type_contrat: string; niveau_classification: string; id_manager: number | null };
+  acces: "rh" | "manager";
+};
+
+/** Charge la fiche ET contrôle le droit, dans cet ordre. null = refus neutre (tracé). */
+async function charger(ctx: CtxRec, onboardingId: unknown, action: string): Promise<Ligne | null> {
+  if (!idOpaque(onboardingId)) { await tracerRefus(ctx, action, null, null); return null; }
+  const a = admin();
+  const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur, collaborateur_cree_le, collaborateur_cree_par_libelle").eq("id", onboardingId).maybeSingle();
+  if (ob.error) throw new Error("onboarding");
+  if (!ob.data) { await tracerRefus(ctx, action, null, null); return null; }
+  const c = await a.from("candidatures").select("id, nom, prenom, offre_id").eq("id", ob.data.candidature_id).single();
+  if (c.error || !c.data) throw new Error("carte");
+  const d = await droitSurOffre(ctx, c.data.offre_id, action);
+  if (!d) return null;
+  const o = await a.from("offres_emploi").select("id, intitule, code_service, type_contrat, niveau_classification, id_manager").eq("id", c.data.offre_id).single();
+  if (o.error || !o.data) throw new Error("offre");
+  return { ob: ob.data, carte: c.data, offre: o.data, acces: d.acces };
+}
+
+const niveauEffectif = (l: Ligne) => l.ob.niveau_retenu ?? l.offre.niveau_classification;
+const aujourdhuiAtteint = (arrivee: string, ref: string) => arrivee <= ref;
+
+export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promise<{ statut: "ok"; fiche: OnboardingVue } | Refus> {
+  const l = await charger(ctx, onboardingId, "onboarding_page");
+  if (!l) return refuse;
+  const a = admin();
+  const t = await a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true });
+  if (t.error) throw new Error("taches");
+  const cat = categorieDuNiveau(niveauEffectif(l));
+  const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
+  let manager: string | null = null;
+  if (l.offre.id_manager !== null) {
+    const m = await a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle();
+    if (m.error) throw new Error("manager");
+    manager = m.data ? `${m.data.prenom} ${m.data.nom}` : null;
+  }
+  const rh = l.acces === "rh";
+  const taches: TacheVue[] = TACHES.map((def) => {
+    const x = (t.data ?? []).find((y) => y.numero === def.numero);
+    const sansObjet = def.numero === 6 && !tacheSixApplicable(essai);
+    const aVenir = def.numero === 6 && essai.genre === "date" && ctx.dateRef < essai.fin && !x?.cochee;
+    return {
+      numero: def.numero, libelle: def.libelle, cochee: !!x?.cochee, quand: x?.coche_le ?? null, par: x?.coche_par_libelle ?? null,
+      responsable: def.rh ? "Service RH" : "Manager",
+      etat: sansObjet ? "sans_objet" : aVenir ? "a_venir" : "normal",
+      peutBasculer: !sansObjet && !aVenir && (rh || !def.rh),
+    };
+  });
+  const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date");
+  const cree = l.ob.id_collaborateur !== null;
+  return {
+    statut: "ok",
+    fiche: {
+      id: l.ob.id, nom: l.carte.nom, prenom: l.carte.prenom, poste: l.offre.intitule, service: l.offre.code_service, contrat: l.offre.type_contrat,
+      niveau: niveauEffectif(l), categorie: cat, manager, arrivee: l.ob.date_arrivee, integreLe: l.ob.integre_le, essai, taches, avancement: av,
+      collaborateur: cree
+        ? { cree: true, id: rh ? l.ob.id_collaborateur : null, le: l.ob.collaborateur_cree_le ?? "", par: rh ? l.ob.collaborateur_cree_par_libelle : null }
+        : { cree: false, peutCreer: rh && ctx.moi.id !== ID_FREELANCE_RH },
+      peutCorrigerArrivee: rh && (!cree || !aujourdhuiAtteint(l.ob.date_arrivee, ctx.dateRef)) && l.ob.date_arrivee >= ctx.dateRef,
+      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id,
+    },
+  };
+}
+
+export async function cocherTache(ctx: CtxRec, onboardingId: unknown, numero: unknown, cochee: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const l = await charger(ctx, onboardingId, "onboarding_ecriture");
+  if (!l) return refuse;
+  if (typeof numero !== "number" || !Number.isInteger(numero) || numero < 1 || numero > 6 || typeof cochee !== "boolean") return echec("REC_ERREUR");
+  const essai = periodeEssai(l.ob.date_arrivee, categorieDuNiveau(niveauEffectif(l)), l.offre.type_contrat);
+  if (numero === 6 && !tacheSixApplicable(essai)) return echec("REC_TACHE_SANS_OBJET");
+  const r = await rpc("rec_cocher_tache", {
+    p_onboarding: l.ob.id, p_numero: numero, p_cochee: cochee, p_est_rh: l.acces === "rh", p_date_min: numero === 6 && essai.genre === "date" ? essai.fin : null,
+    p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+  });
+  if (!r.ok && r.code === "REC_TACHE_RESERVEE_RH") await tracerRefus(ctx, "onboarding_tache_rh", l.offre.id, l.carte.id);
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+/** Active ou désactive le compte de connexion selon la date d'arrivée (D-024 : un compte « Embauche à venir » est désactivé). */
+async function synchroniserCompte(authId: string, arrivee: string, ref: string) {
+  const a = adminServeur();
+  if (!a) throw new Error("Clé de service absente");
+  const { error } = await a.auth.admin.updateUserById(authId, { ban_duration: arrivee > ref ? "876000h" : "none" });
+  if (error) throw new Error("compte");
+}
+
+export async function corrigerArrivee(ctx: CtxRec, onboardingId: unknown, date: unknown): Promise<{ statut: "ok"; fin: PeriodeEssai } | Refus | Echec> {
+  const l = await charger(ctx, onboardingId, "onboarding_ecriture");
+  if (!l || l.acces !== "rh") { if (l) await tracerRefus(ctx, "onboarding_arrivee", l.offre.id, l.carte.id); return refuse; }
+  if (typeof date !== "string" || !estDateIso(date)) return echec("REC_ARRIVEE_MANQUANTE");
+  const r = await rpc("rec_corriger_arrivee", { p_onboarding: l.ob.id, p_date: date, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return echec(r.code);
+  if (typeof r.collaborateur === "number") {
+    const c = await admin().from("collaborateurs").select("auth_user_id").eq("id_collaborateur", r.collaborateur).maybeSingle();
+    if (c.data?.auth_user_id) await synchroniserCompte(c.data.auth_user_id, date, ctx.dateRef);
+  }
+  return { statut: "ok", fin: periodeEssai(date, categorieDuNiveau(niveauEffectif(l)), l.offre.type_contrat) };
+}
+
+// ---------------------------------------------------------------------------
+// Créer le collaborateur (D-071)
+// ---------------------------------------------------------------------------
+export interface FormulaireCreation {
+  onboardingId: string; nom: string; prenom: string; email: string; arrivee: string; contrat: string; service: string; niveau: string;
+  intitule: string; competences: string; managerId: number | null; managerNom: string | null; managerInactif: boolean;
+  managers: { id: number; nom: string; prenom: string }[]; soldesForces: boolean;
+}
+
+/** RH_ADMIN ACTIF en vue RH, relu en base, hors 1015 : même contrôle pour afficher le formulaire et pour créer. */
+async function peutCreer(ctx: CtxRec): Promise<boolean> {
+  if (!ctx.estRh || ctx.moi.id === ID_FREELANCE_RH) return false;
+  const { data, error } = await admin().from("collaborateurs").select("profil_acces, date_embauche, date_fin_contrat").eq("id_collaborateur", ctx.moi.id).maybeSingle();
+  if (error) throw new Error("rh");
+  return !!data && data.profil_acces === "RH_ADMIN" && estActifLe({ dateEmbauche: data.date_embauche, dateFin: data.date_fin_contrat }, ctx.dateRef);
+}
+
+export async function formulaireCreation(ctx: CtxRec, onboardingId: unknown): Promise<{ statut: "ok"; formulaire: FormulaireCreation } | Refus> {
+  const l = await charger(ctx, onboardingId, "collaborateur_creation");
+  if (!l || l.acces !== "rh" || !(await peutCreer(ctx)) || l.ob.id_collaborateur !== null) { if (l) await tracerRefus(ctx, "collaborateur_creation", l.offre.id, l.carte.id); return refuse; }
+  const a = admin();
+  const c = await a.from("candidatures").select("email, competences, colonne").eq("id", l.carte.id).single();
+  if (c.error || !c.data || c.data.colonne !== "Intégré") return refuse;
+  const m = await a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
+  if (m.error) throw new Error("managers");
+  const actifs = (m.data ?? []).filter((x) => estActifLe({ dateEmbauche: x.date_embauche, dateFin: x.date_fin_contrat }, ctx.dateRef));
+  const prop = actifs.find((x) => x.id_collaborateur === l.offre.id_manager);
+  return {
+    statut: "ok",
+    formulaire: {
+      onboardingId: l.ob.id, nom: nomMajuscules(l.carte.nom), prenom: l.carte.prenom, email: c.data.email, arrivee: l.ob.date_arrivee, contrat: l.offre.type_contrat, service: l.offre.code_service,
+      niveau: l.offre.niveau_classification, intitule: l.offre.intitule, competences: ((c.data.competences ?? []) as string[]).join("|"),
+      managerId: prop ? prop.id_collaborateur : null, managerNom: prop ? `${prop.prenom} ${prop.nom}` : null, managerInactif: !prop,
+      managers: actifs.map((x) => ({ id: x.id_collaborateur, nom: x.nom, prenom: x.prenom })).sort((x, y) => x.nom.localeCompare(y.nom, "fr")),
+      soldesForces: l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance",
+    },
+  };
+}
+
+export type ReponseCreation = { statut: "ok"; id: number; actif: boolean; arrivee: string; avertissements: string[] } | Refus | Echec;
+
+export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, brut: Record<string, unknown>): Promise<ReponseCreation> {
+  // 1. droits, AVANT toute utilisation de la clé de service pour créer un compte
+  const l = await charger(ctx, onboardingId, "collaborateur_creation");
+  if (!l) return refuse;
+  if (l.acces !== "rh" || !(await peutCreer(ctx))) { await tracerRefus(ctx, "collaborateur_creation", l.offre.id, l.carte.id); return refuse; }
+  if (l.ob.id_collaborateur !== null) return echec("REC_DEJA_CREE", { message: `Un collaborateur a déjà été créé pour cette candidature (identifiant ${l.ob.id_collaborateur}). Rien n'a été dupliqué.` });
+  const c = await admin().from("candidatures").select("colonne").eq("id", l.carte.id).single();
+  if (c.error || !c.data || c.data.colonne !== "Intégré") return echec("REC_NON_INTEGRE");
+  // 2. saisie : tout est contrôlé, rien n'est repris du navigateur hors les valeurs du formulaire
+  const s = lireSaisieCreation(brut);
+  const soldesForces = l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance";
+  const ctl = controlerCreation(s, { arrivee: l.ob.date_arrivee, typeContrat: l.offre.type_contrat, soldesForces });
+  // 3. manager : celui de l'offre s'il est actif ; sinon un autre choisi, ou « aucun » confirmé
+  const m = await admin().from("collaborateurs").select("id_collaborateur, profil_acces, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
+  if (m.error) throw new Error("managers");
+  const actifs = new Set((m.data ?? []).filter((x) => estActifLe({ dateEmbauche: x.date_embauche, dateFin: x.date_fin_contrat }, ctx.dateRef)).map((x) => x.id_collaborateur as number));
+  let idManager: number | null = l.offre.id_manager !== null && actifs.has(l.offre.id_manager) ? l.offre.id_manager : null;
+  if (idManager === null) {
+    const choisi = /^\d{1,6}$/.test(s.idManager) ? Number(s.idManager) : null;
+    if (choisi !== null && actifs.has(choisi)) idManager = choisi;
+    else if (!s.confirmeSansManager) ctl.erreurs.idManager = "Le manager de l'offre n'est plus actif. Choisis un autre manager.";
+  }
+  if (Object.keys(ctl.erreurs).length || !ctl.valeurs) return echec("REC_VALIDATION", { champs: ctl.erreurs });
+  const v = ctl.valeurs;
+  // 4. e-mail unique parmi les collaborateurs, actifs ou inactifs, casse ignorée
+  const dup = await admin().from("collaborateurs").select("id_collaborateur").ilike("email", v.email.replace(/[\\%_]/g, "\\$&")).limit(1);
+  if (dup.error) throw new Error("email");
+  if ((dup.data ?? []).length) return echec("REC_EMAIL_PRIS", { champs: { email: "Cet e-mail est déjà utilisé par un collaborateur. Saisis une autre adresse." } });
+  // 5. compte de connexion, puis fiche et lien en UNE opération ; si la fiche échoue, le compte est supprimé (atomicité)
+  const a = adminServeur();
+  const mdp = motDePasseDemo();
+  if (!a || !mdp) return echec("REC_COMPTE");
+  const cree = await a.auth.admin.createUser({ email: v.email, password: mdp, email_confirm: true, ...(l.ob.date_arrivee > ctx.dateRef ? { ban_duration: "876000h" } : {}) });
+  if (cree.error || !cree.data.user) return echec("REC_COMPTE");
+  const authId = cree.data.user.id;
+  try {
+    const r = await rpc("rec_creer_collaborateur", {
+      p_onboarding: l.ob.id, p_auth: authId, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+      p_v: { ...v, salaire: v.salaire, id_manager: idManager === null ? "" : String(idManager) },
+    });
+    if (!r.ok) {
+      await a.auth.admin.deleteUser(authId);
+      if (r.code === "REC_DEJA_CREE") return echec("REC_DEJA_CREE", { message: `Un collaborateur a déjà été créé pour cette candidature (identifiant ${r.id}). Rien n'a été dupliqué.` });
+      return echec(r.code);
+    }
+    return { statut: "ok", id: Number(r.id), actif: l.ob.date_arrivee <= ctx.dateRef, arrivee: l.ob.date_arrivee, avertissements: ctl.avertissements };
+  } catch {
+    await a.auth.admin.deleteUser(authId);
+    return echec("REC_COMPTE");
+  }
+}
+
+/** Données du PDF (RG-REC-33) : RH_ADMIN et manager rattaché ; chaque export est tracé. Jamais d'e-mail, de téléphone, de CV, de note ni de motif. */
+export async function donneesPdf(ctx: CtxRec, onboardingId: unknown): Promise<{ statut: "ok"; fiche: OnboardingVue; identifiant: number | null } | Refus> {
+  const r = await ficheOnboarding(ctx, onboardingId);
+  if (r.statut !== "ok") return r;
+  const ob = await admin().from("onboardings").select("id_collaborateur, candidature_id").eq("id", r.fiche.id).single();
+  if (ob.error || !ob.data) throw new Error("onboarding");
+  const trace = await admin().rpc("rec_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_offre: r.fiche.offreId, p_carte: ob.data.candidature_id, p_detail: ctx.estRh ? "RH_ADMIN" : "MANAGER" });
+  if (trace.error) throw new Error("trace"); // pas de PDF sans trace
+  return { statut: "ok", fiche: r.fiche, identifiant: ob.data.id_collaborateur };
+}

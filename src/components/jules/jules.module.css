@@ -13,31 +13,31 @@
 /* M-02 Hero */
 .hero {
   position: relative; display: flex; align-items: stretch; gap: var(--jules-esp-4);
-  background: var(--jules-poudre); border-radius: var(--jules-radius-bandeau); min-height: 168px; overflow: hidden;
+  background: var(--jules-poudre); border-radius: var(--jules-radius-bandeau); min-height: 112px; overflow: hidden;
 }
-.heroTexte { flex: 1; padding: var(--jules-esp-6) var(--jules-esp-8); display: flex; flex-direction: column; justify-content: center; gap: var(--jules-esp-2); min-width: 0; }
+.heroTexte { flex: 1; padding: var(--jules-esp-3) var(--jules-esp-8); display: flex; flex-direction: column; justify-content: center; gap: var(--jules-esp-1); min-width: 0; }
 .heroTexte h1, .heroTexte h2 { color: var(--jules-brun); }
 .heroTexte p { color: var(--jules-terracotta-fonce); }
-.heroActions { display: flex; gap: var(--jules-esp-3); flex-wrap: wrap; margin-top: var(--jules-esp-2); }
-.heroJules { width: 200px; align-self: stretch; }
+.heroActions { display: flex; gap: var(--jules-esp-3); flex-wrap: wrap; margin-top: var(--jules-esp-1); }
+.heroJules { width: 140px; align-self: stretch; }
 @media (max-width: 1023px) {
-  .hero { min-height: 120px; }
-  .heroTexte { padding: var(--jules-esp-5); }
+  .hero { min-height: 96px; }
+  .heroTexte { padding: var(--jules-esp-3) var(--jules-esp-5); }
   .heroJules { width: 96px; }
 }
 
 /* M-03 Astuce de la barre latérale */
-.astuce { background: var(--jules-poudre); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-4) 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); color: var(--jules-terracotta-fonce); }
-.astuce .titreAstuce { font-family: var(--jules-font-titre); font-weight: 800; font-size: 16px; color: var(--jules-brun); }
-.astuce p { font-size: 14px; line-height: 1.4; }
-.astuceJules { height: 120px; width: 100%; margin-top: var(--jules-esp-2); }
+.astuce { background: var(--jules-poudre); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3) var(--jules-esp-4) 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); color: var(--jules-terracotta-fonce); }
+.astuce .titreAstuce { font-family: var(--jules-font-texte); font-weight: 700; font-size: var(--jules-t-base); color: var(--jules-brun); }
+.astuce p { font-size: var(--jules-t-md); line-height: 1.4; }
+.astuceJules { height: 72px; width: 100%; margin-top: var(--jules-esp-2); }
 
 /* M-04 Carte suggestion */
 .tipCard { display: flex; gap: var(--jules-esp-5); align-items: center; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); }
 .tipCardIa { background: var(--jules-info-fond); border-color: var(--jules-info-fond); color: var(--jules-info-texte); }
-.tipArche { width: 112px; height: 132px; border-radius: var(--jules-radius-arche); background: var(--jules-poudre); }
+.tipArche { width: 96px; height: 112px; border-radius: var(--jules-radius-arche); background: var(--jules-poudre); }
 .tipTexte { flex: 1; display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
-.mentionIa { font-size: 13px; font-weight: 700; }
+.mentionIa { font-size: var(--jules-t-sm); font-weight: 700; }
 @media (max-width: 1023px) { .tipCard { flex-direction: column; align-items: flex-start; } }
 
 /* M-05 États */
@@ -55,6 +55,9 @@
   animation: va-et-vient 1.4s ease-in-out infinite alternate;
 }
 @keyframes va-et-vient { from { left: 0; } to { left: 60%; } }
+/* État vide : petit Jules (96 px) ; le grand Jules reste réservé au succès, à l'erreur et à la connexion */
+.etatVide .arche { width: 96px; height: 112px; }
+.etatVide .tete { width: 96px; height: 96px; }
 @media (max-width: 1023px) {
   .arche { width: 200px; height: 260px; }
   .tete { width: 120px; height: 120px; }

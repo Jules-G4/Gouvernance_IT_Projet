@@ -28,6 +28,7 @@ export interface DemandeClient {
   filtres?: Record<string, string>;
   tri?: { cle: string; sens: string } | null;
   recherche?: string;
+  format?: string;
   /** Rapport d'import concerné (tableau « Avertissements du rapport »). */
   rapportId?: string;
   /** Tableau de bord manager : périmètre et semaine affichés, SEULS choix du navigateur ; le serveur les valide (deux valeurs, un lundi dans les bornes). */
@@ -55,7 +56,7 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
       async tracer(t) {
         const { error } = await admin.from("journal_exports").insert({
           auteur_id: t.auteurId, profil: t.profil, vue: t.vue, tableau: t.tableau, colonnes: t.colonnes, nb_lignes: t.nbLignes,
-          filtres: t.filtres, resultat: t.resultat, motif: t.motif,
+          filtres: t.filtres, format: t.format ?? "xlsx", resultat: t.resultat, motif: t.motif,
         });
         return !error;
       },
@@ -103,7 +104,7 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
       });
     };
 
-    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche });
+    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format });
     if (r.statut === "refus") return { statut: "refus", motif: r.motif, message: r.message || MESSAGES_EXPORT.droits };
     return { statut: "ok", nomFichier: r.nomFichier, base64: Buffer.from(r.octets).toString("base64"), nbLignes: r.nbLignes };
   } catch {

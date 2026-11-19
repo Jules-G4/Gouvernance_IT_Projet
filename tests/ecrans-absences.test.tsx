@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 import AValiderClient from "@/app/(app)/absences/a-valider/AValiderClient";
 import MesAbsencesClient from "@/app/(app)/absences/MesAbsencesClient";
 import FormulairePose from "@/app/(app)/absences/nouvelle/FormulairePose";
-import DelegationClient from "@/app/(app)/administration/delegation/DelegationClient";
+import DelegationClient from "@/app/(app)/absences/delegation/DelegationClient";
 import FicheClient from "@/app/(app)/collaborateurs/[id]/FicheClient";
 import { lireFiche } from "@/lib/collaborateurs/services";
 import { absencesDeLaFiche, creerDelegation, decider, demandesAValider, ecranDelegation, envoyerDemande, mesAbsences, preparerPose } from "@/lib/absences/services";
@@ -39,6 +39,11 @@ describe("Écrans des absences", () => {
     expect(html).toContain("chez Adrien FRANCOIS");
     expect(html).toContain("Après validation : CP 10,4 j");
     expect(html).toContain("Annuler ma demande");
+    // D-084 : ligne de liens « Solde · À venir · Brouillons · Historique » vers les sections de la page
+    for (const [lien, ancre] of [["Solde", "solde"], ["À venir", "a-venir"], ["Brouillons", "brouillons"], ["Historique", "historique"]]) {
+      expect(html).toContain(`<a href="#${ancre}">${lien}</a>`);
+      expect(html).toContain(`id="${ancre}"`);
+    }
   });
   it("A-07 : 1002 voit le décompte sur la carte (3 jours, 13,4 j → 10,4 j) avec Valider et Refuser", async () => {
     const m = fabriquerDepotAbs();
@@ -113,7 +118,7 @@ describe("Écrans des absences", () => {
     const html = renderToString(<FormulairePose donnees={d} />);
     expect(html).toContain("13,4 j");
     expect(html).toContain("aria-pressed=\"true\"");
-    expect(html).toContain("Envoyer à Adrien");
+    expect(html).toContain("Envoyer à Adrien FRANCOIS");
     expect(html).toContain("Choisis ton premier jour, puis ton dernier jour");
   });
   it("A-13 : écran de délégation de 1091 : candidats 1014, 1093, 1095, jamais 1015 ni un manager", async () => {

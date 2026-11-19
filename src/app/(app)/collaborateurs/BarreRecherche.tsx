@@ -10,9 +10,12 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Avatar, BadgeInactif, Badge } from "@/components/ui/base";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Avatar, BadgeInactif, Badge, Banniere, Bouton } from "@/components/ui/base";
+import ui from "@/components/ui/ui.module.css";
 import { RECHERCHE } from "@/lib/libelles";
+import { correspondRecherche } from "@/lib/recherche";
+import type { PageRecherche } from "@/lib/pages-recherche";
 import type { ResultatRecherche } from "@/lib/collaborateurs/acces";
 import { actionRechercher } from "./actions";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
@@ -28,14 +31,23 @@ export type EtatRecherche =
 
 const AFFICHEES = 8;
 const DELAI_MS = 300;
+const PAGES_AFFICHEES = 4;
 
 /** `etatInitial` ne sert qu'aux tests de l'écran (rendu des suggestions sans navigateur) : en usage normal la barre démarre au repos. */
-export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInactifs: boolean; etatInitial?: EtatRecherche }) {
+export default function BarreRecherche({
+  avecInactifs, etatInitial, pages, personnes = true,
+}: {
+  avecInactifs: boolean;
+  etatInitial?: EtatRecherche;
+  /** D-083 point 3 : pages de la vue (liste calculée par le serveur), proposées dans les mêmes suggestions que les personnes. */
+  pages?: PageRecherche[];
+  /** Faux pour un COLLABORATEUR : seules les pages sont proposées, aucune recherche de personne n'est envoyée au serveur. */
+  personnes?: boolean;
+}) {
   const id = useId();
   const router = useRouter();
   const champ = useRef<HTMLInputElement>(null);
   const [terme, setTerme] = useState("");
-  const [inclure, setInclure] = useState(false);
   const [etat, setEtat] = useState<EtatRecherche>(etatInitial ?? { t: "repos" });
   const [actif, setActif] = useState(-1);
   const sequence = useRef(0);
@@ -53,9 +65,10 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
     return () => window.removeEventListener("keydown", quandTouche);
   }, []);
 
-  const lancer = (texte: string, inactifs: boolean) => {
+  const lancer = (texte: string) => {
     const net = texte.trim();
     const n = ++sequence.current;
+    if (!personnes) return;
     setActif(-1);
     if (net === "") return setEtat({ t: "repos" });
     if (net.length > 50) return setEtat({ t: "long" });
@@ -64,7 +77,7 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
     const minuteur = setTimeout(() => {
       if (n === sequence.current) setEtat((e) => (e.t === "attente" ? { t: "attente", lent: true } : e));
     }, 5000);
-    actionRechercher(net, inactifs).then(
+    actionRechercher(net).then(
       (r) => {
         clearTimeout(minuteur);
         if (n !== sequence.current) return; // une saisie plus récente a pris le relais
@@ -86,19 +99,25 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
 
   // 300 ms après la dernière frappe
   useEffect(() => {
-    const m = setTimeout(() => lancer(terme, inclure), DELAI_MS);
+    const m = setTimeout(() => lancer(terme), DELAI_MS);
     return () => clearTimeout(m);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [terme, inclure]);
+  }, [terme]);
 
   const resultats = etat.t === "ok" ? etat.resultats : [];
   const visibles = resultats.slice(0, AFFICHEES);
+  const pagesTrouvees = useMemo(
+    () => (pages && terme.trim().length >= 2 ? pages.filter((p) => correspondRecherche([p.libelle, p.motsCles], terme)).slice(0, PAGES_AFFICHEES) : []),
+    [pages, terme],
+  );
+  const nbPages = pagesTrouvees.length;
+  const total = nbPages + visibles.length;
   const voirTous = etat.t === "ok" && (etat.resultats.length > AFFICHEES || etat.plus);
   const idListe = `${id}-liste`;
 
   const memoriserPourListe = () => {
     try {
-      sessionStorage.setItem(CLE_RECHERCHE_ACCUEIL, JSON.stringify({ terme: terme.trim(), inactifs: inclure }));
+      sessionStorage.setItem(CLE_RECHERCHE_ACCUEIL, JSON.stringify({ terme: terme.trim(), inactifs: avecInactifs }));
     } catch {
       /* mémoire de l'onglet indisponible : la liste s'ouvre sans filtre */
     }
@@ -108,16 +127,17 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
     if (e.key === "Escape") {
       setTerme("");
       setEtat({ t: "repos" });
-    } else if (e.key === "ArrowDown" && visibles.length) {
+    } else if (e.key === "ArrowDown" && total) {
       e.preventDefault();
-      setActif((a) => Math.min(visibles.length - 1, a + 1));
-    } else if (e.key === "ArrowUp" && visibles.length) {
+      setActif((a) => Math.min(total - 1, a + 1));
+    } else if (e.key === "ArrowUp" && total) {
       e.preventDefault();
       setActif((a) => Math.max(0, a - 1));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const cible = visibles[actif >= 0 ? actif : 0];
-      if (cible) router.push(`/collaborateurs/${cible.id}`);
+      const i = actif >= 0 ? actif : 0;
+      if (i < nbPages) router.push(pagesTrouvees[i].href);
+      else if (visibles[i - nbPages]) router.push(`/collaborateurs/${visibles[i - nbPages].id}`);
     }
   };
 
@@ -135,14 +155,15 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
 
   return (
     <section className={s.recherche} aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className={s.titreRecherche}>{RECHERCHE.libelle}</h2>
+      <h2 id={`${id}-titre`} className={s.titreRecherche}>{pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle}</h2>
       <div className={s.champRecherche}>
         <input
+          className={ui.saisie}
           ref={champ} type="search" role="combobox" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
           maxLength={50} value={terme} onChange={(e) => setTerme(e.target.value)} onKeyDown={clavier}
-          placeholder={avecInactifs ? RECHERCHE.aideRh : RECHERCHE.aideManager}
-          aria-label={RECHERCHE.libelle} aria-describedby={`${id}-aide`}
-          aria-expanded={etat.t === "ok"} aria-controls={idListe} aria-autocomplete="list"
+          placeholder={pages ? (personnes ? RECHERCHE.aideGlobale : RECHERCHE.aidePages) : avecInactifs ? RECHERCHE.aideRh : RECHERCHE.aideManager}
+          aria-label={pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle} aria-describedby={`${id}-aide`}
+          aria-expanded={etat.t === "ok" || nbPages > 0} aria-controls={idListe} aria-autocomplete="list"
           aria-activedescendant={actif >= 0 ? `${id}-r-${actif}` : undefined}
         />
         <kbd className={s.raccourci} aria-hidden="true">/</kbd>
@@ -150,32 +171,41 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
           <button type="button" className={s.effacer} aria-label={RECHERCHE.effacer} onClick={() => { setTerme(""); setEtat({ t: "repos" }); champ.current?.focus(); }}>✕</button>
         )}
       </div>
-      <p id={`${id}-aide`} className="sr-only">{RECHERCHE.aideLecteur}</p>
-      {avecInactifs && (
-        <label className={s.caseInactifs}>
-          <input type="checkbox" checked={inclure} onChange={(e) => setInclure(e.target.checked)} /> {RECHERCHE.inclureInactifs}
-        </label>
-      )}
+      <p id={`${id}-aide`} className="sr-only">{personnes ? RECHERCHE.aideLecteur : RECHERCHE.aideLecteurPages}</p>
+
+      {pages && <p><Link href="/assistant" className="lien-autonome">Pose ta question à Jules</Link></p>}
 
       <div className={s.zoneResultats} aria-live="polite">
         {message && <p className={s.messageRecherche} role="status">{message}</p>}
         {etat.t === "attente" && <p className={s.messageRecherche} role="status">{etat.lent ? RECHERCHE.chargementLong : RECHERCHE.chargement}</p>}
         {etat.t === "erreur" && (
-          <div className={s.messageRecherche} role="alert">
+          <Banniere statut="erreur" action={<Bouton variante="discret" compact onClick={() => lancer(terme)}>{RECHERCHE.reessayer}</Bouton>}>
             <p>{RECHERCHE.erreur}</p>
-            <button type="button" className={s.boutonLien} onClick={() => lancer(terme, inclure)}>{RECHERCHE.reessayer}</button>
-          </div>
+          </Banniere>
         )}
-        {etat.t === "ok" && resultats.length === 0 && (
+        {etat.t === "ok" && resultats.length === 0 && nbPages === 0 && (
           <div className={s.messageRecherche} role="status">
             <p><strong>{RECHERCHE.aucun}</strong></p>
             <p>{RECHERCHE.aucunAide}</p>
           </div>
         )}
-        {etat.t === "ok" && resultats.length > 0 && (
+        {!personnes && terme.trim().length >= 2 && nbPages === 0 && (
+          <div className={s.messageRecherche} role="status"><p><strong>{RECHERCHE.aucun}</strong></p></div>
+        )}
+        {(nbPages > 0 || (etat.t === "ok" && resultats.length > 0)) && (
           <>
             <ul id={idListe} role="listbox" aria-label={RECHERCHE.libelle} className={s.listeResultats}>
-              {visibles.map((r, i) => (
+              {pagesTrouvees.map((pg, i) => (
+                <li key={pg.href} id={`${id}-r-${i}`} role="option" aria-selected={i === actif} className={i === actif ? s.resultatActif : s.resultat}>
+                  <Link href={pg.href} className={s.lienResultat}>
+                    <span className={s.texteResultat}>
+                      <span className={s.nomResultat}>{pg.libelle}</span>
+                      <span className={s.detailResultat}>{RECHERCHE.page}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              {visibles.map((r, k) => { const i = k + nbPages; return (
                 <li key={r.id} id={`${id}-r-${i}`} role="option" aria-selected={i === actif} className={i === actif ? s.resultatActif : s.resultat}>
                   <Link href={`/collaborateurs/${r.id}`} className={s.lienResultat}>
                     <Avatar prenom={r.prenom} nom={r.nom} taille={40} />
@@ -188,15 +218,15 @@ export default function BarreRecherche({ avecInactifs, etatInitial }: { avecInac
                     <span className={s.idResultat}>{r.id}</span>
                   </Link>
                 </li>
-              ))}
+              ); })}
             </ul>
-            {etat.plus && <p className={s.messageRecherche}>{RECHERCHE.precise}</p>}
-            {voirTous && (
+            {etat.t === "ok" && etat.plus && <p className={s.messageRecherche}>{RECHERCHE.precise}</p>}
+            {etat.t === "ok" && voirTous && (
               <p className={s.messageRecherche}>
                 <Link href="/collaborateurs" onClick={memoriserPourListe}>{RECHERCHE.voirTous}</Link>
               </p>
             )}
-            <p className="sr-only" role="status">{RECHERCHE.nombre(visibles.length)}</p>
+            <p className="sr-only" role="status">{RECHERCHE.nombre(total)}</p>
           </>
         )}
       </div>

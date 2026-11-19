@@ -177,7 +177,7 @@ describe("RG-GTA-118 : alertes visibles dès la connexion", () => {
   });
   it("D-031 : la propre demande de 1002 n'est ni dans l'alerte ni dans la liste", async () => {
     const { ctx } = monde();
-    await envoyerDemande(ctx(1002), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer");
+    await envoyerDemande(ctx(1002, J, "collaborateur"), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer");
     const r = await tdb(ctx(1002));
     expect(r.alertes!.enAttente).toBeNull();
     expect(r.demandes).toEqual([]);
@@ -220,7 +220,7 @@ describe("RG-GTA-119 : demandes à valider", () => {
   });
   it("CT-TB-21 : refus de décision sur une propre demande (mêmes contrôles que les absences)", async () => {
     const { ctx } = monde();
-    const e = (await envoyerDemande(ctx(1002), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer")) as { id: string };
+    const e = (await envoyerDemande(ctx(1002, J, "collaborateur"), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer")) as { id: string };
     expect(await decider(ctx(1002), { id: e.id, action: "valider" })).toMatchObject({ statut: "echec", code: "propre_demande" });
   });
   it("RG-GTA-119 point 6 : une validation sur la mauvaise personne est refusée (1094 ne valide pas 1004)", async () => {

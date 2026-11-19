@@ -245,7 +245,7 @@ describe("Tableaux de l'import exportés (RG-GTA-104, 106 ; D-059)", () => {
     expect(f).not.toContain("<f>");
     expect(tout(r.octets)).not.toMatch(/2005-03-25|abc/);
     expect(lignes(r.octets).flat().filter((x) => x.startsWith("valeur masquée"))).toHaveLength(2);
-    expect(lignes(r.octets)[1][2]).toBe("Nom (nom)"); // libellé et nom technique
+    expect(lignes(r.octets)[1][2]).toBe("Nom"); // libellé métier seul (D-083 point 1)
   });
   it("rejets et corrections : auteur par identifiant, aucun commentaire libre, valeurs sensibles masquées", () => {
     const prep = preparerRejets(moi, [

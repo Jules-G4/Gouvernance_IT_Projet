@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const SOLDES: NomColonne[] = ["solde_cp", "solde_rtt"];
-const libelle = (c: NomColonne) => `${LIBELLES_COLONNES[c]} (${c})`;
+const libelle = (c: NomColonne) => LIBELLES_COLONNES[c];
 const sensible = (c: NomColonne) => COLONNES_SENSIBLES.includes(c);
 
 function texteValeur(c: NomColonne, v: string | number | null | undefined, noms: Map<number, string>): string {
@@ -216,7 +216,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
             {avertissements.length === 0 ? (
               <p>{INCOHERENCES.aucun}</p>
             ) : (
-              <ul className={s.pileSerree} style={{ margin: 0, paddingLeft: "1.2em" }}>
+              <ul className={`${s.pileSerree} ${s.listePuces}`}>
                 {avertissements.map((a, i) => <li key={i}>{a.raison}</li>)}
               </ul>
             )}

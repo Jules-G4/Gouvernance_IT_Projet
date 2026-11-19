@@ -63,10 +63,11 @@ Rappelle ces dates quand une demande risque de les compromettre. Après le 10/01
 
 Tant que l'équipe n'a pas validé la stack (ligne D-007 de `docs/decisions.md`), aucun code n'est écrit.
 
-## 6. Les 5 sous-agents
+## 6. Les 6 sous-agents
 
 | Agent | Quand faire appel à lui | Produit | Rôle d'équipe correspondant (§2.2) |
 |---|---|---|---|
+| **product-owner** | **Avant toute fonctionnalité, tout écran, tout menu** (recadrage produit du 18/11/2026) | Évaluation notée sur 50, justification de chaque écran, audit UX global, arbitrages → `docs/produit/` | **Product Owner RH** |
 | **rh-metier** | Avant toute fonctionnalité ; dès qu'une question porte sur une règle de gestion, un calcul, un cas limite ou la réglementation | Règles RG-GTA-xx, RG-REC-xx, RG-ENT-xx, cas limites, critères « Étant donné / Quand / Alors », simplifications assumées → `docs/regles/` | **Product Owner RH** |
 | **rgpd-securite** | Après les règles, avant la maquette ; puis en audit après le développement ; pour la section RGPD du rapport final | Matrice des droits, données sensibles, journalisation, audits, section RGPD de L4 → `docs/rgpd/` | **Product Owner RH**, avec la **Responsable documentation** pour la section RGPD de L4 |
 | **ux-ui** | Après les règles et les droits, avant la validation humaine | Parcours par rôle, maquettes (réutilisables dans L1), libellés et messages d'erreur → `docs/maquettes/` | **Product Owner RH** (maquettes du rapport de cadrage L1) |
@@ -80,6 +81,7 @@ Les agents n'écrivent que dans leur dossier. Si un agent a besoin d'un autre, i
 ## 7. Circuit d'une fonctionnalité
 
 ```
+0. product-owner  → challenge produit : moins d'écrans, moins de clics, note /50   (docs/produit/)
 1. rh-metier       → règles RG-xx, cas limites, critères d'acceptation      (docs/regles/)
 2. rgpd-securite   → droits par rôle, données sensibles, journalisation     (docs/rgpd/)
 3. ux-ui           → parcours et maquette, libellés, messages d'erreur      (docs/maquettes/)

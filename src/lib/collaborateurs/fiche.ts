@@ -84,6 +84,8 @@ export interface Fiche {
   actif: boolean;
   /** Date de fin de contrat d'un inactif (badge « contrat échu le … »), vue RH seulement. */
   echuLe?: string;
+  /** Embauche à venir (RG-REC-44) : date d'embauche d'une personne pas encore active, vue RH seulement. */
+  aVenirLe?: string;
   manager: InfoManager | null;
   contrat: {
     type: string;
@@ -144,7 +146,8 @@ export function construireFiche(
   f.revelables = ["date_naissance", "salaire_brut_mensuel"];
   if (niveau === "rh") {
     if (l.profil_acces !== undefined) f.profilAcces = l.profil_acces;
-    if (!actif && l.date_fin_contrat) f.echuLe = l.date_fin_contrat;
+    if (!actif && l.date_embauche > dateRef) f.aVenirLe = l.date_embauche;
+    else if (!actif && l.date_fin_contrat) f.echuLe = l.date_fin_contrat;
   }
   return f;
 }

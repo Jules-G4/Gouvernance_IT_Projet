@@ -3,7 +3,7 @@
  * Seules les rubriques réellement disponibles sont listées : jamais de rubrique grisée.
  * Masquer une entrée ne protège rien : chaque page revérifie le rôle sur le serveur.
  */
-import { URL_SUIVI } from "@/lib/liens";
+import { URL_IMPORTS } from "@/lib/liens";
 import { NAVIGATION } from "@/lib/libelles";
 
 export type Role = "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
@@ -32,25 +32,21 @@ const texteAValider = (n: number) => `${n} ${n > 1 ? "demandes d'absence" : "dem
 
 export function entreesLaterales(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
-  e.push({ href: "/absences", libelle: NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
-  e.push({ href: "/agenda", libelle: NAVIGATION.agenda, icone: "calendrier" });
+  e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
+  e.push({ href: "/recrutement", libelle: NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
+  e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
-  if (role === "RH_ADMIN") {
-    e.push(
-      { href: "/administration/import", libelle: NAVIGATION.import, icone: "envoi", groupe: NAVIGATION.administration },
-      { href: URL_SUIVI, libelle: NAVIGATION.suivi, icone: "historique", compteur: incoherences ?? 0, groupe: NAVIGATION.administration },
-    );
-    if (extras.delegation) e.push({ href: "/administration/delegation", libelle: NAVIGATION.delegation, icone: "personne", groupe: NAVIGATION.administration });
-  }
+  if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
   return e; // D-052 : plus d'entrée « Moi » ; le bloc nom + rôle de l'en-tête mène à /moi
 }
 
 export function entreesBas(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
-  e.push({ href: "/agenda", libelle: NAVIGATION.agenda, icone: "calendrier" });
-  e.push({ href: "/absences", libelle: NAVIGATION.conges, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
+  e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.conges : NAVIGATION.absencesCourt, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
+  e.push({ href: "/recrutement", libelle: NAVIGATION.recrutement, icone: "calendrier" });
+  e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
-  if (role === "RH_ADMIN") e.push({ href: "/administration", libelle: NAVIGATION.adminCourt, icone: "reglages", compteur: incoherences ?? 0 });
+  if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
   return e;
 }
 

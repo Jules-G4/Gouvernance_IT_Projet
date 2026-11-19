@@ -17,14 +17,14 @@ const ligne = (cles: string[], v: (string | number | null)[], t?: string[]): Lig
   valeurs: Object.fromEntries(cles.map((c, i) => [c, v[i] ?? ""])),
   textes: Object.fromEntries(cles.map((c, i) => [c, t?.[i] ?? String(v[i] ?? "")])),
 });
-/** « Adresse e-mail (email) » : libellé et nom technique (D-027 Q-UX-03). */
-const colonneLibelle = (c: string | null) => (!c ? "" : LIBELLES_COLONNES[c as NomColonne] ? `${LIBELLES_COLONNES[c as NomColonne]} (${c})` : c);
+/** Libellé métier seul (D-083 point 1). */
+const colonneLibelle = (c: string | null) => (!c ? "" : LIBELLES_COLONNES[c as NomColonne] ? LIBELLES_COLONNES[c as NomColonne] : c);
 
 export function preparerAvertissements(moi: Moi, anomalies: LigneAnomalie[], etat: (a: LigneAnomalie) => string): Preparation {
   const cles = ["ligne", "id", "colonne", "valeur", "raison", "niveau", "etat"];
   const colonnes: ColonneExport[] = [
-    { cle: "ligne", titre: "Ligne" }, { cle: "id", titre: "Identifiant" }, { cle: "colonne", titre: "Colonne" }, { cle: "valeur", titre: "Valeur en cause" },
-    { cle: "raison", titre: "Raison" }, { cle: "niveau", titre: "Niveau", choix: true }, { cle: "etat", titre: "État" },
+    { cle: "ligne", titre: "Ligne du fichier" }, { cle: "id", titre: "Identifiant" }, { cle: "colonne", titre: "Champ concerné" }, { cle: "valeur", titre: "Valeur en cause" },
+    { cle: "raison", titre: "Raison" }, { cle: "niveau", titre: "Gravité", choix: true }, { cle: "etat", titre: "État" },
   ];
   return ok(moi, colonnes, anomalies.filter((a) => a.niveau !== "conversion").map((a) =>
     ligne(cles, [a.ligne, a.id_collaborateur, colonneLibelle(a.colonne), valeurAffichee(a.colonne, a.valeur) ?? "", a.raison, NIVEAUX[a.niveau]?.libelle ?? a.niveau, etat(a)]),
