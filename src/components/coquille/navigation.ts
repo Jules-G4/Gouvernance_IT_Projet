@@ -33,7 +33,7 @@ const texteAValider = (n: number) => `${n} ${n > 1 ? "demandes d'absence" : "dem
 export function entreesLaterales(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
   e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
-  e.push({ href: "/recrutement", libelle: NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
+  e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
@@ -43,7 +43,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
 export function entreesBas(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
   e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.conges : NAVIGATION.absencesCourt, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
-  e.push({ href: "/recrutement", libelle: NAVIGATION.recrutement, icone: "calendrier" });
+  e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : NAVIGATION.recrutement, icone: "calendrier" });
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });

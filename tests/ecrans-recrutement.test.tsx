@@ -32,6 +32,11 @@ describe("Écrans du module B", () => {
     const html = renderToString(<OffresClient offres={[offre()]} rh={true} />);
     expect(html).toContain("Chargé de recrutement");
   });
+  it("Palier 1, Q2 : titre « Offres ouvertes » en vue Collaborateur ; « Recrutement » (RH) et « Offres d'emploi » (manager) inchangés", () => {
+    expect(renderToString(<OffresClient offres={[offre()]} rh={false} vueCollaborateur={true} />)).toContain("<h1>Offres ouvertes</h1>");
+    expect(renderToString(<OffresClient offres={[offre()]} rh={true} />)).toContain("<h1>Recrutement</h1>");
+    expect(renderToString(<OffresClient offres={[offre()]} rh={false} />)).toContain("<h1>Offres d&#x27;emploi</h1>");
+  });
   it("RB-02 : sans offre, pas de plantage", () => {
     expect(() => renderToString(<OffresClient offres={[]} rh={false} />)).not.toThrow();
   });

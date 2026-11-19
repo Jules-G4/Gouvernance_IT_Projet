@@ -6,13 +6,14 @@ import { useState } from "react";
 import { actionAnnulerOffre, actionCartesActives, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
+import { NAVIGATION } from "@/lib/libelles";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import type { OffreVue } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
 
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
-export default function OffresClient({ offres, rh }: { offres: OffreVue[]; rh: boolean }) {
+export default function OffresClient({ offres, rh, vueCollaborateur = false }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -43,7 +44,7 @@ export default function OffresClient({ offres, rh }: { offres: OffreVue[]; rh: b
   return (
     <div className={s.pile}>
       <div className={s.entete}>
-        <h1>{rh ? "Recrutement" : "Offres d'emploi"}</h1>
+        <h1>{rh ? "Recrutement" : vueCollaborateur ? NAVIGATION.offresOuvertes : "Offres d'emploi"}</h1>
         <div className={s.actions}>
           {rh && (
             <Selecteur id="filtre-statut-offre" libelle="Filtrer par statut" largeur="auto" value={filtre} onChange={(e) => setFiltre(e.target.value as "tous" | StatutOffre)}>
