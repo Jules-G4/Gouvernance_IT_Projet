@@ -162,4 +162,41 @@ const FICHE_11 = fiche({
   }),
 });
 
-export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11];
+// --- Processus Recrutement et Talent ---------------------------------------------------------------------------------------------------
+/** Colonnes et réserves : RG-REC-09, 11, 12, 13 ; noms vérifiés par un test contre `COLONNES` (src/lib/recrutement/regles.ts). */
+const FICHE_13 = fiche({
+  numero: 13, code: "FICHE_13", exemple: "Comment avancer un candidat ?",
+  questions: ["Comment avancer un candidat ?", "Comment déplacer un candidat dans le Kanban ?", "Comment refuser un candidat ?"],
+  groupes: [["avanc", "candidat"], ["avanc", "candidature"], ["deplacer", "candidat"], ["deplacer", "carte"], ["refuser", "candidat"], ["changer", "etape", "candidat"]],
+  droits: RH_MANAGER, sources: ["RG-REC-09", "RG-REC-11", "RG-REC-12", "RG-REC-13"],
+  contenu: (profil) => ({
+    texte: "Ouvre Recrutement, puis l'offre concernée : tu déplaces la carte du candidat d'une colonne à la fois (glisser-déposer ou bouton « Déplacer »).",
+    lignes: [
+      "Les colonnes : Nouveau, Présélectionné, Entretien planifié, Offre envoyée, Intégré.",
+      "Un refus demande un motif choisi dans une liste.",
+      profil === "RH_ADMIN"
+        ? "« Offre envoyée » et « Intégré » sont réservés au service RH : c'est à toi de les passer."
+        : "« Offre envoyée » et « Intégré » sont réservés au service RH. Tu agis sur les offres qui te sont rattachées.",
+    ],
+    lien: lien("/recrutement", "Ouvrir « Recrutement »", "/recrutement"),
+  }),
+});
+
+/** « Vu et pris connaissance » : RG-ENT-09 (ce n'est pas un accord), RG-ENT-10 (Signé : non modifiable, sauf le suivi des objectifs). */
+const FICHE_15 = fiche({
+  numero: 15, code: "FICHE_15", exemple: "Que signifie « Vu et pris connaissance » ?",
+  questions: ["Que signifie « Vu et pris connaissance » ?", "À quoi sert « Vu et pris connaissance » ?", "Comment signer mon entretien ?"],
+  groupes: [["pris", "connaissance"], ["vu", "connaissance"], ["signer", "entretien"], ["signature", "entretien"]],
+  droits: TOUS, sources: ["RG-ENT-09", "RG-ENT-10"],
+  contenu: () => ({
+    texte: "« Vu et pris connaissance » : tu confirmes avoir lu ton entretien. Ce n'est pas un accord.",
+    lignes: [
+      "Tu peux ajouter tes commentaires avant de cliquer.",
+      "Le bouton apparaît quand ton entretien est Soumis (prêt à lire).",
+      "Ensuite l'évaluateur le finalise : l'entretien devient Signé et n'est plus modifiable (seul le suivi des objectifs reste ouvert).",
+    ],
+    lien: lien("/entretiens", "Ouvrir « Entretiens »", "/entretiens"),
+  }),
+});
+
+export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11, FICHE_13, FICHE_15];

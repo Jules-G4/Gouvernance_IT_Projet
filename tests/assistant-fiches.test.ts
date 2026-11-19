@@ -184,3 +184,55 @@ describe("Fiche 11 : Comment sont comptés les jours d'absence ? (RG-GTA-50, 51,
     for (const q of FICHES.find((f) => f.numero === 11)!.questions) expect((await demander("collab", q)).lignes[0], q).toContain("9 jours ouvrés");
   });
 });
+
+describe("Fiche 13 : Comment avancer un candidat ? (RG-REC-09, 11, 12, 13)", () => {
+  it("les colonnes citées sont celles du Kanban (COLONNES) ; Refusé passe par un motif", async () => {
+    const { COLONNES } = await import("@/lib/recrutement/regles");
+    const r = await demander("rh", "Comment avancer un candidat ?");
+    const ligneColonnes = r.lignes.find((l) => l.startsWith("Les colonnes"))!;
+    for (const c of COLONNES.filter((c) => c !== "Refusé")) expect(ligneColonnes, c).toContain(c);
+    expect(ligneColonnes).not.toContain("Refusé");
+    expect(r.lignes.join("|")).toContain("Un refus demande un motif");
+  });
+  it("RH et manager : mêmes étapes, réserve « Offre envoyée » et « Intégré » au service RH, lien Recrutement ; aucune lecture, aucun nom", async () => {
+    for (const qui of ["rh", "manager"] as Qui[]) {
+      const x = contexteSansLecture(qui);
+      const r = await poserQuestion(x.c, "Comment avancer un candidat ?");
+      expect(r.statut).toBe("ok");
+      expect(toutLeTexte(r)).toContain("réservés au service RH");
+      expect(r.lien).toEqual({ href: "/recrutement", libelle: "Ouvrir « Recrutement »" });
+      expect(x.lecture).not.toHaveBeenCalled();
+    }
+    expect((await demander("manager", "Comment avancer un candidat ?")).lignes.join("|")).toContain("offres qui te sont rattachées");
+    expect((await demander("rh", "Comment avancer un candidat ?")).lignes.join("|")).toContain("c'est à toi");
+  });
+  it("autres formulations, dont « candidat » + « entretien » qui reste aux données quand il n'y a pas de verbe d'action", async () => {
+    for (const q of FICHES.find((f) => f.numero === 13)!.questions) expect((await demander("rh", q)).lignes[0], q).toContain("Les colonnes");
+  });
+  it("collaborateur et vue Collaborateur : réponse neutre, sans lien", async () => {
+    for (const qui of ["collab", "rhCollab", "managerCollab"] as Qui[]) {
+      expect(await demander(qui, "Comment avancer un candidat ?"), qui).toEqual({ statut: "refuse", texte: NEUTRE, lignes: [], lien: null });
+    }
+  });
+});
+
+describe("Fiche 15 : Que signifie « Vu et pris connaissance » ? (RG-ENT-09, 10)", () => {
+  it("tous les rôles : ce n'est pas un accord, l'évaluateur finalise, Signé non modifiable ; statuts réels", async () => {
+    const { LIBELLE_STATUT } = await import("@/lib/entretiens/regles");
+    for (const qui of ["collab", "manager", "rh", "rhCollab", "managerCollab"] as Qui[]) {
+      const x = contexteSansLecture(qui);
+      const r = await poserQuestion(x.c, "Que signifie « Vu et pris connaissance » ?");
+      expect(r.statut, qui).toBe("ok");
+      expect(r.texte).toContain("Ce n'est pas un accord");
+      const t = toutLeTexte(r);
+      expect(t).toContain(LIBELLE_STATUT.soumis);
+      expect(t).toContain(LIBELLE_STATUT.signe);
+      expect(t).toContain("l'évaluateur");
+      expect(r.lien).toEqual({ href: "/entretiens", libelle: "Ouvrir « Entretiens »" });
+      expect(x.lecture).not.toHaveBeenCalled();
+    }
+  });
+  it("autres formulations", async () => {
+    for (const q of FICHES.find((f) => f.numero === 15)!.questions) expect((await demander("collab", q)).texte, q).toContain("Ce n'est pas un accord");
+  });
+});

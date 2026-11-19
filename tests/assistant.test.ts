@@ -154,7 +154,7 @@ describe("Sujets interdits, aide, texte invalide", () => {
     const col = (await demander(1004, "Que sais-tu faire ?")).r.lignes;
     const rh = (await demander(1091, "aide")).r.lignes;
     const mgr = (await demander(1002, "Que peux-tu faire ?")).r.lignes;
-    expect(col).toEqual([Q.conges, Q.obj, "Que sais-tu faire ?", "Où retrouver un entretien ?", "Comment poser un congé ?", "Comment sont comptés les jours d'absence ?"]);   // objectifs : les siens seulement ; puis les fiches de Jules Copilot (D-091)
+    expect(col).toEqual([Q.conges, Q.obj, "Que sais-tu faire ?", "Où retrouver un entretien ?", "Comment poser un congé ?", "Comment sont comptés les jours d'absence ?", "Que signifie « Vu et pris connaissance » ?"]);   // objectifs : les siens seulement ; puis les fiches de Jules Copilot (D-091)
     expect(rh).toContain(Q.camp);
     expect(mgr).toContain(Q.talents);
     expect(mgr).not.toContain(Q.camp);
