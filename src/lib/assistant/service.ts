@@ -6,12 +6,15 @@
  * Le rôle, la vue et l'identité viennent du contexte serveur ; le texte tapé n'est ni transmis aux services ni journalisé.
  */
 import { soldeTexte } from "@/lib/absences/messages";
-import { INTENTIONS, contientSujetInterdit, estAutorisee, exemplesPour, reconnaitre, type CodeIntention, type Intention } from "./intentions";
+import { INTENTIONS, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
+import { choisir, exemplesAide, lienAutorise, type Fiche } from "./fiches";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { ContexteAssistant, LienReponse, LigneListe, ReponseAssistant } from "./types";
 
 export const LIMITE_PAR_MINUTE = 60;
 export const MAX_LIGNES = 10;
+/** La liste d'aide ne contient que des questions types (aucune donnée personnelle) : elle peut dépasser les 10 lignes des listes de personnes. */
+export const MAX_LIGNES_AIDE = 25;
 
 export const MESSAGES = {
   neutre: "Je n'ai pas cette information pour toi.",
@@ -22,8 +25,16 @@ export const MESSAGES = {
   aucun: "Rien à signaler pour le moment.",
 };
 
-const reponse = (statut: ReponseAssistant["statut"], texte: string, lignes: string[] = [], lien: LienReponse | null = null): ReponseAssistant =>
-  ({ statut, texte, lignes: lignes.slice(0, MAX_LIGNES), lien });
+const reponse = (statut: ReponseAssistant["statut"], texte: string, lignes: string[] = [], lien: LienReponse | null = null, max = MAX_LIGNES): ReponseAssistant =>
+  ({ statut, texte, lignes: lignes.slice(0, max), lien });
+const reponseAide = (statut: "ok" | "inconnue", texte: string, c: ContexteAssistant) =>
+  reponse(statut, texte, exemplesAide(c.moi.profil, c.vue), null, MAX_LIGNES_AIDE);
+
+/** Réponse d'une fiche : texte fixe, aucune lecture ; le lien est contrôlé contre le menu réel de la personne. */
+function repondreFiche(c: ContexteAssistant, f: Fiche): ReponseAssistant {
+  const x = f.contenu(c.moi.profil, c.vue);
+  return reponse("ok", x.texte, x.lignes ?? [], lienAutorise(x.lien, c.moi.profil, c.vue));
+}
 const neutre = () => reponse("refuse", MESSAGES.neutre);
 
 async function noter(c: ContexteAssistant, code: string, statut: ReponseAssistant["statut"]) {
@@ -47,7 +58,7 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
   const S = c.sources;
   switch (i.code) {
     case "AIDE":
-      return reponse("ok", MESSAGES.aide, exemplesPour(c.moi.profil, c.vue));
+      return reponseAide("ok", MESSAGES.aide, c);
     case "CONGES_SOLDE": {
       const s = await S.soldes();
       if (!s) return neutre();
@@ -104,7 +115,7 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
 export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promise<ReponseAssistant> {
   // 1. texte valide (le texte n'est lu que pour choisir une intention)
   if (typeof texte !== "string" || texte.trim() === "" || texte.length > LONGUEUR_MAX) {
-    const r = reponse("inconnue", MESSAGES.inconnue, exemplesPour(c.moi.profil, c.vue));
+    const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "TEXTE_INVALIDE", r.statut);
     return r;
   }
@@ -121,13 +132,21 @@ export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promi
     return r;
   }
   // 4. intention
-  const i = reconnaitre(texte);
-  if (!i) {
-    const r = reponse("inconnue", MESSAGES.inconnue, exemplesPour(c.moi.profil, c.vue));
+  const choix = choisir(texte);
+  if (!choix) {
+    const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "INCONNUE", r.statut);
     return r;
   }
-  // 5. rôle + vue, puis question « sur soi », AVANT toute lecture
+  // 5. rôle + vue AVANT toute réponse. Une fiche n'a aucune lecture : hors rôle ou hors vue, même réponse neutre que pour une donnée.
+  if (choix.type === "fiche") {
+    const f = choix.fiche;
+    const r = estAutorisee(f, c.moi.profil, c.vue) ? repondreFiche(c, f) : neutre();
+    await noter(c, f.code, r.statut);
+    return r;
+  }
+  const i = choix.intention;
+  // puis question « sur soi », AVANT toute lecture
   if (!estAutorisee(i, c.moi.profil, c.vue) || (i.surSoi && !estQuestionSurSoi(texte))) {
     const r = neutre();
     await noter(c, i.code, r.statut);

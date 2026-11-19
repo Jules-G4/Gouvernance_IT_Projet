@@ -21,13 +21,13 @@ export interface Intention {
   surSoi?: boolean;
 }
 
-const TOUS: Intention["droits"] = [
+export const TOUS: Intention["droits"] = [
   { profil: "RH_ADMIN", vue: "rh" }, { profil: "RH_ADMIN", vue: "collaborateur" },
   { profil: "MANAGER", vue: "manager" }, { profil: "MANAGER", vue: "collaborateur" },
   { profil: "COLLABORATEUR", vue: "collaborateur" },
 ];
-const RH_MANAGER: Intention["droits"] = [{ profil: "RH_ADMIN", vue: "rh" }, { profil: "MANAGER", vue: "manager" }];
-const RH_SEUL: Intention["droits"] = [{ profil: "RH_ADMIN", vue: "rh" }];
+export const RH_MANAGER: Intention["droits"] = [{ profil: "RH_ADMIN", vue: "rh" }, { profil: "MANAGER", vue: "manager" }];
+export const RH_SEUL: Intention["droits"] = [{ profil: "RH_ADMIN", vue: "rh" }];
 
 export const INTENTIONS: Intention[] = [
   { code: "CONGES_SOLDE", exemple: "Combien de jours de congés me reste-t-il ?", surSoi: true, droits: TOUS,
@@ -57,8 +57,8 @@ export const contientSujetInterdit = (texte: string): boolean => {
   return INTERDITS.some((r) => contientRadical(m, r));
 };
 
-/** Intention reconnue (la plus précise) ou null. Aucune lecture de donnée. */
-export function reconnaitre(texte: string): Intention | null {
+/** Intention de données reconnue (la plus précise, avec son score = nombre de radicaux du groupe) ou null. À égalité, la première de la liste gagne. */
+export function scoreIntention(texte: string): { i: Intention; score: number } | null {
   const m = mots(texte);
   let meilleure: { i: Intention; score: number } | null = null;
   for (const i of INTENTIONS) {
@@ -66,10 +66,13 @@ export function reconnaitre(texte: string): Intention | null {
       if (g.every((r) => contientRadical(m, r)) && (!meilleure || g.length > meilleure.score)) meilleure = { i, score: g.length };
     }
   }
-  return meilleure ? meilleure.i : null;
+  return meilleure;
 }
 
-export const estAutorisee = (i: Intention, profil: ProfilAssistant, vue: VueAssistant): boolean =>
+/** Intention reconnue (la plus précise) ou null. Aucune lecture de donnée. */
+export const reconnaitre = (texte: string): Intention | null => scoreIntention(texte)?.i ?? null;
+
+export const estAutorisee = (i: Pick<Intention, "droits">, profil: ProfilAssistant, vue: VueAssistant): boolean =>
   i.droits.some((d) => d.profil === profil && d.vue === vue);
 
 /** Questions que Jules sait traiter POUR CETTE PERSONNE (rôle et vue). */
