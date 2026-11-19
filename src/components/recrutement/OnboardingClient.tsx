@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, Choix, LienBouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { OnboardingVue } from "@/lib/recrutement/onboarding";
@@ -46,16 +46,16 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       <Carte>
-        <dl>
-          <dt>Poste</dt><dd>{f.poste}</dd>
-          <dt>Service</dt><dd>{f.service}</dd>
-          <dt>Type de contrat</dt><dd>{f.contrat}</dd>
-          <dt>Niveau de classification</dt><dd>{f.niveau}{f.categorie ? ` (${f.categorie})` : ""}</dd>
-          <dt>Manager</dt><dd>{f.manager ?? "Non renseigné"}</dd>
-          <dt>Date d'arrivée</dt><dd>{dateFr(f.arrivee)}</dd>
-          <dt>Intégré le</dt><dd>{dateHeure(f.integreLe)}</dd>
-          <dt>Fin de période d'essai</dt><dd>{libelleEssai(f.essai)}</dd>
-        </dl>
+        <Definitions elements={[
+          { cle: "poste", terme: "Poste", valeur: f.poste },
+          { cle: "service", terme: "Service", valeur: f.service },
+          { cle: "contrat", terme: "Type de contrat", valeur: f.contrat },
+          { cle: "niveau", terme: "Niveau de classification", valeur: `${f.niveau}${f.categorie ? ` (${f.categorie})` : ""}` },
+          { cle: "manager", terme: "Manager", valeur: f.manager ?? "Non renseigné" },
+          { cle: "arrivee", terme: "Date d'arrivée", valeur: dateFr(f.arrivee) },
+          { cle: "integre", terme: "Intégré le", valeur: dateHeure(f.integreLe) },
+          { cle: "essai", terme: "Fin de période d'essai", valeur: libelleEssai(f.essai) },
+        ]} />
         {f.peutCorrigerArrivee && (
           <div className={s.actions}>
             <Champ id="nouvelle-arrivee" type="date" libelle="Corriger la date d'arrivée" largeur="auto" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />

@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { actionAjouterNote, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Champ, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, ZoneTexte } from "@/components/ui/base";
 import { OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
@@ -80,12 +80,12 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
   const c = fiche.conservation;
   return (
     <div id="panneau-candidature" role="tabpanel" aria-labelledby="onglet-candidature" className={s.pile}>
-      <dl>
-        <dt>E-mail</dt><dd>{fiche.email}</dd>
-        <dt>Téléphone</dt><dd>{fiche.telephone ?? "Non renseigné"}</dd>
-        <dt>Source</dt><dd>{fiche.source}</dd>
-        <dt>Date de candidature</dt><dd>{dateFr(fiche.dateCandidature)}</dd>
-      </dl>
+      <Definitions elements={[
+        { cle: "email", terme: "E-mail", valeur: fiche.email },
+        { cle: "tel", terme: "Téléphone", valeur: fiche.telephone ?? "Non renseigné" },
+        { cle: "source", terme: "Source", valeur: fiche.source },
+        { cle: "date", terme: "Date de candidature", valeur: dateFr(fiche.dateCandidature) },
+      ]} />
       <section aria-labelledby="h-comp">
         <h3 id="h-comp">Compétences déclarées</h3>
         {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
@@ -109,7 +109,7 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
         {modifiable && (
           <div className={s.pile}>
             {fiche.cv && <p className="legende">Le CV actuel sera supprimé.</p>}
-            <Champ id="cv-fichier" type="file" libelle="Joindre un PDF (2 Mo au plus)" accept="application/pdf,.pdf" disabled={occupe} onChange={(e) => { televerser(e.target.files?.[0]); e.target.value = ""; }} />
+            <ChampFichier id="cv-fichier" libelle="Joindre un PDF (2 Mo au plus)" accept="application/pdf,.pdf" disabled={occupe} onChange={(e) => { televerser(e.target.files?.[0]); e.target.value = ""; }} />
             <Champ id="cv-lien" libelle="… ou un lien https://" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />
             <Bouton variante="secondaire" compact disabled={occupe || !lien.trim()} onClick={enregistrerLien}>Enregistrer le lien</Bouton>
           </div>

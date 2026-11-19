@@ -80,6 +80,16 @@ export function Champ({
   );
 }
 
+/** Choix de fichier : bouton secondaire du design system (le champ natif, en anglais, est masqué mais reste au clavier). */
+export function ChampFichier({ id, libelle, ...reste }: { id: string; libelle: ReactNode } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "id">) {
+  return (
+    <label htmlFor={id} className={cx(s.bouton, s.secondaire, s.boutonFichier)} aria-disabled={reste.disabled ? true : undefined}>
+      <input id={id} type="file" className="sr-only" {...reste} />
+      <span>{libelle}</span>
+    </label>
+  );
+}
+
 /** Liste déroulante : même libellé, même bordure et même message d'erreur qu'un champ. */
 export function Selecteur({
   id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, children, ...reste

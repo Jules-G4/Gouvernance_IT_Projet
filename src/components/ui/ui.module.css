@@ -9,6 +9,8 @@
   text-decoration: none; cursor: pointer; white-space: normal; text-align: center;
   transition: background-color var(--jules-duree), color var(--jules-duree), border-color var(--jules-duree);
 }
+.boutonFichier:has(input:focus-visible) { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
+.boutonFichier:has(input:disabled) { cursor: not-allowed; background: var(--jules-surface-2); color: var(--jules-texte-2); border-color: var(--jules-surface-2); }
 .compact { padding: 0 var(--jules-esp-4); font-size: var(--jules-t-md); }
 .pleineLargeur { width: 100%; }
 .principal { background: var(--jules-terracotta); color: var(--jules-blanc); }

@@ -55,3 +55,28 @@ describe("ANO-PG-04 : Hero compact (design system : 112 px, hors actions)", () =
     expect(hero).toMatch(/\.heroTexte p \{ color: var\(--jules-terracotta-fonce\)/);
   });
 });
+
+describe("ANO-PG-05 : composants communs dans le panneau candidat et l'onboarding", () => {
+  const lire = (f: string) => readFileSync(f, "utf8");
+  const panneau = lire("src/components/recrutement/PanneauCandidat.tsx");
+  const onboarding = lire("src/components/recrutement/OnboardingClient.tsx");
+  it("plus de <dl>, <input> ni type=file natif", () => {
+    for (const src of [panneau, onboarding]) {
+      expect(src).not.toMatch(/<dl[ >]/);
+      expect(src).not.toMatch(/<input[ >]/);
+      expect(src).not.toMatch(/type="file"/);
+    }
+    expect(panneau).toContain("<ChampFichier");
+    expect(panneau).toContain("<Definitions");
+    expect(onboarding).toContain("<Definitions");
+  });
+  it("la case de tâche n'a plus de style maison (Choix commun)", () => {
+    expect(lire("src/components/recrutement/recrutement.module.css")).not.toMatch(/\.tache input/);
+    expect(onboarding).toContain("<Choix");
+  });
+  it("le choix de fichier est un bouton secondaire commun, champ natif masqué mais au clavier", () => {
+    const base = lire("src/components/ui/base.tsx");
+    expect(base).toMatch(/export function ChampFichier[\s\S]*s\.bouton, s\.secondaire[\s\S]*type="file" className="sr-only"/);
+    expect(lire("src/components/ui/ui.module.css")).toMatch(/\.boutonFichier:has\(input:focus-visible\)/);
+  });
+});
