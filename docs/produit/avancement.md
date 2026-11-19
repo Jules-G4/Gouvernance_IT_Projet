@@ -2,7 +2,7 @@
 
 > Mis à jour à chaque compte-rendu (D-079). ✅ fait · ◐ en partie · ⬜ non fait · ? non vérifié d'ici (pas d'accès à Vercel ni à Supabase).
 > **Déployée** : l'URL de production suit `main` ; tout le travail récent est sur la branche `claude/wonderful-ride-030mxc` (PR n°4, préversion Vercel), **non fusionné dans `main`**. Migrations, bucket `cv-candidats` et pré-chargement : **bloqués côté accès Supabase** (D-084) ; l'avancement n'en dépend plus.
-> Tests automatiques : **1002 verts** (lint et build verts) au 19/11/2026.
+> Tests automatiques : **1015 verts** (lint et build verts) au 19/11/2026.
 
 | Fonction | Spécifiée | Codée | Testée | Déployée |
 |---|---|---|---|---|
@@ -14,12 +14,12 @@
 | Tableau de bord manager, widget Agenda | ✅ | ✅ | ◐ locale | ? |
 | Menu M3, Jules hors menus, slogan, passe UX | ✅ | ✅ | ✅ locale OK (0 bloquante, 0 majeure) | ? |
 | Recrutement (module B) | ✅ | ✅ | ◐ locale | ? |
-| Talent & Performance (module C) | ✅ | ✅ | ◐ recette locale en cours (110 tests dédiés) | ? |
+| Talent & Performance (module C) | ✅ | ✅ | ◐ recette locale : 7 anomalies corrigées, à re-tester ; en ligne à jouer | ? |
 | Assistant RH sans IA (GTA, Recrutement, Talent) | ✅ | ✅ | ◐ 40 tests dédiés | ? |
 | Tableau de bord RH | ⬜ roadmap | ⬜ | ⬜ | ⬜ |
 | Charte graphique globale | ⬜ après validation en ligne | ⬜ | ⬜ | ⬜ |
 
-## Module C — avancement ≈ 90 %
+## Module C — avancement ≈ 92 %
 
 Restent : recette locale de testeur-qa (en cours), corrections éventuelles, recette en ligne (migrations `20261123000001` et `20261123000002`, pré-chargement des entretiens), captures. Estimation : 4 à 8 heures.
 

@@ -4,7 +4,7 @@
 
 ## 1. Préparer (une fois)
 
-1. Supabase › SQL Editor : appliquer **dans l'ordre**, un fichier à la fois, ceux qui manquent (la première, `20261117000001_schema_import`, est déjà appliquée sur le projet) : `20261118000001` · `20261119000001` · `20261119000002` · `20261120000001` à `20261120000004` · **`20261121000001_recrutement`** · **`20261121000002_recrutement_demo`** · **`20261122000001_export_csv`** · **`20261122000002_offre_publiee_champs_obligatoires`**. « already exists » = déjà appliqué, passer au suivant.
+1. Supabase › SQL Editor : appliquer **dans l'ordre**, un fichier à la fois, ceux qui manquent (la première, `20261117000001_schema_import`, est déjà appliquée sur le projet) : `20261118000001` · `20261119000001` · `20261119000002` · `20261120000001` à `20261120000004` · **`20261121000001_recrutement`** · **`20261121000002_recrutement_demo`** · **`20261122000001_export_csv`** · **`20261122000002_offre_publiee_champs_obligatoires`** · **`20261123000001_entretiens`** · **`20261123000002_entretiens_demo`** · **`20261123000003_…`** · **`20261123000004_…`** (voir les noms exacts dans `supabase/migrations/`). Après le pré-chargement du recrutement, lancer aussi le pré-chargement des **entretiens** (étape du même workflow). « already exists » = déjà appliqué, passer au suivant.
 2. Supabase › Storage : vérifier le bucket privé **`cv-candidats`**.
 3. GitHub › Actions › **Pré-chargement des données de démo** › Run workflow.
 
