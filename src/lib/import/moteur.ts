@@ -310,12 +310,12 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
     return {
       refus: {
         code: "M-IMP-02",
-        message: `Fichier trop volumineux : ${tailleMo(octets.length)} pour 1 Mo maximum. Vérifiez qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistrez-le de nouveau au format CSV.`,
+        message: `Fichier trop volumineux : ${tailleMo(octets.length)} pour 1 Mo maximum. Vérifie qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistre-le de nouveau au format CSV.`,
       },
     };
   }
   if (octets.length === 0) {
-    return { refus: { code: "M-IMP-05", message: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier." } };
+    return { refus: { code: "M-IMP-05", message: "Le fichier est vide. Vérifie que tu as déposé le bon fichier." } };
   }
   // RG-GTA-04, RG-GTA-05
   const dec = decoderFichier(octets);
@@ -324,7 +324,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
       refus: {
         code: "M-IMP-04",
         message:
-          "Le fichier n'est pas un CSV lisible. Il s'agit peut-être d'un classeur Excel ou d'un PDF renommé en .csv. Ouvrez-le dans Excel et enregistrez-le au format CSV, puis déposez-le de nouveau.",
+          "Le fichier n'est pas un CSV lisible. Il s'agit peut-être d'un classeur Excel ou d'un PDF renommé en .csv. Ouvre-le dans Excel et enregistre-le au format CSV, puis dépose-le de nouveau.",
       },
     };
   }
@@ -332,14 +332,14 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
   const entete = toutes[0];
   const donnees = toutes.slice(1).filter((l) => !estLigneVide(l.texte));
   if (estLigneVide(entete.texte)) {
-    return { refus: { code: "M-IMP-05", message: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier." } };
+    return { refus: { code: "M-IMP-05", message: "Le fichier est vide. Vérifie que tu as déposé le bon fichier." } };
   }
   // RG-GTA-38 : nombre de lignes.
   if (donnees.length > LIGNES_MAX) {
     return {
       refus: {
         code: "M-IMP-03",
-        message: `Fichier trop long : ${milliers(donnees.length)} lignes pour ${milliers(LIGNES_MAX)} maximum. Découpez-le en plusieurs fichiers et importez-les l'un après l'autre.`,
+        message: `Fichier trop long : ${milliers(donnees.length)} lignes pour ${milliers(LIGNES_MAX)} maximum. Découpe-le en plusieurs fichiers et importe-les l'un après l'autre.`,
       },
     };
   }
@@ -354,7 +354,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
       refus: {
         code: "M-IMP-07",
         message:
-          "Import refusé : aucune colonne n'a été reconnue dans la ligne 1. Le séparateur doit être la virgule ou le point-virgule. Dans Excel, enregistrez le fichier au format « CSV UTF-8 » ou « CSV (séparateur : point-virgule) ».",
+          "Import refusé : aucune colonne n'a été reconnue dans la ligne 1. Le séparateur doit être la virgule ou le point-virgule. Dans Excel, enregistre le fichier au format « CSV UTF-8 » ou « CSV (séparateur : point-virgule) ».",
       },
     };
   }
@@ -366,7 +366,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
       return {
         refus: {
           code: "M-IMP-08",
-          message: `Import refusé : la colonne ${n} apparaît deux fois dans la ligne 1. Supprimez l'une des deux colonnes, puis relancez l'import.`,
+          message: `Import refusé : la colonne ${n} apparaît deux fois dans la ligne 1. Supprime l'une des deux colonnes, puis relance l'import.`,
         },
       };
     }
@@ -378,7 +378,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
     return {
       refus: {
         code: "M-IMP-06",
-        message: `Import refusé : ${pluriel ? "colonnes obligatoires absentes" : "colonne obligatoire absente"} : ${manquantes.join(", ")}. Aucun collaborateur n'a été importé ni modifié. Ajoutez ${pluriel ? "ces colonnes" : "cette colonne"} dans la ligne 1 de votre fichier (le nom doit être écrit exactement ainsi), puis relancez l'import.`,
+        message: `Import refusé : ${pluriel ? "colonnes obligatoires absentes" : "colonne obligatoire absente"} : ${manquantes.join(", ")}. Aucun collaborateur n'a été importé ni modifié. Ajoute ${pluriel ? "ces colonnes" : "cette colonne"} dans la ligne 1 de ton fichier (le nom doit être écrit exactement ainsi), puis relance l'import.`,
       },
     };
   }
@@ -386,7 +386,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
     return {
       refus: {
         code: "M-IMP-05",
-        message: "Le fichier ne contient aucun collaborateur : seule la ligne d'en-tête est présente. Vérifiez que vous avez déposé le bon fichier.",
+        message: "Le fichier ne contient aucun collaborateur : seule la ligne d'en-tête est présente. Vérifie que tu as déposé le bon fichier.",
       },
     };
   }
@@ -490,7 +490,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
         valeur: String(a.idCollaborateur),
         niveau: "rejet",
         code: "M-IMP-25",
-        raison: `Identifiant ${a.idCollaborateur} déjà présent ligne ${autre.ligne}. À corriger : attribuez un identifiant unique ou supprimez la ligne en double.`,
+        raison: `Identifiant ${a.idCollaborateur} déjà présent ligne ${autre.ligne}. À corriger : attribue un identifiant unique ou supprime la ligne en double.`,
         action: ACTION_REJET,
       });
       continue;
@@ -520,7 +520,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
           valeur: a.valeurs.email,
           niveau: "rejet",
           code: "M-IMP-28",
-          raison: `Adresse déjà utilisée par le collaborateur ${titulaire} dans l'application. À corriger : choisissez une autre adresse.`,
+          raison: `Adresse déjà utilisée par le collaborateur ${titulaire} dans l'application. À corriger : choisis une autre adresse.`,
           action: ACTION_REJET,
         });
         continue;
@@ -608,7 +608,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
       niveau: "avertissement",
       code: "M-IMP-46",
       raison: `Boucle hiérarchique détectée : ${ordre.join(" → ")}.`,
-      action: "Lien vers le manager supprimé pour cette ligne. À corriger : vérifiez la colonne id_manager.",
+      action: "Lien vers le manager supprimé pour cette ligne. À corriger : vérifie la colonne id_manager.",
     });
   }
 
@@ -729,7 +729,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
       valeur: null,
       niveau: "avertissement",
       code: "M-IMP-56",
-      raison: `Cet import modifie votre propre fiche (${ctx.auteurId}) : ${modifieSaPropreFiche.join(", ")}.`,
+      raison: `Cet import modifie ta propre fiche (${ctx.auteurId}) : ${modifieSaPropreFiche.join(", ")}.`,
       action: "Mis à jour ; modification tracée.",
     });
   }
@@ -773,7 +773,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
   if (compterRhAdminActifs(finale.values(), dateRef) === 0) {
     const r = refus(
       "M-IMP-11",
-      "Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifiez les colonnes profil_acces et date_fin_contrat, puis relancez l'import.",
+      "Import refusé : après cet import, plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Aucun collaborateur n'a été importé ni modifié. Vérifie les colonnes profil_acces et date_fin_contrat, puis relance l'import.",
       conversions,
       lecture.lignes.length,
     );
