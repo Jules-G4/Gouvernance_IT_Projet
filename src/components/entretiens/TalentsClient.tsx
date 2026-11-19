@@ -6,10 +6,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionPotentiel } from "@/app/(app)/entretiens/actions";
-import { Badge, Bouton, Selecteur, Tableau } from "@/components/ui/base";
+import { Badge, Bouton, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { LIBELLE_PERF, LIBELLE_POTENTIEL } from "@/lib/entretiens/regles";
 import type { Grille, PersonneBox } from "@/lib/entretiens/talents";
 import c from "./entretiens.module.css";
+
+/** Libellés de la colonne « Il manque » (la règle de calcul reste côté serveur : on ne fait qu'afficher). */
+const MANQUES: Record<string, string> = { "entretien manquant": "Entretien manquant", "potentiel manquant": "Potentiel manquant", "entretien et potentiel manquants": "Entretien et potentiel manquants" };
 
 const Jeton = ({ p }: { p: PersonneBox }) => <span title={`${p.prenom} ${p.nom}`}><Badge statut="neutre">{p.prenom} {p.nom[0]}.</Badge></span>;
 
@@ -82,8 +86,23 @@ export default function TalentsClient({ grille }: { grille: Grille }) {
       <h3>Talents à fort potentiel</h3>
       {grille.talents.length ? <p className={c.jetons}>{grille.talents.map((p) => <Jeton key={p.id} p={p} />)}</p> : <p className="vide">Personne pour l&apos;instant.</p>}
       <h3>Non positionnés</h3>
-      {grille.nonPositionnes.length === 0 ? <p className="vide">Tout le monde est positionné.</p> : (
-        <ul className={c.liste}>{grille.nonPositionnes.map((p) => <li key={p.id}>{p.prenom} {p.nom} — {p.manque}</li>)}</ul>
+      {grille.nonPositionnes.length === 0 ? (
+        <EtatVide icone="coche" titre="Tout le monde est positionné.">Chaque personne a un entretien annuel signé et un potentiel : elle apparaît dans la grille.</EtatVide>
+      ) : (
+        <TableauInteractif
+          legende="Personnes non positionnées dans la grille 9-box"
+          cleStockage="talents-non-positionnes"
+          colonnes={[
+            { cle: "personne", titre: "Personne", obligatoire: true },
+            { cle: "service", titre: "Service", choix: grille.services },
+            { cle: "manque", titre: "Il manque", choix: Object.values(MANQUES) },
+          ]}
+          lignes={grille.nonPositionnes.map((p) => ({
+            cle: String(p.id),
+            cellules: { personne: <strong>{p.prenom} {p.nom}</strong>, service: p.service, manque: <Badge statut="attention">{MANQUES[p.manque] ?? p.manque}</Badge> },
+            textes: { personne: `${p.prenom} ${p.nom}`, manque: MANQUES[p.manque] ?? p.manque },
+          }))}
+        />
       )}
       {grille.saisie && (
         <>
