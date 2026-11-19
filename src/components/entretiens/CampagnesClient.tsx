@@ -1,14 +1,13 @@
 "use client";
-/** Campagnes (RH_ADMIN, vue RH) : création, lancement, suivi (avancement, managers à campagne incomplète, retardataires). Tout est recontrôlé par le serveur. */
+/** Campagnes (RH_ADMIN, vue RH) : création, lancement ; le suivi est une page à part (/entretiens/campagnes/[id]). Tout est recontrôlé par le serveur. */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { actionCreerCampagne, actionLancerCampagne, actionSuivi } from "@/app/(app)/entretiens/actions";
-import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
-import type { CampagneVue, SuiviVue } from "@/lib/entretiens/campagnes";
+import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretiens/actions";
+import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur } from "@/components/ui/base";
+import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
 import { MENTION_DATES_SUGGEREES, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
 import s from "./entretiens.module.css";
-import PanneauEntretien from "./PanneauEntretien";
 
 const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
 const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"];
@@ -21,10 +20,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
   const [champs, setChamps] = useState<Record<string, string>>({});
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [suivi, setSuivi] = useState<SuiviVue | null>(null);
-  const [ouvert, setOuvert] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
-  const [panneau, setPanneau] = useState<string | null>(null);
   const [modele, setModele] = useState<string | null>(null);
 
   async function creer() {
@@ -48,14 +44,6 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
       else setErreur("message" in r && r.message ? r.message : ERR);
     } catch { setErreur(ERR); } finally { setOccupe(false); }
   }
-  async function voir(id: string) {
-    setErreur(null);
-    try {
-      const r = await actionSuivi(id);
-      if (r.statut === "ok") setSuivi(r.suivi); else setErreur(ERR);
-    } catch { setErreur(ERR); }
-  }
-
   return (
     <div className={s.pile}>
       <div className={s.entete}>
@@ -110,38 +98,13 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                   <p>
                     <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
                   </p>
-                  <div><Bouton variante="secondaire" compact onClick={() => { setOuvert(k.id); voir(k.id); }}>Voir le suivi</Bouton></div>
+                  <div><LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>Voir le suivi</LienBouton></div>
                 </>
               ) : <div><Bouton disabled={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton></div>}
             </li>
           ))}
         </ul>
       )}
-      {suivi && ouvert === suivi.campagne.id && (
-        <section className={s.pile} aria-labelledby="titre-suivi">
-          <h3 id="titre-suivi">Suivi de « {suivi.campagne.nom} »</h3>
-          <p>{suivi.campagne.pourcent} % complétés — {Object.entries(suivi.campagne.repartition).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(" · ")}</p>
-          {suivi.managersIncomplets.length > 0 && (
-            <>
-              <h4>Évaluateurs dont la campagne est incomplète</h4>
-              <ul className={s.liste}>{suivi.managersIncomplets.map((m) => <li key={m.id}>{m.nom} : {m.restants} sur {m.total} à terminer</li>)}</ul>
-            </>
-          )}
-          <div className={s.defilant}><Tableau
-            legende="Entretiens de la campagne"
-            colonnes={[{ cle: "evalue", titre: "Personne évaluée" }, { cle: "evaluateur", titre: "Évaluateur" }, { cle: "statut", titre: "Statut" }, { cle: "ouvrir", titre: "" }]}
-            lignes={suivi.lignes.map((l) => ({
-              cle: l.id,
-              cellules: {
-                evalue: l.evalue, evaluateur: l.evaluateur,
-                statut: <>{l.statutLibelle}{l.enRetard ? <span className={s.retard}> · En retard</span> : null}</>,
-                ouvrir: <Bouton variante="secondaire" compact onClick={() => setPanneau(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>,
-              },
-            }))}
-          /></div>
-        </section>
-      )}
-      {panneau && <PanneauEntretien id={panneau} onFermer={() => setPanneau(null)} />}
     </div>
   );
 }

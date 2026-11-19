@@ -90,3 +90,24 @@ describe("9-box et objectifs", () => {
     expect(renderToString(<ObjectifsBloc bloc={bloc(true)} />)).toContain("<select");
   });
 });
+
+import SuiviCampagne from "@/components/entretiens/SuiviCampagne";
+import type { SuiviVue } from "@/lib/entretiens/campagnes";
+
+describe("Suivi d'une campagne : page à part, lecture seule", () => {
+  const suivi: SuiviVue = {
+    campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
+    managersIncomplets: [],
+    lignes: [
+      { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false },
+      { id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false },
+      { id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+    ],
+  };
+  it("titre, avancement, phrase de lecture seule, groupes par statut, retour vers les campagnes, aucun bouton", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi} />);
+    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "À faire (1)", "En cours (1)", "Signés (1)", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
+    expect(h).not.toContain("<button");
+    expect(h).not.toMatch(/potentiel|9-box/i);
+  });
+});
