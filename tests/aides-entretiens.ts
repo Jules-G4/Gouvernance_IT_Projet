@@ -46,3 +46,45 @@ export async function personnesAbs(db: PGlite): Promise<Map<number, PersonneAbs>
 }
 
 export const evaluateurs = async (db: PGlite) => calculerEvaluateurs(await personnesAbs(db), dateDuJourParis());
+
+/**
+ * Faux client Supabase ADOSSÉ à la base PGlite : exécute les mêmes requêtes que le serveur (from/select/eq/in/order/limit, rpc) contre les vraies
+ * tables et fonctions des migrations. Les services du module sont ainsi testés de bout en bout, règles de base comprises.
+ */
+export function clientPglite(db: PGlite) {
+  const from = (table: string) => {
+    let cols = "*";
+    const filtres: string[] = [];
+    const vals: unknown[] = [];
+    let ordre = "";
+    let limite = "";
+    let un = false;
+    const b: Record<string, unknown> = {};
+    const val = (v: unknown) => { vals.push(v); return `$${vals.length}`; };
+    b.select = (c = "*") => { cols = c; return b; };
+    b.eq = (c: string, v: unknown) => { filtres.push(`${c} = ${val(v)}`); return b; };
+    b.in = (c: string, arr: unknown[]) => { filtres.push(arr.length ? `${c} in (${arr.map(val).join(",")})` : "false"); return b; };
+    b.order = (c: string, o?: { ascending?: boolean }) => { ordre = ` order by ${c} ${o?.ascending === false ? "desc" : "asc"}`; return b; };
+    b.limit = (n: number) => { limite = ` limit ${Number(n)}`; return b; };
+    b.maybeSingle = () => { un = true; return exec(); };
+    b.single = () => { un = true; return exec(); };
+    const exec = async () => {
+      try {
+        const sql = `select to_jsonb(x) as j from (select ${cols} from public.${table}${filtres.length ? ` where ${filtres.join(" and ")}` : ""}${ordre}${un ? " limit 1" : limite}) x`;
+        const r = (await db.query(sql, vals)).rows.map((x) => (x as { j: Record<string, unknown> }).j);
+        return { data: un ? r[0] ?? null : r, error: null };
+      } catch (e) { return { data: null, error: e as Error }; }
+    };
+    b.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) => exec().then(ok, ko);
+    return b;
+  };
+  const rpc = async (nom: string, args: Record<string, unknown>) => {
+    try {
+      const cles = Object.keys(args);
+      const params = cles.map((k) => (args[k] !== null && typeof args[k] === "object" ? JSON.stringify(args[k]) : args[k]));
+      const r = await db.query(`select public.${nom}(${cles.map((k, i) => `${k} => $${i + 1}`).join(", ")}) as r`, params);
+      return { data: (r.rows[0] as { r: unknown }).r, error: null };
+    } catch (e) { return { data: null, error: e as Error }; }
+  };
+  return { from, rpc };
+}
