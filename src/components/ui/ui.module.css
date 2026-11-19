@@ -316,7 +316,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 .boutonTri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: inherit; color: inherit; min-height: 24px; }
 .boutonTri:hover .fleche { color: var(--jules-terracotta); }
 .boutonTri:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; border-radius: var(--jules-radius-petit); }
-.fleche { font-size: 0.75em; color: var(--jules-texte-2); }
+.fleche { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .poignee {
   position: absolute; top: 0; right: 0; bottom: 0; width: 24px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none;
 }

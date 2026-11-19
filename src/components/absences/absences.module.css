@@ -50,8 +50,8 @@
 }
 .jour:hover:not(:disabled) { background: var(--jules-surface-2); }
 .jour:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 1px; }
-.jour:disabled { color: var(--jules-texte-3); cursor: not-allowed; background: transparent; }
-.jourWeekEnd { color: var(--jules-texte-3); }
+.jour:disabled { color: var(--jules-texte-2); cursor: not-allowed; background: transparent; }
+.jourWeekEnd { color: var(--jules-texte-2); }
 .jourFerie .numero { text-decoration: line-through; }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .jourInclus { background: var(--jules-poudre); }

@@ -20,7 +20,6 @@
 
   /* Neutres (§2.2) — texte-deco : décoratif uniquement */
   --jules-texte-2: #6B5A50;           /* SEUL texte secondaire (6,6:1 sur blanc, 5,7:1 sur surface-2) */
-  --jules-texte-3: var(--jules-texte-2); /* ALIAS conservé : fusionné avec texte-2 (design system §2.1) */
   --jules-texte-deco: #9A8A80;
   --jules-bordure-champ: #8C7C72;     /* contour des champs, cases, boutons secondaires : 4,0:1 sur blanc (WCAG 1.4.11) */
   --jules-bordure: #E2D7D0;
@@ -136,6 +135,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fond-sombre :focus-visible { outline-color: var(--jules-blanc); }
 
 /* Texte réservé aux lecteurs d'écran */
+svg { flex-shrink: 0; } /* icônes : jamais écrasées dans une ligne flex (ANO-PG-08) */
+
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;

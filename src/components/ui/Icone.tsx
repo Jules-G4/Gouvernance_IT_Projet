@@ -39,7 +39,6 @@ export function Icone({ nom, taille = 20, titre }: { nom: NomIcone; taille?: num
       role={titre ? "img" : undefined}
       aria-label={titre}
       focusable="false"
-      style={{ flexShrink: 0 }}
     >
       {CHEMINS[nom].map((d) => (
         <path key={d} d={d} />

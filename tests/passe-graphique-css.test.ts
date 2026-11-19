@@ -97,3 +97,19 @@ describe("ANO-PG-07 : dernière colonne figée des entretiens", () => {
     expect(css).toMatch(/\.defilant tr\[data-inactif="oui"\]:hover td:last-child \{ background: var\(--jules-inactif-fond\)/);
   });
 });
+
+describe("ANO-PG-08 : ménage de tokens et de styles en ligne", () => {
+  const { execSync } = require("node:child_process") as typeof import("node:child_process");
+  it("plus aucun usage de l'alias texte-3 dans src/", () => {
+    const r = execSync("grep -rn 'texte-3' src || true").toString();
+    expect(r).toBe("");
+  });
+  it("la flèche de tri utilise le jeton de taille xs, plus de 0.75em", () => {
+    expect(ui).toMatch(/\.fleche \{ font-size: var\(--jules-t-xs\)/);
+    expect(ui).not.toMatch(/0\.75em/);
+  });
+  it("Icone n'a plus de style en ligne ; flex-shrink est dans le thème", () => {
+    expect(readFileSync("src/components/ui/Icone.tsx", "utf8")).not.toContain("style=");
+    expect(readFileSync("src/app/theme.css", "utf8")).toMatch(/^svg \{ flex-shrink: 0; \}/m);
+  });
+});
