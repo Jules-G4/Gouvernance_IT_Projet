@@ -98,6 +98,8 @@ describe("Suivi d'une campagne : page à part, lecture seule", () => {
   const suivi: SuiviVue = {
     campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "tous", populationValeur: null, annules: 0, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
     managersIncomplets: [],
+    // lecture seule du RH : aucune action de campagne proposée (les actions ont leurs propres tests, ecrans-campagnes-lots)
+    comptage: { total: 3, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: false, annulation: null,
     lignes: [
       { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false },
       { id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false },

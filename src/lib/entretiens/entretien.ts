@@ -14,9 +14,9 @@ export interface LigneEntretien {
   id: string; campagne_id: string; id_evalue: number; id_evaluateur: number; statut: StatutEntretien;
   bilan_evaluateur: string | null; bilan_evalue: string | null; souhait_mobilite: string | null; souhait_formation: string | null; souhait_evolution: string | null;
   actions_formation: string | null; evaluation_globale: number | null; commentaire_evalue: string | null; accord_evalue: string | null;
-  soumis_le: string | null; vu_le: string | null; finalise_le: string | null;
+  soumis_le: string | null; vu_le: string | null; finalise_le: string | null; statut_avant_annulation?: string | null;
 }
-const COLONNES = "id, campagne_id, id_evalue, id_evaluateur, statut, bilan_evaluateur, bilan_evalue, souhait_mobilite, souhait_formation, souhait_evolution, actions_formation, evaluation_globale, commentaire_evalue, accord_evalue, soumis_le, vu_le, finalise_le";
+const COLONNES = "id, campagne_id, id_evalue, id_evaluateur, statut, bilan_evaluateur, bilan_evalue, souhait_mobilite, souhait_formation, souhait_evolution, actions_formation, evaluation_globale, commentaire_evalue, accord_evalue, soumis_le, vu_le, finalise_le, statut_avant_annulation";
 
 export interface DroitEntretien { role: RoleEntretien; e: LigneEntretien; type: TypeCampagne; campagne: { id: string; nom: string; date_debut: string; date_cloture: string } }
 
@@ -66,7 +66,9 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   if (!d) return refuse;
   const { e, role, type } = d;
   const a = admin();
-  const masque = role === "evalue" && (e.statut === "brouillon" || e.statut === "en_cours");   // RG-ENT-06 : avant « Soumis », seulement SES sections
+  // RG-ENT-06 : avant « Soumis », seulement SES sections ; un entretien annulé avant « Soumis » garde ce masque (RG-ENT-22 : rien de plus n'est révélé)
+  const avant = e.statut === "annule" ? e.statut_avant_annulation : e.statut;
+  const masque = role === "evalue" && (avant === "brouillon" || avant === "en_cours");
   let competences: CompetenceVue[] = [];
   let objectifs: ObjectifVue[] = [];
   if (!masque && type !== "parcours") {
@@ -150,6 +152,7 @@ export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<strin
 export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<{ statut: "ok"; etat: string } | Refus | Echec> {
   const d = await droitEntretien(ctx, id, "entretien_ecriture");
   if (!d || (d.role !== "evaluateur" && d.role !== "evalue")) { if (d) await tracerRefus(ctx, "entretien_ecriture", d.e.id); return refuse; }
+  if (d.e.statut === "annule") return echec("ENT_ANNULE");
   const { v, champs } = nettoyerSaisie(brut);
   if (Object.keys(champs).length) return echec("ENT_VALIDATION", { champs });
   const r = await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
@@ -163,6 +166,7 @@ export async function changerEtat(ctx: CtxRec, id: unknown, t: Transition): Prom
   const d = await droitEntretien(ctx, id, `entretien_${t}`);
   if (!d) return refuse;
   const [fonction, roleRequis] = RPC[t];
+  if (d.e.statut === "annule") return echec("ENT_ANNULE");
   if (d.role !== roleRequis) {
     // lecture seule : message explicite (le droit de lire est acquis) ; pas d'écriture
     await tracerRefus(ctx, `entretien_${t}`, d.e.id);
@@ -211,7 +215,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
       };
     })
-    .sort((p, q2) => Number(p.statut === "signe") - Number(q2.statut === "signe") || p.evalue.localeCompare(q2.evalue, "fr"));
+    .sort((p, q2) => Number(p.statut === "signe" || p.statut === "annule") - Number(q2.statut === "signe" || q2.statut === "annule") || p.evalue.localeCompare(q2.evalue, "fr"));
   return { statut: "ok", lignes };
 }
 

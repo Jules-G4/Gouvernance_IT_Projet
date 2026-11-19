@@ -28,6 +28,19 @@ export async function tracerRefus(ctx: CtxRec, action: string, entretien: string
   }
 }
 
+/**
+ * Limitation de débit par utilisateur (avis RGPD, point 7) : au plus `max` appels par minute et par clé.
+ * Si le limiteur est indisponible, l'action est REFUSÉE (jamais autorisée par défaut). Retourne vrai si l'appel peut continuer.
+ */
+export async function limiter(ctx: CtxRec, action: string, max: number): Promise<boolean> {
+  try {
+    const { data } = await admin().rpc("consommer_debit", { p_cle: `${action}:${ctx.moi.id}`, p_max: max });
+    return data === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function rpc(nom: string, args: Record<string, unknown>): Promise<{ ok: true; [k: string]: unknown } | { ok: false; code: string; [k: string]: unknown }> {
   const { data, error } = await admin().rpc(nom, args);
   if (error || !data || typeof data !== "object") throw new Error(`rpc ${nom}`);

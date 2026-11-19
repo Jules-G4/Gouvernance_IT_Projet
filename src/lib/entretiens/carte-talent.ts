@@ -23,7 +23,7 @@ export interface CarteTalent {
 
 /** Calcul pur (testé) : à partir des seuls statuts et dates des entretiens de la personne. Les départs (« non réalisé ») sont ignorés. */
 export function syntheseCarteTalent(entretiens: readonly EntretienBrut[], jour: string): CarteTalent {
-  const utiles = entretiens.filter((e) => e.statut !== "non_realise_depart")
+  const utiles = entretiens.filter((e) => e.statut !== "non_realise_depart" && e.statut !== "annule")
     .sort((p, q) => q.dateDebut.localeCompare(p.dateDebut) || q.dateCloture.localeCompare(p.dateCloture));
   const ouverts = utiles.filter((e) => e.statut !== "signe");
   const enCours = ouverts[0] ?? null;

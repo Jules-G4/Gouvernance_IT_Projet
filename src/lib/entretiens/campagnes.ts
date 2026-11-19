@@ -3,10 +3,10 @@
  * Les évaluateurs sont calculés ici (règle du valideur d'absence, freelance remplacé) puis re-contrôlés par la base.
  */
 import { estDateIso } from "@/lib/absences/calendrier";
-import { admin, echec, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
+import { admin, echec, limiter, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  calculerEvaluateurs, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_STATUT, LIBELLE_TYPE, pourcentComplete, TYPES_CAMPAGNE,
-  type EtatCampagne, type StatutEntretien, type TypeCampagne,
+  calculerEvaluateurs, COMPLEMENT_MAX, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
+  type EtatCampagne, type MotifAnnulation, type StatutEntretien, type TypeCampagne,
 } from "./regles";
 
 const CODES_SERVICE = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
@@ -23,7 +23,15 @@ export interface CampagneVue {
 }
 export interface LigneSuivi { id: string; evalue: string; evaluateur: string; evaluateurId: number; statut: StatutEntretien; statutLibelle: string; enRetard: boolean }
 export interface ManagerIncomplet { id: number; nom: string; restants: number; total: number }
-export interface SuiviVue { campagne: CampagneVue; lignes: LigneSuivi[]; managersIncomplets: ManagerIncomplet[] }
+/** Nombres rappelés par la confirmation (RG-ENT-22) : calculés par la base, jamais crus sur la requête. */
+export interface Comptage { total: number; commences: number; signes: number }
+export interface AnnulationVue { le: string; motif: MotifAnnulation; motifLibelle: string; complement: string | null }
+export interface SuiviVue {
+  campagne: CampagneVue; lignes: LigneSuivi[]; managersIncomplets: ManagerIncomplet[];
+  comptage: Comptage; peutSupprimer: boolean; peutAnnuler: boolean;
+  /** Motif et complément : lisibles du seul RH_ADMIN (cette page lui est réservée) ; jamais dans une autre vue. */
+  annulation: AnnulationVue | null;
+}
 
 async function autoriseRh(ctx: CtxRec, action: string): Promise<boolean> {
   if (ctx.estRh) return true;
@@ -33,7 +41,7 @@ async function autoriseRh(ctx: CtxRec, action: string): Promise<boolean> {
 
 const libellePopulation = (t: string, v: string | null) => (t === "tous" ? "Tous les collaborateurs" : t === "service" ? `Service ${v}` : `Contrat ${v}`);
 
-interface LigneCampagne { id: string; nom: string; type_campagne: TypeCampagne; date_debut: string; date_cloture: string; population_type: string; population_valeur: string | null; statut: string }
+interface LigneCampagne { id: string; nom: string; type_campagne: TypeCampagne; date_debut: string; date_cloture: string; population_type: string; population_valeur: string | null; statut: string; annulee_le?: string | null; motif_annulation?: string | null; complement_annulation?: string | null }
 
 function resume(c: LigneCampagne, entretiens: { statut: StatutEntretien }[], jour: string): CampagneVue {
   const etat = etatCampagne(c.statut, c.date_cloture, jour);
@@ -136,7 +144,7 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   const a = admin();
   const o = await organisation();
   await synchroniser(ctx, o);
-  const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut").eq("id", id).maybeSingle();
+  const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut, annulee_le, motif_annulation, complement_annulation").eq("id", id).maybeSingle();
   if (c.error) throw new Error("campagne");
   const camp = c.data as LigneCampagne | null;
   if (!camp) { await tracerRefus(ctx, "campagne_suivi", null); return refuse; }
@@ -148,12 +156,64 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   })).sort((p, q) => p.evalue.localeCompare(q.evalue, "fr"));
   const parManager = new Map<number, { restants: number; total: number }>();
   for (const l of lignes) {
-    if (l.statut === "non_realise_depart") continue;
+    if (l.statut === "non_realise_depart" || l.statut === "annule") continue;
     const m = parManager.get(l.evaluateurId) ?? { restants: 0, total: 0 };
     m.total++; if (l.statut !== "signe") m.restants++;
     parManager.set(l.evaluateurId, m);
   }
   const managersIncomplets = [...parManager.entries()].filter(([, v]) => v.restants > 0)
     .map(([idm, v]) => ({ id: idm, nom: nomDe(o, idm), ...v })).sort((p, q) => q.restants - p.restants || p.nom.localeCompare(q.nom, "fr"));
-  return { statut: "ok", suivi: { campagne: resume(camp, lignes, ctx.dateRef), lignes, managersIncomplets } };
+  const comptage: Comptage = {
+    total: lignes.length, commences: lignes.filter((l) => l.statut !== "brouillon").length, signes: lignes.filter((l) => l.statut === "signe").length,
+  };
+  const campagne = resume(camp, lignes, ctx.dateRef);
+  const motif = (MOTIFS_ANNULATION as readonly string[]).includes(camp.motif_annulation ?? "") ? (camp.motif_annulation as MotifAnnulation) : null;
+  return {
+    statut: "ok",
+    suivi: {
+      campagne, lignes, managersIncomplets, comptage,
+      peutSupprimer: campagne.etat !== "annulee" && comptage.commences === 0,
+      peutAnnuler: campagne.etat !== "annulee" && campagne.lancee,
+      annulation: camp.statut === "annulee" && motif ? { le: camp.annulee_le ?? "", motif, motifLibelle: LIBELLE_MOTIF[motif], complement: camp.complement_annulation ?? null } : null,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// RG-ENT-22 : suppression ou annulation (RH_ADMIN, vue RH), après confirmation recalculée par la base
+// ---------------------------------------------------------------------------
+/** Confirmation reçue : les trois nombres affichés à l'écran. La base les compare à ses propres comptes (un chiffre falsifié est refusé). */
+function lireConfirmation(brut: unknown): Comptage | null {
+  if (typeof brut !== "object" || brut === null) return null;
+  const c = brut as Record<string, unknown>;
+  const n = (x: unknown) => (typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= 100000 ? x : null);
+  const total = n(c.total), commences = n(c.commences), signes = n(c.signes);
+  return total === null || commences === null || signes === null ? null : { total, commences, signes };
+}
+
+export async function supprimerCampagne(ctx: CtxRec, id: unknown, confirmation: unknown): Promise<{ statut: "ok"; entretiens: number } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_supprimer"))) return refuse;
+  if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_supprimer", null); return refuse; }
+  if (!(await limiter(ctx, "campagne_action", 10))) return echec("ENT_TROP_DE_DEMANDES");
+  const conf = lireConfirmation(confirmation);
+  if (!conf) return echec("ENT_CONFIRMATION");
+  const r = await rpc("ent_supprimer_campagne", { p_id: id, p_confirmation: conf, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_supprimer", null), refuse) : echec(r.code);
+  return { statut: "ok", entretiens: Number(r.entretiens) };
+}
+
+export async function annulerCampagne(
+  ctx: CtxRec, id: unknown, saisie: { motif?: unknown; complement?: unknown; confirmation?: unknown },
+): Promise<{ statut: "ok"; annules: number; signes: number } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_annuler"))) return refuse;
+  if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_annuler", null); return refuse; }
+  if (!(await limiter(ctx, "campagne_action", 10))) return echec("ENT_TROP_DE_DEMANDES");
+  if (typeof saisie.motif !== "string" || !(MOTIFS_ANNULATION as readonly string[]).includes(saisie.motif)) return echec("ENT_VALIDATION", { champs: { motif: "Choisis un motif dans la liste." } });
+  const complement = typeof saisie.complement === "string" ? saisie.complement.trim() : saisie.complement == null ? "" : null;
+  if (complement === null || complement.length > COMPLEMENT_MAX) return echec("ENT_VALIDATION", { champs: { complement: `Le complément fait ${COMPLEMENT_MAX} caractères au plus.` } });
+  const conf = lireConfirmation(saisie.confirmation);
+  if (!conf) return echec("ENT_CONFIRMATION");
+  const r = await rpc("ent_annuler_campagne", { p_id: id, p_motif: saisie.motif, p_complement: complement || null, p_confirmation: conf, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_annuler", null), refuse) : echec(r.code);
+  return { statut: "ok", annules: Number(r.annules), signes: Number(r.signes) };
 }

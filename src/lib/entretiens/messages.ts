@@ -45,6 +45,13 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_VALIDATION: "Certains champs sont à corriger.",
   ENT_ANNULEE: "Cette campagne est annulée : elle ne se modifie plus.",
   ENT_MODIF_INTERDITE: "Une campagne lancée ne change plus de date de début, de type ni de population. Tu peux modifier son nom et sa date de clôture.",
+  ENT_COMMENCE: "Un entretien est commencé : annulez la campagne.",
+  ENT_CONFIRMATION: "Je n'ai pas pu confirmer : les chiffres ont changé depuis l'affichage. Recharge la page et recommence.",
+  ENT_MOTIF: "Choisis un motif dans la liste.",
+  ENT_COMPLEMENT_LONG: "Le complément fait 200 caractères au plus.",
+  ENT_NON_LANCEE: "Cette campagne n'est pas lancée : supprime-la plutôt que de l'annuler.",
+  ENT_ANNULE: "Cet entretien est annulé : il est en lecture seule.",
+  ENT_TROP_DE_DEMANDES: "Trop de demandes en peu de temps. Patiente une minute, puis réessaie.",
   ENT_CLOTURE_PASSEE: "La date de clôture ne peut pas être avant aujourd'hui.",
 };
 export const texteCode = (code: string, extra: Extra = {}): string => {

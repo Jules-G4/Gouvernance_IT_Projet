@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Badge, Banniere, EtatVide, type Statut } from "@/components/ui/base";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
+import ActionsCampagne from "./ActionsCampagne";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
 import { dateFr, type StatutEntretien } from "@/lib/entretiens/regles";
 import s from "./entretiens.module.css";
@@ -21,12 +22,13 @@ const BLOCS: { cle: string; titre: string; statuts: StatutEntretien[]; classe: s
 const STATUT_BADGE: Record<StatutEntretien, Statut> = { brouillon: "attention", en_cours: "information", soumis: "information", signe: "succes", non_realise_depart: "inactif", annule: "inactif" };
 const ICONE_BADGE: Record<StatutEntretien, NomIcone> = { brouillon: "attention", en_cours: "info", soumis: "info", signe: "coche", non_realise_depart: "cercle", annule: "cercle" };
 
-const pluriel = (n: number) => (n > 1 ? "s" : "");
+const pluriel = (n: number, mot?: string) => (mot ? `${n} ${mot}${n > 1 ? "s" : ""}` : n > 1 ? "s" : "");
 
 export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
   const c = suivi.campagne;
   const nb = (statuts: StatutEntretien[]) => suivi.lignes.filter((l) => statuts.includes(l.statut)).length;
   const departs = nb(["non_realise_depart"]);
+  const annules = nb(["annule"]);
   const libelles = [...new Set(suivi.lignes.map((l) => l.statutLibelle))];
   const evaluateurs = [...new Set(suivi.lignes.map((l) => l.evaluateur))].sort((a, b) => a.localeCompare(b, "fr"));
   return (
@@ -35,6 +37,12 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       <h1>{c.nom}</h1>
       <p className={s.meta}>{c.typeLibelle} · du {dateFr(c.dateDebut)} au {dateFr(c.dateCloture)} · {c.population}</p>
       <Banniere statut="info"><p>Suivi de la campagne : ces entretiens sont menés par les managers, tu ne les modifies pas.</p></Banniere>
+      {suivi.annulation && (
+        <Banniere statut="attention" titre={`Campagne annulée le ${dateFr(suivi.annulation.le)}`}>
+          <p>Motif : {suivi.annulation.motifLibelle}.{suivi.annulation.complement ? ` ${suivi.annulation.complement}` : ""}</p>
+          <p>Les {pluriel(c.signes, "entretien")} signé{c.signes > 1 ? "s" : ""} {c.signes > 1 ? "sont conservés" : "est conservé"} ; les autres sont en lecture seule sous le statut « Annulé ».</p>
+        </Banniere>
+      )}
 
       <ul className={s.synthese} aria-label="Synthèse de la campagne">
         {BLOCS.map((b) => (
@@ -44,6 +52,13 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
             <span>entretien{pluriel(nb(b.statuts))}</span>
           </li>
         ))}
+        {annules > 0 && (
+          <li className={`${s.bloc} ${s.blocDeparts}`}>
+            <span className={s.blocTitre}><Icone nom="cercle" taille={20} />Annulés</span>
+            <span className={s.blocChiffre}>{annules}</span>
+            <span>entretien{pluriel(annules)}</span>
+          </li>
+        )}
         {departs > 0 && (
           <li className={`${s.bloc} ${s.blocDeparts}`}>
             <span className={s.blocTitre}><Icone nom="cercle" taille={20} />Non réalisés (départ)</span>
@@ -82,6 +97,10 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
             })}
           </ul>
         </section>
+      )}
+
+      {(suivi.peutSupprimer || suivi.peutAnnuler) && (
+        <ActionsCampagne id={c.id} nom={c.nom} comptage={suivi.comptage} peutSupprimer={suivi.peutSupprimer} peutAnnuler={suivi.peutAnnuler} />
       )}
 
       <h2>Entretiens de la campagne</h2>

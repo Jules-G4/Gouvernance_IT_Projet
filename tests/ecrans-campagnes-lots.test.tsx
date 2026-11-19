@@ -6,13 +6,15 @@ import { describe, expect, it, vi } from "vitest";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
 vi.mock("@/app/(app)/entretiens/actions", () => Object.fromEntries(
-  "actionCampagnes actionCreerCampagne actionModifierCampagne actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
+  "actionCampagnes actionCreerCampagne actionModifierCampagne actionSupprimerCampagne actionAnnulerCampagne actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
 ));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/entretiens" }));
 
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import ModifierCampagne from "@/components/entretiens/ModifierCampagne";
-import type { CampagneVue } from "@/lib/entretiens/campagnes";
+import ActionsCampagne from "@/components/entretiens/ActionsCampagne";
+import SuiviCampagne from "@/components/entretiens/SuiviCampagne";
+import type { CampagneVue, SuiviVue } from "@/lib/entretiens/campagnes";
 
 const base: CampagneVue = {
   id: "c1", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES",
@@ -43,5 +45,40 @@ describe("RG-ENT-21 : modifier une campagne", () => {
     expect(h).toContain("Campagne annulée : 2 entretiens signés conservés, 11 annulés.");
     expect(h).toContain("Ouvrir la campagne");
     expect(h).toContain("/entretiens/campagnes/c3");
+  });
+});
+
+const suivi = (o: Partial<SuiviVue> = {}, c: Partial<CampagneVue> = {}): SuiviVue => ({
+  campagne: { ...base, ...c }, managersIncomplets: [], comptage: { total: 13, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: true, annulation: null,
+  lignes: [
+    { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false },
+    { id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+  ], ...o,
+});
+
+describe("RG-ENT-22 : boutons sur la page de suivi", () => {
+  it("campagne dont un entretien est commencé : « Annuler la campagne » seulement, avec l'explication", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi()} />);
+    expect(h).toContain("Annuler la campagne");
+    expect(h).not.toContain("Supprimer la campagne");
+    expect(h).toContain("ne peut plus être supprimée, seulement annulée");
+  });
+  it("aucun entretien commencé : les deux boutons ; campagne annulée : aucun bouton", () => {
+    const deux = renderToString(<SuiviCampagne suivi={suivi({ peutSupprimer: true, comptage: { total: 13, commences: 0, signes: 0 } })} />);
+    expect(deux).toContain("Supprimer la campagne");
+    expect(deux).toContain("Annuler la campagne");
+    const aucun = renderToString(<SuiviCampagne suivi={suivi({ peutSupprimer: false, peutAnnuler: false })} />);
+    expect(aucun).not.toContain("Supprimer la campagne");
+    expect(aucun).not.toContain("Annuler la campagne");
+  });
+  it("campagne annulée : bandeau avec le motif (RH seul), bloc « Annulés » et statut « Annulé » dans le tableau", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi({ peutAnnuler: false, annulation: { le: "2027-02-10T10:00:00Z", motif: "reorganisation", motifLibelle: "Réorganisation", complement: "Fusion de deux équipes" } }, { etat: "annulee", etatLibelle: "Annulée", signes: 1, total: 1 })} />);
+    for (const t of ["Campagne annulée le 10/02/2027", "Motif : Réorganisation. Fusion de deux équipes", "Annulés", "Annulé"]) expect(h).toContain(t);
+  });
+  it("le formulaire d'annulation est fermé au départ ; le bouton « Annuler » est rouge (danger)", () => {
+    const h = renderToString(<ActionsCampagne id="c1" nom="Annuel" comptage={{ total: 13, commences: 2, signes: 1 }} peutSupprimer={false} peutAnnuler />);
+    expect(h).toContain("Actions sur la campagne");
+    expect(h).not.toContain("Motif");
+    expect(h).toMatch(/danger[^"]*"[^>]*>Annuler la campagne/);
   });
 });
