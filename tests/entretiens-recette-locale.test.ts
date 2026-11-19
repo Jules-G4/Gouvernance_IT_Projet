@@ -1,0 +1,78 @@
+// @vitest-environment node
+/**
+ * Module C, corrections de la recette locale (ANO-C1, C2, C3, C7) : droits de lecture directe d'un RH_ADMIN sur lui-même,
+ * saisie non numérique, et tests qui manquaient (RG-ENT-14 point 4, RG-ENT-16, RG-ENT-20, CT-ENT-24, bannières d'accueil).
+ */
+import type { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { baseEntretiens, clientPglite, evaluateurs, uid } from "./aides-entretiens";
+
+let db: PGlite;
+let etatSession: "actif" | "anonyme" | "inactif" = "actif";
+vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unknown as { __client: unknown }).__client, motDePasseDemo: () => null }));
+vi.mock("@/lib/recrutement/contexte", async (importOriginal) => {
+  const o = await importOriginal<typeof import("@/lib/recrutement/contexte")>();
+  return { ...o, contexteRec: async () => (etatSession === "actif" ? { etat: "actif", ctx: { moi: { id: 1091, profil: "RH_ADMIN", prenom: "P", nom: "N" }, vue: "rh", dateRef: "2027-01-05", libelle: "P N", estRh: true } } : { etat: etatSession }) };
+});
+
+import type { CtxRec } from "@/lib/entretiens/contexte";
+import { creerCampagne, lancerCampagne } from "@/lib/entretiens/campagnes";
+import { enregistrerEntretien, finaliserEntretien, listeEntretiens, nettoyerSaisie, prendreConnaissance, soumettreEntretien } from "@/lib/entretiens/entretien";
+import { grille9box } from "@/lib/entretiens/talents";
+import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
+import { actionCampagnes, actionEnregistrer, actionEntretien, actionGrille, actionPotentiel } from "@/app/(app)/entretiens/actions";
+
+const AUJ = dateDuJourParis();
+const ctx = (id: number, profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({
+  moi: { id, profil, prenom: "P", nom: `N${id}` }, vue, dateRef: AUJ, libelle: `P N${id}`, estRh: profil === "RH_ADMIN" && vue === "rh",
+});
+const RH = ctx(1091, "RH_ADMIN", "rh");
+const q = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as Record<string, unknown>[];
+const fn = async (sql: string, p: unknown[] = []) => (await q(sql, p))[0].r as Record<string, unknown>;
+const en = async (id: number, sql: string) => {
+  await db.exec(`set role authenticated; select set_config('test.uid', '${uid(id)}', false)`);
+  try { return (await db.query(sql)).rows as Record<string, unknown>[]; } finally { await db.exec("reset role"); }
+};
+const OBJ = [40, 30, 30].map((p, i) => ({ intitule: `Objectif ${i + 1}`, indicateur: "I", echeance: "2027-12-31", poids: p }));
+const idEnt = async (camp: string, evalue: number) => (await q("select id from entretiens where campagne_id=$1 and id_evalue=$2", [camp, evalue]))[0].id as string;
+async function nouvelleCampagne(nom: string, o: Record<string, string> = {}) {
+  const c = await creerCampagne(RH, { nom, type: "annuel", debut: "2027-01-04", cloture: "2027-03-31", population: "service", valeur: "VENTES", ...o });
+  expect(c.statut).toBe("ok");
+  const id = (c as { id: string }).id;
+  expect((await lancerCampagne(RH, id)).statut).toBe("ok");
+  return id;
+}
+async function signer(camp: string, evalue: number, evaluateur: number, parcours = false) {
+  const id = await idEnt(camp, evalue);
+  const E = ctx(evaluateur, "MANAGER", "manager");
+  const comps = (await q("select rang from entretien_competences where entretien_id=$1", [id])).map((c) => ({ rang: c.rang, note: 4 }));
+  const saisie = parcours ? { bilan_evaluateur: "Parcours" } : { bilan_evaluateur: "Bilan", competences: comps, objectifs: OBJ, evaluation_globale: 5 };
+  expect((await enregistrerEntretien(E, id, saisie)).statut).toBe("ok");
+  expect((await soumettreEntretien(E, id)).statut).toBe("ok");
+  expect((await prendreConnaissance(ctx(evalue, "COLLABORATEUR", "collaborateur"), id)).statut).toBe("ok");
+  expect((await finaliserEntretien(E, id)).statut).toBe("ok");
+  return id;
+}
+
+beforeAll(async () => {
+  db = await baseEntretiens(true);
+  (globalThis as unknown as { __client: unknown }).__client = clientPglite(db);
+}, 60000);
+afterAll(async () => { await db.close(); });
+
+describe("ANO-C1 : lecture directe par un RH_ADMIN évalué (RG-ENT-06, C2)", () => {
+  it("RG-ENT-06 : 1091 (évaluée, évaluateur 1014) ne lit ni l'entretien, ni les compétences, ni les objectifs qui la concernent ; elle lit ceux des autres", async () => {
+    const ev = await evaluateurs(db);
+    const c = await fn("select ent_creer_campagne($1::jsonb, 1091, 'RH') as r", [JSON.stringify({ nom: "C1 tous", type_campagne: "annuel", date_debut: "2027-01-04", date_cloture: "2027-03-31", population_type: "tous" })]);
+    expect((await fn("select ent_lancer_campagne($1, $2::jsonb, 1091, 'RH') as r", [c.id, JSON.stringify(ev)])).ok).toBe(true);
+    const e = await idEnt(c.id as string, 1091);
+    expect((await fn("select ent_enregistrer($1, 1014, 'x', $2::jsonb) as r", [e, JSON.stringify({ bilan_evaluateur: "Confidentiel", evaluation_globale: 2, objectifs: OBJ })])).ok).toBe(true);
+    expect(await en(1091, "select 1 from public.entretiens where id_evalue = 1091")).toHaveLength(0);
+    expect(await en(1091, `select 1 from public.entretien_competences where entretien_id = '${e}'`)).toHaveLength(0);
+    expect(await en(1091, `select 1 from public.entretien_objectifs where entretien_id = '${e}'`)).toHaveLength(0);
+    expect((await en(1091, "select 1 from public.entretiens where id_evalue = 1042")).length).toBeGreaterThan(0);
+    expect((await en(1095, "select 1 from public.entretiens where id_evalue = 1091")).length).toBe(1);     // un autre RH le lit toujours
+  }, 60000);
+});
+
