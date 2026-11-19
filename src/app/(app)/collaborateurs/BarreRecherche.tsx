@@ -171,6 +171,8 @@ export default function BarreRecherche({
       </div>
       <p id={`${id}-aide`} className="sr-only">{personnes ? RECHERCHE.aideLecteur : RECHERCHE.aideLecteurPages}</p>
 
+      {pages && <p><Link href="/assistant">Pose ta question à Jules</Link></p>}
+
       <div className={s.zoneResultats} aria-live="polite">
         {message && <p className={s.messageRecherche} role="status">{message}</p>}
         {etat.t === "attente" && <p className={s.messageRecherche} role="status">{etat.lent ? RECHERCHE.chargementLong : RECHERCHE.chargement}</p>}
