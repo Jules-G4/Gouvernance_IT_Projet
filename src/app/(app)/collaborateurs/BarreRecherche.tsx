@@ -170,7 +170,7 @@ export default function BarreRecherche({
           <button type="button" className={s.effacer} aria-label={RECHERCHE.effacer} onClick={() => { setTerme(""); setEtat({ t: "repos" }); champ.current?.focus(); }}>✕</button>
         )}
       </div>
-      <p id={`${id}-aide`} className="sr-only">{RECHERCHE.aideLecteur}</p>
+      <p id={`${id}-aide`} className="sr-only">{personnes ? RECHERCHE.aideLecteur : RECHERCHE.aideLecteurPages}</p>
       {avecInactifs && personnes && (
         <label className={s.caseInactifs}>
           <input type="checkbox" checked={inclure} onChange={(e) => setInclure(e.target.checked)} /> {RECHERCHE.inclureInactifs}
