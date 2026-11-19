@@ -36,7 +36,7 @@ const PAGES_AFFICHEES = 4;
 
 /** `etatInitial` ne sert qu'aux tests de l'écran (rendu des suggestions sans navigateur) : en usage normal la barre démarre au repos. */
 export default function BarreRecherche({
-  avecInactifs, etatInitial, pages, personnes = true,
+  avecInactifs, etatInitial, pages, personnes = true, lienQuestion = true,
 }: {
   avecInactifs: boolean;
   etatInitial?: EtatRecherche;
@@ -44,6 +44,8 @@ export default function BarreRecherche({
   pages?: PageRecherche[];
   /** Faux pour un COLLABORATEUR : seules les pages sont proposées, aucune recherche de personne n'est envoyée au serveur. */
   personnes?: boolean;
+  /** Faux sur l'accueil copilote (D-094) : le champ de question de Jules est dans le bloc « Comment puis-je t'aider ? ». */
+  lienQuestion?: boolean;
 }) {
   const id = useId();
   const router = useRouter();
@@ -179,7 +181,7 @@ export default function BarreRecherche({
       </div>
       <p id={`${id}-aide`} className="sr-only">{personnes ? RECHERCHE.aideLecteur : RECHERCHE.aideLecteurPages}</p>
 
-      {pages && <p><Link href="/assistant" className="lien-autonome">Pose ta question à Jules</Link></p>}
+      {pages && lienQuestion && <p><Link href="/assistant" className="lien-autonome">Pose ta question à Jules</Link></p>}
 
       <div className={s.zoneResultats} aria-live="polite">
         {message && <p className={s.messageRecherche} role="status">{message}</p>}

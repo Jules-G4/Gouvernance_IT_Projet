@@ -6,7 +6,11 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { LienBouton } from "@/components/ui/base";
-import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
+import AFaireMaintenant, { chargerCarte } from "@/components/accueil/AFaireMaintenant";
+import AccueilCopilote from "@/components/accueil/AccueilCopilote";
+import { heureParis } from "@/lib/accueil-phrases";
+import { suggestionsPour } from "@/lib/assistant/fiches";
+import { dateDuJourParis } from "@/lib/import/outils";
 import { sourceDemandesManager, sourceDemandesRh } from "@/lib/accueil-faire-maintenant";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -101,6 +105,26 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const texteHero = r && portailCollaborateur
     ? ECRAN.accueilTexte(r.contrat, r.soldes)
     : ACCUEIL.texteHero;
+  if (portailCollaborateur) {
+    // D-094, D-095 : accueil copilote. La carte est chargée UNE fois ; l'état du jour et la phrase de Jules en sont tirés.
+    const carte = await chargerCarte(sourceDemandesRh(r));
+    return (
+      <AccueilCopilote
+        vue="collaborateur" prenom={moi.prenom} dateIso={dateDuJourParis()} heure={heureParis(new Date())} carte={carte}
+        texteSolde={r ? ECRAN.accueilTexte(r.contrat, r.soldes) : null}
+        rechercheDePersonnes={false} questions={suggestionsPour(moi.role, "collaborateur")}
+        barre={<BarreRecherche avecInactifs={false} personnes={false} pages={pages} lienQuestion={false} />}
+        avant={(
+          <>
+            {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
+            {moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
+          </>
+        )}
+        contexte={<><RappelEntretiens /><WidgetAgenda params={params} /></>}
+        signature={<Slogan />}
+      />
+    );
+  }
   return (
     <>
       {/* D-083 point 3 : la recherche est le point d'entrée principal, avant le bonjour ; pages filtrées par vue sur le serveur */}

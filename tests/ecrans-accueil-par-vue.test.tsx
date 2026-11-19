@@ -28,14 +28,19 @@ vi.mock("@/lib/absences/services", () => ({
   mesAbsences: async () => ({ statut: "ok" }),
 }));
 vi.mock("@/lib/absences/valideur", () => ({ estDesigne: () => false }));
-vi.mock("@/lib/tableau-de-bord/services", () => ({ tableauDeBord: async () => ({ statut: "ok" }) }));
+vi.mock("@/lib/tableau-de-bord/services", async (orig) => ({ ...(await orig<object>()), tableauDeBord: async () => ({ statut: "ok" }) }));
+vi.mock("@/app/(app)/assistant/actions", () => ({ poserQuestionAction: vi.fn() }));
 vi.mock("@/lib/donnees-import", () => ({ donneesBannieres: async () => ({ dernierImport: null, enAttente: 0, propres: 0 }) }));
 vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: () => <p>MARQUEUR-TABLEAU-MANAGER</p> }));
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
-vi.mock("@/components/accueil/AFaireMaintenant", () => ({ default: () => <p>MARQUEUR-A-FAIRE-MAINTENANT</p> }));
+// D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
+vi.mock("@/components/accueil/AFaireMaintenant", () => ({
+  default: () => <p>MARQUEUR-A-FAIRE-MAINTENANT</p>,
+  chargerCarte: async () => ({ etat: "lignes", lignes: [{ id: "m", ordre: 1, texte: "MARQUEUR-A-FAIRE-MAINTENANT", lien: { href: "/x", libelle: "Voir" } }] }),
+}));
 vi.mock("@/components/accueil/AccueilAJour", () => ({ default: () => <p>MARQUEUR-TOUT-A-JOUR</p> }));
 vi.mock("@/app/(app)/collaborateurs/actions", () => ({ actionRechercher: vi.fn(), actionChangerVue: vi.fn(), actionReveler: vi.fn() }));
 vi.mock("@/app/(app)/absences/garde", () => ({ ouvrirAbsences: async () => ({ ctx: { vue: etat.vue } }), pageErreur: () => null }));
@@ -88,6 +93,49 @@ describe("Accueil par vue (D-083)", () => {
     expect(await accueil()).toContain("MARQUEUR-A-FAIRE-MAINTENANT");
     qui(1091, "Isabelle", "RH_ADMIN", "collaborateur");
     expect(await accueil()).toContain("MARQUEUR-A-FAIRE-MAINTENANT");
+  });
+});
+
+describe("Accueil copilote : collaborateur (D-094, D-095, spécification section 1)", () => {
+  const pos = (h: string, t: string) => { const i = h.indexOf(t); expect(i, `« ${t} » absent`).toBeGreaterThanOrEqual(0); return i; };
+  it("1004 : « Bonjour Camille » (plus « Salut »), un seul titre de niveau 1, ordre barre > bandeau > aide > À faire maintenant > pied", async () => {
+    qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
+    const h = await accueil();
+    expect(h).toContain("<h1>Bonjour Camille</h1>");
+    expect(h).not.toContain("Salut");
+    expect((h.match(/<h1/g) ?? []).length).toBe(1);
+    const ordre = ['aria-keyshortcuts="/"', "Bonjour Camille", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+  });
+  it("1004 : état du jour = nombre de lignes de la carte (région status), région nommée « Comment puis-je t'aider ? », question inline, 4 actions du collaborateur", async () => {
+    qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
+    const h = await accueil();
+    expect(h).toContain("1 action demande ton attention");
+    expect(h).toContain('role="status"');
+    expect(h).toContain('aria-labelledby="titre-aide"');
+    expect(h).toContain('id="question-jules"');
+    for (const a of ['href="/absences/nouvelle"', 'href="/absences"', 'href="/entretiens"', 'href="/agenda"']) expect(h).toContain(a);
+  });
+  it("1004 : aucune recherche de personnes, aucune action de gestion ni d'import (R-11 inchangée)", async () => {
+    qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
+    const h = await accueil();
+    expect(h).not.toContain("Chercher une personne");
+    expect(h).not.toContain("Une personne ou une page");
+    expect(h).not.toContain("/imports");
+    expect(h).not.toContain("/absences/a-valider");
+    expect(h).not.toContain("/recrutement/offres/nouvelle");
+  });
+  it("RH et manager en vue collaborateur : mêmes blocs et mêmes actions que le collaborateur, mention de la vue, aucune recherche de personnes", async () => {
+    for (const [id, prenom, role] of [[1091, "Isabelle", "RH_ADMIN"], [1002, "Adrien", "MANAGER"]] as const) {
+      qui(id, prenom, role, "collaborateur");
+      const h = await accueil();
+      expect(h).toContain(`<h1>Bonjour ${prenom}</h1>`);
+      expect(h).toContain("Tu es en Vue collaborateur : tu vois seulement ta fiche.");
+      expect(h).toContain('href="/absences/nouvelle"');
+      expect(h).not.toContain("Chercher une personne");
+      expect(h).not.toContain("/imports");
+      expect(h).not.toContain("/absences/a-valider");
+    }
   });
 });
 
