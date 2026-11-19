@@ -153,7 +153,8 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .banniere.erreur { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
 .banniere.succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
 .banniere.info, .banniere.information { background: var(--jules-information-fond); color: var(--jules-information-texte); }
-.banniere a { color: inherit; font-weight: 700; }
+.banniere a:not(.bouton) { color: inherit; font-weight: 700; }
+.banniere a.bouton { text-decoration: none; }
 .banniereCorps { flex: 1; display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
 .banniereTitre { font-weight: 700; }
 .banniereFermer:hover { background: var(--jules-blanc); }

@@ -80,3 +80,10 @@ describe("ANO-PG-05 : composants communs dans le panneau candidat et l'onboardin
     expect(lire("src/components/ui/ui.module.css")).toMatch(/\.boutonFichier:has\(input:focus-visible\)/);
   });
 });
+
+describe("ANO-PG-06 : bouton dans une bannière", () => {
+  it("la couleur héritée de la bannière ne s'applique pas aux liens-boutons", () => {
+    expect(ui).toMatch(/\.banniere a:not\(\.bouton\) \{ color: inherit/);
+    expect(ui).not.toMatch(/\.banniere a \{ color: inherit/);
+  });
+});
