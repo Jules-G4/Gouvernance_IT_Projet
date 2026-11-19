@@ -3,10 +3,11 @@
  * Le profil d'accès n'est ni lu ni accepté : il est toujours COLLABORATEUR (fixé par la base). Idem identifiant, date d'embauche, contrat, service.
  */
 import { estDateIso } from "@/lib/absences/calendrier";
+import { mensuelDepuisHoraire, messageSmic } from "./smic";
 import { categorieDuNiveau, commenceParFormule, estEmail, lireCompetences, NIVEAUX } from "./regles";
 
 export interface SaisieCreation {
-  nom: string; prenom: string; email: string; dateNaissance: string; salaire: string; taux: string; soldeCp: string; soldeRtt: string;
+  nom: string; prenom: string; email: string; dateNaissance: string; salaire: string; modeSalaire: "mois" | "heure"; taux: string; soldeCp: string; soldeRtt: string;
   niveau: string; intitule: string; competences: string; niveauFormation: string; dateFinContrat: string;
   /** Identifiant du manager choisi (obligatoire seulement si celui de l'offre est inactif) ; « aucun » = « Aucun manager » confirmé. */
   idManager: string; confirmeSansManager: boolean; confirmation: boolean;
@@ -23,14 +24,14 @@ const decimales = (t: string) => (t.trim().replace(",", ".").split(".")[1] ?? ""
 export const lireSaisieCreation = (b: Record<string, unknown>): SaisieCreation => {
   const t = (k: string) => (typeof b[k] === "string" ? (b[k] as string).trim() : "");
   return {
-    nom: t("nom"), prenom: t("prenom"), email: t("email"), dateNaissance: t("dateNaissance"), salaire: t("salaire"), taux: t("taux"),
+    nom: t("nom"), prenom: t("prenom"), email: t("email"), dateNaissance: t("dateNaissance"), salaire: t("salaire"), modeSalaire: t("modeSalaire") === "heure" ? "heure" : "mois", taux: t("taux"),
     soldeCp: t("soldeCp"), soldeRtt: t("soldeRtt"), niveau: t("niveau"), intitule: t("intitule"), competences: t("competences"),
     niveauFormation: t("niveauFormation"), dateFinContrat: t("dateFinContrat"), idManager: t("idManager"),
     confirmeSansManager: b.confirmeSansManager === true, confirmation: b.confirmation === true,
   };
 };
 
-export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typeContrat: string; soldesForces: boolean }): { erreurs: Record<string, string>; avertissements: string[]; valeurs: ValeursCreation | null } {
+export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typeContrat: string; soldesForces: boolean }): { erreurs: Record<string, string>; avertissements: string[]; valeurs: ValeursCreation | null; smicRefuse: boolean } {
   const e: Record<string, string> = {};
   const avert: string[] = [];
   const texte = (k: string, v: string, max: number, libelle: string, obligatoire = true) => {
@@ -45,10 +46,19 @@ export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typ
   if (!s.dateNaissance || !estDateIso(s.dateNaissance)) e.dateNaissance = "Saisis la date de naissance.";
   else if (s.dateNaissance >= ctx.arrivee) e.dateNaissance = `La date de naissance doit être avant le ${ctx.arrivee.split("-").reverse().join("/")} (date d'arrivée).`;
   else if (ageA(s.dateNaissance, ctx.arrivee) < 16) avert.push("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");
-  const sal = nombre(s.salaire);
-  if (!(sal > 0) || decimales(s.salaire) > 2) e.salaire = "Saisis un salaire supérieur à 0, avec deux décimales au plus.";
+  const saisi = nombre(s.salaire);
   const taux = nombre(s.taux);
-  if (!(taux > 0 && taux <= 1) || /%/.test(s.taux)) e.taux = "Saisis un taux entre 0 et 1, par exemple 0,8.";
+  const tauxOk = taux > 0 && taux <= 1 && !/%/.test(s.taux);
+  if (!tauxOk) e.taux = "Saisis un taux entre 0 et 1, par exemple 0,8.";
+  let sal = saisi;
+  let smicRefuse = false;
+  if (!(saisi > 0) || decimales(s.salaire) > 2) e.salaire = s.modeSalaire === "heure" ? "Saisis un taux horaire supérieur à 0, avec deux décimales au plus." : "Saisis un salaire supérieur à 0, avec deux décimales au plus.";
+  else if (tauxOk) {
+    // RG-REC-51 pt 6 : le serveur recalcule la conversion ; RG-REC-50 : plancher SMIC (CDI et CDD)
+    if (s.modeSalaire === "heure") sal = mensuelDepuisHoraire(saisi, taux);
+    const m = messageSmic({ typeContrat: ctx.typeContrat, arrivee: ctx.arrivee, taux, salaireMensuel: sal });
+    if (m) { e.salaire = m; smicRefuse = true; }
+  }
   const cp = ctx.soldesForces ? 0 : nombre(s.soldeCp);
   const rtt = ctx.soldesForces ? 0 : nombre(s.soldeRtt);
   if (!(cp >= 0) || decimales(s.soldeCp) > 1 && !ctx.soldesForces) e.soldeCp = "Saisis un solde de 0 ou plus, au dixième (par exemple 2,5).";
@@ -61,10 +71,10 @@ export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typ
     else if (s.dateFinContrat < ctx.arrivee) e.dateFinContrat = "La date de fin de contrat doit être le jour de l'arrivée ou après.";
   } else if (ctx.typeContrat === "CDD" || ctx.typeContrat === "Stage") avert.push(`${ctx.typeContrat === "CDD" ? "CDD" : "Stage"} sans date de fin : tu peux continuer, mais pense à la renseigner.`);
   if (!s.confirmation) e.confirmation = "Confirme la création pour continuer.";
-  if (Object.keys(e).length) return { erreurs: e, avertissements: avert, valeurs: null };
+  if (Object.keys(e).length) return { erreurs: e, avertissements: avert, valeurs: null, smicRefuse };
   const cat = categorieDuNiveau(s.niveau) ?? "Non déterminée";
   return {
-    erreurs: {}, avertissements: avert,
+    erreurs: {}, avertissements: avert, smicRefuse: false,
     valeurs: {
       nom: s.nom.trim().toLocaleUpperCase("fr-FR"), prenom: s.prenom, email: s.email.toLowerCase(), date_naissance: s.dateNaissance, salaire: sal, taux, solde_cp: cp, solde_rtt: rtt,
       niveau_classification: s.niveau, categorie: cat, intitule_poste: s.intitule, competences_cles: comp, niveau_formation: s.niveauFormation, date_fin_contrat: s.dateFinContrat,

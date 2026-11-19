@@ -240,6 +240,8 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
     if (choisi !== null && actifs.has(choisi)) idManager = choisi;
     else if (!s.confirmeSansManager) ctl.erreurs.idManager = "Le manager de l'offre n'est plus actif. Choisis un autre manager.";
   }
+  // RG-REC-50 : refus du SMIC journalisé comme accès refusé (code d'action seul, jamais le montant saisi)
+  if (ctl.smicRefuse) await tracerRefus(ctx, "collaborateur_creation_smic", l.offre.id, l.carte.id);
   if (Object.keys(ctl.erreurs).length || !ctl.valeurs) return echec("REC_VALIDATION", { champs: ctl.erreurs });
   const v = ctl.valeurs;
   // 4. e-mail unique parmi les collaborateurs, actifs ou inactifs, casse ignorée

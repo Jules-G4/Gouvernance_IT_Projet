@@ -265,3 +265,67 @@ describe("Liste des onboardings : mêmes droits que la fiche (retour de recette 
     expect(JSON.stringify(r)).not.toMatch(/@|salaire|naissance/i);
   });
 });
+
+describe("Plancher SMIC et saisie horaire (RG-REC-49, 50, 51)", () => {
+  const smic = async () => await import("@/lib/recrutement/smic");
+  const cree = (o2: Record<string, unknown> = {}, typeContrat = "CDI", arrivee = "2027-01-04") => controlerCreation(lireSaisieCreation({ ...valide, ...o2 }), { arrivee, typeContrat, soldesForces: false });
+  it("RG-REC-49 : valeur datée, 12,02 jusqu'au 31/05/2026, 12,31 dès le 01/06/2026, dernière ligne connue après", async () => {
+    const t = await smic();
+    expect(t.smicApplicable("2026-05-31").horaire).toBe(12.02);
+    expect(t.smicApplicable("2026-06-01").horaire).toBe(12.31);
+    expect(t.smicApplicable("2027-01-04").horaire).toBe(12.31);
+    expect(t.smicMensuelTempsPlein("2026-05-31")).toBe(1823.03);
+    expect(t.smicMensuelTempsPlein("2027-01-04")).toBe(1867.02);
+  });
+  it("RG-REC-50 : planchers 0,5 et 0,8 ; égalité acceptée, un centime de moins refusé", async () => {
+    const t = await smic();
+    expect(t.plancherSalaire("2027-01-04", 0.5)).toBe(933.51);
+    expect(t.plancherSalaire("2027-01-04", 0.8)).toBe(1493.62);
+    expect(cree({ salaire: "1867,02" }).erreurs.salaire).toBeUndefined();
+    expect(cree({ salaire: "1867,01" }).erreurs.salaire).toContain("inférieur au SMIC");
+    expect(cree({ salaire: "1800,00" }).valeurs).toBeNull();
+    expect(cree({ salaire: "1493,61", taux: "0,8" }).smicRefuse).toBe(true);
+    expect(cree({ salaire: "1493,62", taux: "0,8" }).erreurs.salaire).toBeUndefined();
+    expect(cree({ salaire: "933,51", taux: "0,5" }).erreurs.salaire).toBeUndefined();
+    expect(cree({ salaire: "933,50", taux: "0,5" }).erreurs.salaire).toBeDefined();
+  });
+  it("RG-REC-50 : message en tutoiement avec le minimum et la date du SMIC", () => {
+    const m = cree({ salaire: "1800,00" }).erreurs.salaire.replace(/[  ]/g, " ");
+    expect(m).toContain("1 867,02 €");
+    expect(m).toContain("01/06/2026");
+    expect(m).toContain("Augmente");
+    expect(cree({ salaire: "1000", taux: "0,8" }).erreurs.salaire.replace(/[  ]/g, " ")).toContain("soit 1 493,62 € pour un taux de 0,8");
+  });
+  it("RG-REC-50 pt 4 : Stage, Alternance et Freelance exclus (alternance à 1 030,08 acceptée)", () => {
+    for (const ct of ["Stage", "Alternance", "Freelance"]) expect(cree({ salaire: "1030,08" }, ct).erreurs.salaire).toBeUndefined();
+    expect(cree({ salaire: "1030,08" }, "CDD").erreurs.salaire).toBeDefined();
+    expect(cree({ salaire: "0" }, "Stage").erreurs.salaire).toBeDefined();
+  });
+  it("RG-REC-51 : conversion horaire, arrondi unique à la fin", async () => {
+    const t = await smic();
+    expect(t.mensuelDepuisHoraire(12.5, 0.8)).toBe(1516.67);
+    expect(t.mensuelDepuisHoraire(12.31, 1)).toBe(1867.02);
+    expect(t.mensuelDepuisHoraire(12.3, 1)).toBe(1865.5);
+    expect(t.mensuelDepuisHoraire(12, 1)).toBe(1820);
+    expect(t.phraseConversion(12.5, 0.8).replace(/[  ]/g, " ")).toBe("12,50 €/h × 121,33 h = 1 516,67 € brut par mois");
+    expect(cree({ modeSalaire: "heure", salaire: "12,50", taux: "0,8" }).valeurs?.salaire).toBe(1516.67);
+    expect(cree({ modeSalaire: "heure", salaire: "12,31" }).valeurs?.salaire).toBe(1867.02);
+    expect(cree({ modeSalaire: "heure", salaire: "12,00" }).erreurs.salaire).toContain("inférieur au SMIC");
+    expect(cree({ modeSalaire: "heure", salaire: "12,505" }).erreurs.salaire).toContain("taux horaire");
+  });
+  it("RG-REC-50 : appel direct (serveur) à 1 000 € pour un CDI : refusé, rien créé, refus journalisé sans montant", async () => {
+    const r = await o.creerCollaborateur(rh, ONBOARDING, { ...valide, salaire: "1000,00", taux: "1,0" });
+    expect(r).toMatchObject({ statut: "echec", code: "REC_VALIDATION", champs: { salaire: expect.stringContaining("SMIC") } });
+    expect(appelsAuth).toEqual([]);
+    expect(m.appels.some((a) => a.nom === "rec_creer_collaborateur")).toBe(false);
+    const tr = m.appels.filter((a) => a.nom === "rec_tracer");
+    expect(JSON.stringify(tr.map((a) => a.args))).toContain("collaborateur_creation_smic");
+    expect(JSON.stringify(tr.map((a) => a.args))).not.toContain("1000");
+  });
+  it("appel direct en mode horaire : le serveur recalcule, un montant mensuel forgé n'est pas cru", async () => {
+    m.reponses.rec_creer_collaborateur = { ok: true, id: 1101 };
+    const r = await o.creerCollaborateur(rh, ONBOARDING, { ...valide, modeSalaire: "heure", salaire: "12,31", salaireMensuel: "9999" });
+    expect(r).toMatchObject({ statut: "ok" });
+    expect(m.appels.find((a) => a.nom === "rec_creer_collaborateur")!.args.p_v).toMatchObject({ salaire: 1867.02 });
+  });
+});

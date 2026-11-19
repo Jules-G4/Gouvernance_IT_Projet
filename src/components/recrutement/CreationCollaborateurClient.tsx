@@ -7,11 +7,12 @@ import { FenetreConfirmation } from "@/components/ui/interactifs";
 import type { FormulaireCreation } from "@/lib/recrutement/onboarding";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { dateFr, NIVEAUX } from "@/lib/recrutement/regles";
+import { mensuelDepuisHoraire, messageSmic, phraseConversion } from "@/lib/recrutement/smic";
 import s from "./recrutement.module.css";
 
 export default function CreationCollaborateurClient({ f }: { f: FormulaireCreation }) {
   const [v, setV] = useState({
-    nom: f.nom, prenom: f.prenom, email: f.email, dateNaissance: "", salaire: "", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
+    nom: f.nom, prenom: f.prenom, email: f.email, dateNaissance: "", salaire: "", modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
     intitule: f.intitule, competences: f.competences.replaceAll("|", ", "), niveauFormation: "", dateFinContrat: "", idManager: "", sansManager: false,
   });
   const [confirmer, setConfirmer] = useState(false);
@@ -20,6 +21,12 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   const [fait, setFait] = useState<{ id: number; actif: boolean; arrivee: string; avertissements: string[] } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
+  // RG-REC-51 : conversion affichée avant validation ; RG-REC-50 : message du plancher dès la saisie (le serveur recontrôle tout)
+  const nb = (t: string) => (/^\d+([.,]\d+)?$/.test(t.trim()) ? Number(t.trim().replace(",", ".")) : NaN);
+  const tx = nb(v.taux);
+  const val = nb(v.salaire);
+  const conversion = v.modeSalaire === "heure" && val > 0 && tx > 0 && tx <= 1 ? { phrase: phraseConversion(val, tx), mensuel: mensuelDepuisHoraire(val, tx) } : null;
+  const smic = val > 0 && tx > 0 && tx <= 1 ? messageSmic({ typeContrat: f.contrat, arrivee: f.arrivee, taux: tx, salaireMensuel: conversion ? conversion.mensuel : val }) : null;
   const champ = (k: keyof typeof v, libelle: string, o: { type?: string; aide?: string; lecture?: boolean; obligatoire?: boolean } = {}) => (
     <Champ id={`f-${k}`} type={o.type ?? "text"} libelle={libelle} obligatoire={o.obligatoire} aide={o.aide} erreur={erreurs[k]} value={String(v[k])} readOnly={o.lecture} disabled={o.lecture} onChange={(e) => maj(k, e.target.value)} />
   );
@@ -56,6 +63,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       <h1>Créer le collaborateur</h1>
       <p className="legende">Rien n'est créé tant que tu n'as pas validé. Les champs grisés viennent de l'offre : ils ne se modifient pas ici. Cette action crée la fiche ET le compte de connexion.</p>
       {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
+      {smic && !erreurs.salaire && <Banniere statut="attention"><p>{smic}</p></Banniere>}
       <div className={s.grille2}>
         {champ("nom", "Nom", { obligatoire: true })}
         {champ("prenom", "Prénom", { obligatoire: true })}
@@ -80,7 +88,10 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       ) : <Champ id="f-ro-manager" libelle="Manager" value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" />}
       <div className={s.grille2}>
         {champ("dateNaissance", "Date de naissance", { type: "date", obligatoire: true })}
-        {champ("salaire", "Salaire brut mensuel (euros)", { obligatoire: true, aide: "Deux décimales au plus." })}
+        <Selecteur id="f-modeSalaire" libelle="Saisir le salaire" value={v.modeSalaire} onChange={(e) => maj("modeSalaire", e.target.value)}>
+          <option value="mois">Par mois</option><option value="heure">Par heure</option>
+        </Selecteur>
+        {champ("salaire", v.modeSalaire === "heure" ? "Taux horaire brut (euros)" : "Salaire brut mensuel (euros)", { obligatoire: true, aide: conversion ? conversion.phrase : "Deux décimales au plus." })}
         {champ("taux", "Taux de temps de travail", { aide: "Entre 0 et 1, par exemple 0,8." })}
         {champ("dateFinContrat", "Date de fin de contrat (facultatif)", { type: "date" })}
         {champ("soldeCp", f.soldesForces ? `Solde CP (non applicable, ${f.contrat === "Stage" ? "stagiaire" : "freelance"})` : "Solde CP de départ (jours)", { lecture: f.soldesForces })}
