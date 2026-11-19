@@ -238,10 +238,10 @@ const FICHE_19 = fiche({
   numero: 19, code: "FICHE_19", exemple: "Qui voit mes absences ?",
   questions: ["Qui voit mes absences ?", "Qui peut voir mes absences ?", "Mon manager voit-il mes absences ?", "Mes collègues peuvent-ils voir mes absences ?"],
   groupes: [["qui", "voit", "absence"], ["qui", "voir", "absence"], ["manager", "voit", "absence"], ["manager", "voir", "absence"], ["collegue", "voir", "absence"], ["collegue", "voit", "absence"], ["visible", "absence"]],
-  droits: TOUS, sources: ["RG-GTA-85", "RG-GTA-86", "D-051", "D-078"],
+  droits: TOUS, sources: ["RG-GTA-62", "RG-GTA-85", "RG-GTA-86", "D-051", "D-078"],
   contenu: () => ({
     texte: "Dans l'agenda de l'Accueil, les managers de ta ligne hiérarchique et le service RH voient seulement « Absent(e) » avec les dates, jamais le type ni le commentaire.",
-    lignes: ["Tes collègues ne voient pas tes absences.", "Pour traiter ta demande, ton valideur en voit le détail ; le service RH peut le consulter."],
+    lignes: ["Tes collègues ne voient pas tes absences.", "Pour traiter ta demande, ton valideur en voit le détail, sauf ce qui relève du service RH : le type d'une absence traitée par le service RH ne lui est jamais montré. Le service RH peut aussi la consulter."],
     lien: lien("/", "Ouvrir l'Accueil (agenda)", "/"),
   }),
 });
