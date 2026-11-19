@@ -1,7 +1,11 @@
 /* Module B : Recrutement. Variables de la charte « jules. ». */
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
 .entete h1 { margin: 0; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+/* Barres d'actions : même espacement (12 px), mêmes hauteurs (boutons 44 px), alignées sur le centre ; alignées sur le bas du champ quand une ligne mêle champ et bouton ; sur téléphone les boutons qui passent à la ligne se partagent la largeur (bords alignés). */
+.actions:has(input, select, textarea) { align-items: flex-end; }
+@media (max-width: 639px) { .actions > a, .actions > button { flex: 1 1 10rem; } }
+
 .pile { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
 .cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); height: 100%; }

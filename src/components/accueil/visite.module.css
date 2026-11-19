@@ -9,4 +9,4 @@
 .visite p { margin: 0; }
 .titre { margin: 0; font-size: var(--jules-t-xl); }
 .compteur { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
-.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); margin-top: var(--jules-esp-3); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; margin-top: var(--jules-esp-3); }

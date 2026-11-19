@@ -18,6 +18,10 @@
 .meta { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .actions > a, .actions > button { flex: 0 0 auto; }
+/* Barres d'actions : même espacement (12 px), mêmes hauteurs (boutons 44 px), alignées sur le centre ; alignées sur le bas du champ quand une ligne mêle champ et bouton ; sur téléphone les boutons qui passent à la ligne se partagent la largeur (bords alignés). */
+.actions:has(input, select, textarea) { align-items: flex-end; }
+@media (max-width: 639px) { .actions > a, .actions > button { flex: 1 1 10rem; } }
+
 @media (max-width: 1023px) { .actions > .pleineMobile { width: 100%; } }
 .carteDemande { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .carteDemande h3 { margin: 0; font-size: var(--jules-t-lg); }
