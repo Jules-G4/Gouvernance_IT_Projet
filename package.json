@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "precharger": "tsx scripts/precharger.ts",
-    "precharger:recrutement": "tsx scripts/precharger-recrutement.ts"
+    "precharger:recrutement": "tsx scripts/precharger-recrutement.ts",
+    "precharger:entretiens": "tsx scripts/precharger-entretiens.ts"
   },
   "engines": {
     "node": ">=20"

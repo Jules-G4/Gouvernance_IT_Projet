@@ -1,0 +1,92 @@
+// @vitest-environment node
+/** Rendu des écrans du module Entretiens : ce que la personne lit (onglets par rôle, grille, objectifs, menu), sans accès à la base. */
+import { renderToString as rendre } from "react-dom/server";
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
+
+vi.mock("@/app/(app)/entretiens/actions", () => Object.fromEntries(
+  "actionCampagnes actionCreerCampagne actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
+));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/entretiens" }));
+
+import CampagnesClient from "@/components/entretiens/CampagnesClient";
+import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
+import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
+import OngletsEntretiens from "@/components/entretiens/OngletsEntretiens";
+import PanneauEntretien from "@/components/entretiens/PanneauEntretien";
+import TalentsClient from "@/components/entretiens/TalentsClient";
+import { entreesBas, entreesLaterales } from "@/components/coquille/navigation";
+import { ongletsDisponibles } from "@/lib/entretiens/onglets";
+import type { CtxRec } from "@/lib/entretiens/contexte";
+import type { Grille } from "@/lib/entretiens/talents";
+
+const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ moi: { id: 1, profil, prenom: "P", nom: "N" }, vue, dateRef: "2027-01-04", libelle: "P N", estRh: profil === "RH_ADMIN" && vue === "rh" });
+
+describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
+  it("RH : Campagnes, À réaliser, Talents, Mon entretien ; manager : sans Campagnes, avec Mon équipe ; collaborateur : Mon entretien seulement", () => {
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "a_realiser", "talents", "mes"]);
+    expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["a_realiser", "equipe", "talents", "mes"]);
+    expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "collaborateur"))).toEqual(["mes"]);
+    expect(ongletsDisponibles(ctx("MANAGER", "collaborateur"))).toEqual(["mes"]);
+  });
+  it("un seul onglet : aucune barre d'onglets ; plusieurs : libellés lisibles", () => {
+    expect(renderToString(<OngletsEntretiens actif="mes" disponibles={["mes"]} />)).toBe("");
+    const h = renderToString(<OngletsEntretiens actif="talents" disponibles={["campagnes", "talents", "mes"]} />);
+    for (const l of ["Campagnes", "Talents", "Mon entretien"]) expect(h).toContain(l);
+  });
+  it("menu : une seule entrée « Entretiens » pour les trois rôles, sur écran large et sur téléphone", () => {
+    for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
+      expect(entreesLaterales(role, 0).filter((e) => e.libelle === "Entretiens")).toHaveLength(1);
+      expect(entreesBas(role, 0).filter((e) => e.href === "/entretiens")).toHaveLength(1);
+    }
+  });
+});
+
+describe("Listes et campagnes", () => {
+  it("liste : statut, retard, notification de la personne évaluée", () => {
+    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, notification: "Votre entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
+    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Votre entretien est prêt à lire"]) expect(h).toContain(t);
+    expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
+  });
+  it("campagnes : avancement en % et mention des retards", () => {
+    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
+    for (const t of ["15 %", "2 signés sur 13", "1 en retard", "04/01/2027", "Nouvelle campagne"]) expect(h).toContain(t);
+  });
+  it("panneau de l'entretien : s'ouvre sans planter", () => {
+    expect(() => renderToString(<PanneauEntretien id="x" onFermer={() => {}} />)).not.toThrow();
+  });
+});
+
+describe("9-box et objectifs", () => {
+  const p = (id: number, prenom: string, nom: string) => ({ id, prenom, nom, initiales: prenom[0] + nom[0], service: "VENTES" });
+  const grille: Grille = {
+    cases: [0, 1, 2].map(() => [0, 1, 2].map(() => [])), nonPositionnes: [{ ...p(1047, "Pierre", "CHEVALIER"), manque: "entretien manquant" }], services: ["RH", "VENTES"], filtre: null,
+    talents: [], saisie: null, peutSaisir: false,
+  };
+  grille.cases[2][2] = [p(1052, "Manon", "ROUSSEAU")];
+  it("la grille montre les 9 cases, la personne positionnée, les non positionnés avec la donnée manquante, et pas de saisie pour un manager", () => {
+    const h = renderToString(<TalentsClient grille={grille} />);
+    for (const t of ["Performance forte", "Potentiel fort", "Manon R.", "Pierre CHEVALIER — entretien manquant", "Non positionnés"]) expect(h).toContain(t);
+    expect(h).not.toContain("Saisir le potentiel");
+  });
+  it("le RH voit la saisie du potentiel", () => {
+    const h = renderToString(<TalentsClient grille={{ ...grille, peutSaisir: true, saisie: [{ ...p(1052, "Manon", "ROUSSEAU"), evaluation: "Dépasse les attentes", potentiel: 3 }] }} />);
+    expect(h).toContain("Saisir le potentiel");
+  });
+  it("RG-ENT-17 : historique avec flèche d'évolution ; C3 : jamais de potentiel dans le bloc de la fiche", () => {
+    const h = renderToString(<ObjectifsBloc bloc={{ objectifs: null, historique: [{ entretienId: "e1", campagne: "Entretien annuel 2026", signeLe: "2026-03-10T09:00:00Z", evaluation: "Dépasse les attentes", evolution: "hausse" }] }} />);
+    expect(h).toContain("Aucun objectif fixé");
+    expect(h).toContain("Dépasse les attentes");
+    expect(h).toContain("↑");
+    expect(h).not.toMatch(/otentiel|9-box/);
+  });
+  it("RG-ENT-15 : objectif en retard lisible ; statut modifiable seulement si le serveur l'autorise", () => {
+    const o = { id: "o1", intitule: "Développer le portefeuille", indicateur: "CA", echeance: "2026-10-31", poids: 40, statut: "en_cours" as const, statutLibelle: "En cours", commentaire: null, majLe: null, enRetard: true, historique: [] };
+    const bloc = (peut: boolean) => ({ historique: [], objectifs: { entretienId: "e", campagne: "Entretien annuel 2026", signeLe: "2026-03-10", liste: [o], peutMettreAJour: peut } });
+    expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).toContain("En retard");
+    expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).not.toContain("<select");
+    expect(renderToString(<ObjectifsBloc bloc={bloc(true)} />)).toContain("<select");
+  });
+});

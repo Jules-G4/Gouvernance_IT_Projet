@@ -12,6 +12,9 @@ import { absencesDeLaFiche, type BlocAbsences } from "@/lib/absences/services";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { lireFiche } from "@/lib/collaborateurs/services";
 import { ALT_JULES, ERREUR, FICHE } from "@/lib/libelles";
+import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
+import { contexteRec } from "@/lib/entretiens/contexte";
+import { blocEntretiensFiche } from "@/lib/entretiens/objectifs";
 import FicheClient from "./FicheClient";
 
 export const metadata: Metadata = { title: FICHE.titreOnglet }; // jamais le nom de la personne dans le titre (RJ-10)
@@ -38,5 +41,15 @@ export default async function PageFiche({ params }: { params: Promise<{ id: stri
   } catch {
     absences = null;
   }
-  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} />;
+  // Entretiens : objectifs du dernier entretien annuel signé et 3 derniers entretiens, APRÈS le contrôle du périmètre de la fiche (RG-ENT-15, 17).
+  // Aucun potentiel ni case 9-box ici (C3) ; le service refait son propre contrôle (soi-même, RH en vue RH, manager de la ligne en vue manager).
+  let entretiens = null;
+  try {
+    const e = await contexteRec();
+    const bloc = e.etat === "actif" ? await blocEntretiensFiche(e.ctx, r.fiche.id) : null;
+    entretiens = bloc ? <ObjectifsBloc bloc={bloc} titre="Entretiens et objectifs" /> : null;
+  } catch {
+    entretiens = null;
+  }
+  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} />;
 }

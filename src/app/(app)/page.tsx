@@ -14,6 +14,7 @@ import { etatVue } from "@/lib/collaborateurs/services";
 import WidgetAgenda from "@/components/accueil/WidgetAgenda";
 import Slogan from "@/components/accueil/Slogan";
 import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
+import AccueilEntretiens from "@/components/entretiens/AccueilEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -127,7 +128,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   if (moi.role !== "COLLABORATEUR") {
     const manager = await TableauManager({ prenom: moi.prenom, params });
     // D-083 points 2 et 6 : plus de bouton de bascule ; le sélecteur de vue est le seul moyen de passer en vue collaborateur
-    if (manager) return <>{manager}<RappelEntretiens /><Slogan /></>;
+    if (manager) return <>{manager}<AccueilEntretiens /><RappelEntretiens /><Slogan /></>;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();
@@ -164,6 +165,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           <BannieresRh moiId={moi.id} />
         </div>
       )}
+      <AccueilEntretiens />
       <RappelEntretiens />
       <WidgetAgenda params={params} />
       <Slogan />

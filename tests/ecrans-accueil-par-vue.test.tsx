@@ -34,6 +34,7 @@ vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: (
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
+vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
 vi.mock("@/app/(app)/collaborateurs/actions", () => ({ actionRechercher: vi.fn(), actionChangerVue: vi.fn(), actionReveler: vi.fn() }));
 vi.mock("@/app/(app)/absences/garde", () => ({ ouvrirAbsences: async () => ({ ctx: { vue: etat.vue } }), pageErreur: () => null }));
 vi.mock("@/app/(app)/absences/MesAbsencesClient", () => ({ default: () => <p>MARQUEUR-MES-ABSENCES</p> }));

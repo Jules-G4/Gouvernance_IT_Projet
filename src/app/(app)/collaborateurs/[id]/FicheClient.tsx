@@ -115,7 +115,7 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
   );
 }
 
-export default function FicheClient({ fiche: f, soi, absences }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null }) {
+export default function FicheClient({ fiche: f, soi, absences, entretiens }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode }) {
   const peutVoirTout = f.niveau !== "manager";
   const revelable = (c: Champ) => f.revelables.includes(c);
   const manager = f.manager ? (
@@ -210,6 +210,7 @@ export default function FicheClient({ fiche: f, soi, absences }: { fiche: Fiche;
         )}
 
         {absences && <BlocAbsencesFiche b={absences} fiche={f} />}
+        {entretiens}
 
         {peutVoirTout && (
           <Carte className={s.blocFiche} aria-labelledby="bloc-formation">

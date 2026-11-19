@@ -34,6 +34,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
   e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
   e.push({ href: "/recrutement", libelle: NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
+  e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
   return e; // D-052 : plus d'entrée « Moi » ; le bloc nom + rôle de l'en-tête mène à /moi
@@ -43,6 +44,7 @@ export function entreesBas(role: Role, incoherences: number | null, extras: Extr
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
   e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.conges : NAVIGATION.absencesCourt, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
   e.push({ href: "/recrutement", libelle: NAVIGATION.recrutement, icone: "calendrier" });
+  e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
   return e;

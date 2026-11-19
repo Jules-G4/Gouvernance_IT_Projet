@@ -103,6 +103,7 @@ export const NAVIGATION = {
   equipe: "Équipe",
   absences: "Absences",
   recrutement: "Recrutement",
+  entretiens: "Entretiens",
   conges: "Congés",
   /** D-083 point 6 : portail collaborateur = « Mes absences » ; vues RH et Manager = « Absences » (à traiter, décisions, délégations). */
   absencesCollaborateur: "Mes absences",
