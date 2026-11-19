@@ -5,11 +5,16 @@ import { useEffect, useRef, useState } from "react";
 import { Banniere, Bouton, Carte, Champ } from "@/components/ui/base";
 import s from "./assistant.module.css";
 import { poserQuestionAction } from "./actions";
+import { COPILOTE } from "@/lib/libelles-accueil";
 import type { ReponseAssistant } from "@/lib/assistant/types";
 
 type Etat = { t: "repos" } | { t: "attente" } | { t: "ok"; r: ReponseAssistant } | { t: "session" } | { t: "erreur" };
 
-export default function QuestionJules({ suggestions = [] }: { suggestions?: string[] }) {
+/**
+ * `inline` : version de l'accueil copilote (D-094, D-095). Même action serveur, mêmes contrôles : seule la présentation change
+ * (pas de grande carte, 3 puces au plus, lien vers la page des questions possibles). La réponse s'affiche sur place avec son lien.
+ */
+export default function QuestionJules({ suggestions = [], inline = false }: { suggestions?: string[]; inline?: boolean }) {
   const [texte, setTexte] = useState("");
   const [etat, setEtat] = useState<Etat>({ t: "repos" });
   const zoneReponse = useRef<HTMLDivElement>(null);
@@ -31,12 +36,22 @@ export default function QuestionJules({ suggestions = [] }: { suggestions?: stri
   const envoyer = (e: React.FormEvent) => { e.preventDefault(); void poser(texte); };
   return (
     <form onSubmit={envoyer} className={s.formulaire}>
-      <Carte>
+      {inline ? (
         <div className={s.pile}>
-          <Champ id="question-jules" type="text" libelle="Ta question" maxLength={200} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Par exemple : Combien de jours de congés me reste-t-il ?" autoComplete="off" />
+          <Champ
+            id="question-jules" type="text" libelle={COPILOTE.questionLibelle} maxLength={200} value={texte} onChange={(e) => setTexte(e.target.value)}
+            placeholder={COPILOTE.questionExemple(suggestions[0] ?? "Combien de jours de congés me reste-t-il ?")} autoComplete="off"
+          />
           <div><Bouton type="submit">Demander</Bouton></div>
         </div>
-      </Carte>
+      ) : (
+        <Carte>
+          <div className={s.pile}>
+            <Champ id="question-jules" type="text" libelle="Ta question" maxLength={200} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Par exemple : Combien de jours de congés me reste-t-il ?" autoComplete="off" />
+            <div><Bouton type="submit">Demander</Bouton></div>
+          </div>
+        </Carte>
+      )}
       <div ref={zoneReponse} tabIndex={-1} aria-live="polite" className={s.pile}>
         {etat.t === "attente" && <p>Je cherche…</p>}
         {etat.t === "session" && <Banniere statut="attention"><p>Ta session a expiré. <Link href="/connexion">Te reconnecter</Link></p></Banniere>}
@@ -51,7 +66,15 @@ export default function QuestionJules({ suggestions = [] }: { suggestions?: stri
           </Carte>
         )}
       </div>
-      {suggestions.length > 0 && (
+      {inline && suggestions.length > 0 && (
+        <ul className={s.suggestions} aria-label={COPILOTE.questionsPossibles}>
+          {suggestions.slice(0, 3).map((q) => (
+            <li key={q}><Bouton variante="secondaire" compact onClick={() => { setTexte(q); void poser(q); }}>{q}</Bouton></li>
+          ))}
+        </ul>
+      )}
+      {inline && <p><Link href="/assistant" className="lien-autonome">{COPILOTE.toutesQuestions}</Link></p>}
+      {!inline && suggestions.length > 0 && (
         <section aria-labelledby="jules-sait-faire" className={s.pile}>
           <h2 id="jules-sait-faire">Ce que Jules sait faire pour toi</h2>
           <ul className={s.suggestions}>

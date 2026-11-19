@@ -89,36 +89,41 @@ async function sourceRappels(): Promise<SourceFaire> {
 /**
  * `demandes` : source « demandes à valider » déjà calculée par la page (tableau de bord du manager, ou résumé de l'accueil du RH) :
  * aucune lecture de plus. Absente pour un manager ou le RH, elle est traitée comme une panne (jamais un faux « Tout est à jour. »).
+ * Retourne la carte composée, ou null (statut inactif, vue sans carte, rappel de recrutement affiché à part).
+ * L'accueil copilote (D-094) l'appelle UNE fois et l'affiche, et en tire l'état du jour et la phrase de Jules : aucune lecture en double.
  */
-export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {
+export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire | null> {
   let vue: string;
   let profil: string;
   let moiId: number;
   try {
     const c = await contexteAbsences();
     if (c.etat === "inactif" || c.etat === "anonyme") return null; // statut actif relu : ni carte, ni chiffre
-    if (c.etat !== "actif") return <CarteFaireMaintenant carte={{ etat: "panne" }} />;
+    if (c.etat !== "actif") return { etat: "panne" };
     vue = c.ctx.vue;
     profil = c.ctx.moi.profil;
     moiId = c.ctx.moi.id;
   } catch {
-    return <CarteFaireMaintenant carte={{ etat: "panne" }} />;
+    return { etat: "panne" };
   }
   if (vue === "collaborateur") {
     const sources = await Promise.all([sourceEntretiensCollaborateur(), sourceRappels()]);
-    return <CarteFaireMaintenant carte={composerCarte(sources)} />;
+    return composerCarte(sources);
   }
   if (vue === "manager" && profil !== "COLLABORATEUR") {
     // Ordre : demandes (1), entretiens à traiter (2), candidatures (3), puis mes entretiens
     const sources = await Promise.all([Promise.resolve(demandes ?? sourcePanne), sourceEntretiensGestion(2), sourceCandidatures(3)]);
-    const carte = await verifierRappelRecrutement(composerCarte(sources));
-    return carte && <CarteFaireMaintenant carte={carte} />;
+    return verifierRappelRecrutement(composerCarte(sources));
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     // Ordre : import (1), demandes (2), entretiens à traiter (3), candidatures (4), rejets du dernier import (information)
     const sources = await Promise.all([sourceImport(moiId), Promise.resolve(demandes ?? sourcePanne), sourceEntretiensGestion(3), sourceCandidatures(4)]);
-    const carte = await verifierRappelRecrutement(composerCarte(sources));
-    return carte && <CarteFaireMaintenant carte={carte} />;
+    return verifierRappelRecrutement(composerCarte(sources));
   }
   return null;
+}
+
+export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {
+  const carte = await chargerCarte(demandes);
+  return carte && <CarteFaireMaintenant carte={carte} />;
 }

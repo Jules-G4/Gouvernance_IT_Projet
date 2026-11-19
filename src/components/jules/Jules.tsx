@@ -49,15 +49,23 @@ export function JulesAvatar({
 
 /* ---------- M-02 JulesHero ---------- */
 export function JulesHero({
-  surtitre, titre, texte, actions, pose = "coucou", alt, niveauTitre = 1,
-}: { surtitre?: string; titre: string; texte?: ReactNode; actions?: ReactNode; pose?: PoseCorps; alt: string; niveauTitre?: 1 | 2 }) {
+  surtitre, titre, texte, corps, actions, pose = "coucou", alt, niveauTitre = 1, grand,
+}: {
+  surtitre?: string; titre: string; texte?: ReactNode;
+  /** Contenu libre sous le titre (accueil copilote : phrases de Jules, état du jour). */
+  corps?: ReactNode;
+  actions?: ReactNode; pose?: PoseCorps; alt: string; niveauTitre?: 1 | 2;
+  /** Accueil copilote (D-094) : le héros n'est plus plafonné, Jules est plus présent (160 px bureau, 120 tablette, 88 mobile). */
+  grand?: boolean;
+}) {
   const Titre = niveauTitre === 1 ? "h1" : "h2";
   return (
-    <section className={s.hero}>
+    <section className={`${s.hero} ${grand ? s.heroGrand : ""}`}>
       <div className={s.heroTexte}>
         {surtitre && <p className="surtitre">{surtitre}</p>}
         <Titre>{titre}</Titre>
         {texte && <p>{texte}</p>}
+        {corps}
         {actions && <div className={s.heroActions}>{actions}</div>}
       </div>
       <Buste pose={pose} alt={alt} className={s.heroJules} sizes="200px" />

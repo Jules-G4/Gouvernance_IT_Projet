@@ -28,6 +28,8 @@ export interface LigneFaire {
   attention?: boolean;
   texte: string;
   lien: { href: string; libelle: string };
+  /** Nombre déjà calculé que la ligne annonce (demandes, entretiens, lignes d'import) : sert à la phrase de Jules, rien d'autre. */
+  nombre?: number;
   /** Identifiant d'import : ouvrir le lien ferme la ligne (cookie « fermée », ANO-CF-01). */
   fermeImport?: string;
 }
@@ -86,11 +88,12 @@ const ORDRE_MES_ENTRETIENS = 20;
  * leur propre entretien à lire et leurs propres objectifs en retard (anciennes bannières de l'accueil).
  */
 export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: number): LigneFaire[] {
-  return [
-    e.aTraiter > 0 ? { id: "entretiens-a-traiter", ordre: ordreATraiter, attention: e.enRetard > 0, texte: FAIRE.entretiensATraiter(e.aTraiter, e.enRetard), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
+  const lignes: (LigneFaire | null)[] = [
+    e.aTraiter > 0 ? { id: "entretiens-a-traiter", ordre: ordreATraiter, nombre: e.aTraiter, attention: e.enRetard > 0, texte: FAIRE.entretiensATraiter(e.aTraiter, e.enRetard), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
     e.aLire > 0 ? { id: "entretien-a-lire", ordre: ORDRE_MES_ENTRETIENS, texte: FAIRE.lireEntretien, lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienLireEntretien } } : null,
     e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: ORDRE_MES_ENTRETIENS + 1, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienObjectifs } } : null,
-  ].filter((l): l is LigneFaire => l !== null);
+  ];
+  return lignes.filter((l): l is LigneFaire => l !== null);
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */
@@ -102,7 +105,7 @@ export function ligneCandidatures(n: number | null, ordre: number): LigneFaire |
 export function ligneDemandesManager(nombre: number, plusAncienneLe: string | null): LigneFaire | null {
   if (nombre <= 0) return null;
   return {
-    id: "demandes-a-valider", ordre: 1,
+    id: "demandes-a-valider", ordre: 1, nombre,
     texte: TDB.alerteDemandes(nombre, plusAncienneLe ? dateComplete(plusAncienneLe) : "—"),
     lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes },
   };
@@ -119,7 +122,7 @@ export function sourceDemandesManager(d: { vide: boolean; alertes?: { enAttente:
 export function sourceDemandesRh(r: { aValider: number | null } | null): SourceFaire {
   if (r === null) return sourcePanne;
   const n = r.aValider;
-  return sourceOk([n && n > 0 ? { id: "demandes-a-valider", ordre: 2, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null]);
+  return sourceOk([n && n > 0 ? { id: "demandes-a-valider", ordre: 2, nombre: n, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null]);
 }
 
 /** Ce que `donneesBannieres` renvoie : lignes d'import en attente (dont celles de la personne) et dernier import. */
@@ -138,8 +141,8 @@ export function lignesImport(d: DonneesImportFaire, fermee: string | undefined):
   const dernier = d.dernierImport;
   const rejets = dernier?.statut === "termine" ? dernier.compteurs?.rejetees ?? 0 : 0;
   const lignes: (LigneFaire | null)[] = [
-    d.enAttente > 0 && autres > 0 ? { id: "import-attente", ordre: 1, texte: FAIRE.importAttente(autres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienTraiterLignes } } : null,
-    d.enAttente > 0 && autres === 0 ? { id: "import-propres", ordre: 1, texte: FAIRE.importPropres(d.propres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienConsulter } } : null,
+    d.enAttente > 0 && autres > 0 ? { id: "import-attente", ordre: 1, nombre: autres, texte: FAIRE.importAttente(autres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienTraiterLignes } } : null,
+    d.enAttente > 0 && autres === 0 ? { id: "import-propres", ordre: 1, nombre: d.propres, texte: FAIRE.importPropres(d.propres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienConsulter } } : null,
     dernier && rejets > 0 && fermee !== dernier.id ? { id: "import-rejets", ordre: 5, information: true, texte: FAIRE.importRejets(rejets), lien: { href: `/administration/import/rapports/${dernier.id}`, libelle: FAIRE.lienRapport }, fermeImport: dernier.id } : null,
   ];
   return lignes.filter((l): l is LigneFaire => l !== null);

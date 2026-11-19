@@ -35,3 +35,33 @@
 .faireLigne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); min-width: 0; }
 .faireLigne p { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
 .faireIcone { display: inline-flex; flex: none; }
+
+/* Accueil copilote (D-094, D-095) : bandeau, état du jour, bloc d'aide, progression, pied. Variables du thème uniquement. */
+.phraseIntro { margin: 0; font-weight: 700; }
+.phraseJules { margin: 0; }
+.etatJour { display: inline-flex; align-items: center; gap: var(--jules-esp-2); align-self: flex-start; padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: var(--jules-radius-pilule); min-height: var(--jules-cible-tactile); max-width: 100%; }
+.etatJour[hidden] { display: none; }
+.etatIcone { display: inline-flex; flex: none; }
+.etatTexte { min-width: 0; overflow-wrap: anywhere; }
+.etatRetard { display: inline-flex; align-items: center; gap: var(--jules-esp-1); margin-left: var(--jules-esp-2); }
+.etatBon { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.etatActions { background: var(--jules-blanc); color: var(--jules-brun); border: 1px solid var(--jules-bordure); }
+.etatPanne { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.etatPanne a { color: inherit; font-weight: 700; }
+
+.aide { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.aide h2 { margin: 0; font-size: var(--jules-t-lg); }
+.aide > p { margin: 0; }
+.aideActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.aideActions a { width: 100%; }
+@media (min-width: 640px) { .aideActions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.touche { display: inline-block; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-petit); padding: 0 var(--jules-esp-2); font-size: var(--jules-t-sm); background: var(--jules-blanc); }
+
+.contexte { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); }
+@media (min-width: 768px) { .contexte { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.progression { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.progression h2 { margin: 0; font-size: var(--jules-t-lg); flex: 1 1 100%; }
+.progression p { margin: 0; flex: 1 1 14rem; min-width: 0; font-weight: 700; }
+.tableauRepliable { min-width: 0; }
+.pied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.pied p { margin: 0; }
