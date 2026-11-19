@@ -86,3 +86,19 @@ describe("ANO-C2 : journal et potentiel d'un RH (C2)", () => {
   });
 });
 
+describe("ANO-C3 : saisie non numérique (RG-ENT-07)", () => {
+  it("RG-ENT-07 : « abc » est refusé avec un message clair, la valeur déjà saisie est conservée", async () => {
+    const { champs } = nettoyerSaisie({ evaluation_globale: "abc", competences: [{ rang: 1, note: "abc" }, { rang: 2, note: 3.5 }] });
+    expect(Object.keys(champs).sort()).toEqual(["competence_1", "competence_2", "evaluation_globale"]);
+    expect(champs.evaluation_globale).toMatch(/entier de 1 à 5/);
+    const camp = await nouvelleCampagne("C3 VENTES");
+    const id = await idEnt(camp, 1042);
+    const E = ctx(1046, "MANAGER", "manager");
+    expect(await enregistrerEntretien(E, id, { evaluation_globale: 4 })).toMatchObject({ statut: "ok" });
+    expect(await enregistrerEntretien(E, id, { evaluation_globale: "abc" })).toMatchObject({ statut: "echec", code: "ENT_VALIDATION" });
+    expect((await q("select evaluation_globale from entretiens where id=$1", [id]))[0].evaluation_globale).toBe(4);
+    // vide = effacement voulu (inchangé)
+    expect(nettoyerSaisie({ evaluation_globale: "" }).v.evaluation_globale).toBeNull();
+  });
+});
+

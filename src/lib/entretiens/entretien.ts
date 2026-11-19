@@ -122,11 +122,18 @@ export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<strin
     v[k] = t === "" ? null : t;
   }
   if ("accord_evalue" in brut) v.accord_evalue = brut.accord_evalue === "accord" || brut.accord_evalue === "desaccord" ? brut.accord_evalue : null;
-  if ("evaluation_globale" in brut) v.evaluation_globale = brut.evaluation_globale === null || brut.evaluation_globale === "" ? null : Number(brut.evaluation_globale);
+  if ("evaluation_globale" in brut) {
+    const g = brut.evaluation_globale;
+    if (g === null || g === "") v.evaluation_globale = null;
+    else if (Number.isInteger(Number(g))) v.evaluation_globale = Number(g);
+    else champs.evaluation_globale = `La note doit être un nombre entier de 1 à 5 (tu as saisi « ${String(g).slice(0, 20)} »). Ta valeur précédente est conservée.`;
+  }
   if (Array.isArray(brut.competences)) {
     v.competences = brut.competences.map((c) => {
       const x = (c ?? {}) as Record<string, unknown>;
-      const note = x.note === null || x.note === "" || x.note === undefined ? null : Number(x.note);
+      const vide = x.note === null || x.note === "" || x.note === undefined;
+      const note = vide ? null : Number(x.note);
+      if (!vide && !Number.isInteger(note)) champs[`competence_${String(x.rang)}`] = `La note doit être un nombre entier de 1 à 5 (tu as saisi « ${String(x.note).slice(0, 20)} »). Ta valeur précédente est conservée.`;
       return { rang: Number(x.rang), note, commentaire: typeof x.commentaire === "string" ? x.commentaire.slice(0, LIMITES.commentaireCompetence) : null };
     });
   } else if ("competences" in brut) v.competences = "invalide";
