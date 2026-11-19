@@ -288,7 +288,7 @@ export const IMPORT = {
   m09: "Un import est déjà en cours. Réessaie dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
   m10:
     "L'import a été interrompu par une erreur technique, avant la fin de l'enregistrement : une partie des données a pu être enregistrée. Relance simplement l'import avec le même fichier : il remet tout d'aplomb, sans doublon. Si le problème se reproduit, signale-le à l'équipe projet.",
-  // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
+  // Repli si le serveur n'est pas configuré pour enregistrer (texte définitif)
   indisponibleTitre: "Enregistrement indisponible",
   indisponible:
     "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer. Aucun collaborateur n'a été importé ni modifié. Signale-le à l'équipe projet.",
@@ -552,9 +552,6 @@ export const INCOHERENCES = {
   masquer: "Masquer",
   valeurMasquee: "valeur masquée",
   retourListe: "Retour à la liste",
-  // Décisions non encore branchées (texte provisoire)
-  decisionsIndisponibles:
-    "Les décisions (accepter la conversion, corriger et valider, rejeter la ligne) ne sont pas encore activées sur cette version : elles demandent l'accès d'écriture du serveur. La ligne reste en attente.",
   introuvable: "Cette ligne n'existe pas ou a déjà été traitée.",
 };
 
