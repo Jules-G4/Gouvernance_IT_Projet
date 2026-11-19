@@ -87,3 +87,13 @@ describe("ANO-PG-06 : bouton dans une bannière", () => {
     expect(ui).not.toMatch(/\.banniere a \{ color: inherit/);
   });
 });
+
+describe("ANO-PG-07 : dernière colonne figée des entretiens", () => {
+  const css = readFileSync("src/components/entretiens/entretiens.module.css", "utf8");
+  it("reste opaque mais suit le survol, le focus et les lignes inactives", () => {
+    expect(css).toMatch(/\.defilant td:last-child \{[^}]*position: sticky[^}]*background: var\(--jules-blanc\)/);
+    expect(css).toMatch(/\.defilant tr:hover td:last-child[^{]*\{ background: var\(--jules-surface-2\)/);
+    expect(css).toMatch(/\.defilant tr\[data-inactif="oui"\] td:last-child \{ background: var\(--jules-surface-2\)/);
+    expect(css).toMatch(/\.defilant tr\[data-inactif="oui"\]:hover td:last-child \{ background: var\(--jules-inactif-fond\)/);
+  });
+});

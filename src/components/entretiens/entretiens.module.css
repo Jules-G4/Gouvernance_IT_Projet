@@ -32,3 +32,7 @@
 /* Filet de sécurité autour du tableau commun (≥ 1024 px) : un tableau trop large défile dans son cadre et la dernière colonne (« Ouvrir ») reste visible (ANO-C5). Sous 1024 px, le tableau commun passe en cartes. */
 .defilant { overflow-x: auto; max-width: 100%; min-width: 0; }
 .defilant td:last-child { position: sticky; right: 0; background: var(--jules-blanc); }
+/* ANO-PG-07 : le fond opaque de la colonne figée suit le survol, le focus et les lignes inactives */
+.defilant tr:hover td:last-child, .defilant tr:focus-within td:last-child { background: var(--jules-surface-2); }
+.defilant tr[data-inactif="oui"] td:last-child { background: var(--jules-surface-2); }
+.defilant tr[data-inactif="oui"]:hover td:last-child { background: var(--jules-inactif-fond); }
