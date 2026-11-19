@@ -39,6 +39,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npm run precharger:recrutement
       - name: Pré-chargement des entretiens (campagnes, entretiens signés, objectifs et potentiels fictifs)
+        if: ${{ !cancelled() }}  # reste exécuté même si l'étape des CV fictifs échoue (bucket absent)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
