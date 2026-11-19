@@ -170,6 +170,9 @@ export const ACCUEIL = {
   titreOnglet: "Accueil",
   salut: (prenom: string) => `Salut ${prenom} !`,
   texteHero: "Je te prépare ton espace : les congés, le tableau de bord et les rappels arrivent bientôt.",
+  /** État positif de l'accueil RH (Palier 1, Q5) : rien n'attend la personne. */
+  toutAJourTitre: "Tout est à jour",
+  toutAJourTexte: "Aucun import à traiter, aucune demande à valider, aucun entretien ni candidature qui t'attend. Profites-en, je te préviens dès que quelque chose arrive !",
   aVenir: "Les autres blocs de l'accueil (absences, tableau de bord, rappels) arriveront avec leurs propres spécifications.",
 };
 

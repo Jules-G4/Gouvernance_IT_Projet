@@ -28,6 +28,7 @@ import { estDesigne } from "@/lib/absences/valideur";
 import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
+import AccueilAJour from "@/components/accueil/AccueilAJour";
 import { JulesState } from "@/components/jules/Jules";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
@@ -180,6 +181,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           <BannieresRh moiId={moi.id} />
         </div>
       )}
+      {/* Palier 1, Q5 : état positif, vue RH seulement (jamais en vue manager ni collaborateur) */}
+      {moi.role === "RH_ADMIN" && recherche.rh && <AccueilAJour moiId={moi.id} aValider={r ? r.aValider ?? 0 : null} />}
       <AccueilEntretiens />
       <RappelEntretiens />
       {fil && <RappelsJules rappels={fil} />}
