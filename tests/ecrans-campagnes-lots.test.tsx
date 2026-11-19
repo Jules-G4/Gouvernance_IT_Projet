@@ -119,3 +119,29 @@ describe("RG-ENT-24 : relance en masse depuis le suivi de campagne", () => {
     expect(h).not.toContain("Relancer les évaluateurs");
   });
 });
+
+describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
+  const personne = (id: number, prenom: string, o: Record<string, unknown> = {}) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", manque: "entretien manquant", evaluateur: "Marc M", contrat: "CDI", dernierSigne: null, evaluation: null, ...o });
+  const g = (o: Partial<Grille>): Grille => ({ cases: [0, 1, 2].map(() => [0, 1, 2].map(() => [])), nonPositionnes: [], services: ["VENTES"], filtre: null, talents: [], saisie: null, peutSaisir: false, ...o });
+  it("RH : colonnes Lot, Nom, Donnée manquante, Service, Évaluateur ; le choix des colonnes propose Potentiel, Type de contrat et la date du dernier entretien signé", () => {
+    const h = renderToString(<TalentsClient panneauInitial="colonnes" grille={g({ saisie: [], peutSaisir: true, nonPositionnes: [personne(1047, "Pierre", { potentiel: 2 })] })} />);
+    for (const t of ["Lot", "Nom", "Donnée manquante", "Service", "Évaluateur", "Évaluation globale", "Potentiel", "Type de contrat", "Dernier entretien annuel signé", "Ajouter Pierre Durand au lot"]) expect(h).toContain(t);
+  });
+  it("manager : jamais de colonne Potentiel ni de case de lot ; le choix des colonnes ne propose pas le potentiel", () => {
+    const h = renderToString(<TalentsClient panneauInitial="colonnes" grille={g({ nonPositionnes: [personne(1047, "Pierre")] })} />);
+    expect(h).toContain("Donnée manquante");
+    expect(h).toContain("Type de contrat");
+    expect(h).not.toMatch(/>Potentiel</);
+    expect(h).not.toContain("au lot");
+    expect(h).not.toContain("Lot<");
+  });
+  it("RH : sa propre ligne indique « Non communiqué » et sa case est désactivée", () => {
+    const h = renderToString(<TalentsClient grille={g({ saisie: [], peutSaisir: true, maLigne: personne(1095, "Anne", { manque: "non communiqué", propreLigne: true }) })} />);
+    expect(h).toContain("Non communiqué");
+    expect(h).toContain("Ta propre ligne ne peut pas être ajoutée à un lot");
+    expect(h).toMatch(/<input[^>]*disabled[^>]*>/);
+  });
+  it("personne à positionner : message « Tout le monde est positionné »", () => {
+    expect(renderToString(<TalentsClient grille={g({})} />)).toContain("Tout le monde est positionné.");
+  });
+});

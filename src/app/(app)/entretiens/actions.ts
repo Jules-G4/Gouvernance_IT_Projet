@@ -8,7 +8,7 @@ import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifie
 import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
-import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
+import { grille9box, saisirPotentiel, type OptionsTableau } from "@/lib/entretiens/talents";
 
 export type { ReponseAction };
 const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v ? (v as Record<string, unknown>) : {});
@@ -30,7 +30,7 @@ export async function actionVu(id: string) { return avecCtx((ctx) => prendreConn
 export async function actionFinaliser(id: string) { return avecCtx((ctx) => finaliserEntretien(ctx, id)); }
 export async function actionMajObjectif(id: string, statut: string, commentaire: string) { return avecCtx((ctx) => majObjectif(ctx, id, statut, commentaire)); }
 
-export async function actionGrille(service: string | null) { return avecCtx((ctx) => grille9box(ctx, service)); }
+export async function actionGrille(service: string | null, options?: OptionsTableau) { return avecCtx((ctx) => grille9box(ctx, service, obj(options))); }
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }
 export async function actionPreparerLot(lignes: unknown) { return avecCtx((ctx) => preparerLotPotentiel(ctx, lignes)); }
 export async function actionConfirmerLot(jeton: string, lignes: unknown) { return avecCtx((ctx) => confirmerLotPotentiel(ctx, jeton, lignes)); }

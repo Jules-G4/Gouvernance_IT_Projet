@@ -410,3 +410,70 @@ describe("RG-ENT-24 : relance en masse des évaluateurs en retard", () => {
     expect(await relancerEvaluateurs(RH, "pas-un-uuid")).toEqual({ statut: "refuse" });
   });
 });
+
+describe("RG-ENT-25 : tableau des « non positionnés »", () => {
+  type Ligne = { id: number; manque: string; service: string; evaluateur?: string; contrat?: string; dernierSigne?: string | null; evaluation?: string | null; potentiel?: number | null; propreLigne?: boolean };
+  type Reponse = { statut: "ok"; grille: { nonPositionnes: Ligne[]; maLigne?: Ligne | null; saisie: unknown; cases: unknown[][][] } };
+  const tableau = async (c: CtxRec, service: string | null = null, options?: Record<string, unknown>) => (await grille9box(c, service, options)) as Reponse;
+  const M1046 = ctx(1046, "MANAGER", "manager");
+
+  it("1091 filtre sur VENTES : 1047 figure avec ses deux données manquantes, les freelances 1049 et 1051 n'y figurent pas ; colonnes fixes et facultatives fournies", async () => {
+    const g = await tableau(RH, "VENTES");
+    const ligne = g.grille.nonPositionnes.find((x) => x.id === 1047);
+    expect(ligne).toMatchObject({ manque: "entretien et potentiel manquants", service: "VENTES", contrat: "CDI", dernierSigne: null, evaluation: null, potentiel: null });
+    expect(typeof ligne?.evaluateur).toBe("string");
+    expect(ligne?.evaluateur).not.toBe("");
+    const ids = g.grille.nonPositionnes.map((x) => x.id);
+    expect(ids).not.toContain(1049);
+    expect(ids).not.toContain(1051);
+    expect(g.grille.nonPositionnes.every((x) => x.service === "VENTES")).toBe(true);
+  });
+  it("RH : la colonne Potentiel porte la valeur (1055 = 2, saisie en lot, entretien manquant)", async () => {
+    const g = await tableau(RH, "VENTES");
+    expect(g.grille.nonPositionnes.find((x) => x.id === 1055)).toMatchObject({ manque: "entretien manquant", potentiel: 2 });
+  });
+  it("CT-ENT-39 : 1046 (manager) voit seulement sa ligne (1042, 1045, 1047 s'ils sont non positionnés), sans 1043, sans aucune valeur de potentiel", async () => {
+    const g = await tableau(M1046);
+    const ids = g.grille.nonPositionnes.map((x) => x.id);
+    expect(ids).not.toContain(1043);
+    expect(ids).not.toContain(1046);
+    expect(ids).toContain(1047);
+    const ligne = (await db.query("select id_collaborateur i from collaborateurs where id_manager=1046 and date_fin_contrat is null")).rows.map((r) => (r as { i: number }).i);
+    expect(ids.every((id) => ligne.includes(id))).toBe(true);
+    for (const l of g.grille.nonPositionnes) expect(Object.keys(l)).not.toContain("potentiel");
+    expect(JSON.stringify(g)).not.toMatch(/"potentiel"/);
+    expect(g.grille.saisie).toBeNull();
+    expect(g.grille.maLigne ?? null).toBeNull();
+  });
+  it.each([
+    ["tri", { tri: { cle: "potentiel", sens: "desc" } }], ["tri en texte", { tri: "potentiel" }], ["filtre", { filtres: { potentiel: "3" } }],
+    ["colonne", { colonnes: ["service", "Potentiel"] }], ["filtre imbriqué", { filtres: [{ cle: "service" }, { cle: "potentiel" }] }],
+  ])("CT-ENT-39 : tri, filtre ou colonne sur le potentiel demandé par un manager (%s) : refusé côté serveur", async (_n, options) => {
+    expect(await grille9box(M1046, null, options)).toEqual({ statut: "refuse" });
+    expect(await grille9box(RH_VUE_MANAGER, null, options)).toEqual({ statut: "refuse" });
+    expect((await grille9box(M1046, null, { tri: { cle: "service" } })).statut).toBe("ok");
+  });
+  it("RH en vue Manager : le tableau de sa ligne, sans potentiel ni case de lot (droits du manager, RG-GTA-98)", async () => {
+    const g = await tableau(RH_VUE_MANAGER);
+    expect(g.grille.saisie).toBeNull();
+    expect(JSON.stringify(g)).not.toMatch(/"potentiel"/);
+    expect(g.grille.maLigne ?? null).toBeNull();
+  });
+  it("CT-ENT-27, 28 : un collaborateur, un manager en vue Collaborateur et un RH en vue Collaborateur n'obtiennent rien", async () => {
+    for (const c of [C1042, M1043_VUE_COLLAB, RH_VUE_COLLAB]) expect(await grille9box(c, null)).toEqual({ statut: "refuse" });
+  });
+  it("CT-ENT-40 : 1095 (RH) voit sa propre ligne « non communiqué », sans potentiel, non cochable ; son potentiel, même saisi, n'apparaît nulle part", async () => {
+    await db.query("insert into potentiels (id_collaborateur, valeur, saisi_par, saisi_par_libelle) values (1095, 3, 1091, 'RH') on conflict (id_collaborateur) do update set valeur = 3");
+    const g = await tableau(ctx(1095, "RH_ADMIN", "rh"));
+    expect(g.grille.maLigne).toMatchObject({ id: 1095, manque: "non communiqué", propreLigne: true });
+    expect(Object.keys(g.grille.maLigne ?? {})).not.toContain("potentiel");
+    expect(g.grille.nonPositionnes.map((x) => x.id)).not.toContain(1095);
+    expect(JSON.stringify((g.grille.saisie as { id: number }[]).filter((x) => x.id === 1095))).toBe("[]");
+    const autre = await tableau(RH);                                                  // un autre RH ne voit pas la ligne de 1095 comme « sienne »
+    expect(autre.grille.maLigne?.id).toBe(1091);
+  });
+  it("Toutes les personnes d'un service sont positionnées : tableau vide (le message « Tout le monde est positionné » s'affiche)", async () => {
+    const g = await tableau(RH, "DIR");
+    expect(g.grille.nonPositionnes.every((x) => x.service === "DIR")).toBe(true);
+  });
+});
