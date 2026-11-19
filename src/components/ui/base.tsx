@@ -336,8 +336,14 @@ export function IndicateurEtapes({ etapes, courante, libelleEtape }: { etapes: s
 }
 
 /* ---------- Divers ---------- */
-export function PiedDePage({ className }: { className?: string }) {
-  return <footer className={cx(s.pied, className)}>{MARQUE.piedDePage}</footer>;
+export function PiedDePage({ className, avecSlogan = true }: { className?: string; avecSlogan?: boolean }) {
+  // D-094 : le slogan reste visible en permanence en pied discret (la connexion l'affiche déjà dans son panneau).
+  return (
+    <footer className={cx(s.pied, className)}>
+      {avecSlogan && <p className={s.piedSlogan} data-slogan="pied">{MARQUE.slogan}</p>}
+      {MARQUE.piedDePage}
+    </footer>
+  );
 }
 
 export function Definitions({ elements }: { elements: { terme: ReactNode; valeur: ReactNode; cle: string }[] }) {

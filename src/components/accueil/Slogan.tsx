@@ -16,8 +16,8 @@ export default function Slogan() {
     try { vu = window.localStorage.getItem(CLE) === "1"; } catch { /* navigateur sans stockage */ }
     setEtat(vu ? "signature" : "carte");
   }, []);
-  if (etat === "attente") return null;
-  if (etat === "signature") return <p className="texte-2" data-slogan="signature">{MARQUE.slogan}</p>;
+  // Après la première visite, le slogan reste visible en pied de toutes les pages (PiedDePage, D-094).
+  if (etat === "attente" || etat === "signature") return null;
   return (
     <Carte>
       <p data-slogan="carte"><strong>{MARQUE.slogan}</strong></p>

@@ -41,7 +41,7 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
           <FormulaireConnexion />
           <p className={s.encart}>{CONNEXION.encartDemo}</p>
         </div>
-        <PiedDePage className={s.piedMobile} />
+        <PiedDePage className={s.piedMobile} avecSlogan={false} />
       </main>
     </div>
   );
