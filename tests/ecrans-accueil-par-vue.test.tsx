@@ -55,6 +55,7 @@ describe("Accueil par vue (D-083)", () => {
     const h = await accueil();
     expect(h).toContain("Salut Isabelle");
     expect(h).toContain("Une personne ou une page");
+    expect(h).toContain('aria-keyshortcuts="/ Control+K Meta+K"'); // Palier 1, Q3
     expect(h).not.toContain("Inclure les inactifs");
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
     expect(h).not.toContain('href="/absences/nouvelle"');
@@ -67,7 +68,8 @@ describe("Accueil par vue (D-083)", () => {
   it("1004 collaborateur : recherche de pages seulement, boutons pour poser un congé, pas de case des inactifs", async () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
     const h = await accueil();
-    expect(h).toContain("Une page : Absences, Recrutement");
+    expect(h).toContain("Une page : Absences, Offres ouvertes");
+    expect(h).toContain('aria-keyshortcuts="/"'); // Palier 1, Q3 : pas de Ctrl+K pour le collaborateur
     expect(h).not.toContain("Une personne ou une page");
     expect(h).not.toContain("Inclure les inactifs");
     expect(h).toContain('href="/absences/nouvelle"');

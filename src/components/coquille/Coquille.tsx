@@ -14,6 +14,7 @@ import { Icone } from "@/components/ui/Icone";
 import { URL_IMPORTS, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import GardeInactivite from "./GardeInactivite";
+import RaccourciRecherche from "./RaccourciRecherche";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
 import { cookieBarre, SUITE, TEXTE_BARRE, type EtatBarre } from "./barre";
@@ -79,6 +80,7 @@ export default function Coquille({
   return (
     <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
+      {(roleNav ?? profil.role) !== "COLLABORATEUR" && <RaccourciRecherche />}
       <button type="button" className={s.bascule} onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
         <Icone nom="menu" taille={20} />
       </button>

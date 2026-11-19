@@ -15,6 +15,7 @@ import { Avatar, BadgeInactif, Badge, Banniere, Bouton } from "@/components/ui/b
 import ui from "@/components/ui/ui.module.css";
 import { RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
+import { cibleDepuisEvenement, consommerFocusRecherche, estRaccourciRecherche, RACCOURCI_ARIA_PAGES, RACCOURCIS_ARIA } from "@/lib/raccourci-recherche";
 import type { PageRecherche } from "@/lib/pages-recherche";
 import type { ResultatRecherche } from "@/lib/collaborateurs/acces";
 import { actionRechercher } from "./actions";
@@ -52,18 +53,22 @@ export default function BarreRecherche({
   const [actif, setActif] = useState(-1);
   const sequence = useRef(0);
 
-  // Raccourci « / » : place le curseur dans la barre (hors d'un champ de saisie)
+  // Raccourcis « / » et Ctrl+K (Cmd+K) : curseur dans la barre, sauf dans un champ de saisie (Palier 1, Q3).
+  // Ctrl+K n'est proposé qu'avec la recherche de personnes ; le collaborateur garde « / » pour la recherche de pages.
   useEffect(() => {
     const quandTouche = (e: globalThis.KeyboardEvent) => {
-      const cible = e.target as HTMLElement | null;
-      if (e.key === "/" && cible && !/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName) && !cible.isContentEditable) {
-        e.preventDefault();
-        champ.current?.focus();
-      }
+      if (!estRaccourciRecherche(e, cibleDepuisEvenement(e.target), personnes)) return;
+      e.preventDefault();
+      champ.current?.focus();
     };
     window.addEventListener("keydown", quandTouche);
     return () => window.removeEventListener("keydown", quandTouche);
-  }, []);
+  }, [personnes]);
+
+  // Arrivée depuis un autre écran par le raccourci : curseur dans la barre dès l'affichage de l'accueil
+  useEffect(() => {
+    if (personnes && consommerFocusRecherche()) champ.current?.focus();
+  }, [personnes]);
 
   const lancer = (texte: string) => {
     const net = texte.trim();
@@ -165,8 +170,9 @@ export default function BarreRecherche({
           aria-label={pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle} aria-describedby={`${id}-aide`}
           aria-expanded={etat.t === "ok" || nbPages > 0} aria-controls={idListe} aria-autocomplete="list"
           aria-activedescendant={actif >= 0 ? `${id}-r-${actif}` : undefined}
+          aria-keyshortcuts={personnes ? RACCOURCIS_ARIA : RACCOURCI_ARIA_PAGES}
         />
-        <kbd className={s.raccourci} aria-hidden="true">/</kbd>
+        <kbd className={s.raccourci} aria-hidden="true" title={personnes ? RECHERCHE.raccourciInfobulle : RECHERCHE.raccourciInfobullePages}>/</kbd>
         {terme && (
           <button type="button" className={s.effacer} aria-label={RECHERCHE.effacer} onClick={() => { setTerme(""); setEtat({ t: "repos" }); champ.current?.focus(); }}>✕</button>
         )}
