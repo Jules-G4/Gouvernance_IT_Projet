@@ -44,3 +44,20 @@
 /* Campagnes préremplies : groupe de 3 boutons au-dessus du formulaire */
 .modeles { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
 .modeles legend { font-weight: 600; padding: 0 var(--jules-esp-2); }
+
+/* Suivi de campagne : blocs de synthèse, barre de progression, évaluateurs en retard (jamais la couleur seule : icône + mot + chiffre) */
+.synthese { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.bloc { display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-4); border-radius: var(--jules-radius-carte); border: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.blocTitre { display: inline-flex; align-items: center; gap: var(--jules-esp-2); font-weight: 700; font-size: var(--jules-t-md); }
+.blocChiffre { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-2xl); line-height: 1.1; }
+.blocAFaire { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-fond); }
+.blocEnCours { background: var(--jules-sauge-doux); color: var(--jules-sauge-texte); border-color: var(--jules-sauge-doux); }
+.blocSignes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-fond); }
+.blocDeparts { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); border-color: var(--jules-inactif-fond); }
+.progression { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.piste { display: block; height: 14px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; }
+.remplissage { display: block; height: 100%; background: var(--jules-succes-texte); min-width: 0; }
+.cartesRetard { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.carteRetard { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); border-radius: var(--jules-radius-carte); border: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.carteRetard .piste { height: 10px; }
+.carteRetard .remplissage { background: var(--jules-attention-texte); }

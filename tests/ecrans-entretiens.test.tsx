@@ -68,7 +68,7 @@ describe("9-box et objectifs", () => {
   grille.cases[2][2] = [p(1052, "Manon", "ROUSSEAU")];
   it("la grille montre les 9 cases, la personne positionnée, les non positionnés avec la donnée manquante, et pas de saisie pour un manager", () => {
     const h = renderToString(<TalentsClient grille={grille} />);
-    for (const t of ["Performance forte", "Potentiel fort", "Manon R.", "Pierre CHEVALIER — entretien manquant", "Non positionnés"]) expect(h).toContain(t);
+    for (const t of ["Performance forte", "Potentiel fort", "Manon R.", "Pierre CHEVALIER", "Entretien manquant", "Service", "Non positionnés"]) expect(h).toContain(t);
     expect(h).not.toContain("Saisir le potentiel");
   });
   it("le RH voit la saisie du potentiel", () => {
@@ -106,8 +106,9 @@ describe("Suivi d'une campagne : page à part, lecture seule", () => {
   };
   it("titre, avancement, phrase de lecture seule, groupes par statut, retour vers les campagnes, aucun bouton", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi} />);
-    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "À faire (1)", "En cours (1)", "Signés (1)", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
-    expect(h).not.toContain("<button");
+    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "À faire", "En cours", "Signés", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
+    // Le tableau commun apporte ses boutons de lecture (colonnes, filtres, tri) : aucun bouton de modification des entretiens.
+    expect(h).not.toMatch(/Modifier|Supprimer|Enregistrer|Signer|Valider/);
     expect(h).not.toMatch(/potentiel|9-box/i);
   });
 });
