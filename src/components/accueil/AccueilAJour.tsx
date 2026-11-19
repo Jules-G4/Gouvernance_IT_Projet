@@ -8,7 +8,7 @@ import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { toutEstAJour } from "@/lib/accueil-a-jour";
 import { contexteRec } from "@/lib/recrutement/contexte";
-import { nbNouvellesCandidatures } from "@/lib/recrutement/entretiens";
+import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 
 export default async function AccueilAJour({ moiId, aValider }: { moiId: number; aValider: number | null }) {
@@ -30,6 +30,10 @@ export default async function AccueilAJour({ moiId, aValider }: { moiId: number;
       nouvellesCandidatures: nouveaux,
     });
     if (!aJour) return null;
+    // ANO-P2-02 : la carte « Entretiens de recrutement » annonce des entretiens à venir : pas de « Tout est à jour » en même temps
+    // (lecture impossible ou entretiens annoncés : on ne l'affirme pas). Le rappel lui-même n'est pas modifié.
+    const aVenir = c.etat === "actif" ? await rappelEntretiens(c.ctx) : null;
+    if (aVenir === null || aVenir.length > 0) return null;
     return <CarteAJour />;
   } catch {
     return null;

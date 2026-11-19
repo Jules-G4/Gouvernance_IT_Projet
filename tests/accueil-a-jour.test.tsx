@@ -3,14 +3,14 @@
 import { prerender } from "react-dom/static";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const etat = { enAttente: 0, rejets: 0, aLire: 0, aTraiter: 0, objectifs: 0, nouveaux: 0, ctx: "actif", erreur: false };
+const etat = { enAttente: 0, rejets: 0, aLire: 0, aTraiter: 0, objectifs: 0, nouveaux: 0, ctx: "actif", erreur: false, aVenir: 0 as number | null };
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("@/lib/donnees-import", () => ({
   donneesBannieres: async () => { if (etat.erreur) throw new Error("x"); return { dernierImport: etat.rejets ? { id: "i1", statut: "termine", compteurs: { rejetees: etat.rejets } } : null, enAttente: etat.enAttente, propres: 0 }; },
 }));
 vi.mock("@/lib/recrutement/contexte", () => ({ contexteRec: async () => ({ etat: etat.ctx, ctx: {} }) }));
 vi.mock("@/lib/entretiens/tableaux", () => ({ resumeAccueilEntretiens: async () => ({ aLire: etat.aLire, aTraiter: etat.aTraiter, enRetard: 0, objectifsEnRetard: etat.objectifs }) }));
-vi.mock("@/lib/recrutement/entretiens", () => ({ nbNouvellesCandidatures: async () => etat.nouveaux }));
+vi.mock("@/lib/recrutement/entretiens", () => ({ nbNouvellesCandidatures: async () => etat.nouveaux, rappelEntretiens: async () => (etat.aVenir === null ? null : Array.from({ length: etat.aVenir }, (_, i) => ({ id: String(i) }))) }));
 import AccueilAJour from "@/components/accueil/AccueilAJour";
 import { absencesAValiderPourAJour, toutEstAJour } from "@/lib/accueil-a-jour";
 
@@ -18,7 +18,7 @@ const rendu = async (aValider: number | null = 0) => {
   const { prelude } = await prerender((await AccueilAJour({ moiId: 1091, aValider })) as ReactElement);
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
-beforeEach(() => Object.assign(etat, { enAttente: 0, rejets: 0, aLire: 0, aTraiter: 0, objectifs: 0, nouveaux: 0, ctx: "actif", erreur: false }));
+beforeEach(() => Object.assign(etat, { enAttente: 0, rejets: 0, aLire: 0, aTraiter: 0, objectifs: 0, nouveaux: 0, ctx: "actif", erreur: false, aVenir: 0 }));
 
 describe("Accueil RH : « Tout est à jour »", () => {
   it("rien à traiter : la carte de Jules s'affiche, avec le tutoiement", async () => {
@@ -53,5 +53,13 @@ describe("Accueil RH : « Tout est à jour »", () => {
     expect(absencesAValiderPourAJour({ aValider: null })).toBeNull();
     expect(absencesAValiderPourAJour({ aValider: 0 })).toBe(0);
     expect(await rendu(absencesAValiderPourAJour({ aValider: null }))).not.toContain("Tout est à jour");
+  });
+  it("ANO-P2-02 : un entretien de recrutement annoncé dans les 7 jours (ou une lecture impossible) masque « Tout est à jour »", async () => {
+    etat.aVenir = 2;
+    expect(await rendu()).not.toContain("Tout est à jour");
+    etat.aVenir = null;
+    expect(await rendu()).not.toContain("Tout est à jour");
+    etat.aVenir = 0;
+    expect(await rendu()).toContain("Tout est à jour");
   });
 });
