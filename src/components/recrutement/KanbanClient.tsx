@@ -22,7 +22,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
   const routeur = useRouter();
   const { offre, estRh, ouverte } = kanban;
   const [menu, setMenu] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue } | null>(null);
+  const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
   const [survol, setSurvol] = useState<Colonne | null>(null);
   const [refus, setRefus] = useState<CarteVue | null>(null);
@@ -42,7 +42,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
       if (r.statut === "session") { window.location.assign("/connexion"); return false; }
       if (r.statut === "ok") {
         const nom = `${carte.prenom} ${carte.nom}`;
-        if (vers === "Refusé") setToast({ type: "succes", texte: `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.` });
+        if (vers === "Refusé") setToast({ type: "succes", texte: `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
         else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue et sa fiche d'onboarding est prête.`, lien: r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
         else {
           const recul = COLONNES.indexOf(vers) < COLONNES.indexOf(carte.colonne);
@@ -91,6 +91,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
       {toast && (
         <Toast type={toast.type} onFermer={fermerToast}>
           {toast.texte} {toast.lien && <Link href={toast.lien.href}>{toast.lien.texte}</Link>}
+          {toast.modeles && <Bouton variante="secondaire" compact onClick={() => { const c = toast.modeles!; setToast(null); setFiche({ carte: c }); }}>Voir les messages de refus</Bouton>}
           {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
@@ -148,7 +149,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
       {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) setRefus(null); }} />}
       {integre && <DialogueIntegre carte={integre} aClore={candidaturesAClore(kanban.cartes, integre.id)} occupe={occupe} onAnnuler={() => setIntegre(null)} onConfirmer={async (date) => { if (await envoyer(integre, "Intégré", { dateArrivee: date })) setIntegre(null); }} />}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
-      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
+      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );
 }
