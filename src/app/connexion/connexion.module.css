@@ -4,36 +4,37 @@
   width: 480px; flex-shrink: 0; background: var(--jules-terracotta); color: var(--jules-blanc);
   display: flex; flex-direction: column; gap: var(--jules-esp-6); padding: var(--jules-esp-14) var(--jules-esp-14) var(--jules-esp-10);
 }
-.logo { font-family: var(--jules-font-titre); font-weight: 800; font-size: 32px; letter-spacing: -1.5px; line-height: 1; }
+.logo { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-chiffre); letter-spacing: -1.5px; line-height: 1; }
 .point { color: var(--jules-poudre); }
 .scene { display: flex; align-items: flex-end; gap: var(--jules-esp-4); }
 .arche { position: relative; width: 210px; height: 300px; border-radius: var(--jules-radius-arche); background: var(--jules-poudre); overflow: hidden; display: flex; justify-content: center; align-items: flex-end; flex-shrink: 0; }
 .arche img { height: 96%; width: auto; }
-.bulle { background: var(--jules-blanc); color: var(--jules-brun); border-radius: var(--jules-radius-bulle); padding: var(--jules-esp-3) var(--jules-esp-4); font-size: 16px; line-height: 1.4; margin-bottom: var(--jules-esp-10); }
-.slogan { font-family: var(--jules-font-titre); font-weight: 800; font-size: 50px; line-height: 1.02; letter-spacing: -2px; color: var(--jules-blanc); margin: 0; }
-.accroche { font-size: 18px; line-height: 1.5; color: var(--jules-blanc); }
-.piedPanneau { margin-top: auto; font-size: 13px; color: var(--jules-blanc); }
+.bulle { background: var(--jules-blanc); color: var(--jules-brun); border-radius: var(--jules-radius-bulle); padding: var(--jules-esp-3) var(--jules-esp-4); font-size: var(--jules-t-base); line-height: 1.4; margin-bottom: var(--jules-esp-10); }
+.slogan { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-slogan); line-height: 1.02; letter-spacing: -2px; color: var(--jules-blanc); margin: 0; }
+.accroche { font-size: var(--jules-t-lg); line-height: 1.5; color: var(--jules-blanc); }
+.piedPanneau { margin-top: auto; font-size: var(--jules-t-sm); color: var(--jules-blanc); }
 
 .formulaireZone { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--jules-esp-10) var(--jules-esp-6); }
 .formulaire { width: min(400px, 100%); display: flex; flex-direction: column; gap: var(--jules-esp-5); }
-.formulaire h1 { font-size: 34px; }
+.formulaire h1 { font-size: var(--jules-t-2xl); }
 .sousTitre { color: var(--jules-texte-2); margin-top: calc(-1 * var(--jules-esp-3)); }
-.oubli { font-size: 14px; color: var(--jules-texte-2); text-align: right; }
-.encart { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); font-size: 14px; }
+.oubli { font-size: var(--jules-t-md); color: var(--jules-texte-2); text-align: right; }
+.encart { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); font-size: var(--jules-t-md); }
+.champs { display: flex; flex-direction: column; gap: var(--jules-esp-5); }
 .piedMobile { display: none; }
 
 @media (max-width: 1023px) {
   .page { flex-direction: column; }
   .panneau { width: 100%; padding: var(--jules-esp-5) var(--jules-esp-5) var(--jules-esp-6); gap: var(--jules-esp-4); }
-  .logo { font-size: 28px; }
+  .logo { font-size: var(--jules-t-chiffre); }
   .scene { align-items: center; }
   .arche { width: 120px; height: 140px; display: block; }
   .arche img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 220%; width: auto; max-width: none; }
   .bulle { margin-bottom: 0; }
-  .slogan { font-size: 24px; letter-spacing: -0.5px; }
+  .slogan { font-size: var(--jules-t-xl); letter-spacing: -0.5px; }
   .accroche, .piedPanneau { display: none; }
   .formulaireZone { justify-content: flex-start; padding: var(--jules-esp-6) var(--jules-esp-4); }
-  .formulaire h1 { font-size: 28px; }
+  .formulaire h1 { font-size: var(--jules-t-chiffre); }
   .oubli { text-align: left; }
   .piedMobile { display: block; }
 }

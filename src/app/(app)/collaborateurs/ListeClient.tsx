@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, BadgeInactif, Bouton, Carte, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import { Badge, BadgeInactif, Banniere, Bouton, Carte, EtatVide, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { dateCourte, nombreFrancais } from "@/lib/format";
@@ -53,9 +53,9 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
     () => retenues.map((l) => {
       const nomManager = l.manager ? `${l.manager.nom} ${l.manager.prenom}${l.manager.actif ? "" : ` (${FICHE.managerInactif})`}` : FICHE.vide;
       const vide = (v: string | null | undefined) => (v === null || v === undefined || v === "" ? FICHE.vide : v);
-      const statut = l.actif === false ? LISTE.inactif : LISTE.actif;
       return {
         cle: String(l.id),
+        inactif: l.actif === false,
         cellules: {
           id: l.id,
           nom: (
@@ -92,12 +92,11 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
         <h1>{titre} · {rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</h1>
       </div>
       {recherche && (
-        <div className={s.bandeauRecherche} role="status">
-          <span>{LISTE.rechercheAccueil(retenues.length)}</span>
-          <Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>
-        </div>
+        <Banniere statut="info" action={<Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>}>
+          <p>{LISTE.rechercheAccueil(retenues.length)}</p>
+        </Banniere>
       )}
-      {equipeVide && <p>{LISTE.equipeVide}</p>}
+      {equipeVide && <EtatVide icone="info" titre={LISTE.equipeVide} />}
       <Carte>
         <TableauInteractif
           key={recherche ? "recherche" : "tout"}

@@ -66,12 +66,14 @@
   /* Échelle typographique (design system §2.2) */
   --jules-t-xs: 12px;   /* minimum */
   --jules-t-sm: 13px;   /* légende */
-  --jules-t-md: 14px;   /* tableau, libellé, bouton */
+  --jules-t-md: 14px;   /* tableau, libellé */
+  --jules-t-action: 15px; /* boutons, onglets, liens de navigation */
   --jules-t-base: 16px; /* corps, champs (16 : pas de zoom mobile) */
   --jules-t-lg: 18px;   /* H3 */
   --jules-t-xl: 22px;   /* H2 */
   --jules-t-2xl: clamp(26px, 4vw, 32px); /* H1 */
   --jules-t-chiffre: 32px;
+  --jules-t-slogan: 50px; /* slogan de la page de connexion seulement */
 
   /* Dimensions */
   --jules-cible-tactile: 44px;

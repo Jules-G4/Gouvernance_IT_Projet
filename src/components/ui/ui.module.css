@@ -5,7 +5,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: var(--jules-esp-2);
   min-height: var(--jules-hauteur-bouton); height: var(--jules-hauteur-bouton); padding: 0 var(--jules-esp-5);
   border-radius: var(--jules-radius-champ); border: 1px solid transparent;
-  font-family: var(--jules-font-texte); font-size: 15px; font-weight: 700; line-height: 1.2;
+  font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: 700; line-height: 1.2;
   text-decoration: none; cursor: pointer; white-space: normal; text-align: center;
   transition: background-color var(--jules-duree), color var(--jules-duree), border-color var(--jules-duree);
 }
@@ -116,7 +116,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 /* ---------- C-09 Bulle ---------- */
 .bulle {
   background: var(--jules-blanc); color: var(--jules-brun); border-radius: var(--jules-radius-bulle);
-  padding: var(--jules-esp-3) var(--jules-esp-4); font-size: 16px; line-height: 1.45; box-shadow: var(--jules-ombre-carte);
+  padding: var(--jules-esp-3) var(--jules-esp-4); font-size: var(--jules-t-base); line-height: 1.45; box-shadow: var(--jules-ombre-carte);
   border: 1px solid var(--jules-bordure-douce); max-width: 36ch;
 }
 .bulleEcho {
@@ -136,7 +136,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .toast.toastErreur { border-color: var(--jules-erreur-texte); }
 .toast.toastSucces { border-color: var(--jules-succes-texte); }
 .toast.toastInfo { border-color: var(--jules-information-texte); }
-.toastTexte { flex: 1; font-size: 15px; }
+.toastTexte { flex: 1; font-size: var(--jules-t-action); }
 @media (max-width: 1023px) {
   .toast { left: var(--jules-esp-4); right: var(--jules-esp-4); bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-4)); max-width: none; }
 }
@@ -232,7 +232,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .onglets { display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin; }
 .onglet {
   position: relative; min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap;
-  padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: 15px; font-weight: 600;
+  padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-action); font-weight: 600;
 }
 .onglet:hover { color: var(--jules-brun); background: var(--jules-surface-2); }
 .onglet[aria-current="page"] { color: var(--jules-brun); font-weight: 700; }
@@ -242,7 +242,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 
 /* ---------- C-18 Indicateur d'étapes ---------- */
 .etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.etape { display: flex; align-items: center; gap: var(--jules-esp-3); font-size: 15px; }
+.etape { display: flex; align-items: center; gap: var(--jules-esp-3); font-size: var(--jules-t-action); }
 .pastilleEtape {
   width: 28px; height: 28px; border-radius: var(--jules-radius-pilule); display: inline-flex; align-items: center; justify-content: center;
   font-size: var(--jules-t-sm); font-weight: 700; background: var(--jules-surface-2); color: var(--jules-brun);

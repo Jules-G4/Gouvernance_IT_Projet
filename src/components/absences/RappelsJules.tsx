@@ -29,7 +29,7 @@ export default function RappelsJules({ rappels }: { rappels: RappelCollab[] }) {
       {rappels.length === 0 ? (
         <p className="texte-2">{ECRAN.rappelsTousAJour}</p>
       ) : (
-        <ul className={s.pile} style={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ul className={s.liste}>
           {rappels.map((r) => (
             <li key={r.idDemande} className={s.rappel}>
               <JulesAvatar alt="" taille={36} />

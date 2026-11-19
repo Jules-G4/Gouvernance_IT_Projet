@@ -5,6 +5,7 @@
  * un seul message quand la semaine est vide ; fichier .ics sur chaque événement. Aucune règle métier ni aucun droit modifié.
  */
 import Link from "next/link";
+import { Badge, Carte, EtatVide } from "@/components/ui/base";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { ajouterJours, estFerie, estWeekEnd, JOURS_FERIES } from "@/lib/absences/calendrier";
 import { ECRAN, dateFr, jourCourt, nomJourComplet } from "@/lib/absences/ecrans";
@@ -59,7 +60,7 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
   const moiId = g.ctx.moi.id;
   const semaineVide = !jours.some((j) => r.creneaux.some((c) => c.debut <= j && c.fin >= j));
   return (
-    <section className={s.widget} aria-labelledby="titre-agenda">
+    <Carte aria-labelledby="titre-agenda"><div className={s.widget}>
       <h2 id="titre-agenda">{equipe ? AGENDA.titreEquipe : AGENDA.titreMoi}</h2>
       <nav className={s.nav} aria-label={AGENDA.navigation}>
         <Link href={href(params, ajouterJours(du, -7))} scroll={false}>‹ {ECRAN.semainePrecedente}</Link>
@@ -68,7 +69,7 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
         {brute && <Link href={href(params, null)} scroll={false}>{ECRAN.aujourdhui}</Link>}
       </nav>
       {semaineVide ? (
-        <p className={s.vide}>{equipe ? AGENDA.videEquipe : AGENDA.videMoi}</p>
+        <EtatVide titre={equipe ? AGENDA.videEquipe : AGENDA.videMoi} />
       ) : (
         <>
           <div className={s.bandeau}>
@@ -77,7 +78,7 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
               const aujourdhui = j === dateRef;
               return (
                 <section key={j} className={aujourdhui ? `${s.jour} ${s.aujourdhui}` : s.jour} aria-label={nomJourComplet(j)} aria-current={aujourdhui ? "date" : undefined}>
-                  <h3>{nomJourComplet(j)}{aujourdhui && <span className={s.badgeAujourdhui}>{AGENDA.aujourdhuiBadge}</span>}</h3>
+                  <h3>{nomJourComplet(j)}{aujourdhui && <Badge statut="neutre">{AGENDA.aujourdhuiBadge}</Badge>}</h3>
                   {estFerie(j) && <p className={s.meta}>{JOURS_FERIES[j]}, férié</p>}
                   {ici.length === 0 && !estFerie(j) && !estWeekEnd(j) && <p className={s.meta}><span aria-hidden="true">{AGENDA.jourSansAbsence}</span><span className="sr-only">{AGENDA.jourSansAbsenceLecteur}</span></p>}
                   {ici.map((c) => <Evenement key={c.idCollaborateur + c.debut} c={c} afficherNom={equipe} moiId={moiId} />)}
@@ -90,7 +91,7 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
             {groupes.length === 0 ? <p className={s.meta}>{AGENDA.rienAVenir}</p> : (
               groupes.map((gr) => (
                 <div key={gr.jour} className={gr.jour === dateRef ? `${s.groupe} ${s.aujourdhui}` : s.groupe}>
-                  <h4>{nomJourComplet(gr.jour)}{gr.jour === dateRef && <span className={s.badgeAujourdhui}>{AGENDA.aujourdhuiBadge}</span>}</h4>
+                  <h4>{nomJourComplet(gr.jour)}{gr.jour === dateRef && <Badge statut="neutre">{AGENDA.aujourdhuiBadge}</Badge>}</h4>
                   <ul className={s.liste}>
                     {gr.creneaux.map((c) => <li key={c.idCollaborateur + c.debut}><Evenement c={c} afficherNom={equipe} moiId={moiId} /></li>)}
                   </ul>
@@ -100,6 +101,6 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
           </div>
         </>
       )}
-    </section>
+    </div></Carte>
   );
 }

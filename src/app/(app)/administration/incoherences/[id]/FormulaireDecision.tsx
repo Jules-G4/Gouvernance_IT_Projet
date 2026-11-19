@@ -8,13 +8,13 @@ import { urlSuivi } from "@/lib/liens";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Banniere, Bouton, MessageErreurChamp } from "@/components/ui/base";
+import ui from "@/components/ui/ui.module.css";
+import { Banniere, Bouton, Champ, Choix, GroupeChoix, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { MOTIFS_REJET } from "@/lib/import/constantes";
 import { COMMUN, MESSAGES_INC } from "@/lib/libelles";
 import { actionConversion, actionRejeter, actionValider, type ResultatAction } from "./actions";
 import s from "@/components/pages/pages.module.css";
-import ui from "@/components/ui/ui.module.css";
 
 export interface ColonneACorriger {
   colonne: string;
@@ -116,19 +116,10 @@ export default function FormulaireDecision({
   };
 
   const champCommentaire = (
-    <div className={s.pileSerree}>
-      <label htmlFor="commentaire" className={s.libelleFiltre}>{MESSAGES_INC.commentaire}</label>
-      <textarea
-        id="commentaire"
-        className={ui.saisie}
-        style={{ height: 88, paddingTop: 8 }}
-        maxLength={255}
-        value={commentaire}
-        onChange={(e) => setCommentaire(e.target.value)}
-        aria-describedby="commentaire-aide"
-      />
-      <p id="commentaire-aide" className="legende">{MESSAGES_INC.compteur(commentaire.length)} · {MESSAGES_INC.rappelCommentaire}</p>
-    </div>
+    <ZoneTexte
+      id="commentaire" libelle={MESSAGES_INC.commentaire} maxLength={255} value={commentaire} onChange={(e) => setCommentaire(e.target.value)}
+      aide={`${MESSAGES_INC.compteur(commentaire.length)} · ${MESSAGES_INC.rappelCommentaire}`}
+    />
   );
 
   return (
@@ -137,27 +128,25 @@ export default function FormulaireDecision({
         {colonnes.map((c) => {
           const err = erreurs[c.colonne];
           const idChamp = `correction-${c.colonne}`;
-          const descr = err ? `${idChamp}-erreur` : undefined;
+          const libelleChamp = `${c.colonne === "salaire_brut_mensuel" ? MESSAGES_INC.nouveauSalaire : c.colonne === "taux_temps_travail" ? MESSAGES_INC.nouveauTaux : `${MESSAGES_INC.nouvelleValeur} — ${c.libelle}`} *`;
           if (c.colonne === "taux_temps_travail" && c.proposition) {
             return (
               <div key={c.colonne} className={s.pileSerree}>
                 {conversion === true ? (
                   <p role="status">
                     {MESSAGES_INC.conversionAcceptee(c.proposition)} ·{" "}
-                    <button type="button" className={s.lienBouton} aria-label={MESSAGES_INC.changerAccessible} onClick={() => changerConversion("changer")} disabled={enCours}>
+                    <Bouton variante="discret" compact aria-label={MESSAGES_INC.changerAccessible} onClick={() => changerConversion("changer")} disabled={enCours}>
                       {MESSAGES_INC.changer}
-                    </button>
+                    </Bouton>
                     <br />
                     <span className="legende">{MESSAGES_INC.resteAValider}</span>
                   </p>
                 ) : conversion === false ? (
                   <>
                     <p>{MESSAGES_INC.conversionRefusee}</p>
-                    <label htmlFor={idChamp} className={s.libelleFiltre}>{MESSAGES_INC.nouveauTaux} *</label>
-                    <input id={idChamp} ref={(el) => { refs.current[c.colonne] = el; }} className={ui.saisie} inputMode="decimal" aria-invalid={err ? true : undefined} aria-describedby={descr}
+                    <Champ id={idChamp} ref={(el) => { refs.current[c.colonne] = el; }} libelle={`${MESSAGES_INC.nouveauTaux} *`} inputMode="decimal" aide={MESSAGES_INC.aideTaux}
                       value={valeurs[c.colonne] ?? ""} onChange={(e) => setValeurs({ ...valeurs, [c.colonne]: e.target.value })} />
-                    <p className="legende">{MESSAGES_INC.aideTaux}</p>
-                    <p><button type="button" className={s.lienBouton} aria-label={MESSAGES_INC.changerAccessible} onClick={() => changerConversion("changer")} disabled={enCours}>{MESSAGES_INC.changer}</button></p>
+                    <p><Bouton variante="discret" compact aria-label={MESSAGES_INC.changerAccessible} onClick={() => changerConversion("changer")} disabled={enCours}>{MESSAGES_INC.changer}</Bouton></p>
                   </>
                 ) : (
                   <div className={s.ligneActions}>
@@ -171,48 +160,40 @@ export default function FormulaireDecision({
           }
           if (c.colonne === "id_manager") {
             return (
-              <fieldset key={c.colonne} className={s.pileSerree} style={{ border: "none", padding: 0, margin: 0 }}>
-                <legend className={s.libelleFiltre}>{MESSAGES_INC.nouveauManager} *</legend>
-                <label className={s.ligneActions}>
-                  <input type="radio" name="mode-manager" checked={modeManager === "choisir"} onChange={() => setModeManager("choisir")} ref={(el) => { refs.current[c.colonne] = el; }} />
+              <GroupeChoix key={c.colonne} legende={`${MESSAGES_INC.nouveauManager} *`}>
+                <Choix type="radio" name="mode-manager" checked={modeManager === "choisir"} onChange={() => setModeManager("choisir")} ref={(el) => { refs.current[c.colonne] = el; }}>
                   {MESSAGES_INC.choisirCollaborateur}
-                </label>
+                </Choix>
                 {modeManager === "choisir" && (
                   <>
-                    <input id={idChamp} className={ui.saisie} list="liste-collaborateurs" aria-label={MESSAGES_INC.choisirCollaborateur} aria-invalid={err ? true : undefined} aria-describedby={descr}
+                    <input id={idChamp} className={ui.saisie} list="liste-collaborateurs" aria-label={MESSAGES_INC.choisirCollaborateur} aria-invalid={err ? true : undefined} aria-describedby={err ? `${idChamp}-erreur` : undefined}
                       value={valeurs.id_manager ?? ""} onChange={(e) => setValeurs({ ...valeurs, id_manager: e.target.value })} />
                     <datalist id="liste-collaborateurs">
                       {collaborateurs.map((x) => <option key={x.id} value={`${x.id} — ${x.libelle}`} />)}
                     </datalist>
                   </>
                 )}
-                <label className={s.ligneActions}>
-                  <input type="radio" name="mode-manager" checked={modeManager === "sans"} onChange={() => setModeManager("sans")} />
+                <Choix type="radio" name="mode-manager" checked={modeManager === "sans"} onChange={() => setModeManager("sans")}>
                   {MESSAGES_INC.sansManager}
-                </label>
+                </Choix>
                 {modeManager === "sans" && <p className="legende">{MESSAGES_INC.aideSansManager}</p>}
                 {err && <MessageErreurChamp id={`${idChamp}-erreur`}>{err}</MessageErreurChamp>}
-              </fieldset>
+              </GroupeChoix>
             );
           }
           return (
             <div key={c.colonne} className={s.pileSerree}>
-              <label htmlFor={idChamp} className={s.libelleFiltre}>
-                {c.colonne === "salaire_brut_mensuel" ? MESSAGES_INC.nouveauSalaire : c.colonne === "taux_temps_travail" ? MESSAGES_INC.nouveauTaux : `${MESSAGES_INC.nouvelleValeur} — ${c.libelle}`} *
-              </label>
               {c.options ? (
-                <select id={idChamp} ref={(el) => { refs.current[c.colonne] = el; }} className={ui.saisie} aria-invalid={err ? true : undefined} aria-describedby={descr}
+                <Selecteur id={idChamp} ref={(el) => { refs.current[c.colonne] = el; }} libelle={libelleChamp} erreur={err}
                   value={valeurs[c.colonne] ?? ""} onChange={(e) => setValeurs({ ...valeurs, [c.colonne]: e.target.value })}>
                   <option value="">{MESSAGES_INC.choisirValeur(c.options.join(", "))}</option>
                   {c.options.map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
+                </Selecteur>
               ) : (
-                <input id={idChamp} ref={(el) => { refs.current[c.colonne] = el; }} className={ui.saisie} inputMode="decimal" aria-invalid={err ? true : undefined} aria-describedby={descr}
+                <Champ id={idChamp} ref={(el) => { refs.current[c.colonne] = el; }} libelle={libelleChamp} inputMode="decimal" erreur={err}
+                  aide={c.colonne === "salaire_brut_mensuel" ? MESSAGES_INC.aideSalaire : c.colonne === "taux_temps_travail" ? MESSAGES_INC.aideTaux : undefined}
                   value={valeurs[c.colonne] ?? ""} onChange={(e) => setValeurs({ ...valeurs, [c.colonne]: e.target.value })} />
               )}
-              {c.colonne === "salaire_brut_mensuel" && <p className="legende">{MESSAGES_INC.aideSalaire}</p>}
-              {c.colonne === "taux_temps_travail" && <p className="legende">{MESSAGES_INC.aideTaux}</p>}
-              {err && <MessageErreurChamp id={`${idChamp}-erreur`}>{err}</MessageErreurChamp>}
             </div>
           );
         })}
@@ -248,6 +229,7 @@ export default function FormulaireDecision({
         <FenetreConfirmation
           titre={MESSAGES_INC.rejeterTitre(ligne, idCollaborateur)}
           libelleConfirmer={enCours ? MESSAGES_INC.envoi : MESSAGES_INC.rejeterLigne}
+          danger
           libelleAnnuler={COMMUN.annuler}
           onConfirmer={rejeter}
           onAnnuler={() => setFenetre(null)}
@@ -260,15 +242,10 @@ export default function FormulaireDecision({
           </ul>
           {subordonnesLaisses.length > 0 && <Banniere statut="attention">{MESSAGES_INC.rejetSansManager(subordonnesLaisses)}</Banniere>}
           <div className={s.pile}>
-            <div className={s.pileSerree}>
-              <label htmlFor="motif" className={s.libelleFiltre}>{MESSAGES_INC.motif} *</label>
-              <select id="motif" className={ui.saisie} value={motif} onChange={(e) => { setMotif(e.target.value); setErreurMotif(null); }}
-                aria-invalid={erreurMotif ? true : undefined} aria-describedby={erreurMotif ? "motif-erreur" : undefined} required>
-                <option value="">{MESSAGES_INC.choisirMotif}</option>
-                {MOTIFS_REJET.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-              {erreurMotif && <MessageErreurChamp id="motif-erreur">{erreurMotif}</MessageErreurChamp>}
-            </div>
+            <Selecteur id="motif" libelle={`${MESSAGES_INC.motif} *`} value={motif} onChange={(e) => { setMotif(e.target.value); setErreurMotif(null); }} erreur={erreurMotif} required>
+              <option value="">{MESSAGES_INC.choisirMotif}</option>
+              {MOTIFS_REJET.map((m) => <option key={m} value={m}>{m}</option>)}
+            </Selecteur>
             {champCommentaire}
           </div>
         </FenetreConfirmation>

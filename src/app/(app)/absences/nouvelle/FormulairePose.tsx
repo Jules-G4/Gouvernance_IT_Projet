@@ -7,10 +7,10 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
-import { JulesAvatar, JulesState } from "@/components/jules/Jules";
+import { JulesState } from "@/components/jules/Jules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
-import { Banniere, Bouton, CarteCompteur, LienBouton, Carte } from "@/components/ui/base";
+import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
@@ -143,11 +143,13 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
     return (
       <div className={s.pile}>
         {succes.maladie ? (
-          <div className={s.sansJules} role="status">
-            <h1>{succes.titre}</h1>
-            <p>{succes.texte}</p>
-            <div className={s.actions}><LienBouton href="/absences">{ECRAN.voirMesDemandes}</LienBouton></div>
-          </div>
+          <Carte variante="poudre" as="div" role="status">
+            <div className={s.pile}>
+              <h1>{succes.titre}</h1>
+              <p>{succes.texte}</p>
+              <div className={s.actions}><LienBouton href="/absences">{ECRAN.voirMesDemandes}</LienBouton></div>
+            </div>
+          </Carte>
         ) : (
           <JulesState
             etat="succes"
@@ -204,31 +206,27 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
         <p role="status">{debut === fin ? `Le ${jourComplet(debut)}` : `Du ${jourComplet(debut)} au ${jourComplet(fin)}`}</p>
       )}
 
-      <label className={s.interrupteur}>
-        <span>{ECRAN.demiJournee}</span>
-        <input type="checkbox" checked={demiOuverte} onChange={(e) => { setDemiOuverte(e.target.checked); if (!e.target.checked) { setDebutApresMidi(false); setFinAMidi(false); } }} />
-      </label>
+      <Choix checked={demiOuverte} onChange={(e) => { setDemiOuverte(e.target.checked); if (!e.target.checked) { setDebutApresMidi(false); setFinAMidi(false); } }}>
+        {ECRAN.demiJournee}
+      </Choix>
       {demiOuverte && (
         <div className={s.pile}>
           {unSeulJour ? (
-            <fieldset className={s.groupeRadio}>
-              <legend>{debut ? `Le ${jourCourt(debut)}` : ECRAN.demiJournee}</legend>
+            <GroupeChoix legende={debut ? `Le ${jourCourt(debut)}` : ECRAN.demiJournee}>
               {([["journee", ECRAN.journeeEntiere], ["matin", ECRAN.matinSeulement], ["apres_midi", ECRAN.apresMidiSeulement]] as [Demi, string][]).map(([v, l]) => (
-                <label key={v} className={s.radio}><input type="radio" name="demi-un-jour" checked={demiUnJour === v} onChange={() => choisirDemiUnJour(v)} />{l}</label>
+                <Choix key={v} type="radio" name="demi-un-jour" checked={demiUnJour === v} onChange={() => choisirDemiUnJour(v)}>{l}</Choix>
               ))}
-            </fieldset>
+            </GroupeChoix>
           ) : (
             <>
-              <fieldset className={s.groupeRadio}>
-                <legend>{ECRAN.jeCommence(debut ? jourCourt(debut) : "…")}</legend>
-                <label className={s.radio}><input type="radio" name="debut" checked={!debutApresMidi} onChange={() => setDebutApresMidi(false)} />{ECRAN.matinEntier}</label>
-                <label className={s.radio}><input type="radio" name="debut" checked={debutApresMidi} onChange={() => setDebutApresMidi(true)} />{ECRAN.apresMidi}</label>
-              </fieldset>
-              <fieldset className={s.groupeRadio}>
-                <legend>{ECRAN.jeTermine(fin ? jourCourt(fin) : "…")}</legend>
-                <label className={s.radio}><input type="radio" name="fin" checked={!finAMidi} onChange={() => setFinAMidi(false)} />{ECRAN.soirEntier}</label>
-                <label className={s.radio}><input type="radio" name="fin" checked={finAMidi} onChange={() => setFinAMidi(true)} />{ECRAN.aMidi}</label>
-              </fieldset>
+              <GroupeChoix legende={ECRAN.jeCommence(debut ? jourCourt(debut) : "…")}>
+                <Choix type="radio" name="debut" checked={!debutApresMidi} onChange={() => setDebutApresMidi(false)}>{ECRAN.matinEntier}</Choix>
+                <Choix type="radio" name="debut" checked={debutApresMidi} onChange={() => setDebutApresMidi(true)}>{ECRAN.apresMidi}</Choix>
+              </GroupeChoix>
+              <GroupeChoix legende={ECRAN.jeTermine(fin ? jourCourt(fin) : "…")}>
+                <Choix type="radio" name="fin" checked={!finAMidi} onChange={() => setFinAMidi(false)}>{ECRAN.soirEntier}</Choix>
+                <Choix type="radio" name="fin" checked={finAMidi} onChange={() => setFinAMidi(true)}>{ECRAN.aMidi}</Choix>
+              </GroupeChoix>
             </>
           )}
           <p className="texte-2">{ECRAN.demiAide}</p>
@@ -239,9 +237,7 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
         <p className="texte-2">{ECRAN.maladieSansCommentaire}</p>
       ) : commentaireOuvert ? (
         <div className={s.pileSerree}>
-          <label htmlFor="commentaire" className="libelle">{ECRAN.commentaire}</label>
-          <textarea id="commentaire" className={s.zoneCommentaire} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aria-describedby="commentaire-aide" />
-          <p id="commentaire-aide" className={s.compteCaracteres}>{commentaire.length} / 255 · {ECRAN.aideCommentaire}</p>
+          <ZoneTexte id="commentaire" libelle={ECRAN.commentaire} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 · ${ECRAN.aideCommentaire}`} />
           <Bouton type="button" variante="discret" onClick={() => { setCommentaire(""); setCommentaireOuvert(false); }}>{ECRAN.retirerCommentaire}</Bouton>
         </div>
       ) : (
@@ -249,22 +245,20 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
       )}
 
       {maladie ? (
-        <div className={s.sansJules} aria-live="polite">
-          {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree)).replace("Ton manager", "Ton manager")}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
-          <p>{M.rappelMaladie}</p>
-        </div>
+        <Carte variante="poudre" as="div" aria-live="polite">
+          <div className={s.pileSerree}>
+            {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree)).replace("Ton manager", "Ton manager")}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
+            <p>{M.rappelMaladie}</p>
+          </div>
+        </Carte>
       ) : (
-        <div className={s.bulle} aria-live="polite">
-          <JulesAvatar alt={ALT_JULES.ordi} taille={48} />
-          <div className={s.bulleTexte}>{bulle}</div>
-        </div>
+        <Carte variante="poudre" as="div" aria-live="polite">
+          <div className={s.pileSerree}>{bulle}</div>
+        </Carte>
       )}
 
       {alerte && (
-        <div className={s.alerte} role="status">
-          <span aria-hidden="true">⚠</span>
-          <span>{M.alerteSolde(type, alerte.soldePrevisionnel, alerte.duree)}</span>
-        </div>
+        <Banniere statut="attention" icone="attention">{M.alerteSolde(type, alerte.soldePrevisionnel, alerte.duree)}</Banniere>
       )}
       {sansValideur && !indispo && <Banniere statut="attention"><p>{M.aucunValideur}</p></Banniere>}
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}

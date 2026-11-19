@@ -152,7 +152,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
         <>
           <section className={s.pile} aria-labelledby="titre-conversions">
             <h2 id="titre-conversions">{RAPPORT.conversionsTitre}</h2>
-            <div className={s.bandeauPoudre}>
+            <Carte variante="poudre" as="div"><div className={s.bandeauPoudre}>
               {conv && (conv.encodageConverti || conv.separateurConverti || conv.dates.total > 0 || conv.nombres > 0) && <p>{RAPPORT.conversionsIntro}</p>}
               <ul>
                 {conv?.encodageConverti && <li><Icone nom="info" /> {RAPPORT.m60}</li>}
@@ -171,10 +171,10 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
                     colonnes={RAPPORT.intitulesColonnes.map((t, i) => ({ cle: String(i), titre: t }))}
                     lignes={conv.intitules.detail.map((d) => ({ cle: d.de, cellules: { "0": d.de, "1": d.vers, "2": d.lignes } }))}
                   />
-                  <p className="legende" style={{ marginTop: 8 }}>{RAPPORT.intitulesNote}</p>
+                  <p className={`legende ${s.noteSous}`}>{RAPPORT.intitulesNote}</p>
                 </Repliable>
               )}
-            </div>
+            </div></Carte>
           </section>
 
           <section className={s.pile} aria-labelledby="titre-chiffres">

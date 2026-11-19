@@ -13,7 +13,7 @@ import { Toast } from "@/components/ui/interactifs";
 import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
 import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import type { BlocAbsences } from "@/lib/absences/services";
-import { Avatar, BadgeInactif, Carte, Definitions } from "@/components/ui/base";
+import { Avatar, BadgeInactif, Banniere, Bouton, Carte, Definitions } from "@/components/ui/base";
 import { dateCourte } from "@/lib/format";
 import { BADGES, FICHE } from "@/lib/libelles";
 import type { Fiche } from "@/lib/collaborateurs/fiche";
@@ -58,11 +58,11 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
     <span className={s.ligneSensible}>
       <span>{valeur === null ? FICHE.masque : formater(valeur)}</span>
       {valeur === null ? (
-        <button type="button" className={s.boutonAfficher} onClick={afficher} disabled={attente} aria-label={FICHE.afficherChamp(libelle.toLowerCase())}>{FICHE.afficher}</button>
+        <Bouton variante="secondaire" compact onClick={afficher} disabled={attente} aria-label={FICHE.afficherChamp(libelle.toLowerCase())}>{FICHE.afficher}</Bouton>
       ) : (
-        <button type="button" className={s.boutonAfficher} onClick={() => setValeur(null)} aria-label={FICHE.masquerChamp(libelle.toLowerCase())}>{FICHE.masquer}</button>
+        <Bouton variante="secondaire" compact onClick={() => setValeur(null)} aria-label={FICHE.masquerChamp(libelle.toLowerCase())}>{FICHE.masquer}</Bouton>
       )}
-      {erreur && <span className={s.erreurLigne} role="alert">{FICHE.erreurRevelation}</span>}
+      {erreur && <Banniere statut="erreur"><p>{FICHE.erreurRevelation}</p></Banniere>}
     </span>
   );
 }
@@ -101,7 +101,7 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
               {!b.moi && l.statut === "validee" && (
                 <>
                   {" · "}
-                  <button type="button" className={s.boutonAfficher} onClick={() => setAnnuler({ id: l.id, prenom: fiche.prenom, nom: fiche.nom, type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi, duree: l.duree, soldeActuel: l.type === "RTT" ? fiche.soldes.rtt : fiche.soldes.cp })}>{ECRAN.annulerAbsence}</button>
+                  <Bouton variante="secondaire" compact onClick={() => setAnnuler({ id: l.id, prenom: fiche.prenom, nom: fiche.nom, type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi, duree: l.duree, soldeActuel: l.type === "RTT" ? fiche.soldes.rtt : fiche.soldes.cp })}>{ECRAN.annulerAbsence}</Bouton>
                 </>
               )}
             </li>

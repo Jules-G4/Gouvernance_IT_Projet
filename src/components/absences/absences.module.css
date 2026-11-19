@@ -4,11 +4,10 @@
 .rangee { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .entre { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; }
 .soldes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jules-esp-3); max-width: 520px; }
-.soldeInfo { font-size: 14px; color: var(--jules-texte-2); max-width: 60ch; }
-.soldeNegatif { color: var(--jules-erreur-texte); font-weight: 700; }
+.soldeInfo { font-size: var(--jules-t-md); color: var(--jules-texte-2); max-width: 60ch; }
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .ligne { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.ligne h3 { font-size: 17px; margin: 0; }
+.ligne h3 { font-size: var(--jules-t-lg); margin: 0; }
 /* Tableau de bord manager : 3 cartes au plus sur téléphone, puis un lien vers la liste complète (TB-02) */
 .voirToutesMobile { display: none; margin: 0; }
 @media (max-width: 1023px) {
@@ -16,21 +15,13 @@
   .voirToutesMobile { display: block; }
 }
 @media (min-width: 720px) and (max-width: 1023px) { .listeIntegree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.meta { color: var(--jules-texte-2); font-size: 14px; }
+.meta { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .actions > a, .actions > button { flex: 0 0 auto; }
 @media (max-width: 1023px) { .actions > .pleineMobile { width: 100%; } }
-.alerte { display: flex; gap: var(--jules-esp-2); align-items: flex-start; padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
-.erreurLigne { color: var(--jules-erreur-texte); font-size: 14px; }
-.sansJules { background: var(--jules-poudre); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.ecartCarte { display: flex; gap: var(--jules-esp-3); align-items: flex-start; }
 .carteDemande { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
-.carteDemande h3 { margin: 0; font-size: 17px; }
-.chiffres { display: flex; flex-wrap: wrap; gap: var(--jules-esp-4); font-size: 15px; }
-.chiffres strong { font-weight: 700; }
-.bulle { display: flex; gap: var(--jules-esp-3); align-items: flex-start; }
-.bulleTexte { flex: 1; display: flex; flex-direction: column; gap: var(--jules-esp-1); background: var(--jules-poudre); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-bulle); }
-.bulleLigne { display: flex; justify-content: space-between; gap: var(--jules-esp-4); font-size: 15px; }
+.carteDemande h3 { margin: 0; font-size: var(--jules-t-lg); }
+.bulleLigne { display: flex; justify-content: space-between; gap: var(--jules-esp-4); font-size: var(--jules-t-action); }
 .bulleLigne strong { font-weight: 700; }
 
 /* Formulaire : le bouton principal reste visible en bas sur téléphone */
@@ -39,15 +30,6 @@
 @media (max-width: 1023px) {
   .barreEnvoi { position: sticky; bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-2)); background: var(--jules-papier); padding: var(--jules-esp-2) 0; z-index: 5; }
 }
-.zoneCommentaire { width: 100%; min-height: 96px; padding: var(--jules-esp-3); font: inherit; font-size: 16px; color: var(--jules-brun); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); resize: vertical; }
-.zoneCommentaire:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 2px; }
-.compteCaracteres { font-size: 13px; color: var(--jules-texte-2); }
-.groupeRadio { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.groupeRadio legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: var(--jules-esp-2); }
-.radio { display: flex; align-items: center; gap: var(--jules-esp-3); min-height: 44px; }
-.radio input { width: 22px; height: 22px; accent-color: var(--jules-terracotta); }
-.interrupteur { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); min-height: 48px; padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
-.interrupteur input { width: 26px; height: 26px; accent-color: var(--jules-terracotta); }
 
 /* Calendrier (C-15) */
 .calendrier { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
@@ -55,14 +37,15 @@
 @media (min-width: 1024px) { .moisConteneur { grid-template-columns: 1fr 1fr; } .secondMois { display: block; } }
 @media (max-width: 1023px) { .secondMois { display: none; } }
 .entreteMois { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
+.flecheSuivante { display: inline-flex; transform: rotate(180deg); }
 .masqueDesktop { }
 @media (min-width: 1024px) { .masqueDesktop { display: none; } }
-.entreteMois h3 { margin: 0; font-size: 17px; }
+.entreteMois h3 { margin: 0; font-size: var(--jules-t-lg); }
 .grilleMois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.enteteJour { text-align: center; font-size: 13px; font-weight: 700; color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
+.enteteJour { text-align: center; font-size: var(--jules-t-sm); font-weight: 700; color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
 .jour {
   position: relative; min-height: 48px; min-width: 0; padding: 2px; border: 2px solid transparent; border-radius: var(--jules-radius-champ);
-  background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: 16px; cursor: pointer;
+  background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: var(--jules-t-base); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
 .jour:hover:not(:disabled) { background: var(--jules-surface-2); }
@@ -70,27 +53,22 @@
 .jour:disabled { color: var(--jules-texte-3); cursor: not-allowed; background: transparent; }
 .jourWeekEnd { color: var(--jules-texte-3); }
 .jourFerie .numero { text-decoration: line-through; }
-.petit { font-size: 11px; color: var(--jules-texte-2); }
+.petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .jourInclus { background: var(--jules-poudre); }
 .jourBorne { border-color: var(--jules-terracotta); background: var(--jules-poudre); font-weight: 700; }
 .jourAujourdhui .numero { text-decoration: underline; text-underline-offset: 3px; }
 .vide { min-height: 48px; }
-.legende { font-size: 13px; color: var(--jules-texte-2); }
+.legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 
 /* Agenda */
 .semaine { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-3); }
 @media (min-width: 1024px) { .semaine { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.jourAgenda { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); min-height: 96px; }
-.jourAgenda h3 { margin: 0; font-size: 15px; }
-.jourWeekEndAgenda { background: var(--jules-surface-2); }
-.creneau { padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border: 2px solid var(--jules-brun); border-radius: var(--jules-radius-champ); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
-.creneau a { font-size: 13px; }
-.navSemaine { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
-.ferie { color: var(--jules-texte-2); font-size: 14px; }
+.creneau { padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border: 2px solid var(--jules-brun); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); display: flex; flex-direction: column; gap: 2px; }
+.creneau a { font-size: var(--jules-t-sm); }
 
 /* Journal */
 .journal { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.journal li { display: flex; flex-direction: column; font-size: 14px; }
+.journal li { display: flex; flex-direction: column; font-size: var(--jules-t-md); }
 .journal time { color: var(--jules-texte-2); }
 .statutLigne { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
 

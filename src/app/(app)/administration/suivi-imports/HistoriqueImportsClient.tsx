@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
+import { Selecteur } from "@/components/ui/base";
 import BadgeStatutImport from "@/components/pages/BadgeStatutImport";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
@@ -28,13 +29,10 @@ export default function HistoriqueImportsClient({ imports }: { imports: ImportAf
   return (
     <>
       <div className={s.filtres}>
-        <div className={s.filtreChamp}>
-          <label htmlFor="filtre-statut">{HISTORIQUE_IMPORTS.statut}</label>
-          <select id="filtre-statut" value={statut} onChange={(e) => setStatut(e.target.value)}>
+        <Selecteur id="filtre-statut" libelle={HISTORIQUE_IMPORTS.statut} value={statut} onChange={(e) => setStatut(e.target.value)}>
             <option value="tous">{HISTORIQUE_IMPORTS.tous}</option>
             {["termine", "refuse", "interrompu"].map((v) => <option key={v} value={v}>{STATUTS_IMPORT[v]}</option>)}
-          </select>
-        </div>
+          </Selecteur>
       </div>
       <TableauInteractif
         legende={HISTORIQUE_IMPORTS.titre}

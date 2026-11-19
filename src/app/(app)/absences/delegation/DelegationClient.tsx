@@ -5,12 +5,11 @@ import { BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import s from "@/components/absences/absences.module.css";
-import { Badge, Banniere, Bouton, Carte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN } from "@/lib/absences/ecrans";
 import type { EcranDelegation, LigneDelegation } from "@/lib/absences/services";
 import { actionCreerDelegation, actionRevoquerDelegation } from "../../absences/actions";
-import ui from "@/components/ui/ui.module.css";
 
 const ETATS: Record<LigneDelegation["etat"], { statut: "info" | "neutre" | "attention"; libelle: string }> = {
   en_cours: { statut: "attention", libelle: ECRAN.enCours }, a_venir: { statut: "neutre", libelle: ECRAN.aVenirBadge },
@@ -76,23 +75,13 @@ export default function DelegationClient({ d }: { d: EcranDelegation }) {
         </Carte>
       ) : (
         <form className={s.formulaire} onSubmit={creer} noValidate>
-          <div className="champ">
-            <label htmlFor="delegataire" className={ui.libelle}>{ECRAN.delegataire} *</label>
-            <select id="delegataire" className={ui.saisie} value={delegataire} onChange={(e) => setDelegataire(e.target.value)} aria-describedby="aide-delegataire">
-              <option value="">{ECRAN.choisisPersonne}</option>
-              {d.candidats.map((c) => <option key={c.id} value={c.id}>{c.prenom} {c.nom} ({c.id})</option>)}
-            </select>
-            <p id="aide-delegataire" className={ui.aide}>{ECRAN.aideDelegataire}</p>
-          </div>
+          <Selecteur id="delegataire" libelle={`${ECRAN.delegataire} *`} value={delegataire} onChange={(e) => setDelegataire(e.target.value)} aide={ECRAN.aideDelegataire}>
+            <option value="">{ECRAN.choisisPersonne}</option>
+            {d.candidats.map((c) => <option key={c.id} value={c.id}>{c.prenom} {c.nom} ({c.id})</option>)}
+          </Selecteur>
           <div className={s.rangee}>
-            <div className="champ">
-              <label htmlFor="du" className={ui.libelle}>{ECRAN.du} *</label>
-              <input id="du" type="date" className={ui.saisie} value={debut} min="2026-01-01" max="2027-12-31" onChange={(e) => setDebut(e.target.value)} />
-            </div>
-            <div className="champ">
-              <label htmlFor="au" className={ui.libelle}>{ECRAN.au} *</label>
-              <input id="au" type="date" className={ui.saisie} value={fin} min="2026-01-01" max="2027-12-31" onChange={(e) => setFin(e.target.value)} />
-            </div>
+            <Champ id="du" type="date" libelle={`${ECRAN.du} *`} value={debut} min="2026-01-01" max="2027-12-31" onChange={(e) => setDebut(e.target.value)} />
+            <Champ id="au" type="date" libelle={`${ECRAN.au} *`} value={fin} min="2026-01-01" max="2027-12-31" onChange={(e) => setFin(e.target.value)} />
           </div>
           <p className={s.meta}>{ECRAN.aideDates}</p>
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
@@ -115,7 +104,7 @@ export default function DelegationClient({ d }: { d: EcranDelegation }) {
       )}
 
       {revoquer && a && (
-        <FenetreConfirmation titre={ECRAN.revoquerTitre(nom(a))} libelleConfirmer={ECRAN.revoquer} libelleAnnuler={ECRAN.garderDelegation} enCours={enCours} onAnnuler={() => setRevoquer(false)} onConfirmer={confirmerRevocation}>
+        <FenetreConfirmation titre={ECRAN.revoquerTitre(nom(a))} libelleConfirmer={ECRAN.revoquer} libelleAnnuler={ECRAN.garderDelegation} danger enCours={enCours} onAnnuler={() => setRevoquer(false)} onConfirmer={confirmerRevocation}>
           <p>{ECRAN.revoquerTexte}</p>
         </FenetreConfirmation>
       )}

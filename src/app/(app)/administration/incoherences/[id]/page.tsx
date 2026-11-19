@@ -216,7 +216,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
             {avertissements.length === 0 ? (
               <p>{INCOHERENCES.aucun}</p>
             ) : (
-              <ul className={s.pileSerree} style={{ margin: 0, paddingLeft: "1.2em" }}>
+              <ul className={`${s.pileSerree} ${s.listePuces}`}>
                 {avertissements.map((a, i) => <li key={i}>{a.raison}</li>)}
               </ul>
             )}

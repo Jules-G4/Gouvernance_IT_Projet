@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import AValiderClient from "@/app/(app)/absences/a-valider/AValiderClient";
 import { JulesHero, JulesState } from "@/components/jules/Jules";
-import { Banniere, Bouton, LienBouton, Repliable, Tableau } from "@/components/ui/base";
+import { Banniere, Carte, LienBouton, Repliable } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
 import { jourEnToutesLettres } from "@/lib/absences/ecrans";
@@ -26,10 +26,9 @@ function Alertes({ a }: { a: BlocAlertes | null }) {
   const visibles = a.soldesNegatifs.slice(0, NB_SOLDES_VISIBLES);
   const autres = a.soldesNegatifs.slice(NB_SOLDES_VISIBLES);
   const ligne = (x: BlocAlertes["soldesNegatifs"][number], i: number) => (
-    <div key={`${i}-${x.type}`} className={s.alerteNeutre}>
-      <Icone nom="info" taille={20} />
+    <Banniere key={`${i}-${x.type}`} statut="info" icone="info">
       <p>{TDB.alerteSoldeNegatif(x.prenom, x.nom, x.type, soldeTexte(x.valeur))}</p>
-    </div>
+    </Banniere>
   );
   // Le bloc n'existe pas quand il n'y a rien à signaler (pas de « Aucune alerte »)
   if (!a.enAttente && a.soldesNegatifs.length === 0) return null;
@@ -76,7 +75,7 @@ function Solde({ b, ligne }: { b: BlocSolde | null; ligne: boolean }) {
 }
 
 function Effectif({ e, ligne }: { e: BlocEffectif; ligne: boolean }) {
-  return <p className={s.effectif}><Icone nom="personne" taille={18} /> {TDB.effectif(ligne, e.personnes, e.salaries)}</p>;
+  return <Carte variante="poudre" as="div"><p className={s.effectif}><Icone nom="personne" taille={18} /> {TDB.effectif(ligne, e.personnes, e.salaries)}</p></Carte>;
 }
 
 export default function TableauDeBordManager({

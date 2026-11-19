@@ -1,8 +1,11 @@
 /* Mise en page commune des écrans (variables du thème uniquement). */
 .entete { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.filAriane { font-size: 13px; color: var(--jules-texte-3); }
+.filAriane { font-size: var(--jules-t-sm); color: var(--jules-texte-3); }
 .intro { color: var(--jules-texte-2); max-width: 75ch; }
 .pile { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.pileCentree { align-items: center; }
+.listePuces { margin: 0; padding-left: 1.2em; }
+.noteSous { margin-top: var(--jules-esp-2); }
 .pileSerree { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .ligneActions { display: flex; gap: var(--jules-esp-3); flex-wrap: wrap; align-items: center; }
 .ligneActionsDroite { display: flex; gap: var(--jules-esp-3); flex-wrap: wrap; justify-content: flex-end; }
@@ -18,22 +21,18 @@
 .listeBilan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .listeBilan li { display: flex; gap: var(--jules-esp-2); align-items: flex-start; }
 @media (max-width: 1023px) { .bilan { flex-direction: column; align-items: flex-start; } .archeBilan { width: 120px; height: 150px; } }
-.bandeauPoudre { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.bandeauPoudre { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .bandeauPoudre ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .bandeauPoudre li { display: flex; gap: var(--jules-esp-2); align-items: flex-start; }
 .filtres { display: flex; flex-wrap: wrap; gap: var(--jules-esp-4); align-items: flex-end; }
-.filtreChamp { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 220px; }
-.filtreChamp label { font-size: 14px; font-weight: 600; }
-.filtreChamp select, .filtreChamp input {
-  height: var(--jules-cible-tactile); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); padding: 0 var(--jules-esp-3); font-size: 15px;
-}
-@media (max-width: 1023px) { .filtreChamp { min-width: 0; width: 100%; } .masqueMobile { display: none; } }
+.filtres > * { min-width: 220px; }
+@media (max-width: 1023px) { .filtres > * { min-width: 0; width: 100%; } .masqueMobile { display: none; } }
 @media (min-width: 1024px) { .masqueOrdinateur { display: none; } }
-.pagination { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; color: var(--jules-texte-2); }
+.pagination { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
 /* D-052 : même police que le reste du tableau (la charte ne prévoit pas de chasse fixe). */
 .valeurCode { font-family: inherit; font-size: inherit; overflow-wrap: anywhere; }
-.technique { color: var(--jules-texte-3); font-size: 13px; }
-.mention { font-size: 13px; color: var(--jules-texte-3); }
+.technique { color: var(--jules-texte-3); font-size: var(--jules-t-sm); }
+.mention { font-size: var(--jules-t-sm); color: var(--jules-texte-3); }
 .liensAdmin { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .lienAdmin {
   display: flex; align-items: center; gap: var(--jules-esp-3); min-height: 56px; padding: var(--jules-esp-3) var(--jules-esp-4);
@@ -45,8 +44,6 @@
 .aCorriger { border: 2px solid var(--jules-attention-fond); border-left-width: 6px; border-left-color: var(--jules-attention-texte); }
 .chargementDiffere { animation: apparaitre 0.01ms linear 400ms both; }
 @keyframes apparaitre { from { opacity: 0; } to { opacity: 1; } }
-.lienBouton { background: none; border: none; padding: 0 var(--jules-esp-1); min-height: var(--jules-cible-tactile); color: var(--jules-terracotta); text-decoration: underline; cursor: pointer; font-weight: 600; }
-.lienBouton:hover { color: var(--jules-terracotta-fonce); }
-.libelleFiltre { font-size: 14px; font-weight: 600; }
-.titreBilan { font-size: 22px; }
-.questionFormat { margin: 0; font-size: 20px; color: inherit; }
+.libelleFiltre { font-size: var(--jules-t-md); font-weight: 600; }
+.titreBilan { font-size: var(--jules-t-xl); }
+.questionFormat { margin: 0; font-size: var(--jules-t-lg); color: inherit; }

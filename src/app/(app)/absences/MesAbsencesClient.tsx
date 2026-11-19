@@ -163,6 +163,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
           titre={confirmer.l.statut === "en_attente" ? ECRAN.annulerAttenteTitre(periodeTexte(confirmer.l)) : ECRAN.annulerValideeTitre(periodeTexte(confirmer.l))}
           libelleConfirmer={confirmer.l.statut === "en_attente" ? ECRAN.confirmerAnnulerDemande : ECRAN.confirmerAnnulerConge}
           libelleAnnuler={confirmer.l.statut === "en_attente" ? ECRAN.garderDemande : ECRAN.garderConge}
+          danger
           enCours={enCours}
           onAnnuler={() => setConfirmer(null)}
           onConfirmer={confirmerAction}
@@ -182,6 +183,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
         <FenetreConfirmation
           titre={ECRAN.supprimerTitre}
           libelleConfirmer={ECRAN.supprimer}
+          danger
           libelleAnnuler={ECRAN.garder}
           enCours={enCours}
           onAnnuler={() => setConfirmer(null)}

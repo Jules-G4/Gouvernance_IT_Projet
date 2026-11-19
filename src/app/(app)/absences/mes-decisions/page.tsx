@@ -28,10 +28,8 @@ export default async function PageDecisions() {
       <OngletsAbsences actif="decisions" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={n} delegation={delegationVisible(g.ctx)} />
       <div className={s.pile}>
         <h1>{ECRAN.mesDecisions}</h1>
-        {r.lignes.length === 0 ? (
-          <p>{ECRAN.aucuneDecision}</p>
-        ) : (
-          <Tableau
+        <Tableau
+            vide={{ titre: ECRAN.aucuneDecision }}
             legende={ECRAN.mesDecisions}
             colonnes={[
               { cle: "c", titre: ECRAN.decColonnes.collaborateur }, { cle: "t", titre: ECRAN.decColonnes.type }, { cle: "d", titre: ECRAN.decColonnes.dates },
@@ -56,7 +54,6 @@ export default async function PageDecisions() {
               },
             }))}
           />
-        )}
         <p className={s.meta}>{ECRAN.decisionsNote}</p>
       </div>
     </>

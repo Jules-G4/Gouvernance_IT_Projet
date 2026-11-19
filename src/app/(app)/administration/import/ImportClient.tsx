@@ -74,7 +74,7 @@ export default function ImportClient() {
           alt={ALT_JULES.ordi}
           niveauTitre={1}
           enfants={
-            <div className={s.pile} style={{ alignItems: "center" }}>
+            <div className={`${s.pile} ${s.pileCentree}`}>
               <IndicateurEtapes etapes={IMPORT.etapes} courante={1} libelleEtape={IMPORT.etapeSur} />
               <p className="texte-2">{IMPORT.enCoursAide}</p>
               <Bouton disabled>{IMPORT.boutonEnCours}</Bouton>
@@ -154,7 +154,7 @@ export default function ImportClient() {
             colonnes={IMPORT.formatTitresColonnes.map((titre, i) => ({ cle: String(i), titre }))}
             lignes={IMPORT.formatColonnes.map((c) => ({ cle: c[0], cellules: { "0": c[0], "1": c[1], "2": c[2] } }))}
           />
-          <ul className={s.pileSerree} style={{ margin: 0, paddingLeft: "1.2em" }}>
+          <ul className={`${s.pileSerree} ${s.listePuces}`}>
             {IMPORT.format.map((l) => (
               <li key={l}>{l}</li>
             ))}

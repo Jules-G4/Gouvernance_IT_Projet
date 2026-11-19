@@ -107,7 +107,7 @@ export function ZoneTexte({
 /** Case à cocher ou bouton radio : boîte de 22 px, zone cliquable de 44 px, libellé cliquable. */
 export function Choix({
   type = "checkbox", children, ...reste
-}: { type?: "checkbox" | "radio"; children: ReactNode } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "children">) {
+}: { type?: "checkbox" | "radio"; children: ReactNode; ref?: React.Ref<HTMLInputElement> } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "children">) {
   return (
     <label className={s.choixLigne}>
       <input type={type} {...reste} />

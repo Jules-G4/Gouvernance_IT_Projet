@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { JulesState } from "@/components/jules/Jules";
-import { Badge, BadgeNiveau, LienBouton } from "@/components/ui/base";
+import { Badge, BadgeNiveau, Champ, EtatVide, LienBouton, Selecteur } from "@/components/ui/base";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { urlSuivi } from "@/lib/liens";
 import { correspondRecherche } from "@/lib/recherche";
@@ -54,29 +54,19 @@ export default function ListeIncoherencesClient({ lignes, resume }: { lignes: In
     <>
       {resume && <p>{resume}</p>}
       <div className={s.filtres}>
-        <div className={s.filtreChamp}>
-          <label htmlFor="filtre-colonne">{INCOHERENCES.filtreColonne}</label>
-          <select id="filtre-colonne" value={colonne} onChange={(e) => setColonne(e.target.value)}>
+        <Selecteur id="filtre-colonne" libelle={INCOHERENCES.filtreColonne} value={colonne} onChange={(e) => setColonne(e.target.value)}>
             <option value="toutes">{INCOHERENCES.toutes} ({lignes.length})</option>
             {COLONNES_FILTRE.map((c) => (
               <option key={c} value={c}>{LIBELLES_COLONNES[c]} ({lignes.filter((l) => l.colonnes.includes(c)).length})</option>
             ))}
-          </select>
-        </div>
-        <div className={s.filtreChamp}>
-          <label htmlFor="filtre-import">{INCOHERENCES.filtreImport}</label>
-          <select id="filtre-import" value={imp} onChange={(e) => setImp(e.target.value)}>
+          </Selecteur>
+        <Selecteur id="filtre-import" libelle={INCOHERENCES.filtreImport} value={imp} onChange={(e) => setImp(e.target.value)}>
             <option value="tous">{INCOHERENCES.tous}</option>
             {imports.map(([cle, libelle]) => <option key={cle} value={cle}>{libelle}</option>)}
-          </select>
-        </div>
-        <div className={s.filtreChamp}>
-          <label htmlFor="recherche-incoherences">{INCOHERENCES.rechercher}</label>
-          <input id="recherche-incoherences" type="search" aria-describedby="aide-recherche-incoherences" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-          <span id="aide-recherche-incoherences" className="legende">{INCOHERENCES.rechercherAide}</span>
-        </div>
+          </Selecteur>
+        <Champ id="recherche-incoherences" libelle={INCOHERENCES.rechercher} type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} aide={INCOHERENCES.rechercherAide} />
       </div>
-      {visibles.length === 0 && <p>{INCOHERENCES.aucunResultat}</p>}
+      {visibles.length === 0 && <EtatVide titre={INCOHERENCES.aucunResultat} />}
       <TableauInteractif
         legende={INCOHERENCES.titre}
         colonnes={t.map((titre, i) => ({ cle: String(i), titre, libelleCarte: i === 8 ? "" : titre }))}

@@ -107,6 +107,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
           titre={l.statut === "en_attente" ? ECRAN.annulerAttenteTitre(periodeTexte(l)) : ECRAN.annulerValideeTitre(periodeTexte(l))}
           libelleConfirmer={l.statut === "en_attente" ? ECRAN.confirmerAnnulerDemande : ECRAN.confirmerAnnulerConge}
           libelleAnnuler={l.statut === "en_attente" ? ECRAN.garderDemande : ECRAN.garderConge}
+          danger
           enCours={enCours}
           onAnnuler={() => setConfirmer(false)}
           onConfirmer={annuler}

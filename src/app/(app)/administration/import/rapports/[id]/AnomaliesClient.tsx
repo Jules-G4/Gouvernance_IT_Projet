@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeNiveau } from "@/components/ui/base";
+import { BadgeNiveau, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Puces } from "@/components/ui/interactifs";
@@ -109,53 +109,38 @@ export default function AnomaliesClient({ anomalies, rapportId }: { anomalies: A
     <section className={s.pile} id="anomalies" aria-labelledby="titre-anomalies">
       <h2 id="titre-anomalies">{RAPPORT.anomaliesTitre}</h2>
       {anomalies.length === 0 ? (
-        <p>{RAPPORT.aucuneAnomalie}</p>
+        <EtatVide titre={RAPPORT.aucuneAnomalie} />
       ) : (
         <>
           <div className={s.filtres}>
             {mobile ? (
-              <div className={s.filtreChamp}>
-                <label htmlFor="filtre-niveau">{RAPPORT.afficher}</label>
-                <select id="filtre-niveau" value={niveau} onChange={(e) => { setNiveau(e.target.value as Filtre); reinit(); }}>
+              <Selecteur id="filtre-niveau" libelle={RAPPORT.afficher} value={niveau} onChange={(e) => { setNiveau(e.target.value as Filtre); reinit(); }}>
                   {optionsNiveau.map((o) => <option key={o.valeur} value={o.valeur}>{o.libelle}</option>)}
-                </select>
-              </div>
+                </Selecteur>
             ) : (
               <div className={s.pileSerree}>
                 <span className={s.libelleFiltre}>{RAPPORT.afficher}</span>
                 <Puces etiquette={RAPPORT.afficher} options={optionsNiveau} valeur={niveau} onChange={(v) => { setNiveau(v); reinit(); }} />
               </div>
             )}
-            <div className={s.filtreChamp}>
-              <label htmlFor="filtre-raison">{RAPPORT.raison}</label>
-              <select id="filtre-raison" value={raison} onChange={(e) => { setRaison(e.target.value); reinit(); }}>
+            <Selecteur id="filtre-raison" libelle={RAPPORT.raison} value={raison} onChange={(e) => { setRaison(e.target.value); reinit(); }}>
                 <option value="toutes">{RAPPORT.toutesRaisons} ({anomalies.length})</option>
                 {raisons.map(([code, n]) => (
                   <option key={code} value={code}>{RAISONS_COURTES[code] ?? code} ({n})</option>
                 ))}
-              </select>
-            </div>
-            <div className={s.filtreChamp}>
-              <label htmlFor="filtre-etat">{COR.etat}</label>
-              <select id="filtre-etat" value={etat} onChange={(e) => setEtat(e.target.value)}>
+              </Selecteur>
+            <Selecteur id="filtre-etat" libelle={COR.etat} value={etat} onChange={(e) => setEtat(e.target.value)}>
                 <option value="tous">{COR.tousEtats}</option>
                 {Object.entries(COR.etats).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            </div>
-            <div className={s.filtreChamp}>
-              <label htmlFor="filtre-recherche">{RAPPORT.rechercher}</label>
-              <input id="filtre-recherche" type="search" inputMode="numeric" aria-describedby="aide-recherche" value={recherche} onChange={(e) => { setRecherche(e.target.value); reinit(); }} />
-              <span id="aide-recherche" className="legende">{RAPPORT.rechercherAide}</span>
-            </div>
+              </Selecteur>
+            <Champ id="filtre-recherche" libelle={RAPPORT.rechercher} type="search" inputMode="numeric" value={recherche} onChange={(e) => { setRecherche(e.target.value); reinit(); }} aide={RAPPORT.rechercherAide} />
           </div>
 
           {filtrees.length === 0 ? (
-            <p>
-              {RAPPORT.aucunResultat}{" "}
-              <button type="button" className={s.lienBouton} onClick={() => { setNiveau("tout"); setRaison("toutes"); setRecherche(""); reinit(); }}>
-                {RAPPORT.afficherTout}
-              </button>
-            </p>
+            <EtatVide
+              titre={RAPPORT.aucunResultat}
+              action={<Bouton variante="secondaire" compact onClick={() => { setNiveau("tout"); setRaison("toutes"); setRecherche(""); reinit(); }}>{RAPPORT.afficherTout}</Bouton>}
+            />
           ) : (
             <TableauInteractif
               exporter={(et) => (

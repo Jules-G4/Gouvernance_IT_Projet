@@ -11,7 +11,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Avatar, BadgeInactif, Badge } from "@/components/ui/base";
+import { Avatar, BadgeInactif, Badge, Banniere, Bouton } from "@/components/ui/base";
+import ui from "@/components/ui/ui.module.css";
 import { RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { PageRecherche } from "@/lib/pages-recherche";
@@ -157,6 +158,7 @@ export default function BarreRecherche({
       <h2 id={`${id}-titre`} className={s.titreRecherche}>{pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle}</h2>
       <div className={s.champRecherche}>
         <input
+          className={ui.saisie}
           ref={champ} type="search" role="combobox" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
           maxLength={50} value={terme} onChange={(e) => setTerme(e.target.value)} onKeyDown={clavier}
           placeholder={pages ? (personnes ? RECHERCHE.aideGlobale : RECHERCHE.aidePages) : avecInactifs ? RECHERCHE.aideRh : RECHERCHE.aideManager}
@@ -177,10 +179,9 @@ export default function BarreRecherche({
         {message && <p className={s.messageRecherche} role="status">{message}</p>}
         {etat.t === "attente" && <p className={s.messageRecherche} role="status">{etat.lent ? RECHERCHE.chargementLong : RECHERCHE.chargement}</p>}
         {etat.t === "erreur" && (
-          <div className={s.messageRecherche} role="alert">
+          <Banniere statut="erreur" action={<Bouton variante="discret" compact onClick={() => lancer(terme)}>{RECHERCHE.reessayer}</Bouton>}>
             <p>{RECHERCHE.erreur}</p>
-            <button type="button" className={s.boutonLien} onClick={() => lancer(terme)}>{RECHERCHE.reessayer}</button>
-          </div>
+          </Banniere>
         )}
         {etat.t === "ok" && resultats.length === 0 && nbPages === 0 && (
           <div className={s.messageRecherche} role="status">

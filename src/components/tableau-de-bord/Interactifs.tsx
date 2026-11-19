@@ -7,7 +7,7 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { actionBlocTableauDeBord } from "@/app/(app)/tableau-de-bord/actions";
-import { Bouton, Tableau } from "@/components/ui/base";
+import { Banniere, Bouton, Choix, Tableau } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
 import { EXPORT, TDB } from "@/lib/libelles";
@@ -43,14 +43,8 @@ export function FiltrePerimetre({ perimetre, semaine, annonce }: { perimetre: Pe
     <fieldset className={s.filtre} aria-busy={attente}>
       <legend>{TDB.afficherLes}</legend>
       <div className={s.choix}>
-        <label>
-          <input type="radio" name="perimetre-tdb" value="equipes" checked={perimetre === "equipes"} onChange={() => choisir("equipes")} />
-          {TDB.mesEquipes}
-        </label>
-        <label>
-          <input type="radio" name="perimetre-tdb" value="ligne" checked={perimetre === "ligne"} onChange={() => choisir("ligne")} />
-          {TDB.toutMaLigne}
-        </label>
+        <Choix type="radio" name="perimetre-tdb" value="equipes" checked={perimetre === "equipes"} onChange={() => choisir("equipes")}>{TDB.mesEquipes}</Choix>
+        <Choix type="radio" name="perimetre-tdb" value="ligne" checked={perimetre === "ligne"} onChange={() => choisir("ligne")}>{TDB.toutMaLigne}</Choix>
       </div>
       <p className="texte-2"><Icone nom="info" taille={16} /> {TDB.aidePerimetre}</p>
       <p role="status" className="sr-only">{annonce}</p>
@@ -63,10 +57,9 @@ export function FiltrePerimetre({ perimetre, semaine, annonce }: { perimetre: Pe
 export function BlocErreur() {
   const routeur = useRouter();
   return (
-    <div className={s.erreurBloc} role="alert">
+    <Banniere statut="erreur" action={<Bouton variante="secondaire" compact onClick={() => routeur.refresh()}>{TDB.reessayer}</Bouton>}>
       <p>{TDB.erreurBloc}</p>
-      <Bouton variante="secondaire" compact onClick={() => routeur.refresh()}>{TDB.reessayer}</Bouton>
-    </div>
+    </Banniere>
   );
 }
 
@@ -103,7 +96,7 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
     <section className={s.bloc} aria-labelledby="titre-jours">
       <details className={s.repliable} open={ouvert} onToggle={(e) => setOuvert((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>
-          <h2 id="titre-jours" style={{ margin: 0 }}>{titre}</h2>
+          <h2 id="titre-jours">{titre}</h2>
           <span className="sr-only"> ({jours.total} {jours.total > 1 ? "collaborateurs" : "collaborateur"})</span>
         </summary>
         <div className={s.bloc}>
@@ -136,7 +129,7 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
             <div className={s.pagination}>
               <Bouton variante="secondaire" disabled={occupe} onClick={() => void plus()}>{TDB.afficherPlus}</Bouton>
               {occupe && <span role="status" className={s.chargement}>{TDB.chargementBloc}</span>}
-              {erreur && <span role="alert" className="erreur">{TDB.erreurPerimetre}</span>}
+              {erreur && <Banniere statut="erreur"><p>{TDB.erreurPerimetre}</p></Banniere>}
             </div>
           )}
         </div>
