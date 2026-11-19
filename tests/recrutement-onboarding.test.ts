@@ -238,3 +238,30 @@ describe("PDF : champs longs coupés (PV M, mineure 10)", () => {
     expect(pdf).toContain("P".repeat(65) + "...");
   });
 });
+
+describe("Liste des onboardings : mêmes droits que la fiche (retour de recette du 19/11/2026)", () => {
+  it("le RH voit le candidat intégré avec « 1/6 · 17 % » et son statut ; le manager rattaché aussi", async () => {
+    for (const c of [rh, mgr]) {
+      const r = await o.listeOnboardings(c);
+      if (r.statut !== "ok") throw new Error();
+      expect(r.lignes).toHaveLength(1);
+      expect(r.lignes[0]).toMatchObject({ id: ONBOARDING, nom: "ROUSSEAU", prenom: "Julie", faites: 1, total: 6, pourcent: 17 });
+    }
+    const avenir = await o.listeOnboardings(rh); // arrivée le 04/01/2027, date de référence 22/12/2026
+    expect(avenir.statut === "ok" && avenir.lignes[0].statutLibelle).toBe("Arrivée à venir");
+    const encours = await o.listeOnboardings(mgr); // date de référence 04/01/2027 : arrivée atteinte
+    expect(encours.statut === "ok" && encours.lignes[0].statutLibelle).toBe("En cours");
+  });
+  it("un manager non rattaché ne voit rien ; un collaborateur et un RH en vue manager sont refusés (contrôle serveur)", async () => {
+    expect(await o.listeOnboardings(ctx(1094, "MANAGER", "manager"))).toEqual({ statut: "ok", lignes: [] });
+    for (const c of [ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager"), ctx(1091, "RH_ADMIN", "collaborateur")]) {
+      expect(await o.listeOnboardings(c)).toEqual({ statut: "refuse" });
+    }
+  });
+  it("collaborateur créé : statut « Collaborateur créé » ; aucune donnée sensible dans la liste", async () => {
+    m.tables.onboardings[0].id_collaborateur = 1200;
+    const r = await o.listeOnboardings(rh);
+    expect(r.statut === "ok" && r.lignes[0].statutLibelle).toBe("Collaborateur créé");
+    expect(JSON.stringify(r)).not.toMatch(/@|salaire|naissance/i);
+  });
+});

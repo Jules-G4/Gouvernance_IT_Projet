@@ -9,7 +9,7 @@ import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { controlerCreation, lireSaisieCreation } from "./creation";
 import {
-  avancement, categorieDuNiveau, nomFichierOnboarding, nomMajuscules, periodeEssai, TACHES, tacheSixApplicable, type PeriodeEssai,
+  accesCandidats, avancement, categorieDuNiveau, nomFichierOnboarding, nomMajuscules, periodeEssai, TACHES, tacheSixApplicable, type PeriodeEssai,
 } from "./regles";
 
 export const ID_FREELANCE_RH = 1015;
@@ -40,9 +40,12 @@ async function charger(ctx: CtxRec, onboardingId: unknown, action: string): Prom
   if (!ob.data) { await tracerRefus(ctx, action, null, null); return null; }
   const c = await a.from("candidatures").select("id, nom, prenom, offre_id").eq("id", ob.data.candidature_id).single();
   if (c.error || !c.data) throw new Error("carte");
-  const d = await droitSurOffre(ctx, c.data.offre_id, action);
+  // Le droit (relu en base) et la lecture de l'offre sont indépendants : un seul aller-retour d'attente au lieu de deux. Le résultat n'est utilisé qu'après le droit.
+  const [d, o] = await Promise.all([
+    droitSurOffre(ctx, c.data.offre_id, action),
+    a.from("offres_emploi").select("id, intitule, code_service, type_contrat, niveau_classification, id_manager").eq("id", c.data.offre_id).single(),
+  ]);
   if (!d) return null;
-  const o = await a.from("offres_emploi").select("id, intitule, code_service, type_contrat, niveau_classification, id_manager").eq("id", c.data.offre_id).single();
   if (o.error || !o.data) throw new Error("offre");
   return { ob: ob.data, carte: c.data, offre: o.data, acces: d.acces };
 }
@@ -54,13 +57,16 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   const l = await charger(ctx, onboardingId, "onboarding_page");
   if (!l) return refuse;
   const a = admin();
-  const t = await a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true });
+  // Tâches et manager lus ensemble (indépendants l'un de l'autre)
+  const [t, m] = await Promise.all([
+    a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true }),
+    l.offre.id_manager !== null ? a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle() : Promise.resolve(null),
+  ]);
   if (t.error) throw new Error("taches");
   const cat = categorieDuNiveau(niveauEffectif(l));
   const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
   let manager: string | null = null;
-  if (l.offre.id_manager !== null) {
-    const m = await a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle();
+  if (m) {
     if (m.error) throw new Error("manager");
     manager = m.data ? `${m.data.prenom} ${m.data.nom}` : null;
   }
@@ -90,6 +96,50 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
       nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id,
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Liste des onboardings (retour de recette du 19/11/2026) : mêmes droits que la fiche, par offre
+// ---------------------------------------------------------------------------
+export interface LigneOnboarding {
+  id: string; prenom: string; nom: string; poste: string; arrivee: string;
+  faites: number; total: number; pourcent: number;
+  statut: "collaborateur_cree" | "arrivee_a_venir" | "en_cours"; statutLibelle: string;
+}
+export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string> = {
+  collaborateur_cree: "Collaborateur créé", arrivee_a_venir: "Arrivée à venir", en_cours: "En cours",
+};
+
+/** RH_ADMIN en vue RH : tous les onboardings ; manager en vue manager : ceux de ses offres (hors brouillon). Le droit est relu par offre, comme pour la fiche. Autres : refus tracé. */
+export async function listeOnboardings(ctx: CtxRec): Promise<{ statut: "ok"; lignes: LigneOnboarding[] } | Refus> {
+  const manager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
+  if (!ctx.estRh && !manager) { await tracerRefus(ctx, "onboarding_liste", null, null); return refuse; }
+  const a = admin();
+  const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur").order("integre_le", { ascending: false }).limit(500);
+  if (ob.error) throw new Error("onboardings");
+  const obs = ob.data ?? [];
+  if (obs.length === 0) return { statut: "ok", lignes: [] };
+  const cs = await a.from("candidatures").select("id, nom, prenom, offre_id").in("id", obs.map((x) => x.candidature_id)).limit(1000);
+  if (cs.error) throw new Error("candidatures");
+  const offreIds = [...new Set((cs.data ?? []).map((c) => c.offre_id))];
+  const [of, ts] = await Promise.all([
+    a.from("offres_emploi").select("id, intitule, type_contrat, niveau_classification, id_manager, statut").in("id", offreIds).limit(1000),
+    a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obs.map((x) => x.id)).limit(5000),
+  ]);
+  if (of.error || ts.error) throw new Error("liste onboarding");
+  const lignes: LigneOnboarding[] = [];
+  for (const x of obs) {
+    const c = (cs.data ?? []).find((y) => y.id === x.candidature_id);
+    const o = c ? (of.data ?? []).find((y) => y.id === c.offre_id) : undefined;
+    if (!c || !o) continue;
+    if (!accesCandidats({ id: ctx.moi.id, profil: ctx.moi.profil }, ctx.vue, { idManager: o.id_manager, statut: o.statut })) continue; // même contrôle que la fiche
+    const essai = periodeEssai(x.date_arrivee, categorieDuNiveau(x.niveau_retenu ?? o.niveau_classification), o.type_contrat);
+    const mes = (ts.data ?? []).filter((y) => y.onboarding_id === x.id).sort((p, q) => p.numero - q.numero);
+    const av = avancement(TACHES.map((def) => !!mes.find((y) => y.numero === def.numero)?.cochee), essai.genre !== "date");
+    const statut = x.id_collaborateur !== null ? "collaborateur_cree" : x.date_arrivee > ctx.dateRef ? "arrivee_a_venir" : "en_cours";
+    lignes.push({ id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut] });
+  }
+  return { statut: "ok", lignes };
 }
 
 export async function cocherTache(ctx: CtxRec, onboardingId: unknown, numero: unknown, cochee: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
