@@ -18,6 +18,7 @@
 | Assistant RH sans IA (GTA, Recrutement, Talent) | ✅ | ✅ | ◐ 40 tests dédiés | ? |
 | Tableau de bord RH | ⬜ roadmap | ⬜ | ⬜ | ⬜ |
 | Passe graphique globale (design system, D-087) | ✅ `design-system.md` | ✅ lots 1 à 6 | ◐ recette visuelle : 8 anomalies corrigées, à re-tester ; captures d'exemple | ? |
+| Palier 1 (D-090 : « Offres ouvertes », raccourci « / » et Ctrl+K, barre du bas RH à 5 entrées, « Tout est à jour », vocabulaire « Entretiens », passe 390 px) | ✅ `quick-wins-et-innovation.md` Q2 à Q7 | ✅ 6 étapes, 6 commits ; temps réel (horloge `date -u`) : 13:32 → 13:33, 13:33 → 13:36, 13:36 → 13:37, 13:37 → 13:39, 13:39 → 13:40, 13:40 → 13:50, soit environ 18 min contre 10 h estimées | ◐ tests 1059 → 1075 ; passe visuelle sur pages d'exemple (12 captures `palier1-*.png`) ; contrôle à l'œil sur l'URL publique à faire par l'équipe | ? |
 
 ## Module C — avancement ≈ 92 %
 

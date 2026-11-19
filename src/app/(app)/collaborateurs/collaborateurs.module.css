@@ -4,6 +4,7 @@
 .champRecherche { position: relative; display: flex; align-items: center; }
 .champRecherche input[type="search"] { padding-right: 76px; }
 .raccourci { position: absolute; right: 44px; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-petit); padding: 0 var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+@media (pointer: coarse) { .raccourci { display: none; } } /* écran tactile : pas de clavier, la mention ne sert à rien et mange le texte d'aide */
 .effacer { position: absolute; right: 0; width: 44px; height: 44px; background: transparent; border: 0; cursor: pointer; color: var(--jules-brun); font-size: var(--jules-t-base); }
 .zoneResultats { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .messageRecherche { margin: 0; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }

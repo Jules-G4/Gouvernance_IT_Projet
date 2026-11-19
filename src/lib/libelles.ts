@@ -691,7 +691,7 @@ export const RECHERCHE = {
   libelle: "Chercher un collaborateur",
   libelleGlobal: "Rechercher",
   aideGlobale: "Une personne ou une page : nom, poste, Absences, Imports…",
-  aidePages: "Une page : Absences, Offres ouvertes…",
+  aidePages: "Une page : Absences, Offres…",
   page: "Page",
   aideRh: "Nom, prénom, poste, identifiant ou e-mail",
   aideManager: "Nom, prénom, poste ou identifiant",

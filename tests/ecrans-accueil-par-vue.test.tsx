@@ -76,7 +76,7 @@ describe("Accueil par vue (D-083)", () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
     const h = await accueil();
     expect(h).not.toContain("MARQUEUR-TOUT-A-JOUR");
-    expect(h).toContain("Une page : Absences, Offres ouvertes");
+    expect(h).toContain("Une page : Absences, Offres…");
     expect(h).toContain('aria-keyshortcuts="/"'); // Palier 1, Q3 : pas de Ctrl+K pour le collaborateur
     expect(h).not.toContain("Une personne ou une page");
     expect(h).not.toContain("Inclure les inactifs");

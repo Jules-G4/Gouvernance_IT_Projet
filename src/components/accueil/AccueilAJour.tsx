@@ -3,15 +3,12 @@
  * Jules le dit dans une carte. Calculé sur le serveur ; en cas de doute (lecture impossible), rien n'est affiché.
  */
 import { cookies } from "next/headers";
-import { JulesAvatar } from "@/components/jules/Jules";
-import { Carte } from "@/components/ui/base";
+import { CarteAJour } from "./CarteAJour";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { toutEstAJour } from "@/lib/accueil-a-jour";
-import { ALT_JULES, ACCUEIL } from "@/lib/libelles";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { nbNouvellesCandidatures } from "@/lib/recrutement/entretiens";
-import st from "./accueil.module.css";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 
 export default async function AccueilAJour({ moiId, aValider }: { moiId: number; aValider: number | null }) {
@@ -33,15 +30,7 @@ export default async function AccueilAJour({ moiId, aValider }: { moiId: number;
       nouvellesCandidatures: nouveaux,
     });
     if (!aJour) return null;
-    return (
-      <Carte aria-labelledby="titre-tout-a-jour" className={st.aJour}>
-        <JulesAvatar alt={ALT_JULES.joie} taille={56} />
-        <div>
-          <h2 id="titre-tout-a-jour">{ACCUEIL.toutAJourTitre}</h2>
-          <p>{ACCUEIL.toutAJourTexte}</p>
-        </div>
-      </Carte>
-    );
+    return <CarteAJour />;
   } catch {
     return null;
   }
