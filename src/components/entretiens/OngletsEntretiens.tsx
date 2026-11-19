@@ -1,0 +1,17 @@
+/** Onglets du module : une seule entrée de menu « Entretiens » (M3), des onglets selon le rôle et la vue active. */
+import { Onglets } from "@/components/ui/base";
+
+export type OngletId = "campagnes" | "a_realiser" | "equipe" | "talents" | "mes";
+export const LIBELLE_ONGLET: Record<OngletId, string> = {
+  campagnes: "Campagnes", a_realiser: "À réaliser", equipe: "Mon équipe", talents: "Talents", mes: "Mon entretien",
+};
+
+export default function OngletsEntretiens({ actif, disponibles }: { actif: OngletId; disponibles: OngletId[] }) {
+  if (disponibles.length < 2) return null;
+  return (
+    <Onglets
+      etiquette="Sections des entretiens"
+      onglets={disponibles.map((o) => ({ href: o === disponibles[0] ? "/entretiens" : `/entretiens?onglet=${o}`, libelle: LIBELLE_ONGLET[o], actif: o === actif }))}
+    />
+  );
+}

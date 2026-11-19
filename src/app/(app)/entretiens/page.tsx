@@ -1,0 +1,95 @@
+/**
+ * « Entretiens » : UNE entrée de menu, des onglets selon le rôle et la vue active (relus sur le serveur).
+ * RH : Campagnes · À réaliser · Talents · Mon entretien. Manager : À réaliser · Mon équipe · Talents · Mon entretien. Collaborateur : Mon entretien.
+ * Chaque onglet recontrôle le droit côté serveur avant toute lecture ; une adresse modifiée à la main donne la page « refusée » habituelle.
+ */
+import type { Metadata } from "next";
+import AccesRefuse from "@/components/pages/AccesRefuse";
+import { Banniere } from "@/components/ui/base";
+import CampagnesClient from "@/components/entretiens/CampagnesClient";
+import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
+import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
+import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
+import TalentsClient from "@/components/entretiens/TalentsClient";
+import { listeCampagnes } from "@/lib/entretiens/campagnes";
+import { ongletsDisponibles } from "@/lib/entretiens/onglets";
+import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien";
+import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
+import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
+import { grille9box } from "@/lib/entretiens/talents";
+import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
+import s from "@/components/recrutement/recrutement.module.css";
+
+export const metadata: Metadata = { title: "Entretiens" };
+
+export default async function PageEntretiens({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const g = await ouvrirRec();
+  if (!("ctx" in g)) return g.page;
+  const ctx = g.ctx;
+  const params = await searchParams;
+  const dispo = ongletsDisponibles(ctx);
+  const brut = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
+  if (brut && !(dispo as string[]).includes(brut)) return <AccesRefuse />;
+  const onglet = (brut as OngletId | undefined) ?? dispo[0];
+  try {
+    let contenu;
+    if (onglet === "campagnes") {
+      const r = await listeCampagnes(ctx);
+      if (r.statut !== "ok") return <AccesRefuse />;
+      contenu = <CampagnesClient campagnes={r.campagnes} />;
+    } else if (onglet === "talents") {
+      const service = Array.isArray(params.service) ? params.service[0] : params.service;
+      const r = await grille9box(ctx, service);
+      if (r.statut !== "ok") return <AccesRefuse />;
+      contenu = <TalentsClient grille={r.grille} />;
+    } else if (onglet === "a_realiser") {
+      const r = await listeEntretiens(ctx, "a_realiser");
+      if (r.statut !== "ok") return <AccesRefuse />;
+      const n = await compteursEntretiens(ctx);
+      contenu = (
+        <div className={s.pile}>
+          <h2>Entretiens à réaliser</h2>
+          {n.aTraiter > 0 && <Banniere statut={n.enRetard > 0 ? "attention" : "info"} titre={`Entretiens à traiter : ${n.aTraiter}`}>{n.enRetard > 0 && <p>{n.enRetard} en retard (date de clôture dépassée).</p>}</Banniere>}
+          <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à réaliser pour l'instant." />
+        </div>
+      );
+    } else if (onglet === "equipe") {
+      const r = await listeEntretiens(ctx, "equipe");
+      if (r.statut !== "ok") return <AccesRefuse />;
+      const syn = await syntheseObjectifs(ctx);
+      contenu = (
+        <div className={s.pile}>
+          <h2>Entretiens de mon équipe</h2>
+          <p className={s.aide}>Toute ta ligne hiérarchique, en lecture. Seul l&apos;évaluateur désigné remplit et finalise un entretien.</p>
+          <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />
+          <h3>Objectifs de l&apos;équipe</h3>
+          {!syn || syn.total === 0 ? <p className={s.vide}>Aucun objectif fixé.</p> : (
+            <>
+              <p>{(Object.keys(syn.parStatut) as (keyof typeof syn.parStatut)[]).map((k) => `${syn.parStatut[k]} ${LIBELLE_OBJECTIF[k].toLowerCase()}`).join(" · ")}</p>
+              {syn.enRetard.length > 0 && (
+                <>
+                  <h4>Objectifs en retard ({syn.enRetard.length})</h4>
+                  <ul className={s.liste}>{syn.enRetard.map((o) => <li key={o.id}>{o.personne} : {o.intitule} (échéance {dateFr(o.echeance)})</li>)}</ul>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      );
+    } else {
+      const r = await listeEntretiens(ctx, "mes");
+      if (r.statut !== "ok") return <AccesRefuse />;
+      const bloc = await blocEntretiensFiche(ctx, ctx.moi.id);
+      contenu = (
+        <div className={s.pile}>
+          <h2>Mon entretien</h2>
+          <ListeEntretiens lignes={r.lignes} vide="Aucun entretien ne te concerne pour l'instant." montrerEvaluateur montrerEvalue={false} />
+          {bloc && <ObjectifsBloc bloc={bloc} titre="Mes objectifs" />}
+        </div>
+      );
+    }
+    return <>{<OngletsEntretiens actif={onglet} disponibles={dispo} />}{contenu}</>;
+  } catch {
+    return pageErreurRec();
+  }
+}
