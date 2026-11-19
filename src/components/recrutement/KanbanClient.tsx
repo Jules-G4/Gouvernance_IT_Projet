@@ -74,7 +74,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
 
   return (
     <div className={s.pile}>
-      <p><Link href="/recrutement">‹ Retour aux offres</Link></p>
+      <p><Link href="/recrutement" className="lien-autonome">‹ Retour aux offres</Link></p>
       <div className={s.entete}>
         <h1>{offre.intitule}</h1>
         <div className={s.actions}>

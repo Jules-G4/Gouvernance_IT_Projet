@@ -103,8 +103,8 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
       </section>
       <section aria-labelledby="h-cv">
         <h3 id="h-cv">CV</h3>
-        {fiche.cv?.type === "pdf" && <p><a href={`/recrutement/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a></p>}
-        {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
+        {fiche.cv?.type === "pdf" && <p><a className="lien-autonome" href={`/recrutement/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a></p>}
+        {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
         {!fiche.cv && <p className="vide">Aucun CV.</p>}
         {modifiable && (
           <div className={s.pile}>

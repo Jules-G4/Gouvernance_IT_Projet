@@ -11,3 +11,24 @@ describe("ANO-PG-01 : en-tête de tableau sous 1024 px", () => {
     expect(bloc).not.toMatch(/\.tableau thead \{[^}]*clip/);
   });
 });
+
+describe("ANO-PG-02 : liens autonomes", () => {
+  const theme = readFileSync("src/app/theme.css", "utf8");
+  it("ont une hauteur d'au moins 24 px, et 44 px au tactile, sans changer l'apparence du texte", () => {
+    expect(theme).toMatch(/\.lien-autonome \{[^}]*min-height: 24px/);
+    expect(theme).toMatch(/\(pointer: coarse\) \{ \.lien-autonome \{ min-height: var\(--jules-cible-tactile\)/);
+    expect(theme).not.toMatch(/\.lien-autonome \{[^}]*(color|text-decoration|font)/);
+  });
+  it.each([
+    ["src/app/(app)/collaborateurs/BarreRecherche.tsx", "Pose ta question à Jules"],
+    ["src/app/(app)/administration/import/rapports/[id]/AnomaliesClient.tsx", "RAPPORT.traiter"],
+    ["src/components/recrutement/KanbanClient.tsx", "Retour aux offres"],
+    ["src/components/recrutement/PanneauCandidat.tsx", "Ouvrir le CV"],
+    ["src/app/(app)/collaborateurs/ListeClient.tsx", "{l.nom}"],
+  ])("%s porte la classe sur le lien « %s »", (fichier, texte) => {
+    const src = readFileSync(fichier, "utf8");
+    const i = src.indexOf(texte);
+    expect(i).toBeGreaterThan(0);
+    expect(src.slice(Math.max(0, i - 160), i)).toContain("lien-autonome");
+  });
+});

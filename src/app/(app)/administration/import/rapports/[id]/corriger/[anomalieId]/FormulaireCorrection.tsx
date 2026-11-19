@@ -134,7 +134,7 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
           </div>
         </form>
       )}
-      <p><Link href={d.retour}>{COR.retourRapport}</Link></p>
+      <p><Link href={d.retour} className="lien-autonome">{COR.retourRapport}</Link></p>
       {confirmation && (
         <FenetreConfirmation
           titre={COR.confirmerStatutTitre(d.idCollaborateur)} libelleAnnuler="Annuler" libelleConfirmer={COR.confirmerCorrection}

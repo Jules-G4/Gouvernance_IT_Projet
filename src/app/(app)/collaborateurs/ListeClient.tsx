@@ -60,7 +60,7 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
           id: l.id,
           nom: (
             <>
-              <Link href={`/collaborateurs/${l.id}`}>{l.nom}</Link>{" "}
+              <Link href={`/collaborateurs/${l.id}`} className="lien-autonome">{l.nom}</Link>{" "}
               {l.toi && <Badge statut="poudre" icone={null}>{RECHERCHE.toi}</Badge>}
             </>
           ),

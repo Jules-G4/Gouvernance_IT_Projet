@@ -118,6 +118,9 @@ p { margin: 0; }
 
 a { color: var(--jules-terracotta); text-decoration: underline; text-underline-offset: 2px; }
 a:hover { color: var(--jules-terracotta-fonce); }
+/* Lien autonome (seul sur sa ligne ou dans une cellule) : texte inchangé, zone cliquable 24 px minimum, 44 px au tactile (ANO-PG-02) */
+.lien-autonome { display: inline-flex; align-items: center; min-height: 24px; }
+@media (pointer: coarse) { .lien-autonome { min-height: var(--jules-cible-tactile); } }
 
 img { max-width: 100%; }
 

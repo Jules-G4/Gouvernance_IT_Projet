@@ -181,7 +181,7 @@ export default function AnomaliesClient({ anomalies, rapportId }: { anomalies: A
                   "6": (
                     <>
                       {a.action}
-                      {a.traiter && <> <Link href={`/administration/incoherences/${a.traiter}`}>{RAPPORT.traiter}</Link></>}
+                      {a.traiter && <> <Link href={`/administration/incoherences/${a.traiter}`} className="lien-autonome">{RAPPORT.traiter}</Link></>}
                     </>
                   ),
                   "7": <SuiteADonner a={a} />,

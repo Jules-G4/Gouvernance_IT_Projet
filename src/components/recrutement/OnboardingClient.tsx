@@ -39,7 +39,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
 
   return (
     <div className={s.pile}>
-      <p><Link href={`/recrutement/offres/${f.offreId}`}>‹ Retour au tableau de l'offre</Link></p>
+      <p><Link href={`/recrutement/offres/${f.offreId}`} className="lien-autonome">‹ Retour au tableau de l'offre</Link></p>
       <div className={s.entete}>
         <h1>Onboarding : {f.prenom} {f.nom}</h1>
         <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
