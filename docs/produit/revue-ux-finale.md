@@ -1,6 +1,6 @@
 # Revue UX finale (D-083)
 
-Charte, couleurs, branding, Jules et design global : non touchés. Aucune règle métier ni aucun droit modifié. Tests : 840 verts ; 30 tests du module B (SQL, RLS, scénario 7.6) échouent seulement après 23 h UTC, car ils comparent la date du jour de Paris et celle de l'horloge (constaté aussi sans mes changements, à relancer le jour suivant).
+Charte, couleurs, branding, Jules et design global : non touchés. Aucune règle métier ni aucun droit modifié. Tests : 870 verts ; 30 tests du module B (SQL, RLS, scénario 7.6) échouent seulement après 23 h UTC, car ils comparent la date du jour de Paris et celle de l'horloge (constaté aussi sans mes changements, à relancer le jour suivant).
 
 | Point | Constat exact ? | Statut | Impact technique estimé | Date de prise en compte |
 |---|---|---|---|---|
