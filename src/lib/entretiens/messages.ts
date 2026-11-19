@@ -43,6 +43,9 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_POTENTIEL_BORNES: "Le potentiel est un nombre entier : 1, 2 ou 3.",
   ENT_PROPRE_POTENTIEL: "Tu ne peux pas saisir ton propre potentiel.",
   ENT_VALIDATION: "Certains champs sont à corriger.",
+  ENT_ANNULEE: "Cette campagne est annulée : elle ne se modifie plus.",
+  ENT_MODIF_INTERDITE: "Une campagne lancée ne change plus de date de début, de type ni de population. Tu peux modifier son nom et sa date de clôture.",
+  ENT_CLOTURE_PASSEE: "La date de clôture ne peut pas être avant aujourd'hui.",
 };
 export const texteCode = (code: string, extra: Extra = {}): string => {
   const m = MSG[code] ?? MSG.ENT_ERREUR;

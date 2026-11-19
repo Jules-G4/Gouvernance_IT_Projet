@@ -5,8 +5,8 @@
 import { estDateIso } from "@/lib/absences/calendrier";
 import { admin, echec, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  calculerEvaluateurs, estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, pourcentComplete, TYPES_CAMPAGNE,
-  type StatutEntretien, type TypeCampagne,
+  calculerEvaluateurs, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_STATUT, LIBELLE_TYPE, pourcentComplete, TYPES_CAMPAGNE,
+  type EtatCampagne, type StatutEntretien, type TypeCampagne,
 } from "./regles";
 
 const CODES_SERVICE = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
@@ -14,7 +14,12 @@ const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"];
 
 export interface CampagneVue {
   id: string; nom: string; type: TypeCampagne; typeLibelle: string; dateDebut: string; dateCloture: string; population: string;
-  lancee: boolean; total: number; signes: number; pourcent: number; retardataires: number; repartition: Record<string, number>;
+  /** Vrai dès que la campagne a été lancée (même si elle a été annulée ensuite). */
+  lancee: boolean;
+  etat: EtatCampagne; etatLibelle: string;
+  /** Valeurs d'origine du formulaire de modification (RG-ENT-21). */
+  populationType: "tous" | "service" | "contrat"; populationValeur: string | null;
+  total: number; signes: number; annules: number; pourcent: number; retardataires: number; repartition: Record<string, number>;
 }
 export interface LigneSuivi { id: string; evalue: string; evaluateur: string; evaluateurId: number; statut: StatutEntretien; statutLibelle: string; enRetard: boolean }
 export interface ManagerIncomplet { id: number; nom: string; restants: number; total: number }
@@ -31,12 +36,15 @@ const libellePopulation = (t: string, v: string | null) => (t === "tous" ? "Tous
 interface LigneCampagne { id: string; nom: string; type_campagne: TypeCampagne; date_debut: string; date_cloture: string; population_type: string; population_valeur: string | null; statut: string }
 
 function resume(c: LigneCampagne, entretiens: { statut: StatutEntretien }[], jour: string): CampagneVue {
+  const etat = etatCampagne(c.statut, c.date_cloture, jour);
   const statuts = entretiens.map((e) => e.statut);
   const repartition: Record<string, number> = {};
   for (const s of statuts) repartition[s] = (repartition[s] ?? 0) + 1;
   return {
     id: c.id, nom: c.nom, type: c.type_campagne, typeLibelle: LIBELLE_TYPE[c.type_campagne], dateDebut: c.date_debut, dateCloture: c.date_cloture,
-    population: libellePopulation(c.population_type, c.population_valeur), lancee: c.statut === "lancee", total: statuts.filter((s) => s !== "non_realise_depart").length,
+    population: libellePopulation(c.population_type, c.population_valeur), lancee: c.statut === "lancee" || c.statut === "annulee",
+    etat, etatLibelle: LIBELLE_ETAT_CAMPAGNE[etat], populationType: c.population_type as CampagneVue["populationType"], populationValeur: c.population_valeur,
+    total: statuts.filter((s) => s !== "non_realise_depart" && s !== "annule").length, annules: statuts.filter((s) => s === "annule").length,
     signes: statuts.filter((s) => s === "signe").length, pourcent: pourcentComplete(statuts), repartition,
     retardataires: statuts.filter((s) => estRetardataire(s, c.date_cloture, jour)).length,
   };
@@ -57,29 +65,60 @@ export async function listeCampagnes(ctx: CtxRec): Promise<{ statut: "ok"; campa
 
 export type SaisieCampagne = { nom?: unknown; type?: unknown; debut?: unknown; cloture?: unknown; population?: unknown; valeur?: unknown };
 
-export async function creerCampagne(ctx: CtxRec, brut: SaisieCampagne): Promise<{ statut: "ok"; id: string } | Refus | Echec> {
-  if (!(await autoriseRh(ctx, "campagne_creer"))) return refuse;
+/** Contrôles de format communs à la création et à la modification (la base refait les contrôles de fond). `partiel` : seuls les champs fournis sont vérifiés. */
+function validerSaisie(brut: SaisieCampagne, partiel: boolean): { champs: Record<string, string>; v: Record<string, unknown> } {
   const champs: Record<string, string> = {};
-  const nom = typeof brut.nom === "string" ? brut.nom.trim() : "";
-  if (!nom) champs.nom = "Saisis le nom de la campagne.";
-  else if (nom.length > 100) champs.nom = "Le nom fait 100 caractères au plus.";
-  if (typeof brut.type !== "string" || !(TYPES_CAMPAGNE as readonly string[]).includes(brut.type)) champs.type = "Choisis le type de campagne.";
+  const v: Record<string, unknown> = {};
+  const a = (cle: keyof SaisieCampagne) => !partiel || cle in brut;
+  if (a("nom")) {
+    const nom = typeof brut.nom === "string" ? brut.nom.trim() : "";
+    if (!nom) champs.nom = "Saisis le nom de la campagne.";
+    else if (nom.length > 100) champs.nom = "Le nom fait 100 caractères au plus.";
+    v.nom = nom;
+  }
+  if (a("type")) {
+    if (typeof brut.type !== "string" || !(TYPES_CAMPAGNE as readonly string[]).includes(brut.type)) champs.type = "Choisis le type de campagne.";
+    v.type_campagne = brut.type;
+  }
   const debut = typeof brut.debut === "string" ? brut.debut : "";
   const cloture = typeof brut.cloture === "string" ? brut.cloture : "";
-  if (!estDateIso(debut)) champs.debut = "Choisis une date de début valide.";
-  if (!estDateIso(cloture)) champs.cloture = "Choisis une date de clôture valide.";
-  else if (estDateIso(debut) && cloture <= debut) champs.cloture = "La date de clôture doit être après la date de début.";
-  const pop = brut.population === "service" || brut.population === "contrat" ? brut.population : "tous";
-  const valeur = pop === "tous" ? null : typeof brut.valeur === "string" ? brut.valeur : "";
-  if (pop === "service" && !CODES_SERVICE.includes(valeur ?? "")) champs.valeur = "Choisis un service de la liste.";
-  if (pop === "contrat" && !CONTRATS.includes(valeur ?? "")) champs.valeur = "Choisis un type de contrat de la liste.";
+  if (a("debut")) { if (!estDateIso(debut)) champs.debut = "Choisis une date de début valide."; v.date_debut = debut; }
+  if (a("cloture")) {
+    if (!estDateIso(cloture)) champs.cloture = "Choisis une date de clôture valide.";
+    else if (!partiel && estDateIso(debut) && cloture <= debut) champs.cloture = "La date de clôture doit être après la date de début.";
+    v.date_cloture = cloture;
+  }
+  if (a("population") || a("valeur")) {
+    const pop = brut.population === "service" || brut.population === "contrat" ? brut.population : "tous";
+    const valeur = pop === "tous" ? null : typeof brut.valeur === "string" ? brut.valeur : "";
+    if (pop === "service" && !CODES_SERVICE.includes(valeur ?? "")) champs.valeur = "Choisis un service de la liste.";
+    if (pop === "contrat" && !CONTRATS.includes(valeur ?? "")) champs.valeur = "Choisis un type de contrat de la liste.";
+    v.population_type = pop; v.population_valeur = valeur;
+  }
+  return { champs, v };
+}
+
+export async function creerCampagne(ctx: CtxRec, brut: SaisieCampagne): Promise<{ statut: "ok"; id: string } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_creer"))) return refuse;
+  const { champs, v } = validerSaisie(brut, false);
   if (Object.keys(champs).length) return echec("ENT_VALIDATION", { champs });
-  const r = await rpc("ent_creer_campagne", {
-    p_v: { nom, type_campagne: brut.type, date_debut: debut, date_cloture: cloture, population_type: pop, population_valeur: valeur },
-    p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
-  });
+  const r = await rpc("ent_creer_campagne", { p_v: v, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok) return r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_creer", null), refuse) : echec(r.code);
   return { statut: "ok", id: String(r.id) };
+}
+
+/**
+ * RG-ENT-21 : modifier une campagne (RH_ADMIN, vue RH). Le navigateur n'envoie que les champs qu'il change ; l'état (brouillon, lancée, annulée),
+ * ce qui reste modifiable et la date du jour sont décidés ICI et par la base, jamais par la requête.
+ */
+export async function modifierCampagne(ctx: CtxRec, id: unknown, brut: SaisieCampagne): Promise<{ statut: "ok"; modifications: number; rouverte: boolean } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_modifier"))) return refuse;
+  if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_modifier", null); return refuse; }
+  const { champs, v } = validerSaisie(brut, true);
+  if (Object.keys(champs).length) return echec("ENT_VALIDATION", { champs });
+  const r = await rpc("ent_modifier_campagne", { p_id: id, p_v: v, p_jour: ctx.dateRef, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_modifier", null), refuse) : echec(r.code);
+  return { statut: "ok", modifications: Number(r.modifications), rouverte: r.rouverte === true };
 }
 
 export async function lancerCampagne(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretiens: number } | Refus | Echec> {

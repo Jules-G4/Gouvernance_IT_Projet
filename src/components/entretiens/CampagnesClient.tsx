@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretiens/actions";
-import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
 import { MENTION_DATES_SUGGEREES, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
+import ModifierCampagne from "./ModifierCampagne";
 import s from "./entretiens.module.css";
 
 const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
 const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"];
+const BADGE_ETAT: Record<CampagneVue["etat"], Statut> = { brouillon: "neutre", ouverte: "succes", cloturee: "information", annulee: "inactif" };
 const ERR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
 export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes: CampagneVue[]; modeles?: ModeleCampagne[] }) {
@@ -22,6 +24,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
   const [info, setInfo] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [modele, setModele] = useState<string | null>(null);
+  const [enModification, setEnModification] = useState<string | null>(null);
 
   async function creer() {
     setOccupe(true); setErreur(null); setChamps({}); setInfo(null);
@@ -90,17 +93,27 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
             <li key={k.id} className={s.carte}>
               <div className={s.entete}>
                 <strong>{k.nom}</strong>
-                <Badge statut={k.lancee ? "succes" : "neutre"}>{k.lancee ? "Lancée" : "À lancer"}</Badge>
+                <Badge statut={BADGE_ETAT[k.etat]}>{k.etatLibelle}</Badge>
               </div>
               <p className={s.meta}>{k.typeLibelle} · du {dateFr(k.dateDebut)} au {dateFr(k.dateCloture)} · {k.population}</p>
-              {k.lancee ? (
+              {enModification === k.id ? (
+                <ModifierCampagne campagne={k} onFini={(m) => { setEnModification(null); if (m) { setInfo(m); setErreur(null); routeur.refresh(); } }} />
+              ) : (
                 <>
-                  <p>
-                    <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
-                  </p>
-                  <div><LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>Voir le suivi</LienBouton></div>
+                  {k.etat === "annulee" ? (
+                    <p>Campagne annulée : {k.signes} entretien{k.signes > 1 ? "s" : ""} signé{k.signes > 1 ? "s" : ""} conservé{k.signes > 1 ? "s" : ""}, {k.annules} annulé{k.annules > 1 ? "s" : ""}.</p>
+                  ) : k.lancee ? (
+                    <p>
+                      <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
+                    </p>
+                  ) : null}
+                  <div className={s.actions}>
+                    {!k.lancee && <Bouton disabled={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
+                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact disabled={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
+                    <LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
+                  </div>
                 </>
-              ) : <div><Bouton disabled={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton></div>}
+              )}
             </li>
           ))}
         </ul>

@@ -18,8 +18,8 @@ const BLOCS: { cle: string; titre: string; statuts: StatutEntretien[]; classe: s
   { cle: "signes", titre: "Signés", statuts: ["signe"], classe: s.blocSignes, icone: "coche" },
 ];
 
-const STATUT_BADGE: Record<StatutEntretien, Statut> = { brouillon: "attention", en_cours: "information", soumis: "information", signe: "succes", non_realise_depart: "inactif" };
-const ICONE_BADGE: Record<StatutEntretien, NomIcone> = { brouillon: "attention", en_cours: "info", soumis: "info", signe: "coche", non_realise_depart: "cercle" };
+const STATUT_BADGE: Record<StatutEntretien, Statut> = { brouillon: "attention", en_cours: "information", soumis: "information", signe: "succes", non_realise_depart: "inactif", annule: "inactif" };
+const ICONE_BADGE: Record<StatutEntretien, NomIcone> = { brouillon: "attention", en_cours: "info", soumis: "info", signe: "coche", non_realise_depart: "cercle", annule: "cercle" };
 
 const pluriel = (n: number) => (n > 1 ? "s" : "");
 

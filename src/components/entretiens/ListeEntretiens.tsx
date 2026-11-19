@@ -7,7 +7,7 @@ import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
 
-const COULEUR = { brouillon: "neutre", en_cours: "info", soumis: "attention", signe: "succes", non_realise_depart: "neutre" } as const;
+const COULEUR = { brouillon: "neutre", en_cours: "info", soumis: "attention", signe: "succes", non_realise_depart: "neutre", annule: "neutre" } as const;
 
 export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = false, montrerEvalue = true }: { lignes: LigneListe[]; vide: string; montrerEvaluateur?: boolean; montrerEvalue?: boolean }) {
   const [ouvert, setOuvert] = useState<string | null>(null);

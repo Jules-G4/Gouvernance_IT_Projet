@@ -51,7 +51,7 @@ describe("Listes et campagnes", () => {
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
   it("campagnes : avancement en % et mention des retards", () => {
-    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
+    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "service", populationValeur: "VENTES", annules: 0, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
     for (const t of ["15 %", "2 signés sur 13", "1 en retard", "04/01/2027", "Nouvelle campagne"]) expect(h).toContain(t);
   });
   it("panneau de l'entretien : s'ouvre sans planter", () => {
@@ -96,7 +96,7 @@ import type { SuiviVue } from "@/lib/entretiens/campagnes";
 
 describe("Suivi d'une campagne : page à part, lecture seule", () => {
   const suivi: SuiviVue = {
-    campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
+    campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "tous", populationValeur: null, annules: 0, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
     managersIncomplets: [],
     lignes: [
       { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false },

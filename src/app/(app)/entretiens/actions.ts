@@ -4,7 +4,7 @@
  * tout est relu ou recalculé sur le serveur (contexteRec, droitEntretien). Le navigateur n'envoie que ses choix.
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
-import { creerCampagne, lancerCampagne, listeCampagnes, suiviCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
+import { creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, suiviCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { majObjectif } from "@/lib/entretiens/objectifs";
 import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
@@ -14,6 +14,7 @@ const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v
 
 export async function actionCampagnes() { return avecCtx((ctx) => listeCampagnes(ctx)); }
 export async function actionCreerCampagne(saisie: SaisieCampagne) { return avecCtx((ctx) => creerCampagne(ctx, obj(saisie))); }
+export async function actionModifierCampagne(id: string, saisie: SaisieCampagne) { return avecCtx((ctx) => modifierCampagne(ctx, id, obj(saisie))); }
 export async function actionLancerCampagne(id: string) { return avecCtx((ctx) => lancerCampagne(ctx, id)); }
 export async function actionSuivi(id: string) { return avecCtx((ctx) => suiviCampagne(ctx, id)); }
 
