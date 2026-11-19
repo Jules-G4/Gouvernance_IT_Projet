@@ -12,6 +12,7 @@
  */
 import { entreesLaterales, type Role } from "@/components/coquille/navigation";
 import { scoreIntention, TOUS, RH_MANAGER, RH_SEUL, estAutorisee, exemplesPour, type Intention } from "./intentions";
+import { NAVIGATION } from "@/lib/libelles";
 import { contientRadical, mots } from "./normalisation";
 import type { LienReponse, ProfilAssistant, VueAssistant } from "./types";
 
@@ -138,7 +139,7 @@ const FICHE_09 = fiche({
   droits: TOUS, sources: ["RG-GTA-54", "RG-GTA-65", "RG-GTA-69", "RG-GTA-75", "D-077"],
   contenu: (profil, vue) => {
     const etapes = [
-      "1. Ouvre Mes absences, puis « Poser un congé ».",
+      `1. Ouvre « ${NAVIGATION.absencesCollaborateur} » (« ${NAVIGATION.conges} » dans la barre du bas du téléphone), puis « Poser un congé ».`,
       "2. Choisis le type et les dates (demi-journée possible au premier et au dernier jour).",
       "3. Vérifie la durée en jours ouvrés et ton solde après validation.",
       "4. Envoie ta demande, ou enregistre-la en brouillon. Ton solde ne bouge qu'à la validation.",
