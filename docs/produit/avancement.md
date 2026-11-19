@@ -2,7 +2,7 @@
 
 > Mis à jour à chaque compte-rendu (D-079). ✅ fait · ◐ en partie · ⬜ non fait · ? non vérifié d'ici (pas d'accès à Vercel ni à Supabase).
 > **Déployée** : l'URL de production suit `main` ; tout le travail récent est sur la branche `claude/wonderful-ride-030mxc` (PR n°4, préversion Vercel), **non fusionné dans `main`**. Migrations, bucket `cv-candidats` et pré-chargement : **bloqués côté accès Supabase** (D-084) ; l'avancement n'en dépend plus.
-> Tests automatiques : **1015 verts** (lint et build verts) au 19/11/2026.
+> Tests automatiques : **1056 verts** (lint et build verts) au 19/11/2026.
 
 | Fonction | Spécifiée | Codée | Testée | Déployée |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | Talent & Performance (module C) | ✅ | ✅ | ◐ recette locale : 7 anomalies corrigées, à re-tester ; en ligne à jouer | ? |
 | Assistant RH sans IA (GTA, Recrutement, Talent) | ✅ | ✅ | ◐ 40 tests dédiés | ? |
 | Tableau de bord RH | ⬜ roadmap | ⬜ | ⬜ | ⬜ |
-| Charte graphique globale | ⬜ après validation en ligne | ⬜ | ⬜ | ⬜ |
+| Passe graphique globale (design system, D-087) | ✅ `design-system.md` | ✅ lots 1 à 6 | ◐ recette visuelle : 8 anomalies corrigées, à re-tester ; captures d'exemple | ? |
 
 ## Module C — avancement ≈ 92 %
 
