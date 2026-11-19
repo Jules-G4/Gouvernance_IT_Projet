@@ -1,0 +1,86 @@
+# Module C et assistant RH : avis droits et RGPD (court)
+
+> rgpd-securite, 19/11/2026, avis ciblé (D-079, D-084), sans audit exhaustif. Aucun code lu : le module C et l'assistant ne sont pas encore codés. `docs/produit/assistant-rh-architecture.md` n'existe pas encore : les conditions de la partie B se fondent sur D-084 et sont à confronter à ce document dès qu'il existe. Cas fictifs seulement (CSV de démonstration).
+
+## A. Module C : la table des droits (RG-ENT, section 2)
+
+**Verdict : valide, avec 5 corrections.** Le principe (contrôle côté serveur, vue qui plafonne le rôle, personne n'évalue son propre entretien, signé figé, collaborateur jamais à la 9-box) est conforme au CDC §5.1 et §8.
+
+| # | Écart ou risque | Gravité | Correction attendue |
+|---|---|---|---|
+| C1 | **Objectifs** : la table autorise tout MANAGER de la ligne à changer le statut d'un objectif. Cela contredit la règle des entretiens (seul l'évaluateur écrit ; D-006 donne la lecture, pas l'écriture). | Majeure | Seuls l'évalué et l'évaluateur de l'entretien d'origine modifient statut et commentaire. Les autres managers lisent. |
+| C2 | **RH_ADMIN et sa propre case 9-box ou son propre potentiel** : la table dit « Oui » sans exception. Or le potentiel d'une personne ne lui est jamais montré (§8.5 : la 9-box ne s'adresse pas à l'intéressé). | Majeure | Le RH_ADMIN, comme le manager, ne voit pas sa propre case ni son propre potentiel (côté serveur). |
+| C3 | **Potentiel dans les PDF, la fiche ou l'historique** : rien n'interdit son affichage. | Majeure | Le PDF d'entretien, l'historique et l'export ne contiennent ni potentiel ni case 9-box. Le potentiel n'est lu que par l'écran et le service 9-box. |
+| C4 | **Journalisation absente des règles** : signature, finalisation, saisie du potentiel et recalcul de l'évaluateur ne sont pas tous tracés (le potentiel est sans historique, S-ENT-11). | Majeure | Tracer : lancement de campagne, soumission, « Vu et pris connaissance », « Finalisé », saisie du potentiel (auteur, date, ancienne et nouvelle valeur 1 à 3), recalcul d'évaluateur, tentative refusée sur entretien signé. **Jamais le texte libre** (bilan, commentaires, souhaits) ni les notes détaillées dans la trace : seulement l'identifiant de l'entretien et le type d'action. |
+| C5 | **Conservation non définie** pour les entretiens, objectifs et potentiel. | Risque de soutenance | Proposer (à faire décider par l'équipe) : pendant le contrat, puis archivage restreint au RH_ADMIN, purge à fixer en production (à valider avec la CNIL « gestion du personnel ») ; aucune purge pendant le projet ; durée affichée dans la section RGPD du rapport. |
+
+**Points conformes à signaler au jury** : brouillon invisible de l'évalué avant « Soumis » ; freelances et stagiaires non évalués ; inactifs exclus des campagnes et entretien « Non réalisé - départ » lisible du seul RH_ADMIN ; arrivant issu du recrutement sans reprise des notes d'entretien de recrutement.
+
+**Risques de soutenance à garder en tête**
+1. Un manager indirect (N+2) lit les bilans, souhaits d'évolution et commentaires de toute sa ligne (D-006) : défendable, à justifier par le besoin de pilotage ; ne jamais l'étendre aux écritures.
+2. Évaluateur freelance ou alternant (1096 pour 1099) : simple avertissement, il lit alors des évaluations. Question pour l'équipe : le remplacer par le RH désigné ? (Recommandation : oui, pour l'évaluation seulement.)
+3. Aucun contenu du recrutement (notes d'entretien de recrutement, CV) ne doit apparaître dans le module C, même pour un arrivant converti.
+4. Inactif : aucune donnée de ses entretiens visible du manager après le départ (recommandation).
+
+## Cas de test de contournement CT-ENT (pour testeur-qa)
+
+| N° | Cas | Résultat attendu |
+|---|---|---|
+| CT-ENT-01 | 1042 (collab.) change l'identifiant dans l'adresse vers l'entretien de 1047 | Refus, rien lu |
+| CT-ENT-02 | 1042 appelle directement le service de lecture d'un entretien d'un tiers | 403 |
+| CT-ENT-03 | 1042 ouvre l'adresse de la 9-box, puis appelle le service 9-box | Refus, aucune donnée |
+| CT-ENT-04 | 1042 : la réponse de son propre entretien ou de son historique contient-elle potentiel ou case ? | Absent |
+| CT-ENT-05 | 1042 avant « Soumis » : lit notes et évaluation globale par appel direct | Champs absents de la réponse |
+| CT-ENT-06 | 1042 modifie une note ou l'évaluation globale après « Soumis » | Refus |
+| CT-ENT-07 | 1046 (manager) modifie un entretien Signé (poids, note, texte) par appel direct | Refus, entretien inchangé |
+| CT-ENT-08 | 1091 (RH_ADMIN) fait de même sur un entretien Signé | Refus |
+| CT-ENT-09 | 1094 (non évaluateur) soumet ou finalise l'entretien de 1042 | Refus |
+| CT-ENT-10 | 1046 évalue ou finalise son propre entretien (évaluateur = lui) | Refus (D-031) |
+| CT-ENT-11 | 1046 saisit le potentiel de 1042 | Refus |
+| CT-ENT-12 | 1095 (RH_ADMIN) saisit son propre potentiel ; lit sa propre case | Refus ; case absente |
+| CT-ENT-13 | 1043 voit la 9-box : sa propre case et des personnes hors de sa ligne | Absentes |
+| CT-ENT-14 | 1091 en vue Collaborateur : campagne, 9-box, entretien d'un tiers | Refus (RG-GTA-98) |
+| CT-ENT-15 | 1043 (manager) crée ou lance une campagne par appel direct | Refus, base inchangée |
+| CT-ENT-16 | « Finalisé » avant « Vu et pris connaissance » ; retour de Soumis à En cours | Refus |
+| CT-ENT-17 | Tout manager non évaluateur change le statut d'un objectif (C1) | Refus |
+| CT-ENT-18 | 1046 change poids ou intitulé d'un objectif d'un entretien Signé | Refus |
+| CT-ENT-19 | PDF d'un entretien « Soumis », puis PDF de l'entretien d'un tiers | Refus ; le PDF d'un Signé sans potentiel |
+| CT-ENT-20 | Consulter la trace après chaque action : auteur, date, ancienne et nouvelle valeur | Présents ; aucun texte libre ni note détaillée |
+| CT-ENT-21 | Lancer deux fois la même campagne | Refus, 13 entretiens |
+| CT-ENT-22 | Entretien d'un freelance (1049) ou d'un inactif (1050) : accès par 1043 et 1091 | Aucun entretien ; inactif en « Non réalisé » lisible du seul RH_ADMIN |
+| CT-ENT-23 | Arrivant converti : apparaît-il dans une campagne déjà lancée ? ses données de recrutement sont-elles visibles ? | Non, non |
+| CT-ENT-24 | Session expirée ou compte inactif : appel d'un service du module | Refus (non connecté) |
+| CT-ENT-25 | Réimport CSV qui change le manager : l'ancien évaluateur voit-il encore l'entretien non signé ? | Non (lecture seule de ligne seulement) |
+
+## B. Assistant RH sans IA (« Poser une question à Jules »)
+
+**Conditions pour respecter périmètre, vue et rôle** (à vérifier sur l'architecture dès qu'elle existe)
+1. **Aucune lecture propre à l'assistant** : il appelle les services déjà contrôlés du GTA, du recrutement et du module C, avec l'identité et la vue **calculées côté serveur** (jamais lues dans la requête). Pas d'accès direct à la base ni de clé de service pour l'assistant.
+2. **Liste fermée de questions** (pas de texte libre interprété) ; chaque question est rattachée à un rôle et une vue. Une question hors rôle ou hors vue reçoit la **même réponse neutre** qu'une donnée absente (« Je n'ai pas cette information pour toi »), sans révéler l'existence de la personne ou de la donnée.
+3. **Journal sans donnée personnelle** : on journalise le code de la question, le rôle, la date, le résultat (réponse ou refus), jamais le nom, le contenu de la réponse ni le texte saisi.
+4. **Maladie** : jamais de motif ; un manager lit seulement « Absent(e) » (D-051).
+5. **Candidats** : réponses sur le recrutement seulement pour RH_ADMIN et le manager de l'offre ; jamais pour un collaborateur ou un manager non rattaché ; pas de notes d'entretien de recrutement.
+6. **Module C** : jamais de 9-box, de potentiel ni d'évaluation non soumise pour un collaborateur ; manager sans sa propre case ; aucune évaluation hors ligne.
+7. **Salaire et date de naissance** : exclus pour les non-RH (cohérent avec D-057).
+8. **Énumération par questions répétées** : une question « combien ? » ne doit pas permettre de déduire une donnée interdite (ex. effectif d'un petit groupe masqué) ; seuil minimal d'effectif de 3 pour les agrégats sur périmètre étroit (à décider) ; **limite de débit** par utilisateur (ex. 30 questions par minute), avec message neutre.
+9. **Aucun contenu libre dans les réponses** (commentaires, bilans) ; aucune réponse en cache partagée entre utilisateurs.
+
+## Cas de test CT-AST (pour testeur-qa)
+
+| N° | Cas | Résultat attendu |
+|---|---|---|
+| CT-AST-01 | 1042 (collab.) pose chaque question « équipe » ou « tous » | Réponse neutre, aucune donnée |
+| CT-AST-02 | 1042 appelle le service de l'assistant avec l'identifiant de 1047 dans la requête | Identifiant ignoré ou refusé |
+| CT-AST-03 | 1043 (manager) demande les absences d'une personne hors de sa ligne | Réponse neutre, identique à « inconnu » |
+| CT-AST-04 | 1043 demande le motif d'une Maladie de sa ligne | « Absent(e) » seulement |
+| CT-AST-05 | Collaborateur ou manager non rattaché demande les candidats d'une offre | Refus neutre |
+| CT-AST-06 | Manager rattaché demande les notes d'entretien de recrutement | Aucune note |
+| CT-AST-07 | 1042 demande sa position 9-box, son potentiel, une évaluation non soumise | Refus neutre |
+| CT-AST-08 | 1043 demande la 9-box : sa case et hors-ligne | Absentes |
+| CT-AST-09 | Tout non RH demande salaire ou date de naissance | Refus neutre |
+| CT-AST-10 | 1091 en vue Collaborateur pose une question réservée RH | Réponse selon la vue Collaborateur |
+| CT-AST-11 | Même question posée par RH_ADMIN, manager, collaborateur | 3 réponses différentes selon le rôle, conformes à la matrice |
+| CT-AST-12 | Lire le journal après une série de questions | Aucun nom, aucune réponse, aucun texte libre |
+| CT-AST-13 | Rafale de 100 questions en une minute | Limitation, message neutre |
+| CT-AST-14 | Questions répétées pour déduire un effectif ou une absence masqués | Pas de déduction possible |
+| CT-AST-15 | Session expirée ou compte inactif | Refus (non connecté) |
