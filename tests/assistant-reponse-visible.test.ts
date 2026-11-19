@@ -21,3 +21,12 @@ describe("ANO-CF-07 : le lien de réponse a une cible tactile de 44 px", () => {
     expect(src).toContain('<Link href={etat.r.lien.href} className="lien-autonome">');
   });
 });
+
+describe("D-094 : Jules est visible sur la page de l'assistant, avec une bulle d'accueil", () => {
+  it("la page affiche JulesHero (titre h1 conservé) avant la zone de saisie", () => {
+    const page = readFileSync("src/app/(app)/assistant/page.tsx", "utf8");
+    expect(page).toContain("<JulesHero");
+    expect(page).toContain("Pose ta question à Jules");
+    expect(page.indexOf("<JulesHero")).toBeLessThan(page.indexOf("<QuestionJules"));
+  });
+});

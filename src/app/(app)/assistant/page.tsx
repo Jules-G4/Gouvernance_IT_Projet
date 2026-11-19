@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { contexteAssistant } from "@/lib/assistant/adaptateurs";
 import { suggestionsPour } from "@/lib/assistant/fiches";
+import { JulesHero } from "@/components/jules/Jules";
+import { ALT_JULES } from "@/lib/libelles";
 import QuestionJules from "./QuestionJules";
 import s from "./assistant.module.css";
 
@@ -15,7 +17,8 @@ export default async function PageAssistant() {
   const suggestions = c.etat === "actif" ? suggestionsPour(c.ctx.moi.profil, c.ctx.vue) : [];
   return (
     <div className={s.page}>
-      <h1>Pose ta question à Jules</h1>
+      {/* D-094 : un Jules visible avec sa bulle d'accueil (le titre de la page reste le h1) */}
+      <JulesHero titre="Pose ta question à Jules" texte="Salut ! Je suis Jules. Dis-moi ce que tu cherches : ma réponse s'affiche juste en dessous." pose="presente" alt={ALT_JULES.presente} />
       <QuestionJules suggestions={suggestions} />
     </div>
   );
