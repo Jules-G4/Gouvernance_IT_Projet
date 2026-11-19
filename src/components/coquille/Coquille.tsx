@@ -1,7 +1,7 @@
 "use client";
 /**
  * Coquille de l'application connectée : C-20 barre latérale (≥ 1024 px), C-22 en-tête mobile
- * et C-21 barre du bas (< 1024 px), M-03 astuce de Jules, pied de page « données fictives ».
+ * et C-21 barre du bas (< 1024 px), M-03 astuce de Jules, pied de page (slogan).
  * Le rôle et le compteur d'incohérences sont calculés sur le serveur et transmis ici ;
  * le compteur n'existe que pour un RH_ADMIN actif (INC-01).
  */

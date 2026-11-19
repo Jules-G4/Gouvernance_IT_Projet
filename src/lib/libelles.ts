@@ -14,7 +14,6 @@
 export const MARQUE = {
   nom: "jules",
   slogan: "Trouve-toi un Jules. L'assistant RH sur qui compter.",
-  piedDePage: "Projet M2 SIRH 2026-2027 · données fictives",
 };
 
 export const CONNEXION = {

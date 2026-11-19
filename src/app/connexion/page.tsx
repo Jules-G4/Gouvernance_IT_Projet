@@ -30,7 +30,6 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
         </div>
         <p className={s.slogan}>{MARQUE.slogan}</p>
         <p className={s.accroche}>{CONNEXION.accroche}</p>
-        <p className={s.piedPanneau}>{MARQUE.piedDePage}</p>
       </section>
 
       <main className={s.formulaireZone}>
