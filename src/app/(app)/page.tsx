@@ -16,6 +16,7 @@ import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import WidgetAgenda from "@/components/accueil/WidgetAgenda";
+import Progression from "@/components/accueil/Progression";
 import Slogan from "@/components/accueil/Slogan";
 import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
@@ -91,6 +92,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
         <>
           <RappelEntretiens />
           <WidgetAgenda params={params} />
+          <Progression />
           {r ? (
             <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
               <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
@@ -137,7 +139,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
         </>
       )}
-      contexte={<><RappelEntretiens /><WidgetAgenda params={params} /></>}
+      contexte={<><RappelEntretiens /><WidgetAgenda params={params} /><Progression /></>}
       signature={<Slogan />}
     />
   );

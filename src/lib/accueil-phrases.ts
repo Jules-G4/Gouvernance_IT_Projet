@@ -137,3 +137,21 @@ export function phraseEtape(statut: string, libelleStatut: string): string | nul
 
 /** « 5 entretiens signés sur 9 » ; null s'il n'y a rien à compter. */
 export const phraseSignes = (signes: number, total: number): string | null => (total > 0 ? PROGRESSION.signes(signes, total) : null);
+
+/**
+ * Manager : la liste « Mon équipe » peut mêler plusieurs campagnes (années passées, toutes signées). On compte la campagne en cours :
+ * celle qui a encore des entretiens non signés et le plus de lignes ; à défaut, la plus grande. Même chiffres que l'écran des entretiens.
+ */
+export function signesDeLaCampagneEnCours(lignes: readonly { campagne: string; statut: string }[]): { signes: number; total: number } {
+  const groupes = new Map<string, { signes: number; total: number }>();
+  for (const l of lignes) {
+    const g = groupes.get(l.campagne) ?? { signes: 0, total: 0 };
+    g.total += 1;
+    if (l.statut === "signe") g.signes += 1;
+    groupes.set(l.campagne, g);
+  }
+  const tous = [...groupes.entries()].map(([nom, g]) => ({ nom, ...g }));
+  const enCours = tous.filter((g) => g.signes < g.total);
+  const choix = (enCours.length > 0 ? enCours : tous).sort((a, b) => b.total - a.total || b.nom.localeCompare(a.nom, "fr"))[0];
+  return choix ? { signes: choix.signes, total: choix.total } : { signes: 0, total: 0 };
+}

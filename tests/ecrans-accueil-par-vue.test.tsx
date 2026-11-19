@@ -38,6 +38,7 @@ vi.mock("@/lib/donnees-import", () => ({ donneesBannieres: async () => ({ dernie
 vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: () => <p>MARQUEUR-TABLEAU-MANAGER</p> }));
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
+vi.mock("@/components/accueil/Progression", () => ({ default: () => <p>MARQUEUR-PROGRESSION</p> })); // testée dans accueil-copilote-progression.test.tsx
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
 // D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
@@ -173,7 +174,7 @@ describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend 
     const h = await accueil();
     expect(h).toContain("<h1>Bonjour Adrien</h1>");
     expect(h).not.toContain("Salut");
-    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "MARQUEUR-PROGRESSION", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER", "Revoir la visite"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
     expect(detailsOuvert(h)).toBe(false);
   });
