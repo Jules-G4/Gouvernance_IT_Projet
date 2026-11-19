@@ -107,7 +107,7 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Cas limites** :
 - 1001 (RH) : manager 1006 inactif, donc évaluateur **1094**.
 - 1094, 1091, 1093, 1095 (DIR) sans manager : évaluateur 1014 (désigné DIR). 1014 : évaluateur 1093 (désigné IT).
-- Évaluateur freelance (1096 pour 1099, ACHAT) : l'entretien est généré, **avec un avertissement visible** du RH_ADMIN (D-018, pas de règle nouvelle).
+- Évaluateur freelance (1096 pour 1099, ACHAT) : **écart assumé (recette locale ANO-C6)** : le freelance n'est pas retenu comme évaluateur, il est **remplacé par le RH_ADMIN désigné du service** (1095 pour ACHAT), sans avertissement ni blocage ; l'entretien est généré normalement. Ce comportement est celui du code et du README ; à confirmer par l'équipe dans `docs/decisions.md`.
 **Critères d'acceptation** :
 - **Étant donné** la campagne VENTES, **quand** on consulte les entretiens, **alors** 1046 évalue 1042, 1045, 1047 ; 1043 évalue 1048, 1052, 1055, 1057, 1060 ; 1044 évalue 1056 et 1058 ; **1094** évalue 1043, 1044 et 1046.
 - **Étant donné** une campagne « tous » lancée, **quand** on consulte l'entretien de 1001, **alors** l'évaluateur est 1094 **et** la fiche indique « Manager : Camille MEYER — inactif ».
@@ -370,7 +370,7 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 |---|---|---|---|
 | S-ENT-01 | Les trois types de campagne existent mais **seul l'annuel** nourrit historique, objectifs et 9-box ; « mi-année » = formulaire annuel sans effet sur la performance ; « parcours professionnel » = formulaire allégé. **État des lieux des 8 ans, signalement des entretiens dus, entretien au retour d'une absence longue : non gérés** (C. trav., art. L6315-1, simplifié). | CDC §8.1 (bonus) ; périmètre minimal D-082 | 11, 16 |
 | S-ENT-02 | **Freelances et stagiaires exclus** des campagnes ; alternants inclus. | Évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) ; D-008, D-021 | 02 |
-| S-ENT-03 | Évaluateur = **calcul du valideur d'absence** (le manager direct, ou le suivant actif, ou le RH_ADMIN désigné), et non toujours `id_manager` comme l'écrit le CDC §8.1 ; un évaluateur freelance ou alternant est signalé, pas bloqué (D-018). | 12 actifs ont un manager inactif | 04 |
+| S-ENT-03 | Évaluateur = **calcul du valideur d'absence** (le manager direct, ou le suivant actif, ou le RH_ADMIN désigné), et non toujours `id_manager` comme l'écrit le CDC §8.1 ; un évaluateur **freelance est remplacé** par le RH_ADMIN désigné du service (écart à la version initiale « signalé, pas bloqué », ANO-C6) ; un alternant évaluateur est accepté (D-018). | 12 actifs ont un manager inactif | 04 |
 | S-ENT-04 | Pas de compétences à noter si `competences_cles` est vide ; liste des compétences non modifiable dans l'entretien. | Source CDC | 06 |
 | S-ENT-05 | **Aucune réouverture** d'un entretien Soumis ou Signé, aucune correction après signature. Une erreur découverte après la signature est consignée hors application. | « Non modifiable » (CDC §8.3) | 05, 10 |
 | S-ENT-06 | Poids **entiers** ; 100 % exactement. | Lisibilité du contrôle | 08 |
