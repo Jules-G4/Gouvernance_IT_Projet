@@ -5,7 +5,9 @@
 import { MAX_AFFICHEES, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import s from "./recrutement.module.css";
 
-export default function ListeAClore({ lignes }: { lignes: CandidatureAClore[] }) {
+export default function ListeAClore({ lignes }: { lignes: CandidatureAClore[] | null }) {
+  // ANO-P2-03 : liste non obtenue (null) : message clair, au lieu d'un dialogue sans explication
+  if (lignes === null) return <p role="alert">La liste n'a pas pu être chargée.</p>;
   if (!lignes.length) return null;
   const visibles = lignes.slice(0, MAX_AFFICHEES);
   const reste = lignes.length - visibles.length;

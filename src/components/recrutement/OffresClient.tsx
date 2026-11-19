@@ -19,14 +19,19 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
-  const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] } | null>(null);
+  const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const visibles = offres.filter((o) => filtre === "tous" || o.statut === filtre);
 
   async function demanderAnnulation(o: OffreVue) {
-    const liste = await actionCandidaturesAClore(o.id);
-    const l = Array.isArray(liste) ? liste : [];
-    setConfirmer({ genre: "annuler", offre: o, cartes: l.length, liste: l });
+    let l: CandidatureAClore[] | null = null;
+    try {
+      const liste = await actionCandidaturesAClore(o.id);
+      l = Array.isArray(liste) ? liste : null;
+    } catch {
+      l = null;
+    }
+    setConfirmer({ genre: "annuler", offre: o, cartes: l?.length ?? 0, liste: l });
   }
   async function valider() {
     if (!confirmer) return;

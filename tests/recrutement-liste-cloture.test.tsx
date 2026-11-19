@@ -58,6 +58,8 @@ describe("Affichage dans la fenêtre de confirmation", () => {
     for (const t of ["2 candidatures qui passeront en « Refusé »", "poste pourvu ou offre annulée", "Karim BENALI", "(Présélectionné)", "Léa MARCHAND"]) expect(h).toContain(t);
     expect(renderToString(<ListeAClore lignes={[{ prenom: "Léa", nom: "MARCHAND", colonne: "Nouveau" }]} />)).toContain("Candidature qui passera en « Refusé »");
     expect(renderToString(<ListeAClore lignes={[]} />)).toBe("");
+    // ANO-P2-03 : liste non obtenue
+    expect(renderToString(<ListeAClore lignes={null} />)).toContain("La liste n&#x27;a pas pu être chargée");
   });
   it("au-delà de 20 lignes : les 20 premières et « … et N autres »", () => {
     const l = Array.from({ length: 23 }, (_, i) => ({ prenom: "P", nom: `N${String(i).padStart(2, "0")}`, colonne: "Nouveau" as const }));
