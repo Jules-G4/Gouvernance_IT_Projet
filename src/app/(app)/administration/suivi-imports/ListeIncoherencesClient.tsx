@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
-import { JulesState } from "@/components/jules/Jules";
 import { Badge, BadgeNiveau, Champ, EtatVide, LienBouton, Selecteur } from "@/components/ui/base";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { urlSuivi } from "@/lib/liens";
 import { correspondRecherche } from "@/lib/recherche";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
-import { ALT_JULES, INCOHERENCES } from "@/lib/libelles";
+import { INCOHERENCES } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface IncoherenceAffichee {
@@ -38,13 +37,12 @@ export default function ListeIncoherencesClient({ lignes, resume }: { lignes: In
   const [recherche, setRecherche] = useState("");
   if (lignes.length === 0) {
     return (
-      <JulesState
-        etat="vide"
+      <EtatVide
         titre={INCOHERENCES.videTitre}
-        texte={<p>{INCOHERENCES.videTexte}</p>}
-        alt={ALT_JULES.ordiVide}
         action={<LienBouton href={urlSuivi("rejets")} variante="secondaire">{INCOHERENCES.voirHistorique}</LienBouton>}
-      />
+      >
+        {INCOHERENCES.videTexte}
+      </EtatVide>
     );
   }
   const imports = [...new Map(lignes.map((l) => [l.importCle, l.importLibelle])).entries()];

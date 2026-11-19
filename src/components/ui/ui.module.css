@@ -275,6 +275,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 /* ---------- Divers ---------- */
 .pied { font-size: var(--jules-t-sm); color: var(--jules-texte-2); padding: var(--jules-esp-6) 0 var(--jules-esp-4); text-align: center; }
 .definitions { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; margin: 0; }
+.definitionsGroupe { display: contents; }
 .definitions dt, .definitions dd { padding: var(--jules-esp-3) 0; border-bottom: 1px solid var(--jules-bordure-douce); margin: 0; }
 .definitions dt { font-size: var(--jules-t-md); font-weight: 600; color: var(--jules-texte-2); padding-right: var(--jules-esp-4); }
 @media (max-width: 1023px) {

@@ -1,12 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { JulesState } from "@/components/jules/Jules";
-import { Selecteur } from "@/components/ui/base";
+import { EtatVide, Selecteur } from "@/components/ui/base";
 import BadgeStatutImport from "@/components/pages/BadgeStatutImport";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
-import { ALT_JULES, EXPORT, HISTORIQUE_IMPORTS, STATUTS_IMPORT } from "@/lib/libelles";
+import { EXPORT, HISTORIQUE_IMPORTS, STATUTS_IMPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface ImportAffiche {
@@ -22,7 +21,7 @@ export interface ImportAffiche {
 export default function HistoriqueImportsClient({ imports }: { imports: ImportAffiche[] }) {
   const [statut, setStatut] = useState("tous");
   if (imports.length === 0) {
-    return <JulesState etat="vide" titre={HISTORIQUE_IMPORTS.videTitre} texte={<p>{HISTORIQUE_IMPORTS.videTexte}</p>} alt={ALT_JULES.ordiVide} />;
+    return <EtatVide titre={HISTORIQUE_IMPORTS.videTitre}>{HISTORIQUE_IMPORTS.videTexte}</EtatVide>;
   }
   const visibles = imports.filter((i) => statut === "tous" || i.statut === statut);
   const t = HISTORIQUE_IMPORTS.colonnes;

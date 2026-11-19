@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
-import { JulesState } from "@/components/jules/Jules";
 import { Badge, Champ, EtatVide, Selecteur, type Statut } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { correspondRecherche } from "@/lib/recherche";
-import { ALT_JULES, EXPORT, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
+import { EXPORT, HISTORIQUE_REJETS, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
 
 export interface RejetAffiche {
@@ -30,7 +29,7 @@ export default function HistoriqueRejetsClient({ lignes }: { lignes: RejetAffich
   const [type, setType] = useState("tous");
   const [recherche, setRecherche] = useState("");
   if (lignes.length === 0) {
-    return <JulesState etat="vide" titre={HISTORIQUE_REJETS.videTitre} texte={<p>{HISTORIQUE_REJETS.videTexte}</p>} alt={ALT_JULES.ordiVide} />;
+    return <EtatVide titre={HISTORIQUE_REJETS.videTitre}>{HISTORIQUE_REJETS.videTexte}</EtatVide>;
   }
   const filtrees = lignes.filter((l) => (type === "tous" || l.type === type) && correspondRecherche([l.id], recherche));
   const t = HISTORIQUE_REJETS.colonnes;

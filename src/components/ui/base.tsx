@@ -334,7 +334,7 @@ export function Definitions({ elements }: { elements: { terme: ReactNode; valeur
   return (
     <dl className={s.definitions}>
       {elements.map((e) => (
-        <div key={e.cle} style={{ display: "contents" }}>
+        <div key={e.cle} className={s.definitionsGroupe}>
           <dt>{e.terme}</dt>
           <dd>{e.valeur}</dd>
         </div>
