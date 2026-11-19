@@ -15,3 +15,9 @@ describe("ANO-CF-06 : la réponse de Jules est visible immédiatement", () => {
     expect(src).toContain('tabIndex={-1} aria-live="polite"');
   });
 });
+
+describe("ANO-CF-07 : le lien de réponse a une cible tactile de 44 px", () => {
+  it("le lien de la réponse porte la classe lien-autonome (24 px, 44 px au tactile)", () => {
+    expect(src).toContain('<Link href={etat.r.lien.href} className="lien-autonome">');
+  });
+});

@@ -46,7 +46,7 @@ export default function QuestionJules({ suggestions = [] }: { suggestions?: stri
             <div className={s.pile}>
               <p>{etat.r.texte}</p>
               {etat.r.lignes.length > 0 && <ul className={s.liste}>{etat.r.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
-              {etat.r.lien && <p><Link href={etat.r.lien.href}>{etat.r.lien.libelle}</Link></p>}
+              {etat.r.lien && <p><Link href={etat.r.lien.href} className="lien-autonome">{etat.r.lien.libelle}</Link></p>}
             </div>
           </Carte>
         )}
