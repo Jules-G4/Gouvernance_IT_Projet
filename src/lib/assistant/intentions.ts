@@ -45,7 +45,7 @@ export const INTENTIONS: Intention[] = [
     groupes: [["talent"], ["potentiel"], ["box"]] },
   { code: "CAMPAGNES_INCOMPLETES", exemple: "Quels managers ont des campagnes incomplètes ?", droits: RH_SEUL,
     groupes: [["campagne", "incomplet"], ["campagne", "manager"], ["campagne"]] },
-  { code: "AIDE", exemple: "Que sais-tu faire ?", droits: TOUS,
+  { code: "AIDE", exemple: "Que sais-tu faire ?", droits: [...TOUS, { profil: "RH_ADMIN", vue: "manager" }], // ANO-CF-04 : l'aide répond pour toute vue, y compris RH en vue manager
     groupes: [["aide"], ["sais", "faire"], ["peux", "faire"], ["questions"], ["quoi", "demander"]] },
 ];
 
