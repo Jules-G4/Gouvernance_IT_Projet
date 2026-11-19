@@ -102,3 +102,67 @@ describe("ANO-C3 : saisie non numérique (RG-ENT-07)", () => {
   });
 });
 
+describe("ANO-C7 : cas qui manquaient", () => {
+  it("RG-ENT-20 : un arrivant converti n'entre pas dans une campagne déjà lancée ; une nouvelle campagne l'inclut", async () => {
+    const c = await nouvelleCampagne("C7 arrivant A", { valeur: "LOG" });
+    const avant = Number((await q("select count(*) n from entretiens where campagne_id=$1", [c]))[0].n);
+    await db.query(`insert into collaborateurs (id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,categorie,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces)
+                    select 9001,'ARRIVANT','Test','arrivant@x.fr',date_naissance,'2026-01-05','CDI','LOG','Agent',niveau_classification,'Cadre',salaire_brut_mensuel,taux_temps_travail,0,0,id_manager,'COLLABORATEUR' from collaborateurs where code_service='LOG' limit 1`);
+    expect(Number((await q("select count(*) n from entretiens where campagne_id=$1", [c]))[0].n)).toBe(avant);
+    const c2 = await creerCampagne(RH, { nom: "C7 arrivant B", type: "annuel", debut: "2027-09-01", cloture: "2027-10-31", population: "service", valeur: "LOG" });
+    expect(await lancerCampagne(RH, (c2 as { id: string }).id)).toMatchObject({ statut: "ok", entretiens: avant + 1 });
+  });
+
+  it("RG-ENT-14 point 4 : si en remontant la chaîne le recalcul retombe sur l'évalué lui-même, on passe au valideur suivant (RH désigné)", async () => {
+    const c = await nouvelleCampagne("C7 recalcul");
+    expect((await q("select id_evaluateur from entretiens where campagne_id=$1 and id_evalue=1047", [c]))[0].id_evaluateur).toBe(1046);
+    // 1046 (manager de 1047) devient inactif et a pour manager 1047 : la remontée reviendrait sur 1047 lui-même
+    await db.query("update collaborateurs set profil_acces = 'MANAGER' where id_collaborateur = 1047");
+    await db.query("update collaborateurs set id_manager = 1047, date_fin_contrat = '2026-06-01' where id_collaborateur = 1046");
+    await listeEntretiens(RH, "a_realiser");
+    const e = (await q("select id_evaluateur from entretiens where campagne_id=$1 and id_evalue=1047", [c]))[0];
+    expect(e.id_evaluateur).not.toBe(1047);
+    expect(e.id_evaluateur).toBe(1095);
+    await db.query("update collaborateurs set id_manager = 1094, date_fin_contrat = null where id_collaborateur = 1046");   // état d'origine rétabli
+    await db.query("update collaborateurs set profil_acces = 'COLLABORATEUR' where id_collaborateur = 1047");
+  });
+
+  it("RG-ENT-16 : un entretien de parcours professionnel signé ne change ni la case 9-box ni les signés annuels", async () => {
+    const annuel = await nouvelleCampagne("C7 annuel signé");
+    await signer(annuel, 1042, 1046);
+    expect((await fn("select ent_saisir_potentiel(1042, 2, 1095, 'RH 1095') as r")).ok).toBe(true);
+    const cases = async () => {
+      const g = await grille9box(RH, "VENTES");
+      if (g.statut !== "ok") throw new Error("grille");
+      return JSON.stringify(g.grille.cases.map((l) => l.map((c) => c.map((p) => p.id))));
+    };
+    const avant = await cases();
+    expect(avant).toContain("1042");
+    const parcours = await nouvelleCampagne("C7 parcours", { type: "parcours", debut: "2027-05-03", cloture: "2027-06-30" });
+    await signer(parcours, 1042, 1046, true);
+    expect(await cases()).toBe(avant);
+  });
+
+  it("RG-ENT-12 : bannières d'accueil par rôle (à traiter, à lire, objectifs en retard)", async () => {
+    const camp = await nouvelleCampagne("C7 bannières");
+    const id = await idEnt(camp, 1047);
+    const E = ctx(1046, "MANAGER", "manager");
+    const avant = await resumeAccueilEntretiens(E);
+    expect(avant.aTraiter).toBeGreaterThan(0);
+    expect(await resumeAccueilEntretiens(ctx(1047, "COLLABORATEUR", "collaborateur"))).toMatchObject({ aLire: 0, aTraiter: 0 });
+    const comps = (await q("select rang from entretien_competences where entretien_id=$1", [id])).map((c) => ({ rang: c.rang, note: 3 }));
+    await enregistrerEntretien(E, id, { bilan_evaluateur: "B", competences: comps, objectifs: OBJ, evaluation_globale: 3 });
+    expect((await soumettreEntretien(E, id)).statut).toBe("ok");
+    expect((await resumeAccueilEntretiens(ctx(1047, "COLLABORATEUR", "collaborateur"))).aLire).toBe(1);
+    expect((await resumeAccueilEntretiens(ctx(1091, "RH_ADMIN", "rh"))).aLire).toBe(0);
+  });
+
+  it("CT-ENT-24 : session expirée ou compte inactif, aucune action du module ne s'exécute", async () => {
+    for (const etat of ["anonyme", "inactif"] as const) {
+      etatSession = etat;
+      const reponses = [await actionCampagnes(), await actionEntretien("00000000-0000-4000-8000-000000000001"), await actionEnregistrer("00000000-0000-4000-8000-000000000001", { bilan_evalue: "x" }), await actionGrille(null), await actionPotentiel(1042, 3)];
+      for (const r of reponses) expect(r).toEqual({ statut: "session" });
+    }
+    etatSession = "actif";
+  });
+});

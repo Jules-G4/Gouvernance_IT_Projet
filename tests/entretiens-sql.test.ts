@@ -323,7 +323,9 @@ describe("Règles d'accès en base (RLS) : défense en profondeur", () => {
     await fn("select ent_saisir_potentiel(1091, 2, 1095, 'x') as r");
     expect(await nb(1046, "potentiels")).toBe(0);
     expect(await nb(1042, "potentiels")).toBe(0);
-    expect(await nb(1095, "potentiels")).toBe((await nb(1095, "potentiels")));
+    const autresQue1095 = Number((await q("select count(*) n from public.potentiels where id_collaborateur <> 1095"))[0].n);
+    expect(autresQue1095).toBeGreaterThan(0);
+    expect(await nb(1095, "potentiels")).toBe(autresQue1095);      // C2 : 1095 lit tout sauf sa propre ligne
     const vus = (await en(1091, "select id_collaborateur from public.potentiels")) as { id_collaborateur: number }[];
     expect(vus.map((v) => v.id_collaborateur)).not.toContain(1091);
     expect(vus.map((v) => v.id_collaborateur)).toContain(1052);
