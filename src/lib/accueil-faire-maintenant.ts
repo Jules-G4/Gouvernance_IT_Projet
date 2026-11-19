@@ -9,6 +9,10 @@
  * - aucun score, aucun état mémorisé : tout est recalculé à chaque affichage ;
  * - une source en panne n'efface pas les autres ; si rien d'autre ne s'affiche, on le dit (« panne »), jamais un faux « Tout est à jour ».
  */
+import { FAIRE } from "@/lib/libelles";
+import { texteRappel } from "@/lib/absences/rappels";
+import type { RappelCollab } from "@/lib/absences/services";
+
 export const MAX_LIGNES_FAIRE = 3;
 
 export interface LigneFaire {
@@ -42,4 +46,29 @@ export function composerCarte(sources: SourceFaire[]): CarteFaire {
   const lignes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
   if (lignes.length > 0) return { etat: "lignes", lignes: lignes.slice(0, MAX_LIGNES_FAIRE) };
   return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour" };
+}
+
+// ---------------------------------------------------------------------------
+// Construction des lignes : des nombres et des textes déjà calculés, jamais de nom, de solde, de type d'absence ni de 9-box
+// ---------------------------------------------------------------------------
+
+/** Nombres du module Entretiens (resumeAccueilEntretiens) : aucun contenu d'entretien, aucun potentiel. */
+export interface ChiffresEntretiens { aLire: number; aTraiter: number; enRetard: number; objectifsEnRetard: number }
+
+const ENTRETIENS = "/entretiens";
+const ongletEntretiens = (onglet: "mes" | "a_realiser") => `${ENTRETIENS}?onglet=${onglet}`;
+
+/** Collaborateur (et vue collaborateur d'un manager ou du RH) : ses propres entretiens et objectifs seulement. */
+export function lignesEntretiensCollaborateur(e: ChiffresEntretiens): LigneFaire[] {
+  return [
+    e.aLire > 0 ? { id: "entretien-a-lire", ordre: 1, texte: FAIRE.lireEntretien, lien: { href: ENTRETIENS, libelle: FAIRE.lienLireEntretien } } : null,
+    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: 3, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ENTRETIENS, libelle: FAIRE.lienObjectifs } } : null,
+  ].filter((l): l is LigneFaire => l !== null);
+}
+
+/** Un rappel de demande d'absence (RG-GTA-133, 134) : texte inchangé, refus d'abord, informations ensuite. */
+export function ligneRappel(r: RappelCollab): LigneFaire {
+  const href = `/absences/demande/${r.idDemande}`;
+  if (r.genre === "refusee") return { id: `rappel-${r.idDemande}`, ordre: 2, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirLeMotif } };
+  return { id: `rappel-${r.idDemande}`, ordre: r.genre === "attente" ? 4 : 5, information: true, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirMaDemande } };
 }

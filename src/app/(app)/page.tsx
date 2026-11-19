@@ -3,10 +3,10 @@
  * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
-import { resumeAccueil, rappelsCollaborateur, type RappelCollab, type ResumeAccueil } from "@/lib/absences/services";
+import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { LienBouton } from "@/components/ui/base";
-import RappelsJules from "@/components/absences/RappelsJules";
+import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
 import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -97,18 +97,6 @@ async function resume(): Promise<ResumeAccueil | null> {
   }
 }
 
-/** Rappels de MES demandes (vue collaborateur seulement) : le serveur relit session, rôle et vue ; null si indisponible. */
-async function rappels(): Promise<RappelCollab[] | null> {
-  try {
-    const c = await contexteAbsences();
-    if (c.etat !== "actif" || c.ctx.vue !== "collaborateur") return null;
-    const r = await rappelsCollaborateur(c.ctx);
-    return r.statut === "ok" ? r.rappels : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Tableau de bord manager (CDC §5.4) : l'accueil de la « Vue manager ». Le serveur relit la session, le rôle, le statut actif et la vue active
  * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
@@ -150,8 +138,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const vueActive: VueRecherche = recherche.vue ?? "collaborateur";
   const portailCollaborateur = vueActive === "collaborateur";
   const pages = pagesRecherche(vueActive, { delegation: moi.role === "RH_ADMIN" && vueActive === "rh" && estDesigne(moi.id) });
-  // Fil « Jules te rappelle » (RG-GTA-130 à 140) : uniquement dans le portail collaborateur
-  const fil = portailCollaborateur ? await rappels() : null;
   // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
   const texteHero = r && portailCollaborateur
     ? ECRAN.accueilTexte(r.contrat, r.soldes)
@@ -171,6 +157,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           </>
         )}
       />
+      {/* D-091 : la carte « À faire maintenant » remplace le fil « Jules te rappelle » et les bannières d'entretien du portail collaborateur */}
+      {portailCollaborateur && <AFaireMaintenant />}
       {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
       {r && r.aValider !== null && r.aValider > 0 && (
         <Banniere statut="attention" titre={ECRAN.accueilATraiter(r.aValider)} action={<LienBouton href="/absences/a-valider" compact>{ECRAN.voirLesDemandes(r.aValider)}</LienBouton>} />
@@ -184,9 +172,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       )}
       {/* Palier 1, Q5 : état positif, vue RH seulement (jamais en vue manager ni collaborateur) */}
       {moi.role === "RH_ADMIN" && recherche.rh && <AccueilAJour moiId={moi.id} aValider={absencesAValiderPourAJour(r)} />}
-      <AccueilEntretiens />
+      {!portailCollaborateur && <AccueilEntretiens />}
       <RappelEntretiens />
-      {fil && <RappelsJules rappels={fil} />}
       <WidgetAgenda params={params} />
       <Slogan />
     </>

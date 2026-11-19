@@ -35,6 +35,7 @@ vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
+vi.mock("@/components/accueil/AFaireMaintenant", () => ({ default: () => <p>MARQUEUR-A-FAIRE-MAINTENANT</p> }));
 vi.mock("@/components/accueil/AccueilAJour", () => ({ default: () => <p>MARQUEUR-TOUT-A-JOUR</p> }));
 vi.mock("@/app/(app)/collaborateurs/actions", () => ({ actionRechercher: vi.fn(), actionChangerVue: vi.fn(), actionReveler: vi.fn() }));
 vi.mock("@/app/(app)/absences/garde", () => ({ ouvrirAbsences: async () => ({ ctx: { vue: etat.vue } }), pageErreur: () => null }));
@@ -82,6 +83,13 @@ describe("Accueil par vue (D-083)", () => {
     expect(h).not.toContain("Inclure les inactifs");
     expect(h).toContain('href="/absences/nouvelle"');
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
+    expect(h).toContain("MARQUEUR-A-FAIRE-MAINTENANT"); // D-091 : la carte remplace le fil « Jules te rappelle » et les bannières d'entretien
+  });
+  it("D-091 : un manager ou le RH en vue collaborateur a la carte du portail collaborateur", async () => {
+    qui(1002, "Adrien", "MANAGER", "collaborateur");
+    expect(await accueil()).toContain("MARQUEUR-A-FAIRE-MAINTENANT");
+    qui(1091, "Isabelle", "RH_ADMIN", "collaborateur");
+    expect(await accueil()).toContain("MARQUEUR-A-FAIRE-MAINTENANT");
   });
 });
 
