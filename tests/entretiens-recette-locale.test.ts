@@ -76,3 +76,13 @@ describe("ANO-C1 : lecture directe par un RH_ADMIN évalué (RG-ENT-06, C2)", ()
   }, 60000);
 });
 
+describe("ANO-C2 : journal et potentiel d'un RH (C2)", () => {
+  it("C2 : 1091 ne lit pas dans le journal le potentiel saisi pour elle par 1095, mais lit celui des autres", async () => {
+    expect((await fn("select ent_saisir_potentiel(1091, 2, 1095, 'RH 1095') as r")).ok).toBe(true);
+    expect((await fn("select ent_saisir_potentiel(1052, 3, 1095, 'RH 1095') as r")).ok).toBe(true);
+    expect(await en(1091, "select 1 from public.journal_entretiens where evenement = 'potentiel_saisi' and detail = 'collaborateur 1091'")).toHaveLength(0);
+    expect((await en(1091, "select 1 from public.journal_entretiens where evenement = 'potentiel_saisi' and detail = 'collaborateur 1052'")).length).toBe(1);
+    expect((await en(1095, "select 1 from public.journal_entretiens where evenement = 'potentiel_saisi' and detail = 'collaborateur 1091'")).length).toBe(1);
+  });
+});
+
