@@ -16,7 +16,7 @@ export default function CarteFaireMaintenant({ carte }: { carte: CarteFaire }) {
     <Carte aria-labelledby="titre-faire-maintenant" className={st.faire}>
       <h2 id="titre-faire-maintenant">{FAIRE.titre}</h2>
       {carte.etat === "a_jour" && <p>{FAIRE.aJour}</p>}
-      {carte.etat === "panne" && <BlocErreur />}
+      {carte.etat === "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
       {carte.etat === "lignes" && (
         <ul className={st.faireListe}>
           {carte.lignes.map((l) => (
@@ -30,6 +30,7 @@ export default function CarteFaireMaintenant({ carte }: { carte: CarteFaire }) {
           ))}
         </ul>
       )}
+      {carte.etat === "lignes" && carte.autres ? <p>{FAIRE.autres(carte.autres)}</p> : null}
     </Carte>
   );
 }

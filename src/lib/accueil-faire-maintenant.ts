@@ -33,7 +33,7 @@ export interface LigneFaire {
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
-export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[] } | { etat: "a_jour" } | { etat: "panne" };
+export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** Lignes au-delà du plafond, annoncées en texte seul (ANO-CF-03). */ autres?: number } | { etat: "a_jour" } | { etat: "panne" };
 
 export const sourceOk = (lignes: (LigneFaire | null)[] = []): SourceFaire => ({ statut: "ok", lignes: lignes.filter((l): l is LigneFaire => l !== null) });
 export const sourcePanne: SourceFaire = { statut: "panne" };
@@ -48,7 +48,8 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
 
 export function composerCarte(sources: SourceFaire[]): CarteFaire {
   const lignes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
-  if (lignes.length > 0) return { etat: "lignes", lignes: lignes.slice(0, MAX_LIGNES_FAIRE) };
+  if (lignes.length > MAX_LIGNES_FAIRE) return { etat: "lignes", lignes: lignes.slice(0, MAX_LIGNES_FAIRE), autres: lignes.length - MAX_LIGNES_FAIRE };
+  if (lignes.length > 0) return { etat: "lignes", lignes };
   return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour" };
 }
 

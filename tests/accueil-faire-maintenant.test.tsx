@@ -100,3 +100,21 @@ describe("ANO-CF-01 : la ligne des rejets d'import se ferme en ouvrant le rappor
     expect(lignesImport({ enAttente: 0, propres: 0, dernierImport: { id: "imp-7", statut: "termine", compteurs: { rejetees: 2 } } }, "imp-7")).toEqual([]);
   });
 });
+
+describe("ANO-CF-02 et ANO-CF-03 : message d'erreur de la carte et lignes au-delà du plafond", () => {
+  it("RG-GTA-137 : la carte en panne dit exactement « Ce bloc n'a pas pu être chargé. Recharge la page. », sans autre phrase", () => {
+    const h = rendu(<CarteFaireMaintenant carte={{ etat: "panne" }} />);
+    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé. Recharge la page.</p>");
+    expect(h).not.toContain("Aucune décision");
+  });
+  it("RG-GTA-137 : 5 lignes pleines donnent 3 lignes puis « et 2 autres » en texte, sans lien ; 4 lignes donnent « et 1 autre »", () => {
+    const cinq = composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4), l("e", 5)])]);
+    expect(cinq).toMatchObject({ autres: 2 });
+    const h = rendu(<CarteFaireMaintenant carte={cinq} />);
+    expect(h).toContain("<p>et 2 autres</p>");
+    expect((h.match(/<a /g) ?? []).length).toBe(3);
+    expect(composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4)])])).toMatchObject({ autres: 1 });
+    expect(rendu(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4)])])} />)).toContain("<p>et 1 autre</p>");
+    expect(composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3)])])).not.toHaveProperty("autres");
+  });
+});

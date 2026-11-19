@@ -54,11 +54,11 @@ export function FiltrePerimetre({ perimetre, semaine, annonce }: { perimetre: Pe
 }
 
 /** Erreur dans UN bloc : les autres restent affichés et aucune décision n'est perdue (M-TDB-33). */
-export function BlocErreur() {
+export function BlocErreur({ message = TDB.erreurBloc }: { message?: string } = {}) {
   const routeur = useRouter();
   return (
     <Banniere statut="erreur" action={<Bouton variante="secondaire" compact onClick={() => routeur.refresh()}>{TDB.reessayer}</Bouton>}>
-      <p>{TDB.erreurBloc}</p>
+      <p>{message}</p>
     </Banniere>
   );
 }

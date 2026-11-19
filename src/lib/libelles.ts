@@ -1003,4 +1003,6 @@ export const FAIRE = {
   lienRapport: "Voir le rapport",
   voirLeMotif: "Voir le motif",
   voirMaDemande: "Voir ma demande",
+  autres: (n: number) => `et ${n} ${pluriel(n, "autre", "autres")}`,
+  erreurCarte: "Ce bloc n'a pas pu être chargé. Recharge la page.", // RG-GTA-137
 };
