@@ -1,7 +1,7 @@
 # Tableau d'avancement unique
 
 > Mis à jour à chaque compte-rendu (D-079). ✅ fait · ◐ en partie · ⬜ non fait · ? non vérifié d'ici (pas d'accès à Vercel ni à Supabase).
-> **Déployée** : l'URL de production suit `main` ; tout le travail récent est sur la branche `claude/wonderful-ride-030mxc` (PR n°4, préversion Vercel), **non fusionné dans `main`**. Migrations, bucket `cv-candidats` et pré-chargement : **bloqués côté accès Supabase** (D-084) ; l'avancement n'en dépend plus.
+> **Déployée** : l'URL de production suit `main` ; le travail récent est sur la branche `claude/wonderful-ride-030mxc` ; **PR n°7 ouverte vers `main`** (V1 gelée, D-089) ; la PR n°4 a été fusionnée le 18/11. Migrations, bucket `cv-candidats` et pré-chargement : **bloqués côté accès Supabase** (D-084) ; l'avancement n'en dépend plus.
 > Tests automatiques : **1056 verts** (lint et build verts) au 19/11/2026.
 
 | Fonction | Spécifiée | Codée | Testée | Déployée |
