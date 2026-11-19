@@ -1,12 +1,12 @@
 /**
- * Accueil : bandeau de Jules + carte « À faire maintenant » (D-091), qui remplace les bannières d'alerte (import, demandes, entretiens)
- * et le fil « Jules te rappelle ». Le manager a la même carte dans son tableau de bord (CDC §5.4).
+ * Accueil « copilote » des trois vues (D-094, D-095) : « Bonjour {prénom} » avec la phrase de Jules et l'état du jour, « Comment puis-je t'aider ? »,
+ * puis la carte « À faire maintenant » (D-091), l'agenda et les cartes de contexte. Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
+ * Mise en page : src/components/accueil/AccueilCopilote.tsx ; phrases : src/lib/accueil-phrases.ts.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
-import { LienBouton } from "@/components/ui/base";
-import AFaireMaintenant, { chargerCarte } from "@/components/accueil/AFaireMaintenant";
+import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
@@ -20,7 +20,6 @@ import Slogan from "@/components/accueil/Slogan";
 import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
-import { JulesHero } from "@/components/jules/Jules";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere, Repliable } from "@/components/ui/base";
@@ -30,11 +29,9 @@ import { estDesigne } from "@/lib/absences/valideur";
 import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
-import { JulesState } from "@/components/jules/Jules";
-import { ACCUEIL, ALT_JULES, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
+import { ACCUEIL, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
 import { texteSelonErreur } from "@/lib/erreurs-base";
 import { lireSession } from "@/lib/session";
-import s from "@/components/pages/pages.module.css";
 
 export const metadata: Metadata = { title: ACCUEIL.titreOnglet };
 
@@ -123,53 +120,25 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const vueActive: VueRecherche = recherche.vue ?? "collaborateur";
   const portailCollaborateur = vueActive === "collaborateur";
   const pages = pagesRecherche(vueActive, { delegation: moi.role === "RH_ADMIN" && vueActive === "rh" && estDesigne(moi.id) });
-  // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
-  const texteHero = r && portailCollaborateur
-    ? ECRAN.accueilTexte(r.contrat, r.soldes)
-    : ACCUEIL.texteHero;
-  if (portailCollaborateur) {
-    // D-094, D-095 : accueil copilote. La carte est chargée UNE fois ; l'état du jour et la phrase de Jules en sont tirés.
-    const carte = await chargerCarte(sourceDemandesRh(r));
-    return (
-      <AccueilCopilote
-        vue="collaborateur" prenom={moi.prenom} dateIso={dateDuJourParis()} heure={heureParis(new Date())} carte={carte}
-        texteSolde={r ? ECRAN.accueilTexte(r.contrat, r.soldes) : null}
-        rechercheDePersonnes={false} questions={suggestionsPour(moi.role, "collaborateur")}
-        barre={<BarreRecherche avecInactifs={false} personnes={false} pages={pages} lienQuestion={false} />}
-        avant={(
-          <>
-            {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
-            {moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
-          </>
-        )}
-        contexte={<><RappelEntretiens /><WidgetAgenda params={params} /></>}
-        signature={<Slogan />}
-      />
-    );
-  }
+  // D-094, D-095 : accueil copilote. La carte est chargée UNE fois ; l'état du jour et la phrase de Jules en sont tirés.
+  // Le serveur relit la vue : portail collaborateur (y compris un manager ou le RH en vue collaborateur) ou vue RH.
+  const carte = await chargerCarte(sourceDemandesRh(r));
   return (
-    <>
-      {/* D-083 point 3 : la recherche est le point d'entrée principal, avant le bonjour ; pages filtrées par vue sur le serveur */}
-      <BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} />
-      <JulesHero
-        titre={ACCUEIL.salut(moi.prenom)}
-        texte={texteHero}
-        alt={ALT_JULES.coucou}
-        actions={r && portailCollaborateur && (
-          <>
-            <LienBouton href="/absences/nouvelle">{ECRAN.poser}</LienBouton>
-            <LienBouton href="/absences" variante="secondaire">{ECRAN.voirMesAbsences}</LienBouton>
-          </>
-        )}
-      />
-      {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
-      {/* D-091 : la carte « À faire maintenant » remplace le fil « Jules te rappelle », les bannières d'import, de demandes à valider et d'entretiens.
-          Le serveur relit la vue : portail collaborateur, ou vue RH (le manager a sa carte dans son tableau de bord). */}
-      <AFaireMaintenant demandes={sourceDemandesRh(r)} />
-      {recherche.vue === "collaborateur" && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
-      <RappelEntretiens />
-      <WidgetAgenda params={params} />
-      <Slogan />
-    </>
+    <AccueilCopilote
+      vue={vueActive} prenom={moi.prenom} dateIso={dateDuJourParis()} heure={heureParis(new Date())} carte={carte}
+      // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
+      texteSolde={r && portailCollaborateur ? ECRAN.accueilTexte(r.contrat, r.soldes) : null}
+      rechercheDePersonnes={recherche.permise} questions={suggestionsPour(moi.role, vueActive)}
+      // D-083 point 3 : recherche de personnes et de pages ; pages filtrées par vue sur le serveur ; jamais de recherche de personnes pour un COLLABORATEUR (R-11)
+      barre={<BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} lienQuestion={false} />}
+      avant={(
+        <>
+          {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
+          {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
+        </>
+      )}
+      contexte={<><RappelEntretiens /><WidgetAgenda params={params} /></>}
+      signature={<Slogan />}
+    />
   );
 }

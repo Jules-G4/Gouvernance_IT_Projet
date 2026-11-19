@@ -64,7 +64,7 @@ beforeEach(() => { qui(1091, "Isabelle", "RH_ADMIN", "rh"); pannes.tableau = fal
 describe("Accueil par vue (D-083)", () => {
   it("1091 en vue RH : recherche de personnes et de pages, pas de soldes ni de bouton de pose de congé", async () => {
     const h = await accueil();
-    expect(h).toContain("Salut Isabelle");
+    expect(h).toContain("Bonjour Isabelle"); // D-095 : « Bonjour » sur l'accueil, « Salut » reste sur la connexion
     expect(h).toContain("Une personne ou une page");
     expect(h).toContain('aria-keyshortcuts="/ Control+K Meta+K"'); // Palier 1, Q3
     expect(h).not.toContain("Inclure les inactifs");
@@ -140,6 +140,28 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
       expect(h).not.toContain("/imports");
       expect(h).not.toContain("/absences/a-valider");
     }
+  });
+});
+
+describe("Accueil copilote : RH (D-094, D-095)", () => {
+  const pos = (h: string, t: string) => { const i = h.indexOf(t); expect(i, `« ${t} » absent`).toBeGreaterThanOrEqual(0); return i; };
+  it("1091 en vue RH : « Bonjour Isabelle », ordre barre > bandeau > aide > À faire maintenant > pied, un seul titre de niveau 1", async () => {
+    const h = await accueil();
+    expect(h).toContain("<h1>Bonjour Isabelle</h1>");
+    expect((h.match(/<h1/g) ?? []).length).toBe(1);
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Isabelle", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+  });
+  it("1091 : 4 actions RH ; « Lancer une campagne » mène à l'onglet Campagnes de /entretiens (D-095) ; ni action collaborateur ni action manager", async () => {
+    const h = await accueil();
+    for (const a of ['href="/imports"', 'href="/recrutement/offres/nouvelle"', 'href="/entretiens?onglet=campagnes"', 'href="/imports?onglet=a-traiter"']) expect(h).toContain(a);
+    expect(h).toContain("Lancer une campagne");
+    expect(h).toContain("Chercher une personne ou une page");
+    expect(h).not.toContain('href="/absences/nouvelle"');
+    expect(h).not.toContain('href="/agenda"');
+  });
+  it("1091 : état du jour = nombre de lignes de la carte", async () => {
+    expect(await accueil()).toContain("1 action demande ton attention");
   });
 });
 
