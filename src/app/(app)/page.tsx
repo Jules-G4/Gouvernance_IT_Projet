@@ -11,7 +11,7 @@ import AccueilCopilote from "@/components/accueil/AccueilCopilote";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
 import { dateDuJourParis } from "@/lib/import/outils";
-import { sourceDemandesManager, sourceDemandesRh } from "@/lib/accueil-faire-maintenant";
+import { sourceDemandesManager, sourceDemandesRh, sourcePanne } from "@/lib/accueil-faire-maintenant";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
@@ -23,7 +23,9 @@ import type { Metadata } from "next";
 import { JulesHero } from "@/components/jules/Jules";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
-import { Banniere } from "@/components/ui/base";
+import { Banniere, Repliable } from "@/components/ui/base";
+import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
+import { PROGRESSION } from "@/lib/libelles-accueil";
 import { estDesigne } from "@/lib/absences/valideur";
 import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
@@ -60,30 +62,50 @@ async function resume(): Promise<ResumeAccueil | null> {
 }
 
 /**
- * Tableau de bord manager (CDC §5.4) : l'accueil de la « Vue manager ». Le serveur relit la session, le rôle, le statut actif et la vue active
- * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
- * Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
+ * Accueil de la « Vue manager » (CDC §5.4, D-094) : bandeau, aide, carte « À faire maintenant », agenda, puis le tableau de bord de l'équipe, REPLIÉ.
+ * Le serveur relit la session, le rôle, le statut actif et la vue active à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine
+ * (adresse). Rien n'est mémorisé d'une connexion à l'autre. Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
+ * Un périmètre ou une semaine dans l'adresse ouvre le tableau : les liens de semaine et de périmètre marchent comme avant.
  */
-async function TableauManager({ prenom, params }: { prenom: string; params: Record<string, string | string[] | undefined> }) {
+async function AccueilManager({ prenom, role, params }: { prenom: string; role: string; params: Record<string, string | string[] | undefined> }) {
   const c = await contexteAbsences();
   if (c.etat !== "actif" || c.ctx.vue !== "manager" || c.ctx.moi.profil === "COLLABORATEUR") return null;
   // Une semaine illisible dans l'adresse (modifiée à la main) : on retombe sur la semaine en cours, sans message technique (TB-07).
   const brute = Array.isArray(params.semaine) ? params.semaine[0] : params.semaine;
   const semaine = brute !== undefined && choisirSemaine(brute, c.ctx.dateRef).ok ? brute : undefined;
   let r;
+  let erreur: unknown = null;
   try {
     r = await tableauDeBord(c.ctx, { perimetre: params.perimetre, semaine });
   } catch (e) {
-    return (
-      <JulesState
-        etat="erreur" titre={TDB.erreurPageTitre} texte={texteSelonErreur(e, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} alt={ALT_JULES.oups} niveauTitre={1}
-        action={<LienBouton href="/">{TDB.reessayer}</LienBouton>}
-      />
-    );
+    erreur = e;
   }
-  if (r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
-  // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus)
-  return <TableauDeBordManager carte={<AFaireMaintenant demandes={sourceDemandesManager(r)} />} agenda={<WidgetAgenda params={params} />} prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} recherche={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} />} />;
+  if (r && r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
+  // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus).
+  // Tableau en panne : source en panne pour la carte (jamais un faux « Tout est à jour »), les autres blocs s'affichent.
+  const carte = await chargerCarte(r ? sourceDemandesManager(r) : sourcePanne);
+  const ouvrirTableau = params.perimetre !== undefined || params.semaine !== undefined;
+  return (
+    <AccueilCopilote
+      vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
+      rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
+      barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
+      contexte={(
+        <>
+          <RappelEntretiens />
+          <WidgetAgenda params={params} />
+          {r ? (
+            <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
+              <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
+            </Repliable>
+          ) : (
+            <BlocErreur message={texteSelonErreur(erreur, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} />
+          )}
+        </>
+      )}
+      signature={<Slogan />}
+    />
+  );
 }
 
 export default async function Accueil({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -92,9 +114,9 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const { moi } = session;
   const params = await searchParams;
   if (moi.role !== "COLLABORATEUR") {
-    const manager = await TableauManager({ prenom: moi.prenom, params });
+    const manager = await AccueilManager({ prenom: moi.prenom, role: moi.role, params });
     // D-083 points 2 et 6 : plus de bouton de bascule ; le sélecteur de vue est le seul moyen de passer en vue collaborateur
-    if (manager) return <>{manager}<RappelEntretiens /><Slogan /></>;
+    if (manager) return manager;
   }
   const recherche = moi.role === "COLLABORATEUR" ? { permise: false, rh: false, vue: "collaborateur" as Vue | null } : await recherchePermise();
   const r = await resume();

@@ -28,7 +28,11 @@ vi.mock("@/lib/absences/services", () => ({
   mesAbsences: async () => ({ statut: "ok" }),
 }));
 vi.mock("@/lib/absences/valideur", () => ({ estDesigne: () => false }));
-vi.mock("@/lib/tableau-de-bord/services", async (orig) => ({ ...(await orig<object>()), tableauDeBord: async () => ({ statut: "ok" }) }));
+const pannes = vi.hoisted(() => ({ tableau: false }));
+vi.mock("@/lib/tableau-de-bord/services", async (orig) => ({
+  ...(await orig<object>()),
+  tableauDeBord: async () => { if (pannes.tableau) throw new Error("base indisponible"); return { statut: "ok", vide: true }; },
+}));
 vi.mock("@/app/(app)/assistant/actions", () => ({ poserQuestionAction: vi.fn() }));
 vi.mock("@/lib/donnees-import", () => ({ donneesBannieres: async () => ({ dernierImport: null, enAttente: 0, propres: 0 }) }));
 vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: () => <p>MARQUEUR-TABLEAU-MANAGER</p> }));
@@ -39,7 +43,7 @@ vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => nul
 // D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
 vi.mock("@/components/accueil/AFaireMaintenant", () => ({
   default: () => <p>MARQUEUR-A-FAIRE-MAINTENANT</p>,
-  chargerCarte: async () => ({ etat: "lignes", lignes: [{ id: "m", ordre: 1, texte: "MARQUEUR-A-FAIRE-MAINTENANT", lien: { href: "/x", libelle: "Voir" } }] }),
+  chargerCarte: async (d?: { statut: string }) => d?.statut === "panne" ? { etat: "panne" } : ({ etat: "lignes", lignes: [{ id: "m", ordre: 1, texte: "MARQUEUR-A-FAIRE-MAINTENANT", lien: { href: "/x", libelle: "Voir" } }] }),
 }));
 vi.mock("@/components/accueil/AccueilAJour", () => ({ default: () => <p>MARQUEUR-TOUT-A-JOUR</p> }));
 vi.mock("@/app/(app)/collaborateurs/actions", () => ({ actionRechercher: vi.fn(), actionChangerVue: vi.fn(), actionReveler: vi.fn() }));
@@ -50,12 +54,12 @@ import Accueil from "@/app/(app)/page";
 import PageMesAbsences from "@/app/(app)/absences/page";
 
 // prerender gère les composants serveur asynchrones (bannières d'import de la vue RH)
-const accueil = async () => {
-  const { prelude } = await prerender(await Accueil({ searchParams: Promise.resolve({}) }) as ReactElement);
+const accueil = async (params: Record<string, string> = {}) => {
+  const { prelude } = await prerender(await Accueil({ searchParams: Promise.resolve(params) }) as ReactElement);
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 const qui = (id: number, prenom: string, role: string, vue: Vue) => Object.assign(etat, { id, prenom, role, vue });
-beforeEach(() => qui(1091, "Isabelle", "RH_ADMIN", "rh"));
+beforeEach(() => { qui(1091, "Isabelle", "RH_ADMIN", "rh"); pannes.tableau = false; });
 
 describe("Accueil par vue (D-083)", () => {
   it("1091 en vue RH : recherche de personnes et de pages, pas de soldes ni de bouton de pose de congé", async () => {
@@ -136,6 +140,50 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
       expect(h).not.toContain("/imports");
       expect(h).not.toContain("/absences/a-valider");
     }
+  });
+});
+
+describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend et se replie)", () => {
+  const pos = (h: string, t: string) => { const i = h.indexOf(t); expect(i, `« ${t} » absent`).toBeGreaterThanOrEqual(0); return i; };
+  const detailsOuvert = (h: string) => /<details[^>]*id="tableau-equipe"[^>]*open|<details[^>]*open[^>]*id="tableau-equipe"/.test(h);
+  it("1002 : « Bonjour Adrien », ordre barre > bandeau > aide > À faire maintenant > tableau replié ; le tableau est présent mais fermé", async () => {
+    qui(1002, "Adrien", "MANAGER", "manager");
+    const h = await accueil();
+    expect(h).toContain("<h1>Bonjour Adrien</h1>");
+    expect(h).not.toContain("Salut");
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER", "Revoir la visite"].map((t) => pos(h, t));
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+    expect(detailsOuvert(h)).toBe(false);
+  });
+  it("les liens de semaine et de périmètre de l'adresse ouvrent le tableau (régression TB-07 : ils marchent comme avant)", async () => {
+    qui(1002, "Adrien", "MANAGER", "manager");
+    expect(detailsOuvert(await accueil({ perimetre: "ligne" }))).toBe(true);
+    expect(detailsOuvert(await accueil({ semaine: "2026-12-14" }))).toBe(true);
+  });
+  it("1002 : recherche de personnes et de pages, 4 actions du manager, aucune action RH ni collaborateur", async () => {
+    qui(1002, "Adrien", "MANAGER", "manager");
+    const h = await accueil();
+    expect(h).toContain("Chercher une personne ou une page");
+    for (const a of ['href="/absences/a-valider"', 'href="/entretiens?onglet=a_realiser"', 'href="/recrutement"', 'href="/collaborateurs"']) expect(h).toContain(a);
+    expect(h).not.toContain("/imports");
+    expect(h).not.toContain('href="/absences/nouvelle"');
+    expect(h).not.toContain("/recrutement/offres/nouvelle");
+  });
+  it("1002 : l'état du jour reprend les lignes de la carte ; tableau en panne = source en panne (jamais « Tout est à jour »), les autres blocs restent", async () => {
+    qui(1002, "Adrien", "MANAGER", "manager");
+    expect(await accueil()).toContain("1 action demande ton attention");
+    pannes.tableau = true;
+    const h = await accueil();
+    expect(h).toContain("Je n&#x27;arrive pas à tout lire pour l&#x27;instant.");
+    expect(h).not.toContain("Tout est à jour");
+    expect(h).toContain("Comment puis-je t&#x27;aider ?");
+    expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
+  });
+  it("RH en vue manager : même accueil que le manager (vue relue sur le serveur), aucune action d'import", async () => {
+    qui(1091, "Isabelle", "RH_ADMIN", "manager");
+    const h = await accueil();
+    expect(h).toContain("MARQUEUR-TABLEAU-MANAGER");
+    expect(h).not.toContain("/imports");
   });
 });
 

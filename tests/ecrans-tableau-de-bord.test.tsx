@@ -43,11 +43,47 @@ const page = async (ctx: ContexteAbs, prenom: string, entree?: unknown) => {
   const carte = <CarteFaireMaintenant carte={composerCarte([sourceDemandesManager(r)])} />;
   return renderToString(<TableauDeBordManager prenom={prenom} dateRef={ctx.dateRef} donnees={r} semaine={null} carte={carte} />);
 };
+/** Accueil copilote (D-094) : le même tableau, rendu en mode intégré (replié par l'accueil, sans bonjour ni carte ni agenda). */
+const pageIntegree = async (ctx: ContexteAbs, entree?: unknown) => {
+  const r = (await tableauDeBord(ctx, entree)) as TableauDeBord | TableauDeBordVide;
+  expect(r.statut).toBe("ok");
+  return renderToString(<TableauDeBordManager integre prenom="Adrien" dateRef={ctx.dateRef} donnees={r} semaine={null} />);
+};
 const bloc = (html: string, id: string) => {
   const i = html.indexOf(`id="${id}"`);
   const fin = html.indexOf("</section>", i);
   return html.slice(i, fin);
 };
+
+describe("TB-01 en mode intégré à l'accueil (D-094) : mêmes chiffres, le bonjour et la carte sont posés par l'accueil", () => {
+  it("les chiffres sont ceux du tableau complet (demandes, solde insuffisant, effectif, jours, solde moyen) ; ni bonjour, ni carte, ni recherche, ni Jules", async () => {
+    const { ctx, etat } = monde();
+    etat.maintenant = "2026-12-14T10:00:00.000Z";
+    await envoyerDemande(ctx(1004, "2026-12-14"), saisie(), "envoyer");
+    etat.maintenant = "2026-12-15T10:00:00.000Z";
+    await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer");
+    poser(etat, 1010, "2026-12-18", "2026-12-18", { type: "RTT" });
+    const complet = await page(ctx(1002), "Adrien");
+    const integre = await pageIntegree(ctx(1002));
+    for (const t of ["Demandes à valider (2)", "Christophe FONTAINE", "13,4 j → après validation 10,4 j", "Solde insuffisant (1,7 j pour 2 j)",
+      "Ton équipe : 3 personnes · dont 3 salariés pris en compte dans les soldes", "Jours d&#x27;absence en décembre", "Solde moyen de l&#x27;équipe", "CP 7,3 j · RTT 3,4 j", ">Exporter<"]) {
+      expect(complet).toContain(t);
+      expect(integre).toContain(t);
+    }
+    expect(integre).not.toContain("Salut");
+    expect(integre).not.toContain("Bonjour");
+    expect(integre).not.toContain("À faire maintenant");
+    expect(integre).not.toContain("<h1");
+    expect(integre).not.toContain("jules-"); // aucune image de Jules dans le tableau replié
+    expect(integre).not.toContain('role="combobox"');
+  });
+  it("équipe vide (TB-11) : une simple carte, sans second grand Jules, sans bloc à zéro", async () => {
+    const html = await pageIntegree(monde({ 1099: { dateFin: "2026-10-31" } }).ctx(1096));
+    expect(html).toContain("Aucun collaborateur dans ton équipe pour le moment.");
+    expect(html).not.toContain("<img");
+    expect(html).not.toMatch(/Solde moyen|Exporter|Jours d&#x27;absence/);
+  });
+});
 
 describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
   it("lit l'alerte, les cartes avec le décompte, les absents, les jours d'absence, le solde moyen et l'effectif", async () => {
