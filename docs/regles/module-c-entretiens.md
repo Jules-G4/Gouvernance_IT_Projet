@@ -310,7 +310,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 - Un seul entretien : aucune évolution affichée.
 - Quatre entretiens Signés : le plus ancien n'est pas affiché.
 **Critères d'acceptation** :
-- **Étant donné** 1048 avec 3 entretiens annuels Signés pré-chargés (2025 « Atteint », 2026 « Dépasse les attentes », 2027 « Atteint »), **quand** 1043 ouvre son historique, **alors** il lit 3 lignes, 2027 « Atteint ↓ », 2026 « Dépasse les attentes ↑ », 2025 « Atteint ».
+- **Étant donné** 1048 avec 2 entretiens annuels Signés pré-chargés (2025 « Atteint », 2026 « Dépasse les attentes »), **quand** 1043 ouvre son historique, **alors** il lit 2 lignes : 2026 « Dépasse les attentes ↑ », 2025 « Atteint » (pas d'évolution sur la plus ancienne).
+- **Étant donné** le même historique, **quand** l'entretien « Entretien annuel 2027 » lancé en direct pendant la démonstration est Signé avec « Atteint », **alors** 1043 lit 3 lignes : 2027 « Atteint ↓ », 2026 « Dépasse les attentes ↑ », 2025 « Atteint ». Aucun entretien 2027 n'est pré-chargé (il serait postérieur à la date réelle de 2026).
 - **Étant donné** 1047 sans aucun entretien Signé, **quand** 1046 ouvre l'historique, **alors** il lit « Aucun entretien signé ».
 **Simplification assumée** : S-ENT-10.
 
@@ -373,25 +374,26 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 | S-ENT-04 | Pas de compétences à noter si `competences_cles` est vide ; liste des compétences non modifiable dans l'entretien. | Source CDC | 06 |
 | S-ENT-05 | **Aucune réouverture** d'un entretien Soumis ou Signé, aucune correction après signature. Une erreur découverte après la signature est consignée hors application. | « Non modifiable » (CDC §8.3) | 05, 10 |
 | S-ENT-06 | Poids **entiers** ; 100 % exactement. | Lisibilité du contrôle | 08 |
-| S-ENT-07 | Notification **dans l'interface seulement** (pas de courriel) ; pas de signature électronique qualifiée : la « signature » = deux validations horodatées dans l'application. | CDC §8.3 ; règlement eIDAS non traité | 09 |
+| S-ENT-07 | Notification **dans l'interface seulement** (pas de courriel) ; pas de signature électronique qualifiée : la « signature » = deux validations horodatées dans l'application : « Vu et pris connaissance » de l'évalué (**commentaire facultatif**, sans valeur d'accord) puis « Finalisé » de l'évaluateur. | CDC §8.3 ; règlement eIDAS non traité | 09 |
 | S-ENT-08 | « Complété » = Signé ; une campagne clôturée reste utilisable ; pas de relance par courriel. | Simplicité | 12 |
 | S-ENT-09 | Recalcul de l'évaluateur uniquement à l'import ou à l'inactivation ; pas de délégation de l'évaluateur absent. | QA-13 (cohérence GTA) | 14 |
 | S-ENT-10 | Comparaison des notes par **valeur ordinale** 1 à 5 (les 5 libellés), sans moyenne ni pondération. | CDC §8.5 | 17 |
 | S-ENT-11 | Potentiel : **une valeur**, sans historique des modifications. | QC-09 | 18 |
 | S-ENT-12 | 9-box : 5 niveaux ramenés à 3 colonnes (Q-04) ; personnes sans les deux données **non positionnées**. | CDC §8.5 | 19 |
 | S-ENT-13 | Population **figée au lancement** ; aucun ajout automatique des arrivants. | Simplicité | 02, 20 |
+| S-ENT-14 | **Conservation sans purge automatique pendant la durée du projet** (données fictives, C5) ; en production, une durée de conservation serait à fixer avec le RGPD. | Projet pédagogique, aucune donnée réelle | toutes |
 
 ---
 
 ## 5. Scénario de démonstration du CDC §8 (valeurs de référence)
 
-Préalable : entretiens annuels Signés pré-chargés (2025 et 2026) pour 1048, 1052 et 1055, avec potentiel saisi (D-046 point 3), sinon la 9-box et l'historique sont vides.
+Préalable (données préchargées) : entretiens annuels **2025 et 2026 Signés** pour 1048, 1052 et 1055, avec objectifs (certains en retard) et potentiel saisi (D-046 point 3), sinon la 9-box et l'historique sont vides ; plus une campagne de **mi-année en cours** (service LOG). **Aucun entretien 2027 n'est préchargé** : « Entretien annuel 2027 » est lancé en direct (étape 1). Le formulaire comporte **5 sections** (CDC §8.2 ; RG-ENT-06).
 
 | # | Étape (CDC §8) | Valeurs attendues | Règles |
 |---|---|---|---|
 | 1 | **1091 (RH_ADMIN)** crée et lance « Entretien annuel 2027 », type annuel, début 04/01/2027, clôture 31/03/2027, population **VENTES** | 13 entretiens (1049 et 1051 exclus, Q-08 A) ; évaluateurs 1043, 1044, 1046, 1094 | 01 à 04 |
-| 2 | **1046 (MANAGER)** remplit l'entretien de **1042** : 3 compétences notées, 3 objectifs ; il essaie 33 / 33 / 33 puis 40 / 30 / 30 | Refus « La somme des poids fait 99 % : elle doit faire 100 % » puis statut « Soumis » | 06 à 08 |
-| 3 | **1042 (COLLABORATEUR)** reçoit la notification, commente, coche « Vu et pris connaissance » ; 1046 clique « Finalisé » | Statut « Signé » ; modification refusée ; PDF disponible | 09, 10 |
+| 2 | **1046 (MANAGER)** remplit l'entretien de **1042** (formulaire en 5 sections) : 3 compétences notées, 3 objectifs ; il essaie 33 / 33 / 33 puis 40 / 30 / 30 | Refus « La somme des poids fait 99 % : elle doit faire 100 % » puis statut « Soumis » | 06 à 08 |
+| 3 | **1042 (COLLABORATEUR)** reçoit la notification, coche « Vu et pris connaissance » (commentaire facultatif) ; 1046 clique « Finalisé » | Statut « Signé » ; modification refusée ; PDF disponible | 09, 10 |
 | 4 | **1091** affiche la 9-box, filtre VENTES ; **1042** tente d'ouvrir la 9-box | 1091 voit la grille ; 1042 : refus | 18, 19 |
 
 ---
