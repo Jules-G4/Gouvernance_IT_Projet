@@ -10,6 +10,13 @@ describe("Menu M3 (D-076)", () => {
     expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).not.toContain("Admin");
     expect(lat.find((e) => e.href === "/imports")?.compteur).toBe(3);
   });
+  it("Palier 1, Q4 : barre du bas du RH à 5 entrées sans « Imports » (reste dans le menu bureau) ; manager et collaborateur inchangés", () => {
+    expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Recrutement", "Entretiens", "Collaborateurs"]);
+    expect(entreesBas("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(false);
+    expect(entreesLaterales("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(true);
+    expect(entreesBas("MANAGER", null).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Recrutement", "Entretiens", "Équipe"]);
+    expect(entreesBas("COLLABORATEUR", null).map((e) => e.libelle)).toEqual(["Accueil", "Congés", "Offres ouvertes", "Entretiens"]);
+  });
   it("les anciens noms d'onglets mènent au bon onglet", () => {
     expect(ongletDepuis("incoherences")).toBe("a-traiter");
     expect(ongletDepuis("rejets")).toBe("historique");

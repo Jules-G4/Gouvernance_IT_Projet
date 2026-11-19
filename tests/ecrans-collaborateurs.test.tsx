@@ -71,6 +71,7 @@ describe("Écran liste", () => {
     const html = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} />);
     expect(html).toContain("73 actifs");
     expect(html).toContain("/collaborateurs/1004");
+    expect(html).toContain('href="/imports"'); // Palier 1, Q4 : accès aux imports depuis la liste (barre du bas à 5 entrées)
     expect(html).not.toMatch(/salaire|naissance/i);
   });
   it("MANAGER : « Équipe », sa ligne avec « Toi », ni e-mail ni statut dans les colonnes", async () => {
@@ -79,6 +80,7 @@ describe("Écran liste", () => {
     const html = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} />);
     expect(html).toContain("Équipe · 3 collaborateurs actifs");
     expect(html).toContain("Toi");
+    expect(html).not.toContain('href="/imports"'); // le lien vers les imports est réservé à la vue RH
     expect(html).not.toMatch(/@entreprise|1001|1094/);
   });
 });

@@ -46,7 +46,7 @@ export function entreesBas(role: Role, incoherences: number | null, extras: Extr
   e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : NAVIGATION.recrutement, icone: "calendrier" });
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
-  if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
+  // Palier 1, Q4 (D-090) : 5 entrées au plus ; « Imports » reste dans le menu bureau et s'ouvre depuis la liste des collaborateurs.
   return e;
 }
 
