@@ -6,6 +6,7 @@ import { actionCreerCampagne, actionLancerCampagne, actionSuivi } from "@/app/(a
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
 import type { CampagneVue, SuiviVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
+import { MENTION_DATES_SUGGEREES, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
 
@@ -13,7 +14,7 @@ const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "A
 const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"];
 const ERR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
-export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[] }) {
+export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes: CampagneVue[]; modeles?: ModeleCampagne[] }) {
   const routeur = useRouter();
   const [creation, setCreation] = useState(false);
   const [f, setF] = useState({ nom: "", type: "annuel", debut: "", cloture: "", population: "tous", valeur: "" });
@@ -24,6 +25,7 @@ export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [panneau, setPanneau] = useState<string | null>(null);
+  const [modele, setModele] = useState<string | null>(null);
 
   async function creer() {
     setOccupe(true); setErreur(null); setChamps({}); setInfo(null);
@@ -33,6 +35,10 @@ export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[
       else if (r.statut === "echec") { setChamps(r.champs ?? {}); setErreur(r.message); }
       else setErreur(ERR);
     } catch { setErreur(ERR); } finally { setOccupe(false); }
+  }
+  function appliquerModele(m: ModeleCampagne) {
+    setF({ nom: m.nom, type: m.type, debut: m.debut, cloture: m.cloture, population: m.population, valeur: "" });
+    setChamps({}); setErreur(null); setModele(m.id);
   }
   async function lancer(id: string) {
     setOccupe(true); setErreur(null); setInfo(null);
@@ -62,6 +68,15 @@ export default function CampagnesClient({ campagnes }: { campagnes: CampagneVue[
       </div>
       {creation && (
         <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); creer(); }}>
+          {modeles.length > 0 && (
+            <fieldset className={s.modeles}>
+              <legend>Partir d&apos;un modèle (facultatif)</legend>
+              <div className={s.actions}>
+                {modeles.map((m) => <Bouton key={m.id} type="button" variante="secondaire" compact aria-pressed={modele === m.id} onClick={() => appliquerModele(m)}>{m.libelle}</Bouton>)}
+              </div>
+              <p className="legende" role="status" aria-live="polite">{modele ? `Formulaire prérempli. ${MENTION_DATES_SUGGEREES}` : "Le modèle remplit le formulaire ci-dessous ; tu peux tout modifier."}</p>
+            </fieldset>
+          )}
           <Champ id="camp-nom" libelle="Nom" value={f.nom} maxLength={100} placeholder="Entretien annuel 2027" onChange={(x) => setF({ ...f, nom: x.target.value })} erreur={champs.nom} />
           <Selecteur id="camp-type" libelle="Type" value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
             {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}

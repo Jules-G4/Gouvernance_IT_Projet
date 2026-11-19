@@ -12,6 +12,7 @@ import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
 import TalentsClient from "@/components/entretiens/TalentsClient";
 import { listeCampagnes } from "@/lib/entretiens/campagnes";
+import { modelesCampagne } from "@/lib/entretiens/modeles-campagne";
 import { ongletsDisponibles } from "@/lib/entretiens/onglets";
 import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien";
 import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
@@ -36,7 +37,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     if (onglet === "campagnes") {
       const r = await listeCampagnes(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
-      contenu = <CampagnesClient campagnes={r.campagnes} />;
+      contenu = <CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} />;
     } else if (onglet === "talents") {
       const service = Array.isArray(params.service) ? params.service[0] : params.service;
       const r = await grille9box(ctx, service);
