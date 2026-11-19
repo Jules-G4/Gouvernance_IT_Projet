@@ -19,8 +19,8 @@ export default async function PagePose({ searchParams }: { searchParams: Promise
   let d;
   try {
     d = await preparerPose(g.ctx, brouillon);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (d.statut !== "ok") {
     // RH ou manager hors vue collaborateur : le serveur a refusé ; message d'orientation (RG-GTA-65 point 6)

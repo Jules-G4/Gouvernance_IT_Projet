@@ -17,6 +17,7 @@ import { AUTEUR_PRECHARGEMENT, TOUTES_COLONNES, type NomColonne } from "./consta
 import { analyserImport, estActif } from "./moteur";
 import { dateDuJourParis } from "./outils";
 import type { Anomalie, Collaborateur, CollaborateurEnBase, ContexteImport, ResultatImport, ValeursLigne } from "./types";
+import { erreurService } from "@/lib/erreurs-base";
 
 type Admin = SupabaseClient;
 
@@ -59,7 +60,7 @@ export async function lireEtatBase(admin: Admin): Promise<EtatBase> {
   const comptes = new Map<number, string | null>();
   for (let debut = 0; ; debut += 1000) {
     const { data, error } = await admin.from("collaborateurs").select("*").order("id_collaborateur").range(debut, debut + 999);
-    if (error) throw new Error("lecture collaborateurs");
+    if (error) throw erreurService(error, "lecture collaborateurs");
     for (const r of data ?? []) {
       const c = {} as Record<string, unknown>;
       for (const k of COLONNES_FICHE) c[k] = r[k] ?? null;
@@ -74,7 +75,7 @@ export async function lireEtatBase(admin: Admin): Promise<EtatBase> {
     if (!data || data.length < 1000) break;
   }
   const { data: attente, error } = await admin.from("lignes_incoherence").select("id_collaborateur");
-  if (error) throw new Error("lecture incohérences");
+  if (error) throw erreurService(error, "lecture incohérences");
   return { existants, comptes, enAttente: new Set((attente ?? []).map((l) => l.id_collaborateur as number)) };
 }
 
@@ -85,7 +86,7 @@ async function tousLesComptes(admin: Admin): Promise<Map<string, { id: string; b
   const m = new Map<string, { id: string; banni: boolean }>();
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) throw new Error("lecture comptes");
+    if (error) throw erreurService(error, "lecture comptes");
     for (const u of data.users) {
       if (u.email) m.set(u.email.toLowerCase(), { id: u.id, banni: Boolean(u.banned_until && new Date(u.banned_until) > new Date()) });
     }
@@ -121,7 +122,7 @@ export async function synchroniserComptes(
       .from("collaborateurs")
       .select("id_collaborateur, email, auth_user_id, date_embauche, date_fin_contrat")
       .in("id_collaborateur", liste.slice(i, i + 500));
-    if (error) throw new Error("lecture collaborateurs");
+    if (error) throw erreurService(error, "lecture collaborateurs");
     for (const f of data ?? []) fiches.set(f.id_collaborateur, f);
   }
   const comptes = await tousLesComptes(admin);
@@ -140,15 +141,15 @@ export async function synchroniserComptes(
       // Compte existant non rattaché (relance après interruption) : on le rattache.
       compte = comptes.get(email)!;
       const { error } = await admin.from("collaborateurs").update({ auth_user_id: compte.id }).eq("id_collaborateur", id);
-      if (error) throw new Error("rattachement compte");
+      if (error) throw erreurService(error, "rattachement compte");
       bilan.relies++;
     }
     if (actif) {
       if (!compte) {
         const { data, error } = await admin.auth.admin.createUser({ email, password: motDePasse, email_confirm: true });
-        if (error || !data.user) throw new Error("création compte");
+        if (error || !data.user) throw erreurService(error, "création compte");
         const r = await admin.from("collaborateurs").update({ auth_user_id: data.user.id }).eq("id_collaborateur", id);
-        if (r.error) throw new Error("rattachement compte");
+        if (r.error) throw erreurService(r.error, "rattachement compte");
         bilan.crees++;
         await tracer(id, "créé");
       } else {
@@ -156,11 +157,11 @@ export async function synchroniserComptes(
         const emailCompte = [...comptes.entries()].find(([, c]) => c.id === compte!.id)?.[0];
         if (emailCompte && emailCompte !== email) {
           const { error } = await admin.auth.admin.updateUserById(compte.id, { email, email_confirm: true });
-          if (error) throw new Error("mise à jour compte");
+          if (error) throw erreurService(error, "mise à jour compte");
         }
         if (compte.banni) {
           const { error } = await admin.auth.admin.updateUserById(compte.id, { ban_duration: "none" });
-          if (error) throw new Error("réactivation compte");
+          if (error) throw erreurService(error, "réactivation compte");
           bilan.reactives++;
           await tracer(id, "réactivé");
         }
@@ -168,7 +169,7 @@ export async function synchroniserComptes(
     } else if (compte && !compte.banni) {
       // D-024 : compte des inactifs désactivé
       const { error } = await admin.auth.admin.updateUserById(compte.id, { ban_duration: "876000h" });
-      if (error) throw new Error("désactivation compte");
+      if (error) throw erreurService(error, "désactivation compte");
       bilan.desactives++;
       await tracer(id, "désactivé");
     }
@@ -182,7 +183,7 @@ export async function synchroniserComptes(
 async function insererParLots(admin: Admin, table: string, lignes: Record<string, unknown>[]) {
   for (let i = 0; i < lignes.length; i += 500) {
     const { error } = await admin.from(table).insert(lignes.slice(i, i + 500));
-    if (error) throw new Error(`écriture ${table}`);
+    if (error) throw erreurService(error, `écriture ${table}`);
   }
 }
 
@@ -199,7 +200,7 @@ async function ecrireFiches(admin: Admin, r: ResultatImport) {
   ];
   for (let i = 0; i < lignes.length; i += 500) {
     const { error } = await admin.from("collaborateurs").upsert(lignes.slice(i, i + 500), { onConflict: "id_collaborateur" });
-    if (error) throw new Error("écriture collaborateurs");
+    if (error) throw erreurService(error, "écriture collaborateurs");
   }
 }
 
@@ -265,7 +266,7 @@ export async function enregistrerImport(
         .from("imports")
         .update({ statut: "refuse", motif_refus: r.refus!.message, conversions: r.conversions, compteurs: r.compteurs, termine_le: new Date().toISOString() })
         .eq("id", importId);
-      if (error) throw new Error("fin import");
+      if (error) throw erreurService(error, "fin import");
       return { statut: "refuse", importId, message: r.refus!.message };
     }
 
@@ -274,7 +275,7 @@ export async function enregistrerImport(
     // RG-GTA-34 : lignes en attente remplacées par ce réimport
     if (r.remplacees.length) {
       const { data: anciennes, error } = await admin.from("lignes_incoherence").select("*").in("id_collaborateur", r.remplacees);
-      if (error) throw new Error("lecture incohérences");
+      if (error) throw erreurService(error, "lecture incohérences");
       await insererParLots(
         admin,
         "historique_rejets",
@@ -285,7 +286,7 @@ export async function enregistrerImport(
         })),
       );
       const del = await admin.from("lignes_incoherence").delete().in("id_collaborateur", r.remplacees);
-      if (del.error) throw new Error("suppression incohérences");
+      if (del.error) throw erreurService(del.error, "suppression incohérences");
     }
 
     await insererParLots(
@@ -321,7 +322,7 @@ export async function enregistrerImport(
       .from("imports")
       .update({ statut: "termine", conversions: r.conversions, compteurs: r.compteurs, modifie_fiche_auteur: r.modifieSaPropreFiche, termine_le: new Date().toISOString() })
       .eq("id", importId);
-    if (fin.error) throw new Error("fin import");
+    if (fin.error) throw erreurService(fin.error, "fin import");
     return { statut: "termine", importId, comptes, resultat: r };
   } catch {
     await admin.from("imports").update({ statut: "interrompu", termine_le: new Date().toISOString() }).eq("id", importId);

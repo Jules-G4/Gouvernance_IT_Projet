@@ -11,7 +11,8 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { absencesDeLaFiche, type BlocAbsences } from "@/lib/absences/services";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { lireFiche } from "@/lib/collaborateurs/services";
-import { ALT_JULES, ERREUR, FICHE } from "@/lib/libelles";
+import { ALT_JULES, BASE_PAS_A_JOUR, ERREUR, FICHE } from "@/lib/libelles";
+import { texteSelonErreur } from "@/lib/erreurs-base";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import { contexteRec } from "@/lib/entretiens/contexte";
 import { blocEntretiensFiche } from "@/lib/entretiens/objectifs";
@@ -28,8 +29,8 @@ export default async function PageFiche({ params }: { params: Promise<{ id: stri
   let r;
   try {
     r = await lireFiche(c.ctx, id);
-  } catch {
-    return <JulesState etat="erreur" titre={ERREUR.titre} texte={FICHE.erreur} alt={ALT_JULES.oups} niveauTitre={1} />;
+  } catch (e) {
+    return <JulesState etat="erreur" titre={ERREUR.titre} texte={texteSelonErreur(e, FICHE.erreur, BASE_PAS_A_JOUR)} alt={ALT_JULES.oups} niveauTitre={1} />;
   }
   if (r.statut === "vue_changee") redirect("/");
   if (r.statut !== "ok") return <AccesRefuse />;

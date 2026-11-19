@@ -1,5 +1,7 @@
 "use client";
 /** Fenêtre « Annuler l'absence » d'un RH_ADMIN (A-14, RG-GTA-78) : motif obligatoire de 5 à 255 caractères. */
+import { texteEchecAction } from "@/lib/erreurs-base";
+import { BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { useState } from "react";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { ECRAN, periodeCourte, soldeTexte } from "@/lib/absences/ecrans";
@@ -36,7 +38,7 @@ export default function AnnulationRh({ cible, onFerme, onFait }: { cible: CibleA
       if (r.statut === "ok") onFait(M.annuleeParRh(r.prenom, r.typeSolde ?? "", r.solde ?? undefined));
       else if (r.statut === "echec") setErreur(r.message);
       else if (r.statut === "session") setErreur(M.sessionExpiree);
-      else setErreur(ECRAN.erreurGenerale);
+      else setErreur(texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR));
     } catch {
       setErreur(ECRAN.erreurGenerale);
     } finally {

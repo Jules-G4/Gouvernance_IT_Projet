@@ -69,6 +69,9 @@ export const ERREUR = {
   bouton: "Réessayer",
 };
 
+/** Base de données en retard d'une migration (colonne, table ou fonction manquante) : message neutre, sans nom technique. */
+export const BASE_PAS_A_JOUR = "La base n'est pas à jour : une migration manque. Préviens l'équipe.";
+
 export const CHARGEMENT = {
   titre: "Je cherche…",
   texte: "Deux secondes, je rassemble les informations.",

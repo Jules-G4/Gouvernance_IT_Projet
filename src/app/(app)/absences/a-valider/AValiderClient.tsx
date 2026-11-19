@@ -4,6 +4,7 @@
  * « Valider » n'existe que sur une carte qui montre le décompte (durée, solde avant et après, alerte). Pas de validation groupée.
  * Le bouton se désactive au premier clic ; la base ne déduit qu'une fois. Une Maladie : jamais de « Refuser », jamais de Jules.
  */
+import { texteEchecAction } from "@/lib/erreurs-base";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -15,7 +16,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, libelleType, periodeTexte } from "@/lib/absences/ecrans";
 import { M, MOTIFS_REFUS } from "@/lib/absences/messages";
 import type { CarteDemande, BanniereDelegation } from "@/lib/absences/services";
-import { ALT_JULES, TDB } from "@/lib/libelles";
+import { ALT_JULES, TDB, BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { actionDecider } from "../actions";
 
 /**
@@ -51,7 +52,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         routeur.refresh();
       } else if (r.statut === "echec") setErreurs((e) => ({ ...e, [c.id]: { message: r.message, solde: r.code === "solde_insuffisant" } }));
       else if (r.statut === "session") erreurGenerale(c.id, M.sessionExpiree);
-      else erreurGenerale(c.id, r.statut === "refuse" ? M.plusValideur : ECRAN.erreurGenerale);
+      else erreurGenerale(c.id, r.statut === "refuse" ? M.plusValideur : texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR));
     } catch {
       erreurGenerale(c.id, ECRAN.erreurGenerale);
     } finally {
@@ -76,7 +77,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         setRefus(null);
         routeur.refresh();
       } else if (r.statut === "echec") setErreurRefus(r.message);
-      else setErreurRefus(r.statut === "session" ? M.sessionExpiree : ECRAN.erreurGenerale);
+      else setErreurRefus(r.statut === "session" ? M.sessionExpiree : texteEchecAction(r, ECRAN.erreurGenerale, BASE_PAS_A_JOUR));
     } catch {
       setErreurRefus(ECRAN.erreurGenerale);
     } finally {

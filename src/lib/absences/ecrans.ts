@@ -66,6 +66,8 @@ function tantQue(v: string | null): string {
   return /^[aeiouyhàâéèêëîïôùûAEIOUYHÀÂÉÈÊ]/.test(n) ? `tant qu'${n}` : `tant que ${n}`;
 }
 
+const ECRAN_ACCUEIL_SANS_SOLDE = "Tes congés se gèrent hors solde : pose une absence « Autre » quand tu n'es pas disponible.";
+
 export const ECRAN = {
   titreMesAbsences: "Mes absences",
   titreOngletMesAbsences: "Mes absences",
@@ -293,10 +295,24 @@ export const ECRAN = {
   garderDelegation: "Garder la délégation",
   // Accueil
   accueilSolde: (cp: string, rtt: string) => `Ton solde : ${cp} de CP et ${rtt} de RTT.`,
-  accueilSansSolde: "Tes congés se gèrent hors solde : pose une absence « Autre » quand tu n'es pas disponible.",
+  accueilSansSolde: ECRAN_ACCUEIL_SANS_SOLDE,
+  /** Bulle de l'accueil : freelance et stagiaire n'ont pas de solde (RG-GTA-50), donc jamais de chiffres ni « Non applicable ». */
+  accueilTexte: (contrat: string, soldes: { cp: number | null; rtt: number | null }): string =>
+    contrat === "Freelance" || contrat === "Stage" || soldes.cp === null || soldes.rtt === null
+      ? ECRAN_ACCUEIL_SANS_SOLDE
+      : `Ton solde : ${soldeTexte(soldes.cp)} de CP et ${soldeTexte(soldes.rtt)} de RTT.`,
   accueilATraiter: (n: number) => `${n} ${n > 1 ? "demandes d'absence t'attendent" : "demande d'absence t'attend"}.`,
   voirLesDemandes: (n: number) => `Voir les demandes (${n})`,
   voirMesAbsences: "Voir mes absences",
+  // Fil « Jules te rappelle » de l'accueil collaborateur (A-01, A-06, QD-09)
+  rappelsTitre: "Jules te rappelle",
+  rappelsTousAJour: "Tout est à jour.",
+  rappelAttente: (periode: string, valideur: string | null) => `Ta demande du ${periode} attend la réponse ${valideur ? `d'${valideur}` : "du service RH"}.`,
+  rappelValidee: (periode: string, prenom: string | null) => `Bonne nouvelle : ${prenom ?? "le service RH"} a validé ta demande du ${periode}.`,
+  rappelPriseEnCompte: (periode: string) => `Le service RH a pris en compte ta demande du ${periode}.`,
+  rappelRefusee: (periode: string, prenom: string | null) => `${prenom ?? "Le service RH"} a répondu à ta demande du ${periode} : elle est refusée.`,
+  voirMaDemande: "Voir ma demande",
+  voirLeMotif: "Voir le motif",
   // Erreurs
   erreurGenerale: "Oups, ça n'a pas marché. Vérifie ta connexion, puis réessaie. Rien n'a été modifié.",
 } as const;

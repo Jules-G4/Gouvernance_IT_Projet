@@ -18,8 +18,8 @@ export default async function PageAValider() {
   let r;
   try {
     r = await demandesAValider(g.ctx);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   return (

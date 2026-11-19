@@ -10,7 +10,8 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import { JulesState } from "@/components/jules/Jules";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { listerCollaborateurs } from "@/lib/collaborateurs/services";
-import { ALT_JULES, ERREUR, LISTE } from "@/lib/libelles";
+import { ALT_JULES, BASE_PAS_A_JOUR, ERREUR, LISTE } from "@/lib/libelles";
+import { texteSelonErreur } from "@/lib/erreurs-base";
 import ListeClient from "./ListeClient";
 
 export const metadata: Metadata = { title: LISTE.titreOnglet };
@@ -23,8 +24,8 @@ export default async function PageListe() {
   let r;
   try {
     r = await listerCollaborateurs(c.ctx);
-  } catch {
-    return <JulesState etat="erreur" titre={ERREUR.titre} texte={LISTE.erreur} alt={ALT_JULES.oups} niveauTitre={1} />;
+  } catch (e) {
+    return <JulesState etat="erreur" titre={ERREUR.titre} texte={texteSelonErreur(e, LISTE.erreur, BASE_PAS_A_JOUR)} alt={ALT_JULES.oups} niveauTitre={1} />;
   }
   if (r.statut === "vue_changee") redirect("/"); // la vue a changé : retour à l'accueil, sans afficher de données
   if (r.statut !== "ok") return <AccesRefuse />;

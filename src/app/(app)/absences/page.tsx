@@ -22,8 +22,8 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
   let r;
   try {
     r = await mesAbsences(g.ctx);
-  } catch {
-    return pageErreur();
+  } catch (e) {
+    return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   return (

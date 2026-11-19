@@ -5,6 +5,18 @@
 >
 > 🚧 _Squelette : les rubriques marquées « À compléter » sont exigées par le CDC (§11 et annexe B) et doivent être remplies avant l'envoi du **10/01/2027 à 23 h 59**._
  
+## Après chaque migration (contrôle de la base, 4 clics)
+
+Une migration oubliée dans Supabase fait planter des pages sans qu'on comprenne pourquoi. Après CHAQUE migration appliquée, vérifie que la base est à jour :
+
+1. Dans Supabase, ouvre **SQL Editor** puis **New query**.
+2. Ouvre le fichier `supabase/controle-migrations.sql` sur GitHub, copie tout son contenu et colle-le dans l'éditeur.
+3. Clique sur **Run**.
+4. Lis la **première ligne** du tableau : « **OK** » = la base est à jour ; « **À REJOUER** » = la colonne « ce qui manque » dit quelle migration rejouer (le fichier du même nom dans `supabase/migrations/`). Rejoue-la, puis refais les clics 3 et 4 jusqu'à obtenir « OK ».
+
+Ce contrôle ne modifie rien (lecture seule) et ne plante jamais, même si des tables manquent. Quand une migration est ajoutée au dépôt, ses objets doivent être ajoutés au contrôle (consigne en tête du fichier).
+Si une page affiche « La base n'est pas à jour : une migration manque. Préviens l'équipe. », lance ce contrôle : le code d'erreur et l'objet manquant sont aussi écrits dans les journaux de l'application (Vercel, rubrique Logs, mot-clé « base non à jour »).
+
 ## 1. Accès à l'application
  
 | Élément | Valeur |
@@ -66,6 +78,7 @@ Fichiers fournis :
   - **Absences (recette locale, D-070)** : l'annulation automatique d'une personne devenue inactive se fait aussi à la consultation du détail et de la fiche ; « Mes décisions » du RH désigné montre ce que son délégataire a traité pour son compte ; un RH_ADMIN en vue manager ne voit plus la Maladie ; le journal des tentatives refusées est limité (20 par heure et par personne) ; `absencesDeLaFiche` revérifie la ligne hiérarchique.
 
 - **Tableau de bord manager (CDC §5.4, D-066 et D-068, RG-GTA-114 à 129)** : accueil de la « Vue manager ». Alertes sans clic (demandes en attente avec date de la plus ancienne, soldes négatifs), demandes à valider avec « Valider » à côté du décompte, effectif, « Qui est absent cette semaine ? » (« Absent(e) » pour tous les types, navigation de semaine bornée), « Jours d'absence du mois » (25 lignes puis « Afficher 25 de plus »), solde moyen CP/RTT, filtre « Mes équipes / Toute ma ligne hiérarchique » (proposé seulement s'il change quelque chose, ex. 1094), équipe vide, export Excel des deux tableaux. Tout est calculé par le serveur (vue active, rôle et équipe relus à chaque appel ; le navigateur n'envoie que périmètre et semaine ; aucun type d'absence ni donnée de santé dans les réponses). **Aucune migration SQL nécessaire.** **Limites connues** : pas de stories, de rappels ni de bouton agenda (hors périmètre), pas de tableau de bord RH_ADMIN sur toute l'entreprise (QTB-04, option B), pas de vue calendrier du mois, pas de mise à jour en direct (au rechargement ou à l'action). **Tests** : calculs (semaines, bornes, jours dans le mois, moyenne arrondie), services (équipes réelles des 15 managers, santé, contournements CT-TB), rendu des écrans, scénario 5.5 vu du tableau de bord.
+- **Accueil collaborateur : fil « Jules te rappelle » (A-01, A-06, QD-09)** : en Vue collaborateur (un COLLABORATEUR, ou un manager / RH_ADMIN qui a basculé en Vue collaborateur), l'accueil affiche **ses propres** demandes en attente (« Ta demande du 04/01 au 05/01/2027 attend la réponse d'Adrien FRANCOIS » ; « du service RH » sans jamais deviner le type), la décision reçue (validée ou refusée) pendant **7 jours après la date de décision**, calculée à la volée (rien n'est mémorisé), 3 rappels au plus, et « Tout est à jour. » sinon. Le motif d'un refus n'y figure jamais (seulement un lien « Voir le motif » vers la demande) ; le mot « Maladie » n'y figure jamais (arrêt pris en compte : « Le service RH a pris en compte… »). Freelance et stagiaire : « Tes congés se gèrent hors solde… », sans solde chiffré. **Aucune migration.** **Limites connues** : pas de stories, de « Qui est absent », de rappel d'annulation par le RH, de rappels d'entretien (module C), de bouton « Plus tard » ni de bouton agenda ; l'accueil ne sera complet qu'avec le module C. **Tests** : `tests/accueil-collaborateur.test.tsx` (12).
 
 ### Installation pour les développeurs
  

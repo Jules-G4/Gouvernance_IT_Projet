@@ -7,7 +7,8 @@ import type { ReactElement } from "react";
 import { JulesState } from "@/components/jules/Jules";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import type { ContexteAbs } from "@/lib/absences/services";
-import { ALT_JULES, ERREUR } from "@/lib/libelles";
+import { ALT_JULES, BASE_PAS_A_JOUR, ERREUR } from "@/lib/libelles";
+import { texteSelonErreur } from "@/lib/erreurs-base";
 import { ECRAN } from "@/lib/absences/ecrans";
 
 export async function ouvrirAbsences(): Promise<{ ctx: ContexteAbs } | { page: ReactElement }> {
@@ -18,4 +19,5 @@ export async function ouvrirAbsences(): Promise<{ ctx: ContexteAbs } | { page: R
   return { ctx: c.ctx };
 }
 
-export const pageErreur = () => <JulesState etat="erreur" titre={ERREUR.titre} texte={ECRAN.erreurChargement} alt={ALT_JULES.oups} niveauTitre={1} />;
+/** `cause` : l'erreur interceptée, pour dire « la base n'est pas à jour » quand c'est la raison. */
+export const pageErreur = (cause?: unknown) => <JulesState etat="erreur" titre={ERREUR.titre} texte={texteSelonErreur(cause, ECRAN.erreurChargement, BASE_PAS_A_JOUR)} alt={ALT_JULES.oups} niveauTitre={1} />;

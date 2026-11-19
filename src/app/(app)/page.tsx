@@ -3,10 +3,10 @@
  * Les autres blocs (absences, tableau de bord manager, rappels) viendront avec leurs spécifications.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
-import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
+import { resumeAccueil, rappelsCollaborateur, type RappelCollab, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
-import { soldeTexte } from "@/lib/absences/messages";
 import { LienBouton } from "@/components/ui/base";
+import RappelsJules from "@/components/absences/RappelsJules";
 import { urlSuivi } from "@/lib/liens";
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -31,7 +31,8 @@ import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { JulesState } from "@/components/jules/Jules";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { dateHeure } from "@/lib/format";
-import { ACCUEIL, ALT_JULES, BANNIERES, TDB, VUE } from "@/lib/libelles";
+import { ACCUEIL, ALT_JULES, BANNIERES, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
+import { texteSelonErreur } from "@/lib/erreurs-base";
 import { lireSession } from "@/lib/session";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import s from "@/components/pages/pages.module.css";
@@ -94,6 +95,18 @@ async function resume(): Promise<ResumeAccueil | null> {
   }
 }
 
+/** Rappels de MES demandes (vue collaborateur seulement) : le serveur relit session, rôle et vue ; null si indisponible. */
+async function rappels(): Promise<RappelCollab[] | null> {
+  try {
+    const c = await contexteAbsences();
+    if (c.etat !== "actif" || c.ctx.vue !== "collaborateur") return null;
+    const r = await rappelsCollaborateur(c.ctx);
+    return r.statut === "ok" ? r.rappels : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Tableau de bord manager (CDC §5.4) : l'accueil de la « Vue manager ». Le serveur relit la session, le rôle, le statut actif et la vue active
  * à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine (adresse). Rien n'est mémorisé d'une connexion à l'autre.
@@ -108,10 +121,10 @@ async function TableauManager({ prenom, params }: { prenom: string; params: Reco
   let r;
   try {
     r = await tableauDeBord(c.ctx, { perimetre: params.perimetre, semaine });
-  } catch {
+  } catch (e) {
     return (
       <JulesState
-        etat="erreur" titre={TDB.erreurPageTitre} texte={TDB.erreurPageTexte} alt={ALT_JULES.oups} niveauTitre={1}
+        etat="erreur" titre={TDB.erreurPageTitre} texte={texteSelonErreur(e, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} alt={ALT_JULES.oups} niveauTitre={1}
         action={<LienBouton href="/">{TDB.reessayer}</LienBouton>}
       />
     );
@@ -135,9 +148,11 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const vueActive: VueRecherche = recherche.vue ?? "collaborateur";
   const portailCollaborateur = vueActive === "collaborateur";
   const pages = pagesRecherche(vueActive, { delegation: moi.role === "RH_ADMIN" && vueActive === "rh" && estDesigne(moi.id) });
-  // Les soldes appartiennent au portail collaborateur (D-083 point 6)
+  // Fil « Jules te rappelle » (RG-GTA-130 à 140) : uniquement dans le portail collaborateur
+  const fil = portailCollaborateur ? await rappels() : null;
+  // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
   const texteHero = r && portailCollaborateur
-    ? r.soldes.cp !== null && r.soldes.rtt !== null ? ECRAN.accueilSolde(soldeTexte(r.soldes.cp), soldeTexte(r.soldes.rtt)) : ECRAN.accueilSansSolde
+    ? ECRAN.accueilTexte(r.contrat, r.soldes)
     : ACCUEIL.texteHero;
   return (
     <>
@@ -167,6 +182,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       )}
       <AccueilEntretiens />
       <RappelEntretiens />
+      {fil && <RappelsJules rappels={fil} />}
       <WidgetAgenda params={params} />
       <Slogan />
     </>

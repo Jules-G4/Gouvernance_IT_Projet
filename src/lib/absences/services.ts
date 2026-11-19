@@ -1140,3 +1140,71 @@ export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Ref
   }
   return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id) };
 }
+
+// ---------------------------------------------------------------------------
+// Fil « Jules te rappelle » de l'accueil collaborateur (A-01, A-06, QD-09, RJ-01)
+// ---------------------------------------------------------------------------
+
+export interface RappelCollab {
+  genre: "attente" | "validee" | "refusee";
+  idDemande: string;
+  debut: DateIso;
+  fin: DateIso;
+  /** Pour « en attente » : nom complet du manager ; null : « le service RH ». */
+  valideur: string | null;
+  /** Pour une décision : prénom de la personne qui a décidé ; null : « le service RH ». */
+  decideur: string | null;
+  /** Arrêt pris en compte par le service RH : formule neutre, le type n'est jamais écrit (RJ-06). */
+  priseEnCompte: boolean;
+}
+
+/** Une décision reste dans le fil 7 jours au plus après sa date (QD-09), calculée à la volée : rien n'est mémorisé (RJ-01). */
+export const DELAI_RAPPEL_DECISION_JOURS = 7;
+
+const jourParis = (iso: string): DateIso =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+const ecartJours = (a: DateIso, b: DateIso) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000);
+
+/**
+ * Rappels de MES demandes (jamais celles d'un autre) : en attente, puis décisions de moins de 7 jours. Le serveur lit la personne
+ * connectée dans le contexte ; aucun identifiant ne vient du navigateur. Ni motif de refus, ni type d'absence dans le résultat.
+ */
+export async function rappelsCollaborateur(c: ContexteAbs): Promise<{ statut: "ok"; rappels: RappelCollab[] } | Refus> {
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const demandes = await c.depot.demandesDe(c.moi.id);
+  const retenues = demandes.filter((d) => {
+    if (d.statut === "en_attente") return true;
+    if (d.statut !== "validee" && d.statut !== "refusee") return false;
+    if (d.indisponibilite || !d.decideLe) return false; // validation automatique (« Autre » du freelance) : pas de décision à annoncer
+    const ecart = ecartJours(jourParis(d.decideLe), c.dateRef);
+    return ecart >= 0 && ecart <= DELAI_RAPPEL_DECISION_JOURS;
+  });
+  if (!retenues.length) return { statut: "ok", rappels: [] };
+  const ids = new Set<number>();
+  const valideurs = new Map<string, Valideur>();
+  for (const d of retenues) {
+    if (d.statut === "en_attente") {
+      const v = calculerValideur(moi, d.type, personnes, c.dateRef);
+      valideurs.set(d.id, v);
+      if (v.via === "manager") ids.add(v.ids[0]);
+    } else if (d.decidePar) ids.add(d.decidePar);
+  }
+  const noms = new Map((ids.size ? await c.depot.identites([...ids]) : []).map((i) => [i.id, i]));
+  const rappels = retenues.map((d): RappelCollab => {
+    const v = valideurs.get(d.id);
+    // Décision du service RH (arrêt, décision pour compte, personne RH autre que le manager) : jamais le nom de la personne (QM-02)
+    const parRh = d.type === "Maladie" || d.decidePourCompteDe !== null || (!!d.decidePar && personnes.get(d.decidePar)?.profil === "RH_ADMIN" && d.decidePar !== moi.idManager);
+    return {
+      genre: d.statut === "en_attente" ? "attente" : d.statut === "validee" ? "validee" : "refusee",
+      idDemande: d.id, debut: d.debut, fin: d.fin,
+      valideur: v ? libelleValideur(v, noms).nomComplet : null,
+      decideur: d.decidePar && !parRh ? noms.get(d.decidePar)?.prenom ?? null : null,
+      priseEnCompte: d.statut === "validee" && d.type === "Maladie",
+    };
+  });
+  const decide = new Map(retenues.map((d) => [d.id, d.decideLe ?? ""]));
+  rappels.sort((a, b) => (a.genre === "attente" ? 0 : 1) - (b.genre === "attente" ? 0 : 1) || (decide.get(b.idDemande) ?? "").localeCompare(decide.get(a.idDemande) ?? "") || a.debut.localeCompare(b.debut));
+  return { statut: "ok", rappels: rappels.slice(0, 3) };
+}

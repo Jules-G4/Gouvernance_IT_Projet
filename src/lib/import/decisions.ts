@@ -13,6 +13,7 @@ import { analyserImport } from "./moteur";
 import { dateDuJourParis, lireDecimal } from "./outils";
 import { lireEtatBase, masquerAnomalie, synchroniserComptes, versCsv } from "./persistance";
 import type { Anomalie, ValeursLigne } from "./types";
+import { erreurService } from "@/lib/erreurs-base";
 
 type Admin = SupabaseClient;
 export const SANS_MANAGER = "__sans_manager__";
@@ -31,7 +32,7 @@ const COLONNES_LISTES: Partial<Record<NomColonne, readonly string[]>> = {
 
 async function lireLigne(admin: Admin, id: string) {
   const { data, error } = await admin.from("lignes_incoherence").select("*").eq("id", id).maybeSingle();
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return data as null | {
     id: string; import_id: string; ligne: number; id_collaborateur: number; nom: string; prenom: string; existant: boolean;
     valeurs: ValeursLigne; anomalies: Anomalie[]; proposition_taux: number | null; conversion_acceptee: boolean | null;
@@ -61,7 +62,7 @@ export async function choisirConversion(admin: Admin, moi: Auteur, id: string, c
   if (l.proposition_taux === null) return { ok: false, message: MESSAGES_INC.m07("Taux de temps de travail") };
   const valeur = choix === "accepter" ? true : choix === "refuser" ? false : null;
   const { error } = await admin.from("lignes_incoherence").update({ conversion_acceptee: valeur }).eq("id", id);
-  if (error) throw new Error("écriture");
+  if (error) throw erreurService(error, "écriture");
   return { ok: true, message: "" };
 }
 
@@ -119,7 +120,7 @@ export async function corrigerEtValider(
 
   // Réservation de la ligne : une seule décision possible (double clic, deux RH_ADMIN).
   const pris = await admin.from("lignes_incoherence").delete().eq("id", id).select("id");
-  if (pris.error) throw new Error("écriture");
+  if (pris.error) throw erreurService(pris.error, "écriture");
   if (!pris.data || pris.data.length === 0) return dejaTraitee(admin, l.id_collaborateur);
 
   const auteur = { id: moi.id, libelle: moi.libelle };
@@ -169,7 +170,7 @@ export async function corrigerEtValider(
  */
 export async function subordonnesDuManager(client: SupabaseClient, idManager: number): Promise<number[]> {
   const { data, error } = await client.from("collaborateurs").select("id_collaborateur").eq("id_manager", idManager).order("id_collaborateur");
-  if (error) throw new Error("lecture");
+  if (error) throw erreurService(error, "lecture");
   return (data ?? []).map((x) => Number((x as { id_collaborateur: number }).id_collaborateur));
 }
 
@@ -182,7 +183,7 @@ export async function rejeterLigne(admin: Admin, moi: Auteur, id: string, motif:
   if (l.id_collaborateur === moi.id) return { ok: false, message: MESSAGES_INC.m06 };
   const laisses = await subordonnesDuManager(admin, l.id_collaborateur);
   const pris = await admin.from("lignes_incoherence").delete().eq("id", id).select("id");
-  if (pris.error) throw new Error("écriture");
+  if (pris.error) throw erreurService(pris.error, "écriture");
   if (!pris.data || pris.data.length === 0) return dejaTraitee(admin, l.id_collaborateur);
   const { error } = await admin.from("historique_rejets").insert({
     import_id: l.import_id, ligne: l.ligne, id_collaborateur: l.id_collaborateur, type: "rejet_manuel",
