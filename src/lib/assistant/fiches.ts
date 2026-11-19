@@ -199,4 +199,50 @@ const FICHE_15 = fiche({
   }),
 });
 
-export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11, FICHE_13, FICHE_15];
+// --- Rôles et permissions (confrontées à docs/rgpd/matrice-droits.md : VUE-01 à 03, ABS-16, ABS-17, PB-01, RG-ENT-13) ------------------
+/** La vue plafonne les droits (RG-GTA-98). Un collaborateur n'a qu'une vue : le texte ne révèle pas le rôle réel d'une autre personne. */
+const FICHE_17 = fiche({
+  numero: 17, code: "FICHE_17", exemple: "À quoi sert la vue Collaborateur ?",
+  questions: ["À quoi sert la vue Collaborateur ?", "Comment changer de vue ?", "Pourquoi changer de vue ?"],
+  groupes: [["sert", "vue"], ["sert", "vues"], ["chang", "vue"], ["chang", "vues"]],
+  droits: TOUS, sources: ["RG-GTA-98", "D-077"],
+  contenu: (profil) => profil === "COLLABORATEUR"
+    ? { texte: "Tu n'as qu'une vue : la tienne, avec seulement tes propres informations." }
+    : {
+      texte: "La vue Collaborateur te donne les droits d'un collaborateur, même si tu es RH ou manager : tu ne vois que tes propres informations.",
+      lignes: ["C'est dans cette vue que tu poses tes congés.", "Pour changer de vue, utilise « Changer de vue » dans l'en-tête."],
+    },
+});
+
+/** D-006 (ligne hiérarchique), RG-ENT-13 (évaluateur), PB-01 (offres rattachées). Version courte, sans talents ni candidats, pour un collaborateur ou la vue Collaborateur. */
+const FICHE_18 = fiche({
+  numero: 18, code: "FICHE_18", exemple: "Que peut faire un manager ?",
+  questions: ["Que peut faire un manager ?", "Que peuvent faire les managers ?", "Quels sont les droits d'un manager ?", "Quel est le rôle d'un manager ?"],
+  groupes: [["peut", "manager"], ["peuvent", "manager"], ["droit", "manager"], ["role", "manager"]],
+  droits: TOUS, sources: ["D-006", "RG-ENT-13", "RG-GTA-86"],
+  contenu: (profil, vue) => profil === "COLLABORATEUR" || vue === "collaborateur"
+    ? { texte: "Un manager suit son équipe : ses absences et ses entretiens." }
+    : {
+      texte: "Un manager voit sa ligne hiérarchique (ses collaborateurs directs et indirects). Il peut :",
+      lignes: ["valider ou refuser les absences dont il est le valideur ;", "conduire les entretiens dont il est l'évaluateur ;", "suivre les candidatures des offres qui lui sont rattachées."],
+      lien: lien("/collaborateurs", profil === "RH_ADMIN" ? "Ouvrir « Collaborateurs »" : "Ouvrir « Équipe »", "/collaborateurs"),
+    },
+});
+
+/**
+ * ABS-16 / RG-GTA-85 : « Absent(e) » sans type ni commentaire dans les vues partagées ; un collaborateur ne voit que lui-même (QR-21) ;
+ * le valideur voit sa demande pour la traiter (RG-GTA-86) ; le service RH consulte le détail (ABS-17). L'agenda est un widget de l'Accueil (D-078).
+ */
+const FICHE_19 = fiche({
+  numero: 19, code: "FICHE_19", exemple: "Qui voit mes absences ?",
+  questions: ["Qui voit mes absences ?", "Qui peut voir mes absences ?", "Mon manager voit-il mes absences ?", "Mes collègues peuvent-ils voir mes absences ?"],
+  groupes: [["qui", "voit", "absence"], ["qui", "voir", "absence"], ["manager", "voit", "absence"], ["manager", "voir", "absence"], ["collegue", "voir", "absence"], ["collegue", "voit", "absence"], ["visible", "absence"]],
+  droits: TOUS, sources: ["RG-GTA-85", "RG-GTA-86", "D-051", "D-078"],
+  contenu: () => ({
+    texte: "Dans l'agenda de l'Accueil, les managers de ta ligne hiérarchique et le service RH voient seulement « Absent(e) » avec les dates, jamais le type ni le commentaire.",
+    lignes: ["Tes collègues ne voient pas tes absences.", "Pour traiter ta demande, ton valideur en voit le détail ; le service RH peut le consulter."],
+    lien: lien("/", "Ouvrir l'Accueil (agenda)", "/"),
+  }),
+});
+
+export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11, FICHE_13, FICHE_15, FICHE_17, FICHE_18, FICHE_19];

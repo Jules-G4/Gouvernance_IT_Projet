@@ -236,3 +236,97 @@ describe("Fiche 15 : Que signifie « Vu et pris connaissance » ? (RG-ENT-09, 10
     for (const q of FICHES.find((f) => f.numero === 15)!.questions) expect((await demander("collab", q)).texte, q).toContain("Ce n'est pas un accord");
   });
 });
+
+describe("Fiches 17, 18, 19 : confrontation à docs/rgpd/matrice-droits.md", () => {
+  const matrice = async () => (await import("node:fs")).readFileSync("docs/rgpd/matrice-droits.md", "utf8");
+  const ligne = async (debut: string) => (await matrice()).split("\n").find((l) => l.startsWith(`| **${debut}`)) ?? "";
+  it("17 : VUE-01 — un collaborateur n'a que la vue Collaborateur ; manager et RH peuvent la choisir", async () => {
+    const l = await ligne("VUE-01");
+    expect(l).toContain("Collaborateur seulement");
+    expect(l).toMatch(/Vues autorisées : RH, collaborateur/);
+    expect(l).toMatch(/Manager, collaborateur/);
+    expect((await ligne("VUE-02"))).toContain("le plus petit entre rôle réel et vue");
+  });
+  it("18 : un manager lit sa ligne (D-006) mais n'agit que sur ce qui lui est rattaché (RG-ENT-13, offres rattachées sans extension par la ligne)", async () => {
+    const m = await matrice();
+    expect(m).toContain("Aucune extension par la ligne hiérarchique");
+    expect(m).toContain("MANAGER actif rattaché à l'offre");
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("docs/regles/module-c-entretiens.md", "utf8")).toContain("que ceux dont il est l'évaluateur");
+  });
+  it("19 : ABS-16 — le collaborateur ne voit que lui-même, le manager sa ligne, « Absent(e) » sans type ; ABS-17 — le RH voit le détail", async () => {
+    const a16 = await ligne("ABS-16");
+    expect(a16).toContain("Sa **ligne**");
+    expect(a16).toContain("**Non** (QR-21 A)");
+    expect(a16).toContain("« Absent(e) » pour **tous** les types");
+    const a17 = await ligne("ABS-17");
+    expect(a17).toContain("Tous, avec type");
+    expect(a17).toContain("ni type, ni commentaire");
+  });
+});
+
+describe("Fiche 17 : À quoi sert la vue Collaborateur ? (RG-GTA-98)", () => {
+  it("RH ou manager (quelle que soit la vue) : droits d'un collaborateur, c'est là qu'on pose ses congés", async () => {
+    for (const qui of ["rh", "manager", "rhCollab", "managerCollab"] as Qui[]) {
+      const x = contexteSansLecture(qui);
+      const r = await poserQuestion(x.c, "À quoi sert la vue Collaborateur ?");
+      expect(r.statut, qui).toBe("ok");
+      expect(r.texte).toContain("droits d'un collaborateur");
+      expect(r.lignes.join("|")).toContain("tu poses tes congés");
+      expect(r.lien).toBeNull();
+      expect(x.lecture).not.toHaveBeenCalled();
+    }
+  });
+  it("collaborateur : « Tu n'as qu'une vue » ; le texte ne dit rien du rôle réel d'une autre personne", async () => {
+    const r = await demander("collab", "À quoi sert la vue Collaborateur ?");
+    expect(r.texte).toBe("Tu n'as qu'une vue : la tienne, avec seulement tes propres informations.");
+    expect(r.lignes).toEqual([]);
+    expect(toutLeTexte(r)).not.toMatch(/RH|manager/);
+  });
+  it("autres formulations", async () => {
+    for (const q of FICHES.find((f) => f.numero === 17)!.questions) expect((await demander("manager", q)).texte, q).toContain("vue Collaborateur");
+  });
+});
+
+describe("Fiche 18 : Que peut faire un manager ? (D-006, RG-ENT-13)", () => {
+  it("manager et RH en vue de gestion : ligne hiérarchique, absences, entretiens, offres rattachées ; lien vers Équipe ou Collaborateurs", async () => {
+    for (const [qui, libelle] of [["manager", "Ouvrir « Équipe »"], ["rh", "Ouvrir « Collaborateurs »"]] as [Qui, string][]) {
+      const r = await demander(qui, "Que peut faire un manager ?");
+      expect(r.texte).toContain("ligne hiérarchique");
+      const t = r.lignes.join("|");
+      expect(t).toContain("absences dont il est le valideur");
+      expect(t).toContain("entretiens dont il est l'évaluateur");
+      expect(t).toContain("offres qui lui sont rattachées");
+      expect(r.lien).toEqual({ href: "/collaborateurs", libelle });
+    }
+  });
+  it("collaborateur ou vue Collaborateur : version courte, sans talents ni candidats, sans lien", async () => {
+    for (const qui of ["collab", "rhCollab", "managerCollab"] as Qui[]) {
+      const r = await demander(qui, "Que peut faire un manager ?");
+      expect(r).toEqual({ statut: "ok", texte: "Un manager suit son équipe : ses absences et ses entretiens.", lignes: [], lien: null });
+    }
+  });
+  it("« peut » ne déclenche pas l'aide (« peux ») ; autres formulations", async () => {
+    for (const q of FICHES.find((f) => f.numero === 18)!.questions) expect((await demander("manager", q)).texte, q).toContain("ligne hiérarchique");
+    expect((await demander("manager", "Que peux-tu faire ?")).texte).toBe("Voici les questions que je sais traiter :");
+  });
+});
+
+describe("Fiche 19 : Qui voit mes absences ? (RG-GTA-85, D-051)", () => {
+  it("tous les rôles : « Absent(e) » sans type ; les collègues ne voient pas ; jamais le mot Maladie, aucune donnée", async () => {
+    for (const qui of ["collab", "manager", "rh", "rhCollab", "managerCollab"] as Qui[]) {
+      const x = contexteSansLecture(qui);
+      const r = await poserQuestion(x.c, "Qui voit mes absences ?");
+      expect(r.statut, qui).toBe("ok");
+      expect(r.texte).toContain("« Absent(e) »");
+      expect(r.texte).toContain("jamais le type ni le commentaire");
+      expect(r.lignes.join("|")).toContain("Tes collègues ne voient pas tes absences");
+      expect(toutLeTexte(r)).not.toMatch(/maladie|arr[êe]t|motif|\d/i);
+      expect(r.lien).toEqual({ href: "/", libelle: "Ouvrir l'Accueil (agenda)" });
+      expect(x.lecture).not.toHaveBeenCalled();
+    }
+  });
+  it("autres formulations ; « mon manager peut-il voir mes absences » va à la fiche 19, pas à la fiche 18", async () => {
+    for (const q of [...FICHES.find((f) => f.numero === 19)!.questions, "Mon manager peut-il voir mes absences ?"]) expect((await demander("collab", q)).texte, q).toContain("Absent(e)");
+  });
+});
