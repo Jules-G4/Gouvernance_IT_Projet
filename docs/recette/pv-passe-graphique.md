@@ -1,5 +1,31 @@
 # PV de recette visuelle — passe graphique (D-087)
 
+## Re-test des 8 corrections (19/11/2026, commits `d7f802a` à `e9f299e`, HEAD `730bbe3`)
+
+- **Méthode** : mêmes scripts (`docs/recette/scripts/passe-graphique-audit.js`, `-focus2.js`), mêmes pages d'exemple hors dépôt (vrais composants, copie du HEAD, données fictives, mode développement), 17 écrans × 390 / 768 / 1280 px, tactile émulé sous 1024 px, plus mesures ciblées. Hors ligne : à rejouer sur l'URL publique.
+- **Contrôles** : `npm run lint` OK ; `npm test` OK (62 fichiers, 1 056 tests, soit +19 : le nouveau `tests/passe-graphique-css.test.ts`) ; `npm run build` OK.
+- **Non-régression** : depuis `2453401`, `src/lib/`, `supabase/`, actions serveur et proxy : 0 ligne modifiée ; `tests/` : un seul fichier **ajouté**, aucun supprimé ni affaibli ; le diff `fa0b234..HEAD` ne touche que du CSS, des `className` et des composants de présentation (textes de libellé inchangés). Parcours, droits et libellés fonctionnels : inchangés.
+- **Mesures globales** : 0 texte sous le seuil de contraste (51 rendus) ; 0 px de débordement horizontal ; focus visible partout sauf les segments de date natifs du panneau d'entretien (déjà présents avant correction, voir réserve) ; 0 arrêt de Tab sur l'en-tête masqué.
+
+| Anomalie | Résultat du re-test | Constat |
+|---|---|---|
+| ANO-PG-01 (Majeure) | **Corrigée** | à 390 et 768 px, `thead` en `display: none` : 0 bouton focalisable (7 arrêts invisibles avant) ; à 1280 px, 14 boutons de tri toujours présents |
+| ANO-PG-02 (Majeure) | **Corrigée (réserve)** | à 390 px : « Pose ta question à Jules » 172×44, nom en carte 168×44 (19 à 21 px avant) ; à 1280 px 24 px de haut. Réserve 1 : « Traiter » (rapport d'import) et « Retour » reçoivent bien la classe `lien-autonome` dans le code, mais ma page d'exemple affiche un lien « Traiter » maison de 49×19 px : le vrai écran est à rejouer en ligne. Réserve 2 : le lien dans la bannière « Information » de la galerie reste à 24 px au tactile (conforme WCAG 2.5.8, pas 44 px) |
+| ANO-PG-03 (Mineure) | **Corrigée** | poignées 24×40 px à 1280 px (14 avant) |
+| ANO-PG-04 (Mineure) | **Partielle** | Hero collaborateur 139 px (167 avant), manager 163 px (195 avant), RH sans action 112 px ; à 390 px 189 / 204 px (empilé). Le critère V10 (≤ 112 px) n'est toujours tenu qu'**sans boutons** : décision d'équipe à prendre (amender V10 en « 112 px sans actions ») |
+| ANO-PG-05 (Mineure) | **Corrigée** | panneau candidat : champ de fichier natif masqué, bouton « Joindre un PDF (2 Mo au plus) » 44 px, plus de texte anglais ; `Definitions` sans retrait parasite (marge 0) ; case d'onboarding passée sur `Choix` (lu dans `OnboardingClient.tsx`, écran d'onboarding non rendu en démo) |
+| ANO-PG-06 (Mineure) | **Corrigée** | « Voir les demandes » : brun `rgb(51, 38, 31)` (était `#7A4A00`) |
+| ANO-PG-07 (Mineure) | **Corrigée** | colonne figée : blanc au repos, `#F3EEEA` au survol (suit la ligne) ; règle de la ligne inactive lue dans le CSS (aucune ligne inactive dans la démo) |
+| ANO-PG-08 (Mineure) | **Corrigée** | 0 occurrence de `texte-3` dans `src/` ; `.fleche` sur `--jules-t-xs` ; `flex-shrink` passé dans `theme.css` (`svg`), plus de `style` dans `Icone.tsx` |
+
+**Ajouts demandés** : **V6 test en niveaux de gris : OK** (`filter: grayscale(1)` sur liste et galerie ; chaque statut reste distinct par un mot et une icône : Validée coche, En attente triangle, Refusée croix, Inactif cercle ; alertes distinguées par icône et titre). **Échap du panneau d'entretien : OK** (page d'exemple avec fermeture réelle : Échap ferme, focus rendu au bouton d'origine, 0 sortie du panneau en 40 Tab). **Réserve nouvelle, non comptée comme anomalie** : dans ce panneau, les champs de date natifs (3 arrêts) n'affichent pas de contour de focus mesurable (`:focus-visible` faux) ; constaté à l'identique avant correction, à contrôler visuellement dans un vrai navigateur sur l'URL publique.
+
+**Verdict du re-test : « Passe graphique OK sous réserve »** : 0 anomalie bloquante, 0 majeure ouverte, 1 mineure ouverte (ANO-PG-04, partielle), 2 réserves à rejouer en ligne. Total : 8 anomalies (limite de 10 respectée). C'est **l'équipe** qui déclare la passe terminée, après le passage sur l'URL publique et sa décision sur V10.
+
+**Captures du re-test (6, `docs/recette/preuves/passe-graphique-retest-*.png`)** : `retest-hero-collab-1280` (Hero), `retest-accueil-manager-1280` (bannière), `retest-candidat-390`, `retest-candidat-1280`, `retest-gris-liste-1280`, `retest-gris-galerie-1280`.
+
+*La suite du document est le PV initial du premier passage ; les statuts « Ouverte » ci-dessous sont ceux d'**avant** correction (voir tableau ci-dessus).*
+
 - **Date / testeur** : 19/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
 - **Version testée** : branche courante, commits `c696834` à `fa0b234` (HEAD), **sans Supabase ni URL publique** (donc pas de test « en ligne » : à rejouer sur l'URL publique avant « terminé »).
 - **Référence** : `docs/maquettes/design-system.md` (critères V1 à V12, §5).

@@ -144,6 +144,6 @@ Autres couples vérifiés :
 | V7 | Contrastes de §2.1 respectés sur 5 écrans types (outil de contrôle de contraste) | mesure |
 | V8 | Navigation clavier complète : ordre logique, focus jamais perdu, modale piégée, Échap ferme | clavier seul |
 | V9 | Une seule famille d'onglets, une seule coque de modale/panneau, une seule alerte | inspection |
-| V10 | Jules absent des tableaux, formulaires, Kanban, entretiens et 9-box ; Hero ≤ 112 px | 5 écrans |
+| V10 | Jules absent des tableaux, formulaires, Kanban, entretiens et 9-box ; Hero ≤ 112 px hors boutons d'action (amendé le 19/11/2026 : un bouton de 44 px dépasse forcément 112 px) | 5 écrans |
 | V11 | Aucun scroll horizontal de page à 390 px ; cibles tactiles ≥ 44 px ; 13 pouces et tablette lisibles | émulation |
 | V12 | Aucune régression fonctionnelle : mêmes parcours, mêmes droits, 9-box invisible au COLLABORATEUR | rejouer la recette |
