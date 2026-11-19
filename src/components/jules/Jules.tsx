@@ -112,7 +112,7 @@ export function JulesState({
   const Titre = niveauTitre === 1 ? "h1" : "h2";
   return (
     <div
-      className={`${s.etat} ${pleinePage ? s.etatPleinePage : ""}`}
+      className={`${s.etat} ${pleinePage ? s.etatPleinePage : ""} ${etat === "vide" ? s.etatVide : ""}`}
       role={etat === "erreur" ? "alert" : etat === "chargement" || etat === "travail" ? "status" : undefined}
     >
       {tete ? (

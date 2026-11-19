@@ -12,7 +12,7 @@ import s from "./ui.module.css";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 /* ---------- C-01 Bouton ---------- */
-export type VarianteBouton = "principal" | "secondaire" | "discret";
+export type VarianteBouton = "principal" | "secondaire" | "discret" | "danger";
 interface PropsCommunesBouton {
   variante?: VarianteBouton;
   compact?: boolean;
@@ -48,11 +48,11 @@ export function LienBouton({
 
 /* ---------- C-02 Champ ---------- */
 export function Champ({
-  id, libelle, erreur, aide, obligatoire, ...reste
-}: { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
+  id, libelle, erreur, aide, obligatoire, largeur, ...reste
+}: { id: string; libelle: string; erreur?: string | null; aide?: string; obligatoire?: boolean; largeur?: "auto" | "plein"; ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
   const decrit = [erreur ? `${id}-erreur` : null, aide ? `${id}-aide` : null].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={s.champ}>
+    <div className={cx(s.champ, largeur === "auto" && s.champAuto, largeur === "plein" && s.champPlein)}>
       <label htmlFor={id} className={s.libelle}>
         {libelle}
         {obligatoire && (
@@ -89,7 +89,7 @@ export function Carte({
   );
 }
 
-export type Statut = "succes" | "attention" | "erreur" | "info" | "neutre" | "poudre";
+export type Statut = "succes" | "attention" | "erreur" | "info" | "information" | "inactif" | "neutre" | "poudre";
 
 export function CarteCompteur({
   titre, chiffre, note, statut, icone, lien,
@@ -109,13 +109,13 @@ export function CarteCompteur({
 
 /* ---------- C-06 Badge (toujours un mot + une icône) ---------- */
 const ICONE_STATUT: Record<Statut, NomIcone | null> = {
-  succes: "coche", attention: "attention", erreur: "croix", info: "info", neutre: null, poudre: "info",
+  succes: "coche", attention: "attention", erreur: "croix", info: "info", information: "info", inactif: "cercle", neutre: null, poudre: "info",
 };
 export function Badge({ statut, icone, children }: { statut: Statut; icone?: NomIcone | null; children: ReactNode }) {
   const i = icone === undefined ? ICONE_STATUT[statut] : icone;
   return (
     <span className={cx(s.badge, s[statut])}>
-      {i && <Icone nom={i} taille={14} />}
+      {i && <Icone nom={i} taille={16} />}
       {children}
     </span>
   );
@@ -137,7 +137,7 @@ export function BadgeNiveau({ niveau, majuscules }: { niveau: string; majuscules
 
 /** Badge « Inactif » neutre (E-13, X-05) : icône ○ + mot. */
 export function BadgeInactif({ libelle = "Inactif" }: { libelle?: string }) {
-  return <Badge statut="neutre" icone="cercle">{libelle}</Badge>;
+  return <Badge statut="inactif" icone="cercle">{libelle}</Badge>;
 }
 
 /* ---------- C-07 Avatar (initiales, jamais de photo : RJ-11) ---------- */
@@ -207,6 +207,18 @@ export function Tableau({ legende, colonnes, lignes }: { legende: string; colonn
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/* ---------- État vide : icône, titre, une phrase, 1 bouton (hauteur ≤ 240 px) ---------- */
+export function EtatVide({ icone = "info", titre, children, action }: { icone?: NomIcone; titre: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className={s.etatVide}>
+      <span className={s.iconeEtatVide}><Icone nom={icone} taille={24} /></span>
+      <p className={s.titreEtatVide}>{titre}</p>
+      {children && <p>{children}</p>}
+      {action}
     </div>
   );
 }
