@@ -13,10 +13,13 @@ let db: PGlite;
 vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unknown as { __client: unknown }).__client, motDePasseDemo: () => null }));
 
 import type { CtxRec } from "@/lib/entretiens/contexte";
-import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, suiviCampagne, supprimerCampagne } from "@/lib/entretiens/campagnes";
+import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne } from "@/lib/entretiens/campagnes";
 import { compteursEntretiens, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien } from "@/lib/entretiens/entretien";
 import { confirmerLotPotentiel, preparerLotPotentiel, type RecapLot } from "@/lib/entretiens/lot-potentiel";
 import { donneesPdf } from "@/lib/entretiens/pdf";
+import { relancesRecues } from "@/lib/entretiens/relances";
+import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
+import { lignesEntretiensGestion } from "@/lib/accueil-faire-maintenant";
 import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
 
 const AUJOURDHUI = dateDuJourParis();
@@ -352,5 +355,58 @@ describe("RG-ENT-23 : potentiel en lot", () => {
     const origine = client.rpc as (n: string, a: Record<string, unknown>) => Promise<unknown>;
     client.rpc = async (nom: string, args: Record<string, unknown>) => (nom === "consommer_debit" ? { data: false, error: null } : origine(nom, args));
     try { expect(await preparerLotPotentiel(RH, [{ id: 1057, valeur: 3 }])).toMatchObject({ statut: "echec", code: "ENT_TROP_DE_DEMANDES" }); } finally { client.rpc = origine; }
+  });
+});
+
+describe("RG-ENT-24 : relance en masse des évaluateurs en retard", () => {
+  let id: string;
+  let evaluateursEnRetard: number[];
+  beforeAll(async () => {
+    id = await lancee("Annuel clôturée à relancer", { debut: "2026-01-01", cloture: "2026-06-30" });        // clôture dépassée : tous les entretiens sont en retard
+    evaluateursEnRetard = ((await db.query("select distinct id_evaluateur e from entretiens where campagne_id=$1 order by 1", [id])).rows as { e: number }[]).map((x) => x.e);
+  });
+  it("1091 clique « Relancer les évaluateurs » : une relance par évaluateur (pas par entretien), avec le nombre de ses entretiens", async () => {
+    const r = await relancerEvaluateurs(RH, id);
+    expect(r).toEqual({ statut: "ok", envoyees: evaluateursEnRetard.length, deja: 0 });
+    const lignes = (await db.query("select id_evaluateur e, nombre n from relances_evaluateurs where campagne_id=$1 order by 1", [id])).rows;
+    const attendu = (await db.query("select id_evaluateur e, count(*)::int n from entretiens where campagne_id=$1 group by 1 order by 1", [id])).rows;
+    expect(lignes).toEqual(attendu);
+    expect(evaluateursEnRetard.length).toBeLessThan(13);              // une relance par évaluateur, pas une par entretien
+  });
+  it("Seconde relance le même jour : ignorée et signalée, aucune relance de plus", async () => {
+    expect(await relancerEvaluateurs(RH, id)).toEqual({ statut: "ok", envoyees: 0, deja: evaluateursEnRetard.length });
+    expect(await nb("select count(*) n from relances_evaluateurs where campagne_id=$1", [id])).toBe(evaluateursEnRetard.length);
+  });
+  it("L'évaluateur lit « Le service RH te relance : N entretiens en retard » (nombre et campagne, aucun nom) dans son interface et dans « À faire maintenant »", async () => {
+    const ev1042 = (await entretienDe(id, 1042)).id_evaluateur;
+    const evaluateur = evaluateurCtx(ev1042);
+    const n = await nb("select count(*) n from entretiens where campagne_id=$1 and id_evaluateur=$2", [id, ev1042]);
+    const r = await relancesRecues(evaluateur);
+    expect(r).toEqual([{ campagne: "Annuel clôturée à relancer", nombre: n, jour: AUJOURDHUI }]);
+    const resume = await resumeAccueilEntretiens(evaluateur);
+    expect(resume.relance).toBe(n);
+    const lignes = lignesEntretiensGestion(resume, 5);
+    expect(lignes.find((l) => l.id === "relance-entretiens")?.texte).toBe(`Le service RH te relance : ${n} ${n > 1 ? "entretiens" : "entretien"} en retard.`);
+    expect(JSON.stringify([r, lignes])).not.toMatch(/Julie|MORIN|potentiel|9-box/i);
+  });
+  it("CT-ENT-43 / RG-ENT-26 : la personne évaluée, et l'évaluateur en vue Collaborateur, ne reçoivent aucune relance", async () => {
+    const ev1042 = (await entretienDe(id, 1042)).id_evaluateur;
+    expect(await relancesRecues(ctx(1042, "COLLABORATEUR", "collaborateur"))).toEqual([]);
+    expect(await relancesRecues(ctx(ev1042, "MANAGER", "collaborateur"))).toEqual([]);
+    expect((await resumeAccueilEntretiens(ctx(1042, "COLLABORATEUR", "collaborateur"))).relance).toBe(0);
+  });
+  it.each(SANS_DROIT)("CT-ENT-41 : %s appelle directement la relance en masse : refusé, aucune relance créée", async (_n, c) => {
+    const id2 = await lancee(`Annuel relance droits ${c.moi.id} ${c.vue}`, { debut: "2026-01-01", cloture: "2026-06-30" });
+    expect(await relancerEvaluateurs(c, id2)).toEqual({ statut: "refuse" });
+    expect(await nb("select count(*) n from relances_evaluateurs where campagne_id=$1", [id2])).toBe(0);
+  });
+  it("Campagne non clôturée : aucune relance ; campagne annulée : plus de relance affichée, plus d'envoi", async () => {
+    const ouverte = await lancee("Annuel ouverte pas de relance");
+    expect(await relancerEvaluateurs(RH, ouverte)).toMatchObject({ statut: "echec", code: "ENT_PAS_EN_RETARD" });
+    const ev1042 = (await entretienDe(id, 1042)).id_evaluateur;
+    expect(await annulerCampagne(RH, id, { motif: "autre", confirmation: await comptage(id) })).toMatchObject({ statut: "ok" });
+    expect(await relancesRecues(evaluateurCtx(ev1042))).toEqual([]);
+    expect(await relancerEvaluateurs(RH, id)).toMatchObject({ statut: "echec", code: "ENT_RELANCE_IMPOSSIBLE" });
+    expect(await relancerEvaluateurs(RH, "pas-un-uuid")).toEqual({ statut: "refuse" });
   });
 });

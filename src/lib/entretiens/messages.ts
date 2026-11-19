@@ -50,6 +50,8 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_LOT_JETON: "Ce récapitulatif n'est plus valable. Recommence la saisie du lot : rien n'a été enregistré.",
   ENT_LOT_REJOUE: "Ce lot a déjà été traité : rien n'a été enregistré une seconde fois.",
   ENT_LOT_EXPIRE: "Le récapitulatif a expiré (15 minutes). Recommence la saisie du lot : rien n'a été enregistré.",
+  ENT_PAS_EN_RETARD: "Aucun évaluateur n'est en retard : la date de clôture n'est pas dépassée, ou tous les entretiens sont signés.",
+  ENT_RELANCE_IMPOSSIBLE: "Cette campagne ne peut pas être relancée : elle n'est pas lancée, ou elle est annulée.",
   ENT_COMMENCE: "Un entretien est commencé : annulez la campagne.",
   ENT_CONFIRMATION: "Je n'ai pas pu confirmer : les chiffres ont changé depuis l'affichage. Recharge la page et recommence.",
   ENT_MOTIF: "Choisis un motif dans la liste.",

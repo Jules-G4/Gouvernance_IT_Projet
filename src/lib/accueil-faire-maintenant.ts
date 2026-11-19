@@ -60,7 +60,7 @@ export function composerCarte(sources: SourceFaire[]): CarteFaire {
 // ---------------------------------------------------------------------------
 
 /** Nombres du module Entretiens (resumeAccueilEntretiens) : aucun contenu d'entretien, aucun potentiel. */
-export interface ChiffresEntretiens { aLire: number; aTraiter: number; enRetard: number; objectifsEnRetard: number }
+export interface ChiffresEntretiens { aLire: number; aTraiter: number; enRetard: number; objectifsEnRetard: number; relance?: number }
 
 const ENTRETIENS = "/entretiens";
 const ongletEntretiens = (onglet: "mes" | "a_realiser") => `${ENTRETIENS}?onglet=${onglet}`;
@@ -90,6 +90,7 @@ const ORDRE_MES_ENTRETIENS = 20;
 export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: number): LigneFaire[] {
   const lignes: (LigneFaire | null)[] = [
     e.aTraiter > 0 ? { id: "entretiens-a-traiter", ordre: ordreATraiter, nombre: e.aTraiter, attention: e.enRetard > 0, texte: FAIRE.entretiensATraiter(e.aTraiter, e.enRetard), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
+    e.relance && e.relance > 0 ? { id: "relance-entretiens", ordre: ordreATraiter + 0.5, attention: true, texte: FAIRE.relanceEntretiens(e.relance), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
     e.aLire > 0 ? { id: "entretien-a-lire", ordre: ORDRE_MES_ENTRETIENS, texte: FAIRE.lireEntretien, lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienLireEntretien } } : null,
     e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: ORDRE_MES_ENTRETIENS + 1, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienObjectifs } } : null,
   ];

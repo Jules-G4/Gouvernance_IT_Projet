@@ -17,6 +17,7 @@ import { ongletsDisponibles } from "@/lib/entretiens/onglets";
 import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien";
 import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
+import { relancesRecues } from "@/lib/entretiens/relances";
 import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
@@ -47,9 +48,15 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await listeEntretiens(ctx, "a_realiser");
       if (r.statut !== "ok") return <AccesRefuse />;
       const n = await compteursEntretiens(ctx);
+      const relances = await relancesRecues(ctx);
       contenu = (
         <div className={s.pile}>
           <h2>Entretiens à réaliser</h2>
+          {relances.map((x) => (
+            <Banniere key={x.campagne} statut="attention" titre={`Le service RH te relance : ${x.nombre} entretien${x.nombre > 1 ? "s" : ""} en retard`}>
+              <p>Campagne « {x.campagne} » : la date de clôture est dépassée. Relance du {dateFr(x.jour)}.</p>
+            </Banniere>
+          ))}
           {n.aTraiter > 0 && <Banniere statut={n.enRetard > 0 ? "attention" : "info"} titre={`Entretiens à traiter : ${n.aTraiter}`}>{n.enRetard > 0 && <p>{n.enRetard} en retard (date de clôture dépassée).</p>}</Banniere>}
           <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à réaliser pour l'instant." />
         </div>

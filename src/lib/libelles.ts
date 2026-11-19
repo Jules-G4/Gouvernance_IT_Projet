@@ -986,6 +986,7 @@ export const FAIRE = {
   lienObjectifs: "Mettre à jour",
   entretiensATraiter: (n: number, enRetard: number) =>
     `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
+  relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
   demandesATraiter: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."),
   lienDemandes: "Voir les demandes",

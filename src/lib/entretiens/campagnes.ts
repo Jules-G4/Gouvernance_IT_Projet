@@ -217,3 +217,16 @@ export async function annulerCampagne(
   if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_annuler", null), refuse) : echec(r.code);
   return { statut: "ok", annules: Number(r.annules), signes: Number(r.signes) };
 }
+
+/**
+ * RG-ENT-24 : relancer les évaluateurs en retard (RH_ADMIN, vue RH). Une relance par évaluateur (pas par entretien), avec le nombre d'entretiens
+ * non signés ; au plus une par évaluateur, par campagne et par jour. Aucun courriel. Les évaluateurs et les nombres sont calculés par la base.
+ */
+export async function relancerEvaluateurs(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; envoyees: number; deja: number } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_relancer"))) return refuse;
+  if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_relancer", null); return refuse; }
+  if (!(await limiter(ctx, "campagne_relancer", 10))) return echec("ENT_TROP_DE_DEMANDES");
+  const r = await rpc("ent_relancer_evaluateurs", { p_campagne: id, p_jour: ctx.dateRef, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_relancer", null), refuse) : echec(r.code);
+  return { statut: "ok", envoyees: Number(r.envoyees), deja: Number(r.deja) };
+}

@@ -9,6 +9,7 @@ import { Badge, Banniere, EtatVide, type Statut } from "@/components/ui/base";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import ActionsCampagne from "./ActionsCampagne";
+import RelancerEvaluateurs from "./RelancerEvaluateurs";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
 import { dateFr, type StatutEntretien } from "@/lib/entretiens/regles";
 import s from "./entretiens.module.css";
@@ -80,6 +81,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       {suivi.managersIncomplets.length > 0 && (
         <section className={s.pile} aria-labelledby="evaluateurs-retard">
           <h2 id="evaluateurs-retard">Évaluateurs dont la campagne est incomplète</h2>
+          {c.etat === "cloturee" && c.retardataires > 0 && <RelancerEvaluateurs id={c.id} />}
           <ul className={s.cartesRetard}>
             {suivi.managersIncomplets.map((m) => {
               const faits = Math.max(0, m.total - m.restants);

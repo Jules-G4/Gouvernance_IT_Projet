@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
 vi.mock("@/app/(app)/entretiens/actions", () => Object.fromEntries(
-  "actionCampagnes actionCreerCampagne actionModifierCampagne actionSupprimerCampagne actionAnnulerCampagne actionPreparerLot actionConfirmerLot actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
+  "actionCampagnes actionCreerCampagne actionModifierCampagne actionSupprimerCampagne actionAnnulerCampagne actionPreparerLot actionConfirmerLot actionRelancerEvaluateurs actionLancerCampagne actionSuivi actionListe actionEntretien actionEnregistrer actionSoumettre actionVu actionFinaliser actionMajObjectif actionGrille actionPotentiel".split(" ").map((n) => [n, vi.fn()]),
 ));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/entretiens" }));
 
@@ -104,5 +104,18 @@ describe("RG-ENT-23 : potentiel en lot (page Talent, RH seul)", () => {
     const h = renderToString(<LotPotentiel lot={{ 1048: "2", 1052: "" }} noms={{ 1048: "Alice Durand", 1052: "Bob Durand" }} onChange={() => {}} onFini={() => {}} />);
     for (const t of ["2 / 50", "Même valeur pour tout le lot", "Appliquer à tout le lot", "Vider le lot", "Potentiel de Alice Durand", "Voir le récapitulatif"]) expect(h).toContain(t);
     expect(h).not.toContain("Confirmer le lot");
+  });
+});
+
+describe("RG-ENT-24 : relance en masse depuis le suivi de campagne", () => {
+  const incomplets = [{ id: 1, nom: "Marc M", restants: 2, total: 3 }];
+  it("campagne clôturée avec des retards : bouton « Relancer les évaluateurs » et mention « aucun courriel »", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi({ managersIncomplets: incomplets }, { etat: "cloturee", etatLibelle: "Clôturée", retardataires: 2 })} />);
+    expect(h).toContain("Relancer les évaluateurs");
+    expect(h).toContain("aucun courriel");
+  });
+  it("campagne ouverte (pas en retard) : aucun bouton de relance", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi({ managersIncomplets: incomplets })} />);
+    expect(h).not.toContain("Relancer les évaluateurs");
   });
 });

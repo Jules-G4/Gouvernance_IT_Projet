@@ -4,7 +4,7 @@
  * tout est relu ou recalculé sur le serveur (contexteRec, droitEntretien). Le navigateur n'envoie que ses choix.
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
-import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
+import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
@@ -18,6 +18,7 @@ export async function actionCreerCampagne(saisie: SaisieCampagne) { return avecC
 export async function actionModifierCampagne(id: string, saisie: SaisieCampagne) { return avecCtx((ctx) => modifierCampagne(ctx, id, obj(saisie))); }
 export async function actionSupprimerCampagne(id: string, confirmation: unknown) { return avecCtx((ctx) => supprimerCampagne(ctx, id, confirmation)); }
 export async function actionAnnulerCampagne(id: string, saisie: unknown) { return avecCtx((ctx) => annulerCampagne(ctx, id, obj(saisie))); }
+export async function actionRelancerEvaluateurs(id: string) { return avecCtx((ctx) => relancerEvaluateurs(ctx, id)); }
 export async function actionLancerCampagne(id: string) { return avecCtx((ctx) => lancerCampagne(ctx, id)); }
 export async function actionSuivi(id: string) { return avecCtx((ctx) => suiviCampagne(ctx, id)); }
 
