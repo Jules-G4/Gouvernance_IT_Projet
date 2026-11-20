@@ -892,6 +892,19 @@ export const EXPORT = {
   import: "Les salaires et les dates de naissance sont remplacés par « valeur masquée ». Le fichier ne contient ni nom ni prénom.", // M-EXP-13
   manager: "Ta liste ne contient que les colonnes courantes.", // M-EXP-14
   contenu: (lignes: number, colonnes: number) => `${lignes} ${lignes > 1 ? "lignes" : "ligne"} · ${colonnes} ${colonnes > 1 ? "colonnes" : "colonne"} · toutes pages comprises, avec tes filtres et tes colonnes affichées.`,
+  // Trois listes de plus (docs/maquettes/export-tableaux.md, M-EXP-17 à 24)
+  typeJamais: "Le type d'absence (congé, RTT, maladie…), les commentaires et les motifs de refus ne sont jamais exportés.", // M-EXP-17
+  candidats: "Le fichier ne contient ni e-mail, ni téléphone, ni CV, ni notes, ni motif de refus : tu retrouves ces informations dans l'application.", // M-EXP-18
+  entretiens: "Le fichier indique seulement où en est chaque entretien. Il ne contient jamais le contenu : ni notes, ni objectifs, ni potentiel, ni 9-box.", // M-EXP-19
+  videCandidats: "Aucune candidature à exporter pour cette offre.", // M-EXP-20
+  videEntretiens: "Aucun entretien à exporter pour cette campagne.", // M-EXP-20
+  absencesValidees: "Tu n'y vois que les absences validées de ton équipe.", // M-EXP-21
+  sansToi: "Ta propre ligne n'y figure pas.", // M-EXP-22
+  pretAvecNombre: (n: number, nom: string) => `C'est prêt : ${n} ${n > 1 ? "lignes exportées" : "ligne exportée"} dans ${nom}.`, // M-EXP-23
+  accessibleAbsences: "Exporter les demandes d'absence",
+  accessibleCandidats: "Exporter les candidats de l'offre",
+  accessibleEntretiens: "Exporter les entretiens de la campagne",
+  compteur: "Ce compteur compte tous tes exports, pas seulement cette liste.", // M-EXP-24
   session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
   erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
 };

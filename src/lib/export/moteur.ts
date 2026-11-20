@@ -14,9 +14,9 @@ import { correspondFiltre, trierPar, type Sens, type ValeurTri } from "@/lib/tab
 import { construireCsv } from "./csv";
 import { construireXlsx, type Cellule, type ColonneFeuille } from "./xlsx";
 
-export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique";
+export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens";
 
-/** RG-GTA-104 / 108 : les 6 tableaux exportables et leur nom de fichier. */
+/** RG-GTA-104 / 108 et RG-EXP-01 : les 9 tableaux exportables et leur nom de fichier. */
 export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
   collaborateurs: { slug: "collaborateurs", titre: "Liste des collaborateurs" },
   "absents-semaine": { slug: "absents-semaine", titre: "Qui est absent cette semaine ?" },
@@ -24,6 +24,10 @@ export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
   "import-avertissements": { slug: "import-avertissements", titre: "Avertissements du rapport d'import" },
   "import-historique-rejets": { slug: "import-historique-rejets", titre: "Rejets, incohérences et corrections" },
   "import-historique": { slug: "import-historique", titre: "Historique des imports" },
+  // RG-EXP-01 : trois listes de plus (D-099) ; le nom du fichier ne porte jamais l'intitulé d'une offre ni le nom d'une campagne (RG-EXP-12)
+  absences: { slug: "absences", titre: "Demandes d'absence" },
+  candidats: { slug: "candidats", titre: "Candidats d'une offre" },
+  entretiens: { slug: "entretiens", titre: "Entretiens d'une campagne" },
 };
 export const estTableau = (v: unknown): v is TableauId => typeof v === "string" && Object.prototype.hasOwnProperty.call(TABLEAUX, v);
 

@@ -17,6 +17,7 @@ import { preparerAvertissements, preparerHistoriqueImports, preparerRejets } fro
 import { estActif } from "@/lib/import/moteur";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { preparerExportAbsences } from "@/lib/absences/export";
 import { COR } from "@/lib/libelles";
 import { preparerExportTableau } from "@/lib/tableau-de-bord/services";
 import { lireSession, rhAdminActif } from "@/lib/session";
@@ -34,6 +35,9 @@ export interface DemandeClient {
   /** Tableau de bord manager : périmètre et semaine affichés, SEULS choix du navigateur ; le serveur les valide (deux valeurs, un lundi dans les bornes). */
   perimetre?: string;
   semaine?: string;
+  /** Candidats : identifiant interne de l'offre (le serveur revérifie le rattachement). Entretiens : identifiant interne de la campagne. */
+  offreId?: string;
+  campagneId?: string;
 }
 export type ReponseActionExport =
   | { statut: "ok"; nomFichier: string; base64: string; nbLignes: number }
@@ -79,6 +83,12 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         const a = await contexteAbsences();
         if (a.etat !== "actif") return refusRh();
         return preparerExportTableau(a.ctx, t, { perimetre: d.perimetre, semaine: d.semaine });
+      }
+      if (t === "absences") {
+        // RG-EXP-01, 03, 04 : mêmes lignes que l'écran « Demandes d'absence » (vue active relue en base, périmètre recalculé)
+        const a = await contexteAbsences();
+        if (a.etat !== "actif") return refusRh();
+        return preparerExportAbsences(a.ctx);
       }
       // Tableaux de l'import : RH_ADMIN actif EN VUE RH (relu en base à chaque demande, ANO-003)
       const rh = await rhAdminActif();

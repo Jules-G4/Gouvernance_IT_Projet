@@ -12,7 +12,7 @@ export const delegationVisible = (c: Pick<ContexteAbs, "moi" | "vue">) => c.moi.
 
 export default function OngletsAbsences({
   actif, role, vue, aValider, delegation = false,
-}: { actif: "valider" | "decisions" | "delegation"; role: string; vue: string; aValider: number; delegation?: boolean }) {
+}: { actif: "valider" | "decisions" | "demandes" | "delegation"; role: string; vue: string; aValider: number; delegation?: boolean }) {
   if (role === "COLLABORATEUR" || vue === "collaborateur") return null;
   return (
     <Onglets
@@ -20,6 +20,7 @@ export default function OngletsAbsences({
       onglets={[
         { href: "/absences/a-valider", libelle: ECRAN.aValider(aValider), actif: actif === "valider" },
         { href: "/absences/mes-decisions", libelle: ECRAN.mesDecisions, actif: actif === "decisions" },
+        { href: "/absences/demandes", libelle: ECRAN.demandes, actif: actif === "demandes" },
         ...(delegation ? [{ href: "/absences/delegation", libelle: ECRAN.titreOngletDelegation, actif: actif === "delegation" }] : []),
       ]}
     />

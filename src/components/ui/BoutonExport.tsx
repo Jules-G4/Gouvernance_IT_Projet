@@ -23,6 +23,13 @@ export interface ExportProps {
   recherche?: string;
   /** Tableau de bord manager : les DEUX seuls choix du navigateur (périmètre, semaine). Le serveur les valide et recalcule tout le reste. */
   parametres?: { perimetre?: string; semaine?: string };
+  /** Candidats d'une offre / entretiens d'une campagne : identifiant INTERNE (jamais un nom) ; le serveur revérifie le droit sur cette offre ou cette campagne. */
+  offreId?: string;
+  campagneId?: string;
+  /** Nouvelles listes (M-EXP-23) : « C'est prêt : N lignes exportées dans <fichier>. » ; libellé accessible complet du bouton ; texte à côté du bouton si la liste est vide (M-EXP-20). */
+  messagePret?: "nombre";
+  libelleAccessible?: string;
+  texteVide?: string;
   /**
    * Tableau de bord : « Tu vas exporter n lignes. » (« …, toutes pages comprises. ») au lieu de la phrase sur les filtres et les colonnes.
    * Une simple valeur (pas une fonction) : ce composant reçoit ses propriétés d'un composant serveur.
@@ -44,7 +51,7 @@ export default function BoutonExport({
   const [encours, setEncours] = useState(false);
   const [lent, setLent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [pret, setPret] = useState(false);
+  const [pret, setPret] = useState<{ nbLignes: number; nomFichier: string } | null>(null);
   const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
   const vide = nbLignes === 0;
 
@@ -54,7 +61,7 @@ export default function BoutonExport({
     const minuteur = setTimeout(() => setLent(true), 5000);
     const demande: DemandeClient = {
       tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, format, rapportId: e.rapportId,
-      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine,
+      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine, offreId: e.offreId, campagneId: e.campagneId,
     };
     try {
       const r = await actionExporter(demande);
@@ -69,8 +76,8 @@ export default function BoutonExport({
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
         setOuvert(false);
-        setPret(true);
-      } else if (r.statut === "refus") setMessage(r.message);
+        setPret({ nbLignes: r.nbLignes, nomFichier: r.nomFichier });
+      } else if (r.statut === "refus") setMessage(r.motif === "debit" ? `${r.message} ${EXPORT.compteur}` : r.message);
       else if (r.statut === "session") setMessage(EXPORT.session);
       else setMessage(EXPORT.erreur);
     } catch {
@@ -83,8 +90,8 @@ export default function BoutonExport({
 
   return (
     <>
-      <Bouton variante="secondaire" compact icone="telecharger" disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog">{EXPORT.bouton}</Bouton>
-      {vide && <span className="legende">{EXPORT.vide}</span>}
+      <Bouton variante="secondaire" compact icone="telecharger" disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog" aria-label={e.libelleAccessible}>{EXPORT.bouton}</Bouton>
+      {vide && <span className="legende">{e.texteVide ?? EXPORT.vide}</span>}
       {ouvert && (
         <FenetreConfirmation
           titre={EXPORT.titreFenetre(e.titre)} libelleAnnuler={EXPORT.annuler} libelleConfirmer={encours ? EXPORT.preparation : EXPORT.exporter}
@@ -103,7 +110,7 @@ export default function BoutonExport({
           {message && <p role="alert"><strong>{message}</strong></p>}
         </FenetreConfirmation>
       )}
-      {pret && <Toast type="succes" onFermer={() => setPret(false)}>{EXPORT.pret}</Toast>}
+      {pret && <Toast type="succes" onFermer={() => setPret(null)}>{e.messagePret === "nombre" ? EXPORT.pretAvecNombre(pret.nbLignes, pret.nomFichier) : EXPORT.pret}</Toast>}
     </>
   );
 }

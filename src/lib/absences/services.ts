@@ -101,6 +101,8 @@ export interface DepotAbsences {
   demandesEnAttente(): Promise<DemandeLigne[]>;
   /** Absences « Validée » de ces personnes (null = tout le monde) qui touchent la fenêtre [du, au]. */
   valideesDans(ids: number[] | null, du: DateIso, au: DateIso): Promise<DemandeLigne[]>;
+  /** Liste et export « Demandes d'absence » : demandes de ces statuts (jamais Brouillon) dont la fin est >= finApres ; ids null = tout le monde. Au plus 5 001 lignes (le moteur refuse au-delà de 5 000). */
+  demandesPourExport(a: { finApres: DateIso; ids: number[] | null; statuts: StatutDemande[] }): Promise<DemandeLigne[]>;
   decisionsDe(idAuteur: number): Promise<DemandeLigne[]>;
   delegations(): Promise<DelegationAbs[]>;
   journalDe(idDemande: string): Promise<LigneJournal[]>;
