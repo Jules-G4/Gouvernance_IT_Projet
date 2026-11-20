@@ -982,7 +982,8 @@ with attendus(mig, genre, objet) as (
     ('20261126000001','fonction','viv_renouveler'),
     ('20261126000001','fonction','viv_supprimer'),
     ('20261126000001','fonction','viv_a_purger'),
-    ('20261126000001','fonction','viv_reactiver')
+    ('20261126000001','fonction','viv_reactiver'),
+    ('20261127000001','fonction','consommer_debit_glissant')
 
 ),
 migrations(mig, nom) as (
@@ -1005,7 +1006,8 @@ migrations(mig, nom) as (
     ('20261123000004', '20261123000004_entretiens_journal_potentiel_sans_soi'),
     ('20261124000001', '20261124000001_campagnes_modifiables_lots'),
     ('20261125000001', '20261125000001_journal_exports_conservation'),
-    ('20261126000001', '20261126000001_vivier')
+    ('20261126000001', '20261126000001_vivier'),
+    ('20261127000001', '20261127000001_debit_glissant')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

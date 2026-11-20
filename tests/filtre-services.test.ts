@@ -302,6 +302,20 @@ describe("RG-FIL-17 : 30 recherches par minute et par personne, refus compris (C
       (globalThis as unknown as { __client: unknown }).__client = original;
     }
   });
+  it("ANO-FIL-02 : fenêtre de 60 secondes GLISSANTES : 30 appels d'il y a 30 s comptent encore, même à cheval sur deux minutes civiles ; ceux d'il y a 61 s ne comptent plus", async () => {
+    await db.query("delete from limites_debit");
+    await db.query("insert into limites_debit (cle, fenetre, compteur) select 'recherche:1091', now() - (g || ' seconds')::interval - interval '1 second', 1 from generate_series(28, 57) g"); // 30 appels, de 30 à 59 s
+    expect(await rechercherCandidatures(RH, { mots: ["paie"] })).toMatchObject({ statut: "echec", code: "FIL_DEBIT" });
+    await db.query("delete from limites_debit");
+    await db.query("insert into limites_debit (cle, fenetre, compteur) select 'recherche:1091', now() - interval '61 seconds' - (g || ' milliseconds')::interval, 1 from generate_series(1, 30) g");
+    expect((await rechercherCandidatures(RH, { mots: ["paie"] })).statut).toBe("ok");
+  });
+  it("Kanban : le même compteur s'applique (refus comptés, 31e refusée) pour une offre rattachée", async () => {
+    await db.query("delete from limites_debit");
+    for (let i = 0; i < 30; i++) await rechercherDansKanban(M1002, offrePaie, { mots: ["paie"] });
+    expect(await rechercherDansKanban(M1002, offrePaie, { mots: ["paie"] })).toMatchObject({ statut: "echec", code: "FIL_DEBIT" });
+    expect((await rechercherDansKanban(RH, offrePaie, { mots: ["paie"] })).statut).toBe("ok"); // autre personne : autre compteur
+  });
   it("une minute plus tard, la recherche redonne Léa et Julie (la fenêtre repart)", async () => {
     for (let i = 0; i < 31; i++) await rechercherCandidatures(RH, { mots: ["paie"] });
     await db.query("delete from limites_debit"); // l'écoulement d'une minute remet le compteur à zéro (fenêtre à la minute)

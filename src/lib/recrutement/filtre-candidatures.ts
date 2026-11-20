@@ -24,7 +24,7 @@ export function aUnCritere(d: unknown): boolean {
 }
 
 /**
- * RG-FIL-17 : 30 recherches par minute et par personne (tous onglets, toutes vues), refus compris. Le compteur est propre à la recherche.
+ * RG-FIL-17 : 30 recherches par 60 secondes glissantes (ANO-FIL-02) et par personne (tous onglets, toutes vues), refus compris. Le compteur est propre à la recherche.
  * Limiteur indisponible : refus par prudence. Une seule ligne de journal par minute et par personne, sans mot.
  */
 export async function recherchePermise(ctx: CtxRec, compter: boolean): Promise<boolean> {
@@ -32,7 +32,7 @@ export async function recherchePermise(ctx: CtxRec, compter: boolean): Promise<b
   let permis = false;
   try {
     const a = admin();
-    const r = await a.rpc("consommer_debit", { p_cle: `recherche:${ctx.moi.id}`, p_max: LIMITE_PAR_MINUTE });
+    const r = await a.rpc("consommer_debit_glissant", { p_cle: `recherche:${ctx.moi.id}`, p_max: LIMITE_PAR_MINUTE });
     permis = !r.error && r.data === true;
     if (!permis) {
       const premiere = await a.rpc("consommer_debit", { p_cle: `recherche-trace:${ctx.moi.id}`, p_max: 1 });
