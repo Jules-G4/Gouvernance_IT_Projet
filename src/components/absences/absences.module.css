@@ -67,7 +67,7 @@
 .jourWeekEnd { color: var(--jules-texte-2); }
 .jourFerie .numero { text-decoration: line-through; }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
-/* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). Le poudre disparaît. */
+/* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). L'ancienne teinte rosée disparaît. */
 .jourInclus { background: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
 .jourInclus:hover:not(:disabled) { background: var(--jules-action-doux); }
 .jourBorne { border-color: var(--jules-action); background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); }
