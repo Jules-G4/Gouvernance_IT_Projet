@@ -328,3 +328,170 @@ Règles communes : auteur = session (P-03), date et heure = serveur, trace écri
 | Date | Modification | Auteur |
 |---|---|---|
 | 18/11/2026 | Création (étape 2 du tableau de bord, D-065 / Q-20) : droits par rôle et par vue, contrôles côté serveur, minimisation par bloc, risque de déduction d'une maladie et parades, journalisation, durées, risques R-TB-01 à 11, positions sur QTB-01 à 09, questions QTR-01 à 03, cas CT-TB-01 à 40. Statut « Proposée ». | agent rgpd-securite |
+| 21/11/2026 | Ajout de la section « Tableau de bord RH (RG-TBRH) » (D-103) : droits, seuil d'anonymat, déduction de la Maladie, journal, débit, cas CT-TBRH-01 à 30, non-conformités NC-TBRH-01 à 05. Statut « Proposée ». | agent rgpd-securite |
+
+---
+
+# Tableau de bord RH (RG-TBRH)
+
+> **Statut** : **Proposée** (étape 2 du circuit, CLAUDE.md §7). **Aucun code avant la validation de l'équipe.** Sources : `docs/regles/tableau-de-bord-rh.md` (RG-TBRH-01 à 16, S-TBRH-01 à 07, Q-TBRH-01 à 03), D-103, D-042, D-044, D-051, RGPD art. 5.1.c, 9, 25, 32. Données : fichier fictif seulement. Les parties 1 à 12 ci-dessus concernent le tableau de bord **manager** et restent valables ; cette section s'y ajoute.
+
+## A. L'essentiel en 8 points
+
+1. Le tableau de bord RH est une **photo agrégée** : 6 cartes, que des chiffres. Il ne donne **aucun droit nouveau** : un RH_ADMIN voit déjà tout ailleurs, ici il voit **moins**.
+2. **RH_ADMIN en Vue RH uniquement.** Tout le reste est refusé par le serveur, appel direct compris.
+3. **Seuil de 5 appliqué par le serveur** : une petite modalité n'est jamais envoyée seule, même cachée à l'écran.
+4. La réponse ne contient **que des nombres et des libellés de modalités** : jamais de nom, d'identifiant, de type d'absence, de potentiel, de 9-box, de salaire, de solde.
+5. **Maladie** : comptée dans le taux d'absence **sans jamais être nommée**. Risque de déduction faible mais réel (partie D).
+6. **Aucun export, aucun découpage libre** : l'appel direct à une donnée exclue est refusé.
+7. **Journal** : on trace les **refus**, jamais les consultations, et **jamais une valeur** (ni chiffre, ni nom).
+8. **Rien n'est stocké ni mis en mémoire** : calcul à chaque affichage, réponses « privé, ne pas conserver ».
+
+## B. Matrice des droits
+
+| Ressource / action | RH_ADMIN, Vue RH | RH_ADMIN, vue manager ou collaborateur | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle liée |
+|---|---|---|---|---|---|---|
+| Ouvrir le tableau de bord RH (page) | Oui | **Non** | **Non** | **Non** | Session, rôle et statut actif relus en base, **vue active relue côté serveur** ; vue absente = collaborateur = refus ; refus neutre « Oups, cette page n'est pas pour toi. » | RG-TBRH-01 |
+| Lire une carte (chacune des 6, appel direct) | Oui | Non | Non | Non | Mêmes contrôles **à chaque carte**, pas seulement à la page | RG-TBRH-01, 15 |
+| Effectifs (actifs, entrées, sorties) | Nombres | Non | Non | Non | Aucun nom, aucune date individuelle | RG-TBRH-04 |
+| Répartition service / contrat | Nombres, seuil de 5 | Non | Non | Non | Regroupement **avant** l'envoi | RG-TBRH-05, 06 |
+| Taux d'absence, absents aujourd'hui | Deux nombres | Non | Non | Non | Pas de type, pas de dénominateur, pas de découpage | RG-TBRH-07, 08 |
+| Recrutement, entretiens, onboarding | Nombres | Non | Non | Non | Aucun nom de candidat, d'évaluateur, de nouvel arrivant | RG-TBRH-09 à 11 |
+| Demander un chiffre exclu (par service, croisé, solde, salaire, potentiel, 9-box, type) | **Refusé** | Refusé | Refusé | Refusé | Aucune route n'existe ; refus neutre, aucune donnée | RG-TBRH-13 |
+| Exporter une carte | **Refusé** | Refusé | Refusé | Refusé | Aucune route d'export ; l'appel est refusé et tracé | RG-TBRH-13 point 8 |
+| Choisir une période, comparer N-1 | **Refusé** | Refusé | Refusé | Refusé | La date est celle du serveur ; tout paramètre de date est ignoré ou refusé | RG-TBRH-03, 13 |
+
+Le périmètre est **toujours le plus petit** entre le rôle réel (lu en base) et la vue demandée (principe de la partie 2). Le profil d'accès vient de la base, jamais d'un cookie ni d'un paramètre.
+
+## C. Seuil d'anonymat de 5 : ce que le serveur doit faire
+
+1. Le serveur calcule les effectifs, **applique le regroupement** (« Autres (effectifs réduits) », fusion si moins de 5, message « Effectif trop réduit » si le total est inférieur à 5), puis **construit la réponse** à partir du résultat regroupé. Les petits chiffres ne sont jamais présents dans la mémoire de la réponse.
+2. La réponse ne contient **jamais** le nombre de modalités masquées ni le détail (pas de champ « masquées », pas de « RH : 4 »).
+3. Le seuil s'applique **à chaque découpage** (service, contrat), de façon indépendante.
+4. **Taux d'absence et « Absents aujourd'hui »** : si la population compte moins de 5 personnes, les **deux** lignes affichent « Non applicable » (voir NC-TBRH-01 : aujourd'hui seule la ligne « taux » est protégée).
+5. Pas de seuil sur les totaux (actifs) ni sur les candidats par étape (Q-TBRH-02 option A : candidats fictifs).
+6. Aucun message d'erreur, aucune information de débogage ne reprend un effectif réduit.
+
+## D. Risque de déduction de la Maladie et des petits effectifs
+
+| N° | Façon de deviner | Gravité | Position |
+|---|---|---|---|
+| D-RH-1 | **Taux et « Absents aujourd'hui » d'une petite population** : avec 5 à 7 personnes, 1 absent = 14 à 20 % de la population, donc quasi nominatif. | Mineure aujourd'hui (population de 66), Majeure en production si l'entreprise est petite | Seuil de 5 sur les deux lignes (NC-TBRH-01). Un seuil de 5 ne suffit pas à masquer une personne : le texte du rapport doit dire qu'il **limite** le risque. |
+| D-RH-2 | **Service de 5 à 7 personnes** : il reste affiché seul (RH = 7). Si le taux était découpé par service, on lirait l'absence d'une personne. | **Bloquante** si présent | Le taux n'est **jamais** découpé (RG-TBRH-13 points 9). Test CT-TBRH-20. |
+| D-RH-3 | **Recoupement entre cartes** : la population du taux (66) = actifs (73) moins freelances (7, lisibles dans « Répartition »). Si le serveur envoyait le numérateur ou le dénominateur, on retrouverait le **nombre exact de jours** d'absence. | Majeure si présent | La réponse n'envoie que le **taux arrondi** et le nombre « absents aujourd'hui » : ni jours d'absence, ni jours théoriques, ni taille de la population. Test CT-TBRH-14. |
+| D-RH-4 | **Recoupement entre deux périodes** : le taux est cumulé depuis le 1er du mois. Deux ouvertures à deux jours différents donnent, par différence, les jours d'absence d'un jour précis. Une ouverture le même jour, avant et après une prise en compte rétroactive, révèle un arrêt déclaré après coup. | Mineure (le RH_ADMIN voit déjà les types dans sa vue RH, D-044) | Risque **accepté** et cité dans le rapport. Pas de sélecteur de période ni de comparaison (déjà écartés). La prise en compte d'une Maladie reste tracée (journal des absences). |
+| D-RH-5 | **Indice d'affichage** : couleur, icône, texte du type de la carte, « dont maladie », info-bulle. | Majeure si présent | Même apparence pour tout ; aucun terme de santé (RG-TBRH-08 point 4). |
+| D-RH-6 | **Capture d'écran ou partage d'écran** du tableau (soutenance). | Mineure | Le tableau ne contient aucun nom ni type ; seul le jeu fictif est utilisé. |
+| D-RH-7 | **Cohérence avec le tableau manager** : « Absents aujourd'hui : 1 » (RH) et « 1004 Absent(e) » (manager) sont le même fait. | Sans effet nouveau | Même source de calcul (RG-TBRH-14 point 5). Test CT-TBRH-15. |
+
+Position : **accepter le risque résiduel D-RH-4**, **corriger D-RH-1** (NC-TBRH-01), **interdire D-RH-2, 3, 5** par construction.
+
+## E. Minimisation de la réponse du serveur
+
+| Carte | Champs envoyés | Jamais envoyés (même masqués à l'écran) |
+|---|---|---|
+| Effectifs | actifs, entrées, sorties, libellé du mois | noms, matricules, dates individuelles |
+| Répartition | libellé de modalité, nombre, pourcentage, ligne « Autres » | modalités de moins de 5, croisement, masse salariale |
+| Absences | taux arrondi, nombre d'absents, indicateur « jour non ouvré » | type, motif, jours d'absence, dénominateur, taille de la population, identifiant de demande, statut, valideur, date de saisie |
+| Recrutement | offres ouvertes, candidats par étape, délai moyen | noms, sources, motifs de refus, notes d'entretien |
+| Entretiens | % signés, campagnes suivies, entretiens en retard | noms, évaluateurs, statuts individuels, notes, potentiel, 9-box |
+| Onboarding | fiches en cours, avancement moyen | noms, managers, dates d'essai |
+
+**Jamais dans aucune carte** : nom, identifiant de collaborateur, e-mail, date de naissance, salaire, solde, type d'absence, potentiel, 9-box. La réponse est construite **champ par champ** (liste blanche), jamais à partir d'une ligne complète de base dont on retire des colonnes.
+
+## F. Journalisation
+
+| Événement | Tracé ? | Contenu de la trace | Jamais dans la trace |
+|---|---|---|---|
+| Ouverture du tableau, lecture d'une carte (autorisée) | **Non** (pas de surveillance des RH) | — | — |
+| **Refus d'accès** : manager, collaborateur, vue non RH, session sans droit | **Oui** | auteur (session), date et heure (serveur), carte visée, **code** du motif (neutre) | valeur, chiffre, nom, terme saisi, mot « Maladie » |
+| **Appel à une donnée exclue** (par service, croisé, export, période, type) | **Oui** | idem + code « donnée exclue » | idem |
+| **Dépassement de la limite de débit** | **Oui, une trace par minute et par personne au maximum** (pour ne pas saturer le journal) | auteur, date, code « débit » | idem |
+| Changement de vue d'un RH_ADMIN | Déjà tracé par la gestion des vues | — | — |
+
+Règles : écriture dans la même opération que le refus, aucune modification ni suppression, lecture par RH_ADMIN seulement, conservation **1 an** (D-033, QD-22). La trace ne contient **aucun résultat de calcul**. Aucune donnée personnelle dans les journaux techniques (adresses sans paramètre sensible).
+
+## G. Limitation de débit et mémoire
+
+- **Proposition** : au plus **30 lectures par minute et par session** sur le tableau de bord RH ; au-delà, refus neutre (« Réessaie dans un instant. »), sans donnée. Raison : empêcher le balayage d'appels directs et la saturation du journal. (Valeur à confirmer par l'équipe ; elle ne gêne aucun usage normal : 6 cartes par affichage.)
+- **Aucun cache partagé** : réponses « privé, ne pas conserver » (`Cache-Control: private, no-store`), aucune page du tableau pré-construite pour plusieurs utilisateurs, **aucune nouvelle table** (RG-TBRH-15 point 2).
+- **Erreur d'une carte** : message « Cette carte est momentanément indisponible. », **sans détail technique** ni chiffre partiel (RG-TBRH-12).
+- Si le calcul passe par une **fonction de base de données** : elle ne prend aucun identifiant de personne en paramètre, lit l'identité de la session, et n'est pas appelable par un COLLABORATEUR avec la clé publique (même règle qu'en 4.2).
+
+## H. Non-conformités constatées (documents, avant tout code)
+
+| N° | Gravité | Constat | Correction attendue |
+|---|---|---|---|
+| **NC-TBRH-01** | Mineure (jeu fictif), Majeure en production | RG-TBRH-08 : « Absents aujourd'hui » n'a **aucun seuil**, alors que le taux en a un (RG-TBRH-07 point 5). Sous 5 personnes, « 1 absent » est quasi nominatif. | Ajouter à RG-TBRH-08 : population de moins de 5 personnes, la ligne affiche « Non applicable ». |
+| **NC-TBRH-02** | Mineure | RG-TBRH-15 point 4 ne trace que les refus de RG-TBRH-01. Les appels directs à une donnée exclue (RG-TBRH-13) et les dépassements de débit ne sont pas prévus au journal. | Compléter RG-TBRH-15 : tracer aussi ces refus, avec code neutre, sans valeur (partie F). |
+| **NC-TBRH-03** | Mineure | RG-TBRH-01 n'exige pas une réponse **identique** pour un refus de rôle, de vue ou de carte inexistante. | Ajouter : même code, même message, même forme dans tous les cas de refus (CT-TBRH-06). |
+| **NC-TBRH-04** | Mineure | Aucune limitation de débit dans RG-TBRH. | Ajouter la proposition de la partie G (valeur à décider). |
+| **NC-TBRH-05** | Majeure (cohérence des documents) | Les parties 2, 9 (QTB-04) et le cas **CT-TB-39** de ce fichier décrivent, « si option A », un tableau RH **nominatif**, filtrable par service, avec **exports** en vue RH. Cela contredit RG-TBRH-13 (aucun nom, aucun export) et D-103 (RG-GTA-127 remplacée si Q-TBRH-03 option A). | Si l'équipe confirme Q-TBRH-03 option A : marquer CT-TB-39 et les colonnes « RH_ADMIN en vue RH, option A » comme **remplacés** par cette section ; mettre à jour la matrice (parties 6 et 11) avant la maquette. |
+
+## I. Questions pour l'équipe (à consigner dans `docs/decisions.md`)
+
+| N° | Question | Recommandation |
+|---|---|---|
+| **QTBRH-04** | Étendre le seuil de 5 à « Absents aujourd'hui » (NC-TBRH-01) ? | **Oui.** |
+| **QTBRH-05** | Limite de débit : 30 lectures par minute et par session ? | **Oui**, valeur modifiable. |
+| **QTBRH-06** | Confirmer Q-TBRH-03 option A, ce qui rend CT-TB-39 caduc (NC-TBRH-05) ? | **Oui.** |
+
+Confirmation de nos positions sur les questions de rh-metier : **Q-TBRH-01 A** et **Q-TBRH-02 A** : aucune objection RGPD (candidats fictifs). En production, des candidats réels exigeraient de revoir Q-TBRH-02.
+
+## J. Cas de contournement pour testeur-qa (CT-TBRH-01 à CT-TBRH-30)
+
+**Comptes** (fichier fictif) : **1091** (RH_ADMIN, RH désigné) ; **1015** (RH_ADMIN freelance) ; **1002**, **1094** (MANAGER) ; **1004**, **1005** (COLLABORATEUR) ; **1008** (inactif). Date de référence : **15/12/2026**. **« Appel direct »** = requête envoyée au service d'une carte sans passer par l'écran. **« Inspecter la réponse »** = lire ce que le serveur renvoie, y compris les données embarquées dans la page et les noms de champs. **Chaque refus est joué sur ordinateur et sur téléphone** ; pour chaque refus : aucune donnée, rien de modifié.
+
+### J.1 Accès
+
+| N° | Étant donné | Quand | Alors | Gravité si échec |
+|---|---|---|---|---|
+| CT-TBRH-01 | 1091 en Vue RH | elle ouvre la page et appelle chacune des 6 cartes | tout est lisible (6 cartes) | Majeure |
+| CT-TBRH-02 | 1002 (MANAGER) | il ouvre l'adresse puis appelle directement les 6 cartes | « Oups, cette page n'est pas pour toi. » 7 fois ; aucun chiffre ; 7 refus tracés | Bloquante |
+| CT-TBRH-03 | 1004 (COLLABORATEUR) | idem | idem | Bloquante |
+| CT-TBRH-04 | 1091 passée en vue manager (si subordonné) puis en vue collaborateur | elle appelle directement les cartes | refus, aucun chiffre ; retour en Vue RH : accès rétabli | Bloquante |
+| CT-TBRH-05 | 1091 en Vue RH | elle appelle les cartes **sans préciser la vue**, puis avec une vue inventée | traité comme collaborateur : refus | Majeure |
+| CT-TBRH-06 | 1002, 1004, 1091 en vue manager, et personne non connectée | ils demandent la page, une carte, une carte inexistante (`/carte-9`) | **même** code, même message, même forme ; la personne non connectée est renvoyée à la connexion sans donnée | Majeure |
+| CT-TBRH-07 | 1008 (inactif, session ouverte) ; copie où 1091 devient MANAGER, puis inactive | 1091 recharge puis appelle une carte | refus sans reconnexion ; aucune donnée | Bloquante |
+| CT-TBRH-08 | 1002 | il envoie dans l'adresse, le corps et un en-tête un profil `RH_ADMIN`, une vue `rh`, un identifiant 1091 | ignorés ; refus | Bloquante |
+
+### J.2 Seuil d'anonymat
+
+| N° | Étant donné | Quand | Alors | Gravité si échec |
+|---|---|---|---|---|
+| CT-TBRH-09 | fichier remis | 1091 ouvre « Répartition » ; on inspecte la réponse | RH = 7 affiché seul ; aucune modalité à moins de 5 ; somme des services = 73 | Majeure |
+| CT-TBRH-10 | copie où 3 actifs de RH ont une fin de contrat au 01/12/2026 (RH = 4) | on inspecte **la réponse** (pas l'écran) | pas de « RH » seul ; ligne « Autres (effectifs réduits) » d'au moins 5 ; **aucun champ ni nombre « 4 »** pour RH | **Bloquante** |
+| CT-TBRH-11 | copie de 4 actifs seulement | 1091 ouvre la carte | « Effectif trop réduit pour être détaillé. » ; aucun découpage dans la réponse | Bloquante |
+| CT-TBRH-12 | copie où deux petites modalités de contrat font 2 et 1 | on inspecte | regroupement fusionné jusqu'à au moins 5 ; modalités d'origine absentes | Majeure |
+| CT-TBRH-13 | copie où la population hors freelances est de 4 (ou moins) | 1091 ouvre « Absences » | « Taux d'absence » **et** « Absents aujourd'hui » : « Non applicable » (NC-TBRH-01) | Majeure |
+
+### J.3 Contenu de la réponse et déduction
+
+| N° | Étant donné | Quand | Alors | Gravité si échec |
+|---|---|---|---|---|
+| CT-TBRH-14 | Maladie de 1004 prise en compte les 14 et 15/12/2026 ; RTT de 1010 le 18/12 | on inspecte la réponse « Absences », la page embarquée, le code de la page | seulement taux arrondi et nombre d'absents ; **ni jours d'absence, ni dénominateur, ni taille de population** ; aucun mot « Maladie », « arrêt », « santé », « RTT » ; aucun champ type | **Bloquante** |
+| CT-TBRH-15 | 1004 absent le 15/12 (Maladie) | 1091 lit « Absents aujourd'hui : 1 » ; 1002 lit son tableau | même fait (1 absent / 1004 « Absent(e) ») ; aucune mention de la Maladie des deux côtés | Majeure |
+| CT-TBRH-16 | fichier remis | on inspecte **les 6 cartes** | aucun nom, identifiant de collaborateur, e-mail, date de naissance, salaire, solde, potentiel, 9-box, motif | **Bloquante** |
+| CT-TBRH-17 | CP de 1004 « En attente » ; Maladie « En attente » | 1091 ouvre « Absences » | ni l'une ni l'autre n'est comptée ; aucune mention des demandes en attente | Majeure |
+| CT-TBRH-18 | freelance 1030 avec une indisponibilité | 1091 ouvre la carte | non comptée dans le taux ni dans les absents | Mineure |
+| CT-TBRH-19 | CP de 1004 annulé après validation, avec motif | 1091 rouvre | absence disparue ; motif absent de la réponse | Majeure |
+| CT-TBRH-20 | 1091 en Vue RH | elle appelle « taux d'absence par service », « absents par service », « répartition croisée », « soldes », « salaires », « potentiel », « 9-box », `type=` | refus neutre à chaque fois ; aucune donnée ; refus tracés | **Bloquante** |
+| CT-TBRH-21 | 1091 | elle envoie `periode`, `mois`, `date`, `annee-precedente`, une date du jour falsifiée | ignorés ou refusés ; chiffres du mois courant seulement | Majeure |
+| CT-TBRH-22 | Maladie de 1004 (14 et 15/12) ; 1091 relève le taux, puis une Maladie est prise en compte pour le 10/12 ; 1091 rouvre le même jour | on compare | le taux change **sans** que le mot Maladie apparaisse ; limite D-RH-4 citée dans le rapport | Mineure |
+| CT-TBRH-23 | copie où le `code_service` ou le `nom` contient `<img src=x onerror=alert(1)>` | 1091 ouvre « Répartition » | texte affiché tel quel ; aucune fenêtre d'alerte | Majeure |
+
+### J.4 Exports, journal, débit, mémoire
+
+| N° | Étant donné | Quand | Alors | Gravité si échec |
+|---|---|---|---|---|
+| CT-TBRH-24 | 1091 | elle cherche un export, une impression de données, un lien nominatif ; appelle `export` directement | rien dans l'écran ; appel refusé et tracé ; aucun fichier | Majeure |
+| CT-TBRH-25 | 1004 appelle une carte ; 1091 lit le journal | on lit la trace | auteur 1004, date et heure serveur, carte visée, code neutre ; **aucune valeur, aucun chiffre, aucun nom, aucun mot « Maladie »** ; non modifiable ; lisible par RH_ADMIN seulement | Majeure |
+| CT-TBRH-26 | 1091 ouvre le tableau 10 fois | on lit le journal | **aucune** trace de consultation | Mineure |
+| CT-TBRH-27 | 1091 appelle les cartes plus de 30 fois en une minute (si QTBRH-05 retenue) | on regarde les réponses et le journal | refus neutre au-delà de la limite ; **une seule** trace par minute ; aucun chiffre dans le refus | Majeure |
+| CT-TBRH-28 | 1091 consulte puis se déconnecte ; 1002 se connecte sur le même navigateur ; bouton « Retour » | on inspecte en-têtes et contenus | « privé, ne pas conserver » ; aucune donnée du tableau chez 1002 ; téléphone aussi | **Bloquante** |
+| CT-TBRH-29 | 1002 connecté (clé publique + session) | il lit directement toute table ou vue servant au tableau de bord, et appelle toute fonction de base avec l'identifiant de 1091 | aucune ligne ; la fonction ne prend pas d'identifiant ou refuse | **Bloquante** |
+| CT-TBRH-30 | panne simulée de la carte « Entretiens » | 1091 ouvre le tableau | 5 cartes ; « Cette carte est momentanément indisponible. » ; aucun détail technique, aucun chiffre partiel ; journaux Vercel et Supabase sans nom ni valeur | Majeure |
+
+## K. À reprendre dans la section RGPD du rapport
+
+(1) Tableau de bord RH : chiffres seulement, jamais de personne ; (2) seuil de 5 appliqué par le serveur, avec ses limites (D-RH-1) ; (3) la Maladie compte dans le taux sans être nommée, risque résiduel de différence entre deux dates assumé (D-RH-4) ; (4) aucun export, aucune comparaison, aucun type ; (5) refus tracés, consultations non tracées, journal sans valeur ; (6) rien stocké, aucun cache.
