@@ -25,6 +25,23 @@ add('Focus blanc sur panneau terracotta ou fond brun', N, 'blanc', 'terracotta')
 add('Case cochée, barre d\'onglet actif, graphique (action indigo)', N, 'action', 'blanc'); add('Barre d\'onglet actif sur crème', N, 'action', 'papier');
 add('Bordure d\'une bascule enfoncée sur fond doux', N, 'action', 'action-doux');
 add('Action indigo contre vert de succès (distinction par la teinte)', N, 'action', 'succes-fond');
+// Refonte graphique (D-099) : nouveaux jetons et états
+for (const t of ['brun', 'texte-2', 'action']) add(`En-tête de tableau (surface-entete) : ${t}`, T, t, 'surface-entete');
+add('Bordure de champ sur en-tête de tableau', N, 'bordure-champ', 'surface-entete');
+add('Calendrier : borne (texte blanc sur indigo plein)', T, 'blanc', 'action');
+add('Calendrier : jour inclus (texte encre sur fond doux)', T, 'brun', 'action-doux');
+add('Calendrier : trait bas 3 px des jours inclus (indigo sur blanc)', N, 'action', 'blanc');
+add('Calendrier : trait bas sur fond doux', N, 'action', 'action-doux');
+add('Calendrier : week-end (texte-2 sur blanc)', T, 'texte-2', 'blanc');
+add('Kanban : colonne (texte-2 sur surface-2)', T, 'texte-2', 'surface-2');
+add('Kanban : carte blanche, encre', T, 'brun', 'blanc');
+add('Kanban : dépôt (indigo plein sur fond doux)', N, 'action', 'action-doux');
+add('Kanban : dépôt, texte sur fond doux', T, 'action-doux-texte', 'action-doux');
+add('Icône d\'état vide (texte-2 sur surface-2)', N, 'texte-2', 'surface-2');
+add('Pastille d\'icône de tâche (texte-2 sur surface-2)', N, 'texte-2', 'surface-2');
+add('Barre de Jules : bordure 1 px sur blanc', N, 'bordure-champ', 'blanc');
+add('Bouton tertiaire danger (rouge sur blanc)', T, 'danger', 'blanc');
+add('Solde bas : texte attention sur fond attention', T, 'attention-texte', 'attention-fond');
 const rows = C.map((c) => { const r = ratio(c.fg, c.bg); const s = c.type === T ? 4.5 : 3; return { ...c, r, s, ok: r >= s }; });
 console.log('| Usage | Type | Premier plan / fond | Ratio | Seuil | Verdict |\n|---|---|---|---|---|---|');
 for (const x of rows) console.log(`| ${x.usage} | ${x.type} | ${x.fg} ${v[x.fg]} / ${x.bg} ${v[x.bg]} | ${x.r.toFixed(2).replace('.', ',')} | ${x.s} | ${x.ok ? 'OK' : '**ÉCHEC**'} |`);

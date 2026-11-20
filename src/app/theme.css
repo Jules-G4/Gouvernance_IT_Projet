@@ -36,7 +36,9 @@
   --jules-bordure-champ: #8C7C72;     /* contour des champs, cases, boutons secondaires : 4,0:1 sur blanc (WCAG 1.4.11) */
   --jules-bordure: #E2D7D0;
   --jules-bordure-douce: #ECE4DF;
+  --jules-bordure-carte: #E4DBCF;     /* contour de carte, de tableau, de colonne (décoratif : l'information n'en dépend jamais) */
   --jules-surface-2: #F1ECE2;
+  --jules-surface-entete: #F7F4EC;    /* fond d'en-tête de tableau : texte-2 dessus 6,2:1 */
 
   /* Statuts (§2.3) — toujours accompagnés d'un mot ou d'une icône */
   --jules-succes-fond: #DDF3E6;    --jules-succes-texte: #145C38;
@@ -63,35 +65,55 @@
   --jules-radius-bulle-echo: 16px 16px 4px 16px;
   --jules-radius-petit: 4px;          /* contour de focus d'un lien ou d'un bouton de tri */
 
-  /* Ombres (§2.5) */
-  --jules-ombre-carte: 0 1px 2px rgba(51, 38, 31, 0.06);
-  --jules-ombre-menu: 0 4px 12px rgba(51, 38, 31, 0.10);       /* menus, toast */
-  --jules-ombre-flottante: 0 12px 32px rgba(51, 38, 31, 0.16); /* modale, panneau */
-  --jules-ombre-defilement: rgba(60, 40, 20, 0.22); /* ombre des bords d'un tableau qui défile */
-  --jules-voile: rgba(51, 38, 31, 0.4); /* fond des fenêtres de confirmation */
+  /* Élévations (refonte graphique, D-099) : 0 à plat (page, colonnes) ; 1 carte ; 2 carte survolée, menu, toast ; 3 modale, tiroir.
+     Toutes sur la base d'encre rgba(42,38,34) = --jules-brun. */
+  --jules-ombre-carte: 0 1px 2px rgba(42, 38, 34, 0.06), 0 1px 3px rgba(42, 38, 34, 0.04);   /* élévation 1 */
+  --jules-ombre-menu: 0 4px 12px rgba(42, 38, 34, 0.10);       /* élévation 2 : carte cliquable survolée, menus, toast */
+  --jules-ombre-flottante: 0 12px 32px rgba(42, 38, 34, 0.16); /* élévation 3 : modale, panneau */
+  --jules-ombre-defilement: rgba(42, 38, 34, 0.22); /* ombre des bords d'un tableau qui défile */
+  --jules-voile: rgba(42, 38, 34, 0.4); /* fond des fenêtres de confirmation */
 
   /* Espacements (multiples de 4 px, §4) */
   --jules-esp-1: 4px;  --jules-esp-2: 8px;  --jules-esp-3: 12px; --jules-esp-4: 16px;
   --jules-esp-5: 20px; --jules-esp-6: 24px; --jules-esp-8: 32px; --jules-esp-10: 40px;
   --jules-esp-12: 48px; --jules-esp-14: 56px;
 
-  /* Échelle typographique (design system §2.2) */
+  /* Échelle typographique (design system §2.2, refonte graphique : moins de gras, plus d'air) */
   --jules-t-xs: 12px;   /* minimum */
   --jules-t-sm: 13px;   /* légende */
   --jules-t-md: 14px;   /* tableau, libellé */
-  --jules-t-action: 15px; /* boutons, onglets, liens de navigation */
+  --jules-t-action: 15px; /* boutons, onglets, sous-titre de carte, liens de navigation */
   --jules-t-base: 16px; /* corps, champs (16 : pas de zoom mobile) */
-  --jules-t-lg: 18px;   /* H3 */
-  --jules-t-xl: 22px;   /* H2 */
-  --jules-t-2xl: clamp(26px, 4vw, 32px); /* H1 */
+  --jules-t-carte: 17px; /* titre de carte (H3) */
+  --jules-t-lg: 18px;
+  --jules-t-xl: 20px;   /* H2 : titre de section de page */
+  --jules-t-2xl: clamp(24px, 3vw, 30px); /* H1 */
   --jules-t-chiffre: 32px;
   --jules-t-slogan: 50px; /* slogan de la page de connexion seulement */
+  --jules-poids-texte: 400;
+  --jules-poids-action: 600;  /* boutons, onglets, badges, libellés (Figtree variable) */
+  --jules-poids-titre: 700;   /* titres H1, H2, titre de carte */
+  --jules-poids-chiffre: 800; /* chiffres clés seulement */
+  --jules-interligne-corps: 1.5;
+  --jules-interligne-secondaire: 1.45;
+  --jules-interligne-legende: 1.4;
 
   /* Dimensions */
   --jules-cible-tactile: 44px;
   --jules-hauteur-champ: 48px;
+  /* Tableaux : trois densités (confortable = tactile, standard, compact) */
+  --jules-hauteur-ligne-confortable: 56px;
   --jules-hauteur-ligne-tableau: 48px;
+  --jules-hauteur-ligne-compacte: 40px;
   --jules-hauteur-entete-tableau: 40px;
+  --jules-hauteur-colonne-kanban: 280px; /* largeur d'une colonne du Kanban */
+  --jules-filet-accent: 4px;  /* filet d'accent d'une carte « à faire » */
+  --jules-trait-etat: 3px;    /* trait bas d'un jour inclus du calendrier, barre d'onglet actif */
+  --jules-icone-pastille: 48px; /* pastille ronde d'icône (état vide) */
+
+  /* Espacements de la refonte : carte 24 (≥ 1280) / 20 (768-1279) / 16 (≤ 767) ; section 32 / 24 / 20 */
+  --jules-pad-carte: var(--jules-esp-6);
+  --jules-ecart-section: var(--jules-esp-8);
   --jules-hauteur-bouton: 44px;
   --jules-hauteur-bouton-dense: 36px; /* souris seulement (pointer: fine), dans un tableau */
   --jules-largeur-nav: 256px;
@@ -105,6 +127,8 @@
 @media (min-width: 1024px) and (max-width: 1279px) {
   :root { --jules-largeur-nav: 220px; }
 }
+@media (max-width: 1279px) { :root { --jules-pad-carte: var(--jules-esp-5); --jules-ecart-section: var(--jules-esp-6); } }
+@media (max-width: 767px) { :root { --jules-pad-carte: var(--jules-esp-4); --jules-ecart-section: var(--jules-esp-5); } }
 
 /* ---------------------------------------------------------------------------
  * Base
@@ -119,17 +143,21 @@ body {
   color: var(--jules-brun);
   font-family: var(--jules-font-texte);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: var(--jules-interligne-corps);
 }
 
-h1, h2, h3 { font-family: var(--jules-font-titre); font-weight: 800; color: var(--jules-brun); margin: 0; }
-h1 { font-size: var(--jules-t-2xl); line-height: 1.1; letter-spacing: -0.5px; }
-h2 { font-size: var(--jules-t-xl); line-height: 1.2; letter-spacing: -0.25px; }
-h3 { font-family: var(--jules-font-texte); font-size: var(--jules-t-lg); line-height: 1.25; font-weight: 700; }
+h1, h2, h3 { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-titre); color: var(--jules-brun); margin: 0; }
+h1 { font-size: var(--jules-t-2xl); line-height: 1.15; letter-spacing: -0.02em; }
+h2 { font-size: var(--jules-t-xl); line-height: 1.25; letter-spacing: -0.01em; }
+/* H3 = titre de carte (17 px 700) ; le sous-titre interne est la classe .sous-titre (15 px 600) */
+h3 { font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); line-height: 1.3; font-weight: var(--jules-poids-titre); }
+.sous-titre { font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); line-height: 1.35; }
 p { margin: 0; }
+/* Chiffres alignés dans les tableaux et les soldes */
+.tabulaire { font-variant-numeric: tabular-nums; }
 
-a { color: var(--jules-action); text-decoration: underline; text-underline-offset: 2px; }
-a:hover { color: var(--jules-action-fonce); }
+a { color: var(--jules-action); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--jules-action-fonce); text-decoration-thickness: 2px; }
 /* Lien autonome (seul sur sa ligne ou dans une cellule) : texte inchangé, zone cliquable 24 px minimum, 44 px au tactile (ANO-PG-02) */
 .lien-autonome { display: inline-flex; align-items: center; min-height: 24px; }
 @media (pointer: coarse) { .lien-autonome { min-height: var(--jules-cible-tactile); } }
@@ -164,11 +192,11 @@ svg { flex-shrink: 0; } /* icônes : jamais écrasées dans une ligne flex (ANO-
 
 /* Texte secondaire et légendes */
 .texte-2 { color: var(--jules-texte-2); }
-.legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: 1.4; }
+.legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: var(--jules-interligne-legende); }
 .vide { font-style: normal; color: var(--jules-texte-2); }
 
 /* Chiffres clés (§3) */
-.chiffre { font-family: var(--jules-font-titre); font-weight: 800; line-height: 1; }
+.chiffre { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre); line-height: 1; font-variant-numeric: tabular-nums; }
 
 /* Mouvement réduit : aucune animation (§9, PX-05) */
 @media (prefers-reduced-motion: reduce) {
