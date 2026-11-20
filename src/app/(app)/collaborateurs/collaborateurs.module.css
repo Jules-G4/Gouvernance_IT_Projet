@@ -1,6 +1,7 @@
 /* Recherche d'accueil (R-11, R-12), liste (R-13, R-14) et fiche (R-15, R-16). Variables de la charte « jules. ». */
 .recherche { display: flex; flex-direction: column; gap: var(--jules-esp-2); max-width: 640px; }
 .titreRecherche { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* barre fine (D-094) : le titre reste pour les lecteurs d'écran */
+.etiquetteSaisie { display: block; font-weight: 700; font-size: var(--jules-t-md); margin-top: var(--jules-esp-2); }
 .champRecherche { position: relative; display: flex; align-items: center; }
 .champRecherche input[type="search"] { padding-right: 76px; }
 .raccourci { position: absolute; right: 44px; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-petit); padding: 0 var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

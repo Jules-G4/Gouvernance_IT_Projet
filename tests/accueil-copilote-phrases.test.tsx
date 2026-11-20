@@ -147,11 +147,12 @@ describe("État du jour (section 3) : le nombre égale le total des lignes, y co
 });
 
 describe("Bandeau « Bonjour {prénom} »", () => {
-  it("titre de niveau 1, phrase d'accueil, phrase de Jules, état du jour, Jules en grand (alt renseigné)", () => {
-    const h = renderToString(<BandeauJules prenom="Camille" intro="Je fais le point pour toi." phrase="Une réponse t'attend." etat={{ genre: "a_jour" }} pose="bravo" />);
+  it("titre de niveau 1, phrase d'accueil et phrase de Jules dites dans la bulle de Jules, Jules en grand (alt renseigné) ; l'état du jour est dans « Mes tâches »", () => {
+    const h = renderToString(<BandeauJules prenom="Camille" intro="Je fais le point pour toi." phrase="Une réponse t'attend." pose="bravo" />);
+    expect(h).toContain("data-bulle-jules");
     expect(h).toContain("<h1>Bonjour Camille</h1>");
     expect(h).toContain("Je fais le point pour toi.");
-    expect(h).toContain("Tout est à jour");
+    expect(h).not.toContain("Tout est à jour"); // l'état du jour n'est dit qu'une fois, dans l'en-tête de « Mes tâches »
     expect(h).toContain("Jules, la mascotte, qui saute de joie");
     expect(h).not.toContain("Salut");
   });

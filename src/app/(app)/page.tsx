@@ -85,12 +85,11 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   return (
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
-      rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
+      rechercheDePersonnes progression={<Progression />} questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
           <RappelEntretiens />
-          <Progression />
           {r ? (
             <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
               <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
@@ -137,7 +136,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
         </>
       )}
-      contexte={<><RappelEntretiens /><Progression /></>}
+      progression={<Progression />}
+      contexte={<RappelEntretiens />}
       signature={<Slogan />}
     />
   );

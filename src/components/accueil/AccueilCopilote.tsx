@@ -30,6 +30,8 @@ export interface PropsAccueilCopilote {
   barre?: ReactNode;
   /** Bannières de remplacement, mention de la vue : entre « Comment puis-je t'aider ? » et « À faire maintenant ». */
   avant?: ReactNode;
+  /** Progression (« Où tu en es ») : dans l'en-tête de « Mes tâches », sous l'état du jour. */
+  progression?: ReactNode;
   /** Rappel de recrutement, agenda, progression, tableau de bord replié : sous « À faire maintenant ». */
   contexte?: ReactNode;
   /** Signature de Jules en pied. */
@@ -45,12 +47,11 @@ export default function AccueilCopilote(p: PropsAccueilCopilote) {
         prenom={p.prenom}
         intro={introJules(p.dateIso, p.heure, toutEstFait(p.carte))}
         phrase={phraseJules(p.vue, p.carte, p.texteSolde)}
-        etat={etat}
         pose={poseAccueil(p.carte)}
       />
       <BlocAide questions={p.questions} />
       {p.avant}
-      {p.carte && <CarteFaireMaintenant carte={p.carte} />}
+      {p.carte ? <CarteFaireMaintenant carte={p.carte} etat={etat} progression={p.progression} /> : p.progression ? <div className={st.contexteBloc}>{p.progression}</div> : null}
       {p.contexte && <div className={st.contexteBloc}>{p.contexte}</div>}
       <div className={st.pied}><LienRevoirVisite /></div>
       {p.signature}

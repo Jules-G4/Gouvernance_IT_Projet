@@ -105,3 +105,29 @@ describe("ANO-QA-01 : jamais « Tout est à jour » si une source est en panne, 
     expect(etatDuJour(composerCarte([{ statut: "panne" }, sourceOk([l("a", "/entretiens")])]))).toMatchObject({ genre: "actions", total: 1 });
   });
 });
+
+describe("Retour d'Elsa PAYAN : « Où tu en es » et l'état du jour sont DANS « Mes tâches », sans doublon", () => {
+  it("l'en-tête du bloc contient l'état du jour (une fois) et la progression, avant les groupes", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const carte = composerCarte([sourceOk([l("a", "/entretiens")])]);
+    const x = h(<CarteFaireMaintenant carte={carte} etat={etatDuJour(carte)} progression={<section><h3>Où tu en es</h3><p>5 entretiens signés sur 9</p></section>} />);
+    expect((x.match(/1 tâche t'attend/g) ?? []).length).toBe(1);
+    expect(x.indexOf("1 tâche t'attend")).toBeLessThan(x.indexOf("Où tu en es"));
+    expect(x.indexOf("Où tu en es")).toBeLessThan(x.indexOf("À faire (1)"));
+  });
+  it("jamais « Tout est à jour » en panne, même dans l'en-tête", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const carte = composerCarte([{ statut: "panne" }, sourceOk([l("i", "/entretiens", { information: true })])]);
+    const x = h(<CarteFaireMaintenant carte={carte} etat={etatDuJour(carte)} />);
+    expect(x).not.toContain("Tout est à jour");
+    expect(x).toContain("Je n'arrive pas à tout lire");
+  });
+  it("la page ne rend plus la progression dans les cartes de contexte : elle la donne à l'accueil, qui la place dans le bloc", () => {
+    const page = readFileSync("src/app/(app)/page.tsx", "utf8");
+    expect(page).not.toMatch(/contexte=\{[^}]*<Progression/);
+    expect((page.match(/progression=\{<Progression \/>\}/g) ?? []).length).toBe(2); // manager et collaborateur / RH
+    const a = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");
+    expect(a).toContain("<CarteFaireMaintenant carte={p.carte} etat={etat} progression={p.progression} />");
+    expect(a).not.toContain("etat={etat}\n        pose");
+  });
+});

@@ -4,15 +4,14 @@
  * Un seul grand Jules par écran, dans la colonne de droite du bloc, jamais dans les cartes.
  */
 import { JulesHero } from "@/components/jules/Jules";
+import BulleJules from "@/components/jules/BulleJules";
 import { ALT_JULES } from "@/lib/libelles";
 import { COPILOTE } from "@/lib/libelles-accueil";
-import type { EtatJour } from "@/lib/accueil-phrases";
-import EtatDuJour from "./EtatDuJour";
 import st from "./accueil.module.css";
 
 export default function BandeauJules({
-  prenom, intro, phrase, etat, pose,
-}: { prenom: string; intro: string; phrase: string | null; etat: EtatJour | null; pose: "bravo" | "coucou" }) {
+  prenom, intro, phrase, pose,
+}: { prenom: string; intro: string; phrase: string | null; pose: "bravo" | "coucou" }) {
   return (
     <JulesHero
       grand
@@ -20,11 +19,11 @@ export default function BandeauJules({
       pose={pose}
       alt={pose === "bravo" ? ALT_JULES.bravo : ALT_JULES.coucou}
       corps={
-        <>
+        // Jules parle : la phrase d'accueil est dite dans sa bulle, queue vers le grand Jules (l'état du jour est dans « Mes tâches »)
+        <BulleJules sansAvatar queue="droite">
           <p className={st.phraseIntro}>{intro}</p>
           {phrase && <p className={st.phraseJules}>{phrase}</p>}
-          <EtatDuJour etat={etat} />
-        </>
+        </BulleJules>
       }
     />
   );

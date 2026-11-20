@@ -1,10 +1,10 @@
 /**
- * Progression de l'accueil copilote (D-094, D-095, section 7) : UNE ligne, seulement des nombres déjà calculés par les services d'entretiens
+ * Progression de l'accueil copilote (D-094, D-095, section 7), affichée DANS l'en-tête du bloc « Mes tâches » : UNE ligne, seulement des nombres déjà calculés par les services d'entretiens
  * existants (« 5 entretiens signés sur 9 », « Ton entretien : étape 2 sur 4 »). Aucune nouvelle lecture, aucune série, aucun record,
  * aucune comparaison entre personnes, aucun état mémorisé. Le serveur relit la vue active : la ligne dépend de la vue, pas d'un paramètre.
  * Lecture impossible ou rien à compter : rien n'est affiché (jamais un faux chiffre).
  */
-import { Carte, LienBouton } from "@/components/ui/base";
+import { LienBouton } from "@/components/ui/base";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { listeCampagnes } from "@/lib/entretiens/campagnes";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
@@ -43,10 +43,10 @@ export default async function Progression() {
   const texte = await phrase();
   if (!texte) return null;
   return (
-    <Carte aria-labelledby="titre-progression" className={st.progression}>
-      <h2 id="titre-progression">{PROGRESSION.titre}</h2>
+    <section aria-labelledby="titre-progression" className={st.progression}>
+      <h3 id="titre-progression">{PROGRESSION.titre}</h3>
       <p>{texte}</p>
       <LienBouton href="/entretiens" variante="secondaire" compact>{PROGRESSION.voir}</LienBouton>
-    </Carte>
+    </section>
   );
 }

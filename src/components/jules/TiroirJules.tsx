@@ -6,6 +6,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import BulleJules from "@/components/jules/BulleJules";
 import { JulesAvatar, POSES } from "@/components/jules/Jules";
 import { Banniere, Bouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -35,7 +36,7 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
       // Relu depuis l'onglet : réponse de donnée jamais conservée ; texte fixe d'une fiche gardé, mais sans lien (il vient d'une nouvelle réponse du serveur)
       const code = e.memoire?.code;
       return (
-        <div className={s.jules}>
+        <BulleJules taille={24}>
           {e.memoire?.donnees || !e.reponse ? <p>{T.nonConservee}</p> : (
             <>
               <p>{e.reponse.texte}</p>
@@ -43,19 +44,18 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
             </>
           )}
           {code && <p><button type="button" className={s.lienBouton} onClick={() => onReposer(code)}>{T.reposer}</button></p>}
-        </div>
+        </BulleJules>
       );
     }
     case "attente":
       return (
-        <div className={s.jules} aria-busy="true">
-          <Image src={POSES.reflechit.src} width={22} height={48} alt="" />
+        <BulleJules taille={24} aria-busy="true">
           <p>{T.chargement}</p>
-        </div>
+        </BulleJules>
       );
     case "ok":
       return (
-        <div className={s.jules}>
+        <BulleJules taille={24}>
           <p>{e.reponse?.texte}</p>
           {e.reponse && e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
           {e.reponse?.lien && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
@@ -65,14 +65,14 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
               <Bouton variante="secondaire" compact onClick={onEcarter}>{T.pasMaintenant}</Bouton>
             </div>
           )}
-        </div>
+        </BulleJules>
       );
     case "neutre":
       return (
-        <div className={s.jules}>
+        <BulleJules taille={24}>
           <p>{T.neutre}</p>
           <Exemples exemples={exemples} onChoisir={onExemple} desactive={false} />
-        </div>
+        </BulleJules>
       );
     case "limite":
       return <Banniere statut="attention"><p>{T.limite}</p></Banniere>;

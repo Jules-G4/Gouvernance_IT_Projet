@@ -4,6 +4,7 @@
  * Région role="status" : le changement de nombre est annoncé aux lecteurs d'écran.
  */
 import Link from "next/link";
+import BulleJules from "@/components/jules/BulleJules";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import type { EtatJour } from "@/lib/accueil-phrases";
 import { COPILOTE } from "@/lib/libelles-accueil";
@@ -29,10 +30,13 @@ export default function EtatDuJour({ etat }: { etat: EtatJour | null }) {
       </>
     );
   }
+  // Jules parle : l'état du jour est dit dans sa bulle (icône + mot, jamais la couleur seule)
   return (
-    <div role="status" className={`${st.etatJour} ${classe}`}>
-      <span className={st.etatIcone} aria-hidden="true"><Icone nom={icone} taille={20} /></span>
-      <span className={st.etatTexte}>{contenu}</span>
-    </div>
+    <BulleJules role="status" className={`${st.etatJour} ${classe}`}>
+      <span className={st.etatLigne}>
+        <span className={st.etatIcone} aria-hidden="true"><Icone nom={icone} taille={20} /></span>
+        <span className={st.etatTexte}>{contenu}</span>
+      </span>
+    </BulleJules>
   );
 }

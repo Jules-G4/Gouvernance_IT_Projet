@@ -2,6 +2,7 @@
 /** Zone de saisie de l'assistant (D-084) sur les composants communs. Le texte part seul : rien d'autre n'est envoyé. */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import BulleJules from "@/components/jules/BulleJules";
 import { Banniere, Bouton, Carte, Champ } from "@/components/ui/base";
 import s from "./assistant.module.css";
 import { poserQuestionAction } from "./actions";
@@ -53,17 +54,15 @@ export default function QuestionJules({ suggestions = [], inline = false }: { su
         </Carte>
       )}
       <div ref={zoneReponse} tabIndex={-1} aria-live="polite" className={s.pile}>
-        {etat.t === "attente" && <p>Je cherche…</p>}
+        {etat.t === "attente" && <BulleJules><p>Je cherche…</p></BulleJules>}
         {etat.t === "session" && <Banniere statut="attention"><p>Ta session a expiré. <Link href="/connexion">Te reconnecter</Link></p></Banniere>}
         {etat.t === "erreur" && <Banniere statut="erreur"><p>Je n&apos;ai pas pu répondre. Réessaie dans un instant.</p></Banniere>}
         {etat.t === "ok" && (
-          <Carte>
-            <div className={s.pile}>
-              <p>{etat.r.texte}</p>
-              {etat.r.lignes.length > 0 && <ul className={s.liste}>{etat.r.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
-              {etat.r.lien && <p><Link href={etat.r.lien.href} className="lien-autonome">{etat.r.lien.libelle}</Link></p>}
-            </div>
-          </Carte>
+          <BulleJules>
+            <p>{etat.r.texte}</p>
+            {etat.r.lignes.length > 0 && <ul className={s.liste}>{etat.r.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+            {etat.r.lien && <p><Link href={etat.r.lien.href} className="lien-autonome">{etat.r.lien.libelle}</Link></p>}
+          </BulleJules>
         )}
       </div>
       {!inline && suggestions.length > 0 && (

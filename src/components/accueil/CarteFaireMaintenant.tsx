@@ -11,6 +11,9 @@ import { Icone } from "@/components/ui/Icone";
 import LienFermeRejets from "./LienFermeRejets";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { FAIRE } from "@/lib/libelles";
+import EtatDuJour from "./EtatDuJour";
+import type { EtatJour } from "@/lib/accueil-phrases";
+import type { ReactNode } from "react";
 import { THEMES, lienAvecHalo, themeDe, type CarteFaire, type LigneFaire } from "@/lib/accueil-faire-maintenant";
 import st from "./accueil.module.css";
 
@@ -39,7 +42,11 @@ function Groupe({ id, titre, lignes, vide, enCours, autres }: { id: string; titr
   );
 }
 
-export default function CarteFaireMaintenant({ carte }: { carte: CarteFaire }) {
+/**
+ * En-tête (retour d'Elsa PAYAN) : l'état du jour (Jules le dit dans sa bulle) et la progression « Où tu en es » sont DANS ce bloc, une seule fois ;
+ * puis les groupes. Les sources ne changent pas ; « Tout est à jour » reste interdit si une source est en panne.
+ */
+export default function CarteFaireMaintenant({ carte, etat, progression }: { carte: CarteFaire; etat?: EtatJour | null; progression?: ReactNode }) {
   const [theme, setTheme] = useState(false);
   const lignes = carte.etat === "lignes" ? carte.lignes : [];
   const aFaire = lignes.filter((l) => !l.information);
@@ -55,6 +62,8 @@ export default function CarteFaireMaintenant({ carte }: { carte: CarteFaire }) {
           </div>
         )}
       </div>
+      {etat !== undefined && <EtatDuJour etat={etat} />}
+      {progression}
       {carte.etat === "a_jour" && <p>{FAIRE.aJour}</p>}
       {carte.etat === "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
       {carte.etat === "lignes" && carte.panne && <BlocErreur message={FAIRE.erreurPartielle} />}

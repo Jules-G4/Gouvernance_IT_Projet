@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Avatar, BadgeInactif, Badge, Banniere, Bouton } from "@/components/ui/base";
 import ui from "@/components/ui/ui.module.css";
+import BulleJules from "@/components/jules/BulleJules";
 import { RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import { cibleDepuisEvenement, consommerFocusRecherche, estRaccourciRecherche, RACCOURCI_ARIA_PAGES, RACCOURCIS_ARIA } from "@/lib/raccourci-recherche";
@@ -160,16 +161,24 @@ export default function BarreRecherche({
     }
   })();
 
+  const indice = pages ? (personnes ? RECHERCHE.aideGlobale : RECHERCHE.aidePages) : avecInactifs ? RECHERCHE.aideRh : RECHERCHE.aideManager;
+  const libelleChamp = pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle;
+
   return (
     <section className={s.recherche} aria-labelledby={`${id}-titre`}>
       <h2 id={`${id}-titre`} className={s.titreRecherche}>{pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle}</h2>
+      {/* Jules parle : l'invite est dite dans sa bulle ; le champ en dessous est la zone de saisie de la personne, avec son libellé visible */}
+      <BulleJules>
+        <p>{RECHERCHE.inviteJules} {indice}</p>
+      </BulleJules>
+      <label htmlFor={`${id}-champ`} className={s.etiquetteSaisie}>{libelleChamp}</label>
       <div className={s.champRecherche}>
         <input
-          className={ui.saisie}
+          id={`${id}-champ`} className={ui.saisie}
           ref={champ} type="search" role="combobox" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
           maxLength={50} value={terme} onChange={(e) => setTerme(e.target.value)} onKeyDown={clavier}
-          placeholder={pages ? (personnes ? RECHERCHE.aideGlobale : RECHERCHE.aidePages) : avecInactifs ? RECHERCHE.aideRh : RECHERCHE.aideManager}
-          aria-label={pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle} aria-describedby={`${id}-aide`}
+          placeholder={indice}
+          aria-label={libelleChamp} aria-describedby={`${id}-aide`}
           aria-expanded={etat.t === "ok" || nbPages > 0} aria-controls={idListe} aria-autocomplete="list"
           aria-activedescendant={actif >= 0 ? `${id}-r-${actif}` : undefined}
           aria-keyshortcuts={personnes ? RACCOURCIS_ARIA : RACCOURCI_ARIA_PAGES}
@@ -185,7 +194,7 @@ export default function BarreRecherche({
 
       <div className={s.zoneResultats} aria-live="polite">
         {message && <p className={s.messageRecherche} role="status">{message}</p>}
-        {etat.t === "attente" && <p className={s.messageRecherche} role="status">{etat.lent ? RECHERCHE.chargementLong : RECHERCHE.chargement}</p>}
+        {etat.t === "attente" && <BulleJules role="status"><p>{etat.lent ? RECHERCHE.chargementLong : RECHERCHE.chargement}</p></BulleJules>}
         {etat.t === "erreur" && (
           <Banniere statut="erreur" action={<Bouton variante="discret" compact onClick={() => lancer(terme)}>{RECHERCHE.reessayer}</Bouton>}>
             <p>{RECHERCHE.erreur}</p>
