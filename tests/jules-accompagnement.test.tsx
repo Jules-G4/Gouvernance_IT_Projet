@@ -106,3 +106,21 @@ describe("Halo : couleur d'action, étiquette, mouvement réduit, bandeau", () =
     expect(avec).toContain(T.pasMaintenant);
   });
 });
+
+describe("ANO-QA-02 : « Y aller » vers Importer sous 1024 px", () => {
+  it("l'étape a une entrée de repli qui est dans la barre du bas du RH, avec une consigne correcte (jamais le message d'accès)", async () => {
+    const { entreesBas } = await import("@/components/coquille/navigation");
+    const e = etapeDe("importer", 1)!;
+    expect(e.mobile).toBeDefined();
+    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).not.toContain(e.cible); // la cible n'est pas dans la barre du bas
+    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).toContain(e.mobile!.cible); // le repli y est
+    expect(e.mobile!.consigne).toBe("Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports ».");
+    expect(e.mobile!.consigne).not.toContain("accès");
+    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
+    expect(t).toContain("(max-width: 1023px)");
+    expect(t).toContain("trouver(mob ? mob.cible : e.cible, e.zone)");
+  });
+  it("les autres chemins n'ont pas de repli", () => {
+    for (const [c, etapes] of Object.entries(CHEMINS)) for (const e of etapes) if (c !== "importer") expect(e.mobile, e.repere).toBeUndefined();
+  });
+});

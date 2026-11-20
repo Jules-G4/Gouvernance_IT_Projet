@@ -16,6 +16,8 @@ export interface Etape {
   zone: "menu" | "page";
   nom: string;
   consigne: string;
+  /** Sous 1024 px, quand la cible n'est pas dans la barre du bas : autre entrée, du menu réel, qui y mène (ANO-QA-02). */
+  mobile?: { cible: string; consigne: string };
 }
 
 export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
@@ -35,7 +37,8 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "onboarding-2", cible: "/recrutement/onboarding", zone: "page", nom: "Onboarding", consigne: "Clique sur l'onglet « Onboarding »." },
   ],
   importer: [
-    { repere: "importer-1", cible: URL_IMPORTS, zone: "menu", nom: "Importer", consigne: "Clique sur « Importer », puis choisis ton fichier." },
+    { repere: "importer-1", cible: URL_IMPORTS, zone: "menu", nom: "Importer", consigne: "Clique sur « Importer », puis choisis ton fichier.",
+      mobile: { cible: "/collaborateurs", consigne: "Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports »." } },
   ],
 };
 

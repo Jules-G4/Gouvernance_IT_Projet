@@ -33,6 +33,7 @@ export default function Accompagnement() {
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [absente, setAbsente] = useState(false);
   const [viseMenu, setViseMenu] = useState(false);
+  const [consigneMobile, setConsigneMobile] = useState<string | null>(null);
   const element = useRef<HTMLElement | null>(null);
 
   // Arrivée par l'adresse : valeur de la liste fermée, retirée aussitôt (usage unique) ; toute autre valeur : rien, mais retirée aussi
@@ -57,7 +58,7 @@ export default function Accompagnement() {
   // Recherche de la cible, repositionnement, clic, Échap
   useEffect(() => {
     element.current = null;
-    setRect(null); setAbsente(false); setViseMenu(false);
+    setRect(null); setAbsente(false); setViseMenu(false); setConsigneMobile(null);
     if (!suite) return;
     const e = etapeDe(suite.chemin, suite.etape);
     if (!e) return;
@@ -76,7 +77,10 @@ export default function Accompagnement() {
       return () => el.removeEventListener("click", clic, true);
     };
     const boucle = () => {
-      const cible = trouver(e.cible, e.zone);
+      // Sous 1024 px, la barre du bas n'a pas toutes les entrées : on vise l'entrée du menu réel qui mène à la cible (jamais un faux message d'accès)
+      const mob = e.mobile && window.matchMedia("(max-width: 1023px)").matches ? e.mobile : null;
+      setConsigneMobile(mob ? mob.consigne : null);
+      const cible = trouver(mob ? mob.cible : e.cible, e.zone);
       const menu = !cible && e.zone === "menu" ? boutonMenuReplie() : null;
       const el = cible ?? menu;
       if (!el) {
@@ -110,7 +114,7 @@ export default function Accompagnement() {
   const e = etapeDe(suite.chemin, suite.etape);
   if (!e) return null;
   const total = nombreEtapes(suite.chemin);
-  const consigne = viseMenu ? T.menuReplie(e.nom) : e.consigne;
+  const consigne = viseMenu ? T.menuReplie(e.nom) : consigneMobile ?? e.consigne;
   const largeur = typeof window === "undefined" ? 320 : Math.min(320, window.innerWidth - 16);
   const bulle = rect && typeof window !== "undefined"
     ? { left: Math.max(8, Math.min(rect.x, window.innerWidth - largeur - 8)), top: rect.y + rect.h + 120 < window.innerHeight ? rect.y + rect.h + 14 : Math.max(8, rect.y - 124) }
