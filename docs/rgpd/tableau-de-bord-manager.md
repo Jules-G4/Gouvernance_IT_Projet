@@ -328,6 +328,7 @@ Règles communes : auteur = session (P-03), date et heure = serveur, trace écri
 | Date | Modification | Auteur |
 |---|---|---|
 | 18/11/2026 | Création (étape 2 du tableau de bord, D-065 / Q-20) : droits par rôle et par vue, contrôles côté serveur, minimisation par bloc, risque de déduction d'une maladie et parades, journalisation, durées, risques R-TB-01 à 11, positions sur QTB-01 à 09, questions QTR-01 à 03, cas CT-TB-01 à 40. Statut « Proposée ». | agent rgpd-securite |
+| 21/11/2026 | Partie 2 (colonne vue RH), QTB-04 (partie 9) et CT-TB-39 (12.8) marqués « remplacés par RG-TBRH » (NC-TBRH-05, D-103, D-104) ; matrice des droits mise à jour (parties 6 et 11). | agent rgpd-securite |
 | 21/11/2026 | Ajout de la section « Tableau de bord RH (RG-TBRH) » (D-103) : droits, seuil d'anonymat, déduction de la Maladie, journal, débit, cas CT-TBRH-01 à 30, non-conformités NC-TBRH-01 à 05. Statut « Proposée ». | agent rgpd-securite |
 
 ---
