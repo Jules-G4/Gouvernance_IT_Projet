@@ -83,11 +83,10 @@
 .barreIcone { display: inline-flex; color: var(--jules-action); }
 .barreJules input[type="text"] { flex: 1; min-width: 0; min-height: 48px; border: none; background: transparent; font-size: var(--jules-t-base); }
 .barreJules input[type="text"]:focus-visible { outline: none; }
-.barreEnvoyer { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-5); background: var(--jules-action); color: var(--jules-blanc); border: none; border-radius: var(--jules-radius-champ); font-weight: var(--jules-poids-action); font-size: var(--jules-t-action); cursor: pointer; }
+.barreEnvoyer { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--jules-cible-tactile); height: var(--jules-cible-tactile); padding: 0; background: var(--jules-action); color: var(--jules-blanc); border: none; border-radius: 50%; cursor: pointer; }
 .barreEnvoyer:hover { background: var(--jules-action-survol); }
 .barreEnvoyer:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .barreExemple { color: var(--jules-texte-2); font-size: var(--jules-t-md); text-align: center; }
-@media (max-width: 479px) { .barreEnvoyer { padding: 0 var(--jules-esp-3); } }
 
 .tachesEnTete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
 .bascule { display: inline-flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); }

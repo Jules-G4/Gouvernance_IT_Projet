@@ -16,13 +16,14 @@ const l = (id: string, href: string, extra: Partial<LigneFaire> = {}): LigneFair
 
 describe("Grande barre « Demande à Jules » (M-ACC-04 à 06) : les 3 rôles, les 3 vues", () => {
   for (const [nom, profil, vue] of [["RH", "RH_ADMIN", "rh"], ["manager", "MANAGER", "manager"], ["collaborateur", "COLLABORATEUR", "collaborateur"], ["RH en vue Collaborateur", "RH_ADMIN", "collaborateur"]] as const) {
-    it(`${nom} : libellé, indice, bouton « Envoyer », un exemple de fiche du rôle, aucune recherche de personne`, () => {
+    it(`${nom} : libellé, indice, bouton rond « Envoyer » (libellé accessible), un exemple de fiche du rôle, aucune recherche de personne`, () => {
       const q = suggestionsPour(profil, vue);
       const x = h(<BlocAide questions={q} />);
       expect(x).toContain('id="question-jules"');
       expect(x).toContain("Demande à Jules");
       expect(x).toContain("Demande n'importe quoi à Jules…");
-      expect(x).toContain(">Envoyer</button>");
+      // D-099 : bouton rond dans la barre, icône + libellé accessible « Envoyer »
+      expect(x).toMatch(/<button[^>]*type="submit"[^>]*aria-label="Envoyer"/);
       expect(x).toContain(`Par exemple : ${q[0]}`);
       expect(x).not.toMatch(/Chercher une personne|<kbd/);
     });

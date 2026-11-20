@@ -112,3 +112,14 @@ describe("Touches de couleur (retour d'Elsa) : le sens des couleurs ne change pa
     expect(lire("src/components/absences/absences.module.css")).not.toMatch(/terracotta/);
   });
 });
+
+describe("Accueil : le bouton « Envoyer » est rond et dans la barre de Jules (retour d'Elsa, D-099)", () => {
+  const a = lire("src/components/accueil/accueil.module.css");
+  it("44 px de zone tactile, forme ronde, pas de débordement de la barre", () => {
+    const m = a.match(/\.barreEnvoyer \{([^}]*)\}/)?.[1] ?? "";
+    expect(m).toContain("width: var(--jules-cible-tactile)");
+    expect(m).toContain("height: var(--jules-cible-tactile)");
+    expect(m).toContain("border-radius: 50%");
+    expect(m).toContain("flex: none");
+  });
+});

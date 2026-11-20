@@ -32,7 +32,7 @@ export default function BlocAide({ questions }: { vue?: VueAccueil; rechercheDeP
           id="question-jules" type="text" maxLength={200} value={texte} onChange={(e) => setTexte(e.target.value)} autoComplete="off"
           placeholder={COPILOTE.questionIndice} aria-label={COPILOTE.questionLibelle}
         />
-        <button type="submit" className={st.barreEnvoyer}>{COPILOTE.envoyer}</button>
+        <button type="submit" className={st.barreEnvoyer} aria-label={COPILOTE.envoyer} title={COPILOTE.envoyer}><Icone nom="avion" taille={20} /></button>
       </form>
       {questions[0] && <p className={st.barreExemple}>{COPILOTE.questionExemple(questions[0])}</p>}
     </section>
