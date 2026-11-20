@@ -75,3 +75,20 @@
 .delaiInfo { grid-area: info; }
 .delaiUnite { font-size: var(--jules-t-md); font-weight: normal; color: var(--jules-texte-2); }
 .delaiIncoherent { grid-area: valeur; display: inline-flex; align-items: center; padding: 2px var(--jules-esp-2); border: 1px dashed var(--jules-bordure); border-radius: var(--jules-radius-pilule); font-size: var(--jules-t-sm); color: var(--jules-texte-2); text-align: right; }
+
+/* Candidature interne (RI-01 à RI-04, palette A) : états du bouton, fenêtre, « Mes candidatures » ; l'état n'est jamais porté par la couleur seule */
+.zonePostuler { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.raisonPostuler { display: flex; align-items: flex-start; gap: var(--jules-esp-2); margin: 0; }
+.identiteInterne { display: grid; gap: var(--jules-esp-2); margin: 0; }
+.identiteInterne div { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.identiteInterne dt { min-width: 5rem; color: var(--jules-texte-2); }
+.identiteInterne dd { margin: 0; font-weight: var(--jules-poids-action); overflow-wrap: anywhere; }
+.pastillesInterne { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.ajoutCompetence { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.ajoutCompetence input { flex: 1 1 12rem; min-height: var(--jules-cible-tactile); }
+.infoInterne { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); font-size: var(--jules-t-md); }
+.infoInterne summary { min-height: var(--jules-cible-tactile); display: flex; align-items: center; cursor: pointer; font-weight: var(--jules-poids-action); }
+.infoInterne p { margin: var(--jules-esp-2) 0 0; }
+.pastilleInterne { display: inline-flex; }
+.encartInterne { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); font-size: var(--jules-t-md); }
+.messageInterne { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--jules-t-md); }

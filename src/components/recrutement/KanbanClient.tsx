@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from "react";
 import { actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
+import BulleInterne from "./BulleInterne";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
@@ -122,6 +123,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     else envoyer(carte, vers);
   }
 
+  const nbInternes = kanban.cartes.filter((c) => c.source === "Interne").length; // M-INT-26 : phrase fixe, le nombre seul change, aucune IA
   return (
     <div className={s.pile}>
       <EnTetePage
@@ -155,6 +157,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
+      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
@@ -201,6 +204,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
                         <span className={s.meta}>Source : {c.source}</span>
+                        {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
+                        {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {mouvements.length > 0 && (
                           <>
                             {menu === c.id && (

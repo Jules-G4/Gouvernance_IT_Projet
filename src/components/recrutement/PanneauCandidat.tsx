@@ -90,6 +90,15 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         { cle: "source", terme: "Source", valeur: fiche.source },
         { cle: "date", terme: "Date de candidature", valeur: dateFr(fiche.dateCandidature) },
       ]} />
+      {fiche.interne && (
+        <section aria-labelledby="h-interne" className={s.encartInterne}>
+          <h3 id="h-interne">Candidature interne</h3>
+          {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
+          <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
+          {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
+          {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+        </section>
+      )}
       <section aria-labelledby="h-comp">
         <h3 id="h-comp">Compétences déclarées</h3>
         {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}

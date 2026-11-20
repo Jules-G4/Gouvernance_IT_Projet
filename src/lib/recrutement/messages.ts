@@ -7,6 +7,7 @@ export const MSG: Record<string, string> = {
   INT_VUE_MANAGER: "Pour postuler, passe en vue Collaborateur.",
   INT_RH: "Les candidatures internes ne sont pas ouvertes au service RH. Demande à un collègue ou passe par la voie externe.",
   INT_CONFLIT: "Tu ne peux pas postuler à cette offre. Contacte le service RH.",
+  INT_AVERTISSEMENT_MANAGER_ACTUEL: "Ton manager actuel n'est pas prévenu par l'application. Parles-en avec lui si tu le souhaites.",
   INT_LIGNE: "Le manager de cette offre fait partie de ta ligne hiérarchique : il verra ta candidature.",
   INT_CONFIRMATION: "Confirme que tu veux continuer : le manager de cette offre fait partie de ta ligne hiérarchique.",
   INT_OFFRE_NON_PUBLIEE: "Oups, cette page n'est pas pour toi.",

@@ -9,6 +9,8 @@ import { Badge, Carte } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import { kanbanDe } from "@/lib/recrutement/candidats";
+import PostulerClient from "@/components/recrutement/PostulerClient";
+import { etatPourOffre } from "@/lib/recrutement/interne";
 import { ficheOffre } from "@/lib/recrutement/offres";
 import { dateFr, LIBELLE_STATUT } from "@/lib/recrutement/regles";
 import { ouvrirRec, pageErreurRec } from "../../garde";
@@ -29,6 +31,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
     }
     if (r.statut !== "ok") return <AccesRefuse />;
     const o = r.offre;
+    const etatPostuler = g.ctx.vue === "collaborateur" ? await etatPourOffre(g.ctx, id).catch(() => null) : null;
     return (
       <div className={s.pile}>
         <p><Link href="/recrutement" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux offres</Link></p>
@@ -37,6 +40,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
           <p className={s.meta}>{[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ")}</p>
           <p className={s.meta}>{o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : ""}{o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}</p>
           {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
+          {etatPostuler && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatPostuler} />}
           <h2>Description du poste</h2><p>{o.description}</p>
           <h2>Profil recherché</h2><p>{o.profil}</p>
           <h2>Compétences souhaitées</h2>

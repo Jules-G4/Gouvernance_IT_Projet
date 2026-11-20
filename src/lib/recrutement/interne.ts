@@ -13,7 +13,8 @@ import { commenceParFormule, finConservation, type Colonne } from "./regles";
 import { libelleSensible, positionCompetenceSensible } from "./mots";
 import { texteCode } from "./messages";
 
-export const MESSAGE_MAX = 300;
+import { MESSAGE_INTERNE_MAX } from "./libelles-interne";
+export const MESSAGE_MAX = MESSAGE_INTERNE_MAX;
 export const COMPETENCES_MAX = 20;
 export const COMPETENCE_LONGUEUR = 50;
 
