@@ -27,24 +27,31 @@ export function epurerFil(fil: readonly Echange[]): Echange[] {
     .map((x) => (x.memoire!.donnees ? { id: x.id, question: x.question, etat: "restaure" as const, memoire: x.memoire } : x));
 }
 
-/** Ce qui peut être écrit dans l'onglet : codes, et texte fixe d'une réponse de fiche ; jamais une réponse de donnée. */
+/** Ce qui peut être écrit dans l'onglet : des CODES seulement (ANO-QA-05) ; jamais un texte de réponse. */
 export function versEntrees(fil: readonly Echange[]): EntreeFil[] {
   const sortie: EntreeFil[] = [];
   for (const x of fil) {
     if (!x.memoire || (x.etat !== "ok" && x.etat !== "restaure")) continue;
-    if (x.memoire.donnees) sortie.push({ c: x.memoire.code, k: true });
-    else sortie.push({ c: x.memoire.code, k: false, ...(x.reponse ? { t: x.reponse.texte, l: x.reponse.lignes } : {}) });
+    sortie.push({ c: x.memoire.code, k: x.memoire.donnees });
   }
   return sortie;
 }
 
-/** Fil relu depuis l'onglet : la question vient de la liste fermée ; le lien n'est JAMAIS restauré (il vient d'une nouvelle réponse du serveur). */
+/** Fil relu depuis l'onglet : la question vient de la liste fermée ; aucun texte (le serveur le recalcule), jamais de lien (il vient d'une nouvelle réponse). */
 export function depuisEntrees(entrees: readonly EntreeFil[], catalogue: ReadonlyMap<string, string>, premierId: number): Echange[] {
   return entrees.map((x, i) => ({
     id: premierId + i,
     question: catalogue.get(x.c) ?? x.c,
     etat: "restaure" as const,
     memoire: { code: x.c, question: catalogue.get(x.c) ?? x.c, donnees: x.k },
-    ...(!x.k && x.t ? { reponse: { statut: "ok" as const, texte: x.t, lignes: x.l ?? [], lien: null } } : {}),
   }));
+}
+
+/** Texte recalculé par le serveur pour un code de fiche valide : sans lien. */
+export function avecTextes(fil: readonly Echange[], textes: readonly { code: string; texte: string; lignes: string[] }[]): Echange[] {
+  const par = new Map(textes.map((x) => [x.code, x]));
+  return fil.map((x) => {
+    const t = x.etat === "restaure" && x.memoire && !x.memoire.donnees ? par.get(x.memoire.code) : undefined;
+    return t ? { ...x, reponse: { statut: "ok" as const, texte: t.texte, lignes: t.lignes, lien: null } } : x;
+  });
 }

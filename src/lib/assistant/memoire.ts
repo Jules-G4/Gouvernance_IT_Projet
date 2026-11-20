@@ -28,8 +28,11 @@ export const catalogueDepuis = (l: readonly { code: string; question: string }[]
 
 export interface ContexteMemoire { jeton: string; vue: string; catalogue: Catalogue }
 export interface Recente { c: string; d: string }
-/** Entrée du fil conservée dans l'onglet : `k` vrai = réponse de donnée, jamais conservée (ni texte ni lignes). */
-export interface EntreeFil { c: string; k: boolean; t?: string; l?: string[] }
+/**
+ * Entrée du fil conservée dans l'onglet : le CODE seulement (ANO-QA-05). `k` vrai = réponse de donnée. Aucun texte de réponse n'est écrit :
+ * au rechargement, le serveur recalcule le texte de la fiche pour un code valide ; un texte écrit à la main dans le stockage est ignoré.
+ */
+export interface EntreeFil { c: string; k: boolean }
 
 export const jourIso = (t: number): string => new Date(t).toISOString().slice(0, 10);
 const dateValide = (d: unknown): d is string => {
@@ -112,29 +115,21 @@ export function enregistrerRecente(s: Stocks, ctx: ContexteMemoire, code: string
   return nouvelles;
 }
 
-const texteSur = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
-
-/** Fil de l'onglet valide. Une réponse de donnée (`k`) perd son texte à la lecture, même si quelqu'un l'y a écrit. */
+/** Fil de l'onglet valide : codes de la liste fermée seulement ; tout texte présent dans le stockage est ignoré et effacé. */
 export function lireFil(s: Stocks, ctx: ContexteMemoire): EntreeFil[] {
   const e = lireEnveloppe(s, s.session, CLE_FIL, ctx);
   if (!e) return [];
   const bonnes: EntreeFil[] = [];
   for (const x of e.items.slice(0, MAX_FIL)) {
     if (!x || typeof x !== "object" || Array.isArray(x)) continue;
-    const { c, k, t, l } = x as Record<string, unknown>;
+    const { c, k } = x as Record<string, unknown>;
     if (typeof c !== "string" || !ctx.catalogue.has(c) || typeof k !== "boolean") continue;
-    if (k) { bonnes.push({ c, k: true }); continue; }
-    const lignes = Array.isArray(l) && l.length <= 30 && l.every((z) => texteSur(z, 400)) ? (l as string[]) : [];
-    bonnes.push({ c, k: false, ...(texteSur(t, 1500) ? { t } : {}), ...(lignes.length ? { l: lignes } : {}) });
+    bonnes.push({ c, k });
   }
   if (bonnes.length !== e.items.length || JSON.stringify(bonnes) !== JSON.stringify(e.items)) ecrire(s.session, CLE_FIL, ctx, bonnes);
   return bonnes;
 }
 
 export function ecrireFil(s: Stocks, ctx: ContexteMemoire, entrees: readonly EntreeFil[]): void {
-  const propres = entrees
-    .filter((x) => ctx.catalogue.has(x.c))
-    .slice(-MAX_FIL)
-    .map((x) => (x.k ? { c: x.c, k: true } : { c: x.c, k: false, ...(x.t ? { t: x.t.slice(0, 1500) } : {}), ...(x.l?.length ? { l: x.l.slice(0, 30).map((z) => z.slice(0, 400)) } : {}) }));
-  ecrire(s.session, CLE_FIL, ctx, propres);
+  ecrire(s.session, CLE_FIL, ctx, entrees.filter((x) => ctx.catalogue.has(x.c)).slice(-MAX_FIL).map((x) => ({ c: x.c, k: x.k })));
 }

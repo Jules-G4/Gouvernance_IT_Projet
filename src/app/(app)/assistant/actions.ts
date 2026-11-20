@@ -4,7 +4,7 @@
  * identité, rôle, statut et vue sont relus côté serveur. Aucun identifiant de personne n'est lu dans la requête.
  */
 import { contexteAssistant } from "@/lib/assistant/adaptateurs";
-import { poserQuestion, poserQuestionTiroir, rejouerParCode } from "@/lib/assistant/service";
+import { poserQuestion, poserQuestionTiroir, rejouerParCode, textesDeFiches } from "@/lib/assistant/service";
 import type { ReponseAssistant, ReponseTiroir } from "@/lib/assistant/types";
 
 type Echec = { statut: "session" } | { statut: "erreur" };
@@ -41,5 +41,16 @@ export async function rejouerCodeAction(code: string): Promise<ReponseTiroir | E
     return await rejouerParCode(c.ctx, code);
   } catch {
     return { statut: "erreur" };
+  }
+}
+
+/** Restauration du fil après rechargement : le serveur recalcule le texte des fiches valides ; les codes inconnus ou sensibles sont ignorés. */
+export async function restaurerFilAction(codes: string[]): Promise<{ code: string; texte: string; lignes: string[] }[]> {
+  const c = await contexteAssistant();
+  if (c.etat !== "actif") return [];
+  try {
+    return await textesDeFiches(c.ctx, codes);
+  } catch {
+    return [];
   }
 }

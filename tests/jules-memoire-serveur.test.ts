@@ -205,3 +205,22 @@ describe("Aucune interprétation HTML, aucune IA externe, aucune migration (D-10
     }
   });
 });
+
+describe("ANO-QA-05 : restauration du fil, le texte vient de la fiche", () => {
+  it("pour des codes valides le serveur renvoie le texte actuel de la fiche, sans lien ; sensible, hors rôle, inconnu : ignorés", async () => {
+    const { textesDeFiches } = await import("@/lib/assistant/service");
+    const { c } = contexte("collab");
+    const r = await textesDeFiches(c, ["FICHE_09", "FICHE_11", "FICHE_02", "FICHE_01", "FICHE_99", "<img onerror=x>", "FICHE_09"]);
+    expect(r.map((x) => x.code)).toEqual(["FICHE_09", "FICHE_11"]);
+    expect(r[0].texte).toBe("Voici les étapes pour poser un congé :");
+    for (const x of r) expect(Object.keys(x).sort()).toEqual(["code", "lignes", "texte"]);
+  });
+  it("entrées invalides (non-liste, trop nombreuses, non texte, vide, trop long) : rien ; limite de débit respectée ; journal sans valeur reçue", async () => {
+    const { textesDeFiches } = await import("@/lib/assistant/service");
+    for (const v of [null, "FICHE_09", [], Array(21).fill("FICHE_09"), [1], [{ c: 1 }], ["x".repeat(41)]]) expect(await textesDeFiches(contexte("collab").c, v), String(v)).toEqual([]);
+    expect(await textesDeFiches(contexte("collab", { limite: 0 }).c, ["FICHE_09"])).toEqual([]);
+    const { c, notes } = contexte("collab");
+    await textesDeFiches(c, ["FICHE_09", "<script>"]);
+    expect(notes).toEqual([{ code: "FIL_RESTAURE", role: "COLLABORATEUR", vue: "collaborateur", resultat: "ok" }]);
+  });
+});

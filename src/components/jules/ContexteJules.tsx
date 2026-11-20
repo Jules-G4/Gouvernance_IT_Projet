@@ -8,8 +8,8 @@
  * qui est conservable ; tout est purgé si le jeton d'affichage change ou disparaît (autre compte, déconnexion), au changement de vue et sur « Tout effacer ».
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { poserQuestionTiroirAction, rejouerCodeAction } from "@/app/(app)/assistant/actions";
-import { depuisEntrees, epurerFil, versEntrees, type Echange, type EtatEchange } from "@/lib/assistant/fil";
+import { poserQuestionTiroirAction, rejouerCodeAction, restaurerFilAction } from "@/app/(app)/assistant/actions";
+import { avecTextes, depuisEntrees, epurerFil, versEntrees, type Echange, type EtatEchange } from "@/lib/assistant/fil";
 import {
   CLE_RECENTES, catalogueDepuis, ecrireFil, enregistrerRecente, lireFil, lireJetonCookie, lireRecentes, purger, stocksNavigateur,
   type ContexteMemoire, type Recente, type Stocks,
@@ -137,7 +137,12 @@ export function FournisseurJules({
     if (!ctx) { vider(); return; }
     setRecentes(afficher(lireRecentes(stocks.current, ctx, Date.now())));
     const entrees = lireFil(stocks.current, ctx);
-    if (entrees.length) setFil((f) => (f.length ? f : depuisEntrees(entrees, catalogue, ++compteur.current * 1000)));
+    if (entrees.length) {
+      setFil((f) => (f.length ? f : depuisEntrees(entrees, catalogue, ++compteur.current * 1000)));
+      // le texte des fiches est recalculé par le serveur (jamais lu dans le stockage) ; sans réponse, « Reposer la question »
+      const codes = entrees.filter((x) => !x.k).map((x) => x.c);
+      if (codes.length) void restaurerFilAction(codes).then((textes) => setFil((f) => avecTextes(f, textes))).catch(() => {});
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jeton, vueMemoire, clefCatalogue]);
 

@@ -5,7 +5,7 @@
  * autre jeton ou autre vue = tout est purgé ; rien n'est écrit sans question posée.
  */
 import { describe, expect, it } from "vitest";
-import { depuisEntrees, epurerFil, versEntrees, type Echange } from "@/lib/assistant/fil";
+import { avecTextes, depuisEntrees, epurerFil, versEntrees, type Echange } from "@/lib/assistant/fil";
 import {
   CLE_FIL, CLE_RECENTES, JOURS_MAX, MAX_RECENTES, catalogueDepuis, ecrireFil, enregistrerRecente, jetonValide, jourIso, lireFil, lireJetonCookie, lireRecentes,
   purger, type ContexteMemoire, type Stock, type Stocks,
@@ -33,7 +33,7 @@ describe("CT-AST-16 : poste partagé, la purge ne laisse aucune clé du tiroir",
   it("après des questions, la purge vide le fil de l'onglet et les questions récentes", () => {
     const s = nouveau();
     enregistrerRecente(s, ctx(), "FICHE_09", NOW);
-    ecrireFil(s, ctx(), [{ c: "FICHE_09", k: false, t: "texte fixe" }]);
+    ecrireFil(s, ctx(), [{ c: "FICHE_09", k: false }]);
     expect([...s.local.m.keys(), ...s.session.m.keys()].sort()).toEqual([CLE_FIL, CLE_RECENTES].sort());
     purger(s);
     expect(s.local.m.size + s.session.m.size).toBe(0);
@@ -52,7 +52,7 @@ describe("CT-AST-17 et 18 : autre compte (jeton différent), purge complète ava
   it("un autre jeton vide les récentes ET le fil, et ne rend rien", () => {
     const s = nouveau();
     enregistrerRecente(s, ctx(J1), "FICHE_09", NOW);
-    ecrireFil(s, ctx(J1), [{ c: "FICHE_09", k: false, t: "x" }]);
+    ecrireFil(s, ctx(J1), [{ c: "FICHE_09", k: false }]);
     expect(lireRecentes(s, ctx(J2), NOW)).toEqual([]);
     expect(s.local.m.size + s.session.m.size).toBe(0);
   });
@@ -116,15 +116,21 @@ describe("CT-AST-20 : le stockage est falsifié", () => {
       expect(s.local.getItem(CLE_RECENTES)).toBeNull();
     }
   });
-  it("fil falsifié : code inconnu, balise, texte démesuré ; une réponse de donnée perd tout texte à la lecture", () => {
+  it("fil falsifié : code inconnu, balise, texte démesuré ; tout texte écrit à la main est ignoré et effacé (ANO-QA-05)", () => {
     const s = nouveau();
     s.session.setItem(CLE_FIL, JSON.stringify({ v: 1, jeton: J1, vue: "collaborateur", items: [
       { c: "<b>x</b>", k: false, t: "a" }, { c: "FICHE_09", k: "oui" }, { c: "CONGES_SOLDE", k: true, t: "Il te reste 12 jours", l: ["Paul"] },
-      { c: "FICHE_11", k: false, t: "x".repeat(5000) }, { c: "FICHE_09", k: false, t: "texte fixe", l: ["a", "b"] },
+      { c: "FICHE_11", k: false, t: "x".repeat(5000) }, { c: "FICHE_09", k: false, t: "<img src=x onerror=alert(1)>", l: ["a", "b"] },
     ] }));
     const f = lireFil(s, ctx());
-    expect(f).toEqual([{ c: "CONGES_SOLDE", k: true }, { c: "FICHE_11", k: false }, { c: "FICHE_09", k: false, t: "texte fixe", l: ["a", "b"] }]);
-    expect(s.session.getItem(CLE_FIL)).not.toContain("12 jours");
+    expect(f).toEqual([{ c: "CONGES_SOLDE", k: true }, { c: "FICHE_11", k: false }, { c: "FICHE_09", k: false }]);
+    const reste = s.session.getItem(CLE_FIL)!;
+    for (const mauvais of ["12 jours", "Paul", "<img", "xxxx", "onerror"]) expect(reste).not.toContain(mauvais);
+  });
+  it("le fil écrit ne contient que des codes : aucun texte de réponse n'est jamais écrit", () => {
+    const s = nouveau();
+    ecrireFil(s, ctx(), [{ c: "FICHE_09", k: false, t: "texte", l: ["x"] } as never]);
+    expect(JSON.parse(s.session.getItem(CLE_FIL)!).items).toEqual([{ c: "FICHE_09", k: false }]);
   });
 });
 
@@ -166,10 +172,14 @@ describe("CT-AST-22 : une réponse de donnée n'est jamais conservée", () => {
     expect(x).toMatchObject({ etat: "restaure", question: "Combien de jours de congés me reste-t-il ?", memoire: { donnees: true } });
     expect(x.reponse).toBeUndefined();
   });
-  it("le lien n'est jamais restauré depuis le stockage (il vient d'une nouvelle réponse du serveur)", () => {
-    const [x] = depuisEntrees([{ c: "FICHE_09", k: false, t: "Voici les étapes", l: ["1. Ouvre"] }], CAT, 1);
-    expect(x.reponse?.lien).toBeNull();
-    expect(x.reponse?.texte).toBe("Voici les étapes");
+  it("un fil relu n'a ni texte ni lien : le texte est recalculé par le serveur, le lien vient d'une nouvelle réponse (ANO-QA-05)", () => {
+    const [x] = depuisEntrees([{ c: "FICHE_09", k: false }], CAT, 1);
+    expect(x.reponse).toBeUndefined();
+    const [y] = avecTextes([x], [{ code: "FICHE_09", texte: "Voici les étapes", lignes: ["1. Ouvre"] }]);
+    expect(y.reponse).toEqual({ statut: "ok", texte: "Voici les étapes", lignes: ["1. Ouvre"], lien: null });
+    // une réponse de donnée ne reçoit jamais de texte, même si le serveur en envoyait un
+    const [d] = avecTextes(depuisEntrees([{ c: "CONGES_SOLDE", k: true }], CAT, 5), [{ code: "CONGES_SOLDE", texte: "12 jours", lignes: [] }]);
+    expect(d.reponse).toBeUndefined();
   });
 });
 
@@ -185,7 +195,7 @@ describe("CT-AST-23 : question sensible (maladie, salaire, candidature, entretie
   it("une réponse mémorisable de fiche reste", () => {
     const e: Echange = { id: 1, question: "Comment poser un congé ?", etat: "ok", memoire: { code: "FICHE_09", question: "Comment poser un congé ?", donnees: false }, reponse: { statut: "ok", texte: "t", lignes: [], lien: null } };
     expect(epurerFil([e])).toHaveLength(1);
-    expect(versEntrees([e])).toEqual([{ c: "FICHE_09", k: false, t: "t", l: [] }]);
+    expect(versEntrees([e])).toEqual([{ c: "FICHE_09", k: false }]);
   });
 });
 

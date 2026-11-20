@@ -234,6 +234,24 @@ export async function rejouerParCode(c: ContexteAssistant, code: unknown): Promi
 }
 
 /**
+ * Restauration du fil (ANO-QA-05) : pour des codes de fiches valides, non sensibles et ouvertes à CE rôle et CETTE vue, renvoie le texte FIXE actuel de la fiche
+ * (sans lien). Tout autre code est ignoré en silence. Un seul jeton de limite ; journal : un code connu, jamais la liste reçue.
+ */
+export async function textesDeFiches(c: ContexteAssistant, codes: unknown): Promise<{ code: string; texte: string; lignes: string[] }[]> {
+  if (!Array.isArray(codes) || codes.length === 0 || codes.length > 20 || !codes.every((x) => typeof x === "string" && x.length <= LONGUEUR_CODE_MAX)) return [];
+  if (!(await c.limiteur.consommer(`assistant:${c.moi.id}`, LIMITE_PAR_MINUTE))) return [];
+  const sortie: { code: string; texte: string; lignes: string[] }[] = [];
+  for (const code of new Set(codes as string[])) {
+    const f = FICHES.find((x) => x.code === code);
+    if (!f || f.sensible || !estAutorisee(f, c.moi.profil, c.vue)) continue;
+    const r = repondreFiche(c, f);
+    sortie.push({ code, texte: r.texte, lignes: r.lignes });
+  }
+  await noter(c, "FIL_RESTAURE", "ok");
+  return sortie;
+}
+
+/**
  * Chemins « Y aller » permis à CETTE personne (rôle et vue du serveur) : ceux dont la fiche lui est ouverte ET lui donne un lien du menu réel.
  * Un repère d'adresse d'un autre rôle ne produit ni halo ni bandeau (ANO-QA-03, CT-AST-26). Liste fermée, aucun droit de plus.
  */
