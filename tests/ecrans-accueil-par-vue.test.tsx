@@ -183,7 +183,7 @@ describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend 
     expect(detailsOuvert(await accueil({ perimetre: "ligne" }))).toBe(true);
     expect(detailsOuvert(await accueil({ semaine: "2026-12-14" }))).toBe(true);
   });
-  it("1002 : recherche de personnes et de pages, aucun bouton d'action directe, aucune action RH ni collaborateur", async () => {
+  it("1002 : pas de « Chercher une personne ou une page », aucun bouton d'action directe, aucune action RH ni collaborateur", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     const h = await accueil();
     expect(h).not.toContain("Chercher une personne ou une page");
