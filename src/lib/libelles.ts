@@ -686,7 +686,6 @@ export const COMMUN = {
 export const RECHERCHE = {
   libelle: "Chercher un collaborateur",
   libelleGlobal: "Rechercher",
-  inviteJules: "Dis-moi qui ou quoi tu cherches :", // phrase de Jules, dite dans sa bulle au-dessus du champ
   aideGlobale: "Une personne ou une page : nom, poste, Absences, Imports…",
   aidePages: "Une page : Absences, Offres…",
   page: "Page",

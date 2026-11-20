@@ -53,13 +53,20 @@ describe("Où Jules parle, il parle dans sa bulle", () => {
     ]}><TiroirJules /></FournisseurJules>);
     expect((h.match(/data-bulle-jules/g) ?? []).length).toBe(3);
   });
-  it("barre de recherche de l'accueil : invite dite par Jules dans une bulle, champ identifié par un libellé visible et un nom accessible", () => {
+  it("barre de recherche : comme avant (aide en placeholder, nom accessible d'origine, aucune bulle d'invite ni étiquette) ; seul « Je cherche… » est dit dans une petite bulle", () => {
     for (const [pages, personnes] of [[[], true], [[], false]] as const) {
-      const h = html(<BarreRecherche avecInactifs={false} pages={pages as never} personnes={personnes} lienQuestion={false} />);
-      expect(h).toContain("Dis-moi qui ou quoi tu cherches :");
-      expect(h).toMatch(/<label for="[^"]+-champ"[^>]*>Rechercher<\/label>/);
-      expect(h).toMatch(/<input[^>]*aria-label="Rechercher"/);
-      expect(h).toContain("placeholder=");
+      const repos = html(<BarreRecherche avecInactifs={false} pages={pages as never} personnes={personnes} lienQuestion={false} />);
+      expect(repos).not.toContain("data-bulle-jules");
+      expect(repos).not.toContain("Dis-moi qui ou quoi");
+      expect(repos).not.toMatch(/<label for=/);
+      expect(repos).toMatch(/<input[^>]*aria-label="Rechercher"/);
+      expect(repos).toContain("placeholder=");
+      const attente = html(<BarreRecherche avecInactifs={false} pages={pages as never} personnes={personnes} lienQuestion={false} etatInitial={{ t: "attente", lent: false }} />);
+      expect(attente).toContain("data-bulle-jules");
+      expect(attente).toContain("Je cherche…");
+      expect(attente).toMatch(/role="status"/);
+      expect(attente).toContain('width:24px'); // petite tête de Jules
+      expect(html(<BarreRecherche avecInactifs={false} pages={pages as never} personnes={personnes} lienQuestion={false} etatInitial={{ t: "attente", lent: true }} />)).toContain("Ça prend plus de temps que prévu…");
     }
   });
   it("page de l'assistant : « Je cherche… » et la réponse sont dits dans la bulle", () => {
