@@ -17,6 +17,7 @@
 .principal:hover { background: var(--jules-action-survol); color: var(--jules-blanc); }
 .principal:active { background: var(--jules-action-fonce); }
 .secondaire { background: var(--jules-blanc); color: var(--jules-brun); border-color: var(--jules-bordure-champ); }
+.secondaire svg { color: var(--jules-action); }
 .secondaire:hover { background: var(--jules-surface-2); color: var(--jules-brun); }
 .secondaire:active { background: var(--jules-poudre); }
 .discret { background: transparent; color: var(--jules-action); padding: 0 var(--jules-esp-2); }
@@ -93,12 +94,15 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 
 /* Carte compteur (chiffre clé + libellé + fond de statut) */
 .compteur { display: flex; flex-direction: column; gap: var(--jules-esp-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); border: 1px solid var(--jules-bordure-carte); box-shadow: var(--jules-ombre-carte); background: var(--jules-blanc); min-width: 0; }
+.compteur { border-top: var(--jules-trait-etat) solid var(--jules-action); }
+.compteurTitre svg { color: var(--jules-action); }
 .compteur .chiffreCompteur { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre); font-size: var(--jules-t-chiffre); line-height: 1; font-variant-numeric: tabular-nums; }
 .compteurTitre { display: flex; align-items: center; gap: var(--jules-esp-2); font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
 .compteurNote { font-size: var(--jules-t-sm); line-height: 1.4; }
-.compteur.succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-fond); }
-.compteur.erreur { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-color: var(--jules-erreur-fond); }
-.compteur.attention { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-fond); }
+.compteur.succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-fond); border-top-color: var(--jules-succes-texte); }
+.compteur.succes svg, .compteur.erreur svg, .compteur.attention svg { color: inherit; }
+.compteur.erreur { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-color: var(--jules-erreur-fond); border-top-color: var(--jules-erreur-texte); }
+.compteur.attention { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-fond); border-top-color: var(--jules-attention-texte); }
 .compteur a { color: inherit; font-weight: 700; }
 
 /* ---------- C-06 Badge ---------- */
@@ -117,6 +121,9 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .badge.poudre { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); }
 
 /* ---------- C-07 Avatar ---------- */
+.avatar.avatarA { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.avatar.avatarB { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.avatar.avatarC { background: var(--jules-jaune-chaud); color: var(--jules-brun); }
 .avatar {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   border-radius: var(--jules-radius-pilule); background: var(--jules-poudre); color: var(--jules-terracotta-fonce);
@@ -206,7 +213,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .tableau { width: 100%; border-collapse: collapse; font-size: var(--jules-t-md); }
 .tableau th {
   text-align: left; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2);
-  height: var(--jules-hauteur-entete-tableau); padding: 0 var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); background: var(--jules-surface-entete);
+  height: var(--jules-hauteur-entete-tableau); padding: 0 var(--jules-esp-4); border-bottom: 2px solid var(--jules-action); background: var(--jules-action-doux); color: var(--jules-action-doux-texte);
   position: sticky; top: 0; z-index: 1;
 }
 .tableau th.nombre, .tableau td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
@@ -301,14 +308,16 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 .etatVide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--jules-esp-2); padding: var(--jules-esp-6) var(--jules-esp-4); max-height: 240px; justify-content: center; }
 .etatVide .iconeEtatVide {
   display: inline-flex; align-items: center; justify-content: center; width: var(--jules-icone-pastille); height: var(--jules-icone-pastille);
-  border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2);
+  border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte);
 }
 .etatVide .titreEtatVide { font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); font-weight: var(--jules-poids-titre); line-height: 1.3; color: var(--jules-brun); }
 .etatVide p { color: var(--jules-texte-2); max-width: 60ch; }
+.etatVideDiscret svg { color: var(--jules-action); }
 .etatVideDiscret { display: flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-2); font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); color: var(--jules-texte-2); }
 
 /* ---------- En-tête de page commun : retour, titre, compteur, sous-titre, actions ---------- */
-.entetePage { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
+/* Touche de couleur (retour d'Elsa) : bandeau d'en-tête sur le fond doux d'action ; textes encre / texte-2 / action dessus mesurés ≥ 4,5:1 */
+.entetePage { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); }
 .entetePageRetour { display: inline-flex; align-items: center; gap: var(--jules-esp-1); font-size: var(--jules-t-md); align-self: flex-start; }
 .entetePageLigne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); }
 .entetePageGauche { display: flex; align-items: center; gap: var(--jules-esp-4); min-width: 0; flex: 1 1 320px; }

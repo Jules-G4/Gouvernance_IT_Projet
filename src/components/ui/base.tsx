@@ -232,8 +232,10 @@ export function BadgeInactif({ libelle = "Inactif" }: { libelle?: string }) {
 /* ---------- C-07 Avatar (initiales, jamais de photo : RJ-11) ---------- */
 export function Avatar({ prenom, nom, taille = 40 }: { prenom: string; nom: string; taille?: 32 | 40 | 56 | 64 }) {
   const initiales = `${prenom.trim().charAt(0)}${nom.trim().charAt(0)}`.toUpperCase();
+  // Teinte stable (palette A, jamais le corail de Jules ni les couleurs de statut) choisie d'après les initiales
+  const teinte = [s.avatarA, s.avatarB, s.avatarC][(initiales.charCodeAt(0) + (initiales.charCodeAt(1) || 0)) % 3];
   return (
-    <span className={s.avatar} style={{ width: taille, height: taille, fontSize: Math.round(taille * 0.4) }} aria-hidden="true">
+    <span className={`${s.avatar} ${teinte}`} style={{ width: taille, height: taille, fontSize: Math.round(taille * 0.4) }} aria-hidden="true">
       {initiales}
     </span>
   );

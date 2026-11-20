@@ -90,3 +90,25 @@ describe("Accueil : « Où tu en es » a la même typographie que « À faire »
     expect(a).not.toMatch(/\.tacheGroupe h3/);
   });
 });
+
+describe("Touches de couleur (retour d'Elsa) : le sens des couleurs ne change pas", () => {
+  const ui = lire("src/components/ui/ui.module.css");
+  it("en-têtes de page et de tableau sur le fond doux d'action, texte foncé dessus", () => {
+    expect(ui).toMatch(/\.entetePage \{[^}]*background: var\(--jules-action-doux\)/);
+    expect(ui).toMatch(/\.tableau th \{[^}]*background: var\(--jules-action-doux\); color: var\(--jules-action-doux-texte\)/);
+  });
+  it("cartes compteur : filet indigo, et le filet reprend la couleur du statut (vert succès, rouge erreur, ambre attention)", () => {
+    expect(ui).toMatch(/\.compteur \{ border-top: var\(--jules-trait-etat\) solid var\(--jules-action\)/);
+    expect(ui).toMatch(/\.compteur\.succes \{[^}]*border-top-color: var\(--jules-succes-texte\)/);
+    expect(ui).toMatch(/\.compteur\.erreur \{[^}]*border-top-color: var\(--jules-erreur-texte\)/);
+    expect(ui).toMatch(/\.compteur\.attention \{[^}]*border-top-color: var\(--jules-attention-texte\)/);
+  });
+  it("avatars : trois teintes de la palette, jamais le corail de Jules (poudre, terracotta) ni un statut", () => {
+    const bloc = ui.match(/\.avatar\.avatarA[\s\S]*?\.avatar\.avatarC[^\n]*/)?.[0] ?? "";
+    expect(bloc).not.toMatch(/poudre|terracotta|succes|erreur|attention/);
+  });
+  it("le corail ne colore que des éléments de Jules (icône de la barre de Jules)", () => {
+    expect(lire("src/components/accueil/accueil.module.css")).toMatch(/\.barreIcone \{ color: var\(--jules-terracotta\)/);
+    expect(lire("src/components/absences/absences.module.css")).not.toMatch(/terracotta/);
+  });
+});

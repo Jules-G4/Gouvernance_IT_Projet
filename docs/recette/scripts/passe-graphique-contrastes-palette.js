@@ -42,6 +42,22 @@ add('Pastille d\'icône de tâche (texte-2 sur surface-2)', N, 'texte-2', 'surfa
 add('Barre de Jules : bordure 1 px sur blanc', N, 'bordure-champ', 'blanc');
 add('Bouton tertiaire danger (rouge sur blanc)', T, 'danger', 'blanc');
 add('Solde bas : texte attention sur fond attention', T, 'attention-texte', 'attention-fond');
+// Retour d'Elsa : touches de couleur
+add('Bandeau d\'en-tête de page : encre sur fond doux', T, 'brun', 'action-doux');
+add('En-tête de tableau : texte foncé sur fond doux', T, 'action-doux-texte', 'action-doux');
+add('Bandeau d\'en-tête : lien de retour indigo sur fond doux', T, 'action', 'action-doux');
+add('Filet de 3 px des cartes compteur (indigo sur blanc)', N, 'action', 'blanc');
+add('Filet de la carte compteur succès (texte succès sur fond succès)', N, 'succes-texte', 'succes-fond');
+add('Filet de la carte compteur erreur', N, 'erreur-texte', 'erreur-fond');
+add('Filet de la carte compteur attention', N, 'attention-texte', 'attention-fond');
+add('État vide : icône sur pastille douce', N, 'action-doux-texte', 'action-doux');
+add('Avatar teinte A : initiales', T, 'action-doux-texte', 'action-doux');
+add('Avatar teinte B : initiales', T, 'information-texte', 'information-fond');
+add('Avatar teinte C : initiales encre sur jaune', T, 'brun', 'jaune-chaud');
+add('Icône corail de la barre de Jules sur blanc', N, 'terracotta', 'blanc');
+add('Icône indigo des boutons secondaires sur blanc', N, 'action', 'blanc');
+add('Icône indigo des boutons secondaires survolés (surface-2)', N, 'action', 'surface-2');
+add('Barre indigo devant les titres de section sur blanc', N, 'action', 'blanc');
 const rows = C.map((c) => { const r = ratio(c.fg, c.bg); const s = c.type === T ? 4.5 : 3; return { ...c, r, s, ok: r >= s }; });
 console.log('| Usage | Type | Premier plan / fond | Ratio | Seuil | Verdict |\n|---|---|---|---|---|---|');
 for (const x of rows) console.log(`| ${x.usage} | ${x.type} | ${x.fg} ${v[x.fg]} / ${x.bg} ${v[x.bg]} | ${x.r.toFixed(2).replace('.', ',')} | ${x.s} | ${x.ok ? 'OK' : '**ÉCHEC**'} |`);

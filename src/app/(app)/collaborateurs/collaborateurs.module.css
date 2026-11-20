@@ -56,3 +56,6 @@
   .absStatut { justify-self: start; }
   .absActions { justify-content: flex-end; }
 }
+
+/* Touche de couleur : barre indigo devant les titres de carte */
+.blocFiche h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }

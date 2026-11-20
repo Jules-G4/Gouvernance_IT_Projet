@@ -101,3 +101,6 @@
 .rappel { display: flex; gap: var(--jules-esp-3); align-items: flex-start; }
 .rappelCorps { flex: 1; display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; background: var(--jules-poudre); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-bulle); }
 .rappelCorps p { margin: 0; flex: 1 1 260px; }
+
+/* Touche de couleur : barre indigo devant les titres de section */
+.pile > section h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
