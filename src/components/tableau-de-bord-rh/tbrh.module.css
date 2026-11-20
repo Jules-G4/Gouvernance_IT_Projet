@@ -1,0 +1,50 @@
+/* Tableau de bord RH « Où en est l'entreprise ? » (M-TBRH-01 à 90) : jetons de la charte uniquement (palette A, D-102). Mobile d'abord. */
+.bloc { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+.bloc > h2 { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-xl); font-weight: var(--jules-poids-titre); }
+.liaison { margin: 0; color: var(--jules-texte-2); }
+.bulle { display: block; }
+
+/* Grille : 1 colonne à 390 px, 2 en tablette (768 à 1023 px), 3 sur ordinateur 13 pouces (1024 px et plus). Hauteur égale par ligne. */
+.grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); list-style: none; margin: 0; padding: 0; align-items: stretch; }
+@media (min-width: 768px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.grille > li { display: flex; min-width: 0; }
+
+/* Carte : fond blanc, filet de tête neutre (le filet d'action est réservé à « Mes tâches »), aucun survol animé */
+.carte { display: flex; flex-direction: column; gap: var(--jules-esp-3); flex: 1 1 auto; min-width: 0; border-top: var(--jules-trait-etat) solid var(--jules-bordure); padding: var(--jules-esp-4); }
+@media (min-width: 768px) { .carte { padding: var(--jules-esp-5); } }
+@media (min-width: 1280px) { .carte { padding: var(--jules-esp-6); } }
+.entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.entete h3 { margin: 0; font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); font-weight: var(--jules-poids-titre); }
+.chiffre { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--jules-brun); overflow-wrap: anywhere; }
+.legende { margin: 0; font-size: var(--jules-t-sm); line-height: var(--jules-interligne-legende); color: var(--jules-texte-2); }
+.detail { margin: 0; font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); overflow-wrap: anywhere; }
+.detail svg { vertical-align: text-bottom; margin-right: var(--jules-esp-1); }
+.vide { margin: 0; font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); color: var(--jules-texte-2); }
+.pied { margin-top: auto; padding-top: var(--jules-esp-2); }
+.lien { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); }
+
+/* Barres horizontales : un seul ton d'indigo sur piste neutre ; la valeur est écrite à droite ; « Autres » est hachurée (motif + libellé) */
+.sousTitre { margin: 0; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+.groupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
+.barres { display: flex; flex-direction: column; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.ligneBarre { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "libelle valeur" "piste piste"; gap: var(--jules-esp-1) var(--jules-esp-3); align-items: center; font-size: var(--jules-t-md); }
+@media (min-width: 768px) { .ligneBarre { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) auto; grid-template-areas: "libelle piste valeur"; } }
+.libelleBarre { grid-area: libelle; min-width: 0; overflow-wrap: anywhere; }
+.valeurBarre { grid-area: valeur; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.piste { grid-area: piste; height: 12px; background: var(--jules-surface-2); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.barre { display: block; height: 100%; width: var(--part, 0%); min-width: 4px; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
+.barreAutres { background: repeating-linear-gradient(135deg, var(--jules-action) 0 4px, var(--jules-blanc) 4px 8px); border: 1px solid var(--jules-action); }
+.infoLigne { display: flex; align-items: center; gap: var(--jules-esp-2); }
+.infoBouton { display: inline-flex; align-items: center; justify-content: center; width: var(--jules-cible-tactile); height: var(--jules-cible-tactile); padding: 0; background: transparent; border: 0; border-radius: var(--jules-radius-pilule); color: var(--jules-action); cursor: pointer; }
+.infoBouton:hover { background: var(--jules-action-doux); }
+.infoTexte { margin: 0; font-size: var(--jules-t-sm); line-height: var(--jules-interligne-legende); color: var(--jules-texte-2); }
+
+/* Jauge : une barre pleine largeur, valeur écrite */
+.jauge { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+
+/* États : squelette neutre, indisponibilité dans la carte */
+.squelette { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.squeletteBarre { height: 20px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.squeletteChiffre { height: 36px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.erreurCarte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); }
