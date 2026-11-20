@@ -117,3 +117,17 @@ describe("Raccourci « ? » (D-101) : jamais dans un champ de saisie", () => {
     }
   });
 });
+
+describe("Relance « Tu veux que je te montre ? » (chantier D-099)", () => {
+  const reponse = (relance?: string) => ({ statut: "ok" as const, texte: "Ouvre Recrutement.", lignes: [], lien: null, ...(relance ? { relance } : {}) });
+  it("affichée avec le bouton « Y aller » quand un chemin est proposé, avec la phrase fixe du serveur", () => {
+    const h = ouvert([{ id: 1, question: "Où voir les statistiques de recrutement ?", etat: "ok", reponse: reponse("Tu veux que je te montre ?"), memoire: null, chemin: "statistiques-recrutement" }]);
+    expect(h).toContain("Tu veux que je te montre ?");
+    expect(h).toContain(`>${T.yAller}<`);
+  });
+  it("jamais sans chemin : pas de bouton, pas de relance", () => {
+    const h = ouvert([{ id: 1, question: "Quels jours fériés sont retirés ?", etat: "ok", reponse: reponse(), memoire: null }]);
+    expect(h).not.toContain("Tu veux que je te montre ?");
+    expect(h).not.toContain(`>${T.yAller}<`);
+  });
+});
