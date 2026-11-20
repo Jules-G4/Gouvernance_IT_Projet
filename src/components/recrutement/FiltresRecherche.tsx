@@ -11,6 +11,7 @@ import { Banniere, Bouton, BoutonIcone, Champ, Choix, EtatVide, Selecteur } from
 import { Icone } from "@/components/ui/Icone";
 import { type DemandeFiltre, versParametres } from "@/lib/recrutement/filtre-codes";
 import { annonceEffacement, boutonVoir, LIBELLES_FILTRES as L, libellePeriode, libelleBoutonFiltre, retirerFiltre, texteCompteur, type Unite } from "@/lib/recrutement/filtre-libelles";
+import { decisionEntree, verdictAccepte } from "@/lib/recrutement/filtre-entree";
 import { texteCode } from "@/lib/recrutement/messages";
 import { lireMots } from "@/lib/recrutement/mots";
 import s from "./filtres.module.css";
@@ -139,7 +140,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
     const demande = demandeDe(etat, motsSaisis);
     const cle = JSON.stringify(demande);
     if (cle === derniere.current) return;
-    const t = setTimeout(() => { derniere.current = cle; p.onChange(demande, etat); }, 300);
+    const t = setTimeout(() => { if (derniere.current === cle) return; derniere.current = cle; p.onChange(demande, etat); }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etat, motsSaisis, lecture.ok]);
@@ -173,16 +174,46 @@ export default function FiltresRecherche(p: PropsFiltres) {
     setAnnonce(annonceEffacement(m, unite));
     champ.current?.focus();
   }
-  function entree() {
-    // Entrée transforme les mots saisis en pastilles, seulement si la recherche a abouti ; sinon le texte reste dans le champ
-    if (!lecture.ok || message || erreurServeur) return;
-    const nouveaux = texte.split(/\s+/).filter(Boolean);
-    if (!nouveaux.length) return;
+  // ANO-FIL-01 : Entrée n'ajoute une pastille qu'après le verdict du serveur (voir src/lib/recrutement/filtre-entree.ts)
+  const [enAttente, setEnAttente] = useState(false);
+  const texteAttendu = useRef("");
+  const aVuChargement = useRef(false);
+  function creerPastilles(t: string) {
+    const nouveaux = t.split(/\s+/).filter(Boolean);
     const deja = new Set(etat.mots.map((x) => x.toLowerCase()));
     const ajout = nouveaux.filter((x) => { const k = x.toLowerCase(); if (deja.has(k)) return false; deja.add(k); return true; });
     setEtat((e) => ({ ...e, mots: [...e.mots, ...ajout] }));
     setTexte("");
   }
+  function entree() {
+    const demande = demandeDe(etat, motsSaisis);
+    const cle = JSON.stringify(demande);
+    const d = decisionEntree({
+      lectureOk: lecture.ok, messageAffiche: Boolean(message), erreurServeur, motsSaisis: texte.split(/\s+/).filter(Boolean).length,
+      demandeCourante: cle, derniereEnvoyee: derniere.current, chargement,
+    });
+    if (d === "ignorer") return;
+    if (d === "valider") { creerPastilles(texte); return; }
+    texteAttendu.current = texte;
+    aVuChargement.current = false;
+    setEnAttente(true);
+    if (d === "envoyer_et_attendre") { derniere.current = cle; p.onChange(demande, etat); }
+  }
+  // Verdict reçu après Entrée : pastille si accepté, sinon rien (le texte reste dans le champ, rien n'est mémorisé)
+  useEffect(() => {
+    if (!enAttente) return;
+    if (chargement) { aVuChargement.current = true; return; }
+    if (!aVuChargement.current) return;
+    setEnAttente(false);
+    if (verdictAccepte({ messageAffiche: Boolean(message), erreurServeur, texteAttendu: texteAttendu.current, texteCourant: texte })) creerPastilles(texte);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chargement, message, erreurServeur, enAttente]);
+  // garde-fou : sans réponse au bout de 5 s, on n'ajoute rien
+  useEffect(() => {
+    if (!enAttente) return;
+    const t = setTimeout(() => setEnAttente(false), 5000);
+    return () => clearTimeout(t);
+  }, [enAttente]);
 
   const compteur = n === null ? "" : texteCompteur(n, m, filtreActif, unite);
   const vide = n === 0 && !chargement && !erreurServeur;
