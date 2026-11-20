@@ -112,3 +112,6 @@
 .jourValidee .petit, .jourAttente .petit, .jourBrouillon .petit { color: inherit; }
 .actionPoser { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
 .actionPoser p { margin: 0; }
+
+/* Section repliée : l'attribut hidden doit l'emporter sur display: flex (sinon « Brouillons » et « Historique » restent visibles malgré « Afficher ») */
+.pile[hidden] { display: none; }

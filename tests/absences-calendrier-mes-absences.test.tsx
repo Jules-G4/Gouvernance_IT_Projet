@@ -85,3 +85,9 @@ describe("Dates préremplies de « Poser un congé » (aucune règle nouvelle)",
     expect(datesPrereremplies(d, f)).toBeNull();
   });
 });
+
+describe("Sections repliées vraiment masquées", () => {
+  it("la feuille de style fait gagner l'attribut hidden sur display: flex", () => {
+    expect(readFileSync("src/components/absences/absences.module.css", "utf8")).toMatch(/\.pile\[hidden\] \{ display: none; \}/);
+  });
+});
