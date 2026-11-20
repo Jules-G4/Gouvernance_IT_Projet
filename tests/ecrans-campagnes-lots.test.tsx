@@ -145,3 +145,25 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
     expect(renderToString(<TalentsClient grille={g({})} />)).toContain("Tout le monde est positionné.");
   });
 });
+
+describe("Suivi de campagne simplifié (retour d'Elsa, D-099)", () => {
+  it("un bloc de synthèse avec l'avancement, des groupes repliés avec compteur (aucun « open »), tableau, aucune grosse tuile", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi()} />);
+    expect(h).toContain("Synthèse de la campagne");
+    expect(h).toMatch(/<details[^>]*>(?:(?!<\/details>).)*À faire/s);
+    expect(h).not.toMatch(/<details[^>]*\bopen/);
+    expect(h).not.toContain("blocChiffre");
+  });
+  it("les actions sont regroupées dans UN menu « Actions » ; sans droit d'action, pas de menu", () => {
+    const avec = renderToString(<SuiviCampagne suivi={suivi()} />);
+    expect(avec).toMatch(/<summary>Actions<\/summary>/);
+    expect(avec.match(/<summary>Actions<\/summary>/g)).toHaveLength(1);
+    const sans = renderToString(<SuiviCampagne suivi={suivi({ peutSupprimer: false, peutAnnuler: false })} />);
+    expect(sans).not.toContain("<summary>Actions</summary>");
+  });
+  it("les évaluateurs en retard sont dans un bloc replié avec leur nombre", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi({ managersIncomplets: [{ id: 1, nom: "Marc M", restants: 2, total: 3 }] })} />);
+    expect(h).toMatch(/<summary>[^]*?Évaluateurs en retard[^]*?<\/summary>/);
+    expect(h).toContain("2 sur 3 à terminer");
+  });
+});
