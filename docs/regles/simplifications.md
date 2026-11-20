@@ -228,3 +228,18 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-VIV-08 | **Purge** : tâche planifiée quotidienne (01 h UTC, route protégée par `CRON_SECRET`) + purge au passage à l'ouverture de l'onglet et à chaque ajout ; en plus, **toute lecture filtre les fiches expirées** (jour de référence Europe/Paris). Preuve : journal à identifiant opaque, résultats « fiche supprimée / fichier supprimé » ; expiration prouvée par un test à **date injectée** (aucune fiche n'atteint 2 ans avant le gel). Sauvegardes Supabase non traitées (à citer dans le rapport). Ouverture des fiches par le RH prestataire (1015) non journalisée en démonstration (Q-RGPD-VIV-02, production seulement). | V-06 ; Q-RGPD-VIV-01, 02 | RG-VIV-11 |
 
 > Écart à signaler : les exemples des règles parlent d'une étiquette « Paie », qui n'est pas dans la liste fermée de RG-VIV-06 (9 codes service + 3 niveaux). Le développeur a suivi la **liste fermée** ; « Paie » se range sous « Ressources humaines » ou « Comptabilité ». À trancher par l'équipe.
+
+## Recherche et filtres des candidatures (RG-FIL ; D-111, D-112, D-113)
+
+| N° | Simplification | Référence | Règle |
+|---|---|---|---|
+| S-FIL-01 | Recherche par mots entiers et débuts de mot ; pas de milieu de mot, de synonymes, de fautes tolérées, de racine, ni de plein texte ; jamais de score ni de tri par pertinence. | RGPD art. 22 | RG-FIL-02, 03, 15 |
+| S-FIL-02 | La recherche ne porte ni sur les notes, motifs de refus, e-mail, téléphone, ni sur le contenu des CV. | RGPD art. 5, 1, c | RG-FIL-04 |
+| S-FIL-03 | Les mots sont mémorisés en session seulement ; l'adresse ne contient que des codes ; la consigne sur les captures est une consigne d'usage, sans contrôle technique. | RGPD art. 5, 1, c ; PB-05 | RG-FIL-11, 18 |
+| S-FIL-04 | Pas de filtres enregistrés ni partagés ; pas d'opérateurs OU / SAUF. | — | RG-FIL-06, 11 |
+| S-FIL-05 | La ponctuation sépare les mots : « C++ » ou « .NET » ne sont pas cherchables tels quels. | — | RG-FIL-02 |
+| S-FIL-06 | Aucune liste filtrée n'est exportable ; aucun journal des recherches réussies. | RGPD art. 5, 1, c et e | RG-FIL-08, 14 |
+| S-FIL-07 | Mots sensibles : liste fermée de 12 radicaux, sans casse ni accent ; filet, pas garantie. | RGPD art. 9 et 5, 1, c | RG-FIL-16 |
+| S-FIL-08 | 6 expressions tolérées ; limite de 30 recherches par minute et par personne : **compteur à la minute civile** (le code réutilise `consommer_debit`, sans migration), donc une rafale à cheval sur deux minutes peut passer 60 recherches en moins de 60 secondes ; pas de blocage prolongé du compte. | Éviter les faux positifs ; gêner un balayage | RG-FIL-16, 17 |
+| S-FIL-09 | **Écart de réalisation** : les étiquettes du vivier se combinent par ET (comme l'écrit le cas limite de RG-VIV-07 et comme le code l'a toujours fait), alors que RG-FIL-06 et 12 écrivent « OU dans un même filtre » ; la fenêtre du filtre le dit. À trancher par l'équipe. | RG-VIV-07 | RG-FIL-12 |
+| S-FIL-10 | **Écart de réalisation** : les modifications ultérieures d'une fiche ne sont contrôlées que là où des compétences sont écrites (saisie d'une candidature, entrée au vivier, réactivation) ; il n'existe aucun écran qui modifie les compétences d'une fiche existante, ni import de candidats. L'ajout d'un lien ou d'un fichier CV n'est pas bloqué par un libellé ancien. | RG-FIL-16 point 11 | RG-FIL-16 |

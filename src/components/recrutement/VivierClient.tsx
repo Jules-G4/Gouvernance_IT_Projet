@@ -76,7 +76,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
       prenom: l.prenom,
       etiquettes: <ul className={s.etiquettes}>{l.etiquettes.map((e) => <li key={e}><Badge statut="neutre">{libelleEtiquette(e)}</Badge></li>)}</ul>,
       offre: l.offreOrigine,
-      jusqua: dateFr(l.expireLe),
+      jusqua: <span className={s.date}>{dateFr(l.expireLe)}</span>,
       etat: <span className={s.etiquettes}><BadgeEtat etat={l.etat} bientot={l.bientot} /></span>,
     },
   }));

@@ -214,7 +214,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
       <div className={s.barre}>
         <div className={s.champBarre}>
           <Champ
-            ref={champ} id={`${idBase}-mots`} type="search" libelle={L.libelleBarre} placeholder={L.placeholder} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
+            ref={champ} id={`${idBase}-mots`} type="text" inputMode="search" enterKeyHint="search" libelle={L.libelleBarre} placeholder={etroit ? L.placeholderCourt : L.placeholder} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
             aide={p.aideSupplementaire ? `${L.aideBarre} ${p.aideSupplementaire}` : L.aideBarre}
             erreur={erreurLocale ?? message}
             onChange={(e) => setTexte(e.target.value)}

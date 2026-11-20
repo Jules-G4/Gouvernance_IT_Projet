@@ -13,6 +13,8 @@ export function texteCompteur(n: number, m: number, filtreActif: boolean, u: Uni
 export const LIBELLES_FILTRES = {
   libelleBarre: "Rechercher",
   placeholder: "Cherche un nom ou une compétence, par ex. : Excel paie",
+  /** Téléphone : la version longue serait coupée à 390 px. */
+  placeholderCourt: "Nom ou compétence, ex. : Excel paie",
   aideBarre: "2 lettres au moins par mot, 5 mots au plus.",
   aideVivier: "Pour chercher par domaine, utilise le filtre Étiquette.",
   /** RG-FIL-18 : consigne permanente sous la barre. */

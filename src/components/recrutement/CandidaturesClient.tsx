@@ -61,7 +61,7 @@ export default function CandidaturesClient({ initial, filtresInitiaux, moi, vue,
     cle: l.id,
     cellules: {
       nom: <button type="button" className={s.nomBouton} onClick={() => setOuverte(l)} aria-label={`Ouvrir la fiche de ${l.prenom} ${l.nom}`}>{l.nom}</button>,
-      prenom: l.prenom, offre: l.offre, etape: <Badge statut="neutre" icone={null}>{l.etape}</Badge>, date: dateFr(l.dateCandidature), source: l.source,
+      prenom: l.prenom, offre: l.offre, etape: <Badge statut="neutre" icone={null}>{l.etape}</Badge>, date: <span className={s.date}>{dateFr(l.dateCandidature)}</span>, source: l.source,
     },
   }));
 

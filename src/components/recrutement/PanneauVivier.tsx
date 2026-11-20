@@ -77,8 +77,8 @@ export default function PanneauVivier({ ficheId, onFermer, onMessage, onChange, 
                 </span>
               ) },
               { cle: "cv", terme: "CV", valeur: fiche.cv === null ? "Aucun CV n'a été joint." : fiche.cv.type === "pdf"
-                ? <a className="lien-autonome" href={`/recrutement/vivier/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a>
-                : <a className="lien-autonome" href={fiche.cv.lien ?? "#"} target="_blank" rel="noopener noreferrer">Ouvrir le CV (lien)</a> },
+                ? <a className={`lien-autonome ${s.lienCv}`} href={`/recrutement/vivier/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a>
+                : <a className={`lien-autonome ${s.lienCv}`} href={fiche.cv.lien ?? "#"} target="_blank" rel="noopener noreferrer">Ouvrir le CV (lien)</a> },
               { cle: "offre", terme: "Offre d'origine", valeur: `${fiche.offreOrigine} (réf. ${fiche.reference})` },
               { cle: "cons", terme: "Consentement", valeur: `${dateFr(fiche.consentement.le)} · ${libelleMode(fiche.consentement.mode)} · enregistré par ${fiche.consentement.par}` },
               { cle: "exp", terme: "Expiration", valeur: `Dans le vivier jusqu'au ${dateFr(fiche.expireLe)}` },

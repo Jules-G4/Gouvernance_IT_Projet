@@ -32,3 +32,8 @@
 .sous { margin: 0; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
 .carteVide { display: flex; justify-content: center; }
 .indispo { display: flex; flex-direction: column; gap: var(--jules-esp-3); align-items: flex-start; }
+
+/* ANO-VIV-02 : une date n'est jamais coupée au milieu (colonne « Jusqu'au », « Date de candidature ») */
+.date { white-space: nowrap; }
+/* ANO-VIV-03 : le lien « Ouvrir le CV » a une cible de 44 px au moins, aussi à la souris */
+.lienCv { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
