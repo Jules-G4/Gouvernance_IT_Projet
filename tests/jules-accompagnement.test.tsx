@@ -79,6 +79,15 @@ describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
   });
 });
 
+describe("« Y aller » replie le tiroir sur tous les formats", () => {
+  it("la fonction d'accompagnement ferme le tiroir sans condition de largeur d'écran", () => {
+    const t = readFileSync("src/components/jules/ContexteJules.tsx", "utf8");
+    const corps = t.slice(t.indexOf("const accompagner = useCallback"), t.indexOf("const arreter"));
+    expect(corps).toContain("setOuvert(false)");
+    expect(corps).not.toContain("matchMedia");
+  });
+});
+
 describe("Halo : couleur d'action, étiquette, mouvement réduit, bandeau", () => {
   const css = readFileSync("src/components/jules/accompagnement.module.css", "utf8");
   it("contour de 3 px dans la variable du halo, 3 pulsations de 1 s, jamais seul : étiquette « Ici » et bulle", () => {

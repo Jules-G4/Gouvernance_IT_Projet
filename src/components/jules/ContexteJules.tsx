@@ -253,8 +253,9 @@ export function FournisseurJules({
 
   const accompagner = useCallback((chemin: CodeChemin, etape = 1, silencieux = false) => {
     setSuite({ chemin, etape, silencieux, depart: Date.now() });
-    // en dessous de 1024 px le tiroir recouvre la page : il se replie pour laisser voir la cible (le focus est pris par la cible)
-    if (window.matchMedia("(max-width: 1023px)").matches) { setOuvert(false); setFil((f) => epurerFil(f)); }
+    // sur tous les formats le tiroir se replie : le bandeau « étape n sur 2 » et le halo restent lisibles ; il se rouvre par le bouton Jules, le fil est conservé
+    setOuvert(false);
+    setFil((f) => epurerFil(f));
   }, []);
   const arreter = useCallback(() => setSuite(null), []);
   const ecarter = useCallback((id: number) => setFil((f) => f.map((x) => (x.id === id ? { ...x, chemin: undefined } : x))), []);
