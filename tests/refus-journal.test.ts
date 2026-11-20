@@ -48,3 +48,24 @@ describe("Tentatives refusées (matrice §3.8)", () => {
     expect(lignes[0].id_collaborateur).toBeNull();
   });
 });
+
+// RG-TBRH-15 point 4, CT-TBRH-25 : refus du tableau de bord RH, sans aucune valeur
+import { enregistrerRefusTableauRh } from "@/lib/refus";
+describe("Refus du tableau de bord RH (CT-TBRH-25, 27)", () => {
+  it("écrit « tbrh:{carte}:{code} » avec la personne, rien d'autre", async () => {
+    const { client, lignes } = faux();
+    expect(await enregistrerRefusTableauRh(client, 1004, "absences", "droit")).toBe(true);
+    expect(lignes).toEqual([{ id_collaborateur: 1004, action: "tbrh:absences:droit" }]);
+  });
+  it("la carte et le code viennent de listes fermées : jamais un texte libre", async () => {
+    const { client, lignes } = faux();
+    expect(await enregistrerRefusTableauRh(client, 1004, "taux-par-service <script>", "droit")).toBe(false);
+    expect(await enregistrerRefusTableauRh(client, 1004, "absences", "Maladie")).toBe(false);
+    expect(lignes).toEqual([]);
+  });
+  it("limite de débit : au plus 10 traces par minute et par personne", async () => {
+    const { client, lignes } = faux();
+    for (let i = 0; i < 25; i++) await enregistrerRefusTableauRh(client, 1002, "aucune", "exclue");
+    expect(lignes.length).toBe(REFUS_MAX_PAR_MINUTE);
+  });
+});

@@ -48,3 +48,23 @@ export async function rhAdminOuRefus(action: ActionRefusee): Promise<Moi | null>
   if (!moi) await journaliserRefus(action);
   return moi;
 }
+
+// ---------------------------------------------------------------------------
+// Tableau de bord RH (RG-TBRH-15 point 4, CT-TBRH-25) : refus d'accès, appels à une donnée exclue et dépassements de débit.
+// La trace garde la personne, la date (serveur), la carte visée et un code neutre. JAMAIS une valeur, un chiffre ou un nom.
+// ---------------------------------------------------------------------------
+export const CARTES_TRACEES = ["effectifs", "repartition", "absences", "recrutement", "entretiens", "onboarding", "aucune"] as const;
+export const CODES_TABLEAU_RH = ["droit", "exclue", "inconnue", "parametre", "debit"] as const;
+
+/** Écrit « tbrh:{carte}:{code} » (listes fermées) ; au plus 10 traces par minute et par personne (même limite que les autres refus). */
+export async function enregistrerRefusTableauRh(admin: SupabaseClient, idCollaborateur: number, carte: string, code: string): Promise<boolean> {
+  if (!(CARTES_TRACEES as readonly string[]).includes(carte) || !(CODES_TABLEAU_RH as readonly string[]).includes(code)) return false;
+  try {
+    const { data, error } = await admin.rpc("consommer_debit", { p_cle: `refus:${idCollaborateur}`, p_max: REFUS_MAX_PAR_MINUTE });
+    if (error || data !== true) return false;
+    const ecrit = await admin.from("tentatives_refusees").insert({ id_collaborateur: idCollaborateur, action: `tbrh:${carte}:${code}` });
+    return !ecrit.error;
+  } catch {
+    return false;
+  }
+}
