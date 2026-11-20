@@ -161,6 +161,22 @@ async function repartitionCarte(c: ContexteTbrh): Promise<ReponseCarte<DonneesRe
   return { statut: "ok", services, contrats, nbServices };
 }
 
+/**
+ * Demi-journées d'absence « Validée » (la Maladie « prise en compte » l'est aussi) de chaque personne, entre `debut` et `jour` inclus.
+ * UNE SEULE fonction pour la carte « Absences » et pour People Insights (RG-PIN-13 point 2) : le type d'absence n'est jamais lu.
+ */
+export function demiJoursParPersonne(
+  brutes: readonly { idCollaborateur: number; statut: string; debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }[],
+  ids: ReadonlySet<number>, debut: DateIso, jour: DateIso,
+): Map<number, number> {
+  const m = new Map<number, number>();
+  for (const d of brutes) {
+    if (d.statut !== "validee" || !ids.has(d.idCollaborateur)) continue;
+    m.set(d.idCollaborateur, (m.get(d.idCollaborateur) ?? 0) + Math.round(2 * joursDansFenetre(d, debut, jour)));
+  }
+  return m;
+}
+
 async function absencesCarte(c: ContexteTbrh): Promise<ReponseCarte<DonneesAbsences>> {
   const toutes = await c.depot.personnes();
   if (toutes.length === 0) return { statut: "base_vide" };
@@ -175,7 +191,7 @@ async function absencesCarte(c: ContexteTbrh): Promise<ReponseCarte<DonneesAbsen
   const brutes = await c.absences.valideesDans([...ids], debut, jour);
   // statut « Validée » seulement (la Maladie « prise en compte » l'est aussi) ; tous types confondus : le type n'est jamais lu
   const absences = brutes.filter((d) => d.statut === "validee" && ids.has(d.idCollaborateur));
-  const demiJours = absences.reduce((s, d) => s + Math.round(2 * joursDansFenetre(d, debut, jour)), 0);
+  const demiJours = [...demiJoursParPersonne(brutes, ids, debut, jour).values()].reduce((s, n) => s + n, 0);
   const taux = tauxAbsence(demiJours, joursOuvres, effectifPop);
   const presents = new Set(absences.filter((d) => joursDansFenetre(d, jour, jour) > 0).map((d) => d.idCollaborateur));
   return {

@@ -8,11 +8,12 @@
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { erreurService } from "@/lib/erreurs-base";
 import { dateDuJourParis } from "@/lib/import/outils";
-import { enregistrerRefusTableauRh } from "@/lib/refus";
+import { enregistrerRefusPeopleInsights, enregistrerRefusTableauRh } from "@/lib/refus";
 import { avancement, categorieDuNiveau, periodeEssai, TACHES } from "@/lib/recrutement/regles";
 import { adminServeur } from "@/lib/supabase/admin";
 import { clientServeur } from "@/lib/supabase/serveur";
 import type { DepotTbrh, ContexteTbrh } from "./services";
+import type { ContextePin } from "@/lib/people-insights/services";
 
 const PLAFOND = 20000;
 
@@ -114,6 +115,33 @@ export async function contexteTbrh(): Promise<ContexteTbrhServeur> {
     ctx: {
       moi: { id: c.ctx.moi.id, profil: c.ctx.moi.profil }, vue: c.ctx.vue, dateRef: dateDuJourParis(), session,
       absences: c.ctx.depot, depot: creerDepotTbrh(), modules: { recrutement: true, entretiens: true },
+    },
+  };
+}
+
+/**
+ * Contexte de People Insights (RG-PIN-14) : même session, mêmes absences, même compteur de débit que le tableau de bord RH ;
+ * aucune table nouvelle. Seule la trace des refus est propre au bloc (« pin:{indicateur}:{code} », jamais un paramètre).
+ */
+export async function contextePin(): Promise<{ etat: "actif"; ctx: ContextePin } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" }> {
+  const c = await contexteTbrh();
+  if (c.etat !== "actif") return c;
+  const t = c.ctx;
+  return {
+    etat: "actif",
+    ctx: {
+      moi: t.moi, vue: t.vue, dateRef: t.dateRef, session: t.session, absences: t.absences,
+      depot: {
+        personnes: () => t.depot.personnes(),
+        debit: (cle, max) => t.depot.debit(cle, max),
+        async tracerPin(auteur, bloc, code) {
+          try {
+            await enregistrerRefusPeopleInsights(admin(), auteur, bloc, code);
+          } catch {
+            /* le refus reste appliqué même si la trace échoue */
+          }
+        },
+      },
     },
   };
 }

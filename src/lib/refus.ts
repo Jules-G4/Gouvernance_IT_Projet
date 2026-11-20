@@ -68,3 +68,24 @@ export async function enregistrerRefusTableauRh(admin: SupabaseClient, idCollabo
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// People Insights, bloc « Aide à la lecture » (RG-PIN-02 point 3, NC-PIN-04, CT-PIN-17) : refus d'accès, appels à un indicateur
+// inexistant ou exclu, dépassements de débit. La trace garde la personne, la date (serveur), l'indicateur visé et un code neutre :
+// JAMAIS un paramètre reçu, un chiffre, un nom ni le mot « Maladie ». Aucune table nouvelle : même journal des tentatives refusées.
+// ---------------------------------------------------------------------------
+export const BLOCS_PIN_TRACES = ["anciennete", "absenteisme", "rotation", "inconnu"] as const;
+export const CODES_PIN = ["droit", "exclue", "inconnue", "debit"] as const;
+
+/** Écrit « pin:{indicateur}:{code} » (listes fermées) ; au plus 10 traces par minute et par personne. */
+export async function enregistrerRefusPeopleInsights(admin: SupabaseClient, idCollaborateur: number, bloc: string, code: string): Promise<boolean> {
+  if (!(BLOCS_PIN_TRACES as readonly string[]).includes(bloc) || !(CODES_PIN as readonly string[]).includes(code)) return false;
+  try {
+    const { data, error } = await admin.rpc("consommer_debit", { p_cle: `refus:${idCollaborateur}`, p_max: REFUS_MAX_PAR_MINUTE });
+    if (error || data !== true) return false;
+    const ecrit = await admin.from("tentatives_refusees").insert({ id_collaborateur: idCollaborateur, action: `pin:${bloc}:${code}` });
+    return !ecrit.error;
+  } catch {
+    return false;
+  }
+}
