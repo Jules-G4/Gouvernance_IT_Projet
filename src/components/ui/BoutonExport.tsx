@@ -83,7 +83,7 @@ export default function BoutonExport({
 
   return (
     <>
-      <Bouton variante="secondaire" compact disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog">{EXPORT.bouton}</Bouton>
+      <Bouton variante="secondaire" compact icone="telecharger" disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog">{EXPORT.bouton}</Bouton>
       {vide && <span className="legende">{EXPORT.vide}</span>}
       {ouvert && (
         <FenetreConfirmation

@@ -5,7 +5,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: var(--jules-esp-2);
   min-height: var(--jules-hauteur-bouton); height: var(--jules-hauteur-bouton); padding: 0 var(--jules-esp-5);
   border-radius: var(--jules-radius-champ); border: 1px solid transparent;
-  font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: 700; line-height: 1.2;
+  font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); line-height: 1.2;
   text-decoration: none; cursor: pointer; white-space: normal; text-align: center;
   transition: background-color var(--jules-duree), color var(--jules-duree), border-color var(--jules-duree);
 }
@@ -21,6 +21,8 @@
 .secondaire:active { background: var(--jules-poudre); }
 .discret { background: transparent; color: var(--jules-action); padding: 0 var(--jules-esp-2); }
 .discret:hover { color: var(--jules-action-survol); text-decoration: underline; }
+.discretDanger { background: transparent; color: var(--jules-danger); padding: 0 var(--jules-esp-2); }
+.discretDanger:hover { color: var(--jules-danger-survol); text-decoration: underline; }
 .danger { background: var(--jules-danger); color: var(--jules-blanc); }
 .danger:hover { background: var(--jules-danger-survol); color: var(--jules-blanc); }
 .danger:focus-visible { outline-offset: 2px; }
@@ -72,21 +74,26 @@ textarea.saisie { height: auto; min-height: 120px; padding: var(--jules-esp-3) v
 
 /* ---------- C-05 Carte ---------- */
 .carte {
-  background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce);
+  background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte);
   border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte);
-  padding: var(--jules-esp-5);
+  padding: var(--jules-pad-carte);
 }
-a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ); }
+a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-shadow: var(--jules-ombre-menu); }
+/* Une seule variante d'accent : filet indigo de 4 px à gauche (« À faire maintenant ») */
+.carteAccent { border-left: var(--jules-filet-accent) solid var(--jules-action); }
+/* En-tête de carte : titre 17 px à gauche, actions à droite ; filet de séparation quand la carte a des actions */
+.carteEntete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); margin-bottom: var(--jules-esp-3); }
+.carteEntete h2, .carteEntete h3 { margin: 0; }
+.carteEnteteAvecActions { padding-bottom: var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); }
 .grande { border-radius: var(--jules-radius-grande-carte); }
 .brune { background: var(--jules-brun); color: var(--jules-blanc); border-color: var(--jules-brun); }
 .brune h2, .brune h3 { color: var(--jules-blanc); }
 .poudre { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); border-color: var(--jules-poudre); box-shadow: none; }
-@media (max-width: 1023px) { .carte { padding: var(--jules-esp-4); } }
 
 /* Carte compteur (chiffre clé + libellé + fond de statut) */
-.compteur { display: flex; flex-direction: column; gap: var(--jules-esp-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); border: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); min-width: 0; }
-.compteur .chiffreCompteur { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-chiffre); line-height: 1; }
-.compteurTitre { display: flex; align-items: center; gap: var(--jules-esp-2); font-weight: 700; font-size: var(--jules-t-md); }
+.compteur { display: flex; flex-direction: column; gap: var(--jules-esp-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); border: 1px solid var(--jules-bordure-carte); box-shadow: var(--jules-ombre-carte); background: var(--jules-blanc); min-width: 0; }
+.compteur .chiffreCompteur { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre); font-size: var(--jules-t-chiffre); line-height: 1; font-variant-numeric: tabular-nums; }
+.compteurTitre { display: flex; align-items: center; gap: var(--jules-esp-2); font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
 .compteurNote { font-size: var(--jules-t-sm); line-height: 1.4; }
 .compteur.succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-fond); }
 .compteur.erreur { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-color: var(--jules-erreur-fond); }
@@ -97,7 +104,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .badge {
   display: inline-flex; align-items: center; gap: var(--jules-esp-1);
   padding: 2px 10px; border-radius: var(--jules-radius-pilule);
-  font-size: var(--jules-t-sm); font-weight: 700; line-height: 1.5; white-space: nowrap;
+  font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); line-height: 1.5; white-space: nowrap;
 }
 .badge.succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
 .badge.attention { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
@@ -112,7 +119,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .avatar {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   border-radius: var(--jules-radius-pilule); background: var(--jules-poudre); color: var(--jules-terracotta-fonce);
-  font-family: var(--jules-font-titre); font-weight: 800;
+  font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre);
 }
 
 /* ---------- C-09 Bulle ---------- */
@@ -184,6 +191,8 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
   display: inline-flex; align-items: center; justify-content: center;
 }
 .boutonIcone:hover { background: var(--jules-surface-2); }
+.boutonIconeDiscret { border-color: transparent; background: transparent; color: var(--jules-action); }
+.boutonIconeDiscret:hover { background: var(--jules-action-doux); }
 @media (max-width: 1023px) {
   .voile { padding: 0; }
   .fenetre, .fenetrePanneau { width: 100%; height: 100%; max-height: none; border-radius: 0; }
@@ -192,30 +201,39 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 }
 
 /* ---------- C-16 Tableau (ligne 48 px, en-tête 40 px ; cartes empilées sous 1024 px) ---------- */
-.tableauCadre { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); overflow: hidden; }
+.tableauCadre { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); overflow: hidden; overflow: clip; box-shadow: var(--jules-ombre-carte); }
 .tableau { width: 100%; border-collapse: collapse; font-size: var(--jules-t-md); }
 .tableau th {
-  text-align: left; font-size: var(--jules-t-sm); font-weight: 600; color: var(--jules-texte-2);
-  height: var(--jules-hauteur-entete-tableau); padding: 0 var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc);
+  text-align: left; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2);
+  height: var(--jules-hauteur-entete-tableau); padding: 0 var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); background: var(--jules-surface-entete);
+  position: sticky; top: 0; z-index: 1;
 }
+.tableau th.nombre, .tableau td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.tableau th.nombre .boutonTri { flex-direction: row-reverse; }
+.tableau td.premiere { font-weight: var(--jules-poids-action); }
 .tableau td { padding: var(--jules-esp-2) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; height: var(--jules-hauteur-ligne-tableau); overflow-wrap: anywhere; }
 .tableau tbody tr:last-child td { border-bottom: none; }
 .tableau tbody tr:hover { background: var(--jules-surface-2); }
+.tableau tbody tr:focus-within { background: var(--jules-action-doux); }
 .tableau tbody tr:focus-within { background: var(--jules-surface-2); }
 .tableau tbody tr[data-inactif="oui"] { color: var(--jules-texte-2); background: var(--jules-surface-2); }
 .tableau tbody tr[data-inactif="oui"]:hover { background: var(--jules-inactif-fond); }
-.tableauCompact td { height: 40px; padding-top: var(--jules-esp-1); padding-bottom: var(--jules-esp-1); }
+.tableauCompact td { height: var(--jules-hauteur-ligne-compacte); padding-top: var(--jules-esp-1); padding-bottom: var(--jules-esp-1); }
+.tableauConfortable td { height: var(--jules-hauteur-ligne-confortable); }
+/* Écran large tactile : lignes confortables (cibles de 44 px) */
+@media (pointer: coarse) and (min-width: 1024px) { .tableau:not(.tableauCompact) td { height: var(--jules-hauteur-ligne-confortable); } }
 @media (max-width: 1023px) {
   .tableauCadre { background: transparent; border: none; overflow: visible; }
   .tableau, .tableau tbody, .tableau tr, .tableau td { display: block; width: 100%; }
   .tableau thead { display: none; } /* ANO-PG-01 : retire aussi du clavier les boutons de tri et les poignées */
   .tableau tr {
-    background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte);
+    background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte);
     padding: var(--jules-esp-3) var(--jules-esp-4); margin-bottom: var(--jules-esp-3);
   }
   .tableau tbody tr:hover, .tableau tbody tr:focus-within { background: var(--jules-blanc); }
+  .tableau td.nombre { text-align: left; }
   .tableau td { border: none; height: auto; padding: var(--jules-esp-1) 0; display: grid; grid-template-columns: minmax(96px, 38%) 1fr; gap: var(--jules-esp-3); }
-  .tableau td::before { content: attr(data-libelle); font-size: var(--jules-t-sm); font-weight: 600; color: var(--jules-texte-2); }
+  .tableau td::before { content: attr(data-libelle); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
   .tableau td[data-libelle=""] { grid-template-columns: 1fr; }
   .tableau td[data-libelle=""]::before { display: none; }
 }
@@ -232,7 +250,7 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 .puce[aria-pressed="true"] { background: var(--jules-brun); color: var(--jules-blanc); border-color: var(--jules-brun); }
 .puce[aria-pressed="true"]:focus-visible { outline-color: var(--jules-action); }
 
-/* ---------- C-04 Onglets : une seule famille, soulignée (actif : brun + barre 3 px terracotta) ---------- */
+/* ---------- C-04 Onglets : une seule famille, soulignée (actif : encre + barre 3 px indigo) ---------- */
 .onglets {
   display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin;
   /* Indication de défilement : une ombre apparaît sur le bord où d'autres onglets sont cachés (ANO mineure Palier 1) */
@@ -245,13 +263,13 @@ a.carte:hover, .carteCliquable:hover { border-color: var(--jules-bordure-champ);
 @media (max-width: 480px) { .onglets { gap: 0; } .onglet { padding: 0 var(--jules-esp-3); } }
 .onglet {
   position: relative; min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap;
-  padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-action); font-weight: 600;
+  gap: var(--jules-esp-2); padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action);
 }
 button.onglet { background: none; border: 0; font-family: inherit; cursor: pointer; }
 .onglet:hover { color: var(--jules-brun); background: var(--jules-surface-2); }
-.onglet[aria-current="page"], .onglet[aria-selected="true"] { color: var(--jules-brun); font-weight: 700; }
+.onglet[aria-current="page"], .onglet[aria-selected="true"] { color: var(--jules-brun); }
 .onglet[aria-current="page"]::after, .onglet[aria-selected="true"]::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--jules-action);
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: var(--jules-trait-etat); background: var(--jules-action);
 }
 
 /* ---------- C-18 Indicateur d'étapes ---------- */
@@ -278,11 +296,28 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
   .texteGlisser { display: none; }
 }
 
-/* ---------- État vide : icône ou petit Jules, titre 18, une phrase, 1 bouton ; hauteur ≤ 240 dans une carte ---------- */
+/* ---------- État vide : icône 24 px dans une pastille ronde 48 px, titre 17 px, une phrase, 1 bouton ; variante discrète d'une ligne ---------- */
 .etatVide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--jules-esp-2); padding: var(--jules-esp-6) var(--jules-esp-4); max-height: 240px; justify-content: center; }
-.etatVide .iconeEtatVide { color: var(--jules-texte-2); }
-.etatVide .titreEtatVide { font-family: var(--jules-font-texte); font-size: var(--jules-t-lg); font-weight: 700; color: var(--jules-brun); }
-.etatVide p { color: var(--jules-texte-2); max-width: 48ch; }
+.etatVide .iconeEtatVide {
+  display: inline-flex; align-items: center; justify-content: center; width: var(--jules-icone-pastille); height: var(--jules-icone-pastille);
+  border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2);
+}
+.etatVide .titreEtatVide { font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); font-weight: var(--jules-poids-titre); line-height: 1.3; color: var(--jules-brun); }
+.etatVide p { color: var(--jules-texte-2); max-width: 60ch; }
+.etatVideDiscret { display: flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-2); font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); color: var(--jules-texte-2); }
+
+/* ---------- En-tête de page commun : retour, titre, compteur, sous-titre, actions ---------- */
+.entetePage { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
+.entetePageRetour { display: inline-flex; align-items: center; gap: var(--jules-esp-1); font-size: var(--jules-t-md); align-self: flex-start; }
+.entetePageLigne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); }
+.entetePageGauche { display: flex; align-items: center; gap: var(--jules-esp-4); min-width: 0; flex: 1 1 320px; }
+.entetePageTextes { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
+.entetePageTitre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.entetePageTitre h1 { overflow-wrap: anywhere; }
+.entetePageSous { font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); color: var(--jules-texte-2); }
+.entetePageMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.entetePageActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+@media (max-width: 480px) { .entetePageActions { width: 100%; } .entetePageActions > * { flex: 1 1 auto; } }
 
 /* ---------- Divers ---------- */
 .pied { font-size: var(--jules-t-sm); color: var(--jules-texte-2); padding: var(--jules-esp-6) 0 var(--jules-esp-4); text-align: center; }
@@ -297,11 +332,15 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 }
 .repliable > summary {
   cursor: pointer; min-height: var(--jules-cible-tactile); display: flex; align-items: center; gap: var(--jules-esp-2);
-  color: var(--jules-action); font-weight: 700; list-style: none;
+  color: var(--jules-action); font-weight: var(--jules-poids-action); list-style: none;
 }
 .repliable > summary::-webkit-details-marker { display: none; }
-.repliable > summary::before { content: "▸"; display: inline-block; transition: transform var(--jules-duree); }
-.repliable[open] > summary::before { transform: rotate(90deg); }
+/* Chevron tracé en CSS (bordures) à la place du caractère « ▸ » : même taille partout (R9) */
+.repliable > summary::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 var(--jules-esp-1);
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--jules-duree);
+}
+.repliable[open] > summary::before { transform: rotate(45deg); }
 
 /* D-052 : une seule commande d'affichage du mot de passe (celle de Jules) ; on retire l'œil natif d'Edge / IE. */
 .saisieAvecBouton input::-ms-reveal, .saisieAvecBouton input::-ms-clear { display: none; }
@@ -311,14 +350,15 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 .tableauInteractif { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
 .barreTableau { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
 .bouton[aria-expanded="true"] { background: var(--jules-action-doux); border-color: var(--jules-action); color: var(--jules-action-doux-texte); }
-.compteTableau { margin: 0 0 0 auto; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.compteTableau { margin: 0 0 0 auto; font-size: var(--jules-t-sm); font-variant-numeric: tabular-nums; color: var(--jules-texte-2); }
 .panneauTableau {
   display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4);
-  background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte);
+  background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); box-shadow: var(--jules-ombre-carte); border-radius: var(--jules-radius-carte);
 }
 .panneauTableau ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-5); }
 .filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
-.paginationTableau { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.paginationTableau { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
+.paginationTableau .bouton { min-height: var(--jules-cible-tactile); height: var(--jules-cible-tactile); }
 .actionsTableau { display: flex; gap: var(--jules-esp-3); align-items: center; }
 
 /* Colonnes redimensionnables : ordinateur seulement ; défilement horizontal si le tableau devient plus large que la page */
@@ -326,7 +366,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 .boutonTri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: inherit; color: inherit; min-height: 24px; }
 .boutonTri:hover .fleche { color: var(--jules-action); }
 .boutonTri:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; border-radius: var(--jules-radius-petit); }
-.fleche { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.fleche { display: inline-flex; color: var(--jules-texte-2); }
 .poignee {
   position: absolute; top: 0; right: 0; bottom: 0; width: 24px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none;
 }
@@ -343,3 +383,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
   .barreTableau .bouton { flex: 1 1 auto; }
   .tableau colgroup { display: none; }
 }
+
+/* ---------- Champ : grille de formulaire, deux colonnes dès 768 px ; libellé → champ 8, champ → champ 16 ---------- */
+.grilleChamps { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); }
+@media (min-width: 768px) { .grilleChamps { grid-template-columns: 1fr 1fr; } }

@@ -18,6 +18,7 @@ import { TABLEAU } from "@/lib/libelles";
 import { basculerTri, correspondFiltre, pagePar, trierPar, type Tri } from "@/lib/tableau";
 import type { ColonneTableau, LigneTableau } from "./base";
 import { Bouton, EtatVide } from "./base";
+import { Icone } from "./Icone";
 import s from "./ui.module.css";
 
 const LARGEUR_MIN = 64;
@@ -205,14 +206,14 @@ export function TableauInteractif({
     <div className={s.tableauInteractif}>
       <div className={s.barreTableau}>
         <Bouton
-          variante="secondaire" compact ref={(el) => { refsBoutons.current.colonnes = el; }}
+          variante="secondaire" compact icone="colonnes" ref={(el) => { refsBoutons.current.colonnes = el; }}
           aria-expanded={panneau === "colonnes"} aria-controls={idColonnes}
           onClick={() => basculerPanneau("colonnes")}
         >
           {TABLEAU.colonnes} ({visibles.filter((c) => c.titre !== "").length}/{modifiables.length})
         </Bouton>
         <Bouton
-          variante="secondaire" compact ref={(el) => { refsBoutons.current.filtres = el; }}
+          variante="secondaire" compact icone="filtre" ref={(el) => { refsBoutons.current.filtres = el; }}
           aria-expanded={panneau === "filtres"} aria-controls={idFiltres}
           onClick={() => basculerPanneau("filtres")}
         >
@@ -295,13 +296,13 @@ export function TableauInteractif({
               <tr>
                 {visibles.map((c) => (
                   <th
-                    key={c.cle} scope="col" ref={(el) => { refsTh.current[c.cle] = el; }} className={s.enteteRedim}
+                    key={c.cle} scope="col" ref={(el) => { refsTh.current[c.cle] = el; }} className={`${s.enteteRedim}${c.nombre ? ` ${s.nombre}` : ""}`}
                     aria-sort={tri?.cle === c.cle ? (tri.sens === "asc" ? "ascending" : "descending") : c.titre !== "" && !c.sansTri ? "none" : undefined}
                   >
                     {c.titre === "" ? <span className="sr-only">{TABLEAU.actions}</span> : c.sansTri ? c.titre : (
                       <button type="button" className={s.boutonTri} onClick={() => trierSur(c)} aria-label={TABLEAU.trierPar(c.titre)}>
                         {c.titre}
-                        <span aria-hidden="true" className={s.fleche}>{tri?.cle === c.cle ? (tri.sens === "asc" ? "▲" : "▼") : "↕"}</span>
+                        <span aria-hidden="true" className={s.fleche}><Icone nom={tri?.cle === c.cle ? (tri.sens === "asc" ? "chevronHaut" : "chevronBas") : "tri"} taille={16} /></span>
                       </button>
                     )}
                     {!mobile && c.titre !== "" && (
@@ -319,7 +320,7 @@ export function TableauInteractif({
               {affichees.map((l) => (
                 <tr key={l.cle} data-inactif={l.inactif ? "oui" : undefined}>
                   {visibles.map((c) => (
-                    <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre}>{l.cellules[c.cle]}</td>
+                    <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre} className={c.nombre ? s.nombre : undefined}>{l.cellules[c.cle]}</td>
                   ))}
                 </tr>
               ))}
@@ -335,9 +336,9 @@ export function TableauInteractif({
           <span>{TABLEAU.pagination((pageCourante - 1) * parPage + 1, Math.min(pageCourante * parPage, filtrees.length), filtrees.length)}</span>
           {nbPages > 1 && (
             <span className={s.actionsTableau}>
-              <Bouton variante="secondaire" compact disabled={pageCourante <= 1} onClick={() => setPage(pageCourante - 1)}>{TABLEAU.precedent}</Bouton>
+              <Bouton variante="secondaire" compact icone="retour" disabled={pageCourante <= 1} onClick={() => setPage(pageCourante - 1)}>{TABLEAU.precedent}</Bouton>
               <span>{TABLEAU.page(pageCourante, nbPages)}</span>
-              <Bouton variante="secondaire" compact disabled={pageCourante >= nbPages} onClick={() => setPage(pageCourante + 1)}>{TABLEAU.suivant}</Bouton>
+              <Bouton variante="secondaire" compact disabled={pageCourante >= nbPages} onClick={() => setPage(pageCourante + 1)}>{TABLEAU.suivant}<Icone nom="suivant" /></Bouton>
             </span>
           )}
         </div>

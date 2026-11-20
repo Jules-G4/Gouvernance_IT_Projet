@@ -104,8 +104,9 @@ describe("ANO-PG-08 : ménage de tokens et de styles en ligne", () => {
     const r = execSync("grep -rn 'texte-3' src || true").toString();
     expect(r).toBe("");
   });
-  it("la flèche de tri utilise le jeton de taille xs, plus de 0.75em", () => {
-    expect(ui).toMatch(/\.fleche \{ font-size: var\(--jules-t-xs\)/);
+  it("la flèche de tri est une icône (refonte graphique R9) : plus de taille de caractère, plus de 0.75em", () => {
+    expect(ui).toMatch(/\.fleche \{ display: inline-flex;/);
+    expect(ui).not.toMatch(/\.fleche \{[^}]*font-size/);
     expect(ui).not.toMatch(/0\.75em/);
   });
   it("Icone n'a plus de style en ligne ; flex-shrink est dans le thème", () => {
