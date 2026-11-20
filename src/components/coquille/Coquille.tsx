@@ -7,7 +7,7 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, Bouton, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -17,12 +17,13 @@ import BoutonJules from "@/components/jules/BoutonJules";
 import { FournisseurJules, type ConfigJules } from "@/components/jules/ContexteJules";
 import Accompagnement from "@/components/jules/Accompagnement";
 import TiroirJules from "@/components/jules/TiroirJules";
+import { JULES_TIROIR } from "@/lib/libelles-jules";
 import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
 import RaccourciRecherche from "./RaccourciRecherche";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
-import { cookieBarre, SUITE, TEXTE_BARRE, type EtatBarre } from "./barre";
+import { CLE_BARRE_LOCALE, cookieBarre, etatApresFleche, etatBarreDepuis, etatPourLargeur, LARGEURS_BARRE, SUITE, TEXTE_BARRE, type EtatBarre } from "./barre";
 import jt from "@/components/jules/tiroir.module.css";
 import s from "./coquille.module.css";
 
@@ -77,10 +78,33 @@ export default function Coquille({
   const chemin = usePathname() ?? "/";
   // Barre latérale à 3 états (D-080), mémorisée dans le navigateur de l'appareil ; sans effet sous 1024 px (barre du bas inchangée)
   const [barre, setBarre] = useState<EtatBarre>(barreInitiale);
-  const basculer = () => {
-    const n = SUITE[barre];
+  const appliquer = (n: EtatBarre) => {
     setBarre(n);
     try { document.cookie = cookieBarre(n); } catch { /* mémorisation impossible : l'état reste valable pour la page */ }
+    try { window.localStorage.setItem(CLE_BARRE_LOCALE, n); } catch { /* sans stockage : état par défaut à chaque visite */ }
+  };
+  const basculer = () => appliquer(SUITE[barre]);
+  // Mémoire du navigateur : relue au premier affichage (une valeur parmi 3 ; toute autre est ignorée)
+  useEffect(() => {
+    try {
+      const v = window.localStorage.getItem(CLE_BARRE_LOCALE);
+      if (v === "ouvert" || v === "compact" || v === "ferme") setBarre(etatBarreDepuis(v));
+    } catch { /* stockage indisponible */ }
+  }, []);
+  const clavierPoignee = (e: ClavierReact<HTMLDivElement>) => {
+    const n = etatApresFleche(barre, e.key);
+    if (n !== barre) { e.preventDefault(); appliquer(n); }
+  };
+  const tirer = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const bouger = (ev: PointerEvent) => setBarre(etatPourLargeur(ev.clientX));
+    const finir = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", bouger);
+      window.removeEventListener("pointerup", finir);
+      appliquer(etatPourLargeur(ev.clientX));
+    };
+    window.addEventListener("pointermove", bouger);
+    window.addEventListener("pointerup", finir);
   };
   const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
   const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
@@ -125,6 +149,10 @@ export default function Coquille({
           })}
         </ul>
         <div className={s.basLaterale}>
+          <div className={s.reglageBarre}>
+            {barre === "compact" && <button type="button" className={s.boutonBarre} onClick={() => appliquer("ouvert")}><Icone nom="menu" taille={18} /><span className={s.texteBarre}>{JULES_TIROIR.barre.agrandir}</span></button>}
+            <button type="button" className={s.boutonBarre} onClick={() => appliquer("ferme")}><Icone nom="croix" taille={18} /><span className={s.texteBarre}>{JULES_TIROIR.barre.masquer}</span></button>
+          </div>
           <Link href="/moi" className={s.profil} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
             <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
             <span className={s.profilTexte} aria-hidden="true">
@@ -140,6 +168,12 @@ export default function Coquille({
         </div>
       </nav>
 
+      {barre !== "ferme" && (
+        <div
+          role="separator" aria-orientation="vertical" tabIndex={0} className={s.poignee} aria-label={JULES_TIROIR.poignee}
+          aria-valuemin={0} aria-valuemax={LARGEURS_BARRE.ouvert} aria-valuenow={LARGEURS_BARRE[barre]} onKeyDown={clavierPoignee} onPointerDown={tirer}
+        />
+      )}
       <div className={s.principal}>
         <div className={jt.barreHaute}><BoutonJules variante="bureau" /></div>
         <header className={s.enTete}>

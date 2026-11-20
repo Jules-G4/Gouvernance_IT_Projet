@@ -144,3 +144,20 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
   .ferme .laterale { display: none; }
   .ferme .bascule { left: var(--jules-esp-2); }
 }
+
+/* Poignée de largeur (D-100) : séparateur vertical focalisable, crans 256 / 72 / masquée. Bureau et tablette seulement. */
+.poignee { display: none; }
+.reglageBarre { display: none; }
+@media (min-width: 1024px) {
+  .poignee { display: block; position: fixed; top: 0; bottom: 0; left: calc(var(--jules-largeur-nav) - 12px); width: 24px; z-index: 31; cursor: col-resize; touch-action: none; background: transparent; }
+  .poignee::after { content: ""; position: absolute; top: 0; bottom: 0; left: 11px; width: 2px; background: transparent; }
+  .poignee:hover::after, .poignee:focus-visible::after { background: var(--jules-action); }
+  .poignee:focus-visible { outline: 2px solid var(--jules-action); outline-offset: -2px; }
+  .compact .poignee { left: calc(72px - 12px); }
+  .reglageBarre { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+  .boutonBarre { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: transparent; border: 1px solid transparent; border-radius: var(--jules-radius-champ); color: var(--jules-texte-2); font-size: var(--jules-t-md); cursor: pointer; }
+  .boutonBarre:hover { background: var(--jules-surface-2); color: var(--jules-brun); }
+  .boutonBarre:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+  .compact .texteBarre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .compact .boutonBarre { justify-content: center; padding: 0; width: var(--jules-cible-tactile); }
+}

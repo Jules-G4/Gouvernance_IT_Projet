@@ -93,7 +93,7 @@
   --jules-hauteur-entete-tableau: 40px;
   --jules-hauteur-bouton: 44px;
   --jules-hauteur-bouton-dense: 36px; /* souris seulement (pointer: fine), dans un tableau */
-  --jules-largeur-nav: 220px;
+  --jules-largeur-nav: 256px;
   --jules-hauteur-barre-bas: 64px;
 
   /* Mouvement (≤ 200 ms, §9) */
@@ -102,7 +102,7 @@
 
 /* Bascule ordinateur / téléphone à 1024 px (D-035, QJ-15) ; barre latérale réduite de 1024 à 1279 px */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  :root { --jules-largeur-nav: 200px; }
+  :root { --jules-largeur-nav: 220px; }
 }
 
 /* ---------------------------------------------------------------------------
