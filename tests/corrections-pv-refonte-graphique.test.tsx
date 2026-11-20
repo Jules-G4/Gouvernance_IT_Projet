@@ -11,14 +11,12 @@ import FilAriane from "@/components/pages/FilAriane";
 
 const lire = (f: string) => readFileSync(f, "utf8");
 
-describe("ANO-RG-01 : liens d'ancrage « Solde · À venir · Brouillons · Historique »", () => {
-  const css = lire("src/components/absences/absences.module.css");
-  const src = lire("src/app/(app)/absences/MesAbsencesClient.tsx");
-  it("sont des liens de 44 px de haut, sans séparateur « · » dans le texte", () => {
-    expect(css).toMatch(/\.sommaire a \{[^}]*min-height: var\(--jules-cible-tactile\)/);
-    const nav = src.slice(src.indexOf("<nav aria-label={ECRAN.sommaire}"), src.indexOf("</nav>"));
-    expect(nav).not.toContain("·");
-    expect([...nav.matchAll(/<a href="#/g)].length).toBe(4);
+describe("ANO-RG-01 (remplacé, D-099) : la page Absences n'a plus de liens d'ancrage « Solde · À venir · Brouillons · Historique »", () => {
+  it("plus de navigation d'ancrage ; les sections gardent leurs titres", () => {
+    const src = lire("src/app/(app)/absences/MesAbsencesClient.tsx");
+    expect(src).not.toContain("ECRAN.sommaire");
+    expect(src).not.toMatch(/<a href="#(solde|a-venir|brouillons|historique)"/);
+    expect(lire("src/components/absences/absences.module.css")).not.toContain(".sommaire");
   });
 });
 

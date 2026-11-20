@@ -105,15 +105,6 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
     <div className={s.pile}>
       <EnTetePage titre={ECRAN.absences} actions={peutPoser ? <LienBouton href="/absences/nouvelle" icone="ajouter" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : undefined} />
 
-      {!vide && (
-        <nav aria-label={ECRAN.sommaire} className={`${s.meta} ${s.sommaire}`}>
-          <a href="#solde">{ECRAN.lienSolde}</a>
-          <a href="#a-venir">{ECRAN.lienAVenir}</a>
-          <a href="#brouillons">{ECRAN.lienBrouillons}</a>
-          <a href="#historique">{ECRAN.lienHistorique}</a>
-        </nav>
-      )}
-
       {salarie ? (
         <div className={s.pile} id="solde">
           <div className={s.soldes}>
