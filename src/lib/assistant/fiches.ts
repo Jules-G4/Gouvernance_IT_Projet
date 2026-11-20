@@ -175,7 +175,7 @@ const FICHE_13 = fiche({
   groupes: [["avanc", "candidat"], ["avanc", "candidature"], ["deplacer", "candidat"], ["deplacer", "carte"], ["refuser", "candidat"], ["changer", "etape", "candidat"]],
   droits: RH_MANAGER, sources: ["RG-REC-09", "RG-REC-11", "RG-REC-12", "RG-REC-13"],
   contenu: (profil) => ({
-    texte: "Ouvre Recrutement, puis l'offre concernée : tu déplaces la carte du candidat d'une colonne à la fois (glisser-déposer ou bouton « Déplacer »).",
+    texte: "Ouvre Recrutement (« Mes offres » pour un manager), puis l'offre concernée : tu déplaces la carte du candidat d'une colonne à la fois (glisser-déposer ou bouton « Déplacer »).",
     lignes: [
       "Les colonnes : Nouveau, Présélectionné, Entretien planifié, Offre envoyée, Intégré.",
       "Un refus demande un motif choisi dans une liste.",
@@ -269,7 +269,7 @@ const FICHE_21 = fiche({
   groupes: [["onboarding", "retrouv"], ["onboarding", "ou", "est"], ["onboarding", "prepar"], ["onboarding", "trouv"]],
   droits: RH_MANAGER, sources: ["RG-REC-30"],
   contenu: () => ({
-    texte: "Ouvre Recrutement, puis l'onglet « Onboarding » : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
+    texte: "Ouvre Recrutement (« Mes offres » pour un manager), puis l'onglet « Onboarding » : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
     lien: lien("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement"),
   }),
 });

@@ -105,6 +105,7 @@ export const NAVIGATION = {
   equipe: "Équipe",
   absences: "Absences",
   recrutement: "Recrutement",
+  mesOffres: "Mes offres", // D-117 : entrée du manager (offres rattachées à lui, RG-REC-08)
   /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
   offresOuvertes: "Offres ouvertes",
   entretiens: "Entretiens",

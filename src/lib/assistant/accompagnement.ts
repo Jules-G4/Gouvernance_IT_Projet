@@ -33,7 +33,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "valider-1", cible: "/absences/a-valider", zone: "page", nom: "Demandes à valider", consigne: "Voilà les demandes qui t'attendent. Clique sur « Demandes à valider »." },
   ],
   onboarding: [
-    { repere: "onboarding-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Ouvre l'offre concernée dans « Recrutement »." },
+    { repere: "onboarding-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Ouvre l'offre concernée dans « Recrutement » (« Mes offres » pour un manager)." },
     { repere: "onboarding-2", cible: "/recrutement/onboarding", zone: "page", nom: "Onboarding", consigne: "Clique sur l'onglet « Onboarding »." },
   ],
   importer: [

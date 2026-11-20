@@ -11,11 +11,10 @@ import { describe, expect, it, vi } from "vitest";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
-  ["actionRechercheCandidatures", "actionRechercheKanban", "actionListeVivier", "actionDeplacer", "actionSaisirCandidat", "actionFiche", "actionNotes"].map((n) => [n, vi.fn()]),
+  ["actionRechercheKanban", "actionListeVivier", "actionDeplacer", "actionSaisirCandidat", "actionFiche", "actionNotes"].map((n) => [n, vi.fn()]),
 ));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement/candidatures" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
 
-import CandidaturesClient from "@/components/recrutement/CandidaturesClient";
 import FiltresRecherche from "@/components/recrutement/FiltresRecherche";
 import KanbanClient, { CONSIGNE_COMPETENCES } from "@/components/recrutement/KanbanClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
@@ -32,7 +31,6 @@ const liste = (o: Partial<ListeCandidatures> = {}): ListeCandidatures => ({
   ],
   ...o,
 });
-const rendu = (l: ListeCandidatures, f = {}) => renderToString(<CandidaturesClient initial={l} filtresInitiaux={f} moi={1091} vue="rh" estRh={true} messageInitial={null} />);
 
 describe("RG-FIL-10 : compteur « N sur M » (singulier à 0 et à 1)", () => {
   it("sans filtre : « 4 candidatures » ; avec filtre : « 2 candidatures sur 4 », « 1 candidature sur 4 », « 0 candidature sur 4 », « 4 candidatures sur 4 »", () => {
@@ -58,55 +56,58 @@ describe("RG-FIL-10 : compteur « N sur M » (singulier à 0 et à 1)", () => {
   });
 });
 
-describe("FIL-02 : onglet « Candidatures »", () => {
-  it("l'onglet existe, juste après « Offres », sans nouvelle entrée de menu", () => {
-    const h = renderToString(<OngletsRecrutement actif="candidatures" rh={false} />);
-    expect(h).toContain('href="/recrutement/candidatures"');
-    expect(h.indexOf("Offres")).toBeLessThan(h.indexOf("Candidatures"));
-    expect(h.indexOf("Candidatures")).toBeLessThan(h.indexOf("Calendrier"));
+describe("D-116 D : plus d'onglet « Candidatures » ; la recherche vit dans le Kanban d'une offre et dans le vivier", () => {
+  it("ordre des onglets du RH : Offres, Calendrier, Onboarding, Statistiques, Vivier ; aucun lien vers /recrutement/candidatures", () => {
+    const h = renderToString(<OngletsRecrutement actif="offres" rh={true} />);
+    const ordre = ["Offres", "Calendrier", "Onboarding", "Statistiques", "Vivier"].map((t) => h.indexOf(`>${t}<`));
+    expect(ordre.every((i) => i >= 0)).toBe(true);
+    expect([...ordre].sort((x, y) => x - y)).toEqual(ordre);
+    expect(h).not.toContain("Candidatures");
+    expect(h).not.toContain("/recrutement/candidatures");
   });
-  it("tableau : Nom, Prénom, Offre, Étape, Date de candidature, Source ; ni e-mail, ni téléphone, ni compétence, ni score, ni export", () => {
-    const h = rendre(<CandidaturesClient initial={liste()} filtresInitiaux={{}} moi={1091} vue="rh" estRh={true} messageInitial={null} />).replaceAll("<!-- -->", "");
-    for (const c of ["Nom", "Prénom", "Offre", "Étape", "Date de candidature", "Source"]) expect(h).toContain(`>${c}<`);
-    expect(h).toContain("Karim");
-    expect(h).toContain('aria-label="Ouvrir la fiche de Léa MARCHAND"');
-    expect(h).not.toMatch(/@|\b0[1-9]( \d\d){4}\b|score|pertinence|exporter|télécharger|pourcent|compétences/i);
-    expect(h).toContain("4 candidatures");
+  it("le manager n'a ni Statistiques ni Vivier : Offres, Calendrier, Onboarding", () => {
+    const h = renderToString(<OngletsRecrutement actif="offres" rh={false} />);
+    expect(h).not.toMatch(/Statistiques|Vivier|Candidatures/);
+    expect(h).toContain(">Onboarding<");
   });
-  it("RG-FIL-18 : la consigne sur les captures est visible sous la barre ; tutoiement partout", () => {
-    const h = rendu(liste());
-    expect(h).toContain("Ne partage pas de capture d&#x27;écran de cette page");
-    expect(h.toLowerCase()).not.toMatch(/\bvous\b|\bvotre\b|\bvos\b|\bsaisissez\b/);
+  it("la page et le tableau de l'ancien onglet n'existent plus (aucun écran n'appelle plus l'action de liste globale)", () => {
+    for (const f of [["src", "app", "(app)", "recrutement", "candidatures", "page.tsx"], ["src", "components", "recrutement", "CandidaturesClient.tsx"]]) {
+      expect(() => readFileSync(path.join(RACINE, ...f), "utf8")).toThrow();
+    }
+    expect(readFileSync(path.join(RACINE, "src", "components", "recrutement", "KanbanClient.tsx"), "utf8")).not.toContain("actionRechercheCandidatures");
   });
-  it("barre unique : libellé visible « Rechercher », exemple, aide « 2 lettres au moins par mot, 5 mots au plus. »", () => {
-    const h = rendu(liste());
+});
+
+describe("Barre de recherche et pastilles (transférées de l'ancien onglet vers le composant commun, utilisé par le Kanban et le vivier)", () => {
+  const barre = (initial = {}) => renderToString(<FiltresRecherche
+    cleSession="x" utilisateur={1091} vue="rh" initial={initial} filtres={{ source: [{ valeur: "Autre", libelle: "Autre" }, { valeur: "Indeed", libelle: "Indeed" }], etape: [{ valeur: "Nouveau", libelle: "Nouveau" }], date: true }}
+    tris={[]} unite={UNITE_CANDIDATURE} n={4} m={4} chargement={false} message={null} erreurServeur={false} onChange={() => undefined} onReessayer={() => undefined} libelleVide="Aucune candidature pour le moment." sansAdresse
+  />);
+  it("barre unique : libellé visible « Rechercher », exemple, aide « 2 lettres au moins par mot, 5 mots au plus. », 50 caractères au plus (RG-FIL-02)", () => {
+    const h = barre();
     expect(h).toContain(">Rechercher");
     expect(h).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
     expect(h).toContain("2 lettres au moins par mot, 5 mots au plus.");
-    expect(h).toContain('maxLength="50"'); // 50 caractères au plus (RG-FIL-02)
+    expect(h).toContain('maxLength="50"');
   });
-  it("RG-FIL-09 : trois filtres (étape, source, offre) = trois pastilles et « Tout effacer » ; un nom accessible « Retirer le filtre … »", () => {
-    const h = rendu(liste({ lignes: [] }), { etapes: ["Nouveau"], sources: ["Autre"], offres: [OFFRE] });
-    expect((h.match(/data-pastille/g) ?? []).length).toBe(3);
+  it("RG-FIL-18 : la consigne sur les captures est visible ; tutoiement partout", () => {
+    const h = barre();
+    expect(h).toContain("Ne partage pas de capture d&#x27;écran de cette page");
+    expect(h.toLowerCase()).not.toMatch(/\bvous\b|\bvotre\b|\bvos\b|\bsaisissez\b/);
+  });
+  it("RG-FIL-09 : deux filtres = deux pastilles et « Tout effacer » ; nom accessible « Retirer le filtre … » ; sans filtre : rien", () => {
+    const h = barre({ etapes: ["Nouveau"], sources: ["Autre"] });
+    expect((h.match(/data-pastille/g) ?? []).length).toBe(2);
     expect(h).toContain('aria-label="Retirer le filtre Nouveau"');
-    expect(h).toContain('aria-label="Retirer le filtre Source : Autre"');
     expect(h).toContain("Tout effacer");
-    expect(h).toContain("Aucune candidature ne correspond à ces critères.");
-    expect(h).toContain("0 candidature sur 4");
-    expect(h).toContain("Astuce");
+    const vide = barre();
+    expect(vide).not.toContain("data-pastille");
+    expect(vide).not.toContain("Tout effacer");
   });
-  it("sans filtre : aucune pastille, pas de « Tout effacer »", () => {
-    const h = rendu(liste());
-    expect(h).not.toContain("data-pastille");
-    expect(h).not.toContain("Tout effacer");
-  });
-  it("périmètre vide : « Aucune candidature pour le moment. » sans bouton d'effacement", () => {
-    const h = rendu(liste({ total: 0, lignes: [], offres: [] }));
-    expect(h).toContain("Aucune candidature pour le moment.");
-    expect(h).not.toContain("Tout effacer");
-  });
-  it("la liste est un compteur annoncé dès le chargement (zone de statut)", () => {
-    expect(rendu(liste())).toMatch(/role="status"[^>]*>4 candidatures</);
+  it("le compteur est annoncé dès le chargement (zone de statut) ; aucun export, aucun score", () => {
+    const h = barre();
+    expect(h).toMatch(/role="status"[^>]*>4 candidatures</);
+    expect(h).not.toMatch(/exporter|télécharger|score|pertinence/i);
   });
 });
 
@@ -118,16 +119,16 @@ describe("RG-FIL-11 : aucun mot dans l'adresse, la mémoire ou le titre", () => 
     expect(code).not.toMatch(/localStorage|document\.cookie|document\.title/);
   });
   it("les pages ne mettent aucun filtre dans le titre de l'onglet", () => {
-    const page = readFileSync(path.join(RACINE, "src", "app", "(app)", "recrutement", "candidatures", "page.tsx"), "utf8");
-    expect(page).toContain('title: "Candidatures"');
+    const page = readFileSync(path.join(RACINE, "src", "app", "(app)", "recrutement", "page.tsx"), "utf8");
+    expect(page).toContain('title: "Recrutement"');
   });
   it("aucun envoi à Jules ni à un service d'IA depuis la recherche (RG-FIL-13)", () => {
-    for (const f of ["FiltresRecherche.tsx", "CandidaturesClient.tsx"]) expect(readFileSync(path.join(RACINE, "src", "components", "recrutement", f), "utf8")).not.toMatch(/jules\/|assistant|openai|anthropic/i);
+    for (const f of ["FiltresRecherche.tsx", "KanbanClient.tsx"]) expect(readFileSync(path.join(RACINE, "src", "components", "recrutement", f), "utf8")).not.toMatch(/jules\/|assistant|openai|anthropic/i);
     for (const f of ["filtre-candidatures.ts", "mots.ts"]) expect(readFileSync(path.join(RACINE, "src", "lib", "recrutement", f), "utf8")).not.toMatch(/console\.|assistant|openai|anthropic/i);
   });
   it("aucun bouton ni route d'export des listes filtrées (RG-FIL-14)", () => {
     expect(code).not.toMatch(/BoutonExport|exporter|télécharger|imprimer|pdf/i);
-    expect(readFileSync(path.join(RACINE, "src", "components", "recrutement", "CandidaturesClient.tsx"), "utf8")).not.toMatch(/BoutonExport/);
+    expect(readFileSync(path.join(RACINE, "src", "components", "recrutement", "FiltresRecherche.tsx"), "utf8")).not.toMatch(/BoutonExport/);
   });
 });
 

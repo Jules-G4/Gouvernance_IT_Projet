@@ -92,6 +92,7 @@ export async function actionCreerCollaborateur(onboardingId: string, brut: Recor
  * Recherche et filtres des candidatures (RG-FIL-01 à 17). Le navigateur n'envoie que des critères ; les mots voyagent dans le corps de cette
  * requête, jamais dans l'adresse. Rôle, vue et périmètre sont relus par le serveur.
  */
+/** Plus appelée par un écran depuis D-116 D (l'onglet « Candidatures » est supprimé) ; conservée avec ses contrôles serveur, car la recette scriptée (docs/recette/scripts) l'appelle. */
 export async function actionRechercheCandidatures(demande: DemandeFiltre) {
   return avecCtx((ctx) => rechercherCandidatures(ctx, demande));
 }

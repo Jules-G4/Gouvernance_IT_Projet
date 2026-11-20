@@ -19,7 +19,7 @@ describe("Menu M3 (D-076)", () => {
     expect(entreesLaterales("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(false);
     // la page /imports reste valable et « Collaborateurs » reste allumée dessus
     expect(estActive("/collaborateurs", "/imports", ["/collaborateurs"])).toBe(true);
-    expect(entreesBas("MANAGER", null).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Recrutement", "Entretiens", "Équipe"]);
+    expect(entreesBas("MANAGER", null).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Mes offres", "Entretiens", "Équipe"]);
     expect(entreesBas("COLLABORATEUR", null).map((e) => e.libelle)).toEqual(["Accueil", "Congés", "Offres ouvertes", "Entretiens"]);
   });
   it("les anciens noms d'onglets mènent au bon onglet", () => {

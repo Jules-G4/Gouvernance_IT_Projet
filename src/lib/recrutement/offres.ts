@@ -61,15 +61,19 @@ export async function managersActifs(ctx: CtxRec): Promise<PersonneChoix[]> {
 export type ReponseListe = { statut: "ok"; rh: boolean; offres: OffreVue[] } | Refus;
 
 /**
- * Liste des offres. RH (vue RH) : toutes, avec le nombre de candidatures reçues. Les autres : les offres Publiées (lecture seule, sans
- * candidats) ; un manager rattaché en vue manager voit en plus ses offres Pourvues et Annulées et le lien vers son Kanban.
+ * Liste des offres. RH (vue RH) : toutes, avec le nombre de candidatures reçues. Manager en vue manager (« Mes offres », D-117) : SES offres rattachées
+ * (Publiées, Pourvues, Annulées) avec le lien vers son Kanban. Les autres : les offres Publiées (lecture seule, sans candidats).
  */
 export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
   const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).order("cree_le", { ascending: false }).limit(500);
   if (error) throw new Error("offres");
   const lignes = (data ?? []) as LigneOffre[];
+  // D-117 : un manager en vue manager (entrée « Mes offres ») ne voit que les offres qui lui sont RATTACHÉES (RG-REC-08), jamais celles d'un autre manager ;
+  // les offres publiées de l'entreprise se lisent dans « Offres ouvertes » de son profil collaborateur (vue collaborateur).
+  const managerEnVue = ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
   const visibles = lignes.filter((o) => {
     if (ctx.estRh) return true;
+    if (managerEnVue) return o.id_manager === ctx.moi.id && o.statut !== "brouillon";
     if (o.statut === "publiee") return true;
     return ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && (o.statut === "pourvue" || o.statut === "annulee");
   });
