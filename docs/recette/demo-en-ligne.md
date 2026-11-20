@@ -4,9 +4,32 @@
 
 ## 1. Préparer (une fois)
 
-1. Supabase › SQL Editor : appliquer **dans l'ordre**, un fichier à la fois, ceux qui manquent (la première, `20261117000001_schema_import`, est déjà appliquée sur le projet) : `20261118000001` · `20261119000001` · `20261119000002` · `20261120000001` à `20261120000004` · **`20261121000001_recrutement`** · **`20261121000002_recrutement_demo`** · **`20261122000001_export_csv`** · **`20261122000002_offre_publiee_champs_obligatoires`** · **`20261123000001_entretiens`** · **`20261123000002_entretiens_demo`** · **`20261123000003_entretiens_lecture_rh_sans_soi`** · **`20261123000004_entretiens_journal_potentiel_sans_soi`** · **`20261124000001_campagnes_modifiables_lots`** (rejouable depuis la correction ANO-D097-01 : un second passage est sans effet). Après le pré-chargement du recrutement, lancer aussi le pré-chargement des **entretiens** (étape du même workflow). « already exists » = déjà appliqué, passer au suivant.
+1. Supabase › SQL Editor : appliquer **dans cet ordre exact**, un fichier à la fois (contenu de `supabase/migrations/<nom>.sql`). Sur le projet actuel, la n° 1 est déjà appliquée ; « already exists » = déjà appliqué, passer à la suivante. **18 fichiers au total** (mis à jour le 20/11/2026, commit `e0861ea` ; rejeu mesuré par testeur-qa sur une base de test) :
+
+| N° | Nom du fichier (sans `.sql`) | Rejouable (mesuré sur une base de test) |
+|---|---|---|
+| 1 | `20261117000001_schema_import` | non (« already exists » sans gravité) |
+| 2 | `20261118000001_vues_recherche_journal` | non (« already exists » sans gravité) |
+| 3 | `20261119000001_absences` | non (« already exists » sans gravité) |
+| 4 | `20261119000002_absences_valideurs_connus` | non (« already exists » sans gravité) |
+| 5 | `20261120000001_journal_liste_refusee` | oui |
+| 6 | `20261120000002_corrections_avertissements` | non (« already exists » sans gravité) |
+| 7 | `20261120000003_export_excel` (journal des exports et compteur de débit) | non (« already exists » sans gravité) |
+| 8 | `20261120000004_absences_corrections_recette` | oui |
+| 9 | `20261121000001_recrutement` | non (« already exists » sans gravité) |
+| 10 | `20261121000002_recrutement_demo` | oui |
+| 11 | `20261122000001_export_csv` | oui |
+| 12 | `20261122000002_offre_publiee_champs_obligatoires` | oui |
+| 13 | `20261123000001_entretiens` | non (« already exists » sans gravité) |
+| 14 | `20261123000002_entretiens_demo` | oui |
+| 15 | `20261123000003_entretiens_lecture_rh_sans_soi` | oui |
+| 16 | `20261123000004_entretiens_journal_potentiel_sans_soi` | oui |
+| 17 | `20261124000001_campagnes_modifiables_lots` | oui |
+| 18 | **`20261125000001_journal_exports_conservation`** (nouvelle : journal des exports conservé 12 mois, purge réservée au serveur) | oui |
+
+   Ensuite : ouvrir `supabase/controle-migrations.sql`, le coller dans l'éditeur, lire la première ligne : « OK » attendu (il vérifie les 18 migrations). Les migrations n° 10 et 14 créent seulement les fonctions de démo : les données sont écrites par l'étape suivante (n° 3).
 2. Supabase › Storage : vérifier le bucket privé **`cv-candidats`**.
-3. GitHub › Actions › **Pré-chargement des données de démo** › Run workflow.
+3. GitHub › Actions › **Pré-chargement des données de démo** › Run workflow (3 étapes dans l'ordre : collaborateurs, recrutement, entretiens ; à lancer **après** les 18 migrations).
 
 ## 2. Parcours à jouer (ordre conseillé)
 
