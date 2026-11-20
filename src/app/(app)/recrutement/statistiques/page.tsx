@@ -3,6 +3,7 @@
  */
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
+import CarteDelai from "@/components/recrutement/CarteDelai";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
 import { Bouton, Carte, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
@@ -54,14 +55,7 @@ export default async function PageStatistiques({ searchParams }: { searchParams:
               lignes={st.parOffre.map((o) => ({ cle: o.id, cellules: { offre: o.intitule, statut: LIBELLE_STATUT[o.statut as StatutOffre], nb: o.candidatures } }))}
             />
           </Carte>
-          <Carte as="section" aria-labelledby="t-delai">
-            <h2 id="t-delai">Délai moyen de recrutement</h2>
-            <p className="legende">En jours, de la publication de l'offre au passage en « Intégré ». Offres pourvues seulement.</p>
-            <div className={s.trois}>
-              <div><h3>Par poste</h3>{st.delais.parPoste.length === 0 ? <p>—</p> : <ul className={s.liste}>{st.delais.parPoste.map((d) => <li key={d.cle}>{d.cle} : {fr1(d.moyenne)} jours{d.offres === 1 ? " (1 offre)" : ` (${d.offres} offres)`}</li>)}</ul>}</div>
-              <div><h3>Par service</h3>{st.delais.parService.length === 0 ? <p>—</p> : <ul className={s.liste}>{st.delais.parService.map((d) => <li key={d.cle}>{d.cle} : {fr1(d.moyenne)} jours{d.offres === 1 ? " (1 offre)" : ` (${d.offres} offres)`}</li>)}</ul>}</div>
-            </div>
-          </Carte>
+          <CarteDelai delais={st.delais} />
           <Carte as="section" aria-labelledby="t-taux">
             <h2 id="t-taux">Taux de conversion par étape</h2>
             <Tableau

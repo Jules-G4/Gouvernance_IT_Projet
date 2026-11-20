@@ -233,3 +233,19 @@ describe("Heure de Paris (RG-REC-23)", () => {
     expect(lundiDe("2027-01-10")).toBe("2027-01-04");
   });
 });
+
+describe("Délai incohérent exclu (RG-REC-36, D-099)", () => {
+  // RG-REC-36 : un délai négatif (intégration avant publication) est une donnée incohérente, non comptée
+  it("RG-REC-36 : le délai de -25 jours est exclu du calcul et signalé", () => {
+    const d = delaisMoyens([
+      { intitule: "Chargé(e) de paie", codeService: "RH", datePublication: "2026-12-14", dateIntegre: "2026-11-19" },
+      { intitule: "Chargé(e) de recrutement", codeService: "RH", datePublication: "2026-11-02", dateIntegre: "2026-11-30" },
+    ]);
+    expect(d.parPoste.map((x) => x.cle)).toEqual(["Chargé(e) de recrutement"]);
+    expect(d.global).toEqual({ moyenne: 28, offres: 1 });
+    expect(d.exclues).toEqual([{ intitule: "Chargé(e) de paie", codeService: "RH" }]);
+  });
+  it("RG-REC-36 : aucune offre valable : pas de moyenne globale", () => {
+    expect(delaisMoyens([{ intitule: "x", codeService: "IT", datePublication: "2026-12-14", dateIntegre: "2026-11-19" }]).global).toBeNull();
+  });
+});

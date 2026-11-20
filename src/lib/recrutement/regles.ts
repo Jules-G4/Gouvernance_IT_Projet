@@ -321,8 +321,23 @@ function regrouper(offres: OffrePourvue[], cle: (o: OffrePourvue) => string): Mo
   for (const o of offres) g.set(cle(o), [...(g.get(cle(o)) ?? []), ecartJours(o.datePublication, o.dateIntegre)]);
   return [...g].map(([k, v]) => ({ cle: k, moyenne: arrondi1(v.reduce((a, b) => a + b, 0) / v.length), offres: v.length })).sort((a, b) => a.cle.localeCompare(b.cle, "fr"));
 }
-/** RG-REC-36 : jours calendaires de la publication au passage en « Intégré », offres Pourvues seulement. */
-export const delaisMoyens = (offres: OffrePourvue[]) => ({ parPoste: regrouper(offres, (o) => o.intitule), parService: regrouper(offres, (o) => o.codeService) });
+/**
+ * Donnée incohérente : le passage en « Intégré » est ANTÉRIEUR à la publication de l'offre (délai négatif, impossible).
+ * Cela n'arrive que sur des données de démonstration datées dans le futur ; la valeur est exclue du calcul et signalée (D-099, RG-REC-36 inchangée).
+ */
+export const delaiIncoherent = (o: { datePublication: string; dateIntegre: string }) => o.dateIntegre < o.datePublication;
+
+/** RG-REC-36 : jours calendaires de la publication au passage en « Intégré », offres Pourvues seulement ; les délais négatifs sont exclus et listés dans `exclues`. */
+export function delaisMoyens(offres: OffrePourvue[]) {
+  const bonnes = offres.filter((o) => !delaiIncoherent(o));
+  const jours = bonnes.map((o) => ecartJours(o.datePublication, o.dateIntegre));
+  return {
+    parPoste: regrouper(bonnes, (o) => o.intitule),
+    parService: regrouper(bonnes, (o) => o.codeService),
+    global: jours.length === 0 ? null : { moyenne: arrondi1(jours.reduce((a, b) => a + b, 0) / jours.length), offres: jours.length },
+    exclues: offres.filter(delaiIncoherent).map((o) => ({ intitule: o.intitule, codeService: o.codeService })),
+  };
+}
 
 export const CHAINE: readonly Colonne[] = ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Intégré"];
 

@@ -134,3 +134,11 @@ describe("RG-TBRH-11 : onboarding", () => {
     expect(suiviOnboarding([{ faites: 0, total: 6 }, { faites: 3, total: 6 }])).toEqual({ enCours: 2, avancementMoyen: 25 });
   });
 });
+
+describe("Délai moyen : donnée incohérente (RG-REC-36, D-099)", () => {
+  // RG-REC-36 : intégration antérieure à la publication = exclue ; aucune valeur négative
+  it("exclut le délai négatif", () => {
+    expect(delaiMoyen([{ datePublication: "2026-12-14", dateIntegre: "2026-11-19" }, { datePublication: "2026-11-02", dateIntegre: "2026-11-30" }])).toEqual({ jours: 28, offres: 1 });
+    expect(delaiMoyen([{ datePublication: "2026-12-14", dateIntegre: "2026-11-19" }])).toBeNull();
+  });
+});

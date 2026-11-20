@@ -126,9 +126,11 @@ export function tauxAbsence(demiJoursAbsence: number, joursOuvres: number, popul
 
 /** Délai moyen en jours calendaires (publication → « Intégré »), au dixième de jour ; null si aucune offre Pourvue (RG-REC-36). */
 export function delaiMoyen(offres: readonly { datePublication: DateIso; dateIntegre: DateIso }[]): { jours: number; offres: number } | null {
-  if (offres.length === 0) return null;
-  const somme = offres.reduce((s, o) => s + ecartJours(o.datePublication, o.dateIntegre), 0);
-  return { jours: Math.round((somme * 10) / offres.length) / 10, offres: offres.length };
+  // D-099 : un délai négatif (intégration antérieure à la publication) est une donnée incohérente : exclu du calcul
+  const bonnes = offres.filter((o) => o.dateIntegre >= o.datePublication);
+  if (bonnes.length === 0) return null;
+  const somme = bonnes.reduce((s, o) => s + ecartJours(o.datePublication, o.dateIntegre), 0);
+  return { jours: Math.round((somme * 10) / bonnes.length) / 10, offres: bonnes.length };
 }
 
 export interface EntretienTbrh { statut: string; dateCloture: DateIso; campagneId: string; campagneAnnulee: boolean }
