@@ -12,7 +12,6 @@
 .bulle { background: var(--jules-blanc); color: var(--jules-brun); border-radius: var(--jules-radius-bulle); padding: var(--jules-esp-3) var(--jules-esp-4); font-size: var(--jules-t-base); line-height: 1.4; margin-bottom: var(--jules-esp-10); }
 .slogan { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-slogan); line-height: 1.02; letter-spacing: -2px; color: var(--jules-blanc); margin: 0; }
 .accroche { font-size: var(--jules-t-lg); line-height: 1.5; color: var(--jules-blanc); }
-.piedPanneau { margin-top: auto; font-size: var(--jules-t-sm); color: var(--jules-blanc); }
 
 .formulaireZone { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--jules-esp-10) var(--jules-esp-6); }
 .formulaire { width: min(400px, 100%); display: flex; flex-direction: column; gap: var(--jules-esp-5); }
@@ -32,7 +31,7 @@
   .arche img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 220%; width: auto; max-width: none; }
   .bulle { margin-bottom: 0; }
   .slogan { font-size: var(--jules-t-xl); letter-spacing: -0.5px; }
-  .accroche, .piedPanneau { display: none; }
+  .accroche { display: none; }
   .formulaireZone { justify-content: flex-start; padding: var(--jules-esp-6) var(--jules-esp-4); }
   .formulaire h1 { font-size: var(--jules-t-chiffre); }
   .oubli { text-align: left; }

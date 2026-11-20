@@ -1,0 +1,144 @@
+// @vitest-environment node
+/** Accompagnement « Y aller » (D-100, étape 4) : liste fermée, droits, halo, bandeau, CT-AST-26. Le serveur reste l'autorité : « Y aller » n'est proposé que si le menu réel l'autorise. */
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup as rendre } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/app/(app)/assistant/actions", () => ({ poserQuestionTiroirAction: vi.fn(), rejouerCodeAction: vi.fn(), poserQuestionAction: vi.fn() }));
+import { entreesLaterales } from "@/components/coquille/navigation";
+import { FournisseurJules } from "@/components/jules/ContexteJules";
+import TiroirJules from "@/components/jules/TiroirJules";
+import { CHEMINS, REPERES_AUTORISES, adresseAvecRepere, etapeDe, nombreEtapes, repereDepuisParametre, sansParametre } from "@/lib/assistant/accompagnement";
+import { FICHES, roleDuMenu } from "@/lib/assistant/fiches";
+import { cheminsAutorises, poserQuestionTiroir, rejouerParCode } from "@/lib/assistant/service";
+import { JULES_TIROIR as T } from "@/lib/libelles-jules";
+import { PERSONNES, contexteSansLecture, type Qui } from "./aides-assistant-fiches";
+
+const Q: [string, string][] = [["creer-offre", "Où créer une offre ?"], ["poser-conge", "Comment poser un congé ?"], ["valider", "Où valider les demandes de mon équipe ?"], ["onboarding", "Où retrouver l'onboarding d'une nouvelle arrivée ?"], ["importer", "Où importer le fichier des collaborateurs ?"]];
+const ATTENDU: Record<string, Qui[]> = { "creer-offre": ["rh"], "poser-conge": ["rhCollab", "managerCollab", "collab"], valider: ["rh", "manager"], onboarding: ["rh", "manager"], importer: ["rh"] };
+const TOUS = Object.keys(PERSONNES) as Qui[];
+
+describe("« Y aller » : proposé seulement si la matrice des droits l'autorise (rôle × vue)", () => {
+  for (const [chemin, question] of Q) {
+    it(`${chemin} : ${ATTENDU[chemin].join(", ")} seulement ; les autres : aucune proposition`, async () => {
+      for (const qui of TOUS) {
+        const r = await poserQuestionTiroir(contexteSansLecture(qui).c, question);
+        if (ATTENDU[chemin].includes(qui)) expect(r.chemin, qui).toBe(chemin);
+        else expect(r.chemin, qui).toBeUndefined();
+      }
+    });
+  }
+  it("le rejeu par code propose le même chemin ; le chemin vient du serveur, jamais d'une valeur reçue", async () => {
+    expect((await rejouerParCode(contexteSansLecture("rh").c, "FICHE_01")).chemin).toBe("creer-offre");
+    expect((await rejouerParCode(contexteSansLecture("collab").c, "FICHE_09")).chemin).toBe("poser-conge");
+    expect((await rejouerParCode(contexteSansLecture("rhManager").c, "FICHE_09")).chemin).toBeUndefined();
+  });
+  it("la première étape de chaque chemin proposé est une entrée du menu réel de la personne, ou une page de son parcours (jamais une cible interdite)", () => {
+    for (const f of FICHES.filter((x) => x.chemin)) for (const qui of TOUS) {
+      const p = PERSONNES[qui];
+      const menu = entreesLaterales(roleDuMenu(p.profil, p.vue), null).map((e) => e.href);
+      const e1 = etapeDe(f.chemin!, 1)!;
+      const r = f.contenu(p.profil, p.vue);
+      if (!r.lien) continue; // sans lien autorisé, pas de « Y aller »
+      if (e1.zone === "menu") {
+        const autorise = f.droits.some((d) => d.profil === p.profil && d.vue === p.vue);
+        if (autorise) expect(menu, `${f.code} ${qui}`).toContain(e1.cible);
+      }
+    }
+  });
+});
+
+describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
+  it("les 5 chemins : étapes, 2 pages pour créer une offre, poser un congé et onboarding ; 1 pour valider et importer", () => {
+    expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider"]);
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 1]);
+    expect(REPERES_AUTORISES).toHaveLength(8);
+  });
+  it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
+    expect(repereDepuisParametre("creer-offre-2")).toEqual({ chemin: "creer-offre", etape: 2 });
+    for (const v of ["inconnu", "", "x\"]", "<script>", "creer-offre-3", "CREER-OFFRE-1", "__proto__", "constructor", "toString", "creer-offre-1&id=1043", 1043, null, undefined, {}, ["creer-offre-1"], "a".repeat(500)]) {
+      expect(repereDepuisParametre(v), String(v)).toBeNull();
+    }
+  });
+  it("l'adresse ne porte ni nom ni identifiant ; le paramètre est retiré et le reste conservé", () => {
+    for (const c of Object.values(CHEMINS)) for (const e of c) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]+\?jules=[a-z]+(-[a-z]+)*-\d$/);
+    expect(sansParametre("/recrutement", "?jules=creer-offre-2", "")).toBe("/recrutement");
+    expect(sansParametre("/recrutement", "?onglet=x&jules=creer-offre-2", "#a")).toBe("/recrutement?onglet=x#a");
+    expect(sansParametre("/recrutement", "?jules=%3Cscript%3E", "")).toBe("/recrutement");
+  });
+  it("la valeur n'est jamais insérée dans un sélecteur ni dans du HTML : recherche par comparaison de texte", () => {
+    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
+    expect(t).not.toMatch(/querySelector(All)?\(\s*`/);
+    expect(t).toContain('a.getAttribute("href") === cible');
+    expect(t).not.toContain("innerHTML");
+  });
+  it("tous les libellés sont écrits au tutoiement et sans donnée personnelle", () => {
+    for (const c of Object.values(CHEMINS)) for (const e of c) { expect(e.consigne).toMatch(/Clique|Ouvre|Voilà/); expect(e.consigne).not.toMatch(/\d/); }
+    expect(T.bandeau(1, 2, "Clique sur « Recrutement ».")).toBe("Jules : étape 1 sur 2. Clique sur « Recrutement »."); // M-JUL-24
+    expect(T.absente).toBe("Je ne trouve pas ce bouton sur cet écran. Tu n'y as peut-être pas accès."); // M-JUL-33
+  });
+});
+
+describe("« Y aller » replie le tiroir sur tous les formats", () => {
+  it("la fonction d'accompagnement ferme le tiroir sans condition de largeur d'écran", () => {
+    const t = readFileSync("src/components/jules/ContexteJules.tsx", "utf8");
+    const corps = t.slice(t.indexOf("const accompagner = useCallback"), t.indexOf("const arreter"));
+    expect(corps).toContain("setOuvert(false)");
+    expect(corps).not.toContain("matchMedia");
+  });
+});
+
+describe("Halo : couleur d'action, étiquette, mouvement réduit, bandeau", () => {
+  const css = readFileSync("src/components/jules/accompagnement.module.css", "utf8");
+  it("contour de 3 px dans la variable du halo, 3 pulsations de 1 s, jamais seul : étiquette « Ici » et bulle", () => {
+    expect(css).toMatch(/\.halo\s*\{[^}]*border:\s*3px solid var\(--jules-halo\)/);
+    expect(css).toMatch(/animation:\s*pulse 1s ease-out 3/);
+    expect(readFileSync("src/components/jules/Accompagnement.tsx", "utf8")).toContain("{T.ici}");
+  });
+  it("prefers-reduced-motion : aucune pulsation, contour fixe", () => { expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.halo\s*\{\s*animation:\s*none/); });
+  it("aucune couleur écrite en dur", () => { expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b|rgb\(/); });
+  it("la variable --jules-halo existe dans le thème et suit la couleur d'action", () => { expect(readFileSync("src/app/theme.css", "utf8")).toMatch(/--jules-halo:\s*var\(--jules-action\)/); });
+  it("tiroir : « Y aller » et « Pas maintenant » seulement quand le serveur a proposé un chemin", () => {
+    const sans = rendre(<FournisseurJules config={{ exemples: [] }} ouvertInitial filInitial={[{ id: 1, question: "q", etat: "ok", reponse: { statut: "ok", texte: "t", lignes: [], lien: null } }]}><TiroirJules /></FournisseurJules>);
+    expect(sans).not.toContain(T.yAller);
+    const avec = rendre(<FournisseurJules config={{ exemples: [] }} ouvertInitial filInitial={[{ id: 1, question: "q", etat: "ok", chemin: "creer-offre", reponse: { statut: "ok", texte: "t", lignes: [], lien: null } }]}><TiroirJules /></FournisseurJules>);
+    expect(avec).toContain(T.yAller);
+    expect(avec).toContain(T.pasMaintenant);
+  });
+});
+
+describe("ANO-QA-02 : « Y aller » vers Importer sous 1024 px", () => {
+  it("l'étape a une entrée de repli qui est dans la barre du bas du RH, avec une consigne correcte (jamais le message d'accès)", async () => {
+    const { entreesBas } = await import("@/components/coquille/navigation");
+    const e = etapeDe("importer", 1)!;
+    expect(e.mobile).toBeDefined();
+    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).not.toContain(e.cible); // la cible n'est pas dans la barre du bas
+    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).toContain(e.mobile!.cible); // le repli y est
+    expect(e.mobile!.consigne).toBe("Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports ».");
+    expect(e.mobile!.consigne).not.toContain("accès");
+    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
+    expect(t).toContain("(max-width: 1023px)");
+    expect(t).toContain("trouver(mob ? mob.cible : e.cible, e.zone)");
+  });
+  it("les autres chemins n'ont pas de repli", () => {
+    for (const [c, etapes] of Object.entries(CHEMINS)) for (const e of etapes) if (c !== "importer") expect(e.mobile, e.repere).toBeUndefined();
+  });
+});
+
+describe("ANO-QA-03 : un chemin d'un autre rôle ne produit aucun halo ni bandeau", () => {
+  it("la liste envoyée à l'interface suit exactement la matrice : rôle × vue", () => {
+    for (const qui of TOUS) {
+      const p = PERSONNES[qui];
+      const attendu = Object.entries(ATTENDU).filter(([, quis]) => quis.includes(qui)).map(([c]) => c).sort();
+      expect([...cheminsAutorises(p.profil, p.vue)].sort(), qui).toEqual(attendu);
+    }
+    expect(cheminsAutorises("COLLABORATEUR", "collaborateur")).not.toContain("creer-offre");
+  });
+  it("le fournisseur ignore un chemin hors de la liste (adresse ou « Y aller ») : pas d'accompagnement, tiroir inchangé", () => {
+    const t = readFileSync("src/components/jules/ContexteJules.tsx", "utf8");
+    const corps = t.slice(t.indexOf("const accompagner = useCallback"), t.indexOf("const arreter"));
+    expect(corps.indexOf("cheminsPermis.split")).toBeGreaterThan(0);
+    expect(corps.indexOf("return;")).toBeLessThan(corps.indexOf("setSuite"));
+    expect(readFileSync("src/app/(app)/layout.tsx", "utf8")).toContain("chemins: cheminsAutorises(moi.role, vueJules)");
+  });
+});

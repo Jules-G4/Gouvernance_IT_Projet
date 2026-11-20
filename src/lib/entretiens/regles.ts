@@ -11,11 +11,28 @@ export const TYPES_CAMPAGNE = ["annuel", "parcours", "mi_annee"] as const;
 export type TypeCampagne = (typeof TYPES_CAMPAGNE)[number];
 export const LIBELLE_TYPE: Record<TypeCampagne, string> = { annuel: "Annuel d'évaluation", parcours: "Parcours professionnel", mi_annee: "Mi-année" };
 
-export const STATUTS = ["brouillon", "en_cours", "soumis", "signe", "non_realise_depart"] as const;
+export const STATUTS = ["brouillon", "en_cours", "soumis", "signe", "non_realise_depart", "annule"] as const;
 export type StatutEntretien = (typeof STATUTS)[number];
 export const LIBELLE_STATUT: Record<StatutEntretien, string> = {
-  brouillon: "Brouillon", en_cours: "En cours", soumis: "Soumis", signe: "Signé", non_realise_depart: "Non réalisé — départ",
+  brouillon: "Brouillon", en_cours: "En cours", soumis: "Soumis", signe: "Signé", non_realise_depart: "Non réalisé — départ", annule: "Annulé",
 };
+
+/** États d'une campagne (RG-ENT-21, 22) : Ouverte et Clôturée se déduisent de la date ; Annulée est irréversible. */
+export type EtatCampagne = "brouillon" | "ouverte" | "cloturee" | "annulee";
+export const LIBELLE_ETAT_CAMPAGNE: Record<EtatCampagne, string> = { brouillon: "À lancer", ouverte: "Ouverte", cloturee: "Clôturée", annulee: "Annulée" };
+export function etatCampagne(statut: string, dateCloture: string, jour: string): EtatCampagne {
+  if (statut === "annulee") return "annulee";
+  if (statut !== "lancee") return "brouillon";
+  return jour > dateCloture ? "cloturee" : "ouverte";
+}
+
+/** Motifs d'annulation : LISTE FERMÉE (avis RGPD, point 1) ; le complément libre fait 200 caractères au plus et ne quitte jamais l'écran du RH. */
+export const MOTIFS_ANNULATION = ["creee_par_erreur", "changement_calendrier", "reorganisation", "autre"] as const;
+export type MotifAnnulation = (typeof MOTIFS_ANNULATION)[number];
+export const LIBELLE_MOTIF: Record<MotifAnnulation, string> = {
+  creee_par_erreur: "Campagne créée par erreur", changement_calendrier: "Changement de calendrier", reorganisation: "Réorganisation", autre: "Autre motif",
+};
+export const COMPLEMENT_MAX = 200;
 
 /** Notation à 5 niveaux (RG-ENT-07) : l'entier sert à comparer deux années. */
 export const NIVEAUX = ["Insuffisant", "À améliorer", "Atteint", "Dépasse les attentes", "Exceptionnel"] as const;
@@ -62,14 +79,14 @@ export const objectifEnRetard = (o: { echeance: string | null; statut: StatutObj
 // Suivi de campagne (RG-ENT-12)
 // ---------------------------------------------------------------------------
 export function pourcentComplete(statuts: StatutEntretien[]): number {
-  const base = statuts.filter((s) => s !== "non_realise_depart");
+  const base = statuts.filter((s) => s !== "non_realise_depart" && s !== "annule");
   if (!base.length) return 0;
   return Math.round((base.filter((s) => s === "signe").length * 100) / base.length);
 }
 
 /** Retardataire : non Signé APRÈS la date de clôture (la clôture elle-même n'est pas en retard), hors « Non réalisé ». */
 export const estRetardataire = (statut: StatutEntretien, dateCloture: string, jour: string) =>
-  jour > dateCloture && statut !== "signe" && statut !== "non_realise_depart";
+  jour > dateCloture && statut !== "signe" && statut !== "non_realise_depart" && statut !== "annule";
 
 // ---------------------------------------------------------------------------
 // Historique et 9-box (RG-ENT-17, 19)

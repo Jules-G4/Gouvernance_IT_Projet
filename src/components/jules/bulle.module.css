@@ -1,0 +1,12 @@
+/* Bulle de Jules : corail doux (aplat de Jules), texte encre ; queue en triangle de la même couleur. Jetons du thème seulement. */
+.ligne { display: flex; align-items: flex-start; gap: var(--jules-esp-3); min-width: 0; }
+.bulle {
+  position: relative; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: var(--jules-esp-3) var(--jules-esp-4);
+  background: var(--jules-corail-doux); color: var(--jules-brun); border-radius: var(--jules-radius-grande-carte); overflow-wrap: anywhere;
+  display: flex; flex-direction: column; gap: var(--jules-esp-2);
+}
+.bulle p { margin: 0; }
+.bulle a, .bulle button.lienBouton { color: var(--jules-action-fonce); }
+.bulle::before { content: ""; position: absolute; top: 14px; width: 0; height: 0; border: 8px solid transparent; }
+.queueGauche::before { left: -8px; border-left: 0; border-right-color: var(--jules-corail-doux); }
+.queueDroite::before { right: -8px; border-right: 0; border-left-color: var(--jules-corail-doux); }

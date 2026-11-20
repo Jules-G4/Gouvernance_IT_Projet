@@ -24,7 +24,7 @@ export default async function PageRecrutement() {
   return (
     <>
       {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} />}
-      <OffresClient offres={r.offres} rh={r.rh} />
+      <OffresClient offres={r.offres} rh={r.rh} vueCollaborateur={g.ctx.vue === "collaborateur"} />
     </>
   );
 }

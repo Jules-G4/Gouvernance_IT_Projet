@@ -21,3 +21,17 @@ export function etatBarreDepuis(valeur: string | null | undefined): EtatBarre {
 export function cookieBarre(etat: EtatBarre): string {
   return `${CLE_BARRE}=${etat}; path=/; max-age=31536000; SameSite=Lax`;
 }
+
+/** Mémoire locale de l'état (D-100) : une valeur parmi 3, aucune donnée personnelle ; le cookie ci-dessus sert au premier affichage, ceci au navigateur. */
+export const CLE_BARRE_LOCALE = "jules.barre";
+/** Largeur choisie par la poignée → état le plus proche (crans à 256, 72 et 0 px). */
+export function etatPourLargeur(x: number): EtatBarre {
+  return x < 36 ? "ferme" : x < 164 ? "compact" : "ouvert";
+}
+/** Flèches de la poignée : gauche réduit (large, étroite, masquée), droite agrandit. */
+export function etatApresFleche(e: EtatBarre, touche: string): EtatBarre {
+  if (touche === "ArrowLeft") return e === "ouvert" ? "compact" : "ferme";
+  if (touche === "ArrowRight") return e === "ferme" ? "compact" : "ouvert";
+  return e;
+}
+export const LARGEURS_BARRE: Record<EtatBarre, number> = { ouvert: 256, compact: 72, ferme: 0 };

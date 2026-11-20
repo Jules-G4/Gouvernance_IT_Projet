@@ -1,0 +1,101 @@
+/* Tiroir de Jules (D-100, maquette tiroir-jules.md). Couleurs, rayons et ombres : uniquement les jetons de theme.css. */
+
+/* Bouton de l'en-tête : 44 px, secondaire, avatar + mot « Jules » */
+.bouton {
+  display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3);
+  background: var(--jules-blanc); color: var(--jules-brun); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ);
+  font-weight: 700; font-size: var(--jules-t-action); cursor: pointer;
+}
+.bouton:hover { background: var(--jules-surface-2); }
+.bouton[aria-expanded="true"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-color: var(--jules-action); }
+.bouton:focus-visible, .fermer:focus-visible, .exemple:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.boutonMobile { display: none; margin-left: auto; }
+.boutonBureau { display: inline-flex; }
+
+/* Barre haute de l'ordinateur : seul le bouton de Jules y vit, à droite */
+.barreHaute { display: none; }
+@media (min-width: 1024px) {
+  .barreHaute { display: flex; justify-content: flex-end; align-items: center; min-height: 56px; padding: var(--jules-esp-2) var(--jules-esp-6) 0; }
+}
+@media (max-width: 1023px) {
+  .boutonBureau { display: none; }
+  .boutonMobile { display: inline-flex; }
+}
+/* Téléphone : avatar seul (44 x 44), le mot reste pour les lecteurs d'écran */
+@media (max-width: 479px) {
+  .boutonMobile { width: var(--jules-cible-tactile); padding: 0; justify-content: center; }
+  .boutonMobile .boutonTexte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Panneau */
+.voile { display: none; }
+.tiroir {
+  display: flex; flex-direction: column; background: var(--jules-papier); border-left: 1px solid var(--jules-bordure);
+  position: fixed; inset: 0; z-index: 60; width: 100%;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .voile { display: block; position: fixed; inset: 0; z-index: 59; background: var(--jules-voile); }
+  .tiroir { inset: 0 0 0 auto; width: 360px; border-radius: var(--jules-radius-grande-carte) 0 0 var(--jules-radius-grande-carte); box-shadow: var(--jules-ombre-flottante); }
+}
+@media (min-width: 1024px) {
+  /* La page reste visible et utilisable : le panneau fait partie de la mise en page, la page se resserre */
+  .tiroir { position: sticky; top: 0; inset: auto; height: 100vh; width: 400px; flex-shrink: 0; z-index: 25; align-self: flex-start; }
+}
+.enTete { display: flex; align-items: center; gap: var(--jules-esp-3); min-height: 56px; padding: var(--jules-esp-2) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure); background: var(--jules-blanc); }
+.titre { font-size: var(--jules-t-xl); margin-right: auto; }
+.fermer {
+  display: inline-flex; align-items: center; justify-content: center; width: var(--jules-cible-tactile); height: var(--jules-cible-tactile);
+  background: transparent; border: 1px solid transparent; border-radius: var(--jules-radius-champ); color: var(--jules-brun); cursor: pointer;
+}
+.fermer:hover { background: var(--jules-surface-2); }
+.corps { flex: 1; min-height: 0; overflow-y: auto; padding: var(--jules-esp-4); }
+.fil { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.vide { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-3); text-align: center; color: var(--jules-texte-2); padding: var(--jules-esp-6) var(--jules-esp-2); }
+.echange { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.toi { align-self: flex-end; max-width: 88%; background: var(--jules-surface-2); border-radius: var(--jules-radius-bulle-echo); padding: var(--jules-esp-2) var(--jules-esp-3); overflow-wrap: anywhere; }
+.jules { align-self: flex-start; max-width: 100%; display: flex; flex-direction: column; gap: var(--jules-esp-2); background: var(--jules-poudre); color: var(--jules-brun); border-radius: var(--jules-radius-bulle); padding: var(--jules-esp-3) var(--jules-esp-4); overflow-wrap: anywhere; }
+.jules[aria-busy="true"] { flex-direction: row; align-items: center; }
+.lignes { margin: 0; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.jules a { color: var(--jules-action-fonce); }
+.pied { border-top: 1px solid var(--jules-bordure); background: var(--jules-blanc); padding: var(--jules-esp-3) var(--jules-esp-4) calc(var(--jules-esp-3) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.exemplesTitre { font-size: var(--jules-t-sm); color: var(--jules-texte-2); margin-bottom: var(--jules-esp-1); }
+.exemples ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.exemple {
+  width: 100%; text-align: left; min-height: var(--jules-cible-tactile); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc);
+  border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); color: var(--jules-brun); cursor: pointer; font-size: var(--jules-t-md);
+}
+.exemple:hover:not(:disabled) { background: var(--jules-action-doux); }
+.exemple:disabled { color: var(--jules-texte-2); cursor: default; }
+.formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.libelle { font-size: var(--jules-t-md); font-weight: 700; }
+.saisie { display: flex; gap: var(--jules-esp-2); align-items: stretch; }
+.champ {
+  flex: 1; min-width: 0; min-height: var(--jules-hauteur-champ); padding: 0 var(--jules-esp-3); background: var(--jules-blanc);
+  border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-base);
+}
+.champ:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.champ:disabled { background: var(--jules-surface-2); color: var(--jules-texte-2); }
+
+/* Mémoire locale : mention, effacement, questions récentes */
+.effacer {
+  min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: transparent; color: var(--jules-action); border: 1px solid transparent;
+  border-radius: var(--jules-radius-champ); font-weight: 700; font-size: var(--jules-t-md); cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.effacer:hover { background: var(--jules-action-doux); }
+.effacer:focus-visible, .recente:focus-visible, .lienBouton:focus-visible, .recentes summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.mention { font-size: var(--jules-t-sm); color: var(--jules-texte-2); padding: var(--jules-esp-2) var(--jules-esp-4) 0; }
+.confirmation { margin: var(--jules-esp-2) var(--jules-esp-4) 0; padding: var(--jules-esp-3); background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.confirmationBoutons { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }
+.toast { margin: var(--jules-esp-2) var(--jules-esp-4) 0; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-radius: var(--jules-radius-champ); font-weight: 600; }
+.recentes { margin: var(--jules-esp-2) var(--jules-esp-4) 0; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.recentes summary { min-height: var(--jules-cible-tactile); display: flex; align-items: center; padding: 0 var(--jules-esp-3); font-weight: 700; cursor: pointer; }
+.recentes ul { list-style: none; margin: 0; padding: 0 var(--jules-esp-2) var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.recente {
+  width: 100%; min-height: var(--jules-cible-tactile); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3);
+  background: var(--jules-papier); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); color: var(--jules-brun); cursor: pointer; font-size: var(--jules-t-md);
+}
+.recente:hover:not(:disabled) { background: var(--jules-action-doux); }
+.recente:disabled { color: var(--jules-texte-2); cursor: default; }
+.recenteAction { font-size: var(--jules-t-sm); color: var(--jules-action); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.lienBouton { background: none; border: none; padding: 0; min-height: var(--jules-cible-tactile); color: var(--jules-action-fonce); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.actions { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }

@@ -111,6 +111,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
         {!e && !erreur && <p>Je prépare l&apos;entretien…</p>}
         {e && (
           <>
+            {e.statut === "annule" && <Banniere statut="info"><p>Cet entretien est annulé : la campagne a été annulée. Il reste en lecture seule.</p></Banniere>}
             {e.droits.vu && <Banniere statut="attention"><p>Ton entretien est prêt à lire. Lis-le, ajoute si tu veux un commentaire, puis coche « Vu et pris connaissance » (cela ne vaut pas accord).</p></Banniere>}
             {e.masque && <p className="legende">Les évaluations de ton manager seront visibles dès qu&apos;il aura soumis l&apos;entretien. Tu peux déjà remplir ton bilan et tes souhaits.</p>}
 

@@ -1,0 +1,1063 @@
+{
+ "rapport": {
+  "accueil-rh@390": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Salut Isabelle !"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Collaborateurs",
+     "w": 80,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "accueil-manager@390": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Salut Adrien !"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 78,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 78,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 78,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 78,
+     "tronque": false
+    },
+    {
+     "t": "Équipe",
+     "w": 78,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "accueil-collab@390": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Salut Camille !"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Congés",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Offres ouvertes",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 98,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "offres-collab@390": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de paie",
+     "w": 150,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Gestionnaire RH",
+     "w": 141,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de recrutement",
+     "w": 223,
+     "h": 22
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Offres ouvertes"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Congés",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Offres ouvertes",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 98,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "offres-rh@390": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de paie",
+     "w": 150,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Gestionnaire RH",
+     "w": 141,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de recrutement",
+     "w": 223,
+     "h": 22
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Recrutement"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Collaborateurs",
+     "w": 80,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "liste-rh@390": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Collaborateurs · 12 actifs"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 77,
+     "tronque": false
+    },
+    {
+     "t": "Collaborateurs",
+     "w": 81,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "entretiens@390": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Congés",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Offres ouvertes",
+     "w": 98,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 98,
+     "tronque": false
+    }
+   ],
+   "menuBureau": [
+    "À réaliser",
+    "Mon équipe",
+    "Talents",
+    "Mes entretiens"
+   ]
+  },
+  "accueil-rh@768": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Salut Isabelle !"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Collaborateurs",
+     "w": 154,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "accueil-manager@768": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Salut Adrien !"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Équipe",
+     "w": 154,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "accueil-collab@768": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Salut Camille !"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Congés",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Offres ouvertes",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 192,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "offres-collab@768": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de paie",
+     "w": 150,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Gestionnaire RH",
+     "w": 141,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de recrutement",
+     "w": 223,
+     "h": 22
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Offres ouvertes"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Congés",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Offres ouvertes",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 192,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "offres-rh@768": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de paie",
+     "w": 150,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Gestionnaire RH",
+     "w": 141,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de recrutement",
+     "w": 223,
+     "h": 22
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Recrutement"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Collaborateurs",
+     "w": 154,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "liste-rh@768": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [
+    "Collaborateurs · 12 actifs"
+   ],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Absences2, 2 demandes d'absence à valider",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Recrutement",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 154,
+     "tronque": false
+    },
+    {
+     "t": "Collaborateurs",
+     "w": 154,
+     "tronque": false
+    }
+   ],
+   "menuBureau": []
+  },
+  "entretiens@768": {
+   "contrastes": [],
+   "cibles": [],
+   "debord": 0,
+   "h1": [],
+   "barreBas": [
+    {
+     "t": "Accueil",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Congés",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Offres ouvertes",
+     "w": 192,
+     "tronque": false
+    },
+    {
+     "t": "Entretiens",
+     "w": 192,
+     "tronque": false
+    }
+   ],
+   "menuBureau": [
+    "À réaliser",
+    "Mon équipe",
+    "Talents",
+    "Mes entretiens"
+   ]
+  },
+  "accueil-rh@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Vue RH. Changer de vue",
+     "w": 102,
+     "h": 36
+    },
+    {
+     "tag": "A",
+     "texte": "Pose ta question à Jules",
+     "w": 172,
+     "h": 24
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Salut Isabelle !"
+   ],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Absences(2), 2 demandes d'abse",
+    "Recrutement",
+    "Entretiens",
+    "Collaborateurs",
+    "Imports(0), 0 incohérence à tr",
+    "IRIsabelle ROUSSELRH_ADMIN"
+   ]
+  },
+  "accueil-manager@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Vue manager. Changer de vue",
+     "w": 136,
+     "h": 36
+    },
+    {
+     "tag": "A",
+     "texte": "Pose ta question à Jules",
+     "w": 172,
+     "h": 24
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Salut Adrien !"
+   ],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Absences(2), 2 demandes d'abse",
+    "Recrutement",
+    "Entretiens",
+    "Équipe",
+    "AFAdrien FRANCOISMANAGER"
+   ]
+  },
+  "accueil-collab@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "A",
+     "texte": "Pose ta question à Jules",
+     "w": 172,
+     "h": 24
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Salut Camille !"
+   ],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Mes absences",
+    "Offres ouvertes",
+    "Entretiens",
+    "CDCamille DUPONTCOLLABORATEUR"
+   ]
+  },
+  "offres-collab@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de paie",
+     "w": 150,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Gestionnaire RH",
+     "w": 141,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de recrutement",
+     "w": 223,
+     "h": 22
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Offres ouvertes"
+   ],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Mes absences",
+    "Offres ouvertes",
+    "Entretiens",
+    "CDCamille DUPONTCOLLABORATEUR"
+   ]
+  },
+  "offres-rh@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Vue RH. Changer de vue",
+     "w": 102,
+     "h": 36
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de paie",
+     "w": 150,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Gestionnaire RH",
+     "w": 141,
+     "h": 22
+    },
+    {
+     "tag": "A",
+     "texte": "Chargé(e) de recrutement",
+     "w": 223,
+     "h": 22
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Recrutement"
+   ],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Absences(2), 2 demandes d'abse",
+    "Recrutement",
+    "Entretiens",
+    "Collaborateurs",
+    "Imports(0), 0 incohérence à tr",
+    "IRIsabelle ROUSSELRH_ADMIN"
+   ]
+  },
+  "liste-rh@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Vue RH. Changer de vue",
+     "w": 102,
+     "h": 36
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Identifiant",
+     "w": 78,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Identifi",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Nom",
+     "w": 47,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Nom : fl",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Prénom",
+     "w": 62,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Prénom :",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Poste",
+     "w": 50,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Poste : ",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Service",
+     "w": 61,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Service ",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Type de contrat",
+     "w": 110,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Type de ",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Trier par Statut",
+     "w": 54,
+     "h": 24
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Largeur de la colonne Statut :",
+     "w": 24,
+     "h": 40
+    },
+    {
+     "tag": "A",
+     "texte": "BERTRAND",
+     "w": 72,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "DAVID",
+     "w": 42,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "DURAND",
+     "w": 58,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "GARCIA",
+     "w": 52,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "LAURENT",
+     "w": 62,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "LEROY",
+     "w": 44,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "MARTIN",
+     "w": 52,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "MICHEL",
+     "w": 52,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "MOREAU",
+     "w": 59,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "ROUX",
+     "w": 38,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "SIMON",
+     "w": 46,
+     "h": 24
+    },
+    {
+     "tag": "A",
+     "texte": "VINCENT",
+     "w": 61,
+     "h": 24
+    }
+   ],
+   "debord": 0,
+   "h1": [
+    "Collaborateurs · 12 actifs"
+   ],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Absences(2), 2 demandes d'abse",
+    "Recrutement",
+    "Entretiens",
+    "Collaborateurs",
+    "Imports(0), 0 incohérence à tr",
+    "IRIsabelle ROUSSELRH_ADMIN"
+   ]
+  },
+  "entretiens@1280": {
+   "contrastes": [],
+   "cibles": [
+    {
+     "tag": "A",
+     "texte": "jules. — Accueil",
+     "w": 195,
+     "h": 32
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Ouvrir l'entretien de Camille ",
+     "w": 75,
+     "h": 36
+    },
+    {
+     "tag": "BUTTON",
+     "texte": "Ouvrir l'entretien de Camille ",
+     "w": 75,
+     "h": 36
+    }
+   ],
+   "debord": 0,
+   "h1": [],
+   "barreBas": [],
+   "menuBureau": [
+    "jules. — Accueil",
+    "Accueil",
+    "Mes absences",
+    "Offres ouvertes",
+    "Entretiens",
+    "CDCamille DUPONTCOLLABORATEUR",
+    "À réaliser",
+    "Mon équipe",
+    "Talents",
+    "Mes entretiens"
+   ]
+  }
+ },
+ "clavier": [
+  {
+   "nom": "rh : « / » sur l'accueil place le curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "rh : « / » tapé dans le champ reste un caractère",
+   "ok": true
+  },
+  {
+   "nom": "rh : Ctrl+K sur l'accueil place le curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "rh : « / » depuis /recrutement renvoie à l'accueil, curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "rh : Ctrl+K depuis /recrutement renvoie à l'accueil, curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "manager : « / » sur l'accueil place le curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "manager : « / » tapé dans le champ reste un caractère",
+   "ok": true
+  },
+  {
+   "nom": "manager : Ctrl+K sur l'accueil place le curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "manager : « / » depuis /recrutement renvoie à l'accueil, curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "manager : Ctrl+K depuis /recrutement renvoie à l'accueil, curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "collab : « / » sur l'accueil place le curseur dans la recherche",
+   "ok": true
+  },
+  {
+   "nom": "collab : « / » tapé dans le champ reste un caractère",
+   "ok": true
+  },
+  {
+   "nom": "collab : Ctrl+K sur l'accueil ne fait rien (recherche de pages seule)",
+   "ok": true
+  },
+  {
+   "nom": "collab : « / » depuis /recrutement ne bouge pas",
+   "ok": true
+  },
+  {
+   "nom": "rh : sur la liste, un clic dans un champ puis « / » ne quitte pas la page",
+   "ok": true
+  },
+  {
+   "nom": "rh : aria-keyshortcuts sur la recherche",
+   "ok": true
+  }
+ ],
+ "sauves": [
+  "palier1-accueil-rh-390.png",
+  "palier1-accueil-manager-390.png",
+  "palier1-accueil-collab-390.png",
+  "palier1-offres-collab-390.png",
+  "palier1-liste-rh-390.png",
+  "palier1-entretiens-390.png",
+  "palier1-accueil-rh-768.png",
+  "palier1-offres-collab-768.png",
+  "palier1-entretiens-768.png",
+  "palier1-accueil-rh-1280.png",
+  "palier1-accueil-collab-1280.png",
+  "palier1-liste-rh-1280.png"
+ ]
+}

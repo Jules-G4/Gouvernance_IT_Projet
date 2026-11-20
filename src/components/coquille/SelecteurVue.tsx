@@ -13,6 +13,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import type { Vue } from "@/lib/collaborateurs/acces";
 import { VUE } from "@/lib/libelles";
+import { purgerNavigateur } from "@/lib/assistant/memoire";
 import { formulairesModifies } from "./formulaires";
 import s from "./coquille.module.css";
 
@@ -53,6 +54,7 @@ export default function SelecteurVue({
     try {
       const r = await actionChangerVue(cible);
       if (r.statut === "ok") {
+        purgerNavigateur(); // changement de vue : le tiroir de Jules est vidé, aucune question d'une autre vue ne reste (D-101)
         try { sessionStorage.setItem(CLE_NOTIFICATION_VUE, cible); } catch { /* notification impossible : le changement reste valide */ }
         window.location.assign("/"); // rechargement complet sur l'accueil de la nouvelle vue
         return;
@@ -141,7 +143,7 @@ export function NotificationVue() {
     } catch { /* mémoire de l'onglet indisponible */ }
   }, []);
   if (!nom) return null;
-  return <div className={s.notificationVue}><Toast type="info" onFermer={() => setNom(null)}>{VUE.passe(nom)}</Toast></div>;
+  return <Toast type="info" onFermer={() => setNom(null)}>{VUE.passe(nom)}</Toast>;
 }
 
 /** Encadré « Tes droits ont changé » (RG-GTA-99 point 2, M-VUE-03) : ne se ferme pas tout seul ; « J'ai compris » ne mémorise rien. */

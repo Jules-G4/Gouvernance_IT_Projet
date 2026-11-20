@@ -43,6 +43,23 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_POTENTIEL_BORNES: "Le potentiel est un nombre entier : 1, 2 ou 3.",
   ENT_PROPRE_POTENTIEL: "Tu ne peux pas saisir ton propre potentiel.",
   ENT_VALIDATION: "Certains champs sont à corriger.",
+  ENT_ANNULEE: "Cette campagne est annulée : elle ne se modifie plus.",
+  ENT_MODIF_INTERDITE: "Une campagne lancée ne change plus de date de début, de type ni de population. Tu peux modifier son nom et sa date de clôture.",
+  ENT_LOT_TAILLE: "Un lot compte de 1 à 50 personnes. Rien n'a été enregistré.",
+  ENT_LOT_VIDE: "Choisis au moins une valeur de potentiel. Rien n'a été enregistré.",
+  ENT_LOT_JETON: "Ce récapitulatif n'est plus valable. Recommence la saisie du lot : rien n'a été enregistré.",
+  ENT_LOT_REJOUE: "Ce lot a déjà été traité : rien n'a été enregistré une seconde fois.",
+  ENT_LOT_EXPIRE: "Le récapitulatif a expiré (15 minutes). Recommence la saisie du lot : rien n'a été enregistré.",
+  ENT_PAS_EN_RETARD: "Aucun évaluateur n'est en retard : la date de clôture n'est pas dépassée, ou tous les entretiens sont signés.",
+  ENT_RELANCE_IMPOSSIBLE: "Cette campagne ne peut pas être relancée : elle n'est pas lancée, ou elle est annulée.",
+  ENT_COMMENCE: "Un entretien est commencé : annulez la campagne.",
+  ENT_CONFIRMATION: "Je n'ai pas pu confirmer : les chiffres ont changé depuis l'affichage. Recharge la page et recommence.",
+  ENT_MOTIF: "Choisis un motif dans la liste.",
+  ENT_COMPLEMENT_LONG: "Le complément fait 200 caractères au plus.",
+  ENT_NON_LANCEE: "Cette campagne n'est pas lancée : supprime-la plutôt que de l'annuler.",
+  ENT_ANNULE: "Cet entretien est annulé : il est en lecture seule.",
+  ENT_TROP_DE_DEMANDES: "Trop de demandes en peu de temps. Patiente une minute, puis réessaie.",
+  ENT_CLOTURE_PASSEE: "La date de clôture ne peut pas être avant aujourd'hui.",
 };
 export const texteCode = (code: string, extra: Extra = {}): string => {
   const m = MSG[code] ?? MSG.ENT_ERREUR;

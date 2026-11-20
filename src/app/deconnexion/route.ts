@@ -4,7 +4,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { clientServeur } from "@/lib/supabase/serveur";
-import { COOKIE_ACTIVITE } from "@/lib/session-constantes";
+import { COOKIE_ACTIVITE, COOKIE_JETON } from "@/lib/session-constantes";
 
 const MOTIFS = new Set(["expiree", "inactif"]);
 
@@ -20,5 +20,6 @@ export async function GET(request: NextRequest) {
   if (motif && MOTIFS.has(motif)) cible.searchParams.set("motif", motif);
   const r = NextResponse.redirect(cible);
   r.cookies.delete(COOKIE_ACTIVITE);
+  r.cookies.delete(COOKIE_JETON);
   return r;
 }

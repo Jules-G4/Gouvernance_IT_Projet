@@ -9,7 +9,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/" }));
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
-import RappelsJules, { texteRappel } from "@/components/absences/RappelsJules";
+import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
+import { composerCarte, ligneRappel, sourceOk } from "@/lib/accueil-faire-maintenant";
+import { texteRappel } from "@/lib/absences/rappels";
+import type { RappelCollab } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { decider, envoyerDemande, rappelsCollaborateur, resumeAccueil, type SaisieNavigateur } from "@/lib/absences/services";
 import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
@@ -23,7 +26,9 @@ const monde = () => {
   const m = fabriquerDepotAbs();
   return { ...m, ctx: (id: number, date = J, vue?: "rh" | "manager" | "collaborateur") => contexteAbs(m.depot, id, date, vue) };
 };
-const html = (r: Awaited<ReturnType<typeof rappelsCollaborateur>>) => renderToString(<RappelsJules rappels={ok(r).rappels} />);
+// D-091 : le fil « Jules te rappelle » est fusionné dans la carte « Mes tâches » (mêmes textes, même service)
+const carte = (rappels: RappelCollab[]) => renderToString(<CarteFaireMaintenant carte={composerCarte([sourceOk(rappels.map(ligneRappel))])} />);
+const html = (r: Awaited<ReturnType<typeof rappelsCollaborateur>>) => carte(ok(r).rappels);
 
 describe("Rappels de l'accueil collaborateur", () => {
   it("A-01 : 1004 a une demande en attente : « Ta demande du 04/01 au 05/01/2027 attend la réponse d'Adrien FRANCOIS (manager). » + lien « Voir ma demande »", async () => {
@@ -32,8 +37,8 @@ describe("Rappels de l'accueil collaborateur", () => {
     const r = ok(await rappelsCollaborateur(ctx(1004)));
     expect(r.rappels).toHaveLength(1);
     expect(texteRappel(r.rappels[0])).toBe("Ta demande du 04/01 au 05/01/2027 attend la réponse d'Adrien FRANCOIS (manager).");
-    const h = renderToString(<RappelsJules rappels={r.rappels} />);
-    expect(h).toContain("Jules te rappelle");
+    const h = carte(r.rappels);
+    expect(h).toContain("Mes tâches");
     expect(h).toContain("Voir ma demande");
     expect(h).toContain(`/absences/demande/${e.id}`);
     expect(h).not.toContain("Tout est à jour.");

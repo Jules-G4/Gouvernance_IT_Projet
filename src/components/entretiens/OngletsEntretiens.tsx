@@ -3,7 +3,7 @@ import { Onglets } from "@/components/ui/base";
 
 export type OngletId = "campagnes" | "a_realiser" | "equipe" | "talents" | "mes";
 export const LIBELLE_ONGLET: Record<OngletId, string> = {
-  campagnes: "Campagnes", a_realiser: "À réaliser", equipe: "Mon équipe", talents: "Talents", mes: "Mon entretien",
+  campagnes: "Campagnes", a_realiser: "À réaliser", equipe: "Mon équipe", talents: "Talents", mes: "Mes entretiens",
 };
 
 export default function OngletsEntretiens({ actif, disponibles }: { actif: OngletId; disponibles: OngletId[] }) {

@@ -336,8 +336,15 @@ export function IndicateurEtapes({ etapes, courante, libelleEtape }: { etapes: s
 }
 
 /* ---------- Divers ---------- */
-export function PiedDePage({ className }: { className?: string }) {
-  return <footer className={cx(s.pied, className)}>{MARQUE.piedDePage}</footer>;
+export function PiedDePage({ className, avecSlogan = true }: { className?: string; avecSlogan?: boolean }) {
+  // D-094 : le slogan reste visible en permanence en pied discret (la connexion l'affiche déjà dans son panneau).
+  // Le texte « Projet M2 SIRH 2026-2027 · données fictives » est retiré (recette du 19/11/2026) : le pied ne porte plus que le slogan.
+  if (!avecSlogan) return null;
+  return (
+    <footer className={cx(s.pied, className)}>
+      <p className={s.piedSlogan} data-slogan="pied">{MARQUE.slogan}</p>
+    </footer>
+  );
 }
 
 export function Definitions({ elements }: { elements: { terme: ReactNode; valeur: ReactNode; cle: string }[] }) {

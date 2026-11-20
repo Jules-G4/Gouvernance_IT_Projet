@@ -35,7 +35,7 @@ export default function Composants() {
           </div>
           <h2>Champ (C-02)</h2>
           <Champ id="demo-champ" libelle="Libellé du champ (exemple)" obligatoire placeholder="exemple" />
-          <Champ id="demo-erreur" libelle="Champ en erreur (exemple)" erreur="Saisissez une valeur." />
+          <Champ id="demo-erreur" libelle="Champ en erreur (exemple)" erreur="Saisis une valeur." />
         </div>
       </Carte>
 

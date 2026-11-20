@@ -69,7 +69,7 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec): Sources {
         const l = await listeCampagnes(rec);
         if (l.statut !== "ok") return null;
         const lignes: LigneListe[] = [];
-        for (const c of l.campagnes.filter((x) => x.lancee && x.pourcent < 100)) {
+        for (const c of l.campagnes.filter((x) => x.etat !== "annulee" && x.lancee && x.pourcent < 100)) {
           const s = await suiviCampagne(rec, c.id);
           if (s.statut !== "ok") return null;
           for (const m of s.suivi.managersIncomplets) lignes.push({ libelle: `${m.nom} : ${m.restants} sur ${m.total} à signer (${c.nom})`, personneId: m.id });

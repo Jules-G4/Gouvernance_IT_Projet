@@ -3,9 +3,13 @@ import { normaliser } from "@/lib/recherche";
 
 export const LONGUEUR_MAX = 200;
 
-/** Mots en minuscules sans accents ; « 9-box » devient « 9 », « box ». */
+/**
+ * Mots en minuscules sans accents ; « 9-box » devient « 9 », « box ».
+ * ANO-CF-05 : l'expression « sans solde » (un type de congé) n'est pas une question de solde : elle est retirée avant la reconnaissance.
+ */
 export function mots(texte: string): string[] {
-  return normaliser(texte).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const m = normaliser(texte).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return m.filter((x, i) => !(x === "sans" && m[i + 1] === "solde") && !(x === "solde" && m[i - 1] === "sans"));
 }
 
 /** Vrai si un mot commence par le radical (« conge » reconnaît « congés »). Radicaux de 1 à 3 lettres : mot entier exigé. */

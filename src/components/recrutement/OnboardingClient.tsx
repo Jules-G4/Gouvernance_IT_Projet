@@ -2,7 +2,7 @@
 /** RB-14 : fiche d'onboarding (CDC §7.5). Les cases sont modifiables selon le rôle ; le serveur revérifie chaque cochage. */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
@@ -18,14 +18,36 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
   const [nouvelle, setNouvelle] = useState("");
   const [occupe, setOccupe] = useState(false);
 
-  async function basculer(numero: number, cochee: boolean) {
-    setOccupe(true);
+  // Coche instantanée : l'état affiché est local (mise à jour optimiste) ; le serveur confirme en arrière-plan.
+  // Échec : retour arrière de CETTE case seulement, avec un message. La page n'est plus rechargée avant d'afficher la coche.
+  const [surcharge, setSurcharge] = useState<Record<number, boolean>>({});
+  const [attente, setAttente] = useState<number[]>([]);
+  const [, enArrierePlan] = useTransition();
+  // Quand le serveur renvoie la fiche à jour (rafraîchissement en arrière-plan), les cases confirmées reprennent la valeur du serveur.
+  useEffect(() => { setSurcharge((x) => Object.fromEntries(Object.entries(x).filter(([n]) => attente.includes(Number(n))))); }, [f.taches]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cochee = (n: number, serveur: boolean) => surcharge[n] ?? serveur;
+  const ecart = f.taches.reduce((d, t) => (cochee(t.numero, t.cochee) === t.cochee ? d : d + (cochee(t.numero, t.cochee) ? 1 : -1)), 0);
+  const faites = f.avancement.faites + ecart;
+  const pourcent = f.avancement.total === 0 ? 0 : Math.round((faites / f.avancement.total) * 100);
+
+  async function basculer(numero: number, valeur: boolean) {
+    if (attente.includes(numero)) return; // un seul enregistrement à la fois par case, sans griser la case
+    const MSG = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
+    setSurcharge((x) => ({ ...x, [numero]: valeur }));
+    setAttente((x) => [...x, numero]);
+    let ok = false;
+    let message = MSG;
     try {
-      const r = await actionCocherTache(f.id, numero, cochee);
-      if ("statut" in r && r.statut === "ok") routeur.refresh();
-      else setToast({ type: "erreur", texte: "message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie." });
-    } catch { setToast({ type: "erreur", texte: "Oups, ça n'a pas marché : rien n'a été modifié." }); }
-    setOccupe(false);
+      const r = await actionCocherTache(f.id, numero, valeur);
+      if ("statut" in r && r.statut === "ok") ok = true;
+      else if ("message" in r && typeof r.message === "string") message = r.message;
+    } catch { /* message par défaut */ }
+    setAttente((x) => x.filter((n) => n !== numero));
+    if (ok) enArrierePlan(() => routeur.refresh()); // met à jour « qui / quand » sans bloquer la coche
+    else {
+      setSurcharge((x) => { const y = { ...x }; delete y[numero]; return y; });
+      setToast({ type: "erreur", texte: message });
+    }
   }
   async function corriger() {
     setOccupe(true);
@@ -65,15 +87,16 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       </Carte>
       <Carte aria-labelledby="titre-checklist">
         <h2 id="titre-checklist">Checklist d'intégration</h2>
-        <p role="status">Avancement : {f.avancement.faites} tâche{f.avancement.faites > 1 ? "s" : ""} sur {f.avancement.total} · {f.avancement.pourcent} %</p>
+        <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
         <ul className={s.taches}>
           {f.taches.map((t) => (
             <li key={t.numero} className={s.tache}>
-              <Choix checked={t.cochee} disabled={occupe || !t.peutBasculer} onChange={(e) => basculer(t.numero, e.target.checked)}>{t.libelle}</Choix>
+              <Choix checked={cochee(t.numero, t.cochee)} disabled={!t.peutBasculer} aria-busy={attente.includes(t.numero) || undefined} onChange={(e) => basculer(t.numero, e.target.checked)}>{t.libelle}</Choix>
+              {attente.includes(t.numero) && <span className={s.meta} role="status">Enregistrement…</span>}
               <span className={s.meta}>Responsable : {t.responsable}</span>
               {t.etat === "a_venir" && <Badge statut="neutre">À venir</Badge>}
               {t.etat === "sans_objet" && <Badge statut="neutre">Sans objet</Badge>}
-              {t.cochee && t.quand && <span className={s.meta}>{dateHeure(t.quand)} — {t.par}</span>}
+              {cochee(t.numero, t.cochee) && t.cochee && t.quand && <span className={s.meta}>{dateHeure(t.quand)} — {t.par}</span>}
               {!t.peutBasculer && t.etat === "normal" && <span className="legende">Cette tâche est réservée au service RH.</span>}
             </li>
           ))}

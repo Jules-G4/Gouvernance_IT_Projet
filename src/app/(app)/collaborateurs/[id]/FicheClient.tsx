@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AnnulationRh, { type CibleAnnulation } from "@/components/absences/AnnulationRh";
 import BadgeStatut from "@/components/absences/BadgeStatut";
+import CarteTalent from "@/components/entretiens/CarteTalent";
+import type { CarteTalent as CarteTalentDonnees } from "@/lib/entretiens/carte-talent";
 import { Toast } from "@/components/ui/interactifs";
 import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
 import { VUE_PARTAGEE } from "@/lib/absences/messages";
@@ -115,7 +117,7 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
   );
 }
 
-export default function FicheClient({ fiche: f, soi, absences, entretiens }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode }) {
+export default function FicheClient({ fiche: f, soi, absences, entretiens, talent }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null }) {
   const peutVoirTout = f.niveau !== "manager";
   const revelable = (c: Champ) => f.revelables.includes(c);
   const manager = f.manager ? (
@@ -210,6 +212,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens }: { f
         )}
 
         {absences && <BlocAbsencesFiche b={absences} fiche={f} />}
+        {talent && <CarteTalent carte={talent} className={s.blocFiche} />}
         {entretiens}
 
         {peutVoirTout && (

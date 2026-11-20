@@ -11,13 +11,14 @@ import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
 import { dateFr } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
+import ModelesRefus from "./ModelesRefus";
 import PlanificationEntretien from "./PlanificationEntretien";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, ouverte, onFermer }: { carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void }) {
+export default function PanneauCandidat({ carte, ouverte, onFermer, poste }: { carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -43,7 +44,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer }: { carte: C
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
-        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} />}
+        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
@@ -51,7 +52,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer }: { carte: C
   );
 }
 
-function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void> }) {
+function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [lien, setLien] = useState("");
   const [occupe, setOccupe] = useState(false);
@@ -122,6 +123,7 @@ function OngletCandidature({ fiche, ouverte, recharger }: { fiche: FicheVue; ouv
         {c.genre === "en_cours" && <p>Conservation : calculée à la décision (2 ans après un refus).</p>}
         {c.genre === "integre" && <p>Durée de conservation non applicable : les données sont reprises dans le dossier du salarié.</p>}
       </section>
+      {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} />
     </div>
   );
