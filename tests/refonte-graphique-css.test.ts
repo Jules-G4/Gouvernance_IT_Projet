@@ -1,0 +1,77 @@
+// Refonte graphique (D-099, docs/maquettes/refonte-graphique.md) : critères R2, R6, R9 vérifiés sur le code.
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const lire = (f: string) => readFileSync(f, "utf8");
+function fichiers(dossier: string, ext: RegExp): string[] {
+  return readdirSync(dossier).flatMap((n) => {
+    const p = join(dossier, n);
+    return statSync(p).isDirectory() ? fichiers(p, ext) : ext.test(n) ? [p] : [];
+  });
+}
+const css = fichiers("src", /\.css$/);
+const theme = lire("src/app/theme.css");
+
+describe("R2 : tout vient de theme.css", () => {
+  it("aucune couleur écrite en dur hors de theme.css", () => {
+    for (const f of css.filter((x) => !x.endsWith("theme.css"))) {
+      expect(lire(f), f).not.toMatch(/#[0-9A-Fa-f]{3,8}\b|rgba?\(/);
+    }
+  });
+  it("les jetons de la refonte existent, et les ombres sont sur l'encre rgba(42, 38, 34)", () => {
+    for (const j of ["--jules-bordure-carte: #E4DBCF", "--jules-surface-entete: #F7F4EC", "--jules-hauteur-ligne-confortable: 56px", "--jules-hauteur-ligne-tableau: 48px", "--jules-hauteur-ligne-compacte: 40px", "--jules-t-carte: 17px"]) {
+      expect(theme).toContain(j);
+    }
+    expect(theme).not.toMatch(/rgba\(51, ?38, ?31/);
+  });
+  it("H1 700 de 24 à 30 px, H2 700 de 20 px", () => {
+    expect(theme).toMatch(/--jules-t-2xl: clamp\(24px, 3vw, 30px\)/);
+    expect(theme).toMatch(/--jules-t-xl: 20px/);
+    expect(theme).toMatch(/h1, h2, h3 \{[^}]*font-weight: var\(--jules-poids-titre\)/);
+    expect(theme).toMatch(/--jules-poids-titre: 700/);
+  });
+});
+
+describe("R9 : plus de caractère décoratif à la place d'une icône sur les écrans de la refonte", () => {
+  it.each([
+    "src/app/(app)/collaborateurs/[id]/FicheClient.tsx",
+    "src/app/(app)/collaborateurs/ListeClient.tsx",
+    "src/components/recrutement/KanbanClient.tsx",
+    "src/app/(app)/absences/MesAbsencesClient.tsx",
+    "src/app/(app)/absences/nouvelle/FormulairePose.tsx",
+    "src/components/absences/Calendrier.tsx",
+    "src/components/accueil/CarteFaireMaintenant.tsx",
+    "src/components/ui/TableauInteractif.tsx",
+  ])("%s", (f) => {
+    expect(lire(f)).not.toMatch(/[◄▸⚠‹›▲▼↕↺]/);
+  });
+  it("la feuille de style de l'accueil n'écrit plus « ⚠ » (\\26A0) en contenu généré", () => {
+    expect(lire("src/components/accueil/accueil.module.css")).not.toMatch(/26A0/i);
+    expect(lire("src/components/ui/ui.module.css")).not.toMatch(/content: "[▸◄⚠]"/);
+  });
+});
+
+describe("R6 : le calendrier ne repose pas sur la couleur seule", () => {
+  const abs = lire("src/components/absences/absences.module.css");
+  it("jour inclus = fond doux + trait bas de 3 px ; bornes = indigo plein ; plus de poudre", () => {
+    expect(abs).toMatch(/\.jourInclus \{[^}]*var\(--jules-action-doux\)[^}]*inset 0 calc\(-1 \* var\(--jules-trait-etat\)\)/);
+    expect(abs).toMatch(/\.jourBorne \{[^}]*background: var\(--jules-action\);[^}]*color: var\(--jules-blanc\)/);
+    expect(abs.slice(abs.indexOf("/* Calendrier (C-15) */"), abs.indexOf("/* Agenda */"))).not.toMatch(/poudre/);
+  });
+  it("la légende donne forme ET libellé pour 4 états", () => {
+    const tsx = lire("src/components/absences/Calendrier.tsx");
+    for (const k of ["legendeAujourdhui", "legendePeriode", "legendeFerie", "legendeIndisponible"]) expect(tsx).toContain(k);
+  });
+});
+
+describe("Exception unique documentée : la barre de Jules est en pilule", () => {
+  it("la pilule n'est utilisée que par la barre de Jules dans l'accueil", () => {
+    const a = lire("src/components/accueil/accueil.module.css");
+    // seule autre forme ronde : la pastille d'icône d'une tâche (36 px, comme un avatar)
+    expect((a.match(/radius-pilule/g) ?? []).length).toBe(2);
+    expect(a).toMatch(/\.barreJules \{[^}]*radius-pilule/);
+    expect(a).toMatch(/\.tachePastille \{[^}]*width: 36px; height: 36px; border-radius: var\(--jules-radius-pilule\)/);
+    expect(a).not.toMatch(/\.barreEnvoyer \{[^}]*radius-pilule/);
+  });
+});

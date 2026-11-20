@@ -1,6 +1,7 @@
 /**
  * Offre : Kanban pour le RH_ADMIN et le manager rattaché (étape suivante) ; fiche en lecture seule, sans candidats, pour les autres (RG-REC-07).
  */
+import { Icone } from "@/components/ui/Icone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -29,7 +30,7 @@ export default async function PageOffre({ params }: { params: Promise<{ id: stri
     const o = r.offre;
     return (
       <div className={s.pile}>
-        <p><Link href="/recrutement">‹ Retour aux offres</Link></p>
+        <p><Link href="/recrutement" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux offres</Link></p>
         <div className={s.entete}><h1>{o.intitule}</h1><Badge statut={o.statut === "publiee" ? "succes" : "neutre"}>{LIBELLE_STATUT[o.statut]}</Badge></div>
         <Carte>
           <p className={s.meta}>{[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ")}</p>

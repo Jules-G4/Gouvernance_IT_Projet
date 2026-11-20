@@ -34,7 +34,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
   const evaluateurs = [...new Set(suivi.lignes.map((l) => l.evaluateur))].sort((a, b) => a.localeCompare(b, "fr"));
   return (
     <div className={s.pile}>
-      <p><Link href="/entretiens?onglet=campagnes">‹ Retour aux campagnes</Link></p>
+      <p><Link href="/entretiens?onglet=campagnes" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux campagnes</Link></p>
       <h1>{c.nom}</h1>
       <p className={s.meta}>{c.typeLibelle} · du {dateFr(c.dateDebut)} au {dateFr(c.dateCloture)} · {c.population}</p>
       <Banniere statut="info"><p>Suivi de la campagne : ces entretiens sont menés par les managers, tu ne les modifies pas.</p></Banniere>

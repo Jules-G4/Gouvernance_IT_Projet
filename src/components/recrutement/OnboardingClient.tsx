@@ -1,5 +1,6 @@
 "use client";
 /** RB-14 : fiche d'onboarding (CDC §7.5). Les cases sont modifiables selon le rôle ; le serveur revérifie chaque cochage. */
+import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -61,7 +62,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
 
   return (
     <div className={s.pile}>
-      <p><Link href={`/recrutement/offres/${f.offreId}`} className="lien-autonome">‹ Retour au tableau de l'offre</Link></p>
+      <p><Link href={`/recrutement/offres/${f.offreId}`} className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour au tableau de l'offre</Link></p>
       <div className={s.entete}>
         <h1>Onboarding : {f.prenom} {f.nom}</h1>
         <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>

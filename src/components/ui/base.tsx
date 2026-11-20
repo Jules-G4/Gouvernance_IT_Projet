@@ -160,9 +160,9 @@ export function MessageErreurChamp({ id, children }: { id: string; children: Rea
 /* ---------- C-05 Carte ---------- */
 export function Carte({
   variante = "normale", grande, accent, children, as: Balise = "section", ...reste
-}: { variante?: "normale" | "brune" | "poudre"; grande?: boolean; /** Filet indigo de 4 px à gauche : « À faire maintenant » seulement. */ accent?: boolean; children: ReactNode; as?: "section" | "div" | "article" } & React.HTMLAttributes<HTMLElement>) {
+}: { variante?: "normale" | "brune" | "poudre" | "doux"; grande?: boolean; /** Filet indigo de 4 px à gauche : « À faire maintenant » seulement. */ accent?: boolean; children: ReactNode; as?: "section" | "div" | "article" } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Balise {...reste} className={cx(s.carte, variante === "brune" && s.brune, variante === "brune" && "fond-sombre", variante === "poudre" && s.poudre, grande && s.grande, accent && s.carteAccent, reste.className)}>
+    <Balise {...reste} className={cx(s.carte, variante === "brune" && s.brune, variante === "brune" && "fond-sombre", variante === "poudre" && s.poudre, variante === "doux" && s.doux, grande && s.grande, accent && s.carteAccent, reste.className)}>
       {children}
     </Balise>
   );

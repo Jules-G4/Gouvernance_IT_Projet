@@ -933,9 +933,9 @@ export const TDB = {
   limitePassee: (date: string) => `Tu ne peux pas remonter avant le ${date}.`, // M-TDB-22
   limiteFuture: "Le calendrier s'arrête au 31/12/2027.", // M-TDB-23
   semaineCourante: "(cette semaine)", // M-TDB-24
-  revenirCetteSemaine: "↺ Revenir à cette semaine",
-  semainePrecedente: "‹ Semaine précédente",
-  semaineSuivante: "Semaine suivante ›",
+  revenirCetteSemaine: "Revenir à cette semaine",
+  semainePrecedente: "Semaine précédente",
+  semaineSuivante: "Semaine suivante",
   annonceSemaine: (intitule: string) => `Semaine affichée : ${intitule}`,
   colCollaborateur: "Collaborateur",
   colAbsence: "Absence",

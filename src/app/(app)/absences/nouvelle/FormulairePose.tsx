@@ -10,7 +10,7 @@ import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import { JulesState } from "@/components/jules/Jules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
-import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
@@ -171,10 +171,10 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
 
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); void soumettre("envoyer"); }} noValidate>
-      <div className={s.entre}>
-        <h1>{ECRAN.titrePose}</h1>
-        <Bouton type="button" variante="discret" onClick={() => (rempli ? setFermeture(true) : routeur.push("/absences"))} aria-label={ECRAN.fermer}>{ECRAN.fermer}</Bouton>
-      </div>
+      <EnTetePage
+        titre={ECRAN.titrePose}
+        actions={<Bouton type="button" variante="discret" icone="croix" onClick={() => (rempli ? setFermeture(true) : routeur.push("/absences"))} aria-label={ECRAN.fermer}>{ECRAN.fermer}</Bouton>}
+      />
 
       {salarie ? (
         <div className={s.soldes}>
@@ -241,18 +241,18 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
           <Bouton type="button" variante="discret" onClick={() => { setCommentaire(""); setCommentaireOuvert(false); }}>{ECRAN.retirerCommentaire}</Bouton>
         </div>
       ) : (
-        <Bouton type="button" variante="discret" onClick={() => setCommentaireOuvert(true)}>▸ {ECRAN.ajouterCommentaire}</Bouton>
+        <Bouton type="button" variante="discret" icone="ajouter" onClick={() => setCommentaireOuvert(true)}>{ECRAN.ajouterCommentaire}</Bouton>
       )}
 
       {maladie ? (
-        <Carte variante="poudre" as="div" aria-live="polite">
+        <Carte variante="doux" as="div" aria-live="polite">
           <div className={s.pileSerree}>
             {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree)).replace("Ton manager", "Ton manager")}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
             <p>{M.rappelMaladie}</p>
           </div>
         </Carte>
       ) : (
-        <Carte variante="poudre" as="div" aria-live="polite">
+        <Carte variante="doux" as="div" aria-live="polite">
           <div className={s.pileSerree}>{bulle}</div>
         </Carte>
       )}

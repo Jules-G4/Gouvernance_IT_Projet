@@ -138,6 +138,12 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
         {dessiner(mois.a, mois.m, false)}
         {dessiner(suivant.a, suivant.m, true)}
       </div>
+      <ul className={s.legendeListe} aria-label={ECRAN.legende}>
+        <li><span className={`${s.echantillon} ${s.echAujourdhui}`} aria-hidden="true">12</span>{ECRAN.legendeAujourdhui}</li>
+        <li><span className={`${s.echantillon} ${s.echPeriode}`} aria-hidden="true">12</span>{ECRAN.legendePeriode}</li>
+        <li><span className={`${s.echantillon} ${s.echFerie}`} aria-hidden="true">12</span>{ECRAN.legendeFerie}</li>
+        <li><span className={`${s.echantillon} ${s.echIndisponible}`} aria-hidden="true">12</span>{ECRAN.legendeIndisponible}</li>
+      </ul>
       <p className={s.legende}>{ECRAN.legende}</p>
     </div>
   );

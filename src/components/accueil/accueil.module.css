@@ -9,7 +9,7 @@
 .jour h3 { margin: 0; font-size: var(--jules-t-md); }
 .evenement { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-2); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); }
 .evenement a { font-size: var(--jules-t-md); display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
-.nav a { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.nav a { display: inline-flex; align-items: center; gap: var(--jules-esp-1); min-height: var(--jules-cible-tactile); }
 .actionsEvenement { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
 .groupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .groupe h4 { margin: 0; font-size: var(--jules-t-md); }

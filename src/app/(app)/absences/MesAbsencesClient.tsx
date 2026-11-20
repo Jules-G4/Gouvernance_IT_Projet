@@ -7,7 +7,7 @@ import { useState } from "react";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
-import { Bouton, Carte, CarteCompteur, LienBouton, Tableau } from "@/components/ui/base";
+import { Bouton, Carte, CarteCompteur, EnTetePage, LienBouton, Tableau } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
@@ -63,25 +63,30 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   const carte = (l: LigneMesAbsences) => (
     <li key={l.id}>
       <Carte as="article" aria-label={`${libelleType(l.type)}, ${periodeCourte(l)}`}>
-        <div className={s.ligne}>
-          <h3>{libelleType(l.type)}</h3>
-          <p>{periodeTexte(l)}{l.duree !== null ? ` · ${l.duree === 1 ? "1 jour ouvré" : `${String(l.duree).replace(".", ",")} jours ouvrés`}` : ""}</p>
-          <div className={s.rangee}>
-            <BadgeStatut statut={l.statut} />
-            {mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}
+        <div className={`${s.ligne} ${s.demande}`}>
+          <div className={s.demandePeriode}>
+            <h3>{libelleType(l.type)}</h3>
+            <p>{periodeTexte(l)}</p>
           </div>
-          {l.apresValidation && <p className={s.meta}>{ECRAN.apresValidation(l.apresValidation.type, l.apresValidation.valeur)}</p>}
-          {l.dejaCommencee && <p className={s.meta}>{ECRAN.commencee}</p>}
+          <p className={s.demandeDuree}>{l.duree !== null ? (l.duree === 1 ? "1 jour ouvré" : `${String(l.duree).replace(".", ",")} jours ouvrés`) : ""}</p>
+          <div className={s.demandeStatut}>
+            <div className={s.rangee}>
+              <BadgeStatut statut={l.statut} />
+              {mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}
+            </div>
+            {l.apresValidation && <p className={s.meta}>{ECRAN.apresValidation(l.apresValidation.type, l.apresValidation.valeur)}</p>}
+            {l.dejaCommencee && <p className={s.meta}>{ECRAN.commencee}</p>}
+          </div>
           <div className={s.actions}>
             {l.statut === "brouillon" ? (
               <>
                 <LienBouton href={`/absences/nouvelle?brouillon=${l.id}`} compact pleineLargeurMobile>{ECRAN.reprendre}</LienBouton>
-                <Bouton variante="secondaire" compact pleineLargeurMobile onClick={() => setConfirmer({ type: "supprimer", l })}>{ECRAN.supprimerBrouillon}</Bouton>
+                <Bouton variante="discretDanger" compact pleineLargeurMobile icone="poubelle" onClick={() => setConfirmer({ type: "supprimer", l })}>{ECRAN.supprimerBrouillon}</Bouton>
               </>
             ) : (
               <>
                 <LienBouton href={`/absences/demande/${l.id}`} variante="secondaire" compact pleineLargeurMobile>{ECRAN.voirDetail}</LienBouton>
-                {l.peutAnnuler && <Bouton variante="secondaire" compact pleineLargeurMobile onClick={() => setConfirmer({ type: "annuler", l })}>{ECRAN.annulerDemande}</Bouton>}
+                {l.peutAnnuler && <Bouton variante="discretDanger" compact pleineLargeurMobile onClick={() => setConfirmer({ type: "annuler", l })}>{ECRAN.annulerDemande}</Bouton>}
               </>
             )}
           </div>
@@ -93,10 +98,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   const vide = d.aVenir.length === 0 && d.brouillons.length === 0 && d.historique.length === 0;
   return (
     <div className={s.pile}>
-      <div className={s.entre}>
-        <h1>{ECRAN.absences}</h1>
-        {peutPoser ? <LienBouton href="/absences/nouvelle" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : null}
-      </div>
+      <EnTetePage titre={ECRAN.absences} actions={peutPoser ? <LienBouton href="/absences/nouvelle" icone="ajouter" pleineLargeurMobile>{ECRAN.poser}</LienBouton> : undefined} />
 
       {!vide && (
         <nav aria-label={ECRAN.sommaire} className={s.meta}>
@@ -107,8 +109,9 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
       {salarie ? (
         <div className={s.pile} id="solde">
           <div className={s.soldes}>
-            <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} note={(d.soldes.cp ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.cp ?? 0) < 0 ? "erreur" : undefined} />
-            <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : undefined} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} />
+            {/* Solde négatif : couleur + icône + mot (jamais la couleur seule) ; sinon « jours ouvrés » en légende */}
+            <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} note={(d.soldes.cp ?? 0) < 0 ? ECRAN.soldeNegatif : ECRAN.joursOuvres} statut={(d.soldes.cp ?? 0) < 0 ? "erreur" : undefined} icone={(d.soldes.cp ?? 0) < 0 ? "attention" : undefined} />
+            <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : ECRAN.joursOuvres} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} icone={(d.soldes.rtt ?? 0) < 0 ? "attention" : undefined} />
           </div>
           <p className={s.soldeInfo}>{ECRAN.soldesNote}</p>
         </div>

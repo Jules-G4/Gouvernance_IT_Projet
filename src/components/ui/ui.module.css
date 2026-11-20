@@ -88,6 +88,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .grande { border-radius: var(--jules-radius-grande-carte); }
 .brune { background: var(--jules-brun); color: var(--jules-blanc); border-color: var(--jules-brun); }
 .brune h2, .brune h3 { color: var(--jules-blanc); }
+.doux { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-color: var(--jules-action-doux); box-shadow: none; }
 .poudre { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); border-color: var(--jules-poudre); box-shadow: none; }
 
 /* Carte compteur (chiffre clé + libellé + fond de statut) */

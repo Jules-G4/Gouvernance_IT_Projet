@@ -4,6 +4,7 @@
  * Présentation seulement : bandeau de semaine sur ordinateur (aujourd'hui mis en avant), liste groupée par jour sur téléphone ;
  * un seul message quand la semaine est vide ; fichier .ics sur chaque événement. Aucune règle métier ni aucun droit modifié.
  */
+import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { Badge, Carte, EtatVide } from "@/components/ui/base";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -63,9 +64,9 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
     <Carte aria-labelledby="titre-agenda"><div className={s.widget}>
       <h2 id="titre-agenda">{equipe ? AGENDA.titreEquipe : AGENDA.titreMoi}</h2>
       <nav className={s.nav} aria-label={AGENDA.navigation}>
-        <Link href={href(params, ajouterJours(du, -7))} scroll={false}>‹ {ECRAN.semainePrecedente}</Link>
+        <Link href={href(params, ajouterJours(du, -7))} scroll={false} className={s.lienIcone}><Icone nom="retour" taille={16} />{ECRAN.semainePrecedente}</Link>
         <strong>{ECRAN.semaineDu(du)}</strong>
-        <Link href={href(params, ajouterJours(du, 7))} scroll={false}>{ECRAN.semaineSuivante} ›</Link>
+        <Link href={href(params, ajouterJours(du, 7))} scroll={false} className={s.lienIcone}>{ECRAN.semaineSuivante}<Icone nom="suivant" taille={16} /></Link>
         {brute && <Link href={href(params, null)} scroll={false}>{ECRAN.aujourdhui}</Link>}
       </nav>
       {semaineVide ? (
