@@ -21,7 +21,7 @@ const note = (k, v) => { res[k] = v; };
     const K = (s) => `${s}@${w}`;
 
     // ---------- CANDIDATURES ----------
-    await p.goto(`${BASE}/demo-filtres/candidatures`, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
+    await p.goto(`${BASE}/demo-filtres/vivier`, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
     note(K('cand.titre'), await p.title());
     note(K('cand.debord'), await overflow());
     note(K('cand.compteurInitial'), await compteur());
@@ -32,18 +32,18 @@ const note = (k, v) => { res[k] = v; };
     note(K('cand.apresExcel'), { compteur: await compteur(), pastilles: await p.locator('[data-pastille]').allInnerTexts(), toutEffacer: await p.getByRole('button', { name: 'Tout effacer' }).count(), url: p.url() });
     // étape : popover (>= 768) ou tiroir (390)
     if (w >= 640) {
-      await p.getByRole('button', { name: /^Étape/ }).click();
-      note(K('cand.popoverOuvert'), { expanded: await p.getByRole('button', { name: /^Étape/ }).getAttribute('aria-expanded'), cases: await p.locator('[role=group][aria-label=Étape] input[type=checkbox]').count() });
-      await p.locator('[role=group][aria-label=Étape] label', { hasText: 'Nouveau' }).click(); await p.waitForTimeout(700);
+      await p.getByRole('button', { name: /^Étiquette/ }).click();
+      note(K('cand.popoverOuvert'), { expanded: await p.getByRole('button', { name: /^Étiquette/ }).getAttribute('aria-expanded'), cases: await p.locator('[role=group][aria-label=Étiquette] input[type=checkbox]').count() });
+      await p.locator('[role=group][aria-label=Étiquette] label', { hasText: 'Comptabilité' }).click(); await p.waitForTimeout(700);
       if (w === 1280) await p.screenshot({ path: `${OUT}/filtres-retest-popover-1280.png`, fullPage: false });
       await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-      note(K('cand.echapFerme'), { ferme: (await p.locator('[role=group][aria-label=Étape]').count()) === 0, focusSurBouton: await p.evaluate(() => (document.activeElement && document.activeElement.textContent || '').trim()) });
+      note(K('cand.echapFerme'), { ferme: (await p.locator('[role=group][aria-label=Étiquette]').count()) === 0, focusSurBouton: await p.evaluate(() => (document.activeElement && document.activeElement.textContent || '').trim()) });
     } else {
       await p.getByRole('button', { name: /^Filtres/ }).click(); await p.waitForTimeout(250);
       const tiroir = p.getByRole('dialog');
       note(K('cand.tiroir'), { ouvert: await tiroir.count(), cases: await tiroir.locator('input[type=checkbox]').count(),
         petitesCibles: await tiroir.evaluate((el) => [...el.querySelectorAll('label, button')].filter((x) => x.getClientRects().length && x.getBoundingClientRect().height < 44).map((x) => (x.textContent || '').trim().slice(0, 20) + ' ' + Math.round(x.getBoundingClientRect().height)).slice(0, 8)) });
-      await tiroir.locator('label', { hasText: 'Nouveau' }).click(); await p.waitForTimeout(700);
+      await tiroir.locator('label', { hasText: 'Comptabilité' }).click(); await p.waitForTimeout(700);
       note(K('cand.tiroirVoir'), await tiroir.getByRole('button', { name: /^Voir/ }).innerText());
       if (w === 390) await p.screenshot({ path: `${OUT}/filtres-retest-tiroir-390.png`, fullPage: false });
       await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -64,7 +64,7 @@ const note = (k, v) => { res[k] = v; };
     await champ.fill('');
     // état vide
     await champ.fill('zzzz'); await champ.press('Enter'); await p.waitForTimeout(800);
-    note(K('cand.vide'), { compteur: await compteur(), titre: await p.getByText('Aucune candidature ne correspond à ces critères.').count(), toutEffacer: await p.getByRole('button', { name: 'Tout effacer' }).count(), astuce: await p.getByText(/Astuce/).count(), debord: await overflow() });
+    note(K('cand.vide'), { compteur: await compteur(), titre: await p.getByText('Aucune personne ne correspond à ces critères.').count(), toutEffacer: await p.getByRole('button', { name: 'Tout effacer' }).count(), astuce: await p.getByText(/Astuce/).count(), debord: await overflow() });
     if (w === 768) await p.screenshot({ path: `${OUT}/filtres-retest-vide-768.png`, fullPage: true });
     // limite de 30 : après 30 appels du bouchon, message
     // requêtes réseau : aucun mot dans l'adresse, les en-têtes, les cookies
@@ -80,7 +80,7 @@ const note = (k, v) => { res[k] = v; };
     note(K('kan.titre'), await p.title());
     note(K('kan.debord'), await overflow());
     note(K('kan.entetesSansFiltre'), await p.locator('h3').allInnerTexts());
-    note(K('kan.filtresProposes'), { offre: await p.getByRole('button', { name: /^Offre/ }).count(), etape: await p.getByRole('button', { name: /^Étape/ }).count(), source: await p.getByRole('button', { name: /^Source/ }).count() + (t ? 0 : 0), date: await p.getByRole('button', { name: /^Date/ }).count(), boutonFiltres: await p.getByRole('button', { name: /^Filtres/ }).count() });
+    note(K('kan.filtresProposes'), { offre: await p.getByRole('button', { name: /^Offre/ }).count(), etape: await p.getByRole('button', { name: /^Étiquette/ }).count(), source: await p.getByRole('button', { name: /^Source/ }).count() + (t ? 0 : 0), date: await p.getByRole('button', { name: /^Date/ }).count(), boutonFiltres: await p.getByRole('button', { name: /^Filtres/ }).count() });
     const champK = p.getByLabel('Rechercher', { exact: true });
     await champK.fill('excel'); await champK.press('Enter'); await p.waitForTimeout(900);
     note(K('kan.excel'), { entetes: await p.locator('h3').allInnerTexts(), cartesVisibles: await p.locator('li[draggable]').allInnerTexts().then((a) => a.map((x) => x.split('\n')[0])), compteur: await compteur() });

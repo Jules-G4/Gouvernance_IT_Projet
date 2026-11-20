@@ -157,12 +157,13 @@ describe("Accessibilité et responsive (M-TBRH, §7)", () => {
     expect(h).toContain("m21.73 18-8-14"); // le retard : icône triangle + mot
     expect(texte(h)).toContain("1 entretien en retard");
   });
-  it("lien « Voir le détail » : un écran existant, jamais nominatif ni filtré", async () => {
+  it("lien « Voir le détail » : un écran existant, filtre simple par code (D-099), jamais nominatif ni identifiant", async () => {
     etat = { etat: "actif", ctx: mondeTbrh().ctx(1091) };
     const h = (await bloc()) as string;
     const liens = [...h.matchAll(/href="([^"]+)"[^>]*>Voir le détail/g)].map((x) => x[1]);
-    expect(liens).toEqual(["/collaborateurs", "/collaborateurs", "/absences", "/recrutement", "/entretiens", "/recrutement/onboarding"]);
-    for (const l of liens) expect(l).not.toMatch(/[?=]|\d{4}/);
+    expect(liens).toEqual(["/collaborateurs?statut=actif", "/collaborateurs?statut=actif", "/absences", "/recrutement", "/entretiens", "/recrutement/onboarding"]);
+    for (const l of liens) expect(l).not.toMatch(/\d{4}/); // aucun identifiant, aucune date, aucun nom
+    for (const l of liens.filter((x) => x.includes("?"))) expect(l).toMatch(/^\/collaborateurs\?(service|contrat|statut)=[A-Za-z]+(&statut=actif)?$/);
   });
 });
 

@@ -44,6 +44,7 @@ export const TBRH = {
     legende: (n: number) => pluriel(n, "service représenté", "services représentés"),
     parService: "Par service",
     parContrat: "Par type de contrat",
+    voirPour: (libelle: string) => `Voir les personnes actives : ${libelle}`,
     valeur: (nombre: number, pourcent: number) => `${nombre} · ${nombreFr(pourcent)} %`,
     resume: (titre: string, lignes: { libelle: string; nombre: number; pourcent: number }[]) =>
       `${titre} : ${lignes.map((l) => `${l.libelle} ${l.nombre} (${nombreFr(l.pourcent)} %)`).join(", ")}.`,

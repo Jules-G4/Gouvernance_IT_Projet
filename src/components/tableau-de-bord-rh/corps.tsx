@@ -3,10 +3,12 @@
  * (src/lib/tableau-de-bord-rh/services.ts) ; rien n'est calculé ici, sauf la mise en forme (virgule, pluriel, largeur de barre).
  */
 import Link from "next/link";
-import { LIEN_DETAIL, TBRH } from "@/lib/libelles-tableau-rh";
+import { LIEN_DETAIL, TBRH, nombreFr } from "@/lib/libelles-tableau-rh";
 import type { Decoupage, LigneDecoupage } from "@/lib/tableau-de-bord-rh/calculs";
+import { adresseListe } from "@/lib/collaborateurs/filtres-liste";
 import { Icone } from "@/components/ui/Icone";
 import type { DonneesAbsences, DonneesEffectifs, DonneesEntretiens, DonneesOnboarding, DonneesRecrutement, DonneesRepartition } from "@/lib/tableau-de-bord-rh/services";
+import { Anneau, type PartAnneau } from "./Anneau";
 import { Barres } from "./Barres";
 import InfoProtection from "./InfoProtection";
 import st from "./tbrh.module.css";
@@ -35,17 +37,15 @@ export function CorpsEffectifs({ d }: { d: DonneesEffectifs }) {
   );
 }
 
-/** Longueur des barres : proportionnelle à la plus grande part du groupe (la valeur et le pourcentage sont écrits à côté) ; sinon les petites parts seraient invisibles. */
-const lignesBarres = (l: LigneDecoupage[]) => {
-  const max = Math.max(...l.map((x) => x.pourcent), 1);
-  return l.map((x) => ({ libelle: x.libelle, valeur: TBRH.repartition.valeur(x.nombre, x.pourcent), part: (100 * x.pourcent) / max, hachure: x.regroupe }));
-};
+/** Parts de l'anneau : le nombre et le pourcentage sont écrits dans la légende (jamais la couleur seule) ; « Autres » est en hachures. */
+const partsAnneau = (l: LigneDecoupage[], lien?: (x: LigneDecoupage) => string | undefined): PartAnneau[] =>
+  l.map((x) => ({ libelle: x.libelle, valeur: TBRH.repartition.valeur(x.nombre, x.pourcent), nombre: x.nombre, hachure: x.regroupe, href: x.regroupe ? undefined : lien?.(x), titreLien: lien?.(x) ? TBRH.repartition.voirPour(x.libelle) : undefined }));
 
-function GroupeRepartition({ titre, d }: { titre: string; d: Decoupage }) {
+function GroupeRepartition({ titre, d, lien }: { titre: string; d: Decoupage; lien?: (x: LigneDecoupage) => string | undefined }) {
   return (
     <div className={st.groupe}>
       <h4 className={st.sousTitre}>{titre}</h4>
-      {d.statut === "ok" ? <Barres resume={TBRH.repartition.resume(titre.replace(/^Par/, "Répartition par"), d.lignes)} lignes={lignesBarres(d.lignes)} />
+      {d.statut === "ok" ? <Anneau resume={TBRH.repartition.resume(titre.replace(/^Par/, "Répartition par"), d.lignes)} parts={partsAnneau(d.lignes, lien)} />
         : d.statut === "trop_reduit" ? <MessageVide>{TBRH.tropReduit}</MessageVide>
         : <MessageVide>{TBRH.aucunActif}</MessageVide>}
     </div>
@@ -62,8 +62,8 @@ export function CorpsRepartition({ d }: { d: DonneesRepartition }) {
           <p className={st.legende}>{TBRH.repartition.legende(d.nbServices)}</p>
         </>
       )}
-      <GroupeRepartition titre={TBRH.repartition.parService} d={d.services} />
-      <GroupeRepartition titre={TBRH.repartition.parContrat} d={d.contrats} />
+      <GroupeRepartition titre={TBRH.repartition.parService} d={d.services} lien={(x) => adresseListe({ service: x.libelle, statut: "actif" })} />
+      <GroupeRepartition titre={TBRH.repartition.parContrat} d={d.contrats} lien={(x) => adresseListe({ contrat: x.libelle, statut: "actif" })} />
       {regroupe && <InfoProtection />}
     </>
   );
@@ -100,14 +100,13 @@ export function CorpsRecrutement({ d }: { d: DonneesRecrutement }) {
       </>
     );
   }
-  const total = Math.max(1, d.candidatsEnCours);
   return (
     <>
       <p className={st.chiffre}>{d.offresOuvertes}</p>
       <p className={st.legende}>{TBRH.recrutement.legende(d.offresOuvertes)}</p>
-      <Barres
+      <Anneau
         resume={TBRH.recrutement.resume(d.etapes)}
-        lignes={d.etapes.map((e) => ({ libelle: e.libelle, valeur: String(e.nombre), part: (100 * e.nombre) / total }))}
+        parts={d.etapes.map((e) => ({ libelle: e.libelle, valeur: d.candidatsEnCours > 0 ? `${e.nombre} · ${nombreFr((100 * e.nombre) / d.candidatsEnCours)} %` : String(e.nombre), nombre: e.nombre }))}
       />
       <p className={st.detail}>{TBRH.recrutement.enCours(d.candidatsEnCours)}</p>
       <p className={st.detail}>{delai}</p>
@@ -151,7 +150,7 @@ export function CorpsOnboarding({ d }: { d: Extract<DonneesOnboarding, { statut:
 export function LienDetail({ carte, titre }: { carte: keyof typeof LIEN_DETAIL; titre: string }) {
   return (
     <p className={st.pied}>
-      <Link className={st.lien} href={LIEN_DETAIL[carte]} aria-label={TBRH.voirDetailPour(titre)}>{TBRH.voirDetail}</Link>
+      <Link className={st.lien} href={carte === "effectifs" || carte === "repartition" ? adresseListe({ statut: "actif" }) : LIEN_DETAIL[carte]} aria-label={TBRH.voirDetailPour(titre)}>{TBRH.voirDetail}</Link>
     </p>
   );
 }

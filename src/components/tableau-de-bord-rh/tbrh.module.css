@@ -59,3 +59,18 @@
 /* Carte sans donnée (aucune, trop réduit, base vide, indisponible) : compacte, une ligne de titre et une ligne de texte, pas de gros cadre */
 .carteVide { gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); }
 .carteVide .pied { padding-top: 0; }
+
+/* Anneaux (D-099) : couleurs de la palette A uniquement, chaque part a aussi un motif ; légende en texte à côté (sous l'anneau à 390 px) */
+.anneauBloc { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-3); min-width: 0; }
+@media (min-width: 768px) and (max-width: 1023px) { .anneauBloc { flex-direction: row; align-items: center; } }
+.anneau { flex: none; width: 140px; height: 140px; transform: rotate(-90deg); }
+.anneauPiste { stroke: var(--jules-surface-2); }
+.c0 { fill: var(--jules-action); } .c1 { fill: var(--jules-terracotta); } .c2 { fill: var(--jules-jaune-chaud); }
+.c3 { fill: var(--jules-succes-texte); } .c4 { fill: var(--jules-corail-doux); } .c5 { fill: var(--jules-action-fonce); }
+.traitClair { fill: var(--jules-blanc); }
+.fondHachure { fill: var(--jules-blanc); } .traitHachure { fill: var(--jules-texte-2); }
+.legendeAnneau { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); width: 100%; min-width: 0; font-size: var(--jules-t-md); }
+.ligneLegende { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: var(--jules-esp-2); }
+.puce { width: 16px; height: 16px; }
+.puceCadre { stroke: var(--jules-bordure-champ); stroke-width: 0.8; }
+.lienLegende { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }

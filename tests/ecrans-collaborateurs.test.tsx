@@ -258,3 +258,20 @@ describe("RG-REC-44 : embauche à venir", () => {
     if (m.statut === "ok") expect(m.lignes.every((l) => l.aVenirLe === undefined)).toBe(true);
   });
 });
+
+describe("Bandeau « Filtre appliqué » de la liste (D-099)", () => {
+  it("RH : « Filtre appliqué : service RH · actifs » avec « Retirer le filtre » vers /collaborateurs ; sans filtre : aucun bandeau", async () => {
+    const r = await listerCollaborateurs(contexteDe(base, 1091).ctx);
+    if (r.statut !== "ok") throw new Error("refusé");
+    const avec = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} filtre={{ service: "RH", statut: "actif" }} />).replaceAll("<!-- -->", "");
+    expect(avec).toContain("Filtre appliqué : service RH · actifs");
+    expect(avec).toMatch(/href="\/collaborateurs"[^>]*>(?:(?!<\/a>).)*Retirer le filtre/s);
+    expect(renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} />)).not.toContain("Filtre appliqué");
+  });
+  it("manager : le statut n'existe pas pour lui, donc pas de bandeau « actifs »", async () => {
+    const r = await listerCollaborateurs(contexteDe(base, 1002).ctx);
+    if (r.statut !== "ok") throw new Error("refusé");
+    const h = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} filtre={{ statut: "actif" }} />);
+    expect(h).not.toContain("Filtre appliqué");
+  });
+});

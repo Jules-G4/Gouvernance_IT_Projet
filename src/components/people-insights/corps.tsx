@@ -3,6 +3,7 @@
  * (src/lib/people-insights/services.ts) ; rien n'est calculé ici, sauf la mise en forme (virgule, largeur de barre).
  * Aucune couleur d'alerte, aucune flèche, aucun classement par valeur (RG-PIN-11).
  */
+import { Anneau } from "@/components/tableau-de-bord-rh/Anneau";
 import { Barres } from "@/components/tableau-de-bord-rh/Barres";
 import { PIN } from "@/lib/libelles-people-insights";
 import type { DonneesAbsenteisme, DonneesAnciennete, DonneesRotation } from "@/lib/people-insights/services";
@@ -12,7 +13,6 @@ export const Vide = ({ children }: { children: React.ReactNode }) => <p classNam
 
 export function CorpsAnciennete({ d }: { d: DonneesAnciennete }) {
   const t = d.tranches;
-  const max = t.statut === "ok" ? Math.max(...t.lignes.map((l) => l.pourcent), 1) : 1;
   return (
     <>
       {d.moyenneAns !== null && (
@@ -22,9 +22,9 @@ export function CorpsAnciennete({ d }: { d: DonneesAnciennete }) {
         </>
       )}
       {t.statut === "ok" ? (
-        <Barres
+        <Anneau
           resume={PIN.anciennete.resume(t.lignes)}
-          lignes={t.lignes.map((l) => ({ libelle: l.libelle, valeur: PIN.anciennete.valeur(l.nombre, l.pourcent), part: (100 * l.pourcent) / max, hachure: l.regroupe }))}
+          parts={t.lignes.map((l) => ({ libelle: l.libelle, valeur: PIN.anciennete.valeur(l.nombre, l.pourcent), nombre: l.nombre, hachure: l.regroupe }))}
         />
       ) : <Vide>{PIN.tropReduit}</Vide>}
     </>

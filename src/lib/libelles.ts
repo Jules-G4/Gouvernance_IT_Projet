@@ -725,6 +725,8 @@ export const LISTE = {
   equipeVide: "Aucun collaborateur dans ton équipe pour le moment.",
   rechercheAccueil: (n: number) => `Résultat de ta recherche : ${n} ${n > 1 ? "personnes" : "personne"}.`,
   retirerRecherche: "Retirer la recherche",
+  filtreApplique: (texte: string) => `Filtre appliqué : ${texte}`,
+  retirerFiltre: "Retirer le filtre",
   erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
   colonnes: {
     id: "Identifiant", nom: "Nom", prenom: "Prénom", poste: "Poste", service: "Service", contrat: "Type de contrat",

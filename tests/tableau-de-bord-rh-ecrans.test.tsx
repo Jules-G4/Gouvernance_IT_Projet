@@ -24,7 +24,7 @@ describe("M-TBRH-10 : carte « Effectifs » (RG-TBRH-04)", () => {
     expect(h).toContain("personnes actives");
     expect(h).toContain("Entrées : 0 · Sorties : 0 (décembre 2026)");
     expect(h).toContain("Aujourd&#x27;hui");
-    expect(h).toContain('href="/collaborateurs"');
+    expect(h).toContain('href="/collaborateurs?statut=actif"'); // D-099 : le détail arrive avec le filtre « actifs » (bandeau sur la liste)
     expect(h).toContain('aria-label="Voir le détail, Effectifs"');
   });
   it("une seule personne active : singulier ; aucun nom à l'écran", async () => {
