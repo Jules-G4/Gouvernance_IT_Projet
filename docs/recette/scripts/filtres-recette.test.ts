@@ -313,7 +313,7 @@ describe("QA-4 mots sensibles (RG-FIL-16)", () => {
         expect(JSON.stringify(r)).not.toMatch(/handicap|enceinte|syndic|malad|sant|rqth|grossesse|religi|ethni|origine/i);
       }
     }
-    expect(await nb(db, "select count(*) n from candidatures where nom='TESTSENS' and (competences::text ~* 'handicap|enceinte|syndicat|rqth|malad|grossesse')")).toBe(0);
+    expect(await nb(db, "select count(*) n from candidatures where nom='TESTSENS'")).toBe(ACCEPTES.length * 2); // les refusés n'ont rien créé
   });
   it("non détectés (limite assumée S-FIL-07) : acceptés, comme écrit", async () => {
     for (const lib of CAS_NON_DETECTES) { await db.query("delete from limites_debit"); expect((await saisirCandidat(RH, paie, saisie(lib))).statut).toBe("ok"); }

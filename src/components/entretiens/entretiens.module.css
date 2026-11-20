@@ -79,4 +79,4 @@
 .ligneRetard .meta { grid-column: 1 / -1; }
 .menuActions { position: relative; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); }
 .menuActions[open] { flex-basis: 100%; }
-.menuActionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-3); color: var(--jules-encre); border-top: 1px solid var(--jules-bordure-douce); }
+.menuActionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-3); color: var(--jules-brun); border-top: 1px solid var(--jules-bordure-douce); }
