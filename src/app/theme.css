@@ -106,7 +106,7 @@
   --jules-hauteur-ligne-tableau: 48px;
   --jules-hauteur-ligne-compacte: 40px;
   --jules-hauteur-entete-tableau: 40px;
-  --jules-hauteur-colonne-kanban: 280px; /* largeur d'une colonne du Kanban */
+  --jules-largeur-colonne-kanban: 280px; /* largeur d'une colonne du Kanban */
   --jules-filet-accent: 4px;  /* filet d'accent d'une carte « à faire » */
   --jules-trait-etat: 3px;    /* trait bas d'un jour inclus du calendrier, barre d'onglet actif */
   --jules-icone-pastille: 48px; /* pastille ronde d'icône (état vide) */

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { actionDeplacer, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import ListeAClore from "./ListeAClore";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
@@ -76,17 +76,20 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
 
   return (
     <div className={s.pile}>
-      <p><Link href="/recrutement" className="lien-autonome">‹ Retour aux offres</Link></p>
-      <div className={s.entete}>
-        <h1>{offre.intitule}</h1>
-        <div className={s.actions}>
-          {offre.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
-          {estRh && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire" compact>Modifier l'offre</LienBouton>}
-          {ouverte && <Bouton onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
-        </div>
-      </div>
+      <EnTetePage
+        retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
+        titre={offre.intitule}
+        compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
+        actions={(
+          <>
+            {estRh && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
+            {ouverte && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
+          </>
+        )}
+      />
       {!ouverte && <Banniere statut="info"><p>Cette offre est {offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
+      {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (
         <Toast type={toast.type} onFermer={fermerToast}>
@@ -111,19 +114,29 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
                 if (c && ouverte) demander(c, col);
               }}
             >
-              <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre">{cartes.length}</Badge></span></h3>
-              {cartes.length === 0 ? <EtatVide titre="Aucune candidature." /> : (
+              <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{cartes.length}</Badge></span></h3>
+              {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
                     const mouvements = mouvementsPossibles(c.colonne, estRh, ouverte);
                     return (
-                      <li key={c.id} className={s.carte} draggable={ouverte && mouvements.length > 0} onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
-                        <Bouton variante="discret" compact className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
+                      <li
+                        key={c.id} className={s.carte} draggable={ouverte && mouvements.length > 0} onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
+                        onKeyDown={(e) => { if (e.key === "Escape" && menu === c.id) { setMenu(null); e.currentTarget.querySelector<HTMLElement>("[data-deplacer]")?.focus(); } }}
+                      >
+                        <div className={s.carteHaut}>
+                          <Bouton variante="discret" compact className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
+                          {mouvements.length > 0 && (
+                            <BoutonIcone
+                              icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
+                              aria-expanded={menu === c.id} onClick={() => setMenu(menu === c.id ? null : c.id)} disabled={occupe}
+                            />
+                          )}
+                        </div>
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
                         <span className={s.meta}>Source : {c.source}</span>
                         {mouvements.length > 0 && (
                           <>
-                            <Bouton variante="secondaire" compact aria-expanded={menu === c.id} onClick={() => setMenu(menu === c.id ? null : c.id)} disabled={occupe}>Déplacer</Bouton>
                             {menu === c.id && (
                               <ul className={s.menuDeplacer} aria-label={`Déplacer ${c.prenom} ${c.nom}`}>
                                 {mouvements.map((m) => (
