@@ -10,7 +10,7 @@ import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { EXPORT } from "@/lib/libelles";
 
-export default function DemandesClient({ niveau, lignes }: { niveau: "rh" | "manager"; lignes: LigneDemandeListe[] }) {
+export default function DemandesClient({ niveau, lignes, integre = false }: { niveau: "rh" | "manager"; lignes: LigneDemandeListe[]; integre?: boolean }) {
   const rh = niveau === "rh";
   const defs = rh ? COLONNES_ABSENCES_RH : COLONNES_ABSENCES_MANAGER;
   // Par défaut, 8 colonnes sur 10 en vue RH (identifiant et « Matin / après-midi » se rajoutent par « Colonnes ») ; l'export suit les colonnes affichées
@@ -19,7 +19,9 @@ export default function DemandesClient({ niveau, lignes }: { niveau: "rh" | "man
   const colonnes = defs.map((c) => ({ cle: c.cle, titre: c.titre, nombre: c.cle === "duree", choix: c.cle === "statut" ? STATUTS_RH : undefined }));
   return (
     <div className={s.pile}>
-      <EnTetePage titre={ECRAN.demandesTitre} sousTitre={rh ? ECRAN.demandesRh : ECRAN.demandesManager} />
+      {integre
+        ? <><h2>{ECRAN.demandesTitre}</h2><p className="texte-2">{rh ? ECRAN.demandesRh : ECRAN.demandesManager}</p></>
+        : <EnTetePage titre={ECRAN.demandesTitre} sousTitre={rh ? ECRAN.demandesRh : ECRAN.demandesManager} />}
       <TableauInteractif
         legende={ECRAN.demandesTitre}
         colonnes={colonnes}

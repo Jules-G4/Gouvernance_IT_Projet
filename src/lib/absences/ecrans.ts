@@ -75,6 +75,8 @@ export const ECRAN = {
   titreOngletDemande: "Demande d'absence",
   titreOngletAValider: "Demandes à valider",
   titreOngletDecisions: "Mes décisions",
+  titreOngletHistorique: "Historique des absences",
+  ongletHistorique: "Historique",
   titreOngletAgenda: "Agenda",
   titreOngletDelegation: "Délégations",
   poser: "Poser un congé",

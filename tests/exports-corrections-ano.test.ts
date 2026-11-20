@@ -42,3 +42,19 @@ describe("ANO-EX-06 : la liste des candidats ne parle plus de salaire ni de date
     expect(lire("src/app/(app)/absences/demandes/DemandesClient.tsx")).toContain("EXPORT.jamais");
   });
 });
+
+describe("Onglet « Historique » des absences (D-116 B)", () => {
+  // Rôle × vue : décidé par le serveur ; les anciennes adresses redirigent
+  it("fusionne « Mes décisions » et « Demandes » : un seul onglet, export conservé, anciennes adresses redirigées", () => {
+    const onglets = lire("src/app/(app)/absences/OngletsAbsences.tsx");
+    expect(onglets).toContain("/absences/historique");
+    expect(onglets).not.toContain('href: "/absences/mes-decisions"');
+    expect(onglets).not.toContain('href: "/absences/demandes"');
+    const page = lire("src/app/(app)/absences/historique/page.tsx");
+    expect(page).toContain("mesDecisions(g.ctx)");
+    expect(page).toContain("listerDemandes(g.ctx)");
+    expect(page).toContain("<AccesRefuse />");
+    for (const ancienne of ["mes-decisions", "demandes"]) expect(lire(`src/app/(app)/absences/${ancienne}/page.tsx`)).toContain('redirect("/absences/historique")');
+    expect(lire("src/app/(app)/absences/demandes/DemandesClient.tsx")).toContain("BoutonExport");
+  });
+});
