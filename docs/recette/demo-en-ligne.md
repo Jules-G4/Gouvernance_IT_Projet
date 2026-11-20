@@ -4,7 +4,7 @@
 
 ## 1. Préparer (une fois)
 
-1. Supabase › SQL Editor : appliquer **dans cet ordre exact**, un fichier à la fois (contenu de `supabase/migrations/<nom>.sql`). Sur le projet actuel, la n° 1 est déjà appliquée ; « already exists » = déjà appliqué, passer à la suivante. **18 fichiers au total** (mis à jour le 20/11/2026, commit `e0861ea` ; rejeu mesuré par testeur-qa sur une base de test) :
+1. Supabase › SQL Editor : appliquer **dans cet ordre exact**, un fichier à la fois (contenu de `supabase/migrations/<nom>.sql`). Sur le projet actuel, la n° 1 est déjà appliquée ; « already exists » = déjà appliqué, passer à la suivante. **19 fichiers au total** (mis à jour le 20/11/2026, commit `1555f11` ; rejeu mesuré par testeur-qa sur une base de test) :
 
 | N° | Nom du fichier (sans `.sql`) | Rejouable (mesuré sur une base de test) |
 |---|---|---|
@@ -25,11 +25,13 @@
 | 15 | `20261123000003_entretiens_lecture_rh_sans_soi` | oui |
 | 16 | `20261123000004_entretiens_journal_potentiel_sans_soi` | oui |
 | 17 | `20261124000001_campagnes_modifiables_lots` | oui |
-| 18 | **`20261125000001_journal_exports_conservation`** (nouvelle : journal des exports conservé 12 mois, purge réservée au serveur) | oui |
+| 18 | `20261125000001_journal_exports_conservation` (journal des exports conservé 12 mois, purge réservée au serveur) | oui |
+| 19 | **`20261126000001_vivier`** (nouvelle : 3 tables du vivier avec protection par ligne, 10 fonctions réservées à la clé de service, espace de stockage privé `cv-vivier`) | oui (rejouée 2 fois de suite sur une base de test, structure, droits et données identiques ; le bloc `storage.buckets` n'est exécuté que si Supabase Storage est présent, donc **pas mesuré sur une base de test**) |
 
-   Ensuite : ouvrir `supabase/controle-migrations.sql`, le coller dans l'éditeur, lire la première ligne : « OK » attendu (il vérifie les 18 migrations). Les migrations n° 10 et 14 créent seulement les fonctions de démo : les données sont écrites par l'étape suivante (n° 3).
-2. Supabase › Storage : vérifier le bucket privé **`cv-candidats`**.
-3. GitHub › Actions › **Pré-chargement des données de démo** › Run workflow (3 étapes dans l'ordre : collaborateurs, recrutement, entretiens ; à lancer **après** les 18 migrations).
+   Ensuite : ouvrir `supabase/controle-migrations.sql`, le coller dans l'éditeur, lire la première ligne : « OK » attendu (il vérifie les 19 migrations ; **il ne contrôle pas l'espace de stockage `cv-vivier`**, voir l'étape 2). Les migrations n° 10 et 14 créent seulement les fonctions de démo : les données sont écrites par l'étape suivante (n° 3).
+2. Supabase › Storage : vérifier les deux buckets **privés** (« Public bucket » désactivé) : **`cv-candidats`** et **`cv-vivier`** (créé par la migration n° 19 ; limite 2 Mo, type `application/pdf`). Si `cv-vivier` est absent ou public : le créer ou le passer en privé **avant** d'utiliser le vivier.
+2 bis. Vercel › Settings › Environment Variables : ajouter **`CRON_SECRET`** (longue chaîne aléatoire, jamais dans le dépôt ni dans une capture), pour **Production et Preview**, puis redéployer. Vercel l'envoie tout seul à la tâche quotidienne `/api/cron/vivier-purge` (01 h UTC, `vercel.json`). Contrôle : `curl -i https://<url>/api/cron/vivier-purge` **sans** en-tête doit répondre **401** sans corps ; sans la variable, la purge se fait quand même à l'ouverture de l'onglet Vivier et à chaque ajout (filtre à la lecture dans tous les cas).
+3. GitHub › Actions › **Pré-chargement des données de démo** › Run workflow (3 étapes dans l'ordre : collaborateurs, recrutement, entretiens ; à lancer **après** les 19 migrations).
 
 ## 2. Parcours à jouer (ordre conseillé)
 
@@ -41,7 +43,9 @@
 | **1091 / 1002** | Recrutement › offre « Chargé(e) de paie » : Kanban, fiche de Léa, refuser Karim avec motif, planifier un entretien | Pas de saut de colonne ; 1002 ne peut pas passer « Offre envoyée » ; CV ouvert par lien de 60 s |
 | **1091** | Passer Julie ROUSSEAU en « Intégré » → onboarding → PDF → « Créer le collaborateur » | Fiche 1101 « Inactif — embauche à venir le 04/01/2027 » ; PDF « Document fictif — projet pédagogique » |
 | **1094** (supérieur de 1002), **1004** | Ouvrir `/recrutement` | Offres sans candidats / accès refusé : aucun candidat visible |
-| **Tous**, **390 px** | Menu du bas, widget Agenda, Kanban | Rien ne déborde ; pas d'« Agenda » ni d'« Admin » dans la barre du bas |
+| **1091** (RH, vue RH) | Recrutement › offre « Chargé(e) de paie » › fiche de Karim (Refusé) › « Ajouter au vivier » : lire le texte, choisir un mode, 1 à 3 étiquettes, cocher l'accord ; onglet **Vivier** ; ouvrir la fiche et le CV (nouvel onglet) ; « Proposer une offre » (case « intérêt confirmé ») ; « Retirer du vivier » | Expiration = date du jour + 2 ans ; liste sans e-mail ni téléphone ; nouvelle carte « Nouveau », source « Vivier », sur l'offre choisie ; après retrait, fiche et CV disparus, carte d'origine intacte |
+| **1002**, **1094**, **1004**, **1091 en vue manager** | Ouvrir `/recrutement/vivier` et `/recrutement/vivier/cv/<id>` ; onglet « Vivier » | Onglet absent ; « Oups, cette page n'est pas pour toi. » identique, aucune donnée, aucun nombre |
+| **Tous**, **390 px** | Menu du bas, widget Agenda, Kanban, onglet Vivier (cartes), fenêtre de consentement (12 cases) | Rien ne déborde ; pas d'« Agenda » ni d'« Admin » dans la barre du bas |
 
 ## 3. Si quelque chose casse
 
