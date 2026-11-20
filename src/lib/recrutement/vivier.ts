@@ -178,6 +178,7 @@ export async function ajouterAuVivier(ctx: CtxRec, carteId: unknown, saisie: Sai
   if (!estModeAccord(saisie.mode)) return echec("VIV_MODE");
   const ctl = controlerEtiquettes(saisie.etiquettes);
   if (ctl) return echec(ctl);
+  await balayerVivier(ctx.dateRef).catch(() => undefined); // une fiche expirée du même e-mail ne doit pas bloquer un nouvel accord (purge au passage)
   const a = admin();
   const c = await a.from("candidatures").select("id, colonne, cv_type, cv_chemin, cv_nom, cv_lien").eq("id", carteId).maybeSingle();
   if (c.error) throw new Error("carte");

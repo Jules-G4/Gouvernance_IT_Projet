@@ -132,7 +132,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-06 | Un seul manager rattaché par offre, sans suppléant ; réaffectation par le RH_ADMIN seulement. | — | RG-REC-06 |
 | S-REC-07 | Kanban : **avancée d'une colonne à la fois**, retour d'une colonne, colonnes finales définitives (précision de Q-07). | CDC §7.2 | RG-REC-11 |
 | S-REC-08 | Pas de demande de validation de l'embauche par le manager dans l'outil. | QB-03 | RG-REC-12 |
-| S-REC-09 | Pas de vivier de candidats ; une personne = une fiche par offre. | — | RG-REC-16 |
+| S-REC-09 | ~~Pas de vivier de candidats~~ **remplacée par S-VIV-01 à S-VIV-08 (D-109, D-110)** : le vivier existe désormais (RH_ADMIN en vue RH seulement, consentement, 2 ans, purge réelle) ; **reste vrai** : une personne = une candidature par offre, la fiche vivier ne fusionne rien. | — | RG-REC-16 ; RG-VIV-01 |
 | S-REC-10 | Comparatif de compétences par **égalité exacte** des libellés (sans accents ni casse), sans synonymes ni score. | CDC §7.3 ; D-042 QJ-12 | RG-REC-19 |
 | S-REC-11 | **Conservation** : 2 ans à partir du refus, **affichée mais sans purge réelle** pendant le projet ; pas de recueil du consentement à une durée plus longue. Référence : CNIL, référentiel recrutement (2 ans après le dernier contact). | CDC §7.3 ; D-042 QS-04 ; QB-06 | RG-REC-21 |
 | S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
@@ -213,3 +213,18 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-FIL-06 | Aucune liste filtrée n'est exportable ; aucun journal des recherches (seuls les refus, en code). | RGPD art. 5, 1, c et e. |
 | S-FIL-07 | Mots sensibles dans les compétences : liste fermée de 12 radicaux, filet non exhaustif (« R.Q.T.H. » ou lettres espacées non détectés ; contenu des notes non contrôlé). Refus à la saisie et à la recherche, message neutre. Références de mémoire : RGPD art. 9 ; C. trav., art. L1221-6, L1132-1. | Éviter de stocker et de trier sur des données sensibles. |
 | S-FIL-08 | 6 expressions tolérées (mur d'enceinte, enceinte acoustique, arrêt(s) maladie, référent handicap, relations syndicales, santé au travail) ; limite de 30 recherches par minute et par personne, refus compris, compteur simple. | Limiter les faux positifs ; gêner un balayage. |
+
+## Vivier de candidats (D-109, D-110 ; RG-VIV-01 à 16 ; réalisé le 20/11/2026)
+
+| N° | Simplification ou limite | Référence | Règle |
+|---|---|---|---|
+| S-VIV-01 | Vivier limité à des candidats **Refusés** ; une fiche minimale distincte de la carte ; la purge de la fiche vivier **et de son CV** est réelle, celle des cartes reste informative (S-REC-11). | RGPD art. 5, 1, e ; D-042 QS-04 (dérogation pour la seule fiche) | RG-VIV-01, 03, 11 |
+| S-VIV-02 | Aucun accès du manager au vivier, même rattaché ; la réactivation est réservée au RH_ADMIN en vue RH. | RGPD art. 5, 1, c ; RG-REC-08 | RG-VIV-02 |
+| S-VIV-03 | Consentement recueilli **hors application** puis enregistré (case, mode, date fixée par le serveur, auteur) ; aucun justificatif ni courriel automatique ; pas de portail candidat ; le mode « Accord à l'entretien » est oral, donc une preuve fragile (à signaler dans le rapport). | RGPD art. 7 et 13 ; V-03 | RG-VIV-04, 10, 12 |
+| S-VIV-04 | 12 étiquettes fixes (9 domaines = codes service, 3 niveaux du poste visé), 3 au plus ; pas de compétences ni d'étiquettes libres. | RGPD art. 5, 1, c | RG-VIV-06 |
+| S-VIV-05 | Recherche par filtres et égalité exacte ; pas de plein texte, pas de synonymes, pas de tri par pertinence (amendée par S-FIL-01). | RGPD art. 22 | RG-VIV-07 |
+| S-VIV-06 | Réactivation = nouvelle candidature sans fusion avec la carte d'origine ; une réactivation ne renouvelle pas le consentement ; case « intérêt confirmé » obligatoire. | V-02 | RG-VIV-08 |
+| S-VIV-07 | **CV : copie propre** à la fiche (espace privé « cv-vivier ») et à la carte créée par réactivation ; la copie de la fiche est supprimée seule. Adresse temporaire de 60 secondes, jamais enregistrée. | V-01, V-05 ; D-110 | RG-VIV-14 |
+| S-VIV-08 | **Purge** : tâche planifiée quotidienne (01 h UTC, route protégée par `CRON_SECRET`) + purge au passage à l'ouverture de l'onglet et à chaque ajout ; en plus, **toute lecture filtre les fiches expirées** (jour de référence Europe/Paris). Preuve : journal à identifiant opaque, résultats « fiche supprimée / fichier supprimé » ; expiration prouvée par un test à **date injectée** (aucune fiche n'atteint 2 ans avant le gel). Sauvegardes Supabase non traitées (à citer dans le rapport). Ouverture des fiches par le RH prestataire (1015) non journalisée en démonstration (Q-RGPD-VIV-02, production seulement). | V-06 ; Q-RGPD-VIV-01, 02 | RG-VIV-11 |
+
+> Écart à signaler : les exemples des règles parlent d'une étiquette « Paie », qui n'est pas dans la liste fermée de RG-VIV-06 (9 codes service + 3 niveaux). Le développeur a suivi la **liste fermée** ; « Paie » se range sous « Ressources humaines » ou « Comptabilité ». À trancher par l'équipe.

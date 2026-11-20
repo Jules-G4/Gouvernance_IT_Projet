@@ -27,10 +27,11 @@ export function BadgeEtat({ etat, bientot }: { etat: FicheVivierVue["etat"]; bie
   );
 }
 
-export default function PanneauVivier({ ficheId, onFermer, onMessage, onChange }: {
+export default function PanneauVivier({ ficheId, onFermer, onMessage, onChange, ficheInitiale }: {
   ficheId: string; onFermer: () => void; onMessage: (texte: ReactNode) => void; /** La liste doit être relue (modification, retrait). */ onChange: () => void;
+  /** Fiche déjà connue (pages d'exemple et tests d'écran) : le panneau ne la redemande pas au serveur à l'ouverture. */ ficheInitiale?: FicheVivierVue;
 }) {
-  const [fiche, setFiche] = useState<FicheVivierVue | null>(null);
+  const [fiche, setFiche] = useState<FicheVivierVue | null>(ficheInitiale ?? null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [fenetre, setFenetre] = useState<Fenetre>(null);
   const [enCours, setEnCours] = useState(false);
@@ -43,7 +44,7 @@ export default function PanneauVivier({ ficheId, onFermer, onMessage, onChange }
       else setErreur("Cette fiche n'a pas pu être ouverte. Elle a peut-être été supprimée du vivier.");
     } catch { setErreur("Cette fiche n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie."); }
   }, [ficheId]);
-  useEffect(() => { charger(); }, [charger]);
+  useEffect(() => { if (!ficheInitiale) charger(); }, [charger, ficheInitiale]);
 
   const nom = fiche ? `${fiche.prenom} ${fiche.nom}` : "";
   const fermerFenetre = () => setFenetre(null);

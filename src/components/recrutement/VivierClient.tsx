@@ -36,7 +36,8 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
   const [menu, setMenu] = useState(false);
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [message, setMessage] = useState<ReactNode | null>(null);
-  const premier = useRef(true);
+  /** Dernière combinaison de filtres demandée : évite de relire la liste qu'on vient de recevoir (aussi en mode développement, où l'effet est joué deux fois). */
+  const derniers = useRef(JSON.stringify(AUCUN));
 
   const charger = useCallback(async (f: Filtres) => {
     setChargement(true);
@@ -48,11 +49,12 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
   }, []);
   // Les filtres se relancent seuls (saisie retardée de 300 ms) ; la première lecture vient de la page.
   useEffect(() => {
-    if (premier.current && initial) { premier.current = false; return; }
-    premier.current = false;
+    const cle = JSON.stringify(filtres);
+    if (cle === derniers.current) return;
+    derniers.current = cle;
     const t = setTimeout(() => { charger(filtres); }, 300);
     return () => clearTimeout(t);
-  }, [filtres, charger, initial]);
+  }, [filtres, charger]);
 
   const nbFiltres = filtres.etiquettes.length + (filtres.competence ? 1 : 0) + (filtres.nom ? 1 : 0) + (filtres.offreId ? 1 : 0);
   const effacer = () => setFiltres(AUCUN);
