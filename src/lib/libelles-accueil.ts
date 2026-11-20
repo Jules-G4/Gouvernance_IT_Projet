@@ -11,7 +11,7 @@ export const COPILOTE = {
   allerEssentiel: "Aller à l'essentiel",
   // Bloc (2) : l'état du jour (icône + mot, jamais la couleur seule)
   toutAJour: "Tout est à jour",
-  actionsAttendent: (n: number) => (n > 1 ? `${n} actions demandent ton attention` : "1 action demande ton attention"),
+  actionsAttendent: (n: number) => (n > 1 ? `${n} tâches t'attendent` : "1 tâche t'attend"), // M-ACC-03
   dontEnRetard: (n: number) => `dont ${n} en retard`,
   panne: "Je n'arrive pas à tout lire pour l'instant.",
   panneSuite: "Réessaie dans un instant.",
@@ -19,7 +19,9 @@ export const COPILOTE = {
   // Bloc (3)
   chercher: "Chercher une personne ou une page :",
   chercherTouche: "tape",
-  questionLibelle: "Demander à Jules",
+  questionLibelle: "Demande à Jules", // M-ACC-04
+  questionIndice: "Demande n'importe quoi à Jules…",
+  envoyer: "Envoyer",
   questionExemple: (q: string) => `Par exemple : ${q}`,
   toutesQuestions: "Voir toutes mes questions possibles",
   questionsPossibles: "Questions possibles",

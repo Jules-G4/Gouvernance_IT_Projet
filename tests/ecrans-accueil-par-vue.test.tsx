@@ -115,7 +115,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
   it("1004 : état du jour = nombre de lignes de la carte (région status), région nommée « Comment puis-je t'aider ? », question inline, aucun bouton d'action directe", async () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
     const h = await accueil();
-    expect(h).toContain("1 action demande ton attention");
+    expect(h).toContain("1 tâche t&#x27;attend");
     expect(h).toContain('role="status"');
     expect(h).toContain('aria-labelledby="titre-aide"');
     expect(h).toContain('id="question-jules"');
@@ -162,7 +162,7 @@ describe("Accueil copilote : RH (D-094, D-095)", () => {
     expect(h).not.toContain('href="/agenda"');
   });
   it("1091 : état du jour = nombre de lignes de la carte", async () => {
-    expect(await accueil()).toContain("1 action demande ton attention");
+    expect(await accueil()).toContain("1 tâche t&#x27;attend");
   });
 });
 
@@ -194,7 +194,7 @@ describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend 
   });
   it("1002 : l'état du jour reprend les lignes de la carte ; tableau en panne = source en panne (jamais « Tout est à jour »), les autres blocs restent", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
-    expect(await accueil()).toContain("1 action demande ton attention");
+    expect(await accueil()).toContain("1 tâche t&#x27;attend");
     pannes.tableau = true;
     const h = await accueil();
     expect(h).toContain("Je n&#x27;arrive pas à tout lire pour l&#x27;instant.");

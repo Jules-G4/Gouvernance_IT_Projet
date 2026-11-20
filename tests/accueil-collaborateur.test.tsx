@@ -26,7 +26,7 @@ const monde = () => {
   const m = fabriquerDepotAbs();
   return { ...m, ctx: (id: number, date = J, vue?: "rh" | "manager" | "collaborateur") => contexteAbs(m.depot, id, date, vue) };
 };
-// D-091 : le fil « Jules te rappelle » est fusionné dans la carte « À faire maintenant » (mêmes textes, même service)
+// D-091 : le fil « Jules te rappelle » est fusionné dans la carte « Mes tâches » (mêmes textes, même service)
 const carte = (rappels: RappelCollab[]) => renderToString(<CarteFaireMaintenant carte={composerCarte([sourceOk(rappels.map(ligneRappel))])} />);
 const html = (r: Awaited<ReturnType<typeof rappelsCollaborateur>>) => carte(ok(r).rappels);
 
@@ -38,7 +38,7 @@ describe("Rappels de l'accueil collaborateur", () => {
     expect(r.rappels).toHaveLength(1);
     expect(texteRappel(r.rappels[0])).toBe("Ta demande du 04/01 au 05/01/2027 attend la réponse d'Adrien FRANCOIS (manager).");
     const h = carte(r.rappels);
-    expect(h).toContain("À faire maintenant");
+    expect(h).toContain("Mes tâches");
     expect(h).toContain("Voir ma demande");
     expect(h).toContain(`/absences/demande/${e.id}`);
     expect(h).not.toContain("Tout est à jour.");

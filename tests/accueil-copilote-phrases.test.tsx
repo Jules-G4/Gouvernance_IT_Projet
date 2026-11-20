@@ -107,14 +107,15 @@ describe("Phrase de Jules par rôle (section 2) : la première condition vraie g
 
 describe("État du jour (section 3) : le nombre égale le total des lignes, y compris « les autres »", () => {
   const lignes = (n: number) => sourceOk(Array.from({ length: n }, (_, i) => ({ id: `l${i}`, ordre: i + 1, texte: `t${i}`, lien: { href: "/", libelle: "x" } })));
-  it("0 ligne : Tout est à jour ; 1 : « 1 action demande ton attention » ; 3 : pas de « autres »", () => {
+  it("0 ligne : Tout est à jour ; 1 : « 1 tâche t&#x27;attend » ; 3 : pas de « autres »", () => {
     expect(etatDuJour(aJour)).toEqual({ genre: "a_jour" });
     expect(etatDuJour(composerCarte([lignes(1)]))).toEqual({ genre: "actions", total: 1, enRetard: 0 });
     expect(etatDuJour(composerCarte([lignes(3)]))).toEqual({ genre: "actions", total: 3, enRetard: 0 });
   });
-  it("7 lignes sources : 3 affichées + « 4 autres » = 7 actions (le vrai total)", () => {
+  it("7 lignes sources : 5 affichées + « 2 autres » = 7 actions (le vrai total, plafond de 5 par groupe)", () => {
     const c = composerCarte([lignes(7)]);
-    expect(c.etat === "lignes" && c.lignes.length).toBe(3);
+    expect(c.etat === "lignes" && c.lignes.length).toBe(5);
+    expect(c.etat === "lignes" && c.autres).toBe(2);
     expect(etatDuJour(c)).toEqual({ genre: "actions", total: 7, enRetard: 0 });
   });
   it("une ligne en retard : « dont 1 en retard » ; panne : jamais « Tout est à jour » ; carte absente : rien d'affirmé", () => {
@@ -127,8 +128,8 @@ describe("État du jour (section 3) : le nombre égale le total des lignes, y co
   it("rendu : région role=status, icône + mot, singulier et pluriel", () => {
     expect(html(aJour)).toContain('role="status"');
     expect(html(aJour)).toContain("Tout est à jour");
-    expect(html(composerCarte([lignes(1)]))).toContain("1 action demande ton attention");
-    expect(html(composerCarte([lignes(7)]))).toContain("7 actions demandent ton attention");
+    expect(html(composerCarte([lignes(1)]))).toContain("1 tâche t&#x27;attend");
+    expect(html(composerCarte([lignes(7)]))).toContain("7 tâches t&#x27;attendent");
     expect(html(composerCarte([lignes(1)]))).toContain("<svg"); // icône ET mot : jamais la couleur seule
     expect(html(carte(sourceOk(lignesEntretiensGestion(e({ aTraiter: 2, enRetard: 1 }), 2))))).toContain("dont 1 en retard");
   });
@@ -158,12 +159,14 @@ describe("Bandeau « Bonjour {prénom} »", () => {
 
 describe("Bloc « Comment puis-je t'aider ? » (section 4, simplifié par la recette du 19/11/2026)", () => {
   const bloc = (vue: "collaborateur" | "manager" | "rh", personnes: boolean) => renderToString(<BlocAide vue={vue} rechercheDePersonnes={personnes} questions={suggestionsPour(vue === "collaborateur" ? "COLLABORATEUR" : vue === "manager" ? "MANAGER" : "RH_ADMIN", vue)} />);
-  it("région nommée, champ « Demander à Jules » ; plus de puces, de lien « toutes les questions » ni de mention « tape / »", () => {
+  it("région nommée, grande barre « Demande à Jules » (porte d'entrée du tiroir, D-102) ; plus de puces, de lien « toutes les questions » ni de mention « tape / »", () => {
     for (const [v, p] of [["manager", true], ["rh", true], ["collaborateur", false]] as const) {
       const h = bloc(v, p);
       expect(h).toContain('aria-labelledby="titre-aide"');
       expect(h).toContain("Comment puis-je t&#x27;aider ?");
-      expect(h).toContain("Demander à Jules");
+      expect(h).toContain("Demande à Jules");
+      expect(h).toContain("Demande n&#x27;importe quoi à Jules…");
+      expect(h).toContain('id="question-jules"');
       expect(h).not.toContain("Voir toutes");
       expect(h).not.toContain("Chercher une personne");
       expect(h).not.toContain("<kbd");

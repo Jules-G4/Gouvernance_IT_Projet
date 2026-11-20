@@ -978,8 +978,16 @@ export const TDB = {
  * Les textes des demandes d'absence (RG-GTA-118, 133, 134) restent ceux de TDB et ECRAN : ils ne sont pas répétés ici.
  * ------------------------------------------------------------------------- */
 export const FAIRE = {
-  titre: "À faire maintenant",
-  aJour: "Tout est à jour.",
+  titre: "Mes tâches",
+  aJour: "Tout est à jour. Rien ne t'attend aujourd'hui.",
+  aFaire: "À faire",
+  enCours: "En cours",
+  rienAFaire: "Rien à faire pour l'instant",
+  rienEnCours: "Rien en cours",
+  parUrgence: "Par urgence",
+  parTheme: "Par thème",
+  enRetard: "En retard",
+  vue: "Affichage des tâches",
   lireEntretien: "Ton entretien est prêt à lire.",
   lienLireEntretien: "Lire mon entretien",
   objectifsEnRetard: (n: number) => `Tu as ${n} ${pluriel(n, "objectif", "objectifs")} en retard.`,
@@ -1001,5 +1009,5 @@ export const FAIRE = {
   voirLeMotif: "Voir le motif",
   voirMaDemande: "Voir ma demande",
   autres: (n: number) => `et ${n} ${pluriel(n, "autre", "autres")}`,
-  erreurCarte: "Ce bloc n'a pas pu être chargé. Recharge la page.", // RG-GTA-137
+  erreurCarte: "Ce bloc n'a pas pu être chargé. Recharge la page.", // RG-GTA-137 point 2 (inchangé) ; jamais un faux « Tout est à jour »
 };

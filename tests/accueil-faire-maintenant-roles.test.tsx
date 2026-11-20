@@ -135,17 +135,17 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     connecter(1004, undefined, "2026-12-23");
     expect(await carte()).toContain("Tout est à jour.");
   });
-  it("plafond : entretien à lire, refus, objectifs en retard, demande en attente : 3 lignes dans l'ordre de la spécification, l'information est écartée", async () => {
+  it("groupes : entretien à lire, refus, objectifs en retard (À faire, dans l'ordre de la spécification), puis la demande en attente dans « En cours »", async () => {
     const refusee = ok(await envoyerDemande(ctxDe(1004), saisie(), "envoyer"));
     ok(await decider(ctxDe(1002), { id: refusee.id, action: "refuser", motif: "Autre motif", commentaire: "Projet urgent" }));
     ok(await envoyerDemande(ctxDe(1004), saisie({ debut: "2027-02-01", fin: "2027-02-02" }), "envoyer"));
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 2 };
     const l = lignes(await carte());
-    expect(l).toHaveLength(3);
+    expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^Ton entretien est prêt à lire\./);
     expect(l[1]).toMatch(/elle est refusée\./);
     expect(l[2]).toMatch(/^Attention : Tu as 2 objectifs en retard\./);
-    expect(l.join(" ")).not.toContain("attend la réponse");
+    expect(l[3]).toMatch(/attend la réponse/); // information : groupe « En cours », après toutes les actions
   });
   it("objectifs en retard : singulier « 1 objectif », lien « Mettre à jour »", async () => {
     etat.entretiens = { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };
@@ -226,7 +226,7 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     await envoyer(1009, "2027-01-04", "2027-01-05");
     const h = await carte(await demandesDuTableau(1002));
     expect(lignes(h)).toEqual(["2 demandes d'absence attendent ta décision. La plus ancienne a été envoyée le 14/12/2026. Voir les demandes"]);
-    expect(h).toContain('href="/absences/a-valider"');
+    expect(h).toContain('href="/absences/a-valider?jules=valider-1"'); // le bouton arrive avec le halo « Y aller » (liste fermée)
     expect(h).not.toMatch(/FONTAINE|ROUSSEL|solde/i);
   });
   it("sa propre demande n'est jamais comptée ; une Maladie non plus (elle va au service RH)", async () => {
@@ -253,15 +253,17 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.candidatures = null;
     expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
   });
-  it("ordre figé et plafond : demandes, entretiens, candidatures ; son entretien à lire est écarté au-delà de 3 lignes", async () => {
+  it("ordre figé : demandes, entretiens, candidatures, puis son entretien à lire et ses objectifs (5 actions au plus par groupe)", async () => {
     await envoyer(1004, "2026-12-21", "2026-12-23");
     etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
     etat.candidatures = 5;
     const l = lignes(await carte(await demandesDuTableau(1002)));
-    expect(l).toHaveLength(3);
+    expect(l).toHaveLength(5);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
     expect(l[2]).toMatch(/^5 candidatures/);
+    expect(l[3]).toMatch(/^Ton entretien est prêt à lire/);
+    expect(l[4]).toMatch(/objectif/);
   });
   it("son entretien à lire et ses objectifs en retard restent visibles quand il y a de la place (anciennes bannières)", async () => {
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };
@@ -374,23 +376,25 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(h).toContain('href="/entretiens?onglet=a_realiser"');
     expect(h).toContain('href="/recrutement"');
   });
-  it("4 sources pleines : plafond à 3 lignes, dans l'ordre import, demandes, entretiens ; candidatures et rejets écartés", async () => {
+  it("4 sources pleines : 5 actions au plus dans l'ordre import, demandes, entretiens, entretien à lire, objectifs ; la 6e action est comptée « et 1 autre », les rejets vont dans « En cours »", async () => {
     etat.imports = { enAttente: 4, propres: 1, dernier: rejets(3) };
     etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
     etat.candidatures = 6;
     const l = lignes(await carte(resumeRh(5)));
-    expect(l).toHaveLength(3);
+    expect(l).toHaveLength(6);
     expect(l[0]).toMatch(/^3 lignes d'import attendent ta correction/);
     expect(l[1]).toMatch(/^5 demandes d'absence/);
     expect(l[2]).toMatch(/^Tu as 2 entretiens à traiter/);
+    expect(l[5]).toMatch(/^Le dernier import a rejeté 3 lignes/);
+    expect(await carte(resumeRh(5))).toContain(">et 1 autre</p>");
   });
   it("les informations ne cachent jamais une action : les rejets passent après toutes les actions", async () => {
     etat.imports = { enAttente: 0, propres: 0, dernier: rejets(2) };
     etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
     etat.candidatures = 1;
     const l = lignes(await carte(resumeRh(1)));
-    expect(l.map((x) => x.split(" ")[0])).toEqual(["1", "Tu", "1"]);
-    expect(l.join(" ")).not.toContain("rejeté");
+    expect(l.map((x) => x.split(" ")[0])).toEqual(["1", "Tu", "1", "Le"]); // les rejets (information) viennent en dernier, dans « En cours »
+    expect(l[3]).toMatch(/rejeté/);
   });
   it("une lecture des demandes qui échoue ne produit jamais un faux « Tout est à jour. » (ANO-P2-01)", async () => {
     const h = await carte(sourceDemandesRh(null));
@@ -485,7 +489,7 @@ describe("Carte « À faire maintenant » : comptes de recette et cohérence", (
     expect(h).not.toContain("<li");
     expect(h).not.toContain("Tout est à jour");
   });
-  it("période de congés : 12 demandes à valider donnent UN nombre, pas une liste, et toujours 3 lignes au plus", async () => {
+  it("période de congés : 12 demandes à valider donnent UN nombre, pas une liste, et au plus 5 actions", async () => {
     connecter(1002, "manager");
     // 12 jours ouvrés distincts de mars 2027 (jamais un week-end, jamais un férié)
     const jours = Array.from({ length: 31 }, (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`).filter((d) => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())).slice(0, 12);
@@ -493,7 +497,7 @@ describe("Carte « À faire maintenant » : comptes de recette et cohérence", (
     etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 2, objectifsEnRetard: 2 };
     etat.candidatures = 9;
     const h = await carte(await demandesDuTableau(1002));
-    expect(lignes(h)).toHaveLength(3);
+    expect(lignes(h)).toHaveLength(5);
     expect(h).toContain("12 demandes d&#x27;absence attendent ta décision.");
   });
   it("cohérence : le nombre de demandes de la carte manager = celui de la liste du tableau de bord ; carte RH = celui du résumé de l'accueil (pastille du menu)", async () => {

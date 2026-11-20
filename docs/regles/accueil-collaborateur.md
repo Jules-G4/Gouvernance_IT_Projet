@@ -8,7 +8,7 @@
 
 ## À retenir
 
-1. L'accueil = **bandeau** (solde CP / RTT, « Poser un congé », « Voir mes absences ») + carte **« À faire maintenant »** (3 lignes au plus, qui **reprend** l'ancien fil « Jules te rappelle », décision D-091) + état vide **« Tout est à jour. »** (un seul, dans la carte).
+1. L'accueil = **bandeau** (solde CP / RTT, « Poser un congé », « Voir mes absences ») + carte **« À faire maintenant »** (5 lignes au plus par groupe depuis D-102, qui **reprend** l'ancien fil « Jules te rappelle », décision D-091) + état vide **« Tout est à jour. »** (un seul, dans la carte).
 2. Le fil contient **seulement** : (a) mes demandes d'absence **en attente**, avec le **nom du manager** (ou « le service RH ») ; (b) la **décision reçue** (validée, refusée, annulée par le RH), visible **7 jours**, sans rien mémoriser.
 3. Jamais le type d'absence, jamais « Maladie ». Rien sur l'équipe. Pas de stories, pas de recherche.
 4. Manager ou RH_ADMIN en « Vue collaborateur » : le même accueil, **que ses propres données**.
@@ -28,7 +28,7 @@
 | RG-GTA-138 | « Vue collaborateur » d'un MANAGER ou d'un RH_ADMIN |
 | RG-GTA-139 | Date de référence et aucun état mémorisé |
 | RG-GTA-140 | Démonstration |
-| RG-GTA-141 | Carte « À faire maintenant » : lignes, ordre figé, plafond de 3, fusion du fil (D-091) |
+| RG-GTA-141 | Bloc « Mes tâches » (ex-carte « À faire maintenant ») : lignes, ordre figé, plafond de 5 par groupe, fusion du fil (D-091, D-102) |
 
 ---
 
@@ -134,7 +134,7 @@
 **Statut** : Proposée (A-01)
 **Source** : A-01 (« aucun autre rappel : Tout est à jour. »), §6.4.
 **Règle** :
-1. Sans aucune ligne, la carte « À faire maintenant » reste affichée avec **« Tout est à jour. »** sous le bandeau (le bandeau et les deux boutons restent). C'est le **seul** « Tout est à jour. » de l'accueil (D-091).
+1. Sans aucune ligne, la carte « À faire maintenant » reste affichée avec **« Tout est à jour. »** sous le bandeau (le bandeau et les deux boutons restent). C'est le **seul** « Tout est à jour. » de l'accueil (D-091) ; en v2 (D-102) le texte complet est « Tout est à jour. Rien ne t'attend aujourd'hui. ». **Plafond : 5 lignes par groupe « À faire » et « En cours » (RG-GTA-141), au lieu de 3 lignes au total.**
 2. Si une source échoue et qu'aucune autre ligne n'est à afficher, on n'écrit **jamais** « Tout est à jour. » : on écrit « Ce bloc n'a pas pu être chargé. Recharge la page. » ; si d'autres lignes sont disponibles, elles s'affichent.
 3. **Chargement** : squelette ; après 10 s : « C'est plus long que prévu. Ça continue, tu peux rester sur la page. » **Erreur** : « Ce bloc n'a pas pu être chargé. Recharge la page. » avec « Réessayer » ; le reste reste utilisable, aucune valeur inventée (pas de « 0,0 j » à la place d'un solde non chargé).
 **Rôles concernés** : tous (pour soi).
@@ -185,11 +185,11 @@
 - **Étant donné** le déroulé joué le 15/12/2026, **quand** l'étape 4 est faite, **alors** 1004 voit le message de validation avec « Adrien FRANCOIS » et un solde de 10,4 j.
 **Simplification assumée** : aucune.
 
-### RG-GTA-141 — Carte « À faire maintenant » : lignes, ordre figé, plafond de 3, fusion du fil
+### RG-GTA-141 — Bloc « Mes tâches » (ex-carte « À faire maintenant ») : lignes, ordre figé, plafond de 5 par groupe, fusion du fil
 **Statut** : Proposée (décision D-091 ; remplace le fil « Jules te rappelle » de RG-GTA-130)
 **Source** : `docs/produit/a-faire-maintenant.md` §2 et §3 ; RG-GTA-133, 134, 137, 138 ; RG-ENT-15 ; RG-REC-26.
 **Règle** :
-1. Les rappels de l'accueil sont les **lignes d'une seule carte « À faire maintenant »**, placée sous le bonjour. **Maximum 3 lignes**, chacune = une phrase + un seul lien. Les textes de RG-GTA-133 et 134 sont **inchangés** (même phrase, même lien).
+1. Les rappels de l'accueil sont les **lignes d'une seule carte « À faire maintenant »**, placée sous le bonjour. **Accueil v2 (D-102) : deux groupes, « À faire » (les actions) et « En cours » (les informations), 5 lignes au plus par groupe**, puis « et n autres » ; chacune = une phrase + un seul bouton (« Y aller » : le bouton arrive avec le halo de Jules quand la page a un chemin accompagné). L'ordre figé ci-dessous s'applique dans chaque groupe. Aucune ligne nouvelle : mêmes sources et mêmes droits qu'avant. (Version D-091 : 3 lignes au plus.) Les textes de RG-GTA-133 et 134 sont **inchangés** (même phrase, même lien).
 2. **Ordre figé, vue collaborateur** (puis, à rang égal, la plus récente d'abord) : (1) « Ton entretien est prêt à lire. » ; (2) décision **refusée** (RG-GTA-134) ; (3) « Tu as 2 objectifs en retard. » (« 1 objectif ») ; (4) demande **en attente** (RG-GTA-133) ; (5) décision **validée** ou **annulée** reçue (RG-GTA-134). Les lignes 4 et 5 (informations) n'apparaissent que s'il reste de la place après les actions.
 3. **MANAGER** (vue manager) : (1) demandes à valider (texte RG-GTA-118 point 1) ; (2) « Tu as 3 entretiens à traiter, dont 1 en retard. » ; (3) « 2 candidatures attendent dans « Nouveau ». » (offres rattachées seulement). **RH_ADMIN** (vue RH) : l'ordre du document source, sans les lignes du manager. La **vue active** détermine l'ensemble : jamais de ligne manager ou RH en vue collaborateur, et inversement.
 4. Nombres seulement pour le manager et le RH (aucun nom, aucun solde, aucun type d'absence). Aucun type ni « Maladie » dans une ligne (RG-GTA-135).

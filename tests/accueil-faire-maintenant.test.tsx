@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Carte « À faire maintenant » (D-091, docs/produit/a-faire-maintenant.md sections 1, 2.2, 3.3, 6) : règles d'ordre et de plafond (fonction pure)
+ * Carte « Mes tâches » (D-091, docs/produit/a-faire-maintenant.md sections 1, 2.2, 3.3, 6) : règles d'ordre et de plafond (fonction pure)
  * et trois états d'affichage. Règles : RG-GTA-137 (« Tout est à jour. », « Ce bloc n'a pas pu être chargé »), RG-GTA-139 (aucun état mémorisé).
  */
 import { renderToString as rendre } from "react-dom/server";
@@ -13,12 +13,12 @@ import { composerCarte, MAX_LIGNES_FAIRE, ordonner, sourceOk, sourcePanne, type 
 const rendu = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 const l = (id: string, ordre: number, extra: Partial<LigneFaire> = {}): LigneFaire => ({ id, ordre, texte: `Texte ${id}.`, lien: { href: `/${id}`, libelle: `Lien ${id}` }, ...extra });
 
-describe("Carte « À faire maintenant » : ordre et plafond", () => {
-  it("RG-GTA-137 : 3 lignes au plus, même avec 5 sources pleines", () => {
-    const c = composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4), l("e", 5)])]);
-    expect(MAX_LIGNES_FAIRE).toBe(3);
-    expect(c).toMatchObject({ etat: "lignes" });
-    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["a", "b", "c"]);
+describe("Carte « Mes tâches » : ordre et plafond", () => {
+  it("RG-GTA-137 (accueil v2, D-102) : 5 lignes au plus PAR GROUPE, même avec 7 sources pleines", () => {
+    const c = composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4), l("e", 5), l("f", 6), l("g", 7)])]);
+    expect(MAX_LIGNES_FAIRE).toBe(5);
+    expect(c).toMatchObject({ etat: "lignes", autres: 2 });
+    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["a", "b", "c", "d", "e"]);
   });
   it("ordre figé : l'ordre du tableau, quel que soit l'ordre de réception des sources", () => {
     expect(ordonner([l("c", 3), l("a", 1), l("b", 2)]).map((x) => x.id)).toEqual(["a", "b", "c"]);
@@ -27,9 +27,10 @@ describe("Carte « À faire maintenant » : ordre et plafond", () => {
     const o = ordonner([l("info", 1, { information: true }), l("action", 5)]);
     expect(o.map((x) => x.id)).toEqual(["action", "info"]);
   });
-  it("une information ne cache jamais une action quand le plafond est atteint", () => {
-    const c = composerCarte([sourceOk([l("i1", 1, { information: true }), l("i2", 2, { information: true }), l("a1", 3), l("a2", 4), l("a3", 5)])]);
-    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["a1", "a2", "a3"]);
+  it("une information ne cache jamais une action : les groupes ont chacun leur plafond, les actions viennent d'abord", () => {
+    const c = composerCarte([sourceOk([l("i1", 1, { information: true }), l("i2", 2, { information: true }), l("a1", 3), l("a2", 4), l("a3", 5), l("a4", 6), l("a5", 7), l("a6", 8)])]);
+    expect(c.etat === "lignes" && c.lignes.map((x) => x.id)).toEqual(["a1", "a2", "a3", "a4", "a5", "i1", "i2"]);
+    expect(c).toMatchObject({ autres: 1 });
   });
   it("à ordre égal, l'ordre de réception est conservé (rappels plus récent d'abord)", () => {
     expect(ordonner([l("r1", 4), l("r2", 4), l("r3", 4)]).map((x) => x.id)).toEqual(["r1", "r2", "r3"]);
@@ -46,11 +47,11 @@ describe("Carte « À faire maintenant » : ordre et plafond", () => {
   });
 });
 
-describe("Carte « À faire maintenant » : états", () => {
+describe("Carte « Mes tâches » : états", () => {
   it("RG-GTA-137 : tout est lu et vide : « Tout est à jour. »", () => {
     expect(composerCarte([sourceOk(), sourceOk()])).toEqual({ etat: "a_jour" });
     const h = rendu(<CarteFaireMaintenant carte={{ etat: "a_jour" }} />);
-    expect(h).toContain("À faire maintenant");
+    expect(h).toContain("Mes tâches");
     expect(h).toContain("Tout est à jour.");
   });
   it("une source en panne n'efface pas les autres", () => {
@@ -107,14 +108,15 @@ describe("ANO-CF-02 et ANO-CF-03 : message d'erreur de la carte et lignes au-del
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé. Recharge la page.</p>");
     expect(h).not.toContain("Aucune décision");
   });
-  it("RG-GTA-137 : 5 lignes pleines donnent 3 lignes puis « et 2 autres » en texte, sans lien ; 4 lignes donnent « et 1 autre »", () => {
-    const cinq = composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4), l("e", 5)])]);
-    expect(cinq).toMatchObject({ autres: 2 });
-    const h = rendu(<CarteFaireMaintenant carte={cinq} />);
-    expect(h).toContain("<p>et 2 autres</p>");
-    expect((h.match(/<a /g) ?? []).length).toBe(3);
-    expect(composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4)])])).toMatchObject({ autres: 1 });
-    expect(rendu(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3), l("d", 4)])])} />)).toContain("<p>et 1 autre</p>");
-    expect(composerCarte([sourceOk([l("a", 1), l("b", 2), l("c", 3)])])).not.toHaveProperty("autres");
+  it("RG-GTA-137 (v2) : 7 lignes pleines donnent 5 lignes puis « et 2 autres » en texte, sans lien ; 6 lignes donnent « et 1 autre »", () => {
+    const sept = composerCarte([sourceOk(["a", "b", "c", "d", "e", "f", "g"].map((x, i) => l(x, i + 1)))]);
+    expect(sept).toMatchObject({ autres: 2 });
+    const h = rendu(<CarteFaireMaintenant carte={sept} />);
+    expect(h).toContain(">et 2 autres</p>");
+    expect((h.match(/<a /g) ?? []).length).toBe(5);
+    const six = composerCarte([sourceOk(["a", "b", "c", "d", "e", "f"].map((x, i) => l(x, i + 1)))]);
+    expect(six).toMatchObject({ autres: 1 });
+    expect(rendu(<CarteFaireMaintenant carte={six} />)).toContain(">et 1 autre</p>");
+    expect(composerCarte([sourceOk(["a", "b", "c", "d", "e"].map((x, i) => l(x, i + 1)))])).not.toHaveProperty("autres");
   });
 });

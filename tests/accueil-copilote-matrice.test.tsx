@@ -32,12 +32,12 @@ describe.each(["collaborateur", "manager", "rh"] as const)("Accueil copilote, vu
     expect(x).toContain("saute de joie");
     expect(x).toContain('aria-labelledby="titre-aide"');
   });
-  it("2 actions puis plus de 3 : l'état annonce le vrai total, la carte garde 3 lignes et dit « et 4 autres », pas de pose stressée", () => {
-    expect(h(vue, ETATS.deux)).toContain("2 actions demandent ton attention");
+  it("2 actions puis plus de 3 : l'état annonce le vrai total, les 5 premières actions sont gardées par groupe (accueil v2, D-102) et la carte dit « et 2 autres », pas de pose stressée", () => {
+    expect(h(vue, ETATS.deux)).toContain("2 tâches t&#x27;attendent");
     const x = h(vue, ETATS.sept);
-    expect(x).toContain("7 actions demandent ton attention");
-    expect((x.match(/Ligne \d\./g) ?? []).length).toBe(3);
-    expect(x).toContain("4 autres");
+    expect(x).toContain("7 tâches t&#x27;attendent");
+    expect((x.match(/Ligne \d\./g) ?? []).length).toBe(5);
+    expect(x).toContain("2 autres");
     expect(x).toContain("fait coucou");
     expect(x).not.toContain("Tout est à jour");
   });

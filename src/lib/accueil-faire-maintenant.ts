@@ -2,9 +2,9 @@
  * Carte « À faire maintenant » de l'accueil (D-091, docs/produit/a-faire-maintenant.md) : règles d'ordre et de plafond.
  * Fonctions pures, sans lecture ni écriture : le serveur leur donne des nombres et des textes déjà calculés par les services existants.
  *
- * Règles (RG-GTA-137, 139) :
- * - 3 lignes au plus, une phrase et un seul lien par ligne ;
- * - les actions passent avant les informations ; à égalité, l'ordre du tableau de la spécification (champ « ordre ») ;
+ * Règles (RG-GTA-137, 139, accueil v2 D-102) :
+ * - deux groupes : « À faire » (les actions) et « En cours » (les informations), 5 lignes au plus PAR GROUPE, une phrase et un seul bouton par ligne ;
+ * - dans un groupe : l'ordre du tableau de la spécification de la spécification (champ « ordre ») ;
  *   à ordre égal, l'ordre de réception (les rappels arrivent déjà « plus récent d'abord ») ;
  * - aucun score, aucun état mémorisé : tout est recalculé à chaque affichage ;
  * - une source en panne n'efface pas les autres ; si rien d'autre ne s'affiche, on le dit (« panne »), jamais un faux « Tout est à jour ».
@@ -12,10 +12,12 @@
 import { FAIRE, TDB } from "@/lib/libelles";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { urlSuivi } from "@/lib/liens";
+import { adresseAvecRepere } from "@/lib/assistant/accompagnement";
 import { texteRappel } from "@/lib/absences/rappels";
 import type { RappelCollab } from "@/lib/absences/services";
 
-export const MAX_LIGNES_FAIRE = 3;
+/** Plafond par groupe (« À faire », « En cours »), accueil v2 (D-102, RG-GTA-137). */
+export const MAX_LIGNES_FAIRE = 5;
 
 export interface LigneFaire {
   /** Identifiant stable de la ligne (pour la clé d'affichage et les tests). */
@@ -35,12 +37,12 @@ export interface LigneFaire {
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
-export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** Lignes au-delà du plafond, annoncées en texte seul (ANO-CF-03). */ autres?: number } | { etat: "a_jour" } | { etat: "panne" };
+export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number } | { etat: "a_jour" } | { etat: "panne" };
 
 export const sourceOk = (lignes: (LigneFaire | null)[] = []): SourceFaire => ({ statut: "ok", lignes: lignes.filter((l): l is LigneFaire => l !== null) });
 export const sourcePanne: SourceFaire = { statut: "panne" };
 
-/** Ordre figé : actions, puis informations ; puis ordre du tableau ; tri stable (l'ordre de réception départage). */
+/** Ordre figé : actions, puis informations ; dans un groupe, ordre du tableau (RG-GTA-141 inchangé) ; tri stable (l'ordre de réception départage). */
 export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
   return lignes
     .map((l, i) => ({ l, i }))
@@ -50,9 +52,28 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
 
 export function composerCarte(sources: SourceFaire[]): CarteFaire {
   const lignes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
-  if (lignes.length > MAX_LIGNES_FAIRE) return { etat: "lignes", lignes: lignes.slice(0, MAX_LIGNES_FAIRE), autres: lignes.length - MAX_LIGNES_FAIRE };
-  if (lignes.length > 0) return { etat: "lignes", lignes };
+  const actions = lignes.filter((l) => !l.information);
+  const infos = lignes.filter((l) => l.information);
+  if (lignes.length > 0) {
+    const autres = Math.max(0, actions.length - MAX_LIGNES_FAIRE);
+    const autresEnCours = Math.max(0, infos.length - MAX_LIGNES_FAIRE);
+    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}) };
+  }
   return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour" };
+}
+
+/** Thème d'une ligne, d'après la page qu'elle ouvre (aucune donnée de plus) : Absences, Entretiens, Recrutement, Données. */
+export type ThemeTache = "Absences" | "Entretiens" | "Recrutement" | "Données";
+export const THEMES: readonly ThemeTache[] = ["Absences", "Entretiens", "Recrutement", "Données"];
+export function themeDe(href: string): ThemeTache {
+  if (href.startsWith("/absences")) return "Absences";
+  if (href.startsWith("/entretiens")) return "Entretiens";
+  if (href.startsWith("/recrutement")) return "Recrutement";
+  return "Données";
+}
+/** Le bouton d'une tâche arrive avec le halo « Y aller » quand la page a un chemin accompagné (liste fermée, D-100) ; aucun droit de plus. */
+export function lienAvecHalo(href: string): string {
+  return href === "/absences/a-valider" ? adresseAvecRepere(href, "valider-1") : href;
 }
 
 // ---------------------------------------------------------------------------
