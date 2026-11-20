@@ -70,3 +70,14 @@ Bilan : 2 majeures, 3 mineures, 0 bloquante. Cas joués : environ 70 (14 CT, 5 c
 
 ## Reste à voir à l'œil en ligne
 URL publique et déploiement ; vrai changement de vue, vraie déconnexion, expiration réelle à 30 min ; étape 2 « Y aller » sur les vraies pages (créer une offre, onboarding) ; vrai « Demandes à valider » ; contenu réel de l'accueil v2 avec les comptes de démo ; rendu sur 13 pouces et vraie tablette tactile ; lecteur d'écran ; cookie `jules_jeton` en HTTPS (`secure`) ; accueil du manager avec le tableau replié.
+
+## Corrections (développeur, 20/11/2026, 08:20 → 08:27 UTC) : à re-tester par testeur-qa
+Un commit par anomalie ; lint, tests (1636 → 1645, aucun affaibli) et build verts à chaque étape.
+| Anomalie | Correction | Test |
+|---|---|---|
+| ANO-QA-01 | `composerCarte` marque la carte « panne » dès qu'une source échoue ; `etatDuJour` renvoie « panne » (jamais « à jour ») si seules des informations restent ; message « Je n'arrive pas à tout lire pour l'instant » au-dessus des autres lignes | `accueil-v2.test.tsx` |
+| ANO-QA-02 | Sous 1024 px, « Y aller » vers Importer vise « Collaborateurs » (dans la barre du bas du RH) avec la consigne « Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports » » ; plus de faux message d'accès | `jules-accompagnement.test.tsx` |
+| ANO-QA-03 | Le serveur envoie la liste des chemins permis au rôle et à la vue (`cheminsAutorises`) ; un chemin hors liste, par l'adresse ou par « Y aller », est ignoré : ni halo, ni bandeau, ni fermeture du tiroir | `jules-accompagnement.test.tsx` |
+| ANO-QA-04 | `--jules-sauge-doux` et `--jules-sauge-texte` renommées `--jules-action-doux` et `--jules-action-doux-texte` (CSS, scripts, charte, design system) ; commentaires corrigés ; script de contraste : 0 échec | tests existants + script |
+| ANO-QA-05 | Le fil de l'onglet ne conserve plus que des codes ; au rechargement le serveur recalcule le texte des fiches valides (`restaurerFilAction`), tout texte écrit à la main dans le stockage est ignoré et effacé ; code sensible, hors rôle ou inconnu : ignoré | `jules-memoire.test.ts`, `jules-memoire-serveur.test.ts` |
+Écart assumé : les tests de lecture du fil (CT-AST-20 et 22) attendaient un texte conservé ; ils attendent désormais des codes seuls (protection plus stricte).
