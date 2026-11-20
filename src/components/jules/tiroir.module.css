@@ -75,3 +75,26 @@
 }
 .champ:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .champ:disabled { background: var(--jules-surface-2); color: var(--jules-texte-2); }
+
+/* Mémoire locale : mention, effacement, questions récentes */
+.effacer {
+  min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: transparent; color: var(--jules-action); border: 1px solid transparent;
+  border-radius: var(--jules-radius-champ); font-weight: 700; font-size: var(--jules-t-md); cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.effacer:hover { background: var(--jules-sauge-doux); }
+.effacer:focus-visible, .recente:focus-visible, .lienBouton:focus-visible, .recentes summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.mention { font-size: var(--jules-t-sm); color: var(--jules-texte-2); padding: var(--jules-esp-2) var(--jules-esp-4) 0; }
+.confirmation { margin: var(--jules-esp-2) var(--jules-esp-4) 0; padding: var(--jules-esp-3); background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.confirmationBoutons { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }
+.toast { margin: var(--jules-esp-2) var(--jules-esp-4) 0; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-radius: var(--jules-radius-champ); font-weight: 600; }
+.recentes { margin: var(--jules-esp-2) var(--jules-esp-4) 0; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.recentes summary { min-height: var(--jules-cible-tactile); display: flex; align-items: center; padding: 0 var(--jules-esp-3); font-weight: 700; cursor: pointer; }
+.recentes ul { list-style: none; margin: 0; padding: 0 var(--jules-esp-2) var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.recente {
+  width: 100%; min-height: var(--jules-cible-tactile); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3);
+  background: var(--jules-papier); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); color: var(--jules-brun); cursor: pointer; font-size: var(--jules-t-md);
+}
+.recente:hover:not(:disabled) { background: var(--jules-sauge-doux); }
+.recente:disabled { color: var(--jules-texte-2); cursor: default; }
+.recenteAction { font-size: var(--jules-t-sm); color: var(--jules-action); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.lienBouton { background: none; border: none; padding: 0; min-height: var(--jules-cible-tactile); color: var(--jules-action-fonce); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

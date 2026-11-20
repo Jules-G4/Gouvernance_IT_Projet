@@ -34,6 +34,8 @@ export interface Fiche {
   /** Radicaux qui écartent la fiche (l'intention de données garde alors sa priorité). */
   sauf?: string[];
   droits: Intention["droits"];
+  /** Fiche sensible (D-101) : candidature, entretien, performance, 9-box, salaire, santé. Elle s'affiche, puis disparaît : jamais dans les questions récentes ni le fil conservé. */
+  sensible?: boolean;
   /** Règles (RG-…) et décisions (D-…) dont le texte découle : leur existence dans docs/ est testée. */
   sources: string[];
   /** Texte écrit pour le rôle ET la vue de la personne (le serveur les a relus). */
@@ -103,7 +105,7 @@ const FICHE_01 = fiche({
 
 /** Onglets réels : voir `ongletsDisponibles` (src/lib/entretiens/onglets.ts) ; un test compare ces textes à ce calcul. */
 const FICHE_02 = fiche({
-  numero: 2, code: "FICHE_02", exemple: "Où retrouver un entretien ?",
+  numero: 2, code: "FICHE_02", sensible: true, exemple: "Où retrouver un entretien ?",
   questions: ["Où retrouver un entretien ?", "Où trouver mon entretien ?", "Où est mon entretien ?"],
   groupes: [["retrouv", "entretien"], ["trouv", "entretien"], ["ou", "est", "entretien"]],
   droits: TOUS, sources: ["D-084"],
@@ -166,7 +168,7 @@ const FICHE_11 = fiche({
 // --- Processus Recrutement et Talent ---------------------------------------------------------------------------------------------------
 /** Colonnes et réserves : RG-REC-09, 11, 12, 13 ; noms vérifiés par un test contre `COLONNES` (src/lib/recrutement/regles.ts). */
 const FICHE_13 = fiche({
-  numero: 13, code: "FICHE_13", exemple: "Comment avancer un candidat ?",
+  numero: 13, code: "FICHE_13", sensible: true, exemple: "Comment avancer un candidat ?",
   questions: ["Comment avancer un candidat ?", "Comment déplacer un candidat dans le Kanban ?", "Comment refuser un candidat ?"],
   groupes: [["avanc", "candidat"], ["avanc", "candidature"], ["deplacer", "candidat"], ["deplacer", "carte"], ["refuser", "candidat"], ["changer", "etape", "candidat"]],
   droits: RH_MANAGER, sources: ["RG-REC-09", "RG-REC-11", "RG-REC-12", "RG-REC-13"],
@@ -185,7 +187,7 @@ const FICHE_13 = fiche({
 
 /** « Vu et pris connaissance » : RG-ENT-09 (ce n'est pas un accord), RG-ENT-10 (Signé : non modifiable, sauf le suivi des objectifs). */
 const FICHE_15 = fiche({
-  numero: 15, code: "FICHE_15", exemple: "Que signifie « Vu et pris connaissance » ?",
+  numero: 15, code: "FICHE_15", sensible: true, exemple: "Que signifie « Vu et pris connaissance » ?",
   questions: ["Que signifie « Vu et pris connaissance » ?", "À quoi sert « Vu et pris connaissance » ?", "Comment signer mon entretien ?"],
   groupes: [["pris", "connaissance"], ["vu", "connaissance"], ["signer", "entretien"], ["signature", "entretien"]],
   droits: TOUS, sources: ["RG-ENT-09", "RG-ENT-10"],

@@ -16,6 +16,7 @@ import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import BoutonJules from "@/components/jules/BoutonJules";
 import { FournisseurJules, type ConfigJules } from "@/components/jules/ContexteJules";
 import TiroirJules from "@/components/jules/TiroirJules";
+import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
 import RaccourciRecherche from "./RaccourciRecherche";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
@@ -49,7 +50,7 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   return { titre: "", retour: "/" };
 }
 
-const CONFIG_JULES_VIDE: ConfigJules = { exemples: [] };
+const CONFIG_JULES_VIDE: ConfigJules = { exemples: [], jeton: null, vue: "", catalogue: [] };
 
 export default function Coquille({
   profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, barreInitiale = "ouvert", jules = CONFIG_JULES_VIDE, children,
@@ -130,7 +131,7 @@ export default function Coquille({
               <span className={s.profilRole}>{ROLES[profil.role]}</span>
             </span>
           </Link>
-          <form action={seDeconnecter}>
+          <form action={seDeconnecter} onSubmit={() => purgerNavigateur()}>
             <Bouton type="submit" variante="discret" pleineLargeur className={s.deconnexion}>
               <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}
             </Bouton>

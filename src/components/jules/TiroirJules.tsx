@@ -29,8 +29,23 @@ function Exemples({ exemples, onChoisir, desactive }: { exemples: string[]; onCh
   );
 }
 
-function Reponse({ e, exemples, onExemple, onReessayer }: { e: Echange; exemples: string[]; onExemple: (q: string) => void; onReessayer: () => void }) {
+function Reponse({ e, exemples, onExemple, onReessayer, onReposer }: { e: Echange; exemples: string[]; onExemple: (q: string) => void; onReessayer: () => void; onReposer: (code: string) => void }) {
   switch (e.etat) {
+    case "restaure": {
+      // Relu depuis l'onglet : réponse de donnée jamais conservée ; texte fixe d'une fiche gardé, mais sans lien (il vient d'une nouvelle réponse du serveur)
+      const code = e.memoire?.code;
+      return (
+        <div className={s.jules}>
+          {e.memoire?.donnees || !e.reponse ? <p>{T.nonConservee}</p> : (
+            <>
+              <p>{e.reponse.texte}</p>
+              {e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+            </>
+          )}
+          {code && <p><button type="button" className={s.lienBouton} onClick={() => onReposer(code)}>{T.reposer}</button></p>}
+        </div>
+      );
+    }
     case "attente":
       return (
         <div className={s.jules} aria-busy="true">
@@ -67,8 +82,9 @@ function Reponse({ e, exemples, onExemple, onReessayer }: { e: Echange; exemples
 }
 
 export default function TiroirJules() {
-  const { ouvert, fermer, fil, poser, reessayer, limite, config } = useJules();
+  const { ouvert, fermer, fil, poser, reposer, reessayer, limite, config, recentes, toutEffacer, confirmation } = useJules();
   const [texte, setTexte] = useState("");
+  const [confirmer, setConfirmer] = useState(false);
   const [modal, setModal] = useState(false);
   const champ = useRef<HTMLInputElement>(null);
   const panneau = useRef<HTMLElement>(null);
@@ -88,6 +104,7 @@ export default function TiroirJules() {
   // Le fil défile jusqu'au dernier message
   useEffect(() => { finFil.current?.scrollIntoView?.({ block: "end" }); }, [fil]);
 
+  const attente = fil.some((x) => x.etat === "attente");
   if (!ouvert) return null;
 
   const piege = (e: KeyboardEvent<HTMLElement>) => {
@@ -106,7 +123,6 @@ export default function TiroirJules() {
     setTexte("");
     void poser(q);
   };
-  const attente = fil.some((x) => x.etat === "attente");
 
   return (
     <>
@@ -117,8 +133,35 @@ export default function TiroirJules() {
         <header className={s.enTete}>
           <JulesAvatar alt="" taille={36} />
           <h2 className={s.titre}>{T.titre}</h2>
+          <button type="button" className={s.effacer} onClick={() => setConfirmer((c) => !c)} aria-expanded={confirmer} aria-controls="jules-confirmation">{T.toutEffacer}</button>
           <button type="button" className={s.fermer} onClick={fermer} aria-label={T.fermer} title={T.fermer}><Icone nom="croix" taille={20} /></button>
         </header>
+        <p className={s.mention}>{T.mention} {T.mentionDuree}</p>
+        {confirmer && (
+          <div id="jules-confirmation" className={s.confirmation} role="group" aria-label={T.toutEffacer}>
+            <p>{T.confirmation}</p>
+            <div className={s.confirmationBoutons}>
+              <Bouton variante="danger" compact onClick={() => { toutEffacer(); setConfirmer(false); }}>{T.effacer}</Bouton>
+              <Bouton variante="secondaire" compact onClick={() => setConfirmer(false)}>{T.garder}</Bouton>
+            </div>
+          </div>
+        )}
+        {confirmation && <p className={s.toast} role="status">{confirmation}</p>}
+        {recentes.length > 0 && (
+          <details className={s.recentes}>
+            <summary>{T.recentes} ({recentes.length})</summary>
+            <ul>
+              {recentes.map((r) => (
+                <li key={r.code}>
+                  <button type="button" className={s.recente} disabled={limite || attente} onClick={() => void reposer(r.code)}>
+                    <span>{r.question}</span>
+                    <span className={s.recenteAction}>{T.reposer}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <div className={s.corps}>
           <div role="region" aria-label={T.regionFil} className={s.fil} aria-live="polite" aria-busy={attente}>
             {fil.length === 0 ? (
@@ -130,7 +173,7 @@ export default function TiroirJules() {
               fil.map((e) => (
                 <div key={e.id} className={s.echange}>
                   <div className={s.toi}><span className="sr-only">{T.toi} : </span><p>{e.question}</p></div>
-                  <div><span className="sr-only">{T.jules} : </span><Reponse e={e} exemples={config.exemples} onExemple={(q) => void poser(q)} onReessayer={reessayer} /></div>
+                  <div><span className="sr-only">{T.jules} : </span><Reponse e={e} exemples={config.exemples} onExemple={(q) => void poser(q)} onReessayer={reessayer} onReposer={(c) => void reposer(c)} /></div>
                 </div>
               ))
             )}

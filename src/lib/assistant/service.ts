@@ -6,10 +6,10 @@
  * Le rôle, la vue et l'identité viennent du contexte serveur ; le texte tapé n'est ni transmis aux services ni journalisé.
  */
 import { soldeTexte } from "@/lib/absences/messages";
-import { INTENTIONS, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
-import { choisir, exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
+import { INTENTIONS, MEMORISABLES, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
+import { FICHES, choisir, exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
-import type { ContexteAssistant, LienReponse, LigneListe, ReponseAssistant } from "./types";
+import type { ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
 export const LIMITE_PAR_MINUTE = 60;
 export const MAX_LIGNES = 10;
@@ -112,46 +112,58 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
   }
 }
 
-/** Point d'entrée. Ne lève jamais d'erreur vers l'appelant : une panne d'un service donne la réponse neutre. */
-export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promise<ReponseAssistant> {
+/** Résultat interne : la réponse, et ce que le serveur autorise le navigateur à garder (rien par défaut). */
+interface Traite { r: ReponseAssistant; memoire: MemoireReponse | null }
+const sansMemoire = (r: ReponseAssistant): Traite => ({ r, memoire: null });
+/** Mémorisable seulement si la réponse est « ok » ET que la question est dans la liste fermée des mémorisables et non sensible. */
+const avecMemoire = (r: ReponseAssistant, code: string, question: string, donnees: boolean): Traite =>
+  ({ r, memoire: r.statut === "ok" ? { code, question, donnees } : null });
+const memoireIntention = (r: ReponseAssistant, i: Intention): Traite => {
+  const m = MEMORISABLES[i.code];
+  return m ? avecMemoire(r, i.code, i.exemple, m.donnees) : sansMemoire(r);
+};
+const memoireFiche = (r: ReponseAssistant, f: Fiche): Traite => (f.sensible ? sansMemoire(r) : avecMemoire(r, f.code, f.exemple, false));
+
+async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   // 1. texte valide (le texte n'est lu que pour choisir une intention)
   if (typeof texte !== "string" || texte.trim() === "" || texte.length > LONGUEUR_MAX) {
     const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "TEXTE_INVALIDE", r.statut);
-    return r;
+    return sansMemoire(r);
   }
   // 2. limite de débit, avant toute lecture
   if (!(await c.limiteur.consommer(`assistant:${c.moi.id}`, LIMITE_PAR_MINUTE))) {
     const r = reponse("limite", MESSAGES.limite);
     await noter(c, "LIMITE", r.statut);
-    return r;
+    return sansMemoire(r);
   }
   // 3. sujets jamais traités (salaire, naissance, maladie, motif…) : refus neutre
   if (contientSujetInterdit(texte)) {
     const r = neutre();
     await noter(c, "SUJET_INTERDIT", r.statut);
-    return r;
+    return sansMemoire(r);
   }
   // 4. intention
   const choix = choisir(texte);
   if (!choix) {
     const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "INCONNUE", r.statut);
-    return r;
+    return sansMemoire(r);
   }
   // 5. rôle + vue AVANT toute réponse. Une fiche n'a aucune lecture : hors rôle ou hors vue, même réponse neutre que pour une donnée.
   if (choix.type === "fiche") {
     const f = choix.fiche;
-    const r = estAutorisee(f, c.moi.profil, c.vue) ? repondreFiche(c, f) : neutre();
+    const ok = estAutorisee(f, c.moi.profil, c.vue);
+    const r = ok ? repondreFiche(c, f) : neutre();
     await noter(c, f.code, r.statut);
-    return r;
+    return ok ? memoireFiche(r, f) : sansMemoire(r);
   }
   const i = choix.intention;
   // puis question « sur soi », AVANT toute lecture
   if (!estAutorisee(i, c.moi.profil, c.vue) || (i.surSoi && !estQuestionSurSoi(texte))) {
     const r = neutre();
     await noter(c, i.code, r.statut);
-    return r;
+    return sansMemoire(r);
   }
   // 6. un service existant calcule la réponse avec le périmètre de la personne
   let r: ReponseAssistant;
@@ -161,7 +173,69 @@ export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promi
     r = neutre();
   }
   await noter(c, i.code, r.statut);
-  return r;
+  return memoireIntention(r, i);
+}
+
+/** Point d'entrée. Ne lève jamais d'erreur vers l'appelant : une panne d'un service donne la réponse neutre. */
+export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promise<ReponseAssistant> {
+  return (await traiter(c, texte)).r;
+}
+
+/** Même chemin et mêmes contrôles que `poserQuestion`, plus l'autorisation de mémoriser décidée par le serveur (D-101, contrôle 1). */
+export async function poserQuestionTiroir(c: ContexteAssistant, texte: unknown): Promise<ReponseTiroir> {
+  const { r, memoire } = await traiter(c, texte);
+  return { ...r, memoire };
+}
+
+/** Longueur maximale d'un code reçu : un code de la liste fermée est court ; au-delà, c'est autre chose. */
+const LONGUEUR_CODE_MAX = 40;
+
+/**
+ * Rejeu d'une question RÉCENTE par son code (D-101, contrôle 6). C'est un NOUVEAU point d'entrée : il reprend tous les contrôles.
+ *  - le code est comparé, mot pour mot, à la liste fermée des questions mémorisables de CE rôle et de CETTE vue (relus côté serveur) ;
+ *  - code inconnu, hors rôle, hors vue, sensible, ou avec quoi que ce soit en plus (identifiant de personne…) : la même réponse neutre ;
+ *  - la limite de débit et le journal sont ceux de la question tapée ; le journal reçoit un code connu, jamais la valeur reçue.
+ * La question « sur soi » est vraie par construction : aucun identifiant n'est lu dans la requête.
+ */
+export async function rejouerParCode(c: ContexteAssistant, code: unknown): Promise<ReponseTiroir> {
+  const refus = async (journal: string): Promise<ReponseTiroir> => {
+    const r = neutre();
+    await noter(c, journal, r.statut);
+    return { ...r, memoire: null };
+  };
+  if (typeof code !== "string" || code.length === 0 || code.length > LONGUEUR_CODE_MAX) return refus("CODE_INCONNU");
+  if (!(await c.limiteur.consommer(`assistant:${c.moi.id}`, LIMITE_PAR_MINUTE))) {
+    const r = reponse("limite", MESSAGES.limite);
+    await noter(c, "LIMITE", r.statut);
+    return { ...r, memoire: null };
+  }
+  const f = FICHES.find((x) => x.code === code);
+  if (f) {
+    if (f.sensible || !estAutorisee(f, c.moi.profil, c.vue)) return refus("CODE_INCONNU");
+    const r = repondreFiche(c, f);
+    await noter(c, f.code, r.statut);
+    return { ...r, memoire: memoireFiche(r, f).memoire };
+  }
+  const i = INTENTIONS.find((x) => x.code === code);
+  if (i && MEMORISABLES[i.code] && estAutorisee(i, c.moi.profil, c.vue)) {
+    let r: ReponseAssistant;
+    try {
+      r = i.code === "AIDE" ? reponseAide("ok", MESSAGES.aide, c) : await repondre(c, i, "");
+    } catch {
+      r = neutre();
+    }
+    await noter(c, i.code, r.statut);
+    return { ...r, memoire: memoireIntention(r, i).memoire };
+  }
+  return refus("CODE_INCONNU");
+}
+
+/** Questions que le navigateur peut garder pour CETTE personne (rôle et vue) : liste fermée envoyée à l'interface, code et question du serveur. */
+export function catalogueMemorisable(profil: ProfilAssistant, vue: VueAssistant): { code: string; question: string }[] {
+  return [
+    ...INTENTIONS.filter((i) => MEMORISABLES[i.code] && estAutorisee(i, profil, vue)).map((i) => ({ code: i.code as string, question: i.exemple })),
+    ...FICHES.filter((f) => !f.sensible && estAutorisee(f, profil, vue)).map((f) => ({ code: f.code, question: f.exemple })),
+  ];
 }
 
 export const CODES_INTENTIONS: CodeIntention[] = INTENTIONS.map((i) => i.code);

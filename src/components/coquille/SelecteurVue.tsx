@@ -13,6 +13,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import type { Vue } from "@/lib/collaborateurs/acces";
 import { VUE } from "@/lib/libelles";
+import { purgerNavigateur } from "@/lib/assistant/memoire";
 import { formulairesModifies } from "./formulaires";
 import s from "./coquille.module.css";
 
@@ -53,6 +54,7 @@ export default function SelecteurVue({
     try {
       const r = await actionChangerVue(cible);
       if (r.statut === "ok") {
+        purgerNavigateur(); // changement de vue : le tiroir de Jules est vidé, aucune question d'une autre vue ne reste (D-101)
         try { sessionStorage.setItem(CLE_NOTIFICATION_VUE, cible); } catch { /* notification impossible : le changement reste valide */ }
         window.location.assign("/"); // rechargement complet sur l'accueil de la nouvelle vue
         return;

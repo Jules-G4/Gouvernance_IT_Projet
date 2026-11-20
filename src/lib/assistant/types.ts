@@ -14,6 +14,14 @@ export interface ReponseAssistant {
   lien: LienReponse | null;
 }
 
+/**
+ * Ce que le SERVEUR autorise le navigateur à garder (D-101) : le code de la question (liste fermée), la question écrite par le serveur, et si c'est une
+ * réponse de DONNÉES (alors jamais conservée). Absent = non conservable : c'est le défaut. Le navigateur ne décide jamais de ce qui se garde.
+ */
+export interface MemoireReponse { code: string; question: string; donnees: boolean }
+/** Réponse du tiroir : la réponse de l'assistant, plus l'autorisation de mémoriser. */
+export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null };
+
 /** Ligne d'une liste fournie par le module Talent & Performance ; `personneId` sert seulement à écarter la personne elle-même. */
 export interface LigneListe { libelle: string; personneId?: number }
 

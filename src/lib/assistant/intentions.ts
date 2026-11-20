@@ -49,6 +49,19 @@ export const INTENTIONS: Intention[] = [
     groupes: [["aide"], ["sais", "faire"], ["peux", "faire"], ["questions"], ["quoi", "demander"]] },
 ];
 
+/**
+ * Intentions dont le CODE peut être gardé dans le navigateur (D-101). Liste fermée, défaut = non.
+ * `donnees` vrai : la réponse est calculée à chaque fois (solde) et n'est jamais conservée, seul le code l'est.
+ * Jamais mémorisables : maladie, salaire, candidature, entretien, performance (objectifs), potentiel et 9-box, campagnes : un code seul
+ * révèle l'intérêt de la personne pour ce sujet à qui ouvre le tiroir sur un poste partagé.
+ */
+export const MEMORISABLES: Partial<Record<CodeIntention, { donnees: boolean }>> = {
+  AIDE: { donnees: false },
+  CONGES_SOLDE: { donnees: true },
+};
+/** Mots qui rendent une question sensible (garde-fou testé sur toutes les fiches : une fiche qui les contient est marquée `sensible`). */
+export const MOTS_SENSIBLES = ["maladie", "salaire", "candidat", "entretien", "performance", "potentiel", "talent", "box", "objectif", "onboarding", "embauche"];
+
 /** Sujets que l'assistant ne traite jamais, quel que soit le rôle (CT-AST-04, 09 ; D-051) : même refus neutre qu'une donnée absente. */
 const INTERDITS = ["salaire", "remuneration", "naissance", "maladie", "arret", "medical", "sante", "motif", "diagnostic"];
 

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Banniere, PiedDePage } from "@/components/ui/base";
 import { POSES } from "@/components/jules/Jules";
+import PurgeALaConnexion from "@/components/jules/PurgeALaConnexion";
 import { ALT_JULES, CONNEXION, MARQUE } from "@/lib/libelles";
 import { lireSession } from "@/lib/session";
 import FormulaireConnexion from "./FormulaireConnexion";
@@ -19,6 +20,7 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
 
   return (
     <div className={s.page}>
+      <PurgeALaConnexion />
       {/* Panneau terracotta : aucun élément cliquable (le focus terracotta y serait invisible) */}
       <section className={s.panneau} aria-label={MARQUE.slogan}>
         <p className={s.logo} aria-hidden="true">jules<span className={s.point}>.</span></p>

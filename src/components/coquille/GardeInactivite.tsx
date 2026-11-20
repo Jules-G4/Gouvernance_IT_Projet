@@ -4,6 +4,7 @@
  * Complément de confort : le serveur (src/proxy.ts) applique la même règle à chaque demande.
  */
 import { useEffect } from "react";
+import { purgerNavigateur } from "@/lib/assistant/memoire";
 import { DUREE_INACTIVITE_MS } from "@/lib/session-constantes";
 
 export default function GardeInactivite() {
@@ -12,6 +13,7 @@ export default function GardeInactivite() {
     const relancer = () => {
       clearTimeout(minuteur);
       minuteur = setTimeout(() => {
+        purgerNavigateur(); // la mémoire de Jules ne survit pas à l'expiration de la session (D-101)
         window.location.assign("/deconnexion?motif=expiree");
       }, DUREE_INACTIVITE_MS);
     };
