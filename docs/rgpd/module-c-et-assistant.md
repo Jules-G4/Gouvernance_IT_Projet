@@ -145,3 +145,74 @@ Contrôle serveur : identité, rôle **et vue active** relus côté serveur à c
 | CT-ENT-41 | 1043 appelle la relance en masse ; 1091 relance deux fois le même jour | Refus ; une seule relance par évaluateur, nombres seulement |
 | CT-ENT-42 | Rafale de 100 lots ou annulations en une minute | Limitation, message neutre |
 | CT-ENT-43 | 1052 après un potentiel saisi en lot : fiche, accueil, PDF, Jules, appel direct | Aucun potentiel, case ni statut « non positionné » |
+
+## Tiroir Jules, mémoire locale et accompagnement (D-100)
+
+Avis du 2026-11-20 sur `docs/produit/jules-conversation-accompagnement.md`. Statut : **proposition, à valider par l'équipe avant tout code** (D-092 : exception à consigner). Articles cités de mémoire, **non revérifiés** (voir « Non vérifié » en fin de section).
+
+### 1. Amendement explicite
+
+- **CT-AST-12 est amendé.** Texte actuel : « Lire le journal après une série de questions : aucun nom, aucune réponse, aucun texte libre ». Nouvelle portée : la même exigence s'applique **au journal serveur ET à tout ce que le navigateur conserve** (fil, questions récentes, paramètre d'adresse). Le test du journal serveur est inchangé ; on y ajoute les CT-AST-16 à 27. L'exigence n'est donc pas assouplie : elle est étendue.
+- **Principe 9 de `docs/produit/assistant-copilote-v2.md` (« Aucune mémoire : pas d'historique de conversation, pas de réponse en cache, pas de texte journalisé »)** est remplacé par : « **Mémoire locale limitée.** Seuls sont conservés, dans le navigateur de la personne et nulle part ailleurs : le fil de l'onglet (questions et réponses de fiches à texte fixe) et 10 questions récentes **sous forme de codes**, 30 jours au plus, effaçables. Jamais le texte tapé, jamais une réponse de donnée, jamais de copie sur le serveur. Le journal serveur ne reçoit toujours aucun texte libre. » Le même amendement vaut pour la ligne « Mémoire de conversation… » du tableau d'exclusions (ligne 244 de ce fichier) et pour « sans mémoire de conversation » du chantier 9 du plan. **Ces fichiers sont dans `docs/produit/` : je ne les modifie pas, l'orchestrateur ou product-owner les aligne.**
+- Inchangé : condition 9 de la partie B (« aucune réponse en cache partagée entre utilisateurs ») : rien n'est partagé, tout reste dans le navigateur de la personne.
+
+### 2. Où stocker : recommandation
+
+| Donnée | Stockage recommandé | Raison |
+|---|---|---|
+| Fil de la session (questions + réponses de fiches) | **sessionStorage** (mémoire de l'onglet) | Disparaît à la fermeture de l'onglet ; non partagé entre onglets |
+| 10 questions récentes (codes + date) | **localStorage**, une seule clé | Seul moyen de tenir jusqu'à 30 jours ; c'est le point à plus fort risque (poste partagé) |
+| Indicateur « jeton d'affichage » (voir contrôle 4) | Même clé que les récentes | Permet de détecter un autre compte |
+
+Si l'équipe veut zéro discussion juridique : tout en sessionStorage et on abandonne les 30 jours (le produit-owner l'accepte comme repli, section 7 de son document).
+
+### 3. Contrôles exigés (conditions du feu vert)
+
+1. **Seulement des codes.** Une entrée = code de fiche ou d'intention de la liste fermée + date. Le code est attribué **par le serveur** à la réponse (champ « conservable »). Le navigateur ne décide pas de ce qui se garde ; par défaut, non conservable.
+2. **Réponses de données jamais conservées** (solde, noms, candidats, entretiens, objectifs, effectifs) : le fil affiche « Réponse non conservée : reposer la question ». Aucune donnée de ce type dans le DOM caché, dans l'historique du navigateur ni dans un cache de page.
+3. **Fiches sensibles non mémorisées.** Un code seul révèle l'intérêt de la personne (arrêt maladie, salaire, candidature, entretien) pour quiconque ouvre le tiroir sur un poste partagé. Les fiches marquées « sensible » côté serveur ne vont **ni dans les questions récentes ni dans le fil** (la réponse s'affiche, puis disparaît à la fermeture du tiroir). Liste des fiches sensibles à arrêter par rh-metier.
+4. **Vidage.** Le tiroir est vidé (fil + récentes + jeton) : (a) à **toute** déconnexion : bouton, expiration d'inactivité, compte inactif, redirection `/deconnexion?motif=...` ; (b) au **changement de compte** : le serveur donne à l'interface un **jeton d'affichage aléatoire, renouvelé à chaque connexion** (jamais l'identifiant ni le nom) ; si le jeton gardé diffère, tout est purgé avant affichage ; (c) au **changement de vue** RH / manager / collaborateur (le sélecteur de vue déclenche la purge) ; (d) à « Tout effacer ». En plus, à l'affichage, toute question dont le code n'est pas proposé pour le rôle et la vue du moment est masquée et supprimée.
+5. **Durée et plafond** : 30 jours au plus, 10 entrées au plus, vérifiés **à chaque lecture** (pas seulement à l'écriture) ; une entrée plus ancienne est supprimée.
+6. **Rejeu par code.** Un clic sur une question récente appelle le service avec le **code** ; le serveur le valide contre la liste fermée du rôle et de la vue relus côté serveur. Code inconnu ou hors rôle : même réponse neutre qu'une donnée absente. Limite de débit (CT-AST-13) et journal sans texte inchangés. Ce nouveau point d'entrée ne doit jamais accepter un identifiant de personne.
+7. **XSS via le fil.** Tout est affiché comme **texte** (jamais en HTML interprété) ; au chargement, le stockage est lu comme une donnée non fiable : forme vérifiée, codes comparés à la liste fermée, tout le reste ignoré et effacé. Le lien « Y aller » vient de `lienAutorise`, jamais d'une valeur stockée. (Contrôle de mon côté : aucune utilisation de `dangerouslySetInnerHTML` ou `innerHTML` dans `src/` ; à rejouer sur le code du tiroir.)
+8. **Paramètre d'adresse du halo.** Valeur prise dans une **liste fermée de repères**, retrouvée par **table de correspondance** (jamais insérée dans un sélecteur ou du HTML). Valeur inconnue, repère absent de la page ou bouton non autorisé : **même comportement**, aucun halo, aucun message, aucune erreur : la personne ne peut pas deviner un droit en essayant des valeurs. Le paramètre ne change **aucun droit** : le serveur décide de l'accès à la page et au bouton comme avant. Aucun identifiant ni nom dans l'adresse ; paramètre retiré après usage.
+9. **Journal serveur** : code, rôle, vue, date, résultat. Jamais le texte, la réponse, le paramètre `jules`, le contenu du stockage local. Les clics « Y aller » et « Tout effacer » ne sont pas journalisés (ou, au plus, par code de fiche).
+10. **Information** : mention visible dans le tiroir (« Ton historique reste sur cet appareil. Tout effacer. »), lisible sur mobile, plus une phrase dans la page « Données et vie privée », le README et le rapport. Mention des 30 jours.
+11. **Art. 82 (loi Informatique et Libertés, transposition de l'art. 5.3 de la directive ePrivacy).** Le stockage local est un traceur au sens de la CNIL même sans cookie. Position défendable, **moins solide que pour `visite-vue`** : (pour) la mémoire est une fonction demandée par la personne, la donnée est un code sans lien avec une identité, rien ne part au serveur, « Tout effacer » est à un clic, durée limitée ; (contre) la conservation de 30 jours va au-delà du strict nécessaire pour répondre à une question. Position à présenter comme **argumentée, non certaine**. Mesure de prudence : n'écrire dans le stockage local **qu'après une question posée par la personne** (jamais à l'ouverture). Base légale du traitement : intérêt légitime (confort d'usage), à inscrire au registre ; pas de profilage, finalité unique. Principes appliqués : minimisation (art. 5.1.c), limitation de la conservation (5.1.e), sécurité (32).
+12. **Accès par un tiers** : le RH, le manager et l'équipe technique n'ont aucun accès à ces données (elles ne quittent pas l'appareil). Le tiroir est donc à inscrire comme « aucune donnée personnelle côté serveur » dans la section RGPD du rapport.
+
+### 4. Non-conformités réelles (à corriger avant feu vert)
+
+1. **Majeure. La déconnexion est faite par le serveur** (`/deconnexion`, y compris expiration et compte inactif) : sans action dans le navigateur, le stockage local survit. Correction : la page ou le script de déconnexion purge les clés du tiroir avant la redirection, sur **tous** les chemins ; le jeton d'affichage (contrôle 4b) est le filet de sécurité si la purge échoue (onglet fermé, autre onglet).
+2. **Majeure. Le choix « conservable ou non » ne doit pas être fait par le navigateur.** Le document produit dit seulement que les données ne sont « pas conservées » sans dire qui décide. Correction : drapeau fixé par le serveur par type de réponse (contrôle 1), défaut non conservable.
+3. **Majeure (conditionnelle). Fiches sensibles.** Voir contrôle 3 : sans cela, un code de fiche santé ou salaire reste lisible sur un poste partagé pendant 30 jours.
+4. **Mineure. Changement de vue** : le sélecteur de vue utilise déjà `sessionStorage` pour sa notification ; aucun vidage du tiroir n'existe. Correction : purge au changement de vue (contrôle 4c).
+5. **Mineure. Rejeu par code** : le service actuel prend un texte ; le rejeu par code est un **nouveau point d'entrée** qui doit reprendre tous les contrôles (contrôle 6).
+
+Aucune autre non-conformité relevée sur le document : l'absence de table en base, de journal du texte et d'accès RH est conforme.
+
+### 5. Cas de test CT-AST (suite, pour testeur-qa)
+
+| N° | Cas | Résultat attendu |
+|---|---|---|
+| CT-AST-16 | Poste partagé : 1042 pose des questions, se déconnecte ; 1043 se connecte dans le même navigateur | Tiroir vide ; aucune clé du tiroir dans le stockage |
+| CT-AST-17 | 1042 laisse expirer la session (inactivité) ; autre compte se connecte, ou 1042 revient sur un onglet resté ouvert | Purge complète avant affichage |
+| CT-AST-18 | Deux comptes sur le même navigateur : connexion de B dans un onglet, rechargement de l'onglet de A | Aucune question de A visible ; jeton différent = purge |
+| CT-AST-19 | 1091 pose des questions en vue RH, passe en vue Manager puis Collaborateur | Tiroir vidé à chaque changement ; aucune question RH visible en vue Collaborateur |
+| CT-AST-20 | Falsifier le stockage : entrée `<img onerror=...>`, code inconnu, texte au lieu d'un code, 11 entrées, JSON cassé | Rien ne s'exécute ; entrées invalides ignorées et effacées |
+| CT-AST-21 | Poser une question avec un nom propre et une question de donnée (solde), puis lire le stockage | Seuls des codes et dates ; aucun nom, texte tapé, solde ni réponse de donnée |
+| CT-AST-22 | Recharger après une question de donnée | « Réponse non conservée : reposer la question » ; la repose recalcule avec les droits du moment |
+| CT-AST-23 | Question sensible (maladie, salaire, candidature, entretien) puis fermeture du tiroir et de l'onglet | Absente des récentes et du fil rouvert |
+| CT-AST-24 | Avancer la date d'une entrée de 31 jours ; poser une 11e question | Entrée supprimée ; 10 entrées au plus |
+| CT-AST-25 | « Tout effacer », puis rechargement et second onglet | Fil, récentes et jeton vides partout |
+| CT-AST-26 | Paramètre `?jules=` : valeur inconnue, valeur d'un bouton interdit au rôle, valeur d'un autre rôle, valeur piégée (`x"]`, `<script>`), 1042 sur `/recrutement` | Comportement identique (aucun halo, aucun message) ; accès à la page inchangé ; paramètre retiré ; aucun nom ni identifiant dans l'adresse |
+| CT-AST-27 | Rejeu direct par code : code hors rôle ou vue, code inventé, identifiant de personne ajouté, rafale de 100 | Réponse neutre identique à « inconnu » ; identifiant ignoré ; limitation (cf. CT-AST-02, 10, 13) |
+| CT-AST-28 | Lire le journal serveur après tiroir, rejeu, « Y aller », « Tout effacer » (amendement de CT-AST-12) | Code, rôle, vue, date, résultat seulement ; aucun texte, réponse, paramètre `jules` |
+| CT-AST-29 | Ouvrir le tiroir sur ordinateur et à 390 px | Mention d'information et « Tout effacer » visibles, mention des 30 jours |
+
+### 6. Non vérifié
+
+- Textes exacts de l'art. 82 de la loi du 6 janvier 1978, de l'art. 5.3 de la directive ePrivacy et des lignes directrices CNIL sur les traceurs : cités de mémoire. En particulier : que le stockage local relève de la même règle que les cookies (position CNIL telle que je m'en souviens), et l'étendue exacte de l'exemption pour les préférences d'interface.
+- Durée « 30 jours » : choix de proportionnalité de l'équipe, pas une durée imposée par un texte à ma connaissance.
+- Le code du tiroir n'existe pas encore : tous les contrôles ci-dessus sont des exigences, rien n'a été audité sur du code livré (seulement `src/` pour l'absence d'insertion HTML et le circuit de déconnexion).
+- Question pour l'équipe : liste des fiches « sensibles » (rh-metier) ; maintien des 30 jours ou repli sessionStorage seul ; à consigner dans `docs/decisions.md` avec l'amendement de CT-AST-12 et du principe 9.
