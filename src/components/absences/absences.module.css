@@ -57,7 +57,7 @@
 .grilleMois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .enteteJour { text-align: center; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
 .jour {
-  position: relative; min-height: 48px; min-width: 0; padding: 2px; border: 2px solid transparent; border-radius: var(--jules-radius-champ);
+  position: relative; min-height: 64px; min-width: 0; padding: 2px; border: 2px solid transparent; border-radius: var(--jules-radius-champ);
   background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: var(--jules-t-base); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
@@ -74,7 +74,7 @@
 .jourBorne:hover:not(:disabled) { background: var(--jules-action-survol); }
 .jourBorne .petit { color: var(--jules-blanc); }
 .jourAujourdhui .numero { text-decoration: underline; text-underline-offset: 3px; }
-.vide { min-height: 48px; }
+.vide { min-height: 64px; }
 .legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 /* Légende : 4 échantillons avec forme ET libellé */
 .legendeListe { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-4); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

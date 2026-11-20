@@ -42,3 +42,4 @@ Restent : recette locale de testeur-qa (en cours), corrections éventuelles, rec
 ## Roadmap
 
 Voir `docs/produit/roadmap.md`.
+| Refonte graphique (D-099, D-102 ; critères R1 à R9 de `refonte-graphique.md`) : jetons, composants communs, accueil, liste et fiche, Kanban, absences et calendrier | ✅ `refonte-graphique.md` | ✅ 6 étapes, 6 commits (+ 4 commits de corrections ANO-RA-01 à 04 demandées en cours de route) ; début 09:34 UTC, fin 09:58 UTC ; aucune migration, aucun droit, aucune règle modifiés ; polices variables sans régression de build | ◐ tests 1663 → 1694 (31 ajoutés dont fiche rôle × vue, Kanban rôle × vue, CSS R2/R6/R9 ; 3 attendus de texte adaptés au libellé changé, aucun affaibli) ; contrastes 0 échec ; passe Chromium 390/768/1280 px avant/après (20 captures `refonte-avant-*` et `refonte-apres-*`), 0 débordement horizontal ; à voir à l'œil en ligne | ? |
