@@ -233,6 +233,14 @@ export async function rejouerParCode(c: ContexteAssistant, code: unknown): Promi
   return refus("CODE_INCONNU");
 }
 
+/**
+ * Chemins « Y aller » permis à CETTE personne (rôle et vue du serveur) : ceux dont la fiche lui est ouverte ET lui donne un lien du menu réel.
+ * Un repère d'adresse d'un autre rôle ne produit ni halo ni bandeau (ANO-QA-03, CT-AST-26). Liste fermée, aucun droit de plus.
+ */
+export function cheminsAutorises(profil: ProfilAssistant, vue: VueAssistant): CodeChemin[] {
+  return FICHES.filter((f) => f.chemin && estAutorisee(f, profil, vue) && lienAutorise(f.contenu(profil, vue).lien, profil, vue)).map((f) => f.chemin!);
+}
+
 /** Questions que le navigateur peut garder pour CETTE personne (rôle et vue) : liste fermée envoyée à l'interface, code et question du serveur. */
 export function catalogueMemorisable(profil: ProfilAssistant, vue: VueAssistant): { code: string; question: string }[] {
   return [

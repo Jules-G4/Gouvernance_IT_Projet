@@ -18,7 +18,7 @@ import { etatVue } from "@/lib/collaborateurs/services";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil } from "@/lib/absences/services";
 import { suggestionsPour } from "@/lib/assistant/fiches";
-import { catalogueMemorisable } from "@/lib/assistant/service";
+import { catalogueMemorisable, cheminsAutorises } from "@/lib/assistant/service";
 import { jetonValide } from "@/lib/assistant/memoire";
 import { COOKIE_JETON } from "@/lib/session-constantes";
 import { seDeconnecter } from "../connexion/actions";
@@ -77,6 +77,7 @@ export default async function LayoutApplication({ children }: { children: React.
     jeton: jetonValide(jetonBrut) ? jetonBrut : null,
     vue: vueJules,
     catalogue: catalogueMemorisable(moi.role, vueJules),
+    chemins: cheminsAutorises(moi.role, vueJules),
   };
   const barreInitiale = etatBarreDepuis(magasin.get(CLE_BARRE)?.value);
   return (

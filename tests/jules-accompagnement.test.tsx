@@ -10,7 +10,7 @@ import { FournisseurJules } from "@/components/jules/ContexteJules";
 import TiroirJules from "@/components/jules/TiroirJules";
 import { CHEMINS, REPERES_AUTORISES, adresseAvecRepere, etapeDe, nombreEtapes, repereDepuisParametre, sansParametre } from "@/lib/assistant/accompagnement";
 import { FICHES, roleDuMenu } from "@/lib/assistant/fiches";
-import { poserQuestionTiroir, rejouerParCode } from "@/lib/assistant/service";
+import { cheminsAutorises, poserQuestionTiroir, rejouerParCode } from "@/lib/assistant/service";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { PERSONNES, contexteSansLecture, type Qui } from "./aides-assistant-fiches";
 
@@ -122,5 +122,23 @@ describe("ANO-QA-02 : « Y aller » vers Importer sous 1024 px", () => {
   });
   it("les autres chemins n'ont pas de repli", () => {
     for (const [c, etapes] of Object.entries(CHEMINS)) for (const e of etapes) if (c !== "importer") expect(e.mobile, e.repere).toBeUndefined();
+  });
+});
+
+describe("ANO-QA-03 : un chemin d'un autre rôle ne produit aucun halo ni bandeau", () => {
+  it("la liste envoyée à l'interface suit exactement la matrice : rôle × vue", () => {
+    for (const qui of TOUS) {
+      const p = PERSONNES[qui];
+      const attendu = Object.entries(ATTENDU).filter(([, quis]) => quis.includes(qui)).map(([c]) => c).sort();
+      expect([...cheminsAutorises(p.profil, p.vue)].sort(), qui).toEqual(attendu);
+    }
+    expect(cheminsAutorises("COLLABORATEUR", "collaborateur")).not.toContain("creer-offre");
+  });
+  it("le fournisseur ignore un chemin hors de la liste (adresse ou « Y aller ») : pas d'accompagnement, tiroir inchangé", () => {
+    const t = readFileSync("src/components/jules/ContexteJules.tsx", "utf8");
+    const corps = t.slice(t.indexOf("const accompagner = useCallback"), t.indexOf("const arreter"));
+    expect(corps.indexOf("cheminsPermis.split")).toBeGreaterThan(0);
+    expect(corps.indexOf("return;")).toBeLessThan(corps.indexOf("setSuite"));
+    expect(readFileSync("src/app/(app)/layout.tsx", "utf8")).toContain("chemins: cheminsAutorises(moi.role, vueJules)");
   });
 });

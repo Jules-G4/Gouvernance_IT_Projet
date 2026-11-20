@@ -33,6 +33,8 @@ export interface ConfigJules {
   vue?: string;
   /** Liste fermée des questions mémorisables pour cette personne (code et question écrite par le serveur). */
   catalogue?: { code: string; question: string }[];
+  /** Chemins « Y aller » permis à cette personne (serveur) : un autre chemin est ignoré, sans halo ni message (ANO-QA-03). */
+  chemins?: CodeChemin[];
 }
 export interface RecenteAffichee { code: string; question: string; date: string }
 
@@ -251,12 +253,14 @@ export function FournisseurJules({
   }, [lancer, catalogue]);
   const reessayer = useCallback(() => { void dernier.current?.(); }, []);
 
+  const cheminsPermis = (config.chemins ?? []).join("|");
   const accompagner = useCallback((chemin: CodeChemin, etape = 1, silencieux = false) => {
+    if (!cheminsPermis.split("|").includes(chemin)) return; // chemin d'un autre rôle ou d'une autre vue : rien ne se passe
     setSuite({ chemin, etape, silencieux, depart: Date.now() });
     // sur tous les formats le tiroir se replie : le bandeau « étape n sur 2 » et le halo restent lisibles ; il se rouvre par le bouton Jules, le fil est conservé
     setOuvert(false);
     setFil((f) => epurerFil(f));
-  }, []);
+  }, [cheminsPermis]);
   const arreter = useCallback(() => setSuite(null), []);
   const ecarter = useCallback((id: number) => setFil((f) => f.map((x) => (x.id === id ? { ...x, chemin: undefined } : x))), []);
 
