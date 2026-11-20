@@ -4,7 +4,7 @@
 > **Statut du document** : **toutes les règles sont « Proposée »**. Étape 1 du circuit (CLAUDE.md §7). Suite : droits (rgpd-securite), maquette (ux-ui), puis **validation de l'équipe** avant tout code.
 > **Origine** : chantier 4 de `docs/produit/plan-avant-soutenance.md` (D-099) ; point U9 de `docs/produit/revue-recette-utilisateur.md` (« qu'est-ce qui m'attend ? »). Date de coupure du plan : **19/12/2026** (non terminé et non recetté = retiré).
 > **Sources** : `tableau-de-bord-manager.md` (RG-GTA-114 à 129, surtout 121, 122, 123, 126, 127) ; `gta.md` (RG-GTA-26, 55, 57, 98) ; `accueil-collaborateur.md` (RG-GTA-141, bloc « Mes tâches ») ; `module-b-recrutement.md` (RG-REC-14, 28, 30, 31, 35 à 37) ; `module-c-entretiens.md` (RG-ENT-05, 12) ; décisions D-005, D-024, D-042, D-051.
-> **Données de référence** : `docs/donnees/collaborateurs.csv` importé le 30/11/2026, consulté le 15/12/2026 : 98 lignes importées, **73 actifs** dont **7 freelances** (et aucun stagiaire actif), **8 lignes Alternance** (nombre d'actifs à recompter), **12 lignes de service « RH »** dont **7 actives** (RG-GTA-127). Le service de 1091 est « DIR ».
+> **Données de référence** : `docs/donnees/collaborateurs.csv` importé le 30/11/2026, consulté le 15/12/2026 : 98 lignes importées, **73 actifs** dont **7 freelances** (et aucun stagiaire actif), **8 lignes Alternance** dont **7 actives importées** (recompté le 20/11/2026, RG-TBRH-16), **12 lignes de service « RH »** dont **7 actives** (RG-GTA-127). Le service de 1091 est « DIR ».
 > **Numérotation** : RG-TBRH-01 et suivantes (suite propre à ce tableau de bord). Simplifications : S-TBRH-01 et suivantes.
 
 ## Ce qu'il faut retenir (pour toute l'équipe)
@@ -370,13 +370,35 @@ Le serveur **ne renvoie pas** ces données : ce n'est pas qu'un masquage à l'é
 **Statut** : Proposée
 **Source** : RG-GTA-127, 128 ; scénario du CDC §5.5 ; démonstration du module B (RG-REC-41).
 **Règle** :
-1. Jeu de référence (fichier conforme importé le 30/11/2026, consulté le 15/12/2026) : actifs **73** ; freelances **7** ; population du taux d'absence **66** ; service RH **7** ; entrées **0** ; sorties **0** ; 11 jours ouvrés écoulés.
-2. Les autres répartitions du fichier (services autres que RH, CDI, CDD) sont **à recompter ligne par ligne par le testeur** avant recette, puis ajoutées ici : cette version ne les affirme pas.
+1. Jeu de référence (fichier conforme importé le 30/11/2026, consulté le 15/12/2026) : **100 lignes lues, 98 importées** (1038 et 1100 rejetées pour e-mail en double ; **1100, active, du service ACHAT, est donc écartée**) ; actifs **73** ; freelances **7** ; population du taux d'absence **66** ; service RH **7** ; entrées **0** ; sorties **0** ; **11** jours ouvrés écoulés.
+2. Répartitions **recomptées indépendamment par testeur-qa le 20/11/2026 (PV `docs/recette/pv-tableau-de-bord-rh.md`, § 3) sur les 73 actifs** :
+
+| Par service | Nombre | Part |
+|---|---|---|
+| VENTES | 15 | 20,5 % |
+| IT | 14 | 19,2 % |
+| LOG | 12 | 16,4 % |
+| COMPTA | 7 | 9,6 % |
+| MKT | 7 | 9,6 % |
+| RH | 7 | 9,6 % |
+| DIR | 5 | 6,8 % |
+| Autres (effectifs réduits) = ACHAT 4 + JUR 2 | 6 | 8,2 % |
+
+| Par type de contrat | Nombre | Part |
+|---|---|---|
+| CDI | 59 | 80,8 % |
+| Alternance | 7 | 9,6 % |
+| Freelance | 7 | 9,6 % |
+
+   Total : 73 dans chaque tableau. Aucun CDD ni Stage actif (19 CDD et 7 Stage dans le fichier, tous échus donc inactifs, D-004). La carte affiche « **7 services représentés** » (la ligne regroupée n'est pas comptée). Alternance : 8 lignes dans le fichier, **7 actives importées**. **Piège de recomptage** : compter les actifs sur les 100 lignes donne 74, pas 73.
 3. Démonstration en 4 temps (soutenance du 13/01/2027) : (a) 1091 ouvre sa Vue RH : 6 cartes ; (b) un petit service passe sous 5 personnes : il disparaît dans « Autres (effectifs réduits) » ; (c) 1004 déclare une Maladie, 1091 la prend en compte : le taux bouge **sans** que le mot « Maladie » apparaisse ; (d) retour à « Mes tâches » : même fait, sans doublon.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** : le 13/01/2027, janvier 2027 compte **8** jours ouvrés écoulés (01/01 férié ; du 04 au 08 et du 11 au 13).
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme importé, **quand** 1091 ouvre le tableau de bord le 15/12/2026, **alors** elle lit actifs 73, entrées 0, sorties 0, service RH 7, Absents aujourd'hui 0 et taux d'absence 0,0 % (population 66).
+- **Étant donné** le même fichier, **quand** 1091 ouvre la carte « Répartition » le 15/12/2026, **alors** elle lit VENTES 15, IT 14, LOG 12, COMPTA 7, MKT 7, RH 7, DIR 5, « Autres (effectifs réduits) » 6 (ACHAT 4 et JUR 2 ne sont jamais affichés séparément), **et** CDI 59, Alternance 7, Freelance 7, **et** « 7 services représentés ».
+- **Étant donné** 1100 (ACHAT, active, e-mail en double), **quand** on compte les services, **alors** ACHAT vaut 4 et non 5, car la ligne de 1100 n'est pas importée.
+**Anomalie ANO-TBRH-01** : les chiffres ci-dessus répondent à l'anomalie (documentation, mineure). Le code était juste. Statut à passer à « Corrigée » (puis « Vérifiée » par testeur-qa).
 **Simplification assumée** : aucune.
 
 ---
