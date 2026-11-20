@@ -22,12 +22,12 @@ import { actionEnvoyer } from "../actions";
 
 type Demi = "journee" | "matin" | "apres_midi";
 
-export default function FormulairePose({ donnees: d }: { donnees: DonneesPose }) {
+export default function FormulairePose({ donnees: d, datesInitiales }: { donnees: DonneesPose; datesInitiales?: { debut: string; fin: string } }) {
   const routeur = useRouter();
   const b = d.brouillon;
   const [type, setType] = useState<TypeAbsence>(b?.type ?? (d.types.includes("CP") ? "CP" : d.types[0]));
-  const [debut, setDebut] = useState<string>(b?.debut ?? "");
-  const [fin, setFin] = useState<string>(b?.fin ?? "");
+  const [debut, setDebut] = useState<string>(b?.debut ?? datesInitiales?.debut ?? "");
+  const [fin, setFin] = useState<string>(b?.fin ?? datesInitiales?.fin ?? "");
   const [demiOuverte, setDemiOuverte] = useState(Boolean(b && (b.debutApresMidi || b.finAMidi)));
   const [debutApresMidi, setDebutApresMidi] = useState(b?.debutApresMidi ?? false);
   const [finAMidi, setFinAMidi] = useState(b?.finAMidi ?? false);

@@ -104,3 +104,11 @@
 
 /* Touche de couleur : barre indigo devant les titres de section */
 .pile > section h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
+
+/* Mes absences dans le calendrier : forme (trait bas, pointillé, mot sous le numéro) ET couleur de statut (vert = validée, ambre = en attente) */
+.jourValidee, .jourValidee:disabled { background: var(--jules-succes-fond); color: var(--jules-succes-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-succes-texte); }
+.jourAttente, .jourAttente:disabled { background: var(--jules-attention-fond); color: var(--jules-attention-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-attention-texte); }
+.jourBrouillon, .jourBrouillon:disabled { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); border-color: var(--jules-inactif-texte); border-style: dashed; }
+.jourValidee .petit, .jourAttente .petit, .jourBrouillon .petit { color: inherit; }
+.actionPoser { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.actionPoser p { margin: 0; }

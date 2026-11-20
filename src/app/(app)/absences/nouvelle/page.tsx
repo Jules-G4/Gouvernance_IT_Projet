@@ -6,16 +6,17 @@
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { ECRAN } from "@/lib/absences/ecrans";
+import { datesPrereremplies } from "@/lib/absences/prefill";
 import { preparerPose } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
 import FormulairePose from "./FormulairePose";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletPose };
 
-export default async function PagePose({ searchParams }: { searchParams: Promise<{ brouillon?: string }> }) {
+export default async function PagePose({ searchParams }: { searchParams: Promise<{ brouillon?: string; debut?: string; fin?: string }> }) {
   const g = await ouvrirAbsences();
   if (!("ctx" in g)) return g.page;
-  const { brouillon } = await searchParams;
+  const { brouillon, debut, fin } = await searchParams;
   let d;
   try {
     d = await preparerPose(g.ctx, brouillon);
@@ -29,5 +30,6 @@ export default async function PagePose({ searchParams }: { searchParams: Promise
     }
     return <AccesRefuse />;
   }
-  return <FormulairePose donnees={d} />;
+  // Dates venues du calendrier de « Mes absences » : simples valeurs de départ, contrôlées par le serveur à l'envoi ; un brouillon prime
+  return <FormulairePose donnees={d} datesInitiales={d.brouillon ? undefined : datesPrereremplies(debut, fin) ?? undefined} />;
 }

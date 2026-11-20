@@ -13,6 +13,7 @@ import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte
 import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
+import CalendrierMesAbsences, { type MarqueAbsence } from "@/components/absences/CalendrierMesAbsences";
 import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
 
@@ -30,7 +31,7 @@ function mentions(l: LigneMesAbsences): string[] {
   return m;
 }
 
-export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peutPoser = true }: { donnees: MesAbsences; brouillonEnregistre: boolean; peutPoser?: boolean }) {
+export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peutPoser = true, aujourdhui }: { donnees: MesAbsences; brouillonEnregistre: boolean; peutPoser?: boolean; /** Date du jour à Paris, donnée par le serveur : le calendrier n'apparaît qu'avec elle. */ aujourdhui?: string }) {
   const routeur = useRouter();
   const [confirmer, setConfirmer] = useState<{ type: "annuler" | "supprimer"; l: LigneMesAbsences } | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(brouillonEnregistre ? { type: "succes", texte: M.brouillonEnregistre } : null);
@@ -95,6 +96,10 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
     </li>
   );
 
+  // Mes propres absences seulement (déjà dans `donnees`, lues pour la personne connectée) ; les refusées et annulées ne bloquent aucun jour
+  const marques: MarqueAbsence[] = [...d.aVenir, ...d.brouillons, ...d.historique]
+    .filter((l) => l.statut === "validee" || l.statut === "en_attente" || l.statut === "brouillon")
+    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"] }));
   const vide = d.aVenir.length === 0 && d.brouillons.length === 0 && d.historique.length === 0;
   return (
     <div className={s.pile}>
@@ -119,6 +124,8 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
         <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
       )}
 
+      {aujourdhui && <CalendrierMesAbsences marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} />}
+
       {vide && (
         <JulesState
           etat="vide"
@@ -135,7 +142,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
             <h2 id="titre-a-venir">{ECRAN.aVenir}</h2>
             {d.aVenir.length ? <ul className={s.liste}>{d.aVenir.map(carte)}</ul> : <p className="texte-2">—</p>}
           </section>
-          <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut>
+          <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut={false}>
             {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
           </SectionRepliable>
           <SectionRepliable id="historique" titre={ECRAN.historique} nombre={d.historique.length} ouvertParDefaut={false}>

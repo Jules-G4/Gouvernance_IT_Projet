@@ -28,7 +28,7 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <>
-      <MesAbsencesClient donnees={r} brouillonEnregistre={brouillon === "ok"} peutPoser />
+      <MesAbsencesClient donnees={r} brouillonEnregistre={brouillon === "ok"} peutPoser aujourdhui={g.ctx.dateRef} />
     </>
   );
 }
