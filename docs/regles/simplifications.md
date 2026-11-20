@@ -112,7 +112,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-TB-04 | **Effectif** réduit à un décompte ; pas de taux d'absentéisme, pas de statistiques par service pour le manager. | — | RG-GTA-117 |
 | S-TB-05 | **Pas de validation groupée** ; un seul niveau de validation. | — | RG-GTA-119 |
 | S-TB-06 | Pas de **mise à jour en direct** : les chiffres changent à l'action ou au rechargement. | — | RG-GTA-126 |
-| S-TB-07 | Tableau de bord du **RH_ADMIN** limité ou absent (selon QTB-04). | — | RG-GTA-127 |
+| S-TB-07 | Tableau de bord du **RH_ADMIN** : **remplacé** par six cartes de chiffres agrégés (RG-GTA-127 remplacée par RG-TBRH-01 à 16, D-103 et D-104) ; pas de tableau nominatif ni de filtre par service. | — | RG-TBRH-01 à 16 |
 
 ## Liste des collaborateurs (S-LST)
 
