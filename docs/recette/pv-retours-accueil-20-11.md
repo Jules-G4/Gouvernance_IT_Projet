@@ -75,6 +75,16 @@ Preuves : `retours-accueil-retest-menu-ouvert-1280x700.png` (OK) et `retours-acc
 ### ANO-RA-04 : libellé d'attente du tiroir différent de celui des autres bulles
 - **Obtenu** : « Jules cherche... » (`libelles-jules.ts`, M-JUL-13) contre « Je cherche… » (recherche, assistant). **Attendu** : bulles cohérentes, Jules parle à la première personne. **Gravité** : Mineure. **Statut** : Ouverte
 
+## Corrections (développeur, 20/11/2026) : à re-tester par testeur-qa
+| Anomalie | Correction | Test ajouté |
+|---|---|---|
+| ANO-RA-01 | `.laterale` reçoit son propre `z-index: 32` (≥ 1024 px) : la barre sticky forme un contexte d'empilement, la liste des vues flottante (z-index 45 dans ce contexte) passe désormais au-dessus du contenu ; elle reste sous les fenêtres (50). Liste bornée à la hauteur de l'écran avec défilement (1280×480). | `tests/anomalies-accueil-20-11-css.test.ts` (4 cas). **À revérifier à l'œil** à 1280×700, 1280×480, 1024×700, barre ouverte, réduite, fermée. |
+| ANO-RA-02 | Quand la bulle de Jules dit « Tout est à jour », le paragraphe du bloc n'est plus affiché ; sans bulle il reste. | `tests/accueil-v2.test.tsx` (ANO-RA-02) |
+| ANO-RA-03 | Quand la bulle dit la panne, le bloc d'erreur n'est plus répété (panne seule ou informations seules) ; la panne partielle avec des actions garde son avertissement. | `tests/accueil-v2.test.tsx` (ANO-RA-03, 2 cas) |
+| ANO-RA-04 | « Jules cherche... » devient « Je cherche… » (`libelles-jules.ts`, M-JUL-13). | `tests/tiroir-jules-ecrans.test.tsx` |
+
+Statut : corrigées, en attente de re-test. L'équipe déclare seule la fonctionnalité terminée.
+
 ## Compte rendu
 - Anomalies ouvertes : Bloquantes 0 · Majeures 1 · Mineures 3. Droits : inchangés et refus serveur vérifiés (suivi de campagne). **Recette KO** tant qu'ANO-RA-01 n'est pas corrigée puis re-testée ; l'équipe déclare seule la fonctionnalité terminée.
 

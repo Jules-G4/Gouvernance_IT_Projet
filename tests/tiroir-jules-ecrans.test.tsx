@@ -59,7 +59,8 @@ describe("Tiroir ouvert : états de la maquette", () => {
     expect(h).toContain(`>${T.demander}<`);
     expect(h).toContain(`aria-label="${T.fermer}"`);
   });
-  it("chargement : « Jules cherche... », zone occupée, pas d'exemples, bouton désactivé", () => {
+  it("chargement : « Je cherche… » (ANO-RA-04, première personne comme les autres bulles), zone occupée, pas d'exemples, bouton désactivé", () => {
+    expect(T.chargement).toBe("Je cherche…");
     const h = ouvert([{ id: 1, question: "Où créer une offre ?", etat: "attente" }]);
     expect(h).toContain(T.chargement);
     expect(h).toContain('aria-busy="true"');
