@@ -67,3 +67,15 @@
 - Création du collaborateur : saisie par heure, phrase de conversion, message de SMIC avec les vraies dates d'arrivée ; valeur du SMIC au 01/06/2026 (12,31 €) à reconfirmer par l'équipe (QB-25).
 - Onglet Onboarding avec les comptes de démo : 1091, un manager rattaché (1002), un manager non rattaché, un collaborateur (adresse tapée à la main) ; page de suivi de campagne avec la refonte `0e2b7f5`.
 - Plus de texte « M2 SIRH » à l'écran (connexion, pied de page, titre de l'onglet du navigateur).
+
+## Corrections (20/11/2026, developpeur)
+
+Les mineures ouvertes ont été corrigées, sans règle ni droit modifié et sans test affaibli. En attente de re-test par testeur-qa.
+
+| # | Correction | Preuve |
+|---|---|---|
+| ANO-D096-01 | La bascule « Par heure » vers « Par mois » convertit la valeur saisie (12,50 à 0,8 devient 1516,67 ; saisie ou taux invalide : laissée telle quelle). Le sens « par mois » vers « par heure » n'est pas converti, la règle ne le prévoit pas. | `tests/recrutement-bascule-salaire.test.ts` (4 tests, RG-REC-51) |
+| ANO-D096-02 | Le bloc « Demander à Jules » passe en fond sauge doux avec filet sauge ; le bandeau garde le fond poudre. À juger à l'œil par l'équipe. | `tests/accueil-fonds-differents-css.test.ts` |
+| ANO-D096-03 | Déjà corrigée (retest du PV D-097 : Vérifiée) : refus de `suiviCampagne` testé pour 1043, 1042 et RH en vue Manager | `tests/entretiens-campagnes-lots-services.test.ts` |
+| ANO-D096-04 | Titre du test reformulé pour décrire ce qu'il vérifie (absence de « Chercher une personne ou une page »), assertions inchangées | `tests/ecrans-accueil-par-vue.test.tsx` |
+

@@ -81,3 +81,18 @@ Observations, sans anomalie : le quota de 10 par minute de la suppression et de 
 - Page Talent avec les vrais comptes : manager sans colonne Potentiel ni case de lot, RH avec sa propre ligne « Non communiqué », collaborateur refusé en tapant l'adresse à la main ; colonnes masquables et filtres sur tablette.
 - Couleurs sur les vraies pages Recrutement (« Annuler l'offre » rouge, titres bruns) ; accueil des 3 rôles (bandeau et bloc « Demander à Jules », ANO-D096-02).
 - Dernier jour de modification fixé par D-097 : 03/01/2027 ; gel le 10/01/2027 à 23 h 59.
+
+## Corrections (20/11/2026, developpeur)
+
+Les mineures ouvertes ont été corrigées, sans règle ni droit modifié et sans test affaibli. En attente de re-test par testeur-qa.
+
+| # | Correction | Preuve |
+|---|---|---|
+| ANO-D097-01 | Migration `20261124000001` rendue rejouable (colonnes, tables, index, contraintes, déclencheurs et politiques recréés sans erreur). Commit `02d0dda`. | `tests/migration-campagnes-lots-rejouable.test.ts` : double application sur base remplie (campagne lancée, lot), structure, droits des fonctions et données identiques ; le test échoue sur l'ancienne version (« column annulee_le already exists ») |
+| ANO-D096-01 | Corrigée dans le PV D-096 (section Corrections) | `tests/recrutement-bascule-salaire.test.ts` |
+| ANO-D096-02 | Corrigée dans le PV D-096 (section Corrections) | `tests/accueil-fonds-differents-css.test.ts` |
+| ANO-D096-03 | Déjà corrigée (retest du PV : Vérifiée), test de refus de `suiviCampagne` présent | `tests/entretiens-campagnes-lots-services.test.ts` |
+| ANO-D096-04 | Corrigée dans le PV D-096 (section Corrections) | `tests/ecrans-accueil-par-vue.test.tsx` |
+
+Contrôles : lint réussi, 93 fichiers et 1 526 tests verts (1 519 avant), build réussi.
+
