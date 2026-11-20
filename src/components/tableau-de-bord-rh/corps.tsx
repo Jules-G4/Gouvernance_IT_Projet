@@ -35,7 +35,11 @@ export function CorpsEffectifs({ d }: { d: DonneesEffectifs }) {
   );
 }
 
-const lignesBarres = (l: LigneDecoupage[]) => l.map((x) => ({ libelle: x.libelle, valeur: TBRH.repartition.valeur(x.nombre, x.pourcent), part: x.pourcent, hachure: x.regroupe }));
+/** Longueur des barres : proportionnelle à la plus grande part du groupe (la valeur et le pourcentage sont écrits à côté) ; sinon les petites parts seraient invisibles. */
+const lignesBarres = (l: LigneDecoupage[]) => {
+  const max = Math.max(...l.map((x) => x.pourcent), 1);
+  return l.map((x) => ({ libelle: x.libelle, valeur: TBRH.repartition.valeur(x.nombre, x.pourcent), part: (100 * x.pourcent) / max, hachure: x.regroupe }));
+};
 
 function GroupeRepartition({ titre, d }: { titre: string; d: Decoupage }) {
   return (

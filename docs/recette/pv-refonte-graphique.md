@@ -69,6 +69,16 @@ Aucun élargissement : `lireFiche` et `fiche.ts` sont inchangés ; seule la pré
 ### ANO-RG-04 : caractères typographiques encore présents en dehors des 5 écrans
 - **Obtenu** : fil d'Ariane « › » (rapport d'import, incohérences) et libellé inutilisé « ‹ Précédent / Suivant › » dans `libelles.ts` (liste des incohérences) ; R9 vise les 5 écrans refondus, donc hors périmètre strict. **Gravité** : Mineure. **Statut** : Ouverte
 
+## Corrections (20/11/2026, développeur ; à re-tester par testeur-qa)
+| N° | Correction | Preuve |
+|---|---|---|
+| ANO-RG-01 | Liens d'ancrage de « Mes absences » : une rangée de liens de 44 px de haut, sans séparateur « · » | `tests/corrections-pv-refonte-graphique.test.tsx` |
+| ANO-RG-02 | À la souris : bouton de tri, lien autonome (nom, « Retour à la liste », « Retour aux offres ») à 36 px au moins (avant : 24 px) ; poignée de colonne de 36 px de large (au tactile, 44 px comme avant). Les 2 tests d'origine ont été resserrés (24 → 36 px), jamais assouplis | idem + `passe-graphique-css` |
+| ANO-RG-03 | Fiche : les cartes gardent chacune leur hauteur (la carte « Manager » n'est plus étirée) | idem |
+| ANO-RG-04 | Fil d'Ariane : liste dont les séparateurs sont des icônes ; libellé « ‹ Précédent / Suivant › » inutilisé supprimé. Reste volontairement « Fichier › Enregistrer sous › CSV UTF-8 » : consigne à recopier dans Excel, pas un séparateur d'écran | idem |
+
+Statut des 4 : **Corrigée, à re-tester**.
+
 ## Compte rendu
 - Anomalies ouvertes : Bloquantes **0** · Majeures **0** · Mineures **4**. Droits : aucun modifié, refus serveur contrôlés (fiche, calendrier, préparation de la demande). **Recette OK en local** ; « testé en ligne » reste à faire, donc la fonctionnalité n'est pas « terminée » au sens du CLAUDE.md §8. L'équipe déclare seule la fonctionnalité terminée.
 
