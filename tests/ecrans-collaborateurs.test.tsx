@@ -78,7 +78,9 @@ describe("Écran liste", () => {
     const r = await listerCollaborateurs(contexteDe(base, 1002).ctx);
     if (r.statut !== "ok") throw new Error("refusé");
     const html = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} />);
-    expect(html).toContain("Équipe · 3 collaborateurs actifs");
+    // Refonte graphique (D-099) : le titre et le compteur sont séparés (titre « Équipe », pastille « 3 collaborateurs actifs »)
+    expect(html).toContain("<h1>Équipe</h1>");
+    expect(html).toContain("3 collaborateurs actifs");
     expect(html).toContain("Toi");
     expect(html).not.toContain('href="/imports"'); // le lien vers les imports est réservé à la vue RH
     expect(html).not.toMatch(/@entreprise|1001|1094/);

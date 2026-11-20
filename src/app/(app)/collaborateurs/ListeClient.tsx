@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, BadgeInactif, Banniere, Bouton, Carte, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import { Badge, BadgeInactif, Banniere, Bouton, Carte, EnTetePage, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { URL_IMPORTS } from "@/lib/liens";
@@ -61,12 +61,12 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
           id: l.id,
           nom: (
             <>
-              <Link href={`/collaborateurs/${l.id}`} className="lien-autonome">{l.nom}</Link>{" "}
+              <Link href={`/collaborateurs/${l.id}`} className={`lien-autonome ${s.lienNom}`}>{l.nom}</Link>{" "}
               {l.toi && <Badge statut="poudre" icone={null}>{RECHERCHE.toi}</Badge>}
             </>
           ),
           prenom: l.prenom, poste: l.poste, service: l.service, contrat: l.typeContrat,
-          statut: l.actif === false ? <BadgeInactif libelle={l.aVenirLe ? BADGES.inactifAVenir(dateCourte(l.aVenirLe)) : LISTE.inactif} /> : LISTE.actif,
+          statut: l.actif === false ? <BadgeInactif libelle={l.aVenirLe ? BADGES.inactifAVenir(dateCourte(l.aVenirLe)) : LISTE.inactif} /> : <Badge statut="succes">{LISTE.actif}</Badge>,
           embauche: dateCourte(l.dateEmbauche), manager: nomManager,
           cp: solde(l.soldeCp, l.typeContrat), rtt: solde(l.soldeRtt, l.typeContrat),
           email: vide(l.email), categorie: vide(l.categorie), taux: l.taux !== undefined ? `${nombreFrancais(Math.round(l.taux * 100))} %` : FICHE.vide,
@@ -89,10 +89,11 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
 
   return (
     <>
-      <div className={s.enteteListe}>
-        <h1>{titre} · {rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</h1>
-        {rh && <LienBouton href={URL_IMPORTS} variante="secondaire" compact>{LISTE.versImports}</LienBouton>}
-      </div>
+      <EnTetePage
+        titre={titre}
+        compteur={<Badge statut="neutre" icone={null}>{rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</Badge>}
+        actions={rh ? <LienBouton href={URL_IMPORTS} variante="secondaire" icone="envoi">{LISTE.versImports}</LienBouton> : undefined}
+      />
       {recherche && (
         <Banniere statut="info" action={<Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>}>
           <p>{LISTE.rechercheAccueil(retenues.length)}</p>
