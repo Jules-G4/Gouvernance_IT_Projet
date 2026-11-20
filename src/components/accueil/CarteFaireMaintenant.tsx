@@ -35,7 +35,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
 
 function Groupe({ id, titre, lignes, vide, enCours, autres }: { id: string; titre: string; lignes: LigneFaire[]; vide: string; enCours: boolean; autres?: number }) {
   return (
-    <section aria-labelledby={id} className={st.tacheGroupe}>
+    <section aria-labelledby={id} className={lignes.length === 0 && !autres ? `${st.tacheGroupe} ${st.tacheGroupeVide}` : st.tacheGroupe}>
       <h3 id={id} className={st.titreGroupe}>{titre} ({lignes.length + (autres ?? 0)})</h3>
       {lignes.length === 0 ? <p className={st.tacheVide}>{vide}</p> : <ul className={st.faireListe}>{lignes.map((l) => <Ligne key={l.id} l={l} enCours={enCours} />)}</ul>}
       {autres ? <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p> : null}

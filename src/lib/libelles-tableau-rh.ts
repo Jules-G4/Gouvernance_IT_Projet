@@ -11,6 +11,8 @@ const MAJ = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const TBRH = {
   titreBloc: "Où en est l'entreprise ?",
+  voirTableau: "Voir le tableau de bord",
+  masquerTableau: "Masquer le tableau de bord",
   liaison: "Mes tâches te dit quoi faire. Ici, tu vois où en est l'entreprise.",
   cartes: {
     effectifs: "Effectifs", repartition: "Répartition", absences: "Absences", recrutement: "Recrutement", entretiens: "Entretiens", onboarding: "Onboarding",

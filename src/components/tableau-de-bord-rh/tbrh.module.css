@@ -1,6 +1,6 @@
 /* Tableau de bord RH « Où en est l'entreprise ? » (M-TBRH-01 à 90) : jetons de la charte uniquement (palette A, D-102). Mobile d'abord. */
 .bloc { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
-.bloc > h2 { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-xl); font-weight: var(--jules-poids-titre); }
+.bloc > h2, .enteteBloc > h2 { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-xl); font-weight: var(--jules-poids-titre); }
 .liaison { margin: 0; color: var(--jules-texte-2); }
 .bulle { display: block; }
 
@@ -48,3 +48,14 @@
 .squeletteBarre { height: 20px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
 .squeletteChiffre { height: 36px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
 .erreurCarte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); }
+
+/* Tableau replié (D-099) : titre et bouton sur une ligne ; le bouton fait 44 px et ne dépend pas de la couleur seule (texte + chevron) */
+.enteteBloc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.basculeBloc { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-action); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); cursor: pointer; }
+.basculeBloc:hover { background: var(--jules-action-doux); }
+.basculeBloc:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.corpsBloc { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+
+/* Carte sans donnée (aucune, trop réduit, base vide, indisponible) : compacte, une ligne de titre et une ligne de texte, pas de gros cadre */
+.carteVide { gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); }
+.carteVide .pied { padding-top: 0; }

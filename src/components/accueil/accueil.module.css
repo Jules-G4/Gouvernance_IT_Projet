@@ -23,7 +23,7 @@
 }
 
 /* État positif de l'accueil RH (Palier 1, Q5) */
-.aJour { display: flex; align-items: center; gap: var(--jules-esp-4); }
+.aJour { display: flex; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); }
 .aJour h2 { margin: 0 0 var(--jules-esp-1); }
 .aJour p { margin: 0; }
 
@@ -114,3 +114,7 @@
 /* Touche de couleur : barre indigo devant les titres de section ; corail seulement sur l'icône de la barre de Jules */
 .faire h2::before, .contexteBloc h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
 .barreIcone { color: var(--jules-terracotta); }
+
+/* Blocs vides compacts (D-099) : un groupe sans ligne tient sur UNE ligne (titre + texte), sans cadre ni grand vide */
+.tacheGroupeVide { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-1) var(--jules-esp-3); }
+.tacheGroupeVide .tacheVide { margin: 0; }

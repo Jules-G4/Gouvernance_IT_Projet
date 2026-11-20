@@ -66,3 +66,21 @@ export function poserAbsence(etat: EtatAbs, id: number, debut: string, fin: stri
     envoyeeLe: etat.maintenant, valideursConnus: [], ...partiel,
   });
 }
+
+/**
+ * Rend le bloc « Où en est l'entreprise ? » OUVERT, comme le navigateur après un clic : la garde serveur (BlocTableauRh), puis une lecture
+ * par carte par l'action serveur réelle. Retourne null si la garde refuse. (D-099 : le tableau est replié par défaut, lu à l'ouverture.)
+ */
+export async function rendreBlocOuvert(): Promise<string | null> {
+  const { renderToString } = await import("react-dom/server");
+  const { createElement } = await import("react");
+  const { default: BlocTableauRh } = await import("@/components/tableau-de-bord-rh/BlocTableauRh");
+  const { VueTableauRh } = await import("@/components/tableau-de-bord-rh/TableauRhRepliable");
+  const { actionCarteTableauRh } = await import("@/app/(app)/tableau-de-bord-rh/actions");
+  const racine = await BlocTableauRh();
+  if (!racine) return null;
+  const cartes = (racine.props as { cartes: CarteTbrh[] }).cartes;
+  const lues: Record<string, unknown> = {};
+  for (const x of cartes) lues[x] = await actionCarteTableauRh(x);
+  return renderToString(createElement(VueTableauRh, { ouvert: true, cartes, lues: lues as never, onBasculer: () => undefined })).replaceAll("<!-- -->", "");
+}

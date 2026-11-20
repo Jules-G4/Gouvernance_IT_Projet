@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 
 import BlocTableauRh, { SqueletteCarte } from "@/components/tableau-de-bord-rh/BlocTableauRh";
 import { actionCarteTableauRh } from "@/app/(app)/tableau-de-bord-rh/actions";
-import { mondeTbrh, poserAbsence } from "./aides-tbrh";
+import { mondeTbrh, poserAbsence, rendreBlocOuvert } from "./aides-tbrh";
 
 /** Résout les composants SERVEUR asynchrones d'un arbre (ce que fait Next en flux) pour pouvoir le rendre d'un bloc. */
 async function resoudre(n: ReactNode): Promise<ReactNode> {
@@ -30,10 +30,7 @@ async function resoudre(n: ReactNode): Promise<ReactNode> {
   if (enfants === undefined) return el;
   return { ...el, props: { ...el.props, children: await resoudre(enfants) } } as ReactElement;
 }
-const bloc = async () => {
-  const racine = await BlocTableauRh();
-  return racine ? renderToString((await resoudre(racine)) as ReactElement) : null;
-};
+const bloc = rendreBlocOuvert;
 
 beforeEach(() => { etat = { etat: "anonyme" }; });
 
@@ -198,5 +195,35 @@ describe("Appel direct par l'action serveur : un appel par carte, mêmes contrô
     m.panne.add("personnes");
     etat = { etat: "actif", ctx: m.ctx(1091) };
     expect(await actionCarteTableauRh("effectifs")).toEqual({ statut: "erreur" });
+  });
+});
+
+describe("Accueil RH : le tableau de bord est replié par défaut (retour d'Elsa, D-099)", () => {
+  it("1091 en Vue RH : bouton « Voir le tableau de bord » fermé, aucune carte, aucune lecture de chiffres au chargement de la page", async () => {
+    const m = mondeTbrh();
+    etat = { etat: "actif", ctx: m.ctx(1091) };
+    const racine = (await BlocTableauRh()) as ReactElement<{ cartes: string[] }>;
+    expect(racine.props.cartes).toHaveLength(6);
+    expect(m.lectures).toEqual([]); // le serveur ne lit rien tant que le tableau n'est pas ouvert
+    const h = renderToString(racine);
+    expect(h).toContain('aria-expanded="false"');
+    expect(texte(h)).toContain("Voir le tableau de bord");
+    expect(h).not.toContain("data-carte=");
+    expect(h).not.toContain("Aide à la lecture");
+    expect(h).not.toContain("aria-controls"); // rien à contrôler tant que le bloc est fermé
+  });
+  it("ouvert : le bouton propose de masquer, les 6 cartes et l'aide à la lecture sont là", async () => {
+    etat = { etat: "actif", ctx: mondeTbrh().ctx(1091) };
+    const h = (await bloc()) as string;
+    expect(h).toContain('aria-expanded="true"');
+    expect(texte(h)).toContain("Masquer le tableau de bord");
+    expect([...h.matchAll(/data-carte="/g)].length).toBe(6);
+  });
+  it("l'état est mémorisé dans la session du navigateur seulement, et les chiffres ne sont demandés qu'à la première ouverture", () => {
+    const src = readFileSync("src/components/tableau-de-bord-rh/TableauRhRepliable.tsx", "utf8");
+    expect(src).toContain("sessionStorage");
+    expect(src).not.toContain("localStorage");
+    expect(src).toMatch(/if \(suite\) charger\(\)/);
+    expect(src).toMatch(/if \(demande\.current\) return/);
   });
 });

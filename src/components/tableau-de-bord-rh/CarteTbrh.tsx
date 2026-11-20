@@ -64,7 +64,7 @@ export default function CarteTbrh({ carte, initial }: { carte: CarteTbrh; initia
   } else corps = <Corps carte={carte} rep={rep} />;
 
   return (
-    <Carte className={st.carte} aria-labelledby={id} data-carte={carte}>
+    <Carte className={rep.statut === "ok" ? st.carte : `${st.carte} ${st.carteVide}`} aria-labelledby={id} data-carte={carte}>
       <div className={st.entete}>
         <h3 id={id}>{titre}</h3>
         {lisible && <Badge statut="neutre">{periode(carte, rep)}</Badge>}

@@ -123,3 +123,17 @@ describe("Accueil : le bouton « Envoyer » est rond et dans la barre de Jules (
     expect(m).toContain("flex: none");
   });
 });
+
+describe("Blocs vides compacts (retour d'Elsa, D-099)", () => {
+  it("« Mes tâches » vide : le groupe tient sur une ligne ; carte du tableau de bord sans donnée : padding réduit ; « Tout est à jour » compact", () => {
+    const a = lire("src/components/accueil/accueil.module.css");
+    expect(a).toMatch(/\.tacheGroupeVide \{[^}]*flex-direction: row/);
+    expect(a).toMatch(/\.aJour \{[^}]*padding: var\(--jules-esp-3\)/);
+    const t = lire("src/components/tableau-de-bord-rh/tbrh.module.css");
+    expect(t).toMatch(/\.carteVide \{[^}]*padding: var\(--jules-esp-3\) var\(--jules-esp-4\)/);
+    const carte = lire("src/components/tableau-de-bord-rh/CarteTbrh.tsx");
+    expect(carte).toContain("st.carteVide");
+    const faire = lire("src/components/accueil/CarteFaireMaintenant.tsx");
+    expect(faire).toContain("st.tacheGroupeVide");
+  });
+});

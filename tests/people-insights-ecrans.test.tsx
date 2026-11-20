@@ -22,7 +22,7 @@ import BlocTableauRh from "@/components/tableau-de-bord-rh/BlocTableauRh";
 import { PIN } from "@/lib/libelles-people-insights";
 import { phraseJulesPin } from "@/lib/people-insights/jules";
 import { lireIndicateur, type DonneesAbsenteisme, type DonneesAnciennete, type DonneesRotation } from "@/lib/people-insights/services";
-import { poserAbsence } from "./aides-tbrh";
+import { poserAbsence, rendreBlocOuvert } from "./aides-tbrh";
 import { mondePin } from "./aides-pin";
 
 const texte = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
@@ -64,8 +64,7 @@ describe("RG-PIN-03, 11 : bloc fermé par défaut, phrase visible, aucun chiffre
   it("le bloc suit le tableau de bord RH : présent pour 1091 en Vue RH (sous les 6 cartes), absent sinon (RG-PIN-02, CT-PIN-24)", async () => {
     const m = mondePin();
     etat = { etat: "actif", ctx: m.ctx(1091) };
-    const racine = await BlocTableauRh();
-    const h = renderToString((await resoudre(racine as ReactNode)) as ReactElement);
+    const h = renderToString(<div dangerouslySetInnerHTML={{ __html: (await rendreBlocOuvert()) as string }} />);
     expect(h.indexOf("Où en est l'entreprise ?")).toBeLessThan(h.indexOf('aria-expanded="false"'));
     expect(h.lastIndexOf("Onboarding")).toBeLessThan(h.indexOf("pas une décision"));
     expect(h).toContain("Aide à la lecture, pas une décision.");
