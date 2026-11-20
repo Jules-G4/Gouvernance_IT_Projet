@@ -92,7 +92,7 @@ export default function Coquille({
     <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
       {(roleNav ?? profil.role) !== "COLLABORATEUR" && <RaccourciRecherche />}
-      <button type="button" data-bascule-menu className={s.bascule} onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
+      <button type="button" className={s.bascule} data-bascule-menu onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
         <Icone nom="menu" taille={20} />
       </button>
       <nav className={s.laterale} aria-label={NAVIGATION.etiquette}>
