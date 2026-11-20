@@ -48,3 +48,17 @@ export function messageSmic(o: { typeContrat: string; arrivee: string; taux: num
 /** Phrase de conversion affichée avant validation (RG-REC-51 pt 4). */
 export const phraseConversion = (horaire: number, taux: number): string =>
   `${euros(horaire)}/h × ${String(heuresMensuelles(taux)).replace(".", ",")} h = ${euros(mensuelDepuisHoraire(horaire, taux))} brut par mois`;
+
+/**
+ * RG-REC-51 (cas limite « bascule du mode horaire au mode mensuel ») : en passant de « par heure » à « par mois »,
+ * la valeur convertie reste proposée dans le champ mensuel (modifiable). Saisie ou taux invalides : la saisie est laissée telle quelle
+ * (le contrôle du formulaire la signalera). Le passage de « par mois » à « par heure » ne convertit rien (la règle ne le prévoit pas).
+ */
+export function saisieApresBascule(saisie: string, ancienMode: string, nouveauMode: string, taux: string): string {
+  if (!(ancienMode === "heure" && nouveauMode === "mois")) return saisie;
+  const nb = (t: string) => (/^\d+([.,]\d+)?$/.test(t.trim()) ? Number(t.trim().replace(",", ".")) : NaN);
+  const h = nb(saisie);
+  const t = nb(taux);
+  if (!(h > 0 && t > 0 && t <= 1)) return saisie;
+  return mensuelDepuisHoraire(h, t).toFixed(2).replace(".", ",");
+}

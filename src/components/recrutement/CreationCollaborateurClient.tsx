@@ -7,7 +7,7 @@ import { FenetreConfirmation } from "@/components/ui/interactifs";
 import type { FormulaireCreation } from "@/lib/recrutement/onboarding";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { dateFr, NIVEAUX } from "@/lib/recrutement/regles";
-import { mensuelDepuisHoraire, messageSmic, phraseConversion } from "@/lib/recrutement/smic";
+import { mensuelDepuisHoraire, messageSmic, phraseConversion, saisieApresBascule } from "@/lib/recrutement/smic";
 import s from "./recrutement.module.css";
 
 export default function CreationCollaborateurClient({ f }: { f: FormulaireCreation }) {
@@ -88,7 +88,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       ) : <Champ id="f-ro-manager" libelle="Manager" value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" />}
       <div className={s.grille2}>
         {champ("dateNaissance", "Date de naissance", { type: "date", obligatoire: true })}
-        <Selecteur id="f-modeSalaire" libelle="Saisir le salaire" value={v.modeSalaire} onChange={(e) => maj("modeSalaire", e.target.value)}>
+        <Selecteur id="f-modeSalaire" libelle="Saisir le salaire" value={v.modeSalaire} onChange={(e) => setV((x) => ({ ...x, modeSalaire: e.target.value, salaire: saisieApresBascule(x.salaire, x.modeSalaire, e.target.value, x.taux) }))}>
           <option value="mois">Par mois</option><option value="heure">Par heure</option>
         </Selecteur>
         {champ("salaire", v.modeSalaire === "heure" ? "Taux horaire brut (euros)" : "Salaire brut mensuel (euros)", { obligatoire: true, aide: conversion ? conversion.phrase : "Deux décimales au plus." })}
