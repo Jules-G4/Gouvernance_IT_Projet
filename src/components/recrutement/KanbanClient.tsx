@@ -5,26 +5,34 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
-import { actionDeplacer, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { useCallback, useRef, useState } from "react";
+import { actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
+import FiltresRecherche, { type OptionFiltre } from "./FiltresRecherche";
+import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } from "@/lib/recrutement/filtre-libelles";
+import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
+/** RG-FIL-16 point 9 : consigne sous le champ des compétences (candidature et vivier). */
+export const CONSIGNE_COMPETENCES = "Indique des compétences professionnelles. Pas d'information de santé, de handicap, de grossesse, d'opinion, de syndicat ou de vie privée.";
 const ERREUR_RESEAU = "Je n'ai pas pu déplacer la candidature : elle est restée à sa place. Vérifie ta connexion, puis réessaie.";
 
-export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
+const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
+const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
+
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {} }: { kanban: KanbanVue; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   const { offre, estRh, ouverte } = kanban;
   const [menu, setMenu] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
+  const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
   const [survol, setSurvol] = useState<Colonne | null>(null);
   const [refus, setRefus] = useState<CarteVue | null>(null);
@@ -34,7 +42,37 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
   const [occupe, setOccupe] = useState(false);
   const fermerToast = useCallback(() => setToast(null), []);
 
-  const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c);
+  // Filtres (RG-FIL-07) : le serveur ne renvoie que les identifiants des cartes retenues ; les colonnes restent toutes affichées, les cartes non retenues sont masquées.
+  const [retenus, setRetenus] = useState<Set<string> | null>(null);
+  const [epinglees, setEpinglees] = useState<Set<string>>(new Set());
+  const [messageFiltre, setMessageFiltre] = useState<string | null>(null);
+  const [erreurFiltre, setErreurFiltre] = useState(false);
+  const [chargementFiltre, setChargementFiltre] = useState(false);
+  const demandeFiltre = useRef<DemandeFiltre>({});
+  const rangFiltre = useRef(0);
+  const filtreActif = retenus !== null;
+
+  const chercher = useCallback(async (d: DemandeFiltre): Promise<Set<string> | null> => {
+    demandeFiltre.current = d;
+    const mon = ++rangFiltre.current;
+    if (Object.keys(d).length === 0) { setRetenus(null); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set()); return null; }
+    setChargementFiltre(true);
+    try {
+      const r = await actionRechercheKanban(offre.id, d);
+      if (mon !== rangFiltre.current) return null;
+      if (r.statut === "session") { window.location.assign("/connexion"); return null; }
+      if (r.statut === "ok") { const e = new Set(r.retenus); setRetenus(e); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set()); return e; }
+      if (r.statut === "echec") setMessageFiltre(r.message);
+      else setErreurFiltre(true); // « refuse » ou panne : la liste n'est pas filtrée sur une réponse qu'on n'a pas
+    } catch { if (mon === rangFiltre.current) setErreurFiltre(true); }
+    finally { if (mon === rangFiltre.current) setChargementFiltre(false); }
+    return null;
+  }, [offre.id]);
+
+  const visible = (x: CarteVue) => retenus === null || retenus.has(x.id) || epinglees.has(x.id);
+  const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
+  const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
+  const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
 
   async function envoyer(carte: CarteVue, vers: Colonne, extra: { motif?: string; commentaire?: string; dateArrivee?: string } = {}) {
     setOccupe(true);
@@ -52,6 +90,14 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
         }
         setAnnonce(`${nom} déplacé(e) vers ${vers}.`);
         routeur.refresh();
+        if (retenus !== null) {
+          // RG-FIL-07 point 3 : une carte déplacée qui ne correspond plus au filtre reste visible jusqu'à l'actualisation, avec une étiquette.
+          const apres = await chercher(demandeFiltre.current);
+          if (apres && !apres.has(carte.id)) {
+            setEpinglees(new Set([...epinglees, carte.id]));
+            setToast({ type: "info", texte: `${nom} est passée en « ${vers} ». Elle ne correspond plus à ton filtre ; elle reste affichée jusqu'à l'actualisation.`, actualiser: true });
+          }
+        }
         return true;
       }
       if (r.statut === "echec") {
@@ -105,16 +151,25 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
         <Toast type={toast.type} onFermer={fermerToast}>
           {toast.texte} {toast.lien && <Link href={toast.lien.href}>{toast.lien.texte}</Link>}
           {toast.modeles && <Bouton variante="secondaire" compact onClick={() => { const c = toast.modeles!; setToast(null); setFiche({ carte: c }); }}>Voir les messages de refus</Bouton>}
+          {toast.actualiser && <Bouton variante="secondaire" compact onClick={() => { setToast(null); setEpinglees(new Set()); chercher(demandeFiltre.current); routeur.refresh(); }}>Actualiser la liste</Bouton>}
           {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
+      {kanban.cartes.length > 0 && (
+        <FiltresRecherche
+          cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
+          filtres={{ source: SOURCES_FILTRE, date: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
+          n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
+          onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
+        />
+      )}
       <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
         {COLONNES.map((col) => {
           const cartes = parColonne(col);
           return (
             <section
-              key={col} aria-label={`${col} : ${cartes.length} candidature${cartes.length > 1 ? "s" : ""}`}
+              key={col} aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
               className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
               onDragOver={(e) => { if (ouverte) { e.preventDefault(); setSurvol(col); } }}
               onDragLeave={() => setSurvol(null)}
@@ -124,7 +179,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
                 if (c && ouverte) demander(c, col);
               }}
             >
-              <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{cartes.length}</Badge></span></h3>
+              <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></h3>
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
@@ -143,6 +198,7 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
                             />
                           )}
                         </div>
+                        {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
                         <span className={s.meta}>Source : {c.source}</span>
                         {mouvements.length > 0 && (
@@ -233,8 +289,8 @@ function DialogueSaisie({ offreId, onFermer, onAjoute }: { offreId: string; onFe
   const [global, setGlobal] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
-  const champ = (k: keyof typeof v, libelle: string, type = "text", obligatoire = false) => (
-    <Champ id={`c-${k}`} type={type} libelle={libelle} obligatoire={obligatoire} value={v[k]} onChange={(e) => maj(k, e.target.value)} erreur={erreurs[k]} />
+  const champ = (k: keyof typeof v, libelle: string, type = "text", obligatoire = false, aide?: string) => (
+    <Champ id={`c-${k}`} type={type} libelle={libelle} obligatoire={obligatoire} value={v[k]} onChange={(e) => maj(k, e.target.value)} erreur={erreurs[k]} aide={aide} />
   );
   return (
     <FenetreConfirmation
@@ -261,7 +317,7 @@ function DialogueSaisie({ offreId, onFermer, onAjoute }: { offreId: string; onFe
           <option value="">À choisir</option>{SOURCES_SAISIE.map((x) => <option key={x} value={x}>{x}</option>)}
         </Selecteur>
         {champ("dateCandidature", "Date de candidature (par défaut : aujourd'hui)", "date")}
-        {champ("competences", "Compétences déclarées (séparées par des virgules)")}
+        {champ("competences", "Compétences déclarées (séparées par des virgules)", "text", false, CONSIGNE_COMPETENCES)}
       </div>
     </FenetreConfirmation>
   );

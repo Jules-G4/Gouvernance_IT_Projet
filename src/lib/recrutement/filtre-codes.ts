@@ -75,3 +75,8 @@ export function depuisParametres(p: Parametres): DemandeFiltre {
 }
 
 export const dateValide = (v: unknown): v is string => estDateIso(v);
+
+/** De la demande (adresse) à l'état du composant de filtres : les listes sont gardées telles quelles (une valeur invalide est refusée par le serveur). */
+export function etatDepuisDemande(d: DemandeFiltre): { offres: string[]; etapes: string[]; sources: string[]; etiquettes: string[]; du: string; au: string; tri: string } {
+  return { offres: d.offres ?? [], etapes: d.etapes ?? [], sources: d.sources ?? [], etiquettes: d.etiquettes ?? [], du: d.du ?? "", au: d.au ?? "", tri: d.tri ?? "nom" };
+}

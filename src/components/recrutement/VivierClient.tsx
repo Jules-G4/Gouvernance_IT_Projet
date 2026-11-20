@@ -8,11 +8,15 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { actionListeVivier } from "@/app/(app)/recrutement/actions";
 import BulleJules from "@/components/jules/BulleJules";
 import { JulesState } from "@/components/jules/Jules";
-import { Badge, Banniere, Bouton, Champ, Choix, LienBouton, Repliable, Selecteur, Tableau, type ColonneTableau } from "@/components/ui/base";
+import AccesRefuse from "@/components/pages/AccesRefuse";
+import { Badge, Banniere, Bouton, Choix, LienBouton, Tableau, type ColonneTableau } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { ALT_JULES } from "@/lib/libelles";
 import { dateFr } from "@/lib/recrutement/regles";
+import { etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
+import { LIBELLES_FILTRES, UNITE_PERSONNE } from "@/lib/recrutement/filtre-libelles";
+import FiltresRecherche, { type OptionFiltre } from "./FiltresRecherche";
 import type { ListeVivier } from "@/lib/recrutement/vivier";
 import { ETIQUETTES, libelleEtiquette } from "@/lib/recrutement/vivier-regles";
 import PanneauVivier, { BadgeEtat } from "./PanneauVivier";
@@ -23,41 +27,41 @@ const PHRASE_JULES = "Je ne classe personne : c'est toi qui choisis qui contacte
 const MASQUABLES = [{ cle: "etiquettes", titre: "Étiquettes" }, { cle: "offre", titre: "Offre d'origine" }, { cle: "jusqua", titre: "Jusqu'au" }] as const;
 const pluriel = (n: number, un: string, plus: string) => (n > 1 ? plus : un);
 
-interface Filtres { etiquettes: string[]; competence: string; nom: string; offreId: string }
-const AUCUN: Filtres = { etiquettes: [], competence: "", nom: "", offreId: "" };
+const TRIS: OptionFiltre[] = [
+  { valeur: "nom", libelle: "Nom (A à Z)" }, { valeur: "entree_desc", libelle: "Date d'entrée, la plus récente d'abord" }, { valeur: "entree_asc", libelle: "Date d'entrée, la plus ancienne d'abord" },
+];
+const ETIQUETTES_FILTRE: OptionFiltre[] = ETIQUETTES.map((e) => ({ valeur: e.code, libelle: e.libelle }));
 
-export default function VivierClient({ initial }: { initial: ListeVivier | null }) {
+export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, vue = "rh" }: { initial: ListeVivier | null; filtresInitiaux?: DemandeFiltre; moi?: number; vue?: string }) {
   const mobile = useEcranMobile();
   const [liste, setListe] = useState<ListeVivier | null>(initial);
   const [indispo, setIndispo] = useState(initial === null);
   const [chargement, setChargement] = useState(false);
-  const [filtres, setFiltres] = useState<Filtres>(AUCUN);
+  const [message, setMessageFiltre] = useState<string | null>(null);
+  const [refus, setRefus] = useState(false);
   const [masquees, setMasquees] = useState<string[]>([]);
   const [menu, setMenu] = useState(false);
   const [ouverte, setOuverte] = useState<string | null>(null);
-  const [message, setMessage] = useState<ReactNode | null>(null);
-  /** Dernière combinaison de filtres demandée : évite de relire la liste qu'on vient de recevoir (aussi en mode développement, où l'effet est joué deux fois). */
-  const derniers = useRef(JSON.stringify(AUCUN));
+  const [toast, setMessage] = useState<ReactNode | null>(null);
+  const derniere = useRef<DemandeFiltre>(filtresInitiaux);
+  const rang = useRef(0);
 
-  const charger = useCallback(async (f: Filtres) => {
+  const charger = useCallback(async (d: DemandeFiltre) => {
+    derniere.current = d;
+    const mon = ++rang.current;
     setChargement(true);
     try {
-      const r = await actionListeVivier({ ...f, offreId: f.offreId || undefined });
-      if ("vivier" in r) { setListe(r.vivier); setIndispo(false); } else setIndispo(true);
-    } catch { setIndispo(true); }
-    setChargement(false);
+      const r = await actionListeVivier({ mots: d.mots, etiquettes: d.etiquettes, offres: d.offres, tri: d.tri });
+      if (mon !== rang.current) return;
+      if ("vivier" in r) { setListe(r.vivier); setIndispo(false); setMessageFiltre(null); }
+      else if (r.statut === "echec") setMessageFiltre(r.message); // la liste précédente reste affichée
+      else if (r.statut === "refuse") setRefus(true);
+      else setIndispo(true);
+    } catch { if (mon === rang.current) setIndispo(true); }
+    finally { if (mon === rang.current) setChargement(false); }
   }, []);
-  // Les filtres se relancent seuls (saisie retardée de 300 ms) ; la première lecture vient de la page.
-  useEffect(() => {
-    const cle = JSON.stringify(filtres);
-    if (cle === derniers.current) return;
-    derniers.current = cle;
-    const t = setTimeout(() => { charger(filtres); }, 300);
-    return () => clearTimeout(t);
-  }, [filtres, charger]);
 
-  const nbFiltres = filtres.etiquettes.length + (filtres.competence ? 1 : 0) + (filtres.nom ? 1 : 0) + (filtres.offreId ? 1 : 0);
-  const effacer = () => setFiltres(AUCUN);
+  if (refus) return <AccesRefuse />;
 
   const colonnes: ColonneTableau[] = [
     { cle: "nom", titre: "Nom", obligatoire: true },
@@ -77,30 +81,6 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
     },
   }));
 
-  const filtresUi = (
-    <div className={s.pile}>
-      <div className={s.filtres}>
-        <Selecteur id="viv-f-etiquette" libelle="Étiquette" value="" onChange={(e) => { const v = e.target.value; if (v && !filtres.etiquettes.includes(v)) setFiltres({ ...filtres, etiquettes: [...filtres.etiquettes, v] }); }}>
-          <option value="">Ajouter un filtre</option>
-          {ETIQUETTES.map((e) => <option key={e.code} value={e.code}>{e.libelle}</option>)}
-        </Selecteur>
-        <Champ id="viv-f-competence" libelle="Compétence" aide="Écris le mot exact, par exemple « SIRH »." value={filtres.competence} onChange={(e) => setFiltres({ ...filtres, competence: e.target.value })} maxLength={100} />
-        <Champ id="viv-f-nom" libelle="Nom ou prénom" value={filtres.nom} onChange={(e) => setFiltres({ ...filtres, nom: e.target.value })} maxLength={100} />
-        <Selecteur id="viv-f-offre" libelle="Offre d'origine" value={filtres.offreId} onChange={(e) => setFiltres({ ...filtres, offreId: e.target.value })}>
-          <option value="">Toutes</option>
-          {(liste?.offresOrigine ?? []).map((o) => <option key={o.id} value={o.id}>{o.intitule}</option>)}
-        </Selecteur>
-      </div>
-      {filtres.etiquettes.length > 0 && (
-        <ul className={s.puces} aria-label="Filtres actifs">
-          {filtres.etiquettes.map((e) => (
-            <li key={e}><Bouton variante="secondaire" compact onClick={() => setFiltres({ ...filtres, etiquettes: filtres.etiquettes.filter((x) => x !== e) })} aria-label={`Retirer le filtre ${libelleEtiquette(e)}`}>Étiquette : {libelleEtiquette(e)} ✕</Bouton></li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-
   return (
     <div className={s.pile}>
       <div className={s.entete}><h1>Vivier</h1></div>
@@ -108,7 +88,7 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
       {indispo && (
         <div className={s.indispo}>
           <Banniere statut="erreur" role="alert"><p>Le vivier est momentanément indisponible. Tes autres écrans fonctionnent. Réessaie dans un instant ; si cela continue, préviens l'équipe technique.</p></Banniere>
-          <Bouton variante="secondaire" onClick={() => charger(filtres)} disabled={chargement}>Réessayer</Bouton>
+          <Bouton variante="secondaire" onClick={() => charger(derniere.current)} disabled={chargement}>Réessayer</Bouton>
         </div>
       )}
 
@@ -123,11 +103,16 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
             <JulesState etat="vide" titre="Le vivier est vide." texte="Ajoute une personne depuis la fiche d'un candidat refusé." alt={ALT_JULES.ordiVide} action={<LienBouton href="/recrutement">Aller aux offres</LienBouton>} />
           ) : (
             <>
-              {mobile ? <Repliable resume={`Filtrer${nbFiltres ? ` (${nbFiltres})` : ""}`}>{filtresUi}</Repliable> : filtresUi}
+              <FiltresRecherche
+                cleSession="jules-fil-vivier" utilisateur={moi} vue={vue} initial={etatDepuisDemande(filtresInitiaux)} serveurAJour={initial !== null}
+                filtres={{ etiquette: ETIQUETTES_FILTRE, offre: liste.offresOrigine.map((o) => ({ valeur: o.id, libelle: o.intitule })) }}
+                tris={TRIS} unite={UNITE_PERSONNE} n={liste.lignes.length} m={liste.total} chargement={chargement} message={message} erreurServeur={false}
+                onChange={(d) => { charger(d); }} onReessayer={() => charger(derniere.current)} libelleVide={LIBELLES_FILTRES.videVivier}
+                aideSupplementaire={LIBELLES_FILTRES.aideVivier} noteEtiquette="Une personne doit avoir toutes les étiquettes cochées."
+              />
               <div className={s.barreOutils}>
-                <p className="legende" role="status">{liste.lignes.length} {pluriel(liste.lignes.length, "personne", "personnes")} · classées par ordre alphabétique</p>
+                <p className="legende">Tu choisis l'ordre : par nom ou par date d'entrée.</p>
                 <span className={s.etiquettes}>
-                  {nbFiltres > 0 && <Bouton variante="discret" compact onClick={effacer}>Effacer les filtres</Bouton>}
                   {!mobile && <Bouton variante="secondaire" compact icone="colonnes" aria-expanded={menu} onClick={() => setMenu(!menu)}>Colonnes</Bouton>}
                 </span>
               </div>
@@ -138,11 +123,7 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
                 </div>
               )}
               <div className={s.tableau} aria-busy={chargement}>
-                {chargement && lignes.length === 0 && <p role="status">Chargement du vivier…</p>}
-                <Tableau
-                  legende="Fiches du vivier, par ordre alphabétique" colonnes={colonnes} lignes={lignes}
-                  vide={{ titre: "Aucune personne ne correspond à ces critères.", action: <Bouton variante="secondaire" onClick={effacer}>Effacer les filtres</Bouton> }}
-                />
+                {lignes.length > 0 && <Tableau legende="Fiches du vivier" colonnes={colonnes} lignes={lignes} />}
               </div>
             </>
           )}
@@ -150,8 +131,8 @@ export default function VivierClient({ initial }: { initial: ListeVivier | null 
         </>
       )}
 
-      {ouverte && <PanneauVivier ficheId={ouverte} onFermer={() => setOuverte(null)} onMessage={setMessage} onChange={() => charger(filtres)} />}
-      {message && <Toast type="succes" onFermer={() => setMessage(null)}>{message}</Toast>}
+      {ouverte && <PanneauVivier ficheId={ouverte} onFermer={() => setOuverte(null)} onMessage={setMessage} onChange={() => charger(derniere.current)} />}
+      {toast && <Toast type="succes" onFermer={() => setMessage(null)}>{toast}</Toast>}
     </div>
   );
 }

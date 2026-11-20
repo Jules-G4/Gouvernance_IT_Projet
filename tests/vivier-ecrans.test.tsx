@@ -44,7 +44,9 @@ describe("VIV-01 : liste du vivier", () => {
   const html = renderToString(<VivierClient initial={liste()} />);
   it("ordre alphabétique annoncé, BENALI avant MARCHAND, badges avec mot, rappel et compteur en nombres seulement", () => {
     expect(html.indexOf("BENALI")).toBeLessThan(html.indexOf("MARCHAND"));
-    expect(html).toContain("2 personnes · classées par ordre alphabétique");
+    // RG-FIL-10, 12 : compteur « N personnes » annoncé ; l'ordre est au choix (nom ou date d'entrée), jamais une pertinence
+    expect(html).toContain("2 personnes");
+    expect(html).toContain("Nom (A à Z)");
     expect(html).toContain("Disponible");
     expect(html).toContain("Expire bientôt");
     expect(html).toContain("En cours sur l&#x27;offre Gestionnaire paie");
@@ -54,9 +56,10 @@ describe("VIV-01 : liste du vivier", () => {
   it("ni e-mail, ni téléphone, ni score, ni bouton d'export, ni mot « pertinence »", () => {
     expect(html).not.toMatch(/@|\b0[1-9]( \d\d){4}\b|score|pertinence|exporter|télécharger|pourcent/i);
   });
-  it("RG-VIV-05 : aucun champ de texte libre ; les seuls champs sont les filtres (compétence, nom)", () => {
+  it("RG-VIV-05 : aucun champ de texte libre ; le seul champ est la barre de recherche par mots (RG-FIL-12)", () => {
     expect(html).not.toContain("<textarea");
-    expect(html).toContain("Écris le mot exact");
+    expect(html).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
+    expect(html).toContain("Pour chercher par domaine, utilise le filtre Étiquette.");
   });
   it("M-VIV-01 : la bulle de Jules dit toujours la même phrase, sans nom ni nombre", () => {
     expect(html).toContain("Je ne classe personne : c&#x27;est toi qui choisis qui contacter.");
@@ -75,10 +78,11 @@ describe("VIV-01 : liste du vivier", () => {
     expect(v).toContain("Ajoute une personne depuis la fiche d&#x27;un candidat refusé.");
     expect(v).toContain("Aller aux offres");
   });
-  it("aucun résultat avec des filtres : message et « Effacer les filtres »", () => {
-    const v = renderToString(<VivierClient initial={liste({ lignes: [] })} />);
+  it("aucun résultat avec des filtres : message et « Tout effacer » (RG-FIL-10)", () => {
+    const v = renderToString(<VivierClient initial={liste({ lignes: [] })} filtresInitiaux={{ etiquettes: ["RH"] }} />);
     expect(v).toContain("Aucune personne ne correspond à ces critères.");
-    expect(v).toContain("Effacer les filtres");
+    expect(v).toContain("Tout effacer");
+    expect(v).toContain("0 personne sur 2");
   });
   it("M-VIV-03 : indisponible : message, bouton « Réessayer », aucune donnée ancienne", () => {
     const v = renderToString(<VivierClient initial={null} />);

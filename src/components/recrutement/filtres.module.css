@@ -1,0 +1,31 @@
+/* Recherche et filtres (FIL-01 à FIL-04, RG-FIL-09, 10) : palette A et jetons de la refonte ; aucune couleur écrite en dur. */
+.zone { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.barre { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--jules-esp-3); }
+.champBarre { position: relative; flex: 1 1 320px; min-width: 0; max-width: 640px; }
+.effacerTexte { position: absolute; right: 0; top: 24px; }
+.consigne { margin: 0; max-width: 760px; }
+.boutons { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.tri { margin-left: auto; min-width: 200px; }
+.menu { position: relative; }
+.panneau { position: absolute; z-index: 20; top: calc(100% + var(--jules-esp-1)); left: 0; min-width: 260px; max-width: min(360px, 90vw); max-height: 60vh; overflow: auto; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); padding: var(--jules-esp-3); }
+.choix { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.dates { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+/* Pastille : texte + croix (l'information n'est jamais portée par la couleur seule) ; zone cliquable d'au moins 44 px de haut */
+.pastille { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); font: inherit; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); background: var(--jules-action-doux); border: 1px solid transparent; border-radius: var(--jules-radius-pilule); cursor: pointer; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.pastille:hover { border-color: var(--jules-action); }
+.pastille:focus-visible { outline: 3px solid var(--jules-action); outline-offset: 2px; }
+.compteur { margin: 0; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+.erreurServeur { display: flex; flex-direction: column; gap: var(--jules-esp-3); align-items: flex-start; }
+.section { border: 0; margin: 0 0 var(--jules-esp-4); padding: 0; }
+.section legend { font-weight: var(--jules-poids-action); color: var(--jules-brun); padding: 0; margin-bottom: var(--jules-esp-2); }
+/* Tiroir du téléphone : plein écran par le bas */
+.voile { position: fixed; inset: 0; z-index: 60; background: var(--jules-voile); display: flex; align-items: flex-end; }
+.tiroir { width: 100%; max-height: 100dvh; height: 100dvh; display: flex; flex-direction: column; background: var(--jules-blanc); outline: none; }
+.tiroirEntete { display: flex; align-items: center; justify-content: space-between; padding: var(--jules-esp-3) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); }
+.tiroirEntete h2 { margin: 0; color: var(--jules-brun); }
+.tiroirCorps { flex: 1; overflow: auto; padding: var(--jules-esp-4); }
+.tiroirActions { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); border-top: 1px solid var(--jules-bordure-douce); }
+@media (max-width: 639px) { .tri { margin-left: 0; width: 100%; } .champBarre { flex-basis: 100%; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .pastille { transition: none; } }
