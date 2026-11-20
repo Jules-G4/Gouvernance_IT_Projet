@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ 
 vi.mock("@/components/coquille/GardeInactivite", () => ({ default: () => null }));
 vi.mock("@/app/(app)/assistant/actions", () => ({ poserQuestionTiroirAction: vi.fn(), rejouerCodeAction: vi.fn(), poserQuestionAction: vi.fn() }));
 import Coquille from "@/components/coquille/Coquille";
-import { CLE_BARRE_LOCALE, LARGEURS_BARRE, etatApresFleche, etatPourLargeur } from "@/components/coquille/barre";
+import { CLE_BARRE_LOCALE, LARGEURS_BARRE, TEXTE_BARRE, etatApresFleche, etatPourLargeur } from "@/components/coquille/barre";
 
 const h = (e: "ouvert" | "compact" | "ferme", role: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR" = "RH_ADMIN") =>
   rendre(<Coquille profil={{ prenom: "A", nom: "B", role }} incoherences={null} seDeconnecter={async () => {}} barreInitiale={e}>x</Coquille>).replaceAll("<!-- -->", "");
@@ -29,11 +29,14 @@ describe("Barre latérale : 256 px, 72 px, masquée", () => {
     }
     expect(h("ferme")).not.toContain('role="separator"');
   });
-  it("boutons : « Masquer le menu » toujours, « Agrandir le menu » en étroite, pour les 3 rôles", () => {
-    for (const r of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
-      expect(h("ouvert", r)).toContain("Masquer le menu");
-      expect(h("ouvert", r)).not.toContain("Agrandir le menu");
-      expect(h("compact", r)).toContain("Agrandir le menu");
+  it("un seul bouton de repli (plus de doublon « Masquer le menu » / « Agrandir le menu ») : la bascule garde son nom accessible, son état et son accès au clavier", () => {
+    for (const r of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) for (const e of ["ouvert", "compact", "ferme"] as const) {
+      const x = h(e, r);
+      expect(x).not.toContain("Masquer le menu");
+      expect(x).not.toContain("Agrandir le menu");
+      expect((x.match(/data-bascule-menu/g) ?? []).length).toBe(1);
+      expect(x).toMatch(/<button type="button" class="[^"]*bascule[^"]*"/); // vrai bouton : Entrée et Espace natifs, lecteur d'écran
+      expect(x).toContain(`aria-label="${TEXTE_BARRE[e]}"`);
     }
   });
   it("flèches : gauche réduit (large, étroite, masquée), droite agrandit ; autre touche : rien", () => {
@@ -55,5 +58,17 @@ describe("Barre latérale : 256 px, 72 px, masquée", () => {
   });
   it("le tiroir de Jules n'efface pas l'état de la barre : la purge ne touche que les clés du tiroir", () => {
     expect(readFileSync("src/lib/assistant/memoire.ts", "utf8")).not.toContain("jules.barre");
+  });
+});
+
+describe("Sélecteur de vue dans la barre : la liste n'est jamais coupée (retour d'Elsa, point 4)", () => {
+  const css = readFileSync("src/components/coquille/coquille.module.css", "utf8");
+  it("la barre défile (hauteur de l'écran, défilement vertical) et la liste des vues fait partie du défilement ; en barre étroite elle flotte avec son défilement", () => {
+    expect(css).toMatch(/\.laterale \{[^}]*height: 100vh[^}]*overflow-y: auto/s);
+    expect(css).toMatch(/\.laterale \.menuVue \{ position: static;/);
+    expect(css).toMatch(/\.compact \.laterale \.menuVue \{ position: fixed;[^}]*max-height: calc\(100vh - 112px\); overflow-y: auto/);
+  });
+  it("sous 1024 px la liste est une feuille plein écran avec défilement", () => {
+    expect(css).toMatch(/\.feuilleVue \{ position: fixed; inset: 0;[^}]*overflow-y: auto/);
   });
 });

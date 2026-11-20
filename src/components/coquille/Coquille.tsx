@@ -149,10 +149,6 @@ export default function Coquille({
           })}
         </ul>
         <div className={s.basLaterale}>
-          <div className={s.reglageBarre}>
-            {barre === "compact" && <button type="button" className={s.boutonBarre} onClick={() => appliquer("ouvert")}><Icone nom="menu" taille={18} /><span className={s.texteBarre}>{JULES_TIROIR.barre.agrandir}</span></button>}
-            <button type="button" className={s.boutonBarre} onClick={() => appliquer("ferme")}><Icone nom="croix" taille={18} /><span className={s.texteBarre}>{JULES_TIROIR.barre.masquer}</span></button>
-          </div>
           <Link href="/moi" className={s.profil} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
             <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
             <span className={s.profilTexte} aria-hidden="true">
