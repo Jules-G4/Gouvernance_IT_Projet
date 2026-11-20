@@ -17,6 +17,7 @@ import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil } from "@/lib/absences/services";
+import { suggestionsPour } from "@/lib/assistant/fiches";
 import { seDeconnecter } from "../connexion/actions";
 
 // Pages de données personnelles : toujours calculées à la demande, jamais mises en cache.
@@ -63,9 +64,12 @@ export default async function LayoutApplication({ children }: { children: React.
   } catch {
     extras = { aValider: null, delegation: false };
   }
+  // Tiroir de Jules (D-100) : les 3 premières questions de CETTE personne (rôle réel, vue relue côté serveur) ; aucune lecture de donnée
+  const vueJules = vue ?? (moi.role === "RH_ADMIN" ? "rh" : moi.role === "MANAGER" ? "manager" : "collaborateur");
+  const jules = { exemples: suggestionsPour(moi.role, vueJules).slice(0, 3) };
   const barreInitiale = etatBarreDepuis((await cookies()).get(CLE_BARRE)?.value);
   return (
-    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras} barreInitiale={barreInitiale}>
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras} barreInitiale={barreInitiale} jules={jules}>
       {children}
     </Coquille>
   );

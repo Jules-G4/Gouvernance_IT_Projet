@@ -37,7 +37,7 @@ function Buste({ pose, alt, className, sizes }: { pose: PoseCorps; alt: string; 
 /* ---------- M-01 JulesAvatar ---------- */
 export function JulesAvatar({
   alt, taille = 48, humeur = "joie", anneau = "aucun",
-}: { alt: string; taille?: 36 | 48 | 56 | 64; humeur?: "joie" | "oups"; anneau?: "aucun" | "nouveau" | "vu" }) {
+}: { alt: string; taille?: 24 | 36 | 48 | 56 | 64; humeur?: "joie" | "oups"; anneau?: "aucun" | "nouveau" | "vu" }) {
   const p = POSES[humeur === "oups" ? "tete-oups" : "tete-joie"];
   const classeAnneau = anneau === "nouveau" ? s.anneauNouveau : anneau === "vu" ? s.anneauVu : "";
   return (

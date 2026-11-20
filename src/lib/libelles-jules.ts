@@ -1,0 +1,49 @@
+/**
+ * Libellés du tiroir de Jules et de l'accompagnement (maquette `docs/maquettes/tiroir-jules.md`, M-JUL-01 à 35). Tutoiement.
+ * Jamais de nom, de solde, de score, de santé ni de 9-box dans un message du cadre.
+ */
+export const JULES_TIROIR = {
+  bouton: "Jules", // M-JUL-01
+  boutonAria: "Ouvrir Jules, ton assistant", // M-JUL-02
+  boutonInfobulle: "Ouvrir Jules (raccourci : ?)",
+  titre: "Jules", // M-JUL-03
+  mention: "Ton historique reste sur cet appareil.", // M-JUL-04
+  mentionDuree: "Les questions récentes sont gardées 30 jours au plus.",
+  toutEffacer: "Tout effacer", // M-JUL-05
+  confirmation: "Effacer le fil et les questions récentes de cet appareil ?", // M-JUL-06
+  effacer: "Effacer",
+  garder: "Garder",
+  effaceToast: "C'est effacé. Il ne reste rien sur cet appareil.", // M-JUL-07
+  fermer: "Fermer Jules", // M-JUL-08
+  libelleChamp: "Pose ta question à Jules", // M-JUL-09
+  demander: "Demander", // M-JUL-10
+  exemples: "Essaie par exemple :", // M-JUL-11
+  vide: "Pose-moi une question, je te montre aussi où cliquer.", // M-JUL-12
+  chargement: "Jules cherche...", // M-JUL-13
+  recentes: "Questions récentes", // M-JUL-14
+  reposer: "Reposer la question",
+  nonConservee: "Réponse non conservée. Pose la question à nouveau pour la voir à jour.", // M-JUL-15
+  erreur: "Jules n'a pas pu répondre. Ta question n'est pas perdue : réessaie dans un instant.", // M-JUL-16
+  reessayer: "Réessayer",
+  neutre: "Je n'ai pas de réponse pour ça. Essaie une de ces questions, ou contacte ta gestionnaire RH.", // M-JUL-17
+  limite: "Tu poses beaucoup de questions d'un coup. Attends environ une minute, puis réessaie.", // M-JUL-18
+  session: "Ta session a expiré.",
+  reconnecter: "Te reconnecter",
+  regionFil: "Conversation avec Jules",
+  toi: "Toi",
+  jules: "Jules",
+  accueilBouton: "Pose ta question à Jules", // M-JUL-19
+  accueilLien: "Voir toutes mes questions possibles", // M-JUL-20
+  yAller: "Y aller", // M-JUL-21
+  pasMaintenant: "Pas maintenant", // M-JUL-22
+  ici: "Ici", // M-JUL-23
+  bandeau: (n: number, total: number, consigne: string) => `Jules : étape ${n} sur ${total}. ${consigne}`, // M-JUL-24
+  quitter: "Quitter",
+  annonce: (nom: string) => `Jules : c'est cet élément, « ${nom} ». Appuie sur Entrée.`, // M-JUL-30
+  menuReplie: (entree: string) => `Ouvre le menu, puis choisis « ${entree} ».`, // M-JUL-31
+  fin: "C'est là. Je reste dans le coin si tu as besoin.", // M-JUL-32
+  absente: "Je ne trouve pas ce bouton sur cet écran. Tu n'y as peut-être pas accès.", // M-JUL-33
+  fermerMessage: "Fermer",
+  barre: { reduire: "Réduire le menu", agrandir: "Agrandir le menu", masquer: "Masquer le menu", afficher: "Afficher le menu" }, // M-JUL-34
+  poignee: "Largeur du menu : utilise les flèches gauche et droite", // M-JUL-35
+} as const;

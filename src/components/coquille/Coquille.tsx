@@ -13,11 +13,15 @@ import { Avatar, Bouton, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { URL_IMPORTS, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
+import BoutonJules from "@/components/jules/BoutonJules";
+import { FournisseurJules, type ConfigJules } from "@/components/jules/ContexteJules";
+import TiroirJules from "@/components/jules/TiroirJules";
 import GardeInactivite from "./GardeInactivite";
 import RaccourciRecherche from "./RaccourciRecherche";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
 import { cookieBarre, SUITE, TEXTE_BARRE, type EtatBarre } from "./barre";
+import jt from "@/components/jules/tiroir.module.css";
 import s from "./coquille.module.css";
 
 /** Vue active (R-18) : affichée seulement si la personne a au moins 2 vues. La bascule viendra plus tard. */
@@ -45,8 +49,10 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   return { titre: "", retour: "/" };
 }
 
+const CONFIG_JULES_VIDE: ConfigJules = { exemples: [] };
+
 export default function Coquille({
-  profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, barreInitiale = "ouvert", children,
+  profil, incoherences, seDeconnecter, vue, vues, roleNav, droitsChanges, extras, barreInitiale = "ouvert", jules = CONFIG_JULES_VIDE, children,
 }: {
   profil: ProfilCoquille;
   /** Vues autorisées (au moins 2, sinon null : pas de sélecteur) ; la vue active est `vue`. */
@@ -59,6 +65,8 @@ export default function Coquille({
   extras?: ExtrasNav;
   /** État mémorisé de la barre, lu par le serveur avant le premier affichage (pas de flash). */
   barreInitiale?: EtatBarre;
+  /** Tiroir de Jules (D-100) : ce que le serveur sait de cette personne (questions d'exemple de son rôle et de sa vue). */
+  jules?: ConfigJules;
   vue?: VueCoquille | null;
   incoherences: number | null;
   seDeconnecter: () => Promise<void>;
@@ -78,6 +86,7 @@ export default function Coquille({
   let groupeCourant: string | undefined;
 
   return (
+    <FournisseurJules config={jules}>
     <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
       {(roleNav ?? profil.role) !== "COLLABORATEUR" && <RaccourciRecherche />}
@@ -130,6 +139,7 @@ export default function Coquille({
       </nav>
 
       <div className={s.principal}>
+        <div className={jt.barreHaute}><BoutonJules variante="bureau" /></div>
         <header className={s.enTete}>
           {enTete ? (
             <>
@@ -147,6 +157,7 @@ export default function Coquille({
               </span>
             </>
           )}
+          <BoutonJules variante="mobile" />
           {/* D-052 : le bloc nom + rôle est le point d'accès au profil et à la déconnexion (page /moi), aussi sur téléphone */}
           <Link href="/moi" className={s.profilEnTete} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>
             <Avatar prenom={profil.prenom} nom={profil.nom} taille={40} />
@@ -187,6 +198,8 @@ export default function Coquille({
           })}
         </ul>
       </nav>
+      <TiroirJules />
     </div>
+    </FournisseurJules>
   );
 }
