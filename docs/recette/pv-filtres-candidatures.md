@@ -76,3 +76,14 @@ Débordement horizontal : **0** partout. Popover (768, 1280) : `aria-expanded`, 
 
 ## 10. Reste à voir à l'œil en ligne
 URL publique : journaux Vercel sans aucun mot (corps POST) ; purge des mots à la déconnexion, à la connexion et au changement de vue avec de vraies sessions ; inactif réel (D-004) ; fonction SQL du débit sur Supabase réel ; tiroir tactile sur vrai téléphone et Kanban à 6 colonnes (défilement horizontal à 1280 px) ; absence de l'onglet Candidatures après D-116 ; relecture des captures (noms fictifs seulement, RG-FIL-18).
+
+## 10. Corrections (développeur, 22/11/2026)
+| Anomalie | Correction | Test |
+|---|---|---|
+| **ANO-FIL-01** (majeure) | Entrée n'ajoute plus de pastille tout de suite : si le serveur n'a pas encore répondu, la recherche est envoyée aussitôt et la pastille n'est créée **qu'après un verdict favorable**. Un mot refusé (sensible, trop court…) ne crée **aucune pastille**, **rien n'est mémorisé** en session, le texte reste dans le champ et la recherche suivante n'est plus bloquée. Règle de décision isolée dans `src/lib/recrutement/filtre-entree.ts`. | `tests/filtre-entree.test.ts` (5 cas) |
+| **ANO-FIL-02** | Limite de 30 recherches sur **60 secondes glissantes** (fonction `consommer_debit_glissant`, **migration `20261127000001`** : seule migration de ce lot, à appliquer en base Supabase, contrôle `controle-migrations.sql` mis à jour). Les autres limiteurs ne changent pas. | `tests/filtre-services.test.ts` (30 appels à cheval sur deux minutes civiles refusés ; appels vieux de 61 s non comptés ; même compteur sur le Kanban) |
+| **ANO-FIL-03** | L'onglet « Candidatures » est supprimé (D-116 D) : page, tableau et entrée d'onglet retirés, `/recrutement/candidatures` n'existe plus. L'action serveur `actionRechercheCandidatures` et le service `rechercherCandidatures` sont **conservés avec tous leurs contrôles de droit, de débit et de mots sensibles** (la recette scriptée les appelle) ; aucun écran ne les appelle. Les contrôles d'interface (barre unique, pastilles, consigne de capture, compteur) sont transférés sur le composant commun utilisé par le Kanban et le vivier. | `tests/filtre-ecrans.test.tsx`, `tests/filtre-services.test.ts` |
+| **ANO-FIL-04** | « / » met le curseur dans la barre de filtres de la page de recrutement (Kanban, vivier) ; ailleurs, comportement inchangé (recherche de l'accueil). Sans effet dans un champ de saisie. | `tests/filtre-entree.test.ts` |
+| ANO-FIL-05 | Non traitée (mineure, hors lot). | |
+
+**Bouton « Exporter » du Kanban (documenté, non modifié)** : il exporte **toutes** les candidatures de l'offre, **sans tenir compte du filtre actif** (recherche, source, date). Comportement existant conservé à la demande de l'équipe ; l'écran ne dit pas que le filtre est ignoré. À trancher par rh-metier pour RG-FIL-14 point 3 (exporter la liste affichée ou l'offre entière, avec un libellé explicite).
