@@ -25,6 +25,9 @@
 }
 @media (min-width: 720px) and (max-width: 1023px) { .listeIntegree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .meta { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+/* Liens d'ancrage de « Mes absences » (ANO-RG-01) : une rangée de cibles de 44 px, sans séparateur typographique */
+.sommaire { display: flex; flex-wrap: wrap; gap: 0 var(--jules-esp-4); }
+.sommaire a { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); font-size: var(--jules-t-md); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .actions > a, .actions > button { flex: 0 0 auto; }
 /* Barres d'actions : même espacement (12 px), mêmes hauteurs (boutons 44 px), alignées sur le centre ; alignées sur le bas du champ quand une ligne mêle champ et bouton ; sur téléphone les boutons qui passent à la ligne se partagent la largeur (bords alignés). */

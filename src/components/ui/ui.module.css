@@ -373,12 +373,12 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 
 /* Colonnes redimensionnables : ordinateur seulement ; défilement horizontal si le tableau devient plus large que la page */
 .enteteRedim { position: relative; }
-.boutonTri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: inherit; color: inherit; min-height: 24px; }
+.boutonTri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: inherit; color: inherit; min-height: var(--jules-hauteur-bouton-dense); }
 .boutonTri:hover .fleche { color: var(--jules-action); }
 .boutonTri:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; border-radius: var(--jules-radius-petit); }
 .fleche { display: inline-flex; color: var(--jules-texte-2); }
 .poignee {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 24px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none;
+  position: absolute; top: 0; right: 0; bottom: 0; width: var(--jules-hauteur-bouton-dense); padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none;
 }
 .poignee::after { content: ""; position: absolute; top: 25%; bottom: 25%; right: 6px; width: 2px; border-radius: var(--jules-radius-pilule); background: var(--jules-bordure); }
 .poignee:hover::after { background: var(--jules-action); }

@@ -24,7 +24,7 @@
 .mentionManager { font-size: var(--jules-t-md); }
 
 /* Fiche */
-.grilleFiche { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); }
+.grilleFiche { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); align-items: start; } /* ANO-RG-03 : chaque carte garde sa hauteur */
 @media (min-width: 1024px) { .grilleFiche { grid-template-columns: 1fr 1fr; } }
 /* Titre de carte 17 px ; sous-titre interne 15 px 600 ; écart titre → contenu 12 px */
 .blocFiche h2 { font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); line-height: 1.3; margin: 0 0 var(--jules-esp-3); }

@@ -213,7 +213,7 @@ export const BANNIERES = {
  * ------------------------------------------------------------------------- */
 export const IMPORT = {
   titreOnglet: "Import des collaborateurs",
-  filAriane: "Administration › Import des collaborateurs",
+  filAriane: ["Administration", "Import des collaborateurs"],
   titre: "Import des collaborateurs",
   intro:
     "Importe le fichier CSV des collaborateurs. Les collaborateurs déjà présents sont mis à jour à partir de leur identifiant ; personne n'est supprimé. Chaque import est contrôlé : formats, doublons, managers inconnus.",
@@ -357,7 +357,7 @@ export const RAISONS_COURTES: Record<string, string> = {
 
 export const RAPPORT = {
   titreOnglet: "Rapport d'import",
-  filAriane: "Administration › Import des collaborateurs › Rapport d'import",
+  filAriane: ["Administration", "Import des collaborateurs", "Rapport d'import"],
   titre: "Rapport d'import",
   entete: (fichier: string, date: string, auteur: string) => `${fichier} · ${date} · par ${auteur}`,
   statut: "Statut",
@@ -427,8 +427,6 @@ export const RAPPORT = {
   traiter: "Traiter",
   pagination: (de: number, a: number, total: number) => `Affichage des anomalies ${de} à ${a} sur ${total}`,
   page: (p: number, n: number) => `Page ${p} sur ${n}`,
-  precedent: "‹ Précédent",
-  suivant: "Suivant ›",
   afficherPlus: "Afficher 25 de plus",
   importerCorrige: "Importer un fichier corrigé",
   refuseAucun: "Aucun collaborateur n'a été importé ni modifié.",
@@ -442,7 +440,7 @@ export const RAPPORT = {
  * ------------------------------------------------------------------------- */
 export const HISTORIQUE_IMPORTS = {
   titreOnglet: "Historique des imports",
-  filAriane: "Administration › Historique des imports",
+  filAriane: ["Administration", "Historique des imports"],
   titre: "Historique des imports",
   intro:
     "Tous les imports, y compris le chargement initial. Le fichier déposé n'est pas conservé ; seuls son nom, sa taille et une empreinte le sont. Cet historique ne peut être ni modifié ni supprimé.",
@@ -461,7 +459,7 @@ export const HISTORIQUE_IMPORTS = {
 
 export const HISTORIQUE_REJETS = {
   titreOnglet: "Historique des rejets",
-  filAriane: "Administration › Historique des rejets",
+  filAriane: ["Administration", "Historique des rejets"],
   titre: "Historique des rejets",
   intro:
     "Toutes les lignes rejetées automatiquement ou par un RH_ADMIN, et les décisions prises sur les incohérences. Cet historique ne peut être ni modifié ni supprimé. Les noms ne sont pas affichés ; les salaires et dates de naissance sont masqués.",
@@ -490,7 +488,7 @@ export const HISTORIQUE_REJETS = {
  * ------------------------------------------------------------------------- */
 export const INCOHERENCES = {
   titreOnglet: "Incohérences à traiter",
-  filAriane: "Administration › Incohérences à traiter",
+  filAriane: ["Administration", "Incohérences à traiter"],
   titre: "Incohérences à traiter",
   intro:
     "Ces lignes d'import contiennent une valeur inconnue ou impossible. Elles ne sont ni importées ni rejetées : un RH_ADMIN doit corriger puis valider, ou rejeter. Tant qu'elles attendent, la personne n'a pas de compte (nouvelle personne) ou sa fiche reste inchangée.",

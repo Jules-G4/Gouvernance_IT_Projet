@@ -23,6 +23,7 @@ import FormulaireDecision, { type ColonneACorriger } from "./FormulaireDecision"
 import { CODES_SERVICE, PROFILS_ACCES, TYPES_CONTRAT } from "@/lib/import/constantes";
 import { subordonnesDuManager } from "@/lib/import/decisions";
 import { clientServeur } from "@/lib/supabase/serveur";
+import FilAriane from "@/components/pages/FilAriane";
 import s from "@/components/pages/pages.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -105,7 +106,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
   return (
     <>
       <div className={s.entete}>
-        <p className={`${s.filAriane} ${s.masqueMobile}`}>{INCOHERENCES.filAriane} › {INCOHERENCES.titreDetail(l.ligne)}</p>
+        <FilAriane etapes={[...INCOHERENCES.filAriane, INCOHERENCES.titreDetail(l.ligne)]} className={`${s.filAriane} ${s.masqueMobile}`} />
         <div className={s.entre}>
           <h1>{INCOHERENCES.enteteDetail(l.ligne, l.id_collaborateur, `${l.nom} ${l.prenom}`)}</h1>
           <Badge statut="attention" icone="question">{INCOHERENCES.statutEnAttente}</Badge>

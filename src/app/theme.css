@@ -158,8 +158,8 @@ p { margin: 0; }
 
 a { color: var(--jules-action); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--jules-action-fonce); text-decoration-thickness: 2px; }
-/* Lien autonome (seul sur sa ligne ou dans une cellule) : texte inchangé, zone cliquable 24 px minimum, 44 px au tactile (ANO-PG-02) */
-.lien-autonome { display: inline-flex; align-items: center; min-height: 24px; }
+/* Lien autonome (seul sur sa ligne ou dans une cellule) : texte inchangé, zone cliquable 36 px à la souris (ANO-RG-02, avant : 24 px), 44 px au tactile (ANO-PG-02) */
+.lien-autonome { display: inline-flex; align-items: center; min-height: var(--jules-hauteur-bouton-dense); }
 @media (pointer: coarse) { .lien-autonome { min-height: var(--jules-cible-tactile); } }
 
 img { max-width: 100%; }
