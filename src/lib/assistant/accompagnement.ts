@@ -40,6 +40,50 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "importer-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
     { repere: "importer-2", cible: URL_IMPORTS, zone: "page", nom: "Importer", consigne: "Clique sur « Importer », puis choisis ton fichier." },
   ],
+  "suivre-absences": [
+    { repere: "suivre-absences-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
+  ],
+  "historique-absences": [
+    { repere: "historique-absences-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
+    { repere: "historique-absences-2", cible: "/absences/historique", zone: "page", nom: "Historique", consigne: "Clique sur l'onglet « Historique »." },
+  ],
+  delegation: [
+    { repere: "delegation-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
+    { repere: "delegation-2", cible: "/absences/delegation", zone: "page", nom: "Délégation", consigne: "Clique sur l'onglet « Délégation »." },
+  ],
+  accueil: [
+    { repere: "accueil-1", cible: "/", zone: "menu", nom: "Accueil", consigne: "Clique sur « Accueil » : tu y trouves l'agenda et tes points à traiter." },
+  ],
+  "imports-a-traiter": [
+    { repere: "imports-a-traiter-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
+    { repere: "imports-a-traiter-2", cible: URL_IMPORTS, zone: "page", nom: "Importer", consigne: "Clique sur « Importer »." },
+    { repere: "imports-a-traiter-3", cible: "/imports?onglet=a-traiter", zone: "page", nom: "À traiter", consigne: "Clique sur l'onglet « À traiter »." },
+  ],
+  "trouver-collaborateur": [
+    { repere: "trouver-collaborateur-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs » (« Équipe » pour un manager)." },
+  ],
+  recrutement: [
+    { repere: "recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager, « Offres ouvertes » pour un collaborateur)." },
+  ],
+  "calendrier-recrutement": [
+    { repere: "calendrier-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager)." },
+    { repere: "calendrier-recrutement-2", cible: "/recrutement/calendrier", zone: "page", nom: "Calendrier", consigne: "Clique sur l'onglet « Calendrier »." },
+  ],
+  vivier: [
+    { repere: "vivier-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
+    { repere: "vivier-2", cible: "/recrutement/vivier", zone: "page", nom: "Vivier", consigne: "Clique sur l'onglet « Vivier »." },
+  ],
+  "statistiques-recrutement": [
+    { repere: "statistiques-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
+    { repere: "statistiques-recrutement-2", cible: "/recrutement/statistiques", zone: "page", nom: "Statistiques", consigne: "Clique sur l'onglet « Statistiques »." },
+  ],
+  entretiens: [
+    { repere: "entretiens-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens », puis choisis l'onglet indiqué." },
+  ],
+  talents: [
+    { repere: "talents-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens »." },
+    { repere: "talents-2", cible: "/entretiens?onglet=talents", zone: "page", nom: "Talents", consigne: "Clique sur l'onglet « Talents »." },
+  ],
 };
 
 /** Table fermée : repère de l'adresse → (chemin, numéro d'étape). */

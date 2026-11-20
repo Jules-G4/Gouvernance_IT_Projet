@@ -16,6 +16,21 @@ import { PERSONNES, contexteSansLecture, type Qui } from "./aides-assistant-fich
 
 const Q: [string, string][] = [["creer-offre", "Où créer une offre ?"], ["poser-conge", "Comment poser un congé ?"], ["valider", "Où valider les demandes de mon équipe ?"], ["onboarding", "Où retrouver l'onboarding d'une nouvelle arrivée ?"], ["importer", "Où importer le fichier des collaborateurs ?"]];
 const ATTENDU: Record<string, Qui[]> = { "creer-offre": ["rh"], "poser-conge": ["rhCollab", "managerCollab", "collab"], valider: ["rh", "manager"], onboarding: ["rh", "manager"], importer: ["rh"] };
+/** Chemins ajoutés par le chantier D-099 (cibles « Y aller » des nouveaux sujets) : qui les reçoit, d'après les droits de leurs sujets et le menu réel. */
+const ATTENDU_D099: Record<string, Qui[]> = {
+  "suivre-absences": ["rhCollab", "managerCollab", "collab"],
+  "historique-absences": ["rh", "manager"],
+  delegation: ["rh"],
+  accueil: ["rh", "manager"],
+  "imports-a-traiter": ["rh"],
+  "trouver-collaborateur": ["rh", "manager"],
+  recrutement: ["rh", "rhCollab", "rhManager", "manager", "managerCollab", "collab"],
+  "calendrier-recrutement": ["rh", "manager"],
+  vivier: ["rh"],
+  "statistiques-recrutement": ["rh"],
+  entretiens: ["rh", "rhCollab", "manager", "managerCollab", "collab"],
+  talents: ["rh"],
+};
 const TOUS = Object.keys(PERSONNES) as Qui[];
 
 describe("« Y aller » : proposé seulement si la matrice des droits l'autorise (rôle × vue)", () => {
@@ -49,10 +64,11 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 });
 
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
-  it("les 5 chemins : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider", () => {
-    expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider"]);
+  it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
+    expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
     expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 2]);
-    expect(REPERES_AUTORISES).toHaveLength(9); // D-099 : « importer » passe de 1 à 2 étapes
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d$/.test(r))).toHaveLength(9); // D-099 : « importer » passe de 1 à 2 étapes
+    expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
     expect(repereDepuisParametre("creer-offre-2")).toEqual({ chemin: "creer-offre", etape: 2 });
@@ -61,7 +77,7 @@ describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
     }
   });
   it("l'adresse ne porte ni nom ni identifiant ; le paramètre est retiré et le reste conservé", () => {
-    for (const c of Object.values(CHEMINS)) for (const e of c) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]+\?jules=[a-z]+(-[a-z]+)*-\d$/);
+    for (const c of Object.values(CHEMINS)) for (const e of c) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]*(\?[a-z_=-]+&|\?)jules=[a-z]+(-[a-z]+)*-\d$/);
     expect(sansParametre("/recrutement", "?jules=creer-offre-2", "")).toBe("/recrutement");
     expect(sansParametre("/recrutement", "?onglet=x&jules=creer-offre-2", "#a")).toBe("/recrutement?onglet=x#a");
     expect(sansParametre("/recrutement", "?jules=%3Cscript%3E", "")).toBe("/recrutement");
@@ -129,7 +145,7 @@ describe("ANO-QA-03 : un chemin d'un autre rôle ne produit aucun halo ni bandea
   it("la liste envoyée à l'interface suit exactement la matrice : rôle × vue", () => {
     for (const qui of TOUS) {
       const p = PERSONNES[qui];
-      const attendu = Object.entries(ATTENDU).filter(([, quis]) => quis.includes(qui)).map(([c]) => c).sort();
+      const attendu = Object.entries({ ...ATTENDU, ...ATTENDU_D099 }).filter(([, quis]) => quis.includes(qui)).map(([c]) => c).sort();
       expect([...cheminsAutorises(p.profil, p.vue)].sort(), qui).toEqual(attendu);
     }
     expect(cheminsAutorises("COLLABORATEUR", "collaborateur")).not.toContain("creer-offre");

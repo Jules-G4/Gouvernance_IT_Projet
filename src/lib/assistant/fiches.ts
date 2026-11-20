@@ -29,6 +29,8 @@ export interface Fiche {
   exemple: string;
   /** Autres formulations qui doivent retrouver cette fiche (testées). */
   questions: string[];
+  /** Formulations de plus, utilisées seulement par le moteur de compréhension (proximité, fautes de frappe) : le choix par radicaux ne les lit pas. */
+  plus?: string[];
   /** Groupes de radicaux : au moins 2 par groupe (garde-fou testé). */
   groupes: string[][];
   /** Radicaux qui écartent la fiche (l'intention de données garde alors sa priorité). */
