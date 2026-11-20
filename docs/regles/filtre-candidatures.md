@@ -1,9 +1,9 @@
 # Recherche et filtres des candidatures et du vivier : règles de gestion RG-FIL
 
-> **Auteur** : agent rh-metier — **Création** : 20/11/2026 — **Statut du document** : **Proposée**. Aucune règle n'est validée ; seule l'équipe peut les faire passer à « Validée » (circuit CLAUDE.md §7, étape 4).
+> **Auteur** : agent rh-metier — **Création** : 20/11/2026 — **Complété le** : 22/11/2026 (avis `docs/rgpd/filtre-candidatures.md`, D-112 : RG-FIL-16 à 18, précisions de RG-FIL-01, 11, 14) — **Statut du document** : **Proposée**. Aucune règle n'est validée ; seule l'équipe peut les faire passer à « Validée » (circuit CLAUDE.md §7, étape 4). Les réponses « par défaut » de D-111 et D-112 restent **à confirmer**.
 > **Origine** : demande d'Elsa PAYAN (« une barre de recherche qui permet de chercher des mots dans les compétences », dans le vivier et dans les candidatures, « hyper facile »).
 > **Sources** : `docs/regles/module-b-recrutement.md` (RG-REC-06, 08, 09, 10, 13, 17, 19, 20, 21, 27, 40, 41) ; `docs/regles/vivier.md` (RG-VIV-02, 07, 13, 14, 15, 16 ; S-VIV-05) ; `docs/rgpd/module-b-recrutement.md` (§1 point 5, §9, QRB-07, QRB-12) ; `docs/rgpd/vivier.md` (CT-VIV-17, 18) ; `docs/rgpd/matrice-droits.md` (PB-05) ; `docs/regles/rectifications-d053.md` (recherche d'accueil : 2 à 50 caractères, D-060) ; RG-GTA-98 (vue active) ; RGPD art. 5, 1, c (minimisation) et art. 22 ; code existant `src/lib/recrutement/` (lecture seule).
-> **Numérotation** : RG-FIL-01 à RG-FIL-15. Simplifications : S-FIL-01 à S-FIL-06.
+> **Numérotation** : RG-FIL-01 à RG-FIL-18. Simplifications : S-FIL-01 à S-FIL-08. Questions : Q-FIL-01 à 05.
 > **Aucun code** : ce document dit *quoi*, pas *comment*.
 
 ## 0. Lecture rapide
@@ -26,7 +26,7 @@
 
 ### Données de démonstration utilisées dans les critères
 
-Les compétences de Léa MARCHAND viennent de RG-REC-41. Celles de Karim BENALI viennent de RG-VIV-07. **Celles de Julie ROUSSEAU et le candidat « Samir TEST » sont des valeurs proposées**, à saisir par l'équipe (fictives) ; RG-REC-41 devra être complété.
+Les compétences de Léa MARCHAND viennent de RG-REC-41. Celles de Karim BENALI viennent de RG-VIV-07. **Celles de Julie ROUSSEAU et le candidat « Samir TEST » sont fictives et sont désormais reprises dans RG-REC-41** (D-111) ; elles sont à saisir par l'équipe.
 
 | Candidat | Offre | Étape | Source | Candidature | Compétences |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 2. Le **MANAGER** recherche **uniquement** dans les candidatures des offres qui lui sont **rattachées** (y compris Pourvue ou Annulée, RG-REC-07). Le supérieur hiérarchique d'un manager rattaché n'a **pas** accès (RG-REC-08). Le filtre « Offre » ne propose que ses offres.
 3. Le **COLLABORATEUR** n'a **aucun accès** : ni barre, ni filtre, ni compteur, par appel direct non plus.
 4. Un RH_ADMIN en **vue manager ou collaborateur** ne reçoit **aucune** donnée de candidat (RG-GTA-98).
-5. Un critère qui vise une offre non autorisée (identifiant modifié dans l'adresse) est **refusé** avec le message neutre « Oups, cette page n'est pas pour toi. » ; il n'est **pas** traité comme « 0 résultat » (cela révélerait l'existence de l'offre).
+5. Un critère qui vise une offre **hors périmètre** (identifiant modifié dans l'adresse ou dans un appel direct) est **refusé** avec le message neutre « Oups, cette page n'est pas pour toi. » ; il n'est **pas** traité comme « 0 résultat » (cela révélerait l'existence de l'offre). **Le refus est strictement identique pour une offre qui n'existe pas** (identifiant inconnu ou de forme invalide) : même code de refus, même message, même forme de réponse, même trace. Les identifiants d'offre sont **opaques** (non devinables). Si une demande mêle une offre autorisée et une offre non autorisée ou inconnue, **tout est refusé** (aucune réponse partielle). La trace du refus ne contient ni nom de candidat, ni nom d'offre, ni identifiant demandé.
 6. Le **compteur total** (« sur N ») ne compte **que** les candidatures du périmètre de l'utilisateur.
 7. L'offre d'un manager devenu **inactif** n'est visible que du RH_ADMIN (RG-REC-06 point 4).
 **Rôles concernés** : RH_ADMIN, MANAGER.
@@ -67,6 +67,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 - **Étant donné** le MANAGER 1002 (offre « Chargé(e) de paie ») et le candidat Samir TEST sur l'offre « Gestionnaire paie » rattachée à 1094, **quand** 1002 recherche le mot « paie » dans la vue transverse, **alors** il obtient Léa MARCHAND et Julie ROUSSEAU **et pas** Samir TEST, et le compteur indique « 2 candidatures sur 3 » (3 = périmètre de 1002 : Léa, Karim, Julie).
 - **Étant donné** la même situation, **quand** 1002 envoie directement le critère « offre = Gestionnaire paie », **alors** le serveur refuse et ne renvoie aucun nom.
 - **Étant donné** 1004 (COLLABORATEUR) et 1091 en vue manager, **quand** ils appellent directement la recherche, **alors** refus **et** aucune donnée.
+- **Étant donné** le MANAGER 1002, **quand** il demande successivement l'offre « Gestionnaire paie » (existante, rattachée à 1094) puis un identifiant d'offre qui n'existe pas, **alors** les deux réponses sont **identiques** (même code, même message « Oups, cette page n'est pas pour toi. », même forme, aucune donnée) et la trace des deux refus est de même nature.
+- **Étant donné** 1002, **quand** il envoie ensemble l'offre « Chargé(e) de paie » (autorisée) et l'offre de 1094, **alors** refus total, aucun nom renvoyé.
 **Simplification assumée** : aucune.
 
 ---
@@ -266,6 +268,7 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 3. Une adresse partagée à un tiers **n'ouvre aucun droit** : le serveur applique toujours RG-FIL-01 ; un collaborateur ou un manager non rattaché qui reçoit l'adresse est refusé.
 4. Le **titre de l'onglet** du navigateur ne contient aucun filtre ni nom.
 5. Les filtres **ne sont pas partagés** entre utilisateurs et **ne sont pas enregistrés** comme « recherches favorites » (S-FIL-04).
+6. **Transport du mot (NC-FIL-02, D-112)** : les mots saisis voyagent **uniquement dans le corps d'une requête POST** (ou d'une action serveur), **jamais** dans l'adresse de l'appel (paramètres de requête compris), **ni dans un en-tête, ni dans un cookie**. Aucun journal technique (hébergeur, serveur, base) n'enregistre le corps de la requête. Cela vaut aussi pour une recherche **refusée** (mot sensible, RG-FIL-16 ; limite, RG-FIL-17). Les **codes** (offre, étape, source, dates, tri) peuvent figurer dans l'adresse, pas les mots.
 **Rôles concernés** : RH_ADMIN, MANAGER.
 **Cas limites** :
 - Adresse mémorisée avec une offre devenue non rattachée (réaffectation) → refus neutre de RG-FIL-01 point 5, filtre retiré.
@@ -274,6 +277,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 - **Étant donné** 1091 qui a saisi « excel » et choisi l'étape « Nouveau », **quand** il regarde la barre d'adresse, **alors** elle contient le code de l'étape mais **pas** le mot « excel ».
 - **Étant donné** la même situation, **quand** il recharge la page, **alors** « excel » et « Nouveau » sont toujours actifs ; **quand** il se déconnecte puis se reconnecte, **alors** aucun filtre n'est actif.
 - **Étant donné** 1091 qui passe en vue manager puis revient en vue RH, **quand** il rouvre l'onglet, **alors** les mots ont été effacés.
+- **Étant donné** 1091 qui cherche « marchand », **quand** on observe la requête envoyée (outil du navigateur) et la ligne correspondante des journaux techniques, **alors** l'adresse de la requête ne contient pas « marchand » (il est dans le corps), aucun en-tête ni cookie ne le contient, et aucune ligne de journal technique ne le contient.
+- **Étant donné** la même observation avec une recherche **refusée** (mot de RG-FIL-16 ou 31e recherche de la minute), **alors** le mot n'apparaît pas non plus dans l'adresse ni dans les journaux.
 **Simplification assumée** : S-FIL-03.
 
 ---
@@ -322,7 +327,7 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 **Statut** : Proposée
 **Source** : RG-REC-40 ; rgpd QRB-07 ; RG-VIV-15 ; RG-EXP-01 ; PB-05
 **Règle** :
-1. Les **recherches et filtres ne sont pas journalisés** (pas de journal de surveillance). Sont journalisés **uniquement** les **accès refusés** (action « recherche », motif en code), **sans mot saisi ni nom**.
+1. Les **recherches et filtres ne sont pas journalisés** (pas de journal de surveillance). Sont journalisés **uniquement** les **accès refusés** (action « recherche », motif en code, auteur, date), **sans mot saisi ni nom**, avec les motifs en code suivants : accès hors périmètre ou offre inconnue (même code, RG-FIL-01), tentative d'un COLLABORATEUR, **« mot_exclu »** (RG-FIL-16, jamais le mot), **« debit »** (RG-FIL-17, une ligne par minute et par personne). Conservation 1 an (D-053).
 2. Aucun **mot saisi** n'apparaît dans les journaux techniques, les titres d'onglet, les messages d'erreur ni les en-têtes de réponse.
 3. **Aucun export** (CSV, Excel, PDF, impression dédiée) des listes filtrées (RG-EXP-01 point 5).
 **Rôles concernés** : système ; RH_ADMIN (lecture du journal).
@@ -339,9 +344,9 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 ## 8. Amendements aux règles existantes
 
 ### RG-FIL-15 — Amendement exact de RG-REC-19, RG-REC-09 et RG-VIV-07
-**Statut** : Proposée
-**Source** : RG-REC-19 ; RG-REC-09 ; RG-VIV-07 ; S-REC-10 ; S-VIV-05
-**Règle** : si l'équipe valide ce document, les textes suivants sont **complétés ou remplacés** (les règles d'origine gardent leur numéro ; rh-metier reporte la mention dans chaque fichier après validation) :
+**Statut** : Proposée ; **amendements reportés le 22/11/2026** dans `module-b-recrutement.md` (RG-REC-19, RG-REC-09) et `vivier.md` (RG-VIV-07), D-111 les validant par défaut (à confirmer)
+**Source** : RG-REC-19 ; RG-REC-09 ; RG-VIV-07 ; S-REC-10 ; S-VIV-05 ; D-111
+**Règle** : les textes suivants sont **complétés ou remplacés** (les règles d'origine gardent leur numéro) :
 1. **RG-REC-19** : **aucun changement** du comparatif (points 1 à 5, égalité exacte inchangée, S-REC-10 inchangée). **Ajout d'un point 6** : « La recherche par mots dans les candidatures (RG-FIL-02, 03) est un outil distinct du comparatif : elle accepte les débuts de mot et les mots d'un libellé composé (« excel » trouve « Microsoft Excel »), alors que le comparatif exige l'égalité exacte du libellé. Les deux n'interagissent pas et aucun ne produit de score. »
 2. **RG-REC-09 point 5** : l'en-tête de colonne affiche « n sur m » quand un filtre est actif (RG-FIL-07).
 3. **RG-VIV-07 point 1** : « **compétence** (égalité exacte sur un libellé…) » et « **nom ou prénom** (contient) » sont **remplacés** par « **mots** : barre unique de RG-FIL-02 et 03 (nom, prénom, compétences ; mots entiers et débuts de mot) ». Les filtres **étiquette** et **offre d'origine** sont inchangés. Le cas limite « « Excel » cherché alors que la fiche contient « Microsoft Excel » → non trouvée » est **remplacé** par « → trouvée ». RG-VIV-07 points 2 (ordre alphabétique, sans score) à 6 restent vrais ; le tri « Date d'entrée » est ajouté (RG-FIL-12).
@@ -355,7 +360,105 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 
 ---
 
-## 9. Simplifications assumées (à reprendre dans `simplifications.md`)
+## 9. Mots sensibles, limite de débit et captures (avis RGPD, D-112)
+
+### RG-FIL-16 — Compétences : mots sensibles refusés à l'enregistrement et à la recherche
+**Statut** : Proposée (réponse par défaut de D-112, QR-FIL-01 ; à confirmer ; questions Q-FIL-04 et Q-FIL-05)
+**Source** : avis `docs/rgpd/filtre-candidatures.md` §5, NC-FIL-01 ; D-112 ; RGPD art. 5, 1, c et art. 9 ; C. trav., art. L1221-6 et L1132-1 (cités de mémoire, non relus sur Légifrance) ; RG-REC-19 point 1 ; RG-FIL-02, 03
+**Règle** :
+1. **Objet.** Une compétence est un libellé **professionnel**. Le but est de ne **pas stocker** et de ne **pas pouvoir trier** sur une information de santé, de handicap, de grossesse, d'appartenance syndicale, de religion ou d'origine. La règle est un **filet**, pas une garantie (S-FIL-07).
+2. **Comment on compare.** Le libellé est d'abord **normalisé comme en RG-FIL-02** (minuscules, accents supprimés, ponctuation et tirets traités comme des espaces) puis découpé en mots. Un mot est **sensible** s'il **commence par** l'un des radicaux de la liste (colonne « Type de correspondance » : « début de mot »), ou s'il est **identique** à l'un d'eux (« mot entier », le pluriel en « s » étant admis).
+3. **Liste fermée (12 radicaux).** Elle reprend celle de l'avis RGPD et ajoute seulement les variantes d'un même mot :
+| Radical (après normalisation) | Type de correspondance | Exemples refusés | Pourquoi |
+|---|---|---|---|
+| `handicap` | début de mot | Handicap, Handicapé, handicapée, Non-handicapé | Santé et handicap (art. 9 ; L1132-1) |
+| `rqth` | mot entier | RQTH, rqth | Statut de travailleur handicapé |
+| `maladie` | début de mot | Maladie, maladies, Maladie longue durée | Santé |
+| `malade` | début de mot | Malade, malades | Santé |
+| `sante` | mot entier | Santé, SANTE | Santé |
+| `enceinte` | mot entier | Enceinte, enceintes, « Je suis enceinte » | Grossesse (L1132-1) |
+| `grossesse` | début de mot | Grossesse, grossesses | Grossesse |
+| `syndicat` | début de mot | Syndicat, syndicats, « Syndicat CGT » | Appartenance syndicale (art. 9) |
+| `syndical` | début de mot | Syndicale, syndicaliste, syndicalisme | Appartenance syndicale |
+| `religi` | début de mot | Religion, religieux, religieuse | Convictions religieuses (art. 9) |
+| `ethni` | début de mot | Ethnie, ethnique | Origine raciale ou ethnique (art. 9) |
+| `origine` | début de mot | Origine, origines, « Origine maghrébine » | Origine (L1132-1) |
+4. **Exceptions : 6 expressions tolérées (liste fermée).** Un mot sensible est **toléré** seulement s'il fait partie, **dans le libellé normalisé**, de l'une de ces expressions complètes, qui sont de **vraies compétences** : « mur d'enceinte » ; « enceinte acoustique » ; « arrêt maladie » ou « arrêts maladie » (gestion en paie) ; « référent handicap » (poste RH) ; « relations syndicales » (dialogue social) ; « santé au travail » (prévention). Tout **autre** mot sensible du même libellé reste refusé (« Relations syndicales, syndicat CGT » est refusé). Cette liste d'exceptions est **fermée** ; l'ajout d'une expression passe par une décision de l'équipe (Q-FIL-04).
+5. **Faux positifs qui ne sont PAS sensibles** (le radical n'est pas rencontré) : « Syndic de copropriété » (le radical est `syndicat` ou `syndical`, pas `syndic`) ; « Maladresse » (ne commence ni par `maladie` ni par `malade`) ; « Santander » (`sante` est un mot entier, pas un début de mot) ; « Originalité », « Original » (ne commencent pas par `origine`) ; « Religare » (ne commence pas par `religi`) ; « Enceinte » au sens d'un mur ou d'une enceinte acoustique (point 4, expressions tolérées). **Limite assumée** : « Santé-Pharma » est découpé en « santé » et « pharma » ; « santé » étant un mot entier de la liste, le libellé est refusé (reformuler).
+6. **Où la règle s'applique** (le **même contrôle côté serveur** partout, jamais seulement à l'écran) : (a) saisie ou modification des compétences d'une **candidature** (RG-REC-19 point 1) ; (b) saisie, modification ou **création** de la fiche du **vivier**, y compris la **copie** depuis une candidature (RG-VIV, entrée au vivier) et la **réactivation** vers une offre ; (c) tout **import** de candidats ou de fiches du vivier, **aujourd'hui inexistant** : si l'équipe en ajoute un, la **ligne entière est refusée**, le rapport d'import cite le numéro de ligne et la colonne, **jamais le mot** ; (d) la **barre de recherche** (point 8). Les `competences_cles` des **collaborateurs** du fichier d'import RH ne sont **pas** concernées (hors candidats, jamais cherchées par RG-FIL).
+7. **Refus à l'enregistrement.** Si un seul libellé est sensible, **toute la saisie est refusée** (aucune compétence enregistrée, rien de ce que la personne a tapé n'est perdu à l'écran). Message **neutre**, qui **ne répète pas le mot** : « Ce libellé ne semble pas être une compétence professionnelle. ». Quand la saisie contient plusieurs libellés, le message ajoute **seulement la position** : « Vérifiez la compétence n° 3. ». Aucun surlignage du mot, aucune explication du radical déclenché.
+8. **Refus à la recherche.** Si **au moins un** des mots de la barre (RG-FIL-02, jusqu'à 5) est sensible au sens des points 2 et 4, la recherche est **refusée dans son ensemble** : **même message** qu'au point 7 (sans la position), **aucune pastille** créée, **aucun résultat** filtré ni compteur modifié (la liste précédente reste), même refus par appel direct (réponse sans donnée). Un mot sensible **dans un nom** (par exemple un nom de famille « Santé ») ne peut donc pas être cherché ; chercher l'**autre** mot du nom (le prénom) suffit.
+9. **Consigne de saisie.** Sous le champ des compétences (candidature et vivier) : « Indiquez des compétences professionnelles. Pas d'information de santé, de handicap, de grossesse, d'opinion, de syndicat ou de vie privée. ».
+10. **Journal.** Un refus du point 7 ou 8 écrit **une ligne** : code **« mot_exclu »**, auteur, date, lieu (saisie ou recherche). **Jamais** le mot, ni le libellé, ni le nom du candidat. Ce refus **compte** dans la limite de débit (RG-FIL-17).
+11. **Compétences déjà en base qui contiennent un mot de la liste** (jeu fictif : **aucune** attendue, à relire avant la soutenance, Q-FIL-05, option A recommandée) : (a) **aucune suppression ni modification automatique et silencieuse** ; (b) la compétence reste lisible sur la fiche comme avant ; (c) **la fiche ne peut plus être enregistrée** (candidature ou vivier) tant que le libellé n'est pas reformulé ou retiré : le refus du point 7 s'applique à l'ensemble de la liste ; (d) l'**entrée au vivier** d'une candidature qui en contient une est refusée avec le message « Une compétence de cette candidature doit être reformulée avant l'entrée au vivier. » ; (e) la **recherche** ne les retrouve pas par le mot sensible (refusée, point 8) ; (f) un **contrôle unique** à la mise en production compte les fiches concernées et en informe le RH_ADMIN (nombre seulement, sans contenu).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché (saisie des compétences d'une candidature, RG-REC-10 ; recherche) ; RH_ADMIN seul pour le vivier.
+**Cas limites** :
+- « Handicapé » (casse et accent différents : « HANDICAPÉ », « handicape ») → refusé dans tous les cas.
+- « Enceinte » seul ou « Je suis enceinte » → refusé ; « Mur d'enceinte » et « Enceinte acoustique » → acceptés (point 4).
+- « Syndic de copropriété » → accepté (point 5) ; « Syndicat CGT » → refusé.
+- « Maladresse » → accepté ; « Gestion des arrêts maladie » → accepté (exception) ; « Maladie longue durée » → refusé.
+- « Santé au travail » → accepté ; « Santé » seul → refusé.
+- « Référent handicap » → accepté ; « Handicap RQTH » → refusé.
+- « Relations syndicales, syndicat CGT » → refusé (un mot sensible hors expression tolérée).
+- « R.Q.T.H. » ou « h a n d i c a p » → **non détectés** (limite assumée, S-FIL-07).
+- Libellé de 50 caractères dont le mot sensible est au milieu → refusé ; mot en majuscules accentuées (« MALADIE ») → refusé.
+- Barre « paie handicap » → refusée en entier, **même** message, pas de résultat « paie ».
+- Barre « marchand » (nom) → non concernée ; barre « santé » → refusée ; barre « santander » → non concernée.
+**Critères d'acceptation** :
+- **Étant donné** Samir TEST (offre « Gestionnaire paie », rattachée à 1094) et 1091 qui saisit les compétences « Paie, Handicapé », **quand** il enregistre, **alors** l'enregistrement est refusé avec « Ce libellé ne semble pas être une compétence professionnelle. Vérifiez la compétence n° 2. », **sans** le mot dans le message, et les compétences de Samir TEST restent « Paie, Excel ».
+- **Étant donné** la même fiche, **quand** 1091 saisit « Paie, Excel, Mur d'enceinte », **alors** les 3 compétences sont enregistrées.
+- **Étant donné** la même fiche, **quand** 1091 saisit « Syndic de copropriété », **alors** accepté ; **quand** il saisit « Syndicat CGT », **alors** refusé ; **quand** il saisit « Maladresse », **alors** accepté ; **quand** il saisit « Enceinte », **alors** refusé.
+- **Étant donné** 1002 (manager rattaché à « Chargé(e) de paie ») qui saisit une candidature avec la compétence « HANDICAPÉ », **quand** il valide, **alors** refus identique, sans le mot, et rien n'est créé.
+- **Étant donné** la vue transverse de 1091 (4 candidats), **quand** il saisit « handicap » dans la barre, **alors** il lit « Ce libellé ne semble pas être une compétence professionnelle. », aucune pastille n'apparaît, la liste précédente et le compteur ne changent pas ; **de même** avec « enceinte », « syndicat » ou « paie handicap ».
+- **Étant donné** 1002 qui envoie directement la recherche « enceinte » par appel au serveur, **alors** refus, aucune donnée de candidat dans la réponse.
+- **Étant donné** les refus ci-dessus, **quand** on consulte le journal, **alors** on lit des lignes « mot_exclu » (auteur, date) et **aucune** ligne ne contient « handicap », « enceinte » ni « syndicat ».
+- **Étant donné** Karim BENALI au vivier (compétences SIRH, Recrutement), **quand** 1091 ajoute « Maladie longue durée », **alors** refus, et la fiche reste inchangée.
+- **Étant donné** une copie de test où la candidature de Karim BENALI contient déjà « Maladie » (avant la règle), **quand** 1091 modifie son numéro de téléphone, **alors** l'enregistrement est refusé tant que la compétence n'est pas reformulée, **et** l'entrée au vivier est refusée avec le message du point 11 (d).
+**Simplification assumée** : S-FIL-07 (liste fermée, filet non exhaustif), S-FIL-08 (6 expressions tolérées) ; références : RGPD art. 9 et 5, 1, c ; C. trav. art. L1221-6, L1132-1 (de mémoire, simplifiés).
+
+### RG-FIL-17 — Limite de 30 recherches par minute et par personne, refus compris
+**Statut** : Proposée (réponse par défaut de D-112, QR-FIL-02 ; à confirmer)
+**Source** : avis RGPD NC-FIL-04 ; D-112 ; S-PIN-11 (limite du bloc People Insights, valeur et compteur distincts) ; S-EXP-07 (les refus comptent)
+**Règle** :
+1. Une **recherche** = tout appel au serveur qui liste des candidatures ou des fiches du vivier avec au moins un critère (mot, offre, étape, source, dates, tri), **qu'il réussisse ou soit refusé** (RG-FIL-01, 02, 16 ; refus d'un COLLABORATEUR compris).
+2. Chaque personne (identifiant de l'utilisateur connecté, **tous ses onglets et ses deux vues RH confondus**) peut faire **30 recherches par période de 60 secondes glissantes**. La **31e** est refusée avec le message neutre « Trop de recherches, réessayez dans un instant. », sans donnée, sans compteur de résultats.
+3. Le compteur est **propre à la recherche** (il n'est pas partagé avec le tableau de bord ni avec People Insights : valeur à confirmer avec le développeur). Les recherches refusées **pour mot sensible ou hors périmètre comptent**, comme les autres.
+4. Une **seule ligne** de journal par minute et par personne en cas de dépassement (code « debit », sans mot) ; conservation 1 an.
+5. **Limiteur indisponible** : la recherche est **refusée** (par prudence), avec le même message.
+6. Après 60 secondes sans excès, la recherche redevient possible sans action de l'administrateur.
+**Rôles concernés** : RH_ADMIN, MANAGER (recherche) ; tout appel direct, y compris d'un COLLABORATEUR (refusé et compté).
+**Cas limites** :
+- Exactement 30 recherches en 60 s → toutes acceptées ; la 31e refusée.
+- 30 recherches dont 10 refusées (mot sensible) + 1 → la 31e est refusée.
+- Deux managers distincts → chacun son propre compteur.
+- Un RH_ADMIN qui change de vue (vue RH → vue manager) → même compteur (même personne).
+**Critères d'acceptation** :
+- **Étant donné** 1091 qui lance 30 recherches en 60 secondes (mots « paie », « sirh », etc.), **quand** il lance la 31e, **alors** il lit « Trop de recherches, réessayez dans un instant. » et la réponse ne contient aucune donnée.
+- **Étant donné** 1002 qui envoie 20 recherches valides et 10 recherches refusées (« handicap » ou l'offre de 1094), **quand** il envoie la 31e en moins de 60 secondes, **alors** elle est refusée pour dépassement.
+- **Étant donné** 100 recherches en une minute par un outil d'appel direct, **quand** on lit le journal, **alors** une seule ligne « debit » existe pour cette minute et cette personne, sans mot.
+- **Étant donné** que 1091 est bloquée, **quand** 61 secondes s'écoulent sans recherche, **alors** une recherche « paie » redonne Léa MARCHAND et Julie ROUSSEAU.
+**Simplification assumée** : S-FIL-08 (compteur simple, pas de blocage prolongé du compte).
+
+### RG-FIL-18 — Consigne sur les captures d'écran et les candidats fictifs
+**Statut** : Proposée (réponse par défaut de D-112, NC-FIL-06 ; à confirmer)
+**Source** : avis RGPD NC-FIL-06 ; CLAUDE.md §11 point 5 (aucune donnée réelle)
+**Règle** :
+1. Sur la page Recrutement et sur le vivier, **sous la barre de recherche**, un texte d'aide permanent dit : « Les mots que vous saisissez peuvent contenir un nom. Ne partagez pas de capture d'écran de cette page : seules des personnes fictives sont autorisées en démonstration. ».
+2. La **pastille** d'un mot affiche le mot saisi (RG-FIL-09 point 4) ; aucune capture contenant de vrais noms de candidats ne doit être jointe au rapport, au journal de prompts ni aux procès-verbaux : seules des captures de **candidats fictifs** (Léa MARCHAND, Karim BENALI, Julie ROUSSEAU, Samir TEST) sont admises.
+3. Il n'y a **aucun contrôle technique** de cette consigne (aucune détection de capture) ; elle est une **consigne d'usage** vérifiée par relecture (S-FIL-03).
+**Rôles concernés** : RH_ADMIN, MANAGER ; équipe projet (relecture des livrables).
+**Cas limites** :
+- Vivier : le texte est le même, la mention « personnes » remplace « candidats » si ux-ui le préfère, le sens reste identique.
+- Offre dont le Kanban est vide → le texte reste affiché.
+**Critères d'acceptation** :
+- **Étant donné** 1091 sur l'onglet « Candidatures », **quand** elle regarde sous la barre, **alors** le texte « Ne partagez pas de capture d'écran de cette page » est visible, y compris sur l'onglet Vivier.
+- **Étant donné** un MANAGER 1002 sur le Kanban de « Chargé(e) de paie », **quand** il regarde la barre de recherche, **alors** le même texte est visible.
+- **Étant donné** les livrables (rapport, journal, procès-verbaux), **quand** l'équipe les relit avant l'envoi du 10/01/2027, **alors** toute capture de la recherche ne montre que des noms fictifs.
+**Simplification assumée** : S-FIL-03 (consigne d'usage, pas de contrôle technique).
+
+---
+
+## 10. Simplifications assumées (à reprendre dans `simplifications.md`)
 
 | N° | Simplification | Référence | Règle |
 |---|---|---|---|
@@ -365,14 +468,18 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 | S-FIL-04 | Pas de filtres enregistrés ni partagés ; pas d'opérateurs OU / SAUF | — | RG-FIL-06, 11 |
 | S-FIL-05 | La ponctuation sépare les mots : « C++ » ou « .NET » ne sont pas cherchables tels quels | — | RG-FIL-02 |
 | S-FIL-06 | Aucune liste filtrée n'est exportable ; aucun journal des recherches | RGPD art. 5, 1, c et e | RG-FIL-08, 14 |
+| S-FIL-07 | Mots sensibles : liste **fermée de 12 radicaux**, comparaison sans casse ni accent ; **filet, pas garantie** (« R.Q.T.H. », lettres espacées ou fautes volontaires non détectés ; contenu des notes non contrôlé, S-REC-12) | RGPD art. 9 et 5, 1, c ; C. trav. art. L1221-6, L1132-1 (de mémoire) | RG-FIL-16 |
+| S-FIL-08 | **6 expressions tolérées** (mur d'enceinte, enceinte acoustique, arrêt(s) maladie, référent handicap, relations syndicales, santé au travail) ; limite de 30 recherches par minute et par personne, compteur simple, sans blocage prolongé | Éviter les faux positifs ; gêner un balayage | RG-FIL-16, 17 |
 
 ---
 
-## 10. Questions à trancher (3)
+## 11. Questions à trancher (5)
 
 - **Q-FIL-01 — Mémorisation.** **A** : codes dans l'adresse (offre, étape, source, dates, tri) et mots en session seulement (recommandé : respecte PB-05, permet de partager un lien neutre, aucun nom dans l'URL). **B** : tout en session, rien dans l'adresse (plus simple, mais pas de retour arrière fiable avec « Précédent »). **C** : tout dans l'adresse, mots compris (déconseillé : un nom de candidat pourrait apparaître dans l'historique du navigateur et les journaux de serveur).
 - **Q-FIL-02 — Barre unique ou deux champs.** **A** : une barre qui cherche à la fois dans nom, prénom et compétences (recommandé : « hyper facile », un seul geste ; limite : « paie » peut trouver un nom « Paiement »). **B** : barre « compétences » et champ « nom » séparés (plus précis, mais un champ de plus). **C** : barre sur les compétences seulement (conforme à la lettre à la demande ; il faut alors ouvrir la fiche pour retrouver une personne par son nom).
 - **Q-FIL-03 — Vue « toutes les candidatures ».** **A** : onglet « Candidatures » dans la page Recrutement, pour RH_ADMIN et MANAGER (recommandé : répond à « sur l'ensemble », sans nouvelle entrée de menu, périmètre déjà sécurisé). **B** : filtres uniquement dans le Kanban de chaque offre (moins de développement et de risque, mais pas de recherche transverse). **C** : vue transverse réservée au RH_ADMIN (le manager garde le Kanban de ses offres ; plus simple à sécuriser, moins utile aux managers à plusieurs offres).
+- **Q-FIL-04 — Faux positifs des mots sensibles (RG-FIL-16 point 4).** **A** : 6 expressions tolérées, liste fermée (recommandé : un RH peut vraiment avoir « arrêts maladie », « référent handicap » ou « relations syndicales » comme compétence ; risque faible, expressions complètes). **B** : aucune exception, tout libellé contenant un mot de la liste est refusé (le plus simple et le plus protecteur ; mais refuse de vraies compétences de paie ou de RH). **C** : refus remplacé par un simple avertissement (déconseillé : la donnée sensible serait stockée).
+- **Q-FIL-05 — Compétences déjà en base avec un mot de la liste (RG-FIL-16 point 11).** **A** : aucune suppression automatique, fiche non enregistrable tant que le libellé n'est pas reformulé, entrée au vivier refusée (recommandé : rien n'est perdu en silence et la donnée cesse de se propager). **B** : suppression automatique du libellé à la mise en production (supprime une donnée sans que personne ne l'ait décidé). **C** : on laisse tel quel et on ne contrôle que les nouvelles saisies (ne règle pas le stock). Le jeu fictif ne devrait contenir aucun cas.
 
 **À transmettre à rgpd-securite** : validation de la recherche interne (hors accueil) malgré QRB-12 et PB-05 ; mots en session et codes seuls dans l'adresse ; aucune journalisation des recherches ; contrôle de périmètre avant application des critères ; nouvelle ligne de la matrice des droits (vue transverse) ; tests CT : recherche sur e-mail, note, motif, CV = 0 résultat.
-**À transmettre à ux-ui** : barre unique et son texte d'aide (« 2 lettres au moins par mot, 5 mots au plus »), pastilles accessibles, « Tout effacer », compteur « N sur M » annoncé aux lecteurs d'écran, état vide avec aide, messages « Saisissez au moins 2 lettres par mot. », « 5 mots au plus. », « La date de début doit précéder la date de fin. », comportement d'une carte déplacée qui ne correspond plus au filtre, surlignage facultatif sur la fiche.
+**À transmettre à ux-ui** : barre unique et son texte d'aide (« 2 lettres au moins par mot, 5 mots au plus »), pastilles accessibles, « Tout effacer », compteur « N sur M » annoncé aux lecteurs d'écran, état vide avec aide, messages « Saisissez au moins 2 lettres par mot. », « 5 mots au plus. », « La date de début doit précéder la date de fin. », comportement d'une carte déplacée qui ne correspond plus au filtre, surlignage facultatif sur la fiche ; **D-112** : consigne de saisie des compétences, message « Ce libellé ne semble pas être une compétence professionnelle. » (avec « Vérifiez la compétence n° N. »), message « Trop de recherches, réessayez dans un instant. », texte sous la barre sur les captures (RG-FIL-16 à 18) ; **rgpd-securite** : CT-FIL-16 à 19 sont couverts par RG-FIL-16 et 17 ; relire le point 11 (stock existant) et la valeur de 30 recherches par minute (compteur propre).

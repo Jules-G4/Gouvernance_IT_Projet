@@ -156,7 +156,7 @@ Contrôles **côté serveur**, y compris par appel direct (CDC §5.1). Le contr�
 **Statut** : Proposée
 **Source** : RG-REC-19 point 3 (comparaison sans casse ni accent) ; RG-REC-27 ; D-042 (QJ-12)
 **Règle** :
-1. Filtres, combinables par **ET** : **étiquette** (une ou plusieurs), **compétence** (égalité exacte sur un libellé, sans tenir compte des majuscules, des accents ni des espaces de début et de fin), **nom ou prénom** (contient), **offre d'origine**.
+1. Filtres, combinables par **ET** : **étiquette** (une ou plusieurs), **mots** (**amendé le 22/11/2026, RG-FIL-15, D-111** : barre unique de RG-FIL-02 et 03 sur le nom, le prénom et les compétences, par mots entiers et débuts de mot, sans casse ni accent ; elle remplace les anciens filtres « compétence » par égalité exacte et « nom ou prénom » par « contient »), **offre d'origine**. Les mots sensibles de RG-FIL-16 sont refusés.
 2. Liste en **ordre alphabétique** (nom, puis prénom). **Aucun tri par pertinence, aucun score, aucun pourcentage, aucune mise en avant.**
 3. Chaque ligne affiche : nom, prénom, étiquettes, date d'expiration, état. **Ni e-mail ni téléphone** dans la liste (visibles à l'ouverture de la fiche).
 4. Aucun résultat : « Aucune personne ne correspond à ces critères. ».
@@ -165,7 +165,7 @@ Contrôles **côté serveur**, y compris par appel direct (CDC §5.1). Le contr�
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
 - Compétence « sirh » cherchée alors que la fiche contient « SIRH » → trouvée.
-- « Excel » cherché alors que la fiche contient « Microsoft Excel » → non trouvée (égalité exacte, comme RG-REC-19).
+- « Excel » cherché alors que la fiche contient « Microsoft Excel » → **trouvée** (amendé le 22/11/2026, RG-FIL-03 : débuts de mot et mots d'un libellé composé ; le comparatif de RG-REC-19 reste en égalité exacte).
 - Deux filtres d'étiquettes (« Paie » et « Cadre ») → ET.
 **Critères d'acceptation** :
 - **Étant donné** deux fiches : Karim BENALI (étiquette « Paie », compétences SIRH, Recrutement) et Léa MARCHAND (étiquette « RH », compétence Excel), **quand** 1091 filtre sur « Paie », **alors** seul BENALI apparaît.
@@ -344,7 +344,7 @@ Contrôles **côté serveur**, y compris par appel direct (CDC §5.1). Le contr�
 | S-VIV-02 | Aucun accès du manager au vivier, même rattaché ; la réactivation est réservée au RH_ADMIN | RGPD art. 5, 1, c ; RG-REC-08 | RG-VIV-02 |
 | S-VIV-03 | Consentement recueilli **hors application** puis enregistré (case, mode, date serveur) ; aucun justificatif ni courriel automatique ; pas de portail candidat pour retirer l'accord | RGPD art. 7 et 13 | RG-VIV-04, 10, 12 |
 | S-VIV-04 | 12 étiquettes fixes (9 domaines, 3 niveaux), 3 au plus ; pas de compétences ni d'étiquettes libres | RGPD art. 5, 1, c | RG-VIV-06 |
-| S-VIV-05 | Recherche par filtres et égalité exacte ; pas de plein texte, pas de synonymes, pas de tri par pertinence | RGPD art. 22 | RG-VIV-07 |
+| S-VIV-05 | Recherche par mots entiers et débuts de mot (amendé le 22/11/2026, S-FIL-01) ; pas de plein texte, pas de synonymes, pas de tolérance aux fautes, pas de tri par pertinence | RGPD art. 22 | RG-VIV-07 |
 | S-VIV-06 | Réactivation = nouvelle candidature sans fusion avec la carte d'origine ; une réactivation ne renouvelle pas le consentement | — | RG-VIV-08 |
 
 ---

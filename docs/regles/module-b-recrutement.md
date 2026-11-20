@@ -196,7 +196,7 @@ Chaque changement de statut est **horodaté** avec son auteur.
 2. Chaque carte affiche : **nom, prénom, date de candidature, source**. Aucune note chiffrée, aucun score, aucun pourcentage de correspondance (D-042 QJ-12).
 3. Dans chaque colonne, les cartes sont triées par **date de candidature croissante** (la plus ancienne en haut), puis par nom.
 4. Le déplacement se fait par **glisser-déposer** et par **boutons de déplacement** équivalents (CDC §7.2 « à défaut » ; accessibilité au clavier, CDC §11). Les deux passent par les mêmes contrôles serveur (RG-REC-11).
-5. L'en-tête de chaque colonne affiche le **nombre de cartes**.
+5. L'en-tête de chaque colonne affiche le **nombre de cartes**. **Amendé le 22/11/2026 (RG-FIL-07, D-111)** : quand un filtre est actif, l'en-tête affiche « n sur m » (n cartes retenues, m cartes de la colonne) ; sans filtre, « m ».
 **Rôles concernés** : RH_ADMIN, MANAGER rattaché.
 **Cas limites** :
 - Offre sans candidature → colonnes vides avec « Aucune candidature ».
@@ -376,6 +376,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 3. Comparaison : **sans tenir compte des majuscules, des accents ni des espaces de début et de fin** ; l'égalité doit être **exacte** sur le reste (« Excel » est différent de « Microsoft Excel »).
 4. Résultat affiché en **trois listes** : **communes**, **manquantes** (du poste, absentes chez le candidat), **supplémentaires** (chez le candidat seulement). **Aucun score, aucun pourcentage, aucun tri des candidats** (D-042 QJ-12) : le comparatif aide à la lecture, il ne décide pas.
 5. Si l'offre n'a pas de poste de référence ou si **aucun titulaire actif** n'existe : « Aucun collaborateur actif n'occupe ce poste : comparatif impossible. ».
+6. **Ajout (22/11/2026, RG-FIL-15, D-111)** : la recherche par mots dans les candidatures (RG-FIL-02, 03) est un outil **distinct** du comparatif : elle accepte les débuts de mot et les mots d'un libellé composé (« excel » trouve « Microsoft Excel »), alors que le comparatif exige l'égalité exacte du libellé. Les deux n'interagissent pas et aucun ne produit de score. Les points 1 à 5 et S-REC-10 sont **inchangés**.
+7. **Ajout (22/11/2026, RG-FIL-16, D-112)** : un libellé de compétence qui contient un mot sensible de la liste fermée de RG-FIL-16 (handicap, maladie, enceinte, syndicat…) est **refusé** à l'enregistrement, avec le message neutre « Ce libellé ne semble pas être une compétence professionnelle. ».
 **Rôles concernés** : RH_ADMIN, MANAGER rattaché.
 **Cas limites** :
 - Compétence « SIRH » chez le candidat et « sirh » dans le fichier → commune.
@@ -1025,13 +1027,15 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 | Offre | « Chargé(e) de paie », service RH, CDI, Employé N3, poste de référence « Gestionnaire paie », manager rattaché **1002**, publiée le **14/12/2026**, clôture **29/01/2027** |
 | Léa MARCHAND | `lea.marchand@example.org`, 06 39 98 00 01, LinkedIn, candidature 15/12/2026, compétences SIRH, Paie, Recrutement, Excel ; jusqu'à « Entretien planifié » ; entretien visio le 07/01/2027 à 14:00 (45 min, interlocuteurs 1002 et 1004) |
 | Karim BENALI | `karim.benali@example.org`, 06 39 98 00 02, Indeed, candidature 16/12/2026 ; « Refusé » le 17/12/2026, motif « Compétences insuffisantes » |
-| Julie ROUSSEAU | `julie.rousseau@example.org`, 06 39 98 00 03, Cooptation, candidature 17/12/2026 ; « Intégrée » le 22/12/2026, arrivée 04/01/2027 ; fiche d'onboarding et PDF |
+| Julie ROUSSEAU | `julie.rousseau@example.org`, 06 39 98 00 03, Cooptation, candidature 17/12/2026, **compétences Microsoft Excel, Paie, Négociation** (D-111) ; « Intégrée » le 22/12/2026, arrivée 04/01/2027 ; fiche d'onboarding et PDF |
+| Samir TEST (fictif, D-111) | `samir.test@example.org`, 06 39 98 00 04, Autre, candidature 05/01/2027, compétences Paie, Excel ; en « Nouveau » ; **offre « Gestionnaire paie »** (service RH, CDI, publiée le 04/01/2027, **manager rattaché 1094**) : sert aux démonstrations de périmètre de la recherche (RG-FIL-01) : 1002 ne le voit pas |
 Déroulé : (1) 1091 publie l'offre ; (2) trois candidats saisis, Léa avancée jusqu'à « Entretien planifié » avec un entretien au calendrier ; (3) refus de Karim, motif exigé ; (4) Julie « Intégrée », fiche d'onboarding générée et exportée en PDF ; (4 bis) 1091 clique « Créer le collaborateur » : formulaire prérempli, saisie de la date de naissance (1990-05-14), du salaire (2 100,00), de l'e-mail professionnel `j.rousseau@entreprise.fr`, soldes 0,0 / 0,0 ; la fiche **1101** et son compte sont créés, statut « Embauche à venir le 04/01/2027 » (RG-REC-34, 42 à 46) ; (5) statistiques : délai 8 jours, taux 100,0 / 66,7 / 50,0 / 100,0 %, sources 1-1-1, décembre 2026 = 1 recrutement. Le déplacement de Léa et de Julie par un RH est nécessaire au-delà de « Entretien planifié » (RG-REC-12).
 **Rôles concernés** : RH_ADMIN (1091), MANAGER (1002), COLLABORATEUR (1004, pour les refus de droits).
 **Cas limites** :
 - Démonstration du 13/01/2027 : les dates du scénario sont **antérieures** à la soutenance ; les données sont pré-chargées (fonctionnement identique, y compris l'avertissement « Clôture dépassée » non déclenché avant le 30/01/2027). Le 13/01/2027, 1101 est **déjà active** (arrivée le 04/01/2027).
 - Pour **rejouer** la création en direct, il faut conserver un second candidat « Intégré » dont le collaborateur n'est pas créé (par exemple une seconde offre) : une fois créé, 1101 ne peut pas être recréée (RG-REC-46) et aucun collaborateur ne se supprime (RG-REC-48).
 - Le fichier d'import de démonstration **ne doit pas contenir** la ligne 1101 d'un autre collaborateur (RG-REC-47).
+- Samir TEST (offre « Gestionnaire paie », 1094) n'entre **pas** dans les statistiques de RG-REC-35 à 39 du scénario de l'offre « Chargé(e) de paie » ni dans le périmètre de 1002 (RG-FIL-01) ; ses compétences et celles de Julie ROUSSEAU ne contiennent aucun mot sensible (RG-FIL-16).
 **Critères d'acceptation** :
 - **Étant donné** les données ci-dessus, **quand** l'équipe joue le scénario de bout en bout avec les 3 rôles, **alors** toutes les règles RG-REC-01 à 48 listées dans le procès-verbal sont vérifiées, y compris les refus de droits de 1004 et de 1094.
 **Simplification assumée** : candidats fictifs créés par l'équipe uniquement.

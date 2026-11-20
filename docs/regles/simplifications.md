@@ -198,3 +198,18 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-PIN-09 | Le total des absences du mois reste **déductible** (carte « Absences » × population visible) malgré l'absence d'effectif sur les lignes ; assumé, à citer dans le rapport L4. | Impossible à empêcher sans retirer la carte ; le RH_ADMIN lit déjà toutes les absences. |
 | S-PIN-10 | Rotation : sous 5 sorties ou entrées (1 à 4), ni nombre, ni taux, ni effectif moyen (« moins de 5 ») ; la démonstration du 15/12/2026 n'affiche plus 1,5 %. | Une sortie unique désigne une personne (liste des inactifs visible du RH_ADMIN). |
 | S-PIN-11 | Limite de 10 appels par minute, compteur commun avec le tableau de bord RH ; une seule trace par minute en cas de dépassement. | Gêner un balayage automatique. |
+
+## Recherche et filtres des candidatures et du vivier (S-FIL, RG-FIL-01 à 18, D-111, D-112)
+
+> Règles « Proposée » (réponses par défaut de D-111 et D-112, à confirmer). Détail dans `docs/regles/filtre-candidatures.md`. S-VIV-05 est amendée par S-FIL-01.
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-FIL-01 | Recherche par mots entiers et débuts de mot ; pas de milieu de mot, de synonymes, de fautes tolérées, de racine, ni de plein texte ; aucun score ni tri par pertinence. | RGPD art. 22 (pas de profilage). |
+| S-FIL-02 | La recherche ne porte ni sur les notes, motifs de refus, e-mail, téléphone, ni sur le contenu des CV. | RGPD art. 5, 1, c (minimisation). |
+| S-FIL-03 | Mots mémorisés en session seulement ; l'adresse ne contient que des codes ; consigne sur les captures sans contrôle technique. | RGPD art. 5, 1, c ; PB-05. |
+| S-FIL-04 | Pas de filtres enregistrés ni partagés ; pas d'opérateurs OU / SAUF. | Simplicité. |
+| S-FIL-05 | La ponctuation sépare les mots : « C++ » ou « .NET » ne sont pas cherchables tels quels. | Simplicité. |
+| S-FIL-06 | Aucune liste filtrée n'est exportable ; aucun journal des recherches (seuls les refus, en code). | RGPD art. 5, 1, c et e. |
+| S-FIL-07 | Mots sensibles dans les compétences : liste fermée de 12 radicaux, filet non exhaustif (« R.Q.T.H. » ou lettres espacées non détectés ; contenu des notes non contrôlé). Refus à la saisie et à la recherche, message neutre. Références de mémoire : RGPD art. 9 ; C. trav., art. L1221-6, L1132-1. | Éviter de stocker et de trier sur des données sensibles. |
+| S-FIL-08 | 6 expressions tolérées (mur d'enceinte, enceinte acoustique, arrêt(s) maladie, référent handicap, relations syndicales, santé au travail) ; limite de 30 recherches par minute et par personne, refus compris, compteur simple. | Limiter les faux positifs ; gêner un balayage. |
