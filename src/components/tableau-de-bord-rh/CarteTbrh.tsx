@@ -10,7 +10,7 @@ import { Badge, Bouton, Carte } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { TBRH } from "@/lib/libelles-tableau-rh";
 import type { CarteTbrh } from "@/lib/tableau-de-bord-rh/services";
-import { BaseVide, CorpsAbsences, CorpsEffectifs, CorpsRecrutement, CorpsRepartition, LienDetail, MessageVide } from "./corps";
+import { BaseVide, CorpsAbsences, CorpsEffectifs, CorpsEntretiens, CorpsOnboarding, CorpsRecrutement, CorpsRepartition, LienDetail, MessageVide } from "./corps";
 import st from "./tbrh.module.css";
 
 /** Repère de période affiché à droite du titre (flux : le mois ; stock : aujourd'hui). */
@@ -23,13 +23,14 @@ function Corps({ carte, rep }: { carte: CarteTbrh; rep: ReponseActionCarte }) {
   if (rep.statut === "base_vide") return <BaseVide />;
   if (rep.statut === "limite") return <MessageVide>{TBRH.limite}</MessageVide>;
   if (rep.statut === "refuse" || rep.statut === "session") return <MessageVide>{TBRH.refus}</MessageVide>;
-  if (rep.statut !== "ok") return null;
+  if (rep.statut === "erreur") return null;
   switch (carte) {
     case "effectifs": return <CorpsEffectifs d={rep as never} />;
     case "repartition": return <CorpsRepartition d={rep as never} />;
     case "absences": return <CorpsAbsences d={rep as never} />;
     case "recrutement": return <CorpsRecrutement d={rep as never} />;
-    default: return null;
+    case "entretiens": return <CorpsEntretiens d={rep as never} />;
+    case "onboarding": return <CorpsOnboarding d={rep as never} />;
   }
 }
 
@@ -38,6 +39,8 @@ export default function CarteTbrh({ carte, initial }: { carte: CarteTbrh; initia
   const [attente, setAttente] = useState(false);
   const id = useId();
   const titre = TBRH.cartes[carte];
+  // « aucune » et « aucun » sont des réponses normales (rien à suivre) : le repère de période et le lien restent affichés
+  const lisible = ["ok", "aucune", "aucun"].includes(rep.statut);
 
   async function reessayer() {
     setAttente(true);
@@ -64,10 +67,10 @@ export default function CarteTbrh({ carte, initial }: { carte: CarteTbrh; initia
     <Carte className={st.carte} aria-labelledby={id} data-carte={carte}>
       <div className={st.entete}>
         <h3 id={id}>{titre}</h3>
-        {rep.statut === "ok" && <Badge statut="neutre">{periode(carte, rep)}</Badge>}
+        {lisible && <Badge statut="neutre">{periode(carte, rep)}</Badge>}
       </div>
       {corps}
-      {rep.statut === "ok" && <LienDetail carte={carte} titre={titre} />}
+      {lisible && <LienDetail carte={carte} titre={titre} />}
     </Carte>
   );
 }

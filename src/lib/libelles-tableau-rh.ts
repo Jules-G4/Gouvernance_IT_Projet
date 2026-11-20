@@ -63,6 +63,7 @@ export const TBRH = {
   },
   entretiens: {
     legende: "d'entretiens signés",
+    jauge: "Signés",
     aucune: "Aucune campagne en cours.",
     campagnes: (n: number) => `${n} ${pluriel(n, "campagne suivie", "campagnes suivies")}`,
     enRetard: (n: number) => `${n} ${pluriel(n, "entretien en retard", "entretiens en retard")}`,
@@ -70,6 +71,7 @@ export const TBRH = {
   onboarding: {
     legende: (n: number) => pluriel(n, "fiche en cours", "fiches en cours"),
     aucun: "Aucun onboarding en cours.",
+    jauge: "Avancement",
     avancement: (n: number) => `Avancement moyen : ${n} %`,
   },
 

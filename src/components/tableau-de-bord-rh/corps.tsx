@@ -5,7 +5,8 @@
 import Link from "next/link";
 import { LIEN_DETAIL, TBRH } from "@/lib/libelles-tableau-rh";
 import type { Decoupage, LigneDecoupage } from "@/lib/tableau-de-bord-rh/calculs";
-import type { DonneesAbsences, DonneesEffectifs, DonneesRecrutement, DonneesRepartition } from "@/lib/tableau-de-bord-rh/services";
+import { Icone } from "@/components/ui/Icone";
+import type { DonneesAbsences, DonneesEffectifs, DonneesEntretiens, DonneesOnboarding, DonneesRecrutement, DonneesRepartition } from "@/lib/tableau-de-bord-rh/services";
 import { Barres } from "./Barres";
 import InfoProtection from "./InfoProtection";
 import st from "./tbrh.module.css";
@@ -106,6 +107,39 @@ export function CorpsRecrutement({ d }: { d: DonneesRecrutement }) {
       />
       <p className={st.detail}>{TBRH.recrutement.enCours(d.candidatsEnCours)}</p>
       <p className={st.detail}>{delai}</p>
+    </>
+  );
+}
+
+/** Jauge : une barre pleine largeur remplie à la part indiquée, avec la valeur écrite (jamais la couleur seule). */
+function Jauge({ libelle, valeur, part }: { libelle: string; valeur: string; part: number }) {
+  return <Barres resume={`${libelle} : ${valeur}.`} lignes={[{ libelle, valeur, part }]} />;
+}
+
+export function CorpsEntretiens({ d }: { d: Extract<DonneesEntretiens, { statut: "ok" }> | { statut: "aucune" } }) {
+  if (d.statut !== "ok") return <MessageVide>{TBRH.entretiens.aucune}</MessageVide>;
+  return (
+    <>
+      <p className={st.chiffre}>{d.pourcentSignes} %</p>
+      <p className={st.legende}>{TBRH.entretiens.legende}</p>
+      <Jauge libelle={TBRH.entretiens.jauge} valeur={`${d.pourcentSignes} %`} part={d.pourcentSignes} />
+      <p className={st.detail}>{TBRH.entretiens.campagnes(d.campagnes)}</p>
+      <p className={st.detail}>
+        {d.enRetard > 0 && <Icone nom="attention" taille={18} />}
+        {TBRH.entretiens.enRetard(d.enRetard)}
+      </p>
+    </>
+  );
+}
+
+export function CorpsOnboarding({ d }: { d: Extract<DonneesOnboarding, { statut: "ok" }> | { statut: "aucun" } }) {
+  if (d.statut !== "ok") return <MessageVide>{TBRH.onboarding.aucun}</MessageVide>;
+  return (
+    <>
+      <p className={st.chiffre}>{d.enCours}</p>
+      <p className={st.legende}>{TBRH.onboarding.legende(d.enCours)}</p>
+      <Jauge libelle={TBRH.onboarding.jauge} valeur={`${d.avancementMoyen} %`} part={d.avancementMoyen} />
+      <p className={st.detail}>{TBRH.onboarding.avancement(d.avancementMoyen)}</p>
     </>
   );
 }

@@ -147,3 +147,95 @@ describe("M-TBRH-40 : carte « Recrutement » (RG-TBRH-09)", () => {
     expect(t).not.toContain("Nouveau");
   });
 });
+
+import BulleTbrh from "@/components/tableau-de-bord-rh/BulleTbrh";
+import { phraseJulesTableauRh, type CartesLues } from "@/lib/tableau-de-bord-rh/jules";
+
+describe("M-TBRH-50 : carte « Entretiens » (RG-TBRH-10)", () => {
+  const vente = (m: ReturnType<typeof mondeTbrh>) => {
+    m.entretiens = [...Array(2).fill("signe"), ...Array(11).fill("en_cours")].map((statut) => ({ statut, dateCloture: "2027-03-31", campagneId: "c1", campagneAnnulee: false }));
+  };
+  it("15 % « d'entretiens signés », 1 campagne suivie, jauge avec sa valeur écrite", async () => {
+    const m = mondeTbrh();
+    vente(m);
+    const h = await carte("entretiens", m.ctx(1091, "2027-03-15"));
+    const t = texte(h);
+    expect(t).toContain("15 %");
+    expect(t).toContain("d'entretiens signés");
+    expect(t).toContain("1 campagne suivie");
+    expect(t).toContain("0 entretien en retard");
+    expect(t).toContain("En cours");
+    expect(h).toContain('href="/entretiens"');
+    expect(h).not.toContain("polygon"); // pas d'icône de retard quand il n'y a aucun retard
+  });
+  it("le 01/04/2027 : « 11 entretiens en retard » avec l'icône triangle et le mot (jamais la couleur seule)", async () => {
+    const m = mondeTbrh();
+    vente(m);
+    const h = await carte("entretiens", m.ctx(1091, "2027-04-01"));
+    expect(texte(h)).toContain("11 entretiens en retard");
+    expect(h).toContain("m21.73 18-8-14"); // icône « attention » (triangle)
+  });
+  it("aucune campagne suivie : « Aucune campagne en cours. », sans chiffre ni jauge", async () => {
+    const t = texte(await carte("entretiens", mondeTbrh().ctx(1091)));
+    expect(t).toContain("Aucune campagne en cours.");
+    expect(t).not.toMatch(/\d %/);
+  });
+  it("aucun nom, évaluateur ni statut individuel à l'écran", async () => {
+    const m = mondeTbrh();
+    vente(m);
+    expect(texte(await carte("entretiens", m.ctx(1091, "2027-04-01")))).not.toMatch(/évaluateur|brouillon|soumis|potentiel|9-box|note/i);
+  });
+});
+
+describe("M-TBRH-60 : carte « Onboarding » (RG-TBRH-11)", () => {
+  it("1 fiche en cours, avancement moyen 0 % ; puis 3 tâches sur 6 : 50 %", async () => {
+    const m = mondeTbrh();
+    m.onboardings = [{ faites: 0, total: 6 }];
+    expect(texte(await carte("onboarding", m.ctx(1091)))).toContain("Avancement moyen : 0 %");
+    m.onboardings = [{ faites: 3, total: 6 }];
+    const h = texte(await carte("onboarding", m.ctx(1091)));
+    expect(h).toContain("1 fiche en cours");
+    expect(h).toContain("Avancement moyen : 50 %");
+  });
+  it("toutes les tâches cochées : « Aucun onboarding en cours. » (pas de « 0 fiche »)", async () => {
+    const m = mondeTbrh();
+    m.onboardings = [{ faites: 6, total: 6 }];
+    const h = texte(await carte("onboarding", m.ctx(1091)));
+    expect(h).toContain("Aucun onboarding en cours.");
+    expect(h).not.toContain("0 fiche");
+  });
+});
+
+describe("M-TBRH-80 à 84 : bulle de Jules, cinq phrases fixes dans l'ordre de priorité", () => {
+  const eff = { statut: "ok", actifs: 73, entrees: 0, sorties: 0, mois: "décembre 2026" };
+  const sain = { statut: "ok", services: { statut: "ok", lignes: [{ libelle: "RH", nombre: 7, pourcent: 100, regroupe: false }] }, contrats: { statut: "ok", lignes: [] }, nbServices: 1 };
+  const base: CartesLues = { effectifs: eff, repartition: sain, recrutement: { statut: "ok", offresOuvertes: 0 }, entretiens: { statut: "aucune" }, onboarding: { statut: "aucun" } };
+  const avec = (o: Partial<CartesLues>) => phraseJulesTableauRh({ ...base, ...o } as CartesLues);
+  it("1 : entretiens en retard", () => expect(avec({ entretiens: { statut: "ok", enRetard: 3 } })).toBe("Des entretiens dépassent la date de clôture : tu les retrouves dans Mes tâches."));
+  it("2 : une répartition contient « Autres (effectifs réduits) »", () => {
+    const r = { ...sain, services: { statut: "ok", lignes: [{ libelle: "Autres (effectifs réduits)", nombre: 6, pourcent: 8, regroupe: true }] } };
+    expect(avec({ repartition: r })).toBe("Les petits groupes sont regroupés pour protéger les personnes.");
+  });
+  it("3 : des onboardings en cours", () => expect(avec({ onboarding: { statut: "ok", enCours: 1, avancementMoyen: 0 } })).toBe("Des arrivées sont en cours : l'avancement est dans la carte Onboarding."));
+  it("4 : des offres ouvertes", () => expect(avec({ recrutement: { statut: "ok", offresOuvertes: 2 } })).toBe("Des offres sont ouvertes : regarde où en sont les candidatures."));
+  it("5 : sinon « Tout est calme ce mois-ci : 73 personnes actives. »", () => expect(avec({})).toBe("Tout est calme ce mois-ci : 73 personnes actives."));
+  it("l'ordre de priorité est respecté (retard avant regroupement, regroupement avant arrivées…)", () => {
+    expect(avec({ entretiens: { statut: "ok", enRetard: 1 }, onboarding: { statut: "ok", enCours: 1 }, recrutement: { statut: "ok", offresOuvertes: 1 } })).toContain("entretiens dépassent");
+    expect(avec({ onboarding: { statut: "ok", enCours: 1 }, recrutement: { statut: "ok", offresOuvertes: 1 } })).toContain("arrivées");
+  });
+  it("carte indisponible ou absente : sa condition est fausse ; sans effectifs, pas de bulle", () => {
+    expect(avec({ entretiens: null, onboarding: { statut: "erreur" } })).toBe("Tout est calme ce mois-ci : 73 personnes actives.");
+    expect(avec({ effectifs: null })).toBeNull();
+  });
+  it("la phrase ne cite ni nom, ni type d'absence, ni chiffre d'action de Mes tâches ; rendue en role=\"status\"", async () => {
+    const h = renderToString(<BulleTbrh cartes={base} />);
+    expect(h).toContain('role="status"');
+    expect(texte(h)).not.toMatch(/demande|candidature.*nouveau|maladie/i);
+  });
+  it("avec le fichier remis, la répartition regroupe JUR et ACHAT : la bulle dit « Les petits groupes sont regroupés… »", async () => {
+    const m = mondeTbrh();
+    const c = m.ctx(1091);
+    const cartes = { effectifs: await lireCarte(c, "effectifs"), repartition: await lireCarte(c, "repartition"), recrutement: null, entretiens: null, onboarding: null };
+    expect(phraseJulesTableauRh(cartes as CartesLues)).toBe("Les petits groupes sont regroupés pour protéger les personnes.");
+  });
+});
