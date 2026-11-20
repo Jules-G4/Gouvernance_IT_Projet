@@ -15,10 +15,10 @@
 -- 1. Campagnes : état « Annulée », motif en liste fermée (RG-ENT-22, avis RGPD point 1)
 -- -----------------------------------------------------------------------------
 alter table public.campagnes_entretien
-  add column annulee_le timestamptz,
-  add column annulee_par integer,
-  add column motif_annulation text,
-  add column complement_annulation text;
+  add column if not exists annulee_le timestamptz,
+  add column if not exists annulee_par integer,
+  add column if not exists motif_annulation text,
+  add column if not exists complement_annulation text;
 
 -- les règles de contrôle d'origine (état, cohérence « lancée ») sont remplacées sous le MÊME nom
 do $$
@@ -36,6 +36,11 @@ begin
   end loop;
 end $$;
 
+-- rejouable : les contraintes sont supprimées avant d'être recréées
+alter table public.campagnes_entretien
+  drop constraint if exists campagnes_entretien_annulation_check,
+  drop constraint if exists campagnes_entretien_motif_check,
+  drop constraint if exists campagnes_entretien_complement_check;
 alter table public.campagnes_entretien
   add constraint campagnes_entretien_annulation_check check (
     (statut = 'annulee') = (annulee_le is not null and motif_annulation is not null)
@@ -51,15 +56,17 @@ begin
   if new.statut = 'annulee' and old.statut <> 'lancee' then raise exception 'Seule une campagne lancée peut être annulée.'; end if;
   return new;
 end $$;
+drop trigger if exists campagnes_entretien_protegees on public.campagnes_entretien;
 create trigger campagnes_entretien_protegees before update on public.campagnes_entretien
   for each row execute function public.ent_proteger_campagne();
 
 -- -----------------------------------------------------------------------------
 -- 2. Entretiens : statut « Annulé » (lecture seule). On garde l'état d'avant pour ne rien dévoiler (RG-ENT-06).
 -- -----------------------------------------------------------------------------
-alter table public.entretiens add column statut_avant_annulation text
+alter table public.entretiens add column if not exists statut_avant_annulation text
   check (statut_avant_annulation in ('brouillon','en_cours','soumis'));
-alter table public.entretiens drop constraint entretiens_statut_check;
+alter table public.entretiens drop constraint if exists entretiens_statut_check;
+alter table public.entretiens drop constraint if exists entretiens_annule_check;
 alter table public.entretiens add constraint entretiens_statut_check
   check (statut in ('brouillon','en_cours','soumis','signe','non_realise_depart','annule'));
 alter table public.entretiens add constraint entretiens_annule_check
@@ -112,22 +119,22 @@ begin
   end if;
   return old;
 end $$;
-drop trigger campagnes_entretien_sans_suppression on public.campagnes_entretien;
+drop trigger if exists campagnes_entretien_sans_suppression on public.campagnes_entretien;
 create trigger campagnes_entretien_sans_suppression before delete on public.campagnes_entretien
   for each row execute function public.ent_controler_suppression();
-drop trigger entretiens_sans_suppression on public.entretiens;
+drop trigger if exists entretiens_sans_suppression on public.entretiens;
 create trigger entretiens_sans_suppression before delete on public.entretiens
   for each row execute function public.ent_controler_suppression();
 
 -- -----------------------------------------------------------------------------
 -- 4. Journal : nouveaux événements, identifiant de lot ; jamais la valeur d'un potentiel en lot, jamais le texte libre du motif
 -- -----------------------------------------------------------------------------
-alter table public.journal_entretiens drop constraint journal_entretiens_evenement_check;
+alter table public.journal_entretiens drop constraint if exists journal_entretiens_evenement_check;
 alter table public.journal_entretiens add constraint journal_entretiens_evenement_check check (evenement in (
   'campagne_creee','campagne_lancee','entretien_enregistre','soumis','vu','finalise','objectif_maj',
   'potentiel_saisi','evaluateur_recalcule','non_realise_depart','export_pdf','acces_refuse',
   'campagne_modifiee','campagne_supprimee','campagne_annulee','potentiel_lot','relance_evaluateurs'));
-alter table public.journal_entretiens add column lot_id uuid;
+alter table public.journal_entretiens add column if not exists lot_id uuid;
 
 -- Un RH_ADMIN ne lit jamais, dans le journal, ce qui concerne SON propre potentiel (C2), saisie simple ou en lot
 drop policy if exists journal_entretiens_lecture_rh on public.journal_entretiens;
@@ -138,7 +145,7 @@ create policy journal_entretiens_lecture_rh on public.journal_entretiens for sel
 -- -----------------------------------------------------------------------------
 -- 5. Jeton de confirmation du lot (usage unique) et relances des évaluateurs
 -- -----------------------------------------------------------------------------
-create table public.lots_potentiel (
+create table if not exists public.lots_potentiel (
   jeton      uuid primary key default gen_random_uuid(),
   auteur_id  integer not null,
   empreinte  text not null check (char_length(empreinte) = 64),
@@ -148,7 +155,7 @@ create table public.lots_potentiel (
   utilise_le timestamptz
 );
 
-create table public.relances_evaluateurs (
+create table if not exists public.relances_evaluateurs (
   id            bigint generated always as identity primary key,
   campagne_id   uuid not null references public.campagnes_entretien(id),
   id_evaluateur integer not null,
@@ -158,12 +165,14 @@ create table public.relances_evaluateurs (
   cree_le       timestamptz not null default now(),
   unique (campagne_id, id_evaluateur, jour)                           -- une relance par évaluateur et par jour
 );
-create index relances_evaluateurs_idx on public.relances_evaluateurs (id_evaluateur, jour);
+create index if not exists relances_evaluateurs_idx on public.relances_evaluateurs (id_evaluateur, jour);
 
 alter table public.lots_potentiel        enable row level security;
 alter table public.relances_evaluateurs  enable row level security;
 -- lots_potentiel : aucune politique, donc aucun accès direct. Relances : lues par l'évaluateur concerné et par le RH_ADMIN.
+drop policy if exists relances_lecture_evaluateur on public.relances_evaluateurs;
 create policy relances_lecture_evaluateur on public.relances_evaluateurs for select to authenticated using (id_evaluateur = public.moi_actif());
+drop policy if exists relances_lecture_rh on public.relances_evaluateurs;
 create policy relances_lecture_rh on public.relances_evaluateurs for select to authenticated using (public.est_rh_admin_actif());
 revoke all on public.lots_potentiel, public.relances_evaluateurs from anon;
 revoke insert, update, delete on public.lots_potentiel, public.relances_evaluateurs from authenticated;
