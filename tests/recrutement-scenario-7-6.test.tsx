@@ -16,7 +16,7 @@ import { ajouterJours } from "@/lib/absences/calendrier";
 
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
-  "actionEnregistrerOffre actionPublierOffre actionAnnulerOffre actionCartesActives actionSaisirCandidat actionDeplacer actionFiche actionNotes actionAjouterNote actionLienCv actionFichierCv actionInterlocuteurs actionAvertissementsEntretien actionPlanifierEntretien actionStatutEntretien actionCocherTache actionCorrigerArrivee actionCreerCollaborateur".split(" ").map((n) => [n, vi.fn()]),
+  "actionEnregistrerOffre actionPublierOffre actionAnnulerOffre actionCartesActives actionCandidaturesAClore actionSaisirCandidat actionDeplacer actionFiche actionNotes actionAjouterNote actionLienCv actionFichierCv actionInterlocuteurs actionAvertissementsEntretien actionPlanifierEntretien actionStatutEntretien actionCocherTache actionCorrigerArrivee actionCreerCollaborateur".split(" ").map((n) => [n, vi.fn()]),
 ));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
 

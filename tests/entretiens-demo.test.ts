@@ -61,10 +61,10 @@ describe("Pré-chargement des entretiens", () => {
     expect(new Set(s.suivi.lignes.map((x) => x.statutLibelle)).size).toBeGreaterThanOrEqual(4);
     expect(s.suivi.managersIncomplets.length).toBeGreaterThan(0);
   });
-  it("RG-ENT-16 : l'entretien de mi-année signé n'a aucun effet sur l'historique ni la 9-box ; il est visible dans « Mon entretien »", async () => {
+  it("RG-ENT-16 : l'entretien de mi-année signé n'a aucun effet sur l'historique ni la 9-box ; il est visible dans « Mes entretiens »", async () => {
     const e = (await q("select e.id_evalue, e.id_evaluateur from entretiens e join campagnes_entretien c on c.id=e.campagne_id where c.type_campagne='mi_annee' and e.statut='soumis' limit 1"))[0] as { id_evalue: number };
     const l = (await listeEntretiens(ctx(e.id_evalue, "COLLABORATEUR", "collaborateur"), "mes")) as { lignes: { notification: string | null }[] };
-    expect(l.lignes[0].notification).toBe("Votre entretien est prêt à lire");
+    expect(l.lignes[0].notification).toBe("Ton entretien est prêt à lire");
     expect((await blocEntretiensFiche(ctx(e.id_evalue, "COLLABORATEUR", "collaborateur"), e.id_evalue))?.historique).toEqual([]);
   });
 });

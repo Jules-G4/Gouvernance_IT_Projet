@@ -10,3 +10,4 @@
 | Tableau de bord RH_ADMIN | QTB-04 | Pas de besoin démo |
 | Barre latérale redimensionnable (au-delà des 3 états) | D-080 | Gain jugé insuffisant |
 | Export à d'autres tableaux (absences, journaux) | RG-GTA-104 | Exclu avant le gel |
+| Agenda de l'accueil | Recette du 19/11/2026 | Agenda : à revoir avec l'API Google Calendar. Le widget (`WidgetAgenda`), la page `/agenda` et les services sont conservés, simplement non affichés sur l'accueil |

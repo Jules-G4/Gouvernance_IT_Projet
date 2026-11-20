@@ -110,7 +110,7 @@ export function analyserLigne(
     const v = valeurs[c];
     const n = Array.from(v).length;
     if (n > LONGUEUR_MAX_VALEUR) {
-      rejet("M-IMP-36", c, v, `Valeur trop longue (${n} caractères, maximum ${LONGUEUR_MAX_VALEUR}). À corriger : raccourcissez la valeur.`);
+      rejet("M-IMP-36", c, v, `Valeur trop longue (${n} caractères, maximum ${LONGUEUR_MAX_VALEUR}). À corriger : raccourcis la valeur.`);
       bloquee.add(c);
       continue;
     }
@@ -119,13 +119,13 @@ export function analyserLigne(
         "M-IMP-37",
         c,
         v,
-        "Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ (protection contre les formules de tableur). À corriger : retirez ce caractère en début de cellule.",
+        "Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ (protection contre les formules de tableur). À corriger : retire ce caractère en début de cellule.",
       );
       bloquee.add(c);
       continue;
     }
     if (v === "" && VALEURS_OBLIGATOIRES.includes(c)) {
-      rejet("M-IMP-20", c, "(vide)", `Valeur obligatoire manquante. À corriger : renseignez ${c}.`);
+      rejet("M-IMP-20", c, "(vide)", `Valeur obligatoire manquante. À corriger : renseigne ${c}.`);
       bloquee.add(c);
     }
   }
@@ -174,7 +174,7 @@ export function analyserLigne(
         "M-IMP-22",
         c,
         valeurs[c],
-        `Date invalide : ${valeurs[c]} n'existe pas dans le calendrier. À corriger : saisissez une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.`,
+        `Date invalide : ${valeurs[c]} n'existe pas dans le calendrier. À corriger : saisis une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.`,
       );
     } else {
       rejet(
@@ -223,7 +223,7 @@ export function analyserLigne(
         "M-IMP-32",
         "id_manager",
         valeurs.id_manager,
-        `id_manager : nombre entier attendu, valeur reçue « ${valeurs.id_manager} ». À corriger : indiquez l'identifiant du manager (ex. 1094) ou laissez la cellule vide.`,
+        `id_manager : nombre entier attendu, valeur reçue « ${valeurs.id_manager} ». À corriger : indique l'identifiant du manager (ex. 1094) ou laisse la cellule vide.`,
       );
     } else {
       valeurs.id_manager = String(idManager);
@@ -236,7 +236,7 @@ export function analyserLigne(
       "M-IMP-35",
       "date_fin_contrat",
       valeurs.date_fin_contrat,
-      `La date de fin de contrat (${valeurs.date_fin_contrat}) est antérieure à la date d'embauche (${valeurs.date_embauche}). À corriger : vérifiez les deux dates.`,
+      `La date de fin de contrat (${valeurs.date_fin_contrat}) est antérieure à la date d'embauche (${valeurs.date_embauche}). À corriger : vérifie les deux dates.`,
     );
   }
 
@@ -384,7 +384,7 @@ export function analyserLigne(
       "M-IMP-51",
       "date_naissance",
       valeurs.date_naissance,
-      "Âge à l'embauche inférieur à 16 ans : vérifiez la date de naissance et la date d'embauche.",
+      "Âge à l'embauche inférieur à 16 ans : vérifie la date de naissance et la date d'embauche.",
       "Importé.",
     );
   }

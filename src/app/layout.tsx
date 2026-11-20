@@ -19,7 +19,7 @@ const figtree = Figtree({
 // Titres d'onglet génériques, sans nom ni identifiant (RJ-10, P-13).
 export const metadata: Metadata = {
   title: { default: "jules.", template: "%s — jules." },
-  description: "SIRH du projet M2 SIRH 2026-2027 (données fictives).",
+  description: "SIRH : temps et absences, recrutement, entretiens.",
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

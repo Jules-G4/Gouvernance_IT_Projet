@@ -75,7 +75,7 @@ describe("Scénario du CDC §8 (étapes 1 à 4)", () => {
   });
   it("RG-ENT-09 : 1042 est notifiée ; « Finalisé » avant la prise de connaissance est refusé", async () => {
     const mes = (await listeEntretiens(C1042, "mes")) as { lignes: { notification: string | null; statutLibelle: string }[] };
-    expect(mes.lignes[0]).toMatchObject({ statutLibelle: "Soumis", notification: "Votre entretien est prêt à lire" });
+    expect(mes.lignes[0]).toMatchObject({ statutLibelle: "Soumis", notification: "Ton entretien est prêt à lire" });
     expect(await compteursEntretiens(C1042)).toMatchObject({ aLire: 1 });
     expect(await finaliserEntretien(M1046, e1042)).toMatchObject({ statut: "echec", message: "La personne évaluée doit d'abord prendre connaissance." });
   });

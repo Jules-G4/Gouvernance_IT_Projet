@@ -11,12 +11,12 @@ export default async function AccueilEntretiens() {
     const c = await contexteRec();
     if (c.etat !== "actif") return null;
     const r = await resumeAccueilEntretiens(c.ctx);
-    if (!r.aLire && !r.aTraiter && !r.objectifsEnRetard) return null;
+    if (!r.aLire && !r.aTraiter && !r.objectifsEnRetard && !r.relance) return null;
     const onglet = (o: string) => (c.ctx.estRh || c.ctx.vue === "manager" ? `/entretiens?onglet=${o}` : "/entretiens");
     return (
       <>
         {r.aLire > 0 && (
-          <Banniere statut="info" titre="Votre entretien est prêt à lire" action={<LienBouton href={onglet("mes")} compact>Lire mon entretien</LienBouton>} />
+          <Banniere statut="info" titre="Ton entretien est prêt à lire" action={<LienBouton href={onglet("mes")} compact>Lire mon entretien</LienBouton>} />
         )}
         {r.aTraiter > 0 && (
           <Banniere
@@ -24,6 +24,9 @@ export default async function AccueilEntretiens() {
             titre={`Entretiens à traiter : ${r.aTraiter}${r.enRetard > 0 ? ` (dont ${r.enRetard} en retard)` : ""}`}
             action={<LienBouton href={onglet("a_realiser")} compact>Voir les entretiens</LienBouton>}
           />
+        )}
+        {r.relance > 0 && (
+          <Banniere statut="attention" titre={`Le service RH te relance : ${r.relance} entretien${r.relance > 1 ? "s" : ""} en retard`} action={<LienBouton href={onglet("a_realiser")} compact>Voir les entretiens</LienBouton>} />
         )}
         {r.objectifsEnRetard > 0 && (
           <Banniere statut="attention" titre={`Objectifs en retard : ${r.objectifsEnRetard}`} action={<LienBouton href={onglet("mes")} compact>Mettre à jour</LienBouton>} />

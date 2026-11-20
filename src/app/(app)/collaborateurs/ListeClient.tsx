@@ -6,9 +6,10 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, BadgeInactif, Banniere, Bouton, Carte, EtatVide, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import { Badge, BadgeInactif, Banniere, Bouton, Carte, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
+import { URL_IMPORTS } from "@/lib/liens";
 import { dateCourte, nombreFrancais } from "@/lib/format";
 import { BADGES, EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
@@ -90,6 +91,7 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
     <>
       <div className={s.enteteListe}>
         <h1>{titre} · {rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</h1>
+        {rh && <LienBouton href={URL_IMPORTS} variante="secondaire" compact>{LISTE.versImports}</LienBouton>}
       </div>
       {recherche && (
         <Banniere statut="info" action={<Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>}>

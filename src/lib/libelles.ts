@@ -14,7 +14,6 @@
 export const MARQUE = {
   nom: "jules",
   slogan: "Trouve-toi un Jules. L'assistant RH sur qui compter.",
-  piedDePage: "Projet M2 SIRH 2026-2027 · données fictives",
 };
 
 export const CONNEXION = {
@@ -33,18 +32,18 @@ export const CONNEXION = {
   bouton: "Se connecter",
   boutonEnCours: "Connexion…",
   // Texte simple, SANS lien (D-026 QR-04, D-027 Q-UX-08)
-  motDePasseOublie: "Mot de passe oublié ? Contactez le service RH.",
+  motDePasseOublie: "Mot de passe oublié ? Demande à ton service RH.",
   // Encart sans mot de passe ni adresse e-mail (RJ-13)
   encartDemo: "Comptes de démo : RH, manager et collaborateur. Le mot de passe commun est indiqué dans le README.",
   // Messages validés (§10.2 de import-csv.md)
-  erreurIdentifiants: "Identifiant ou mot de passe incorrect. Vérifiez votre e-mail professionnel et votre mot de passe.",
-  erreurInactif: "Votre compte est inactif. Contactez le service RH.",
-  erreurEmailVide: "Saisissez votre e-mail professionnel.",
-  erreurMotDePasseVide: "Saisissez votre mot de passe.",
-  sessionInactif: "Votre session a été fermée car votre compte n'est plus actif. Contactez le service RH.",
-  sessionExpiree: "Votre session a expiré après 30 minutes sans activité. Reconnectez-vous pour continuer.",
+  erreurIdentifiants: "Identifiant ou mot de passe incorrect. Vérifie ton e-mail professionnel et ton mot de passe.",
+  erreurInactif: "Ton compte est inactif. Contacte le service RH.",
+  erreurEmailVide: "Saisis ton e-mail professionnel.",
+  erreurMotDePasseVide: "Saisis ton mot de passe.",
+  sessionInactif: "Ta session a été fermée car ton compte n'est plus actif. Contacte le service RH.",
+  sessionExpiree: "Ta session a expiré après 30 minutes sans activité. Reconnecte-toi pour continuer.",
   erreurTechnique:
-    "La connexion n'a pas pu aboutir (service indisponible). Réessayez dans quelques instants ; si le problème se reproduit, signalez-le à l'équipe projet.",
+    "La connexion n'a pas pu aboutir (service indisponible). Réessaie dans quelques instants ; si le problème se reproduit, signale-le à l'équipe projet.",
 };
 
 export const ACCES_REFUSE = {
@@ -65,7 +64,7 @@ export const INTROUVABLE = {
 
 export const ERREUR = {
   titre: "Oups, ça n'a pas marché.",
-  texte: "La page n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page. Aucune décision n'a été perdue.",
+  texte: "La page n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page. Aucune décision n'a été perdue.",
   bouton: "Réessayer",
 };
 
@@ -106,6 +105,8 @@ export const NAVIGATION = {
   equipe: "Équipe",
   absences: "Absences",
   recrutement: "Recrutement",
+  /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
+  offresOuvertes: "Offres ouvertes",
   entretiens: "Entretiens",
   conges: "Congés",
   /** D-083 point 6 : portail collaborateur = « Mes absences » ; vues RH et Manager = « Absences » (à traiter, décisions, délégations). */
@@ -168,6 +169,9 @@ export const ACCUEIL = {
   titreOnglet: "Accueil",
   salut: (prenom: string) => `Salut ${prenom} !`,
   texteHero: "Je te prépare ton espace : les congés, le tableau de bord et les rappels arrivent bientôt.",
+  /** État positif de l'accueil RH (Palier 1, Q5) : rien n'attend la personne. */
+  toutAJourTitre: "Tout est à jour",
+  toutAJourTexte: "Aucun import à traiter, aucune demande à valider, aucun entretien ni candidature qui t'attend. Profites-en, je te préviens dès que quelque chose arrive !",
   aVenir: "Les autres blocs de l'accueil (absences, tableau de bord, rappels) arriveront avec leurs propres spécifications.",
 };
 
@@ -189,16 +193,16 @@ export const BANNIERES = {
   incoherencesSuite:
     "Tant qu'elles ne sont pas traitées, ces personnes n'ont pas de compte et les fiches concernées ne sont pas mises à jour.",
   dontPropreFiche: (n: number) =>
-    `Dont ${n} ${n > 1 ? "lignes qui concernent" : "ligne qui concerne"} votre propre fiche : une autre personne RH_ADMIN doit la traiter.`,
+    `Dont ${n} ${n > 1 ? "lignes qui concernent" : "ligne qui concerne"} ta propre fiche : une autre personne RH_ADMIN doit la traiter.`,
   toutesPropreFiche: (n: number) =>
     n > 1
-      ? `${n} lignes d'import concernent votre propre fiche et attendent la décision d'une autre personne RH_ADMIN.`
-      : "1 ligne d'import concerne votre propre fiche et attend la décision d'une autre personne RH_ADMIN.",
+      ? `${n} lignes d'import concernent ta propre fiche et attendent la décision d'une autre personne RH_ADMIN.`
+      : "1 ligne d'import concerne ta propre fiche et attend la décision d'une autre personne RH_ADMIN.",
   traiter: "Traiter les incohérences",
   consulter: "Consulter",
   rejets: (date: string, n: number) =>
     `Dernier import (${date}) : ${n} ${n > 1 ? "lignes rejetées" : "ligne rejetée"}.`,
-  rejetsSuite: "Corrigez-les dans votre fichier, puis réimportez-le.",
+  rejetsSuite: "Corrige-les dans ton fichier, puis réimporte-le.",
   voirRapport: "Voir le rapport",
   fermer: "Fermer",
   fermerAccessible: "Fermer l'alerte sur le dernier import",
@@ -212,8 +216,8 @@ export const IMPORT = {
   filAriane: "Administration › Import des collaborateurs",
   titre: "Import des collaborateurs",
   intro:
-    "Importez le fichier CSV des collaborateurs. Les collaborateurs déjà présents sont mis à jour à partir de leur identifiant ; personne n'est supprimé. Chaque import est contrôlé : formats, doublons, managers inconnus.",
-  zoneDepot: "Déposez votre fichier .csv ici",
+    "Importe le fichier CSV des collaborateurs. Les collaborateurs déjà présents sont mis à jour à partir de leur identifiant ; personne n'est supprimé. Chaque import est contrôlé : formats, doublons, managers inconnus.",
+  zoneDepot: "Dépose ton fichier .csv ici",
   ou: "ou",
   choisir: "Choisir un fichier",
   contraintes: "Fichier .csv · 1 Mo maximum · 5 000 lignes maximum",
@@ -223,7 +227,7 @@ export const IMPORT = {
   choisirAutre: "Choisir un autre fichier",
   annuler: "Annuler",
   lancer: "Lancer l'import",
-  aideAucunFichier: "Choisissez d'abord un fichier .csv.", // M-IMP-12
+  aideAucunFichier: "Choisis d'abord un fichier .csv.", // M-IMP-12
   // D-052 : le format attendu est présenté en tableau, sous une question repliable.
   formatQuestion: "Tu te demandes comment avoir des données fiables ?",
   formatIntro: "Voici les colonnes que Jules attend dans ton fichier, dans n'importe quel ordre. La première ligne du fichier porte les noms des colonnes.",
@@ -259,34 +263,34 @@ export const IMPORT = {
   ],
   // Confirmation (E-04, §3.3)
   confirmationTitre: "Confirmer l'import",
-  confirmationIntro: (nom: string) => `Vous allez importer « ${nom} ».`,
+  confirmationIntro: (nom: string) => `Tu vas importer « ${nom} ».`,
   confirmationPoints: [
     "Les nouveaux identifiants seront créés, avec un compte de connexion.",
     "Les identifiants déjà présents seront mis à jour. Leurs soldes CP et RTT ne seront pas modifiés.",
     "Aucun collaborateur ne sera supprimé.",
-    "Les lignes en erreur seront rejetées ; les lignes avec une valeur inconnue attendront votre décision (incohérences). Tout le reste sera importé. Le rapport vous dira tout.",
+    "Les lignes en erreur seront rejetées ; les lignes avec une valeur inconnue attendront ta décision (incohérences). Tout le reste sera importé. Le rapport te dira tout.",
   ],
   confirmer: "Confirmer l'import",
   // En cours (E-05, §3.4)
   enCoursTitre: "Je m'en occupe…",
   enCours: (nom: string) => `Import en cours — ${nom}`,
   etapes: ["Lecture du fichier", "Contrôle des lignes", "Enregistrement"],
-  enCoursAide: "Cela prend en général quelques secondes. Ne relancez pas l'import.",
+  enCoursAide: "Cela prend en général quelques secondes. Ne relance pas l'import.",
   boutonEnCours: "Import en cours…",
   etapeSur: (i: number, n: number) => `Étape ${i} sur ${n}`,
   // Refus du fichier (§13.1)
   m01: (nom: string) =>
-    `Seuls les fichiers .csv sont acceptés. « ${nom} » n'est pas un fichier .csv. Dans Excel, choisissez Fichier › Enregistrer sous › « CSV UTF-8 » ou « CSV (séparateur : point-virgule) », puis déposez le nouveau fichier.`,
+    `Seuls les fichiers .csv sont acceptés. « ${nom} » n'est pas un fichier .csv. Dans Excel, choisis Fichier › Enregistrer sous › « CSV UTF-8 » ou « CSV (séparateur : point-virgule) », puis dépose le nouveau fichier.`,
   m02: (taille: string) =>
-    `Fichier trop volumineux : ${taille} pour 1 Mo maximum. Vérifiez qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistrez-le de nouveau au format CSV.`,
-  m05Vide: "Le fichier est vide. Vérifiez que vous avez déposé le bon fichier.",
-  m09: "Un import est déjà en cours. Réessayez dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
+    `Fichier trop volumineux : ${taille} pour 1 Mo maximum. Vérifie qu'il s'agit bien du fichier des collaborateurs (environ 20 Ko pour 100 personnes) ; s'il contient des onglets ou des images, enregistre-le de nouveau au format CSV.`,
+  m05Vide: "Le fichier est vide. Vérifie que tu as déposé le bon fichier.",
+  m09: "Un import est déjà en cours. Réessaie dans quelques instants. Le résultat apparaîtra dans l'historique des imports.",
   m10:
-    "L'import a été interrompu par une erreur technique, avant la fin de l'enregistrement : une partie des données a pu être enregistrée. Relancez simplement l'import avec le même fichier : il remet tout d'aplomb, sans doublon. Si le problème se reproduit, signalez-le à l'équipe projet.",
-  // Étape d'enregistrement non branchée (texte provisoire, en attente de l'accès d'écriture serveur)
+    "L'import a été interrompu par une erreur technique, avant la fin de l'enregistrement : une partie des données a pu être enregistrée. Relance simplement l'import avec le même fichier : il remet tout d'aplomb, sans doublon. Si le problème se reproduit, signale-le à l'équipe projet.",
+  // Repli si le serveur n'est pas configuré pour enregistrer (texte définitif)
   indisponibleTitre: "Enregistrement indisponible",
   indisponible:
-    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer. Aucun collaborateur n'a été importé ni modifié. Signalez-le à l'équipe projet.",
+    "Le fichier a été reçu et contrôlé (type et taille), mais le serveur n'est pas configuré pour enregistrer. Aucun collaborateur n'a été importé ni modifié. Signale-le à l'équipe projet.",
   importerCorrige: "Importer un fichier corrigé",
   voirHistorique: "Historique des imports",
 };
@@ -342,7 +346,7 @@ export const RAISONS_COURTES: Record<string, string> = {
   "M-IMP-53": "Solde du fichier différent",
   "M-IMP-54": "Profil d'accès modifié",
   "M-IMP-55": "Salaire modifié",
-  "M-IMP-56": "Import qui modifie votre propre fiche",
+  "M-IMP-56": "Import qui modifie ta propre fiche",
   "M-IMP-57": "Colonne facultative absente",
   "M-IMP-58": "Colonne non reconnue",
   "M-IMP-59": "Collaborateurs absents du fichier",
@@ -358,15 +362,15 @@ export const RAPPORT = {
   entete: (fichier: string, date: string, auteur: string) => `${fichier} · ${date} · par ${auteur}`,
   statut: "Statut",
   depuisHistorique:
-    "Rapport consulté depuis l'historique. Les salaires et dates de naissance fautifs sont masqués : consultez votre fichier source si besoin.",
+    "Rapport consulté depuis l'historique. Les salaires et dates de naissance fautifs sont masqués : consulte ton fichier source si besoin.",
   // Écart assumé : les valeurs fautives sensibles sont enregistrées masquées, donc masquées dès la fin de l'import.
-  masquesFin: "Les salaires et dates de naissance fautifs sont masqués : consultez votre fichier source si besoin.",
+  masquesFin: "Les salaires et dates de naissance fautifs sont masqués : consulte ton fichier source si besoin.",
   bilanImportes: (imp: number, lues: number, actifs: number, inactifs: number) =>
     `${imp} ${imp > 1 ? "collaborateurs" : "collaborateur"} sur ${lues} ${imp > 1 ? "ont été importés" : "a été importé"} (${actifs} ${actifs > 1 ? "actifs" : "actif"}, ${inactifs} ${inactifs > 1 ? "inactifs" : "inactif"}).`,
   bilanRejets: (n: number) =>
     n > 1
-      ? `${n} lignes ont été rejetées : corrigez-les dans votre fichier, puis réimportez-le. Les collaborateurs déjà importés ne seront pas dupliqués.`
-      : "1 ligne a été rejetée : corrigez-la dans votre fichier, puis réimportez-le. Les collaborateurs déjà importés ne seront pas dupliqués.",
+      ? `${n} lignes ont été rejetées : corrige-les dans ton fichier, puis réimporte-le. Les collaborateurs déjà importés ne seront pas dupliqués.`
+      : "1 ligne a été rejetée : corrige-la dans ton fichier, puis réimporte-le. Les collaborateurs déjà importés ne seront pas dupliqués.",
   bilanAucunRejet: "Aucune ligne rejetée.",
   bilanIncoherences: (n: number) =>
     n > 1
@@ -374,10 +378,10 @@ export const RAPPORT = {
       : "1 ligne est en incohérence : elle attend la décision d'un RH_ADMIN. Tant qu'elle n'est pas traitée, cette personne n'a pas de compte et la fiche concernée n'est pas modifiée.",
   bilanAucuneIncoherence: "Aucune ligne en incohérence : aucune décision à prendre.",
   bilanAvertissements: (n: number, lignes: number) =>
-    `${n} ${n > 1 ? "avertissements" : "avertissement"} sur ${lignes} ${lignes > 1 ? "lignes" : "ligne"} : ces collaborateurs sont importés ; vérifiez-les.`,
+    `${n} ${n > 1 ? "avertissements" : "avertissement"} sur ${lignes} ${lignes > 1 ? "lignes" : "ligne"} : ces collaborateurs sont importés ; vérifie-les.`,
   bilanAucunAvertissement: "Aucun avertissement.",
   conversionsTitre: "1. Conversions appliquées automatiquement",
-  conversionsIntro: "Votre fichier n'était pas exactement au format attendu ; il a été converti sans perte.",
+  conversionsIntro: "Ton fichier n'était pas exactement au format attendu ; il a été converti sans perte.",
   m60: "Accents : fichier Excel Windows (Windows-1252) converti en UTF-8.",
   m61: "Séparateur : point-virgule converti en virgule.",
   m62: (n: number, a: number, b: number, c: number) =>
@@ -385,7 +389,7 @@ export const RAPPORT = {
   m63: (n: number) => `Nombres : ${n} nombres à virgule décimale convertis (ex. 12,5 → 12.5).`,
   m64: (n: number) => `Intitulés de poste : ${n} intitulés corrigés (liste fermée de 14 correspondances).`,
   m64Exemple: "Ex. « Directeurtrice général » → « Directeur ou directrice général(e) ».",
-  m65: "Aucune conversion : votre fichier était déjà au format attendu.",
+  m65: "Aucune conversion : ton fichier était déjà au format attendu.",
   detailIntitules: (n: number) => `Voir le détail des ${n} corrections`,
   intitulesColonnes: ["Intitulé dans le fichier", "Intitulé enregistré", "Lignes"],
   intitulesNote: "Seuls ces 14 intitulés sont corrigés ; tout autre intitulé est importé tel quel.",
@@ -494,7 +498,7 @@ export const INCOHERENCES = {
   ongletHistorique: "Historique des rejets",
   resume: (n: number, propres: number) =>
     `${n} ${n > 1 ? "lignes en attente" : "ligne en attente"}` +
-    (propres > 0 ? `, dont ${propres} qui ${propres > 1 ? "concernent" : "concerne"} votre propre fiche.` : "."),
+    (propres > 0 ? `, dont ${propres} qui ${propres > 1 ? "concernent" : "concerne"} ta propre fiche.` : "."),
   rechercher: "Rechercher une personne",
   rechercherAide: "Nom, prénom, poste, e-mail ou identifiant : tape le début d'un mot (« 10 » trouve 1002).",
   aucunResultat: "Aucune ligne ne correspond à cette recherche.",
@@ -508,8 +512,8 @@ export const INCOHERENCES = {
   enBaseLong: "En base (mise à jour)",
   nouvelleLong: "Nouvelle personne",
   anomalies: (n: number) => `${n} anomalies`,
-  proprefiche: "Concerne votre propre fiche",
-  propreficheCarte: "Concerne votre propre fiche : une autre personne RH_ADMIN doit la traiter.",
+  proprefiche: "Concerne ta propre fiche",
+  propreficheCarte: "Concerne ta propre fiche : une autre personne RH_ADMIN doit la traiter.",
   ouvrir: "Ouvrir",
   consulter: "Consulter",
   proposition: (de: string, vers: string) => `${de} → ${vers} ?`,
@@ -522,11 +526,11 @@ export const INCOHERENCES = {
   importDu: (date: string, fichier: string, auteur: string) => `Import du ${date} · ${fichier} · par ${auteur}`,
   statutEnAttente: "En attente",
   infoNouvelle:
-    "Nouvelle personne : aucune fiche n'existe. Si vous validez, la fiche et le compte de connexion seront créés. Si vous rejetez, rien ne sera créé.",
+    "Nouvelle personne : aucune fiche n'existe. Si tu valides, la fiche et le compte de connexion seront créés. Si tu rejettes, rien ne sera créé.",
   infoExistant:
-    "Collaborateur déjà présent : sa fiche n'a pas été modifiée par cet import. Si vous validez, toutes les colonnes ci-dessous qui changent seront mises à jour en une fois. Ses soldes CP et RTT ne seront pas modifiés. Si vous rejetez, la fiche reste inchangée.",
+    "Collaborateur déjà présent : sa fiche n'a pas été modifiée par cet import. Si tu valides, toutes les colonnes ci-dessous qui changent seront mises à jour en une fois. Ses soldes CP et RTT ne seront pas modifiés. Si tu rejettes, la fiche reste inchangée.",
   infoPropre:
-    "Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN. Vous pouvez la consulter, mais pas la corriger, la valider ni la rejeter.",
+    "Cette ligne concerne ta propre fiche : elle doit être traitée par une autre personne RH_ADMIN. Tu peux la consulter, mais pas la corriger, la valider ni la rejeter.",
   aCorriger: (n: number) => `À corriger — ${n} ${n > 1 ? "colonnes" : "colonne"}`,
   colonneEnCause: "Champ concerné — lecture seule",
   valeurFichier: "Valeur du fichier",
@@ -535,21 +539,18 @@ export const INCOHERENCES = {
   propositionTaux: (de: string, vers: string) =>
     `Proposition : ${de} a sans doute été saisi en pourcentage. Convertir ${de} en ${vers} ?`,
   autresColonnes: "Autres colonnes du fichier — lecture seule",
-  colonnesQuiChangent: "Autres colonnes qui changent — lecture seule, appliquées si vous validez",
+  colonnesQuiChangent: "Autres colonnes qui changent — lecture seule, appliquées si tu valides",
   aucuneAutreDifference: "Aucune autre colonne ne change.",
   colonnesIdentiques: (n: number) => `Afficher les ${n} colonnes identiques à la fiche`,
   nonModifiable: "(non modifiable)",
   // La valeur d'origine n'est pas conservée avec la ligne en attente : seule la mention s'affiche.
   corrigeImport: "corrigé à l'import (liste fermée des intitulés)",
-  avertissementsSiValide: "Avertissements qui s'appliqueront si vous validez",
+  avertissementsSiValide: "Avertissements qui s'appliqueront si tu valides",
   aucun: "Aucun.",
   afficher: "Afficher",
   masquer: "Masquer",
   valeurMasquee: "valeur masquée",
   retourListe: "Retour à la liste",
-  // Décisions non encore branchées (texte provisoire)
-  decisionsIndisponibles:
-    "Les décisions (accepter la conversion, corriger et valider, rejeter la ligne) ne sont pas encore activées sur cette version : elles demandent l'accès d'écriture du serveur. La ligne reste en attente.",
   introuvable: "Cette ligne n'existe pas ou a déjà été traitée.",
 };
 
@@ -581,22 +582,22 @@ const LIBELLES_COURTS: Record<string, string> = {
 
 export const MESSAGES_INC = {
   libelle: (c: string) => LIBELLES_COURTS[c] ?? c,
-  m01: (auteur: string, iso: string) => `Cette ligne a déjà été traitée par ${auteur} le ${dateDecision(iso)}. Votre décision n'a pas été enregistrée.`,
-  m01Inconnu: "Cette ligne a déjà été traitée. Votre décision n'a pas été enregistrée.",
-  m02: (choisi: string, ligne: string) => `Ce choix de manager crée une boucle hiérarchique : ${choisi} a déjà ${ligne} au-dessus de lui (directement ou non). Choisissez un autre manager ou « Sans manager ».`,
-  m03: (id: string) => `Ce manager n'existe pas : aucun collaborateur ne porte l'identifiant ${id}. Choisissez un collaborateur dans la liste ou « Sans manager ».`,
-  m04: "Profil d'accès inconnu : choisissez RH_ADMIN, MANAGER ou COLLABORATEUR.",
-  m05: "Validation refusée : plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Choisissez un autre profil d'accès, ou rejetez la ligne.",
-  m06: "Cette ligne concerne votre propre fiche : elle doit être traitée par une autre personne RH_ADMIN.",
-  m07: (libelle: string) => `Choisissez une valeur pour ${libelle}.`,
+  m01: (auteur: string, iso: string) => `Cette ligne a déjà été traitée par ${auteur} le ${dateDecision(iso)}. Ta décision n'a pas été enregistrée.`,
+  m01Inconnu: "Cette ligne a déjà été traitée. Ta décision n'a pas été enregistrée.",
+  m02: (choisi: string, ligne: string) => `Ce choix de manager crée une boucle hiérarchique : ${choisi} a déjà ${ligne} au-dessus de lui (directement ou non). Choisis un autre manager ou « Sans manager ».`,
+  m03: (id: string) => `Ce manager n'existe pas : aucun collaborateur ne porte l'identifiant ${id}. Choisis un collaborateur dans la liste ou « Sans manager ».`,
+  m04: "Profil d'accès inconnu : choisis RH_ADMIN, MANAGER ou COLLABORATEUR.",
+  m05: "Validation refusée : plus aucun RH_ADMIN ne serait actif et l'application ne pourrait plus être administrée. Choisis un autre profil d'accès, ou rejette la ligne.",
+  m06: "Cette ligne concerne ta propre fiche : elle doit être traitée par une autre personne RH_ADMIN.",
+  m07: (libelle: string) => `Choisis une valeur pour ${libelle}.`,
   m08: "Le taux de temps de travail doit être supérieur à 0 et au plus égal à 1 (ex. 0.8 pour 80 %).",
-  m09: "Le salaire doit être supérieur à 0. Saisissez le salaire brut mensuel en euros (ex. 2150.00).",
+  m09: "Le salaire doit être supérieur à 0. Saisis le salaire brut mensuel en euros (ex. 2150.00).",
   m10: "Nombre attendu : chiffres uniquement, avec un point décimal (ex. 2150.00), sans espace ni symbole € ou %.",
-  m11: "Choisissez un motif de rejet.",
+  m11: "Choisis un motif de rejet.",
   m12: (n: number) => `Commentaire trop long : ${n} caractères pour 255 au maximum.`,
   m13: "Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @.",
-  m14: (raison: string) => `La ligne n'a pas pu être validée et a été rejetée : ${raison} Elle figure dans l'historique des rejets. Pour l'importer, corrigez votre fichier et réimportez-le.`,
-  m15: "Votre décision n'a pas pu être enregistrée (connexion interrompue). La ligne est toujours en attente. Réessayez.",
+  m14: (raison: string) => `La ligne n'a pas pu être validée et a été rejetée : ${raison} Elle figure dans l'historique des rejets. Pour l'importer, corrige ton fichier et réimporte-le.`,
+  m15: "Ta décision n'a pas pu être enregistrée (connexion interrompue). La ligne est toujours en attente. Réessaie.",
   valideeCreee: (ligne: number, id: number, nom: string, compte: boolean) =>
     `Ligne ${ligne} (${id}) validée : la fiche de ${nom} a été créée${compte ? " et son compte ouvert" : ""}.`,
   valideeMaj: (ligne: number, id: number, nom: string) => `Ligne ${ligne} (${id}) validée : la fiche de ${nom} a été mise à jour.`,
@@ -620,23 +621,23 @@ export const MESSAGES_INC = {
       : `Ce rejet laisse ${ids.length} collaborateurs sans manager : ${ids.join(", ")}. Ils restent importés. Leurs absences et entretiens seront traités par le RH_ADMIN désigné pour leur service.`,
   traceSubordonnes: (n: number) => `Rejet laissant ${n} collaborateur${n > 1 ? "s" : ""} sans manager`,
   traceMinimale: "Seule une trace minimale (identifiant, colonne, raison, motif) sera conservée dans l'historique des rejets.",
-  rejeterDefinitive: "Cette décision est définitive. Pour importer cette personne plus tard, corrigez votre fichier et réimportez-le.",
+  rejeterDefinitive: "Cette décision est définitive. Pour importer cette personne plus tard, corrige ton fichier et réimporte-le.",
   motif: "Motif du rejet",
-  choisirMotif: "Choisissez un motif",
+  choisirMotif: "Choisis un motif",
   commentaire: "Commentaire (facultatif)",
   compteur: (n: number) => `${n} / 255`,
-  rappelCommentaire: "N'indiquez aucune information personnelle (santé, situation familiale…).",
+  rappelCommentaire: "N'indique aucune information personnelle (santé, situation familiale…).",
   validerLigne: "Valider la ligne",
   rejeterLigne: "Rejeter la ligne",
   corrigerValider: "Corriger et valider",
   nouvelleValeur: "Nouvelle valeur",
-  choisirValeur: (libelle: string) => `Choisissez : ${libelle}`,
+  choisirValeur: (libelle: string) => `Choisis : ${libelle}`,
   accepterConversion: "Accepter la conversion",
   refuserConversion: "Refuser la conversion",
   conversionAcceptee: (v: string) => `Conversion acceptée : ${v}`,
   changer: "Changer",
   changerAccessible: "Changer le choix de conversion du taux de temps de travail",
-  conversionRefusee: "Conversion refusée. Saisissez le taux :",
+  conversionRefusee: "Conversion refusée. Saisis le taux :",
   resteAValider: "Il ne reste plus qu'à valider la ligne.",
   nouveauTaux: "Nouveau taux",
   aideTaux: "ex. 0.8 pour 80 %, 1.0 pour un temps plein",
@@ -686,11 +687,13 @@ export const RECHERCHE = {
   libelle: "Chercher un collaborateur",
   libelleGlobal: "Rechercher",
   aideGlobale: "Une personne ou une page : nom, poste, Absences, Imports…",
-  aidePages: "Une page : Absences, Recrutement…",
+  aidePages: "Une page : Absences, Offres…",
   page: "Page",
   aideRh: "Nom, prénom, poste, identifiant ou e-mail",
   aideManager: "Nom, prénom, poste ou identifiant",
-  aideLecteur: "Tape le début d'un nom, d'un prénom, d'un poste ou d'un identifiant. Au moins 2 caractères.",
+  aideLecteur: "Tape le début d'un nom, d'un prénom, d'un poste ou d'un identifiant. Au moins 2 caractères. Raccourci : touche /, ou Ctrl+K (Cmd+K sur Mac).",
+  raccourciInfobulle: "Raccourci : / ou Ctrl+K (Cmd+K sur Mac)",
+  raccourciInfobullePages: "Raccourci : /",
   aideLecteurPages: "Tape le début du nom d'une page. Au moins 2 caractères.",
   tropCourt: "Tape au moins 2 caractères.",
   tropLong: "Recherche trop longue.",
@@ -717,6 +720,7 @@ export const LISTE = {
   titreOnglet: "Collaborateurs",
   titreRh: "Collaborateurs",
   titreManager: "Équipe",
+  versImports: "Imports",
   actifs: (n: number) => `${n} ${n > 1 ? "actifs" : "actif"}`,
   collaborateursActifs: (n: number) => `${n} ${n > 1 ? "collaborateurs actifs" : "collaborateur actif"}`,
   legende: "Liste des collaborateurs",
@@ -897,7 +901,7 @@ export const EXPORT = {
 /** Tableau de bord manager (docs/maquettes/tableau-de-bord-manager.md §15, M-TDB-01 à 40). Tutoiement. */
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 export const TDB = {
-  titreAlertes: "À faire", // M-TDB-10
+  titreAlertes: "Alertes", // M-TDB-10 ; D-091 : « À faire maintenant » est le titre de la carte
   // 15.1 Bonjour, alertes
   heroDemandes: (n: number) => `J'ai préparé ta journée : ${n} ${pluriel(n, "demande d'absence", "demandes d'absence")} à valider.`, // M-TDB-06, 07
   heroRien: "Rien à valider aujourd'hui, profite !", // M-TDB-08
@@ -967,4 +971,44 @@ export const TDB = {
   exportJoursPeriode: (mois: string, annee: string, ligne: boolean) => `Mois : ${mois} ${annee} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
   exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
   exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
+};
+
+/* ---------------------------------------------------------------------------
+ * Carte « À faire maintenant » de l'accueil (D-091, docs/produit/a-faire-maintenant.md) : tutoiement, nombres seulement.
+ * Les textes des demandes d'absence (RG-GTA-118, 133, 134) restent ceux de TDB et ECRAN : ils ne sont pas répétés ici.
+ * ------------------------------------------------------------------------- */
+export const FAIRE = {
+  titre: "Mes tâches",
+  aJour: "Tout est à jour. Rien ne t'attend aujourd'hui.",
+  aFaire: "À faire",
+  enCours: "En cours",
+  rienAFaire: "Rien à faire pour l'instant",
+  rienEnCours: "Rien en cours",
+  parUrgence: "Par urgence",
+  parTheme: "Par thème",
+  enRetard: "En retard",
+  vue: "Affichage des tâches",
+  lireEntretien: "Ton entretien est prêt à lire.",
+  lienLireEntretien: "Lire mon entretien",
+  objectifsEnRetard: (n: number) => `Tu as ${n} ${pluriel(n, "objectif", "objectifs")} en retard.`,
+  lienObjectifs: "Mettre à jour",
+  entretiensATraiter: (n: number, enRetard: number) =>
+    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
+  relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
+  lienEntretiens: "Voir les entretiens",
+  demandesATraiter: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."),
+  lienDemandes: "Voir les demandes",
+  candidatures: (n: number) => (n > 1 ? `${n} candidatures attendent dans « Nouveau ».` : "1 candidature attend dans « Nouveau »."),
+  lienTableau: "Voir le tableau",
+  importAttente: (n: number) => (n > 1 ? `${n} lignes d'import attendent ta correction.` : "1 ligne d'import attend ta correction."),
+  lienTraiterLignes: "Traiter les lignes",
+  importPropres: (n: number) => (n > 1 ? `${n} lignes d'import concernent ta propre fiche.` : "1 ligne d'import concerne ta propre fiche."),
+  lienConsulter: "Consulter",
+  importRejets: (n: number) => `Le dernier import a rejeté ${n} ${pluriel(n, "ligne", "lignes")}.`,
+  lienRapport: "Voir le rapport",
+  voirLeMotif: "Voir le motif",
+  voirMaDemande: "Voir ma demande",
+  autres: (n: number) => `et ${n} ${pluriel(n, "autre", "autres")}`,
+  erreurPartielle: "Je n'arrive pas à tout lire pour l'instant. Réessaie dans un instant.", // M-ACC-17 : une source manque, les autres lignes restent
+  erreurCarte: "Ce bloc n'a pas pu être chargé. Recharge la page.", // RG-GTA-137 point 2 (inchangé) ; jamais un faux « Tout est à jour »
 };

@@ -18,6 +18,10 @@
 .meta { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .actions > a, .actions > button { flex: 0 0 auto; }
+/* Barres d'actions : même espacement (12 px), mêmes hauteurs (boutons 44 px), alignées sur le centre ; alignées sur le bas du champ quand une ligne mêle champ et bouton ; sur téléphone les boutons qui passent à la ligne se partagent la largeur (bords alignés). */
+.actions:has(input, select, textarea) { align-items: flex-end; }
+@media (max-width: 639px) { .actions > a, .actions > button { flex: 1 1 10rem; } }
+
 @media (max-width: 1023px) { .actions > .pleineMobile { width: 100%; } }
 .carteDemande { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .carteDemande h3 { margin: 0; font-size: var(--jules-t-lg); }
@@ -49,13 +53,13 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
 .jour:hover:not(:disabled) { background: var(--jules-surface-2); }
-.jour:focus-visible { outline: 2px solid var(--jules-terracotta); outline-offset: 1px; }
+.jour:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 1px; }
 .jour:disabled { color: var(--jules-texte-2); cursor: not-allowed; background: transparent; }
 .jourWeekEnd { color: var(--jules-texte-2); }
 .jourFerie .numero { text-decoration: line-through; }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .jourInclus { background: var(--jules-poudre); }
-.jourBorne { border-color: var(--jules-terracotta); background: var(--jules-poudre); font-weight: 700; }
+.jourBorne { border-color: var(--jules-action); background: var(--jules-action-doux); font-weight: 700; }
 .jourAujourdhui .numero { text-decoration: underline; text-underline-offset: 3px; }
 .vide { min-height: 48px; }
 .legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

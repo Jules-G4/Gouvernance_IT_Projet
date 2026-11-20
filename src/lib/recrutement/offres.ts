@@ -4,7 +4,8 @@
  */
 import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
-import { clotureDepassee, champsManquantsPublication, lireCompetences, validerOffre, type SaisieOffre, type StatutOffre } from "./regles";
+import { candidaturesAClore, type CandidatureAClore } from "./cloture";
+import { clotureDepassee, champsManquantsPublication, lireCompetences, validerOffre, type Colonne, type SaisieOffre, type StatutOffre } from "./regles";
 
 export interface PersonneChoix { id: number; nom: string; prenom: string; service: string }
 
@@ -206,6 +207,18 @@ export async function cartesActivesDe(ctx: CtxRec, id: unknown): Promise<number 
   const { count, error } = await admin().from("candidatures").select("id", { count: "exact", head: true }).eq("offre_id", d.offre.id).in("colonne", ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée"]);
   if (error) throw new Error("compte");
   return count ?? 0;
+}
+
+/**
+ * Liste nominative pour la confirmation d'annulation (D-090, RG-REC-15) : prénom, nom et étape des candidatures actives, RH seulement
+ * (même droit que le comptage et que l'annulation elle-même). Aucune autre donnée de la candidature.
+ */
+export async function candidaturesAClorePour(ctx: CtxRec, id: unknown): Promise<CandidatureAClore[] | null> {
+  const d = await droitSurOffre(ctx, id, "offre_page");
+  if (!d || d.acces !== "rh") return null;
+  const { data, error } = await admin().from("candidatures").select("nom, prenom, colonne").eq("offre_id", d.offre.id).in("colonne", ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée"]).limit(2000);
+  if (error) throw new Error("liste_cloture");
+  return candidaturesAClore((data ?? []).map((x) => ({ nom: x.nom as string, prenom: x.prenom as string, colonne: x.colonne as Colonne })));
 }
 
 /** Pour le formulaire de modification (RH seulement) : valeurs actuelles, y compris les champs RH. */

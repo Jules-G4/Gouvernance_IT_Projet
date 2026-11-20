@@ -9,7 +9,7 @@ import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recr
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
-import { annulerOffre, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
+import { annulerOffre, candidaturesAClorePour, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -24,6 +24,10 @@ export async function actionAnnulerOffre(id: string) {
 }
 export async function actionCartesActives(id: string) {
   return avecCtx((ctx) => cartesActivesDe(ctx, id));
+}
+
+export async function actionCandidaturesAClore(id: string) {
+  return avecCtx((ctx) => candidaturesAClorePour(ctx, id));
 }
 
 export async function actionSaisirCandidat(offreId: string, brut: Record<string, unknown>) {

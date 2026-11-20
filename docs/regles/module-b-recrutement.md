@@ -3,7 +3,7 @@
 > **Auteur** : agent rh-metier (appui du Product Owner RH) — **Création** : 18/11/2026.
 > **Statut du document** : **Proposée**. Aucune règle n'est validée. Seule l'équipe peut les faire passer à « Validée » (circuit CLAUDE.md §7, étape 4). Le module B est lancé par D-069.
 > **Sources** : CDC §7.1 à §7.6 et scénario de démonstration, §11 (persistance, export PDF, journalisation recommandée), annexe C ; `docs/regles/process-par-module.md` (partie 2, questions Q-07 et QB-01 à QB-11) ; décisions D-001, D-006, D-009, D-014, D-020, D-024, D-031, D-032, D-034, D-037, D-042 (QJ-12, QJ-14, QS-04), D-043, D-046 (points 3 et 5), D-048, D-050, D-052 à D-069 ; règles liées RG-GTA-26, 28, 29, 42, 51, 52, 56, 58, 82, 85, 108 ; `docs/regles/simplifications.md`.
-> **Numérotation** : RG-REC-01 à RG-REC-48, continue et stable (RG-REC-42 à 48 ajoutées le 18/11/2026 après D-071, dans l'ordre d'ajout, pas dans l'ordre de lecture). Une règle abandonnée garde son numéro (statut « Abandonnée »).
+> **Numérotation** : RG-REC-01 à RG-REC-51 (RG-REC-49 à 51 ajoutées le 19/11/2026 après la recette : SMIC et taux horaire), continue et stable (RG-REC-42 à 48 ajoutées le 18/11/2026 après D-071, dans l'ordre d'ajout, pas dans l'ordre de lecture). Une règle abandonnée garde son numéro (statut « Abandonnée »).
 > **Mise à jour du 18/11/2026 (D-071)** : QB-14 tranchée par l'équipe en **option C encadrée** : à « Intégré », le RH_ADMIN clique « Créer le collaborateur » (fiche et compte créés après saisie et contrôle des champs manquants, jamais en automatique). RG-REC-34 est **réécrite** ; RG-REC-42 à 48 sont **nouvelles** ; RG-REC-28 à 33, 35, 39 et 41 sont **adaptées** ; S-REC-18 est **abandonnée** et remplacée par S-REC-22 à 25 ; nouvelles questions QB-19 à QB-22.
 > **Aucun code** : ce document dit *quoi*, pas *comment*.
 
@@ -507,13 +507,16 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 2. Il est visible du **RH_ADMIN** (tous les entretiens) et du **manager rattaché** (**ses offres seulement**). Un COLLABORATEUR n'y a pas accès.
 3. **Rappel des 7 prochains jours** : entretiens au statut **Planifié** dont la date est **comprise entre aujourd'hui et aujourd'hui + 6 jours inclus** (7 jours calendaires, aujourd'hui compris), affichés dans le tableau de bord du RH_ADMIN et du manager rattaché, avec date, heure, type, candidat et poste. Dans une story ou une notification, **seul le nombre** est indiqué.
 4. L'heure d'un entretien déjà commencé aujourd'hui reste visible jusqu'à la fin de la journée.
+5. (D-091) Ce rappel reste une **carte séparée** de la carte « À faire maintenant » (rappel nominatif imposé par le CDC §7.4). Elle est **masquée quand elle est vide** (le texte « Aucun entretien dans les 7 prochains jours. » n'est plus affiché sur l'accueil) et « Tout est à jour. » n'apparaît **jamais à côté d'elle** (RG-GTA-141). Les candidatures « Nouveau » ne sont plus dans cette carte mais une ligne de « À faire maintenant ».
 **Rôles concernés** : RH_ADMIN, MANAGER rattaché.
 **Cas limites** :
 - Entretien le 07/01/2027 : le rappel apparaît du 01/01/2027 au 07/01/2027 inclus ; **absent** le 31/12/2026 (J+7) et **présent** le 01/01/2027 (J+6).
-- Aucun entretien dans les 7 jours → « Aucun entretien dans les 7 prochains jours. ».
+- Aucun entretien dans les 7 jours → la carte est **masquée** sur l'accueil (D-091) ; le texte « Aucun entretien dans les 7 prochains jours. » peut rester dans le calendrier lui-même.
 **Critères d'acceptation** :
 - **Étant donné** l'entretien de Léa le 07/01/2027 à 14:00 (offre de 1002), **quand** 1002 ouvre le tableau de bord le 01/01/2027, **alors** le rappel affiche cet entretien ; **le 31/12/2026**, il ne l'affiche pas.
 - **Étant donné** le même entretien, **quand** 1094 (non rattaché) ouvre le calendrier, **alors** l'entretien n'y figure pas.
+- **Étant donné** 1002 sans entretien de recrutement du 01/01/2027 au 07/01/2027, **quand** il ouvre l'accueil le 01/01/2027, **alors** la carte « Entretiens de recrutement » n'est pas affichée (pas de carte vide).
+- **Étant donné** 1002 avec l'entretien de Léa le 07/01/2027 et aucune autre ligne à faire, **quand** il ouvre l'accueil le 01/01/2027, **alors** la carte de recrutement est affichée et « Tout est à jour. » n'apparaît pas.
 **Simplification assumée** : pas de synchronisation avec un agenda externe ; l'export .ics éventuel dépend de D-048.
 
 ### RG-REC-27 — Aucune note chiffrée, aucune décision automatique
@@ -719,7 +722,7 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 1. Champs **obligatoires** renseignés : nom, prénom, e-mail, date de naissance, salaire, taux, soldes, niveau de classification, intitulé.
 2. **E-mail** : forme valide et **absent** des e-mails des collaborateurs en base, **actifs ou inactifs**, sans tenir compte de la casse (doublon refusé, comme à l'import, D-013).
 3. **Date de naissance** : date valide, strictement **antérieure** à la date d'arrivée ; **avertissement non bloquant** si l'âge à l'arrivée est **inférieur à 16 ans** (comme RG-GTA-20 à l'import ; C. trav., art. L4153-1, simplifié).
-4. **Salaire** : strictement supérieur à 0, deux décimales au plus.
+4. **Salaire** : strictement supérieur à 0, deux décimales au plus ; **et**, pour les CDI et CDD, supérieur ou égal au SMIC au prorata du taux (RG-REC-50) ; saisie possible en taux horaire (RG-REC-51).
 5. **Taux de temps de travail** : dans ]0 ; 1] ; une saisie « 80 » ou « 80 % » est refusée (aucune conversion automatique : le RH corrige).
 6. **Soldes** : nombres **supérieurs ou égaux à 0**, au dixième (RG-GTA-50) ; un solde négatif est refusé.
 7. **Date de fin de contrat** facultative : si elle est renseignée, elle est **postérieure ou égale** à la date d'arrivée. Une offre CDD ou Stage **sans** date de fin donne un **avertissement non bloquant** (comme à l'import, CDC §4.2).
@@ -831,6 +834,82 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 - **Étant donné** Julie « Intégrée » dont 1101 est créée, **quand** 1091 cherche dans l'application un moyen d'annuler l'intégration ou de supprimer 1101, **alors** aucune action n'est proposée **et** un appel direct de suppression est refusé.
 - **Étant donné** 1101 créée avec arrivée le 04/01/2027, **quand** 1091 réimporte le 28/12/2026 une ligne 1101 avec `date_fin_contrat` 2027-01-04, **alors** 1101 est « Actif » le 04/01/2027 et « Inactif — contrat échu le 04/01/2027 » le 05/01/2027 **et** son compte est désactivé à cette dernière date.
 **Simplification assumée** : pas d'annulation d'embauche ; désistement traité par le fichier (S-REC-15, S-REC-25).
+
+### Ajout du 19/11/2026 (retour de recette) : salaire minimal légal et saisie en taux horaire
+
+> Le retour de recette a montré qu'on pouvait créer un collaborateur à moins que le SMIC, et qu'on ne pouvait saisir qu'un salaire mensuel. RG-REC-49 à 51 complètent RG-REC-42 et 43 (le « salaire strictement supérieur à 0 » de RG-REC-43 point 4 reste vrai, mais n'est plus suffisant). Questions : QB-23 à QB-25.
+
+### RG-REC-49 — Paramètre unique et daté du SMIC
+**Statut** : Proposée (questions QB-23 à QB-25)
+**Source** : C. trav., art. L3231-2 (SMIC) et L3231-12 (le salarié ne peut être payé moins que le SMIC), simplifiés ; arrêtés de revalorisation (info.gouv.fr, DREETS) ; retour de recette du 19/11/2026
+**Règle** :
+1. Le SMIC est défini **à un seul endroit** de l'application : une **table de paramètres datée**, lue par le contrôle (RG-REC-50), la conversion (RG-REC-51), les messages d'erreur et les tests. **Aucune valeur de SMIC n'est écrite ailleurs** (ni dans un écran, ni dans un message, ni dans un test).
+2. Contenu de la table, avec **une ligne par revalorisation** (date d'effet, SMIC horaire brut, source) :
+   - 01/01/2026 : **12,02 €** (soit 1 823,03 € brut mensuel à 35 h) ;
+   - 01/06/2026 : **12,31 €** (soit 1 867,02 € brut mensuel à 35 h ; arrêté du 22/05/2026, hausse de 2,41 %).
+   - **Heures mensuelles à temps plein** : **151,6667 h** (35 h × 52 semaines / 12), affichées « 151,67 h ».
+3. **Valeur applicable** = la ligne dont la date d'effet est la **plus récente et antérieure ou égale à la date d'arrivée** du collaborateur (`date_embauche` du formulaire), pas la date du jour. Si la date d'arrivée est postérieure à la dernière ligne (ex. arrivée le 04/01/2027 sans ligne 2027 saisie), c'est la **dernière ligne connue** qui s'applique, et le message indique sa date : « SMIC en vigueur au 01/06/2026 ».
+4. **SMIC mensuel brut à temps plein** = SMIC horaire × 151,6667, arrondi à 2 décimales (12,31 × 151,6667 = **1 867,02 €**, valeur officielle). Le chiffre de 151,67 h × 12,31 donnerait 1 867,06 € : on retient 151,6667 pour retrouver le montant officiel au centime.
+5. Mettre à jour le SMIC = ajouter une ligne à la table (sans modifier le code de calcul) ; l'historique des lignes est conservé.
+**Rôles concernés** : système ; RH_ADMIN (utilisateur du contrôle).
+**Cas limites** :
+- Date d'arrivée le 31/05/2026 → 12,02 € ; le 01/06/2026 → 12,31 €.
+- Date d'arrivée le 04/01/2027, table sans ligne 2027 → 12,31 € avec la mention de sa date.
+- **Point d'attention** : la valeur 12,02 € demandée « au 01/01/2026 » n'est **plus** la valeur en vigueur : elle a été remplacée le 01/06/2026 (recherche web du 19/11/2026, à confirmer par l'équipe, QB-25).
+**Critères d'acceptation** :
+- **Étant donné** la table ci-dessus, **quand** le formulaire de Julie (1101) a une arrivée le 04/01/2027, **alors** le plancher utilisé est calculé avec 12,31 € et le message cite « SMIC en vigueur au 01/06/2026 ».
+- **Étant donné** une arrivée le 31/05/2026 (cas de test), **quand** on calcule le plancher à temps plein, **alors** il vaut 1 823,03 €.
+- **Étant donné** le code de l'application, **quand** le testeur cherche « 12,31 » ou « 1867 », **alors** la valeur n'apparaît que dans la table de paramètres (et dans les jeux de test, qui la lisent ou la citent explicitement).
+**Simplification assumée** : seul le SMIC métropolitain est géré (pas de taux Mayotte) ; pas de mise à jour automatique (S-REC-26).
+
+### RG-REC-50 — Contrôle du salaire minimal à la création du collaborateur
+**Statut** : Proposée (questions QB-23, QB-24)
+**Source** : C. trav., art. L3231-2 et L3231-12 (simplifiés) ; RG-REC-49 ; RG-REC-43 point 4 ; art. L124-6 et D124-8 du C. éduc. (gratification de stage) ; C. trav., art. L6222-27 (salaire de l'apprenti) et D6325-1 (contrat de professionnalisation)
+**Règle** :
+1. **Plancher** = SMIC mensuel à temps plein (RG-REC-49 point 4) × `taux_temps_travail` de la fiche, arrondi à 2 décimales. Il est recalculé à chaque changement du taux ou de la date d'arrivée dans le formulaire.
+2. **Contrôle** : le salaire mensuel brut saisi (ou converti, RG-REC-51) doit être **supérieur ou égal** au plancher. Un salaire égal au plancher est accepté.
+3. **Blocage** (recommandation) : sinon l'enregistrement est **refusé**, rien n'est créé, avec : « Le salaire est inférieur au SMIC : minimum 1 867,02 € brut par mois pour un temps plein (SMIC en vigueur au 01/06/2026), soit X € pour un taux de 0,8 ».
+4. **Types de contrat concernés** : **CDI et CDD uniquement**. Sont **exclus** : **Stage** (le stagiaire n'est pas salarié : il perçoit une gratification dont le minimum est fixé à 15 % du plafond horaire de la Sécurité sociale, art. L124-6 et D124-8 du C. éduc., au-delà de 2 mois de stage), **Alternance** (l'apprenti et le salarié en contrat de professionnalisation sont payés en pourcentage du SMIC selon l'âge et l'année de contrat, pouvant être **inférieur** au SMIC) et **Freelance** (travailleur indépendant, facturation et non salaire). Ces trois types gardent le seul contrôle « strictement supérieur à 0 » (RG-REC-43 point 4). Cela correspond aux données du fichier : 1018 (Alternance, 1 344,86 €), 1011 (Stage, 745,62 €) ne doivent pas être bloqués.
+5. Le contrôle s'applique **uniquement au formulaire de création** (RG-REC-42). L'**import CSV n'est pas modifié** : les fiches existantes, y compris celles dont le salaire est inférieur au plancher (à vérifier ligne par ligne : 1027, CDD à 0,5, perçoit 1 483,74 €, soit plus que 933,51 € ; la recherche n'a pas trouvé de CDI/CDD sous le plancher, mais l'équipe doit le confirmer), ne sont pas rejetées (limite assumée, QB-23).
+6. Le salaire est comparé tel que saisi : **primes, heures supplémentaires et avantages ne sont pas distingués** (le champ est un salaire brut mensuel de base).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- **Temps partiel** : taux 0,5 → plancher 933,51 € ; taux 0,8 → 1 493,62 € (1 867,0233 × 0,8 = 1 493,6187).
+- **Salaire égal au plancher** (1 867,02 € à temps plein) → accepté ; **1 867,01 €** → refusé.
+- **Forfait jours** : le CDC n'a aucune colonne pour le forfait jours ; un cadre au forfait (218 jours) est traité comme un temps plein à 1,0 avec le **même plancher**, la rémunération au forfait ne pouvant pas non plus être inférieure au SMIC. Aucun calcul de forfait n'est fait (limite).
+- **Taux de 1,0 saisi par erreur pour un temps partiel** : non détectable ; le plancher à 1,0 est plus exigeant et protège.
+- Type de contrat de l'offre = Alternance, salaire 1 030,08 € (comme 1032) → accepté.
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU (offre CDI, arrivée le 04/01/2027, taux 1,0), **quand** 1091 saisit un salaire mensuel de 1 800,00 €, **alors** la création est refusée avec le message du SMIC (minimum 1 867,02 €) **et** aucun collaborateur 1101 n'est créé.
+- **Étant donné** le même formulaire, **quand** 1091 saisit 1 867,02 €, **alors** la création est acceptée (égalité).
+- **Étant donné** le même formulaire avec un taux de 0,8, **quand** 1091 saisit 1 493,61 €, **alors** elle est refusée (plancher 1 493,62 €) ; avec 1 493,62 €, elle est acceptée.
+- **Étant donné** une offre de type Alternance, **quand** 1091 saisit 1 030,08 €, **alors** la création est acceptée sans message de SMIC.
+- **Étant donné** un appel direct à l'API de création avec un salaire de 1 000 € pour un CDI à 1,0, **quand** il est envoyé, **alors** le serveur le refuse (le contrôle n'est pas seulement dans l'écran).
+**Simplification assumée** : plancher sur le seul SMIC légal, sans minima de convention collective ni abattements ; Stage, Alternance et Freelance exclus ; pas de contrôle à l'import ; forfait jours non modélisé (S-REC-26).
+
+### RG-REC-51 — Saisie du salaire en taux horaire et conversion en mensuel
+**Statut** : Proposée (question QB-25)
+**Source** : retour de recette du 19/11/2026 ; RG-REC-42 (champ `salaire_brut_mensuel`) ; RG-REC-49 ; CDC §4.1 (une seule colonne de salaire, mensuelle)
+**Règle** :
+1. Le formulaire propose un **choix « Saisir le salaire : par mois (défaut) / par heure »**. Seul l'un des deux champs est actif à la fois.
+2. En mode horaire, le RH_ADMIN saisit un **taux horaire brut** (euros, 2 décimales au plus, strictement supérieur à 0).
+3. **Conversion** : salaire mensuel = **taux horaire × 151,6667 × `taux_temps_travail`**, **arrondi une seule fois, à la fin, à 2 décimales (demi vers le haut)**. Les heures mensuelles affichées sont 151,6667 × taux (121,33 h pour 0,8).
+4. **Affichage avant validation** : sous le champ, la conversion est montrée en clair et mise à jour à chaque changement du taux d'activité : « 12,50 €/h × 121,33 h = 1 516,67 € brut par mois ». Le message du plancher (RG-REC-50) s'applique à cette valeur convertie.
+5. **Valeur stockée** : **uniquement le salaire mensuel converti** dans `salaire_brut_mensuel` (le fichier du CDC n'a pas de colonne horaire). Le taux horaire saisi **n'est pas conservé** ; la fiche affiche le mensuel, et la saisie horaire n'est qu'une aide à la saisie. Une réouverture de la fiche ne propose pas de retrouver le taux horaire.
+6. Le serveur **recalcule** la conversion lui-même ; il ne fait pas confiance à un montant calculé par l'écran.
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Taux 12,50 €/h, taux d'activité 0,8 → 1 516,67 €/mois (12,5 × 151,6667 × 0,8 = 1 516,6667).
+- Taux 12,31 €/h, taux 1,0 → 1 867,02 € → accepté (plancher égal).
+- Taux 12,30 €/h, taux 1,0 → 1 865,50 € → refusé (plancher 1 867,02 €).
+- Taux d'activité modifié **après** la saisie horaire → le mensuel affiché est recalculé avant validation.
+- Taux horaire 12,505 → refusé (deux décimales).
+- Bascule du mode horaire au mode mensuel → la valeur convertie reste proposée dans le champ mensuel, modifiable.
+**Critères d'acceptation** :
+- **Étant donné** le formulaire de Julie (taux 0,8, CDI), **quand** 1091 choisit « par heure » et saisit 12,50, **alors** l'écran affiche « 1 516,67 € brut par mois » avant validation **et** après validation la fiche 1101 a `salaire_brut_mensuel` 1516,67 (plancher 1 493,62 € respecté).
+- **Étant donné** le même formulaire, **quand** 1091 saisit 12,00 €/h avec un taux de 1,0, **alors** le mensuel affiché est 1 820,00 € **et** la création est refusée (inférieur à 1 867,02 €).
+- **Étant donné** une saisie horaire de 12,31 € avec un taux de 1,0, **quand** 1091 valide, **alors** 1101 est créée avec 1867,02.
+**Simplification assumée** : on stocke le mensuel seul ; pas de gestion des heures supplémentaires ni d'annualisation (S-REC-26).
 
 ---
 
@@ -984,6 +1063,9 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 | **QB-20** (nouvelle) | **Soldes de départ** du nouveau collaborateur | A. Saisis par le RH, **0,0 par défaut, aucun calcul** ; B. proposition de **prorata** calculée (2,5 j ouvrables par mois, art. L3141-3, converti en jours ouvrés) que le RH accepte ou corrige ; C. soldes imposés à 0,0 | **A** : B demande de fixer une période de référence (1er juin au 31 mai) et contredit S-ABS-02 (pas d'acquisition) ; C empêche un RH de reprendre un solde réel | RG-REC-45 |
 | **QB-21** (nouvelle) | **Manager de l'offre inactif** au moment de la création | A. Choisir **un autre MANAGER actif** (ou « Aucun manager » après confirmation) ; B. refuser la création tant que l'offre n'a pas un manager actif ; C. créer sans manager automatiquement | **A** : l'offre « Pourvue » est figée (RG-REC-02), donc B bloquerait ; C cache le choix au RH ; « sans manager » est déjà prévu (RG-GTA-23, D-012) | RG-REC-44 |
 | **QB-22** (nouvelle) | **Report de la date d'arrivée** après la création du collaborateur | A. Verrouillé dès la création ; B. modifiable **tant que l'arrivée n'est pas atteinte**, la `date_embauche` suit | **B** : un report est fréquent (préavis) et évite un désaccord entre onboarding et fiche ; limité par la date d'arrivée pour ne pas réécrire l'historique | RG-REC-28, 44 |
+| **QB-23** (nouvelle, 19/11/2026) | **Salaire inférieur au SMIC** à la création | A. **Blocage** du CDI et du CDD ; B. simple avertissement, création possible ; C. blocage **et** contrôle aussi à l'import | **A** : le SMIC est un plancher légal (L3231-12) et se teste simplement ; B laisse passer l'erreur ; C ferait rejeter des fiches du fichier officiel et complique l'import | RG-REC-50 |
+| **QB-24** (nouvelle, 19/11/2026) | **Contrats exclus** du contrôle du SMIC | A. Stage, Alternance et Freelance exclus ; B. seul le Stage exclu (alternance contrôlée au SMIC) ; C. tous contrôlés | **A** : stagiaire non salarié, apprenti et contrat pro payés en pourcentage du SMIC, indépendant non salarié ; B ou C bloqueraient 1018 ou 1032 | RG-REC-50 |
+| **QB-25** (nouvelle, 19/11/2026) | **Valeur du SMIC** et heures mensuelles | A. 12,31 € dès le 01/06/2026, 12,02 € avant, **151,6667 h** (retrouve 1 867,02 € officiel) ; B. 12,02 € seul, 151,67 h (demande initiale ; périmé depuis juin) ; C. valeur saisie par l'équipe après vérification sur info.gouv.fr | **A** : sources officielles retrouvées par recherche web le 19/11/2026 ; à reconfirmer par l'équipe et à mettre à jour si une revalorisation intervient au 01/01/2027 | RG-REC-49, 51 |
 | **QB-15** (nouvelle) | Lien entre la colonne « Entretien planifié » et les entretiens | A. La colonne exige **au moins un entretien Planifié** ; l'interface ouvre la planification si besoin ; B. colonne et entretiens indépendants | **A** : le scénario du CDC dit « déplacé jusqu'à Entretien planifié avec un entretien au calendrier » ; évite des cartes vides de sens | RG-REC-11, 25 |
 | **QB-16** (nouvelle) | Candidat « Intégré » qui ne vient finalement pas | A. « Intégré » **définitif** ; on corrige seulement la date d'arrivée ; limite documentée ; B. le RH_ADMIN peut **annuler l'intégration** avec motif (retour en Offre envoyée, offre rouverte) | **A** : cohérent avec Q-07 et les statistiques ; une fenêtre de confirmation protège contre un clic malheureux ; B ajoute une transition rare | RG-REC-28 |
 | **QB-17** (nouvelle) | Le collaborateur désigné interlocuteur d'un entretien le voit-il dans l'application ? | A. **Non** : il est prévenu hors de l'application ; B. oui, ligne « Entretien de recrutement le … » **sans** nom de candidat, dans son espace | **A** pour le projet : aucun droit supplémentaire à contrôler ; B si le temps le permet (rgpd-securite et ux-ui à consulter) | RG-REC-24 |
@@ -1020,6 +1102,7 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 | S-REC-23 | **Soldes de départ saisis à la main**, 0,0 par défaut, sans prorata ni calcul d'acquisition. Référence : C. trav., art. L3141-3 (simplifié). | S-ABS-02 ; QB-20 | RG-REC-45 |
 | S-REC-24 | Collision d'identifiant avec un futur fichier **détectée** (ligne en incohérence), non évitée ; identifiant = dernier + 1. | D-071 ; QB-19 | RG-REC-44, 47 |
 | S-REC-25 | Compte du nouveau collaborateur créé avec le **mot de passe de démonstration commun** ; pas d'invitation par courriel ni de choix du mot de passe (même limite que l'import). | D-026 ; S-IMP-10 | RG-REC-44 |
+| S-REC-26 | **SMIC métropolitain seul**, table de paramètres mise à jour à la main ; contrôle limité aux CDI et CDD à la création (pas à l'import) ; pas de minimum conventionnel ni d'abattement ; forfait jours non modélisé ; taux horaire converti puis non conservé. Références : C. trav., art. L3231-2 et L3231-12 (simplifiés). | QB-23 à QB-25 | RG-REC-49 à 51 |
 
 ---
 

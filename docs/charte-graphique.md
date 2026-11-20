@@ -8,6 +8,36 @@
 
 ---
 
+## Palette A « Indigo ardoise » (D-102, 20/11/2026) : prévaut sur la palette « Sauge & corail » ci-dessous
+
+La couleur de travail passe du sauge à l'indigo ardoise (le sauge et le rouge de danger virent au même brun en protanopie et deutéranopie ; le bleu reste distinct). Seules les variables de `src/app/theme.css` ont changé ; le corail de Jules, le vert de succès, le rouge de danger et l'ambre sont inchangés.
+
+| Variable | Valeur | Usage |
+|---|---|---|
+| `--jules-action` | `#3F4C8C` | Boutons principaux, liens, focus (contour 2 px), onglet actif, cases, **halo « Y aller »** |
+| `--jules-action-survol` / `--jules-action-fonce` | `#323E75` / `#27305C` | Survol, pressé |
+| `--jules-action-doux` / `--jules-action-doux-texte` | `#E4E8F5` / `#27305C` | Navigation active, bascules enfoncées ; texte dessus (renommées le 20/11/2026 : anciennement `--jules-sauge-doux` et `--jules-sauge-texte`) |
+| `--jules-halo` | `var(--jules-action)` | Halo de l'accompagnement (3 px) |
+
+Navigation active : fond `#E4E8F5`, texte `#27305C`, **barre de 3 px** `#3F4C8C` (le fond doux seul n'atteint pas 3:1 contre la crème), `aria-current`. Contrastes mesurés par `docs/recette/scripts/passe-graphique-contrastes-palette.js` (WCAG 2.1) : blanc sur action 8,00:1 (survol 10,09 ; pressé 12,62) ; action sur blanc 8,00, sur crème 7,48, sur surface-2 6,80, sur fond doux 6,54 (focus, composants : seuil 3, tous OK) ; aucun échec. Halo sur les 3 surfaces : 7,48 (crème), 6,80 (surface douce), 8,00 (blanc). Captures avant / après : `docs/recette/preuves/palette-a-avant-*.png` et `palette-a-apres-*.png`. Les lignes « sauge » plus bas sont conservées pour l'historique : lire « action indigo » pour la couleur de travail.
+
+## Palette « Sauge & corail » (D-094, mise à jour du 19/11/2026)
+
+**Cette section prévaut sur les valeurs plus bas** (couleur d'action, fond, encre). Règle : **le corail/terracotta est la couleur de Jules et de l'émotion** (point du logo, avatar, phrase d'accueil, surtitres, pastille « nouveau », panneau de connexion, barre de progression) ; **le vert sauge est la couleur du travail** (boutons, liens, focus, navigation active, cases, onglet actif, graphiques).
+
+| Token | Valeur | Usage |
+|---|---|---|
+| `--jules-action` | `#4F6B49` | Boutons principaux, liens, focus, onglet actif, cases |
+| `--jules-action-survol` / `--jules-action-fonce` | `#405839` / `#2F4429` | Survol / pressé |
+| `--jules-action-doux` / `--jules-action-doux-texte` | `#E6ECDC` / `#2F4429` | Navigation active, bascules enfoncées ; texte dessus |
+| `--jules-papier` | `#FAF7F0` | Fond de page (crème) |
+| `--jules-surface-2` | `#F1ECE2` | Zones douces, survol |
+| `--jules-brun` | `#2A2622` | Encre (texte) |
+| `--jules-texte-2` | `#62594F` | Texte secondaire |
+| `--jules-peche` / `--jules-corail-doux` / `--jules-jaune-chaud` | `#FFE2C8` / `#F4A58A` / `#F6C453` | Aplats seulement (jamais de texte corail doux sur crème ; encre sur jaune) |
+
+Écart avec la recommandation (`docs/produit/jules-experience-2.0.md`) : le sauge proposé `#4A6B5A` avait la **même teinte (149°)** que le vert de succès (147°) ; il est décalé vers l'olive (`#4F6B49`, 109°) et le sauge doux aussi (`#E6ECDC`). Les statuts gardent leurs couleurs, leur icône et leur mot. Pas de mode sombre dans l'application. Contrastes mesurés (formule WCAG 2.1, `docs/recette/scripts/passe-graphique-contrastes-palette.js`) : blanc sur action 5,95:1 (survol 7,86 ; pressé 10,61) ; action sur blanc 5,95, sur crème 5,56, sur surface-2 5,05 ; action-doux-texte sur sauge doux 8,79 ; encre sur crème 14,03 ; texte-2 sur crème 6,41 et sur surface-2 5,83 ; terracotta sur crème 5,03 ; focus sauge sur toutes les surfaces ≥ 4,93 (seuil 3).
+
 ## 1. Positionnement
 
 - **Nom du produit** : `jules.` (toujours en minuscules, avec le point final en couleur poudré ou terracotta).

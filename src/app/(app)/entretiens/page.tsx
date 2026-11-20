@@ -1,6 +1,6 @@
 /**
  * « Entretiens » : UNE entrée de menu, des onglets selon le rôle et la vue active (relus sur le serveur).
- * RH : Campagnes · À réaliser · Talents · Mon entretien. Manager : À réaliser · Mon équipe · Talents · Mon entretien. Collaborateur : Mon entretien.
+ * RH : Campagnes · À réaliser · Talents · Mes entretiens. Manager : À réaliser · Mon équipe · Talents · Mes entretiens. Collaborateur : Mes entretiens.
  * Chaque onglet recontrôle le droit côté serveur avant toute lecture ; une adresse modifiée à la main donne la page « refusée » habituelle.
  */
 import type { Metadata } from "next";
@@ -12,10 +12,12 @@ import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
 import TalentsClient from "@/components/entretiens/TalentsClient";
 import { listeCampagnes } from "@/lib/entretiens/campagnes";
+import { modelesCampagne } from "@/lib/entretiens/modeles-campagne";
 import { ongletsDisponibles } from "@/lib/entretiens/onglets";
 import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien";
 import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
+import { relancesRecues } from "@/lib/entretiens/relances";
 import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
@@ -36,7 +38,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     if (onglet === "campagnes") {
       const r = await listeCampagnes(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
-      contenu = <CampagnesClient campagnes={r.campagnes} />;
+      contenu = <CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} />;
     } else if (onglet === "talents") {
       const service = Array.isArray(params.service) ? params.service[0] : params.service;
       const r = await grille9box(ctx, service);
@@ -46,9 +48,15 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await listeEntretiens(ctx, "a_realiser");
       if (r.statut !== "ok") return <AccesRefuse />;
       const n = await compteursEntretiens(ctx);
+      const relances = await relancesRecues(ctx);
       contenu = (
         <div className={s.pile}>
           <h2>Entretiens à réaliser</h2>
+          {relances.map((x) => (
+            <Banniere key={x.campagne} statut="attention" titre={`Le service RH te relance : ${x.nombre} entretien${x.nombre > 1 ? "s" : ""} en retard`}>
+              <p>Campagne « {x.campagne} » : la date de clôture est dépassée. Relance du {dateFr(x.jour)}.</p>
+            </Banniere>
+          ))}
           {n.aTraiter > 0 && <Banniere statut={n.enRetard > 0 ? "attention" : "info"} titre={`Entretiens à traiter : ${n.aTraiter}`}>{n.enRetard > 0 && <p>{n.enRetard} en retard (date de clôture dépassée).</p>}</Banniere>}
           <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à réaliser pour l'instant." />
         </div>
@@ -82,13 +90,13 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const bloc = await blocEntretiensFiche(ctx, ctx.moi.id);
       contenu = (
         <div className={s.pile}>
-          <h2>Mon entretien</h2>
+          <h2>Mes entretiens</h2>
           <ListeEntretiens lignes={r.lignes} vide="Aucun entretien ne te concerne pour l'instant." montrerEvaluateur montrerEvalue={false} />
           {bloc && <ObjectifsBloc bloc={bloc} titre="Mes objectifs" />}
         </div>
       );
     }
-    return <>{<OngletsEntretiens actif={onglet} disponibles={dispo} />}{contenu}</>;
+    return <><div className={s.entete}><h1>Entretiens</h1></div><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
   } catch {
     return pageErreurRec();
   }

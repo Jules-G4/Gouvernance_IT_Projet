@@ -17,6 +17,10 @@ import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil } from "@/lib/absences/services";
+import { suggestionsPour } from "@/lib/assistant/fiches";
+import { catalogueMemorisable, cheminsAutorises } from "@/lib/assistant/service";
+import { jetonValide } from "@/lib/assistant/memoire";
+import { COOKIE_JETON } from "@/lib/session-constantes";
 import { seDeconnecter } from "../connexion/actions";
 
 // Pages de données personnelles : toujours calculées à la demande, jamais mises en cache.
@@ -63,9 +67,21 @@ export default async function LayoutApplication({ children }: { children: React.
   } catch {
     extras = { aValider: null, delegation: false };
   }
-  const barreInitiale = etatBarreDepuis((await cookies()).get(CLE_BARRE)?.value);
+  // Tiroir de Jules (D-100) : les 3 premières questions de CETTE personne (rôle réel, vue relue côté serveur) ; aucune lecture de donnée
+  const vueJules = vue ?? (moi.role === "RH_ADMIN" ? "rh" : moi.role === "MANAGER" ? "manager" : "collaborateur");
+  const magasin = await cookies();
+  const jetonBrut = magasin.get(COOKIE_JETON)?.value;
+  const jules = {
+    exemples: suggestionsPour(moi.role, vueJules).slice(0, 3),
+    // jeton d'affichage (aléatoire, renouvelé à chaque connexion) ; absent ou mal formé = la mémoire locale de Jules reste éteinte (D-101)
+    jeton: jetonValide(jetonBrut) ? jetonBrut : null,
+    vue: vueJules,
+    catalogue: catalogueMemorisable(moi.role, vueJules),
+    chemins: cheminsAutorises(moi.role, vueJules),
+  };
+  const barreInitiale = etatBarreDepuis(magasin.get(CLE_BARRE)?.value);
   return (
-    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras} barreInitiale={barreInitiale}>
+    <Coquille profil={{ prenom: moi.prenom, nom: moi.nom, role: moi.role }} incoherences={incoherences} seDeconnecter={seDeconnecter} vue={vue} vues={vues} roleNav={roleNav} droitsChanges={droitsChanges} extras={extras} barreInitiale={barreInitiale} jules={jules}>
       {children}
     </Coquille>
   );

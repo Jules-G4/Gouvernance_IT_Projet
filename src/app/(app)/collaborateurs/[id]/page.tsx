@@ -15,6 +15,7 @@ import { ALT_JULES, BASE_PAS_A_JOUR, ERREUR, FICHE } from "@/lib/libelles";
 import { texteSelonErreur } from "@/lib/erreurs-base";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import { contexteRec } from "@/lib/entretiens/contexte";
+import { carteTalent, type CarteTalent } from "@/lib/entretiens/carte-talent";
 import { blocEntretiensFiche } from "@/lib/entretiens/objectifs";
 import FicheClient from "./FicheClient";
 
@@ -45,12 +46,16 @@ export default async function PageFiche({ params }: { params: Promise<{ id: stri
   // Entretiens : objectifs du dernier entretien annuel signé et 3 derniers entretiens, APRÈS le contrôle du périmètre de la fiche (RG-ENT-15, 17).
   // Aucun potentiel ni case 9-box ici (C3) ; le service refait son propre contrôle (soi-même, RH en vue RH, manager de la ligne en vue manager).
   let entretiens = null;
+  let talent: CarteTalent | null = null;
   try {
     const e = await contexteRec();
     const bloc = e.etat === "actif" ? await blocEntretiensFiche(e.ctx, r.fiche.id) : null;
     entretiens = bloc ? <ObjectifsBloc bloc={bloc} titre="Entretiens et objectifs" /> : null;
+    // Carte Talent allégée : seulement pour la fiche d'une AUTRE personne, même périmètre que les entretiens (contrôlé dans le service).
+    talent = e.etat === "actif" ? await carteTalent(e.ctx, r.fiche.id) : null;
   } catch {
     entretiens = null;
+    talent = null;
   }
-  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} />;
+  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} talent={talent} />;
 }

@@ -879,7 +879,48 @@ with attendus(mig, genre, objet) as (
     ('20261123000001','table','journal_entretiens'),
     ('20261123000001','table','potentiels'),
     ('20261123000002','fonction','ent_charger_demo'),
-    ('20261123000002','fonction','ent_demo_dossier')
+    ('20261123000002','fonction','ent_demo_dossier'),
+    ('20261124000001','colonne','campagnes_entretien.annulee_le'),
+    ('20261124000001','colonne','campagnes_entretien.annulee_par'),
+    ('20261124000001','colonne','campagnes_entretien.motif_annulation'),
+    ('20261124000001','colonne','campagnes_entretien.complement_annulation'),
+    ('20261124000001','colonne','entretiens.statut_avant_annulation'),
+    ('20261124000001','colonne','journal_entretiens.lot_id'),
+    ('20261124000001','table','lots_potentiel'),
+    ('20261124000001','rls','lots_potentiel'),
+    ('20261124000001','colonne','lots_potentiel.jeton'),
+    ('20261124000001','colonne','lots_potentiel.auteur_id'),
+    ('20261124000001','colonne','lots_potentiel.empreinte'),
+    ('20261124000001','colonne','lots_potentiel.nb_lignes'),
+    ('20261124000001','colonne','lots_potentiel.cree_le'),
+    ('20261124000001','colonne','lots_potentiel.expire_le'),
+    ('20261124000001','colonne','lots_potentiel.utilise_le'),
+    ('20261124000001','table','relances_evaluateurs'),
+    ('20261124000001','rls','relances_evaluateurs'),
+    ('20261124000001','colonne','relances_evaluateurs.id'),
+    ('20261124000001','colonne','relances_evaluateurs.campagne_id'),
+    ('20261124000001','colonne','relances_evaluateurs.id_evaluateur'),
+    ('20261124000001','colonne','relances_evaluateurs.jour'),
+    ('20261124000001','colonne','relances_evaluateurs.nombre'),
+    ('20261124000001','colonne','relances_evaluateurs.cree_par'),
+    ('20261124000001','colonne','relances_evaluateurs.cree_le'),
+    ('20261124000001','contrainte','campagnes_entretien.campagnes_entretien_annulation_check'),
+    ('20261124000001','contrainte','campagnes_entretien.campagnes_entretien_motif_check'),
+    ('20261124000001','contrainte','campagnes_entretien.campagnes_entretien_complement_check'),
+    ('20261124000001','contrainte','entretiens.entretiens_annule_check'),
+    ('20261124000001','declencheur','campagnes_entretien.campagnes_entretien_protegees'),
+    ('20261124000001','index','relances_evaluateurs_idx'),
+    ('20261124000001','politique','relances_evaluateurs.relances_lecture_evaluateur'),
+    ('20261124000001','politique','relances_evaluateurs.relances_lecture_rh'),
+    ('20261124000001','fonction','ent_proteger_campagne'),
+    ('20261124000001','fonction','ent_controler_suppression'),
+    ('20261124000001','fonction','ent_compter_campagne'),
+    ('20261124000001','fonction','ent_modifier_campagne'),
+    ('20261124000001','fonction','ent_supprimer_campagne'),
+    ('20261124000001','fonction','ent_annuler_campagne'),
+    ('20261124000001','fonction','ent_preparer_lot'),
+    ('20261124000001','fonction','ent_saisir_potentiel_lot'),
+    ('20261124000001','fonction','ent_relancer_evaluateurs')
 
 ),
 migrations(mig, nom) as (
@@ -899,7 +940,8 @@ migrations(mig, nom) as (
     ('20261123000001', '20261123000001_entretiens'),
     ('20261123000002', '20261123000002_entretiens_demo'),
     ('20261123000003', '20261123000003_entretiens_lecture_rh_sans_soi'),
-    ('20261123000004', '20261123000004_entretiens_journal_potentiel_sans_soi')
+    ('20261123000004', '20261123000004_entretiens_journal_potentiel_sans_soi'),
+    ('20261124000001', '20261124000001_campagnes_modifiables_lots')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -963,7 +1005,16 @@ speciaux(mig, genre, objet, ok) as (
                  and policyname = 'entretiens_lecture_rh' and qual like '%id_evalue%<>%')),
     ('20261123000004', 'contenu', 'journal_entretiens_lecture_rh : un RH ne lit pas son propre potentiel',
        exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'journal_entretiens'
-                 and policyname = 'journal_entretiens_lecture_rh' and qual like '%potentiel_saisi%'))
+                 and policyname = 'journal_entretiens_lecture_rh' and qual like '%potentiel_saisi%')),
+    ('20261124000001', 'contenu', 'campagnes_entretien : état Annulée autorisé',
+       exists (select 1 from pg_constraint k where k.conrelid = to_regclass('public.campagnes_entretien')
+                 and pg_get_constraintdef(k.oid) like '%annulee%' and pg_get_constraintdef(k.oid) like '%creee%')),
+    ('20261124000001', 'contenu', 'entretiens : statut Annulé autorisé',
+       exists (select 1 from pg_constraint k where k.conname = 'entretiens_statut_check'
+                 and k.conrelid = to_regclass('public.entretiens') and pg_get_constraintdef(k.oid) like '%annule%')),
+    ('20261124000001', 'contenu', 'journal_entretiens : événement potentiel_lot autorisé',
+       exists (select 1 from pg_constraint k where k.conname = 'journal_entretiens_evenement_check'
+                 and k.conrelid = to_regclass('public.journal_entretiens') and pg_get_constraintdef(k.oid) like '%potentiel_lot%'))
 ),
 manques as (
   select a.mig,

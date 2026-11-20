@@ -126,7 +126,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                     )}
                     <p className={s.meta}>
                       {c.envoyeeLe ? (c.maladie ? ECRAN.declareeLe(dateSeule(c.envoyeeLe)) : ECRAN.envoyeeLe(dateSeule(c.envoyeeLe))) : ""}
-                      {!c.maladie && <> · <Link href={`/?agenda=${c.debut}`}>{ECRAN.voirQuiAbsent}</Link></>}
+                      {!c.maladie && <> · <Link href={`/?agenda=${c.debut}`} className="lien-autonome">{ECRAN.voirQuiAbsent}</Link></>}
                     </p>
                     {e && (
                       <Banniere

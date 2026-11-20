@@ -21,3 +21,90 @@
   .bandeau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jules-esp-3); }
   .mobile { display: none; }
 }
+
+/* État positif de l'accueil RH (Palier 1, Q5) */
+.aJour { display: flex; align-items: center; gap: var(--jules-esp-4); }
+.aJour h2 { margin: 0 0 var(--jules-esp-1); font-size: var(--jules-t-lg); }
+.aJour p { margin: 0; }
+
+/* Carte « À faire maintenant » (D-091) : une ligne = icône, phrase, un lien ; empilée sous 640 px */
+.faire { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.faire h2 { margin: 0; font-size: var(--jules-t-lg); }
+.faire > p { margin: 0; }
+.faireListe { display: flex; flex-direction: column; gap: var(--jules-esp-3); list-style: none; margin: 0; padding: 0; }
+.faireLigne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); min-width: 0; }
+.faireLigne p { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.faireIcone { display: inline-flex; flex: none; }
+
+/* Accueil copilote (D-094, D-095) : bandeau, état du jour, bloc d'aide, progression, pied. Variables du thème uniquement. */
+.phraseIntro { margin: 0; font-weight: 700; }
+.phraseJules { margin: 0; }
+.etatJour { align-self: flex-start; max-width: 100%; }
+.etatJour[hidden] { display: none; }
+.etatLigne { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: 28px; }
+.etatIcone { display: inline-flex; flex: none; }
+.etatTexte { min-width: 0; overflow-wrap: anywhere; }
+.etatRetard { display: inline-flex; align-items: center; gap: var(--jules-esp-1); margin-left: var(--jules-esp-2); }
+/* Les tons (bon, actions, panne) passent par l'icône et le mot : la bulle de Jules garde sa couleur */
+.etatBon, .etatActions, .etatPanne { }
+.etatPanne a { font-weight: 700; }
+
+/* « Demander à Jules » : le bloc le plus visible après le bandeau (fond d'action doux, filet d'action, grand champ ; fond différent de celui du bandeau, ANO-D096-02) */
+.aide { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-5); background: var(--jules-action-doux); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-carte); }
+.aide h2 { margin: 0; font-size: var(--jules-t-xl); color: var(--jules-action-doux-texte); }
+.aide > p { margin: 0; }
+.aide input[type="text"] { min-height: 56px; font-size: var(--jules-t-base); border-width: 2px; border-color: var(--jules-action); background: var(--jules-blanc); }
+@media (max-width: 1023px) { .aide { padding: var(--jules-esp-4); } }
+.touche { display: inline-block; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-petit); padding: 0 var(--jules-esp-2); font-size: var(--jules-t-sm); background: var(--jules-blanc); }
+
+.contexte { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); }
+@media (min-width: 768px) { .contexte { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.progression { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.progression { padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); border-bottom: 1px solid var(--jules-bordure-douce); }
+.progression h3 { margin: 0; font-size: var(--jules-t-md); flex: 1 1 100%; color: var(--jules-texte-2); }
+.progression p { margin: 0; flex: 1 1 14rem; min-width: 0; font-weight: 700; }
+.tableauRepliable { min-width: 0; }
+.pied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.pied p { margin: 0; }
+.accueil { display: flex; flex-direction: column; gap: var(--jules-esp-6); min-width: 0; }
+
+/* Différenciation des blocs de l'accueil (recette du 19/11/2026) : titres, fonds, espacement ; couleurs de la palette uniquement.
+   Bandeau Jules = hero ; « Demander à Jules » = fond d'action doux ; « À faire maintenant » = carte blanche, filet d'action à gauche ; contexte = fond crème sombre. */
+.accueil { gap: var(--jules-esp-8); }
+.accueil .faire { border-left: 6px solid var(--jules-action); padding-left: var(--jules-esp-5); }
+.accueil .faire h2 { color: var(--jules-action-doux-texte); font-size: var(--jules-t-xl); }
+.contexteBloc { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+.contexteBloc > section { background: var(--jules-surface-2); border-color: var(--jules-bordure); box-shadow: none; }
+.contexteBloc h2 { font-size: var(--jules-t-lg); color: var(--jules-texte-2); }
+@media (max-width: 639px) { .accueil .faire { border-left-width: 4px; padding-left: var(--jules-esp-4); } }
+
+/* Accueil v2 (D-102) : grande barre « Demande à Jules » centrée, puis « Mes tâches » (deux groupes). Couleurs : jetons seulement. */
+.aide { background: transparent; border: none; padding: 0; align-items: center; }
+.barreJules { display: flex; align-items: center; gap: var(--jules-esp-2); width: 100%; max-width: 640px; min-height: 56px; padding: var(--jules-esp-1) var(--jules-esp-1) var(--jules-esp-1) var(--jules-esp-4); background: var(--jules-blanc); border: 2px solid var(--jules-action); border-radius: var(--jules-radius-pilule); box-shadow: var(--jules-ombre-menu); }
+.barreJules:focus-within { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.barreIcone { display: inline-flex; color: var(--jules-action); }
+.barreJules input[type="text"] { flex: 1; min-width: 0; min-height: 48px; border: none; background: transparent; font-size: var(--jules-t-base); }
+.barreJules input[type="text"]:focus-visible { outline: none; }
+.barreEnvoyer { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-5); background: var(--jules-action); color: var(--jules-blanc); border: none; border-radius: var(--jules-radius-pilule); font-weight: 700; font-size: var(--jules-t-action); cursor: pointer; }
+.barreEnvoyer:hover { background: var(--jules-action-survol); }
+.barreEnvoyer:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.barreExemple { color: var(--jules-texte-2); font-size: var(--jules-t-md); text-align: center; }
+@media (max-width: 479px) { .barreEnvoyer { padding: 0 var(--jules-esp-3); } }
+
+.tachesEnTete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.bascule { display: inline-flex; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); overflow: hidden; }
+.bascule button { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-brun); border: none; font-weight: 600; font-size: var(--jules-t-md); cursor: pointer; }
+.bascule button[aria-pressed="true"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: 700; box-shadow: inset 0 -3px 0 var(--jules-action); }
+.bascule button:focus-visible { outline: 2px solid var(--jules-action); outline-offset: -2px; }
+.tacheGroupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.tacheGroupe h3 { color: var(--jules-brun); }
+.tacheVide, .tacheAutres { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.tacheLigne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
+.tacheLigne .tacheTexte { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+/* Étiquette de thème : texte généré (le texte de la ligne reste celui de la règle, sans mot ajouté) */
+.tacheTexte::after { content: attr(data-theme); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.tacheTexte[data-retard]::before { content: "\26A0  " attr(data-retard); font-weight: 700; color: var(--jules-attention-texte); font-size: var(--jules-t-md); }
+@media (max-width: 639px) {
+  .tacheLigne { grid-template-columns: auto minmax(0, 1fr); }
+  .tacheLigne > :last-child { grid-column: 1 / -1; width: 100%; justify-content: center; }
+}

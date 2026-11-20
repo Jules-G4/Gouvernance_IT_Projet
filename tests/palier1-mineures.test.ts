@@ -1,0 +1,17 @@
+/** Palier 1, 4 mineures (D-090) : titre de niveau 1 des Entretiens, cible tactile des titres d'offres, onglets qui défilent avec indication. */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+describe("Palier 1 : mineures corrigées (étape 0)", () => {
+  it("la page Entretiens porte un titre de niveau 1", () => {
+    expect(readFileSync("src/app/(app)/entretiens/page.tsx", "utf8")).toContain("<h1>Entretiens</h1>");
+  });
+  it("les titres d'offres sont des liens autonomes (44 px au tactile)", () => {
+    expect(readFileSync("src/components/recrutement/OffresClient.tsx", "utf8")).toMatch(/<h2><Link href=\{`\/recrutement\/offres\/\$\{o\.id\}`\} className="lien-autonome">/);
+  });
+  it("les onglets défilent, avec une ombre d'indication et des marges réduites à 390 px", () => {
+    const css = readFileSync("src/components/ui/ui.module.css", "utf8");
+    expect(css).toMatch(/\.onglets \{[^}]*overflow-x: auto[^}]*local[^}]*scroll/s);
+    expect(css).toMatch(/@media \(max-width: 480px\) \{ \.onglets \{ gap: 0; \} \.onglet \{ padding: 0 var\(--jules-esp-3\); \} \}/);
+  });
+});

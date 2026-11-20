@@ -9,7 +9,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { CONNEXION } from "@/lib/libelles";
 import { fabriquerActivite } from "@/lib/activite";
-import { COOKIE_ACTIVITE } from "@/lib/session-constantes";
+import { COOKIE_ACTIVITE, COOKIE_JETON } from "@/lib/session-constantes";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 export interface EtatConnexion {
@@ -65,6 +65,8 @@ export async function seConnecter(_precedent: EtatConnexion, donnees: FormData):
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
+  // Jeton d'affichage du tiroir de Jules : nouveau à CHAQUE connexion, aléatoire, sans lien avec l'identité (D-101)
+  magasin.set(COOKIE_JETON, crypto.randomUUID(), { httpOnly: false, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   redirect("/");
 }
 
@@ -77,5 +79,6 @@ export async function seDeconnecter(): Promise<void> {
   }
   const magasin = await cookies();
   magasin.delete(COOKIE_ACTIVITE);
+  magasin.delete(COOKIE_JETON);
   redirect("/connexion");
 }

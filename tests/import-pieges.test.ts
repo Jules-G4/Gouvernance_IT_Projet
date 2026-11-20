@@ -424,7 +424,7 @@ describe("Avertissements (lignes importées)", () => {
     const r = importer(copieModifiee({ 1091: { salaire_brut_mensuel: "6000.00" } }), { existants: base, auteurId: 1091 });
     expect(r.statut).toBe("termine");
     expect(r.compteurs.misesAJour).toBe(1);
-    expect(parCode(r, "M-IMP-56")[0].raison).toBe("Cet import modifie votre propre fiche (1091) : salaire brut mensuel.");
+    expect(parCode(r, "M-IMP-56")[0].raison).toBe("Cet import modifie ta propre fiche (1091) : salaire brut mensuel.");
     expect(parCode(r, "M-IMP-55")[0].valeur).toBeNull();
     expect(r.journal).toEqual([{ idCollaborateur: 1091, champ: "salaire_brut_mensuel", ancienne: "5850.4", nouvelle: "6000", ligne: 92 }]);
   });

@@ -24,7 +24,7 @@ import type { Grille } from "@/lib/entretiens/talents";
 const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ moi: { id: 1, profil, prenom: "P", nom: "N" }, vue, dateRef: "2027-01-04", libelle: "P N", estRh: profil === "RH_ADMIN" && vue === "rh" });
 
 describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
-  it("RH : Campagnes, À réaliser, Talents, Mon entretien ; manager : sans Campagnes, avec Mon équipe ; collaborateur : Mon entretien seulement", () => {
+  it("RH : Campagnes, À réaliser, Talents, Mes entretiens ; manager : sans Campagnes, avec Mon équipe ; collaborateur : Mes entretiens seulement", () => {
     expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "a_realiser", "talents", "mes"]);
     expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["a_realiser", "equipe", "talents", "mes"]);
     expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
@@ -34,7 +34,7 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
   it("un seul onglet : aucune barre d'onglets ; plusieurs : libellés lisibles", () => {
     expect(renderToString(<OngletsEntretiens actif="mes" disponibles={["mes"]} />)).toBe("");
     const h = renderToString(<OngletsEntretiens actif="talents" disponibles={["campagnes", "talents", "mes"]} />);
-    for (const l of ["Campagnes", "Talents", "Mon entretien"]) expect(h).toContain(l);
+    for (const l of ["Campagnes", "Talents", "Mes entretiens"]) expect(h).toContain(l);
   });
   it("menu : une seule entrée « Entretiens » pour les trois rôles, sur écran large et sur téléphone", () => {
     for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
@@ -46,12 +46,12 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
 
 describe("Listes et campagnes", () => {
   it("liste : statut, retard, notification de la personne évaluée", () => {
-    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, notification: "Votre entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
-    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Votre entretien est prêt à lire"]) expect(h).toContain(t);
+    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, service: "VENTES", evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, notification: "Ton entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
+    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
   it("campagnes : avancement en % et mention des retards", () => {
-    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
+    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "service", populationValeur: "VENTES", annules: 0, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
     for (const t of ["15 %", "2 signés sur 13", "1 en retard", "04/01/2027", "Nouvelle campagne"]) expect(h).toContain(t);
   });
   it("panneau de l'entretien : s'ouvre sans planter", () => {
@@ -68,7 +68,7 @@ describe("9-box et objectifs", () => {
   grille.cases[2][2] = [p(1052, "Manon", "ROUSSEAU")];
   it("la grille montre les 9 cases, la personne positionnée, les non positionnés avec la donnée manquante, et pas de saisie pour un manager", () => {
     const h = renderToString(<TalentsClient grille={grille} />);
-    for (const t of ["Performance forte", "Potentiel fort", "Manon R.", "Pierre CHEVALIER — entretien manquant", "Non positionnés"]) expect(h).toContain(t);
+    for (const t of ["Performance forte", "Potentiel fort", "Manon R.", "Pierre CHEVALIER", "Entretien manquant", "Service", "Non positionnés"]) expect(h).toContain(t);
     expect(h).not.toContain("Saisir le potentiel");
   });
   it("le RH voit la saisie du potentiel", () => {
@@ -88,5 +88,29 @@ describe("9-box et objectifs", () => {
     expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).toContain("En retard");
     expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).not.toContain("<select");
     expect(renderToString(<ObjectifsBloc bloc={bloc(true)} />)).toContain("<select");
+  });
+});
+
+import SuiviCampagne from "@/components/entretiens/SuiviCampagne";
+import type { SuiviVue } from "@/lib/entretiens/campagnes";
+
+describe("Suivi d'une campagne : page à part, lecture seule", () => {
+  const suivi: SuiviVue = {
+    campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "tous", populationValeur: null, annules: 0, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
+    managersIncomplets: [],
+    // lecture seule du RH : aucune action de campagne proposée (les actions ont leurs propres tests, ecrans-campagnes-lots)
+    comptage: { total: 3, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: false, annulation: null,
+    lignes: [
+      { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false },
+      { id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false },
+      { id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+    ],
+  };
+  it("titre, avancement, phrase de lecture seule, groupes par statut, retour vers les campagnes, aucun bouton", () => {
+    const h = renderToString(<SuiviCampagne suivi={suivi} />);
+    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "À faire", "En cours", "Signés", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
+    // Le tableau commun apporte ses boutons de lecture (colonnes, filtres, tri) : aucun bouton de modification des entretiens.
+    expect(h).not.toMatch(/Modifier|Supprimer|Enregistrer|Signer|Valider/);
+    expect(h).not.toMatch(/potentiel|9-box/i);
   });
 });

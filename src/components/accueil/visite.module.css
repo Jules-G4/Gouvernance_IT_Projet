@@ -1,0 +1,12 @@
+/* Visite guidée : dialogue centré, variables du thème uniquement. Cibles de 44 px (boutons du design system). */
+.visite {
+  max-width: min(32rem, calc(100vw - 2 * var(--jules-esp-4))); width: 100%; padding: var(--jules-esp-6);
+  border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-grande-carte); background: var(--jules-blanc); color: var(--jules-brun);
+  box-shadow: var(--jules-ombre-flottante);
+}
+.visite::backdrop { background: var(--jules-voile); }
+.visite[open] { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.visite p { margin: 0; }
+.titre { margin: 0; font-size: var(--jules-t-xl); }
+.compteur { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; margin-top: var(--jules-esp-3); }

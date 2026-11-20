@@ -8,7 +8,7 @@
 
 ## À retenir
 
-1. L'accueil = **bandeau** (solde CP / RTT, « Poser un congé », « Voir mes absences ») + fil **« Jules te rappelle »** + état vide **« Tout est à jour. »**.
+1. L'accueil = **bandeau** (solde CP / RTT, « Poser un congé », « Voir mes absences ») + carte **« À faire maintenant »** (5 lignes au plus par groupe depuis D-102, qui **reprend** l'ancien fil « Jules te rappelle », décision D-091) + état vide **« Tout est à jour. »** (un seul, dans la carte).
 2. Le fil contient **seulement** : (a) mes demandes d'absence **en attente**, avec le **nom du manager** (ou « le service RH ») ; (b) la **décision reçue** (validée, refusée, annulée par le RH), visible **7 jours**, sans rien mémoriser.
 3. Jamais le type d'absence, jamais « Maladie ». Rien sur l'équipe. Pas de stories, pas de recherche.
 4. Manager ou RH_ADMIN en « Vue collaborateur » : le même accueil, **que ses propres données**.
@@ -28,6 +28,7 @@
 | RG-GTA-138 | « Vue collaborateur » d'un MANAGER ou d'un RH_ADMIN |
 | RG-GTA-139 | Date de référence et aucun état mémorisé |
 | RG-GTA-140 | Démonstration |
+| RG-GTA-141 | Bloc « Mes tâches » (ex-carte « À faire maintenant ») : lignes, ordre figé, plafond de 5 par groupe, fusion du fil (D-091, D-102) |
 
 ---
 
@@ -35,10 +36,10 @@
 **Statut** : Proposée (contenu validé : A-01, D-051)
 **Source** : maquette A-01, A-06 ; CDC §5.1, §11.
 **Règle** :
-1. L'accueil contient : le **bandeau** (RG-GTA-132) avec les boutons **« Poser un congé »** et **« Voir mes absences »** (toujours présents) ; le fil **« Jules te rappelle »** (RG-GTA-133, 134) ; l'état vide (RG-GTA-137).
+1. L'accueil contient : le **bandeau** (RG-GTA-132) avec les boutons **« Poser un congé »** et **« Voir mes absences »** (toujours présents) ; la carte **« À faire maintenant »** (RG-GTA-141), dont les lignes de rappel sont celles de RG-GTA-133 et 134 (il n'existe plus de fil « Jules te rappelle » séparé, D-091) ; l'état vide (RG-GTA-137).
 2. Exclus : toute donnée sur d'autres personnes (RG-GTA-136), « Demandes à valider », historique complet (c'est « Mes absences »), blocs des modules B et C, stories, agenda.
 3. La phrase provisoire « Les autres blocs de l'accueil (absences, tableau de bord, rappels) arriveront avec leurs propres spécifications. » **disparaît**.
-4. Les alertes visibles dès la connexion (CDC §11) sont les **rappels du fil**, sans clic, calculés par le serveur.
+4. Les alertes visibles dès la connexion (CDC §11) sont les **lignes de la carte « À faire maintenant »**, sans clic, calculés par le serveur.
 **Rôles concernés** : COLLABORATEUR ; MANAGER et RH_ADMIN en « Vue collaborateur ».
 **Cas limites** : téléphone : même contenu, de haut en bas.
 **Critères d'acceptation** :
@@ -133,13 +134,16 @@
 **Statut** : Proposée (A-01)
 **Source** : A-01 (« aucun autre rappel : Tout est à jour. »), §6.4.
 **Règle** :
-1. Sans aucun rappel, l'accueil affiche **« Tout est à jour. »** sous le bandeau (le bandeau et les deux boutons restent).
-2. **Chargement** : squelette ; après 10 s : « C'est plus long que prévu. Ça continue, tu peux rester sur la page. » **Erreur** : « Ce bloc n'a pas pu être chargé. Recharge la page. » avec « Réessayer » ; le reste reste utilisable, aucune valeur inventée (pas de « 0,0 j » à la place d'un solde non chargé).
+1. Sans aucune ligne, la carte « À faire maintenant » reste affichée avec **« Tout est à jour. »** sous le bandeau (le bandeau et les deux boutons restent). C'est le **seul** « Tout est à jour. » de l'accueil (D-091) ; en v2 (D-102) le texte complet est « Tout est à jour. Rien ne t'attend aujourd'hui. ». **Plafond : 5 lignes par groupe « À faire » et « En cours » (RG-GTA-141), au lieu de 3 lignes au total.**
+2. Si une source échoue et qu'aucune autre ligne n'est à afficher, on n'écrit **jamais** « Tout est à jour. » : on écrit « Ce bloc n'a pas pu être chargé. Recharge la page. » ; si d'autres lignes sont disponibles, elles s'affichent.
+3. **Chargement** : squelette ; après 10 s : « C'est plus long que prévu. Ça continue, tu peux rester sur la page. » **Erreur** : « Ce bloc n'a pas pu être chargé. Recharge la page. » avec « Réessayer » ; le reste reste utilisable, aucune valeur inventée (pas de « 0,0 j » à la place d'un solde non chargé).
 **Rôles concernés** : tous (pour soi).
 **Cas limites** : personne sans aucune absence : cas vide complet.
 **Critères d'acceptation** :
 - **Étant donné** 1004 sans demande, **quand** il se connecte le 15/12/2026, **alors** il lit « Tout est à jour. », le solde « 13,4 j de CP et 2,0 j de RTT » et les deux boutons.
 - **Étant donné** 1004 avec seulement un CP validé du 21/12/2026 au 23/12/2026 (décision vieille de plus de 7 jours), **quand** il se connecte, **alors** il lit « Tout est à jour. »
+- **Étant donné** 1004 avec une demande « En attente » et la source des entretiens en panne, **quand** il se connecte le 15/12/2026, **alors** la ligne de la demande s'affiche et « Tout est à jour. » n'apparaît pas.
+- **Étant donné** 1004 sans demande et la source des rappels en panne, **quand** il se connecte, **alors** il lit « Ce bloc n'a pas pu être chargé. Recharge la page. » avec « Réessayer », jamais « Tout est à jour. », et son solde reste lisible.
 **Simplification assumée** : aucune.
 
 ### RG-GTA-138 — « Vue collaborateur » d'un MANAGER ou d'un RH_ADMIN
@@ -181,6 +185,28 @@
 - **Étant donné** le déroulé joué le 15/12/2026, **quand** l'étape 4 est faite, **alors** 1004 voit le message de validation avec « Adrien FRANCOIS » et un solde de 10,4 j.
 **Simplification assumée** : aucune.
 
+### RG-GTA-141 — Bloc « Mes tâches » (ex-carte « À faire maintenant ») : lignes, ordre figé, plafond de 5 par groupe, fusion du fil
+**Statut** : Proposée (décision D-091 ; remplace le fil « Jules te rappelle » de RG-GTA-130)
+**Source** : `docs/produit/a-faire-maintenant.md` §2 et §3 ; RG-GTA-133, 134, 137, 138 ; RG-ENT-15 ; RG-REC-26.
+**Règle** :
+1. Les rappels de l'accueil sont les **lignes d'une seule carte « À faire maintenant »**, placée sous le bonjour. **Accueil v2 (D-102) : deux groupes, « À faire » (les actions) et « En cours » (les informations), 5 lignes au plus par groupe**, puis « et n autres » ; chacune = une phrase + un seul bouton (« Y aller » : le bouton arrive avec le halo de Jules quand la page a un chemin accompagné). L'ordre figé ci-dessous s'applique dans chaque groupe. Aucune ligne nouvelle : mêmes sources et mêmes droits qu'avant. (Version D-091 : 3 lignes au plus.) Les textes de RG-GTA-133 et 134 sont **inchangés** (même phrase, même lien).
+2. **Ordre figé, vue collaborateur** (puis, à rang égal, la plus récente d'abord) : (1) « Ton entretien est prêt à lire. » ; (2) décision **refusée** (RG-GTA-134) ; (3) « Tu as 2 objectifs en retard. » (« 1 objectif ») ; (4) demande **en attente** (RG-GTA-133) ; (5) décision **validée** ou **annulée** reçue (RG-GTA-134). Les lignes 4 et 5 (informations) n'apparaissent que s'il reste de la place après les actions.
+3. **MANAGER** (vue manager) : (1) demandes à valider (texte RG-GTA-118 point 1) ; (2) « Tu as 3 entretiens à traiter, dont 1 en retard. » ; (3) « 2 candidatures attendent dans « Nouveau ». » (offres rattachées seulement). **RH_ADMIN** (vue RH) : l'ordre du document source, sans les lignes du manager. La **vue active** détermine l'ensemble : jamais de ligne manager ou RH en vue collaborateur, et inversement.
+4. Nombres seulement pour le manager et le RH (aucun nom, aucun solde, aucun type d'absence). Aucun type ni « Maladie » dans une ligne (RG-GTA-135).
+5. Aucune ligne : la carte affiche « Tout est à jour. » (RG-GTA-137). Panne d'une source : RG-GTA-137 point 2.
+6. **Carte « Entretiens de recrutement des 7 prochains jours »** (RG-REC-26) : carte **séparée**, **masquée** quand elle est vide. « Tout est à jour. » **n'apparaît jamais à côté d'elle** : s'il est affiché, c'est qu'il n'y a ni ligne ni entretien de recrutement.
+7. Aucun état mémorisé (RG-GTA-139) : recalcul à chaque affichage.
+**Rôles concernés** : COLLABORATEUR ; MANAGER ; RH_ADMIN (selon la vue active).
+**Cas limites** : 4 sources pleines : seules les 3 premières lignes sont montrées ; une ligne d'information ne cache jamais une action ; 1062 (freelance) : le plus souvent « Tout est à jour. ».
+**Critères d'acceptation** :
+- **Étant donné** 1004 (collaborateur) avec un entretien soumis, un refus reçu le 14/12/2026, 2 objectifs en retard et un CP « En attente », **quand** il se connecte le 15/12/2026, **alors** la carte montre 3 lignes dans l'ordre « Ton entretien est prêt à lire. », « …elle est refusée… », « Tu as 2 objectifs en retard. » ; la ligne « attend la réponse » n'est pas montrée.
+- **Étant donné** 1004 avec seulement un CP « En attente » du 21/12/2026 au 23/12/2026, **quand** il se connecte le 15/12/2026, **alors** la carte montre « Ta demande du 21/12 au 23/12 attend la réponse d'Adrien FRANCOIS. » (texte RG-GTA-133 inchangé) et aucun bloc « Jules te rappelle » ni second « Tout est à jour. ».
+- **Étant donné** 1002 (manager) avec 2 demandes à valider (la plus ancienne envoyée le 14/12/2026), 3 entretiens à traiter dont 1 en retard et 2 candidatures « Nouveau » de son offre, **quand** il se connecte en vue manager, **alors** la carte montre ces 3 lignes dans cet ordre ; **en vue collaborateur**, aucune des 3.
+- **Étant donné** 1002 sans rien à faire et avec l'entretien de Léa le 07/01/2027 (offre de 1002), **quand** il se connecte le 01/01/2027, **alors** la carte « Entretiens de recrutement » est affichée **et** « Tout est à jour. » n'apparaît pas ; **quand** il n'y a plus d'entretien dans les 7 jours, **alors** la carte de recrutement est absente et « Tout est à jour. » apparaît.
+- **Étant donné** 1091 (RH_ADMIN, vue RH) avec 4 lignes d'import à corriger, 2 demandes à décider, 3 entretiens à traiter et des candidatures « Nouveau », **quand** elle se connecte, **alors** la carte montre 3 lignes au plus, dans l'ordre figé, sans nom de personne.
+- **Étant donné** 1062 (freelance) sans entretien, **quand** il se connecte, **alors** il lit « Tout est à jour. ».
+**Simplification assumée** : ordre figé écrit en règle, pas de score de priorité ni de classement de personnes ; aucun état « lu » ou « fermé ».
+
 ---
 
 ## Simplifications assumées (à reprendre dans `simplifications.md`, le README, le rapport)
@@ -200,7 +226,7 @@ Idées écartées par l'équipe pour l'instant ; elles passeraient par le circui
 - Rappels d'entretien (à signer, entretien planifié) et blocs du **module C** ; blocs d'onboarding du module B.
 - Bloc « Ma prochaine absence ».
 - Rappel d'un brouillon non envoyé.
-- Plafond de rappels (« 3 puis + n autres »), alerte de solde négatif, ligne « Non applicable » sous la bulle.
+- (Le plafond de 3 lignes est désormais couvert par RG-GTA-141, D-091.) Texte « 3 puis + n autres », alerte de solde négatif, ligne « Non applicable » sous la bulle.
 
 ## Points à transmettre
 
