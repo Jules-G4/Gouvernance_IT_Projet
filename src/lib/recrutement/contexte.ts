@@ -8,6 +8,7 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { adminServeur } from "@/lib/supabase/admin";
 import { accesCandidats, type AccesOffre, type Profil, type StatutOffre, type VueActive } from "./regles";
 import { texteCode } from "./messages";
+import { erreurService } from "@/lib/erreurs-base";
 
 export interface CtxRec {
   moi: { id: number; profil: Profil; prenom: string; nom: string };
@@ -68,7 +69,7 @@ export interface LigneOffreDroit { id: string; id_manager: number | null; statut
 export async function droitSurOffre(ctx: CtxRec, offreId: unknown, action: string): Promise<{ acces: Exclude<AccesOffre, null>; offre: LigneOffreDroit } | null> {
   if (!idOpaque(offreId)) { await tracerRefus(ctx, action, null, null); return null; }
   const { data, error } = await admin().from("offres_emploi").select("id, id_manager, statut").eq("id", offreId).maybeSingle();
-  if (error) throw new Error("offre");
+  if (error) throw erreurService(error, "offre");
   const acces = data ? accesCandidats({ id: ctx.moi.id, profil: ctx.moi.profil }, ctx.vue, { idManager: data.id_manager, statut: data.statut }) : null;
   if (!data || !acces) { await tracerRefus(ctx, action, idOpaque(offreId) ? offreId : null, null); return null; }
   return { acces, offre: data as LigneOffreDroit };
@@ -79,7 +80,7 @@ export interface LigneCarteDroit { id: string; offre_id: string; colonne: string
 export async function droitSurCarte(ctx: CtxRec, carteId: unknown, action: string): Promise<{ acces: Exclude<AccesOffre, null>; offre: LigneOffreDroit; carte: LigneCarteDroit } | null> {
   if (!idOpaque(carteId)) { await tracerRefus(ctx, action, null, null); return null; }
   const { data, error } = await admin().from("candidatures").select("id, offre_id, colonne").eq("id", carteId).maybeSingle();
-  if (error) throw new Error("carte");
+  if (error) throw erreurService(error, "carte");
   if (!data) { await tracerRefus(ctx, action, null, null); return null; }
   const d = await droitSurOffre(ctx, data.offre_id, action);
   if (!d) return null;

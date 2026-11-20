@@ -5,6 +5,7 @@
 import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { clotureDepassee, champsManquantsPublication, lireCompetences, validerOffre, type SaisieOffre, type StatutOffre } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 export interface PersonneChoix { id: number; nom: string; prenom: string; service: string }
 
@@ -41,7 +42,7 @@ async function personnes(ids: number[]): Promise<Map<number, { nom: string; pren
   const m = new Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>();
   if (!ids.length) return m;
   const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", ids);
-  if (error) throw new Error("personnes");
+  if (error) throw erreurService(error, "personnes");
   for (const p of data ?? []) m.set(p.id_collaborateur, { nom: p.nom, prenom: p.prenom, actif: (j) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, j) });
   return m;
 }
@@ -50,7 +51,7 @@ async function personnes(ids: number[]): Promise<Map<number, { nom: string; pren
 export async function managersActifs(ctx: CtxRec): Promise<PersonneChoix[]> {
   if (!ctx.estRh) return [];
   const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
-  if (error) throw new Error("managers");
+  if (error) throw erreurService(error, "managers");
   return (data ?? [])
     .filter((p) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef))
     .map((p) => ({ id: p.id_collaborateur, nom: p.nom, prenom: p.prenom, service: p.code_service }))
@@ -65,7 +66,7 @@ export type ReponseListe = { statut: "ok"; rh: boolean; offres: OffreVue[] } | R
  */
 export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
   const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).order("cree_le", { ascending: false }).limit(500);
-  if (error) throw new Error("offres");
+  if (error) throw erreurService(error, "offres");
   const lignes = (data ?? []) as LigneOffre[];
   const visibles = lignes.filter((o) => {
     if (ctx.estRh) return true;
@@ -76,7 +77,7 @@ export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
   let compte = new Map<string, number>();
   if (ctx.estRh) {
     const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id").limit(20000);
-    if (e2) throw new Error("compte");
+    if (e2) throw erreurService(e2, "compte");
     for (const x of c ?? []) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + 1);
   } else compte = new Map();
   return { statut: "ok", rh: ctx.estRh, offres: visibles.map((o) => versVue(ctx, o, pers, compte)) };
@@ -102,7 +103,7 @@ function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof per
 export async function ficheOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; offre: OffreVue } | Refus> {
   if (!idOpaque(id)) return refuse;
   const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
-  if (error) throw new Error("offre");
+  if (error) throw erreurService(error, "offre");
   const o = data as LigneOffre | null;
   const manager = !!o && ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && o.statut !== "brouillon";
   if (!o || !(ctx.estRh || o.statut === "publiee" || manager)) {
@@ -141,7 +142,7 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
   let existante: LigneOffre | null = null;
   if (id !== null) {
     const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
-    if (error) throw new Error("offre");
+    if (error) throw erreurService(error, "offre");
     if (!data) return refuse;
     existante = data as LigneOffre;
     if (existante.statut === "pourvue" || existante.statut === "annulee") return echec("REC_OFFRE_FIGEE");
@@ -151,7 +152,7 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
   const avertissements: string[] = [];
   if (s.idManager !== null) {
     const p = await admin().from("collaborateurs").select("id_collaborateur, profil_acces, code_service, date_embauche, date_fin_contrat").eq("id_collaborateur", s.idManager).maybeSingle();
-    if (p.error) throw new Error("manager");
+    if (p.error) throw erreurService(p.error, "manager");
     const d = p.data;
     if (!d || d.profil_acces !== "MANAGER" || !estActifLe({ dateEmbauche: d.date_embauche, dateFin: d.date_fin_contrat }, ctx.dateRef)) {
       champs.idManager = "Choisis un manager actif. Cette personne n'est pas un manager en activité.";
@@ -179,7 +180,7 @@ export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
   if (!idOpaque(id)) return refuse;
   const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
-  if (error) throw new Error("offre");
+  if (error) throw erreurService(error, "offre");
   if (!data) return refuse;
   const o = data as LigneOffre;
   if (o.statut !== "brouillon") return echec("REC_TRANSITION_OFFRE");
@@ -204,7 +205,7 @@ export async function cartesActivesDe(ctx: CtxRec, id: unknown): Promise<number 
   const d = await droitSurOffre(ctx, id, "offre_page");
   if (!d || d.acces !== "rh") return null;
   const { count, error } = await admin().from("candidatures").select("id", { count: "exact", head: true }).eq("offre_id", d.offre.id).in("colonne", ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée"]);
-  if (error) throw new Error("compte");
+  if (error) throw erreurService(error, "compte");
   return count ?? 0;
 }
 
@@ -220,7 +221,7 @@ export async function offrePourEdition(ctx: CtxRec, id: unknown): Promise<{ stat
 export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
   if (!ctx.estRh) return [];
   const { data, error } = await admin().from("collaborateurs").select("intitule_poste, date_embauche, date_fin_contrat").limit(5000);
-  if (error) throw new Error("postes");
+  if (error) throw erreurService(error, "postes");
   const s = new Set<string>();
   for (const p of data ?? []) if (estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef)) s.add(p.intitule_poste);
   return [...s].sort((a, b) => a.localeCompare(b, "fr"));

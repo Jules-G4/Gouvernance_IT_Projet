@@ -5,6 +5,7 @@
 import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
 import { comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 const BUCKET = "cv-candidats";
 
@@ -28,27 +29,27 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   if (!d) return refuse;
   const a = admin();
   const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien").eq("id", d.carte.id).single();
-  if (c.error || !c.data) throw new Error("carte");
+  if (c.error || !c.data) throw erreurService(c.error, "carte");
   const o = await a.from("offres_emploi").select("poste_reference").eq("id", c.data.offre_id).single();
-  if (o.error) throw new Error("offre");
+  if (o.error) throw erreurService(o.error, "offre");
   let comp: Comparatif | null = null;
   if (o.data?.poste_reference) {
     const t = await a.from("collaborateurs").select("competences_cles, date_embauche, date_fin_contrat").eq("intitule_poste", o.data.poste_reference).limit(500);
-    if (t.error) throw new Error("titulaires");
+    if (t.error) throw erreurService(t.error, "titulaires");
     const actifs = (t.data ?? []).filter((x) => x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef));
     if (actifs.length > 0) comp = comparatif(c.data.competences ?? [], actifs.map((x) => x.competences_cles ?? "").filter(Boolean));
   }
   const h = await a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500);
-  if (h.error) throw new Error("historique");
+  if (h.error) throw erreurService(h.error, "historique");
   const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
-  if (e.error) throw new Error("entretiens");
+  if (e.error) throw erreurService(e.error, "entretiens");
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
   for (const x of e.data ?? []) for (const i of x.interlocuteurs as number[]) ids.add(i);
   const pers = new Map<number, { nom: string; prenom: string; inactif: boolean }>();
   if (ids.size) {
     const p = await a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", [...ids]);
-    if (p.error) throw new Error("personnes");
+    if (p.error) throw erreurService(p.error, "personnes");
     for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
   }
   const colonne = c.data.colonne as Colonne;
@@ -83,12 +84,12 @@ export async function notesCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const d = await droitSurCarte(ctx, carteId, "notes_lecture");
   if (!d) return refuse;
   const n = await admin().from("notes_candidature").select("id, cree_le, auteur_id, auteur_libelle, texte, entretien_id").eq("candidature_id", d.carte.id).order("cree_le", { ascending: true }).limit(500);
-  if (n.error) throw new Error("notes");
+  if (n.error) throw erreurService(n.error, "notes");
   const ids = [...new Set((n.data ?? []).map((x) => x.auteur_id).filter((x): x is number => !!x))];
   const inactifs = new Set<number>();
   if (ids.length) {
     const p = await admin().from("collaborateurs").select("id_collaborateur, date_embauche, date_fin_contrat").in("id_collaborateur", ids);
-    if (p.error) throw new Error("auteurs");
+    if (p.error) throw erreurService(p.error, "auteurs");
     for (const x of p.data ?? []) if (!(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef))) inactifs.add(x.id_collaborateur);
   }
   return { statut: "ok", notes: (n.data ?? []).map((x) => ({ id: x.id, quand: x.cree_le, auteur: x.auteur_libelle, auteurInactif: !!x.auteur_id && inactifs.has(x.auteur_id), texte: x.texte, entretienId: x.entretien_id })) };
@@ -120,7 +121,7 @@ export async function definirCvFichier(ctx: CtxRec, carteId: unknown, nom: strin
   const chemin = `${d.offre.id}/${crypto.randomUUID()}.pdf`;
   const a = admin();
   const up = await a.storage.from(BUCKET).upload(chemin, octets, { contentType: "application/pdf", upsert: false });
-  if (up.error) throw new Error("stockage");
+  if (up.error) throw erreurService(up.error, "stockage");
   let r: Awaited<ReturnType<typeof rpc>>;
   try {
     r = await rpc("rec_definir_cv", { p_carte: d.carte.id, p_type: "pdf", p_chemin: chemin, p_nom: nomAffichable(nom), p_lien: null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
@@ -150,6 +151,6 @@ export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown): Promis
   const c = await admin().from("candidatures").select("cv_type, cv_chemin").eq("id", d.carte.id).single();
   if (c.error || !c.data || c.data.cv_type !== "pdf" || !c.data.cv_chemin) return refuse;
   const s = await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
-  if (s.error || !s.data) throw new Error("adresse");
+  if (s.error || !s.data) throw erreurService(s.error, "adresse");
   return { statut: "ok", url: s.data.signedUrl };
 }

@@ -9,6 +9,7 @@ import { annuelsSignes, objectifsDes } from "./signes";
 import {
   evolution, LIBELLE_OBJECTIF, libelleNiveau, objectifEnRetard, STATUTS_OBJECTIF, type Evolution, type StatutObjectif,
 } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 export interface HistoriqueMaj { date: string; auteur: string; ancien: string; nouveau: string; commentaire: string | null }
 export interface ObjectifSuivi {
@@ -44,7 +45,7 @@ export async function blocEntretiensFiche(ctx: CtxRec, collabId: number): Promis
   const hist = new Map<string, HistoriqueMaj[]>();
   if (lignes.length) {
     const h = await admin().from("historique_objectifs").select("objectif_id, cree_le, auteur_libelle, ancien_statut, nouveau_statut, commentaire").in("objectif_id", lignes.map((l) => l.id)).order("id", { ascending: true }).limit(5000);
-    if (h.error) throw new Error("historique");
+    if (h.error) throw erreurService(h.error, "historique");
     for (const x of h.data ?? []) hist.set(x.objectif_id, [...(hist.get(x.objectif_id) ?? []), { date: x.cree_le, auteur: x.auteur_libelle, ancien: LIBELLE_OBJECTIF[x.ancien_statut as StatutObjectif], nouveau: LIBELLE_OBJECTIF[x.nouveau_statut as StatutObjectif], commentaire: x.commentaire }]);
   }
   const peut = (ctx.moi.id === dernier.idEvalue) || (ctx.moi.id === dernier.idEvaluateur && vueDeGestion(ctx));
@@ -64,7 +65,7 @@ export async function blocEntretiensFiche(ctx: CtxRec, collabId: number): Promis
 export async function majObjectif(ctx: CtxRec, objectifId: unknown, statut: unknown, commentaire: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!idOpaque(objectifId)) { await tracerRefus(ctx, "objectif_maj", null); return refuse; }
   const ob = await admin().from("entretien_objectifs").select("id, entretien_id").eq("id", objectifId).maybeSingle();
-  if (ob.error) throw new Error("objectif");
+  if (ob.error) throw erreurService(ob.error, "objectif");
   if (!ob.data) { await tracerRefus(ctx, "objectif_maj", null); return refuse; }
   const d = await droitEntretien(ctx, ob.data.entretien_id, "objectif_maj");
   if (!d) return refuse;

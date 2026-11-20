@@ -6,6 +6,7 @@
 import { admin, echec, ligneDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
 import { annuelsSignes } from "./signes";
 import { colonne9box, libelleNiveau } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"] as const;
 
@@ -32,7 +33,7 @@ export async function grille9box(ctx: CtxRec, service: unknown): Promise<{ statu
     .map((p) => p.id);
   const signes = await annuelsSignes();
   const pot = await admin().from("potentiels").select("id_collaborateur, valeur").in("id_collaborateur", ids.length ? ids : [-1]).limit(5000);
-  if (pot.error) throw new Error("potentiels");
+  if (pot.error) throw erreurService(pot.error, "potentiels");
   const potentiel = new Map((pot.data ?? []).map((x) => [x.id_collaborateur as number, x.valeur as number]));
   const cases: PersonneBox[][][] = [0, 1, 2].map(() => [0, 1, 2].map(() => []));
   const non: NonPositionne[] = [];

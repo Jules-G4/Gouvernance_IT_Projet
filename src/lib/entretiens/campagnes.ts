@@ -8,6 +8,7 @@ import {
   calculerEvaluateurs, estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, pourcentComplete, TYPES_CAMPAGNE,
   type StatutEntretien, type TypeCampagne,
 } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 const CODES_SERVICE = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
 const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"];
@@ -47,9 +48,9 @@ export async function listeCampagnes(ctx: CtxRec): Promise<{ statut: "ok"; campa
   const a = admin();
   await synchroniser(ctx, await organisation());
   const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut").order("date_debut", { ascending: false }).limit(200);
-  if (c.error) throw new Error("campagnes");
+  if (c.error) throw erreurService(c.error, "campagnes");
   const e = await a.from("entretiens").select("campagne_id, statut").limit(20000);
-  if (e.error) throw new Error("entretiens");
+  if (e.error) throw erreurService(e.error, "entretiens");
   const parCampagne = new Map<string, { statut: StatutEntretien }[]>();
   for (const x of e.data ?? []) parCampagne.set(x.campagne_id, [...(parCampagne.get(x.campagne_id) ?? []), { statut: x.statut }]);
   return { statut: "ok", campagnes: (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef)) };
@@ -98,11 +99,11 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   const o = await organisation();
   await synchroniser(ctx, o);
   const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut").eq("id", id).maybeSingle();
-  if (c.error) throw new Error("campagne");
+  if (c.error) throw erreurService(c.error, "campagne");
   const camp = c.data as LigneCampagne | null;
   if (!camp) { await tracerRefus(ctx, "campagne_suivi", null); return refuse; }
   const e = await a.from("entretiens").select("id, id_evalue, id_evaluateur, statut").eq("campagne_id", id).limit(5000);
-  if (e.error) throw new Error("entretiens");
+  if (e.error) throw erreurService(e.error, "entretiens");
   const lignes: LigneSuivi[] = (e.data ?? []).map((x) => ({
     id: x.id, evalue: nomDe(o, x.id_evalue), evaluateur: nomDe(o, x.id_evaluateur), evaluateurId: x.id_evaluateur, statut: x.statut,
     statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, camp.date_cloture, ctx.dateRef),

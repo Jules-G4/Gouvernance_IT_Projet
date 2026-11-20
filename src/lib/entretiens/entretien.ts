@@ -7,6 +7,7 @@ import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, sync
 import {
   estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, libelleNiveau, LIMITES, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 export type RoleEntretien = "evalue" | "evaluateur" | "lecture";
 
@@ -30,11 +31,11 @@ export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, o
   if (!idOpaque(id)) { await tracerRefus(ctx, action, null); return null; }
   const a = admin();
   const r = await a.from("entretiens").select(COLONNES).eq("id", id).maybeSingle();
-  if (r.error) throw new Error("entretien");
+  if (r.error) throw erreurService(r.error, "entretien");
   const e = r.data as LigneEntretien | null;
   if (!e) { await tracerRefus(ctx, action, null); return null; }
   const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture").eq("id", e.campagne_id).maybeSingle();
-  if (c.error || !c.data) throw new Error("campagne");
+  if (c.error || !c.data) throw erreurService(c.error, "campagne");
   const base = { e, type: c.data.type_campagne as TypeCampagne, campagne: { id: c.data.id, nom: c.data.nom, date_debut: c.data.date_debut, date_cloture: c.data.date_cloture } };
   const moi = ctx.moi.id;
   if (e.id_evalue === moi && e.statut !== "non_realise_depart") return { role: "evalue", ...base };
@@ -72,7 +73,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   if (!masque && type !== "parcours") {
     const c = await a.from("entretien_competences").select("rang, competence, note, commentaire").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(50);
     const ob = await a.from("entretien_objectifs").select("id, rang, intitule, indicateur, echeance, poids, statut_suivi, commentaire_suivi, maj_le").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20);
-    if (c.error || ob.error) throw new Error("contenu");
+    if (c.error || ob.error) throw erreurService((c.error ?? ob.error), "contenu");
     competences = (c.data ?? []).map((x) => ({ rang: x.rang, competence: x.competence, note: x.note, commentaire: x.commentaire }));
     objectifs = (ob.data ?? []).map((x) => ({ id: x.id, rang: x.rang, intitule: x.intitule, indicateur: x.indicateur, echeance: x.echeance, poids: x.poids, statut: x.statut_suivi, commentaire: x.commentaire_suivi, majLe: x.maj_le }));
   }
@@ -197,9 +198,9 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   else if (mode === "a_realiser") q = q.eq("id_evaluateur", ctx.moi.id);
   else ids = [...ligneDe(o, ctx.moi.id, ctx.dateRef)];
   const r = await q;
-  if (r.error) throw new Error("liste");
+  if (r.error) throw erreurService(r.error, "liste");
   const campagnes = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_cloture").limit(500);
-  if (campagnes.error) throw new Error("campagnes");
+  if (campagnes.error) throw erreurService(campagnes.error, "campagnes");
   const cp = new Map((campagnes.data ?? []).map((c) => [c.id as string, c]));
   const lignes = (r.data ?? [])
     .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart")
@@ -220,10 +221,10 @@ export async function compteursEntretiens(ctx: CtxRec): Promise<{ aTraiter: numb
   const a = admin();
   const evalr = await a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").eq("id_evaluateur", ctx.moi.id).limit(5000);
   const evale = await a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").eq("id_evalue", ctx.moi.id).limit(5000);
-  if (evalr.error || evale.error) throw new Error("compteurs");
+  if (evalr.error || evale.error) throw erreurService((evalr.error ?? evale.error), "compteurs");
   const r = { data: [...(evalr.data ?? []), ...(evale.data ?? [])] };
   const c = await a.from("campagnes_entretien").select("id, date_cloture").limit(500);
-  if (c.error) throw new Error("campagnes");
+  if (c.error) throw erreurService(c.error, "campagnes");
   const cl = new Map((c.data ?? []).map((x) => [x.id as string, x.date_cloture as string]));
   const mesEvals = vueDeGestion(ctx) ? (r.data ?? []).filter((x) => x.id_evaluateur === ctx.moi.id && ["brouillon", "en_cours", "soumis"].includes(x.statut)) : [];
   return {

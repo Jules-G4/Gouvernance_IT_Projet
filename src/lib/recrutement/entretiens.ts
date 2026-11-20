@@ -8,13 +8,14 @@ import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { avertissementJour, dansLes7Jours, dureeValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
 import type { PersonneChoix } from "./offres";
+import { erreurService } from "@/lib/erreurs-base";
 
 /** Collaborateurs ACTIFS, champs minimaux (QRB-02) : identifiant, nom, prénom, service. */
 export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; personnes: PersonneChoix[] } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "entretien_ecriture");
   if (!d) return refuse;
   const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat").limit(5000);
-  if (error) throw new Error("interlocuteurs");
+  if (error) throw erreurService(error, "interlocuteurs");
   return {
     statut: "ok",
     personnes: (data ?? [])
@@ -28,7 +29,7 @@ export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Pr
 async function absentsLe(jour: string, ids: number[]): Promise<number[]> {
   if (!ids.length) return [];
   const { data, error } = await admin().from("demandes_absence").select("id_collaborateur").eq("statut", "validee").in("id_collaborateur", ids).lte("date_debut", jour).gte("date_fin", jour).limit(200);
-  if (error) throw new Error("absences");
+  if (error) throw erreurService(error, "absences");
   return [...new Set((data ?? []).map((x) => x.id_collaborateur as number))];
 }
 
@@ -59,7 +60,7 @@ export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: Sa
   const absents = await absentsLe(date, ids);
   if (absents.length) {
     const p = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", absents);
-    if (p.error) throw new Error("noms");
+    if (p.error) throw erreurService(p.error, "noms");
     for (const x of p.data ?? []) avertissements.push(`${x.prenom} ${x.nom} est absent(e) ce jour-là. Tu peux continuer, mais la personne n'est pas prévenue par l'application.`);
   }
   return { statut: "ok", id: String(r.id), avertissements };
@@ -77,7 +78,7 @@ export async function avertissementsEntretien(ctx: CtxRec, carteId: unknown, dat
   const absents = await absentsLe(date, ids);
   if (absents.length) {
     const p = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", absents);
-    if (p.error) throw new Error("noms");
+    if (p.error) throw erreurService(p.error, "noms");
     for (const x of p.data ?? []) avertissements.push(`${x.prenom} ${x.nom} est absent(e) ce jour-là.`);
   }
   return { statut: "ok", avertissements };
@@ -86,7 +87,7 @@ export async function avertissementsEntretien(ctx: CtxRec, carteId: unknown, dat
 export async function changerStatutEntretien(ctx: CtxRec, entretienId: unknown, statut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!idOpaque(entretienId)) { await tracerRefus(ctx, "entretien_ecriture", null, null); return refuse; }
   const e = await admin().from("entretiens_recrutement").select("id, candidature_id").eq("id", entretienId).maybeSingle();
-  if (e.error) throw new Error("entretien");
+  if (e.error) throw erreurService(e.error, "entretien");
   if (!e.data) { await tracerRefus(ctx, "entretien_ecriture", null, null); return refuse; }
   const d = await droitSurCarte(ctx, e.data.candidature_id, "entretien_ecriture");
   if (!d) return refuse;
@@ -108,7 +109,7 @@ async function offresVisibles(ctx: CtxRec): Promise<string[] | "toutes" | null> 
   if (ctx.estRh) return "toutes";
   if (ctx.moi.profil === "MANAGER" && ctx.vue === "manager") {
     const { data, error } = await admin().from("offres_emploi").select("id").eq("id_manager", ctx.moi.id).in("statut", ["publiee", "pourvue", "annulee"]);
-    if (error) throw new Error("offres");
+    if (error) throw erreurService(error, "offres");
     return (data ?? []).map((o) => o.id as string);
   }
   return null;
@@ -122,21 +123,21 @@ async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie
   let qc = a.from("candidatures").select("id, nom, prenom, offre_id").limit(5000);
   if (vis !== "toutes") qc = qc.in("offre_id", vis);
   const c = await qc;
-  if (c.error) throw new Error("cartes");
+  if (c.error) throw erreurService(c.error, "cartes");
   const cartes = new Map((c.data ?? []).map((x) => [x.id as string, x]));
   if (cartes.size === 0) return [];
   // fenêtre élargie d'un jour de chaque côté : le filtre exact se fait sur la date de Paris
   const e = await a.from("entretiens_recrutement").select("id, candidature_id, type_entretien, debut, duree_minutes, interlocuteurs, statut")
     .in("candidature_id", [...cartes.keys()]).in("statut", statuts).gte("debut", `${ajouterJours(du, -1)}T00:00:00Z`).lte("debut", `${ajouterJours(au, 1)}T23:59:59Z`).limit(2000);
-  if (e.error) throw new Error("entretiens");
+  if (e.error) throw erreurService(e.error, "entretiens");
   const offres = await a.from("offres_emploi").select("id, intitule").limit(2000);
-  if (offres.error) throw new Error("offres");
+  if (offres.error) throw erreurService(offres.error, "offres");
   const titre = new Map((offres.data ?? []).map((o) => [o.id as string, o.intitule as string]));
   const idsP = [...new Set((e.data ?? []).flatMap((x) => x.interlocuteurs as number[]))];
   const noms = new Map<number, string>();
   if (idsP.length) {
     const p = await a.from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", idsP);
-    if (p.error) throw new Error("noms");
+    if (p.error) throw erreurService(p.error, "noms");
     for (const x of p.data ?? []) noms.set(x.id_collaborateur, `${x.prenom} ${x.nom}`);
   }
   const maintenant = Date.now();
@@ -191,6 +192,6 @@ export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | nul
   let q = admin().from("candidatures").select("id", { count: "exact", head: true }).eq("colonne", "Nouveau");
   if (vis !== "toutes") q = q.in("offre_id", vis);
   const { count, error } = await q;
-  if (error) throw new Error("nouveaux");
+  if (error) throw erreurService(error, "nouveaux");
   return count ?? 0;
 }

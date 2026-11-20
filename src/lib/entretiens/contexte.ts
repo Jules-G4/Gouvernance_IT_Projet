@@ -6,6 +6,7 @@ import { ligneHierarchique, type Noeud } from "@/lib/collaborateurs/acces";
 import type { PersonneAbs } from "@/lib/absences/valideur";
 import { admin, contexteRec, idOpaque, type CtxRec } from "@/lib/recrutement/contexte";
 import { texteCode } from "./messages";
+import { erreurService } from "@/lib/erreurs-base";
 
 export { admin, contexteRec, idOpaque };
 export type { CtxRec };
@@ -43,7 +44,7 @@ export async function organisation(): Promise<Organisation> {
     .from("collaborateurs")
     .select("id_collaborateur, id_manager, profil_acces, date_embauche, date_fin_contrat, code_service, type_contrat, nom, prenom, intitule_poste")
     .limit(5000);
-  if (error) throw new Error("organisation");
+  if (error) throw erreurService(error, "organisation");
   const personnes = new Map<number, PersonneAbs>();
   const identites = new Map<number, Identite>();
   for (const r of data ?? []) {

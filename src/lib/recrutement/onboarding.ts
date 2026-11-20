@@ -11,6 +11,7 @@ import { controlerCreation, lireSaisieCreation } from "./creation";
 import {
   avancement, categorieDuNiveau, nomFichierOnboarding, nomMajuscules, periodeEssai, TACHES, tacheSixApplicable, type PeriodeEssai,
 } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 export const ID_FREELANCE_RH = 1015;
 
@@ -36,14 +37,14 @@ async function charger(ctx: CtxRec, onboardingId: unknown, action: string): Prom
   if (!idOpaque(onboardingId)) { await tracerRefus(ctx, action, null, null); return null; }
   const a = admin();
   const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur, collaborateur_cree_le, collaborateur_cree_par_libelle").eq("id", onboardingId).maybeSingle();
-  if (ob.error) throw new Error("onboarding");
+  if (ob.error) throw erreurService(ob.error, "onboarding");
   if (!ob.data) { await tracerRefus(ctx, action, null, null); return null; }
   const c = await a.from("candidatures").select("id, nom, prenom, offre_id").eq("id", ob.data.candidature_id).single();
-  if (c.error || !c.data) throw new Error("carte");
+  if (c.error || !c.data) throw erreurService(c.error, "carte");
   const d = await droitSurOffre(ctx, c.data.offre_id, action);
   if (!d) return null;
   const o = await a.from("offres_emploi").select("id, intitule, code_service, type_contrat, niveau_classification, id_manager").eq("id", c.data.offre_id).single();
-  if (o.error || !o.data) throw new Error("offre");
+  if (o.error || !o.data) throw erreurService(o.error, "offre");
   return { ob: ob.data, carte: c.data, offre: o.data, acces: d.acces };
 }
 
@@ -55,13 +56,13 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   if (!l) return refuse;
   const a = admin();
   const t = await a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true });
-  if (t.error) throw new Error("taches");
+  if (t.error) throw erreurService(t.error, "taches");
   const cat = categorieDuNiveau(niveauEffectif(l));
   const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
   let manager: string | null = null;
   if (l.offre.id_manager !== null) {
     const m = await a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle();
-    if (m.error) throw new Error("manager");
+    if (m.error) throw erreurService(m.error, "manager");
     manager = m.data ? `${m.data.prenom} ${m.data.nom}` : null;
   }
   const rh = l.acces === "rh";
@@ -111,7 +112,7 @@ async function synchroniserCompte(authId: string, arrivee: string, ref: string) 
   const a = adminServeur();
   if (!a) throw new Error("Clé de service absente");
   const { error } = await a.auth.admin.updateUserById(authId, { ban_duration: arrivee > ref ? "876000h" : "none" });
-  if (error) throw new Error("compte");
+  if (error) throw erreurService(error, "compte");
 }
 
 export async function corrigerArrivee(ctx: CtxRec, onboardingId: unknown, date: unknown): Promise<{ statut: "ok"; fin: PeriodeEssai } | Refus | Echec> {
@@ -140,7 +141,7 @@ export interface FormulaireCreation {
 async function peutCreer(ctx: CtxRec): Promise<boolean> {
   if (!ctx.estRh || ctx.moi.id === ID_FREELANCE_RH) return false;
   const { data, error } = await admin().from("collaborateurs").select("profil_acces, date_embauche, date_fin_contrat").eq("id_collaborateur", ctx.moi.id).maybeSingle();
-  if (error) throw new Error("rh");
+  if (error) throw erreurService(error, "rh");
   return !!data && data.profil_acces === "RH_ADMIN" && estActifLe({ dateEmbauche: data.date_embauche, dateFin: data.date_fin_contrat }, ctx.dateRef);
 }
 
@@ -151,7 +152,7 @@ export async function formulaireCreation(ctx: CtxRec, onboardingId: unknown): Pr
   const c = await a.from("candidatures").select("email, competences, colonne").eq("id", l.carte.id).single();
   if (c.error || !c.data || c.data.colonne !== "Intégré") return refuse;
   const m = await a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
-  if (m.error) throw new Error("managers");
+  if (m.error) throw erreurService(m.error, "managers");
   const actifs = (m.data ?? []).filter((x) => estActifLe({ dateEmbauche: x.date_embauche, dateFin: x.date_fin_contrat }, ctx.dateRef));
   const prop = actifs.find((x) => x.id_collaborateur === l.offre.id_manager);
   return {
@@ -182,7 +183,7 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   const ctl = controlerCreation(s, { arrivee: l.ob.date_arrivee, typeContrat: l.offre.type_contrat, soldesForces });
   // 3. manager : celui de l'offre s'il est actif ; sinon un autre choisi, ou « aucun » confirmé
   const m = await admin().from("collaborateurs").select("id_collaborateur, profil_acces, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
-  if (m.error) throw new Error("managers");
+  if (m.error) throw erreurService(m.error, "managers");
   const actifs = new Set((m.data ?? []).filter((x) => estActifLe({ dateEmbauche: x.date_embauche, dateFin: x.date_fin_contrat }, ctx.dateRef)).map((x) => x.id_collaborateur as number));
   let idManager: number | null = l.offre.id_manager !== null && actifs.has(l.offre.id_manager) ? l.offre.id_manager : null;
   if (idManager === null) {
@@ -194,7 +195,7 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   const v = ctl.valeurs;
   // 4. e-mail unique parmi les collaborateurs, actifs ou inactifs, casse ignorée
   const dup = await admin().from("collaborateurs").select("id_collaborateur").ilike("email", v.email.replace(/[\\%_]/g, "\\$&")).limit(1);
-  if (dup.error) throw new Error("email");
+  if (dup.error) throw erreurService(dup.error, "email");
   if ((dup.data ?? []).length) return echec("REC_EMAIL_PRIS", { champs: { email: "Cet e-mail est déjà utilisé par un collaborateur. Saisis une autre adresse." } });
   // 5. compte de connexion, puis fiche et lien en UNE opération ; si la fiche échoue, le compte est supprimé (atomicité)
   const a = adminServeur();
@@ -225,8 +226,8 @@ export async function donneesPdf(ctx: CtxRec, onboardingId: unknown): Promise<{ 
   const r = await ficheOnboarding(ctx, onboardingId);
   if (r.statut !== "ok") return r;
   const ob = await admin().from("onboardings").select("id_collaborateur, candidature_id").eq("id", r.fiche.id).single();
-  if (ob.error || !ob.data) throw new Error("onboarding");
+  if (ob.error || !ob.data) throw erreurService(ob.error, "onboarding");
   const trace = await admin().rpc("rec_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_offre: r.fiche.offreId, p_carte: ob.data.candidature_id, p_detail: ctx.estRh ? "RH_ADMIN" : "MANAGER" });
-  if (trace.error) throw new Error("trace"); // pas de PDF sans trace
+  if (trace.error) throw erreurService(trace.error, "trace"); // pas de PDF sans trace
   return { statut: "ok", fiche: r.fiche, identifiant: ob.data.id_collaborateur };
 }

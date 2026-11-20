@@ -8,6 +8,7 @@ import {
   colonnesAtteintes, delaisMoyens, recrutementsParMois, repartitionSources, tauxConversion,
   type Moyenne,
 } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 export interface StatistiquesVue {
   calculeesLe: string;
@@ -25,12 +26,12 @@ export async function statistiques(ctx: CtxRec, offreBrute: unknown, anneeBrute:
   if (!ctx.estRh) { await tracerRefus(ctx, "statistiques_page", null, null); return refuse; }
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, code_service, statut, date_publication").limit(2000);
-  if (o.error) throw new Error("offres");
+  if (o.error) throw erreurService(o.error, "offres");
   const offres = o.data ?? [];
   const c = await a.from("candidatures").select("id, offre_id, source, colonne, integre_le").limit(20000);
-  if (c.error) throw new Error("cartes");
+  if (c.error) throw erreurService(c.error, "cartes");
   const h = await a.from("historique_candidature").select("candidature_id, colonne_depart, colonne_arrivee").limit(100000);
-  if (h.error) throw new Error("historique");
+  if (h.error) throw erreurService(h.error, "historique");
   const offre = idOpaque(offreBrute) && offres.some((x) => x.id === offreBrute) ? (offreBrute as string) : null;
   const anneeDef = Number(ctx.dateRef.slice(0, 4));
   const annee = anneeBrute === "2026" || anneeBrute === 2026 ? 2026 : anneeBrute === "2027" || anneeBrute === 2027 ? 2027 : anneeDef === 2026 || anneeDef === 2027 ? anneeDef : 2027;

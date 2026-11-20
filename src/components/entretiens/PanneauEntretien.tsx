@@ -51,7 +51,11 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       setNotes(Object.fromEntries(x.competences.map((k) => [k.rang, { note: k.note ? String(k.note) : "", commentaire: k.commentaire ?? "" }])));
       setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids) })));
       setCommentaire(x.commentaireEvalue ?? ""); setAccord(x.accordEvalue ?? "");
-    } catch { setErreur(MSG_ERREUR); }
+    } catch (err) {
+      // Diagnostic : type d'erreur seulement (aucune donnée). Une erreur d'appel serveur (ex. page ouverte avant une mise en ligne) se lit ici.
+      console.error("[entretien] chargement impossible (étape : charger)", err instanceof Error ? err.name : typeof err);
+      setErreur(MSG_ERREUR);
+    }
   }, [id]);
   useEffect(() => { charger(); }, [charger]);
 

@@ -10,6 +10,7 @@ import {
   avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, trierCartes, validerCandidat,
   type Colonne, type StatutOffre,
 } from "./regles";
+import { erreurService } from "@/lib/erreurs-base";
 
 export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne }
 
@@ -29,9 +30,9 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   if (!d) return refuse;
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture").eq("id", d.offre.id).single();
-  if (o.error || !o.data) throw new Error("offre");
+  if (o.error || !o.data) throw erreurService(o.error, "offre");
   const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne").eq("offre_id", d.offre.id).limit(2000);
-  if (c.error) throw new Error("cartes");
+  if (c.error) throw erreurService(c.error, "cartes");
   const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
