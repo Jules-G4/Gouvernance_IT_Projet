@@ -61,7 +61,8 @@
 @media (min-width: 768px) { .contexte { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .progression { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); }
 .progression { padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); border-bottom: 1px solid var(--jules-bordure-douce); }
-.progression h3 { margin: 0; font-size: var(--jules-t-md); flex: 1 1 100%; color: var(--jules-texte-2); }
+/* « Où tu en es » prend exactement le style de titre de « À faire » : classe commune .titreGroupe (D-099, retour d'Elsa) */
+.progression h3 { flex: 1 1 100%; }
 .progression p { margin: 0; flex: 1 1 14rem; min-width: 0; font-weight: 700; }
 .tableauRepliable { min-width: 0; }
 .pied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
@@ -96,7 +97,7 @@
 .bascule button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: var(--jules-trait-etat); background: var(--jules-action); }
 .bascule button:focus-visible { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .tacheGroupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.tacheGroupe h3 { color: var(--jules-brun); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); }
+.titreGroupe { margin: 0; color: var(--jules-brun); font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); line-height: 1.35; }
 .tacheVide, .tacheAutres { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
 .tacheLigne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
 .tachePastille { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); }

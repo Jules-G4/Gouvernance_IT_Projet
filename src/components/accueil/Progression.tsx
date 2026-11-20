@@ -44,7 +44,7 @@ export default async function Progression() {
   if (!texte) return null;
   return (
     <section aria-labelledby="titre-progression" className={st.progression}>
-      <h3 id="titre-progression">{PROGRESSION.titre}</h3>
+      <h3 id="titre-progression" className={st.titreGroupe}>{PROGRESSION.titre}</h3>
       <p>{texte}</p>
       <LienBouton href="/entretiens" variante="secondaire" compact>{PROGRESSION.voir}</LienBouton>
     </section>

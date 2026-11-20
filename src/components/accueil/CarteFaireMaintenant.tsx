@@ -36,7 +36,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
 function Groupe({ id, titre, lignes, vide, enCours, autres }: { id: string; titre: string; lignes: LigneFaire[]; vide: string; enCours: boolean; autres?: number }) {
   return (
     <section aria-labelledby={id} className={st.tacheGroupe}>
-      <h3 id={id}>{titre} ({lignes.length + (autres ?? 0)})</h3>
+      <h3 id={id} className={st.titreGroupe}>{titre} ({lignes.length + (autres ?? 0)})</h3>
       {lignes.length === 0 ? <p className={st.tacheVide}>{vide}</p> : <ul className={st.faireListe}>{lignes.map((l) => <Ligne key={l.id} l={l} enCours={enCours} />)}</ul>}
       {autres ? <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p> : null}
     </section>
@@ -79,7 +79,7 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
         const l = lignes.filter((x) => themeDe(x.lien.href) === t);
         return l.length === 0 ? null : (
           <section key={t} aria-label={t} className={st.tacheGroupe}>
-            <h3>{t} ({l.length})</h3>
+            <h3 className={st.titreGroupe}>{t} ({l.length})</h3>
             <ul className={st.faireListe}>{l.map((x) => <Ligne key={x.id} l={x} enCours={!!x.information} />)}</ul>
           </section>
         );

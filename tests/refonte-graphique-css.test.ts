@@ -75,3 +75,18 @@ describe("Exception unique documentée : la barre de Jules est en pilule", () =>
     expect(a).not.toMatch(/\.barreEnvoyer \{[^}]*radius-pilule/);
   });
 });
+
+describe("Accueil : « Où tu en es » a la même typographie que « À faire » (retour d'Elsa)", () => {
+  const a = lire("src/components/accueil/accueil.module.css");
+  it("les deux titres portent la classe commune titreGroupe, définie une seule fois", () => {
+    expect(lire("src/components/accueil/Progression.tsx")).toMatch(/<h3 id="titre-progression" className=\{st\.titreGroupe\}>/);
+    expect(lire("src/components/accueil/CarteFaireMaintenant.tsx")).toMatch(/<h3 id=\{id\} className=\{st\.titreGroupe\}>/);
+    expect((a.match(/\.titreGroupe \{/g) ?? []).length).toBe(1);
+  });
+  it("la classe fixe taille, graisse, interlignage, couleur et marge ; aucune règle ne les redéfinit sur .progression h3 ni .tacheGroupe h3", () => {
+    expect(a).toMatch(/\.titreGroupe \{[^}]*margin: 0;[^}]*color: var\(--jules-brun\)[^}]*font-size: var\(--jules-t-action\)[^}]*font-weight: var\(--jules-poids-action\)[^}]*line-height: 1\.35/);
+    const rp = a.match(/\.progression h3 \{[^}]*\}/)?.[0] ?? "";
+    expect(rp).not.toMatch(/font-size|font-weight|color|line-height|margin/);
+    expect(a).not.toMatch(/\.tacheGroupe h3/);
+  });
+});
