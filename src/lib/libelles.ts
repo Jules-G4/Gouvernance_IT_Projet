@@ -877,7 +877,8 @@ export const EXPORT = {
   formatLibelle: "Format du fichier",
   excel: "Excel (.xlsx)",
   csv: "CSV (.csv, séparateur point-virgule)",
-  mentionCsv: "Document confidentiel — données personnelles. Ne pas diffuser.",
+  mentionFichier: "Document confidentiel, données personnelles. Ne pas diffuser, ne pas conserver au-delà du besoin, supprimer le fichier après usage.", // avis RGPD N-01 : CSV et Excel
+  mentionCandidats: "Ne pas conserver plus de 2 ans après le dernier contact.", // avis RGPD N-01 : candidats
   titreFenetre: (tableau: string) => `Exporter : ${tableau}`,
   exporter: "Exporter",
   annuler: "Annuler",

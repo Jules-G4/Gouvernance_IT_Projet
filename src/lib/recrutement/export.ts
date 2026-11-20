@@ -5,16 +5,10 @@
  * Colonnes en liste fermée : Offre, Nom, Prénom, Étape, Date de candidature, Source. Jamais e-mail, téléphone, CV, notes, motif de refus,
  * compétences, historique, date de fin de conservation ni identifiant de collaborateur.
  */
-import type { ColonneExport, LigneExport, Preparation } from "@/lib/export/moteur";
+import type { LigneExport, Preparation } from "@/lib/export/moteur";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { admin, droitSurOffre, idOpaque, type CtxRec } from "./contexte";
-import { COLONNES } from "./regles";
-
-export const COLONNES_CANDIDATS: ColonneExport[] = [
-  { cle: "offre", titre: "Offre" }, { cle: "nom", titre: "Nom" }, { cle: "prenom", titre: "Prénom" },
-  { cle: "etape", titre: "Étape", choix: true }, { cle: "candidature", titre: "Date de candidature" }, { cle: "source", titre: "Source" },
-];
-export const ETAPES_CANDIDATS: readonly string[] = COLONNES;
+import { COLONNES_CANDIDATS } from "./export-colonnes";
 
 export async function preparerExportCandidats(ctx: CtxRec, offreId: unknown): Promise<Preparation> {
   const id = { auteurId: ctx.moi.id, profil: ctx.moi.profil, vue: ctx.vue };

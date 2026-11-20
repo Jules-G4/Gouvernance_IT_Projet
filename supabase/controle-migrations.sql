@@ -920,7 +920,10 @@ with attendus(mig, genre, objet) as (
     ('20261124000001','fonction','ent_annuler_campagne'),
     ('20261124000001','fonction','ent_preparer_lot'),
     ('20261124000001','fonction','ent_saisir_potentiel_lot'),
-    ('20261124000001','fonction','ent_relancer_evaluateurs')
+    ('20261124000001','fonction','ent_relancer_evaluateurs'),
+    ('20261125000001','fonction','journal_exports_proteger'),
+    ('20261125000001','fonction','purger_journal_exports'),
+    ('20261125000001','declencheur','journal_exports.journal_exports_immuable')
 
 ),
 migrations(mig, nom) as (
@@ -941,7 +944,8 @@ migrations(mig, nom) as (
     ('20261123000002', '20261123000002_entretiens_demo'),
     ('20261123000003', '20261123000003_entretiens_lecture_rh_sans_soi'),
     ('20261123000004', '20261123000004_entretiens_journal_potentiel_sans_soi'),
-    ('20261124000001', '20261124000001_campagnes_modifiables_lots')
+    ('20261124000001', '20261124000001_campagnes_modifiables_lots'),
+    ('20261125000001', '20261125000001_journal_exports_conservation')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

@@ -35,7 +35,9 @@ export type FormatExport = "xlsx" | "csv";
 export const PLAFOND_LIGNES = 5000;
 export const EXPORTS_PAR_TRANCHE = 5;
 export const TRANCHE_SECONDES = 600;
-export const MENTION = "Document confidentiel — données personnelles. Ne pas diffuser.";
+export const MENTION = "Document confidentiel, données personnelles. Ne pas diffuser, ne pas conserver au-delà du besoin, supprimer le fichier après usage."; // avis RGPD N-01
+/** Candidats : durée de conservation maximale d'un fichier (CNIL, RG-REC-21), reprise dans le fichier Excel et dans la fenêtre d'avertissement. */
+export const MENTION_CANDIDATS = "Ne pas conserver plus de 2 ans après le dernier contact.";
 
 export const MESSAGES_EXPORT = {
   trop: (n: number) => `Trop de lignes : affine ta recherche ou tes filtres. Un fichier ne peut pas contenir plus de ${PLAFOND_LIGNES.toLocaleString("fr-FR")} lignes ; ton tableau en contient ${n.toLocaleString("fr-FR")}.`, // M-EXP-01
@@ -72,7 +74,8 @@ export interface TraceExport {
   auteurId: number;
   profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
   vue: string;
-  tableau: TableauId;
+  /** « inconnu » : nom de liste non reconnu (refus compté dans la limite de débit, sans jamais écrire le nom reçu). */
+  tableau: TableauId | "inconnu";
   format?: FormatExport;
   colonnes: string[];
   nbLignes: number | null;
@@ -122,8 +125,17 @@ export async function produireExport(
   depot: DepotExport,
   demande: DemandeExport,
   maintenant: Date = new Date(),
+  /** Personne connectée (lue dans la session par l'appelant) : sert à COMPTER et tracer un refus pour un nom de liste inconnu (avis RGPD N-04). */
+  identite?: { auteurId: number; profil: TraceExport["profil"]; vue: string },
 ): Promise<ReponseExport> {
-  if (!estTableau(tableauDemande)) return { statut: "refus", motif: "droits", message: MESSAGES_EXPORT.droits };
+  if (!estTableau(tableauDemande)) {
+    if (identite) {
+      const consomme = await depot.consommer(identite.auteurId).catch(() => false);
+      await depot.tracer({ ...identite, tableau: "inconnu", format: "xlsx", colonnes: [], nbLignes: null, filtres: {}, resultat: "refuse", motif: consomme ? "droits" : "debit" }).catch(() => false);
+      if (!consomme) return { statut: "refus", motif: "debit", message: MESSAGES_EXPORT.debit };
+    }
+    return { statut: "refus", motif: "droits", message: MESSAGES_EXPORT.droits };
+  }
   const tableau = tableauDemande;
   if (demande.format !== undefined && demande.format !== "xlsx" && demande.format !== "csv") return { statut: "refus", motif: "droits", message: MESSAGES_EXPORT.droits };
   const format: FormatExport = demande.format === "csv" ? "csv" : "xlsx";
@@ -136,7 +148,11 @@ export async function produireExport(
   const prep = await preparer(tableau);
   if (!prep.ok) {
     if (prep.auteurId !== undefined && prep.profil) {
-      await refus(prep.motif, "", { auteurId: prep.auteurId, profil: prep.profil, vue: prep.vue ?? "inconnue" }, prep.trace ? { filtres: prep.trace } : {});
+      // N-04 : un refus compte dans la limite de 5 exports par 10 minutes (sinon on pourrait tester sans fin des identifiants d'offre ou de campagne)
+      const id0 = { auteurId: prep.auteurId, profil: prep.profil, vue: prep.vue ?? "inconnue" };
+      const consomme = await depot.consommer(prep.auteurId).catch(() => false);
+      if (!consomme) return refus("debit", MESSAGES_EXPORT.debit, id0, prep.trace ? { filtres: prep.trace } : {});
+      await refus(prep.motif, "", id0, prep.trace ? { filtres: prep.trace } : {});
     }
     return { statut: "refus", motif: prep.motif, message: prep.motif === "vue" ? MESSAGES_EXPORT.vue : prep.motif === "indisponible" ? MESSAGES_EXPORT.indisponible : MESSAGES_EXPORT.droits };
   }
@@ -200,6 +216,7 @@ export async function produireExport(
         ["Vue", NOMS_VUE[prep.vue]],
         ["Nombre de lignes", lignes.length],
         ["Confidentialité", MENTION],
+        ...(tableau === "candidats" ? [["Conservation", MENTION_CANDIDATS]] : []),
       ],
     },
   ]);

@@ -37,6 +37,20 @@ export interface ExportProps {
   phrase?: "simple" | "toutes-pages";
 }
 
+/**
+ * Avis RGPD N-01 : l'avertissement de confidentialité est lu AVANT le téléchargement, pour le CSV comme pour l'Excel (il ne dépend pas du format choisi).
+ * Pour les candidats, il rappelle aussi la durée maximale de conservation (2 ans après le dernier contact).
+ */
+export function AvertissementConfidentialite({ tableau, avertissements }: { tableau: string; avertissements: string[] }) {
+  return (
+    <>
+      <p role="note"><strong>Attention : </strong>{EXPORT.mentionFichier}{tableau === "candidats" && <> {EXPORT.mentionCandidats}</>}</p>
+      <p><strong>{EXPORT.confidentiel}</strong></p>
+      {avertissements.map((a) => <p key={a}>{a}</p>)}
+    </>
+  );
+}
+
 export default function BoutonExport({
   e, colonnes, filtres, tri, nbLignes,
 }: {
@@ -103,9 +117,7 @@ export default function BoutonExport({
             <label><input type="radio" name="format-export" checked={format === "xlsx"} onChange={() => setFormat("xlsx")} /> {EXPORT.excel}</label>{" "}
             <label><input type="radio" name="format-export" checked={format === "csv"} onChange={() => setFormat("csv")} /> {EXPORT.csv}</label>
           </fieldset>
-          {format === "csv" && <p>{EXPORT.mentionCsv}</p>}
-          <p><strong>{EXPORT.confidentiel}</strong></p>
-          {e.avertissements.map((a) => <p key={a}>{a}</p>)}
+          <AvertissementConfidentialite tableau={e.tableau} avertissements={e.avertissements} />
           {lent && <p role="status">{EXPORT.longue}</p>}
           {message && <p role="alert"><strong>{message}</strong></p>}
         </FenetreConfirmation>

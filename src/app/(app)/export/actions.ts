@@ -65,6 +65,10 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
           auteur_id: t.auteurId, profil: t.profil, vue: t.vue, tableau: t.tableau, colonnes: t.colonnes, nb_lignes: t.nbLignes,
           filtres: t.filtres, format: t.format ?? "xlsx", resultat: t.resultat, motif: t.motif,
         });
+        if (!error) {
+          // Conservation de 12 mois (avis RGPD N-03, D-106) : les traces plus anciennes sont purgées au passage. Sans effet sur l'export si la purge échoue.
+          try { await admin.rpc("purger_journal_exports"); } catch { /* sans effet */ }
+        }
         return !error;
       },
       async consommer(auteurId) {
@@ -129,7 +133,7 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
       });
     };
 
-    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format });
+    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format }, new Date(), { auteurId: moi.id, profil: moi.role, vue: "inconnue" });
     if (r.statut === "refus") return { statut: "refus", motif: r.motif, message: r.message || MESSAGES_EXPORT.droits };
     return { statut: "ok", nomFichier: r.nomFichier, base64: Buffer.from(r.octets).toString("base64"), nbLignes: r.nbLignes };
   } catch {
