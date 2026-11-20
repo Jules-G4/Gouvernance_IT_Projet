@@ -5,7 +5,7 @@
  *  - le texte tapé n'entre jamais dans ce qui est écrit : on garde le code, et la question est celle de la liste fermée du serveur.
  */
 import type { EntreeFil } from "./memoire";
-import type { MemoireReponse, ReponseAssistant } from "./types";
+import type { CodeChemin, MemoireReponse, ReponseAssistant } from "./types";
 
 export type EtatEchange = "attente" | "ok" | "neutre" | "limite" | "erreur" | "session" | "restaure";
 export interface Echange {
@@ -16,6 +16,8 @@ export interface Echange {
   reponse?: ReponseAssistant;
   /** Présent seulement si le SERVEUR a déclaré cette réponse mémorisable. */
   memoire?: MemoireReponse | null;
+  /** « Y aller » proposé par le serveur (menu réel de la personne) ; jamais écrit dans le navigateur, jamais relu. */
+  chemin?: CodeChemin;
 }
 
 /** Après fermeture du tiroir : seules restent les réponses mémorisables ; une réponse de donnée perd son contenu. */

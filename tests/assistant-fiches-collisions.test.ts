@@ -12,8 +12,8 @@ import { NEUTRE, PERSONNES, contexteSansLecture, demander, toutLeTexte, type Qui
 
 // ---- 1. chaque exemple de chaque fiche retrouve SA fiche ---------------------------------------------------------------------------------
 describe("Chaque exemple de question de chaque fiche retrouve SA fiche", () => {
-  it("10 fiches du lot D-091 : 1, 2, 4, 9, 11, 13, 15, 17, 18, 19", () => {
-    expect(FICHES.map((f) => f.numero)).toEqual([1, 2, 4, 9, 11, 13, 15, 17, 18, 19]);
+  it("12 fiches : les 10 du lot D-091 (1, 2, 4, 9, 11, 13, 15, 17, 18, 19) et les 2 des chemins « Y aller » (6 : importer, 21 : onboarding, D-100)", () => {
+    expect(FICHES.map((f) => f.numero)).toEqual([1, 2, 4, 6, 9, 11, 13, 15, 17, 18, 19, 21]);
   });
   for (const f of FICHES) {
     it(`fiche ${f.numero} : ${f.exemple}`, () => {
@@ -153,10 +153,10 @@ describe("Chaque source citée par une fiche existe dans docs/", () => {
 // ---- 5. liste d'aide par rôle ---------------------------------------------------------------------------------------------------------
 describe("Liste d'aide : ce que Jules sait faire, par rôle et par vue", () => {
   const numeros = (qui: Qui) => FICHES.filter((f) => exemplesAide(PERSONNES[qui].profil, PERSONNES[qui].vue).includes(f.exemple)).map((f) => f.numero);
-  it("collaborateur : 2, 9, 11, 15, 17, 18, 19 ; RH : les 10 ; manager : 2, 4, 9, 11, 13, 15, 17, 18, 19 ; vues Collaborateur : comme un collaborateur", () => {
+  it("collaborateur : 2, 9, 11, 15, 17, 18, 19 ; RH : les 12 ; manager : 2, 4, 9, 11, 13, 15, 17, 18, 19 ; vues Collaborateur : comme un collaborateur", () => {
     expect(numeros("collab")).toEqual([2, 9, 11, 15, 17, 18, 19]);
-    expect(numeros("rh")).toEqual([1, 2, 4, 9, 11, 13, 15, 17, 18, 19]);
-    expect(numeros("manager")).toEqual([2, 4, 9, 11, 13, 15, 17, 18, 19]);
+    expect(numeros("rh")).toEqual([1, 2, 4, 6, 9, 11, 13, 15, 17, 18, 19, 21]);
+    expect(numeros("manager")).toEqual([2, 4, 9, 11, 13, 15, 17, 18, 19, 21]);
     expect(numeros("rhCollab")).toEqual(numeros("collab"));
     expect(numeros("managerCollab")).toEqual(numeros("collab"));
   });

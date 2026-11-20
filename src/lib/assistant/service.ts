@@ -9,7 +9,7 @@ import { soldeTexte } from "@/lib/absences/messages";
 import { INTENTIONS, MEMORISABLES, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
 import { FICHES, choisir, exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
-import type { ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
+import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
 export const LIMITE_PAR_MINUTE = 60;
 export const MAX_LIGNES = 10;
@@ -113,7 +113,7 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
 }
 
 /** Résultat interne : la réponse, et ce que le serveur autorise le navigateur à garder (rien par défaut). */
-interface Traite { r: ReponseAssistant; memoire: MemoireReponse | null }
+interface Traite { r: ReponseAssistant; memoire: MemoireReponse | null; chemin?: CodeChemin }
 const sansMemoire = (r: ReponseAssistant): Traite => ({ r, memoire: null });
 /** Mémorisable seulement si la réponse est « ok » ET que la question est dans la liste fermée des mémorisables et non sensible. */
 const avecMemoire = (r: ReponseAssistant, code: string, question: string, donnees: boolean): Traite =>
@@ -122,7 +122,9 @@ const memoireIntention = (r: ReponseAssistant, i: Intention): Traite => {
   const m = MEMORISABLES[i.code];
   return m ? avecMemoire(r, i.code, i.exemple, m.donnees) : sansMemoire(r);
 };
-const memoireFiche = (r: ReponseAssistant, f: Fiche): Traite => (f.sensible ? sansMemoire(r) : avecMemoire(r, f.code, f.exemple, false));
+/** « Y aller » seulement si la réponse est bonne ET que la fiche a donné un lien autorisé par le menu réel (la matrice des droits décide). */
+const cheminDe = (r: ReponseAssistant, f: Fiche): { chemin?: CodeChemin } => (r.statut === "ok" && r.lien && f.chemin ? { chemin: f.chemin } : {});
+const memoireFiche = (r: ReponseAssistant, f: Fiche): Traite => ({ ...(f.sensible ? sansMemoire(r) : avecMemoire(r, f.code, f.exemple, false)), ...cheminDe(r, f) });
 
 async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   // 1. texte valide (le texte n'est lu que pour choisir une intention)
@@ -183,8 +185,8 @@ export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promi
 
 /** Même chemin et mêmes contrôles que `poserQuestion`, plus l'autorisation de mémoriser décidée par le serveur (D-101, contrôle 1). */
 export async function poserQuestionTiroir(c: ContexteAssistant, texte: unknown): Promise<ReponseTiroir> {
-  const { r, memoire } = await traiter(c, texte);
-  return { ...r, memoire };
+  const { r, memoire, chemin } = await traiter(c, texte);
+  return { ...r, memoire, ...(chemin ? { chemin } : {}) };
 }
 
 /** Longueur maximale d'un code reçu : un code de la liste fermée est court ; au-delà, c'est autre chose. */
@@ -214,7 +216,8 @@ export async function rejouerParCode(c: ContexteAssistant, code: unknown): Promi
     if (f.sensible || !estAutorisee(f, c.moi.profil, c.vue)) return refus("CODE_INCONNU");
     const r = repondreFiche(c, f);
     await noter(c, f.code, r.statut);
-    return { ...r, memoire: memoireFiche(r, f).memoire };
+    const m = memoireFiche(r, f);
+    return { ...r, memoire: m.memoire, ...(m.chemin ? { chemin: m.chemin } : {}) };
   }
   const i = INTENTIONS.find((x) => x.code === code);
   if (i && MEMORISABLES[i.code] && estAutorisee(i, c.moi.profil, c.vue)) {

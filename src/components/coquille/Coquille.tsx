@@ -15,6 +15,7 @@ import { URL_IMPORTS, urlSuivi } from "@/lib/liens";
 import { ALT_JULES, NAVIGATION, ROLES, VUE } from "@/lib/libelles";
 import BoutonJules from "@/components/jules/BoutonJules";
 import { FournisseurJules, type ConfigJules } from "@/components/jules/ContexteJules";
+import Accompagnement from "@/components/jules/Accompagnement";
 import TiroirJules from "@/components/jules/TiroirJules";
 import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
@@ -91,7 +92,7 @@ export default function Coquille({
     <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
       {(roleNav ?? profil.role) !== "COLLABORATEUR" && <RaccourciRecherche />}
-      <button type="button" className={s.bascule} onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
+      <button type="button" data-bascule-menu className={s.bascule} onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
         <Icone nom="menu" taille={20} />
       </button>
       <nav className={s.laterale} aria-label={NAVIGATION.etiquette}>
@@ -200,6 +201,7 @@ export default function Coquille({
         </ul>
       </nav>
       <TiroirJules />
+      <Accompagnement />
     </div>
     </FournisseurJules>
   );

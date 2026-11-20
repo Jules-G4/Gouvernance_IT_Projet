@@ -17,9 +17,12 @@ import {
 import { cibleDepuisEvenement } from "@/lib/raccourci-recherche";
 import { estRaccourciJules } from "@/lib/raccourci-jules";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
-import type { ReponseTiroir } from "@/lib/assistant/types";
+import type { CodeChemin, ReponseTiroir } from "@/lib/assistant/types";
 
 export type { Echange, EtatEchange };
+
+/** Accompagnement en cours : chemin, étape, et si l'absence de cible doit rester silencieuse (arrivée par l'adresse). */
+export interface Accompagnement { chemin: CodeChemin; etape: number; silencieux: boolean; depart: number }
 
 export interface ConfigJules {
   /** Les 3 premières questions proposées à cette personne (rôle et vue relus par le serveur). */
@@ -45,6 +48,11 @@ interface ValeurJules {
   limite: boolean;
   recentes: RecenteAffichee[];
   toutEffacer: () => void;
+  /** « Y aller » : démarre l'accompagnement ; « Pas maintenant » : masque la proposition de cette réponse. */
+  accompagner: (chemin: CodeChemin, etape?: number, silencieux?: boolean) => void;
+  ecarter: (id: number) => void;
+  suite: Accompagnement | null;
+  arreter: () => void;
   /** Message de confirmation après « Tout effacer ». */
   confirmation: string | null;
   config: ConfigJules;
@@ -78,6 +86,7 @@ export function FournisseurJules({
   const [limite, setLimite] = useState(limiteInitiale);
   const [recentes, setRecentes] = useState<RecenteAffichee[]>(recentesInitiales);
   const [confirmation, setConfirmation] = useState<string | null>(null);
+  const [suite, setSuite] = useState<Accompagnement | null>(null);
   const declencheur = useRef<HTMLElement | null>(null);
   const compteur = useRef(0);
   const dernier = useRef<(() => Promise<void>) | null>(null);
@@ -214,7 +223,7 @@ export function FournisseurJules({
       if (ctx) setRecentes(afficher(enregistrerRecente(stocks.current, ctx, memoire.code, Date.now())));
     }
     setFil((f) => f.map((x) => (x.id === id
-      ? { ...x, etat, reponse: etat === "ok" ? reponse : undefined, memoire, ...(memoire ? { question: memoire.question } : {}) }
+      ? { ...x, etat, reponse: etat === "ok" ? reponse : undefined, memoire, ...(memoire ? { question: memoire.question } : {}), chemin: etat === "ok" ? reponse?.chemin : undefined }
       : x)));
   }, [verifier, afficher]);
 
@@ -242,6 +251,14 @@ export function FournisseurJules({
   }, [lancer, catalogue]);
   const reessayer = useCallback(() => { void dernier.current?.(); }, []);
 
+  const accompagner = useCallback((chemin: CodeChemin, etape = 1, silencieux = false) => {
+    setSuite({ chemin, etape, silencieux, depart: Date.now() });
+    // en dessous de 1024 px le tiroir recouvre la page : il se replie pour laisser voir la cible (le focus est pris par la cible)
+    if (window.matchMedia("(max-width: 1023px)").matches) { setOuvert(false); setFil((f) => epurerFil(f)); }
+  }, []);
+  const arreter = useCallback(() => setSuite(null), []);
+  const ecarter = useCallback((id: number) => setFil((f) => f.map((x) => (x.id === id ? { ...x, chemin: undefined } : x))), []);
+
   const toutEffacer = useCallback(() => {
     const s = stocksNavigateur();
     // signal pour les autres onglets (l'événement « stockage » n'arrive que sur un changement), puis purge de tout
@@ -254,8 +271,8 @@ export function FournisseurJules({
   }, [vider]);
 
   const valeur = useMemo<ValeurJules>(
-    () => ({ ouvert, ouvrir, fermer, basculer, fil, poser, reposer, reessayer, limite, recentes, toutEffacer, confirmation, config }),
-    [ouvert, ouvrir, fermer, basculer, fil, poser, reposer, reessayer, limite, recentes, toutEffacer, confirmation, config],
+    () => ({ ouvert, ouvrir, fermer, basculer, fil, poser, reposer, reessayer, limite, recentes, toutEffacer, accompagner, ecarter, suite, arreter, confirmation, config }),
+    [ouvert, ouvrir, fermer, basculer, fil, poser, reposer, reessayer, limite, recentes, toutEffacer, accompagner, ecarter, suite, arreter, confirmation, config],
   );
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
 }

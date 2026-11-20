@@ -98,3 +98,4 @@
 .recente:disabled { color: var(--jules-texte-2); cursor: default; }
 .recenteAction { font-size: var(--jules-t-sm); color: var(--jules-action); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .lienBouton { background: none; border: none; padding: 0; min-height: var(--jules-cible-tactile); color: var(--jules-action-fonce); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.actions { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }

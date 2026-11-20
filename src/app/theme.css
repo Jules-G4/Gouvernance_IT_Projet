@@ -25,6 +25,7 @@
   --jules-action: #4F6B49;            /* sauge profond, teinte olive (109°) : le vert de succès est à 147° */
   --jules-action-survol: #405839;
   --jules-action-fonce: #2F4429;      /* pressé */
+  --jules-halo: var(--jules-action);   /* halo de l'accompagnement « Y aller » : suit la couleur d'action (D-100) */
   --jules-sauge-doux: #E6ECDC;        /* navigation active, bascules enfoncées */
   --jules-sauge-texte: #2F4429;       /* texte sur sauge doux */
 

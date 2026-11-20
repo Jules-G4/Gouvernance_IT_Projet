@@ -1,0 +1,26 @@
+/* Halo de l'accompagnement (D-100). Couleur : --jules-halo (= couleur d'action). Jamais la couleur seule : étiquette « Ici » + bulle de Jules. */
+.halo {
+  position: fixed; z-index: 80; pointer-events: none; border: 3px solid var(--jules-halo); border-radius: var(--jules-radius-champ);
+  animation: pulse 1s ease-out 3; box-shadow: 0 0 0 0 var(--jules-halo);
+}
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--jules-halo); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.etiquette {
+  position: absolute; top: -30px; left: -3px; background: var(--jules-halo); color: var(--jules-blanc); font-weight: 700; font-size: var(--jules-t-sm);
+  padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); white-space: nowrap;
+}
+.bulle, .bulleAbsente {
+  position: fixed; z-index: 81; display: flex; gap: var(--jules-esp-2); align-items: center; padding: var(--jules-esp-3) var(--jules-esp-4);
+  background: var(--jules-poudre); color: var(--jules-brun); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-bulle); box-shadow: var(--jules-ombre-menu);
+}
+.bulleAbsente { left: 50%; transform: translateX(-50%); bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-4)); max-width: calc(100vw - 16px); flex-wrap: wrap; }
+.bandeau {
+  position: sticky; top: 0; z-index: 70; display: flex; align-items: center; gap: var(--jules-esp-3); justify-content: space-between;
+  padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-sauge-doux); color: var(--jules-sauge-texte); border-bottom: 1px solid var(--jules-bordure); font-weight: 600;
+}
+.quitter {
+  min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: transparent; border: none; color: var(--jules-sauge-texte);
+  font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.quitter:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+/* Réduire les animations : aucune pulsation, contour fixe maintenu jusqu'au clic ou Échap */
+@media (prefers-reduced-motion: reduce) { .halo { animation: none; } }

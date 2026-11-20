@@ -19,8 +19,10 @@ export interface ReponseAssistant {
  * réponse de DONNÉES (alors jamais conservée). Absent = non conservable : c'est le défaut. Le navigateur ne décide jamais de ce qui se garde.
  */
 export interface MemoireReponse { code: string; question: string; donnees: boolean }
-/** Réponse du tiroir : la réponse de l'assistant, plus l'autorisation de mémoriser. */
-export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null };
+/** Les 5 chemins accompagnés « Y aller » (liste fermée, D-100). */
+export type CodeChemin = "creer-offre" | "poser-conge" | "valider" | "onboarding" | "importer";
+/** Réponse du tiroir : la réponse de l'assistant, l'autorisation de mémoriser, et le chemin proposé SI la personne a le droit d'y aller (menu réel). */
+export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null; chemin?: CodeChemin };
 
 /** Ligne d'une liste fournie par le module Talent & Performance ; `personneId` sert seulement à écarter la personne elle-même. */
 export interface LigneListe { libelle: string; personneId?: number }

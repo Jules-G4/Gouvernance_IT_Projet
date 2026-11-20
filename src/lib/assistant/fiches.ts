@@ -14,7 +14,8 @@ import { entreesLaterales, type Role } from "@/components/coquille/navigation";
 import { scoreIntention, TOUS, RH_MANAGER, RH_SEUL, estAutorisee, exemplesPour, type Intention } from "./intentions";
 import { NAVIGATION } from "@/lib/libelles";
 import { contientRadical, mots } from "./normalisation";
-import type { LienReponse, ProfilAssistant, VueAssistant } from "./types";
+import { URL_IMPORTS } from "@/lib/liens";
+import type { CodeChemin, LienReponse, ProfilAssistant, VueAssistant } from "./types";
 
 /** Lien d'une fiche : `menu` est l'adresse de la rubrique du menu qui contient la page (le lien n'est donné que si le menu la montre). */
 export interface LienFiche extends LienReponse { menu: string }
@@ -36,6 +37,8 @@ export interface Fiche {
   droits: Intention["droits"];
   /** Fiche sensible (D-101) : candidature, entretien, performance, 9-box, salaire, santé. Elle s'affiche, puis disparaît : jamais dans les questions récentes ni le fil conservé. */
   sensible?: boolean;
+  /** Chemin accompagné « Y aller » : proposé seulement si la fiche donne un lien autorisé par le menu réel de la personne. */
+  chemin?: CodeChemin;
   /** Règles (RG-…) et décisions (D-…) dont le texte découle : leur existence dans docs/ est testée. */
   sources: string[];
   /** Texte écrit pour le rôle ET la vue de la personne (le serveur les a relus). */
@@ -93,7 +96,7 @@ const lien = (href: string, libelle: string, menu: string): LienFiche => ({ href
 
 // --- Navigation : où ? ---------------------------------------------------------------------------------------------------------------
 const FICHE_01 = fiche({
-  numero: 1, code: "FICHE_01", exemple: "Où créer une offre ?",
+  numero: 1, code: "FICHE_01", chemin: "creer-offre", exemple: "Où créer une offre ?",
   questions: ["Où créer une offre ?", "Comment créer une offre d'emploi ?", "Où ouvrir un poste ?", "Comment publier une offre ?"],
   groupes: [["creer", "offre"], ["cree", "offre"], ["creation", "offre"], ["publier", "offre"], ["ajouter", "offre"], ["ouvrir", "poste"]],
   droits: RH_SEUL, sources: ["RG-REC-02", "RG-REC-05"],
@@ -120,7 +123,7 @@ const FICHE_02 = fiche({
 });
 
 const FICHE_04 = fiche({
-  numero: 4, code: "FICHE_04", exemple: "Où valider les demandes de mon équipe ?",
+  numero: 4, code: "FICHE_04", chemin: "valider", exemple: "Où valider les demandes de mon équipe ?",
   questions: ["Où valider les demandes de mon équipe ?", "Comment valider une demande d'absence ?", "Où traiter les demandes de congé ?"],
   groupes: [["valider", "demande"], ["valider", "absence"], ["valider", "conge"], ["traiter", "demande"], ["approuver", "demande"], ["refuser", "demande"]],
   droits: RH_MANAGER, sources: ["RG-GTA-86"],
@@ -134,7 +137,7 @@ const FICHE_04 = fiche({
 // --- Processus GTA : comment ? ---------------------------------------------------------------------------------------------------------
 /** On pose ses congés depuis la Vue collaborateur seulement (RG-GTA-65 point 6, D-077) : ailleurs, pas de lien vers le formulaire. */
 const FICHE_09 = fiche({
-  numero: 9, code: "FICHE_09", exemple: "Comment poser un congé ?",
+  numero: 9, code: "FICHE_09", chemin: "poser-conge", exemple: "Comment poser un congé ?",
   questions: ["Comment poser un congé ?", "Comment prendre des congés ?", "Comment demander un RTT ?", "Comment poser un CP ?"],
   groupes: [["poser", "conge"], ["prendre", "conge"], ["demander", "conge"], ["poser", "absence"], ["demander", "absence"], ["poser", "rtt"], ["demander", "rtt"], ["poser", "cp"], ["demander", "cp"]],
   sauf: ["combien", "rest", "solde"], // « Combien de RTT puis-je poser ? » reste une question de solde
@@ -248,7 +251,31 @@ const FICHE_19 = fiche({
   }),
 });
 
-export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_09, FICHE_11, FICHE_13, FICHE_15, FICHE_17, FICHE_18, FICHE_19];
+/** Imports : rubrique réservée au RH_ADMIN en vue RH (menu). Fiche 6 de `jules-copilote-20-fiches.md`. */
+const FICHE_06 = fiche({
+  numero: 6, code: "FICHE_06", chemin: "importer", exemple: "Où importer le fichier des collaborateurs ?",
+  questions: ["Où importer le fichier des collaborateurs ?", "Comment importer un fichier CSV ?", "Où charger le fichier des collaborateurs ?"],
+  groupes: [["import", "fichier"], ["import", "csv"], ["charger", "fichier"]],
+  droits: RH_SEUL, sources: ["RG-GTA-28", "D-050"],
+  contenu: () => ({
+    texte: "Ouvre Imports, onglet « Importer » : tu choisis ton fichier, puis tu lis le rapport. Les lignes à corriger sont dans « À traiter ».",
+    lien: lien(URL_IMPORTS, "Ouvrir « Imports »", URL_IMPORTS),
+  }),
+});
+
+/** Onboarding : onglet de Recrutement (RG-REC-30 : fiche générée à « Intégré »). Sensible : il découle d'une candidature. */
+const FICHE_21 = fiche({
+  numero: 21, code: "FICHE_21", sensible: true, chemin: "onboarding", exemple: "Où retrouver l'onboarding d'une nouvelle arrivée ?",
+  questions: ["Où retrouver l'onboarding d'une nouvelle arrivée ?", "Où est l'onboarding ?", "Comment préparer l'onboarding ?"],
+  groupes: [["onboarding", "retrouv"], ["onboarding", "ou", "est"], ["onboarding", "prepar"], ["onboarding", "trouv"]],
+  droits: RH_MANAGER, sources: ["RG-REC-30"],
+  contenu: () => ({
+    texte: "Ouvre Recrutement, puis l'onglet « Onboarding » : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
+    lien: lien("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement"),
+  }),
+});
+
+export const FICHES: Fiche[] = [FICHE_01, FICHE_02, FICHE_04, FICHE_06, FICHE_09, FICHE_11, FICHE_13, FICHE_15, FICHE_17, FICHE_18, FICHE_19, FICHE_21];
 
 // ---------------------------------------------------------------------------
 // Vitrine : scénario de démonstration de 90 secondes (docs/produit/jules-copilote-20-fiches.md, section 6)

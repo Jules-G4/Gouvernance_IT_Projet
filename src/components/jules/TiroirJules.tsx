@@ -29,7 +29,7 @@ function Exemples({ exemples, onChoisir, desactive }: { exemples: string[]; onCh
   );
 }
 
-function Reponse({ e, exemples, onExemple, onReessayer, onReposer }: { e: Echange; exemples: string[]; onExemple: (q: string) => void; onReessayer: () => void; onReposer: (code: string) => void }) {
+function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onEcarter }: { e: Echange; exemples: string[]; onExemple: (q: string) => void; onReessayer: () => void; onReposer: (code: string) => void; onYAller: () => void; onEcarter: () => void }) {
   switch (e.etat) {
     case "restaure": {
       // Relu depuis l'onglet : réponse de donnée jamais conservée ; texte fixe d'une fiche gardé, mais sans lien (il vient d'une nouvelle réponse du serveur)
@@ -59,6 +59,12 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer }: { e: Echang
           <p>{e.reponse?.texte}</p>
           {e.reponse && e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
           {e.reponse?.lien && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
+          {e.chemin && (
+            <div className={s.actions}>
+              <Bouton compact onClick={onYAller}>{T.yAller}</Bouton>
+              <Bouton variante="secondaire" compact onClick={onEcarter}>{T.pasMaintenant}</Bouton>
+            </div>
+          )}
         </div>
       );
     case "neutre":
@@ -82,7 +88,7 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer }: { e: Echang
 }
 
 export default function TiroirJules() {
-  const { ouvert, fermer, fil, poser, reposer, reessayer, limite, config, recentes, toutEffacer, confirmation } = useJules();
+  const { ouvert, fermer, fil, poser, reposer, accompagner, ecarter, reessayer, limite, config, recentes, toutEffacer, confirmation } = useJules();
   const [texte, setTexte] = useState("");
   const [confirmer, setConfirmer] = useState(false);
   const [modal, setModal] = useState(false);
@@ -173,7 +179,7 @@ export default function TiroirJules() {
               fil.map((e) => (
                 <div key={e.id} className={s.echange}>
                   <div className={s.toi}><span className="sr-only">{T.toi} : </span><p>{e.question}</p></div>
-                  <div><span className="sr-only">{T.jules} : </span><Reponse e={e} exemples={config.exemples} onExemple={(q) => void poser(q)} onReessayer={reessayer} onReposer={(c) => void reposer(c)} /></div>
+                  <div><span className="sr-only">{T.jules} : </span><Reponse e={e} exemples={config.exemples} onExemple={(q) => void poser(q)} onReessayer={reessayer} onReposer={(c) => void reposer(c)} onYAller={() => e.chemin && accompagner(e.chemin)} onEcarter={() => ecarter(e.id)} /></div>
                 </div>
               ))
             )}
