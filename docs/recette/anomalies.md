@@ -96,3 +96,21 @@ Aucun droit contourné n'a été constaté sur les contrôles faisables sans ide
 | OBS-06 | `/deconnexion` accepte une requête GET sans session et renvoie vers la connexion ; sans effet de sécurité (cookies `SameSite=Lax`). | test en ligne |
 | OBS-07 | Les messages sont encore au **vouvoiement** (lot de tutoiement QJ-01 non validé) : normal, voir README. | README |
 | OBS-08 | **Aucun test sur la lecture directe de la base** n'a pu être exécuté : l'adresse du projet Supabase n'est ni dans le dépôt ni dans les pages publiques (comportement attendu). Script prêt : `scripts/rls-lecture-directe.sh`. | `pv-import-ronde-1.md` |
+
+---
+
+## Lot final (20/11/2026, recette locale, `main` @ `2b8a320`)
+
+### ANO-JUL-01 — « Comment exporter les offres ? » est traitée comme une demande de données
+- **Date / testeur** : 20/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Étapes** : poser la question à `comprendre()` en RH (vue RH) et en COLLABORATEUR (script d'observation).
+- **Attendu** : une fiche d'explication (« comment »), comme pour « Comment poser un congé ? ».
+- **Obtenu** : intention de données `RECRUTEMENTS_EN_COURS` (liste des offres) ; idem « comment exporter les candidats » (`CANDIDATS_ATTENTE_ENTRETIEN`). Hors RH : réponse neutre, sans fuite.
+- **Gravité** : **Mineure** · **Statut** : Ouverte
+
+### ANO-DEB-01 — Migration 20261127000001 sans test SQL, et recherche refusée tant qu'elle n'est pas appliquée
+- **Date / testeur** : 20/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Constat** : `consommer_debit_glissant` n'est exécutée par aucun test (seulement listée dans `controle-migrations.sql`) ; `recherchePermise` refuse toute recherche si l'appel échoue (choix prudent, voulu).
+- **Attendu** : fenêtre de 60 s glissantes (RG-FIL-17, ANO-FIL-02) prouvée sur base réelle ou de test.
+- **Obtenu** : seule la logique TypeScript est testée (`tests/filtre-services.test.ts:305`) ; effet de bord sur la base en ligne : migration 20 oubliée = barre de recherche inutilisable.
+- **Gravité** : **Mineure** (documentée dans `demo-en-ligne.md`) · **Statut** : Ouverte
