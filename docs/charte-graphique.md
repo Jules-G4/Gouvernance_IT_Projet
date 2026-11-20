@@ -8,6 +8,19 @@
 
 ---
 
+## Palette A « Indigo ardoise » (D-102, 20/11/2026) : prévaut sur la palette « Sauge & corail » ci-dessous
+
+La couleur de travail passe du sauge à l'indigo ardoise (le sauge et le rouge de danger virent au même brun en protanopie et deutéranopie ; le bleu reste distinct). Seules les variables de `src/app/theme.css` ont changé ; le corail de Jules, le vert de succès, le rouge de danger et l'ambre sont inchangés.
+
+| Variable | Valeur | Usage |
+|---|---|---|
+| `--jules-action` | `#3F4C8C` | Boutons principaux, liens, focus (contour 2 px), onglet actif, cases, **halo « Y aller »** |
+| `--jules-action-survol` / `--jules-action-fonce` | `#323E75` / `#27305C` | Survol, pressé |
+| `--jules-sauge-doux` / `--jules-sauge-texte` | `#E4E8F5` / `#27305C` | Navigation active, bascules enfoncées ; texte dessus (noms historiques « sauge », valeurs indigo) |
+| `--jules-halo` | `var(--jules-action)` | Halo de l'accompagnement (3 px) |
+
+Navigation active : fond `#E4E8F5`, texte `#27305C`, **barre de 3 px** `#3F4C8C` (le fond doux seul n'atteint pas 3:1 contre la crème), `aria-current`. Contrastes mesurés par `docs/recette/scripts/passe-graphique-contrastes-palette.js` (WCAG 2.1) : blanc sur action 8,00:1 (survol 10,09 ; pressé 12,62) ; action sur blanc 8,00, sur crème 7,48, sur surface-2 6,80, sur fond doux 6,54 (focus, composants : seuil 3, tous OK) ; aucun échec. Halo sur les 3 surfaces : 7,48 (crème), 6,80 (surface douce), 8,00 (blanc). Captures avant / après : `docs/recette/preuves/palette-a-avant-*.png` et `palette-a-apres-*.png`. Les lignes « sauge » plus bas sont conservées pour l'historique : lire « action indigo » pour la couleur de travail.
+
 ## Palette « Sauge & corail » (D-094, mise à jour du 19/11/2026)
 
 **Cette section prévaut sur les valeurs plus bas** (couleur d'action, fond, encre). Règle : **le corail/terracotta est la couleur de Jules et de l'émotion** (point du logo, avatar, phrase d'accueil, surtitres, pastille « nouveau », panneau de connexion, barre de progression) ; **le vert sauge est la couleur du travail** (boutons, liens, focus, navigation active, cases, onglet actif, graphiques).

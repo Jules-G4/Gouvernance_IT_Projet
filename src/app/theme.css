@@ -20,14 +20,15 @@
   --jules-corail-doux: #F4A58A;       /* APLATS seulement (arche, progression) : jamais de texte corail doux sur crème */
   --jules-jaune-chaud: #F6C453;       /* aplat d'accent ponctuel ; texte encre dessus */
 
-  /* Couleur du travail (D-094, direction « Sauge & corail ») : boutons, liens, focus, navigation active.
-     Le terracotta ci-dessus reste la couleur de Jules et de l'émotion (logo, avatar, phrase d'accueil, « nouveau »). */
-  --jules-action: #4F6B49;            /* sauge profond, teinte olive (109°) : le vert de succès est à 147° */
-  --jules-action-survol: #405839;
-  --jules-action-fonce: #2F4429;      /* pressé */
+  /* Couleur du travail (D-102, palette A « Indigo ardoise ») : boutons, liens, focus, navigation active, halo.
+     Le terracotta ci-dessus reste la couleur de Jules et de l'émotion (logo, avatar, phrase d'accueil, « nouveau »).
+     Le bleu reste distinct du vert de succès, du rouge de danger et de l'ambre en protanopie et deutéranopie. */
+  --jules-action: #3F4C8C;            /* indigo ardoise : blanc dessus 8,0:1 ; sur crème 7,5:1 */
+  --jules-action-survol: #323E75;
+  --jules-action-fonce: #27305C;      /* pressé */
   --jules-halo: var(--jules-action);   /* halo de l'accompagnement « Y aller » : suit la couleur d'action (D-100) */
-  --jules-sauge-doux: #E6ECDC;        /* navigation active, bascules enfoncées */
-  --jules-sauge-texte: #2F4429;       /* texte sur sauge doux */
+  --jules-sauge-doux: #E4E8F5;        /* fond doux d'action : navigation active, bascules enfoncées (nom historique « sauge », valeur indigo doux) */
+  --jules-sauge-texte: #27305C;       /* texte sur fond doux d'action */
 
   /* Neutres (§2.2) — texte-deco : décoratif uniquement */
   --jules-texte-2: #62594F;           /* SEUL texte secondaire */
@@ -137,7 +138,7 @@ img { max-width: 100%; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 
-/* Focus clavier toujours visible : 2 px terracotta, décalé de 2 px (§9) */
+/* Focus clavier toujours visible : 2 px couleur d'action, décalé de 2 px (§9) */
 :focus { outline: none; }
 :focus-visible {
   outline: 2px solid var(--jules-action);
