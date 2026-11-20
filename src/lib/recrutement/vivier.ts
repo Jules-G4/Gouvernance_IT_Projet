@@ -192,9 +192,11 @@ export async function ajouterAuVivier(ctx: CtxRec, carteId: unknown, saisie: Sai
   if (ctl) return echec(ctl);
   await balayerVivier(ctx.dateRef).catch(() => undefined); // une fiche expirée du même e-mail ne doit pas bloquer un nouvel accord (purge au passage)
   const a = admin();
-  const c = await a.from("candidatures").select("id, colonne, competences, cv_type, cv_chemin, cv_nom, cv_lien").eq("id", carteId).maybeSingle();
+  const c = await a.from("candidatures").select("id, colonne, source, competences, cv_type, cv_chemin, cv_nom, cv_lien").eq("id", carteId).maybeSingle();
   if (c.error) throw new Error("carte");
   if (!c.data) { await tracerRefusVivier(ctx, "vivier_ajout"); return refuse; }
+  // RG-INT-14 : une candidature interne n'entre jamais au vivier (la personne reste dans l'entreprise)
+  if (c.data.source === "Interne") return echec("INT_VIVIER");
   const carte = c.data as { colonne: string; competences: string[]; cv_type: "pdf" | "lien" | null; cv_chemin: string | null; cv_nom: string | null; cv_lien: string | null };
   if (carte.colonne !== "Refusé") return echec("VIV_CARTE_NON_REFUSEE");
   // RG-FIL-16 point 11 (d) : une compétence sensible déjà en base n'est jamais copiée au vivier ; rien n'est supprimé ni modifié en silence.

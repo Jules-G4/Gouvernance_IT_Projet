@@ -24,13 +24,15 @@ export interface FicheVue {
   entretiens: EntretienVue[];
   /** RH en vue RH seulement, carte Refusée seulement (RG-VIV-01) : jamais renvoyé à un manager ni à un collaborateur (CT-VIV-06). */
   vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
+  /** Candidature interne (RG-INT-05, 08) : message du candidat ; l'identifiant du collaborateur n'est renvoyé qu'au RH_ADMIN en vue RH (NC-2). Jamais d'autre donnée de la fiche. */
+  interne?: { message: string | null; identifiant?: number };
 }
 
 export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
   if (!d) return refuse;
   const a = admin();
-  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien").eq("id", d.carte.id).single();
+  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id").eq("id", d.carte.id).single();
   if (c.error || !c.data) throw new Error("carte");
   const o = await a.from("offres_emploi").select("poste_reference").eq("id", c.data.offre_id).single();
   if (o.error) throw new Error("offre");
@@ -56,7 +58,8 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   }
   const colonne = c.data.colonne as Colonne;
   const maintenant = Date.now();
-  const vivier = await etatVivierCarte(ctx, c.data.email, colonne);
+  const interne = c.data.source === "Interne";
+  const vivier = interne ? null : await etatVivierCarte(ctx, c.data.email, colonne); // RG-INT-14 : jamais de vivier pour une candidature interne
   return {
     statut: "ok",
     fiche: {
@@ -66,6 +69,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       comparatif: comp,
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),
+      ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),
       historique: (h.data ?? []).map((l) => ({
         quand: l.cree_le, evenement: l.evenement, de: l.colonne_depart, vers: l.colonne_arrivee,
         auteur: l.auteur_libelle, auteurInactif: l.auteur_id ? pers.get(l.auteur_id)?.inactif ?? false : false, motif: l.motif, commentaire: l.commentaire,

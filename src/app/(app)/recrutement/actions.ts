@@ -10,6 +10,7 @@ import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
+import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
 import {
   ajouterAuVivier, ficheVivier, listeVivier, modifierEtiquettes, offresPubliees, reactiverVersOffre, renouvelerConsentement, retirerDuVivier,
@@ -122,4 +123,22 @@ export async function actionOffresVivier() {
 }
 export async function actionReactiverVivier(ficheId: string, saisie: SaisieReactivation) {
   return avecCtx((ctx) => reactiverVersOffre(ctx, ficheId, typeof saisie === "object" && saisie ? saisie : {}));
+}
+
+// Candidature interne (RG-INT-01 à 16) : le navigateur n'envoie que l'offre (ou l'identifiant opaque de SA candidature) et ses choix ;
+// identité, vue, éligibilité, conflits, date et source sont relus ou décidés par le serveur. Aucune de ces actions ne notifie qui que ce soit.
+export async function actionFormulaireInterne(offreId: string) {
+  return avecCtx((ctx) => preparerFormulaire(ctx, offreId));
+}
+export async function actionPostuler(offreId: string, demande: DemandePostuler) {
+  return avecCtx((ctx) => postuler(ctx, offreId, typeof demande === "object" && demande ? demande : {}));
+}
+export async function actionMesCandidatures() {
+  return avecCtx((ctx) => mesCandidatures(ctx));
+}
+export async function actionRetirerCandidature(candidatureId: string) {
+  return avecCtx((ctx) => retirer(ctx, candidatureId));
+}
+export async function actionEtatPostuler(offreId: string) {
+  return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
 }

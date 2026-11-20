@@ -9,7 +9,7 @@ export const CODES_ETAPES: Record<Colonne, string> = {
   Nouveau: "nouveau", "Présélectionné": "preselectionne", "Entretien planifié": "entretien", "Offre envoyée": "offre", "Intégré": "integre", "Refusé": "refuse",
 };
 export const CODES_SOURCES: Record<(typeof SOURCES)[number], string> = {
-  LinkedIn: "linkedin", Indeed: "indeed", "Candidature spontanée": "spontanee", Cooptation: "cooptation", Autre: "autre", Vivier: "vivier",
+  LinkedIn: "linkedin", Indeed: "indeed", "Candidature spontanée": "spontanee", Cooptation: "cooptation", Autre: "autre", Vivier: "vivier", Interne: "interne",
 };
 export const ETAPE_DE_CODE = (c: string): Colonne | null => COLONNES.find((x) => CODES_ETAPES[x] === c) ?? null;
 export const SOURCE_DE_CODE = (c: string): (typeof SOURCES)[number] | null => SOURCES.find((x) => CODES_SOURCES[x] === c) ?? null;

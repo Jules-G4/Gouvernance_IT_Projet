@@ -3,6 +3,7 @@
  * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
  */
 import { estActifLe } from "@/lib/absences/valideur";
+import { conflitReaffectation } from "./interne";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { candidaturesAClore, type CandidatureAClore } from "./cloture";
 import { clotureDepassee, champsManquantsPublication, lireCompetences, validerOffre, type Colonne, type SaisieOffre, type StatutOffre } from "./regles";
@@ -163,6 +164,11 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
     } else if (s.codeService && d.code_service !== s.codeService) avertissements.push("Le manager appartient à un autre service. Tu peux continuer.");
   }
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  // D-115 NC-1 : pas de réaffectation vers un manager candidat, ni supérieur ou subordonné d'un candidat dont la candidature n'est pas terminée
+  if (existante && s.idManager !== null && s.idManager !== existante.id_manager) {
+    const conflit = await conflitReaffectation(existante.id, s.idManager, ctx.dateRef);
+    if (conflit) { await tracerRefus(ctx, "offre_reaffectation_conflit", existante.id, null); return echec(conflit); }
+  }
   if (existante?.statut === "publiee") {
     const manquants = champsManquantsPublication(s);
     if (manquants.length) return echec("REC_CHAMPS_MANQUANTS", { manquants, message: `Une offre publiée doit rester complète : il manque ${manquants.join(", ")}. Rien n'a été modifié.` });

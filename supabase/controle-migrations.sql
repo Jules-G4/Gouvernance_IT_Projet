@@ -983,7 +983,14 @@ with attendus(mig, genre, objet) as (
     ('20261126000001','fonction','viv_supprimer'),
     ('20261126000001','fonction','viv_a_purger'),
     ('20261126000001','fonction','viv_reactiver'),
-    ('20261127000001','fonction','consommer_debit_glissant')
+    ('20261127000001','fonction','consommer_debit_glissant'),
+    ('20261127000002','colonne','candidatures.collaborateur_id'),
+    ('20261127000002','colonne','candidatures.message_interne'),
+    ('20261127000002','contrainte','candidatures.candidatures_message_interne_check'),
+    ('20261127000002','contrainte','candidatures.candidatures_interne_collaborateur_check'),
+    ('20261127000002','index','candidatures_collaborateur_offre'),
+    ('20261127000002','fonction','rec_postuler_interne'),
+    ('20261127000002','fonction','rec_retirer_interne')
 
 ),
 migrations(mig, nom) as (
@@ -1007,7 +1014,8 @@ migrations(mig, nom) as (
     ('20261124000001', '20261124000001_campagnes_modifiables_lots'),
     ('20261125000001', '20261125000001_journal_exports_conservation'),
     ('20261126000001', '20261126000001_vivier'),
-    ('20261127000001', '20261127000001_debit_glissant')
+    ('20261127000001', '20261127000001_debit_glissant'),
+    ('20261127000002', '20261127000002_candidature_interne')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

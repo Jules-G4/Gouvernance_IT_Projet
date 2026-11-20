@@ -13,7 +13,7 @@ import {
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne }
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
@@ -32,9 +32,9 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture").eq("id", d.offre.id).single();
   if (o.error || !o.data) throw new Error("offre");
-  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne").eq("offre_id", d.offre.id).limit(2000);
+  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne }))
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",

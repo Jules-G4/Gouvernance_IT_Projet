@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseEntretiens } from "./aides-entretiens";
 import { nb, offrePubliee, q, stockageMemoire } from "./aides-vivier";
 
+const MIGRATION_INTERNE = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261127000002_candidature_interne.sql"), "utf8");
 const MIGRATION = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261126000001_vivier.sql"), "utf8");
 let db: PGlite;
 const TABLES = ["vivier_fiches", "vivier_reactivations", "journal_vivier"];
@@ -41,6 +42,8 @@ describe("Migration 20261126000001 : double application et protections", () => {
     const avant = await empreinte();
     await db.exec(MIGRATION);
     await db.exec(MIGRATION);
+    // D-114 : la migration du vivier réécrit la liste fermée des sources (sans « Interne ») ; la migration suivante, rejouée dans l'ordre, la complète à nouveau
+    await db.exec(MIGRATION_INTERNE);
     expect(await empreinte()).toEqual(avant);
     expect({ f: await q(db, "select * from vivier_fiches"), j: await q(db, "select * from journal_vivier") }).toEqual(donnees);
     expect(avant.fonctions.length).toBeGreaterThanOrEqual(10);

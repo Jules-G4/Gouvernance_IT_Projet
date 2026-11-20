@@ -16,8 +16,8 @@ export const estActive = (c: Colonne) => COLONNES_ACTIVES.includes(c);
 
 /** Sources de saisie manuelle (RG-REC-10). */
 export const SOURCES_SAISIE = ["LinkedIn", "Indeed", "Candidature spontanée", "Cooptation", "Autre"] as const;
-/** Liste fermée complète (RG-REC-10, Q-VIV-01) : « Vivier » n'est jamais saisi à la main, seule la réactivation d'une fiche vivier le pose (RG-VIV-08). */
-export const SOURCES = [...SOURCES_SAISIE, "Vivier"] as const;
+/** Liste fermée complète (RG-REC-10, Q-VIV-01) : « Vivier » n'est jamais saisi à la main, seule la réactivation d'une fiche vivier le pose (RG-VIV-08) ; « Interne » non plus : seul le collaborateur qui postule lui-même le pose (RG-INT-06, D-114). */
+export const SOURCES = [...SOURCES_SAISIE, "Vivier", "Interne"] as const;
 export const MOTIFS_REFUS = [
   "Profil ne correspondant pas au poste", "Compétences insuffisantes", "Autre candidat retenu",
   "Désistement du candidat", "Prétentions salariales incompatibles", "Autre",
