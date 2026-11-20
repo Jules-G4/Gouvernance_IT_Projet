@@ -74,3 +74,5 @@
 .puce { width: 16px; height: 16px; }
 .puceCadre { stroke: var(--jules-bordure-champ); stroke-width: 0.8; }
 .lienLegende { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.libelleLegende { min-width: 0; overflow-wrap: anywhere; }
+.valeurLegende { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }

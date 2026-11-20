@@ -66,8 +66,8 @@ export function Anneau({ resume, parts }: { resume: string; parts: PartAnneau[] 
                 <defs><Motif id={`${id}-p`} motif={style?.motif ?? "plein"} couleur={style?.couleur ?? ""} hachure={!!p.hachure} /></defs>
                 <rect width="10" height="10" rx="2" fill={`url(#${id}-p)`} className={st.puceCadre} />
               </svg>
-              <span className={st.libelleBarre}>{p.href ? <Link href={p.href} className={st.lienLegende} aria-label={p.titreLien}>{p.libelle}</Link> : p.libelle}</span>
-              <span className={st.valeurBarre}>{p.valeur}</span>
+              <span className={st.libelleLegende}>{p.href ? <Link href={p.href} className={st.lienLegende} aria-label={p.titreLien}>{p.libelle}</Link> : p.libelle}</span>
+              <span className={st.valeurLegende}>{p.valeur}</span>
             </li>
           ))}
         </ul>
