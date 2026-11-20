@@ -40,6 +40,8 @@
 
 Restent : recette locale de testeur-qa (en cours), corrections éventuelles, recette en ligne (migrations `20261123000001` et `20261123000002`, pré-chargement des entretiens), captures. Estimation : 4 à 8 heures.
 
+| People Insights, bloc « Aide à la lecture » (D-099, D-107, D-108 ; RG-PIN-01 à 15, CT-PIN-01 à 24) + 6 mineures des exports (ANO-EX-01 à 06) | ✅ `docs/regles/people-insights.md`, `docs/maquettes/people-insights.md` (section « Adaptations D-108 »), `docs/rgpd/people-insights.md` | ✅ 4 étapes, 3 commits de code (2a218a6, 08f7515, 80ad7ec) + captures ; 13:49 UTC → 17:10 UTC avec une interruption (limite d'usage) ; **aucune migration**, aucun droit élargi (RH_ADMIN en Vue RH seulement) ; trace des refus dans la table existante `tentatives_refusees` (`pin:{indicateur}:{code}`) | ◐ tests 1978 → 2004 (calculs, services avec le fichier au 15/12/2026, absences et sorties injectées, rôle × vue, appel direct, paramètres ignorés, débit 10 par minute commun avec le tableau de bord, rendu, exports) ; 6 captures `people-insights-*.png` (pages d'exemple, vrais composants, 0 débordement horizontal, 390/768/1280) ; **choix à valider** : effectif moyen et taux de rotation masqués aussi quand 1 à 4 entrées sont masquées ; test d'intégration du tableau de bord RH mis à jour (8 sections au lieu de 7, 6 cartes toujours comptées), aucun test affaibli ; contrôle à l'œil sur l'URL publique à faire par l'équipe | ? |
+
 ## Roadmap
 
 Voir `docs/produit/roadmap.md`.
