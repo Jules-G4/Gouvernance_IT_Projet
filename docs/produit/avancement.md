@@ -46,6 +46,8 @@ Restent : recette locale de testeur-qa (en cours), corrections éventuelles, rec
 
 | Retours d'Elsa PAYAN du 20/11/2026, ergonomie V1 (D-099) et D-116 / D-117 : accueil RH replié (« Voir le tableau de bord »), bouton « Envoyer » rond, délai de recrutement −25 j = donnée incohérente exclue (RG-REC-36 inchangée), suivi de campagne simplifié, page Talents expliquée, entrée « Imports » retirée de la barre (bouton « Importer » dans Collaborateurs), anneaux SVG + « Filtre appliqué », absences sans ancres, bulle de Jules en 3 lignes ; motif de refus (focus), onglet « Historique », « Mes offres » du manager, onglet « Candidatures » supprimé ; corrections ANO-FIL-01, 02, 04 | ✅ demande de l'équipe | ◐ commits locaux, tests verts ; reste à voir à l'œil en ligne : accueil RH replié, anneaux et légendes à 390 px, bulle de Jules, menu « Actions » du suivi ; migration `20261127000001` à appliquer en base |
 
+| Candidature interne (D-114, D-115 ; RG-INT-01 à 16, CT-INT-01 à 18) : services (éligibilité, conflits, envoi, 5 états, retrait, réaffectation refusée, onboarding sans recréation, pas de vivier), écrans (Postuler, fenêtre, Mes candidatures, Kanban « Interne »), source « Interne » dans les statistiques, démonstration | ✅ `docs/regles/candidature-interne.md`, `docs/maquettes/candidature-interne.md`, `docs/rgpd/candidature-interne.md` (statut « Proposée », avis RGPD et D-115 retenus par défaut) | ◐ 3 commits locaux, tests verts (rôle × vue, appels directs, base embarquée) ; migration `20261127000002` ; reste : CV facultatif non livré, recette de testeur-qa, vérification à l'œil en ligne |
+
 ## Roadmap
 
 Voir `docs/produit/roadmap.md`.
