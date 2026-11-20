@@ -8,7 +8,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { actionDeplacer, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
+import BoutonExport from "@/components/ui/BoutonExport";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
+import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
@@ -82,6 +84,13 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
         compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
         actions={(
           <>
+            <BoutonExport
+              e={{
+                tableau: "candidats", titre: "candidats de l'offre", offreId: offre.id, messagePret: "nombre", libelleAccessible: EXPORT.accessibleCandidats, texteVide: EXPORT.videCandidats,
+                avertissements: [EXPORT.jamais, EXPORT.candidats],
+              }}
+              colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
+            />
             {estRh && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
             {ouverte && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>

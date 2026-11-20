@@ -66,7 +66,7 @@ export interface LigneExport {
 /** Ce que la source a établi côté serveur : droits, vue, colonnes autorisées et lignes du périmètre. */
 export type Preparation =
   | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; /** Codes (périmètre, semaine, mois) ajoutés à la trace : jamais un nom ni un contenu. */ trace?: Record<string, string>; filtrerRecherche?: (l: LigneExport, terme: string) => boolean }
-  | { ok: false; motif: "droits" | "vue" | "indisponible"; auteurId?: number; profil?: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue?: string };
+  | { ok: false; motif: "droits" | "vue" | "indisponible"; auteurId?: number; profil?: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue?: string; /** Identifiant interne de l'offre ou de la campagne visée (jamais un nom), écrit dans la trace du refus. */ trace?: Record<string, string> };
 
 export interface TraceExport {
   auteurId: number;
@@ -136,7 +136,7 @@ export async function produireExport(
   const prep = await preparer(tableau);
   if (!prep.ok) {
     if (prep.auteurId !== undefined && prep.profil) {
-      await refus(prep.motif, "", { auteurId: prep.auteurId, profil: prep.profil, vue: prep.vue ?? "inconnue" });
+      await refus(prep.motif, "", { auteurId: prep.auteurId, profil: prep.profil, vue: prep.vue ?? "inconnue" }, prep.trace ? { filtres: prep.trace } : {});
     }
     return { statut: "refus", motif: prep.motif, message: prep.motif === "vue" ? MESSAGES_EXPORT.vue : prep.motif === "indisponible" ? MESSAGES_EXPORT.indisponible : MESSAGES_EXPORT.droits };
   }
