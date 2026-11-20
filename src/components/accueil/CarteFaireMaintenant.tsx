@@ -20,14 +20,15 @@ import st from "./accueil.module.css";
 function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
   return (
     <li className={st.tacheLigne}>
-      <span className={st.faireIcone} aria-hidden="true"><Icone nom={l.attention ? "attention" : enCours ? "historique" : "fichier"} taille={20} /></span>
+      <span className={st.tachePastille} aria-hidden="true"><Icone nom={l.attention ? "attention" : enCours ? "historique" : "fichier"} taille={20} /></span>
       {/* « En retard » (triangle + mot) et le thème sont du texte généré par la feuille de style : le texte de la ligne reste celui de la règle */}
       <p className={st.tacheTexte} data-theme={themeDe(l.lien.href)} data-retard={l.attention ? FAIRE.enRetard : undefined}>
+        {l.attention && <span className={st.iconeRetard} aria-hidden="true"><Icone nom="attention" taille={16} /></span>}
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
       {l.fermeImport
         ? <LienFermeRejets importId={l.fermeImport} href={l.lien.href}>{l.lien.libelle}</LienFermeRejets>
-        : <LienBouton href={lienAvecHalo(l.lien.href)} variante={enCours ? "secondaire" : "principal"} compact>{l.lien.libelle}</LienBouton>}
+        : <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>}
     </li>
   );
 }
@@ -52,7 +53,7 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
   const aFaire = lignes.filter((l) => !l.information);
   const enCours = lignes.filter((l) => l.information);
   return (
-    <Carte aria-labelledby="titre-faire-maintenant" className={st.faire}>
+    <Carte accent aria-labelledby="titre-faire-maintenant" className={st.faire}>
       <div className={st.tachesEnTete}>
         <h2 id="titre-faire-maintenant">{FAIRE.titre}</h2>
         {carte.etat === "lignes" && (
