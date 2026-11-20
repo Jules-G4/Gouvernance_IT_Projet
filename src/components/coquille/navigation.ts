@@ -35,8 +35,9 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
   e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
-  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
-  if (role === "RH_ADMIN") e.push({ href: URL_IMPORTS, libelle: NAVIGATION.imports, icone: "envoi", compteur: incoherences ?? 0 });
+  // D-099 : plus d'entrée « Imports » dans la barre latérale ; l'import s'ouvre depuis « Collaborateurs » (bouton « Importer »). Le compteur
+  // d'incohérences à traiter suit : il est porté par « Collaborateurs » pour le RH.
+  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne", ...(role === "RH_ADMIN" ? { compteur: incoherences ?? 0 } : {}) });
   return e; // D-052 : plus d'entrée « Moi » ; le bloc nom + rôle de l'en-tête mène à /moi
 }
 
@@ -46,12 +47,14 @@ export function entreesBas(role: Role, incoherences: number | null, extras: Extr
   e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : NAVIGATION.recrutement, icone: "calendrier" });
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
-  // Palier 1, Q4 (D-090) : 5 entrées au plus ; « Imports » reste dans le menu bureau et s'ouvre depuis la liste des collaborateurs.
+  // Palier 1, Q4 (D-090) : 5 entrées au plus ; l'import s'ouvre depuis la liste des collaborateurs (bouton « Importer », D-099).
   return e;
 }
 
 /** Entrée active : la plus longue adresse qui correspond. */
 export function estActive(href: string, chemin: string, toutes: string[]): boolean {
+  // D-099 : la page /imports s'ouvre depuis « Collaborateurs » : cette entrée reste allumée sur toute la page d'import
+  if (href === "/collaborateurs" && (chemin === URL_IMPORTS || chemin.startsWith(URL_IMPORTS + "/"))) return true;
   const correspond = (h: string) => (h === "/" ? chemin === "/" : chemin === h || chemin.startsWith(h + "/"));
   if (!correspond(href)) return false;
   return !toutes.some((h) => h !== href && h.length > href.length && correspond(h));

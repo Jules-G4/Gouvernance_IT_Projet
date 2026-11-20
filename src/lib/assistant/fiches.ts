@@ -14,7 +14,6 @@ import { entreesLaterales, type Role } from "@/components/coquille/navigation";
 import { scoreIntention, TOUS, RH_MANAGER, RH_SEUL, estAutorisee, exemplesPour, type Intention } from "./intentions";
 import { NAVIGATION } from "@/lib/libelles";
 import { contientRadical, mots } from "./normalisation";
-import { URL_IMPORTS } from "@/lib/liens";
 import type { CodeChemin, LienReponse, ProfilAssistant, VueAssistant } from "./types";
 
 /** Lien d'une fiche : `menu` est l'adresse de la rubrique du menu qui contient la page (le lien n'est donné que si le menu la montre). */
@@ -251,15 +250,15 @@ const FICHE_19 = fiche({
   }),
 });
 
-/** Imports : rubrique réservée au RH_ADMIN en vue RH (menu). Fiche 6 de `jules-copilote-20-fiches.md`. */
+/** Imports : bouton « Importer » de la page Collaborateurs, réservé au RH_ADMIN en vue RH (D-099 : plus d'entrée dans la barre latérale). Fiche 6 de `jules-copilote-20-fiches.md`. */
 const FICHE_06 = fiche({
   numero: 6, code: "FICHE_06", chemin: "importer", exemple: "Où importer le fichier des collaborateurs ?",
   questions: ["Où importer le fichier des collaborateurs ?", "Comment importer un fichier CSV ?", "Où charger le fichier des collaborateurs ?"],
   groupes: [["import", "fichier"], ["import", "csv"], ["charger", "fichier"]],
   droits: RH_SEUL, sources: ["RG-GTA-28", "D-050"],
   contenu: () => ({
-    texte: "Ouvre Imports, onglet « Importer » : tu choisis ton fichier, puis tu lis le rapport. Les lignes à corriger sont dans « À traiter ».",
-    lien: lien(URL_IMPORTS, "Ouvrir « Imports »", URL_IMPORTS),
+    texte: "Ouvre Collaborateurs, puis clique sur « Importer » : tu choisis ton fichier, puis tu lis le rapport. Les lignes à corriger sont dans « À traiter ».",
+    lien: lien("/collaborateurs", "Ouvrir « Collaborateurs »", "/collaborateurs"),
   }),
 });
 

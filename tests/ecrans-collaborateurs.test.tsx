@@ -74,6 +74,13 @@ describe("Écran liste", () => {
     expect(html).toContain('href="/imports"'); // Palier 1, Q4 : accès aux imports depuis la liste (barre du bas à 5 entrées)
     expect(html).not.toMatch(/salaire|naissance/i);
   });
+  it("D-099 : le RH_ADMIN a un bouton « Importer » vers /imports sur la page Collaborateurs (plus d'entrée « Imports » dans la barre) ; le manager n'en a pas", async () => {
+    const rh = await listerCollaborateurs(contexteDe(base, 1091).ctx);
+    const mg = await listerCollaborateurs(contexteDe(base, 1002).ctx);
+    if (rh.statut !== "ok" || mg.statut !== "ok") throw new Error("refusé");
+    expect(renderToString(<ListeClient niveau={rh.niveau} lignes={rh.lignes} />)).toMatch(/href="\/imports"[^>]*>(?:(?!<\/a>).)*Importer/s);
+    expect(renderToString(<ListeClient niveau={mg.niveau} lignes={mg.lignes} />)).not.toContain('href="/imports"');
+  });
   it("MANAGER : « Équipe », sa ligne avec « Toi », ni e-mail ni statut dans les colonnes", async () => {
     const r = await listerCollaborateurs(contexteDe(base, 1002).ctx);
     if (r.statut !== "ok") throw new Error("refusé");

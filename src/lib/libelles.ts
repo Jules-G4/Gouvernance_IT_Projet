@@ -718,7 +718,7 @@ export const LISTE = {
   titreOnglet: "Collaborateurs",
   titreRh: "Collaborateurs",
   titreManager: "Équipe",
-  versImports: "Imports",
+  versImports: "Importer",
   actifs: (n: number) => `${n} ${n > 1 ? "actifs" : "actif"}`,
   collaborateursActifs: (n: number) => `${n} ${n > 1 ? "collaborateurs actifs" : "collaborateur actif"}`,
   legende: "Liste des collaborateurs",

@@ -91,7 +91,10 @@ describe("Navigation selon la vue (RG-GTA-98, C-41 b)", () => {
     expect(entreesBas("COLLABORATEUR", null).map((e) => e.href)).not.toContain("/imports");
   });
   it("la vue RH garde l'administration ; la vue manager propose l'équipe sans administration", () => {
-    expect(entreesLaterales(profilDeVue("rh"), 0).map((e) => e.href)).toContain("/imports");
+    // D-099 : plus d'entrée « Imports » dans la barre ; l'accès à l'import est le bouton « Importer » de la page Collaborateurs
+    const rh = entreesLaterales(profilDeVue("rh"), 0).map((e) => e.href);
+    expect(rh).toContain("/collaborateurs");
+    expect(rh).not.toContain("/imports");
     const m = entreesLaterales(profilDeVue("manager"), null).map((e) => e.href);
     expect(m).toContain("/collaborateurs");
     expect(m.some((h) => h.startsWith("/administration") || h.startsWith("/imports"))).toBe(false);

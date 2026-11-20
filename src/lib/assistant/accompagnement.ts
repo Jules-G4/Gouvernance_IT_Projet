@@ -37,8 +37,8 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "onboarding-2", cible: "/recrutement/onboarding", zone: "page", nom: "Onboarding", consigne: "Clique sur l'onglet « Onboarding »." },
   ],
   importer: [
-    { repere: "importer-1", cible: URL_IMPORTS, zone: "menu", nom: "Importer", consigne: "Clique sur « Importer », puis choisis ton fichier.",
-      mobile: { cible: "/collaborateurs", consigne: "Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports »." } },
+    { repere: "importer-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
+    { repere: "importer-2", cible: URL_IMPORTS, zone: "page", nom: "Importer", consigne: "Clique sur « Importer », puis choisis ton fichier." },
   ],
 };
 

@@ -49,10 +49,10 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 });
 
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
-  it("les 5 chemins : étapes, 2 pages pour créer une offre, poser un congé et onboarding ; 1 pour valider et importer", () => {
+  it("les 5 chemins : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider", () => {
     expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider"]);
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 1]);
-    expect(REPERES_AUTORISES).toHaveLength(8);
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 2]);
+    expect(REPERES_AUTORISES).toHaveLength(9); // D-099 : « importer » passe de 1 à 2 étapes
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
     expect(repereDepuisParametre("creer-offre-2")).toEqual({ chemin: "creer-offre", etape: 2 });
@@ -107,21 +107,21 @@ describe("Halo : couleur d'action, étiquette, mouvement réduit, bandeau", () =
   });
 });
 
-describe("ANO-QA-02 : « Y aller » vers Importer sous 1024 px", () => {
-  it("l'étape a une entrée de repli qui est dans la barre du bas du RH, avec une consigne correcte (jamais le message d'accès)", async () => {
-    const { entreesBas } = await import("@/components/coquille/navigation");
-    const e = etapeDe("importer", 1)!;
-    expect(e.mobile).toBeDefined();
-    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).not.toContain(e.cible); // la cible n'est pas dans la barre du bas
-    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).toContain(e.mobile!.cible); // le repli y est
-    expect(e.mobile!.consigne).toBe("Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports ».");
-    expect(e.mobile!.consigne).not.toContain("accès");
-    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
-    expect(t).toContain("(max-width: 1023px)");
-    expect(t).toContain("trouver(mob ? mob.cible : e.cible, e.zone)");
+describe("ANO-QA-02 (adapté, D-099) : « Y aller » vers Importer passe par « Collaborateurs », présent dans les deux barres", () => {
+  it("étape 1 = entrée « Collaborateurs » (barre latérale ET barre du bas), étape 2 = bouton « Importer » de la page ; plus de repli mobile", async () => {
+    const { entreesBas, entreesLaterales } = await import("@/components/coquille/navigation");
+    const e1 = etapeDe("importer", 1)!;
+    const e2 = etapeDe("importer", 2)!;
+    expect(e1).toMatchObject({ cible: "/collaborateurs", zone: "menu" });
+    expect(e2).toMatchObject({ cible: "/imports", zone: "page", nom: "Importer" });
+    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).toContain(e1.cible);
+    expect(entreesLaterales("RH_ADMIN", null).map((x) => x.href)).toContain(e1.cible);
+    expect(entreesLaterales("RH_ADMIN", null).map((x) => x.href)).not.toContain(e2.cible); // plus d'entrée « Imports » dans la barre
+    expect(e2.consigne).not.toContain("accès");
+    expect(e1.mobile).toBeUndefined();
   });
-  it("les autres chemins n'ont pas de repli", () => {
-    for (const [c, etapes] of Object.entries(CHEMINS)) for (const e of etapes) if (c !== "importer") expect(e.mobile, e.repere).toBeUndefined();
+  it("aucun chemin n'a de repli mobile", () => {
+    for (const etapes of Object.values(CHEMINS)) for (const e of etapes) expect(e.mobile, e.repere).toBeUndefined();
   });
 });
 
