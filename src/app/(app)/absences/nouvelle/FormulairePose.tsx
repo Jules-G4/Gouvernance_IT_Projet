@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import { JulesState } from "@/components/jules/Jules";
+import BulleJules from "@/components/jules/BulleJules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
 import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, ZoneTexte } from "@/components/ui/base";
@@ -102,13 +103,24 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         <span>{ECRAN.ceSoldeNeBougePas(maladie ? null : d.valideurComplet)}</span>
       </>
     ) : null;
+    // D-099 : Jules résume en 3 lignes (période et durée, solde restant, solde sans valeur) ; le détail du calcul est replié
+    const du = dateFr(debut);
+    const au = fin !== debut ? dateFr(fin) : null;
+    const reste = sType && soldeActuel !== null ? soldeTexte(Math.round((soldeActuel - enAttenteMemeType - dd) * 10) / 10) : null;
     return (
-      <>
-        <p>{ECRAN.calculFait(`**${libelleDuree(dd)}**`).split("**").map((t, i) => (i === 1 ? <strong key={i}>{t}</strong> : t))}{explication}</p>
-        {lignes}
-        {!sType && !indispo && <span>{ECRAN.sansSolde}</span>}
-        {indispo && <span>{ECRAN.freelanceBulle}</span>}
-      </>
+      <BulleJules role="status">
+        <p>{ECRAN.calculPeriode(du, au, `**${libelleDuree(dd)}**`).split("**").map((t, i) => (i === 1 ? <strong key={i}>{t}</strong> : t))}</p>
+        {reste !== null && <p>{ECRAN.ilEnReste(reste)}</p>}
+        {!sType && !indispo && <p>{ECRAN.sansSolde}</p>}
+        {indispo && <p>{ECRAN.freelanceBulle}</p>}
+        <details className={s.detailCalcul}>
+          <summary>{ECRAN.voirDetailCalcul}</summary>
+          <div className={s.pileSerree}>
+            {explication && <span>{explication.trim()}</span>}
+            {lignes}
+          </div>
+        </details>
+      </BulleJules>
     );
   })();
 
@@ -252,9 +264,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
           </div>
         </Carte>
       ) : (
-        <Carte variante="doux" as="div" aria-live="polite">
-          <div className={s.pileSerree}>{bulle}</div>
-        </Carte>
+        bulle
       )}
 
       {alerte && (

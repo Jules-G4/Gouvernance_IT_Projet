@@ -116,3 +116,9 @@
 
 /* Section repliée : l'attribut hidden doit l'emporter sur display: flex (sinon « Brouillons » et « Historique » restent visibles malgré « Afficher ») */
 .pile[hidden] { display: none; }
+
+/* Bulle de calcul de « Poser un congé » (D-099) : détail replié, cible de 44 px */
+.detailCalcul { margin-top: var(--jules-esp-2); }
+.detailCalcul > summary { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action-doux-texte); text-decoration: underline; }
+.detailCalcul > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.detailCalcul > div { padding: var(--jules-esp-2) 0; }
