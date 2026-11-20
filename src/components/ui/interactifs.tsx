@@ -141,6 +141,8 @@ function useCoque(refCoque: React.RefObject<HTMLElement | null>, refFocus: React
     const precedent = document.activeElement as HTMLElement | null;
     refFocus.current?.focus(); // focus initial : « Annuler » pour une confirmation, « Fermer » pour un panneau
     const touche = (e: KeyboardEvent) => {
+      // Fenêtre ouverte DANS un panneau (ex. consentement du vivier) : seule la fenêtre du dessus réagit (Échap, Tab)
+      if (refCoque.current?.querySelector('[role="dialog"]')) return;
       if (e.key === "Escape") {
         e.preventDefault();
         onFermer();

@@ -9,6 +9,10 @@ import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recr
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
+import {
+  ajouterAuVivier, ficheVivier, listeVivier, modifierEtiquettes, offresPubliees, reactiverVersOffre, renouvelerConsentement, retirerDuVivier,
+  type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
+} from "@/lib/recrutement/vivier";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -79,4 +83,30 @@ export async function actionCorrigerArrivee(onboardingId: string, date: string) 
 }
 export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
   return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
+}
+
+// Vivier (RG-VIV-01 à 16) : chaque action relit session, rôle et vue ; seul le RH_ADMIN en vue RH passe, les autres reçoivent « refuse » sans donnée.
+export async function actionListeVivier(filtres: FiltresVivier) {
+  return avecCtx((ctx) => listeVivier(ctx, typeof filtres === "object" && filtres ? filtres : {}));
+}
+export async function actionFicheVivier(ficheId: string) {
+  return avecCtx((ctx) => ficheVivier(ctx, ficheId));
+}
+export async function actionAjouterVivier(carteId: string, saisie: SaisieConsentement) {
+  return avecCtx((ctx) => ajouterAuVivier(ctx, carteId, typeof saisie === "object" && saisie ? saisie : {}));
+}
+export async function actionEtiquettesVivier(ficheId: string, etiquettes: string[]) {
+  return avecCtx((ctx) => modifierEtiquettes(ctx, ficheId, etiquettes));
+}
+export async function actionRenouvelerVivier(ficheId: string, saisie: SaisieConsentement) {
+  return avecCtx((ctx) => renouvelerConsentement(ctx, ficheId, typeof saisie === "object" && saisie ? saisie : {}));
+}
+export async function actionRetirerVivier(ficheId: string) {
+  return avecCtx((ctx) => retirerDuVivier(ctx, ficheId));
+}
+export async function actionOffresVivier() {
+  return avecCtx((ctx) => offresPubliees(ctx));
+}
+export async function actionReactiverVivier(ficheId: string, saisie: SaisieReactivation) {
+  return avecCtx((ctx) => reactiverVersOffre(ctx, ficheId, typeof saisie === "object" && saisie ? saisie : {}));
 }
