@@ -59,6 +59,7 @@
 
 ### RG-TBRH-02 — Les 6 cartes : liste, ordre, justification, plafond
 **Statut** : Proposée
+> **Note d'amendement du 21/11/2026 (D-108)** : le plafond de 6 cartes vise les cartes ; le bloc dépliable « Aide à la lecture » (`people-insights.md`, RG-PIN-03) n'est pas une 7e carte. Son seuil d'anonymat pour l'absentéisme par service est de **10** (et non 5) ; sa limite de débit (10 appels par minute) partage le compteur du tableau de bord RH. Voir aussi RG-TBRH-13 point 9.
 **Source** : plan-avant-soutenance, chantier 4 (« 6 indicateurs en cartes ») ; U9 ; CDC §7.6 (statistiques) ; §8.1 (suivi de campagne).
 **Règle** : le tableau de bord affiche **au plus 6 cartes**, dans cet ordre figé, chacune avec **un chiffre principal** et **au plus 2 lignes de détail** :
 
@@ -310,7 +311,7 @@
 6. **Type d'absence**, notamment la Maladie ; aucun indice indirect (RG-GTA-123) ;
 7. **Soldes de congés** (moyenne ou autre) : c'est l'objet du tableau de bord manager ;
 8. **Export** des cartes (aucun fichier) ;
-9. **Découpages croisés** et découpage du taux d'absence par service ;
+9. **Découpages croisés** et découpage du taux d'absence par service ; *(Note d'amendement du 21/11/2026, D-108 : exception unique, le bloc « Aide à la lecture » de `people-insights.md` (RG-PIN-03 point 5, RG-PIN-07) affiche l'absentéisme par service **seulement pour les services de 10 personnes ou plus**, les autres étant regroupés, sans effectif ni numérateur. Les 6 cartes restent soumises à cette interdiction.)*
 10. **Alertes nominatives** et relances.
 Le serveur **ne renvoie pas** ces données : ce n'est pas qu'un masquage à l'écran.
 **Rôles concernés** : RH_ADMIN (Vue RH).

@@ -180,3 +180,21 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-EXP-06 | Journal des exports conservé 12 mois, purgé au passage d'un export suivant (pas de tâche planifiée). | D-106 N-03 ; simplicité. |
 | S-EXP-07 | Les refus comptent dans la limite de 5 exports par 10 minutes ; un nom de liste inconnu compte aussi mais n'est jamais écrit au journal (tableau « inconnu »). | D-106 N-04 ; pas de saisie libre au journal. |
 | S-EXP-08 | Mise en oeuvre : l'écran « Demandes d'absence » n'existait pas, il a été ajouté (onglet « Demandes » de « Absences et congés », RH et manager) pour que l'export reprenne ce qui est affiché. Candidats : pas de filtre « Étape » à l'écran, l'export prend toutes les étapes. Entretiens du manager : sélecteur de campagne dans l'onglet « Mon équipe » (pas de page de campagne pour le manager). | Ce qui est exporté = ce qui est affiché (RG-EXP-02). |
+
+## People Insights, « Aide à la lecture » (S-PIN, RG-PIN-01 à 15, D-099, D-107, D-108)
+
+> Règles « Proposée », seuils amendés le 21/11/2026 selon D-108 (avis RGPD retenu par défaut, à confirmer par l'équipe). Détail dans `docs/regles/people-insights.md`.
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-PIN-01 | Ancienneté = `date_embauche` jusqu'à J en mois révolus ; ni interruptions de contrat, ni ancienneté conventionnelle (C. trav., art. L1234-1, simplifié). | Le fichier ne contient qu'une date d'embauche. |
+| S-PIN-02 | Freelances exclus des 3 indicateurs. | Cohérence avec RG-TBRH-07 et D-008. |
+| S-PIN-03 | Rotation : toute fin de contrat est une sortie, sans motif ; effectif moyen = moyenne de deux dates (D0 et J) ; dates lues sur les fiches actuelles, sans historique. | Pas de motif ni d'historique dans le fichier ; aucune définition légale. |
+| S-PIN-04 | Absentéisme : jours ouvrés (et non ouvrables), temps partiel non proratisé, mois en cours jusqu'à J (C. trav., art. L3141-3, simplifié). | Cohérence avec RG-GTA-55 et 57. |
+| S-PIN-05 | « Équipe » = service (`code_service`), pas équipe hiérarchique. | Même découpage que « Répartition ». |
+| S-PIN-06 | Deux seuils fixes : **5** pour l'ancienneté, **10** pour l'absentéisme par service ; regroupement « Autres (effectifs réduits) » ou « Non applicable » sous 10 ; convention de l'équipe, sans fondement légal connu. | Minimisation RGPD (art. 5 §1 c) ; D-108. |
+| S-PIN-07 | Aucun export, comparaison, croisement, prédiction ni score. | Hors périmètre ; risque de profilage. |
+| S-PIN-08 | Pas de temps réel ni d'historique : recalcul à l'ouverture du bloc. | Aucune donnée stockée. |
+| S-PIN-09 | Le total des absences du mois reste **déductible** (carte « Absences » × population visible) malgré l'absence d'effectif sur les lignes ; assumé, à citer dans le rapport L4. | Impossible à empêcher sans retirer la carte ; le RH_ADMIN lit déjà toutes les absences. |
+| S-PIN-10 | Rotation : sous 5 sorties ou entrées (1 à 4), ni nombre, ni taux, ni effectif moyen (« moins de 5 ») ; la démonstration du 15/12/2026 n'affiche plus 1,5 %. | Une sortie unique désigne une personne (liste des inactifs visible du RH_ADMIN). |
+| S-PIN-11 | Limite de 10 appels par minute, compteur commun avec le tableau de bord RH ; une seule trace par minute en cas de dépassement. | Gêner un balayage automatique. |

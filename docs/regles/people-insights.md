@@ -6,13 +6,14 @@
 > **Sources** : `tableau-de-bord-rh.md` (RG-TBRH-01 à 16, surtout 02, 04, 06, 07, 12, 13, 14) ; `import-csv.md` (RG-GTA-26, actif / inactif) ; `gta.md` (RG-GTA-55, 57) ; `tableau-de-bord-manager.md` (RG-GTA-117, 121, 122, 123) ; D-004, D-008, D-024, D-042, D-051, D-099.
 > **Données de référence** : `docs/donnees/collaborateurs.csv` importé le 30/11/2026, consulté le **15/12/2026** : 98 lignes importées (1038 et 1100 rejetées pour e-mail en double), **73 actifs** dont **7 freelances**, donc **66 personnes** dans la population de lecture.
 > **Numérotation** : RG-PIN-01 et suivantes. Simplifications : S-PIN-01 et suivantes.
+> **Amendement du 21/11/2026 (D-108)** : intègre l'avis `docs/rgpd/people-insights.md` (NC-PIN-01 à 04, QR-PIN-01 à 04) retenu **par défaut, à confirmer par l'équipe**. Règles modifiées : RG-PIN-01, 02, 03, 06, 07, 08, 09, 10, 12, 13, 14, 15. Les chiffres du 15/12/2026 ont été **recalculés** : la démonstration n'affiche **plus** 1,5 % de rotation ni DIR, RH, MKT, COMPTA seuls. Valeurs calculées à la main, **à recompter par testeur-qa**. Toutes les règles restent « Proposée ».
 
 ## Ce qu'il faut retenir (pour toute l'équipe)
 
 1. People Insights = **3 chiffres de groupe** qui aident à lire l'entreprise : **ancienneté**, **absentéisme par équipe**, **rotation sur 12 mois**. Ce n'est **pas** de la prédiction : aucun score, aucune alerte sur une personne, aucune décision automatique.
 2. Réservé au **RH_ADMIN en Vue RH**. Le **manager n'y a pas accès** (justification en RG-PIN-02).
 3. **Aucun écran de plus, aucune entrée de menu** : un **bloc dépliable** en bas du tableau de bord RH, fermé par défaut (RG-PIN-03).
-4. **Même population que le tableau de bord RH** : actifs **hors freelances** (66 le 15/12/2026), mêmes jours ouvrés, même seuil de **5**, mêmes arrondis. Aucun chiffre ne contredit une carte RG-TBRH.
+4. **Même population que le tableau de bord RH** : actifs **hors freelances** (66 le 15/12/2026), mêmes jours ouvrés, mêmes arrondis. Seuils (D-108) : **5** pour l'ancienneté, **10** pour l'absentéisme par service, **moins de 5 sorties ou entrées** masquées pour la rotation. Aucun chiffre ne contredit une carte RG-TBRH.
 5. **Jamais** de type d'absence (Maladie comprise), de salaire, de potentiel, de 9-box, de nom.
 6. Libellé obligatoire : « **Aide à la lecture, pas une décision.** »
 
@@ -26,9 +27,9 @@
 | RG-PIN-04 | Ancienneté moyenne | Proposée |
 | RG-PIN-05 | Répartition par tranche d'ancienneté | Proposée |
 | RG-PIN-06 | Absentéisme par équipe : formule et période | Proposée (Q-PIN-03) |
-| RG-PIN-07 | Absentéisme par équipe : seuil de 5, regroupement, affichage | Proposée |
-| RG-PIN-08 | Rotation sur 12 mois glissants : formule exacte | Proposée (Q-PIN-02) |
-| RG-PIN-09 | Entrées et sorties du fichier : lecture et contrôle | Proposée |
+| RG-PIN-07 | Absentéisme par équipe : seuil de 10, regroupement, sans effectif (D-108) | Proposée (amendée) |
+| RG-PIN-08 | Rotation sur 12 mois glissants : formule exacte, masquage sous 5 sorties (D-108) | Proposée (Q-PIN-02 ; amendée) |
+| RG-PIN-09 | Entrées et sorties : lecture, masquage sous 5 et contrôle côté serveur (D-108) | Proposée (amendée) |
 | RG-PIN-10 | Arrondis, valeurs vides, « Non applicable » | Proposée |
 | RG-PIN-11 | Libellé « aide à la lecture » et formulation neutre | Proposée |
 | RG-PIN-12 | Ce qui est exclu | Proposée |
@@ -44,7 +45,7 @@
 **Règle** :
 1. Le bloc contient **3 indicateurs, pas un de plus** : (1) ancienneté (moyenne et répartition par tranche, RG-PIN-04 et 05) ; (2) absentéisme par équipe (RG-PIN-06 et 07) ; (3) rotation sur 12 mois glissants avec entrées et sorties (RG-PIN-08 et 09).
 2. **Population de lecture** = personnes **actives à J** (RG-GTA-26) **hors freelances** (pas de CP ni de RTT, D-008). C'est exactement la population de RG-TBRH-07 point 2. Stagiaires et alternants sont **inclus** s'ils sont actifs.
-3. **Date de référence J** = date du jour à Paris, à chaque affichage (RG-TBRH-03). Rien n'est mémorisé.
+3. **Date de référence J** = date du jour à Paris, lue sur l'**horloge du serveur** à chaque affichage (RG-TBRH-03). Rien n'est mémorisé. **J n'est jamais un paramètre** (D-108) : toute date, période, mois, année, service ou type envoyé par l'appelant est **ignoré**, sinon la différence entre deux jours révélerait les absences de la veille d'une petite équipe.
 4. **Aucun sélecteur de période**, aucune comparaison avec une période précédente.
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** :
@@ -53,6 +54,7 @@
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme importé, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** elle voit 3 indicateurs **et** la mention « 66 personnes prises en compte (freelances non comptés) ».
 - **Étant donné** le même état, **quand** elle compare avec la carte « Effectifs » (73 actifs), **alors** l'écart de 7 est expliqué par la mention « freelances non comptés ».
+- **Étant donné** 1091 en Vue RH le 15/12/2026, **quand** elle appelle l'absentéisme avec en plus `date=2026-12-01`, `mois=11` ou `service=IT`, **alors** ces paramètres sont ignorés, les chiffres sont ceux du 15/12/2026 (horloge du serveur) **et** rien n'est écrit au journal.
 **Simplification assumée** : S-PIN-02 (freelances exclus).
 
 ### RG-PIN-02 — Accès : RH_ADMIN en Vue RH, refus du manager
@@ -61,7 +63,9 @@
 **Règle** :
 1. Seul un **RH_ADMIN en Vue RH** obtient les chiffres. Le serveur **refuse** toute lecture à un MANAGER, à un COLLABORATEUR et à un RH_ADMIN en Vue manager ou collaborateur : « Oups, cette page n'est pas pour toi. », sans aucun chiffre. Un appel sans vue précisée vaut « collaborateur » (refusé).
 2. **Le manager n'a pas accès, même sur sa ligne, même avec un seuil de 5.** Raisons : (a) le tableau de bord manager exclut déjà tout taux d'absentéisme et tout effectif détaillé (RG-GTA-117, RG-TBRH-14 point 6) ; (b) la rotation repose sur des **sorties** : le manager ne voit pas les inactifs (D-024), ce chiffre lui apprendrait des informations qu'il n'a pas le droit de voir ; (c) les équipes d'un manager comptent presque toutes moins de 5 personnes (RG-GTA-128 : 2 à 4), donc le seuil masquerait presque tout ; (d) un indicateur d'équipe donné à un manager invite à comparer des managers, ce qui sort de l'« aide à la lecture » ; (e) un écran de moins.
-3. Chaque **refus** est journalisé (qui, quand, motif), sans les chiffres demandés (RG-TBRH-15 point 4). L'ouverture du bloc par le RH n'est pas tracée.
+3. Chaque **refus** est journalisé : **auteur, date et heure du serveur, bloc visé** (ancienneté, absentéisme, rotation ou « inconnu ») et **code de motif neutre**. **Jamais** de paramètre reçu (texte de l'adresse, corps, en-tête), de chiffre, de nom ni du mot « Maladie » (D-108, NC-PIN-04). L'ouverture du bloc par le RH n'est pas tracée.
+4. **Tous les refus sont identiques** (rôle, vue, vue absente ou inventée, bloc inexistant, donnée exclue) : même code, même message « Oups, cette page n'est pas pour toi. », même forme, aucun chiffre. La personne non connectée est renvoyée à la connexion, sans donnée. Le RH_ADMIN qui passe en Vue manager perd l'accès **immédiatement**, sans reconnexion.
+5. **Limite de débit (D-108)** : **10 appels par minute** et par personne pour ce bloc, avec un **compteur commun** avec le tableau de bord RH (les appels du bloc comptent aussi dans le compteur du tableau de bord, RG-TBRH-15). Une ouverture du bloc = 3 appels (un par indicateur), donc 3 ouvertures par minute au plus. Au-delà : refus neutre, aucun chiffre, **une seule trace par minute** (auteur, date, code « limite »). Q-PIN-04 : confirmer cette lecture du compteur commun.
 **Rôles concernés** : RH_ADMIN (Vue RH) ; refus pour MANAGER et COLLABORATEUR.
 **Cas limites** :
 - 1015 (RH_ADMIN freelance) : même droit que 1091, car le droit vient du profil d'accès ; elle n'est pas comptée dans les chiffres.
@@ -69,7 +73,10 @@
 **Critères d'acceptation** :
 - **Étant donné** le fichier conforme importé, **quand** 1091 ouvre sa Vue RH le 15/12/2026, **alors** le bloc est disponible.
 - **Étant donné** 1091 en « Vue manager », **quand** elle appelle directement l'ancienneté, l'absentéisme ou la rotation, **alors** elle reçoit « Oups, cette page n'est pas pour toi. » **et** aucun chiffre.
-- **Étant donné** 1094 (MANAGER), **quand** il appelle directement le bloc, **alors** il est refusé, **sans** aucun chiffre, **et** un refus est tracé (auteur 1094, date, motif).
+- **Étant donné** 1094 (MANAGER), **quand** il appelle directement le bloc, **alors** il est refusé, **sans** aucun chiffre, **et** un refus est tracé (auteur 1094, date, bloc visé, code neutre).
+- **Étant donné** 1091 sans vue précisée, puis avec une vue « rh2 » inventée, **et** 1094 et 1004 pour l'absentéisme, **quand** chacun appelle le bloc, **alors** les 4 refus ont le même code, le même message « Oups, cette page n'est pas pour toi. » et la même forme.
+- **Étant donné** 1004 qui appelle le bloc avec le paramètre `<img src=x onerror=alert(1)>`, **quand** 1091 lit le journal, **alors** la trace contient auteur 1004, date, bloc, code neutre **et ni ce texte ni aucun paramètre**.
+- **Étant donné** 1091 en Vue RH, **quand** elle fait 4 ouvertures du bloc (12 appels) en une minute, **alors** le 11e appel est refusé sans chiffre **et** une seule trace « limite » est écrite pour cette minute.
 **Simplification assumée** : aucune (choix de minimisation à valoriser en soutenance).
 
 ### RG-PIN-03 — Emplacement : bloc dépliable du tableau de bord RH
@@ -80,7 +87,7 @@
 2. Le bloc **n'est pas une 7e carte** : le plafond de 6 cartes de RG-TBRH-02 vise les cartes.
 3. Les chiffres ne sont **demandés au serveur qu'à l'ouverture** du bloc.
 4. **Dépendance** : le bloc suit le sort du tableau de bord RH. Si celui-ci est retiré (coupure du 19/12/2026), le bloc l'est aussi, et cette règle est abandonnée.
-5. **Amendement explicite à RG-TBRH-13 point 9 et S-TBRH-02** : l'interdiction du taux d'absence par service et de l'ancienneté vise les **6 cartes**. Ce bloc en est la **seule exception**, soumise au seuil de 5 (RG-PIN-07) et à l'accord de l'équipe.
+5. **Amendement explicite à RG-TBRH-13 point 9 et S-TBRH-02** : l'interdiction du taux d'absence par service et de l'ancienneté vise les **6 cartes**. Ce bloc en est la **seule exception**, soumise au seuil de 10 pour l'absentéisme (RG-PIN-07), au seuil de 5 pour l'ancienneté et au masquage sous 5 sorties pour la rotation (RG-PIN-08), et à l'accord de l'équipe. Les notes d'amendement correspondantes figurent dans `tableau-de-bord-rh.md` (RG-TBRH-02 et RG-TBRH-13 point 9).
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** :
 - Tableau de bord indisponible pour erreur technique : le bloc est indisponible aussi, sans bloquer l'accueil.
@@ -132,7 +139,7 @@
 **Statut** : Proposée (question Q-PIN-03)
 **Source** : RG-TBRH-07 ; RG-GTA-51, 52, 54, 55, 57 ; D-042, D-051.
 **Règle** :
-1. **Équipe = service** (`code_service`, codes autorisés de D-005), comme la carte « Répartition ». Pas d'équipe hiérarchique (S-PIN-05).
+1. **Équipe = service** (`code_service`, codes autorisés de D-005), comme la carte « Répartition ». Pas d'équipe hiérarchique (S-PIN-05). Les équipes **affichables** et le regroupement sont définis en RG-PIN-07 (seuil de 10) ; une équipe regroupée est calculée **comme un seul ensemble** (jours d'absence et jours théoriques additionnés).
 2. **Absentéisme d'une équipe** = **jours d'absence pour 100 jours ouvrés** = (jours d'absence de l'équipe ÷ jours ouvrés théoriques de l'équipe) × 100, où :
    - **jours d'absence** = somme, sur les personnes de l'équipe (population de lecture, RG-PIN-01), des jours ouvrés d'absences **« Validée »** (ou **Maladie « Prise en compte »**) compris entre le **1er du mois et J inclus**, avec la pondération de RG-GTA-55 (0 pour week-end ou férié, 1 par jour, 0,5 par demi-journée) ; **tous types confondus** ;
    - **jours ouvrés théoriques** = (nombre de jours ouvrés du 1er du mois à J, RG-GTA-55) × (effectif de l'équipe).
@@ -140,6 +147,7 @@
 4. Seules les absences validées comptent ; une absence validée puis annulée ne compte plus. Temps partiel **non proratisé** (RG-GTA-57).
 5. Résultat arrondi à **0,1** (RG-PIN-10). Jours ouvrés écoulés = 0 : « Non applicable ».
 6. **Le type d'absence n'est jamais lu ni affiché** ; aucune variante « hors maladie ».
+7. **Le serveur ne renvoie que la valeur** (D-108, NC-PIN-03) : **ni jours d'absence (numérateur), ni jours théoriques (dénominateur), ni effectif** de l'équipe. Les calculs intermédiaires restent dans le serveur.
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** :
 - Le 15/12/2026 : 11 jours ouvrés écoulés (01 au 04, 07 au 11, 14 et 15/12) ; le 23/12/2026 : 17.
@@ -149,31 +157,37 @@
 - Absence « En attente » ou « Refusée » : non comptée.
 - Le 02/01/2027 (samedi, aucun jour ouvré écoulé en janvier) : « Non applicable ».
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé, un CP de 1004 (RH) validé du 21/12/2026 au 23/12/2026 (3 jours) et une RTT de 1010 (RH) validée le 18/12/2026 (1 jour), **quand** 1091 ouvre le bloc le 23/12/2026, **alors** RH affiche **3,4** jours d'absence pour 100 jours ouvrés (4 ÷ (17 × 7) = 3,36) **et** toutes les autres équipes **0,0**.
-- **Étant donné** une Maladie de 1004 prise en compte les 14/12/2026 et 15/12/2026, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** RH affiche **2,6** (2 ÷ (11 × 7) = 2,60) **et** la carte « Absences » affiche 0,3 % (2 ÷ (11 × 66)), **et** le mot « Maladie » n'apparaît ni à l'écran ni dans la réponse du serveur.
-- **Étant donné** le fichier conforme importé sans aucune absence, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** chaque équipe affiche **0,0** (et non « Non applicable »).
+- **Étant donné** le fichier conforme importé, un CP de 1004 (RH) validé du 21/12/2026 au 23/12/2026 (3 jours) et une RTT de 1010 (RH) validée le 18/12/2026 (1 jour), **quand** 1091 ouvre le bloc le 23/12/2026, **alors** « Autres (effectifs réduits) » (30 personnes, RH comprise) affiche **0,8** jour d'absence pour 100 jours ouvrés (4 ÷ (17 × 30) = 0,78) **et** IT, LOG et VENTES **0,0** ; **la réponse du serveur ne contient ni « RH », ni « 4 », ni « 510 », ni « 30 »**.
+- **Étant donné** une Maladie de 1004 prise en compte les 14/12/2026 et 15/12/2026, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** « Autres (effectifs réduits) » affiche **0,6** (2 ÷ (11 × 30) = 0,61) **et** la carte « Absences » affiche 0,3 % (2 ÷ (11 × 66)), **et** le mot « Maladie » n'apparaît ni à l'écran ni dans la réponse du serveur, **et** celle-ci ne contient ni jours d'absence, ni jours théoriques, ni effectif.
+- **Étant donné** 3 jours d'absence validés pour des personnes du service IT (12 personnes), **quand** 1091 ouvre le bloc le 15/12/2026, **alors** IT affiche **2,3** (3 ÷ (11 × 12) = 2,27).
+- **Étant donné** le fichier conforme importé sans aucune absence, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** chaque ligne affichée (IT, LOG, VENTES, Autres) affiche **0,0** (et non « Non applicable »).
 - **Étant donné** un CP de 1004 « En attente » du 21/12/2026 au 23/12/2026, **quand** 1091 ouvre le bloc le 23/12/2026, **alors** RH affiche 0,0.
 **Simplification assumée** : S-PIN-04, S-PIN-05.
 
-### RG-PIN-07 — Absentéisme par équipe : seuil de 5, regroupement, affichage
-**Statut** : Proposée
-**Source** : RG-TBRH-06 ; RG-GTA-122 point 8 ; RGPD art. 5 §1 c.
+### RG-PIN-07 — Absentéisme par équipe : seuil de 10, regroupement, sans effectif
+**Statut** : Proposée (amendée le 21/11/2026, D-108 ; NC-PIN-02 et 03)
+**Source** : RG-TBRH-06 (seuil de 5, **relevé à 10 pour l'absentéisme seulement**) ; RG-GTA-122 point 8 ; RGPD art. 5 §1 c ; D-108 ; avis `docs/rgpd/people-insights.md`.
 **Règle** :
-1. Le **seuil de 5** de RG-TBRH-06 s'applique à l'**effectif de la population de lecture** de chaque équipe (freelances non comptés) : une équipe de **1 à 4 personnes** n'est jamais affichée seule ; elle est regroupée dans « **Autres (effectifs réduits)** », avec **fusion** avec la plus petite équipe d'au moins 5 si le regroupement reste sous 5 (RG-TBRH-06 point 2).
-2. Total de la population inférieur à 5 : « Effectif trop réduit pour être détaillé. »
-3. Le serveur n'envoie **jamais** le détail d'une équipe regroupée, ni son code.
-4. **Affichage** : une ligne par équipe : code du service, effectif entre parenthèses, valeur. Tri **alphabétique** du code, « Autres » en dernier. **Aucun classement par valeur, aucune couleur d'alerte, aucun seuil « bon / mauvais »**.
-5. Pas de ligne « Toute l'entreprise » : le chiffre global reste celui de la carte « Absences » (pas de doublon).
-6. Aucune équipe hiérarchique, aucun découpage croisé.
+1. Le **seuil de 10** s'applique à l'**effectif de la population de lecture** de chaque équipe (freelances non comptés) : une équipe de **1 à 9 personnes** n'est jamais affichée seule ; elle est regroupée dans « **Autres (effectifs réduits)** ». Si le regroupement reste **sous 10**, il est **fusionné** avec la plus petite équipe d'au moins 10 (RG-TBRH-06 point 2, seuil relevé). **Le seuil de 5 reste valable pour l'ancienneté** (RG-PIN-04 et 05).
+2. **Aucune équipe de 10 ou plus** et regroupement total sous 10 (population de lecture inférieure à 10, ou aucune équipe assez grande pour recevoir la fusion) : « **Non applicable** », aucun découpage.
+3. Le serveur n'envoie **jamais** le détail d'une équipe regroupée, ni son code, ni son effectif.
+4. **Affichage** : une ligne par équipe affichable : **code du service et valeur seulement**. **L'effectif n'est plus affiché** (D-108, NC-PIN-03). Tri **alphabétique** du code, « Autres » en dernier. **Aucun classement par valeur, aucune couleur d'alerte, aucun seuil « bon / mauvais »**.
+5. **Réponse du serveur** : pour chaque ligne, uniquement le code (ou « Autres ») et la valeur arrondie. **Ni effectif, ni numérateur (jours d'absence), ni dénominateur (jours théoriques).**
+6. Pas de ligne « Toute l'entreprise » : le chiffre global reste celui de la carte « Absences ». **Limite reconnue** (S-PIN-09) : le total des absences du mois reste **déductible** par recoupement de la carte « Absences » et de la population visible dans les tranches ; cela n'ouvre aucun droit au RH_ADMIN, qui lit déjà toutes les absences. À citer dans le rapport L4.
+7. Aucune équipe hiérarchique, aucun découpage croisé.
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** :
-- L'effectif d'une équipe ici (hors freelances) peut différer de celui de la carte « Répartition » (avec freelances) : COMPTA 6 contre 7 ; l'écran le précise (« freelances non comptés »).
-- Une équipe passe sous 5 après une sortie : elle disparaît dans « Autres » dès l'affichage suivant.
+- Une équipe de **exactement 10** est affichée seule ; 9 est regroupée.
+- Une équipe passe sous 10 après une sortie : elle disparaît dans « Autres » dès l'affichage suivant.
+- Regroupement de 30 personnes (15/12/2026) : valeur calculée sur l'ensemble des 30, pas de moyenne de valeurs d'équipes.
+- Fusion : l'équipe de 10 ou plus absorbée n'apparaît plus seule ; « Autres » regroupe alors plus de 10 personnes.
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** elle lit : DIR (5), IT (12), LOG (11), MKT (7), RH (7), COMPTA (6), VENTES (13), puis « Autres (effectifs réduits) » (5 = ACHAT 3 + JUR 2) ; **et** ACHAT et JUR n'apparaissent jamais séparément.
-- **Étant donné** une copie où 1099 (ACHAT) a une `date_fin_contrat` au 2026-12-01, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** ACHAT (2) + JUR (2) = 4 est fusionné avec DIR (5) : « Autres (effectifs réduits) » de **9** personnes, **et** la réponse du serveur ne contient ni « DIR », ni « ACHAT », ni « JUR ».
-- **Étant donné** une copie ne comportant que 4 actifs hors freelances, **quand** 1091 ouvre le bloc, **alors** « Effectif trop réduit pour être détaillé. » **et** aucun découpage n'est renvoyé.
-**Simplification assumée** : S-PIN-06.
+- **Étant donné** le fichier conforme importé, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** elle lit **4 lignes** : IT, LOG, VENTES, puis « Autres (effectifs réduits) » (30 personnes, DIR 5 + MKT 7 + RH 7 + COMPTA 6 + ACHAT 3 + JUR 2) **et** aucune ligne ne porte d'effectif **et** DIR, MKT, RH, COMPTA, ACHAT et JUR n'apparaissent jamais séparément.
+- **Étant donné** le même état, **quand** on inspecte la réponse du serveur, **alors** elle ne contient ni « DIR », ni « MKT », ni « RH », ni « COMPTA », ni « ACHAT », ni « JUR », ni aucun des nombres 12, 11, 13, 30, 66 pour l'absentéisme.
+- **Étant donné** une copie réduite aux actifs hors freelances de IT (12), ACHAT (3) et JUR (2), **quand** 1091 ouvre le bloc le 15/12/2026, **alors** le regroupement ACHAT + JUR (5) est sous 10 : il est fusionné avec IT, **et** une seule ligne « Autres (effectifs réduits) » est affichée, **et** la réponse ne contient ni « IT », ni « ACHAT », ni « JUR ».
+- **Étant donné** une copie ne comportant que 8 actifs hors freelances, **quand** 1091 ouvre le bloc, **alors** « Non applicable » **et** aucun découpage n'est renvoyé.
+- **Étant donné** une copie où 3 personnes de VENTES (13) ont une `date_fin_contrat` au 2026-12-01 (10 restent), **quand** 1091 ouvre le bloc le 15/12/2026, **alors** VENTES (10) est encore affichée seule ; **si** une 4e personne part (9 restent), **alors** VENTES est dans « Autres ».
+**Simplification assumée** : S-PIN-06, S-PIN-09.
 
 ### RG-PIN-08 — Rotation sur 12 mois glissants : formule exacte
 **Statut** : Proposée (question Q-PIN-02)
@@ -186,31 +200,36 @@
 5. **Effectif moyen** = (E0 + E1) ÷ 2.
 6. **Taux de rotation sur 12 mois** = **Sorties ÷ Effectif moyen × 100**, arrondi à **0,1 %** (RG-PIN-10).
 7. Effectif moyen **inférieur à 5** ou nul : « Non applicable ». **Aucun découpage** (par service, contrat ou manager) : un seul chiffre global.
+8. **Masquage sous 5 sorties (D-108, NC-PIN-01)** : avec **1 à 4 sorties**, le taux **n'est ni calculé pour l'affichage ni envoyé** ; l'écran affiche « **Moins de 5 sorties sur la période, non détaillé.** ». Le serveur ne renvoie alors **ni le nombre de sorties, ni le taux, ni l'effectif moyen, ni E0, ni E1**. Avec **0 sortie**, il affiche « 0 sortie » et « 0,0 % » (aucune personne n'est désignée). **À partir de 5 sorties**, nombre, effectif moyen et taux sont affichés. Les entrées suivent la même règle (RG-PIN-09).
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** :
 - Personne entrée **et** sortie dans la fenêtre : comptée dans les deux.
+- **Exactement 5 sorties** : affichées (seuil « moins de 5 » = 1 à 4).
 - `date_fin_contrat` = D0 : sortie comptée ; = J : pas encore sortie.
 - 12 mois qui glissent : le 28/03/2027, 1081 (fin le 28/03/2026) est encore une sortie ; le 29/03/2027, elle sort de la fenêtre (hors calendrier du projet : test unitaire seulement).
 - Les dates viennent de la fiche actuelle : aucun historique de mouvements n'est conservé ; une personne purgée ou non importée n'existe pas ici (limite, S-PIN-03).
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** D0 = 15/12/2025, E0 = **67** (66 actifs + 1081, stagiaire dont la fin de stage est le 28/03/2026), E1 = **66**, entrées **0**, sorties **1** (1081), effectif moyen **66,5** et rotation **1,5 %** (1 ÷ 66,5 = 1,50 %).
-- **Étant donné** une copie où la `date_fin_contrat` de 1004 vaut 2026-12-10, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** E1 = 65, sorties **2** (1081 et 1004), effectif moyen **66,0** et rotation **3,0 %** (2 ÷ 66 = 3,03 %) ; **le 10/12/2026**, 1004 est encore active : sorties 1.
-- **Étant donné** une copie où 1101 (CDI, service IT) est ajoutée avec `date_embauche` 2026-02-02, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** entrées **1**, sorties **1**, E0 = 67, E1 = 67, rotation **1,5 %** (1 ÷ 67 = 1,49 %).
-**Simplification assumée** : S-PIN-03.
+- **Étant donné** le fichier conforme importé, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** (calcul interne du serveur : D0 = 15/12/2025, E0 = 67, E1 = 66, 1 sortie : 1081, stagiaire dont la fin de stage est le 28/03/2026) l'écran affiche « **Moins de 5 sorties sur la période, non détaillé.** » **sans taux**, **et** la réponse du serveur ne contient ni « 1,5 », ni « 66,5 », ni le nombre de sorties, ni E0 ni E1.
+- **Étant donné** une copie où la `date_fin_contrat` de 1004 vaut 2026-12-10, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** 2 sorties (1081 et 1004) : même message « Moins de 5 sorties », sans taux ; **le 10/12/2026**, 1004 est encore active : 1 sortie, même message.
+- **Étant donné** une copie où 1101 (CDI, service IT) est ajoutée avec `date_embauche` 2026-02-02, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** 1 entrée et 1 sortie : « Moins de 5 entrées » et « Moins de 5 sorties », sans taux.
+- **Étant donné** une copie où 1033, 1075 et deux autres actifs embauchés avant le 15/12/2025 ont une `date_fin_contrat` au 2026-06-30 (avec 1081, cela fait **5 sorties**), **quand** 1091 ouvre le bloc le 15/12/2026, **alors** E0 = 67, E1 = 62, entrées 0, sorties **5**, effectif moyen **64,5** et rotation **7,8 %** (5 ÷ 64,5 = 7,75), **et** le contrôle interne 62 = 67 + 0 − 5 réussit.
+- **Étant donné** une copie où la fin de contrat de 1081 est effacée et où personne d'autre n'est sorti, **quand** 1091 ouvre le bloc le 15/12/2026, **alors** 0 sortie et rotation **0,0 %**.
+**Simplification assumée** : S-PIN-03, S-PIN-10.
 
-### RG-PIN-09 — Entrées et sorties du fichier : lecture et contrôle
-**Statut** : Proposée
-**Source** : RG-PIN-08 ; RG-TBRH-04 ; RG-TBRH-14.
+### RG-PIN-09 — Entrées et sorties : lecture, masquage sous 5 et contrôle côté serveur
+**Statut** : Proposée (amendée le 21/11/2026, D-108 ; NC-PIN-01)
+**Source** : RG-PIN-08 ; RG-TBRH-04 ; RG-TBRH-14 ; avis `docs/rgpd/people-insights.md`.
 **Règle** :
-1. Le bloc affiche, avec la rotation, **trois nombres** : entrées, sorties et effectif moyen sur les 12 mois, avec leur période en toutes lettres (« du 16/12/2025 au 15/12/2026 »). **Aucun nom, aucune date individuelle.**
-2. **Contrôle de cohérence** : E1 = E0 + entrées − sorties (même population). Sinon, anomalie à corriger (test automatique).
+1. Le bloc affiche, avec la rotation, **entrées, sorties et effectif moyen** sur les 12 mois, avec leur période en toutes lettres (« du 16/12/2025 au 15/12/2026 »), **seulement quand ils ne désignent personne** : **entrées ou sorties de 1 à 4** = « Moins de 5 entrées » / « Moins de 5 sorties », **sans nombre** ; **0** = « 0 » ; **5 ou plus** = nombre exact. L'effectif moyen et le taux ne sont affichés que si les **sorties** sont à 0 ou à 5 et plus (RG-PIN-08 point 8). **Aucun nom, aucune date individuelle.**
+2. **Contrôle de cohérence** : E1 = E0 + entrées − sorties (même population), **calculé et vérifié côté serveur (test automatique), sans jamais être envoyé** à l'écran. Sinon, anomalie à corriger.
 3. **Pas de doublon avec la carte « Effectifs »** : celle-ci affiche entrées et sorties **du mois** ; ce bloc, **les 12 mois**. Les deux libellés portent leur période. Les entrées et sorties du mois sont **incluses** dans celles des 12 mois.
 4. Une sortie de la carte « Effectifs » (RG-TBRH-04, tous contrats, freelances compris) et une sortie d'ici (hors freelances) peuvent différer d'un freelance ; l'écran dit « freelances non comptés ».
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** : sortie d'un freelance : comptée sur la carte « Effectifs » du mois, pas dans ce bloc.
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé, **quand** 1091 lit la carte « Effectifs » le 15/12/2026 (entrées 0, sorties 0 en décembre 2026) et le bloc (sorties 1 sur 12 mois), **alors** les deux sont cohérents : la sortie de 1081 date de mars 2026.
-- **Étant donné** le fichier conforme importé, **quand** le test automatique vérifie 66 = 67 + 0 − 1, **alors** il réussit.
+- **Étant donné** le fichier conforme importé, **quand** 1091 lit la carte « Effectifs » le 15/12/2026 (entrées 0, sorties 0 en décembre 2026) et le bloc, **alors** le bloc affiche « 0 » entrée et « Moins de 5 sorties » (la sortie de 1081 date de mars 2026), **sans** nombre exact ni taux : les deux écrans restent cohérents.
+- **Étant donné** le fichier conforme importé, **quand** le test automatique du serveur vérifie 66 = 67 + 0 − 1, **alors** il réussit **et** aucun de ces trois nombres n'est dans la réponse.
+- **Étant donné** la copie à 5 sorties de RG-PIN-08, **quand** 1091 ouvre le bloc, **alors** elle lit « 0 » entrée, « 5 » sorties, effectif moyen 64,5 et rotation 7,8 %.
 **Simplification assumée** : aucune.
 
 ### RG-PIN-10 — Arrondis, valeurs vides, « Non applicable »
@@ -223,9 +242,9 @@
 |---|---|---|
 | Ancienneté moyenne | 0,1 an | 10,47 → **10,5 ans** |
 | Part d'une tranche | 0,1 % | 15 ÷ 66 = 22,727 → **22,7 %** |
-| Absentéisme | 0,1 jour pour 100 jours ouvrés | 4 ÷ 119 = 3,36 → **3,4** |
-| Rotation | 0,1 % | 1 ÷ 66,5 = 1,504 → **1,5 %** |
-| Effectif moyen | 0,5 (moitié de somme entière) | (67 + 66) ÷ 2 = **66,5** |
+| Absentéisme | 0,1 jour pour 100 jours ouvrés | 4 ÷ 510 = 0,784 → **0,8** |
+| Rotation (à partir de 5 sorties) | 0,1 % | 5 ÷ 64,5 = 7,75 → **7,8 %** |
+| Effectif moyen (à partir de 5 sorties) | 0,5 (moitié de somme entière) | (67 + 62) ÷ 2 = **64,5** |
 
 2. **Jamais de division par zéro** : dénominateur nul = « Non applicable ».
 3. **0 réel** (aucune absence) affiché « 0,0 », différent de « Non applicable » (rien à mesurer).
@@ -234,7 +253,7 @@
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** : 0,05 → 0,1 ; 0,04 → 0,0.
 **Critères d'acceptation** :
-- **Étant donné** 4 jours d'absence sur 119 jours théoriques, **quand** le bloc est calculé, **alors** il affiche « 3,4 ».
+- **Étant donné** 4 jours d'absence sur 510 jours théoriques (17 jours ouvrés × 30 personnes), **quand** le bloc est calculé, **alors** il affiche « 0,8 ».
 - **Étant donné** une panne de l'indicateur de rotation seul, **quand** 1091 ouvre le bloc, **alors** l'ancienneté et l'absentéisme s'affichent **et** la rotation affiche « Cet indicateur est momentanément indisponible. »
 **Simplification assumée** : aucune.
 
@@ -264,7 +283,7 @@
 5. **Type d'absence**, notamment la **Maladie**, et tout indice indirect (« hors maladie », « dont arrêt ») ;
 6. **Âge**, date de naissance, genre, niveau de formation, compétences ;
 7. **Motif de départ** ; **décision automatisée** ; **alerte nominative** ou relance ;
-8. **Découpages croisés** et découpage de la rotation ; **export** des chiffres ; comparaison avec une période précédente ;
+8. **Découpages croisés** et découpage de la rotation ; **effectif, jours d'absence et jours théoriques** des lignes d'absentéisme ; **nombre exact de sorties ou d'entrées sous 5**, taux et effectif moyen correspondants ; **export** des chiffres ; comparaison avec une période précédente ;
 9. **Seuil de bon ou de mauvais** et indicateur de « climat social » interprété.
 **Rôles concernés** : RH_ADMIN (Vue RH).
 **Cas limites** : un appel direct qui réclame une donnée exclue (« rotation par service », « absentéisme de 1004 ») reçoit « Oups, cette page n'est pas pour toi. » sans donnée.
@@ -278,16 +297,16 @@
 **Source** : RG-TBRH-04, 05, 07, 14 ; RG-GTA-114 à 126.
 **Règle** :
 1. **Aucun chiffre contradictoire** : mêmes définitions que le tableau de bord RH pour « actif » (RG-GTA-26), jour ouvré (RG-GTA-55), population hors freelances (RG-TBRH-07), seuil de 5 (RG-TBRH-06), arrondi (RG-TBRH-12), date de référence (RG-TBRH-03).
-2. **Absentéisme** : le nombre total de jours d'absence de toutes les équipes (regroupées comprises) est **égal** à celui de la carte « Absences » ; les deux utilisent **la même fonction du serveur**.
-3. **Pas de doublon** : le bloc ne reprend ni le nombre d'actifs, ni la répartition par service ou contrat, ni les entrées et sorties du mois, ni le taux global d'absence (RG-PIN-07 point 5, RG-PIN-09 point 3).
+2. **Absentéisme** : le nombre total de jours d'absence de toutes les équipes (regroupées comprises) est **égal** à celui de la carte « Absences » ; les deux utilisent **la même fonction du serveur**. Cette égalité est vérifiée par un **test automatique côté serveur** : ces jours ne sont **pas** envoyés dans la réponse du bloc (D-108).
+3. **Pas de doublon** : le bloc ne reprend ni le nombre d'actifs, ni la répartition par service ou contrat, ni les entrées et sorties du mois, ni le taux global d'absence (RG-PIN-07 point 6, RG-PIN-09 point 3).
 4. **Tableau de bord manager** (RG-GTA-114 à 126) : **inchangé**, il ne reçoit aucun de ces trois indicateurs. « Mes tâches » n'en reprend aucun.
-5. **Effectifs** : toute différence avec une carte (73 contre 66, COMPTA 7 contre 6) est expliquée à l'écran par « freelances non comptés ».
+5. **Effectifs** : toute différence avec une carte (73 contre 66) est expliquée à l'écran par « freelances non comptés ». Les lignes d'absentéisme n'affichant plus d'effectif (RG-PIN-07), aucune différence de service n'est visible.
 6. **Amendement signalé** : RG-TBRH-02 (plafond de 6 cartes) et RG-TBRH-13 point 9 / S-TBRH-02 sont **précisés** par RG-PIN-03 point 5.
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** : une validation de demande modifie l'absentéisme au prochain affichage seulement.
 **Critères d'acceptation** :
-- **Étant donné** une Maladie de 1004 prise en compte les 14/12/2026 et 15/12/2026, **quand** 1091 lit la carte « Absences » (0,3 %) et le bloc (RH 2,6 ; autres équipes 0,0), **alors** les deux reposent sur les mêmes 2 jours d'absence **et** aucune ne mentionne la Maladie.
-- **Étant donné** le fichier conforme importé, **quand** 1091 lit le bloc, **alors** le nombre « 66 » est cohérent avec RG-TBRH-07 (population 66) et la somme des équipes affichées (7 + 12 + 6 + 13 + 11 + 7 + 5 + 5) vaut 66.
+- **Étant donné** une Maladie de 1004 prise en compte les 14/12/2026 et 15/12/2026, **quand** 1091 lit la carte « Absences » (0,3 %) et le bloc (« Autres » 0,6 ; IT, LOG, VENTES 0,0), **alors** les deux reposent sur les mêmes 2 jours d'absence (test automatique du serveur : 2 = 2) **et** aucune ne mentionne la Maladie.
+- **Étant donné** le fichier conforme importé, **quand** 1091 lit le bloc, **alors** le nombre « 66 » est cohérent avec RG-TBRH-07 (population 66) et, **dans un test automatique du serveur seulement**, la somme des équipes (12 + 11 + 13 + 30) vaut 66 ; la réponse ne contient pas ces effectifs.
 **Simplification assumée** : aucune.
 
 ### RG-PIN-14 — Calcul par le serveur, données existantes, traçabilité
@@ -296,15 +315,17 @@
 **Règle** :
 1. Tout est **calculé par le serveur** à l'ouverture du bloc, avec les droits de la personne connectée ; rien dans le navigateur.
 2. **Aucune donnée nouvelle, aucune migration, aucun cumul stocké** : `date_embauche`, `date_fin_contrat`, `type_contrat`, `code_service` (fiche collaborateur) ; absences validées et calendrier des fériés (RG-GTA-55).
-3. Le serveur renvoie **uniquement** : l'ancienneté moyenne, les tranches (nombre, part), les équipes (code ou « Autres », effectif, valeur), entrées, sorties, effectif moyen, rotation. **Aucune donnée individuelle, aucune liste.**
-4. **Journalisation** : l'ouverture du bloc n'est pas tracée ; les **refus** le sont (RG-PIN-02).
+3. Le serveur renvoie **uniquement** : l'ancienneté moyenne, les tranches (nombre, part), les équipes (code ou « Autres » et **valeur seulement**, sans effectif, numérateur ni dénominateur), puis entrées, sorties, effectif moyen et rotation **seulement quand RG-PIN-08 et 09 les autorisent** (0 ou 5 et plus ; sinon l'indication « moins de 5 »). **Aucune donnée individuelle, aucune liste.**
+4. **Journalisation** : l'ouverture du bloc n'est pas tracée ; les **refus** le sont, **sans aucun paramètre reçu** (RG-PIN-02 points 3 et 4). Les journaux de l'hébergeur et de la base ne contiennent ni nom ni valeur calculée.
 5. **Mise à jour** à l'ouverture ou au rechargement, pas en temps réel (S-PIN-08).
+6. **Date de référence** : toujours l'horloge du serveur, jamais un paramètre (RG-PIN-01 point 3). **Limite de débit** : RG-PIN-02 point 5.
 **Rôles concernés** : système ; RH_ADMIN.
 **Cas limites** : base vide (avant import) : « Aucune donnée. », bloc non bloquant.
 **Critères d'acceptation** :
 - **Étant donné** 1091 qui ouvre le bloc, **quand** on inspecte les accès aux données, **alors** aucune table nouvelle n'est lue ni écrite.
-- **Étant donné** 1004 qui appelle directement le bloc, **quand** le serveur répond, **alors** un refus est tracé (auteur 1004) **et** aucun chiffre n'est renvoyé.
-**Simplification assumée** : S-PIN-08.
+- **Étant donné** 1004 qui appelle directement le bloc, **quand** le serveur répond, **alors** un refus est tracé (auteur 1004, sans paramètre) **et** aucun chiffre n'est renvoyé.
+- **Étant donné** 1091 qui ouvre le bloc le 15/12/2026, **quand** on inspecte la réponse d'absentéisme, **alors** chaque ligne ne contient que « IT », « LOG », « VENTES » ou « Autres » et une valeur ; aucun autre champ numérique.
+**Simplification assumée** : S-PIN-08, S-PIN-11.
 
 ### RG-PIN-15 — Jeu de référence au 15/12/2026 et démonstration
 **Statut** : Proposée
@@ -317,19 +338,33 @@
 | Dont CDI / Alternance | 59 / 7 (Stage et CDD : tous échus, D-004) |
 | Somme des mois révolus | **8 293** ; moyenne 125,65 mois = **10,5 ans** |
 | Tranches | Moins de 5 ans **15** (22,7 %) ; 5 à moins de 10 ans **20** (30,3 %) ; 10 à moins de 15 ans **16** (24,2 %) ; 15 ans et plus **15** (22,7 %) |
-| Équipes (hors freelances) | DIR 5 · IT 12 · LOG 11 · MKT 7 · RH 7 · COMPTA 6 · VENTES 13 · Autres (ACHAT 3 + JUR 2) 5 |
-| Absentéisme (aucune absence saisie) | **0,0** pour chaque équipe |
-| Rotation 12 mois | D0 = 15/12/2025 ; E0 = 67 ; E1 = 66 ; entrées 0 ; sorties 1 (1081) ; effectif moyen 66,5 ; **1,5 %** |
+| Équipes (hors freelances), calcul interne | DIR 5 · IT 12 · LOG 11 · MKT 7 · RH 7 · COMPTA 6 · VENTES 13 · ACHAT 3 · JUR 2 (total 66) |
+| Équipes **affichées** (seuil de 10) | **IT, LOG, VENTES**, puis **« Autres (effectifs réduits) »** (DIR + MKT + RH + COMPTA + ACHAT + JUR = 30, **non affiché**) ; aucun effectif à l'écran |
+| Absentéisme (aucune absence saisie) | **0,0** sur chacune des 4 lignes |
+| Rotation 12 mois (calcul interne : D0 = 15/12/2025 ; E0 = 67 ; E1 = 66 ; 0 entrée ; 1 sortie, 1081) | **Affichage : « 0 » entrée ; « Moins de 5 sorties sur la période, non détaillé. » ; aucun taux, aucun effectif moyen** (le 1,5 % n'apparaît plus) |
 
-Démonstration en 3 temps (soutenance du 13/01/2027) : (a) 1091 déplie « Aide à la lecture » : 3 indicateurs et la phrase « Aide à la lecture, pas une décision. » ; (b) 1004 déclare une Maladie, 1091 la prend en compte : RH passe à 2,6 **sans** le mot « Maladie » ; (c) une équipe passe sous 5 : elle disparaît dans « Autres (effectifs réduits) ».
+**Valeurs de démonstration avec absences injectées** (proposition, à confirmer par l'équipe ; absences saisies à la main et validées pour la soutenance, population de 66, 11 jours ouvrés écoulés au 15/12/2026) :
+
+| Service | Absences injectées (jours ouvrés validés, tous types) | Calcul | Affiché |
+|---|---|---|---|
+| IT (12) | 3 jours (par exemple 3 jours de CP validés pour une personne du service IT) | 3 ÷ (11 × 12) = 2,27 | **2,3** |
+| LOG (11) | 2 jours (une Maladie de 2 jours prise en compte) | 2 ÷ (11 × 11) = 1,65 | **1,7** |
+| VENTES (13) | 4 jours | 4 ÷ (11 × 13) = 2,80 | **2,8** |
+| Autres (30) | 2 jours (1004, RH, Maladie les 14 et 15/12/2026) | 2 ÷ (11 × 30) = 0,61 | **0,6** |
+
+Le total (3 + 2 + 4 + 2 = 11 jours) donne **1,5 %** sur la carte « Absences » (11 ÷ (11 × 66) = 1,52 %). **Attention** : ce 1,5 % est celui de la carte « Absences », sans lien avec l'ancien 1,5 % de rotation, qui n'est plus affiché. Les identifiants des personnes d'IT, LOG et VENTES sont à relever dans le fichier par l'équipe (non fixés ici).
+
+Démonstration en 3 temps (soutenance du 13/01/2027) : (a) 1091 déplie « Aide à la lecture » : 3 indicateurs et la phrase « Aide à la lecture, pas une décision. » ; (b) une Maladie est déclarée dans LOG ou IT et prise en compte par 1091 : la ligne passe de 0,0 à 1,7 (LOG) **sans** le mot « Maladie » et **sans** effectif ; **la démonstration ne se fait plus sur RH** (7 personnes, regroupée dans « Autres ») ; (c) la rotation affiche « Moins de 5 sorties », sans taux : message de protection à commenter ; une équipe qui passe sous 10 disparaît dans « Autres (effectifs réduits) ».
 **Rôles concernés** : RH_ADMIN.
 **Cas limites** :
-- 1100 (ACHAT, alternante, e-mail en double) n'est pas importée : ACHAT vaut 3 ici (hors freelance 1096), pas 4.
-- Le 13/01/2027 : D0 = 13/01/2026 ; E0 = 67 (1081 encore active à cette date) ; rotation **1,5 %** également.
+- 1100 (ACHAT, alternante, e-mail en double) n'est pas importée : ACHAT vaut 3 en interne (hors freelance 1096), pas 4.
+- Le 13/01/2027 : D0 = 13/01/2026 ; E0 = 67 (1081 encore active à cette date) ; 1 sortie : même message « Moins de 5 sorties », sans taux.
 - Compter sur les 100 lignes donne 74 actifs, pas 73 : piège de recomptage de RG-TBRH-16.
+- Sans absence saisie, les valeurs 0,0 sont affichées sur 4 lignes (et non « Non applicable »).
 **Critères d'acceptation** :
-- **Étant donné** le fichier conforme importé, **quand** 1091 déplie le bloc le 15/12/2026, **alors** elle lit : ancienneté moyenne **10,5 ans** ; tranches **15 / 20 / 16 / 15** ; équipes **DIR 5, IT 12, LOG 11, MKT 7, RH 7, COMPTA 6, VENTES 13, Autres 5** ; absentéisme **0,0** partout ; entrées **0**, sorties **1**, effectif moyen **66,5**, rotation **1,5 %**.
-- **Étant donné** le même état le 13/01/2027, **quand** 1091 déplie le bloc, **alors** la rotation vaut **1,5 %** (sortie de 1081 dans la fenêtre du 14/01/2026 au 13/01/2027).
+- **Étant donné** le fichier conforme importé, **quand** 1091 déplie le bloc le 15/12/2026, **alors** elle lit : ancienneté moyenne **10,5 ans** ; tranches **15 / 20 / 16 / 15** ; absentéisme **IT 0,0, LOG 0,0, VENTES 0,0, Autres 0,0** (aucun effectif) ; entrées « 0 » ; sorties « Moins de 5 sorties sur la période, non détaillé. » ; **ni taux ni effectif moyen** ; et la réponse du serveur ne contient ni « 1,5 » ni « 66,5 ».
+- **Étant donné** le même état le 13/01/2027, **quand** 1091 déplie le bloc, **alors** elle lit encore « Moins de 5 sorties » (sortie de 1081 dans la fenêtre du 14/01/2026 au 13/01/2027), sans taux.
+- **Étant donné** les absences injectées du tableau (IT 3 jours, LOG 2, VENTES 4, 1004 2 jours), **quand** 1091 déplie le bloc le 15/12/2026, **alors** elle lit IT **2,3**, LOG **1,7**, VENTES **2,8**, Autres **0,6** ; **et** la carte « Absences » affiche 1,5 %.
 **Simplification assumée** : aucune.
 
 ---
@@ -343,9 +378,12 @@ Démonstration en 3 temps (soutenance du 13/01/2027) : (a) 1091 déplie « Aide 
 | S-PIN-03 | Rotation : toute fin de contrat est une sortie (fin de CDD, de stage, d'alternance comprises), sans motif ; effectif moyen = moyenne de deux dates (D0 et J) ; dates lues sur les fiches actuelles, sans historique | Le fichier n'a ni motif de départ ni historique ; formule usuelle, aucune définition légale | RG-PIN-08 |
 | S-PIN-04 | Absentéisme : jours ouvrés (et non ouvrables), population constante au jour J, temps partiel non proratisé, mois en cours jusqu'à J | Cohérence avec RG-GTA-55 et 57 | C. trav., art. L3141-3 (simplifié) ; S-TBRH-04 |
 | S-PIN-05 | « Équipe » = service (`code_service`), pas équipe hiérarchique | Même découpage que « Répartition » ; les équipes hiérarchiques ont presque toutes moins de 5 personnes | RG-GTA-128 |
-| S-PIN-06 | Seuil unique et fixe de 5 ; les tranches regroupées perdent leur ordre ; un groupe de 5 à 6 personnes reste lisible par recoupement avec l'équipe concernée | Minimisation RGPD ; réutilisation de RG-TBRH-06 | RGPD art. 5 §1 c |
+| S-PIN-06 | Deux seuils fixes (D-108) : **5** pour l'ancienneté, **10** pour l'absentéisme par service ; les tranches et équipes regroupées perdent leur ordre. Le seuil de 10 est une convention de l'équipe, **sans fondement légal ni règle CNIL chiffrée connue** | Minimisation RGPD ; réutilisation de RG-TBRH-06 relevée | RGPD art. 5 §1 c |
 | S-PIN-07 | Aucun export, comparaison, croisement, prédiction ni score | Hors périmètre ; risque de profilage | RG-PIN-12 |
 | S-PIN-08 | Pas de temps réel ni d'historique de tendance : recalcul à l'ouverture du bloc | Pas d'infrastructure dédiée ; pas de donnée stockée | S-TBRH-06 |
+| S-PIN-09 | Le **total des absences du mois reste déductible** (carte « Absences » × population visible dans les tranches) malgré l'absence d'effectif sur les lignes ; assumé, car le RH_ADMIN lit déjà toutes les absences. À citer dans le rapport L4 | Impossible de l'empêcher sans retirer la carte « Absences » | D-108 ; RG-PIN-07 point 6 |
+| S-PIN-10 | Rotation : sous **5 sorties ou entrées** (1 à 4), ni nombre, ni taux, ni effectif moyen ; « moins de 5 » seulement ; 0 est affiché | Une sortie unique + liste des inactifs = personne nommée | D-108 ; RG-PIN-08 point 8 ; RGPD art. 5 §1 c |
+| S-PIN-11 | Limite de **10 appels par minute** (3 appels par ouverture), compteur commun avec le tableau de bord RH, une seule trace par minute en cas de dépassement | Gêner un balayage automatique sans bloquer l'usage normal | D-108 ; RG-PIN-02 point 5 |
 
 ---
 
@@ -359,8 +397,14 @@ Démonstration en 3 temps (soutenance du 13/01/2027) : (a) 1091 déplie « Aide 
 
 ---
 
+**Q-PIN-04 — Compteur de débit commun (D-108).** Option A : les appels du bloc comptent aussi dans le plafond de 30 du tableau de bord RH, et le bloc seul est plafonné à 10 (lecture retenue, RG-PIN-02 point 5). Option B : un seul plafond de 10 par minute pour tout le tableau de bord RH. **Recommandation : A**, qui ne gêne pas l'usage normal du tableau de bord. À confirmer.
+
+**Q-PIN-05 — Confirmation de D-108.** L'avis RGPD est appliqué « par défaut, à confirmer » : l'équipe valide-t-elle les seuils de 10 et de « moins de 5 » et la démonstration sur IT, LOG ou VENTES ? Sinon, option du repli de l'avis : seuil « strictement supérieur à 5 ».
+
+---
+
 ## Points à transmettre
 
-- **rgpd-securite** : avis sur le risque de **profilage** (art. 4 §4, art. 22), le seuil de 5 pour DIR (5 personnes, recoupement possible), l'absence d'accès manager, la fusion « Autres » côté serveur et le fait que la rotation s'appuie sur des fiches d'inactifs visibles du seul RH_ADMIN (D-024).
-- **ux-ui** : texte exact de la phrase d'aide à la lecture, infobulles de définition, message « Effectif trop réduit pour être détaillé. », libellé « freelances non comptés », bloc fermé par défaut, aucune couleur d'alerte.
-- **Consolidation** : reprendre S-PIN-01 à 08 dans `docs/regles/simplifications.md` (non modifié ici).
+- **rgpd-securite** : avis rendu (`docs/rgpd/people-insights.md`) et intégré par D-108. À vérifier à la relecture : lecture du compteur commun (Q-PIN-04), tests CT-PIN-09 à 19 sur les nouvelles valeurs (CT-PIN-14 : message « Moins de 5 sorties » ; CT-PIN-15 : copie à 5 sorties = 7,8 %), CT-PIN-10 sur le seuil de 10.
+- **ux-ui** : texte exact de la phrase d'aide à la lecture, infobulles de définition, messages « Effectif trop réduit pour être détaillé. », « Moins de 5 sorties sur la période, non détaillé. » et « Non applicable », message du refus pour dépassement de débit, libellé « freelances non comptés », lignes d'absentéisme **sans effectif**, bloc fermé par défaut, aucune couleur d'alerte.
+- **Consolidation** : S-PIN-01 à 11 reprises dans `docs/regles/simplifications.md`.
