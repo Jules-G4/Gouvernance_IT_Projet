@@ -144,7 +144,10 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   const a = admin();
   const o = await organisation();
   await synchroniser(ctx, o);
-  const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut, annulee_le, motif_annulation, complement_annulation").eq("id", id).maybeSingle();
+  const BASE = "id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut";
+  let c = await a.from("campagnes_entretien").select(`${BASE}, annulee_le, motif_annulation, complement_annulation`).eq("id", id).maybeSingle();
+  // Retour d'Elsa PAYAN (point 3) : si la migration des campagnes annulables n'est pas encore rejouée (colonnes absentes), le suivi s'ouvre quand même, sans bloc « annulation »
+  if (c.error && ["42703", "PGRST204", "PGRST205"].includes(c.error.code ?? "")) c = await a.from("campagnes_entretien").select(BASE).eq("id", id).maybeSingle();
   if (c.error) throw new Error("campagne");
   const camp = c.data as LigneCampagne | null;
   if (!camp) { await tracerRefus(ctx, "campagne_suivi", null); return refuse; }
