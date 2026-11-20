@@ -113,11 +113,13 @@ describe("RG-VIV-07 : liste et recherche (CT-VIV-13, 17, 18)", () => {
     const filtre = async (f: Record<string, unknown>) => { const r = await listeVivier(RH, f); return r.statut === "ok" ? r.vivier.lignes.map((x) => x.nom) : null; };
     expect(await filtre({ etiquettes: ["COMPTA"] })).toEqual(["BENALI"]);
     expect(await filtre({ etiquettes: ["COMPTA", "TAM"] })).toEqual([]);
-    expect(await filtre({ competence: " sirh " })).toEqual(["BENALI", "MARCHAND"]);
-    expect(await filtre({ competence: "SIR" })).toEqual([]);
-    expect(await filtre({ nom: "lea" })).toEqual(["MARCHAND"]);
+    // RG-VIV-07 amendée par RG-FIL-15 (D-111) : barre unique par mots entiers et débuts de mot (nom, prénom, compétences)
+    expect(await filtre({ mots: " sirh " })).toEqual(["BENALI", "MARCHAND"]);
+    expect(await filtre({ mots: "SIR" })).toEqual(["BENALI", "MARCHAND"]); // début de mot (avant : égalité exacte, rien)
+    expect(await filtre({ mots: "IRH" })).toEqual([]); // milieu de mot : jamais
+    expect(await filtre({ mots: "lea" })).toEqual(["MARCHAND"]);
     expect(await filtre({ offreId: offre })).toEqual(["BENALI", "MARCHAND"]);
-    expect(await filtre({ nom: "zzz" })).toEqual([]);
+    expect(await filtre({ mots: "zzz" })).toEqual([]);
   });
 });
 

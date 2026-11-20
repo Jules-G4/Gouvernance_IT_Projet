@@ -5,6 +5,8 @@
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
+import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
+import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
@@ -86,6 +88,16 @@ export async function actionCreerCollaborateur(onboardingId: string, brut: Recor
 }
 
 // Vivier (RG-VIV-01 à 16) : chaque action relit session, rôle et vue ; seul le RH_ADMIN en vue RH passe, les autres reçoivent « refuse » sans donnée.
+/**
+ * Recherche et filtres des candidatures (RG-FIL-01 à 17). Le navigateur n'envoie que des critères ; les mots voyagent dans le corps de cette
+ * requête, jamais dans l'adresse. Rôle, vue et périmètre sont relus par le serveur.
+ */
+export async function actionRechercheCandidatures(demande: DemandeFiltre) {
+  return avecCtx((ctx) => rechercherCandidatures(ctx, demande));
+}
+export async function actionRechercheKanban(offreId: string, demande: DemandeFiltre) {
+  return avecCtx((ctx) => rechercherDansKanban(ctx, offreId, demande));
+}
 export async function actionListeVivier(filtres: FiltresVivier) {
   return avecCtx((ctx) => listeVivier(ctx, typeof filtres === "object" && filtres ? filtres : {}));
 }

@@ -6,9 +6,13 @@
  * les identités copiées et le jour de référence viennent du serveur. Rien de personnel n'est écrit dans le journal (RG-VIV-15).
  */
 import { ajouterJours } from "@/lib/absences/calendrier";
-import { admin, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
+import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { aUnCritere, controlerMots, recherchePermise } from "./filtre-candidatures";
+import { TRIS_VIVIER } from "./filtre-codes";
+import { texteCode } from "./messages";
+import { correspond, positionCompetenceSensible } from "./mots";
 import { dateFr, estActive, type Colonne } from "./regles";
-import { aCompetence, comparerAlphabetique, contientNom, controlerEtiquettes, estExpiree, estModeAccord, expireBientot } from "./vivier-regles";
+import { comparerAlphabetique, controlerEtiquettes, estExpiree, estModeAccord, expireBientot } from "./vivier-regles";
 
 export const BUCKET_VIVIER = "cv-vivier";
 export const BUCKET_CV = "cv-candidats";
@@ -47,16 +51,17 @@ export interface ListeVivier {
   purgees30: number;
   offresOrigine: { id: string; intitule: string }[];
 }
-export interface FiltresVivier { etiquettes?: unknown; competence?: unknown; nom?: unknown; offreId?: unknown }
+/** Critères du vivier (RG-FIL-12) : les mots voyagent dans le corps de la requête, jamais dans l'adresse ; `offreId` = ancienne forme d'une seule offre. */
+export interface FiltresVivier { mots?: unknown; etiquettes?: unknown; offres?: unknown; offreId?: unknown; tri?: unknown }
 
 interface LigneBase {
-  id: string; nom: string; prenom: string; etiquettes: string[]; offre_origine_id: string; expire_le: string; competences: string[];
+  id: string; nom: string; prenom: string; etiquettes: string[]; offre_origine_id: string; expire_le: string; competences: string[]; date_entree: string;
 }
 
 /** Fiches visibles au jour de référence : filtre à la LECTURE (V-06), indépendant de la tâche de purge. Calcule aussi l'état. */
 async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat: EtatVivier })[]; offres: Map<string, string> }> {
   const a = admin();
-  const f = await a.from("vivier_fiches").select("id, nom, prenom, etiquettes, offre_origine_id, expire_le, competences").limit(5000);
+  const f = await a.from("vivier_fiches").select("id, nom, prenom, etiquettes, offre_origine_id, expire_le, competences, date_entree").limit(5000);
   if (f.error) throw new Error("vivier");
   const brutes = ((f.data ?? []) as LigneBase[]).filter((x) => !estExpiree(x.expire_le, jour));
   const r = await a.from("vivier_reactivations").select("fiche_id, carte_id, offre_id, cree_le").limit(20000);
@@ -81,27 +86,34 @@ async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat
   return { base, offres };
 }
 
-const texte = (v: unknown, max = 100) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-
-/** RG-VIV-07 : filtres combinés par ET, ordre alphabétique, aucune pertinence ; ni e-mail ni téléphone dans la réponse. */
-export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Promise<{ statut: "ok"; vivier: ListeVivier } | Refus> {
+/**
+ * RG-FIL-12, RG-VIV-07 : mots (nom, prénom, compétences ; mots entiers et débuts de mot), étiquettes, offre d'origine, combinés par ET ;
+ * deux tris seulement (nom, date d'entrée), jamais de pertinence ; ni e-mail ni téléphone dans la réponse. Limite de 30 recherches par minute, refus compris.
+ */
+export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Promise<{ statut: "ok"; vivier: ListeVivier } | Refus | Echec> {
+  const f: FiltresVivier = filtres && typeof filtres === "object" ? filtres : {};
+  if (!(await recherchePermise(ctx, !ctx.estRh || aUnCritere(f)))) return echec("FIL_DEBIT");
   if (!(await garde(ctx, "vivier_liste"))) return refuse;
+  const etiq = f.etiquettes === undefined || f.etiquettes === null ? [] : Array.isArray(f.etiquettes) && f.etiquettes.length <= 30 && f.etiquettes.every((x) => typeof x === "string") ? (f.etiquettes as string[]) : null;
+  const offresBrut = f.offres !== undefined && f.offres !== null ? f.offres : f.offreId ? [f.offreId] : [];
+  const offresDemandees = Array.isArray(offresBrut) && offresBrut.length <= 30 && offresBrut.every(idOpaque) ? (offresBrut as string[]) : null;
+  const tri = typeof f.tri === "string" && f.tri !== "" ? f.tri : "nom";
+  if (etiq === null || offresDemandees === null || !(TRIS_VIVIER as readonly string[]).includes(tri)) return echec("FIL_CRITERE");
+  const m = await controlerMots(ctx, f.mots, (code) => tracerRefusVivier(ctx, code));
+  if ("statut" in m) return m;
   await balayerVivier(ctx.dateRef).catch(() => undefined); // purge au passage (filet) ; la lecture filtre de toute façon
   const { base, offres } = await fichesVisibles(ctx.dateRef);
-  const etiq = Array.isArray(filtres.etiquettes) ? (filtres.etiquettes as unknown[]).filter((x): x is string => typeof x === "string") : [];
-  const comp = texte(filtres.competence);
-  const nom = texte(filtres.nom);
-  const offreId = idOpaque(filtres.offreId) ? filtres.offreId : "";
-  const lignes = base
+  const retenues = base
     .filter((x) => etiq.every((e) => x.etiquettes.includes(e)))
-    .filter((x) => !comp || aCompetence(x.competences ?? [], comp))
-    .filter((x) => contientNom(x.nom, x.prenom, nom))
-    .filter((x) => !offreId || x.offre_origine_id === offreId)
-    .sort(comparerAlphabetique)
-    .map((x): LigneVivier => ({
-      id: x.id, nom: x.nom, prenom: x.prenom, etiquettes: x.etiquettes, offreOrigine: offres.get(x.offre_origine_id) ?? "", offreOrigineId: x.offre_origine_id,
-      expireLe: x.expire_le, bientot: expireBientot(x.expire_le, ctx.dateRef), etat: x.etat,
-    }));
+    .filter((x) => offresDemandees.length === 0 || offresDemandees.includes(x.offre_origine_id))
+    .filter((x) => correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? [])]));
+  const ordonnees = tri === "nom"
+    ? retenues.sort(comparerAlphabetique)
+    : retenues.sort((p, q) => (p.date_entree === q.date_entree ? comparerAlphabetique(p, q) : (p.date_entree < q.date_entree ? -1 : 1) * (tri === "entree_asc" ? 1 : -1)));
+  const lignes = ordonnees.map((x): LigneVivier => ({
+    id: x.id, nom: x.nom, prenom: x.prenom, etiquettes: x.etiquettes, offreOrigine: offres.get(x.offre_origine_id) ?? "", offreOrigineId: x.offre_origine_id,
+    expireLe: x.expire_le, bientot: expireBientot(x.expire_le, ctx.dateRef), etat: x.etat,
+  }));
   const origines = new Map<string, string>();
   for (const x of base) origines.set(x.offre_origine_id, offres.get(x.offre_origine_id) ?? "");
   return {
@@ -180,11 +192,16 @@ export async function ajouterAuVivier(ctx: CtxRec, carteId: unknown, saisie: Sai
   if (ctl) return echec(ctl);
   await balayerVivier(ctx.dateRef).catch(() => undefined); // une fiche expirée du même e-mail ne doit pas bloquer un nouvel accord (purge au passage)
   const a = admin();
-  const c = await a.from("candidatures").select("id, colonne, cv_type, cv_chemin, cv_nom, cv_lien").eq("id", carteId).maybeSingle();
+  const c = await a.from("candidatures").select("id, colonne, competences, cv_type, cv_chemin, cv_nom, cv_lien").eq("id", carteId).maybeSingle();
   if (c.error) throw new Error("carte");
   if (!c.data) { await tracerRefusVivier(ctx, "vivier_ajout"); return refuse; }
-  const carte = c.data as { colonne: string; cv_type: "pdf" | "lien" | null; cv_chemin: string | null; cv_nom: string | null; cv_lien: string | null };
+  const carte = c.data as { colonne: string; competences: string[]; cv_type: "pdf" | "lien" | null; cv_chemin: string | null; cv_nom: string | null; cv_lien: string | null };
   if (carte.colonne !== "Refusé") return echec("VIV_CARTE_NON_REFUSEE");
+  // RG-FIL-16 point 11 (d) : une compétence sensible déjà en base n'est jamais copiée au vivier ; rien n'est supprimé ni modifié en silence.
+  if (positionCompetenceSensible(carte.competences ?? []) !== null) {
+    await tracerRefus(ctx, "mot_exclu:saisie", null, null);
+    return echec("FIL_A_REFORMULER");
+  }
   let copie: string | null = null;
   if (carte.cv_type === "pdf" && carte.cv_chemin) {
     copie = `${crypto.randomUUID()}.pdf`;
@@ -272,11 +289,18 @@ export async function reactiverVersOffre(ctx: CtxRec, ficheId: unknown, saisie: 
   if (!idOpaque(saisie.offreId)) return echec("VIV_OFFRE");
   const offreId = saisie.offreId;
   const a = admin();
-  const f = await a.from("vivier_fiches").select("id, nom, prenom, cv_type, cv_chemin, cv_nom, cv_lien, expire_le").eq("id", ficheId).maybeSingle();
+  const f = await a.from("vivier_fiches").select("id, nom, prenom, competences, cv_type, cv_chemin, cv_nom, cv_lien, expire_le").eq("id", ficheId).maybeSingle();
   if (f.error) throw new Error("fiche");
-  const x = f.data as null | { nom: string; prenom: string; cv_type: "pdf" | "lien" | null; cv_chemin: string | null; cv_nom: string | null; cv_lien: string | null; expire_le: string };
+  const x = f.data as null | { nom: string; prenom: string; competences: string[]; cv_type: "pdf" | "lien" | null; cv_chemin: string | null; cv_nom: string | null; cv_lien: string | null; expire_le: string };
   if (!x) { await tracerRefusVivier(ctx, "vivier_reactivation"); return refuse; }
   if (estExpiree(x.expire_le, ctx.dateRef)) return echec("VIV_EXPIREE", { message: `Le consentement a expiré le ${dateFr(x.expire_le)} : la fiche ne peut plus être utilisée.` });
+  // RG-FIL-16 point 11 : la réactivation crée une candidature avec les compétences de la fiche ; un libellé sensible déjà en base la refuse (aucune suppression silencieuse).
+  const sensible = positionCompetenceSensible(x.competences ?? []);
+  if (sensible !== null) {
+    await tracerRefus(ctx, "mot_exclu:saisie", null, null);
+    const message = (x.competences ?? []).length > 1 ? `${texteCode("FIL_MOT_SENSIBLE")} Vérifie la compétence n° ${sensible}.` : texteCode("FIL_MOT_SENSIBLE");
+    return echec("FIL_MOT_SENSIBLE", { message });
+  }
   let copie: string | null = null;
   if (x.cv_type === "pdf" && x.cv_chemin) {
     copie = `${offreId}/${crypto.randomUUID()}.pdf`;

@@ -58,6 +58,14 @@ export const MSG: Record<string, string> = {
   VIV_INTERET: "Coche la case : la personne doit avoir confirmé son intérêt pour cette offre.",
   VIV_FICHIER: "Le retrait n'a pas pu être fait. La fiche est toujours dans le vivier ; réessaie.",
   VIV_OFFRE: "Choisis une offre publiée.",
+  FIL_MOT_SENSIBLE: "Ce libellé ne semble pas être une compétence professionnelle.",
+  FIL_A_REFORMULER: "Une compétence de cette candidature doit être reformulée avant l'entrée au vivier.",
+  FIL_DEBIT: "Trop de recherches, réessaie dans un instant.",
+  FIL_COURT: "Saisis au moins 2 lettres par mot.",
+  FIL_TROP_MOTS: "5 mots au plus. Retire un mot pour continuer.",
+  FIL_TROP_LONG: "50 caractères au plus. Raccourcis ta saisie.",
+  FIL_DATES: "La date de début doit précéder la date de fin.",
+  FIL_CRITERE: "Un des filtres n'est pas valide. Rien n'a été modifié ; retire-le et réessaie.",
   REC_VALIDATION: "Certains champs sont à corriger.",
 };
 export const texteCode = (code: string) => MSG[code] ?? MSG.REC_ERREUR;

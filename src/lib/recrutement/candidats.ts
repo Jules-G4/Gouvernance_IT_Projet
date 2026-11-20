@@ -5,6 +5,8 @@
  */
 import { estDateIso } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
+import { texteCode } from "./messages";
+import { positionCompetenceSensible } from "./mots";
 import { admin, droitSurCarte, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
   avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, trierCartes, validerCandidat,
@@ -58,6 +60,13 @@ export async function saisirCandidat(ctx: CtxRec, offreId: unknown, brut: Record
   };
   const champs = validerCandidat(s, ctx.dateRef);
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  // RG-FIL-16 : un libellé de compétence sensible refuse TOUTE la saisie ; le message ne répète jamais le mot ; le journal ne reçoit qu'un code.
+  const sensible = positionCompetenceSensible(s.competences);
+  if (sensible !== null) {
+    await tracerRefus(ctx, "mot_exclu:saisie", null, null);
+    const message = s.competences.length > 1 ? `${texteCode("FIL_MOT_SENSIBLE")} Vérifie la compétence n° ${sensible}.` : texteCode("FIL_MOT_SENSIBLE");
+    return echec("FIL_MOT_SENSIBLE", { message, champs: { competences: message } });
+  }
   const r = await rpc("rec_creer_candidature", {
     p_offre: d.offre.id, p_nom: s.nom, p_prenom: s.prenom, p_email: s.email, p_tel: s.telephone || null, p_source: s.source,
     p_date: s.dateCandidature, p_competences: s.competences, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
