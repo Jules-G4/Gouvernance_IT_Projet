@@ -131,3 +131,29 @@ describe("Retour d'Elsa PAYAN : « Où tu en es » et l'état du jour sont DANS 
     expect(a).not.toContain("etat={etat}\n        pose");
   });
 });
+
+describe("ANO-RA-02 et ANO-RA-03 : une seule mention quand la bulle de Jules parle déjà", () => {
+  const dit = (x: string, mot: string) => x.split(mot).length - 1;
+  it("ANO-RA-02 : « Tout est à jour » une seule fois (bulle) ; sans bulle, le paragraphe reste", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const carte = composerCarte([sourceOk([])]);
+    const avec = h(<CarteFaireMaintenant carte={carte} etat={etatDuJour(carte)} />);
+    expect(dit(avec, "Tout est à jour")).toBe(1);
+    expect(dit(h(<CarteFaireMaintenant carte={carte} />), "Tout est à jour")).toBe(1);
+  });
+  it("ANO-RA-03 : panne seule, ou panne avec informations seules : un seul message d'erreur, jamais « Tout est à jour »", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    for (const c of [{ etat: "panne" as const }, composerCarte([{ statut: "panne" }, sourceOk([l("i", "/entretiens", { information: true })])])]) {
+      const x = h(<CarteFaireMaintenant carte={c} etat={etatDuJour(c)} />);
+      expect(dit(x, "Je n'arrive pas à tout lire")).toBe(1);
+      expect(x).not.toContain("Ce bloc n'a pas pu être chargé");
+      expect(x).not.toContain("Tout est à jour");
+    }
+  });
+  it("panne partielle avec une action : la bulle compte les actions, le bloc garde l'avertissement de source manquante", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const c = composerCarte([{ statut: "panne" }, sourceOk([l("a", "/entretiens")])]);
+    const x = h(<CarteFaireMaintenant carte={c} etat={etatDuJour(c)} />);
+    expect(x).toContain("Je n'arrive pas à tout lire pour l'instant. Réessaie dans un instant.");
+  });
+});

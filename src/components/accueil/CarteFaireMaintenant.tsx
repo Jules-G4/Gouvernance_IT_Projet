@@ -65,9 +65,10 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
       </div>
       {etat !== undefined && <EtatDuJour etat={etat} />}
       {progression}
-      {carte.etat === "a_jour" && <p>{FAIRE.aJour}</p>}
-      {carte.etat === "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
-      {carte.etat === "lignes" && carte.panne && <BlocErreur message={FAIRE.erreurPartielle} />}
+      {/* ANO-RA-02 et 03 : quand la bulle de Jules dit déjà « Tout est à jour » ou la panne, le bloc ne le répète pas */}
+      {carte.etat === "a_jour" && etat?.genre !== "a_jour" && <p>{FAIRE.aJour}</p>}
+      {carte.etat === "panne" && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
+      {carte.etat === "lignes" && carte.panne && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurPartielle} />}
       {carte.etat === "lignes" && !theme && (
         <>
           <Groupe id="taches-a-faire" titre={FAIRE.aFaire} lignes={aFaire} vide={FAIRE.rienAFaire} enCours={false} autres={carte.autres} />
