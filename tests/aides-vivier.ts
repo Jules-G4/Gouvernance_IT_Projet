@@ -14,6 +14,7 @@ export function stockageMemoire() {
       upload: async (chemin: string, octets: Uint8Array) => { if (de(b).has(chemin)) return { error: new Error("existe") }; de(b).set(chemin, octets); return { error: null }; },
       download: async (chemin: string) => { const o = de(b).get(chemin); return o ? { data: new Blob([o as BlobPart]), error: null } : { data: null, error: new Error("absent") }; },
       remove: async (chemins: string[]) => { for (const c of chemins) { if (echecsSuppression.has(`${b}/${c}`)) return { error: new Error("panne") }; de(b).delete(c); } return { error: null }; },
+      list: async () => ({ data: [...de(b).keys()].map((name) => ({ name })), error: null }),
       createSignedUrl: async (chemin: string, duree: number) => (de(b).has(chemin) ? { data: { signedUrl: `https://stockage.test/${b}/${chemin}?duree=${duree}` }, error: null } : { data: null, error: new Error("absent") }),
     }),
   };

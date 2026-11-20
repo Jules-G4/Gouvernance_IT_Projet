@@ -261,7 +261,7 @@ export async function etatVivierCarte(ctx: CtxRec, email: string, colonne: strin
 }
 
 // ---------------------------------------------------------------------------
-// Purge (RG-VIV-11) : complétée à l'étape 2
+// Compteur et purge (RG-VIV-10, 11)
 // ---------------------------------------------------------------------------
 export async function compterPurgees(jour: string): Promise<number> {
   const j = await admin().from("journal_vivier").select("jour, evenement, fiche_supprimee").eq("evenement", "purge").limit(20000);
@@ -269,11 +269,44 @@ export async function compterPurgees(jour: string): Promise<number> {
   const debut = ajouterJours(jour, -30);
   return ((j.data ?? []) as { jour: string; fiche_supprimee: boolean | null }[]).filter((x) => x.fiche_supprimee === true && x.jour > debut && x.jour <= jour).length;
 }
+/** Purge opportuniste (à l'ouverture de l'onglet) : même traitement que la tâche planifiée, jamais bloquant pour la lecture. */
 export async function balayerVivier(jour: string): Promise<number> {
   return (await purgerVivier(jour)).purgees;
 }
 
+/**
+ * RG-VIV-11, D-110 : purge RÉELLE de la fiche ET de son fichier CV. Appelée par la tâche planifiée quotidienne (route protégée par un secret) et,
+ * en filet, à l'ouverture de l'onglet. `jour` = jour de référence AAAA-MM-JJ (Europe/Paris) : un test peut l'injecter, jamais le navigateur.
+ * Ordre (rgpd §5.2 point 4) : le fichier d'abord, la fiche ensuite ; si le fichier ne part pas, la fiche reste, la trace dit « non » et le
+ * passage suivant recommence. Le journal ne reçoit que des identifiants opaques, des codes et « oui / non ».
+ */
 export async function purgerVivier(jour: string): Promise<{ purgees: number; echecs: number }> {
-  void jour;
-  return { purgees: 0, echecs: 0 };
+  const a = admin();
+  const l = await a.rpc("viv_a_purger", { p_jour: jour });
+  if (l.error || !Array.isArray(l.data)) throw new Error("purge");
+  let purgees = 0;
+  let echecs = 0;
+  for (const x of l.data as { id: string; cv_chemin: string | null; motif: "expiration" | "integration" }[]) {
+    const fichier = x.cv_chemin ? ((await supprimerFichier(BUCKET_VIVIER, x.cv_chemin)) ? "oui" : "non") : "sans_cv";
+    const r = await rpc("viv_supprimer", { p_fiche: x.id, p_motif: x.motif, p_fichier: fichier, p_jour: jour, p_auteur: null, p_libelle: "Système" });
+    if (r.ok) purgees++; else if (r.code === "VIV_FICHIER") echecs++;
+  }
+  return { purgees, echecs };
+}
+
+/** Contrôles de cohérence en NOMBRES seulement (rgpd §5.2 point 3) : fiches expirées encore présentes (doit valoir 0) ; fichiers sans fiche. */
+export async function controlesCoherenceVivier(jour: string): Promise<{ expireesPresentes: number; fichiersOrphelins: number; fichiers: number; fichesAvecCv: number }> {
+  const a = admin();
+  const f = await a.from("vivier_fiches").select("expire_le, cv_chemin").limit(20000);
+  if (f.error) throw new Error("vivier");
+  const fiches = (f.data ?? []) as { expire_le: string; cv_chemin: string | null }[];
+  const liste = await a.storage.from(BUCKET_VIVIER).list("", { limit: 10000 });
+  if (liste.error) throw new Error("stockage");
+  const noms = new Set((liste.data ?? []).map((x: { name: string }) => x.name));
+  const avecCv = new Set(fiches.map((x) => x.cv_chemin).filter((x): x is string => !!x));
+  return {
+    expireesPresentes: fiches.filter((x) => estExpiree(x.expire_le, jour)).length,
+    fichiersOrphelins: [...noms].filter((n) => !avecCv.has(n)).length,
+    fichiers: noms.size, fichesAvecCv: avecCv.size,
+  };
 }

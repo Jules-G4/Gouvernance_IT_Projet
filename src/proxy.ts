@@ -84,6 +84,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Exclut les fichiers statiques, les images optimisées et la mascotte.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|jules/).*)"],
+  // Exclut les fichiers statiques, les images optimisées et la mascotte, ainsi que la tâche planifiée (api/cron/, protégée par un secret).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|jules/|api/cron/).*)"],
 };
