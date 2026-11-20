@@ -1009,5 +1009,6 @@ export const FAIRE = {
   voirLeMotif: "Voir le motif",
   voirMaDemande: "Voir ma demande",
   autres: (n: number) => `et ${n} ${pluriel(n, "autre", "autres")}`,
+  erreurPartielle: "Je n'arrive pas à tout lire pour l'instant. Réessaie dans un instant.", // M-ACC-17 : une source manque, les autres lignes restent
   erreurCarte: "Ce bloc n'a pas pu être chargé. Recharge la page.", // RG-GTA-137 point 2 (inchangé) ; jamais un faux « Tout est à jour »
 };

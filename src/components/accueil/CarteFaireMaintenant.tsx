@@ -57,6 +57,7 @@ export default function CarteFaireMaintenant({ carte }: { carte: CarteFaire }) {
       </div>
       {carte.etat === "a_jour" && <p>{FAIRE.aJour}</p>}
       {carte.etat === "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
+      {carte.etat === "lignes" && carte.panne && <BlocErreur message={FAIRE.erreurPartielle} />}
       {carte.etat === "lignes" && !theme && (
         <>
           <Groupe id="taches-a-faire" titre={FAIRE.aFaire} lignes={aFaire} vide={FAIRE.rienAFaire} enCours={false} autres={carte.autres} />

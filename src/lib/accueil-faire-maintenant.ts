@@ -37,7 +37,7 @@ export interface LigneFaire {
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
-export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number } | { etat: "a_jour" } | { etat: "panne" };
+export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour" } | { etat: "panne" };
 
 export const sourceOk = (lignes: (LigneFaire | null)[] = []): SourceFaire => ({ statut: "ok", lignes: lignes.filter((l): l is LigneFaire => l !== null) });
 export const sourcePanne: SourceFaire = { statut: "panne" };
@@ -57,7 +57,7 @@ export function composerCarte(sources: SourceFaire[]): CarteFaire {
   if (lignes.length > 0) {
     const autres = Math.max(0, actions.length - MAX_LIGNES_FAIRE);
     const autresEnCours = Math.max(0, infos.length - MAX_LIGNES_FAIRE);
-    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}) };
+    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}) };
   }
   return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour" };
 }

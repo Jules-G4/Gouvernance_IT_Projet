@@ -55,7 +55,8 @@ export function etatDuJour(carte: CarteFaire | null): EtatJour | null {
   if (carte.etat === "panne") return { genre: "panne" };
   // ANO-AC-01 : seules les vraies actions comptent, pas les lignes d'information
   const total = carte.lignes.filter((l) => !l.information).length + (carte.autres ?? 0);
-  if (total === 0) return { genre: "a_jour" };
+  // ANO-QA-01 : une source en panne + seulement des informations = jamais « Tout est à jour »
+  if (total === 0) return carte.panne ? { genre: "panne" } : { genre: "a_jour" };
   return { genre: "actions", total, enRetard: carte.lignes.filter((l) => l.attention).length };
 }
 

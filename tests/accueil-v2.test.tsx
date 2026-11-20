@@ -87,3 +87,21 @@ describe("Bloc « Mes tâches » : groupes, plafond, thèmes, halo, états", () 
     expect(src).not.toMatch(/maladie|potentiel|9-box|salaire/i);
   });
 });
+
+describe("ANO-QA-01 : jamais « Tout est à jour » si une source est en panne, même avec des informations seules", () => {
+  it("source en panne + une information : état « panne », message de source manquante, pas de « Tout est à jour »", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const c = composerCarte([{ statut: "panne" }, sourceOk([l("i", "/absences/demande/1", { information: true })])]);
+    expect(c).toMatchObject({ etat: "lignes", panne: true });
+    expect(etatDuJour(c)).toEqual({ genre: "panne" });
+    const x = h(<CarteFaireMaintenant carte={c} />);
+    expect(x).toContain("Je n'arrive pas à tout lire pour l'instant.");
+    expect(x).not.toContain("Tout est à jour");
+    expect(x).toContain("Texte i."); // les autres lignes restent
+  });
+  it("sans panne, une information seule laisse « à jour » ; avec une action et une panne : les actions sont comptées", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    expect(etatDuJour(composerCarte([sourceOk([l("i", "/entretiens", { information: true })])]))).toEqual({ genre: "a_jour" });
+    expect(etatDuJour(composerCarte([{ statut: "panne" }, sourceOk([l("a", "/entretiens")])]))).toMatchObject({ genre: "actions", total: 1 });
+  });
+});
