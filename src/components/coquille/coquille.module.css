@@ -21,7 +21,7 @@
 }
 .lien:hover { background: var(--jules-surface-2); color: var(--jules-brun); }
 /* Navigation active : fond doux + texte foncé + barre de 3 px (le fond seul n'atteint pas 3:1 contre la crème) + aria-current */
-.lien[aria-current="page"] { background: var(--jules-sauge-doux); color: var(--jules-sauge-texte); font-weight: 700; box-shadow: inset 3px 0 0 var(--jules-action); }
+.lien[aria-current="page"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: 700; box-shadow: inset 3px 0 0 var(--jules-action); }
 .compteur { margin-left: auto; font-weight: 700; }
 .basLaterale { margin-top: auto; display: flex; flex-direction: column; gap: var(--jules-esp-4); }
 .profil {

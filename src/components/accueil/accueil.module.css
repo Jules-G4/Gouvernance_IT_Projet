@@ -49,9 +49,9 @@
 .etatPanne { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
 .etatPanne a { color: inherit; font-weight: 700; }
 
-/* « Demander à Jules » : le bloc le plus visible après le bandeau (fond sauge doux, filet sauge, grand champ ; fond différent de celui du bandeau, ANO-D096-02) */
-.aide { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-5); background: var(--jules-sauge-doux); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-carte); }
-.aide h2 { margin: 0; font-size: var(--jules-t-xl); color: var(--jules-sauge-texte); }
+/* « Demander à Jules » : le bloc le plus visible après le bandeau (fond d'action doux, filet d'action, grand champ ; fond différent de celui du bandeau, ANO-D096-02) */
+.aide { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-5); background: var(--jules-action-doux); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-carte); }
+.aide h2 { margin: 0; font-size: var(--jules-t-xl); color: var(--jules-action-doux-texte); }
 .aide > p { margin: 0; }
 .aide input[type="text"] { min-height: 56px; font-size: var(--jules-t-base); border-width: 2px; border-color: var(--jules-action); background: var(--jules-blanc); }
 @media (max-width: 1023px) { .aide { padding: var(--jules-esp-4); } }
@@ -68,10 +68,10 @@
 .accueil { display: flex; flex-direction: column; gap: var(--jules-esp-6); min-width: 0; }
 
 /* Différenciation des blocs de l'accueil (recette du 19/11/2026) : titres, fonds, espacement ; couleurs de la palette uniquement.
-   Bandeau Jules = hero ; « Demander à Jules » = sauge doux ; « À faire maintenant » = carte blanche, filet sauge à gauche ; contexte = fond crème sombre. */
+   Bandeau Jules = hero ; « Demander à Jules » = fond d'action doux ; « À faire maintenant » = carte blanche, filet d'action à gauche ; contexte = fond crème sombre. */
 .accueil { gap: var(--jules-esp-8); }
 .accueil .faire { border-left: 6px solid var(--jules-action); padding-left: var(--jules-esp-5); }
-.accueil .faire h2 { color: var(--jules-sauge-texte); font-size: var(--jules-t-xl); }
+.accueil .faire h2 { color: var(--jules-action-doux-texte); font-size: var(--jules-t-xl); }
 .contexteBloc { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
 .contexteBloc > section { background: var(--jules-surface-2); border-color: var(--jules-bordure); box-shadow: none; }
 .contexteBloc h2 { font-size: var(--jules-t-lg); color: var(--jules-texte-2); }
@@ -93,7 +93,7 @@
 .tachesEnTete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
 .bascule { display: inline-flex; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); overflow: hidden; }
 .bascule button { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-brun); border: none; font-weight: 600; font-size: var(--jules-t-md); cursor: pointer; }
-.bascule button[aria-pressed="true"] { background: var(--jules-sauge-doux); color: var(--jules-sauge-texte); font-weight: 700; box-shadow: inset 0 -3px 0 var(--jules-action); }
+.bascule button[aria-pressed="true"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: 700; box-shadow: inset 0 -3px 0 var(--jules-action); }
 .bascule button:focus-visible { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .tacheGroupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .tacheGroupe h3 { color: var(--jules-brun); }

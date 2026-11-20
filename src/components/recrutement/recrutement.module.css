@@ -1,7 +1,7 @@
 /* Module B : Recrutement. Variables de la charte « jules. ». */
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
 .entete h1 { margin: 0; }
-/* Titres génériques toujours en brun (jamais en vert) ; seuls les noms d'offres, qui sont des liens, gardent le sauge. */
+/* Titres génériques toujours en brun (jamais en couleur d'action) ; seuls les noms d'offres, qui sont des liens, gardent la couleur d'action. */
 .pile h1, .pile h2, .pile h3, .entete h1, .entete h2, .colonne h3 { color: var(--jules-brun); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 /* Barres d'actions : même espacement (12 px), mêmes hauteurs (boutons 44 px), alignées sur le centre ; alignées sur le bas du champ quand une ligne mêle champ et bouton ; sur téléphone les boutons qui passent à la ligne se partagent la largeur (bords alignés). */

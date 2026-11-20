@@ -27,8 +27,8 @@
   --jules-action-survol: #323E75;
   --jules-action-fonce: #27305C;      /* pressé */
   --jules-halo: var(--jules-action);   /* halo de l'accompagnement « Y aller » : suit la couleur d'action (D-100) */
-  --jules-sauge-doux: #E4E8F5;        /* fond doux d'action : navigation active, bascules enfoncées (nom historique « sauge », valeur indigo doux) */
-  --jules-sauge-texte: #27305C;       /* texte sur fond doux d'action */
+  --jules-action-doux: #E4E8F5;        /* fond doux d'action : navigation active, bascules enfoncées */
+  --jules-action-doux-texte: #27305C;       /* texte sur fond doux d'action */
 
   /* Neutres (§2.2) — texte-deco : décoratif uniquement */
   --jules-texte-2: #62594F;           /* SEUL texte secondaire */

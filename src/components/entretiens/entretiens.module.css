@@ -51,7 +51,7 @@
 .blocTitre { display: inline-flex; align-items: center; gap: var(--jules-esp-2); font-weight: 700; font-size: var(--jules-t-md); }
 .blocChiffre { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-2xl); line-height: 1.1; }
 .blocAFaire { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-fond); }
-.blocEnCours { background: var(--jules-sauge-doux); color: var(--jules-sauge-texte); border-color: var(--jules-sauge-doux); }
+.blocEnCours { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-color: var(--jules-action-doux); }
 .blocSignes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-fond); }
 .blocDeparts { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); border-color: var(--jules-inactif-fond); }
 .progression { display: flex; flex-direction: column; gap: var(--jules-esp-2); }

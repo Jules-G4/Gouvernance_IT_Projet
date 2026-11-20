@@ -305,12 +305,12 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 
 /* D-052 : une seule commande d'affichage du mot de passe (celle de Jules) ; on retire l'œil natif d'Edge / IE. */
 .saisieAvecBouton input::-ms-reveal, .saisieAvecBouton input::-ms-clear { display: none; }
-.saisieAvecBouton button[aria-pressed="true"] { background: var(--jules-sauge-doux); border-color: var(--jules-action); color: var(--jules-sauge-texte); }
+.saisieAvecBouton button[aria-pressed="true"] { background: var(--jules-action-doux); border-color: var(--jules-action); color: var(--jules-action-doux-texte); }
 
 /* ---------- C-16 bis Tableau interactif (D-052 point 8) ---------- */
 .tableauInteractif { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
 .barreTableau { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
-.bouton[aria-expanded="true"] { background: var(--jules-sauge-doux); border-color: var(--jules-action); color: var(--jules-sauge-texte); }
+.bouton[aria-expanded="true"] { background: var(--jules-action-doux); border-color: var(--jules-action); color: var(--jules-action-doux-texte); }
 .compteTableau { margin: 0 0 0 auto; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .panneauTableau {
   display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4);

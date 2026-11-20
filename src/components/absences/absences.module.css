@@ -59,7 +59,7 @@
 .jourFerie .numero { text-decoration: line-through; }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .jourInclus { background: var(--jules-poudre); }
-.jourBorne { border-color: var(--jules-action); background: var(--jules-sauge-doux); font-weight: 700; }
+.jourBorne { border-color: var(--jules-action); background: var(--jules-action-doux); font-weight: 700; }
 .jourAujourdhui .numero { text-decoration: underline; text-underline-offset: 3px; }
 .vide { min-height: 48px; }
 .legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
