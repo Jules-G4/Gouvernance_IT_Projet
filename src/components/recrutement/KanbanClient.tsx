@@ -87,7 +87,8 @@ export default function KanbanClient({ kanban }: { kanban: KanbanVue }) {
             <BoutonExport
               e={{
                 tableau: "candidats", titre: "candidats de l'offre", offreId: offre.id, messagePret: "nombre", libelleAccessible: EXPORT.accessibleCandidats, texteVide: EXPORT.videCandidats,
-                avertissements: [EXPORT.jamais, EXPORT.candidats],
+                // ANO-EX-06 : la liste des candidats ne contient ni salaire ni date de naissance : la phrase M-EXP-11 n'y a pas de sens
+                avertissements: [EXPORT.candidats],
               }}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />

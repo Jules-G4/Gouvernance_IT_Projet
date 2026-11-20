@@ -93,12 +93,25 @@ Profils : RH 1091 (vue RH), manager de la ligne (1002 sur 1004 ; 1046 sur VENTES
 
 | N° | Gravité | Anomalie | Statut |
 |---|---|---|---|
-| ANO-EX-01 | Mineure | Fenêtre d'export : libellés « Excel » / « CSV » de **19 px de haut** (à 390 px : 19 et 43 px) au lieu de 48 px sur téléphone (maquette §6) ; bouton « Exporter » de 44 px au lieu de 48 px à 390 px. | Ouverte |
-| ANO-EX-02 | Mineure | À 768 px, la fenêtre est **plein écran** (1024 px de haut, grand vide) alors que la maquette ne le prévoit que sur téléphone. | Ouverte |
-| ANO-EX-03 | Mineure | **Le journal des exports n'a aucun écran de lecture** : le critère de RG-EXP-10 (« 1091 ouvre le journal et lit … ») n'est jouable que dans Supabase (RLS RH). Même état que les 6 exports existants. À confirmer par l'équipe (acceptable ou à planifier). | Ouverte |
-| ANO-EX-04 | Mineure | **Critères non reproductibles tels qu'écrits** : source `=1+1` (RG-EXP-02) et service `=2+2` « à l'import » (N-02) : la base limite la source à 5 valeurs, l'import rejette (M-IMP-37) ; filtre « Refusé » affiché (RG-EXP-05) : pas de filtre à l'écran. La neutralisation est vérifiée sur nom, prénom, évaluateur, nom de campagne et service injecté côté service. Réécrire les critères (rh-metier, rgpd-securite). | Ouverte |
-| ANO-EX-05 | Mineure | **Matrice des droits à mettre à jour** : page `/absences/demandes` absente ; RH en vue manager sur les candidats (« offres rattachées à lui » alors que le code refuse toujours). | Ouverte |
-| ANO-EX-06 | Mineure | Libellé : « Le salaire et la date de naissance ne sont jamais exportés » est affiché aussi sur la liste des **candidats**, qui n'en contient pas (M-EXP-11 : texte voulu pour les trois fenêtres, à reformuler par ux-ui). | Ouverte |
+| ANO-EX-01 | Mineure | Fenêtre d'export : libellés « Excel » / « CSV » de **19 px de haut** (à 390 px : 19 et 43 px) au lieu de 48 px sur téléphone (maquette §6) ; bouton « Exporter » de 44 px au lieu de 48 px à 390 px. | Corrigée (à voir à l'œil en ligne) |
+| ANO-EX-02 | Mineure | À 768 px, la fenêtre est **plein écran** (1024 px de haut, grand vide) alors que la maquette ne le prévoit que sur téléphone. | Corrigée (à voir à l'œil en ligne) |
+| ANO-EX-03 | Mineure | **Le journal des exports n'a aucun écran de lecture** : le critère de RG-EXP-10 (« 1091 ouvre le journal et lit … ») n'est jouable que dans Supabase (RLS RH). Même état que les 6 exports existants. À confirmer par l'équipe (acceptable ou à planifier). | Limite connue (non corrigée, voulu) |
+| ANO-EX-04 | Mineure | **Critères non reproductibles tels qu'écrits** : source `=1+1` (RG-EXP-02) et service `=2+2` « à l'import » (N-02) : la base limite la source à 5 valeurs, l'import rejette (M-IMP-37) ; filtre « Refusé » affiché (RG-EXP-05) : pas de filtre à l'écran. La neutralisation est vérifiée sur nom, prénom, évaluateur, nom de campagne et service injecté côté service. Réécrire les critères (rh-metier, rgpd-securite). | Documentée (critères à réécrire par rh-metier et rgpd-securite) |
+| ANO-EX-05 | Mineure | **Matrice des droits à mettre à jour** : page `/absences/demandes` absente ; RH en vue manager sur les candidats (« offres rattachées à lui » alors que le code refuse toujours). | Documentée (matrice à mettre à jour par rgpd-securite) |
+| ANO-EX-06 | Mineure | Libellé : « Le salaire et la date de naissance ne sont jamais exportés » est affiché aussi sur la liste des **candidats**, qui n'en contient pas (M-EXP-11 : texte voulu pour les trois fenêtres, à reformuler par ux-ui). | Corrigée |
+
+## Corrections (21/11/2026, développeur)
+
+| N° | Ce qui a été fait | Mesure (Chromium, page d'exemple, 390 / 768 / 1280 px) |
+|---|---|---|
+| ANO-EX-01 | Les libellés « Excel » et « CSV » et les boutons « Annuler » et « Exporter » de la fenêtre font **44 px** jusqu'à 1023 px (jeton `--jules-cible-tactile`). 44 px (cible tactile de la charte) et non 48 px, choix de l'équipe. | 390 px : libellés 44, boutons 44 ; 768 px : 44 ; 1280 px : 24 px (souris, inchangé) |
+| ANO-EX-02 | À 768 px la fenêtre d'export est une fenêtre **centrée** (560 px de large), plein écran seulement à 767 px et moins. Les panneaux latéraux (fiche candidat, entretien) restent plein écran jusqu'à 1023 px. | 390 px : 390 x 1024 (plein écran) ; 768 px : 560 x 512 ; 1280 px : 560 x 436 ; 0 px de débordement |
+| ANO-EX-03 | **Aucun écran de journal créé** (ce serait une nouvelle fonction). Consigné en **limite connue** (README) : le journal des exports se lit dans Supabase par le RH. À planifier si l'équipe le souhaite. | sans objet |
+| ANO-EX-04 | Documentation seulement : les critères RG-EXP-02 (source `=1+1`), N-02 (service `=2+2` « à l'import ») et RG-EXP-05 (filtre « Refusé ») ne sont pas reproductibles tels quels ; la neutralisation reste vérifiée sur nom, prénom, évaluateur, nom de campagne et service injecté côté service. À réécrire par rh-metier et rgpd-securite. | sans objet |
+| ANO-EX-05 | Documentation seulement : la matrice des droits ne cite pas `/absences/demandes` et dit « offres rattachées à lui » pour le RH en vue manager sur les candidats alors que le code refuse toujours. À mettre à jour par rgpd-securite (le code n'a pas changé, aucun droit élargi). | sans objet |
+| ANO-EX-06 | La phrase « Le salaire et la date de naissance ne sont jamais exportés. » n'est plus affichée sur la fenêtre des **candidats** (le fichier n'en contient pas) ; la mention propre aux candidats (M-EXP-18) reste. Restent inchangées : collaborateurs, demandes d'absence, historique des imports, entretiens. | fenêtre candidats : 0 occurrence de « salaire » |
+
+Tests : `tests/exports-corrections-ano.test.ts` (7). Aucun test existant modifié. Reste à voir à l'œil en ligne : la fenêtre d'export sur téléphone et tablette réels.
 
 ## Reste à voir à l'œil en ligne
 

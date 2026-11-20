@@ -52,13 +52,59 @@ function Corps({ nom, rep, reessayer, attente }: { nom: IndicateurPin; rep: Lect
   return <CorpsRotation d={rep as never} />;
 }
 
-export default function AideALaLecture() {
-  const [ouvert, setOuvert] = useState(false);
-  const [lues, setLues] = useState<Record<IndicateurPin, Lecture>>({ anciennete: ATTENTE, absenteisme: ATTENTE, rotation: ATTENTE });
-  const [enCours, setEnCours] = useState<IndicateurPin | null>(null);
-  const demande = useRef(false);
+export type LecturesPin = Record<IndicateurPin, Lecture>;
+
+/** Présentation du bloc (aucun accès au serveur) : utilisée par AideALaLecture et par les pages d'exemple de la passe visuelle. */
+export function VueAideALaLecture({
+  ouvert, lues, enCours, onBasculer, onReessayer,
+}: { ouvert: boolean; lues: LecturesPin; enCours: IndicateurPin | null; onBasculer: () => void; onReessayer: (n: IndicateurPin) => void }) {
   const idCorps = useId();
   const idTitre = useId();
+  const phrase = ouvert ? phraseJulesPin(lues) : null;
+  let corps: ReactNode = null;
+  if (ouvert) {
+    const base = lues.anciennete.statut === "ok" ? (lues.anciennete as { population?: number }).population : undefined;
+    corps = (
+      <div id={idCorps} className={st.corps}>
+        {typeof base === "number" && <p className={st.population}>{PIN.population(base)}</p>}
+        {phrase && <BulleJules role="status"><p>{phrase}</p></BulleJules>}
+        <ul className={st.grille}>
+          {ORDRE.map((n) => (
+            <li key={n} className={n === "rotation" ? st.rotation : undefined}>
+              <section className={st.indicateur} aria-labelledby={`${idTitre}-${n}`}>
+                <div className={st.entete}>
+                  <h3 id={`${idTitre}-${n}`}>{TITRES[n].titre}</h3>
+                  <Definition titre={TITRES[n].titre} texte={TITRES[n].info} />
+                </div>
+                <Corps nom={n} rep={lues[n]} reessayer={() => onReessayer(n)} attente={enCours === n} />
+              </section>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  return (
+    <section className={st.bloc} aria-labelledby={idTitre}>
+      <h2 id={idTitre} className={st.titre}>
+        <button type="button" className={st.bascule} aria-expanded={ouvert} aria-controls={ouvert ? idCorps : undefined} onClick={onBasculer}>
+          <span>{PIN.titre}</span>
+          <Icone nom={ouvert ? "chevronHaut" : "chevronBas"} />
+        </button>
+      </h2>
+      <p className={st.sousTitre}>{PIN.sousTitre}</p>
+      <p className={st.phrase}><strong>{PIN.phraseGras}</strong> {PIN.phraseSuite}</p>
+      {corps}
+    </section>
+  );
+}
+
+export default function AideALaLecture() {
+  const [ouvert, setOuvert] = useState(false);
+  const [lues, setLues] = useState<LecturesPin>({ anciennete: ATTENTE, absenteisme: ATTENTE, rotation: ATTENTE });
+  const [enCours, setEnCours] = useState<IndicateurPin | null>(null);
+  const demande = useRef(false);
 
   async function lire(nom: IndicateurPin) {
     let r: Lecture;
@@ -87,42 +133,5 @@ export default function AideALaLecture() {
     setEnCours(null);
   }
 
-  const phrase = ouvert ? phraseJulesPin(lues) : null;
-  let corps: ReactNode = null;
-  if (ouvert) {
-    const base = lues.anciennete.statut === "ok" ? (lues.anciennete as { population?: number }).population : undefined;
-    corps = (
-      <div id={idCorps} className={st.corps}>
-        {typeof base === "number" && <p className={st.population}>{PIN.population(base)}</p>}
-        {phrase && <BulleJules role="status"><p>{phrase}</p></BulleJules>}
-        <ul className={st.grille}>
-          {ORDRE.map((n) => (
-            <li key={n} className={n === "rotation" ? st.rotation : undefined}>
-              <section className={st.indicateur} aria-labelledby={`${idTitre}-${n}`}>
-                <div className={st.entete}>
-                  <h3 id={`${idTitre}-${n}`}>{TITRES[n].titre}</h3>
-                  <Definition titre={TITRES[n].titre} texte={TITRES[n].info} />
-                </div>
-                <Corps nom={n} rep={lues[n]} reessayer={() => void reessayer(n)} attente={enCours === n} />
-              </section>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
-  return (
-    <section className={st.bloc} aria-labelledby={idTitre}>
-      <h2 id={idTitre} className={st.titre}>
-        <button type="button" className={st.bascule} aria-expanded={ouvert} aria-controls={ouvert ? idCorps : undefined} onClick={basculer}>
-          <span>{PIN.titre}</span>
-          <Icone nom={ouvert ? "chevronHaut" : "chevronBas"} />
-        </button>
-      </h2>
-      <p className={st.sousTitre}>{PIN.sousTitre}</p>
-      <p className={st.phrase}><strong>{PIN.phraseGras}</strong> {PIN.phraseSuite}</p>
-      {corps}
-    </section>
-  );
+  return <VueAideALaLecture ouvert={ouvert} lues={lues} enCours={enCours} onBasculer={basculer} onReessayer={(n) => void reessayer(n)} />;
 }

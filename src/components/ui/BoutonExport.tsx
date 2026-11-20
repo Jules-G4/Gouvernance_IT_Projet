@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { actionExporter, type DemandeClient } from "@/app/(app)/export/actions";
 import { Bouton } from "./base";
+import s from "./ui.module.css";
 import { FenetreConfirmation, Toast } from "./interactifs";
 import { EXPORT } from "@/lib/libelles";
 
@@ -112,9 +113,9 @@ export default function BoutonExport({
           onAnnuler={() => (encours ? undefined : setOuvert(false))} onConfirmer={() => void lancer()} enCours={encours}
         >
           <p>{e.phrase ? `Tu vas exporter ${nbLignes} ${nbLignes > 1 ? "lignes" : "ligne"}${e.phrase === "toutes-pages" ? ", toutes pages comprises" : ""}.` : EXPORT.contenu(nbLignes, colonnes.length)}</p>
-          <fieldset>
+          <fieldset className={s.choixFormat}>
             <legend>{EXPORT.formatLibelle}</legend>
-            <label><input type="radio" name="format-export" checked={format === "xlsx"} onChange={() => setFormat("xlsx")} /> {EXPORT.excel}</label>{" "}
+            <label><input type="radio" name="format-export" checked={format === "xlsx"} onChange={() => setFormat("xlsx")} /> {EXPORT.excel}</label>
             <label><input type="radio" name="format-export" checked={format === "csv"} onChange={() => setFormat("csv")} /> {EXPORT.csv}</label>
           </fieldset>
           <AvertissementConfidentialite tableau={e.tableau} avertissements={e.avertissements} />
