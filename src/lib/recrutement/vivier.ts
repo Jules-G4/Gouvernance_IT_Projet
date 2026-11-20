@@ -7,7 +7,7 @@
  */
 import { ajouterJours } from "@/lib/absences/calendrier";
 import { admin, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
-import { estActive, type Colonne } from "./regles";
+import { dateFr, estActive, type Colonne } from "./regles";
 import { aCompetence, comparerAlphabetique, contientNom, controlerEtiquettes, estExpiree, estModeAccord, expireBientot } from "./vivier-regles";
 
 export const BUCKET_VIVIER = "cv-vivier";
@@ -249,6 +249,58 @@ export async function adresseTemporaireCvVivier(ctx: CtxRec, ficheId: unknown): 
   const s = await admin().storage.from(BUCKET_VIVIER).createSignedUrl(x.cv_chemin, 60);
   if (s.error || !s.data) throw new Error("adresse");
   return { statut: "ok", url: s.data.signedUrl };
+}
+
+// ---------------------------------------------------------------------------
+// Réactivation (RG-VIV-08, V-02) : nouvelle candidature « Nouveau », source « Vivier », copie propre du CV
+// ---------------------------------------------------------------------------
+/** Offres Publiées proposables (ordre alphabétique, aucune suggestion : RG-VIV-13). */
+export async function offresPubliees(ctx: CtxRec): Promise<{ statut: "ok"; offres: { id: string; intitule: string }[] } | Refus> {
+  if (!(await garde(ctx, "vivier_offres"))) return refuse;
+  const o = await admin().from("offres_emploi").select("id, intitule").eq("statut", "publiee").limit(1000);
+  if (o.error) throw new Error("offres");
+  return { statut: "ok", offres: ((o.data ?? []) as { id: string; intitule: string }[]).sort((a, b) => a.intitule.localeCompare(b.intitule, "fr")) };
+}
+
+export interface SaisieReactivation { offreId?: unknown; interetConfirme?: unknown }
+
+export async function reactiverVersOffre(ctx: CtxRec, ficheId: unknown, saisie: SaisieReactivation): Promise<{ statut: "ok"; carteId: string; offreId: string; clotureDepassee: boolean } | Refus | Echec> {
+  if (!(await garde(ctx, "vivier_reactivation"))) return refuse;
+  if (!idOpaque(ficheId)) { await tracerRefusVivier(ctx, "vivier_reactivation"); return refuse; }
+  if (saisie?.interetConfirme !== true) return echec("VIV_INTERET");
+  if (!idOpaque(saisie.offreId)) return echec("VIV_OFFRE");
+  const offreId = saisie.offreId;
+  const a = admin();
+  const f = await a.from("vivier_fiches").select("id, nom, prenom, cv_type, cv_chemin, cv_nom, cv_lien, expire_le").eq("id", ficheId).maybeSingle();
+  if (f.error) throw new Error("fiche");
+  const x = f.data as null | { nom: string; prenom: string; cv_type: "pdf" | "lien" | null; cv_chemin: string | null; cv_nom: string | null; cv_lien: string | null; expire_le: string };
+  if (!x) { await tracerRefusVivier(ctx, "vivier_reactivation"); return refuse; }
+  if (estExpiree(x.expire_le, ctx.dateRef)) return echec("VIV_EXPIREE", { message: `Le consentement a expiré le ${dateFr(x.expire_le)} : la fiche ne peut plus être utilisée.` });
+  let copie: string | null = null;
+  if (x.cv_type === "pdf" && x.cv_chemin) {
+    copie = `${offreId}/${crypto.randomUUID()}.pdf`;
+    await copierFichier(BUCKET_VIVIER, x.cv_chemin, BUCKET_CV, copie);
+  }
+  let r: Awaited<ReturnType<typeof rpc>>;
+  try {
+    r = await rpc("viv_reactiver", {
+      p_fiche: ficheId, p_offre: offreId, p_jour: ctx.dateRef, p_interet: true, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+      p_cv_type: x.cv_type, p_cv_chemin: copie, p_cv_nom: x.cv_type === "pdf" ? x.cv_nom : null, p_cv_lien: x.cv_type === "lien" ? x.cv_lien : null,
+    });
+  } catch (e) {
+    if (copie) await supprimerFichier(BUCKET_CV, copie);
+    throw e;
+  }
+  if (!r.ok) {
+    if (copie) await supprimerFichier(BUCKET_CV, copie);
+    const code = String(r.code);
+    if (code === "REC_DOUBLON") return echec(code, { message: `${x.prenom} ${x.nom} a déjà candidaté à cette offre. Choisis une autre offre.` });
+    if (code === "REC_OFFRE_NON_PUBLIEE") return echec(code, { message: "Cette offre n'est plus publiée. Choisis-en une autre." });
+    if (code === "REC_AVANT_PUBLICATION") return echec(code, { message: "Cette offre n'est pas encore publiée à cette date. Choisis-en une autre." });
+    if (code === "VIV_INTROUVABLE") { await tracerRefusVivier(ctx, "vivier_reactivation"); return refuse; }
+    return messageEchec(code);
+  }
+  return { statut: "ok", carteId: String(r.id), offreId, clotureDepassee: r.cloture_depassee === true };
 }
 
 /** Le vivier d'une personne pour la fiche candidat (RH en vue RH seulement) : « Ajouter » possible, ou « Dans le vivier jusqu'au … ». */

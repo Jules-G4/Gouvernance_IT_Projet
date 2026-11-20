@@ -16,7 +16,7 @@ import PlanificationEntretien from "./PlanificationEntretien";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
-const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
+const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
 export default function PanneauCandidat({ carte, ouverte, onFermer, poste }: { carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
