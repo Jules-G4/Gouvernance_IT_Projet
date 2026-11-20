@@ -50,6 +50,8 @@ export const TBRH = {
     legende: "taux d'absence du mois",
     absents: (n: number) => `Absents aujourd'hui : ${n}`,
     jourNonOuvre: "Jour non ouvré",
+    absentsNonApplicable: "Absents aujourd'hui : non applicable",
+    taux: (x: number) => `${nombreFr(x)} %`,
   },
   recrutement: {
     legende: (n: number) => pluriel(n, "offre ouverte", "offres ouvertes"),

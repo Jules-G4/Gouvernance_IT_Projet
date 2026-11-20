@@ -10,7 +10,7 @@ import { Badge, Bouton, Carte } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { TBRH } from "@/lib/libelles-tableau-rh";
 import type { CarteTbrh } from "@/lib/tableau-de-bord-rh/services";
-import { BaseVide, CorpsEffectifs, CorpsRepartition, LienDetail, MessageVide } from "./corps";
+import { BaseVide, CorpsAbsences, CorpsEffectifs, CorpsRecrutement, CorpsRepartition, LienDetail, MessageVide } from "./corps";
 import st from "./tbrh.module.css";
 
 /** Repère de période affiché à droite du titre (flux : le mois ; stock : aujourd'hui). */
@@ -27,6 +27,8 @@ function Corps({ carte, rep }: { carte: CarteTbrh; rep: ReponseActionCarte }) {
   switch (carte) {
     case "effectifs": return <CorpsEffectifs d={rep as never} />;
     case "repartition": return <CorpsRepartition d={rep as never} />;
+    case "absences": return <CorpsAbsences d={rep as never} />;
+    case "recrutement": return <CorpsRecrutement d={rep as never} />;
     default: return null;
   }
 }

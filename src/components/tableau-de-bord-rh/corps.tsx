@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { LIEN_DETAIL, TBRH } from "@/lib/libelles-tableau-rh";
 import type { Decoupage, LigneDecoupage } from "@/lib/tableau-de-bord-rh/calculs";
-import type { DonneesEffectifs, DonneesRepartition } from "@/lib/tableau-de-bord-rh/services";
+import type { DonneesAbsences, DonneesEffectifs, DonneesRecrutement, DonneesRepartition } from "@/lib/tableau-de-bord-rh/services";
 import { Barres } from "./Barres";
 import InfoProtection from "./InfoProtection";
 import st from "./tbrh.module.css";
@@ -60,6 +60,52 @@ export function CorpsRepartition({ d }: { d: DonneesRepartition }) {
       <GroupeRepartition titre={TBRH.repartition.parService} d={d.services} />
       <GroupeRepartition titre={TBRH.repartition.parContrat} d={d.contrats} />
       {regroupe && <InfoProtection />}
+    </>
+  );
+}
+
+export function CorpsAbsences({ d }: { d: DonneesAbsences }) {
+  return (
+    <>
+      {d.taux.statut === "ok" ? (
+        <>
+          <p className={st.chiffre}>{TBRH.absences.taux(d.taux.pourcent)}</p>
+          <p className={st.legende}>{TBRH.absences.legende}</p>
+        </>
+      ) : (
+        <>
+          <p className={st.chiffre}>{TBRH.nonApplicable}</p>
+          <p className={st.legende}>{TBRH.nonApplicableLegende}</p>
+        </>
+      )}
+      <p className={st.detail}>
+        {d.absents.statut === "ok" ? TBRH.absences.absents(d.absents.nombre) : d.absents.statut === "jour_non_ouvre" ? TBRH.absences.jourNonOuvre : TBRH.absences.absentsNonApplicable}
+      </p>
+    </>
+  );
+}
+
+export function CorpsRecrutement({ d }: { d: DonneesRecrutement }) {
+  const delai = d.delai.statut === "ok" ? TBRH.recrutement.delai(d.delai.jours, d.delai.offres) : TBRH.recrutement.delaiAucun;
+  if (d.offresOuvertes === 0) {
+    return (
+      <>
+        <MessageVide>{TBRH.recrutement.aucune}</MessageVide>
+        <p className={st.detail}>{delai}</p>
+      </>
+    );
+  }
+  const total = Math.max(1, d.candidatsEnCours);
+  return (
+    <>
+      <p className={st.chiffre}>{d.offresOuvertes}</p>
+      <p className={st.legende}>{TBRH.recrutement.legende(d.offresOuvertes)}</p>
+      <Barres
+        resume={TBRH.recrutement.resume(d.etapes)}
+        lignes={d.etapes.map((e) => ({ libelle: e.libelle, valeur: String(e.nombre), part: (100 * e.nombre) / total }))}
+      />
+      <p className={st.detail}>{TBRH.recrutement.enCours(d.candidatsEnCours)}</p>
+      <p className={st.detail}>{delai}</p>
     </>
   );
 }

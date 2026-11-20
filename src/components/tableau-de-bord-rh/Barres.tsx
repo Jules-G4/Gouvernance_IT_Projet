@@ -17,7 +17,7 @@ export function Barres({ resume, lignes }: { resume: string; lignes: LigneBarre[
           <li key={l.libelle} className={st.ligneBarre}>
             <span className={st.libelleBarre}>{l.libelle}</span>
             <span className={st.piste} aria-hidden="true">
-              <span className={`${st.barre} ${l.hachure ? st.barreAutres : ""}`} style={{ "--part": `${Math.max(0, Math.min(100, l.part))}%` } as CSSProperties} />
+              {l.part > 0 && <span className={`${st.barre} ${l.hachure ? st.barreAutres : ""}`} style={{ "--part": `${Math.min(100, l.part)}%` } as CSSProperties} />}
             </span>
             <span className={st.valeurBarre}>{l.valeur}</span>
           </li>
