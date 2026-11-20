@@ -114,3 +114,19 @@ describe("Suivi d'une campagne : page à part, lecture seule", () => {
     expect(h).not.toMatch(/potentiel|9-box/i);
   });
 });
+
+describe("Page Talents : introduction et avancement (retour d'Elsa, D-099)", () => {
+  const p = (id: number, prenom: string, nom: string) => ({ id, prenom, nom, initiales: prenom[0] + nom[0], service: "VENTES" });
+  const g: Grille = { cases: [0, 1, 2].map(() => [0, 1, 2].map(() => [])), nonPositionnes: [{ ...p(1047, "Pierre", "CHEVALIER"), manque: "entretien manquant" }, { ...p(1048, "Alice", "DURAND"), manque: "potentiel manquant" }], services: ["VENTES"], filtre: null, talents: [], saisie: null, peutSaisir: false };
+  g.cases[2][2] = [p(1052, "Manon", "ROUSSEAU")];
+  it("trois étapes, état « 1 collaborateur positionné sur 3 », aide « Comment ça marche ? » repliée", () => {
+    const h = renderToString(<TalentsClient grille={g} />);
+    for (const t of ["À quoi sert cette page ?", "entretien annuel signé", "Le service RH saisit le potentiel", "grille 9-box", "1 collaborateur positionné sur 3", "Comment ça marche ?"]) expect(h).toContain(t);
+    expect(h).not.toMatch(/<details[^>]*\bopen/);
+  });
+  it("jamais le potentiel ni la 9-box du collaborateur : sa ligne reste « Non communiqué »", () => {
+    const h = renderToString(<TalentsClient grille={{ ...g, maLigne: { ...p(1004, "Moi", "MEME"), manque: "entretien manquant", propreLigne: true } as never }} />);
+    expect(h).toContain("Non communiqué");
+    expect(h).toContain("Tu ne vois jamais ta propre case ni ton propre potentiel.");
+  });
+});

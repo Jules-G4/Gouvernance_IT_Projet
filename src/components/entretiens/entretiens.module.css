@@ -80,3 +80,14 @@
 .menuActions { position: relative; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); }
 .menuActions[open] { flex-basis: 100%; }
 .menuActionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-3); color: var(--jules-brun); border-top: 1px solid var(--jules-bordure-douce); }
+
+/* Page Talents (D-099) : introduction courte, trois étapes, avancement, aide dépliable */
+.introTalent { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
+.introTalent h3, .introTalent p { margin: 0; }
+.etapesTalent { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .etapesTalent { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.etapesTalent li { padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.avancementTalent { font-size: var(--jules-t-action); }
+.aideTalent > summary { display: flex; align-items: center; min-height: var(--jules-cible-tactile); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); }
+.aideTalent > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.aideTalent > p { margin: var(--jules-esp-2) 0 0; font-size: var(--jules-t-md); }
