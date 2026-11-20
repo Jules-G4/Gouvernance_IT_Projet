@@ -20,6 +20,7 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { preparerExportAbsences } from "@/lib/absences/export";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { preparerExportCandidats } from "@/lib/recrutement/export";
+import { preparerExportEntretiens } from "@/lib/entretiens/export";
 import { COR } from "@/lib/libelles";
 import { preparerExportTableau } from "@/lib/tableau-de-bord/services";
 import { lireSession, rhAdminActif } from "@/lib/session";
@@ -97,6 +98,12 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         const r = await contexteRec();
         if (r.etat !== "actif") return refusRh();
         return preparerExportCandidats(r.ctx, d.offreId);
+      }
+      if (t === "entretiens") {
+        // RG-EXP-07, 08 : campagne désignée par son identifiant interne ; vue, rôle et ligne hiérarchique relus et recalculés ici
+        const r = await contexteRec();
+        if (r.etat !== "actif") return refusRh();
+        return preparerExportEntretiens(r.ctx, d.campagneId);
       }
       // Tableaux de l'import : RH_ADMIN actif EN VUE RH (relu en base à chaque demande, ANO-003)
       const rh = await rhAdminActif();

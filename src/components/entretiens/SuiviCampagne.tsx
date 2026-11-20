@@ -5,9 +5,9 @@
  * évaluateurs en retard sous forme de cartes avec barre de progression. L'état est toujours dit en mots et en icône, jamais par la couleur seule.
  */
 import Link from "next/link";
-import { Badge, Banniere, EtatVide, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, EtatVide } from "@/components/ui/base";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
-import { TableauInteractif } from "@/components/ui/TableauInteractif";
+import TableauSuiviCampagne from "./TableauSuiviCampagne";
 import ActionsCampagne from "./ActionsCampagne";
 import RelancerEvaluateurs from "./RelancerEvaluateurs";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
@@ -20,8 +20,6 @@ const BLOCS: { cle: string; titre: string; statuts: StatutEntretien[]; classe: s
   { cle: "signes", titre: "Signés", statuts: ["signe"], classe: s.blocSignes, icone: "coche" },
 ];
 
-const STATUT_BADGE: Record<StatutEntretien, Statut> = { brouillon: "attention", en_cours: "information", soumis: "information", signe: "succes", non_realise_depart: "inactif", annule: "inactif" };
-const ICONE_BADGE: Record<StatutEntretien, NomIcone> = { brouillon: "attention", en_cours: "info", soumis: "info", signe: "coche", non_realise_depart: "cercle", annule: "cercle" };
 
 const pluriel = (n: number, mot?: string) => (mot ? `${n} ${mot}${n > 1 ? "s" : ""}` : n > 1 ? "s" : "");
 
@@ -109,29 +107,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       {suivi.lignes.length === 0 ? (
         <EtatVide titre="Aucun entretien dans cette campagne.">Les entretiens apparaîtront ici dès qu&apos;ils seront créés pour les personnes concernées.</EtatVide>
       ) : (
-        <TableauInteractif
-          legende={`Entretiens de la campagne ${c.nom}`}
-          cleStockage="suivi-campagne-entretiens"
-          colonnes={[
-            { cle: "evalue", titre: "Collaborateur", obligatoire: true },
-            { cle: "evaluateur", titre: "Évaluateur", choix: evaluateurs },
-            { cle: "statut", titre: "Statut", choix: libelles },
-          ]}
-          lignes={suivi.lignes.map((l) => ({
-            cle: l.id,
-            cellules: {
-              evalue: <strong>{l.evalue}</strong>,
-              evaluateur: l.evaluateur,
-              statut: (
-                <>
-                  <Badge statut={STATUT_BADGE[l.statut]} icone={ICONE_BADGE[l.statut]}>{l.statutLibelle}</Badge>
-                  {l.enRetard && <> <Badge statut="erreur">En retard</Badge></>}
-                </>
-              ),
-            },
-            textes: { evalue: l.evalue, evaluateur: l.evaluateur, statut: l.statutLibelle },
-          }))}
-        />
+        <TableauSuiviCampagne campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} />
       )}
     </div>
   );

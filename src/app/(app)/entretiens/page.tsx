@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Banniere, EtatVide } from "@/components/ui/base";
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
+import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
@@ -70,6 +71,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
           <h2>Entretiens de mon équipe</h2>
           <p className="legende">Toute ta ligne hiérarchique, en lecture. Seul l&apos;évaluateur désigné remplit et finalise un entretien.</p>
           <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />
+          <ExportEquipe lignes={r.lignes} />
           <h3>Objectifs de l&apos;équipe</h3>
           {!syn || syn.total === 0 ? <EtatVide titre="Aucun objectif fixé." /> : (
             <>
