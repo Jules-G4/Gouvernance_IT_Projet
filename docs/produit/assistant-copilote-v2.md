@@ -54,7 +54,7 @@ Pourquoi pas une base de données ni un écran d'administration des fiches : un 
 6. **Sujets interdits conservés** : salaire, naissance, motif d'absence ou de maladie, 9-box et potentiel d'un collaborateur (jamais pour soi-même). Une seule exception à arbitrer : la fiche de règle « comment déclarer un arrêt » (voir 2.5).
 7. **Aucune écriture** : le copilote ne pose, ne valide, ne refuse, ne déplace, ne lance rien. Il ouvre une page ; la confirmation se fait sur l'écran concerné.
 8. **Le copilote ne confirme jamais l'existence d'une donnée** qu'il ne montrerait pas (une offre en brouillon, un candidat, un entretien d'autrui).
-9. **Aucune mémoire** : pas d'historique de conversation, pas de réponse en cache, pas de texte journalisé.
+9. **Mémoire locale limitée** (D-100, D-101) : seuls sont conservés, dans le navigateur de la personne et nulle part ailleurs, le fil de l'onglet (questions et réponses de fiches à texte fixe) et 10 questions récentes **sous forme de codes**, 30 jours au plus, effaçables (« Tout effacer »). Jamais le texte tapé, jamais une réponse de donnée, jamais une fiche sensible, jamais de copie sur le serveur. Le serveur décide de ce qui est conservable. Le journal serveur ne reçoit toujours aucun texte libre.
 10. **Limite de débit** conservée (60 par minute et par personne) ; pas de seuil d'effectif (consigne du coordinateur, D-084).
 11. **Une règle non validée n'est pas enseignée** : une fiche dont la source est « Proposée » et non appliquée par le code n'est pas publiée.
 
@@ -241,7 +241,7 @@ Le socle commun (types de fiches, liens filtrés par le menu, journal, tests de 
 | Toute écriture depuis l'assistant (poser, valider, refuser, déplacer une carte, lancer une campagne), même avec un « oui » | Contourne l'écran de confirmation et les contrôles métier |
 | Répondre sur une personne nommée (« pourquoi Jean n'a pas d'entretien ») | Révèle contrat, statut ou évaluation d'autrui |
 | Analyser des dates ou des noms écrits en langage libre pour préremplir | Erreurs, ambiguïtés, fuite via le texte |
-| Mémoire de conversation, historique des questions, journal du texte tapé | Données personnelles potentielles ; contraire à CT-AST-12 |
+| Journal du texte tapé, historique côté serveur, mémoire de réponses de données | Données personnelles potentielles ; contraire à CT-AST-12 étendu (la mémoire locale limitée du principe 9 est autorisée, D-100) |
 | Chat flottant, bulle sur chaque écran, Jules dans le menu | D-075 et D-080 : Jules n'est pas dans les zones de travail |
 | Notifications ou relances envoyées par Jules | Hors périmètre ; les rappels existent déjà dans les cartes |
 | Écran d'administration des fiches ou base éditable en ligne | Un écran de plus, aucune relecture |
