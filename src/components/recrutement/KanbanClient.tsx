@@ -14,7 +14,7 @@ import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
@@ -258,7 +258,7 @@ function DialogueSaisie({ offreId, onFermer, onAjoute }: { offreId: string; onFe
         {champ("email", "Adresse e-mail", "email", true)}
         {champ("telephone", "Téléphone (facultatif)", "tel")}
         <Selecteur id="c-source" libelle="Source" obligatoire value={v.source} onChange={(e) => maj("source", e.target.value)} erreur={erreurs.source}>
-          <option value="">À choisir</option>{SOURCES.map((x) => <option key={x} value={x}>{x}</option>)}
+          <option value="">À choisir</option>{SOURCES_SAISIE.map((x) => <option key={x} value={x}>{x}</option>)}
         </Selecteur>
         {champ("dateCandidature", "Date de candidature (par défaut : aujourd'hui)", "date")}
         {champ("competences", "Compétences déclarées (séparées par des virgules)")}

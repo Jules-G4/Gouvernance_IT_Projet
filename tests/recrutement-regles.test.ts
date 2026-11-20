@@ -206,7 +206,9 @@ describe("Statistiques (RG-REC-36 à 39)", () => {
   });
   it("RG-REC-38 : 1 LinkedIn, 1 Indeed, 1 Cooptation = 33,3 % chacun ; aucune candidature : pas de pourcentage", () => {
     const r = repartitionSources(["LinkedIn", "Indeed", "Cooptation"]);
-    expect(r.map((x) => [x.source, x.nombre, x.pourcent])).toEqual([["LinkedIn", 1, 33.3], ["Indeed", 1, 33.3], ["Candidature spontanée", 0, 0], ["Cooptation", 1, 33.3], ["Autre", 0, 0]]);
+    expect(r.map((x) => [x.source, x.nombre, x.pourcent])).toEqual([["LinkedIn", 1, 33.3], ["Indeed", 1, 33.3], ["Candidature spontanée", 0, 0], ["Cooptation", 1, 33.3], ["Autre", 0, 0], ["Vivier", 0, 0]]);
+    // RG-VIV-08 / Q-VIV-01 : la source « Vivier » a sa propre ligne, pour montrer l'effet du vivier
+    expect(repartitionSources(["Vivier", "Vivier", "Indeed", "Autre"]).find((x) => x.source === "Vivier")).toMatchObject({ nombre: 2, pourcent: 50 });
     expect(repartitionSources([]).every((x) => x.pourcent === null)).toBe(true);
   });
   it("RG-REC-39 : intégré le 22/12/2026 : décembre 2026 = 1, janvier 2027 = 0", () => {

@@ -4,6 +4,7 @@
  */
 import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
+import { etatVivierCarte } from "./vivier";
 import { comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
@@ -21,6 +22,8 @@ export interface FicheVue {
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
+  /** RH en vue RH seulement, carte Refusée seulement (RG-VIV-01) : jamais renvoyé à un manager ni à un collaborateur (CT-VIV-06). */
+  vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
 }
 
 export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
@@ -53,6 +56,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   }
   const colonne = c.data.colonne as Colonne;
   const maintenant = Date.now();
+  const vivier = await etatVivierCarte(ctx, c.data.email, colonne);
   return {
     statut: "ok",
     fiche: {
@@ -61,6 +65,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
+      ...(vivier ? { vivier } : {}),
       historique: (h.data ?? []).map((l) => ({
         quand: l.cree_le, evenement: l.evenement, de: l.colonne_depart, vers: l.colonne_arrivee,
         auteur: l.auteur_libelle, auteurInactif: l.auteur_id ? pers.get(l.auteur_id)?.inactif ?? false : false, motif: l.motif, commentaire: l.commentaire,
