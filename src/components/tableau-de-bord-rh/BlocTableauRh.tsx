@@ -11,6 +11,7 @@ import { contexteTbrh } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { TBRH } from "@/lib/libelles-tableau-rh";
 import { cartesAffichees, lireCarte, type CarteTbrh as NomCarte, type ContexteTbrh } from "@/lib/tableau-de-bord-rh/services";
 import type { ReponseActionCarte } from "@/app/(app)/tableau-de-bord-rh/actions";
+import AideALaLecture from "@/components/people-insights/AideALaLecture";
 import BulleTbrh from "./BulleTbrh";
 import CarteTbrh from "./CarteTbrh";
 import st from "./tbrh.module.css";
@@ -65,6 +66,8 @@ export default async function BlocTableauRh() {
           </li>
         ))}
       </ul>
+      {/* Sous les 6 cartes : « Aide à la lecture » (People Insights, RG-PIN-03), fermé par défaut, chiffres demandés à l'ouverture seulement */}
+      <AideALaLecture />
     </section>
   );
 }

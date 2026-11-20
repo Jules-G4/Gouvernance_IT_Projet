@@ -77,7 +77,8 @@ describe("RG-TBRH-02 : 6 cartes dans l'ordre figé, une région, des titres ; M-
     expect(titres).toEqual(["Effectifs", "Répartition", "Absences", "Recrutement", "Entretiens", "Onboarding"]);
     expect(t).toContain("73"); // effectifs
     expect(t).toContain("Les petits groupes sont regroupés pour protéger les personnes."); // JUR et ACHAT regroupés
-    expect([...h.matchAll(/<section /g)].length).toBe(7); // le bloc + 6 cartes
+    expect([...h.matchAll(/data-carte="/g)].length).toBe(6); // 6 cartes, pas une de plus (RG-TBRH-02, RG-PIN-03 point 2)
+    expect([...h.matchAll(/<section /g)].length).toBe(8); // le bloc + 6 cartes + le bloc dépliable « Aide à la lecture » (fermé, RG-PIN-03)
   });
   it("module Entretiens retiré : 5 cartes et aucune mention « Entretiens » (RG-TBRH-02)", async () => {
     const m = mondeTbrh();

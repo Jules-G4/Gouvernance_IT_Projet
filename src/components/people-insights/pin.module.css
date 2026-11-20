@@ -1,0 +1,34 @@
+/* « Aide à la lecture » (M-PIN-01 à 90) : jetons de la charte uniquement (palette A). Aucune couleur d'alerte, aucune flèche. Mobile d'abord. */
+.bloc { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); }
+@media (min-width: 768px) { .bloc { padding: var(--jules-esp-5); } }
+@media (min-width: 1280px) { .bloc { padding: var(--jules-esp-6); } }
+.titre { margin: 0; }
+.bascule { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); width: 100%; min-height: var(--jules-cible-tactile); padding: 0; background: transparent; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.bascule:hover { color: var(--jules-action); }
+.bascule svg { flex: none; color: var(--jules-action); }
+.sousTitre { margin: 0; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.phrase { margin: 0; font-size: var(--jules-t-base); line-height: var(--jules-interligne-secondaire); }
+.corps { display: flex; flex-direction: column; gap: var(--jules-esp-4); margin-top: var(--jules-esp-2); min-width: 0; }
+.population { margin: 0; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+
+/* 1 colonne à 390 px, 2 en tablette (la rotation prend toute la largeur), 3 sur ordinateur 13 pouces ; hauteur égale */
+.grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); list-style: none; margin: 0; padding: 0; align-items: stretch; }
+@media (min-width: 768px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rotation { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rotation { grid-column: auto; } }
+.grille > li { display: flex; min-width: 0; }
+.indicateur { display: flex; flex-direction: column; gap: var(--jules-esp-3); flex: 1 1 auto; min-width: 0; border: 1px solid var(--jules-bordure-carte); border-top: var(--jules-trait-etat) solid var(--jules-bordure); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); }
+.entete { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); }
+.entete h3 { margin: 0; font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); font-weight: var(--jules-poids-titre); }
+.chiffre { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--jules-brun); overflow-wrap: anywhere; }
+.legende { margin: 0; font-size: var(--jules-t-sm); line-height: var(--jules-interligne-legende); color: var(--jules-texte-2); }
+.vide { margin: 0; font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); color: var(--jules-texte-2); }
+.vide svg { vertical-align: text-bottom; }
+.mouvements { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--jules-esp-1); font-size: var(--jules-t-md); line-height: var(--jules-interligne-secondaire); font-variant-numeric: tabular-nums; }
+.erreur { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); }
+.infoBouton { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--jules-cible-tactile); height: var(--jules-cible-tactile); margin: calc(-1 * var(--jules-esp-2)) calc(-1 * var(--jules-esp-2)) 0 0; padding: 0; background: transparent; border: 0; border-radius: var(--jules-radius-pilule); color: var(--jules-action); cursor: pointer; }
+.infoBouton:hover { background: var(--jules-action-doux); }
+.infoTexte { margin: 0; font-size: var(--jules-t-sm); line-height: var(--jules-interligne-legende); color: var(--jules-texte-2); }
+.infoTexte[hidden] { display: none; }
+.squelette { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.squeletteBarre { height: 20px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.squeletteChiffre { height: 36px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }

@@ -81,3 +81,25 @@ Bloc = région `<section aria-labelledby>`. Ordre de tabulation : bouton de dép
 3. **Bulle de Jules** : 3 phrases fixes ; sinon la supprimer, le bloc fonctionne sans.
 
 **Pour le développeur.** Réutiliser `Carte`, `Banniere`, `EtatVide`, les barres CSS du tableau de bord RH ; aucun calcul dans le navigateur ; requête serveur uniquement à l'ouverture ; aucune couleur ni rayon en dur.
+
+---
+
+## 8. Adaptations D-108 (21/11/2026)
+
+> **En cas de contradiction avec les §1 à 7, cette section prime** (D-108 et avis RGPD `docs/rgpd/people-insights.md`). Les identifiants M-PIN-xx sont conservés ; seul ce qui change est dit ici.
+
+| ID | Avant (§3 à 5) | Maintenant |
+|---|---|---|
+| M-PIN-20 | « DIR (5) · 0,0 », « IT (12) · 0,0 »... une ligne par service, « Autres (5) » | **Plus aucun effectif.** Lignes « **IT** · 0,0 », « **LOG** · 0,0 », « **VENTES** · 0,0 », « **Autres (effectifs réduits)** · 0,0 ». Seuil de **10** : DIR, MKT, RH, COMPTA, ACHAT et JUR n'apparaissent jamais seuls. |
+| M-PIN-22 | « les groupes de moins de 5 personnes sont regroupés » | Infobulle de l'absentéisme : « ... les **services de moins de 10 personnes** sont regroupés. » ; infobulle de l'ancienneté : « Les groupes de moins de 5 personnes sont regroupés. » (le seuil de 5 reste celui de l'ancienneté). |
+| M-PIN-30 | Chiffre « 1,5 % » et « Entrées : 0 · Sorties : 1 · Effectif moyen : 66,5 » | **Aucun taux ni effectif moyen sous 5 sorties.** Période (« Du 16/12/2025 au 15/12/2026 »), puis deux lignes : « Entrées : 0 » et « **Moins de 5 sorties sur la période, non détaillé.** ». À 1 à 4 entrées : « Moins de 5 entrées sur la période, non détaillé. ». **À 0 ou à 5 et plus** des deux côtés : chiffre « 7,8 % », « Entrées : 0 », « Sorties : 5 », « Effectif moyen : 64,5 ». |
+| M-PIN-31 | Définition de la rotation | Ajoute : « Sous 5 entrées ou sorties, le nombre et le taux ne sont pas affichés. » |
+| M-PIN-45 | « Non applicable » (rotation, absence le 02/01/2027) | **Absentéisme : « Non applicable »** aussi quand aucun service n'atteint 10 et que le total est sous 10 ; rotation : si l'effectif moyen est sous 5. |
+| M-PIN-44 | Ancienneté : « Effectif trop réduit pour être détaillé. » | Inchangé (seuil de 5). |
+| M-PIN-03 | « 66 personnes prises en compte (freelances non comptés). » | Inchangé : le nombre vient de l'ancienneté (somme des tranches), **jamais** de l'absentéisme. |
+| M-PIN-50 à 52 | Trois phrases fixes | Inchangées. La phrase 2 se déclenche quand « Autres (effectifs réduits) » est affiché dans l'**absentéisme ou les tranches**. |
+| M-PIN-91 | (nouveau) Limite de débit | « Réessaie dans un instant. » à la place de l'indicateur (10 appels par minute, 3 par ouverture ; compteur commun avec le tableau de bord RH). Aucun chiffre. |
+
+**Choix de protection supplémentaire (à valider)** : l'effectif moyen et le taux de rotation ne sont affichés que si **les entrées ET les sorties** valent 0 ou 5 et plus. Raison : avec 1 à 4 entrées masquées, l'effectif moyen (E0 + E1) ÷ 2, rapproché des « 66 personnes » de l'ancienneté, ferait retrouver le nombre d'entrées. Cela va au-delà de la lettre de RG-PIN-08 point 8 (qui ne parle que des sorties) dans le sens de la minimisation.
+
+**Démonstration (RG-PIN-15)** : sans absence saisie, les 4 lignes affichent 0,0 ; la démonstration d'une absence se fait sur **IT, LOG ou VENTES**, jamais sur RH (regroupée dans « Autres »).
