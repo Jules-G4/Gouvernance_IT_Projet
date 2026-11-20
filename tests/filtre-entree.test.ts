@@ -32,3 +32,18 @@ describe("Entrée : pastille seulement après le verdict du serveur", () => {
     expect(src.match(/mots: \[\.\.\.e\.mots, \.\.\.ajout\]/g)).toHaveLength(1);
   });
 });
+
+describe("ANO-FIL-04 : « / » met le focus dans la barre de filtres de la page de recrutement", () => {
+  const raccourci = readFileSync("src/components/coquille/RaccourciRecherche.tsx", "utf8");
+  it("la barre de filtres est repérée (data-filtres) et reçoit le focus avant tout renvoi à l'accueil", () => {
+    expect(readFileSync("src/components/recrutement/FiltresRecherche.tsx", "utf8")).toContain("data-filtres");
+    expect(raccourci).toContain("SELECTEUR_BARRE_FILTRES");
+    expect(raccourci.indexOf("barre.focus()")).toBeLessThan(raccourci.indexOf("routeur.push"));
+  });
+  it("le raccourci reste inactif dans un champ de saisie (aucune capture de la frappe d'un mot)", async () => {
+    const { estRaccourciRecherche } = await import("@/lib/raccourci-recherche");
+    const touche = { key: "/", ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, defaultPrevented: false, isComposing: false, repeat: false };
+    expect(estRaccourciRecherche(touche, { tagName: "INPUT" })).toBe(false);
+    expect(estRaccourciRecherche(touche, { tagName: "BODY" })).toBe(true);
+  });
+});
