@@ -100,7 +100,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
 | S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
 | S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
-| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
+| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**. *Les candidats, les entretiens et les demandes d'absence ont été ajoutés ensuite par RG-EXP-01 (S-EXP-01 à 05), qui **complète RG-GTA-104 point 2**.* | Minimisation des données personnelles. |
 
 ## Tableau de bord manager (S-TB)
 
@@ -167,3 +167,16 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-ENT-11 | Potentiel : **une valeur**, sans historique des modifications. | QC-09 | 18 |
 | S-ENT-12 | 9-box : 5 niveaux ramenés à 3 colonnes (Q-04) ; personnes sans les deux données **non positionnées**. | CDC §8.5 | 19 |
 | S-ENT-13 | Population **figée au lancement** ; aucun ajout automatique des arrivants. | Simplicité | 02, 20 |
+
+## Export de 3 listes de plus (S-EXP, RG-EXP-01 à 12, D-099, D-105, D-106)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-EXP-01 | 3 listes figées (demandes d'absence, candidats d'une offre, entretiens d'une campagne), colonnes en liste fermée, pas d'export paramétrable ni de requête libre. | Risque de fuite, recette simple. |
+| S-EXP-02 | Candidats et entretiens : un fichier par offre ou par campagne, pas d'export global. | Minimisation, conservation CNIL. |
+| S-EXP-03 | Pas de type d'absence, ni d'e-mail ou téléphone de candidat dans les fichiers. | Données de santé et minimisation (RGPD art. 5 et 9). |
+| S-EXP-04 | Pas d'export pour le collaborateur. | Il voit ses propres données à l'écran ; moins de fichiers en circulation. |
+| S-EXP-05 | CSV neutralisé par apostrophe, pas par analyse du contenu (toute cellule texte). | Reprise de S-RX-06 et RG-GTA-107. |
+| S-EXP-06 | Journal des exports conservé 12 mois, purgé au passage d'un export suivant (pas de tâche planifiée). | D-106 N-03 ; simplicité. |
+| S-EXP-07 | Les refus comptent dans la limite de 5 exports par 10 minutes ; un nom de liste inconnu compte aussi mais n'est jamais écrit au journal (tableau « inconnu »). | D-106 N-04 ; pas de saisie libre au journal. |
+| S-EXP-08 | Mise en oeuvre : l'écran « Demandes d'absence » n'existait pas, il a été ajouté (onglet « Demandes » de « Absences et congés », RH et manager) pour que l'export reprenne ce qui est affiché. Candidats : pas de filtre « Étape » à l'écran, l'export prend toutes les étapes. Entretiens du manager : sélecteur de campagne dans l'onglet « Mon équipe » (pas de page de campagne pour le manager). | Ce qui est exporté = ce qui est affiché (RG-EXP-02). |

@@ -542,7 +542,7 @@
 | Historique des rejets, incohérences et corrections | oui (QRE-02) | non | non |
 | Historique des imports | oui (QRE-02) | non | non |
 
-2. **Aucun autre tableau** n'est exportable pour l'instant : en particulier les **demandes d'absence**, le **journal** des absences, les **candidats** (module B, délai de conservation CNIL) et les **entretiens et évaluations** (module C). Ils pourront l'être plus tard, par une règle propre à chaque module.
+2. **Aucun autre tableau** n'est exportable, à l'exception de trois listes ajoutées par **RG-EXP-01** (`docs/regles/export-tableaux.md`, D-099, D-105) : les **demandes d'absence**, les **candidats d'une offre** et les **entretiens d'une campagne** (CSV et Excel, colonnes en liste fermée, jamais le type d'absence ni les coordonnées des candidats ni le contenu des entretiens). **RG-EXP-01 complète ce point 2.** Restent non exportables : le **journal** des absences, l'onboarding, l'historique d'entretiens, la 9-box. *Mise en oeuvre du 20/11/2026 (étapes 1 à 3 du chantier export).*
 3. L'export suit la **vue active** (RG-GTA-98) : un RH_ADMIN en vue manager n'exporte que sa ligne ; en vue collaborateur, il n'a pas de bouton d'export.
 4. Le **serveur recalcule** les données au moment de l'export, avec les droits de la personne ; il ne reprend jamais un contenu envoyé par le navigateur.
 **Rôles concernés** : RH_ADMIN, MANAGER.
@@ -562,8 +562,8 @@
 1. L'export reprend **les filtres, la recherche et le tri affichés** à l'écran, sur **toutes les pages** (et non les 25 lignes de la page courante).
 2. Les **colonnes** sont celles **affichées à l'écran** (choix des colonnes de D-052 point 8), **parmi les colonnes autorisées** au profil (RG-GTA-106). Une colonne masquée à l'écran n'est pas exportée.
 3. La **première ligne** contient les en-têtes, avec les **libellés RH** de l'écran ; pour les tableaux d'import, **libellé et nom technique** (« Adresse e-mail (email) », D-027 Q-UX-03).
-4. **Limite** : **5 000 lignes** par export (comme l'import, D-026). Au-delà : « Trop de lignes : affine ta recherche ou tes filtres. » Rien n'est exporté.
-5. Une **feuille « Informations »** accompagne le tableau : titre du tableau, date et heure (heure de Paris), vue (RH ou manager), nombre de lignes, et la mention « Document confidentiel — données personnelles. Ne pas diffuser. » **Ni le texte de recherche, ni le nom de l'auteur** n'y figurent.
+4. **Limite** : **5 000 lignes** par export (comme l'import, D-026). Au-delà : « Trop de lignes : affine ta recherche ou tes filtres. » Rien n'est exporté. *Complété par D-106 (N-04) : les exports **refusés** (droits, vue, colonne interdite, liste vide, trop de lignes, nom de liste inconnu) comptent aussi dans la limite de **5 exports par 10 minutes et par personne**, tous tableaux confondus ; le compteur est stocké en base, partagé entre toutes les instances du serveur.*
+5. Une **feuille « Informations »** accompagne le tableau : titre du tableau, date et heure (heure de Paris), vue (RH ou manager), nombre de lignes, et la mention « Document confidentiel, données personnelles. Ne pas diffuser, ne pas conserver au-delà du besoin, supprimer le fichier après usage. » (D-106 N-01 ; pour les candidats, ajout d'une ligne « Ne pas conserver plus de 2 ans après le dernier contact. »). **Ni le texte de recherche, ni le nom de l'auteur** n'y figurent. *D-106 N-01 : cette mention est aussi **affichée à l'écran avant le téléchargement**, pour le CSV comme pour l'Excel.* *D-106 N-02 : la neutralisation des formules s'applique à **toute cellule texte**, sans liste de champs.*
 6. **Liste des collaborateurs** : le filtre « Statut » est respecté (RH : « Actifs » par défaut). Les inactifs ne sortent que si le RH_ADMIN les a affichés (D-024).
 **Rôles concernés** : RH_ADMIN, MANAGER.
 **Cas limites** :

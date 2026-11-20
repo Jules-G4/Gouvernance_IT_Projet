@@ -13,6 +13,9 @@ import { EXPORT } from "@/lib/libelles";
 export default function DemandesClient({ niveau, lignes }: { niveau: "rh" | "manager"; lignes: LigneDemandeListe[] }) {
   const rh = niveau === "rh";
   const defs = rh ? COLONNES_ABSENCES_RH : COLONNES_ABSENCES_MANAGER;
+  // Par défaut, 8 colonnes sur 10 en vue RH (identifiant et « Matin / après-midi » se rajoutent par « Colonnes ») ; l'export suit les colonnes affichées
+  const masquees = rh ? ["id", "moment"] : [];
+  const sansCoupure = (t: string) => <span style={{ whiteSpace: "nowrap" }}>{t}</span>;
   const colonnes = defs.map((c) => ({ cle: c.cle, titre: c.titre, nombre: c.cle === "duree", choix: c.cle === "statut" ? STATUTS_RH : undefined }));
   return (
     <div className={s.pile}>
@@ -21,15 +24,17 @@ export default function DemandesClient({ niveau, lignes }: { niveau: "rh" | "man
         legende={ECRAN.demandesTitre}
         colonnes={colonnes}
         parPage={25}
+        cleStockage={`demandes-absence-${niveau}`}
+        masqueesParDefaut={masquees}
         triParDefaut={{ cle: "debut", sens: "desc" }}
         lignes={lignes.map((l) => ({
           cle: l.cle,
           inactif: !l.actif,
           cellules: {
-            id: String(l.id), nom: l.nom, prenom: l.prenom, service: l.service, absence: VUE_PARTAGEE, debut: dateComplete(l.debut), fin: dateComplete(l.fin),
-            moment: l.moment, duree: String(l.duree).replace(".", ","), statut: <Badge statut={l.statut === "Validée" ? "succes" : l.statut === "En attente" ? "attention" : "neutre"}>{l.statut}</Badge>, demande: dateComplete(l.demande),
+            id: String(l.id), nom: sansCoupure(l.nom), prenom: sansCoupure(l.prenom), service: l.service, absence: VUE_PARTAGEE, debut: sansCoupure(dateComplete(l.debut)), fin: sansCoupure(dateComplete(l.fin)),
+            moment: l.moment, duree: l.duree.toFixed(1).replace(".", ","), statut: <Badge statut={l.statut === "Validée" ? "succes" : l.statut === "En attente" ? "attention" : "neutre"}>{l.statut}</Badge>, demande: sansCoupure(dateComplete(l.demande)),
           },
-          textes: { statut: l.statut },
+          textes: { nom: l.nom, prenom: l.prenom, debut: dateComplete(l.debut), fin: dateComplete(l.fin), demande: dateComplete(l.demande), statut: l.statut },
           tris: { id: l.id, debut: l.debut, fin: l.fin, duree: l.duree, demande: l.demande },
         }))}
         exporter={(et) => (
