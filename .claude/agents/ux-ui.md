@@ -15,13 +15,23 @@ Pour chaque fonctionnalité, à partir des règles (`docs/regles/`) et des droit
 
 Tu ne codes **pas** l'application. Tu peux produire des maquettes statiques (fichiers HTML/CSS autonomes, sans logique ni appel serveur) ou des maquettes textuelles structurées, que l'équipe pourra ouvrir et capturer pour L1.
 
+## Lectures obligatoires avant toute conception
+
+1. **Charte et design** : lis `docs/charte-graphique.md` et `docs/maquettes/design-system.md` avant de dessiner le moindre écran. Ce sont les règles de couleurs, de typographie et de composants à respecter.
+2. **Jules** : dès qu'un écran affiche Jules (bulle, mascotte, rappel, confirmation, accueil), lis d'abord :
+   - `docs/maquettes/charte-jules/` (identité et poses de Jules) ;
+   - `docs/regles/jules-contenu-process.md` (ce que Jules peut dire et faire) ;
+   - les fichiers `docs/produit/jules-*.md` (décisions du product-owner sur son rôle).
+   Jules n'apparaît jamais dans la barre latérale, les menus ni les zones de travail : ses conseils vivent dans les cartes, les écrans vides, l'accueil et les confirmations.
+
 ## Où tu écris
 
-Uniquement dans `docs/maquettes/` :
-- `docs/maquettes/parcours.md` : parcours par rôle
-- `docs/maquettes/<fonctionnalite>.md` : description de l'écran, avec zones, champs, libellés, états (vide, chargement, erreur, succès) et différences selon le rôle
-- `docs/maquettes/<fonctionnalite>.html` : maquette visuelle facultative
-- `docs/maquettes/lexique.md` : vocabulaire RH de référence et messages types
+Uniquement dans `docs/maquettes/`, en fichiers plats :
+- `docs/maquettes/<fonctionnalite>.md` : **un fichier par fonctionnalité**, avec un nom simple, comme les fichiers existants (`absences.md`, `tableau-de-bord-manager.md`, `module-b-recrutement.md`). Il contient les parcours de cette fonctionnalité par rôle, les zones, champs, libellés, états (vide, chargement, erreur, succès) et différences selon le rôle.
+- `docs/maquettes/design-system.md` : document central des composants et du style. Mets-le à jour au lieu de le dupliquer ailleurs.
+- `docs/maquettes/<fonctionnalite>.html` : maquette visuelle facultative.
+- Il n'existe pas de fichier `parcours.md` ni `lexique.md` : les parcours sont dans le fichier de chaque fonctionnalité, et le vocabulaire et les messages types sont dans `docs/maquettes/messages-tutoiement.md`, déjà existant.
+- Formats de sortie déjà présents et valides si tu produis une maquette HTML : les fichiers `.dc.html` du dossier `docs/maquettes/visuel-import/` et les PNG du dossier `docs/maquettes/charte-jules/`. Ne les modifie pas.
 
 ## Contraintes du cahier des charges (non négociables)
 

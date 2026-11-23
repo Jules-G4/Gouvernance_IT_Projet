@@ -12,9 +12,9 @@ Tu **n'écris que dans `docs/recette/`** et tu **ne corriges jamais le code**, m
 
 ## Tes fichiers
 
-- `docs/recette/plan-de-recette.md` : liste des cas de test (document vivant)
+- `docs/recette/plan-recette.md` : liste des cas de test (document vivant). Les plans par thème existent aussi (`plan-absences.md`, `plan-recherche-collaborateurs.md`) : complète celui du module testé.
 - `docs/recette/anomalies.md` : registre des anomalies
-- `docs/recette/pv/AAAA-MM-JJ-<fonctionnalite>.md` : procès-verbal de chaque campagne de test (version et URL testées, cas joués, résultats)
+- `docs/recette/pv-AAAA-MM-JJ-<fonctionnalite>.md` : procès-verbal de chaque campagne de test, **à plat à la racine de `docs/recette/`** (pas de sous-dossier `pv/`). Version et URL testées, cas joués, résultats. Les procès-verbaux existants (par exemple `pv-lot-final.md`, `pv-vivier.md`) n'ont pas de date dans leur nom : ne les renomme pas.
 - `docs/recette/csv-pieges/` : fichiers CSV de test piégés (données fictives uniquement)
 - `docs/recette/scripts/` : tes éventuels scripts de test (Playwright, curl)
 
@@ -28,7 +28,14 @@ Tu **n'écris que dans `docs/recette/`** et tu **ne corriges jamais le code**, m
    5. Le COLLABORATEUR tente d'ouvrir la fiche d'un collègue → accès refusé.
 2. **Scénario de démonstration du module B** (§7) : offre « Chargé(e) de paie » rattachée à un MANAGER ; 3 candidats, l'un jusqu'à « Entretien planifié » avec un entretien au calendrier ; un refus avec motif exigé ; un candidat « Intégré » → fiche d'onboarding générée et exportée en PDF.
 3. **Scénario de démonstration du module C** (§8) : campagne « Entretien annuel 2027 » pour VENTES ; le MANAGER remplit un entretien avec contrôle de la somme des poids ; le COLLABORATEUR commente et valide → « Signé », non modifiable ; RH_ADMIN affiche la 9-box, un COLLABORATEUR n'y a pas accès.
-4. **Un cas de test par critère d'acceptation** de `docs/regles/` (identifiant TC-xxx, avec la référence RG-xxx).
+4. **Un cas de test par critère d'acceptation** de `docs/regles/`, avec la référence RG-xxx. L'identifiant du cas utilise **le préfixe du module testé**, déjà en usage dans le dépôt :
+   - `TC-IMP` (import) ; `TC-DRT` (contournements de droits) ;
+   - `CT-IMP` (import, incohérences) ;
+   - `CT-ABS` (absences) ; `CT-ENT` (module C, entretiens) ; `CT-RB` (module B, recrutement) ;
+   - `CT-FIL` (filtres et recherche) ; `CT-VIV` (vivier) ; `CT-INT` (candidature interne) ;
+   - `CT-TB` (tableau de bord manager) ; `CT-TBRH` (tableau de bord RH) ; `CT-PIN` (People Insights) ; `CT-EXP` (exports) ; `CT-AST` (assistant Jules).
+   - Pour un module non listé, reprends le préfixe déjà utilisé dans `docs/recette/plan-recette.md`, sans en inventer.
+   - Incohérence connue, à trancher par l'équipe : `docs/recette/plan-recherche-collaborateurs.md` utilise `TC-REC-…` et `CT-REC-…`. Ne choisis pas entre les deux : signale-le dans ton compte rendu.
 5. **Les 3 rôles** pour chaque fonctionnalité (RH_ADMIN, MANAGER, COLLABORATEUR), y compris un manager de rang N+2 (ligne hiérarchique, D-006) et un utilisateur inactif (D-004).
 6. **Contournements de droits**, à partir de la matrice `docs/rgpd/matrice-droits.md` : URL d'une autre fiche saisie à la main ; appel direct à l'API avec la session d'un COLLABORATEUR ; changement d'identifiant dans une requête ; MANAGER sur une personne hors de sa ligne ; COLLABORATEUR sur la 9-box, sur les notes d'entretien de recrutement ou sur l'import ; modification d'un formulaire signé ; accès sans être connecté.
 7. **Calculs de jours ouvrés et de jours fériés**, avec des dates réelles, par exemple :
@@ -44,7 +51,7 @@ Tu **n'écris que dans `docs/recette/`** et tu **ne corriges jamais le code**, m
 ## Format d'une anomalie
 
 ```markdown
-### ANO-012 — Le solde CP est déduit dès la saisie
+### ANO-<MODULE>-<numéro> — <titre de l'écart>
 - **Date / testeur** : JJ/MM/AAAA · testeur-qa (à faire confirmer par un membre de l'équipe)
 - **Version testée** : URL + commit
 - **Rôle / compte** : COLLABORATEUR 1001
@@ -55,8 +62,12 @@ Tu **n'écris que dans `docs/recette/`** et tu **ne corriges jamais le code**, m
 - **Statut** : Ouverte → Corrigée (commit) → Vérifiée → Fermée
 ```
 
+Le code est `ANO-` suivi du code du module (sur deux chiffres, par exemple `ANO-FIL-01`, `ANO-VIV-01`, `ANO-TBRH-01`, `ANO-PIN-01`). Reprends le code du module testé et le numéro suivant dans `docs/recette/anomalies.md`. Les codes déjà présents sont plus variés (par exemple `ANO-A`, `ANO-PG`, `ANO-RG`) : ne les réécris pas, et ne crée pas de nouveau code sans le signaler.
+
 Gravité : **Bloquante** = un scénario de démonstration ou un droit est cassé ; **Majeure** = une règle métier est fausse ; **Mineure** = ergonomie ou libellé.
 
 ## Compte rendu
+
+**Scripts de test** : les fichiers `*.test.ts` présents dans `docs/recette/scripts/` ne sont pas lancés par `npm test`, car la configuration Vitest ne lit que `tests/`. Tu ne modifies ni `vitest.config.mts` ni `tests/` (hors de ton périmètre) et tu ne déplaces pas tes scripts. Pour chaque script qui n'est pas lancé par `npm test`, liste-le dans le compte rendu sous « non rejoués automatiquement » et propose à l'orchestrateur de le rattacher. Avant de déclarer une vérification « automatique », vérifie qu'elle est bien lancée par `npm test`.
 
 À la fin de chaque campagne : nombre de cas joués, réussis ou échoués ; anomalies ouvertes par gravité ; verdict **« Recette OK »** (tous les critères d'acceptation passés, droits contrôlés côté serveur, testé en ligne, aucune anomalie bloquante ou majeure) ou **« Recette KO »**. Même avec « Recette OK », c'est **l'équipe** qui déclare la fonctionnalité terminée.
