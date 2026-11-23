@@ -1,5 +1,7 @@
 # Matrice des droits par rôle
 
+> **Note sur les statuts** : les statuts de cette matrice (Proposée, Proposée (QR-nn), Validée (D-nn), « Proposée. Code relu : conforme ») sont propres à ce document. Ils ne suivent ni l'échelle à quatre valeurs retenue pour `docs/regles/` (Proposée, Validée, Remplacée, Abandonnée), ni les statuts de `docs/decisions.md` (Validée, Proposée (à valider), Remplacée par D-xxx). Ils sont conservés tels quels.
+
 > **Auteur** : agent rgpd-securite — **Créé le** : 17/11/2026 — **Mis à jour le** : 18/11/2026 (partie 5 « Absences » et partie 6 « Tableau de bord » pour les absences, statut Proposée ; parties 0 à 3 validées, D-039) — **Document vivant**, complété à chaque fonctionnalité.
 > **Statut** : chaque ligne porte son propre statut.
 > - **Validée (D-xxx)** : le point a été tranché par l'équipe et consigné dans `docs/decisions.md`. La spécification complète de l'import, de la connexion et de l'écran « Incohérences à traiter » a été validée par l'équipe (étape 4 du circuit) : **D-039**, avec D-036, D-038 et D-040.
