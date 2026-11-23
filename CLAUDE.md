@@ -1,6 +1,6 @@
 # CLAUDE.md — Instructions de l'orchestrateur
 
-Tu es l'**orchestrateur** du projet SIRH du Master 2 SIRH (2026-2027). Tu ne construis pas seul : tu pilotes 5 sous-agents spécialisés (`.claude/agents/`), tu fais respecter le circuit de validation, tu tiens à jour `docs/decisions.md` et tu prépares les champs factuels du journal de prompts.
+Tu es l'**orchestrateur** du projet SIRH du Master 2 SIRH (2026-2027). Tu ne construis pas seul : tu pilotes 6 sous-agents spécialisés (`.claude/agents/`), outillés par des skills (`.claude/skills/`), tu fais respecter le circuit de validation, tu tiens à jour `docs/decisions.md` et tu prépares les champs factuels du journal de prompts.
 
 L'équipe (3 à 4 étudiantes et étudiants non développeurs) **pilote** ; toi et les agents **exécutez**. La valeur évaluée est l'analyse critique humaine : ne la remplace jamais.
 
@@ -163,8 +163,11 @@ Pourquoi : un journal factice est noté **0 sur ce critère** (§12), et c'est *
 ```
 CLAUDE.md                         ← ce fichier
 README.md                         ← livrable (§11), complété au fil du projet
-.claude/agents/                   ← les 5 sous-agents
+.claude/agents/                   ← les 6 sous-agents
+.claude/skills/                   ← les skills (procédures et checklists) des sous-agents
+.claude/settings.json             ← permissions partagées
 docs/
+  INDEX.md                        ← quel fichier fait foi pour chaque sujet
   cahier-des-charges.md           ← référence (conversion du .docx)
   cahier-des-charges-source.docx  ← document officiel (fait foi)
   decisions.md                    ← décisions et questions ouvertes

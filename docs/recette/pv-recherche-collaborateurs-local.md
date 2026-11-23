@@ -136,7 +136,7 @@ Aucune anomalie **bloquante**. Trois **majeures**, quatre **mineures**. Numérot
 - **Version testée** : commit 270b961 (`TableauInteractif.tsx`, aucun `<select>`)
 - **Rôle / compte** : RH_ADMIN, MANAGER
 - **Attendu** : « listes pour Service, Type de contrat et, pour le RH_ADMIN, Statut » (RG-GTA-45 pt 3).
-- **Obtenu** : un champ texte « début de mot » par colonne ; « Tous » n'existe pas comme choix (filtre vide). À confirmer visuellement en ligne (TC-REC-C09).
+- **Obtenu** : un champ texte « début de mot » par colonne ; « Tous » n'existe pas comme choix (filtre vide). À confirmer visuellement en ligne (CT-REC-C09).
 - **Gravité** : Mineure
 - **Statut** : Ouverte
 
