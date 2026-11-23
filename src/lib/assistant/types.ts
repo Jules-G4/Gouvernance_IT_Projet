@@ -1,6 +1,7 @@
 /**
  * Types de l'assistant RH « Jules » (D-084). Sans IA : reconnaissance de mots-clés, réponses calculées par les services existants.
  */
+import type { SourcesIdentite } from "./identite";
 export type ProfilAssistant = "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
 export type VueAssistant = "rh" | "manager" | "collaborateur";
 
@@ -12,6 +13,8 @@ export interface ReponseAssistant {
   texte: string;
   lignes: string[];
   lien: LienReponse | null;
+  /** Phrase de relance (« Tu veux que je te montre ? ») : seulement quand un « Y aller » est proposé (tiroir). */
+  relance?: string;
 }
 
 /**
@@ -19,8 +22,11 @@ export interface ReponseAssistant {
  * réponse de DONNÉES (alors jamais conservée). Absent = non conservable : c'est le défaut. Le navigateur ne décide jamais de ce qui se garde.
  */
 export interface MemoireReponse { code: string; question: string; donnees: boolean }
-/** Les 5 chemins accompagnés « Y aller » (liste fermée, D-100). */
-export type CodeChemin = "creer-offre" | "poser-conge" | "valider" | "onboarding" | "importer";
+/** Les chemins accompagnés « Y aller » (liste fermée, D-100 ; complétée par le chantier D-099). */
+export type CodeChemin =
+  | "creer-offre" | "poser-conge" | "valider" | "onboarding" | "importer"
+  | "suivre-absences" | "historique-absences" | "delegation" | "accueil" | "imports-a-traiter" | "trouver-collaborateur"
+  | "recrutement" | "calendrier-recrutement" | "vivier" | "statistiques-recrutement" | "entretiens" | "talents";
 /** Réponse du tiroir : la réponse de l'assistant, l'autorisation de mémoriser, et le chemin proposé SI la personne a le droit d'y aller (menu réel). */
 export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null; chemin?: CodeChemin };
 
@@ -32,6 +38,8 @@ export interface LigneListe { libelle: string; personneId?: number }
  * `null` = le service a refusé (droit, vue, statut) : l'assistant répond de façon neutre. Aucune lecture directe de la base ici.
  */
 export interface Sources {
+  /** Identité de la personne connectée (J-ID) : lue côté serveur pour elle et sa vue seulement. Absent = « pas encore disponible ». */
+  identite?: SourcesIdentite;
   soldes(): Promise<{ cp: number | null; rtt: number | null } | null>;
   offresEnCours(): Promise<{ intitule: string; candidatures: number | null }[] | null>;
   candidatsEnAttenteEntretien(): Promise<{ nom: string; offre: string }[] | null>;

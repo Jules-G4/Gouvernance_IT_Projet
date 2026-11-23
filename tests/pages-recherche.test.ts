@@ -52,18 +52,18 @@ describe("Menu : libellés des portails (D-083 point 6)", () => {
 });
 
 describe("Palier 1, Q2 : « Offres ouvertes » dans la vue Collaborateur seulement", () => {
-  it("menu bureau et barre du bas : « Offres ouvertes » pour le collaborateur, « Recrutement » pour RH et manager", () => {
+  it("menu bureau et barre du bas : « Offres ouvertes » pour le collaborateur, « Recrutement » pour le RH, « Mes offres » pour le manager (D-117)", () => {
     expect(entreesLaterales("COLLABORATEUR", null).find((e) => e.href === "/recrutement")?.libelle).toBe("Offres ouvertes");
     expect(entreesBas("COLLABORATEUR", null).find((e) => e.href === "/recrutement")?.libelle).toBe("Offres ouvertes");
-    for (const r of ["RH_ADMIN", "MANAGER"] as const) {
-      expect(entreesLaterales(r, null).find((e) => e.href === "/recrutement")?.libelle).toBe("Recrutement");
-      expect(entreesBas(r, null).find((e) => e.href === "/recrutement")?.libelle).toBe("Recrutement");
+    for (const [r, attendu] of [["RH_ADMIN", "Recrutement"], ["MANAGER", "Mes offres"]] as const) {
+      expect(entreesLaterales(r, null).find((e) => e.href === "/recrutement")?.libelle).toBe(attendu);
+      expect(entreesBas(r, null).find((e) => e.href === "/recrutement")?.libelle).toBe(attendu);
     }
   });
   it("recherche de pages : même libellé que le menu selon la vue, et « offres ouvertes » retrouve la page", () => {
     const lib = (v: "rh" | "manager" | "collaborateur") => pagesRecherche(v).find((p) => p.href === "/recrutement")?.libelle;
     expect(lib("collaborateur")).toBe("Offres ouvertes");
     expect(lib("rh")).toBe("Recrutement");
-    expect(lib("manager")).toBe("Recrutement");
+    expect(lib("manager")).toBe("Mes offres");
   });
 });

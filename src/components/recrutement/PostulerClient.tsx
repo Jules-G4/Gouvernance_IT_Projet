@@ -1,0 +1,137 @@
+"use client";
+/**
+ * Bouton « Postuler » à 5 états et fenêtre de candidature (RI-01, RI-02 ; RG-INT-01 à 07 ; D-115). Présentation seule : l'état arrive calculé par le serveur,
+ * qui relit tout à l'envoi. Aucune case à cocher (information, pas consentement, art. 6.1.b). Dans « Offres ouvertes », l'état de la candidature n'est JAMAIS
+ * affiché (NC-4) : seulement « Candidature envoyée ». Le manager actuel n'est pas prévenu : aucun envoi vers lui.
+ */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { actionFormulaireInterne, actionPostuler } from "@/app/(app)/recrutement/actions";
+import { Badge, Banniere, Bouton, ZoneTexte } from "@/components/ui/base";
+import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
+import { Icone } from "@/components/ui/Icone";
+import type { EtatBouton, FormulairePostuler } from "@/lib/recrutement/interne";
+import { INFO_INTERNE, MESSAGE_INTERNE_MAX } from "@/lib/recrutement/libelles-interne";
+import { texteCode } from "@/lib/recrutement/messages";
+import s from "./recrutement.module.css";
+
+const RAISONS: Record<string, string> = { salaries: texteCode("INT_NON_ELIGIBLE"), vue_manager: texteCode("INT_VUE_MANAGER"), rh: texteCode("INT_RH") };
+
+/** Présentation de l'état (sans accès au serveur) : utilisée par la page et par les tests de rendu. */
+export function ZonePostuler({ etat, onPostuler }: { etat: EtatBouton | null; onPostuler: () => void }) {
+  if (!etat) return null;
+  if (etat.genre === "disponible") return <Bouton onClick={onPostuler} pleineLargeurMobile>Postuler</Bouton>;
+  if (etat.genre === "deja") {
+    return (
+      <div className={s.zonePostuler}>
+        <Badge statut="information" icone="coche">Candidature envoyée</Badge>
+        <Link href="/recrutement/mes-candidatures" className="lien-autonome">Voir mes candidatures</Link>
+      </div>
+    );
+  }
+  if (etat.genre === "close") return <div className={s.zonePostuler}><Badge statut="inactif">Clôturée</Badge><p className="legende">{texteCode("INT_CLOTURE")}</p></div>;
+  const texte = etat.genre === "conflit" ? texteCode("INT_CONFLIT") : RAISONS[etat.raison];
+  return <p className={`legende ${s.raisonPostuler}`}><Icone nom="info" taille={16} /> {texte}</p>;
+}
+
+export default function PostulerClient({ offreId, intitule, etat }: { offreId: string; intitule: string; etat: EtatBouton | null }) {
+  const routeur = useRouter();
+  const [ouvert, setOuvert] = useState(false);
+  const [form, setForm] = useState<FormulairePostuler | null>(null);
+  const [chargement, setChargement] = useState(false);
+  const [competences, setCompetences] = useState<string[]>([]);
+  const [nouvelle, setNouvelle] = useState("");
+  const [message, setMessage] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  async function ouvrir() {
+    setOuvert(true); setErreur(null); setChargement(true);
+    try {
+      const r = await actionFormulaireInterne(offreId);
+      if (r.statut === "ok" && "formulaire" in r) { setForm(r.formulaire); setCompetences(r.formulaire.competences); }
+      else setErreur("message" in r && typeof r.message === "string" ? r.message : texteCode("INT_ENVOI"));
+    } catch { setErreur(texteCode("INT_ENVOI")); } finally { setChargement(false); }
+  }
+  async function envoyer() {
+    if (occupe || !form) return; // double clic : une seule candidature
+    setOccupe(true); setErreur(null);
+    try {
+      const r = await actionPostuler(offreId, { competences, message, confirmeLigne: form.avertissement !== null });
+      if (r.statut === "ok") { setOuvert(false); setToast(`C'est envoyé ! Ta candidature à « ${intitule} » est reçue. Tu peux la suivre dans « Mes candidatures ».`); routeur.refresh(); }
+      else setErreur("message" in r && typeof r.message === "string" ? r.message : texteCode("INT_ENVOI"));
+    } catch { setErreur(texteCode("INT_ENVOI")); } finally { setOccupe(false); }
+  }
+  const trop = message.length - MESSAGE_INTERNE_MAX;
+  const ajouter = () => {
+    const c = nouvelle.trim();
+    if (c && competences.length < 20 && !competences.some((x) => x.toLowerCase() === c.toLowerCase())) setCompetences([...competences, c.slice(0, 50)]);
+    setNouvelle("");
+  };
+
+  return (
+    <>
+      <ZonePostuler etat={etat} onPostuler={ouvrir} />
+      {toast && <Toast type="succes" onFermer={() => setToast(null)}>{toast} <Link href="/recrutement/mes-candidatures">Mes candidatures</Link></Toast>}
+      {ouvert && (
+        <FenetreConfirmation
+          titre={`Postuler : ${intitule}`}
+          libelleConfirmer={occupe ? "Envoi…" : form?.avertissement ? "Je continue et j'envoie" : "Envoyer ma candidature"}
+          libelleAnnuler="Annuler"
+          enCours={occupe || chargement || !form}
+          onAnnuler={() => setOuvert(false)}
+          onConfirmer={envoyer}
+        >
+          <div className={s.pile}>
+            {chargement && <p role="status">Chargement…</p>}
+            {erreur && <Banniere statut="erreur"><p role="alert">{erreur}</p></Banniere>}
+            {form && (
+              <>
+                <Banniere statut="info"><p>{texteCode("INT_AVERTISSEMENT_MANAGER_ACTUEL")}</p></Banniere>
+                {form.avertissement && <Banniere statut="attention" icone="attention"><p>{form.avertissement}</p></Banniere>}
+                <section aria-labelledby="int-infos">
+                  <h3 id="int-infos">Tes informations</h3>
+                  <p className="legende">Ces informations viennent de ta fiche.</p>
+                  <dl className={s.identiteInterne}>
+                    <div><dt>Nom</dt><dd>{form.nom}</dd></div>
+                    <div><dt>Prénom</dt><dd>{form.prenom}</dd></div>
+                    <div><dt>E-mail</dt><dd>{form.email}</dd></div>
+                  </dl>
+                </section>
+                <section aria-labelledby="int-comp">
+                  <h3 id="int-comp">Tes compétences</h3>
+                  <ul className={s.pastillesInterne}>
+                    {competences.map((c) => (
+                      <li key={c}><Bouton variante="secondaire" compact onClick={() => setCompetences(competences.filter((x) => x !== c))} aria-label={`Retirer la compétence ${c}`}>{c} <Icone nom="croix" taille={14} /></Bouton></li>
+                    ))}
+                  </ul>
+                  <div className={s.ajoutCompetence}>
+                    <label htmlFor="int-nouvelle" className="sr-only">Ajouter une compétence</label>
+                    <input id="int-nouvelle" type="text" maxLength={50} value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); ajouter(); } }} placeholder="Ajouter une compétence" />
+                    <Bouton variante="secondaire" compact onClick={ajouter}>Ajouter</Bouton>
+                  </div>
+                  <p className="legende">Indique des compétences professionnelles uniquement : pas d&apos;information de santé, familiale ou syndicale.</p>
+                </section>
+                <ZoneTexte
+                  id="int-message" libelle="Message (facultatif)" value={message} rows={5} onChange={(e) => setMessage(e.target.value)}
+                  aide={`Parle de ton intérêt pour le poste. N'indique pas d'information de santé, familiale ou syndicale. ${message.length} / ${MESSAGE_INTERNE_MAX}`}
+                  erreur={trop > 0 ? `Ton message fait ${message.length} caractères : ${trop} de trop. Raccourcis-le (${MESSAGE_INTERNE_MAX} au plus).` : undefined}
+                />
+                <details open className={s.infoInterne}>
+                  <summary>Avant d&apos;envoyer ta candidature : qui verra quoi</summary>
+                  <p><strong>Ce qui est transmis</strong> : {INFO_INTERNE.transmis}</p>
+                  <p><strong>Qui la voit</strong> : {INFO_INTERNE.quiVoit}</p>
+                  <p><strong>Pourquoi</strong> : {INFO_INTERNE.pourquoi}</p>
+                  <p><strong>Combien de temps</strong> : {INFO_INTERNE.duree}</p>
+                  <p><strong>Tes droits</strong> : {INFO_INTERNE.droits}</p>
+                </details>
+              </>
+            )}
+          </div>
+        </FenetreConfirmation>
+      )}
+    </>
+  );
+}

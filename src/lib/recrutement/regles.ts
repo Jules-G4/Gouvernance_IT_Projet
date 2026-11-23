@@ -14,7 +14,10 @@ export const COLONNES_ACTIVES: readonly Colonne[] = ["Nouveau", "Présélectionn
 export const estColonne = (v: unknown): v is Colonne => typeof v === "string" && (COLONNES as readonly string[]).includes(v);
 export const estActive = (c: Colonne) => COLONNES_ACTIVES.includes(c);
 
-export const SOURCES = ["LinkedIn", "Indeed", "Candidature spontanée", "Cooptation", "Autre"] as const;
+/** Sources de saisie manuelle (RG-REC-10). */
+export const SOURCES_SAISIE = ["LinkedIn", "Indeed", "Candidature spontanée", "Cooptation", "Autre"] as const;
+/** Liste fermée complète (RG-REC-10, Q-VIV-01) : « Vivier » n'est jamais saisi à la main, seule la réactivation d'une fiche vivier le pose (RG-VIV-08) ; « Interne » non plus : seul le collaborateur qui postule lui-même le pose (RG-INT-06, D-114). */
+export const SOURCES = [...SOURCES_SAISIE, "Vivier", "Interne"] as const;
 export const MOTIFS_REFUS = [
   "Profil ne correspondant pas au poste", "Compétences insuffisantes", "Autre candidat retenu",
   "Désistement du candidat", "Prétentions salariales incompatibles", "Autre",
@@ -186,7 +189,7 @@ export function validerCandidat(s: SaisieCandidat, aujourdhui: string): ErreursC
   if (!s.prenom.trim()) e.prenom = "Saisis le prénom."; else if (s.prenom.length > 100 || commenceParFormule(s.prenom)) e.prenom = "Le prénom ne peut pas dépasser 100 caractères ni commencer par =, +, - ou @.";
   if (!s.email.trim()) e.email = "Saisis l'adresse e-mail."; else if (!estEmail(s.email.trim())) e.email = "Cette adresse e-mail n'est pas valide. Vérifie-la (exemple : prenom.nom@example.org).";
   if (s.telephone && !estTelephone(s.telephone)) e.telephone = "Le téléphone ne peut contenir que des chiffres, des espaces, des points, des tirets et « + » (20 caractères au plus).";
-  if (!(SOURCES as readonly string[]).includes(s.source)) e.source = "Choisis la source.";
+  if (!(SOURCES_SAISIE as readonly string[]).includes(s.source)) e.source = "Choisis la source.";
   if (!estDateIso(s.dateCandidature)) e.dateCandidature = "La date de candidature n'est pas une date valide.";
   else if (s.dateCandidature > aujourdhui) e.dateCandidature = "La date de candidature ne peut pas être dans le futur.";
   if (s.competences.length > 20) e.competences = "Tu as déjà 20 compétences : c'est le maximum.";
@@ -318,8 +321,23 @@ function regrouper(offres: OffrePourvue[], cle: (o: OffrePourvue) => string): Mo
   for (const o of offres) g.set(cle(o), [...(g.get(cle(o)) ?? []), ecartJours(o.datePublication, o.dateIntegre)]);
   return [...g].map(([k, v]) => ({ cle: k, moyenne: arrondi1(v.reduce((a, b) => a + b, 0) / v.length), offres: v.length })).sort((a, b) => a.cle.localeCompare(b.cle, "fr"));
 }
-/** RG-REC-36 : jours calendaires de la publication au passage en « Intégré », offres Pourvues seulement. */
-export const delaisMoyens = (offres: OffrePourvue[]) => ({ parPoste: regrouper(offres, (o) => o.intitule), parService: regrouper(offres, (o) => o.codeService) });
+/**
+ * Donnée incohérente : le passage en « Intégré » est ANTÉRIEUR à la publication de l'offre (délai négatif, impossible).
+ * Cela n'arrive que sur des données de démonstration datées dans le futur ; la valeur est exclue du calcul et signalée (D-099, RG-REC-36 inchangée).
+ */
+export const delaiIncoherent = (o: { datePublication: string; dateIntegre: string }) => o.dateIntegre < o.datePublication;
+
+/** RG-REC-36 : jours calendaires de la publication au passage en « Intégré », offres Pourvues seulement ; les délais négatifs sont exclus et listés dans `exclues`. */
+export function delaisMoyens(offres: OffrePourvue[]) {
+  const bonnes = offres.filter((o) => !delaiIncoherent(o));
+  const jours = bonnes.map((o) => ecartJours(o.datePublication, o.dateIntegre));
+  return {
+    parPoste: regrouper(bonnes, (o) => o.intitule),
+    parService: regrouper(bonnes, (o) => o.codeService),
+    global: jours.length === 0 ? null : { moyenne: arrondi1(jours.reduce((a, b) => a + b, 0) / jours.length), offres: jours.length },
+    exclues: offres.filter(delaiIncoherent).map((o) => ({ intitule: o.intitule, codeService: o.codeService })),
+  };
+}
 
 export const CHAINE: readonly Colonne[] = ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Intégré"];
 

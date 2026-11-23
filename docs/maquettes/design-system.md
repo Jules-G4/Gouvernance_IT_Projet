@@ -151,3 +151,9 @@ Autres couples vérifiés :
 | V10 | Jules absent des tableaux, formulaires, Kanban, entretiens et 9-box ; Hero ≤ 112 px hors boutons d'action (amendé le 19/11/2026 : un bouton de 44 px dépasse forcément 112 px) | 5 écrans |
 | V11 | Aucun scroll horizontal de page à 390 px ; cibles tactiles ≥ 44 px ; 13 pouces et tablette lisibles | émulation |
 | V12 | Aucune régression fonctionnelle : mêmes parcours, mêmes droits, 9-box invisible au COLLABORATEUR | rejouer la recette |
+
+## Refonte graphique (D-099) : composants communs ajoutés et exception unique
+- **En-tête de page commun** (`EnTetePage`) : lien de retour avec icône, H1, compteur en pastille neutre hors du H1, sous-titre, 2e ligne en 13 px, actions à droite (sous le titre à 390 px). Remplace `.entete`, `.enteteListe`, `.enteteFiche`, `.entre` sur les écrans refondus.
+- **Carte** : bordure `--jules-bordure-carte`, élévation 1, une seule variante d'accent (filet indigo de 4 px, « À faire maintenant »), variante « doux » pour une durée calculée. **Bouton** : tertiaire (`discret`) et tertiaire danger (`discretDanger`), bouton icône 44 px nommé (`BoutonIcone`). **Tableau** : `ColonneTableau.nombre`, en-tête teinté, trois densités. **État vide** : pastille ronde de 48 px, ou variante discrète d'une ligne. **Onglets** : compteur en pastille neutre.
+- **Calendrier** : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc ; légende à 4 états avec forme et libellé.
+- **Exception unique à « la pilule est réservée aux badges, puces et avatars »** : la **grande barre « Demande à Jules » de l'accueil** (signature de l'accueil, D-102), bordure 1 px, élévation 2, bouton d'envoi en rayon 10. La pastille ronde d'icône d'une tâche est assimilée à un avatar. Test : `tests/refonte-graphique-css.test.ts`.

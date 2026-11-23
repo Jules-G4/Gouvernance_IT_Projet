@@ -14,9 +14,69 @@ import { syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
 import { listeOffres } from "@/lib/recrutement/offres";
+import { calculerValideur, delegationEnCours, estActifLe, JAMAIS_DELEGATAIRE, type PersonneAbs } from "@/lib/absences/valideur";
+import { MAX_CONTACTS_RH, type PersonneIdentite, type SourcesIdentite } from "./identite";
 import type { LigneListe, Sources } from "./types";
 
-export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec): Sources {
+/** Lecture des adresses professionnelles (J-ID) : branchée côté serveur seulement, jamais pour une personne que la fonction ne désigne pas elle-même. */
+export interface LecteursIdentite { emails(ids: number[]): Promise<Map<number, string>> }
+
+/**
+ * Identité de la personne connectée (J-ID, chantier D-099) : tout part de `abs.moi`, relu côté serveur ; aucun nom ni identifiant ne vient du texte tapé.
+ * Manager direct actif, contacts RH actifs du service RH (trois au plus, adresse professionnelle), valideur et évaluateur : les mêmes calculs que GTA et Entretiens.
+ */
+function identiteDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: LecteursIdentite): SourcesIdentite {
+  const personnes = async (): Promise<Map<number, PersonneAbs>> => new Map((await abs.depot.personnes()).map((p) => [p.id, p]));
+  const nommer = async (id: number, avecEmail: boolean): Promise<PersonneIdentite | null> => {
+    const [i] = await abs.depot.identites([id]);
+    if (!i) return null;
+    const email = avecEmail ? (await lecteurs?.emails([id]))?.get(id) : undefined;
+    return { prenom: i.prenom, nom: i.nom, poste: i.poste, ...(email ? { email } : {}) };
+  };
+  return {
+    async manager() {
+      const ps = await personnes();
+      const idM = ps.get(abs.moi.id)?.idManager;
+      const m = idM ? ps.get(idM) : undefined;
+      return m && estActifLe(m, abs.dateRef) ? nommer(m.id, true) : null; // manager inactif ou absent : jamais un ancien nom
+    },
+    async contactsRh() {
+      const ids = [...(await personnes()).values()]
+        .filter((p) => p.profil === "RH_ADMIN" && p.codeService === "RH" && p.typeContrat !== "Freelance" && p.id !== abs.moi.id && !JAMAIS_DELEGATAIRE.includes(p.id) && estActifLe(p, abs.dateRef))
+        .map((p) => p.id).sort((a, b) => a - b).slice(0, MAX_CONTACTS_RH);
+      const l = (await Promise.all(ids.map((id) => nommer(id, true)))).filter((x): x is PersonneIdentite => !!x);
+      return l.length ? l.map(({ prenom, nom, email }) => ({ prenom, nom, email })) : null;
+    },
+    async valideur() {
+      const ps = await personnes();
+      const moi = ps.get(abs.moi.id);
+      if (!moi) return null;
+      const v = calculerValideur(moi, "CP", ps, abs.dateRef);
+      if (v.via === "aucun") return null;
+      if (v.via === "repli") return { serviceRh: true };
+      const deleg = (await abs.depot.delegations()).find((d) => d.idDelegant === v.ids[0] && delegationEnCours(d, abs.dateRef));
+      const p = await nommer(deleg ? deleg.idDelegataire : v.ids[0], false);
+      return p ? { personne: { prenom: p.prenom, nom: p.nom } } : null;
+    },
+    async evaluateur() {
+      // l'entretien de la personne (statut non terminé) donne son évaluateur ; sans entretien, réponse neutre
+      const r = await listeEntretiens(rec, "mes");
+      if (r.statut !== "ok") return null;
+      const e = r.lignes.find((l) => l.statut !== "signe" && l.statut !== "annule");
+      return e ? { prenom: e.evaluateur, nom: "" } : null;
+    },
+    async fiche() {
+      const moi = (await personnes()).get(abs.moi.id);
+      const [i] = moi ? await abs.depot.identites([moi.id]) : [];
+      return moi && i ? { poste: i.poste, service: moi.codeService } : null;
+    },
+    async equipeDirecte() {
+      return [...(await personnes()).values()].filter((p) => p.idManager === abs.moi.id && estActifLe(p, abs.dateRef)).length;
+    },
+  };
+}
+
+export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: LecteursIdentite): Sources {
   const offresVisibles = async () => {
     const r = await listeOffres(rec);
     if (r.statut !== "ok") return null;
@@ -24,6 +84,7 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec): Sources {
     return r.offres.filter((o) => o.statut === "publiee" && (rec.estRh || o.kanban));
   };
   return {
+    identite: identiteDepuisServices(abs, rec, lecteurs),
     async soldes() {
       const r = await mesAbsences(abs);
       return r.statut === "ok" ? r.soldes : null;

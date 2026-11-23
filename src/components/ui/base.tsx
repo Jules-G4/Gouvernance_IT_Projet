@@ -12,7 +12,7 @@ import s from "./ui.module.css";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 /* ---------- C-01 Bouton ---------- */
-export type VarianteBouton = "principal" | "secondaire" | "discret" | "danger";
+export type VarianteBouton = "principal" | "secondaire" | "discret" | "discretDanger" | "danger";
 interface PropsCommunesBouton {
   variante?: VarianteBouton;
   compact?: boolean;
@@ -43,6 +43,17 @@ export function LienBouton({
       {icone && <Icone nom={icone} />}
       {children}
     </Link>
+  );
+}
+
+/** Bouton carré de 44 px avec une icône seule : le nom accessible (aria-label) est obligatoire. */
+export function BoutonIcone({
+  icone, libelle, discret, ...reste
+}: { icone: NomIcone; libelle: string; discret?: boolean } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label">) {
+  return (
+    <button type="button" {...reste} aria-label={libelle} className={cx(s.boutonIcone, discret && s.boutonIconeDiscret, reste.className)}>
+      <Icone nom={icone} />
+    </button>
   );
 }
 
@@ -148,12 +159,22 @@ export function MessageErreurChamp({ id, children }: { id: string; children: Rea
 
 /* ---------- C-05 Carte ---------- */
 export function Carte({
-  variante = "normale", grande, children, as: Balise = "section", ...reste
-}: { variante?: "normale" | "brune" | "poudre"; grande?: boolean; children: ReactNode; as?: "section" | "div" | "article" } & React.HTMLAttributes<HTMLElement>) {
+  variante = "normale", grande, accent, children, as: Balise = "section", ...reste
+}: { variante?: "normale" | "brune" | "poudre" | "doux"; grande?: boolean; /** Filet indigo de 4 px à gauche : « À faire maintenant » seulement. */ accent?: boolean; children: ReactNode; as?: "section" | "div" | "article" } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Balise {...reste} className={cx(s.carte, variante === "brune" && s.brune, variante === "brune" && "fond-sombre", variante === "poudre" && s.poudre, grande && s.grande, reste.className)}>
+    <Balise {...reste} className={cx(s.carte, variante === "brune" && s.brune, variante === "brune" && "fond-sombre", variante === "poudre" && s.poudre, variante === "doux" && s.doux, grande && s.grande, accent && s.carteAccent, reste.className)}>
       {children}
     </Balise>
+  );
+}
+
+/** En-tête de carte : titre (H2 ou H3) à gauche, actions à droite, filet de séparation quand il y a des actions. */
+export function CarteEntete({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className={cx(s.carteEntete, !!actions && s.carteEnteteAvecActions)}>
+      {children}
+      {actions}
+    </div>
   );
 }
 
@@ -211,8 +232,10 @@ export function BadgeInactif({ libelle = "Inactif" }: { libelle?: string }) {
 /* ---------- C-07 Avatar (initiales, jamais de photo : RJ-11) ---------- */
 export function Avatar({ prenom, nom, taille = 40 }: { prenom: string; nom: string; taille?: 32 | 40 | 56 | 64 }) {
   const initiales = `${prenom.trim().charAt(0)}${nom.trim().charAt(0)}`.toUpperCase();
+  // Teinte stable (palette A, jamais le corail de Jules ni les couleurs de statut) choisie d'après les initiales
+  const teinte = [s.avatarA, s.avatarB, s.avatarC][(initiales.charCodeAt(0) + (initiales.charCodeAt(1) || 0)) % 3];
   return (
-    <span className={s.avatar} style={{ width: taille, height: taille, fontSize: Math.round(taille * 0.4) }} aria-hidden="true">
+    <span className={`${s.avatar} ${teinte}`} style={{ width: taille, height: taille, fontSize: Math.round(taille * 0.4) }} aria-hidden="true">
       {initiales}
     </span>
   );
@@ -246,6 +269,7 @@ export interface ColonneTableau {
   /** Toujours affichée (case cochée et inactive). */ obligatoire?: boolean;
   /** Filtre par liste (Service, Type de contrat, Statut) au lieu d'un champ texte : valeurs proposées, « Tous » en plus. */ choix?: readonly string[];
   /** Colonne non triable au clic sur l'en-tête. */ sansTri?: boolean;
+  /** Colonne de nombres : alignée à droite, chiffres de même largeur. */ nombre?: boolean;
 }
 /** `textes` : texte brut des cellules qui contiennent autre chose que du texte (utilisé par le filtre par colonne du tableau interactif). */
 export interface LigneTableau {
@@ -256,19 +280,19 @@ export interface LigneTableau {
   inactif?: boolean;
 }
 export function Tableau({
-  legende, colonnes, lignes, vide, compact,
-}: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; vide?: { titre: string; texte?: ReactNode; action?: ReactNode }; compact?: boolean }) {
+  legende, colonnes, lignes, vide, compact, confortable,
+}: { legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; vide?: { titre: string; texte?: ReactNode; action?: ReactNode }; compact?: boolean; confortable?: boolean }) {
   if (lignes.length === 0 && vide) {
     return <EtatVide titre={vide.titre} action={vide.action}>{vide.texte}</EtatVide>;
   }
   return (
     <div className={s.tableauCadre}>
-      <table className={cx(s.tableau, compact && s.tableauCompact)}>
+      <table className={cx(s.tableau, compact && s.tableauCompact, confortable && s.tableauConfortable)}>
         <caption className="sr-only">{legende}</caption>
         <thead>
           <tr>
             {colonnes.map((c) => (
-              <th key={c.cle} scope="col">{c.titre || <span className="sr-only">Actions</span>}</th>
+              <th key={c.cle} scope="col" className={c.nombre ? s.nombre : undefined}>{c.titre || <span className="sr-only">Actions</span>}</th>
             ))}
           </tr>
         </thead>
@@ -276,7 +300,7 @@ export function Tableau({
           {lignes.map((l) => (
             <tr key={l.cle} data-inactif={l.inactif ? "oui" : undefined}>
               {colonnes.map((c) => (
-                <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre}>{l.cellules[c.cle]}</td>
+                <td key={c.cle} data-libelle={c.libelleCarte ?? c.titre} className={c.nombre ? s.nombre : undefined}>{l.cellules[c.cle]}</td>
               ))}
             </tr>
           ))}
@@ -287,7 +311,15 @@ export function Tableau({
 }
 
 /* ---------- État vide : icône, titre, une phrase, 1 bouton (hauteur ≤ 240 px) ---------- */
-export function EtatVide({ icone = "info", titre, children, action }: { icone?: NomIcone; titre: string; children?: ReactNode; action?: ReactNode }) {
+export function EtatVide({ icone = "info", titre, children, action, discret }: { icone?: NomIcone; titre: string; children?: ReactNode; action?: ReactNode; /** Une seule ligne de 14 px avec petite icône, sans titre (colonne, cellule). */ discret?: boolean }) {
+  if (discret) {
+    return (
+      <p className={s.etatVideDiscret}>
+        <Icone nom={icone} taille={16} />
+        {titre}
+      </p>
+    );
+  }
   return (
     <div className={s.etatVide}>
       <span className={s.iconeEtatVide}><Icone nom={icone} taille={24} /></span>
@@ -298,14 +330,56 @@ export function EtatVide({ icone = "info", titre, children, action }: { icone?: 
   );
 }
 
+/* ---------- En-tête de page commun (remplace .entete, .enteteListe, .enteteFiche, .entre) ---------- */
+export function EnTetePage({
+  retour, titre, titreId, compteur, sousTitre, meta, avatar, actions,
+}: {
+  retour?: { href: string; libelle: string; className?: string };
+  titre: ReactNode; titreId?: string;
+  /** Pastille neutre à côté du titre (par exemple le nombre de collaborateurs), hors du H1. */
+  compteur?: ReactNode;
+  sousTitre?: ReactNode;
+  /** 2e ligne en 13 px (matricule, pastille d'état). */
+  meta?: ReactNode;
+  avatar?: ReactNode;
+  /** 1 primaire + 2 secondaires au plus ; sous le titre, pleine largeur, à 390 px. */
+  actions?: ReactNode;
+}) {
+  return (
+    <header className={s.entetePage}>
+      {retour && (
+        <Link href={retour.href} className={cx(s.entetePageRetour, retour.className ?? "lien-autonome")}>
+          <Icone nom="flecheRetour" taille={16} />
+          {retour.libelle}
+        </Link>
+      )}
+      <div className={s.entetePageLigne}>
+        <div className={s.entetePageGauche}>
+          {avatar}
+          <div className={s.entetePageTextes}>
+            <div className={s.entetePageTitre}>
+              <h1 id={titreId}>{titre}</h1>
+              {compteur}
+            </div>
+            {sousTitre && <p className={s.entetePageSous}>{sousTitre}</p>}
+            {meta && <div className={s.entetePageMeta}>{meta}</div>}
+          </div>
+        </div>
+        {actions && <div className={s.entetePageActions}>{actions}</div>}
+      </div>
+    </header>
+  );
+}
+
 /* ---------- C-04 Onglets de navigation entre deux vues ---------- */
-export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean }[] }) {
+export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean; compteur?: number | string }[] }) {
   return (
     <nav aria-label={etiquette}>
       <div className={s.onglets}>
         {onglets.map((o) => (
           <Link key={o.href} href={o.href} className={s.onglet} aria-current={o.actif ? "page" : undefined}>
             {o.libelle}
+            {o.compteur !== undefined && <Badge statut="neutre" icone={null}>{o.compteur}</Badge>}
           </Link>
         ))}
       </div>

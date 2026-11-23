@@ -75,3 +75,6 @@ export function consommerFocusRecherche(maintenant = Date.now()): boolean {
     return false;
   }
 }
+
+/** ANO-FIL-04 : sur une page qui porte une barre de recherche et de filtres (Kanban d'une offre, vivier), « / » met le curseur dans CETTE barre. */
+export const SELECTEUR_BARRE_FILTRES = '[data-filtres] input[type="text"]';

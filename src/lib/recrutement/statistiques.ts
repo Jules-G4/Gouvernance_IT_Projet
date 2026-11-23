@@ -13,7 +13,7 @@ export interface StatistiquesVue {
   calculeesLe: string;
   offresActives: number;
   parOffre: { id: string; intitule: string; statut: string; candidatures: number }[];
-  delais: { parPoste: Moyenne[]; parService: Moyenne[] };
+  delais: { parPoste: Moyenne[]; parService: Moyenne[]; global: { moyenne: number; offres: number } | null; exclues: { intitule: string; codeService: string }[] };
   taux: ReturnType<typeof tauxConversion>;
   sources: { total: number; lignes: ReturnType<typeof repartitionSources> };
   mois: { annee: number; valeurs: number[]; total: number };

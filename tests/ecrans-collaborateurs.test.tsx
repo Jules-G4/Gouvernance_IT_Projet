@@ -74,11 +74,20 @@ describe("Écran liste", () => {
     expect(html).toContain('href="/imports"'); // Palier 1, Q4 : accès aux imports depuis la liste (barre du bas à 5 entrées)
     expect(html).not.toMatch(/salaire|naissance/i);
   });
+  it("D-099 : le RH_ADMIN a un bouton « Importer » vers /imports sur la page Collaborateurs (plus d'entrée « Imports » dans la barre) ; le manager n'en a pas", async () => {
+    const rh = await listerCollaborateurs(contexteDe(base, 1091).ctx);
+    const mg = await listerCollaborateurs(contexteDe(base, 1002).ctx);
+    if (rh.statut !== "ok" || mg.statut !== "ok") throw new Error("refusé");
+    expect(renderToString(<ListeClient niveau={rh.niveau} lignes={rh.lignes} />)).toMatch(/href="\/imports"[^>]*>(?:(?!<\/a>).)*Importer/s);
+    expect(renderToString(<ListeClient niveau={mg.niveau} lignes={mg.lignes} />)).not.toContain('href="/imports"');
+  });
   it("MANAGER : « Équipe », sa ligne avec « Toi », ni e-mail ni statut dans les colonnes", async () => {
     const r = await listerCollaborateurs(contexteDe(base, 1002).ctx);
     if (r.statut !== "ok") throw new Error("refusé");
     const html = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} />);
-    expect(html).toContain("Équipe · 3 collaborateurs actifs");
+    // Refonte graphique (D-099) : le titre et le compteur sont séparés (titre « Équipe », pastille « 3 collaborateurs actifs »)
+    expect(html).toContain("<h1>Équipe</h1>");
+    expect(html).toContain("3 collaborateurs actifs");
     expect(html).toContain("Toi");
     expect(html).not.toContain('href="/imports"'); // le lien vers les imports est réservé à la vue RH
     expect(html).not.toMatch(/@entreprise|1001|1094/);
@@ -247,5 +256,22 @@ describe("RG-REC-44 : embauche à venir", () => {
     expect(r.lignes.find((l) => l.id === 1004)?.actif).toBe(false);
     const m = await listerCollaborateurs(contexteDe(futur, 1094).ctx);
     if (m.statut === "ok") expect(m.lignes.every((l) => l.aVenirLe === undefined)).toBe(true);
+  });
+});
+
+describe("Bandeau « Filtre appliqué » de la liste (D-099)", () => {
+  it("RH : « Filtre appliqué : service RH · actifs » avec « Retirer le filtre » vers /collaborateurs ; sans filtre : aucun bandeau", async () => {
+    const r = await listerCollaborateurs(contexteDe(base, 1091).ctx);
+    if (r.statut !== "ok") throw new Error("refusé");
+    const avec = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} filtre={{ service: "RH", statut: "actif" }} />).replaceAll("<!-- -->", "");
+    expect(avec).toContain("Filtre appliqué : service RH · actifs");
+    expect(avec).toMatch(/href="\/collaborateurs"[^>]*>(?:(?!<\/a>).)*Retirer le filtre/s);
+    expect(renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} />)).not.toContain("Filtre appliqué");
+  });
+  it("manager : le statut n'existe pas pour lui, donc pas de bandeau « actifs »", async () => {
+    const r = await listerCollaborateurs(contexteDe(base, 1002).ctx);
+    if (r.statut !== "ok") throw new Error("refusé");
+    const h = renderToString(<ListeClient niveau={r.niveau} lignes={r.lignes} filtre={{ statut: "actif" }} />);
+    expect(h).not.toContain("Filtre appliqué");
   });
 });

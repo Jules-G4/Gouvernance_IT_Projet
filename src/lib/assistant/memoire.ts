@@ -58,7 +58,16 @@ export function stocksNavigateur(): Stocks {
   return { local, session };
 }
 /** Purge appelée depuis n'importe quel écran (déconnexion, changement de vue, page de connexion). */
-export const purgerNavigateur = (): void => purger(stocksNavigateur());
+export const purgerNavigateur = (): void => { purger(stocksNavigateur()); purgerFiltres(); };
+
+/** RG-FIL-11 : les mots des recherches de candidatures (mémoire de session, clés « jules-fil-… ») sont effacés à la déconnexion, au changement de vue et à la connexion. */
+export function purgerFiltres(): void {
+  try {
+    if (typeof window === "undefined") return;
+    const m = window.sessionStorage;
+    for (let i = m.length - 1; i >= 0; i--) { const k = m.key(i); if (k && k.startsWith("jules-fil-")) m.removeItem(k); }
+  } catch { /* mémoire de l'onglet indisponible : rien n'est conservé de toute façon */ }
+}
 
 /** Lit le jeton d'affichage dans la chaîne des cookies (valeur aléatoire sans lien avec une identité). */
 export function lireJetonCookie(cookies: string): string | null {

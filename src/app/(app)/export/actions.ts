@@ -17,6 +17,10 @@ import { preparerAvertissements, preparerHistoriqueImports, preparerRejets } fro
 import { estActif } from "@/lib/import/moteur";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { preparerExportAbsences } from "@/lib/absences/export";
+import { contexteRec } from "@/lib/recrutement/contexte";
+import { preparerExportCandidats } from "@/lib/recrutement/export";
+import { preparerExportEntretiens } from "@/lib/entretiens/export";
 import { COR } from "@/lib/libelles";
 import { preparerExportTableau } from "@/lib/tableau-de-bord/services";
 import { lireSession, rhAdminActif } from "@/lib/session";
@@ -34,6 +38,9 @@ export interface DemandeClient {
   /** Tableau de bord manager : périmètre et semaine affichés, SEULS choix du navigateur ; le serveur les valide (deux valeurs, un lundi dans les bornes). */
   perimetre?: string;
   semaine?: string;
+  /** Candidats : identifiant interne de l'offre (le serveur revérifie le rattachement). Entretiens : identifiant interne de la campagne. */
+  offreId?: string;
+  campagneId?: string;
 }
 export type ReponseActionExport =
   | { statut: "ok"; nomFichier: string; base64: string; nbLignes: number }
@@ -58,6 +65,10 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
           auteur_id: t.auteurId, profil: t.profil, vue: t.vue, tableau: t.tableau, colonnes: t.colonnes, nb_lignes: t.nbLignes,
           filtres: t.filtres, format: t.format ?? "xlsx", resultat: t.resultat, motif: t.motif,
         });
+        if (!error) {
+          // Conservation de 12 mois (avis RGPD N-03, D-106) : les traces plus anciennes sont purgées au passage. Sans effet sur l'export si la purge échoue.
+          try { await admin.rpc("purger_journal_exports"); } catch { /* sans effet */ }
+        }
         return !error;
       },
       async consommer(auteurId) {
@@ -79,6 +90,24 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         const a = await contexteAbsences();
         if (a.etat !== "actif") return refusRh();
         return preparerExportTableau(a.ctx, t, { perimetre: d.perimetre, semaine: d.semaine });
+      }
+      if (t === "absences") {
+        // RG-EXP-01, 03, 04 : mêmes lignes que l'écran « Demandes d'absence » (vue active relue en base, périmètre recalculé)
+        const a = await contexteAbsences();
+        if (a.etat !== "actif") return refusRh();
+        return preparerExportAbsences(a.ctx);
+      }
+      if (t === "candidats") {
+        // RG-EXP-05, 06 : offre désignée par son identifiant interne, droit relu en base à partir de l'offre (rattachement), jamais cru sur parole
+        const r = await contexteRec();
+        if (r.etat !== "actif") return refusRh();
+        return preparerExportCandidats(r.ctx, d.offreId);
+      }
+      if (t === "entretiens") {
+        // RG-EXP-07, 08 : campagne désignée par son identifiant interne ; vue, rôle et ligne hiérarchique relus et recalculés ici
+        const r = await contexteRec();
+        if (r.etat !== "actif") return refusRh();
+        return preparerExportEntretiens(r.ctx, d.campagneId);
       }
       // Tableaux de l'import : RH_ADMIN actif EN VUE RH (relu en base à chaque demande, ANO-003)
       const rh = await rhAdminActif();
@@ -104,7 +133,7 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
       });
     };
 
-    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format });
+    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format }, new Date(), { auteurId: moi.id, profil: moi.role, vue: "inconnue" });
     if (r.statut === "refus") return { statut: "refus", motif: r.motif, message: r.message || MESSAGES_EXPORT.droits };
     return { statut: "ok", nomFichier: r.nomFichier, base64: Buffer.from(r.octets).toString("base64"), nbLignes: r.nbLignes };
   } catch {

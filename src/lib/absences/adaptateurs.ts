@@ -106,6 +106,14 @@ function creerDepot(): DepotAbsences {
       if (error) throw erreurService(error, "validees");
       return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
     },
+    async demandesPourExport({ finApres, ids, statuts }) {
+      const sures = statuts.filter((x) => x !== "brouillon"); // jamais un brouillon, quoi qu'on demande
+      let q = admin().from("demandes_absence").select(COLONNES).in("statut", sures).gte("date_fin", finApres);
+      if (ids !== null) q = q.in("id_collaborateur", ids);
+      const { data, error } = await q.limit(PLAFOND + 1);
+      if (error) throw erreurService(error, "demandesPourExport");
+      return ((data ?? []) as unknown as LigneBase[]).map(enDemande);
+    },
     async decisionsDe(auteur) {
       const { data, error } = await admin().from("demandes_absence").select(COLONNES).or(`decide_par.eq.${Number(auteur)},decide_pour_compte_de.eq.${Number(auteur)}`).limit(PLAFOND); // le désigné retrouve aussi ce que son délégataire a traité pour son compte (ANO-A-02)
       if (error) throw erreurService(error, "decisions");

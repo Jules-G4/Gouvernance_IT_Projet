@@ -1,6 +1,8 @@
 "use client";
 /** RB-02 / RB-03 : liste des offres. RH : toutes, avec actions ; autres rôles : offres Publiées en lecture seule (RG-REC-07). */
 import ListeAClore from "./ListeAClore";
+import PostulerClient from "./PostulerClient";
+import type { EtatBouton } from "@/lib/recrutement/interne";
 import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,7 +17,7 @@ import s from "./recrutement.module.css";
 
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
-export default function OffresClient({ offres, rh, vueCollaborateur = false }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean }) {
+export default function OffresClient({ offres, rh, vueCollaborateur = false, etatsPostuler = {} }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton> }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -61,6 +63,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
             </Selecteur>
           )}
           {rh && <LienBouton href="/recrutement/offres/nouvelle">Nouvelle offre</LienBouton>}
+          {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
@@ -88,6 +91,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false }: {
                 </p>
                 <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
                 {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
+                {vueCollaborateur && etatsPostuler[o.id] && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} />}
                 <div className={s.actions}>
                   <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}

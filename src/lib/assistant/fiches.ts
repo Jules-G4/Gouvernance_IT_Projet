@@ -14,7 +14,6 @@ import { entreesLaterales, type Role } from "@/components/coquille/navigation";
 import { scoreIntention, TOUS, RH_MANAGER, RH_SEUL, estAutorisee, exemplesPour, type Intention } from "./intentions";
 import { NAVIGATION } from "@/lib/libelles";
 import { contientRadical, mots } from "./normalisation";
-import { URL_IMPORTS } from "@/lib/liens";
 import type { CodeChemin, LienReponse, ProfilAssistant, VueAssistant } from "./types";
 
 /** Lien d'une fiche : `menu` est l'adresse de la rubrique du menu qui contient la page (le lien n'est donné que si le menu la montre). */
@@ -30,6 +29,8 @@ export interface Fiche {
   exemple: string;
   /** Autres formulations qui doivent retrouver cette fiche (testées). */
   questions: string[];
+  /** Formulations de plus, utilisées seulement par le moteur de compréhension (proximité, fautes de frappe) : le choix par radicaux ne les lit pas. */
+  plus?: string[];
   /** Groupes de radicaux : au moins 2 par groupe (garde-fou testé). */
   groupes: string[][];
   /** Radicaux qui écartent la fiche (l'intention de données garde alors sa priorité). */
@@ -176,7 +177,7 @@ const FICHE_13 = fiche({
   groupes: [["avanc", "candidat"], ["avanc", "candidature"], ["deplacer", "candidat"], ["deplacer", "carte"], ["refuser", "candidat"], ["changer", "etape", "candidat"]],
   droits: RH_MANAGER, sources: ["RG-REC-09", "RG-REC-11", "RG-REC-12", "RG-REC-13"],
   contenu: (profil) => ({
-    texte: "Ouvre Recrutement, puis l'offre concernée : tu déplaces la carte du candidat d'une colonne à la fois (glisser-déposer ou bouton « Déplacer »).",
+    texte: "Ouvre Recrutement (« Mes offres » pour un manager), puis l'offre concernée : tu déplaces la carte du candidat d'une colonne à la fois (glisser-déposer ou bouton « Déplacer »).",
     lignes: [
       "Les colonnes : Nouveau, Présélectionné, Entretien planifié, Offre envoyée, Intégré.",
       "Un refus demande un motif choisi dans une liste.",
@@ -251,15 +252,15 @@ const FICHE_19 = fiche({
   }),
 });
 
-/** Imports : rubrique réservée au RH_ADMIN en vue RH (menu). Fiche 6 de `jules-copilote-20-fiches.md`. */
+/** Imports : bouton « Importer » de la page Collaborateurs, réservé au RH_ADMIN en vue RH (D-099 : plus d'entrée dans la barre latérale). Fiche 6 de `jules-copilote-20-fiches.md`. */
 const FICHE_06 = fiche({
   numero: 6, code: "FICHE_06", chemin: "importer", exemple: "Où importer le fichier des collaborateurs ?",
   questions: ["Où importer le fichier des collaborateurs ?", "Comment importer un fichier CSV ?", "Où charger le fichier des collaborateurs ?"],
   groupes: [["import", "fichier"], ["import", "csv"], ["charger", "fichier"]],
   droits: RH_SEUL, sources: ["RG-GTA-28", "D-050"],
   contenu: () => ({
-    texte: "Ouvre Imports, onglet « Importer » : tu choisis ton fichier, puis tu lis le rapport. Les lignes à corriger sont dans « À traiter ».",
-    lien: lien(URL_IMPORTS, "Ouvrir « Imports »", URL_IMPORTS),
+    texte: "Ouvre Collaborateurs, puis clique sur « Importer » : tu choisis ton fichier, puis tu lis le rapport. Les lignes à corriger sont dans « À traiter ».",
+    lien: lien("/collaborateurs", "Ouvrir « Collaborateurs »", "/collaborateurs"),
   }),
 });
 
@@ -270,7 +271,7 @@ const FICHE_21 = fiche({
   groupes: [["onboarding", "retrouv"], ["onboarding", "ou", "est"], ["onboarding", "prepar"], ["onboarding", "trouv"]],
   droits: RH_MANAGER, sources: ["RG-REC-30"],
   contenu: () => ({
-    texte: "Ouvre Recrutement, puis l'onglet « Onboarding » : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
+    texte: "Ouvre Recrutement (« Mes offres » pour un manager), puis l'onglet « Onboarding » : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
     lien: lien("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement"),
   }),
 });

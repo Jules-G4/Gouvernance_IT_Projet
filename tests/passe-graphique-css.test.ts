@@ -14,8 +14,8 @@ describe("ANO-PG-01 : en-tête de tableau sous 1024 px", () => {
 
 describe("ANO-PG-02 : liens autonomes", () => {
   const theme = readFileSync("src/app/theme.css", "utf8");
-  it("ont une hauteur d'au moins 24 px, et 44 px au tactile, sans changer l'apparence du texte", () => {
-    expect(theme).toMatch(/\.lien-autonome \{[^}]*min-height: 24px/);
+  it("ont une hauteur d'au moins 36 px à la souris (ANO-RG-02, avant : 24 px), et 44 px au tactile, sans changer l'apparence du texte", () => {
+    expect(theme).toMatch(/\.lien-autonome \{[^}]*min-height: var\(--jules-hauteur-bouton-dense\)/);
     expect(theme).toMatch(/\(pointer: coarse\) \{ \.lien-autonome \{ min-height: var\(--jules-cible-tactile\)/);
     expect(theme).not.toMatch(/\.lien-autonome \{[^}]*(color|text-decoration|font)/);
   });
@@ -34,9 +34,9 @@ describe("ANO-PG-02 : liens autonomes", () => {
 });
 
 describe("ANO-PG-03 : poignée de colonne", () => {
-  it("a une zone de saisie d'au moins 24 px de large", () => {
-    const m = ui.match(/\.poignee \{[^}]*width: (\d+)px/);
-    expect(Number(m?.[1])).toBeGreaterThanOrEqual(24);
+  it("a une zone de saisie d'au moins 36 px de large à la souris (ANO-RG-02, avant : 24 px)", () => {
+    expect(ui).toMatch(/\.poignee \{[^}]*width: var\(--jules-hauteur-bouton-dense\)/);
+    expect(readFileSync("src/app/theme.css", "utf8")).toMatch(/--jules-hauteur-bouton-dense: 36px/);
   });
   it("garde un trait visuel de 2 px", () => {
     expect(ui).toMatch(/\.poignee::after \{[^}]*width: 2px/);
@@ -104,8 +104,9 @@ describe("ANO-PG-08 : ménage de tokens et de styles en ligne", () => {
     const r = execSync("grep -rn 'texte-3' src || true").toString();
     expect(r).toBe("");
   });
-  it("la flèche de tri utilise le jeton de taille xs, plus de 0.75em", () => {
-    expect(ui).toMatch(/\.fleche \{ font-size: var\(--jules-t-xs\)/);
+  it("la flèche de tri est une icône (refonte graphique R9) : plus de taille de caractère, plus de 0.75em", () => {
+    expect(ui).toMatch(/\.fleche \{ display: inline-flex;/);
+    expect(ui).not.toMatch(/\.fleche \{[^}]*font-size/);
     expect(ui).not.toMatch(/0\.75em/);
   });
   it("Icone n'a plus de style en ligne ; flex-shrink est dans le thème", () => {

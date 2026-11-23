@@ -1,6 +1,7 @@
 /**
  * RB-12 : calendrier des entretiens de recrutement, semaine ou mois (RG-REC-26). RH : tous ; manager rattaché : ses offres ; autres : refus.
  */
+import { Icone } from "@/components/ui/Icone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EtatVide, LienBouton } from "@/components/ui/base";
@@ -43,9 +44,9 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
         </div>
       </div>
       <nav className={s.actions} aria-label="Navigation du calendrier">
-        {prec >= DATE_MIN ? <LienBouton href={lien(r.vue, prec)} variante="secondaire" compact>‹ Précédent</LienBouton> : <span className="legende">Tu ne peux pas remonter avant le 01/01/2026.</span>}
+        {prec >= DATE_MIN ? <LienBouton href={lien(r.vue, prec)} variante="secondaire" compact icone="retour">Précédent</LienBouton> : <span className="legende">Tu ne peux pas remonter avant le 01/01/2026.</span>}
         <strong>{titre}</strong>
-        {suiv <= DATE_MAX ? <LienBouton href={lien(r.vue, suiv)} variante="secondaire" compact>Suivant ›</LienBouton> : <span className="legende">Le calendrier s&apos;arrête au 31/12/2027.</span>}
+        {suiv <= DATE_MAX ? <LienBouton href={lien(r.vue, suiv)} variante="secondaire" compact>Suivant<Icone nom="suivant" /></LienBouton> : <span className="legende">Le calendrier s&apos;arrête au 31/12/2027.</span>}
       </nav>
       {r.creneaux.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
       <div className={s.semaine}>

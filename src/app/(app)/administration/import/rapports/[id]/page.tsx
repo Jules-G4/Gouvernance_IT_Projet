@@ -26,6 +26,7 @@ import { ACCES_REFUSE, ALT_JULES, IMPORT, RAPPORT, STATUTS_IMPORT } from "@/lib/
 import { valeurAffichee } from "@/lib/masquage";
 import { libelleAuteur, rhAdminActif } from "@/lib/session";
 import AnomaliesClient, { type AnomalieAffichee } from "./AnomaliesClient";
+import FilAriane from "@/components/pages/FilAriane";
 import s from "@/components/pages/pages.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -100,7 +101,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
   return (
     <>
       <div className={s.entete}>
-        <p className={`${s.filAriane} ${s.masqueMobile}`}>{RAPPORT.filAriane}</p>
+        <FilAriane etapes={RAPPORT.filAriane} className={`${s.filAriane} ${s.masqueMobile}`} />
         <h1>{RAPPORT.titre}</h1>
         <p className="texte-2">{RAPPORT.entete(imp.nom_fichier, dateHeure(imp.debute_le), libelleAuteur(imp.auteur_libelle, imp.auteur_id))}</p>
         <p>

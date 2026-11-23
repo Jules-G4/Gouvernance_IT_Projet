@@ -58,12 +58,14 @@ describe("Liens contrôlés contre le menu réel", () => {
     expect(roleDuMenu("COLLABORATEUR", "collaborateur")).toBe("COLLABORATEUR");
   });
   it("un lien n'est donné que si la rubrique est dans le menu de la personne", () => {
-    const imports = { href: "/imports", libelle: "Ouvrir Imports", menu: "/imports" };
-    expect(entreesLaterales("RH_ADMIN", null).some((e) => e.href === "/imports")).toBe(true);
-    expect(lienAutorise(imports, "RH_ADMIN", "rh")).toEqual({ href: "/imports", libelle: "Ouvrir Imports" });
-    expect(lienAutorise(imports, "RH_ADMIN", "collaborateur")).toBeNull();
-    expect(lienAutorise(imports, "MANAGER", "manager")).toBeNull();
-    expect(lienAutorise(imports, "COLLABORATEUR", "collaborateur")).toBeNull();
+    // D-099 : « Imports » n'est plus dans le menu ; l'exemple du mécanisme est « Collaborateurs » (RH et manager, jamais le collaborateur)
+    const liste = { href: "/collaborateurs", libelle: "Ouvrir Collaborateurs", menu: "/collaborateurs" };
+    expect(entreesLaterales("RH_ADMIN", null).some((e) => e.href === "/collaborateurs")).toBe(true);
+    expect(lienAutorise(liste, "RH_ADMIN", "rh")).toEqual({ href: "/collaborateurs", libelle: "Ouvrir Collaborateurs" });
+    expect(lienAutorise(liste, "RH_ADMIN", "collaborateur")).toBeNull();
+    expect(lienAutorise(liste, "MANAGER", "manager")).toEqual({ href: "/collaborateurs", libelle: "Ouvrir Collaborateurs" });
+    expect(lienAutorise(liste, "MANAGER", "collaborateur")).toBeNull();
+    expect(lienAutorise(liste, "COLLABORATEUR", "collaborateur")).toBeNull();
     expect(lienAutorise(null, "RH_ADMIN", "rh")).toBeNull();
   });
 });

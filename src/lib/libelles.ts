@@ -105,6 +105,7 @@ export const NAVIGATION = {
   equipe: "Équipe",
   absences: "Absences",
   recrutement: "Recrutement",
+  mesOffres: "Mes offres", // D-117 : entrée du manager (offres rattachées à lui, RG-REC-08)
   /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
   offresOuvertes: "Offres ouvertes",
   entretiens: "Entretiens",
@@ -139,8 +140,8 @@ export const TABLEAU = {
   obligatoire: "obligatoire",
   pagination: (de: number, a: number, total: number) => `Lignes ${de} à ${a} sur ${total}`,
   page: (p: number, n: number) => `Page ${p} sur ${n}`,
-  precedent: "‹ Précédent",
-  suivant: "Suivant ›",
+  precedent: "Précédent",
+  suivant: "Suivant",
   afficherPlus: (n: number) => `Afficher ${n} de plus`,
   tous: "Tous",
   trierPar: (colonne: string) => `Trier par ${colonne}`,
@@ -213,7 +214,7 @@ export const BANNIERES = {
  * ------------------------------------------------------------------------- */
 export const IMPORT = {
   titreOnglet: "Import des collaborateurs",
-  filAriane: "Administration › Import des collaborateurs",
+  filAriane: ["Administration", "Import des collaborateurs"],
   titre: "Import des collaborateurs",
   intro:
     "Importe le fichier CSV des collaborateurs. Les collaborateurs déjà présents sont mis à jour à partir de leur identifiant ; personne n'est supprimé. Chaque import est contrôlé : formats, doublons, managers inconnus.",
@@ -357,7 +358,7 @@ export const RAISONS_COURTES: Record<string, string> = {
 
 export const RAPPORT = {
   titreOnglet: "Rapport d'import",
-  filAriane: "Administration › Import des collaborateurs › Rapport d'import",
+  filAriane: ["Administration", "Import des collaborateurs", "Rapport d'import"],
   titre: "Rapport d'import",
   entete: (fichier: string, date: string, auteur: string) => `${fichier} · ${date} · par ${auteur}`,
   statut: "Statut",
@@ -427,8 +428,6 @@ export const RAPPORT = {
   traiter: "Traiter",
   pagination: (de: number, a: number, total: number) => `Affichage des anomalies ${de} à ${a} sur ${total}`,
   page: (p: number, n: number) => `Page ${p} sur ${n}`,
-  precedent: "‹ Précédent",
-  suivant: "Suivant ›",
   afficherPlus: "Afficher 25 de plus",
   importerCorrige: "Importer un fichier corrigé",
   refuseAucun: "Aucun collaborateur n'a été importé ni modifié.",
@@ -442,7 +441,7 @@ export const RAPPORT = {
  * ------------------------------------------------------------------------- */
 export const HISTORIQUE_IMPORTS = {
   titreOnglet: "Historique des imports",
-  filAriane: "Administration › Historique des imports",
+  filAriane: ["Administration", "Historique des imports"],
   titre: "Historique des imports",
   intro:
     "Tous les imports, y compris le chargement initial. Le fichier déposé n'est pas conservé ; seuls son nom, sa taille et une empreinte le sont. Cet historique ne peut être ni modifié ni supprimé.",
@@ -461,7 +460,7 @@ export const HISTORIQUE_IMPORTS = {
 
 export const HISTORIQUE_REJETS = {
   titreOnglet: "Historique des rejets",
-  filAriane: "Administration › Historique des rejets",
+  filAriane: ["Administration", "Historique des rejets"],
   titre: "Historique des rejets",
   intro:
     "Toutes les lignes rejetées automatiquement ou par un RH_ADMIN, et les décisions prises sur les incohérences. Cet historique ne peut être ni modifié ni supprimé. Les noms ne sont pas affichés ; les salaires et dates de naissance sont masqués.",
@@ -490,7 +489,7 @@ export const HISTORIQUE_REJETS = {
  * ------------------------------------------------------------------------- */
 export const INCOHERENCES = {
   titreOnglet: "Incohérences à traiter",
-  filAriane: "Administration › Incohérences à traiter",
+  filAriane: ["Administration", "Incohérences à traiter"],
   titre: "Incohérences à traiter",
   intro:
     "Ces lignes d'import contiennent une valeur inconnue ou impossible. Elles ne sont ni importées ni rejetées : un RH_ADMIN doit corriger puis valider, ou rejeter. Tant qu'elles attendent, la personne n'a pas de compte (nouvelle personne) ou sa fiche reste inchangée.",
@@ -720,13 +719,15 @@ export const LISTE = {
   titreOnglet: "Collaborateurs",
   titreRh: "Collaborateurs",
   titreManager: "Équipe",
-  versImports: "Imports",
+  versImports: "Importer",
   actifs: (n: number) => `${n} ${n > 1 ? "actifs" : "actif"}`,
   collaborateursActifs: (n: number) => `${n} ${n > 1 ? "collaborateurs actifs" : "collaborateur actif"}`,
   legende: "Liste des collaborateurs",
   equipeVide: "Aucun collaborateur dans ton équipe pour le moment.",
   rechercheAccueil: (n: number) => `Résultat de ta recherche : ${n} ${n > 1 ? "personnes" : "personne"}.`,
   retirerRecherche: "Retirer la recherche",
+  filtreApplique: (texte: string) => `Filtre appliqué : ${texte}`,
+  retirerFiltre: "Retirer le filtre",
   erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
   colonnes: {
     id: "Identifiant", nom: "Nom", prenom: "Prénom", poste: "Poste", service: "Service", contrat: "Type de contrat",
@@ -879,7 +880,8 @@ export const EXPORT = {
   formatLibelle: "Format du fichier",
   excel: "Excel (.xlsx)",
   csv: "CSV (.csv, séparateur point-virgule)",
-  mentionCsv: "Document confidentiel — données personnelles. Ne pas diffuser.",
+  mentionFichier: "Document confidentiel, données personnelles. Ne pas diffuser, ne pas conserver au-delà du besoin, supprimer le fichier après usage.", // avis RGPD N-01 : CSV et Excel
+  mentionCandidats: "Ne pas conserver plus de 2 ans après le dernier contact.", // avis RGPD N-01 : candidats
   titreFenetre: (tableau: string) => `Exporter : ${tableau}`,
   exporter: "Exporter",
   annuler: "Annuler",
@@ -894,6 +896,19 @@ export const EXPORT = {
   import: "Les salaires et les dates de naissance sont remplacés par « valeur masquée ». Le fichier ne contient ni nom ni prénom.", // M-EXP-13
   manager: "Ta liste ne contient que les colonnes courantes.", // M-EXP-14
   contenu: (lignes: number, colonnes: number) => `${lignes} ${lignes > 1 ? "lignes" : "ligne"} · ${colonnes} ${colonnes > 1 ? "colonnes" : "colonne"} · toutes pages comprises, avec tes filtres et tes colonnes affichées.`,
+  // Trois listes de plus (docs/maquettes/export-tableaux.md, M-EXP-17 à 24)
+  typeJamais: "Le type d'absence (congé, RTT, maladie…), les commentaires et les motifs de refus ne sont jamais exportés.", // M-EXP-17
+  candidats: "Le fichier ne contient ni e-mail, ni téléphone, ni CV, ni notes, ni motif de refus : tu retrouves ces informations dans l'application.", // M-EXP-18
+  entretiens: "Le fichier indique seulement où en est chaque entretien. Il ne contient jamais le contenu : ni notes, ni objectifs, ni potentiel, ni 9-box.", // M-EXP-19
+  videCandidats: "Aucune candidature à exporter pour cette offre.", // M-EXP-20
+  videEntretiens: "Aucun entretien à exporter pour cette campagne.", // M-EXP-20
+  absencesValidees: "Tu n'y vois que les absences validées de ton équipe.", // M-EXP-21
+  sansToi: "Ta propre ligne n'y figure pas.", // M-EXP-22
+  pretAvecNombre: (n: number, nom: string) => `C'est prêt : ${n} ${n > 1 ? "lignes exportées" : "ligne exportée"} dans ${nom}.`, // M-EXP-23
+  accessibleAbsences: "Exporter les demandes d'absence",
+  accessibleCandidats: "Exporter les candidats de l'offre",
+  accessibleEntretiens: "Exporter les entretiens de la campagne",
+  compteur: "Ce compteur compte tous tes exports, pas seulement cette liste.", // M-EXP-24
   session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
   erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
 };
@@ -933,9 +948,9 @@ export const TDB = {
   limitePassee: (date: string) => `Tu ne peux pas remonter avant le ${date}.`, // M-TDB-22
   limiteFuture: "Le calendrier s'arrête au 31/12/2027.", // M-TDB-23
   semaineCourante: "(cette semaine)", // M-TDB-24
-  revenirCetteSemaine: "↺ Revenir à cette semaine",
-  semainePrecedente: "‹ Semaine précédente",
-  semaineSuivante: "Semaine suivante ›",
+  revenirCetteSemaine: "Revenir à cette semaine",
+  semainePrecedente: "Semaine précédente",
+  semaineSuivante: "Semaine suivante",
   annonceSemaine: (intitule: string) => `Semaine affichée : ${intitule}`,
   colCollaborateur: "Collaborateur",
   colAbsence: "Absence",

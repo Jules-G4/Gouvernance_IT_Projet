@@ -19,7 +19,7 @@ export const JULES_TIROIR = {
   demander: "Demander", // M-JUL-10
   exemples: "Essaie par exemple :", // M-JUL-11
   vide: "Pose-moi une question, je te montre aussi où cliquer.", // M-JUL-12
-  chargement: "Jules cherche...", // M-JUL-13
+  chargement: "Je cherche…", // M-JUL-13
   recentes: "Questions récentes", // M-JUL-14
   reposer: "Reposer la question",
   nonConservee: "Réponse non conservée. Pose la question à nouveau pour la voir à jour.", // M-JUL-15

@@ -61,3 +61,33 @@
 .carteRetard { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); border-radius: var(--jules-radius-carte); border: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
 .carteRetard .piste { height: 10px; }
 .carteRetard .remplissage { background: var(--jules-attention-texte); }
+
+/* Suivi de campagne simplifié (D-099) : un bloc de synthèse, groupes repliés avec compteur, menu « Actions » */
+.enteteSuivi { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-3); }
+.enteteSuivi h1 { margin: 0; }
+.syntheseBloc { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.groupesSuivi { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.groupeSuivi { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.groupeSuivi > summary, .menuActions > summary { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); cursor: pointer; font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
+.groupeSuivi > summary:focus-visible, .menuActions > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.groupeSuivi > :not(summary) { margin: 0 var(--jules-esp-3) var(--jules-esp-3); }
+.compteur { margin-left: auto; min-width: 2em; text-align: center; padding: 0 var(--jules-esp-2); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); font-variant-numeric: tabular-nums; }
+.listeCompacte { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); font-size: var(--jules-t-md); }
+.ligneRetard { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--jules-esp-1) var(--jules-esp-3); align-items: center; }
+.ligneRetard .piste { grid-column: 1 / -1; height: 8px; }
+.ligneRetard .remplissage { background: var(--jules-attention-texte); }
+.ligneRetard .meta { grid-column: 1 / -1; }
+.menuActions { position: relative; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); }
+.menuActions[open] { flex-basis: 100%; }
+.menuActionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-3); color: var(--jules-brun); border-top: 1px solid var(--jules-bordure-douce); }
+
+/* Page Talents (D-099) : introduction courte, trois étapes, avancement, aide dépliable */
+.introTalent { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
+.introTalent h3, .introTalent p { margin: 0; }
+.etapesTalent { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .etapesTalent { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.etapesTalent li { padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.avancementTalent { font-size: var(--jules-t-action); }
+.aideTalent > summary { display: flex; align-items: center; min-height: var(--jules-cible-tactile); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); }
+.aideTalent > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.aideTalent > p { margin: var(--jules-esp-2) 0 0; font-size: var(--jules-t-md); }

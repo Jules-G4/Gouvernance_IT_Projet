@@ -16,13 +16,14 @@ const l = (id: string, href: string, extra: Partial<LigneFaire> = {}): LigneFair
 
 describe("Grande barre « Demande à Jules » (M-ACC-04 à 06) : les 3 rôles, les 3 vues", () => {
   for (const [nom, profil, vue] of [["RH", "RH_ADMIN", "rh"], ["manager", "MANAGER", "manager"], ["collaborateur", "COLLABORATEUR", "collaborateur"], ["RH en vue Collaborateur", "RH_ADMIN", "collaborateur"]] as const) {
-    it(`${nom} : libellé, indice, bouton « Envoyer », un exemple de fiche du rôle, aucune recherche de personne`, () => {
+    it(`${nom} : libellé, indice, bouton rond « Envoyer » (libellé accessible), un exemple de fiche du rôle, aucune recherche de personne`, () => {
       const q = suggestionsPour(profil, vue);
       const x = h(<BlocAide questions={q} />);
       expect(x).toContain('id="question-jules"');
       expect(x).toContain("Demande à Jules");
       expect(x).toContain("Demande n'importe quoi à Jules…");
-      expect(x).toContain(">Envoyer</button>");
+      // D-099 : bouton rond dans la barre, icône + libellé accessible « Envoyer »
+      expect(x).toMatch(/<button[^>]*type="submit"[^>]*aria-label="Envoyer"/);
       expect(x).toContain(`Par exemple : ${q[0]}`);
       expect(x).not.toMatch(/Chercher une personne|<kbd/);
     });
@@ -129,5 +130,31 @@ describe("Retour d'Elsa PAYAN : « Où tu en es » et l'état du jour sont DANS 
     const a = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");
     expect(a).toContain("<CarteFaireMaintenant carte={p.carte} etat={etat} progression={p.progression} />");
     expect(a).not.toContain("etat={etat}\n        pose");
+  });
+});
+
+describe("ANO-RA-02 et ANO-RA-03 : une seule mention quand la bulle de Jules parle déjà", () => {
+  const dit = (x: string, mot: string) => x.split(mot).length - 1;
+  it("ANO-RA-02 : « Tout est à jour » une seule fois (bulle) ; sans bulle, le paragraphe reste", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const carte = composerCarte([sourceOk([])]);
+    const avec = h(<CarteFaireMaintenant carte={carte} etat={etatDuJour(carte)} />);
+    expect(dit(avec, "Tout est à jour")).toBe(1);
+    expect(dit(h(<CarteFaireMaintenant carte={carte} />), "Tout est à jour")).toBe(1);
+  });
+  it("ANO-RA-03 : panne seule, ou panne avec informations seules : un seul message d'erreur, jamais « Tout est à jour »", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    for (const c of [{ etat: "panne" as const }, composerCarte([{ statut: "panne" }, sourceOk([l("i", "/entretiens", { information: true })])])]) {
+      const x = h(<CarteFaireMaintenant carte={c} etat={etatDuJour(c)} />);
+      expect(dit(x, "Je n'arrive pas à tout lire")).toBe(1);
+      expect(x).not.toContain("Ce bloc n'a pas pu être chargé");
+      expect(x).not.toContain("Tout est à jour");
+    }
+  });
+  it("panne partielle avec une action : la bulle compte les actions, le bloc garde l'avertissement de source manquante", async () => {
+    const { etatDuJour } = await import("@/lib/accueil-phrases");
+    const c = composerCarte([{ statut: "panne" }, sourceOk([l("a", "/entretiens")])]);
+    const x = h(<CarteFaireMaintenant carte={c} etat={etatDuJour(c)} />);
+    expect(x).toContain("Je n'arrive pas à tout lire pour l'instant. Réessaie dans un instant.");
   });
 });

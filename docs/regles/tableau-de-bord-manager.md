@@ -33,7 +33,7 @@
 | RG-GTA-124 | Équipe vide et blocs sans donnée | Proposée |
 | RG-GTA-125 | Export des tableaux « absents de la semaine » et « jours d'absence du mois » | Proposée |
 | RG-GTA-126 | Calcul par le serveur, date de référence et cohérence entre blocs | Proposée |
-| RG-GTA-127 | Tableau de bord du RH_ADMIN (conditionnel) | Proposée (QTB-04) |
+| RG-GTA-127 | Tableau de bord du RH_ADMIN (conditionnel) | **Remplacée** par RG-TBRH-01 à 16 (D-103, D-104) |
 | RG-GTA-128 | Équipes réelles du fichier remis (jeu de référence des tests) | Proposée |
 | RG-GTA-129 | Démonstration : étapes 3 et 4 du scénario 5.5 vues du tableau de bord | Proposée |
 
@@ -51,7 +51,7 @@ Vocabulaire :
 1. Le tableau de bord est l'**écran d'accueil de la « Vue manager »**. Il est réservé aux personnes qui ont cette vue (RG-GTA-95) : tout **MANAGER** actif, et tout **RH_ADMIN** qui a au moins un subordonné actif.
 2. Un MANAGER arrive dessus à la connexion (RG-GTA-97) ; un RH_ADMIN y accède par le sélecteur de vue.
 3. Le serveur **refuse** toute lecture du tableau de bord (ou d'un de ses blocs) à une personne sans cette vue, ou dont la vue active n'est pas « manager » (RG-GTA-98) : « Oups, cette page n'est pas pour toi. » Aucune donnée n'est renvoyée.
-4. Aucun bloc ne s'affiche en « Vue collaborateur » ni en « Vue RH » (la vue RH est traitée par RG-GTA-127).
+4. Aucun bloc ne s'affiche en « Vue collaborateur » ni en « Vue RH » (la vue RH est traitée par RG-TBRH-01 à 16, qui remplacent RG-GTA-127).
 **Rôles concernés** : MANAGER, RH_ADMIN (si vue manager).
 **Cas limites** :
 - Appel direct d'un bloc sans préciser la vue : traité comme la vue collaborateur, donc refusé (RG-GTA-98).
@@ -330,7 +330,7 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : pas de temps réel (S-TB-06).
 
 ### RG-GTA-127 — Tableau de bord du RH_ADMIN (conditionnel)
-**Statut** : Proposée (conditionnelle à QTB-04 ; option A recommandée **si le temps le permet**, sinon abandonnée en option B)
+**Statut** : **Remplacée le 21/11/2026** par la suite RG-TBRH-01 à 16 (`docs/regles/tableau-de-bord-rh.md`, décisions D-103 et D-104, Q-TBRH-03 option A). Il n'y a **pas** de tableau nominatif filtrable par service pour le RH_ADMIN : la Vue RH affiche six cartes de chiffres agrégés (seuil d'anonymat de 5, aucun type d'absence, aucun export), dans le bloc « Où en est l'entreprise ? » de l'accueil. Le texte ci-dessous est conservé pour mémoire et **ne s'applique plus**. Ancien statut : Proposée (conditionnelle à QTB-04).
 **Source** : CDC §5.4 (titre : « tableau de bord manager ») ; RG-GTA-95, 96 ; TB-01 à TB-04.
 **Règle** (option A) : la **Vue RH** d'un RH_ADMIN affiche les mêmes blocs que RG-GTA-119 à 122, sur **toute l'entreprise active** (73 personnes dans le fichier remis) avec un **filtre par service**, sans les inactifs (D-024). « Demandes à valider » = celles dont il est valideur au titre de RH désigné ou délégué (RG-GTA-73, 80) ou de manager direct. Toutes les règles de **santé** (RG-GTA-123) s'appliquent **de la même façon** : un RH_ADMIN voit le type d'une absence dans le journal et la fiche, pas dans ces blocs. La Maladie y est prise en compte depuis « Demandes à valider ».
 **Rôles concernés** : RH_ADMIN.
