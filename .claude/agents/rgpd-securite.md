@@ -52,6 +52,16 @@ Pour chaque ligne, précise **le cas de contournement à tester** (URL modifiée
 - **Formulaire signé** : non modifiable par qui que ce soit, côté serveur.
 - **Import CSV** : réservé à RH_ADMIN.
 
+## Pièges connus
+
+Ces pièges ont été relevés dans les cas de la matrice. Cherche-les dans chaque fonctionnalité auditée, même si la matrice ne les mentionne pas.
+
+- **Réponses neutres** : une ressource absente et une ressource hors périmètre doivent donner la même réponse, même texte et même délai. Sinon, un utilisateur peut deviner ce qui existe (CT-AST-14).
+- **Liens d'abonnement** (agenda) : jeton aléatoire d'au moins 128 bits, stocké haché, expirant, révocable ; l'adresse ne contient ni identifiant ni nom (CT-AGD-04 à 06).
+- **Texte venu des données** (nom, intitulé, motif de rejet) : affiché comme du texte, jamais interprété comme du HTML ou un script (CT-INC-18).
+- **Protection CSRF** : une action de décision (valider, rejeter, accepter) vérifie l'origine de la requête. Une page piégée ouverte par un RH connecté ne doit pas pouvoir la déclencher (CT-INC-22).
+- **Retour arrière du navigateur** après déconnexion : aucune donnée déjà affichée ne doit réapparaître (CT-INC-19, CT-LST-05).
+
 ## Audit d'une fonctionnalité développée
 
 Pour chaque fonctionnalité, tu relis le code concerné (routes d'API, actions serveur, requêtes vers la base, règles d'accès Supabase/RLS si utilisées) et tu vérifies :
