@@ -4,6 +4,7 @@
  */
 import { CODES_SERVICE, TABLE_CATEGORIES, TYPES_CONTRAT, type Categorie } from "@/lib/import/constantes";
 import { cleSansAccents } from "@/lib/import/outils";
+import { dateFr } from "@/lib/format";
 import { ajouterJours, ecartJours, estDateIso, estFerie, estWeekEnd, jourSemaineIso, JOURS_FERIES } from "@/lib/absences/calendrier";
 
 export { CODES_SERVICE, TYPES_CONTRAT };
@@ -291,14 +292,13 @@ export function avancement(cochees: boolean[], tacheSixSansObjet: boolean): { fa
 // Dates : avertissements (RG-REC-23, 28)
 // ---------------------------------------------------------------------------
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
-const fr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
-export const dateFr = fr;
+export { dateFr };
 export const nomDuJour = (d: string) => JOURS[jourSemaineIso(d) - 1];
 
 /** Avertissement non bloquant : week-end ou jour férié (calendrier de RG-GTA-52). */
 export function avertissementJour(d: string): string | null {
-  if (estFerie(d)) return `Le ${fr(d)} est un jour férié (${JOURS_FERIES[d]}). Tu peux continuer.`;
-  if (estWeekEnd(d)) return `Le ${fr(d)} est un ${nomDuJour(d)}. Tu peux continuer.`;
+  if (estFerie(d)) return `Le ${dateFr(d)} est un jour férié (${JOURS_FERIES[d]}). Tu peux continuer.`;
+  if (estWeekEnd(d)) return `Le ${dateFr(d)} est un ${nomDuJour(d)}. Tu peux continuer.`;
   return null;
 }
 

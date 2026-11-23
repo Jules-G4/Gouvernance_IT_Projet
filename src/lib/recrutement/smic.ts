@@ -2,6 +2,8 @@
  * SMIC : table de paramètres datée, SEULE source de la valeur (RG-REC-49), contrôle du plancher (RG-REC-50), conversion horaire -> mensuel (RG-REC-51).
  * Pour revaloriser : ajouter une ligne à TABLE_SMIC, sans toucher aux calculs. SMIC métropolitain seul (S-REC-26).
  */
+import { dateFr } from "@/lib/format";
+
 export interface LigneSmic { effet: string; horaire: number; source: string }
 
 export const TABLE_SMIC: readonly LigneSmic[] = [
@@ -31,7 +33,6 @@ export const mensuelDepuisHoraire = (horaire: number, taux: number): number => a
 export const heuresMensuelles = (taux: number): number => arrondi2(HEURES_MENSUELLES * taux);
 
 export const euros = (x: number): string => `${x.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d),)/g, " ")} €`;
-const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 const tauxFr = (t: number) => String(t).replace(".", ",");
 
 /** Contrôle du plancher ; null = accepté (égalité acceptée, contrat exclu, ou pas concerné). */

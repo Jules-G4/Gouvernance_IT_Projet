@@ -142,4 +142,4 @@ export function populationCible(personnes: Iterable<PersonneAbs>, type: "tous" |
     .sort((a, b) => a - b);
 }
 
-export const dateFr = (iso: string | null | undefined) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
+export { dateFr } from "@/lib/format";

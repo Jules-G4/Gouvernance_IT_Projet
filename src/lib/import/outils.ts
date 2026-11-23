@@ -143,11 +143,8 @@ export function lireDate(valeur: string): LectureDate {
   return { statut: "non_reconnue" };
 }
 
-/** AAAA-MM-JJ → JJ/MM/AAAA (affichage). */
-export function dateFr(iso: string): string {
-  const [a, m, j] = iso.split("-");
-  return `${j}/${m}/${a}`;
-}
+/** AAAA-MM-JJ → JJ/MM/AAAA (affichage) : référence unique dans src/lib/format.ts (D-124). */
+export { dateFr } from "@/lib/format";
 
 /** Âge révolu à une date (dates ISO). */
 export function ageA(naissanceIso: string, dateIso: string): number {
