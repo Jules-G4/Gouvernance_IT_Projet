@@ -46,7 +46,7 @@ Un TC peut citer plusieurs CT. Il n'existe pas de correspondance de numéros ent
    - `CT-COR` (corrections et avertissements, défini dans `docs/rgpd/rectifications-d053.md`) ;
    - `CT-AST` (cas de test de l'assistant Jules, rappel dans `docs/rgpd/jules-contenu-pourquoi.md`, section « (d) Rappel CT-AST ») ;
    - `CT-JUL` (refonte « jules. » et écrans futurs (`docs/rgpd/audit-plan-refonte-jules.md`, A.4 « Cas à transmettre à testeur-qa », CT-JUL-01 à 13)), défini dans `docs/rgpd/audit-plan-refonte-jules.md` ;
-   - `CT-AGD` (Liaison Google Agenda (Q-13), `docs/rgpd/audit-plan-refonte-jules.md` section B, cas CT-AGD-01 à 10 « si la fonctionnalité est retenue » : niveau 1 `.ics` ; lien d'abonnement seulement si l'exception à P-01 est décidée), défini dans `docs/rgpd/audit-plan-refonte-jules.md` ;
+   - `CT-AGD` (Liaison Google Agenda (Q-13), `docs/rgpd/audit-plan-refonte-jules.md` section B, cas CT-AGD-01 à 10 suspendus : D-048, D-116 pour CT-AGD-04 à 07 et 10 ; CT-AGD-01 à 03, 08 et 09 portent sur le fichier `.ics` (niveau 1, retenu par D-048)), défini dans `docs/rgpd/audit-plan-refonte-jules.md` ;
    - `CT-LST` (liste triée, filtrée et paginée dans le navigateur (ANO-002, D-064) : périmètre, colonnes, inactifs, session expirée, « Retour » (`docs/rgpd/rectifications-d053.md`, section 10, CT-LST-01 à 05)), défini dans `docs/rgpd/rectifications-d053.md`.
    - `CT-ABS` (absences) ; `CT-ENT` (module C, entretiens) ; `CT-RB` (module B, recrutement) ;
    - `CT-FIL` (filtres et recherche) ; `CT-REC` (recherche de collaborateurs) ; `CT-VIV` (vivier) ; `CT-INT` (candidature interne) ;
