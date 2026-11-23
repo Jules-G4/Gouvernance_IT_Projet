@@ -4,7 +4,7 @@
  * C3 : ne contient JAMAIS le potentiel ni la case 9-box ; aucune donnée de salaire, de naissance ni de santé.
  */
 import { dateHeure } from "@/lib/format";
-import { echapper, enWinAnsi, octets } from "@/lib/pdf/primitives";
+import { echapperChainePdf, enWinAnsi, octets } from "@/lib/pdf/primitives";
 import { admin, tracerRefus, type CtxRec } from "./contexte";
 import { droitEntretien, ficheEntretien, type EntretienVue } from "./entretien";
 import { dateFr, FICTIF_BANDEAU } from "./regles";
@@ -31,7 +31,7 @@ class Document {
   cur() { return this.pages[this.pages.length - 1]; }
   place(h: number) { if (this.y - h < 60) { this.pages.push([]); this.y = 800; } }
   texte(x: number, t: string, taille = 10, gras = false) {
-    this.cur().push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${this.y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
+    this.cur().push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${this.y} Td (`, echapperChainePdf(enWinAnsi(t)), ") Tj ET\n"));
   }
   ligneH(ep = 0.6) { this.cur().push(octets(`${ep} w 40 ${this.y} m 555 ${this.y} l S\n`)); }
   rect(x: number, y: number, l: number, h: number) { this.cur().push(octets(`0.6 w ${x} ${y} ${l} ${h} re S\n`)); }
@@ -129,7 +129,7 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   for (const [i, nom] of [`${e.evalue.nom} (personne évaluée)`, `${e.evaluateur.nom} (évaluateur)`].entries()) {
     const x = 40 + i * 260;
     d.rect(x, d.y - 60, 250, 70);
-    d.cur().push(octets(`BT /F2 9 Tf ${x + 6} ${d.y} Td (`, echapper(enWinAnsi(nom)), ") Tj ET\n"));
+    d.cur().push(octets(`BT /F2 9 Tf ${x + 6} ${d.y} Td (`, echapperChainePdf(enWinAnsi(nom)), ") Tj ET\n"));
     d.cur().push(octets(`BT /F1 7 Tf ${x + 6} ${d.y - 54} Td (Date et signature) Tj ET\n`));
   }
   d.saut(75);

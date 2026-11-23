@@ -18,7 +18,7 @@ export function enWinAnsi(t: string): Uint8Array {
   }
   return Uint8Array.from(o);
 }
-export const echapper = (b: Uint8Array) => {
+export const echapperChainePdf = (b: Uint8Array) => {
   const o: number[] = [];
   for (const x of b) { if (x === 0x28 || x === 0x29 || x === 0x5c) o.push(0x5c); o.push(x); }
   return Uint8Array.from(o);

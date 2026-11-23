@@ -6,14 +6,14 @@
 import { dateFr, FICTIF_BANDEAU, TACHES } from "./regles";
 import type { OnboardingVue } from "./onboarding";
 import { dateHeure } from "@/lib/format";
-import { echapper, enWinAnsi, octets } from "@/lib/pdf/primitives";
+import { echapperChainePdf, enWinAnsi, octets } from "@/lib/pdf/primitives";
 
 export { enWinAnsi };
 
 class Page {
   private c: Uint8Array[] = [];
   texte(x: number, y: number, t: string, taille = 10, gras = false) {
-    this.c.push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
+    this.c.push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${y} Td (`, echapperChainePdf(enWinAnsi(t)), ") Tj ET\n"));
   }
   ligne(x1: number, y1: number, x2: number, y2: number, ep = 0.6) { this.c.push(octets(`${ep} w ${x1} ${y1} m ${x2} ${y2} l S\n`)); }
   rect(x: number, y: number, l: number, h: number, ep = 0.8) { this.c.push(octets(`${ep} w ${x} ${y} ${l} ${h} re S\n`)); }
