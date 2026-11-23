@@ -163,7 +163,8 @@
 **Simplification assumée** : seuil unique de 5, fixe (S-TBRH-03).
 
 ### RG-TBRH-07 — Carte « Absences » : taux d'absence du mois
-**Statut** : Proposée (question Q-TBRH-01)
+**Statut** : Proposée
+**Validation** : non validée (question Q-TBRH-01)
 **Source** : RG-GTA-51, 52, 54, 55, 57, 121 ; CDC §5.3 ; D-042, D-051.
 **Règle** :
 1. **Taux d'absence du mois** = **jours d'absence** ÷ **jours ouvrés théoriques**, en pourcentage.
@@ -215,7 +216,8 @@
 **Simplification assumée** : aucune (choix de protection des données, à valoriser en soutenance).
 
 ### RG-TBRH-09 — Carte « Recrutement » : offres ouvertes, candidats par étape, délai moyen
-**Statut** : Proposée (question Q-TBRH-02)
+**Statut** : Proposée
+**Validation** : non validée (question Q-TBRH-02)
 **Source** : CDC §7.6 ; RG-REC-02, 14, 35, 36, 37 ; D-024.
 **Règle** :
 1. **Chiffre principal : offres ouvertes** = offres au statut **« Publiée »** (RG-REC-02) à J. Les offres Brouillon, Pourvue et Annulée ne comptent pas.

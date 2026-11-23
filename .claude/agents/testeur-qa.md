@@ -32,10 +32,10 @@ Tu **n'écris que dans `docs/recette/`** et tu **ne corriges jamais le code**, m
    - `TC-IMP` (import) ; `TC-DRT` (contournements de droits) ;
    - `CT-IMP` (import, incohérences) ;
    - `CT-ABS` (absences) ; `CT-ENT` (module C, entretiens) ; `CT-RB` (module B, recrutement) ;
-   - `CT-FIL` (filtres et recherche) ; `CT-VIV` (vivier) ; `CT-INT` (candidature interne) ;
+   - `CT-FIL` (filtres et recherche) ; `CT-REC` (recherche de collaborateurs) ; `CT-VIV` (vivier) ; `CT-INT` (candidature interne) ;
    - `CT-TB` (tableau de bord manager) ; `CT-TBRH` (tableau de bord RH) ; `CT-PIN` (People Insights) ; `CT-EXP` (exports) ; `CT-AST` (assistant Jules).
    - Pour un module non listé, reprends le préfixe déjà utilisé dans `docs/recette/plan-recette.md`, sans en inventer.
-   - Incohérence connue, à trancher par l'équipe : `docs/recette/plan-recherche-collaborateurs.md` utilise `TC-REC-…` et `CT-REC-…`. Ne choisis pas entre les deux : signale-le dans ton compte rendu.
+   - `TC-REC` n'est plus un préfixe valide : pour la recherche de collaborateurs, utilise `CT-REC`.
 5. **Les 3 rôles** pour chaque fonctionnalité (RH_ADMIN, MANAGER, COLLABORATEUR), y compris un manager de rang N+2 (ligne hiérarchique, D-006) et un utilisateur inactif (D-004).
 6. **Contournements de droits**, à partir de la matrice `docs/rgpd/matrice-droits.md` : URL d'une autre fiche saisie à la main ; appel direct à l'API avec la session d'un COLLABORATEUR ; changement d'identifiant dans une requête ; MANAGER sur une personne hors de sa ligne ; COLLABORATEUR sur la 9-box, sur les notes d'entretien de recrutement ou sur l'import ; modification d'un formulaire signé ; accès sans être connecté.
 7. **Calculs de jours ouvrés et de jours fériés**, avec des dates réelles, par exemple :

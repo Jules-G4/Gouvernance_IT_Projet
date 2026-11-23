@@ -63,7 +63,8 @@ Vocabulaire :
 **Simplification assumée** : aucune.
 
 ### RG-GTA-115 — Périmètre : plafond « ligne hiérarchique » et filtre d'affichage
-**Statut** : Proposée (question QTB-01, option A recommandée)
+**Statut** : Proposée
+**Validation** : non validée (question QTB-01, option A recommandée)
 **Source** : D-006 (voir toute la ligne, valider seulement ce dont on est valideur) ; RG-GTA-72, 86, 96, 98 ; INC-RH-15.
 **Règle** :
 1. **Plafond (non négociable)** : les blocs « absents de la semaine », « jours d'absence du mois », « solde moyen » et « effectif » ne portent **jamais** sur une personne **hors de la ligne hiérarchique** du manager. Le serveur recalcule la ligne à chaque demande.
@@ -84,7 +85,8 @@ Vocabulaire :
 **Simplification assumée** : aucune.
 
 ### RG-GTA-116 — Composition de l'équipe affichée
-**Statut** : Proposée (question QTB-07 sur le manager lui-même)
+**Statut** : Proposée
+**Validation** : non validée (question QTB-07 sur le manager lui-même)
 **Source** : D-004, D-014, D-024, D-031, D-032 ; RG-GTA-24, 26, 82.
 **Règle** : une personne figure dans les blocs si et seulement si, à la date de référence :
 1. elle est **dans le périmètre** de RG-GTA-115 ;
@@ -120,7 +122,8 @@ Aucun autre chiffre (pas de taux d'absentéisme, pas de pyramide des âges).
 **Simplification assumée** : effectif limité à un décompte (S-TB-04).
 
 ### RG-GTA-118 — Alertes visibles dès la connexion
-**Statut** : Proposée (questions QTB-05 et QTB-08)
+**Statut** : Proposée
+**Validation** : non validée (questions QTB-05 et QTB-08)
 **Source** : CDC §5.3 (« alerte si le solde est insuffisant »), §5.4 ; D-017 ; D-042 (QJ-09 : les stories et rappels reprennent seulement des alertes déjà spécifiées) ; RG-GTA-69, 85, 86 ; TB-05.
 **Règle** : sans aucun clic, le haut du tableau de bord affiche **au plus trois alertes**, toutes **calculées par le serveur** :
 1. **Demandes en attente** (D-091 : ce texte devient la **ligne 1 de la carte « À faire maintenant »**, RG-GTA-141, et n'est plus répété dans le bloc Alertes ; texte, nombre et date inchangés) : « n demande(s) d'absence attend(ent) ta décision. La plus ancienne a été envoyée le JJ/MM/AAAA. » (date d'**envoi**). Absente si n = 0. Le nombre est **celui de la liste** (RG-GTA-119), jamais plus (pas de demande de Maladie, pas la propre demande du manager).
@@ -163,7 +166,8 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : un seul niveau de validation ; pas de validation groupée (S-TB-05).
 
 ### RG-GTA-120 — Bloc « Qui est absent cette semaine ? »
-**Statut** : Proposée (questions QTB-09 et QTR-01)
+**Statut** : Proposée
+**Validation** : non validée (questions QTB-09 et QTR-01)
 **Source** : CDC §5.4 (vue hebdomadaire) ; D-042 (QS-03), D-044, D-051 ; RG-GTA-51, 52, 55, 58, 84, 85 ; TB-01 ; `docs/rgpd/tableau-de-bord-manager.md` §3.2 (D-2, D-6), §3.5.
 **Règle** :
 1. Le bloc liste, pour la **semaine affichée** (lundi au dimanche ; **semaine en cours** par défaut), les absences **« Validée »** des personnes de l'équipe (RG-GTA-116) qui ont **au moins un jour ouvré** (poids > 0, RG-GTA-55) dans cette semaine. Une absence qui ne couvre que le week-end n'apparaît pas. **Même sélection que le total** de RG-GTA-121 : la liste et le total partent de **la même sélection d'absences validées**, calculée une seule fois ; le total n'est **jamais** obtenu par soustraction d'un type ni d'une liste à l'autre (sinon l'écart révélerait un arrêt maladie).
@@ -194,7 +198,8 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : navigation passée limitée à 12 mois (QTR-01) ; pas de planning individuel ni d'heures ; semaine en jours ouvrés du calendrier fixe 2026-2027 (S-TB-01).
 
 ### RG-GTA-121 — Bloc « Jours d'absence du mois »
-**Statut** : Proposée (questions QTB-03 et QTB-06)
+**Statut** : Proposée
+**Validation** : non validée (questions QTB-03 et QTB-06)
 **Source** : CDC §5.4 (« nombre de jours d'absence par collaborateur sur le mois en cours ») ; RG-GTA-51, 52, 54, 55, 85 ; TB-02.
 **Règle** :
 1. Pour chaque personne de l'équipe (RG-GTA-116), le bloc affiche le **nombre de jours d'absence du mois civil en cours**, **tous types additionnés sans les distinguer**, en jours ouvrés au dixième : « 3 j », « 1,5 j », « 0 j ».
@@ -222,7 +227,8 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : décompte en jours ouvrés (pas ouvrables) et calendrier fixe 2026-2027 (S-TB-01) ; pas de comparaison avec le mois précédent.
 
 ### RG-GTA-122 — Bloc « Solde moyen de l'équipe » (CP et RTT)
-**Statut** : Proposée (questions QTB-02 et QTR-03)
+**Statut** : Proposée
+**Validation** : non validée (questions QTB-02 et QTR-03)
 **Source** : CDC §5.4 ; D-008, D-017, D-021, D-024 ; RG-GTA-27, 43, 50, 57 ; TB-04.
 **Règle** :
 1. **Population** : les personnes de l'équipe (RG-GTA-116) qui sont **salariées titulaires de CP/RTT** : contrats CDI, CDD et Alternance. Sont **exclus** : freelances (« Non applicable (freelance) »), stagiaires (« Non applicable (stagiaire) »), inactifs, et le **manager lui-même** (option A de QTB-02).
@@ -251,7 +257,8 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : moyenne simple non pondérée par le taux de temps de travail ; soldes réputés en jours ouvrés (S-TB-03).
 
 ### RG-GTA-123 — Données de santé et indices indirects : jamais affichés
-**Statut** : Proposée (question QTR-02)
+**Statut** : Proposée
+**Validation** : non validée (question QTR-02)
 **Source** : D-042 (QS-03, QJ-09), D-044, D-051 (Q-06 tranchée) ; `docs/rgpd/tableau-de-bord-manager.md` §3.2 (D-1, D-3), §3.5, R-TB-07 ; RGPD art. 5 §1 c et art. 9 ; `docs/rgpd/absences.md` §3.2 ; RG-GTA-61, 85 ; TB-01, TB-02, TB-05, TB-06.
 **Règle** : dans **tout** le tableau de bord (blocs, alertes, stories, rappels, export), pour un manager comme pour un RH_ADMIN en vue manager :
 1. une absence s'affiche **« Absent(e) »**, quel que soit son type ; **jamais** le type, le commentaire, le motif de refus ou d'annulation, ni le justificatif ;
@@ -330,7 +337,9 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : pas de temps réel (S-TB-06).
 
 ### RG-GTA-127 — Tableau de bord du RH_ADMIN (conditionnel)
-**Statut** : **Remplacée le 21/11/2026** par la suite RG-TBRH-01 à 16 (`docs/regles/tableau-de-bord-rh.md`, décisions D-103 et D-104, Q-TBRH-03 option A). Il n'y a **pas** de tableau nominatif filtrable par service pour le RH_ADMIN : la Vue RH affiche six cartes de chiffres agrégés (seuil d'anonymat de 5, aucun type d'absence, aucun export), dans le bloc « Où en est l'entreprise ? » de l'accueil. Le texte ci-dessous est conservé pour mémoire et **ne s'applique plus**. Ancien statut : Proposée (conditionnelle à QTB-04).
+**Statut** : Remplacée
+**Validation** : 21/11/2026
+**Remplacement** : par la suite RG-TBRH-01 à 16 (`docs/regles/tableau-de-bord-rh.md`, décisions D-103 et D-104, Q-TBRH-03 option A). Il n'y a **pas** de tableau nominatif filtrable par service pour le RH_ADMIN : la Vue RH affiche six cartes de chiffres agrégés (seuil d'anonymat de 5, aucun type d'absence, aucun export), dans le bloc « Où en est l'entreprise ? » de l'accueil. Le texte ci-dessous est conservé pour mémoire et **ne s'applique plus**. Ancien statut : Proposée (conditionnelle à QTB-04).
 **Source** : CDC §5.4 (titre : « tableau de bord manager ») ; RG-GTA-95, 96 ; TB-01 à TB-04.
 **Règle** (option A) : la **Vue RH** d'un RH_ADMIN affiche les mêmes blocs que RG-GTA-119 à 122, sur **toute l'entreprise active** (73 personnes dans le fichier remis) avec un **filtre par service**, sans les inactifs (D-024). « Demandes à valider » = celles dont il est valideur au titre de RH désigné ou délégué (RG-GTA-73, 80) ou de manager direct. Toutes les règles de **santé** (RG-GTA-123) s'appliquent **de la même façon** : un RH_ADMIN voit le type d'une absence dans le journal et la fiche, pas dans ces blocs. La Maladie y est prise en compte depuis « Demandes à valider ».
 **Rôles concernés** : RH_ADMIN.

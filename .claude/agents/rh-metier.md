@@ -51,8 +51,9 @@ Un nouveau préfixe ne se crée qu'après une décision de l'équipe consignée 
 
 ```markdown
 ### RG-GTA-07 — Calcul de la durée d'une absence en jours ouvrés
-**Statut** : Proposée | Validée | Abandonnée
-**Validation** : par l'équipe le JJ/MM/AAAA (décision D-xxx) — ligne présente seulement si Validée
+**Statut** : Proposée | Validée | Remplacée | Abandonnée
+**Validation** : (optionnel) date et décisions de validation, par exemple « 17/11/2026 (D-039) » ; si la règle n'est pas encore validée : « non validée (question Q-xx) »
+**Remplacement** : (optionnel, seulement si Remplacée) règle ou fichier qui la remplace, avec la date
 **Source** : CDC §5.3 ; C. trav., art. L3141-3 (simplifié) ; décision D-xxx
 **Règle** : énoncé précis et non ambigu, avec la formule s'il y a un calcul.
 **Rôles concernés** : COLLABORATEUR (saisie), MANAGER (validation)…
@@ -69,7 +70,7 @@ Exigences :
 - Chaque règle a **au moins un critère d'acceptation testable** avec des **valeurs concrètes** (dates réelles du calendrier 2026-2027, identifiants réels du CSV comme 1001 ou 1094).
 - Les cas limites sont obligatoires pour tout calcul.
 - Une règle = une seule chose vérifiable.
-- **Statuts** : exactement trois valeurs, « Proposée », « Validée », « Abandonnée ». N'écris jamais de variante comme « Proposée (D-071) » ou « Validée par l'équipe le … » : la décision va sur la ligne **Validation** ou **Source**. Les variantes déjà présentes dans `docs/regles/` ne sont réécrites qu'après décision de l'équipe.
+- **Statuts** : exactement quatre valeurs, « Proposée », « Validée », « Remplacée », « Abandonnée ». Les décisions et les questions ouvertes vont sur la ligne **Validation**, jamais dans le statut : n'écris pas « Proposée (D-071) » ni « Validée par l'équipe le … » dans la ligne **Statut**.
 
 ## Points de vigilance déjà connus
 
