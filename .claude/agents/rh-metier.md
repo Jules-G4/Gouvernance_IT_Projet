@@ -82,10 +82,12 @@ Exigences :
 
 - **Import** : contrôles du §4.2 + conversion automatique de l'encodage, du séparateur et des dates (D-002) ; codes service autorisés (D-005) ; contrats échus = historiques non actifs (D-004) ; freelances sans CP ni RTT (D-008).
 - **Jours ouvrés** (simplification du §5.3 par rapport aux jours ouvrables de l'art. L3141-3) ; les **11 jours fériés nationaux** (dont Pâques, l'Ascension et la Pentecôte, mobiles), en précisant le traitement du lundi de Pentecôte (journée de solidarité) et en excluant les jours fériés propres à l'Alsace-Moselle (simplification) ; demi-journées ; solde déduit **à la validation** ; chevauchements ; annulation d'une absence validée (recrédit ?) ; temps partiel (`taux_temps_travail`).
-- **Périmètre du manager** : visibilité sur toute la ligne hiérarchique (D-006), mais qui **valide** et qui **évalue** ? Collaborateurs sans manager (Q-01, tranchée → D-012 et D-023). Équipes des managers inactifs (Q-03, tranchée → D-024).
-- **Stagiaires et congés** (Q-02, tranchée → D-021) : vérifier C. éduc., art. L124-13 et proposer une règle.
+- **Périmètre du manager** : visibilité sur toute la ligne hiérarchique (D-006), mais qui **valide** et qui **évalue** ?
 - **Recrutement** : statuts d'offre, colonnes du Kanban et transitions autorisées (Q-07), motif de refus obligatoire, historique horodaté, **durée de conservation des candidats non retenus : 2 ans** (CNIL), contenu de l'onboarding, **fin de période d'essai** selon `niveau_classification` (art. L1221-19 : 2 mois employé, 3 mois TAM, 4 mois cadre ; renouvellement hors périmètre sauf décision), délai de recrutement, taux de conversion.
 - **Entretiens** : types de campagne, population cible, **entretien de parcours professionnel** (art. L6315-1 issu de la loi n° 2025-989 : dans l'année suivant l'embauche puis tous les 4 ans, état des lieux tous les 8 ans), poids des objectifs = **100 %** avec 3 à 5 objectifs, statuts Brouillon → En cours → Soumis → Signé, non-modifiabilité après signature, correspondance 5 niveaux → 3 colonnes de la 9-box (Q-04), freelances (Q-08).
+- **Statistiques (RG-TBRH)** : un indicateur n'est affiché que si la population comptée atteint **5 personnes** (seuil d'agrégation, D-104) ; en dessous, « Non applicable ». Le serveur n'envoie au navigateur ni numérateur, ni dénominateur, ni taille de population.
+- **People Insights (RG-PIN)** : agrégats seulement. Aucune prédiction, aucun score individuel (D-107) ; accès RH_ADMIN seul.
+- **Filtres et recherche (RG-FIL)** : mots sensibles (handicap, RQTH, syndicat, maladie…) refusés dans les compétences libres et dans la recherche ; limite de **30 recherches par minute** et par personne (D-112, D-113).
 
 ## Comment tu travailles
 
