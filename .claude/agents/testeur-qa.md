@@ -45,9 +45,9 @@ Un TC peut citer plusieurs CT. Il n'existe pas de correspondance de numéros ent
    - `CT-VUE` (contrôles de vue par rôle, défini dans `docs/rgpd/rectifications-d053.md`) ;
    - `CT-COR` (corrections et avertissements, défini dans `docs/rgpd/rectifications-d053.md`) ;
    - `CT-AST` (cas de test de l'assistant Jules, rappel dans `docs/rgpd/jules-contenu-pourquoi.md`, section « (d) Rappel CT-AST ») ;
-   - `CT-JUL` (cas de la refonte « jules. » : rappels, réponses rapides, 9-box, potentiel ; section A.4 de `docs/rgpd/audit-plan-refonte-jules.md`), défini par `.claude/agents/rgpd-securite.md` ;
-   - `CT-AGD` (agenda : fichier `.ics`, lien d'abonnement ; section B de `docs/rgpd/audit-plan-refonte-jules.md`), défini par `.claude/agents/rgpd-securite.md` ;
-   - `CT-LST` (liste des collaborateurs : tri, filtre, pagination, page Équipe ; section 10 de `docs/rgpd/rectifications-d053.md`), défini par `.claude/agents/rgpd-securite.md`. Ces libellés sont déduits des titres de section : à confirmer par rgpd-securite.
+   - `CT-JUL` (refonte « jules. » et écrans futurs, section A.4 de `docs/rgpd/audit-plan-refonte-jules.md` : Jules absent des écrans sensibles, rappels et réponses rapides, navigation et titres d'onglets, base inchangée), défini par `.claude/agents/rgpd-securite.md` ;
+   - `CT-AGD` (liaison à l'agenda, Google Agenda, Q-13 : fichier `.ics`, lien d'abonnement ; section B de `docs/rgpd/audit-plan-refonte-jules.md` ; cas conditionnés à la retenue de la liaison), défini par `.claude/agents/rgpd-securite.md` ;
+   - `CT-LST` (contenu envoyé au navigateur pour la liste des collaborateurs, page Équipe : périmètre, colonnes, inactifs, session expirée, « Retour » ; section 10 de `docs/rgpd/rectifications-d053.md`), défini par `.claude/agents/rgpd-securite.md`.
    - `CT-ABS` (absences) ; `CT-ENT` (module C, entretiens) ; `CT-RB` (module B, recrutement) ;
    - `CT-FIL` (filtres et recherche) ; `CT-REC` (recherche de collaborateurs) ; `CT-VIV` (vivier) ; `CT-INT` (candidature interne) ;
    - `CT-TB` (tableau de bord manager) ; `CT-TBRH` (tableau de bord RH) ; `CT-PIN` (People Insights) ; `CT-EXP` (exports) .
