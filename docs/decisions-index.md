@@ -1,0 +1,121 @@
+# Index des décisions (une ligne chacune)
+
+> Généré depuis `docs/decisions.md` (source de vérité). Lis cet index, puis ouvre seulement la ligne utile avec `grep -n "^| D-0NN" docs/decisions.md`. Ne relis jamais tout le fichier.
+
+- **D-001** (17/11/2026) : Traiter **deux modules** : B (Recrutement, avec onboarding) et C (Entretiens & performance), en plus du socle GTA. | _Équipe — nom à compléter_ | L'éq
+- **D-002** (17/11/2026) : Tout est en **UTF-8**. À l'import, un fichier qui ne respecte pas le format du §4 (encodage Windows-1252, séparateur `;`, dates JJ/MM/AAAA) est **conv
+- **D-003** (17/11/2026) : Le CSV est stocké dans le dépôt en version conforme (`docs/donnees/collaborateurs.csv` : UTF-8, `,`, AAAA-MM-JJ). L'original (`collaborateurs_original
+- **D-004** (17/11/2026) : Les CDD et stages dont la `date_fin_contrat` est passée (**26 personnes** : 19 CDD et 7 stages — chiffre corrigé le 17/11/2026 par l'Équipe 4, initial
+- **D-005** (17/11/2026) : Les codes service **MKT, JUR, DIR et ACHAT** sont acceptés, en plus de RH, IT, COMPTA, VENTES et LOG. | _Équipe — nom à compléter_ | Le §4.1 donne des
+- **D-006** (17/11/2026) : Un MANAGER voit **toute sa ligne hiérarchique** (subordonnés directs et indirects), pas seulement ses subordonnés directs. | _Équipe — nom à compléter
+- **D-007** (17/11/2026) : Stack : **Next.js + Supabase + Vercel**. **SQLite exclu** (données perdues sur Vercel). | Équipe 4 | Persistance obligatoire (§11). | Validée le 17/11
+- **D-008** (17/11/2026) : Les **freelances ne peuvent pas poser de CP ni de RTT** (leurs soldes du CSV ne sont pas utilisés). | _Équipe — nom à compléter_ | Un freelance n'est
+- **D-009** (17/11/2026) : Préfixes des règles : **RG-GTA-xx** (socle, import inclus), **RG-REC-xx** (module B), **RG-ENT-xx** (module C). L'agent rh-metier couvre les trois.
+- **D-010** (17/11/2026) : « Avec bording » = **avec l'onboarding** du §7.5. Le module C est intitulé « Entretiens & performance » (§8). | _Équipe — nom à compléter_ | Clarifica
+- **D-011** (17/11/2026) : L'agent **rh-metier couvre aussi le module C** (Entretiens & performance) : pas de 6e agent. | Équipe 4 | Les règles du module C (RG-ENT-xx) relèvent
+- **D-012** (17/11/2026) : Les absences des **collaborateurs sans manager** (Q-01) sont validées par **un RH_ADMIN désigné**, et non par n'importe quel RH_ADMIN actif (propositi
+- **D-013** (17/11/2026) : Les **e-mails en double** sont rejetés conformément au §4.2 : les lignes 1038 (doublon de 1025) et 1100 (doublon de 1082) ne sont pas importées. | Équ
+- **D-014** (17/11/2026) : Le statut **actif / inactif** est **recalculé chaque jour** à partir des dates du contrat, et non figé au moment de l'import. | Équipe 4 | Un contrat
+- **D-015** (17/11/2026) : Réimport
+- **D-016** (17/11/2026) : Toute **valeur inconnue** à l'import (ex. code service hors des 9 codes de D-005) n'est pas rejetée automatiquement : la ligne est placée **« en incoh
+- **D-017** (17/11/2026) : Un **solde négatif** à l'import donne un **avertissement**, et ce solde négatif est **visible par toutes les personnes concernées** : RH_ADMIN, manage
+- **D-018** (17/11/2026) : Les **incohérences du fichier fictif** (3 PDG, stagiaires managers, CDD de plus de 18 mois, stages de plus de 6 mois…) ne sont **pas contrôlées** et s
+- **D-019** (17/11/2026) : Un **freelance** ne peut poser que des absences de type **« Autre »**. | Équipe 4 | Complète D-008 (ni CP ni RTT). | Règles des absences. | Validée
+- **D-020** (17/11/2026) : La **catégorie** (Employé / TAM / Cadre) est **calculée à l'import** à partir de `niveau_classification`. | Équipe 4 | Nécessaire pour la durée de la
+- **D-021** (17/11/2026) : Stagiaires
+- **D-022** (17/11/2026) : Valeurs impossibles
+- **D-023** (17/11/2026) : Q-01, suite : les **entretiens** des collaborateurs sans manager sont conduits par le **RH_ADMIN désigné** (comme leurs absences, D-012). Ce RH_ADMIN
+- **D-024** (17/11/2026) : Contrats échus
+- **D-025** (17/11/2026) : Périmètre de la mise en incohérence
+- **D-026** (17/11/2026) : Sécurité et RGPD de l'import
+- **D-027** (17/11/2026) : Ergonomie de l'import
+- **D-028** (17/11/2026) : Un **taux de temps de travail** saisi en pourcentage (ex. « 80 ») est placé en incohérence (D-022) avec une **proposition de conversion** en 0,8 que l
+- **D-029** (17/11/2026) : Q-01, précision (table « code service → RH_ADMIN » reportée à la spécification des absences, à la demande de l'équipe le 17/11/2026) : le **RH_ADMIN d
+- **D-030** (17/11/2026) : Délégation du RH_ADMIN désigné (D-023) : la personne à qui il délègue est **obligatoirement un RH_ADMIN actif**. | Équipe 4 | La personne déléguée doi
+- **D-031** (17/11/2026) : Auto-validation interdite
+- **D-032** (17/11/2026) : Ce qu'un manager voit des inactifs
+- **D-033** (17/11/2026) : QR-08 : le freelance **1015 reste RH_ADMIN** (fichier fictif) et ce point est **signalé comme risque** dans le rapport final. QR-11 : durées de conser
+- **D-034** (17/11/2026) : Intitulés de poste mal formés
+- **D-035** (17/11/2026) : Les écrans de l'import (et de toute l'application) doivent être **adaptés au téléphone mobile** : affichage converti pour un écran étroit, sans défile
+- **D-036** (17/11/2026) : Circuit « en incohérence »
+- **D-037** (17/11/2026) : Contrôles de l'import
+- **D-038** (17/11/2026) : Sécurité de l'écran d'incohérences et des sessions
+- **D-039** (17/11/2026) : ✋ **Validation humaine (étape 4) de la spécification complète de l'import CSV** : règles `docs/regles/import-csv.md` (RG-GTA-01 à 43), droits et RGPD
+- **D-040** (17/11/2026) : Q-UX-11 : la bannière « Incohérences à traiter » est **non fermable** tant qu'il reste des lignes en attente. Q-UX-12 : une conversion de taux accepté
+- **D-041** (18/11/2026) : Changement de direction artistique
+- **D-042** (18/11/2026) : Validation du plan de refonte « jules. »
+- **D-043** (18/11/2026) : Fonctions d'IA (QJ-11) : l'équipe veut les voir apparaître avant le rendu du 10/01/2027
+- **D-044** (18/11/2026) : Google Agenda : **contenu transmis** (QS-07, QS-08) : titre « Absent(e) » pour tous les types d'absence (jamais le motif), pas d'agenda d'équipe, pas
+- **D-045** (18/11/2026) : Taux saisi « 0,8% »
+- **D-046** (18/11/2026) : Registre de rh-metier
+- **D-047** (18/11/2026) : Mot de passe de démonstration : **écrit par l'équipe dans le README** (branche `main`). Q-10 (plus de RH_ADMIN actif) traitée avec la spécification de
+- **D-048** (18/11/2026) : Google Agenda : niveau 1, version simple
+- **D-049** (18/11/2026) : Le **serveur utilise la clé `service_role`** (saisie uniquement dans Vercel, jamais dans le dépôt ni la conversation) pour enregistrer l'import, trait
+- **D-050** (18/11/2026) : Pré-chargement initial
+- **D-051** (18/11/2026) : Spécification des absences et congés validée
+- **D-052** (18/11/2026) : Lot de rectifications sur le premier rendu
+- **D-053** (18/11/2026) : Rectifications qui touchent aux droits ou aux données personnelles : spécification d'abord (circuit §7)
+- **D-054** (18/11/2026) : Recommandations de rgpd-securite acceptées
+- **D-055** (18/11/2026) : Recherche par nom, prénom, poste et e-mail non étendue
+- **D-056** (18/11/2026) : Priorité : recherche de collaborateur depuis l'accueil, avec liste et fiche collaborateur
+- **D-057** (18/11/2026) : QRS-02 tranchée
+- **D-058** (18/11/2026) : Validation de la spécification (règles et droits) de la recherche de collaborateur, de la liste et de la fiche
+- **D-059** (18/11/2026) : (1) **« Fiches de poste » = le poste dans la fiche collaborateur** (Profil, D-057) : aucune fonctionnalité séparée. (2) **Règles de rh-metier validées
+- **D-060** (18/11/2026) : Maquette de la recherche, de la liste et de la fiche validée
+- **D-061** (18/11/2026) : Q-17 tranchée
+- **D-062** (18/11/2026) : Maquette des corrections, de la bascule de vue et de l'export validée
+- **D-063** (18/11/2026) : Q-19 tranchée
+- **D-064** (18/11/2026) : Recette locale du lot recherche, liste, fiche
+- **D-065** (18/11/2026) : Lancement de la spécification du tableau de bord manager
+- **D-066** (18/11/2026) : Règles du tableau de bord manager validées
+- **D-067** (18/11/2026) : ANO-002 confirmée par rgpd-securite
+- **D-068** (18/11/2026) : Spécification du tableau de bord manager validée
+- **D-069** (18/11/2026) : Lancement de la spécification du module B — Recrutement (ATS léger) avec onboarding
+- **D-070** (18/11/2026) : Recette locale des absences
+- **D-071** (18/11/2026) : QB-14 tranchée : conversion du candidat en collaborateur confirmée par le RH
+- **D-072** (19/11/2026) : ANO-004 (recette de l'import, ronde 1) : à coder.
+- **D-073** (19/11/2026) : ANO-005 (recette de l'import, ronde 1) : limite acceptée et documentée.
+- **D-074** (19/11/2026) : ANO-002 (recette de l'import, ronde 1) : écart accepté.
+- **D-075** (18/11/2026) : Recadrage produit, priorité absolue
+- **D-076** (18/11/2026) : Menu : variante M3 + cible prudente
+- **D-077** (18/11/2026) : Nom du valideur : affiché partout, y compris pour une Maladie
+- **D-078** (18/11/2026) : Widget Agenda : un seul bloc d'équipe sur l'accueil
+- **D-079** (18/11/2026) : CHANGEMENT DE PHASE : on entre en phase de livraison.
+- **D-080** (18/11/2026) : Arbitrages de livraison groupés.
+- **D-081** (18/11/2026) : Spécification du module B Recrutement VALIDÉE
+- **D-082** (19/11/2026) : Priorité jusqu'à validation en ligne du GTA et du module B
+- **D-083** (19/11/2026) : Dernière passe Produit / UX avant validation en ligne
+- **D-084** (19/11/2026) : Les 4 arbitrages UX de `docs/produit/revue-ux-finale.md` sont validés avec les recommandations
+- **D-085** (19/11/2026) : Module C : recommandations appliquées et écart consigné.
+- **D-086** (19/11/2026) : Accueil du collaborateur, périmètre retenu (GTA uniquement, sans surcharge).
+- **D-087** (19/11/2026) : Passe graphique globale (harmonisation visuelle), sans refonte UX
+- **D-088** (19/11/2026) : Passe graphique : lots 1 à 6 livrés, recette visuelle OK sous réserve
+- **D-089** (19/11/2026) : Livraison V1 : PR n°7 créée vers `main`
+- **D-090** (19/11/2026) : Arbitrages de qualité avant soutenance
+- **D-091** (19/11/2026) : Jules Copilot : lot de 10 fiches validé
+- **D-092** (19/11/2026) : Fin des développements fonctionnels majeurs ; nouveau chantier « Jules Experience 2.0 »
+- **D-093** (19/11/2026) : Recette des fiches de Jules et de la carte « À faire maintenant » : choix de correction.
+- **D-094** (19/11/2026) : Jules Experience 2.0 : les 3 décisions sont validées.
+- **D-095** (19/11/2026) : Accueil copilote : spécification retenue
+- **D-096** (19/11/2026) : Retours de recette d'Elsa PAYAN (entretiens, accueil, onboarding)
+- **D-097** (19/11/2026) : Nouvelles demandes d'Elsa PAYAN (module C, Talent, Recrutement)
+- **D-098** (19/11/2026) : Avis RGPD sur RG-ENT-21 à 26 : corrections retenues par défaut, à confirmer
+- **D-099** (20/11/2026) : Levée du gel fonctionnel et de la roadmap « après soutenance » (Elsa PAYAN)
+- **D-100** (20/11/2026) : Validation par Elsa PAYAN des recommandations du plan avant soutenance et du cadrage de Jules
+- **D-101** (20/11/2026) : Avis RGPD sur le tiroir de Jules : conditions retenues par défaut, à confirmer
+- **D-102** (20/11/2026) : Palette A « Indigo ardoise » choisie par Elsa PAYAN
+- **D-103** (21/11/2026) : Tableau de bord RH : règles RG-TBRH-01 à 16 proposées (`docs/regles/tableau-de-bord-rh.md`)
+- **D-104** (21/11/2026) : Tableau de bord RH : avis RGPD retenu par défaut, à confirmer
+- **D-105** (21/11/2026) : Export d'autres tableaux : règles RG-EXP-01 à 12 (`docs/regles/export-tableaux.md`)
+- **D-106** (21/11/2026) : Avis RGPD des exports (`docs/rgpd/export-tableaux.md`, CT-EXP-01 à 17), corrections retenues par défaut, à confirmer
+- **D-107** (21/11/2026) : People Insights : règles RG-PIN-01 à 15 proposées (`docs/regles/people-insights.md`)
+- **D-108** (21/11/2026) : People Insights : avis RGPD retenu par défaut, à confirmer
+- **D-109** (22/11/2026) : Vivier avancé : règles RG-VIV-01 à 16 proposées (`docs/regles/vivier.md`)
+- **D-110** (22/11/2026) : Vivier : avis RGPD retenu par défaut, à confirmer
+- **D-111** (22/11/2026) : Filtres et recherche par mots des candidatures et du vivier : règles RG-FIL-01 à 15 proposées (`docs/regles/filtre-candidatures.md`)
+- **D-112** (22/11/2026) : Filtres des candidatures : avis RGPD retenu par défaut, à confirmer
+- **D-113** (22/11/2026) : Filtres : RG-FIL-16 à 18 écrites (`docs/regles/filtre-candidatures.md`), réponses par défaut, à confirmer
+- **D-114** (22/11/2026) : Candidature interne : règles RG-INT-01 à 16 proposées (`docs/regles/candidature-interne.md`)
+- **D-115** (22/11/2026) : Candidature interne : avis RGPD retenu par défaut, à confirmer
+- **D-116** (22/11/2026) : Périmètre arrêté et retours d'Elsa PAYAN
+- **D-117** (22/11/2026) : Retour sur D-116 point C (Elsa PAYAN)

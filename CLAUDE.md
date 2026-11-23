@@ -175,3 +175,14 @@ docs/
   recette/     ← testeur-qa
   donnees/     ← CSV (version conforme + original de test)
 ```
+
+## 13. Économie de tokens et fonctionnement des agents (D-118)
+
+- Un **agent frais par chantier** (pas de reprise d'un agent déjà lourd) ; reprise seulement après une coupure d'usage.
+- Prompts courts qui **renvoient aux documents** (identifiants RG-/CT-/M-) au lieu de les recopier ; demande un compte rendu de N lignes.
+- Ne demande des **captures** et des **PV détaillés** que pour une recette finale ; tests et lecture de code sinon.
+- **Un seul développeur à la fois** dans le dossier principal ; pour deux développeurs en parallèle, lance l'un avec `isolation: "worktree"`.
+- Laisse chaque agent mettre à jour les fichiers de suivi de **son propre dossier** ; ne restreins pas ses droits à « un seul fichier » sauf nécessité.
+- Planifie les gros lots juste après une **réinitialisation des 5 heures** ; commit et push à chaque étape (déjà la règle).
+- Avant de lancer la recette en ligne, vérifie l'accès réseau de l'environnement (`docs/recette/recette-en-ligne.md`).
+- `docs/decisions-index.md` est regénéré depuis `docs/decisions.md` à chaque nouvelle décision importante.
