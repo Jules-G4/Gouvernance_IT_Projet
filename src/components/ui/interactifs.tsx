@@ -137,13 +137,20 @@ export function BanniereFermable({
 
 /* ---------- C-13 Coque unique modale / panneau latéral : focus piégé, Échap ferme, retour au déclencheur ---------- */
 function useCoque(refCoque: React.RefObject<HTMLElement | null>, refFocus: React.RefObject<HTMLElement | null>, onFermer: () => void) {
+  // D-116 A : `onFermer` est souvent une fonction recréée à chaque affichage (ex. `() => setRefus(null)`). Placée dans les dépendances de
+  // l'effet, elle relançait le focus initial sur « Annuler » à CHAQUE lettre tapée : le champ « commentaire » du refus semblait bloqué.
+  // On la garde dans une référence : l'effet (focus initial, piège du focus) ne s'exécute qu'à l'ouverture de la fenêtre.
+  const fermer = useRef(onFermer);
+  useEffect(() => { fermer.current = onFermer; });
   useEffect(() => {
     const precedent = document.activeElement as HTMLElement | null;
     refFocus.current?.focus(); // focus initial : « Annuler » pour une confirmation, « Fermer » pour un panneau
     const touche = (e: KeyboardEvent) => {
+      // Fenêtre ouverte DANS un panneau (ex. consentement du vivier) : seule la fenêtre du dessus réagit (Échap, Tab)
+      if (refCoque.current?.querySelector('[role="dialog"]')) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        onFermer();
+        fermer.current();
       }
       if (e.key === "Tab" && refCoque.current) {
         // Piège du focus dans la fenêtre
@@ -168,7 +175,7 @@ function useCoque(refCoque: React.RefObject<HTMLElement | null>, refFocus: React
       document.body.style.overflow = overflow;
       precedent?.focus?.();
     };
-  }, [onFermer, refCoque, refFocus]);
+  }, [refCoque, refFocus]);
 }
 
 export function FenetreConfirmation({

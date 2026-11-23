@@ -5,13 +5,11 @@ import "./theme.css";
 // Polices de la charte (§3), chargées par next/font : aucun lien externe bloquant.
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
   display: "swap",
   variable: "--police-bricolage",
 });
 const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--police-figtree",
 });

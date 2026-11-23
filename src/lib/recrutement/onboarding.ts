@@ -19,14 +19,16 @@ export interface OnboardingVue {
   id: string; nom: string; prenom: string; poste: string; service: string; contrat: string; niveau: string; categorie: string | null;
   manager: string | null; arrivee: string; integreLe: string;
   essai: PeriodeEssai; taches: TacheVue[]; avancement: { faites: number; total: number; pourcent: number };
-  collaborateur: { cree: false; peutCreer: boolean } | { cree: true; id: number | null; le: string; par: string | null };
+  collaborateur: { cree: false; peutCreer: boolean } | { cree: true; id: number | null; le: string; par: string | null }
+    /** Candidat interne (RG-INT-13) : aucune création ; identifiant et lien de fiche réservés au RH (NC-2) ; « À faire par le RH » (valeurs de l'offre) pour le RH seulement. */
+    | { cree: false; interne: true; id: number | null; inactif: boolean; aFaire: { intitule: string; service: string; contrat: string; niveau: string; manager: string | null } | null };
   /** RH seulement, et seulement tant que c'est possible (RG-REC-28 pt 4). */ peutCorrigerArrivee: boolean;
   nomPdf: string; offreId: string;
 }
 
 type Ligne = {
   ob: { id: string; candidature_id: string; date_arrivee: string; integre_le: string; niveau_retenu: string | null; id_collaborateur: number | null; collaborateur_cree_le: string | null; collaborateur_cree_par_libelle: string | null };
-  carte: { id: string; nom: string; prenom: string; offre_id: string };
+  carte: { id: string; nom: string; prenom: string; offre_id: string; source: string; collaborateur_id: number | null };
   offre: { id: string; intitule: string; code_service: string; type_contrat: string; niveau_classification: string; id_manager: number | null };
   acces: "rh" | "manager";
 };
@@ -38,7 +40,7 @@ async function charger(ctx: CtxRec, onboardingId: unknown, action: string): Prom
   const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur, collaborateur_cree_le, collaborateur_cree_par_libelle").eq("id", onboardingId).maybeSingle();
   if (ob.error) throw new Error("onboarding");
   if (!ob.data) { await tracerRefus(ctx, action, null, null); return null; }
-  const c = await a.from("candidatures").select("id, nom, prenom, offre_id").eq("id", ob.data.candidature_id).single();
+  const c = await a.from("candidatures").select("id, nom, prenom, offre_id, source, collaborateur_id").eq("id", ob.data.candidature_id).single();
   if (c.error || !c.data) throw new Error("carte");
   // Le droit (relu en base) et la lecture de l'offre sont indépendants : un seul aller-retour d'attente au lieu de deux. Le résultat n'est utilisé qu'après le droit.
   const [d, o] = await Promise.all([
@@ -84,12 +86,21 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   });
   const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date");
   const cree = l.ob.id_collaborateur !== null;
+  const interne = l.carte.source === "Interne";
+  let inactif = false;
+  if (interne && l.carte.collaborateur_id !== null) {
+    const p = await a.from("collaborateurs").select("date_embauche, date_fin_contrat").eq("id_collaborateur", l.carte.collaborateur_id).maybeSingle();
+    if (p.error) throw new Error("interne");
+    inactif = !p.data || !estActifLe({ dateEmbauche: p.data.date_embauche, dateFin: p.data.date_fin_contrat }, ctx.dateRef);
+  }
   return {
     statut: "ok",
     fiche: {
       id: l.ob.id, nom: l.carte.nom, prenom: l.carte.prenom, poste: l.offre.intitule, service: l.offre.code_service, contrat: l.offre.type_contrat,
       niveau: niveauEffectif(l), categorie: cat, manager, arrivee: l.ob.date_arrivee, integreLe: l.ob.integre_le, essai, taches, avancement: av,
-      collaborateur: cree
+      collaborateur: interne
+        ? { cree: false, interne: true, id: rh ? l.carte.collaborateur_id : null, inactif: rh ? inactif : false, aFaire: rh ? { intitule: l.offre.intitule, service: l.offre.code_service, contrat: l.offre.type_contrat, niveau: niveauEffectif(l), manager } : null }
+        : cree
         ? { cree: true, id: rh ? l.ob.id_collaborateur : null, le: l.ob.collaborateur_cree_le ?? "", par: rh ? l.ob.collaborateur_cree_par_libelle : null }
         : { cree: false, peutCreer: rh && ctx.moi.id !== ID_FREELANCE_RH },
       peutCorrigerArrivee: rh && (!cree || !aujourdhuiAtteint(l.ob.date_arrivee, ctx.dateRef)) && l.ob.date_arrivee >= ctx.dateRef,
@@ -224,8 +235,13 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   if (!l) return refuse;
   if (l.acces !== "rh" || !(await peutCreer(ctx))) { await tracerRefus(ctx, "collaborateur_creation", l.offre.id, l.carte.id); return refuse; }
   if (l.ob.id_collaborateur !== null) return echec("REC_DEJA_CREE", { message: `Un collaborateur a déjà été créé pour cette candidature (identifiant ${l.ob.id_collaborateur}). Rien n'a été dupliqué.` });
-  const c = await admin().from("candidatures").select("colonne").eq("id", l.carte.id).single();
+  const c = await admin().from("candidatures").select("colonne, source, collaborateur_id").eq("id", l.carte.id).single();
   if (c.error || !c.data || c.data.colonne !== "Intégré") return echec("REC_NON_INTEGRE");
+  // RG-INT-13 point 2 : un candidat interne est déjà collaborateur : aucune création, aucun nouveau compte (refus tracé)
+  if (c.data.source === "Interne") {
+    await tracerRefus(ctx, "collaborateur_creation_interne", l.offre.id, l.carte.id);
+    return echec("INT_DEJA_COLLABORATEUR");
+  }
   // 2. saisie : tout est contrôlé, rien n'est repris du navigateur hors les valeurs du formulaire
   const s = lireSaisieCreation(brut);
   const soldesForces = l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance";

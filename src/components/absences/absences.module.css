@@ -3,11 +3,20 @@
 .pileSerree { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .rangee { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .entre { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; }
-.soldes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jules-esp-3); max-width: 520px; }
+.soldes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jules-esp-4); max-width: 520px; }
 .soldeInfo { font-size: var(--jules-t-md); color: var(--jules-texte-2); max-width: 60ch; }
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .ligne { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.ligne h3 { font-size: var(--jules-t-lg); margin: 0; }
+.ligne h3 { margin: 0; }
+/* Liste des demandes : lignes à colonnes (période, durée, statut, actions) dès 1024 px ; cartes empilées en dessous */
+.demande { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-2); }
+.demandePeriode { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
+.demandeDuree { font-variant-numeric: tabular-nums; color: var(--jules-texte-2); }
+.demandeStatut { display: flex; flex-direction: column; gap: var(--jules-esp-2); align-items: flex-start; min-width: 0; }
+@media (min-width: 1024px) {
+  .demande { grid-template-columns: minmax(0, 2fr) 7rem minmax(0, 2fr) auto; align-items: center; gap: var(--jules-esp-4); }
+  .demande .actions { justify-content: flex-end; flex-wrap: nowrap; }
+}
 /* Tableau de bord manager : 3 cartes au plus sur téléphone, puis un lien vers la liste complète (TB-02) */
 .voirToutesMobile { display: none; margin: 0; }
 @media (max-width: 1023px) {
@@ -16,6 +25,7 @@
 }
 @media (min-width: 720px) and (max-width: 1023px) { .listeIntegree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .meta { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+/* Liens d'ancrage de « Mes absences » (ANO-RG-01) : une rangée de cibles de 44 px, sans séparateur typographique */
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
 .actions > a, .actions > button { flex: 0 0 auto; }
 /* Barres d'actions : même espacement (12 px), mêmes hauteurs (boutons 44 px), alignées sur le centre ; alignées sur le bas du champ quand une ligne mêle champ et bouton ; sur téléphone les boutons qui passent à la ligne se partagent la largeur (bords alignés). */
@@ -24,12 +34,12 @@
 
 @media (max-width: 1023px) { .actions > .pleineMobile { width: 100%; } }
 .carteDemande { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
-.carteDemande h3 { margin: 0; font-size: var(--jules-t-lg); }
+.carteDemande h3 { margin: 0; }
 .bulleLigne { display: flex; justify-content: space-between; gap: var(--jules-esp-4); font-size: var(--jules-t-action); }
-.bulleLigne strong { font-weight: 700; }
+.bulleLigne strong { font-weight: var(--jules-poids-action); }
 
 /* Formulaire : le bouton principal reste visible en bas sur téléphone */
-.formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-5); max-width: 760px; }
+.formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-5); max-width: 640px; }
 .barreEnvoi { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 @media (max-width: 1023px) {
   .barreEnvoi { position: sticky; bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-2)); background: var(--jules-papier); padding: var(--jules-esp-2) 0; z-index: 5; }
@@ -44,25 +54,37 @@
 .flecheSuivante { display: inline-flex; transform: rotate(180deg); }
 .masqueDesktop { }
 @media (min-width: 1024px) { .masqueDesktop { display: none; } }
-.entreteMois h3 { margin: 0; font-size: var(--jules-t-lg); }
+.entreteMois h3 { margin: 0; }
 .grilleMois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.enteteJour { text-align: center; font-size: var(--jules-t-sm); font-weight: 700; color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
+.enteteJour { text-align: center; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
 .jour {
-  position: relative; min-height: 48px; min-width: 0; padding: 2px; border: 2px solid transparent; border-radius: var(--jules-radius-champ);
+  position: relative; min-height: 64px; min-width: 0; padding: 2px; border: 2px solid transparent; border-radius: var(--jules-radius-champ);
   background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: var(--jules-t-base); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
 .jour:hover:not(:disabled) { background: var(--jules-surface-2); }
 .jour:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 1px; }
-.jour:disabled { color: var(--jules-texte-2); cursor: not-allowed; background: transparent; }
+.jour:disabled { color: var(--jules-texte-2); cursor: not-allowed; background: var(--jules-surface-2); }
 .jourWeekEnd { color: var(--jules-texte-2); }
 .jourFerie .numero { text-decoration: line-through; }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
-.jourInclus { background: var(--jules-poudre); }
-.jourBorne { border-color: var(--jules-action); background: var(--jules-action-doux); font-weight: 700; }
+/* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). L'ancienne teinte rosée disparaît. */
+.jourInclus { background: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
+.jourInclus:hover:not(:disabled) { background: var(--jules-action-doux); }
+.jourBorne { border-color: var(--jules-action); background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); }
+.jourBorne:hover:not(:disabled) { background: var(--jules-action-survol); }
+.jourBorne .petit { color: var(--jules-blanc); }
 .jourAujourdhui .numero { text-decoration: underline; text-underline-offset: 3px; }
-.vide { min-height: 48px; }
+.vide { min-height: 64px; }
 .legende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+/* Légende : 4 échantillons avec forme ET libellé */
+.legendeListe { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-4); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.legendeListe li { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.echantillon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--jules-radius-champ); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); color: var(--jules-brun); font-size: var(--jules-t-sm); }
+.echAujourdhui { text-decoration: underline; text-underline-offset: 3px; }
+.echPeriode { background: var(--jules-action-doux); border-color: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
+.echFerie { text-decoration: line-through; }
+.echIndisponible { background: var(--jules-surface-2); color: var(--jules-texte-2); }
 
 /* Agenda */
 .semaine { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-3); }
@@ -80,3 +102,23 @@
 .rappel { display: flex; gap: var(--jules-esp-3); align-items: flex-start; }
 .rappelCorps { flex: 1; display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; background: var(--jules-poudre); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-bulle); }
 .rappelCorps p { margin: 0; flex: 1 1 260px; }
+
+/* Touche de couleur : barre indigo devant les titres de section */
+.pile > section h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
+
+/* Mes absences dans le calendrier : forme (trait bas, pointillé, mot sous le numéro) ET couleur de statut (vert = validée, ambre = en attente) */
+.jourValidee, .jourValidee:disabled { background: var(--jules-succes-fond); color: var(--jules-succes-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-succes-texte); }
+.jourAttente, .jourAttente:disabled { background: var(--jules-attention-fond); color: var(--jules-attention-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-attention-texte); }
+.jourBrouillon, .jourBrouillon:disabled { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); border-color: var(--jules-inactif-texte); border-style: dashed; }
+.jourValidee .petit, .jourAttente .petit, .jourBrouillon .petit { color: inherit; }
+.actionPoser { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.actionPoser p { margin: 0; }
+
+/* Section repliée : l'attribut hidden doit l'emporter sur display: flex (sinon « Brouillons » et « Historique » restent visibles malgré « Afficher ») */
+.pile[hidden] { display: none; }
+
+/* Bulle de calcul de « Poser un congé » (D-099) : détail replié, cible de 44 px */
+.detailCalcul { margin-top: var(--jules-esp-2); }
+.detailCalcul > summary { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action-doux-texte); text-decoration: underline; }
+.detailCalcul > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.detailCalcul > div { padding: var(--jules-esp-2) 0; }

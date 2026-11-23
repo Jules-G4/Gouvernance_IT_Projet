@@ -159,6 +159,9 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
 /* Sélecteur de vue dans la barre latérale (retour d'Elsa PAYAN, point 4) : la liste des vues fait partie du défilement de la barre (jamais coupée) ;
    en barre étroite elle flotte à côté de la barre, avec son propre défilement. */
 @media (min-width: 1024px) {
+  /* ANO-RA-01 : la barre sticky forme un contexte d'empilement ; sans z-index propre, la liste flottante (z-index 45 DANS ce contexte)
+     passait sous le contenu de la page. La barre passe au-dessus du contenu (et sous la poignée, les fenêtres et le tiroir). */
+  .laterale { z-index: 32; }
   .laterale .menuVue { position: static; z-index: auto; min-width: 0; max-height: none; margin: var(--jules-esp-2) var(--jules-esp-3) 0; }
   .compact .laterale .menuVue { position: fixed; left: 80px; top: 96px; width: 280px; max-height: calc(100vh - 112px); overflow-y: auto; margin: 0; z-index: 45; }
 }

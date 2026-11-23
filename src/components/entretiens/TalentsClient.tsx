@@ -114,6 +114,8 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
   const routeur = useRouter();
   const [lot, setLot] = useState<Record<number, string>>({});
   const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
+  const positionnes = grille.cases.reduce((n, col) => n + col.reduce((m, cell) => m + cell.length, 0), 0);
+  const total = positionnes + grille.nonPositionnes.length;
   const noms: Record<number, string> = {};
   for (const p of grille.saisie ?? []) noms[p.id] = `${p.prenom} ${p.nom}`;
   for (const p of grille.nonPositionnes) noms[p.id] = `${p.prenom} ${p.nom}`;
@@ -128,7 +130,22 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
           </Selecteur>
         </form>
       </div>
-      <p className="legende">Confidentiel RH et management. Performance : dernier entretien annuel signé (faible : Insuffisant, À améliorer ; moyen : Atteint ; fort : Dépasse les attentes, Exceptionnel). Potentiel : défini par le service RH.</p>
+      <section className={c.introTalent} aria-labelledby="intro-talent">
+        <h3 id="intro-talent">À quoi sert cette page ?</h3>
+        <p>Elle place chaque collaborateur dans la grille 9-box pour repérer les talents. Page confidentielle, réservée au RH et au management.</p>
+        <ol className={c.etapesTalent}>
+          <li><strong>1.</strong> Un entretien annuel signé donne la performance.</li>
+          <li><strong>2.</strong> Le service RH saisit le potentiel.</li>
+          <li><strong>3.</strong> La personne apparaît dans la grille 9-box.</li>
+        </ol>
+        <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong></p>
+        <details className={c.aideTalent}>
+          <summary>Comment ça marche ?</summary>
+          <p>Performance : le dernier entretien annuel signé. Faible : Insuffisant, À améliorer. Moyen : Atteint. Fort : Dépasse les attentes, Exceptionnel.</p>
+          <p>Potentiel : 1 (faible), 2 (moyen) ou 3 (fort), saisi par le service RH. Une personne sans l&apos;un des deux reste dans « Non positionnés ».</p>
+          <p>Tu ne vois jamais ta propre case ni ton propre potentiel.</p>
+        </details>
+      </section>
       <div className={c.neuf} role="table" aria-label="Grille 9-box : potentiel en lignes, performance en colonnes">
         {[2, 1, 0].map((pot) => (
           <div key={pot} className={c.rangeeNeuf} role="row">
@@ -146,11 +163,13 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
       <h3>Talents à fort potentiel</h3>
       {grille.talents.length ? <p className={c.jetons}>{grille.talents.map((p) => <Jeton key={p.id} p={p} />)}</p> : <p className="vide">Personne pour l&apos;instant.</p>}
       <h3>Non positionnés</h3>
+      <p className="legende">Il manque l&apos;entretien annuel signé ou le potentiel.</p>
       <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
       {grille.saisie && (
         <>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
           <h3>Saisir le potentiel</h3>
+          <p className="legende">Choisis 1 (faible), 2 (moyen) ou 3 (fort), puis clique sur « Enregistrer ».</p>
           <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />
         </>
       )}

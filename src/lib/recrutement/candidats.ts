@@ -5,13 +5,15 @@
  */
 import { estDateIso } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
+import { texteCode } from "./messages";
+import { positionCompetenceSensible } from "./mots";
 import { admin, droitSurCarte, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
   avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, trierCartes, validerCandidat,
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne }
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
@@ -30,9 +32,9 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture").eq("id", d.offre.id).single();
   if (o.error || !o.data) throw new Error("offre");
-  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne").eq("offre_id", d.offre.id).limit(2000);
+  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne }))
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",
@@ -58,6 +60,13 @@ export async function saisirCandidat(ctx: CtxRec, offreId: unknown, brut: Record
   };
   const champs = validerCandidat(s, ctx.dateRef);
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  // RG-FIL-16 : un libellé de compétence sensible refuse TOUTE la saisie ; le message ne répète jamais le mot ; le journal ne reçoit qu'un code.
+  const sensible = positionCompetenceSensible(s.competences);
+  if (sensible !== null) {
+    await tracerRefus(ctx, "mot_exclu:saisie", null, null);
+    const message = s.competences.length > 1 ? `${texteCode("FIL_MOT_SENSIBLE")} Vérifie la compétence n° ${sensible}.` : texteCode("FIL_MOT_SENSIBLE");
+    return echec("FIL_MOT_SENSIBLE", { message, champs: { competences: message } });
+  }
   const r = await rpc("rec_creer_candidature", {
     p_offre: d.offre.id, p_nom: s.nom, p_prenom: s.prenom, p_email: s.email, p_tel: s.telephone || null, p_source: s.source,
     p_date: s.dateCandidature, p_competences: s.competences, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,

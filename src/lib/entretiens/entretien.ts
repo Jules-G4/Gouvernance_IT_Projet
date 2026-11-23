@@ -183,7 +183,7 @@ export const finaliserEntretien = (ctx: CtxRec, id: unknown) => changerEtat(ctx,
 // Listes
 // ---------------------------------------------------------------------------
 export interface LigneListe {
-  id: string; evalue: string; evalueId: number; service: string; evaluateur: string; campagne: string; type: string; statut: StatutEntretien; statutLibelle: string; enRetard: boolean;
+  id: string; evalue: string; evalueId: number; service: string; evaluateur: string; campagne: string; campagneId?: string; type: string; statut: StatutEntretien; statutLibelle: string; enRetard: boolean;
   /** « Ton entretien est prêt à lire » (évalué) ou « À finaliser » (évaluateur). */
   notification: string | null;
 }
@@ -211,7 +211,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
       const c = cp.get(x.campagne_id)!;
       const notification = mode === "mes" && x.statut === "soumis" ? "Ton entretien est prêt à lire" : mode === "a_realiser" && x.statut === "soumis" ? "À finaliser si la personne a pris connaissance" : null;
       return {
-        id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
+        id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, campagneId: x.campagne_id as string, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
       };
     })

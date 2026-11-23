@@ -1,6 +1,6 @@
 /**
  * Accueil « copilote » des trois vues (D-094, D-095) : « Bonjour {prénom} » avec la phrase de Jules et l'état du jour, « Comment puis-je t'aider ? »,
- * puis la carte « À faire maintenant » (D-091) et les cartes de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
+ * puis la carte « À faire maintenant » (D-091), le bloc « Où en est l'entreprise ? » de la Vue RH (D-104) et les cartes de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
  * Mise en page : src/components/accueil/AccueilCopilote.tsx ; phrases : src/lib/accueil-phrases.ts.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -8,6 +8,7 @@ import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
+import BlocTableauRh from "@/components/tableau-de-bord-rh/BlocTableauRh";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -137,7 +138,13 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         </>
       )}
       progression={<Progression />}
-      contexte={<RappelEntretiens />}
+      contexte={(
+        <>
+          {/* Sous « Mes tâches » : « Où en est l'entreprise ? » (D-104), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue (le bloc est absent sinon) */}
+          {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocTableauRh />}
+          <RappelEntretiens />
+        </>
+      )}
       signature={<Slogan />}
     />
   );

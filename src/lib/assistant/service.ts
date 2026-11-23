@@ -7,7 +7,11 @@
  */
 import { soldeTexte } from "@/lib/absences/messages";
 import { INTENTIONS, MEMORISABLES, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
-import { FICHES, choisir, exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
+import { exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
+import { TOUTES_FICHES } from "./catalogue";
+import { varianteDe } from "./conversation";
+import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
+import { comprendre } from "./moteur";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
@@ -15,6 +19,8 @@ export const LIMITE_PAR_MINUTE = 60;
 export const MAX_LIGNES = 10;
 /** La liste d'aide ne contient que des questions types (aucune donnée personnelle) : elle peut dépasser les 10 lignes des listes de personnes. */
 export const MAX_LIGNES_AIDE = 25;
+/** Relance proposée avec « Y aller » (D-099) : seulement quand la personne a le droit d'y aller. */
+export const RELANCE = "Tu veux que je te montre ?";
 
 export const MESSAGES = {
   neutre: "Je n'ai pas cette information pour toi.",
@@ -112,6 +118,16 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
   }
 }
 
+/** Lecture d'identité : la personne connectée seulement ; une panne ou une donnée absente donne la réponse neutre. */
+async function repondreIdentite(c: ContexteAssistant, s: SujetIdentite): Promise<ReponseAssistant> {
+  try {
+    const x = await s.repondre(c);
+    return x ? reponse("ok", x.texte, [], x.lien) : neutre();
+  } catch {
+    return neutre();
+  }
+}
+
 /** Résultat interne : la réponse, et ce que le serveur autorise le navigateur à garder (rien par défaut). */
 interface Traite { r: ReponseAssistant; memoire: MemoireReponse | null; chemin?: CodeChemin }
 const sansMemoire = (r: ReponseAssistant): Traite => ({ r, memoire: null });
@@ -145,12 +161,37 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
     await noter(c, "SUJET_INTERDIT", r.statut);
     return sansMemoire(r);
   }
-  // 4. intention
-  const choix = choisir(texte);
+  // 4. compréhension : petites phrases, fiches, intentions, identité (aucune lecture à ce stade)
+  const choix = comprendre(texte, c.moi.profil, c.vue);
   if (!choix) {
     const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "INCONNUE", r.statut);
     return sansMemoire(r);
+  }
+  // petites phrases : texte fixe, variante choisie à partir du texte (déterministe), valable pour tous les rôles et toutes les vues
+  if (choix.type === "conversation") {
+    const r = reponse("ok", varianteDe(choix.phrase, texte));
+    await noter(c, choix.phrase.code, r.statut);
+    return sansMemoire(r);
+  }
+  // deux sujets proches : une question de précision à deux choix, écrite en une phrase (seuls les sujets ouverts à cette personne sont proposés)
+  if (choix.type === "precision") {
+    const [a, b] = choix.choix;
+    const r = reponse("ok", `Je veux être sûr de bien te répondre : tu parles de « ${a.exemple} » ou de « ${b.exemple} » ?`);
+    await noter(c, "PRECISION", r.statut);
+    return sansMemoire(r);
+  }
+  // identité : lue côté serveur pour la personne connectée et sa vue ; une autre personne désignée, ou un hors-rôle : la même réponse neutre
+  if (choix.type === "identite") {
+    const s = choix.sujet;
+    if (choix.tiers || !estAutorisee(s, c.moi.profil, c.vue)) {
+      const r = neutre();
+      await noter(c, "J-ID", r.statut);
+      return sansMemoire(r);
+    }
+    const r = await repondreIdentite(c, s);
+    await noter(c, s.code, r.statut);
+    return { ...(s.sensible ? sansMemoire(r) : avecMemoire(r, s.code, s.exemple, true)), ...(r.statut === "ok" && r.lien && s.chemin ? { chemin: s.chemin } : {}) };
   }
   // 5. rôle + vue AVANT toute réponse. Une fiche n'a aucune lecture : hors rôle ou hors vue, même réponse neutre que pour une donnée.
   if (choix.type === "fiche") {
@@ -186,7 +227,7 @@ export async function poserQuestion(c: ContexteAssistant, texte: unknown): Promi
 /** Même chemin et mêmes contrôles que `poserQuestion`, plus l'autorisation de mémoriser décidée par le serveur (D-101, contrôle 1). */
 export async function poserQuestionTiroir(c: ContexteAssistant, texte: unknown): Promise<ReponseTiroir> {
   const { r, memoire, chemin } = await traiter(c, texte);
-  return { ...r, memoire, ...(chemin ? { chemin } : {}) };
+  return { ...r, memoire, ...(chemin ? { chemin, relance: RELANCE } : {}) };
 }
 
 /** Longueur maximale d'un code reçu : un code de la liste fermée est court ; au-delà, c'est autre chose. */
@@ -211,13 +252,20 @@ export async function rejouerParCode(c: ContexteAssistant, code: unknown): Promi
     await noter(c, "LIMITE", r.statut);
     return { ...r, memoire: null };
   }
-  const f = FICHES.find((x) => x.code === code);
+  const f = TOUTES_FICHES.find((x) => x.code === code);
   if (f) {
     if (f.sensible || !estAutorisee(f, c.moi.profil, c.vue)) return refus("CODE_INCONNU");
     const r = repondreFiche(c, f);
     await noter(c, f.code, r.statut);
     const m = memoireFiche(r, f);
-    return { ...r, memoire: m.memoire, ...(m.chemin ? { chemin: m.chemin } : {}) };
+    return { ...r, memoire: m.memoire, ...(m.chemin ? { chemin: m.chemin, relance: RELANCE } : {}) };
+  }
+  const id = SUJETS_IDENTITE.find((x) => x.code === code);
+  if (id) {
+    if (id.sensible || !estAutorisee(id, c.moi.profil, c.vue)) return refus("CODE_INCONNU");
+    const r = await repondreIdentite(c, id);
+    await noter(c, id.code, r.statut);
+    return { ...r, memoire: avecMemoire(r, id.code, id.exemple, true).memoire, ...(r.statut === "ok" && r.lien && id.chemin ? { chemin: id.chemin, relance: RELANCE } : {}) };
   }
   const i = INTENTIONS.find((x) => x.code === code);
   if (i && MEMORISABLES[i.code] && estAutorisee(i, c.moi.profil, c.vue)) {
@@ -242,7 +290,7 @@ export async function textesDeFiches(c: ContexteAssistant, codes: unknown): Prom
   if (!(await c.limiteur.consommer(`assistant:${c.moi.id}`, LIMITE_PAR_MINUTE))) return [];
   const sortie: { code: string; texte: string; lignes: string[] }[] = [];
   for (const code of new Set(codes as string[])) {
-    const f = FICHES.find((x) => x.code === code);
+    const f = TOUTES_FICHES.find((x) => x.code === code);
     if (!f || f.sensible || !estAutorisee(f, c.moi.profil, c.vue)) continue;
     const r = repondreFiche(c, f);
     sortie.push({ code, texte: r.texte, lignes: r.lignes });
@@ -256,14 +304,17 @@ export async function textesDeFiches(c: ContexteAssistant, codes: unknown): Prom
  * Un repère d'adresse d'un autre rôle ne produit ni halo ni bandeau (ANO-QA-03, CT-AST-26). Liste fermée, aucun droit de plus.
  */
 export function cheminsAutorises(profil: ProfilAssistant, vue: VueAssistant): CodeChemin[] {
-  return FICHES.filter((f) => f.chemin && estAutorisee(f, profil, vue) && lienAutorise(f.contenu(profil, vue).lien, profil, vue)).map((f) => f.chemin!);
+  const deFiches = TOUTES_FICHES.filter((f) => f.chemin && estAutorisee(f, profil, vue) && lienAutorise(f.contenu(profil, vue).lien, profil, vue)).map((f) => f.chemin!);
+  const deIdentite = SUJETS_IDENTITE.filter((x) => x.chemin && estAutorisee(x, profil, vue)).map((x) => x.chemin!);
+  return [...new Set([...deFiches, ...deIdentite])];
 }
 
 /** Questions que le navigateur peut garder pour CETTE personne (rôle et vue) : liste fermée envoyée à l'interface, code et question du serveur. */
 export function catalogueMemorisable(profil: ProfilAssistant, vue: VueAssistant): { code: string; question: string }[] {
   return [
     ...INTENTIONS.filter((i) => MEMORISABLES[i.code] && estAutorisee(i, profil, vue)).map((i) => ({ code: i.code as string, question: i.exemple })),
-    ...FICHES.filter((f) => !f.sensible && estAutorisee(f, profil, vue)).map((f) => ({ code: f.code, question: f.exemple })),
+    ...TOUTES_FICHES.filter((f) => !f.sensible && estAutorisee(f, profil, vue)).map((f) => ({ code: f.code, question: f.exemple })),
+    ...SUJETS_IDENTITE.filter((x) => !x.sensible && estAutorisee(x, profil, vue)).map((x) => ({ code: x.code, question: x.exemple })),
   ];
 }
 

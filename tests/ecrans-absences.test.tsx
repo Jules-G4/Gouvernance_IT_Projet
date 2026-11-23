@@ -39,9 +39,9 @@ describe("Écrans des absences", () => {
     expect(html).toContain("chez Adrien FRANCOIS");
     expect(html).toContain("Après validation : CP 10,4 j");
     expect(html).toContain("Annuler ma demande");
-    // D-084 : ligne de liens « Solde · À venir · Brouillons · Historique » vers les sections de la page
-    for (const [lien, ancre] of [["Solde", "solde"], ["À venir", "a-venir"], ["Brouillons", "brouillons"], ["Historique", "historique"]]) {
-      expect(html).toContain(`<a href="#${ancre}">${lien}</a>`);
+    // D-099 : plus de liens d'ancrage ; les sections gardent leur identifiant
+    for (const ancre of ["solde", "a-venir", "brouillons", "historique"]) {
+      expect(html).not.toContain(`<a href="#${ancre}"`);
       expect(html).toContain(`id="${ancre}"`);
     }
   });
@@ -120,6 +120,18 @@ describe("Écrans des absences", () => {
     expect(html).toContain("aria-pressed=\"true\"");
     expect(html).toContain("Envoyer à Adrien FRANCOIS");
     expect(html).toContain("Choisis ton premier jour, puis ton dernier jour");
+  });
+  it("D-099 : Jules explique le calcul en 3 lignes dans sa bulle (avatar), détail replié « Voir le détail »", async () => {
+    const m = fabriquerDepotAbs();
+    const d = ok(await preparerPose(contexteAbs(m.depot, 1004, "2026-12-15")));
+    const html = renderToString(<FormulairePose donnees={d} datesInitiales={{ debut: "2026-12-21", fin: "2026-12-23" }} />).replaceAll("<!-- -->", "").replaceAll("&#x27;", "'");
+    expect(html).toContain("data-bulle-jules");
+    expect(html).toContain("<img"); // avatar de Jules
+    expect(html).toContain("Du 21/12/2026 au 23/12/2026, ça fait <strong>3 jours ouvrés</strong>.");
+    expect(html).toContain("Il en reste 10,4 j après ta demande.");
+    expect(html).toMatch(/<details[^>]*>\s*<summary>Voir le détail<\/summary>/);
+    expect(html).not.toMatch(/<details[^>]*\bopen/);
+    expect(html).not.toContain("J'ai fait le calcul");
   });
   it("A-13 : écran de délégation de 1091 : candidats 1014, 1093, 1095, jamais 1015 ni un manager", async () => {
     const m = fabriquerDepotAbs();

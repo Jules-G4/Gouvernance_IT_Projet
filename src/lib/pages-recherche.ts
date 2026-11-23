@@ -22,11 +22,12 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
     p.push({ href: "/absences/nouvelle", libelle: "Poser un congé", motsCles: "absence demande" });
   } else {
     p.push({ href: "/absences/a-valider", libelle: "Absences : à traiter", motsCles: "absences conges demandes valider" });
-    p.push({ href: "/absences/mes-decisions", libelle: "Absences : mes décisions", motsCles: "absences decisions historique" });
+    p.push({ href: "/absences/historique", libelle: "Absences : historique", motsCles: "absences decisions demandes historique export" });
     if (vue === "rh" && options.delegation) p.push({ href: "/absences/delegation", libelle: "Absences : délégations", motsCles: "absences delegation" });
     p.push({ href: "/collaborateurs", libelle: vue === "rh" ? "Collaborateurs" : "Équipe", motsCles: "liste fiches personnes" });
   }
-  p.push({ href: "/recrutement", libelle: vue === "collaborateur" ? "Offres ouvertes" : "Recrutement", motsCles: "offres ouvertes candidats entretiens onboarding" });
+  p.push({ href: "/recrutement", libelle: vue === "collaborateur" ? "Offres ouvertes" : vue === "manager" ? "Mes offres" : "Recrutement", motsCles: "offres ouvertes candidats entretiens onboarding" });
+  if (vue === "collaborateur") p.push({ href: "/recrutement/mes-candidatures", libelle: "Mes candidatures", motsCles: "candidatures postuler offres mobilite interne retrait" });
   p.push({ href: "/entretiens", libelle: "Entretiens", motsCles: "entretiens annuels campagnes objectifs evaluation signature" });
   if (vue !== "collaborateur") p.push({ href: "/entretiens?onglet=talents", libelle: "Entretiens : talents (9-box)", motsCles: "9-box talents potentiel performance" });
   if (vue === "rh") {

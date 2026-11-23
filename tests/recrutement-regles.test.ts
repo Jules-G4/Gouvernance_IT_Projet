@@ -206,7 +206,11 @@ describe("Statistiques (RG-REC-36 à 39)", () => {
   });
   it("RG-REC-38 : 1 LinkedIn, 1 Indeed, 1 Cooptation = 33,3 % chacun ; aucune candidature : pas de pourcentage", () => {
     const r = repartitionSources(["LinkedIn", "Indeed", "Cooptation"]);
-    expect(r.map((x) => [x.source, x.nombre, x.pourcent])).toEqual([["LinkedIn", 1, 33.3], ["Indeed", 1, 33.3], ["Candidature spontanée", 0, 0], ["Cooptation", 1, 33.3], ["Autre", 0, 0]]);
+    expect(r.map((x) => [x.source, x.nombre, x.pourcent])).toEqual([["LinkedIn", 1, 33.3], ["Indeed", 1, 33.3], ["Candidature spontanée", 0, 0], ["Cooptation", 1, 33.3], ["Autre", 0, 0], ["Vivier", 0, 0], ["Interne", 0, 0]]);
+    // RG-INT-15 : la source « Interne » a sa propre ligne (7e) : 1 sur 3 = 33,3 %
+    expect(repartitionSources(["LinkedIn", "Indeed", "Interne"]).find((x) => x.source === "Interne")).toMatchObject({ nombre: 1, pourcent: 33.3 });
+    // RG-VIV-08 / Q-VIV-01 : la source « Vivier » a sa propre ligne, pour montrer l'effet du vivier
+    expect(repartitionSources(["Vivier", "Vivier", "Indeed", "Autre"]).find((x) => x.source === "Vivier")).toMatchObject({ nombre: 2, pourcent: 50 });
     expect(repartitionSources([]).every((x) => x.pourcent === null)).toBe(true);
   });
   it("RG-REC-39 : intégré le 22/12/2026 : décembre 2026 = 1, janvier 2027 = 0", () => {
@@ -229,5 +233,21 @@ describe("Heure de Paris (RG-REC-23)", () => {
   it("lundi de la semaine du 07/01/2027 : 04/01/2027", () => {
     expect(lundiDe("2027-01-07")).toBe("2027-01-04");
     expect(lundiDe("2027-01-10")).toBe("2027-01-04");
+  });
+});
+
+describe("Délai incohérent exclu (RG-REC-36, D-099)", () => {
+  // RG-REC-36 : un délai négatif (intégration avant publication) est une donnée incohérente, non comptée
+  it("RG-REC-36 : le délai de -25 jours est exclu du calcul et signalé", () => {
+    const d = delaisMoyens([
+      { intitule: "Chargé(e) de paie", codeService: "RH", datePublication: "2026-12-14", dateIntegre: "2026-11-19" },
+      { intitule: "Chargé(e) de recrutement", codeService: "RH", datePublication: "2026-11-02", dateIntegre: "2026-11-30" },
+    ]);
+    expect(d.parPoste.map((x) => x.cle)).toEqual(["Chargé(e) de recrutement"]);
+    expect(d.global).toEqual({ moyenne: 28, offres: 1 });
+    expect(d.exclues).toEqual([{ intitule: "Chargé(e) de paie", codeService: "RH" }]);
+  });
+  it("RG-REC-36 : aucune offre valable : pas de moyenne globale", () => {
+    expect(delaisMoyens([{ intitule: "x", codeService: "IT", datePublication: "2026-12-14", dateIntegre: "2026-11-19" }]).global).toBeNull();
   });
 });

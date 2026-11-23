@@ -15,7 +15,7 @@ import { Toast } from "@/components/ui/interactifs";
 import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
 import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import type { BlocAbsences } from "@/lib/absences/services";
-import { Avatar, BadgeInactif, Banniere, Bouton, Carte, Definitions } from "@/components/ui/base";
+import { Avatar, BadgeInactif, Banniere, Bouton, BoutonIcone, Carte, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { dateCourte } from "@/lib/format";
 import { BADGES, FICHE } from "@/lib/libelles";
 import type { Fiche } from "@/lib/collaborateurs/fiche";
@@ -58,11 +58,11 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
   };
   return (
     <span className={s.ligneSensible}>
-      <span>{valeur === null ? FICHE.masque : formater(valeur)}</span>
+      <span className={valeur === null ? s.valeurMasquee : undefined}>{valeur === null ? FICHE.masque : formater(valeur)}</span>
       {valeur === null ? (
-        <Bouton variante="secondaire" compact onClick={afficher} disabled={attente} aria-label={FICHE.afficherChamp(libelle.toLowerCase())}>{FICHE.afficher}</Bouton>
+        <BoutonIcone icone="oeil" discret onClick={afficher} disabled={attente} libelle={FICHE.afficherChamp(libelle.toLowerCase())} />
       ) : (
-        <Bouton variante="secondaire" compact onClick={() => setValeur(null)} aria-label={FICHE.masquerChamp(libelle.toLowerCase())}>{FICHE.masquer}</Bouton>
+        <BoutonIcone icone="oeilBarre" discret onClick={() => setValeur(null)} libelle={FICHE.masquerChamp(libelle.toLowerCase())} />
       )}
       {erreur && <Banniere statut="erreur"><p>{FICHE.erreurRevelation}</p></Banniere>}
     </span>
@@ -74,11 +74,23 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
   const routeur = useRouter();
   const [annuler, setAnnuler] = useState<CibleAnnulation | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const soldes = fiche.soldes.cp !== null && fiche.soldes.rtt !== null ? ECRAN.soldesFiche(FICHE.jours(fiche.soldes.cp), FICHE.jours(fiche.soldes.rtt)) : `Soldes : ${ECRAN.nonApplicable(fiche.contrat.type)}`;
+  // Mêmes données et même condition qu'avant (D-099, question 2) : les soldes ne sont montrés qu'à qui les voyait déjà dans cette carte
+  const soldes = fiche.soldes.cp !== null && fiche.soldes.rtt !== null
+    ? (
+      <div className={s.soldes}>
+        {[["CP", fiche.soldes.cp], ["RTT", fiche.soldes.rtt]].map(([nom, v]) => (
+          <p key={nom as string} className={s.solde}>
+            <span className={s.soldeChiffre}>{String(v).replace(".", ",").replace("-", "−")}</span>
+            <span className={s.soldeLibelle}>{nom} · {(v as number) < 0 ? "jours ouvrés (négatif)" : "jours ouvrés"}</span>
+          </p>
+        ))}
+      </div>
+    )
+    : <p>{`Soldes : ${ECRAN.nonApplicable(fiche.contrat.type)}`}</p>;
   return (
     <Carte className={s.blocFiche} aria-labelledby="bloc-absences">
       <h2 id="bloc-absences">{ECRAN.blocAbsences}</h2>
-      <p>{soldes}</p>
+      {soldes}
       {b.genre === "partage" ? (
         <>
           <h3>{ECRAN.absencesValidees}</h3>
@@ -92,22 +104,28 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
           <p>{ECRAN.noteManager}</p>
         </>
       ) : b.lignes.length === 0 ? <p>{ECRAN.aucuneAbsence}</p> : (
-        <ul>
-          {b.lignes.map((l) => (
-            <li key={l.id}>
-              {libelleType(l.type)} · {periodeCourte(l)} · {l.duree !== null ? dureeCourte(l.duree) : "—"} <BadgeStatut statut={l.statut} />
-              {l.statut === "refusee" && l.motifRefus ? ` · ${ECRAN.motifPrefixe} ${l.motifRefus}` : ""}
-              {l.commentaire ? ` · « ${l.commentaire} »` : ""}
-              {" "}
-              {!b.moi && <Link href={`/absences/demande/${l.id}`}>{ECRAN.journal}</Link>}
-              {!b.moi && l.statut === "validee" && (
-                <>
-                  {" · "}
-                  <Bouton variante="secondaire" compact onClick={() => setAnnuler({ id: l.id, prenom: fiche.prenom, nom: fiche.nom, type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi, duree: l.duree, soldeActuel: l.type === "RTT" ? fiche.soldes.rtt : fiche.soldes.cp })}>{ECRAN.annulerAbsence}</Bouton>
-                </>
-              )}
-            </li>
-          ))}
+        <ul className={s.listeAbsences}>
+          {b.lignes.map((l) => {
+            const note = [
+              l.statut === "refusee" && l.motifRefus ? `${ECRAN.motifPrefixe} ${l.motifRefus}` : "",
+              l.commentaire ? `« ${l.commentaire} »` : "",
+            ].filter(Boolean).join(" · ");
+            return (
+              <li key={l.id} className={s.ligneAbsence}>
+                <span className={s.absType}>{libelleType(l.type)}</span>
+                <span className={s.absPeriode}>{periodeCourte(l)}</span>
+                <span className={s.absDuree}>{l.duree !== null ? dureeCourte(l.duree) : "—"}</span>
+                <span className={s.absStatut}><BadgeStatut statut={l.statut} /></span>
+                {note && <span className={s.absMotif}>{note}</span>}
+                <span className={s.absActions}>
+                  {!b.moi && <LienBouton href={`/absences/demande/${l.id}`} variante="discret" compact>{ECRAN.journal}</LienBouton>}
+                  {!b.moi && l.statut === "validee" && (
+                    <Bouton variante="secondaire" compact onClick={() => setAnnuler({ id: l.id, prenom: fiche.prenom, nom: fiche.nom, type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi, duree: l.duree, soldeActuel: l.type === "RTT" ? fiche.soldes.rtt : fiche.soldes.cp })}>{ECRAN.annulerAbsence}</Bouton>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
       {b.genre === "complet" && !b.moi && <p>{ECRAN.noteBrouillons}</p>}
@@ -131,19 +149,18 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
 
   return (
     <>
-      <p>
-        <Link href={soi || f.niveau === "soi" ? "/" : "/collaborateurs"}>◄ {soi || f.niveau === "soi" ? FICHE.retourAccueil : FICHE.retourListe}</Link>
-      </p>
-      <div className={s.enteteFiche}>
-        <Avatar prenom={f.prenom} nom={f.nom} taille={64} />
-        <div>
-          <h1>{f.nom} {f.prenom}</h1>
-          <p className={s.sousTitreFiche}>
-            {f.poste} · {f.service} · {f.id}{" "}
+      <EnTetePage
+        retour={{ href: soi || f.niveau === "soi" ? "/" : "/collaborateurs", libelle: soi || f.niveau === "soi" ? FICHE.retourAccueil : FICHE.retourListe }}
+        avatar={<Avatar prenom={f.prenom} nom={f.nom} taille={64} />}
+        titre={`${f.nom} ${f.prenom}`}
+        sousTitre={`${f.poste} · ${f.service}`}
+        meta={(
+          <>
+            <span>{f.id}</span>
             {!f.actif && <BadgeInactif libelle={f.aVenirLe ? BADGES.inactifAVenir(dateCourte(f.aVenirLe)) : f.echuLe ? `${FICHE.managerInactif[0].toUpperCase()}${FICHE.managerInactif.slice(1)} — ${FICHE.echu(dateCourte(f.echuLe))}` : "Inactif"} />}
-          </p>
-        </div>
-      </div>
+          </>
+        )}
+      />
 
       <div className={s.grilleFiche}>
         <Carte className={s.blocFiche} aria-labelledby="bloc-manager">

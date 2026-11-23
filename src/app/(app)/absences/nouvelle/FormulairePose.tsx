@@ -8,9 +8,10 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import { JulesState } from "@/components/jules/Jules";
+import BulleJules from "@/components/jules/BulleJules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
-import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
@@ -22,12 +23,12 @@ import { actionEnvoyer } from "../actions";
 
 type Demi = "journee" | "matin" | "apres_midi";
 
-export default function FormulairePose({ donnees: d }: { donnees: DonneesPose }) {
+export default function FormulairePose({ donnees: d, datesInitiales }: { donnees: DonneesPose; datesInitiales?: { debut: string; fin: string } }) {
   const routeur = useRouter();
   const b = d.brouillon;
   const [type, setType] = useState<TypeAbsence>(b?.type ?? (d.types.includes("CP") ? "CP" : d.types[0]));
-  const [debut, setDebut] = useState<string>(b?.debut ?? "");
-  const [fin, setFin] = useState<string>(b?.fin ?? "");
+  const [debut, setDebut] = useState<string>(b?.debut ?? datesInitiales?.debut ?? "");
+  const [fin, setFin] = useState<string>(b?.fin ?? datesInitiales?.fin ?? "");
   const [demiOuverte, setDemiOuverte] = useState(Boolean(b && (b.debutApresMidi || b.finAMidi)));
   const [debutApresMidi, setDebutApresMidi] = useState(b?.debutApresMidi ?? false);
   const [finAMidi, setFinAMidi] = useState(b?.finAMidi ?? false);
@@ -102,13 +103,24 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
         <span>{ECRAN.ceSoldeNeBougePas(maladie ? null : d.valideurComplet)}</span>
       </>
     ) : null;
+    // D-099 : Jules résume en 3 lignes (période et durée, solde restant, solde sans valeur) ; le détail du calcul est replié
+    const du = dateFr(debut);
+    const au = fin !== debut ? dateFr(fin) : null;
+    const reste = sType && soldeActuel !== null ? soldeTexte(Math.round((soldeActuel - enAttenteMemeType - dd) * 10) / 10) : null;
     return (
-      <>
-        <p>{ECRAN.calculFait(`**${libelleDuree(dd)}**`).split("**").map((t, i) => (i === 1 ? <strong key={i}>{t}</strong> : t))}{explication}</p>
-        {lignes}
-        {!sType && !indispo && <span>{ECRAN.sansSolde}</span>}
-        {indispo && <span>{ECRAN.freelanceBulle}</span>}
-      </>
+      <BulleJules role="status">
+        <p>{ECRAN.calculPeriode(du, au, `**${libelleDuree(dd)}**`).split("**").map((t, i) => (i === 1 ? <strong key={i}>{t}</strong> : t))}</p>
+        {reste !== null && <p>{ECRAN.ilEnReste(reste)}</p>}
+        {!sType && !indispo && <p>{ECRAN.sansSolde}</p>}
+        {indispo && <p>{ECRAN.freelanceBulle}</p>}
+        <details className={s.detailCalcul}>
+          <summary>{ECRAN.voirDetailCalcul}</summary>
+          <div className={s.pileSerree}>
+            {explication && <span>{explication.trim()}</span>}
+            {lignes}
+          </div>
+        </details>
+      </BulleJules>
     );
   })();
 
@@ -171,10 +183,10 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
 
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); void soumettre("envoyer"); }} noValidate>
-      <div className={s.entre}>
-        <h1>{ECRAN.titrePose}</h1>
-        <Bouton type="button" variante="discret" onClick={() => (rempli ? setFermeture(true) : routeur.push("/absences"))} aria-label={ECRAN.fermer}>{ECRAN.fermer}</Bouton>
-      </div>
+      <EnTetePage
+        titre={ECRAN.titrePose}
+        actions={<Bouton type="button" variante="discret" icone="croix" onClick={() => (rempli ? setFermeture(true) : routeur.push("/absences"))} aria-label={ECRAN.fermer}>{ECRAN.fermer}</Bouton>}
+      />
 
       {salarie ? (
         <div className={s.soldes}>
@@ -241,20 +253,18 @@ export default function FormulairePose({ donnees: d }: { donnees: DonneesPose })
           <Bouton type="button" variante="discret" onClick={() => { setCommentaire(""); setCommentaireOuvert(false); }}>{ECRAN.retirerCommentaire}</Bouton>
         </div>
       ) : (
-        <Bouton type="button" variante="discret" onClick={() => setCommentaireOuvert(true)}>▸ {ECRAN.ajouterCommentaire}</Bouton>
+        <Bouton type="button" variante="discret" icone="ajouter" onClick={() => setCommentaireOuvert(true)}>{ECRAN.ajouterCommentaire}</Bouton>
       )}
 
       {maladie ? (
-        <Carte variante="poudre" as="div" aria-live="polite">
+        <Carte variante="doux" as="div" aria-live="polite">
           <div className={s.pileSerree}>
             {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree)).replace("Ton manager", "Ton manager")}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
             <p>{M.rappelMaladie}</p>
           </div>
         </Carte>
       ) : (
-        <Carte variante="poudre" as="div" aria-live="polite">
-          <div className={s.pileSerree}>{bulle}</div>
-        </Carte>
+        bulle
       )}
 
       {alerte && (

@@ -22,6 +22,13 @@ function contexte(qui: Qui, { limite = 1000, soldes = { cp: 12.5, rtt: 3 } as { 
     limiteur: { consommer: async () => ++n <= limite },
     journal: { noter: async (e) => { notes.push(e); } },
     sources: {
+      // identité fictive de la personne connectée (J-ID) : lue côté serveur, jamais tapée
+      identite: {
+        manager: async () => ({ prenom: "Alain", nom: "TEST", poste: "Responsable", email: "a.test@entreprise.fr" }),
+        contactsRh: async () => [{ prenom: "Rita", nom: "TEST", email: "r.test@entreprise.fr" }],
+        valideur: async () => ({ serviceRh: true as const }), evaluateur: async () => ({ prenom: "Alain", nom: "TEST" }),
+        fiche: async () => ({ poste: "Poste", service: "IT" }), equipeDirecte: async () => 2,
+      },
       soldes: async () => soldes, offresEnCours: lecture as never, candidatsEnAttenteEntretien: lecture as never,
       moduleC: { entretiensARealiser: lecture as never, objectifsEnRetard: lecture as never, talentsFortPotentiel: lecture as never, campagnesIncompletes: lecture as never },
     },

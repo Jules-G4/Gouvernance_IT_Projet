@@ -59,6 +59,7 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
           <p>{e.reponse?.texte}</p>
           {e.reponse && e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
           {e.reponse?.lien && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
+          {e.chemin && e.reponse?.relance && <p>{e.reponse.relance}</p>}
           {e.chemin && (
             <div className={s.actions}>
               <Bouton compact onClick={onYAller}>{T.yAller}</Bouton>

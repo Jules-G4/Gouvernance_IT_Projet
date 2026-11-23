@@ -5,10 +5,17 @@
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
+import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
+import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
+import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
+import {
+  ajouterAuVivier, ficheVivier, listeVivier, modifierEtiquettes, offresPubliees, reactiverVersOffre, renouvelerConsentement, retirerDuVivier,
+  type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
+} from "@/lib/recrutement/vivier";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -79,4 +86,59 @@ export async function actionCorrigerArrivee(onboardingId: string, date: string) 
 }
 export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
   return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
+}
+
+// Vivier (RG-VIV-01 à 16) : chaque action relit session, rôle et vue ; seul le RH_ADMIN en vue RH passe, les autres reçoivent « refuse » sans donnée.
+/**
+ * Recherche et filtres des candidatures (RG-FIL-01 à 17). Le navigateur n'envoie que des critères ; les mots voyagent dans le corps de cette
+ * requête, jamais dans l'adresse. Rôle, vue et périmètre sont relus par le serveur.
+ */
+/** Plus appelée par un écran depuis D-116 D (l'onglet « Candidatures » est supprimé) ; conservée avec ses contrôles serveur, car la recette scriptée (docs/recette/scripts) l'appelle. */
+export async function actionRechercheCandidatures(demande: DemandeFiltre) {
+  return avecCtx((ctx) => rechercherCandidatures(ctx, demande));
+}
+export async function actionRechercheKanban(offreId: string, demande: DemandeFiltre) {
+  return avecCtx((ctx) => rechercherDansKanban(ctx, offreId, demande));
+}
+export async function actionListeVivier(filtres: FiltresVivier) {
+  return avecCtx((ctx) => listeVivier(ctx, typeof filtres === "object" && filtres ? filtres : {}));
+}
+export async function actionFicheVivier(ficheId: string) {
+  return avecCtx((ctx) => ficheVivier(ctx, ficheId));
+}
+export async function actionAjouterVivier(carteId: string, saisie: SaisieConsentement) {
+  return avecCtx((ctx) => ajouterAuVivier(ctx, carteId, typeof saisie === "object" && saisie ? saisie : {}));
+}
+export async function actionEtiquettesVivier(ficheId: string, etiquettes: string[]) {
+  return avecCtx((ctx) => modifierEtiquettes(ctx, ficheId, etiquettes));
+}
+export async function actionRenouvelerVivier(ficheId: string, saisie: SaisieConsentement) {
+  return avecCtx((ctx) => renouvelerConsentement(ctx, ficheId, typeof saisie === "object" && saisie ? saisie : {}));
+}
+export async function actionRetirerVivier(ficheId: string) {
+  return avecCtx((ctx) => retirerDuVivier(ctx, ficheId));
+}
+export async function actionOffresVivier() {
+  return avecCtx((ctx) => offresPubliees(ctx));
+}
+export async function actionReactiverVivier(ficheId: string, saisie: SaisieReactivation) {
+  return avecCtx((ctx) => reactiverVersOffre(ctx, ficheId, typeof saisie === "object" && saisie ? saisie : {}));
+}
+
+// Candidature interne (RG-INT-01 à 16) : le navigateur n'envoie que l'offre (ou l'identifiant opaque de SA candidature) et ses choix ;
+// identité, vue, éligibilité, conflits, date et source sont relus ou décidés par le serveur. Aucune de ces actions ne notifie qui que ce soit.
+export async function actionFormulaireInterne(offreId: string) {
+  return avecCtx((ctx) => preparerFormulaire(ctx, offreId));
+}
+export async function actionPostuler(offreId: string, demande: DemandePostuler) {
+  return avecCtx((ctx) => postuler(ctx, offreId, typeof demande === "object" && demande ? demande : {}));
+}
+export async function actionMesCandidatures() {
+  return avecCtx((ctx) => mesCandidatures(ctx));
+}
+export async function actionRetirerCandidature(candidatureId: string) {
+  return avecCtx((ctx) => retirer(ctx, candidatureId));
+}
+export async function actionEtatPostuler(offreId: string) {
+  return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
 }

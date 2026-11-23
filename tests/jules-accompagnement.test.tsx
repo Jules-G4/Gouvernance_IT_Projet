@@ -16,6 +16,21 @@ import { PERSONNES, contexteSansLecture, type Qui } from "./aides-assistant-fich
 
 const Q: [string, string][] = [["creer-offre", "Où créer une offre ?"], ["poser-conge", "Comment poser un congé ?"], ["valider", "Où valider les demandes de mon équipe ?"], ["onboarding", "Où retrouver l'onboarding d'une nouvelle arrivée ?"], ["importer", "Où importer le fichier des collaborateurs ?"]];
 const ATTENDU: Record<string, Qui[]> = { "creer-offre": ["rh"], "poser-conge": ["rhCollab", "managerCollab", "collab"], valider: ["rh", "manager"], onboarding: ["rh", "manager"], importer: ["rh"] };
+/** Chemins ajoutés par le chantier D-099 (cibles « Y aller » des nouveaux sujets) : qui les reçoit, d'après les droits de leurs sujets et le menu réel. */
+const ATTENDU_D099: Record<string, Qui[]> = {
+  "suivre-absences": ["rhCollab", "managerCollab", "collab"],
+  "historique-absences": ["rh", "manager"],
+  delegation: ["rh"],
+  accueil: ["rh", "manager"],
+  "imports-a-traiter": ["rh"],
+  "trouver-collaborateur": ["rh", "manager"],
+  recrutement: ["rh", "rhCollab", "rhManager", "manager", "managerCollab", "collab"],
+  "calendrier-recrutement": ["rh", "manager"],
+  vivier: ["rh"],
+  "statistiques-recrutement": ["rh"],
+  entretiens: ["rh", "rhCollab", "manager", "managerCollab", "collab"],
+  talents: ["rh"],
+};
 const TOUS = Object.keys(PERSONNES) as Qui[];
 
 describe("« Y aller » : proposé seulement si la matrice des droits l'autorise (rôle × vue)", () => {
@@ -49,10 +64,11 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 });
 
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
-  it("les 5 chemins : étapes, 2 pages pour créer une offre, poser un congé et onboarding ; 1 pour valider et importer", () => {
-    expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider"]);
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 1]);
-    expect(REPERES_AUTORISES).toHaveLength(8);
+  it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
+    expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 2]);
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d$/.test(r))).toHaveLength(9); // D-099 : « importer » passe de 1 à 2 étapes
+    expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
     expect(repereDepuisParametre("creer-offre-2")).toEqual({ chemin: "creer-offre", etape: 2 });
@@ -61,7 +77,7 @@ describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
     }
   });
   it("l'adresse ne porte ni nom ni identifiant ; le paramètre est retiré et le reste conservé", () => {
-    for (const c of Object.values(CHEMINS)) for (const e of c) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]+\?jules=[a-z]+(-[a-z]+)*-\d$/);
+    for (const c of Object.values(CHEMINS)) for (const e of c) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]*(\?[a-z_=-]+&|\?)jules=[a-z]+(-[a-z]+)*-\d$/);
     expect(sansParametre("/recrutement", "?jules=creer-offre-2", "")).toBe("/recrutement");
     expect(sansParametre("/recrutement", "?onglet=x&jules=creer-offre-2", "#a")).toBe("/recrutement?onglet=x#a");
     expect(sansParametre("/recrutement", "?jules=%3Cscript%3E", "")).toBe("/recrutement");
@@ -107,21 +123,21 @@ describe("Halo : couleur d'action, étiquette, mouvement réduit, bandeau", () =
   });
 });
 
-describe("ANO-QA-02 : « Y aller » vers Importer sous 1024 px", () => {
-  it("l'étape a une entrée de repli qui est dans la barre du bas du RH, avec une consigne correcte (jamais le message d'accès)", async () => {
-    const { entreesBas } = await import("@/components/coquille/navigation");
-    const e = etapeDe("importer", 1)!;
-    expect(e.mobile).toBeDefined();
-    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).not.toContain(e.cible); // la cible n'est pas dans la barre du bas
-    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).toContain(e.mobile!.cible); // le repli y est
-    expect(e.mobile!.consigne).toBe("Sur téléphone, ouvre « Collaborateurs », puis choisis « Imports ».");
-    expect(e.mobile!.consigne).not.toContain("accès");
-    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
-    expect(t).toContain("(max-width: 1023px)");
-    expect(t).toContain("trouver(mob ? mob.cible : e.cible, e.zone)");
+describe("ANO-QA-02 (adapté, D-099) : « Y aller » vers Importer passe par « Collaborateurs », présent dans les deux barres", () => {
+  it("étape 1 = entrée « Collaborateurs » (barre latérale ET barre du bas), étape 2 = bouton « Importer » de la page ; plus de repli mobile", async () => {
+    const { entreesBas, entreesLaterales } = await import("@/components/coquille/navigation");
+    const e1 = etapeDe("importer", 1)!;
+    const e2 = etapeDe("importer", 2)!;
+    expect(e1).toMatchObject({ cible: "/collaborateurs", zone: "menu" });
+    expect(e2).toMatchObject({ cible: "/imports", zone: "page", nom: "Importer" });
+    expect(entreesBas("RH_ADMIN", null).map((x) => x.href)).toContain(e1.cible);
+    expect(entreesLaterales("RH_ADMIN", null).map((x) => x.href)).toContain(e1.cible);
+    expect(entreesLaterales("RH_ADMIN", null).map((x) => x.href)).not.toContain(e2.cible); // plus d'entrée « Imports » dans la barre
+    expect(e2.consigne).not.toContain("accès");
+    expect(e1.mobile).toBeUndefined();
   });
-  it("les autres chemins n'ont pas de repli", () => {
-    for (const [c, etapes] of Object.entries(CHEMINS)) for (const e of etapes) if (c !== "importer") expect(e.mobile, e.repere).toBeUndefined();
+  it("aucun chemin n'a de repli mobile", () => {
+    for (const etapes of Object.values(CHEMINS)) for (const e of etapes) expect(e.mobile, e.repere).toBeUndefined();
   });
 });
 
@@ -129,7 +145,7 @@ describe("ANO-QA-03 : un chemin d'un autre rôle ne produit aucun halo ni bandea
   it("la liste envoyée à l'interface suit exactement la matrice : rôle × vue", () => {
     for (const qui of TOUS) {
       const p = PERSONNES[qui];
-      const attendu = Object.entries(ATTENDU).filter(([, quis]) => quis.includes(qui)).map(([c]) => c).sort();
+      const attendu = Object.entries({ ...ATTENDU, ...ATTENDU_D099 }).filter(([, quis]) => quis.includes(qui)).map(([c]) => c).sort();
       expect([...cheminsAutorises(p.profil, p.vue)].sort(), qui).toEqual(attendu);
     }
     expect(cheminsAutorises("COLLABORATEUR", "collaborateur")).not.toContain("creer-offre");

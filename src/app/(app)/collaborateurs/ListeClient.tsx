@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, BadgeInactif, Banniere, Bouton, Carte, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import { Badge, BadgeInactif, Banniere, Bouton, Carte, EnTetePage, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { URL_IMPORTS } from "@/lib/liens";
@@ -14,6 +14,7 @@ import { dateCourte, nombreFrancais } from "@/lib/format";
 import { BADGES, EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
+import { etiquetteFiltre, filtreVide, type FiltreListe } from "@/lib/collaborateurs/filtres-liste";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
 import { COLONNES_PAR_DEFAUT, colonnesListe } from "./colonnes";
 import { texteListe, triListe } from "@/lib/collaborateurs/cellules";
@@ -24,7 +25,7 @@ function solde(valeur: number | null, type: string): string {
   return valeur < 0 ? FICHE.negatif(valeur) : FICHE.jours(valeur);
 }
 
-export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau: NiveauListe; lignes: LigneListe[]; panneauInitial?: "colonnes" | "filtres" }) {
+export default function ListeClient({ niveau, lignes, panneauInitial, filtre = {} }: { niveau: NiveauListe; lignes: LigneListe[]; panneauInitial?: "colonnes" | "filtres"; filtre?: FiltreListe }) {
   const rh = niveau === "rh";
   // Texte venu de la barre d'accueil : lu une fois dans la mémoire de l'onglet puis effacé (jamais dans l'adresse)
   const [recherche, setRecherche] = useState<{ terme: string; inactifs: boolean } | null>(null);
@@ -61,12 +62,12 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
           id: l.id,
           nom: (
             <>
-              <Link href={`/collaborateurs/${l.id}`} className="lien-autonome">{l.nom}</Link>{" "}
+              <Link href={`/collaborateurs/${l.id}`} className={`lien-autonome ${s.lienNom}`}>{l.nom}</Link>{" "}
               {l.toi && <Badge statut="poudre" icone={null}>{RECHERCHE.toi}</Badge>}
             </>
           ),
           prenom: l.prenom, poste: l.poste, service: l.service, contrat: l.typeContrat,
-          statut: l.actif === false ? <BadgeInactif libelle={l.aVenirLe ? BADGES.inactifAVenir(dateCourte(l.aVenirLe)) : LISTE.inactif} /> : LISTE.actif,
+          statut: l.actif === false ? <BadgeInactif libelle={l.aVenirLe ? BADGES.inactifAVenir(dateCourte(l.aVenirLe)) : LISTE.inactif} /> : <Badge statut="succes">{LISTE.actif}</Badge>,
           embauche: dateCourte(l.dateEmbauche), manager: nomManager,
           cp: solde(l.soldeCp, l.typeContrat), rtt: solde(l.soldeRtt, l.typeContrat),
           email: vide(l.email), categorie: vide(l.categorie), taux: l.taux !== undefined ? `${nombreFrancais(Math.round(l.taux * 100))} %` : FICHE.vide,
@@ -83,25 +84,39 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
   );
 
   const filtreStatut: Record<string, string> = rh && !recherche?.inactifs ? { statut: LISTE.actif } : {};
+  // D-099 : filtres venus de l'adresse (codes simples) ; le statut n'existe que pour le RH ; ils remplacent le départ habituel
+  const filtreAdresse: Record<string, string> = {
+    ...(filtre.service ? { service: filtre.service } : {}),
+    ...(filtre.contrat ? { contrat: filtre.contrat } : {}),
+    ...(rh && filtre.statut ? { statut: filtre.statut === "actif" ? LISTE.actif : LISTE.inactif } : {}),
+  };
+  const filtresDepart = { ...filtreStatut, ...filtreAdresse };
+  const filtreActif = !filtreVide(rh ? filtre : { ...filtre, statut: undefined });
   const actifs = lignes.filter((l) => l.actif !== false).length;
   const titre = rh ? LISTE.titreRh : LISTE.titreManager;
   const equipeVide = !rh && lignes.filter((l) => !l.toi).length === 0;
 
   return (
     <>
-      <div className={s.enteteListe}>
-        <h1>{titre} · {rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</h1>
-        {rh && <LienBouton href={URL_IMPORTS} variante="secondaire" compact>{LISTE.versImports}</LienBouton>}
-      </div>
+      <EnTetePage
+        titre={titre}
+        compteur={<Badge statut="neutre" icone={null}>{rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</Badge>}
+        actions={rh ? <LienBouton href={URL_IMPORTS} variante="secondaire" icone="envoi">{LISTE.versImports}</LienBouton> : undefined}
+      />
       {recherche && (
         <Banniere statut="info" action={<Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>}>
           <p>{LISTE.rechercheAccueil(retenues.length)}</p>
         </Banniere>
       )}
+      {filtreActif && (
+        <Banniere statut="info" action={<LienBouton href="/collaborateurs" variante="secondaire" compact>{LISTE.retirerFiltre}</LienBouton>}>
+          <p>{LISTE.filtreApplique(etiquetteFiltre(rh ? filtre : { ...filtre, statut: undefined }))}</p>
+        </Banniere>
+      )}
       {equipeVide && <EtatVide icone="info" titre={LISTE.equipeVide} />}
       <Carte>
         <TableauInteractif
-          key={recherche ? "recherche" : "tout"}
+          key={`${recherche ? "recherche" : "tout"}-${JSON.stringify(filtreAdresse)}`}
           legende={LISTE.legende}
           colonnes={colonnes}
           lignes={tableLignes}
@@ -120,7 +135,7 @@ export default function ListeClient({ niveau, lignes, panneauInitial }: { niveau
           )}
           cleStockage={`liste-collaborateurs-${niveau}`}
           masqueesParDefaut={masqueesParDefaut}
-          filtresParDefaut={filtreStatut}
+          filtresParDefaut={filtresDepart}
         />
       </Carte>
     </>

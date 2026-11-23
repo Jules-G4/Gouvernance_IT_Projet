@@ -75,7 +75,7 @@ export const ACTIONS_AIDE = {
   manager: [
     { href: "/absences/a-valider", libelle: "Voir les demandes" },
     { href: "/entretiens?onglet=a_realiser", libelle: "Mes entretiens" },
-    { href: "/recrutement", libelle: "Le recrutement" },
+    { href: "/recrutement", libelle: "Mes offres" },
     { href: "/collaborateurs", libelle: "Mon équipe" },
   ],
   rh: [

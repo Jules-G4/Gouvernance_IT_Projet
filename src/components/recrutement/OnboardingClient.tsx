@@ -1,5 +1,6 @@
 "use client";
 /** RB-14 : fiche d'onboarding (CDC §7.5). Les cases sont modifiables selon le rôle ; le serveur revérifie chaque cochage. */
+import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -61,7 +62,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
 
   return (
     <div className={s.pile}>
-      <p><Link href={`/recrutement/offres/${f.offreId}`} className="lien-autonome">‹ Retour au tableau de l'offre</Link></p>
+      <p><Link href={`/recrutement/offres/${f.offreId}`} className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour au tableau de l'offre</Link></p>
       <div className={s.entete}>
         <h1>Onboarding : {f.prenom} {f.nom}</h1>
         <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
@@ -76,7 +77,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
           { cle: "manager", terme: "Manager", valeur: f.manager ?? "Non renseigné" },
           { cle: "arrivee", terme: "Date d'arrivée", valeur: dateFr(f.arrivee) },
           { cle: "integre", terme: "Intégré le", valeur: dateHeure(f.integreLe) },
-          { cle: "essai", terme: "Fin de période d'essai", valeur: libelleEssai(f.essai) },
+          { cle: "essai", terme: "Fin de période d'essai", valeur: "interne" in f.collaborateur ? "Non applicable (candidat interne)" : libelleEssai(f.essai) },
         ]} />
         {f.peutCorrigerArrivee && (
           <div className={s.actions}>
@@ -104,7 +105,21 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       </Carte>
       <Carte aria-labelledby="titre-collab">
         <h2 id="titre-collab">Collaborateur</h2>
-        {f.collaborateur.cree ? (
+        {"interne" in f.collaborateur ? (
+          <>
+            <p>
+              Collaborateur interne : fiche existante{f.collaborateur.id !== null ? <>, identifiant {f.collaborateur.id}. <Link href={`/collaborateurs/${f.collaborateur.id}`}>Ouvrir la fiche</Link></> : "."}
+            </p>
+            <p className={s.meta}>Période d&apos;essai : non applicable (candidat interne).</p>
+            {f.collaborateur.inactif && <Banniere statut="attention"><p>Le collaborateur est inactif : sa fiche doit être mise à jour avant la prise de poste.</p></Banniere>}
+            {f.collaborateur.aFaire && (
+              <p className={s.meta}>
+                À faire par le RH : mettre à jour la fiche par le fichier d&apos;import (poste : {f.collaborateur.aFaire.intitule}, service : {f.collaborateur.aFaire.service}, contrat : {f.collaborateur.aFaire.contrat},
+                niveau : {f.collaborateur.aFaire.niveau}{f.collaborateur.aFaire.manager ? `, manager : ${f.collaborateur.aFaire.manager}` : ""}). Les soldes ne sont jamais écrasés.
+              </p>
+            )}
+          </>
+        ) : f.collaborateur.cree ? (
           <p>
             {f.collaborateur.id !== null
               ? <>Fiche collaborateur créée : identifiant {f.collaborateur.id}, le {dateHeure(f.collaborateur.le).slice(0, 10)}{f.collaborateur.par ? ` par ${f.collaborateur.par}` : ""}. <Link href={`/collaborateurs/${f.collaborateur.id}`}>Ouvrir la fiche</Link></>
@@ -117,7 +132,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
           </>
         )}
       </Carte>
-      {!f.collaborateur.cree && !f.collaborateur.peutCreer && <Banniere statut="info"><p>La création du collaborateur est réservée au service RH interne.</p></Banniere>}
+      {!("interne" in f.collaborateur) && !f.collaborateur.cree && !f.collaborateur.peutCreer && <Banniere statut="info"><p>La création du collaborateur est réservée au service RH interne.</p></Banniere>}
     </div>
   );
 }

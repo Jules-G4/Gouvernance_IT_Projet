@@ -51,6 +51,26 @@ describe("Écrans du module B", () => {
     for (const c of ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Intégré", "Refusé"]) expect(html).toContain(c);
     expect(html).toContain("Léa");
   });
+  // Refonte graphique (D-099, R7, R8) : « Déplacer » devient un bouton icône nommé ; les droits (RH / manager / offre fermée) ne changent pas
+  describe.each([
+    ["RH_ADMIN", true, true, true],
+    ["MANAGER de l'offre", false, true, true],
+    ["offre pourvue (lecture seule)", true, false, false],
+  ])("Kanban, %s", (_nom, estRh, ouverte, deplacable) => {
+    const k: KanbanVue = {
+      offre: { id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé de recrutement", statut: ouverte ? "publiee" : "pourvue", clotureDepassee: false, datePublication: "2026-12-01", dateCloture: null },
+      estRh, ouverte,
+      cartes: [{ id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Site", colonne: "Nouveau" } as KanbanVue["cartes"][number]],
+    };
+    it(`bouton « Déplacer Léa Martin » ${deplacable ? "présent" : "absent"}, menu fermé, colonnes vides en ligne discrète`, () => {
+      const html = renderToString(<KanbanClient kanban={k} />);
+      expect(html.includes('aria-label="Déplacer Léa Martin"')).toBe(deplacable);
+      expect(html).not.toContain("‹");
+      expect(html).toContain("Retour aux offres");
+      expect(html).not.toMatch(/Revenir en|Passer en/); // le menu reste fermé tant qu'on ne clique pas
+      expect(html).toContain("Aucune candidature");
+    });
+  });
   it("RB-10 : le panneau candidat s'ouvre sur la carte (nom du candidat) sans planter", () => {
     const carte = { id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Site", colonne: "Nouveau" } as KanbanVue["cartes"][number];
     expect(() => renderToString(<PanneauCandidat carte={carte} ouverte={true} onFermer={() => {}} />)).not.toThrow();

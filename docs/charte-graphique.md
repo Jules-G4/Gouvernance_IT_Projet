@@ -277,3 +277,12 @@ Les maquettes montrent l'intention (hiérarchie, ambiance, composants). Les donn
 - Focus clavier toujours visible (contour 2 px terracotta, décalage 2 px).
 - Ne jamais transmettre une information par la couleur seule.
 - `prefers-reduced-motion` respecté ; animations ≤ 200 ms, sobres (fondu, léger glissement).
+
+## Refonte graphique (D-099, 20/11/2026) : ce qui change dans les jetons
+Aucune fonction, aucun droit ni aucune couleur de palette ne change (palette A, corail de Jules, tiroir, bulles, barre latérale inchangés). Valeurs dans `src/app/theme.css`, spécification dans `docs/maquettes/refonte-graphique.md`.
+- **Typographie** : Bricolage Grotesque et Figtree chargées en **polices variables** (toutes les graisses, même police, aucun coût). H1 700 de 24 à 30 px, H2 700 de 20 px, titre de carte 17 px 700, sous-titre 15 px 600, boutons, onglets et pastilles 600. Les chiffres clés restent en 800, avec chiffres de même largeur (`tabular-nums`).
+- **Surfaces** : bordure de carte `#E4DBCF`, fond d'en-tête de tableau `#F7F4EC` (texte secondaire dessus 6,2:1). Quatre élévations (0 à plat, 1 carte, 2 carte survolée et menus, 3 modale et tiroir), toutes sur l'encre `rgba(42, 38, 34)`.
+- **Espacements** : carte 24 / 20 / 16 px et section 32 / 24 / 20 px selon la largeur (≥ 1280, 768 à 1279, < 768).
+- **Tableaux** : trois densités (56 tactile, 48 standard, 40 compact), nombres à droite, liens soulignés finement (1 px, 2 px au survol).
+- **Icônes à la place des caractères** : `◄ ▸ ⚠ ‹ › ▲ ▼` remplacés par des icônes au trait de 2 px (`Icone.tsx`).
+- **Contrastes** : script `docs/recette/scripts/passe-graphique-contrastes-palette.js`, 0 échec (texte ≥ 4,5:1, éléments d'interface ≥ 3:1).

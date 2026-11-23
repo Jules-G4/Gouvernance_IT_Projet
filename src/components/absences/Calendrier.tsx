@@ -26,6 +26,8 @@ interface Props {
   premierJour: DateIso;
   aujourdhui: DateIso;
   onChange: (debut: DateIso | "", fin: DateIso | "") => void;
+  /** « Mes absences » : mes propres absences à afficher (jamais celles d'une autre personne). Ces jours ne sont pas sélectionnables. */
+  marques?: { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon" }[];
 }
 
 function libelleAccessible(jour: DateIso, o: { passe: boolean; borne: "debut" | "fin" | null; inclus: boolean; hors: boolean }): string {
@@ -40,7 +42,10 @@ function libelleAccessible(jour: DateIso, o: { passe: boolean; borne: "debut" | 
   return parts.join(", ");
 }
 
-export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange }: Props) {
+const MARQUE = { validee: ["marqueValidee", "legendeValidee", "jourValidee"], en_attente: ["marqueAttente", "legendeAttente", "jourAttente"], brouillon: ["marqueBrouillon", "legendeBrouillon", "jourBrouillon"] } as const;
+
+export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques }: Props) {
+  const marqueDe = (j: DateIso) => (estWeekEnd(j) || estFerie(j) ? undefined : marques?.find((m) => j >= m.debut && j <= m.fin)?.statut);
   const depart = debut || (premierJour > aujourdhui ? premierJour : aujourdhui);
   const [mois, setMois] = useState(() => moisDe(depart < DATE_MIN ? DATE_MIN : depart > DATE_MAX ? DATE_MAX : depart));
   const refs = useRef(new Map<DateIso, HTMLButtonElement>());
@@ -106,23 +111,24 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
             const inclus = Boolean(debut && fin && j > debut && j < fin);
             const ferie = estFerie(j);
             const we = estWeekEnd(j);
-            const classes = [s.jour, we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, (borne || (debut && !fin && j === debut)) && s.jourBorne, j === aujourdhui && s.jourAujourdhui].filter(Boolean).join(" ");
+            const marque = marqueDe(j);
+            const classes = [s.jour, marque && s[MARQUE[marque][2]], we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, (borne || (debut && !fin && j === debut)) && s.jourBorne, j === aujourdhui && s.jourAujourdhui].filter(Boolean).join(" ");
             return (
               <button
                 key={j}
                 type="button"
                 ref={(el) => { if (el) refs.current.set(j, el); else refs.current.delete(j); }}
                 className={classes}
-                disabled={passe || hors}
+                disabled={passe || hors || marque !== undefined}
                 tabIndex={j === actif ? 0 : -1}
                 aria-pressed={borne !== null || inclus}
-                aria-label={libelleAccessible(j, { passe, borne, inclus, hors })}
+                aria-label={libelleAccessible(j, { passe, borne, inclus, hors }) + (marque ? `, ${ECRAN[MARQUE[marque][1]].toLowerCase()}` : "")}
                 onClick={() => { setActif(j); choisir(j); }}
                 onFocus={() => setActif(j)}
                 onKeyDown={(e) => deplacer(e, j)}
               >
                 <span className={s.numero}>{Number(j.slice(8, 10))}</span>
-                {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : we && !passe ? <span className={s.petit}>{ECRAN.jourNonCompte}</span> : null}
+                {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{ECRAN[MARQUE[marque][0]]}</span> : we && !passe ? <span className={s.petit}>{ECRAN.jourNonCompte}</span> : null}
               </button>
             );
           })}
@@ -138,6 +144,15 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
         {dessiner(mois.a, mois.m, false)}
         {dessiner(suivant.a, suivant.m, true)}
       </div>
+      <ul className={s.legendeListe} aria-label={ECRAN.legende}>
+        <li><span className={`${s.echantillon} ${s.echAujourdhui}`} aria-hidden="true">12</span>{ECRAN.legendeAujourdhui}</li>
+        <li><span className={`${s.echantillon} ${s.echPeriode}`} aria-hidden="true">12</span>{ECRAN.legendePeriode}</li>
+        <li><span className={`${s.echantillon} ${s.echFerie}`} aria-hidden="true">12</span>{ECRAN.legendeFerie}</li>
+        <li><span className={`${s.echantillon} ${s.echIndisponible}`} aria-hidden="true">12</span>{ECRAN.legendeIndisponible}</li>
+        {marques && (["validee", "en_attente", "brouillon"] as const).map((k) => (
+          <li key={k}><span className={`${s.echantillon} ${s[MARQUE[k][2]]}`} aria-hidden="true">12</span>{ECRAN[MARQUE[k][1]]}</li>
+        ))}
+      </ul>
       <p className={s.legende}>{ECRAN.legende}</p>
     </div>
   );

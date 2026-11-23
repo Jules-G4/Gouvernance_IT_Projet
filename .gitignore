@@ -17,3 +17,6 @@ supabase/.branches/
 
 # Système
 .DS_Store
+
+# Fichier régénéré par next dev (règles d agents), non versionné
+AGENTS.md

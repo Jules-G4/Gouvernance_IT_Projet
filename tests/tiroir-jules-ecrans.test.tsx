@@ -59,7 +59,8 @@ describe("Tiroir ouvert : états de la maquette", () => {
     expect(h).toContain(`>${T.demander}<`);
     expect(h).toContain(`aria-label="${T.fermer}"`);
   });
-  it("chargement : « Jules cherche... », zone occupée, pas d'exemples, bouton désactivé", () => {
+  it("chargement : « Je cherche… » (ANO-RA-04, première personne comme les autres bulles), zone occupée, pas d'exemples, bouton désactivé", () => {
+    expect(T.chargement).toBe("Je cherche…");
     const h = ouvert([{ id: 1, question: "Où créer une offre ?", etat: "attente" }]);
     expect(h).toContain(T.chargement);
     expect(h).toContain('aria-busy="true"');
@@ -114,5 +115,19 @@ describe("Raccourci « ? » (D-101) : jamais dans un champ de saisie", () => {
     for (const plus of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { isComposing: true }, { repeat: true }, { defaultPrevented: true }]) {
       expect(estRaccourciJules(touche("?", plus), null)).toBe(false);
     }
+  });
+});
+
+describe("Relance « Tu veux que je te montre ? » (chantier D-099)", () => {
+  const reponse = (relance?: string) => ({ statut: "ok" as const, texte: "Ouvre Recrutement.", lignes: [], lien: null, ...(relance ? { relance } : {}) });
+  it("affichée avec le bouton « Y aller » quand un chemin est proposé, avec la phrase fixe du serveur", () => {
+    const h = ouvert([{ id: 1, question: "Où voir les statistiques de recrutement ?", etat: "ok", reponse: reponse("Tu veux que je te montre ?"), memoire: null, chemin: "statistiques-recrutement" }]);
+    expect(h).toContain("Tu veux que je te montre ?");
+    expect(h).toContain(`>${T.yAller}<`);
+  });
+  it("jamais sans chemin : pas de bouton, pas de relance", () => {
+    const h = ouvert([{ id: 1, question: "Quels jours fériés sont retirés ?", etat: "ok", reponse: reponse(), memoire: null }]);
+    expect(h).not.toContain("Tu veux que je te montre ?");
+    expect(h).not.toContain(`>${T.yAller}<`);
   });
 });

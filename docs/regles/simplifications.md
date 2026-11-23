@@ -100,7 +100,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-RX-03 | Pas de bouton « annuler la correction » : on corrige à nouveau (chaque correction est tracée). | Simplicité. |
 | S-RX-04 | Pas de profil « RH + manager » dans le CSV : un RH_ADMIN a une vue manager si sa **hiérarchie** le justifie. Une seule vue active à la fois. | Le profil du CSV est unique. |
 | S-RX-05 | Recherche par **début de mot** uniquement, sans tolérance aux fautes, ni par service ni par date ; **2 caractères minimum, 50 maximum** ; e-mail cherchable par le RH_ADMIN seulement ; la recherche mène à la **fiche seule** (pas de dossier ni de liste par poste, D-057). | Prévisible, testable, minimisation. |
-| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**, aucun export des candidats ni des entretiens. | Minimisation des données personnelles. |
+| S-RX-06 | Export Excel simple : 6 tableaux, 5 000 lignes, sans mise en forme avancée, **salaire et date de naissance toujours exclus**. *Les candidats, les entretiens et les demandes d'absence ont été ajoutés ensuite par RG-EXP-01 (S-EXP-01 à 05), qui **complète RG-GTA-104 point 2**.* | Minimisation des données personnelles. |
 
 ## Tableau de bord manager (S-TB)
 
@@ -112,7 +112,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-TB-04 | **Effectif** réduit à un décompte ; pas de taux d'absentéisme, pas de statistiques par service pour le manager. | — | RG-GTA-117 |
 | S-TB-05 | **Pas de validation groupée** ; un seul niveau de validation. | — | RG-GTA-119 |
 | S-TB-06 | Pas de **mise à jour en direct** : les chiffres changent à l'action ou au rechargement. | — | RG-GTA-126 |
-| S-TB-07 | Tableau de bord du **RH_ADMIN** limité ou absent (selon QTB-04). | — | RG-GTA-127 |
+| S-TB-07 | Tableau de bord du **RH_ADMIN** : **remplacé** par six cartes de chiffres agrégés (RG-GTA-127 remplacée par RG-TBRH-01 à 16, D-103 et D-104) ; pas de tableau nominatif ni de filtre par service. | — | RG-TBRH-01 à 16 |
 
 ## Liste des collaborateurs (S-LST)
 
@@ -132,7 +132,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-06 | Un seul manager rattaché par offre, sans suppléant ; réaffectation par le RH_ADMIN seulement. | — | RG-REC-06 |
 | S-REC-07 | Kanban : **avancée d'une colonne à la fois**, retour d'une colonne, colonnes finales définitives (précision de Q-07). | CDC §7.2 | RG-REC-11 |
 | S-REC-08 | Pas de demande de validation de l'embauche par le manager dans l'outil. | QB-03 | RG-REC-12 |
-| S-REC-09 | Pas de vivier de candidats ; une personne = une fiche par offre. | — | RG-REC-16 |
+| S-REC-09 | ~~Pas de vivier de candidats~~ **remplacée par S-VIV-01 à S-VIV-08 (D-109, D-110)** : le vivier existe désormais (RH_ADMIN en vue RH seulement, consentement, 2 ans, purge réelle) ; **reste vrai** : une personne = une candidature par offre, la fiche vivier ne fusionne rien. | — | RG-REC-16 ; RG-VIV-01 |
 | S-REC-10 | Comparatif de compétences par **égalité exacte** des libellés (sans accents ni casse), sans synonymes ni score. | CDC §7.3 ; D-042 QJ-12 | RG-REC-19 |
 | S-REC-11 | **Conservation** : 2 ans à partir du refus, **affichée mais sans purge réelle** pendant le projet ; pas de recueil du consentement à une durée plus longue. Référence : CNIL, référentiel recrutement (2 ans après le dernier contact). | CDC §7.3 ; D-042 QS-04 ; QB-06 | RG-REC-21 |
 | S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
@@ -167,3 +167,79 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-ENT-11 | Potentiel : **une valeur**, sans historique des modifications. | QC-09 | 18 |
 | S-ENT-12 | 9-box : 5 niveaux ramenés à 3 colonnes (Q-04) ; personnes sans les deux données **non positionnées**. | CDC §8.5 | 19 |
 | S-ENT-13 | Population **figée au lancement** ; aucun ajout automatique des arrivants. | Simplicité | 02, 20 |
+
+## Export de 3 listes de plus (S-EXP, RG-EXP-01 à 12, D-099, D-105, D-106)
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-EXP-01 | 3 listes figées (demandes d'absence, candidats d'une offre, entretiens d'une campagne), colonnes en liste fermée, pas d'export paramétrable ni de requête libre. | Risque de fuite, recette simple. |
+| S-EXP-02 | Candidats et entretiens : un fichier par offre ou par campagne, pas d'export global. | Minimisation, conservation CNIL. |
+| S-EXP-03 | Pas de type d'absence, ni d'e-mail ou téléphone de candidat dans les fichiers. | Données de santé et minimisation (RGPD art. 5 et 9). |
+| S-EXP-04 | Pas d'export pour le collaborateur. | Il voit ses propres données à l'écran ; moins de fichiers en circulation. |
+| S-EXP-05 | CSV neutralisé par apostrophe, pas par analyse du contenu (toute cellule texte). | Reprise de S-RX-06 et RG-GTA-107. |
+| S-EXP-06 | Journal des exports conservé 12 mois, purgé au passage d'un export suivant (pas de tâche planifiée). | D-106 N-03 ; simplicité. |
+| S-EXP-07 | Les refus comptent dans la limite de 5 exports par 10 minutes ; un nom de liste inconnu compte aussi mais n'est jamais écrit au journal (tableau « inconnu »). | D-106 N-04 ; pas de saisie libre au journal. |
+| S-EXP-08 | Mise en oeuvre : l'écran « Demandes d'absence » n'existait pas, il a été ajouté (onglet « Demandes » de « Absences et congés », RH et manager) pour que l'export reprenne ce qui est affiché. Candidats : pas de filtre « Étape » à l'écran, l'export prend toutes les étapes. Entretiens du manager : sélecteur de campagne dans l'onglet « Mon équipe » (pas de page de campagne pour le manager). | Ce qui est exporté = ce qui est affiché (RG-EXP-02). |
+
+## People Insights, « Aide à la lecture » (S-PIN, RG-PIN-01 à 15, D-099, D-107, D-108)
+
+> Règles « Proposée », seuils amendés le 21/11/2026 selon D-108 (avis RGPD retenu par défaut, à confirmer par l'équipe). Détail dans `docs/regles/people-insights.md`.
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-PIN-01 | Ancienneté = `date_embauche` jusqu'à J en mois révolus ; ni interruptions de contrat, ni ancienneté conventionnelle (C. trav., art. L1234-1, simplifié). | Le fichier ne contient qu'une date d'embauche. |
+| S-PIN-02 | Freelances exclus des 3 indicateurs. | Cohérence avec RG-TBRH-07 et D-008. |
+| S-PIN-03 | Rotation : toute fin de contrat est une sortie, sans motif ; effectif moyen = moyenne de deux dates (D0 et J) ; dates lues sur les fiches actuelles, sans historique. | Pas de motif ni d'historique dans le fichier ; aucune définition légale. |
+| S-PIN-04 | Absentéisme : jours ouvrés (et non ouvrables), temps partiel non proratisé, mois en cours jusqu'à J (C. trav., art. L3141-3, simplifié). | Cohérence avec RG-GTA-55 et 57. |
+| S-PIN-05 | « Équipe » = service (`code_service`), pas équipe hiérarchique. | Même découpage que « Répartition ». |
+| S-PIN-06 | Deux seuils fixes : **5** pour l'ancienneté, **10** pour l'absentéisme par service ; regroupement « Autres (effectifs réduits) » ou « Non applicable » sous 10 ; convention de l'équipe, sans fondement légal connu. | Minimisation RGPD (art. 5 §1 c) ; D-108. |
+| S-PIN-07 | Aucun export, comparaison, croisement, prédiction ni score. | Hors périmètre ; risque de profilage. |
+| S-PIN-08 | Pas de temps réel ni d'historique : recalcul à l'ouverture du bloc. | Aucune donnée stockée. |
+| S-PIN-09 | Le total des absences du mois reste **déductible** (carte « Absences » × population visible) malgré l'absence d'effectif sur les lignes ; assumé, à citer dans le rapport L4. | Impossible à empêcher sans retirer la carte ; le RH_ADMIN lit déjà toutes les absences. |
+| S-PIN-10 | Rotation : sous 5 sorties ou entrées (1 à 4), ni nombre, ni taux, ni effectif moyen (« moins de 5 ») ; la démonstration du 15/12/2026 n'affiche plus 1,5 %. | Une sortie unique désigne une personne (liste des inactifs visible du RH_ADMIN). |
+| S-PIN-11 | Limite de 10 appels par minute, compteur commun avec le tableau de bord RH ; une seule trace par minute en cas de dépassement. | Gêner un balayage automatique. |
+
+## Recherche et filtres des candidatures et du vivier (S-FIL, RG-FIL-01 à 18, D-111, D-112)
+
+> Règles « Proposée » (réponses par défaut de D-111 et D-112, à confirmer). Détail dans `docs/regles/filtre-candidatures.md`. S-VIV-05 est amendée par S-FIL-01.
+
+| N° | Simplification | Pourquoi |
+|---|---|---|
+| S-FIL-01 | Recherche par mots entiers et débuts de mot ; pas de milieu de mot, de synonymes, de fautes tolérées, de racine, ni de plein texte ; aucun score ni tri par pertinence. | RGPD art. 22 (pas de profilage). |
+| S-FIL-02 | La recherche ne porte ni sur les notes, motifs de refus, e-mail, téléphone, ni sur le contenu des CV. | RGPD art. 5, 1, c (minimisation). |
+| S-FIL-03 | Mots mémorisés en session seulement ; l'adresse ne contient que des codes ; consigne sur les captures sans contrôle technique. | RGPD art. 5, 1, c ; PB-05. |
+| S-FIL-04 | Pas de filtres enregistrés ni partagés ; pas d'opérateurs OU / SAUF. | Simplicité. |
+| S-FIL-05 | La ponctuation sépare les mots : « C++ » ou « .NET » ne sont pas cherchables tels quels. | Simplicité. |
+| S-FIL-06 | Aucune liste filtrée n'est exportable ; aucun journal des recherches (seuls les refus, en code). | RGPD art. 5, 1, c et e. |
+| S-FIL-07 | Mots sensibles dans les compétences : liste fermée de 12 radicaux, filet non exhaustif (« R.Q.T.H. » ou lettres espacées non détectés ; contenu des notes non contrôlé). Refus à la saisie et à la recherche, message neutre. Références de mémoire : RGPD art. 9 ; C. trav., art. L1221-6, L1132-1. | Éviter de stocker et de trier sur des données sensibles. |
+| S-FIL-08 | 6 expressions tolérées (mur d'enceinte, enceinte acoustique, arrêt(s) maladie, référent handicap, relations syndicales, santé au travail) ; limite de 30 recherches par minute et par personne, refus compris, compteur simple. | Limiter les faux positifs ; gêner un balayage. |
+
+## Vivier de candidats (D-109, D-110 ; RG-VIV-01 à 16 ; réalisé le 20/11/2026)
+
+| N° | Simplification ou limite | Référence | Règle |
+|---|---|---|---|
+| S-VIV-01 | Vivier limité à des candidats **Refusés** ; une fiche minimale distincte de la carte ; la purge de la fiche vivier **et de son CV** est réelle, celle des cartes reste informative (S-REC-11). | RGPD art. 5, 1, e ; D-042 QS-04 (dérogation pour la seule fiche) | RG-VIV-01, 03, 11 |
+| S-VIV-02 | Aucun accès du manager au vivier, même rattaché ; la réactivation est réservée au RH_ADMIN en vue RH. | RGPD art. 5, 1, c ; RG-REC-08 | RG-VIV-02 |
+| S-VIV-03 | Consentement recueilli **hors application** puis enregistré (case, mode, date fixée par le serveur, auteur) ; aucun justificatif ni courriel automatique ; pas de portail candidat ; le mode « Accord à l'entretien » est oral, donc une preuve fragile (à signaler dans le rapport). | RGPD art. 7 et 13 ; V-03 | RG-VIV-04, 10, 12 |
+| S-VIV-04 | 12 étiquettes fixes (9 domaines = codes service, 3 niveaux du poste visé), 3 au plus ; pas de compétences ni d'étiquettes libres. | RGPD art. 5, 1, c | RG-VIV-06 |
+| S-VIV-05 | Recherche par filtres et égalité exacte ; pas de plein texte, pas de synonymes, pas de tri par pertinence (amendée par S-FIL-01). | RGPD art. 22 | RG-VIV-07 |
+| S-VIV-06 | Réactivation = nouvelle candidature sans fusion avec la carte d'origine ; une réactivation ne renouvelle pas le consentement ; case « intérêt confirmé » obligatoire. | V-02 | RG-VIV-08 |
+| S-VIV-07 | **CV : copie propre** à la fiche (espace privé « cv-vivier ») et à la carte créée par réactivation ; la copie de la fiche est supprimée seule. Adresse temporaire de 60 secondes, jamais enregistrée. | V-01, V-05 ; D-110 | RG-VIV-14 |
+| S-VIV-08 | **Purge** : tâche planifiée quotidienne (01 h UTC, route protégée par `CRON_SECRET`) + purge au passage à l'ouverture de l'onglet et à chaque ajout ; en plus, **toute lecture filtre les fiches expirées** (jour de référence Europe/Paris). Preuve : journal à identifiant opaque, résultats « fiche supprimée / fichier supprimé » ; expiration prouvée par un test à **date injectée** (aucune fiche n'atteint 2 ans avant le gel). Sauvegardes Supabase non traitées (à citer dans le rapport). Ouverture des fiches par le RH prestataire (1015) non journalisée en démonstration (Q-RGPD-VIV-02, production seulement). | V-06 ; Q-RGPD-VIV-01, 02 | RG-VIV-11 |
+
+> Écart à signaler : les exemples des règles parlent d'une étiquette « Paie », qui n'est pas dans la liste fermée de RG-VIV-06 (9 codes service + 3 niveaux). Le développeur a suivi la **liste fermée** ; « Paie » se range sous « Ressources humaines » ou « Comptabilité ». À trancher par l'équipe.
+
+## Recherche et filtres des candidatures (RG-FIL ; D-111, D-112, D-113)
+
+| N° | Simplification | Référence | Règle |
+|---|---|---|---|
+| S-FIL-01 | Recherche par mots entiers et débuts de mot ; pas de milieu de mot, de synonymes, de fautes tolérées, de racine, ni de plein texte ; jamais de score ni de tri par pertinence. | RGPD art. 22 | RG-FIL-02, 03, 15 |
+| S-FIL-02 | La recherche ne porte ni sur les notes, motifs de refus, e-mail, téléphone, ni sur le contenu des CV. | RGPD art. 5, 1, c | RG-FIL-04 |
+| S-FIL-03 | Les mots sont mémorisés en session seulement ; l'adresse ne contient que des codes ; la consigne sur les captures est une consigne d'usage, sans contrôle technique. | RGPD art. 5, 1, c ; PB-05 | RG-FIL-11, 18 |
+| S-FIL-04 | Pas de filtres enregistrés ni partagés ; pas d'opérateurs OU / SAUF. | — | RG-FIL-06, 11 |
+| S-FIL-05 | La ponctuation sépare les mots : « C++ » ou « .NET » ne sont pas cherchables tels quels. | — | RG-FIL-02 |
+| S-FIL-06 | Aucune liste filtrée n'est exportable ; aucun journal des recherches réussies. | RGPD art. 5, 1, c et e | RG-FIL-08, 14 |
+| S-FIL-07 | Mots sensibles : liste fermée de 12 radicaux, sans casse ni accent ; filet, pas garantie. | RGPD art. 9 et 5, 1, c | RG-FIL-16 |
+| S-FIL-08 | 6 expressions tolérées ; limite de 30 recherches par minute et par personne : **compteur à la minute civile** (le code réutilise `consommer_debit`, sans migration), donc une rafale à cheval sur deux minutes peut passer 60 recherches en moins de 60 secondes ; pas de blocage prolongé du compte. | Éviter les faux positifs ; gêner un balayage | RG-FIL-16, 17 |
+| S-FIL-09 | **Écart de réalisation** : les étiquettes du vivier se combinent par ET (comme l'écrit le cas limite de RG-VIV-07 et comme le code l'a toujours fait), alors que RG-FIL-06 et 12 écrivent « OU dans un même filtre » ; la fenêtre du filtre le dit. À trancher par l'équipe. | RG-VIV-07 | RG-FIL-12 |
+| S-FIL-10 | **Écart de réalisation** : les modifications ultérieures d'une fiche ne sont contrôlées que là où des compétences sont écrites (saisie d'une candidature, entrée au vivier, réactivation) ; il n'existe aucun écran qui modifie les compétences d'une fiche existante, ni import de candidats. L'ajout d'un lien ou d'un fichier CV n'est pas bloqué par un libellé ancien. | RG-FIL-16 point 11 | RG-FIL-16 |

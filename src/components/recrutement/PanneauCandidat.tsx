@@ -4,19 +4,20 @@
  * Aucun score, aucun pourcentage, aucun classement (RG-REC-27). Textes affichés comme du texte (aucun HTML interprété).
  */
 import { useCallback, useEffect, useState } from "react";
-import { actionAjouterNote, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
+import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, ZoneTexte } from "@/components/ui/base";
 import { OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
 import { dateFr } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
+import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import PlanificationEntretien from "./PlanificationEntretien";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
-const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
+const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
 export default function PanneauCandidat({ carte, ouverte, onFermer, poste }: { carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
@@ -56,6 +57,8 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
   const [message, setMessage] = useState<string | null>(null);
   const [lien, setLien] = useState("");
   const [occupe, setOccupe] = useState(false);
+  const [fenetreVivier, setFenetreVivier] = useState(false);
+  const [messageVivier, setMessageVivier] = useState<string | null>(null);
   const modifiable = !fiche.lectureSeule && ouverte;
   async function televerser(f: File | undefined) {
     if (!f) return;
@@ -87,6 +90,15 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         { cle: "source", terme: "Source", valeur: fiche.source },
         { cle: "date", terme: "Date de candidature", valeur: dateFr(fiche.dateCandidature) },
       ]} />
+      {fiche.interne && (
+        <section aria-labelledby="h-interne" className={s.encartInterne}>
+          <h3 id="h-interne">Candidature interne</h3>
+          {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
+          <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
+          {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
+          {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+        </section>
+      )}
       <section aria-labelledby="h-comp">
         <h3 id="h-comp">Compétences déclarées</h3>
         {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
@@ -123,6 +135,31 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         {c.genre === "en_cours" && <p>Conservation : calculée à la décision (2 ans après un refus).</p>}
         {c.genre === "integre" && <p>Durée de conservation non applicable : les données sont reprises dans le dossier du salarié.</p>}
       </section>
+      {fiche.vivier && (
+        <section aria-labelledby="h-vivier">
+          <h3 id="h-vivier">Vivier</h3>
+          {fiche.vivier.genre === "dedans"
+            ? <p>Dans le vivier jusqu'au {dateFr(fiche.vivier.jusqua)}.</p>
+            : <>
+                <p className="legende">Avec l'accord du candidat, tu peux garder sa fiche 2 ans pour de futurs postes. Sa candidature d'origine ne change pas.</p>
+                <Bouton variante="secondaire" compact onClick={() => { setMessageVivier(null); setFenetreVivier(true); }}>Ajouter au vivier</Bouton>
+              </>}
+          {messageVivier && <Banniere statut="succes"><p>{messageVivier}</p></Banniere>}
+          {fenetreVivier && (
+            <FenetreConsentement genre="ajout" nomComplet={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setFenetreVivier(false)} onValider={async (saisie) => {
+              const brut = await actionAjouterVivier(fiche.id, saisie).catch(() => null);
+              const r = lireReponse(brut);
+              if (r.statut === "ok") {
+                const fin = (brut as { expireLe: string }).expireLe;
+                setFenetreVivier(false);
+                setMessageVivier(`${fiche.prenom} ${fiche.nom} est dans le vivier jusqu'au ${dateFr(fin)}. Sa candidature d'origine n'a pas changé.`);
+                await recharger();
+              }
+              return r;
+            }} />
+          )}
+        </section>
+      )}
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} />
     </div>

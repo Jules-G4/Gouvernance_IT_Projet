@@ -11,7 +11,7 @@ export default function LienFermeRejets({ importId, href, children }: { importId
   return (
     <LienBouton
       href={href}
-      variante="secondaire"
+      variante="discret"
       compact
       onClick={() => {
         document.cookie = `${COOKIE_BANNIERE_FERMEE}=${encodeURIComponent(importId)}; path=/; max-age=31536000; samesite=lax`;

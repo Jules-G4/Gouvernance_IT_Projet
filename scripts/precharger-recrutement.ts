@@ -4,6 +4,8 @@
  * Variables attendues : SUPABASE_URL (ou NEXT_PUBLIC_SUPABASE_URL), SUPABASE_SERVICE_ROLE_KEY. Aucune valeur secrète n'est affichée.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { completerDemoFiltres } from "../src/lib/recrutement/demo-filtres";
+import { completerDemoInterne } from "../src/lib/recrutement/demo-interne";
 import { choisirCandidats, genererPdfFictif, LIBELLE_PRECHARGEMENT, pdfAcceptable, type CarteCv } from "./cv-demo";
 
 const BUCKET = "cv-candidats";
@@ -66,7 +68,14 @@ async function principal() {
     process.exit(1);
   }
   console.log(data.deja ? "Les données de démonstration du recrutement existent déjà : rien à faire." : `Terminé : ${data.offres} offres et ${data.candidats} candidats fictifs créés.`);
-  if (!(await chargerCvDemo(admin))) process.exit(1);
+  const cvOk = await chargerCvDemo(admin); // les compléments d'Elsa ci-dessous sont faits même si l'étape CV échoue
+  // Filtres (D-111) : compétences de Julie ROUSSEAU et candidat fictif Samir TEST sur « Gestionnaire paie » (manager 1094). Idempotent.
+  const f = await completerDemoFiltres(admin);
+  console.log(`Démonstration des filtres : Julie ROUSSEAU ${f.julie === "mise_a_jour" ? "mise à jour" : f.julie === "deja" ? "déjà à jour" : "absente"} ; Samir TEST ${f.samir === "cree" ? "créé" : f.samir === "deja" ? "déjà présent" : "non créé (lance d'abord « npm run precharger »)"}.`);
+  // Candidature interne (D-114) : 1004 a postulé à « Gestionnaire paie » ; « Chargé(e) de paie » reste libre pour l'envoi en direct. Idempotent.
+  const i = await completerDemoInterne(admin);
+  console.log(`Démonstration de la candidature interne : ${i === "cree" ? "candidature de 1004 créée sur « Gestionnaire paie »" : i === "deja" ? "déjà présente" : "non créée (offre « Gestionnaire paie » publiée ou collaborateur 1004 absents)"}.`);
+  if (!cvOk) process.exit(1);
 }
 
 principal().catch(() => {
