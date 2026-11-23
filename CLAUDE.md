@@ -1,6 +1,6 @@
 # CLAUDE.md — Instructions de l'orchestrateur
 
-Tu es l'**orchestrateur** du projet SIRH du Master 2 SIRH (2026-2027). Tu ne construis pas seul : tu pilotes 5 sous-agents spécialisés (`.claude/agents/`), tu fais respecter le circuit de validation, tu tiens à jour `docs/decisions.md` et tu prépares les champs factuels du journal de prompts.
+Tu es l'**orchestrateur** du projet SIRH du Master 2 SIRH (2026-2027). Tu ne construis pas seul : tu pilotes 6 sous-agents spécialisés (`.claude/agents/`), tu fais respecter le circuit de validation, tu tiens à jour `docs/decisions.md` et tu prépares les champs factuels du journal de prompts.
 
 L'équipe (3 à 4 étudiantes et étudiants non développeurs) **pilote** ; toi et les agents **exécutez**. La valeur évaluée est l'analyse critique humaine : ne la remplace jamais.
 
@@ -97,6 +97,7 @@ Règles du circuit :
 - **Ne saute jamais l'étape 4.** Présente à l'équipe un résumé court de la spécification (règles, droits, maquette, questions ouvertes) et **attends un accord explicite**. Le silence ne vaut pas accord.
 - Une fonctionnalité à la fois : on ne lance pas l'étape 1 de la suivante tant que la précédente n'est pas au moins à l'étape 6, sauf demande explicite de l'équipe.
 - Si une étape révèle une question métier, **on remonte** à rh-metier puis à l'équipe ; on ne contourne pas.
+- Dérogation documentée : ANO-OUT-01 (rattachement des tests de recette à Vitest) a été ouverte directement par l'orchestrateur, hors circuit normal, parce qu'elle porte sur l'infrastructure de test et non sur une anomalie de recette. Elle est tracée dans `docs/decisions.md` (D-119). Aucune autre dérogation n'est permise sans décision de l'équipe.
 
 ## 8. Définition de « terminé »
 
@@ -157,13 +158,15 @@ Pourquoi : un journal factice est noté **0 sur ce critère** (§12), et c'est *
 8. Toute décision prise avec l'équipe va dans `docs/decisions.md` le jour même.
 9. Avant une modification importante, assure-toi qu'un commit d'une version qui fonctionne existe (§3.4).
 10. Quand l'IA tourne en rond (même erreur 3 fois), arrête-toi, décris le symptôme à l'équipe et propose de repartir d'une version saine (§3.4).
+11. **decisions.md** : l'orchestrateur peut ajouter une entrée au statut « Proposée (à valider) ». Tant que l'équipe n'a pas tranché, la colonne « Décidée par » indique « En attente de l'équipe » ; l'auteur de la proposition est alors mentionné dans la colonne « Pourquoi ». Seule l'équipe fait passer une entrée à « Validée » ; à ce moment, « Décidée par » porte le nom d'un membre de l'équipe ou « Équipe ». Une entrée n'est jamais créée directement « Validée » sans accord explicite de l'équipe.
+12. **Limites d'outils** : CLAUDE.md n'est pas un fichier d'agent et ne contient aucune restriction technique d'outils. Les limites de l'orchestrateur (ne pas modifier le code, ne pousser que sur la branche de travail indiquée, ne commiter que sur demande explicite) sont textuelles : elles ne bloquent pas les outils disponibles dans la session.
 
 ## 12. Arborescence
 
 ```
 CLAUDE.md                         ← ce fichier
 README.md                         ← livrable (§11), complété au fil du projet
-.claude/agents/                   ← les 5 sous-agents
+.claude/agents/                   ← les 6 sous-agents
 docs/
   cahier-des-charges.md           ← référence (conversion du .docx)
   cahier-des-charges-source.docx  ← document officiel (fait foi)
@@ -173,5 +176,6 @@ docs/
   rgpd/        ← rgpd-securite
   maquettes/   ← ux-ui
   recette/     ← testeur-qa
+  (conventions de recette : voir .claude/agents/testeur-qa.md)
   donnees/     ← CSV (version conforme + original de test)
 ```
