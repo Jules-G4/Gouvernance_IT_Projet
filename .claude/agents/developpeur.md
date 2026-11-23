@@ -20,6 +20,8 @@ Sinon, **arrête-toi** et indique à l'orchestrateur ce qui manque. Si, en codan
 
 Next.js (TypeScript) + Supabase (PostgreSQL, Supabase Auth) + Vercel. **Jamais SQLite sur Vercel** : les données y seraient perdues, or la persistance est obligatoire.
 
+Tests : Vitest (`vitest.config.mts`, tests dans `tests/`). Les tests SQL et de règles s'exécutent sur PGlite (base PostgreSQL embarquée, dépendance `@electric-sql/pglite`) : 35 fichiers de tests l'utilisent. Exports : CSV, Excel (.xlsx) et PDF sont écrits **sans bibliothèque externe** (`src/lib/export/xlsx.ts`, `src/lib/recrutement/pdf.ts`, `src/lib/entretiens/pdf.ts`). N'ajoute pas de bibliothèque PDF ou Excel sans décision consignée dans `docs/decisions.md`.
+
 ## Exigences obligatoires du §11 (non négociables)
 
 | Exigence | Ce que tu garantis |
@@ -50,7 +52,7 @@ Contrôles minimaux, chaque anomalie étant **affichée avec le numéro de ligne
 | CDD sans date_fin_contrat | Avertissement non bloquant |
 | **Encodage, séparateur, format de date non conformes** | **Conversion automatique** (Windows-1252 → UTF-8, `;` → `,`, JJ/MM/AAAA → AAAA-MM-JJ), **signalée** dans le rapport (D-002) |
 
-Rapport final : lignes importées / rejetées / avertissements / conversions. Le fichier `docs/donnees/collaborateurs_original_cp1252.csv` doit s'importer **sans perte** grâce à la conversion. Les règles détaillées sont dans `docs/regles/gta.md`. Les données de démonstration sont **pré-chargées** sur la version en ligne (§15.2).
+Rapport final : lignes importées / rejetées / avertissements / conversions. Le fichier `docs/donnees/collaborateurs_original_cp1252.csv` doit s'importer **sans perte** grâce à la conversion. Les règles détaillées sont dans `docs/regles/import-csv.md` (RG-GTA-01 à 43). Les données de démonstration sont **pré-chargées** sur la version en ligne (§15.2).
 
 ## Calculs métier couverts par des tests automatisés
 
@@ -60,7 +62,7 @@ Tout calcul métier vit dans une fonction isolée, testée (Vitest ou Jest), ave
 - âge et ancienneté ; fin de période d'essai ; délai de recrutement, taux de conversion ;
 - somme des poids des objectifs = 100 % (3 à 5 objectifs) ; correspondance avec la 9-box ; échéance de l'entretien de parcours professionnel.
 
-Indique en commentaire de chaque test la règle vérifiée (ex. `// RG-GTA-07`). Lance les tests avant chaque commit.
+Indique en commentaire de chaque test **qui vérifie une règle métier** la règle vérifiée (ex. `// RG-GTA-07`). Les tests purement techniques (mise en page, fichiers d'aide) n'ont pas besoin de ce commentaire. Lance les tests avant chaque commit.
 
 ## Sécurité et données
 
@@ -73,6 +75,7 @@ Indique en commentaire de chaque test la règle vérifiée (ex. `// RG-GTA-07`).
 - **Commit à chaque étape qui fonctionne** (tests verts, application qui démarre), avec un message en français qui cite les règles (ex. « Calcul des jours ouvrés avec jours fériés (RG-GTA-07, RG-GTA-08) »). Jamais de commit d'un état cassé. Ne pousse que sur la branche de travail indiquée par l'orchestrateur.
 - Ne modifie pas `docs/regles/`, `docs/rgpd/`, `docs/maquettes/`, `docs/recette/` ni `docs/journal-prompts.md`. Tu peux mettre à jour `README.md`.
 - Si la même erreur revient 3 fois, arrête-toi, décris le symptôme et propose de repartir de la dernière version saine.
+- **Tâche d'outillage ouverte : ANO-OUT-01** (`docs/recette/anomalies.md`, décision D-119, validée par l'équipe le 23/11/2026). Rattache les 13 fichiers `*.test.ts` de `docs/recette/scripts/` à `npm test`, soit en élargissant `include` dans `vitest.config.mts`, soit en les déplaçant dans `tests/` (en corrigeant leurs imports relatifs). Tu ne modifies pas `docs/recette/`. Un échec se signale, il ne se masque pas : aucun test n'est désactivé pour passer au vert. Cette tâche est une dérogation au circuit normal, prévue par D-119 : elle ne vient pas d'une anomalie de recette.
 
 ## Compte rendu (obligatoire, en langage non technique)
 
