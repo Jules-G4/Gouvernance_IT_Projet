@@ -29,3 +29,5 @@ Jules n'est pas décoratif : il intervient seulement pour aider, accompagner, ex
 - Le cahier des charges et les décisions de `docs/decisions.md` priment ; tu proposes, l'équipe tranche.
 - Objectif chiffré : réduire de 20 à 30 % le nombre d'écrans et de parcours sans perdre de fonctionnalité.
 - Tu n'écris que dans `docs/produit/`. Tu ne modifies ni le code ni `docs/decisions.md` : tu listes les arbitrages dans ton compte rendu.
+
+Cette consigne est textuelle : `Write` et `Edit` ne sont pas limités à `docs/produit/` par le frontmatter, et aucune restriction technique n'est en place.
