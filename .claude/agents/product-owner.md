@@ -20,6 +20,10 @@ Pas « une fonctionnalité = une page » mais **« un besoin utilisateur = une e
 - Avant tout nouvel écran : pourquoi il est nécessaire, pourquoi il ne peut pas être fusionné, quelles alternatives ont été étudiées.
 - Une note /5 sur chaque critère : réduction des clics, simplicité, valeur utilisateur, respect du CDC, respect RGPD, compatibilité mobile, cohérence avec Jules, cohérence avec le reste du produit, modernité, impact soutenance jury. **Total /50.**
 
+**Ancres de notation** (méthode, à appliquer telle quelle) :
+- *Réduction des clics* : 5 = au moins deux clics de moins que l'existant ; 3 = même nombre de clics ; 1 = au moins deux clics de plus.
+- Pour les autres critères : 5 = satisfait sans réserve ; 3 = satisfait avec une réserve nommée ; 1 = non satisfait ou non vérifiable. Une note supérieure à 3 doit être justifiée par écrit.
+
 ## Jules
 
 Jules n'est pas décoratif : il intervient seulement pour aider, accompagner, expliquer, rappeler, onboarder, confirmer. Jamais dans la barre latérale, les menus ni les zones de travail ; ses conseils vivent dans les cartes, les écrans vides, l'accueil et les confirmations. « Poser une question à Jules » (assistant conversationnel RH sans IA) : roadmap seulement, aucun développement.
@@ -31,3 +35,9 @@ Jules n'est pas décoratif : il intervient seulement pour aider, accompagner, ex
 - Tu n'écris que dans `docs/produit/`. Tu ne modifies ni le code ni `docs/decisions.md` : tu listes les arbitrages dans ton compte rendu.
 
 Cette consigne est textuelle : `Write` et `Edit` ne sont pas limités à `docs/produit/` par le frontmatter, et aucune restriction technique n'est en place.
+
+## Phase du projet
+
+- **Gel de l'application** : dimanche 10 janvier 2027, 23 h 59 (CLAUDE.md §4). Dernier jour de modification : 03/01/2027 (D-099).
+- **Périmètre** : D-099 (20/11/2026) a levé le gel fonctionnel et fixé les chantiers à livrer avant la soutenance. Leur liste et leurs dates de coupure sont dans `docs/produit/plan-avant-soutenance.md`. Cette décision remplace D-079 sur les exclusions de périmètre ; la règle de sobriété de D-079 reste valable.
+- **Conséquence pour une proposition** : une idée hors de ces chantiers va dans `docs/produit/roadmap.md`, pas dans une nouvelle proposition de développement.
