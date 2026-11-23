@@ -1,6 +1,6 @@
 # Synthèse du recadrage produit et arbitrages (18/11/2026)
 
-> Assemblage par l'orchestrateur de 4 analyses, **sans aucun code** (D-075) : `audit-ux-global.md` (Product Owner), `analyse-metier.md` (rh-metier), `avis-rgpd.md` (rgpd-securite), `impacts-techniques.md` (développeur). Contexte : `etat-des-lieux.md`, `demandes-equipe.md`. **Rien n'est décidé tant que l'équipe n'a pas tranché.** Les estimations sont des ordres de grandeur d'un développeur seul.
+> Assemblage par l'orchestrateur de 4 analyses, **sans aucun code** (D-075) : `audit-ux-global.md` (Product Owner), `analyse-metier.md` (rh-metier), `avis-demandes-equipe.md` (rgpd-securite, dans `docs/rgpd/`), `impacts-techniques.md` (développeur). Contexte : `etat-des-lieux.md`, `demandes-equipe.md`. **Rien n'est décidé tant que l'équipe n'a pas tranché.** Les estimations sont des ordres de grandeur d'un développeur seul.
 
 ## 1. Réponse aux 22 demandes
 
