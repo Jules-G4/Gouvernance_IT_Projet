@@ -4,19 +4,11 @@
  * C3 : ne contient JAMAIS le potentiel ni la case 9-box ; aucune donnée de salaire, de naissance ni de santé.
  */
 import { dateHeure } from "@/lib/format";
-import { enWinAnsi } from "@/lib/recrutement/pdf";
+import { echapper, enWinAnsi, octets } from "@/lib/pdf/primitives";
 import { admin, tracerRefus, type CtxRec } from "./contexte";
 import { droitEntretien, ficheEntretien, type EntretienVue } from "./entretien";
 import { dateFr, FICTIF_BANDEAU } from "./regles";
 
-const octets = (...parties: (string | Uint8Array)[]) => {
-  const l = parties.map((p) => (typeof p === "string" ? new TextEncoder().encode(p) : p));
-  const r = new Uint8Array(l.reduce((n, x) => n + x.length, 0));
-  let i = 0;
-  for (const x of l) { r.set(x, i); i += x.length; }
-  return r;
-};
-const echapper = (b: Uint8Array) => { const o: number[] = []; for (const x of b) { if (x === 0x28 || x === 0x29 || x === 0x5c) o.push(0x5c); o.push(x); } return Uint8Array.from(o); };
 
 export function couper(t: string, max: number): string[] {
   const res: string[] = [];

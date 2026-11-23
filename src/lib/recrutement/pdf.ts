@@ -6,33 +6,9 @@
 import { dateFr, FICTIF_BANDEAU, TACHES } from "./regles";
 import type { OnboardingVue } from "./onboarding";
 import { dateHeure } from "@/lib/format";
+import { echapper, enWinAnsi, octets } from "@/lib/pdf/primitives";
 
-const SPECIAUX: Record<string, number> = { "—": 0x97, "–": 0x96, "’": 0x92, "…": 0x85, "œ": 0x9c, "Œ": 0x8c, "€": 0x80, "“": 0x93, "”": 0x94 };
-
-/** Texte → octets WinAnsi (Latin-1 + quelques signes) ; caractère inconnu → « ? ». */
-export function enWinAnsi(t: string): Uint8Array {
-  const o: number[] = [];
-  for (const ch of t.normalize("NFC")) {
-    const c = ch.codePointAt(0)!;
-    if (SPECIAUX[ch] !== undefined) o.push(SPECIAUX[ch]);
-    else if (c >= 0x20 && c <= 0x7e) o.push(c);
-    else if (c >= 0xa0 && c <= 0xff) o.push(c);
-    else o.push(0x3f);
-  }
-  return Uint8Array.from(o);
-}
-const echapper = (b: Uint8Array) => {
-  const o: number[] = [];
-  for (const x of b) { if (x === 0x28 || x === 0x29 || x === 0x5c) o.push(0x5c); o.push(x); }
-  return Uint8Array.from(o);
-};
-const octets = (...parties: (string | Uint8Array)[]) => {
-  const l = parties.map((p) => (typeof p === "string" ? new TextEncoder().encode(p) : p));
-  const r = new Uint8Array(l.reduce((n, x) => n + x.length, 0));
-  let i = 0;
-  for (const x of l) { r.set(x, i); i += x.length; }
-  return r;
-};
+export { enWinAnsi };
 
 class Page {
   private c: Uint8Array[] = [];
