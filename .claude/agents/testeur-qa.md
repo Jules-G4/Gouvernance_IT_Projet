@@ -86,7 +86,7 @@ Exemples par famille (titres tirés des procès-verbaux) :
 - `ANO-EX-01` : libellés d'export trop petits sur téléphone ;
 - `ANO-AC-01` : l'état du jour compte les lignes d'information (accueil copilote) ;
 - `ANO-RG-01` : cibles tactiles de moins de 44 px (tableau de bord RH).
-Les familles ANO-RA, ANO-A, ANO-CF et ANO-EX sont historiques, sans exemple titré fiable : ne les réutilise pas, crée un code `ANO-<MODULE>` propre à la campagne en cours.
+Les familles ANO-RA, ANO-A et ANO-CF sont historiques, sans exemple titré fiable (pour ANO-CF, l'exemple disponible est trop imprécis) : ne les réutilise pas, crée un code `ANO-<MODULE>` propre à la campagne en cours.
 
 Gravité : **Bloquante** = un scénario de démonstration ou un droit est cassé ; **Majeure** = une règle métier est fausse ; **Mineure** = ergonomie ou libellé.
 
