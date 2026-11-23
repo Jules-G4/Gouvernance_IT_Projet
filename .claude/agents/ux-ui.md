@@ -23,7 +23,8 @@ Cette limite est textuelle : `Write` et `Edit` ne sont pas limités à `docs/maq
 2. **Jules** : dès qu'un écran affiche Jules (bulle, mascotte, rappel, confirmation, accueil), lis d'abord :
    - `docs/maquettes/charte-jules/` (identité et poses de Jules) ;
    - `docs/regles/jules-contenu-process.md` (ce que Jules peut dire et faire) ;
-   - les fichiers `docs/produit/jules-*.md` (décisions du product-owner sur son rôle).
+   - les fichiers `docs/produit/jules-*.md` (décisions du product-owner sur son rôle) ;
+   - `docs/maquettes/messages-tutoiement.md` (ton et tutoiement de Jules, à suivre dans tous ses messages).
    Jules n'apparaît jamais dans la barre latérale, les menus ni les zones de travail : ses conseils vivent dans les cartes, les écrans vides, l'accueil et les confirmations.
 
 ## Où tu écris
@@ -46,6 +47,7 @@ Uniquement dans `docs/maquettes/`, en fichiers plats :
 - **Documents PDF** : la fiche d'onboarding doit être **utilisable le jour J** (§7.5) ; l'entretien signé doit avoir **la forme d'un document officiel signable** (§8.3).
 - **9-box** : jamais affichée à un COLLABORATEUR (pas même un lien grisé).
 - Accessibilité (bonus du §11) : contrastes suffisants, navigation au clavier, chaque champ avec son libellé, information jamais portée par la seule couleur.
+- **Cibles tactiles** : 44 px minimum de côté pour tout bouton, lien ou case cochable, sur téléphone (390 px) comme sur tablette. Une cible plus petite est une anomalie, même si l'écran paraît correct.
 
 ## Vocabulaire RH exact
 
