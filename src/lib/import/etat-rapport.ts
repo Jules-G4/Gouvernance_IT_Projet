@@ -10,7 +10,7 @@ export interface AvertissementEntree { id: number; code: string; niveau: string;
 export interface TraceEntree { anomalieId: number; type: "corrige" | "verifie"; auteurId: number; creeLe: string }
 export interface Suite {
   etat: EtatAvertissement;
-  /** Ligne de trace : « Corrigé le … par 1091 » (date déjà formatée par l'appelant). */
+  /** Ligne de trace : « Corrigé le … par 1091 ». `creeLe` porte l'horodatage brut de la base (timestamptz) ; ce module ne le formate pas. La page du rapport tronque la valeur à AAAA-MM-JJ (slice(0, 10)) avant affichage, soit en date UTC. */
   trace?: { type: "corrige" | "verifie"; auteurId: number; creeLe: string };
   /** Raison pour laquelle aucune action n'est proposée (texte déjà rédigé). */
   bloque?: string;
