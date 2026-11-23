@@ -22,5 +22,8 @@ export function dateCourte(iso: string): string {
   return `${j}/${m}/${a}`;
 }
 
+/** Accord « mot seul » : pluriel(1, "campagne", "campagnes") → « campagne » ; pluriel(2, …) → « campagnes ». */
+export const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+
 /** Nombre à la française : 0.8 → « 0,8 ». */
 export const nombreFrancais = (n: number) => String(n).replace(".", ",");
