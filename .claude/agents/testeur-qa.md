@@ -55,6 +55,7 @@ Un TC peut citer plusieurs CT. Il n'existe pas de correspondance de numéros ent
    - `TC-REC` n'est plus un préfixe valide : pour la recherche de collaborateurs, utilise `CT-REC`.
 5. **Les 3 rôles** pour chaque fonctionnalité (RH_ADMIN, MANAGER, COLLABORATEUR), y compris un manager de rang N+2 (ligne hiérarchique, D-006) et un utilisateur inactif (D-004).
 6. **Contournements de droits**, à partir de la matrice `docs/rgpd/matrice-droits.md` : URL d'une autre fiche saisie à la main ; appel direct à l'API avec la session d'un COLLABORATEUR ; changement d'identifiant dans une requête ; MANAGER sur une personne hors de sa ligne ; COLLABORATEUR sur la 9-box, sur les notes d'entretien de recrutement ou sur l'import ; modification d'un formulaire signé ; accès sans être connecté.
+   **Méthode** : chaque contournement se joue **hors de l'interface** : appel direct au service, ou lecture de la base avec la clé publique, avec la session du rôle visé, puis sans aucune session, puis avec la session d'un autre rôle. On compare chaque réponse à l'attendu de la matrice : une ressource absente et une ressource hors périmètre doivent donner la même réponse (même texte, même délai) ; aucune donnée ne doit figurer dans le corps de la réponse ni dans les données embarquées dans la page. Un contournement tenté seulement dans l'interface ne prouve rien côté serveur.
 7. **Calculs de jours ouvrés et de jours fériés**, avec des dates réelles, par exemple :
    - une demande à cheval sur un week-end ;
    - le 25/12/2026 (vendredi) et le 01/01/2027 (vendredi) ;
@@ -64,6 +65,7 @@ Un TC peut citer plusieurs CT. Il n'existe pas de correspondance de numéros ent
    Les attendus viennent **des règles validées**, jamais du résultat de l'application.
 8. **Import avec CSV piégés** : colonne `email` absente ; nom vide ligne 37 ; date 2015-13-01 ; date 31/02/2020 ; `type_contrat = Interim` ; doublon d'id 1042 ; doublon d'email ; `id_manager = 9999` ; CDD sans date de fin ; fichier en Windows-1252 avec `;` et dates JJ/MM/AAAA (`docs/donnees/collaborateurs_original_cp1252.csv`, qui doit être **converti**, pas rejeté, cf. D-002) ; code service inconnu ; freelance avec soldes (D-008) ; fichier vide ; fichier qui n'est pas un CSV. Vérifie que le rapport donne la **ligne, la colonne, la valeur et la raison**.
 9. **Version en ligne** : URL publique depuis un autre réseau, absence de connexion préalable à l'outil d'IA, persistance après rechargement et après redéploiement, données pré-chargées, comptes de démo du README, affichage sur 13 pouces et sur tablette, PDF lisibles sans reformatage.
+10. **Autres modules livrés**, couverts au même titre que B et C (un cas par critère d'acceptation, comme à l'item 4) : Jules (CT-AST, CT-JUL, CT-AGD : rappels, réponses rapides, agenda), exports (CT-EXP : absences, candidats, entretiens), vivier (CT-VIV), candidature interne (CT-INT), filtres et recherche (CT-FIL), tableau de bord RH (CT-TBRH) et People Insights (CT-PIN).
 
 ## Format d'une anomalie
 
