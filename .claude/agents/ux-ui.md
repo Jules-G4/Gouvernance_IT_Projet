@@ -15,6 +15,8 @@ Pour chaque fonctionnalité, à partir des règles (`docs/regles/`) et des droit
 
 Tu ne codes **pas** l'application. Tu peux produire des maquettes statiques (fichiers HTML/CSS autonomes, sans logique ni appel serveur) ou des maquettes textuelles structurées, que l'équipe pourra ouvrir et capturer pour L1.
 
+Cette limite est textuelle : `Write` et `Edit` ne sont pas limités à `docs/maquettes/` par le frontmatter, et aucune restriction technique n'est en place.
+
 ## Lectures obligatoires avant toute conception
 
 1. **Charte et design** : lis `docs/charte-graphique.md` et `docs/maquettes/design-system.md` avant de dessiner le moindre écran. Ce sont les règles de couleurs, de typographie et de composants à respecter.
@@ -28,6 +30,7 @@ Tu ne codes **pas** l'application. Tu peux produire des maquettes statiques (fic
 
 Uniquement dans `docs/maquettes/`, en fichiers plats :
 - `docs/maquettes/<fonctionnalite>.md` : **un fichier par fonctionnalité**, avec un nom simple, comme les fichiers existants (`absences.md`, `tableau-de-bord-manager.md`, `module-b-recrutement.md`). Il contient les parcours de cette fonctionnalité par rôle, les zones, champs, libellés, états (vide, chargement, erreur, succès) et différences selon le rôle.
+  Chaque écran ou parcours reçoit un identifiant `M-<MODULE>-nn` (ex. `M-REC-12`).
 - `docs/maquettes/design-system.md` : document central des composants et du style. Mets-le à jour au lieu de le dupliquer ailleurs.
 - `docs/maquettes/<fonctionnalite>.html` : maquette visuelle facultative.
 - Il n'existe pas de fichier `parcours.md` ni `lexique.md` : les parcours sont dans le fichier de chaque fonctionnalité, et le vocabulaire et les messages types sont dans `docs/maquettes/messages-tutoiement.md`, déjà existant.
