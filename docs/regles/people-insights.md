@@ -80,7 +80,8 @@
 **Simplification assumée** : aucune (choix de minimisation à valoriser en soutenance).
 
 ### RG-PIN-03 — Emplacement : bloc dépliable du tableau de bord RH
-**Statut** : Proposée (question Q-PIN-01)
+**Statut** : Proposée
+**Validation** : non validée (question Q-PIN-01)
 **Source** : plan-avant-soutenance (« moins d'écrans ») ; RG-TBRH-02 et 13.
 **Règle** (option A recommandée) :
 1. People Insights est un **bloc dépliable** placé **sous les 6 cartes** du tableau de bord RH, **fermé par défaut**, intitulé « Aide à la lecture » (le nom commercial « People Insights » reste interne). **Aucune page, aucune entrée de menu**.
@@ -136,7 +137,8 @@
 **Simplification assumée** : S-PIN-06.
 
 ### RG-PIN-06 — Absentéisme par équipe : formule et période
-**Statut** : Proposée (question Q-PIN-03)
+**Statut** : Proposée
+**Validation** : non validée (question Q-PIN-03)
 **Source** : RG-TBRH-07 ; RG-GTA-51, 52, 54, 55, 57 ; D-042, D-051.
 **Règle** :
 1. **Équipe = service** (`code_service`, codes autorisés de D-005), comme la carte « Répartition ». Pas d'équipe hiérarchique (S-PIN-05). Les équipes **affichables** et le regroupement sont définis en RG-PIN-07 (seuil de 10) ; une équipe regroupée est calculée **comme un seul ensemble** (jours d'absence et jours théoriques additionnés).
@@ -165,7 +167,8 @@
 **Simplification assumée** : S-PIN-04, S-PIN-05.
 
 ### RG-PIN-07 — Absentéisme par équipe : seuil de 10, regroupement, sans effectif
-**Statut** : Proposée (amendée le 21/11/2026, D-108 ; NC-PIN-02 et 03)
+**Statut** : Proposée
+**Validation** : non validée (amendée le 21/11/2026, D-108 ; NC-PIN-02 et 03)
 **Source** : RG-TBRH-06 (seuil de 5, **relevé à 10 pour l'absentéisme seulement**) ; RG-GTA-122 point 8 ; RGPD art. 5 §1 c ; D-108 ; avis `docs/rgpd/people-insights.md`.
 **Règle** :
 1. Le **seuil de 10** s'applique à l'**effectif de la population de lecture** de chaque équipe (freelances non comptés) : une équipe de **1 à 9 personnes** n'est jamais affichée seule ; elle est regroupée dans « **Autres (effectifs réduits)** ». Si le regroupement reste **sous 10**, il est **fusionné** avec la plus petite équipe d'au moins 10 (RG-TBRH-06 point 2, seuil relevé). **Le seuil de 5 reste valable pour l'ancienneté** (RG-PIN-04 et 05).
@@ -190,7 +193,8 @@
 **Simplification assumée** : S-PIN-06, S-PIN-09.
 
 ### RG-PIN-08 — Rotation sur 12 mois glissants : formule exacte
-**Statut** : Proposée (question Q-PIN-02)
+**Statut** : Proposée
+**Validation** : non validée (question Q-PIN-02)
 **Source** : RG-GTA-26 ; RG-TBRH-04 points 2 et 3 ; D-004, D-024. Aucune définition légale : formule usuelle simplifiée.
 **Règle** :
 1. **D0** = J moins 12 mois (même quantième ; si ce jour n'existe pas, dernier jour du mois). La **fenêtre** couvre les jours **après D0, jusqu'à J inclus**.
@@ -219,7 +223,8 @@
 **Simplification assumée** : S-PIN-03, S-PIN-10.
 
 ### RG-PIN-09 — Entrées et sorties : lecture, masquage sous 5 et contrôle côté serveur
-**Statut** : Proposée (amendée le 21/11/2026, D-108 ; NC-PIN-01)
+**Statut** : Proposée
+**Validation** : non validée (amendée le 21/11/2026, D-108 ; NC-PIN-01)
 **Source** : RG-PIN-08 ; RG-TBRH-04 ; RG-TBRH-14 ; avis `docs/rgpd/people-insights.md`.
 **Règle** :
 1. Le bloc affiche, avec la rotation, **entrées, sorties et effectif moyen** sur les 12 mois, avec leur période en toutes lettres (« du 16/12/2025 au 15/12/2026 »), **seulement quand ils ne désignent personne** : **entrées ou sorties de 1 à 4** = « Moins de 5 entrées » / « Moins de 5 sorties », **sans nombre** ; **0** = « 0 » ; **5 ou plus** = nombre exact. **L'effectif moyen et le taux ne sont affichés que si les entrées ET les sorties sont à 0 ou à 5 et plus** (RG-PIN-08 point 8, aligné sur le code le 22/11/2026, ANO-PIN-01). **Aucun nom, aucune date individuelle.**

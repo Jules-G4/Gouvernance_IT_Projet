@@ -77,7 +77,8 @@
 ---
 
 ## RG-EXP-04 — Absences : colonnes exportées et exclues
-**Statut** : Proposée (question QX-01)
+**Statut** : Proposée
+**Validation** : non validée (question QX-01)
 **Source** : RG-GTA-106 (pt 1 et 2) ; RG-GTA-85 ; RG-GTA-72 pt 8 ; D-077 ; RGPD art. 9 (donnée de santé).
 **Règle** :
 1. **RH_ADMIN** : Identifiant, Nom, Prénom, Service, Date de début, Date de fin, Matin ou après-midi (début, fin), **Durée en jours ouvrés** (une décimale, RG-GTA-55), **Statut**, Date de la demande.
@@ -118,7 +119,8 @@
 ---
 
 ## RG-EXP-06 — Candidats : colonnes exportées et exclues
-**Statut** : Proposée (question QX-02)
+**Statut** : Proposée
+**Validation** : non validée (question QX-02)
 **Source** : RG-REC-09, 13, 17, 18, 19, 20, 27 ; RG-GTA-106 pt 2 ; RGPD art. 5 §1 c ; L1221-6 (simplifié).
 **Règle** :
 1. **Colonnes exportées (RH_ADMIN et MANAGER rattaché, identiques)** : Offre (intitulé), Nom, Prénom, **Étape** (colonne du Kanban), Date de candidature, Source.
@@ -136,7 +138,8 @@
 ---
 
 ## RG-EXP-07 — Entretiens : périmètre (une campagne à la fois)
-**Statut** : Proposée (question QX-03)
+**Statut** : Proposée
+**Validation** : non validée (question QX-03)
 **Source** : RG-ENT-12, 13, 26 ; D-006 ; RG-GTA-98.
 **Règle** :
 1. L'export part **d'une campagne** : **une campagne = un fichier**, avec le filtre de statut affiché.

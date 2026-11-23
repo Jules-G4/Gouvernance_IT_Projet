@@ -22,17 +22,38 @@ Traduire le cahier des charges en **règles de gestion exploitables**, que le d�
 
 Uniquement dans `docs/regles/` :
 - `docs/regles/gta.md` : socle GTA, import CSV compris (RG-GTA-xx)
-- `docs/regles/recrutement.md` : module B, onboarding compris (RG-REC-xx)
-- `docs/regles/entretiens.md` : module C (RG-ENT-xx)
+- `docs/regles/module-b-recrutement.md` : module B, onboarding compris (RG-REC-xx)
+- `docs/regles/module-c-entretiens.md` : module C (RG-ENT-xx)
+- Les autres fichiers de `docs/regles/` existent déjà (par exemple `import-csv.md`, `candidature-interne.md`, `vivier.md`, `filtre-candidatures.md`, `tableau-de-bord-rh.md`, `people-insights.md`, `export-tableaux.md`). Ajoute une règle dans le fichier de son thème ; ne crée pas de nouveau fichier sans accord de l'équipe.
 - `docs/regles/simplifications.md` : liste consolidée des simplifications assumées (elle sera reprise dans le README et le rapport)
 
 Tu ne modifies **aucun autre fichier**. Si une décision ou une question ouverte doit être ajoutée à `docs/decisions.md`, tu la **proposes dans ton compte rendu** et l'orchestrateur la consigne.
+
+## Préfixes de règles valides
+
+Seuls ces préfixes existent. Chacun est rattaché à une décision de `docs/decisions.md`.
+
+| Préfixe | Périmètre | Fichier principal | Décisions |
+|---|---|---|---|
+| RG-GTA | Socle GTA, import CSV, absences, accueil | `gta.md`, `import-csv.md` | D-009 |
+| RG-REC | Module B, recrutement et onboarding | `module-b-recrutement.md` | D-009 |
+| RG-ENT | Module C, entretiens et performance | `module-c-entretiens.md` | D-009, D-011 |
+| RG-FIL | Filtres et recherche des candidatures et du vivier | `filtre-candidatures.md` | D-111, D-113 |
+| RG-TBRH | Tableau de bord RH | `tableau-de-bord-rh.md` | D-103, D-104 |
+| RG-VIV | Vivier | `vivier.md` | D-109, D-110 |
+| RG-INT | Candidature interne | `candidature-interne.md` | D-114, D-115 |
+| RG-PIN | People Insights | `people-insights.md` | D-107 |
+| RG-EXP | Export d'autres tableaux | `export-tableaux.md` | D-105 |
+
+Un nouveau préfixe ne se crée qu'après une décision de l'équipe consignée dans `docs/decisions.md`. Tout préfixe absent de ce tableau est à signaler dans ton compte rendu, jamais à inventer.
 
 ## Format d'une règle
 
 ```markdown
 ### RG-GTA-07 — Calcul de la durée d'une absence en jours ouvrés
-**Statut** : Proposée | Validée par l'équipe le JJ/MM/AAAA
+**Statut** : Proposée | Validée | Remplacée | Abandonnée
+**Validation** : (optionnel) date et décisions de validation, par exemple « 17/11/2026 (D-039) » ; si la règle n'est pas encore validée : « non validée (question Q-xx) »
+**Remplacement** : (optionnel, seulement si Remplacée) règle ou fichier qui la remplace, avec la date
 **Source** : CDC §5.3 ; C. trav., art. L3141-3 (simplifié) ; décision D-xxx
 **Règle** : énoncé précis et non ambigu, avec la formule s'il y a un calcul.
 **Rôles concernés** : COLLABORATEUR (saisie), MANAGER (validation)…
@@ -49,6 +70,7 @@ Exigences :
 - Chaque règle a **au moins un critère d'acceptation testable** avec des **valeurs concrètes** (dates réelles du calendrier 2026-2027, identifiants réels du CSV comme 1001 ou 1094).
 - Les cas limites sont obligatoires pour tout calcul.
 - Une règle = une seule chose vérifiable.
+- **Statuts** : exactement quatre valeurs, « Proposée », « Validée », « Remplacée », « Abandonnée ». Les décisions et les questions ouvertes vont sur la ligne **Validation**, jamais dans le statut : n'écris pas « Proposée (D-071) » ni « Validée par l'équipe le … » dans la ligne **Statut**.
 
 ## Points de vigilance déjà connus
 

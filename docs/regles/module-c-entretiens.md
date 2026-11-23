@@ -73,7 +73,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : aucune.
 
 ### RG-ENT-02 — Population cible et personnes exclues
-**Statut** : Proposée (hypothèse Q-08 option A, QC-03 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse Q-08 option A, QC-03 option A)
 **Source** : CDC §8.1 ; D-004, D-008, D-021, D-024 ; Q-08, QC-03.
 **Règle** : au lancement, la population = les collaborateurs **actifs** du filtre choisi, **moins** : les **freelances** (non évalués : un prestataire n'est pas subordonné, C. trav., art. L8221-6, simplifié) et les **stagiaires** (non salariés). Les **alternants** et les CDD, CDI actifs sont inclus. Les inactifs (contrats échus) ne sont jamais inclus (D-024). La liste est **figée au lancement** : une personne qui devient active ensuite n'est pas ajoutée.
 **Rôles concernés** : RH_ADMIN (lance), système.
@@ -100,7 +101,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : aucune.
 
 ### RG-ENT-04 — Désignation de l'évaluateur
-**Statut** : Proposée (hypothèse QC-01 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse QC-01 option A)
 **Source** : CDC §8.1 (« son `id_manager` comme évaluateur ») ; D-006, D-012, D-023, D-024, D-029, D-031 ; RG-GTA-72, 73 ; Q-01.
 **Règle** : l'évaluateur est le **même calcul que le valideur des absences** (RG-GTA-72, hors exception Maladie) : manager direct si **actif et MANAGER ou RH_ADMIN** ; sinon on remonte au premier manager actif au-dessus ; sinon (sans manager ou chaîne sans valideur possible) le **RH_ADMIN désigné du code service** (RG-GTA-73). L'évaluateur est **figé à la génération**, sauf cas de RG-ENT-14. Il ne peut jamais être l'évalué (D-031). Les autres managers de la ligne **voient** l'entretien sans l'évaluer.
 **Rôles concernés** : système ; MANAGER, RH_ADMIN (évaluateurs).
@@ -132,7 +134,8 @@ Statut de fin hors parcours normal : « Non réalisé — départ » (RG-ENT-14)
 **Simplification assumée** : S-ENT-05.
 
 ### RG-ENT-06 — Qui remplit quoi (contrôlé côté serveur)
-**Statut** : Proposée (hypothèse QC-06 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse QC-06 option A)
 **Source** : CDC §8.2, §8.3.
 **Règle** :
 
@@ -185,7 +188,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : poids entiers seulement (S-ENT-06).
 
 ### RG-ENT-09 — Soumission, notification et double validation
-**Statut** : Proposée (hypothèse QC-07 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse QC-07 option A)
 **Source** : CDC §8.3 ; D-046 point 4.
 **Règle** :
 1. À la soumission, l'évalué reçoit une **notification dans l'interface** (aucun courriel).
@@ -218,7 +222,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-05.
 
 ### RG-ENT-11 — Entretien de parcours professionnel (formulaire allégé)
-**Statut** : Proposée (INC-RH-06, D-046 point 4)
+**Statut** : Proposée
+**Validation** : non validée (INC-RH-06, D-046 point 4)
 **Source** : CDC §8, repère réglementaire ; C. trav., art. L6315-1 (loi n° 2025-989 du 24/10/2025), règle simplifiée.
 **Règle** : un entretien d'une campagne de type « parcours professionnel » ne contient **ni note de compétence, ni objectifs, ni évaluation globale**. Il contient : le bilan du parcours (texte des deux), les souhaits d'évolution et de formation (évalué), les actions de formation envisagées (évaluateur). Il suit les statuts et la double validation de RG-ENT-05 et 09 (« Soumis » sans contrôle de poids). Il **n'alimente jamais** l'historique des notes ni la 9-box.
 **Rôles concernés** : évaluateur, évalué.
@@ -259,7 +264,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : aucune.
 
 ### RG-ENT-14 — Changement de situation : manager, départ, absence de manager
-**Statut** : Proposée (hypothèses QC-02 A, QC-11 A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèses QC-02 A, QC-11 A)
 **Source** : D-012, D-023, D-024 ; RG-GTA-81, 82, 99 ; QC-02, QC-11.
 **Règle** :
 1. **Changement de manager** (réimport modifiant `id_manager`) ou **évaluateur devenu inactif** : l'évaluateur de tout entretien **non Signé** est **recalculé** (RG-ENT-04) et le changement est tracé (date, ancien et nouvel évaluateur). Un entretien **Signé** garde son évaluateur.
@@ -277,7 +283,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-09.
 
 ### RG-ENT-15 — Objectifs en cours d'année
-**Statut** : Proposée (hypothèse QC-08 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse QC-08 option A)
 **Source** : CDC §8.4.
 **Règle** : les objectifs d'une personne sont ceux de son **dernier entretien annuel Signé** (affichés sur sa fiche). Pour chaque objectif : statut **Non démarré** (par défaut) / **En cours** / **Atteint** / **Non atteint**, commentaire, date de dernière mise à jour. L'évalué et l'évaluateur (ou le MANAGER de la ligne) peuvent mettre à jour statut et commentaire ; **chaque mise à jour est historisée** (date, auteur, ancien et nouveau statut). L'intitulé, l'indicateur, l'échéance et le poids ne changent plus. Dès qu'un nouvel entretien annuel est Signé, les anciens objectifs sont **clos** (dernier statut figé). Tableau de bord MANAGER : nombre d'objectifs de sa ligne par statut.
 **Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (lecture).
@@ -316,7 +323,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-10.
 
 ### RG-ENT-18 — Potentiel (axe Y)
-**Statut** : Proposée (hypothèse QC-09 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse QC-09 option A)
 **Source** : CDC §8.5.
 **Règle** : le **RH_ADMIN seul** saisit le potentiel d'une personne : entier **1, 2 ou 3** (1 faible, 3 fort). Une **seule valeur** est conservée, avec la **date et l'auteur** de la dernière saisie. Aucun autre rôle ne peut saisir ni lire le potentiel d'un collaborateur (hors 9-box RG-ENT-19).
 **Rôles concernés** : RH_ADMIN.
@@ -329,7 +337,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-11.
 
 ### RG-ENT-19 — Matrice 9-box : correspondance et accès
-**Statut** : Proposée (hypothèses Q-04 option A, QC-10 option A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèses Q-04 option A, QC-10 option A)
 **Source** : CDC §8.5 ; D-042 (QS-02) ; Q-04, QC-10.
 **Règle** :
 - **Axe X (performance)** = évaluation globale du **dernier entretien annuel Signé** : Insuffisant et À améliorer → **faible (colonne 1)** ; Atteint → **moyen (colonne 2)** ; Dépasse les attentes et Exceptionnel → **fort (colonne 3)**.
@@ -393,7 +402,8 @@ Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom u
 **Simplification assumée** : S-ENT-15.
 
 ### RG-ENT-22 — Suppression ou annulation d'une campagne
-**Statut** : Proposée (hypothèse Q-ENT-A)
+**Statut** : Proposée
+**Validation** : non validée (hypothèse Q-ENT-A)
 **Source** : CDC §8.1, §8.3 ; RG-ENT-10, 12, 14, 17, 19 ; S-ENT-05, 14.
 **Règle** : **RH_ADMIN seul** (vue RH), après **confirmation explicite** qui rappelle le nombre d'entretiens, dont commencés et Signés (le serveur refuse l'appel sans confirmation).
 - **Suppression définitive** : permise **seulement si aucun entretien n'est commencé** (campagne Brouillon, ou lancée dont tous les entretiens sont encore en Brouillon). La campagne et ses entretiens vides disparaissent.
@@ -412,7 +422,8 @@ Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom u
 **Simplification assumée** : S-ENT-15.
 
 ### RG-ENT-23 — Saisie du potentiel en lot (page Talent)
-**Statut** : Proposée (hypothèses Q-ENT-B, Q-ENT-C)
+**Statut** : Proposée
+**Validation** : non validée (hypothèses Q-ENT-B, Q-ENT-C)
 **Source** : CDC §8.5 ; RG-ENT-18, 19 ; D-031, D-042.
 **Règle** : le **RH_ADMIN seul**, en vue RH, sélectionne plusieurs personnes (au plus **50**) de la page Talent et saisit pour chacune une valeur 1, 2 ou 3, puis voit un **récapitulatif** (personne, ancienne valeur, nouvelle valeur) et **confirme une seule fois** : cette confirmation vaut « validation en lot ». **Il n'y a pas de statut intermédiaire** : chaque valeur confirmée est une saisie ordinaire de RG-ENT-18 (une valeur conservée, date, auteur). **Traitement partiel** : chaque ligne est jugée seule ; les valides sont enregistrées, les refusées sont listées dans un **rapport** (personne, motif). Sont refusées : sa propre ligne (D-031), personne inactive, valeur hors 1 à 3. Si le lot dépasse 50 lignes ou n'a aucune valeur, il est **refusé en entier**. Une trace d'audit est écrite **par personne** (auteur, date, ancienne et nouvelle valeur, identifiant du lot).
 **Rôles concernés** : RH_ADMIN.

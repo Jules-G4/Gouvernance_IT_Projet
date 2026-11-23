@@ -206,7 +206,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 **Simplification assumée** : aucune.
 
 ### RG-FIL-08 — Vue « toutes les candidatures »
-**Statut** : Proposée (question Q-FIL-03)
+**Statut** : Proposée
+**Validation** : non validée (question Q-FIL-03)
 **Source** : demande d'Elsa PAYAN (« sur l'ensemble des candidatures ») ; RG-VIV-16 point 1 (aucune nouvelle entrée de menu)
 **Règle** :
 1. Un onglet **« Candidatures »** de la page Recrutement (pas de nouvelle entrée de menu) liste les candidatures du périmètre (RG-FIL-01) avec les 5 filtres de RG-FIL-06 et les deux tris de RG-FIL-05.
@@ -260,7 +261,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 **Simplification assumée** : aucune.
 
 ### RG-FIL-11 — Mémorisation des filtres sans donnée personnelle
-**Statut** : Proposée (question Q-FIL-01)
+**Statut** : Proposée
+**Validation** : non validée (question Q-FIL-01)
 **Source** : rgpd PB-05 (aucune donnée de candidat dans les adresses, titres d'onglet, caches) ; QRB-07 (pas de journal de surveillance)
 **Règle** :
 1. **Dans l'adresse (URL)** : seuls des **codes** sont mémorisés : offre (identifiant opaque), étape (code de colonne), source (code), dates, tri. **Jamais** de mot saisi, de nom ni de compétence : ils pourraient contenir un nom de candidat.
@@ -344,7 +346,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 ## 8. Amendements aux règles existantes
 
 ### RG-FIL-15 — Amendement exact de RG-REC-19, RG-REC-09 et RG-VIV-07
-**Statut** : Proposée ; **amendements reportés le 22/11/2026** dans `module-b-recrutement.md` (RG-REC-19, RG-REC-09) et `vivier.md` (RG-VIV-07), D-111 les validant par défaut (à confirmer)
+**Statut** : Proposée
+**Validation** : non validée — **amendements reportés le 22/11/2026** dans `module-b-recrutement.md` (RG-REC-19, RG-REC-09) et `vivier.md` (RG-VIV-07), D-111 les validant par défaut (à confirmer)
 **Source** : RG-REC-19 ; RG-REC-09 ; RG-VIV-07 ; S-REC-10 ; S-VIV-05 ; D-111
 **Règle** : les textes suivants sont **complétés ou remplacés** (les règles d'origine gardent leur numéro) :
 1. **RG-REC-19** : **aucun changement** du comparatif (points 1 à 5, égalité exacte inchangée, S-REC-10 inchangée). **Ajout d'un point 6** : « La recherche par mots dans les candidatures (RG-FIL-02, 03) est un outil distinct du comparatif : elle accepte les débuts de mot et les mots d'un libellé composé (« excel » trouve « Microsoft Excel »), alors que le comparatif exige l'égalité exacte du libellé. Les deux n'interagissent pas et aucun ne produit de score. »
@@ -363,7 +366,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 ## 9. Mots sensibles, limite de débit et captures (avis RGPD, D-112)
 
 ### RG-FIL-16 — Compétences : mots sensibles refusés à l'enregistrement et à la recherche
-**Statut** : Proposée (réponse par défaut de D-112, QR-FIL-01 ; à confirmer ; questions Q-FIL-04 et Q-FIL-05)
+**Statut** : Proposée
+**Validation** : non validée (réponse par défaut de D-112, QR-FIL-01 ; à confirmer ; questions Q-FIL-04 et Q-FIL-05)
 **Source** : avis `docs/rgpd/filtre-candidatures.md` §5, NC-FIL-01 ; D-112 ; RGPD art. 5, 1, c et art. 9 ; C. trav., art. L1221-6 et L1132-1 (cités de mémoire, non relus sur Légifrance) ; RG-REC-19 point 1 ; RG-FIL-02, 03
 **Règle** :
 1. **Objet.** Une compétence est un libellé **professionnel**. Le but est de ne **pas stocker** et de ne **pas pouvoir trier** sur une information de santé, de handicap, de grossesse, d'appartenance syndicale, de religion ou d'origine. La règle est un **filet**, pas une garantie (S-FIL-07).
@@ -417,7 +421,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 **Simplification assumée** : S-FIL-07 (liste fermée, filet non exhaustif), S-FIL-08 (6 expressions tolérées) ; références : RGPD art. 9 et 5, 1, c ; C. trav. art. L1221-6, L1132-1 (de mémoire, simplifiés).
 
 ### RG-FIL-17 — Limite de 30 recherches par minute et par personne, refus compris
-**Statut** : Proposée (réponse par défaut de D-112, QR-FIL-02 ; à confirmer)
+**Statut** : Proposée
+**Validation** : non validée (réponse par défaut de D-112, QR-FIL-02 ; à confirmer)
 **Source** : avis RGPD NC-FIL-04 ; D-112 ; S-PIN-11 (limite du bloc People Insights, valeur et compteur distincts) ; S-EXP-07 (les refus comptent)
 **Règle** :
 1. Une **recherche** = tout appel au serveur qui liste des candidatures ou des fiches du vivier avec au moins un critère (mot, offre, étape, source, dates, tri), **qu'il réussisse ou soit refusé** (RG-FIL-01, 02, 16 ; refus d'un COLLABORATEUR compris).
@@ -440,7 +445,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 **Simplification assumée** : S-FIL-08 (compteur simple, pas de blocage prolongé du compte).
 
 ### RG-FIL-18 — Consigne sur les captures d'écran et les candidats fictifs
-**Statut** : Proposée (réponse par défaut de D-112, NC-FIL-06 ; à confirmer)
+**Statut** : Proposée
+**Validation** : non validée (réponse par défaut de D-112, NC-FIL-06 ; à confirmer)
 **Source** : avis RGPD NC-FIL-06 ; CLAUDE.md §11 point 5 (aucune donnée réelle)
 **Règle** :
 1. Sur la page Recrutement et sur le vivier, **sous la barre de recherche**, un texte d'aide permanent dit : « Les mots que vous saisissez peuvent contenir un nom. Ne partagez pas de capture d'écran de cette page : seules des personnes fictives sont autorisées en démonstration. ».

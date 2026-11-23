@@ -102,7 +102,8 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Simplification assumée** : pas de dépublication ni de réouverture (S-REC-03).
 
 ### RG-REC-03 — Date de publication, date de clôture, clôture dépassée
-**Statut** : Proposée (questions QB-05 et QB-18)
+**Statut** : Proposée
+**Validation** : non validée (questions QB-05 et QB-18)
 **Source** : CDC §7.1 ; QB-05, QB-08
 **Règle** :
 1. La **date de publication** est **inscrite par l'application au passage en « Publiée »** (date du jour, fuseau Europe/Paris) ; elle n'est pas modifiable ensuite. Elle sert de point de départ au délai de recrutement (RG-REC-36). Avant publication, le champ affiche « Renseignée à la publication ».
@@ -119,7 +120,8 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Simplification assumée** : le CDC liste « dates de publication et de clôture » parmi les champs de création ; la date de publication est ici **inscrite automatiquement** pour garantir un délai de recrutement fiable (S-REC-04).
 
 ### RG-REC-04 — Un seul poste par offre
-**Statut** : Proposée (question QB-04)
+**Statut** : Proposée
+**Validation** : non validée (question QB-04)
 **Source** : QB-04 ; process-par-module.md (étape 12)
 **Règle** : une offre porte sur **un poste** ; il n'existe **pas** de champ « nombre de postes ». Dès qu'une carte de l'offre passe en « Intégré », l'offre passe en « Pourvue » (RG-REC-29). Un second « Intégré » sur la même offre est **impossible**.
 **Rôles concernés** : système.
@@ -130,7 +132,8 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Simplification assumée** : pas de multi-postes (S-REC-05).
 
 ### RG-REC-05 — Qui crée, modifie, publie et annule une offre
-**Statut** : Proposée (question QB-01)
+**Statut** : Proposée
+**Validation** : non validée (question QB-01)
 **Source** : CDC §7.1 et scénario (« Le RH_ADMIN publie une offre ») ; QB-01 ; CDC §5.1
 **Règle** : **seul le RH_ADMIN** crée, modifie, publie, annule et réaffecte une offre. Un MANAGER ne peut pas créer d'offre ; il exprime son besoin au RH hors de l'application. Une offre est modifiable en Brouillon et en Publiée (chaque modification est tracée, RG-REC-40), **figée** en Pourvue et Annulée.
 **Rôles concernés** : RH_ADMIN.
@@ -174,7 +177,8 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Simplification assumée** : pas de candidature par le collaborateur lui-même (limite, QB-11).
 
 ### RG-REC-08 — Périmètre du manager sur les candidatures (ligne hiérarchique non étendue)
-**Statut** : Proposée (question QB-13)
+**Statut** : Proposée
+**Validation** : non validée (question QB-13)
 **Source** : CDC §7.1, §7.3 ; D-006 ; D-031 ; D-042 (QJ-14)
 **Règle** : l'extension de la vue du manager à **toute sa ligne hiérarchique** (D-006) ne s'applique **qu'aux collaborateurs**, **pas aux candidats**. Un manager n'accède aux candidatures, notes, entretiens et fiches d'onboarding **que des offres qui lui sont rattachées**. Le supérieur hiérarchique du manager rattaché (1094 pour 1002) n'y a pas accès, sauf s'il est lui-même rattaché ou RH_ADMIN.
 **Rôles concernés** : MANAGER.
@@ -206,7 +210,8 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Simplification assumée** : pas de colonne personnalisable.
 
 ### RG-REC-10 — Saisie d'une candidature : qui, quand, où elle atterrit
-**Statut** : Proposée (question QB-02)
+**Statut** : Proposée
+**Validation** : non validée (question QB-02)
 **Source** : CDC §7.2, §7.3 ; QB-02 ; CLAUDE.md §11.5
 **Règle** :
 1. Le **RH_ADMIN** et le **manager rattaché** peuvent saisir une candidature (QB-02, option B). Le **candidat n'a pas de compte** et ne peut pas candidater lui-même.
@@ -226,7 +231,8 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Simplification assumée** : pas de portail candidat ni de candidature en ligne (le CDC n'en prévoit pas).
 
 ### RG-REC-11 — Transitions autorisées et interdites du Kanban
-**Statut** : Proposée (question Q-07, option A précisée)
+**Statut** : Proposée
+**Validation** : non validée (question Q-07, option A précisée)
 **Source** : CDC §7.2 ; Q-07 ; process-par-module.md (étape 5)
 **Règle** : l'ordre des colonnes actives est 1 Nouveau, 2 Présélectionné, 3 Entretien planifié, 4 Offre envoyée.
 | Mouvement | Autorisé ? |
@@ -258,7 +264,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : pas de déplacement libre ; avancée d'une colonne à la fois (S-REC-07).
 
 ### RG-REC-12 — Qui déplace quelle carte
-**Statut** : Proposée (question QB-03, option B)
+**Statut** : Proposée
+**Validation** : non validée (question QB-03, option B)
 **Source** : CDC §7.2 ; QB-03
 **Règle** :
 - Le **RH_ADMIN** et le **manager rattaché** peuvent déplacer une carte entre **Nouveau, Présélectionné et Entretien planifié** (avancer et reculer) et vers **Refusé** depuis toute colonne active.
@@ -308,7 +315,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : aucune.
 
 ### RG-REC-15 — Clôture d'une offre : sort des cartes restantes
-**Statut** : Proposée (question QB-12)
+**Statut** : Proposée
+**Validation** : non validée (question QB-12)
 **Source** : process-par-module.md (étape 12 : « les cartes restantes sont à clore ») ; QB-05 ; RG-REC-02
 **Règle** : quand l'offre passe en **Pourvue** (automatique) ou en **Annulée** (RH_ADMIN), toutes les cartes encore en **colonne active** passent automatiquement en **« Refusé »** avec le motif « Poste pourvu ou offre annulée » ; l'historique l'enregistre (auteur : « Système », événement déclenché par l'utilisateur concerné). La durée de conservation de ces candidats démarre à cette date (RG-REC-21). Avant une annulation, une **confirmation** indique le nombre de cartes concernées.
 **Rôles concernés** : RH_ADMIN ; système.
@@ -408,7 +416,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : pas de modification de note ; pas de contrôle du contenu (S-REC-12).
 
 ### RG-REC-21 — Durée de conservation affichée
-**Statut** : Proposée (question QB-06)
+**Statut** : Proposée
+**Validation** : non validée (question QB-06)
 **Source** : CDC §7.3 (encadré « Données des candidats ») ; annexe C (« 2 ans après le dernier contact », CNIL — référentiel recrutement) ; D-042 (QS-04) ; QB-06
 **Règle** :
 1. Pour un candidat **Refusé** : **date de fin de conservation = date du passage en Refusé + 2 ans** (même jour et même mois ; si le jour n'existe pas, par exemple le 29/02, le dernier jour du mois : 28/02). Affichée sur la fiche : « Conservation jusqu'au JJ/MM/AAAA (2 ans après la fin de la candidature) ».
@@ -428,7 +437,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : durée fixée à 2 ans à partir du refus, sans recueil du consentement à une conservation plus longue ni purge réelle (S-REC-11).
 
 ### RG-REC-22 — Candidat interne (un collaborateur qui postule)
-**Statut** : Proposée (question QB-11)
+**Statut** : Proposée
+**Validation** : non validée (question QB-11)
 **Source** : QB-11 ; D-006
 **Règle** : le module **ne gère pas** les candidatures internes. Une personne qui travaille déjà dans l'entreprise n'est pas reliée à sa fiche collaborateur ; si le RH la saisit comme candidate, elle est traitée comme un candidat externe (fiche indépendante). Aucun contrôle ne rapproche l'e-mail d'un candidat de celui d'un collaborateur. Limite documentée dans le README.
 **Rôles concernés** : RH_ADMIN.
@@ -465,7 +475,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : pas de gestion des salles ni de disponibilités des candidats (S-REC-14).
 
 ### RG-REC-24 — Interlocuteurs et lien avec les absences (GTA)
-**Statut** : Proposée (question QB-17)
+**Statut** : Proposée
+**Validation** : non validée (question QB-17)
 **Source** : CDC §7.4 (« interlocuteur(s) choisis parmi les collaborateurs du CSV ») ; D-024 ; D-044 ; RG-GTA-61, 85 ; process-par-module.md (étape 7, NOUV-RH-06)
 **Règle** :
 1. Les interlocuteurs sont choisis parmi les **collaborateurs actifs** (les inactifs sont absents de la liste, D-024) ; tout profil est admis (RH_ADMIN, MANAGER, COLLABORATEUR).
@@ -483,7 +494,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : avertissement à la journée seulement ; pas de blocage ; l'interlocuteur est prévenu hors de l'application (S-REC-14).
 
 ### RG-REC-25 — Statuts d'un entretien et lien avec la colonne « Entretien planifié »
-**Statut** : Proposée (question QB-15)
+**Statut** : Proposée
+**Validation** : non validée (question QB-15)
 **Source** : CDC §7.2 (colonne « Entretien planifié »), §7.4 ; process-par-module.md (scénario du CDC : « déplacé jusqu'à Entretien planifié avec un entretien au calendrier »)
 **Règle** :
 1. Statuts : **Planifié** (à la création), **Réalisé**, **Annulé**. Transitions : Planifié → Réalisé (à partir de l'**heure de début**), Planifié → Annulé. Réalisé et Annulé sont définitifs. Seuls le RH_ADMIN et le manager rattaché les changent.
@@ -537,7 +549,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 ## 5. Décision d'embauche
 
 ### RG-REC-28 — Passage en « Intégré » : date d'arrivée, confirmation, caractère définitif
-**Statut** : Proposée (questions QB-03, QB-16)
+**Statut** : Proposée
+**Validation** : non validée (questions QB-03, QB-16)
 **Source** : CDC §7.2, §7.5 ; QB-03 ; Q-07 ; process-par-module.md (étape 10b)
 **Règle** :
 1. Le passage en « Intégré » est **réservé au RH_ADMIN** et possible **uniquement depuis « Offre envoyée »** (RG-REC-11, RG-REC-12).
@@ -593,7 +606,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : liste de tâches **fixe**, non paramétrable par service (S-REC-16).
 
 ### RG-REC-31 — Qui coche quoi, traçabilité et avancement
-**Statut** : Proposée (question QB-07, option B)
+**Statut** : Proposée
+**Validation** : non validée (question QB-07, option B)
 **Source** : CDC §7.5 (« Checklist d'intégration que le MANAGER coche au fur et à mesure ») ; QB-07 ; D-031
 **Règle** :
 1. La tâche **1 Accueil RH** est cochée par le **RH_ADMIN** ; les tâches **2 à 5** (et 6, RG-REC-32) par le **manager rattaché** ; le RH_ADMIN peut aussi cocher les tâches 2 à 6 (dépannage). Un manager **ne peut pas** cocher la tâche 1.
@@ -662,7 +676,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : un seul modèle de PDF, sans personnalisation (S-REC-16).
 
 ### RG-REC-34 — Création du collaborateur depuis la fiche d'onboarding (principe, droits, lien durable)
-**Statut** : Proposée — **réécrite le 18/11/2026** (D-071 : QB-14 tranchée en option C encadrée ; remplace la version « lien saisi à la main »)
+**Statut** : Proposée
+**Validation** : non validée — réécrite le 18/11/2026 (D-071 : QB-14 tranchée en option C encadrée ; remplace la version « lien saisi à la main »)
 **Source** : D-071 ; D-006 ; D-024 ; D-049 ; D-050 ; D-032 ; RG-GTA-26, 28, 29, 47
 **Règle** :
 1. Quand une carte est « Intégré », la fiche d'onboarding est générée (RG-REC-30) et son bloc « Collaborateur » propose le bouton « **Créer le collaborateur** ». **Aucune création n'est automatique** : rien n'est créé tant que le RH_ADMIN n'a pas rempli et validé le formulaire (RG-REC-42).
@@ -684,7 +699,8 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Simplification assumée** : conversion **confirmée par le RH_ADMIN** et non entièrement automatique (D-071) ; pas de conversion en lot (S-REC-22).
 
 ### RG-REC-42 — Formulaire « Créer le collaborateur » : champs et valeurs préremplies
-**Statut** : Proposée (D-071)
+**Statut** : Proposée
+**Validation** : non validée (D-071)
 **Source** : D-071 ; CDC §4.1 (colonnes du CSV, 16 obligatoires) ; D-005 ; D-020 ; D-034 ; D-037 ; RG-GTA-42
 **Règle** : le formulaire reprend les 19 colonnes du CDC §4.1, hors l'identifiant (attribué, RG-REC-44). Pour chacune, d'où vient la valeur :
 | Colonne | Valeur | Modifiable par le RH ? |
@@ -718,7 +734,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : le formulaire n'ouvre que les champs que le CSV exige ; pas de photo, d'adresse ni de pièces (S-REC-22).
 
 ### RG-REC-43 — Contrôles de saisie à la création
-**Statut** : Proposée (D-071)
+**Statut** : Proposée
+**Validation** : non validée (D-071)
 **Source** : D-071 ; CDC §4.2 ; RG-GTA-12, 13, 18, 22 (contrôles de l'import, appliqués ici **avec refus immédiat** au lieu de la mise en incohérence)
 **Règle** : l'enregistrement est **refusé** (rien n'est créé) tant qu'une de ces conditions n'est pas remplie, chaque erreur désignant le champ :
 1. Champs **obligatoires** renseignés : nom, prénom, e-mail, date de naissance, salaire, taux, soldes, niveau de classification, intitulé.
@@ -743,7 +760,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : refus immédiat à la place du circuit « en incohérence » de l'import, car le RH est présent pour corriger sur place ; âge minimal en avertissement seulement et aucun contrôle des durées légales de contrat (S-IMP-07, D-018).
 
 ### RG-REC-44 — Création de la fiche et du compte : identifiant, manager, statut, atomicité
-**Statut** : Proposée (D-071 ; question QB-21)
+**Statut** : Proposée
+**Validation** : non validée (D-071 ; question QB-21)
 **Source** : D-071 ; D-049 ; D-024 ; D-032 ; RG-GTA-23, 24, 26, 29
 **Règle** :
 1. **Identifiant** : le **plus grand identifiant présent en base + 1** (1101 sur les données de démonstration, 1100 étant le dernier du fichier). Il est **vérifié libre** au moment de l'enregistrement ; s'il vient d'être pris, un nouvel identifiant libre est attribué ou, à défaut, l'enregistrement est refusé avec « Réessayez » (aucun écrasement possible).
@@ -768,7 +786,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : identifiant = dernier + 1 ; compte avec mot de passe de démonstration commun, sans « mot de passe oublié » (S-IMP-10, D-026).
 
 ### RG-REC-45 — Soldes de départ du nouveau collaborateur
-**Statut** : Proposée (question QB-20)
+**Statut** : Proposée
+**Validation** : non validée (question QB-20)
 **Source** : D-071 ; C. trav., art. L3141-3 (2,5 jours ouvrables par mois, **simplifié**) ; D-008 ; D-021 ; RG-GTA-27, 43, 50 ; S-ABS-02
 **Règle** :
 1. Les soldes de CP et de RTT de départ sont **saisis par le RH_ADMIN** ; ils sont **préremplis à 0,0** et **aucun prorata n'est calculé** par l'application (cohérent avec S-ABS-02 : pas d'acquisition mensuelle ni de période de référence).
@@ -785,7 +804,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : pas de prorata ni de calcul d'acquisition (S-ABS-02, S-REC-23).
 
 ### RG-REC-46 — Candidat déjà converti et créations simultanées
-**Statut** : Proposée (D-071)
+**Statut** : Proposée
+**Validation** : non validée (D-071)
 **Source** : D-071 ; RG-REC-34
 **Règle** :
 1. **Une** fiche d'onboarding donne **au plus un** collaborateur. Une fois le lien posé (RG-REC-34), le bouton « Créer le collaborateur » **disparaît** et le serveur refuse toute seconde création : « Un collaborateur a déjà été créé pour cette candidature (1101) ».
@@ -801,7 +821,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : aucune.
 
 ### RG-REC-47 — Réimport du fichier après la création d'un collaborateur
-**Statut** : Proposée (question QB-19)
+**Statut** : Proposée
+**Validation** : non validée (question QB-19)
 **Source** : D-071 ; D-015 ; D-036 ; RG-GTA-13, 28, 31 à 35
 **Règle** :
 1. Un collaborateur créé par RG-REC-34 est **un collaborateur comme les autres** de la base : au réimport, RG-GTA-28 s'applique. **Il n'est ni supprimé ni désactivé** s'il ne figure pas dans le fichier (point 4 de RG-GTA-28) ; le rapport l'ajoute au décompte « N collaborateurs en base absents du fichier ».
@@ -821,7 +842,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : la collision d'identifiant est détectée, pas évitée (pas de plage d'identifiants réservée) (S-REC-24).
 
 ### RG-REC-48 — Retour arrière après « Intégré » et création du collaborateur
-**Statut** : Proposée (question QB-16)
+**Statut** : Proposée
+**Validation** : non validée (question QB-16)
 **Source** : QB-16 ; Q-07 ; D-071 ; RG-GTA-26
 **Règle** :
 1. « Intégré » est **définitif**, **avant et après** la création du collaborateur (RG-REC-28) : il n'existe pas de bouton « Annuler l'intégration » et **aucun collaborateur n'est supprimé** de l'application.
@@ -842,7 +864,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 > Le retour de recette a montré qu'on pouvait créer un collaborateur à moins que le SMIC, et qu'on ne pouvait saisir qu'un salaire mensuel. RG-REC-49 à 51 complètent RG-REC-42 et 43 (le « salaire strictement supérieur à 0 » de RG-REC-43 point 4 reste vrai, mais n'est plus suffisant). Questions : QB-23 à QB-25.
 
 ### RG-REC-49 — Paramètre unique et daté du SMIC
-**Statut** : Proposée (questions QB-23 à QB-25)
+**Statut** : Proposée
+**Validation** : non validée (questions QB-23 à QB-25)
 **Source** : C. trav., art. L3231-2 (SMIC) et L3231-12 (le salarié ne peut être payé moins que le SMIC), simplifiés ; arrêtés de revalorisation (info.gouv.fr, DREETS) ; retour de recette du 19/11/2026
 **Règle** :
 1. Le SMIC est défini **à un seul endroit** de l'application : une **table de paramètres datée**, lue par le contrôle (RG-REC-50), la conversion (RG-REC-51), les messages d'erreur et les tests. **Aucune valeur de SMIC n'est écrite ailleurs** (ni dans un écran, ni dans un message, ni dans un test).
@@ -865,7 +888,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : seul le SMIC métropolitain est géré (pas de taux Mayotte) ; pas de mise à jour automatique (S-REC-26).
 
 ### RG-REC-50 — Contrôle du salaire minimal à la création du collaborateur
-**Statut** : Proposée (questions QB-23, QB-24)
+**Statut** : Proposée
+**Validation** : non validée (questions QB-23, QB-24)
 **Source** : C. trav., art. L3231-2 et L3231-12 (simplifiés) ; RG-REC-49 ; RG-REC-43 point 4 ; art. L124-6 et D124-8 du C. éduc. (gratification de stage) ; C. trav., art. L6222-27 (salaire de l'apprenti) et D6325-1 (contrat de professionnalisation)
 **Règle** :
 1. **Plancher** = SMIC mensuel à temps plein (RG-REC-49 point 4) × `taux_temps_travail` de la fiche, arrondi à 2 décimales. Il est recalculé à chaque changement du taux ou de la date d'arrivée dans le formulaire.
@@ -890,7 +914,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : plancher sur le seul SMIC légal, sans minima de convention collective ni abattements ; Stage, Alternance et Freelance exclus ; pas de contrôle à l'import ; forfait jours non modélisé (S-REC-26).
 
 ### RG-REC-51 — Saisie du salaire en taux horaire et conversion en mensuel
-**Statut** : Proposée (question QB-25)
+**Statut** : Proposée
+**Validation** : non validée (question QB-25)
 **Source** : retour de recette du 19/11/2026 ; RG-REC-42 (champ `salaire_brut_mensuel`) ; RG-REC-49 ; CDC §4.1 (une seule colonne de salaire, mensuelle)
 **Règle** :
 1. Le formulaire propose un **choix « Saisir le salaire : par mois (défaut) / par heure »**. Seul l'un des deux champs est actif à la fois.
@@ -937,7 +962,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : statistiques calculées à la demande, sans export ni historique des calculs (S-REC-19).
 
 ### RG-REC-36 — Délai moyen de recrutement, par poste et par service
-**Statut** : Proposée (question QB-08, option A)
+**Statut** : Proposée
+**Validation** : non validée (question QB-08, option A)
 **Source** : CDC §7.6 ; QB-08 ; RG-REC-03, 28
 **Règle** :
 1. **Délai d'une offre** = nombre de **jours calendaires** entre la **date de publication** (RG-REC-03) et la **date du passage en « Intégré »** (RG-REC-28, **pas** la date d'arrivée).
@@ -956,7 +982,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : délai en jours calendaires, de la publication à la décision d'embauche (pas de la date d'arrivée) (S-REC-20).
 
 ### RG-REC-37 — Taux de conversion par étape du Kanban
-**Statut** : Proposée (question QB-09, option A)
+**Statut** : Proposée
+**Validation** : non validée (question QB-09, option A)
 **Source** : CDC §7.6 ; QB-09 ; RG-REC-14
 **Règle** :
 1. Une candidature **a atteint** une étape si sa **colonne a été occupée au moins une fois** (d'après l'historique, RG-REC-14), même si elle est revenue en arrière ensuite. Un retour en arrière ne compte qu'**une fois**.
@@ -986,7 +1013,8 @@ Les données **recueillies à la création** (date de naissance, salaire) sont e
 **Simplification assumée** : la liste des sources est fixe ; le nom du collaborateur qui coopte n'est pas enregistré.
 
 ### RG-REC-39 — Recrutements par mois sur l'année
-**Statut** : Proposée (question QB-10, option A)
+**Statut** : Proposée
+**Validation** : non validée (question QB-10, option A)
 **Source** : CDC §7.6 (« Nombre de recrutements par mois sur l'année en cours ») ; QB-10
 **Règle** :
 1. Un **recrutement** = une carte passée en « Intégré ». Il est compté dans le **mois de la date du passage en Intégré** (RG-REC-28), et non dans celui de la date d'arrivée.

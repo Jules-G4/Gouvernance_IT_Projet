@@ -135,7 +135,8 @@ Dates mobiles vérifiées : Pâques 2026 = dimanche 05/04/2026 ; Pâques 2027 = 
 **Simplification assumée** : les 11 jours fériés sont tous chômés (seul le 1er mai l'est obligatoirement, art. L3133-4) ; Alsace-Moselle et outre-mer non gérés (S-ABS-03).
 
 ### RG-GTA-53 — Lundi de Pentecôte
-**Statut** : Proposée (question QA-01)
+**Statut** : Proposée
+**Validation** : non validée (question QA-01)
 **Source** : C. trav., art. L3133-1, L3133-7 et suivants (journée de solidarité) ; MAN-RH-10.
 **Règle** (option A recommandée) : le lundi de Pentecôte (25/05/2026, 17/05/2027) est un **jour férié chômé** comme les autres : il n'est **pas décompté** d'une absence. La journée de solidarité est réputée accomplie selon d'autres modalités (par exemple 7 heures réparties dans l'année), **non gérées** par l'application.
 **Pourquoi** : depuis 2008, la journée de solidarité n'est plus fixée d'office au lundi de Pentecôte ; ses modalités relèvent d'un accord ou, à défaut, de l'employeur (art. L3133-11). Le traiter comme un férié ordinaire donne **une seule règle** pour 11 jours, facile à tester et à expliquer.
@@ -148,7 +149,8 @@ Dates mobiles vérifiées : Pâques 2026 = dimanche 05/04/2026 ; Pâques 2027 = 
 **Simplification assumée** : journée de solidarité non gérée (S-ABS-04).
 
 ### RG-GTA-54 — Demi-journées
-**Statut** : Proposée (question QA-02)
+**Statut** : Proposée
+**Validation** : non validée (question QA-02)
 **Source** : CDC §5.3 (« demi-journée éventuelle ») ; MAN-RH-10.
 **Règle** (option A recommandée) :
 1. Le formulaire propose une demi-journée **seulement au premier et au dernier jour** :
@@ -201,7 +203,8 @@ Dates mobiles vérifiées : Pâques 2026 = dimanche 05/04/2026 ; Pâques 2027 = 
 **Simplification assumée** : aucune.
 
 ### RG-GTA-57 — Temps partiel
-**Statut** : Proposée (question QA-03)
+**Statut** : Proposée
+**Validation** : non validée (question QA-03)
 **Source** : CDC §4.1 (`taux_temps_travail`) ; C. trav., art. L3123-5 (le salarié à temps partiel a les mêmes droits que le salarié à temps plein, dont les congés payés) ; MAN-RH-09.
 **Règle** (option A recommandée) : le décompte d'une absence d'un collaborateur à temps partiel (taux 0,8 ou 0,5) est **identique** à celui d'un temps plein : **tous les jours ouvrés** de la période sont décomptés, y compris ceux où il ne travaille pas habituellement. `taux_temps_travail` **n'a aucun effet** sur le calcul.
 **Pourquoi** : (1) un salarié à temps partiel acquiert les mêmes congés qu'un temps plein (art. L3123-5) ; le décompte « du premier jour où il aurait dû travailler jusqu'à la veille de la reprise », jours non travaillés compris, est la méthode admise par la jurisprudence ; (2) le fichier ne contient **aucun planning** (on ne sait pas quel jour 1042 ne travaille pas) ; une proratisation (5 j × 0,8 = 4 j) n'a pas de base légale.
@@ -275,7 +278,8 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 **Simplification assumée** : pas de suivi d'un nombre de jours de congés de stage (S-IMP-14).
 
 ### RG-GTA-61 — Maladie : prise en compte, jamais refusée
-**Statut** : Proposée (question QA-05 sur la personne qui prend en compte)
+**Statut** : Proposée
+**Validation** : non validée (question QA-05 sur la personne qui prend en compte)
 **Source** : CDC §5.3 (workflow) ; INC-RH-16 ; D-046 (1) ; Q-06 et D-042 (QS-03). **Écart au §5.3** (« MANAGER valide ou refuse ») à documenter.
 **Règle** :
 1. Le collaborateur déclare son arrêt avec le type **Maladie** ; la demande passe « En attente ».
@@ -295,7 +299,8 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 **Simplification assumée** : pas de calcul des indemnités, du délai de carence ni de la subrogation ; maladie pendant les congés non gérée automatiquement (S-ABS-08).
 
 ### RG-GTA-62 — Maladie : justificatif
-**Statut** : Proposée (question QA-06)
+**Statut** : Proposée
+**Validation** : non validée (question QA-06)
 **Source** : CSS, art. R321-2 et C. trav., art. L1226-1 (transmission de l'arrêt de travail dans les 48 heures, simplifié) ; minimisation des données de santé (RGPD, art. 9).
 **Règle** (option A recommandée) : l'application **ne reçoit aucun fichier** (pas d'arrêt de travail scanné). À l'envoi d'une demande Maladie, le message suivant s'affiche : « Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans le commentaire. »
 Complément (D-077) : le **message de justificatif ci-dessus ne change pas** (« service RH » = destinataire du justificatif papier, hors application). Complément (D-080, qui révise D-077 conformément à l'avis de rgpd-securite) : pour une **Maladie**, le demandeur voit, dans l'encart du formulaire et dans sa liste, « **Envoyé au service RH** » **sans aucun nom** (RG-GTA-72 point 8). L'encart ajoute : « Ton manager verra seulement « Absent(e) ». » Aucun nom de valideur n'est affiché pour la Maladie, ni au demandeur, ni au manager, ni en vue partagée.
@@ -320,7 +325,8 @@ Complément (D-077) : le **message de justificatif ci-dessus ne change pas** («
 **Simplification assumée** : pas de lien avec la paie.
 
 ### RG-GTA-64 — Freelance : absence « Autre »
-**Statut** : Proposée (question QA-09)
+**Statut** : Proposée
+**Validation** : non validée (question QA-09)
 **Source** : D-008, D-019 ; C. trav., art. L8221-6 (présomption de non-salariat ; le pouvoir d'autoriser ou de refuser des congés est un indice de subordination) ; INC-RH-04.
 **Règle** (option A recommandée) : pour un freelance, une absence « Autre » est une **déclaration d'indisponibilité**, pas une demande d'autorisation : à l'envoi, elle passe **directement « Validée »**, sans valideur, sans refus possible, avec la mention « Indisponibilité déclarée ». Elle apparaît « Absent(e) » dans les vues partagées.
 **Rôles concernés** : freelance (déclaration) ; MANAGER et RH_ADMIN (lecture).
@@ -371,7 +377,8 @@ Complément (D-077) : le **message de justificatif ci-dessus ne change pas** («
 **Simplification assumée** : aucune.
 
 ### RG-GTA-67 — Demande dans le passé
-**Statut** : Proposée (question QA-07)
+**Statut** : Proposée
+**Validation** : non validée (question QA-07)
 **Source** : CDC §5.3 (silence) ; INC-RH-16.
 **Règle** (option A recommandée) :
 - **CP, RTT, Absence non rémunérée, Autre** : la date de début doit être **égale ou postérieure à la date du jour**. Sinon : « Tu ne peux pas poser ce type d'absence dans le passé. Contacte ton service RH. »
@@ -401,7 +408,8 @@ Le contrôle est **refait à la validation** (deux demandes envoyées presque en
 **Simplification assumée** : aucune.
 
 ### RG-GTA-69 — Solde insuffisant : alerte à la saisie et solde prévisionnel
-**Statut** : Proposée (question QA-04)
+**Statut** : Proposée
+**Validation** : non validée (question QA-04)
 **Source** : CDC §5.3 (« alerte si le solde est insuffisant ») ; NOUV-RH-03.
 **Règle** (option A recommandée) :
 1. Pour CP et RTT uniquement, le **solde prévisionnel** = solde actuel − somme des durées des **autres** demandes du même type « En attente ».
@@ -505,7 +513,8 @@ Au total, **12** collaborateurs actifs remontent à 1094 (liste de RG-GTA-24).
 **Simplification assumée** : un seul niveau de validation (pas de double validation N+1 / N+2) ; nom du valideur affiché au demandeur pour tous les types **sauf Maladie** (« Envoyé au service RH », D-080, S-ABS-19).
 
 ### RG-GTA-73 — Table « code service → RH_ADMIN désigné »
-**Statut** : Proposée (question QA-10)
+**Statut** : Proposée
+**Validation** : non validée (question QA-10)
 **Source** : D-012, D-023, D-029, D-030, D-031, D-033 ; INC-RH-03, INC-RH-04, INC-RH-13 ; RG-GTA-23 (message d'import).
 **Constat** : 5 RH_ADMIN actifs : 1014 (DSI, IT, CDI), 1015 (DSI, IT, **freelance**), 1091, 1093, 1095 (PDG, DIR, CDI). Collaborateurs actifs **sans manager** : 1014, 1015 (IT) ; 1091, 1093, 1094, 1095 (DIR). 1012 (DRH, RH) est inactif.
 **Règle** (option A recommandée, « table croisée ») :
@@ -541,7 +550,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : table fixe, non modifiable dans l'application (S-ABS-15).
 
 ### RG-GTA-74 — Auto-validation interdite
-**Statut** : Proposée (application de D-031, validée)
+**Statut** : Proposée
+**Validation** : non validée (application de D-031, validée)
 **Source** : D-031 ; matrice des droits P-12.
 **Règle** : personne ne valide, ne prend en compte, ne refuse ni n'annule (au titre de RH_ADMIN, RG-GTA-78) **sa propre** demande, ni en tant que valideur, ni en tant que délégataire. Le bouton est absent **et** le serveur refuse : « Tu ne peux pas traiter ta propre demande. » Une demande n'apparaît **jamais** dans la liste « Demandes à valider » de son auteur.
 **Rôles concernés** : tous.
@@ -572,7 +582,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : pas de prise de congés par anticipation au-delà du solde (art. L3141-12 permet la prise dès l'embauche, non géré).
 
 ### RG-GTA-76 — Refus : motif obligatoire
-**Statut** : Proposée (question QA-14)
+**Statut** : Proposée
+**Validation** : non validée (question QA-14)
 **Source** : CDC §5.3 (« motif obligatoire si refus ») ; D-036 point 6 (même principe pour les incohérences).
 **Règle** (option A recommandée) : pour refuser, le valideur choisit un **motif dans une liste courte** — « Nécessités de service », « Solde insuffisant », « Période déjà très demandée dans l'équipe », « Autre motif » — et peut ajouter un **commentaire** de 255 caractères au maximum, **obligatoire** si « Autre motif ». Le motif et le commentaire sont visibles par le collaborateur. Aucun solde ne bouge. Le refus n'existe pas pour Maladie (RG-GTA-61) ni pour l'indisponibilité d'un freelance (RG-GTA-64).
 **Rôles concernés** : valideur ; COLLABORATEUR (lecture du motif).
@@ -584,7 +595,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-77 — Annulation par le collaborateur
-**Statut** : Proposée (question QA-08)
+**Statut** : Proposée
+**Validation** : non validée (question QA-08)
 **Source** : CDC §5.3 (statut « Annulée ») ; MAN-RH-07 ; D-046 (1).
 **Règle** (option A recommandée) :
 1. Une demande **« En attente »** peut être annulée par son auteur **à tout moment** → « Annulée » ; aucun solde ne bouge.
@@ -601,7 +613,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : pas d'annulation partielle (S-ABS-13).
 
 ### RG-GTA-78 — Annulation d'une absence validée par un RH_ADMIN
-**Statut** : Proposée (question QA-08)
+**Statut** : Proposée
+**Validation** : non validée (question QA-08)
 **Source** : CDC §5.1 (RH_ADMIN : « toutes les saisies ») ; MAN-RH-07.
 **Règle** (option A recommandée) : un **RH_ADMIN actif** peut annuler **toute** absence « Validée » d'un autre collaborateur, même commencée ou passée, avec un **motif obligatoire** (texte de 5 à 255 caractères, ex. « Arrêt maladie pendant les congés »). Le solde est recrédité (RG-GTA-79). Il ne peut pas annuler **sa propre** absence par ce moyen (RG-GTA-74). Un MANAGER ne peut pas annuler une absence validée.
 **Rôles concernés** : RH_ADMIN.
@@ -626,7 +639,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-80 — Délégation du RH_ADMIN désigné
-**Statut** : Proposée (questions QA-11 et QA-13)
+**Statut** : Proposée
+**Validation** : non validée (questions QA-11 et QA-13)
 **Source** : D-023, D-030, D-031 ; MAN-RH-04 ; D-046 (2) ; matrice des droits §5.
 **Règle** :
 1. **Qui** : seul un RH_ADMIN **désigné** (RG-GTA-73) crée une délégation, pour lui-même (pas pour un autre).
@@ -705,7 +719,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-85 — Vues partagées : « Absent(e) »
-**Statut** : Proposée (application de D-042, QS-03, validée)
+**Statut** : Proposée
+**Validation** : non validée (application de D-042, QS-03, validée)
 **Source** : D-042 (QS-03), D-044 ; audit RJ-02 ; Q-06.
 **Règle** : dans toutes les **vues partagées** — « Qui est absent cette semaine ? » (§5.4), indicateurs du tableau de bord, stories, rappels, calendrier d'équipe, agenda — une absence s'affiche **« Absent(e) »**, avec les dates et la mention « matin » / « après-midi » le cas échéant, **quel que soit son type** (le manager voit donc « Absent(e) » **sans type**, D-077). On n'y affiche **jamais** : le type, le commentaire, le solde, **le nom ou le rôle du valideur** (visible du seul demandeur, RG-GTA-72 point 8), le motif de refus. Seules les absences **« Validée »** y figurent.
 **Rôles concernés** : MANAGER, COLLABORATEUR, RH_ADMIN (dans ces vues).
@@ -729,7 +744,8 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : les autres indicateurs du §5.4 (solde moyen, jours d'absence du mois, périmètre « équipe ») seront précisés avec la spécification du tableau de bord.
 
 ### RG-GTA-87 — Données et déroulé de la démonstration (scénario 5.5)
-**Statut** : Proposée (question QA-15)
+**Statut** : Proposée
+**Validation** : non validée (question QA-15)
 **Source** : CDC §5.5, §15.2 (données pré-chargées) ; NOUV-RH-01 ; D-046 (3).
 **Comptes de démonstration** (mot de passe : README seulement, D-047) :
 

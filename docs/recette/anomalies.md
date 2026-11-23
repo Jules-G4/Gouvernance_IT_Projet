@@ -114,3 +114,39 @@ Aucun droit contourné n'a été constaté sur les contrôles faisables sans ide
 - **Attendu** : fenêtre de 60 s glissantes (RG-FIL-17, ANO-FIL-02) prouvée sur base réelle ou de test.
 - **Obtenu** : seule la logique TypeScript est testée (`tests/filtre-services.test.ts:305`) ; effet de bord sur la base en ligne : migration 20 oubliée = barre de recherche inutilisable.
 - **Gravité** : **Mineure** (documentée dans `demo-en-ligne.md`) · **Statut** : Ouverte
+
+## Tâches d'outillage (orchestrateur, 23/11/2026)
+
+> Ajoutée par l'orchestrateur, à partir d'un constat du dépôt. Le registre est tenu par testeur-qa : cette section peut être déplacée dans un fichier dédié si l'équipe le préfère. **À valider par l'équipe avant démarrage** : le circuit réserve le développeur aux spécifications validées et aux anomalies ouvertes par testeur-qa.
+
+### ANO-OUT-01 — Les fichiers `*.test.ts` de `docs/recette/scripts/` ne sont pas lancés par `npm test`
+- **Date / source** : 23/11/2026 · orchestrateur (constat du dépôt ; à faire confirmer par un membre de l'équipe)
+- **Version testée** : branche `claude/blissful-lovelace-k2mcli` (PR n°11)
+- **Rôle / compte** : sans objet (outillage)
+- **Étapes** : lancer `npm test` ; `vitest.config.mts` ne lit que `tests/**/*.test.{ts,tsx}`.
+- **Attendu** : chaque vérification de recette automatisable est lancée par `npm test`, ou signalée « non rejouée automatiquement ».
+- **Obtenu** : les 13 fichiers suivants ne sont jamais lancés :
+  - `copilote-formulations.test.ts`
+  - `exports-absences.test.ts`
+  - `exports-action.test.ts`
+  - `exports-candidats.test.ts`
+  - `exports-entretiens.test.ts`
+  - `exports-import-formules.test.ts`
+  - `filtres-recette.test.ts`
+  - `migrations-rejeu.test.ts`
+  - `module-c-contournements.test.ts`
+  - `retours-d096-droits-suivi.test.ts`
+  - `tdb-rh-jules.test.ts`
+  - `tdb-rh-recette.test.ts`
+  - `vivier-recette.test.ts`
+- **Gravité** : Mineure (outillage de recette ; aucun droit ni scénario de démonstration n'en dépend directement)
+- **Statut** : Ouverte
+
+**Tâche pour developpeur** :
+1. Rattacher ces 13 fichiers à Vitest, soit en élargissant `include` dans `vitest.config.mts`, soit en les déplaçant dans `tests/`. Si on les déplace, corriger leurs imports relatifs.
+2. Lancer `npm test` et noter le résultat complet. Un échec se signale, il ne se masque pas : aucun test n'est désactivé ni retiré pour passer au vert.
+3. Ne pas modifier `docs/recette/` (territoire de testeur-qa).
+4. Commit en français, selon les règles du projet, sur la branche de travail indiquée.
+5. Compte rendu en langage non technique : nombre de fichiers rattachés, résultat de `npm test`, échecs éventuels.
+
+Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, puis l'équipe valide.
