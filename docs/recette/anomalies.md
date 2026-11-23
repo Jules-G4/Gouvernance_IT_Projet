@@ -117,10 +117,10 @@ Aucun droit contourné n'a été constaté sur les contrôles faisables sans ide
 
 ## Tâches d'outillage (orchestrateur, 23/11/2026)
 
-> Ajoutée par l'orchestrateur, à partir d'un constat du dépôt. Le registre est tenu par testeur-qa : cette section peut être déplacée dans un fichier dédié si l'équipe le préfère. **À valider par l'équipe avant démarrage** : le circuit réserve le développeur aux spécifications validées et aux anomalies ouvertes par testeur-qa.
+> Ajoutée par l'orchestrateur, à partir d'un constat du dépôt. Le registre est tenu par testeur-qa : cette section peut être déplacée dans un fichier dédié si l'équipe le préfère. **Validée par l'équipe le 23/11/2026** (décision D-119) : prête à être prise en charge par developpeur.
 
 ### ANO-OUT-01 — Les fichiers `*.test.ts` de `docs/recette/scripts/` ne sont pas lancés par `npm test`
-- **Date / source** : 23/11/2026 · orchestrateur (constat du dépôt ; à faire confirmer par un membre de l'équipe)
+- **Date / source** : 23/11/2026 · orchestrateur (constat du dépôt ; validée par l'équipe le 23/11/2026, décision D-119)
 - **Version testée** : branche `claude/blissful-lovelace-k2mcli` (PR n°11)
 - **Rôle / compte** : sans objet (outillage)
 - **Étapes** : lancer `npm test` ; `vitest.config.mts` ne lit que `tests/**/*.test.{ts,tsx}`.
@@ -141,6 +141,7 @@ Aucun droit contourné n'a été constaté sur les contrôles faisables sans ide
   - `vivier-recette.test.ts`
 - **Gravité** : Mineure (outillage de recette ; aucun droit ni scénario de démonstration n'en dépend directement)
 - **Statut** : Ouverte
+- **Prise en charge** : developpeur, prête (validée par l'équipe le 23/11/2026, D-119)
 
 **Tâche pour developpeur** :
 1. Rattacher ces 13 fichiers à Vitest, soit en élargissant `include` dans `vitest.config.mts`, soit en les déplaçant dans `tests/`. Si on les déplace, corriger leurs imports relatifs.
