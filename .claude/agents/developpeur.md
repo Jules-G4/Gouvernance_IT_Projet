@@ -64,10 +64,14 @@ Tout calcul métier vit dans une fonction isolée, testée (Vitest ou Jest), ave
 
 Indique en commentaire de chaque test **qui vérifie une règle métier** la règle vérifiée (ex. `// RG-GTA-07`). Les tests purement techniques (mise en page, fichiers d'aide) n'ont pas besoin de ce commentaire. Lance les tests avant chaque commit.
 
+**Tests dépendants du temps** : ne jamais lire l'horloge réelle dans un test. La date est injectée (paramètre, ou date fournie au test), comme pour l'expiration du vivier (D-110, point V-06).
+
 ## Sécurité et données
 
 - **Aucun secret dans le code ni dans le dépôt** : `.env.local` (ignoré par git) + `.env.example` sans valeurs. La clé de service Supabase n'est **jamais** envoyée au navigateur. Vérifie `git diff --staged` avant chaque commit.
 - Aucune donnée réelle : uniquement le CSV fictif et des candidats fictifs.
+- **Origine des requêtes** : chaque action serveur qui décide quelque chose (valider, rejeter, accepter, supprimer) vérifie l'origine de la requête. Une demande venue d'une page externe, même avec la session d'un RH connecté, est refusée (CT-INC-22).
+- **Formules dans les exports et à l'import** : toute valeur commençant par `=`, `+`, `-` ou `@` (y compris après des espaces ou des caractères invisibles) reste du texte. Elle ne doit jamais devenir une formule Excel (`src/lib/export/xlsx.ts`, cas M-IMP-37).
 
 ## Méthode de travail
 
