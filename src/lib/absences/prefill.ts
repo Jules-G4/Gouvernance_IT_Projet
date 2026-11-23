@@ -17,3 +17,6 @@ export function datesPrereremplies(debut: string | undefined, fin: string | unde
   const f = valide(fin) ? fin : debut;
   return f >= debut ? { debut, fin: f } : null;
 }
+
+/** Plage du lien « Poser ces congés » : sans fin choisie, la plage est le seul jour choisi (jamais une fin vide). */
+export const plageChoisie = (debut: string, fin: string): { debut: string; fin: string } => ({ debut, fin: fin || debut });

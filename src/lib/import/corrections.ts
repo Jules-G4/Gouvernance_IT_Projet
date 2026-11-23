@@ -87,6 +87,14 @@ export function ficheVersValeurs(f: Collaborateur): ValeursLigne {
 /** Valeurs sensibles masquées dans toute trace (D-026 QR-02). */
 export const masquerSiSensible = (colonne: string, v: string | null) => (colonne === "date_naissance" ? COR.valeurMasquee : v);
 
+/** Message de refus d'une correction selon l'anomalie du contrôle d'import. Une date de fin absente n'est jamais formatée (sinon « undefined »). */
+export function messageRefusCorrection(code: string | undefined, colonne: string | undefined, apres: Pick<Collaborateur, "date_embauche" | "date_fin_contrat">): string {
+  if (code === "M-IMP-35" && apres.date_fin_contrat) return COR.finAvantEmbauche(dateFr(apres.date_fin_contrat), dateFr(apres.date_embauche));
+  if (code === "M-IMP-22" || code === "M-IMP-23") return COR.dateInvalide;
+  if (colonne === "id_manager") return COR.managerIndisponible;
+  return COR.titreRefus;
+}
+
 export type Evaluation =
   | { ok: false; message: string; champ?: string }
   | {
@@ -157,7 +165,7 @@ export function evaluerCorrection(e: EntreeEvaluation): Evaluation {
   const r = analyserImport(versCsv({ ...ficheVersValeurs(apres) }), { dateReference: e.dateRef, auteurId: e.auteurId, existants: e.fiches, enAttente: new Set([...e.enAttente].filter((i) => i !== f.id_collaborateur)) });
   if (r.statut === "refuse" || r.rejets.length > 0 || r.incoherences.length > 0) {
     const a = r.rejets[0]?.anomalies[0] ?? r.incoherences[0]?.anomalies[0];
-    const message = a?.code === "M-IMP-35" ? COR.finAvantEmbauche(dateFr(apres.date_fin_contrat ?? ""), dateFr(apres.date_embauche)) : a?.code === "M-IMP-22" || a?.code === "M-IMP-23" ? COR.dateInvalide : a?.colonne === "id_manager" ? COR.managerIndisponible : COR.titreRefus;
+    const message = messageRefusCorrection(a?.code, a?.colonne ?? undefined, apres);
     return { ok: false, message, champ: a?.colonne ?? undefined };
   }
   const apresAvert = r.anomalies.filter((a) => a.niveau === "avertissement" && a.idCollaborateur === f.id_collaborateur);
