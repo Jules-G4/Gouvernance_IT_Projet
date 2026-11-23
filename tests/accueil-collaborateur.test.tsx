@@ -14,6 +14,7 @@ import { composerCarte, ligneRappel, sourceOk } from "@/lib/accueil-faire-mainte
 import { texteRappel } from "@/lib/absences/rappels";
 import type { RappelCollab } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
+import { deOuD } from "@/lib/elision";
 import { decider, envoyerDemande, rappelsCollaborateur, resumeAccueil, type SaisieNavigateur } from "@/lib/absences/services";
 import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
 
@@ -126,8 +127,10 @@ describe("Rappels de l'accueil collaborateur", () => {
     ok(await envoyerDemande(m.ctx(1002, J, "collaborateur"), saisie({ debut: "2027-01-11", fin: "2027-01-12" }), "envoyer"));
     const r = ok(await rappelsCollaborateur(m.ctx(1002, J, "collaborateur")));
     expect(r.rappels).toHaveLength(1);
-    expect(texteRappel(r.rappels[0])).toMatch(/^Ta demande du 11\/01 au 12\/01\/2027 attend la réponse d'/);
+    expect(texteRappel(r.rappels[0])).toMatch(/^Ta demande du 11\/01 au 12\/01\/2027 attend la réponse (d'[AEIOUYHÀ-ÖØ-ß]|de [^AEIOUYH\sÀ-ÖØ-ß])/);
     expect(r.rappels[0].valideur).not.toBeNull();
+    // La nuance : « d' » seulement devant voyelle ou h, sinon « de ».
+    expect(texteRappel(r.rappels[0])).toContain(`la réponse ${deOuD(r.rappels[0].valideur)}.`);
     expect(r.rappels[0].valideur).not.toMatch(/FONTAINE/);
     expect(ok(await rappelsCollaborateur(m.ctx(1004))).rappels).toHaveLength(1);
   });

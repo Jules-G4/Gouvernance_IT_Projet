@@ -2,6 +2,7 @@
  * Textes et mises en forme des écrans d'absences (maquette docs/maquettes/absences.md §3 à §13, §17). Tutoiement (D-042).
  * Sans dépendance : utilisable côté serveur et côté navigateur. Rien ici ne décide d'un droit.
  */
+import { deOuD, tantQueOuQu } from "../elision";
 import { jourSemaineIso, type DateIso } from "./calendrier";
 import { LIBELLES_TYPES, dateFr, nombreJours, soldeTexte } from "./messages";
 import type { StatutDemande, TypeAbsence } from "./regles";
@@ -63,7 +64,7 @@ export const dateSeule = (iso: string) => dateHeure(iso).slice(0, 10);
 /** « tant que Paul » / « tant qu'Adrien » (élision devant voyelle ou h muet). */
 function tantQue(v: string | null): string {
   const n = v ?? "le service RH";
-  return /^[aeiouyhàâéèêëîïôùûAEIOUYHÀÂÉÈÊ]/.test(n) ? `tant qu'${n}` : `tant que ${n}`;
+  return tantQueOuQu(n);
 }
 
 const ECRAN_ACCUEIL_SANS_SOLDE = "Tes congés se gèrent hors solde : pose une absence « Autre » quand tu n'es pas disponible.";
@@ -331,7 +332,7 @@ export const ECRAN = {
   // Fil « Jules te rappelle » de l'accueil collaborateur (A-01, A-06, QD-09)
   rappelsTitre: "Jules te rappelle",
   rappelsTousAJour: "Tout est à jour.",
-  rappelAttente: (periode: string, valideur: string | null) => `Ta demande du ${periode} attend la réponse ${valideur ? `d'${valideur}` : "du service RH"}.`,
+  rappelAttente: (periode: string, valideur: string | null) => `Ta demande du ${periode} attend la réponse ${valideur ? deOuD(valideur) : "du service RH"}.`,
   rappelValidee: (periode: string, prenom: string | null) => `Bonne nouvelle : ${prenom ?? "le service RH"} a validé ta demande du ${periode}.`,
   rappelPriseEnCompte: (periode: string) => `Le service RH a pris en compte ta demande du ${periode}.`,
   rappelRefusee: (periode: string, prenom: string | null) => `${prenom ?? "Le service RH"} a répondu à ta demande du ${periode} : elle est refusée.`,
