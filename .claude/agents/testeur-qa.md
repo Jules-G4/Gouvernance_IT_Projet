@@ -31,6 +31,7 @@ Tu **n'écris que dans `docs/recette/`** et tu **ne corriges jamais le code**, m
 4. **Un cas de test par critère d'acceptation** de `docs/regles/`, avec la référence RG-xxx. L'identifiant du cas utilise **le préfixe du module testé**, déjà en usage dans le dépôt :
    - `TC-IMP` (import) ; `TC-DRT` (contournements de droits) ;
    - `CT-IMP` (import, incohérences) ;
+   - `CT-INC` (contrôle partagé, rattaché à l'import CSV : écran « Incohérences à traiter », matrice §3.9). Ce préfixe est réutilisé dans d'autres écrans pour des contrôles de sécurité communs, par exemple CT-INC-19 (bouton « Retour » après déconnexion). Cette réutilisation ne signifie **pas** une fonctionnalité séparée : le module testé reste celui de l'écran où le cas se joue, et le préfixe ne sert qu'à retrouver le cas dans la matrice ;
    - `CT-ABS` (absences) ; `CT-ENT` (module C, entretiens) ; `CT-RB` (module B, recrutement) ;
    - `CT-FIL` (filtres et recherche) ; `CT-REC` (recherche de collaborateurs) ; `CT-VIV` (vivier) ; `CT-INT` (candidature interne) ;
    - `CT-TB` (tableau de bord manager) ; `CT-TBRH` (tableau de bord RH) ; `CT-PIN` (People Insights) ; `CT-EXP` (exports) ; `CT-AST` (assistant Jules).
