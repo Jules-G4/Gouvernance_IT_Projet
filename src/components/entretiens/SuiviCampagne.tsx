@@ -13,6 +13,7 @@ import ActionsCampagne from "./ActionsCampagne";
 import RelancerEvaluateurs from "./RelancerEvaluateurs";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
 import { dateFr, type StatutEntretien } from "@/lib/entretiens/regles";
+import { nombreAvecMot, suffixePluriel } from "@/lib/format";
 import s from "./entretiens.module.css";
 
 const GROUPES: { cle: string; titre: string; statuts: StatutEntretien[]; icone: NomIcone }[] = [
@@ -21,7 +22,6 @@ const GROUPES: { cle: string; titre: string; statuts: StatutEntretien[]; icone: 
   { cle: "signes", titre: "Signés", statuts: ["signe"], icone: "coche" },
 ];
 
-const pluriel = (n: number, mot?: string) => (mot ? `${n} ${mot}${n > 1 ? "s" : ""}` : n > 1 ? "s" : "");
 
 function Groupe({ titre, icone, lignes }: { titre: string; icone: NomIcone; lignes: SuiviVue["lignes"] }) {
   return (
@@ -69,14 +69,14 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       {suivi.annulation && (
         <Banniere statut="attention" titre={`Campagne annulée le ${dateFr(suivi.annulation.le)}`}>
           <p>Motif : {suivi.annulation.motifLibelle}.{suivi.annulation.complement ? ` ${suivi.annulation.complement}` : ""}</p>
-          <p>Les {pluriel(c.signes, "entretien")} signé{c.signes > 1 ? "s" : ""} {c.signes > 1 ? "sont conservés" : "est conservé"} ; les autres sont en lecture seule sous le statut « Annulé ».</p>
+          <p>Les {nombreAvecMot(c.signes, "entretien")} signé{c.signes > 1 ? "s" : ""} {c.signes > 1 ? "sont conservés" : "est conservé"} ; les autres sont en lecture seule sous le statut « Annulé ».</p>
         </Banniere>
       )}
 
       <Carte as="section" aria-label="Synthèse de la campagne" className={s.syntheseBloc}>
         <div className={s.progression}>
           <p>
-            <strong>{c.pourcent} %</strong> complétés ({c.signes} signé{pluriel(c.signes)} sur {c.total}) · {c.retardataires > 0 ? <span className={s.retard}>{c.retardataires} en retard</span> : "aucun retard"}
+            <strong>{c.pourcent} %</strong> complétés ({c.signes} signé{suffixePluriel(c.signes)} sur {c.total}) · {c.retardataires > 0 ? <span className={s.retard}>{c.retardataires} en retard</span> : "aucun retard"}
           </p>
           <span className={s.piste} role="progressbar" aria-label="Avancement de la campagne" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.pourcent}>
             <span className={s.remplissage} style={{ width: `${c.pourcent}%` }} />
@@ -103,7 +103,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
                   <span className={s.piste} role="progressbar" aria-label={`Avancement de ${m.nom}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc}>
                     <span className={s.remplissage} style={{ width: `${pc}%` }} />
                   </span>
-                  <span className={s.meta}>{faits} terminé{pluriel(faits)} sur {m.total}</span>
+                  <span className={s.meta}>{faits} terminé{suffixePluriel(faits)} sur {m.total}</span>
                 </li>
               );
             })}

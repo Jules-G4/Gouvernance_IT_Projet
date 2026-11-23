@@ -9,11 +9,11 @@ import { useRouter } from "next/navigation";
 import { actionConfirmerLot, actionPreparerLot } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, Selecteur, Tableau } from "@/components/ui/base";
 import { LOT_MAX, type RapportLot, type RecapLot } from "@/lib/entretiens/lot";
+import { nombreAvecMot } from "@/lib/format";
 import s from "./entretiens.module.css";
 
 const ERR = "Oups, ça n'a pas marché : rien n'a été enregistré. Vérifie ta connexion, puis réessaie.";
 const VALEURS = [["1", "1 — faible"], ["2", "2 — moyen"], ["3", "3 — fort"]];
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const libelleValeur = (v: number | null) => (v === null ? "—" : VALEURS.find(([k]) => k === String(v))?.[1] ?? String(v));
 
 export default function LotPotentiel({ lot, noms, onChange, onFini }: {
@@ -55,7 +55,7 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {rapport && (
           <Banniere statut={rapport.refuses.length ? "attention" : "succes"} titre="Lot traité">
-            <p>{pluriel(rapport.enregistres, "valeur")} enregistrée{rapport.enregistres > 1 ? "s" : ""}, {pluriel(rapport.inchanges, "personne")} inchangée{rapport.inchanges > 1 ? "s" : ""}, {pluriel(rapport.refuses.length, "ligne")} refusée{rapport.refuses.length > 1 ? "s" : ""}.</p>
+            <p>{nombreAvecMot(rapport.enregistres, "valeur")} enregistrée{rapport.enregistres > 1 ? "s" : ""}, {nombreAvecMot(rapport.inchanges, "personne")} inchangée{rapport.inchanges > 1 ? "s" : ""}, {nombreAvecMot(rapport.refuses.length, "ligne")} refusée{rapport.refuses.length > 1 ? "s" : ""}.</p>
             {rapport.refuses.length > 0 && <ul className={s.liste}>{rapport.refuses.map((x) => <li key={x.id}>{x.nom} : {x.motif}</li>)}</ul>}
           </Banniere>
         )}
@@ -93,7 +93,7 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
       {recap && (
         <>
           <Banniere statut="attention" titre="Vérifie le récapitulatif, puis confirme une seule fois">
-            <p>{pluriel(recap.aEnregistrer, "valeur")} à enregistrer, {pluriel(recap.inchanges, "personne")} inchangée{recap.inchanges > 1 ? "s" : ""}, {pluriel(recap.refuses, "ligne")} refusée{recap.refuses > 1 ? "s" : ""}. Les lignes refusées ne bloquent pas les autres.</p>
+            <p>{nombreAvecMot(recap.aEnregistrer, "valeur")} à enregistrer, {nombreAvecMot(recap.inchanges, "personne")} inchangée{recap.inchanges > 1 ? "s" : ""}, {nombreAvecMot(recap.refuses, "ligne")} refusée{recap.refuses > 1 ? "s" : ""}. Les lignes refusées ne bloquent pas les autres.</p>
           </Banniere>
           <Tableau
             legende="Récapitulatif du lot de potentiel"

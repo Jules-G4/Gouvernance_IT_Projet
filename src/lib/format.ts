@@ -25,5 +25,11 @@ export function dateCourte(iso: string): string {
 /** Accord « mot seul » : pluriel(1, "campagne", "campagnes") → « campagne » ; pluriel(2, …) → « campagnes ». */
 export const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 
+/** Nombre et mot accordé : nombreAvecMot(2, "campagne") → « 2 campagnes » ; nombreAvecMot(0, "campagne") → « 0 campagne ». */
+export const nombreAvecMot = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+/** Suffixe seul, à coller après le mot : « signé{s} » → « signé » ou « signés ». */
+export const suffixePluriel = (n: number) => (n > 1 ? "s" : "");
+
 /** Nombre à la française : 0.8 → « 0,8 ». */
 export const nombreFrancais = (n: number) => String(n).replace(".", ",");
