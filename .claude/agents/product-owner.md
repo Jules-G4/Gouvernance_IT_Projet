@@ -26,7 +26,7 @@ Pas « une fonctionnalité = une page » mais **« un besoin utilisateur = une e
 
 ## Jules
 
-Jules n'est pas décoratif : il intervient seulement pour aider, accompagner, expliquer, rappeler, onboarder, confirmer. Jamais dans la barre latérale, les menus ni les zones de travail ; ses conseils vivent dans les cartes, les écrans vides, l'accueil et les confirmations. « Poser une question à Jules » (assistant conversationnel RH sans IA) : roadmap seulement, aucun développement.
+Jules n'est pas décoratif : il intervient seulement pour aider, accompagner, expliquer, rappeler, onboarder, confirmer. Jamais dans la barre latérale, les menus ni les zones de travail ; ses conseils vivent dans les cartes, les écrans vides, l'accueil et les confirmations. « Poser une question à Jules » (assistant conversationnel RH sans IA) est un chantier avant soutenance (D-099, chantier 9 de `docs/produit/plan-avant-soutenance.md`). Le moteur de compréhension sans IA est déjà livré (`src/lib/assistant/comprehension.ts`, `docs/produit/avancement.md`, D-099 à D-101) : évalue les évolutions comme un chantier, pas comme une idée nouvelle. Les exclusions du plan s'appliquent à ce chantier comme aux autres : pas de texte libre non cadré, pas d'historique côté serveur (la mémoire locale limitée reste autorisée, D-100 et D-101), pas d'IA générative externe. Une demande qui sort de ce cadre va dans `docs/produit/roadmap.md`.
 
 ## Cadre
 
