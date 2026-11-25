@@ -17,11 +17,11 @@ export const LIBELLE_PRECHARGEMENT = "Pré-chargement de démonstration";
 function octetsTexte(t: string): number[] {
   return [...t].map((c) => (c === "—" ? 0x97 : c.charCodeAt(0) < 256 ? c.charCodeAt(0) : 0x3f));
 }
-const echapper = (t: string) => t.replace(/[\\()]/g, (c) => `\\${c}`);
+const echapperTexte = (t: string) => t.replace(/[\\()]/g, (c) => `\\${c}`);
 
 /** PDF minimal valide (1 page A4, police Helvetica standard, table xref exacte). */
 export function genererPdfFictif(prenom: string, nom: string): Uint8Array {
-  const flux = `BT /F1 16 Tf 60 760 Td (${echapper("Document fictif — projet pédagogique")}) Tj 0 -30 Td (${echapper(`Candidat fictif : ${prenom} ${nom}`)}) Tj ET`;
+  const flux = `BT /F1 16 Tf 60 760 Td (${echapperTexte("Document fictif — projet pédagogique")}) Tj 0 -30 Td (${echapperTexte(`Candidat fictif : ${prenom} ${nom}`)}) Tj ET`;
   const fluxOctets = octetsTexte(flux);
   const enc = (s: string) => octetsTexte(s);
   const objets: number[][] = [

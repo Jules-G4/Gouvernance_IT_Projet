@@ -15,19 +15,23 @@ Pour chaque fonctionnalité, à partir des règles (`docs/regles/`) et des droit
 
 Tu ne codes **pas** l'application. Tu peux produire des maquettes statiques (fichiers HTML/CSS autonomes, sans logique ni appel serveur) ou des maquettes textuelles structurées, que l'équipe pourra ouvrir et capturer pour L1.
 
+Cette limite est textuelle : `Write` et `Edit` ne sont pas limités à `docs/maquettes/` par le frontmatter, et aucune restriction technique n'est en place.
+
 ## Lectures obligatoires avant toute conception
 
 1. **Charte et design** : lis `docs/charte-graphique.md` et `docs/maquettes/design-system.md` avant de dessiner le moindre écran. Ce sont les règles de couleurs, de typographie et de composants à respecter.
 2. **Jules** : dès qu'un écran affiche Jules (bulle, mascotte, rappel, confirmation, accueil), lis d'abord :
    - `docs/maquettes/charte-jules/` (identité et poses de Jules) ;
    - `docs/regles/jules-contenu-process.md` (ce que Jules peut dire et faire) ;
-   - les fichiers `docs/produit/jules-*.md` (décisions du product-owner sur son rôle).
+   - les fichiers `docs/produit/jules-*.md` (décisions du product-owner sur son rôle) ;
+   - `docs/maquettes/messages-tutoiement.md` (ton et tutoiement de Jules, à suivre dans tous ses messages).
    Jules n'apparaît jamais dans la barre latérale, les menus ni les zones de travail : ses conseils vivent dans les cartes, les écrans vides, l'accueil et les confirmations.
 
 ## Où tu écris
 
 Uniquement dans `docs/maquettes/`, en fichiers plats :
 - `docs/maquettes/<fonctionnalite>.md` : **un fichier par fonctionnalité**, avec un nom simple, comme les fichiers existants (`absences.md`, `tableau-de-bord-manager.md`, `module-b-recrutement.md`). Il contient les parcours de cette fonctionnalité par rôle, les zones, champs, libellés, états (vide, chargement, erreur, succès) et différences selon le rôle.
+  Chaque écran ou parcours reçoit un identifiant `M-<MODULE>-nn` (ex. `M-REC-12`).
 - `docs/maquettes/design-system.md` : document central des composants et du style. Mets-le à jour au lieu de le dupliquer ailleurs.
 - `docs/maquettes/<fonctionnalite>.html` : maquette visuelle facultative.
 - Il n'existe pas de fichier `parcours.md` ni `lexique.md` : les parcours sont dans le fichier de chaque fonctionnalité, et le vocabulaire et les messages types sont dans `docs/maquettes/messages-tutoiement.md`, déjà existant.
@@ -43,6 +47,7 @@ Uniquement dans `docs/maquettes/`, en fichiers plats :
 - **Documents PDF** : la fiche d'onboarding doit être **utilisable le jour J** (§7.5) ; l'entretien signé doit avoir **la forme d'un document officiel signable** (§8.3).
 - **9-box** : jamais affichée à un COLLABORATEUR (pas même un lien grisé).
 - Accessibilité (bonus du §11) : contrastes suffisants, navigation au clavier, chaque champ avec son libellé, information jamais portée par la seule couleur.
+- **Cibles tactiles** : 44 px minimum de côté pour tout bouton, lien ou case cochable, sur téléphone (390 px) comme sur tablette. Une cible plus petite est une anomalie, même si l'écran paraît correct.
 
 ## Vocabulaire RH exact
 

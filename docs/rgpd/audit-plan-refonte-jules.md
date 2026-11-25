@@ -14,7 +14,7 @@
 | **Verdict** | Le plan est **sérieux et prudent** : il refuse les fonctions IA des captures, interdit les réponses qui décident, retire Jules des zones sensibles et rappelle que l'habillage ne change ni les droits ni la base. **Aucun manque bloquant pour la refonte de l'habillage** (étapes 1 à 3a : thème, composants, connexion, import, accès refusé, états). |
 | **6 points de la charte §7** | **2 conformes** (1 IA « Proposé par Jules », 6 pied de page), **4 à compléter** (2 % de correspondance, 3 « Jules ne note jamais », 4 mention de conservation, 5 9-box refusée côté serveur). Détail en partie A.1. |
 | **À corriger dans le plan** | **5 points majeurs** (RJ-01 à RJ-05) et **9 mineurs** (RJ-06 à RJ-14), partie A.3. Le plus important : plusieurs composants supposent de **mémoriser des états par personne** (story « vue », « Plus tard », rappel « Traité », nouveauté « vue une fois ») : c'est une **nouvelle table**, donc une modification de la base, contraire à D-041 pendant la refonte. |
-| **Google Agenda** | Avis rédigé dans le plan §6.5 ; fiche de registre `docs/rgpd/registre-traitement-agenda.md`. Recommandation : **niveau 1 `.ics`** ; abonnement sous conditions (exception à P-01 à décider) ; **niveau 2 non recommandé avant le gel**. |
+| **Google Agenda** | Avis dans `docs/rgpd/liaison-google-agenda.md` ; fiche de registre `docs/rgpd/registre-traitement-agenda.md`. Recommandation : **niveau 1 `.ics`** ; abonnement sous conditions (exception à P-01 à décider) ; **niveau 2 non recommandé avant le gel**. |
 
 **Rappel D-041** : la refonte change **l'habillage seulement**. Elle ne modifie **ni les droits** (contrôles serveur, règles d'accès en base), **ni la base** (tables, colonnes), **ni les règles**. Le plan le dit clairement (§4 « règle d'or », §8 point 1, V-09) : c'est la garantie principale, et testeur-qa la vérifie avec V-09 (gravité **bloquante**).
 
@@ -87,7 +87,7 @@ Comptes du CSV fictif : **1091** (RH_ADMIN), **1002** (MANAGER), **1004** (COLLA
 
 ## B. Liaison Google Agenda (Q-13)
 
-L'avis complet est rédigé **dans le plan, §6.5** (seule modification apportée à `plan-refonte-jules.md`). La fiche de registre proposée est dans `docs/rgpd/registre-traitement-agenda.md`.
+L'avis complet est dans `docs/rgpd/liaison-google-agenda.md`. La fiche de registre proposée est dans `docs/rgpd/registre-traitement-agenda.md`.
 
 **Résumé de l'avis**
 
@@ -104,13 +104,13 @@ L'avis complet est rédigé **dans le plan, §6.5** (seule modification apporté
 | CT-AGD-01 | 1004 connecté | il télécharge le `.ics` d'une absence, puis appelle directement le service avec l'identifiant d'une absence de 1005 | son fichier : titre « Absent(e) », nom de fichier neutre ; pour 1005 : « Accès refusé » | Bloquante |
 | CT-AGD-02 | 1004 a une absence « Maladie » validée et un lien d'abonnement | on lit le flux | « Absent(e) » ; ni type, ni commentaire, ni solde, ni invité, ni lieu | Majeure |
 | CT-AGD-03 | 1002 évaluateur d'un entretien et interlocuteur d'un entretien de recrutement | on lit son flux | « Entretien annuel — jules. » sans nom ; « Entretien de recrutement — jules. » sans aucune donnée du candidat ; aucune absence de son équipe | Majeure |
-| CT-AGD-04 | lien de 1004 actif | on remplace un caractère du jeton ; on désactive le lien puis on le relit ; on en crée un nouveau puis on relit l'ancien | même réponse neutre pour le jeton faux, désactivé ou ancien ; aucune donnée | Bloquante |
-| CT-AGD-05 | lien de 1093 actif ; 1091 réimporte une copie où 1093 devient inactif | on relit le flux | flux vide ou lien désactivé | Majeure |
-| CT-AGD-06 | lien créé | on inspecte la base, l'adresse du lien et nos traces | jeton seulement **haché** en base ; adresse sans identifiant ni nom ; trace « lien créé » sans le jeton | Majeure |
-| CT-AGD-07 | 1002 connecté | il tente de créer un lien **pour 1004** (appel direct avec l'identifiant de 1004) | refus ; le lien n'est créé que pour la personne de la session | Bloquante |
-| CT-AGD-08 | demande « En attente » puis « Annulée » de 1004 | on lit le flux | aucune des deux n'y figure | Majeure |
-| CT-AGD-09 | une offre fictive dont l'intitulé contient un retour à la ligne suivi d'un texte d'événement (si l'intitulé est repris dans le titre) | on lit le flux d'un interlocuteur et le `.ics` | le texte est échappé ; aucun champ ajouté à l'événement | Majeure |
-| CT-AGD-10 | gel du 10/01/2027 à 23 h 59 | on relit un lien créé avant | réponse neutre, aucune donnée | Majeure |
+| CT-AGD-04 (suspendu : D-048, D-116) | lien de 1004 actif | on remplace un caractère du jeton ; on désactive le lien puis on le relit ; on en crée un nouveau puis on relit l'ancien | même réponse neutre pour le jeton faux, désactivé ou ancien ; aucune donnée | Bloquante |
+| CT-AGD-05 (suspendu : D-048, D-116) | lien de 1093 actif ; 1091 réimporte une copie où 1093 devient inactif | on relit le flux | flux vide ou lien désactivé | Majeure |
+| CT-AGD-06 (suspendu : D-048, D-116) | lien créé | on inspecte la base, l'adresse du lien et nos traces | jeton seulement **haché** en base ; adresse sans identifiant ni nom ; trace « lien créé » sans le jeton | Majeure |
+| CT-AGD-07 (suspendu : D-048, D-116) | 1002 connecté | il tente de créer un lien **pour 1004** (appel direct avec l'identifiant de 1004) | refus ; le lien n'est créé que pour la personne de la session | Bloquante |
+| CT-AGD-08 | demande « En attente » puis « Annulée » de 1004 | on télécharge le `.ics` de 1004 | aucune des deux n'y figure | Majeure |
+| CT-AGD-09 | une offre fictive dont l'intitulé contient un retour à la ligne suivi d'un texte d'événement (si l'intitulé est repris dans le titre) | on télécharge le `.ics` d'un interlocuteur | le texte est échappé ; aucun champ ajouté à l'événement | Majeure |
+| CT-AGD-10 (suspendu : D-048, D-116) | gel du 10/01/2027 à 23 h 59 | on relit un lien créé avant | réponse neutre, aucune donnée | Majeure |
 
 ---
 

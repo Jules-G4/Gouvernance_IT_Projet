@@ -115,6 +115,30 @@ Aucun droit contourné n'a été constaté sur les contrôles faisables sans ide
 - **Obtenu** : seule la logique TypeScript est testée (`tests/filtre-services.test.ts:305`) ; effet de bord sur la base en ligne : migration 20 oubliée = barre de recherche inutilisable.
 - **Gravité** : **Mineure** (documentée dans `demo-en-ligne.md`) · **Statut** : Ouverte
 
+## Constats du dépôt (orchestrateur, 23/11/2026, D-124)
+
+> Ajoutée par l'orchestrateur à partir d'une lecture du code. Le registre reste tenu par testeur-qa ; cette entrée peut être reprise dans son format habituel. Aucune correction n'est appliquée à ce stade.
+
+### ANO-IMP-01 — Date d'une correction affichée la veille entre 00 h et 1 h (hiver) ou 2 h (été), heure de Paris
+- **Date / source** : 23/11/2026 · orchestrateur (lecture du code, `src/app/(app)/administration/import/rapports/[id]/page.tsx:80`)
+- **Version testée** : branche `claude/blissful-lovelace-k2mcli`, commit `bc6d659`
+- **Rôle / compte** : RH_ADMIN (écran de rapport d'import, avertissements corrigés)
+- **Étapes** : corriger un avertissement d'un import, à une heure situé entre 00 h et 1 h (heure de Paris, hiver), puis ouvrir le rapport ou la page de correction.
+- **Attendu** : « Corrigé le 23/11/2026 » (date de Paris, comme les autres dates de l'application).
+- **Obtenu** : « Corrigé le 22/11/2026 ». La donnée stockée est exacte ; seul l'affichage est faux.
+- **Cause** : la date affichée est tronquée à 10 caractères (`slice(0, 10)`) sur un horodatage `timestamptz`. Cette troncature donne la **date UTC**, pas la date de Paris.
+- **Localisation** :
+  - `src/app/(app)/administration/import/rapports/[id]/page.tsx:80` : `creeLe.slice(0, 10)` ;
+  - `src/app/(app)/administration/import/rapports/[id]/corriger/[anomalieId]/page.tsx:41` : même troncature dans le message « déjà traité le … ».
+- **Exemple** : correction faite le 23/11/2026 à 00 h 30 à Paris (UTC+1). Stockée `2026-11-22T23:30:00+00:00`, affichée « Corrigé le 22/11/2026 ».
+- **Autres occurrences du même défaut** (à confirmer au moment de la correction) :
+  - `src/lib/entretiens/carte-talent.ts:40` : `finaliseLe.slice(0, 10)` ;
+  - `src/lib/entretiens/talents.ts:68` : `signeLe.slice(0, 10)` ;
+  - `src/components/entretiens/ObjectifsBloc.tsx:62` et `:70`, et `src/components/entretiens/SuiviCampagne.tsx:70` : horodatages passés à `dateFr` de la variante V4, qui tronque de la même façon.
+- **Correction proposée (non appliquée)** : convertir l'horodatage en date de Paris avant d'extraire la date, avec le même mécanisme que `dateDuJourParis`. Tests attendus : `2026-11-22T23:30:00Z` → `23/11/2026` ; `2026-11-23T10:00:00Z` → `23/11/2026` ; un horodatage en été (UTC+2).
+- **Gravité** : **Mineure** (donnée exacte, affichage faux d'un jour, sur une fenêtre de 1 à 2 h par jour ; touche la traçabilité « Corrigé le »)
+- **Statut** : Ouverte · **Prise en charge** : à arbitrer par l'équipe ; hors D-124
+
 ## Tâches d'outillage (orchestrateur, 23/11/2026)
 
 > Ajoutée par l'orchestrateur, à partir d'un constat du dépôt. Le registre est tenu par testeur-qa : cette section peut être déplacée dans un fichier dédié si l'équipe le préfère. **Validée par l'équipe le 23/11/2026** (décision D-119) : prête à être prise en charge par developpeur.

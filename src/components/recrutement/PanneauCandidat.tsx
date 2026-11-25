@@ -10,6 +10,7 @@ import { OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
 import { dateFr } from "@/lib/recrutement/regles";
+import { messageAjoutVivier } from "@/lib/recrutement/vivier-regles";
 import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
@@ -150,9 +151,9 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
               const brut = await actionAjouterVivier(fiche.id, saisie).catch(() => null);
               const r = lireReponse(brut);
               if (r.statut === "ok") {
-                const fin = (brut as { expireLe: string }).expireLe;
+                const fin = (brut as { expireLe?: string }).expireLe;
                 setFenetreVivier(false);
-                setMessageVivier(`${fiche.prenom} ${fiche.nom} est dans le vivier jusqu'au ${dateFr(fin)}. Sa candidature d'origine n'a pas changé.`);
+                setMessageVivier(messageAjoutVivier(fiche.prenom, fiche.nom, fin));
                 await recharger();
               }
               return r;

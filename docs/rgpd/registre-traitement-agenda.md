@@ -2,7 +2,7 @@
 
 > **Auteur** : agent rgpd-securite — **Créé le** : 18/11/2026 — **Statut : Brouillon (Proposé)**, à valider par l'équipe en même temps que la question **Q-13** (niveau de la liaison Google Agenda). Cette fiche n'a d'objet que si la fonctionnalité est retenue.
 > **Modèle suivi** : fiche de registre de la CNIL (art. 30 RGPD). Données du projet : **fictives** (CSV fourni, candidats fictifs). Les colonnes « En production » décrivent ce qu'il faudrait pour une vraie entreprise (matière pour la section RGPD du rapport final L4).
-> **Références** : `docs/maquettes/plan-refonte-jules.md` §6 (proposition ux-ui) et §6.5 (avis rgpd-securite) ; `docs/rgpd/audit-plan-refonte-jules.md` partie B ; `docs/rgpd/matrice-droits.md` (P-01 à P-13).
+> **Références** : `docs/maquettes/plan-refonte-jules.md` §6 (proposition ux-ui) et `liaison-google-agenda.md` (avis rgpd-securite) ; `docs/rgpd/audit-plan-refonte-jules.md` partie B ; `docs/rgpd/matrice-droits.md` (P-01 à P-13).
 
 ---
 

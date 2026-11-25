@@ -21,7 +21,7 @@ const INVISIBLES = new RegExp("^[\\s\\u00A0\\u180E\\u200B-\\u200F\\u2028\\u2029\
 export const ressembleFormule = (t: string) => /^[=+\-@\t\r]/.test(t.replace(INVISIBLES, "")) || /^[=+\-@\t\r]/.test(t);
 
 const CARACTERES_INTERDITS = new RegExp("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]", "g");
-const echapper = (t: string) => t.replace(CARACTERES_INTERDITS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const echapperXml = (t: string) => t.replace(CARACTERES_INTERDITS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function lettre(i: number): string {
   let n = i + 1, s = "";
@@ -44,12 +44,12 @@ function cellule(ref: string, c: Cellule, colonne: ColonneFeuille | null): strin
   }
   if (typeof c === "object") return `<c r="${ref}" s="${STYLE.date}"><v>${serieExcel(c.date)}</v></c>`;
   const s = ressembleFormule(c) ? STYLE.apostrophe : STYLE.texte;
-  return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${echapper(c)}</t></is></c>`;
+  return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${echapperXml(c)}</t></is></c>`;
 }
 
 function xmlFeuille(f: Feuille): string {
   const rows: string[] = [];
-  rows.push(`<row r="1">${f.colonnes.map((c, i) => `<c r="${lettre(i)}1" t="inlineStr" s="${STYLE.entete}"><is><t xml:space="preserve">${echapper(c.titre)}</t></is></c>`).join("")}</row>`);
+  rows.push(`<row r="1">${f.colonnes.map((c, i) => `<c r="${lettre(i)}1" t="inlineStr" s="${STYLE.entete}"><is><t xml:space="preserve">${echapperXml(c.titre)}</t></is></c>`).join("")}</row>`);
   f.lignes.forEach((l, r) => {
     rows.push(`<row r="${r + 2}">${l.map((c, i) => cellule(`${lettre(i)}${r + 2}`, c, f.colonnes[i] ?? null)).join("")}</row>`);
   });
@@ -82,7 +82,7 @@ function zip(fichiers: { nom: string; contenu: Uint8Array }[]): Uint8Array {
 /** Construit le classeur. Propriétés du document génériques : aucun nom de personne (rgpd §5.3 point 5). */
 export function construireXlsx(feuilles: Feuille[]): Uint8Array {
   const t = (s: string) => new TextEncoder().encode(s);
-  const noms = feuilles.map((f, i) => `<sheet name="${echapper(f.nom.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("");
+  const noms = feuilles.map((f, i) => `<sheet name="${echapperXml(f.nom.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("");
   const rels = feuilles.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("");
   const types = feuilles.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
   return zip([

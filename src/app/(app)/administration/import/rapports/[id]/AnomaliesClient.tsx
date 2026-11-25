@@ -12,6 +12,7 @@ import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Puces } from "@/components/ui/interactifs";
 import { LIBELLES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { useEcranMobile } from "@/lib/ecran-mobile";
+import { dateFr } from "@/lib/format";
 import { correspondRecherche } from "@/lib/recherche";
 import { COR, EXPORT, NIVEAUX, RAISONS_COURTES, RAPPORT } from "@/lib/libelles";
 import s from "@/components/pages/pages.module.css";
@@ -42,7 +43,6 @@ export interface AnomalieAffichee {
 export function SuiteADonner({ a }: { a: AnomalieAffichee }) {
   const x = a.suite;
   if (!x) return <>—</>;
-  const dateFr = (iso: string) => iso.split("-").reverse().join("/");
   return (
     <div>
       {x.etat === "information" && <><strong>{COR.etats.information}</strong><br />{COR.rienACorriger}</>}

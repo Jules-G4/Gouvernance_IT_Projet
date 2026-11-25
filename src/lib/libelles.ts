@@ -11,6 +11,8 @@
  * Aucun mot de passe, aucune adresse e-mail de compte, aucun nom de personne ici (RJ-13).
  */
 
+import { pluriel } from "@/lib/format";
+
 export const MARQUE = {
   nom: "jules",
   slogan: "Trouve-toi un Jules. L'assistant RH sur qui compter.",
@@ -914,7 +916,6 @@ export const EXPORT = {
 };
 
 /** Tableau de bord manager (docs/maquettes/tableau-de-bord-manager.md §15, M-TDB-01 à 40). Tutoiement. */
-const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 export const TDB = {
   titreAlertes: "Alertes", // M-TDB-10 ; D-091 : « À faire maintenant » est le titre de la carte
   // 15.1 Bonjour, alertes

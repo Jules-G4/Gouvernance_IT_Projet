@@ -9,6 +9,7 @@ import { useState } from "react";
 import { LienBouton } from "@/components/ui/base";
 import { ECRAN, dateFr } from "@/lib/absences/ecrans";
 import type { DateIso } from "@/lib/absences/calendrier";
+import { plageChoisie } from "@/lib/absences/prefill";
 import Calendrier from "./Calendrier";
 import s from "./absences.module.css";
 
@@ -17,7 +18,7 @@ export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | 
 export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean }) {
   const [debut, setDebut] = useState<DateIso | "">("");
   const [fin, setFin] = useState<DateIso | "">("");
-  const f = fin || debut;
+  const plage = plageChoisie(debut, fin);
   return (
     <section className={s.pile} aria-labelledby="titre-calendrier" id="calendrier">
       <h2 id="titre-calendrier">{ECRAN.calendrierTitre}</h2>
@@ -30,7 +31,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }
       </div>
       {peutPoser && debut && (
         <div className={s.actionPoser} role="status">
-          <LienBouton href={`/absences/nouvelle?debut=${debut}&fin=${f}`} icone="ajouter">{ECRAN.poserCes(dateFr(debut), dateFr(f as string))}</LienBouton>
+          <LienBouton href={`/absences/nouvelle?debut=${plage.debut}&fin=${plage.fin}`} icone="ajouter">{ECRAN.poserCes(dateFr(plage.debut), dateFr(plage.fin))}</LienBouton>
         </div>
       )}
     </section>

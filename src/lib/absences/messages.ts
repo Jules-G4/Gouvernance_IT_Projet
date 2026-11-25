@@ -7,7 +7,7 @@
 export const nombreJours = (n: number): string => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const soldeTexte = (n: number): string => `${n < 0 ? "−" : ""}${nombreJours(Math.abs(n))} j`;
 const jj = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-export const dateFr = jj;
+export { dateFr } from "@/lib/format";
 
 export const LIBELLES_TYPES = {
   CP: "Congés payés",

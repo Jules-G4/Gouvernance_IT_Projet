@@ -3,7 +3,7 @@
  * Les contrôles décisifs (droits, étiquettes, consentement) sont refaits par le serveur et par la base.
  */
 import { ajouterJours } from "@/lib/absences/calendrier";
-import { normaliser } from "./regles";
+import { dateFr, normaliser } from "./regles";
 
 /** RG-VIV-06 : 12 étiquettes fermées = 9 domaines (codes service, D-005) + 3 niveaux du poste visé. Les codes sont stockés, les libellés affichés. */
 export const DOMAINES = [
@@ -46,6 +46,10 @@ export function expirationVivier(consentement: string): string {
 
 /** RG-VIV-09 point 3 : active jusqu'à l'expiration incluse ; le lendemain, expirée. */
 export const estExpiree = (expireLe: string, jour: string) => expireLe < jour;
+
+/** Message après l'ajout au vivier. Sans date de fin renvoyée par le serveur, le message ne cite pas de date (jamais « undefined »). */
+export const messageAjoutVivier = (prenom: string, nom: string, expireLe?: string | null) =>
+  `${prenom} ${nom} est dans le vivier${expireLe ? ` jusqu'au ${dateFr(expireLe)}` : ""}. Sa candidature d'origine n'a pas changé.`;
 /** RG-VIV-10 : « Expire bientôt » dès 30 jours avant l'expiration (jour ≥ expiration − 30 jours) et tant que la fiche n'est pas expirée. */
 export const expireBientot = (expireLe: string, jour: string) => !estExpiree(expireLe, jour) && jour >= ajouterJours(expireLe, -30);
 

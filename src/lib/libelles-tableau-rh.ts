@@ -3,10 +3,10 @@
  * Aucun libellé ne nomme un type d'absence, une personne ou un motif : le tableau ne montre que des chiffres (RG-TBRH-13).
  */
 import type { CarteTbrh } from "@/lib/tableau-de-bord-rh/services";
+import { pluriel } from "@/lib/format";
 
 /** Nombre français au dixième : 9,6 ; 0,0 ; 8,0. */
 export const nombreFr = (x: number) => x.toFixed(1).replace(".", ",");
-const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 const MAJ = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const TBRH = {

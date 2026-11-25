@@ -4,9 +4,7 @@
  * talent, fidélité, départ probable ; aucun mot « Maladie » ; aucune flèche de tendance.
  */
 import { nombreFr } from "@/lib/libelles-tableau-rh";
-
-const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
-const dateFr = (iso: string) => iso.split("-").reverse().join("/");
+import { dateFr, pluriel } from "@/lib/format";
 
 export const PIN = {
   titre: "Aide à la lecture",

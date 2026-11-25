@@ -11,10 +11,10 @@ import { actionAnnulerCampagne, actionSupprimerCampagne } from "@/app/(app)/entr
 import { Banniere, Bouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import type { Comptage } from "@/lib/entretiens/campagnes";
 import { COMPLEMENT_MAX, LIBELLE_MOTIF, MOTIFS_ANNULATION } from "@/lib/entretiens/regles";
+import { nombreAvecMot } from "@/lib/format";
 import s from "./entretiens.module.css";
 
 const ERR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
 export default function ActionsCampagne({ id, nom, comptage, peutSupprimer, peutAnnuler }: { id: string; nom: string; comptage: Comptage; peutSupprimer: boolean; peutAnnuler: boolean }) {
   const routeur = useRouter();
@@ -25,7 +25,7 @@ export default function ActionsCampagne({ id, nom, comptage, peutSupprimer, peut
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
 
-  const resume = `Cette campagne compte ${pluriel(comptage.total, "entretien")}, dont ${pluriel(comptage.commences, "commencé")} et ${pluriel(comptage.signes, "signé")}.`;
+  const resume = `Cette campagne compte ${nombreAvecMot(comptage.total, "entretien")}, dont ${nombreAvecMot(comptage.commences, "commencé")} et ${nombreAvecMot(comptage.signes, "signé")}.`;
 
   async function confirmer() {
     if (occupe) return;                                   // un double clic ne relance rien

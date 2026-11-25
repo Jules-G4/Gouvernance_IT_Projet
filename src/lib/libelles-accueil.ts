@@ -3,7 +3,7 @@
  * Fichier séparé de libelles.ts pour ne pas se marcher dessus avec le lot « tutoiement » ; à fusionner plus tard si l'équipe le souhaite.
  * Jamais de santé, de 9-box, de potentiel, de nom d'une autre personne ni de score dans une phrase de Jules.
  */
-const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+import { pluriel } from "@/lib/format";
 
 export const COPILOTE = {
   bonjour: (prenom: string) => `Bonjour ${prenom}`,

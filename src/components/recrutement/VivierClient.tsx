@@ -12,6 +12,7 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Badge, Banniere, Bouton, Choix, LienBouton, Tableau, type ColonneTableau } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { useEcranMobile } from "@/lib/ecran-mobile";
+import { pluriel } from "@/lib/format";
 import { ALT_JULES } from "@/lib/libelles";
 import { dateFr } from "@/lib/recrutement/regles";
 import { etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
@@ -25,7 +26,6 @@ import s from "./vivier.module.css";
 /** M-VIV-01 : phrase de Jules, toujours la même, sans nom ni nombre. */
 const PHRASE_JULES = "Je ne classe personne : c'est toi qui choisis qui contacter.";
 const MASQUABLES = [{ cle: "etiquettes", titre: "Étiquettes" }, { cle: "offre", titre: "Offre d'origine" }, { cle: "jusqua", titre: "Jusqu'au" }] as const;
-const pluriel = (n: number, un: string, plus: string) => (n > 1 ? plus : un);
 
 const TRIS: OptionFiltre[] = [
   { valeur: "nom", libelle: "Nom (A à Z)" }, { valeur: "entree_desc", libelle: "Date d'entrée, la plus récente d'abord" }, { valeur: "entree_asc", libelle: "Date d'entrée, la plus ancienne d'abord" },
