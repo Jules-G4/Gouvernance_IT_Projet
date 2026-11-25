@@ -3,7 +3,7 @@
 > Application SIRH conçue par **vibe coding** : socle **GTA** (temps et absences) + **module B — Recrutement (ATS léger, avec onboarding)** + **module C — Entretiens & performance**.
 > Données : ~100 collaborateurs **fictifs** issus du CSV fourni. Aucune donnée réelle.
 >
-> 🚧 _Squelette : les rubriques marquées « À compléter » sont exigées par le CDC (§11 et annexe B) et doivent être remplies avant l'envoi du **10/01/2027 à 23 h 59**._
+> _Les rubriques marquées « À compléter » ne concernent plus que ce qui dépend de l'équipe (version livrée à l'envoi, outils d'IA autres que Claude Code). Elles doivent être remplies avant l'envoi du **10/01/2027 à 23 h 59**._
  
 ## Après chaque migration (contrôle de la base, 4 clics)
 
@@ -22,7 +22,7 @@ Si une page affiche « La base n'est pas à jour : une migration manque. Prévie
 | Élément | Valeur |
 |---|---|
 | **URL publique** | https://gouvernance-it-projet.vercel.app |
-| Version livrée | _Commit / date de l'envoi du 10/01/2027 (application gelée ensuite)_ |
+| Version livrée | _À compléter à l'envoi : commit et date (application gelée après le 10/01/2027 à 23 h 59)_ |
  
 ## 2. Comptes de démonstration (un par rôle)
  
@@ -30,10 +30,12 @@ Mot de passe **commun à tous les comptes** (CDC §4) : `Demo-SIRH-2026!G4`
  
 | Rôle | Compte (email) | Qui est-ce ? | Pour démontrer |
 |---|---|---|---|
-| RH_ADMIN | _À compléter_ | _id, poste_ | Import CSV, liste complète, offres, campagnes, 9-box |
-| MANAGER | _À compléter_ | _id, poste, taille de l'équipe_ | Validation des absences, Kanban, entretiens |
-| COLLABORATEUR | _À compléter_ | _id, poste, manager_ | Demande de CP, refus d'accès à la fiche d'un collègue, signature de l'entretien |
+| RH_ADMIN | `i.lefevre@entreprise.fr` | 1091, Isabelle LEFEVRE, PDG | Import CSV, liste complète, offres, campagnes, 9-box |
+| MANAGER | `a.francois@entreprise.fr` | 1002, Adrien FRANCOIS, Responsable formation (service RH) | Validation des absences, Kanban, entretiens |
+| COLLABORATEUR | `c.fontaine@entreprise.fr` | 1004, Christophe FONTAINE, Chargé de recrutement, manager 1002 | Demande de CP, refus d'accès à la fiche d'un collègue, signature de l'entretien, candidature interne |
  
+Autres comptes utiles : `f.perrin@entreprise.fr` (1094, MANAGER, supérieur de 1002 : doit être refusé sur les candidats de 1002) ; `c.henry@entreprise.fr` (1015, RH_ADMIN et freelance : exclue de la candidature interne). Un RH_ADMIN ou un MANAGER peut basculer en **Vue collaborateur** avec le sélecteur de vue (en haut à gauche) pour jouer le parcours collaborateur.
+
 > Les comptes sont créés uniquement par l'application : l'inscription libre et la confirmation par e-mail sont désactivées dans Supabase.
  
 ## 3. Stack technique
@@ -43,15 +45,15 @@ Mot de passe **commun à tous les comptes** (CDC §4) : `Demo-SIRH-2026!G4`
 | Application | Next.js 16 (TypeScript) — décision D-007 |
 | Base de données et authentification | Supabase (PostgreSQL + Supabase Auth, règles d'accès RLS sur toutes les tables) — D-007 |
 | Hébergement | Vercel — D-007 (déployé le 18/11/2026, branche `main`) |
-| Génération de PDF | _À compléter_ |
-| Outils d'IA utilisés | Claude Code (orchestrateur + 5 sous-agents, voir `CLAUDE.md`) ; _autres outils à compléter_ |
+| Génération de PDF et d'Excel | Code maison **sans bibliothèque externe** (PDF d'onboarding et d'entretien signé : `src/lib/recrutement/pdf.ts`, `src/lib/entretiens/pdf.ts` ; export Excel et CSV côté serveur) ; PDF marqués « Document fictif — projet pédagogique » |
+| Outils d'IA utilisés | Claude Code (orchestrateur + 6 sous-agents, voir `CLAUDE.md`) ; _autres outils à compléter par l'équipe (à rapprocher du journal de prompts)_ |
  
 > SQLite a été écarté : sur Vercel, il ne conserve pas les données, alors que la persistance est obligatoire (CDC §11).
  
 ## 4. Procédure d'import du CSV
  
 1. Se connecter avec le compte **RH_ADMIN**.
-2. _À compléter : menu → bouton d'import → choix du fichier._
+2. **Importer les collaborateurs** : depuis la liste **Collaborateurs**, cliquer sur le bouton **« Importer »** (page `/imports`, onglet **Importer**), puis **« Choisir un fichier »** et lancer l'import (un fichier `.csv` de 2 Mo au plus).
 3. Lire le **rapport d'import** : lignes importées, lignes rejetées (ligne · colonne · valeur · raison), avertissements, conversions automatiques.
 **Format attendu** (CDC §4) : UTF-8, séparateur virgule, en-têtes en ligne 1, dates AAAA-MM-JJ.
 **Conversion automatique** (décision D-002) : un fichier en Windows-1252, avec le séparateur `;` ou des dates JJ/MM/AAAA, est **converti** au lieu d'être rejeté, et chaque conversion est signalée dans le rapport.
@@ -59,6 +61,19 @@ Mot de passe **commun à tous les comptes** (CDC §4) : `Demo-SIRH-2026!G4`
 Fichiers fournis :
 - `docs/donnees/collaborateurs.csv` : version conforme (données **pré-chargées** sur la version en ligne).
 - `docs/donnees/collaborateurs_original_cp1252.csv` : fichier remis d'origine, utile pour tester la conversion.
+## 5. Limites connues et simplifications assumées
+
+Liste complète et numérotée : `docs/regles/simplifications.md` (S-IMP, S-RX, S-TB, S-LST, S-REC, S-VIV, S-ENT). Les principales :
+
+- **Données** : uniquement les ~100 collaborateurs fictifs du CSV et des candidats fictifs (`@example.org`) ; aucune donnée réelle. Pas de portail candidat.
+- **Import** : un fichier en Windows-1252, à point-virgule ou en JJ/MM/AAAA est **converti** au lieu d'être rejeté (écart au CDC §4.2, décision D-002, chaque conversion est signalée) ; deux encodages et deux formats de date reconnus ; une correction manuelle n'est pas conservée au réimport.
+- **Absences** : jours ouvrés (et non ouvrables), **11 jours fériés nationaux 2026-2027** sur un calendrier fixe, Alsace-Moselle exclue ; un seul niveau de validation ; pas de relance automatique.
+- **Recrutement** : une offre = un poste ; pas de dépublication ni de réouverture ; « Intégré » non annulable ; checklist d'onboarding fixe (6 tâches) et un seul modèle de PDF ; conservation affichée (2 ans) mais **sans purge réelle** des cartes pendant le projet.
+- **Entretiens** : pas de réouverture d'un entretien signé ; « signature » = deux validations horodatées (« Vu », « Finalisé »), pas de signature électronique ; potentiel et 9-box jamais visibles du collaborateur.
+- **Jules** : assistant à questions guidées, **sans IA générative** ; reconnaissance par mots-clés.
+- **Hors périmètre** : modules A (Formation), D (Administration du personnel) et E (Paie) ; Skills & Mobility, Career Copilot, synchronisation Google Agenda et e-mails réels renvoyés à un second temps (D-116).
+- **Application gelée** après l'envoi du 10/01/2027 à 23 h 59.
+
 ### État du développement (18/11/2026)
  
 - **Fait** : moteur d'import (conversion Windows-1252 / point-virgule / dates JJ/MM/AAAA, contrôles, rejets, lignes en incohérence, avertissements, correction des 14 intitulés, catégorie, statut actif/inactif, réimport sans écraser les soldes, refus si plus aucun RH_ADMIN actif) ; 88 tests automatisés (`npm test`) ; schéma de base `supabase/migrations/` avec RLS, **appliqué sur le projet Supabase** ; **déploiement Vercel en place** (variables d'environnement configurées).
