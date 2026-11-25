@@ -84,7 +84,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 ## 1. Règles de gestion
 
 ### RG-GTA-01 — Qui peut importer, et comment
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039 ; D-024 ; D-027 Q-UX-01)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039 ; D-024 ; D-027 Q-UX-01)
 **Source** : CDC §4, §5.1, §11, §15.2 ; D-003.
 **Règle** :
 1. L'import se fait **depuis l'interface** (bouton « Importer un fichier CSV »). Avant de lancer l'import, une **fenêtre de confirmation** s'affiche (D-027, Q-UX-01).
@@ -102,7 +103,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-02 — Quatre issues : fichier refusé, ligne rejetée, ligne en incohérence, ligne importée
-**Statut** : Validée par l'équipe le 17/11/2026 (D-016, D-025 ; validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-016, D-025 ; validation globale, D-039)
 **Source** : CDC §4.2 ; D-016, D-022, D-025, D-026.
 **Règle** : l'import est **partiel, ligne par ligne**, sauf pour les défauts du fichier lui-même.
 
@@ -127,7 +129,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-03 — Contenu du rapport d'import
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039 ; D-026 QR-02 ; D-027 Q-UX-03 à Q-UX-07, Q-UX-09)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039 ; D-026 QR-02 ; D-027 Q-UX-03 à Q-UX-07, Q-UX-09)
 **Source** : CDC §4.2 et encadré « rapport d'import » ; D-002 ; D-026 ; D-027.
 **Règle** : à la fin de chaque import, l'écran de fin d'import affiche :
 1. **En-tête** : nom du fichier, date et heure, auteur.
@@ -151,7 +154,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-04 — Fichier inexploitable
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039)
 **Source** : CDC §4 (« gérer les erreurs »).
 **Règle** : le fichier est **refusé en entier** avec un message explicite s'il est vide, s'il ne contient que l'en-tête (« Le fichier ne contient aucun collaborateur ») ou s'il n'est pas un fichier texte CSV (« Le fichier n'est pas un CSV lisible »).
 **Rôles concernés** : RH_ADMIN.
@@ -164,7 +168,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-05 — Détection et conversion de l'encodage
-**Statut** : Validée par l'équipe le 17/11/2026 (D-002)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-002)
 **Source** : CDC §4 et §4.2 ; D-002.
 **Règle** :
 1. Fichier **UTF-8 valide** (avec ou sans BOM) → lu en UTF-8, BOM retiré.
@@ -181,7 +186,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : seuls UTF-8 et Windows-1252 sont reconnus ; un double encodage n'est pas réparé.
 
 ### RG-GTA-06 — Détection et conversion du séparateur
-**Statut** : Validée par l'équipe le 17/11/2026 (D-002)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-002)
 **Source** : CDC §4 ; D-002.
 **Règle** :
 1. Le séparateur est déterminé à partir de l'en-tête : `;` s'il donne des colonnes reconnues (signalé « Séparateur détecté : point-virgule, converti »), sinon `,`.
@@ -198,7 +204,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : seuls `,` et `;` sont gérés.
 
 ### RG-GTA-07 — En-tête : colonnes obligatoires, facultatives et inconnues
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039)
 **Source** : CDC §4.1, §4.2.
 **Règle** :
 1. Les colonnes sont reconnues **par leur nom**, quel que soit leur ordre (espaces et majuscules ignorés).
@@ -217,7 +224,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-08 — Ligne malformée
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039)
 **Source** : CDC §4 (« gérer les lignes malformées »).
 **Règle** : une ligne dont le nombre de champs diffère du nombre de colonnes de l'en-tête est **rejetée** : « Ligne malformée : 18 champs trouvés, 19 attendus ».
 **Rôles concernés** : RH_ADMIN.
@@ -230,7 +238,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-09 — Valeur obligatoire vide
-**Statut** : Validée par l'équipe le 17/11/2026 (CDC ; validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (CDC ; validation globale, D-039)
 **Source** : CDC §4.1 et §4.2 (« Ligne 37 : nom vide → ligne rejetée »).
 **Règle** : si une des 15 colonnes obligatoires suivantes est vide (ou ne contient que des espaces), la ligne est **rejetée automatiquement** : `id_collaborateur, nom, prenom, email, date_naissance, date_embauche, type_contrat, code_service, intitule_poste, niveau_classification, salaire_brut_mensuel, taux_temps_travail, solde_cp, solde_rtt, profil_acces`. Exception : `id_manager` peut être vide (RG-GTA-23) ; les 3 colonnes facultatives aussi.
 **Rôles concernés** : RH_ADMIN.
@@ -244,7 +253,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-10 — Reconnaissance et conversion des formats de date
-**Statut** : Validée par l'équipe le 17/11/2026 (D-002)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-002)
 **Source** : CDC §4.1 ; D-002. **Écart assumé au §4.2**, qui cite « 01/09/2015 » comme anomalie.
 **Règle** : pour `date_naissance`, `date_embauche`, `date_fin_contrat` :
 1. **AAAA-MM-JJ** → accepté.
@@ -261,7 +271,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : seuls deux formats reconnus ; JJ/MM/AAAA toujours supposé.
 
 ### RG-GTA-11 — Date invalide
-**Statut** : Validée par l'équipe le 17/11/2026 (D-002, D-025 : rejet automatique)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-002, D-025 : rejet automatique)
 **Source** : CDC §4.2 ; D-002 ; D-025.
 **Règle** : une date inexistante (mois > 12, jour > nombre de jours du mois, 29 février d'une année non bissextile) ou dans un format non reconnu entraîne le **rejet automatique** de la ligne, avec la valeur fautive affichée. Elle n'est **jamais** mise en incohérence (D-025).
 **Rôles concernés** : RH_ADMIN.
@@ -274,7 +285,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-12 — Identifiant `id_collaborateur` : format et unicité
-**Statut** : Validée par l'équipe le 17/11/2026 (CDC ; validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (CDC ; validation globale, D-039)
 **Source** : CDC §4.1, §4.2.
 **Règle** :
 1. `id_collaborateur` doit être un **entier positif**. Sinon → rejet automatique.
@@ -290,7 +302,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-13 — E-mail : format et unicité
-**Statut** : Validée par l'équipe le 17/11/2026 (D-013 ; D-025 : rejet automatique)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-013 ; D-025 : rejet automatique)
 **Source** : CDC §4.1, §4.2 ; D-013.
 **Règle** :
 1. L'e-mail doit avoir une forme valide (partie avant `@`, un `@`, un domaine contenant un point). Sinon → rejet automatique.
@@ -309,7 +322,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : contrôle de forme uniquement.
 
 ### RG-GTA-14 — Type de contrat et profil d'accès inconnus
-**Statut** : Validée par l'équipe le 17/11/2026 (D-016, D-025) — **réécrite** : incohérence au lieu du rejet.
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-016, D-025) — **réécrite** : incohérence au lieu du rejet.
 **Source** : CDC §4.1 ; D-016, D-025. **Écart au §4.2**, qui prévoit le rejet de `type_contrat = Interim`.
 **Règle** :
 - `type_contrat` ∈ { **CDI, CDD, Alternance, Stage, Freelance** } ; `profil_acces` ∈ { **RH_ADMIN, MANAGER, COLLABORATEUR** }.
@@ -326,7 +340,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-15 — Code service inconnu
-**Statut** : Validée par l'équipe le 17/11/2026 (D-005, D-016) — **réécrite** : incohérence au lieu du rejet.
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-005, D-016) — **réécrite** : incohérence au lieu du rejet.
 **Source** : CDC §4.1 ; D-005 (9 codes) ; D-016.
 **Règle** : `code_service` ∈ { **RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT** }. Toute autre valeur renseignée → **ligne en incohérence**, avec le rappel des 9 codes. Le RH_ADMIN la valide en **choisissant l'un des 9 codes**, ou la rejette.
 **Rôles concernés** : RH_ADMIN.
@@ -339,7 +354,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : liste fixe, non paramétrable dans l'application.
 
 ### RG-GTA-16 — Normalisation des valeurs
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039) — **corrigée** : 8 salaires à une décimale, et non 4.
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039) — **corrigée** : 8 salaires à une décimale, et non 4.
 **Source** : CDC §4.1.
 **Règle** : avant les contrôles, sans signalement : espaces de début et de fin retirés ; `nom` en MAJUSCULES ; `email` en minuscules ; énumérations et codes service remis dans leur écriture officielle ; `salaire_brut_mensuel` enregistré avec **deux décimales**. Aucune correction d'orthographe ni d'accents. Seule exception : les intitulés de poste de la liste fermée de RG-GTA-41, corrigés **avec** signalement.
 **Rôles concernés** : RH_ADMIN.
@@ -352,7 +368,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-17 — Format des champs numériques
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039 ; D-037 pour le symbole %)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039 ; D-037 pour le symbole %)
 **Source** : CDC §4.1.
 **Règle** : `salaire_brut_mensuel`, `taux_temps_travail`, `solde_cp`, `solde_rtt` doivent être des **nombres décimaux** ; `id_manager`, s'il est renseigné, un **entier**. Sinon → **rejet automatique** avec la valeur fautive (une valeur illisible n'est pas une valeur « inconnue » qu'un RH pourrait choisir de garder).
 **Rôles concernés** : RH_ADMIN.
@@ -365,7 +382,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-18 — Plages de valeurs numériques
-**Statut** : Validée par l'équipe le 17/11/2026 (D-017, D-022, D-028) — **réécrite** ; **précisée le 18/11/2026** pour le taux « 0,8% » (décision D-045, validée).
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-017, D-022, D-028) — **réécrite** ; **précisée le 18/11/2026** pour le taux « 0,8% » (décision D-045, validée).
 **Source** : CDC §4.1 (« 1.0 = 100 %, 0.8 = 80 % ») ; D-017, D-022, D-028.
 **Règle** :
 
@@ -391,7 +409,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucun contrôle par rapport au SMIC ni au plafond légal de congés.
 
 ### RG-GTA-19 — Date de fin de contrat antérieure à la date d'embauche
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039)
 **Source** : proposition rh-metier validée.
 **Règle** : `date_fin_contrat` renseignée et **strictement antérieure** à `date_embauche` → **rejet automatique** (« La date de fin de contrat est antérieure à la date d'embauche »).
 **Rôles concernés** : RH_ADMIN.
@@ -403,7 +422,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-20 — Âge à l'embauche invraisemblable
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039)
 **Source** : C. trav., art. L4153-1 (simplifié).
 **Règle** : âge à la date d'embauche **inférieur à 16 ans** (y compris naissance postérieure à l'embauche) → importé avec **avertissement** « Âge à l'embauche inférieur à 16 ans : vérifier les dates ».
 **Rôles concernés** : RH_ADMIN.
@@ -415,7 +435,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : exceptions légales non gérées (apprentissage dès 15 ans, art. L6222-1 ; stages d'observation).
 
 ### RG-GTA-21 — Cohérence contractuelle (`date_fin_contrat`)
-**Statut** : Validée par l'équipe le 17/11/2026 (CDC ; validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (CDC ; validation globale, D-039)
 **Source** : CDC §4.1 et §4.2.
 **Règle** :
 1. **CDD** ou **Stage** sans `date_fin_contrat` → importé avec **avertissement** « CDD sans date de fin de contrat » (ou « Stage sans… »).
@@ -427,7 +448,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : pas de contrôle des durées maximales (D-018).
 
 ### RG-GTA-22 — Manager inexistant, manager = soi-même, boucle hiérarchique
-**Statut** : Validée par l'équipe le 17/11/2026 (D-025 pour le manager inexistant ; validation globale, D-039, pour les deux autres cas) — **réécrite**.
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-025 pour le manager inexistant ; validation globale, D-039, pour les deux autres cas) — **réécrite**.
 **Source** : CDC §4.2 ; D-025. **Écart au §4.2**, qui prévoit pour `id_manager = 9999` un simple avertissement et un import sans manager : c'est désormais l'une des deux décisions possibles du RH_ADMIN.
 **Règle** : contrôle fait **après** la lecture de toutes les lignes.
 1. `id_manager` renseigné qui ne correspond à **aucun collaborateur** (ni dans le fichier, hors lignes rejetées, ni déjà en base) → **ligne en incohérence**. Le RH_ADMIN la valide en choisissant **un collaborateur existant** comme manager **ou** « importer sans manager », ou la rejette.
@@ -444,7 +466,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-23 — Collaborateur sans manager
-**Statut** : Validée par l'équipe le 17/11/2026 (D-012, D-023, D-029, D-030)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-012, D-023, D-029, D-030)
 **Source** : CDC §4.1 (« vide si DG ») ; D-012, D-023, D-029, D-030.
 **Règle** : un `id_manager` vide est accepté. La ligne est importée avec un **avertissement** « Aucun manager : absences et entretiens traités par le RH_ADMIN désigné pour le service XXX ». Les absences et entretiens de ces collaborateurs sont traités par le **RH_ADMIN désigné pour leur code service** (D-029), qui peut déléguer à un **autre RH_ADMIN actif** pendant ses absences (D-023, D-030).
 **Reporté** : la table « code service → RH_ADMIN désigné » (D-029) sera établie avec la **spécification des absences**, à la demande de l'équipe. Elle n'a aucun effet sur l'import lui-même.
@@ -455,7 +478,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-24 — Manager inactif
-**Statut** : Validée par l'équipe le 17/11/2026 (D-024, D-032)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-024, D-032)
 **Source** : D-004, D-024, D-032.
 **Règle** : si le manager désigné est **inactif** à la date de l'import (RG-GTA-26), la ligne est importée **avec son `id_manager` d'origine** (jamais modifié) et un avertissement « Manager 1006 inactif (contrat échu) : équipe rattachée au premier manager actif au-dessus (1094) ». L'équipe **remonte automatiquement** au premier manager actif de la chaîne (D-024). Sur la fiche, seul le **nom** du manager inactif apparaît, avec la mention « inactif », sans lien (D-032).
 **Rôles concernés** : RH_ADMIN (rapport) ; MANAGER (1094 voit et valide l'équipe remontée).
@@ -475,7 +499,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-25 — Manager qui n'a pas le profil MANAGER
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039)
 **Source** : CDC §5.1.
 **Règle** : manager désigné de profil **COLLABORATEUR** → ligne importée avec avertissement « Le manager 10xx n'a pas le profil MANAGER : il ne pourra pas valider les absences ». Profil non modifié. Un manager RH_ADMIN ne déclenche pas d'avertissement.
 **Rôles concernés** : RH_ADMIN.
@@ -485,7 +510,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-26 — Statut actif / inactif
-**Statut** : Validée par l'équipe le 17/11/2026 (D-004 corrigée, D-014, D-024)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-004 corrigée, D-014, D-024)
 **Source** : D-004, D-014, D-024.
 **Règle** :
 - Un collaborateur est **actif** à la date J si `date_embauche ≤ J` **et** (`date_fin_contrat` vide **ou** `date_fin_contrat ≥ J`). Sinon il est **inactif**, avec le motif « Contrat échu le JJ/MM/AAAA » ou « Embauche à venir le JJ/MM/AAAA ».
@@ -505,7 +531,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : le statut ne dépend que des dates (pas de démission, licenciement, suspension ni longue maladie).
 
 ### RG-GTA-27 — Soldes CP et RTT des freelances
-**Statut** : Validée par l'équipe le 17/11/2026 (D-008, D-019)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-008, D-019)
 **Source** : D-008, D-019.
 **Règle** :
 1. Pour un `Freelance`, `solde_cp` et `solde_rtt` sont contrôlés (obligatoires et numériques) mais **ne sont pas chargés comme soldes**. L'application affiche « Non applicable (freelance) ».
@@ -520,7 +547,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune (un freelance n'acquiert pas de congés payés, art. L3141-3).
 
 ### RG-GTA-28 — Réimport d'un fichier (mise à jour)
-**Statut** : Validée par l'équipe le 17/11/2026 (D-015 ; D-027 Q-UX-09 ; validation globale, D-039)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-015 ; D-027 Q-UX-09 ; validation globale, D-039)
 **Source** : D-015, D-027.
 **Règle** :
 1. Clé de rapprochement : `id_collaborateur`. Absent de la base → **création** ; déjà en base → **mise à jour** des champs descriptifs. Le rapport compte « créées », « mises à jour », « sans changement ». La comparaison se fait **après** conversions et corrections (dates, intitulés de RG-GTA-41).
@@ -540,7 +568,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : pas de suppression ni de fusion de collaborateurs par import.
 
 ### RG-GTA-29 — Création des comptes de connexion
-**Statut** : Validée par l'équipe le 17/11/2026 (D-024 ; D-026 QR-03, QR-04 ; D-027 Q-UX-08) — **critère reformulé**.
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-024 ; D-026 QR-03, QR-04 ; D-027 Q-UX-08) — **critère reformulé**.
 **Source** : CDC §4, §5.1, §11 ; D-024, D-026, D-027.
 **Règle** :
 1. Chaque ligne **importée** (y compris une ligne validée après incohérence) donne **un** compte : identifiant = `email`, rôle = `profil_acces`.
@@ -562,7 +591,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : mot de passe commun à tous les comptes, non modifiable (exigé par le CDC pour la démonstration).
 
 ### RG-GTA-30 — Traçabilité des imports
-**Statut** : Validée par l'équipe le 17/11/2026 (validation globale, D-039 ; D-026 QR-10 ; D-033 QR-11)
+**Statut** : Validée
+**Validation** : 17/11/2026 (validation globale, D-039 ; D-026 QR-10 ; D-033 QR-11)
 **Source** : CDC §11 ; D-026, D-033.
 **Règle** : chaque import (y compris le pré-chargement et les imports refusés) est enregistré avec : date et heure, auteur, nom du fichier, **taille et empreinte** du fichier, conversions, compteurs (lus / créés / mis à jour / sans changement / rejetés / en incohérence / avertissements), motif de refus le cas échéant. **Le fichier déposé n'est pas conservé** (D-026, QR-10). Le RH_ADMIN peut reconsulter le rapport d'un import passé, avec les salaires et dates de naissance masqués.
 **Conservation** : aucune purge pendant le projet ; en production, historique 1 an, rapport détaillé 6 mois (D-033).
@@ -573,7 +603,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-31 — Mise « en incohérence » d'une ligne : principe et périmètre
-**Statut** : Validée par l'équipe le 17/11/2026 (principe et périmètre : D-016, D-022, D-025 ; durée d'attente : D-038 ; ensemble : D-039 ; question R-08 tranchée).
+**Statut** : Validée
+**Validation** : 17/11/2026 (principe et périmètre : D-016, D-022, D-025 ; durée d'attente : D-038 ; ensemble : D-039 ; question R-08 tranchée).
 **Source** : D-016, D-022, D-025, D-028. **Écart au §4.2** (rejet automatique de `Interim`, avertissement pour le manager 9999), à justifier dans le README et le rapport : la décision finale est laissée à un humain RH.
 **Règle** :
 1. Une ligne est **mise en incohérence** quand elle n'a **aucune** anomalie de rejet automatique et **au moins une** des anomalies suivantes, et seulement celles-ci :
@@ -603,7 +634,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-32 — Décision du RH_ADMIN sur une ligne en incohérence
-**Statut** : Validée par l'équipe le 17/11/2026 (principe : D-016, D-028 ; points 5 à 8 : D-036 ; questions R-05, R-07 et R-08 tranchées).
+**Statut** : Validée
+**Validation** : 17/11/2026 (principe : D-016, D-028 ; points 5 à 8 : D-036 ; questions R-05, R-07 et R-08 tranchées).
 **Source** : D-016, D-025, D-028, D-026 (QR-06, QR-07).
 **Règle** :
 1. Tout **RH_ADMIN actif** peut traiter une ligne en incohérence. Deux décisions possibles :
@@ -632,7 +664,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-33 — Historique des rejets
-**Statut** : Validée par l'équipe le 17/11/2026 (principe : D-016, D-026 QR-02, D-033 QR-11 ; contenu détaillé : D-036, D-039 ; question R-08 tranchée).
+**Statut** : Validée
+**Validation** : 17/11/2026 (principe : D-016, D-026 QR-02, D-033 QR-11 ; contenu détaillé : D-036, D-039 ; question R-08 tranchée).
 **Source** : D-016 (« un historique des rejets est conservé »), D-026, D-033.
 **Règle** : l'application conserve un **historique des rejets et des incohérences**, consultable **par les RH_ADMIN uniquement**, non modifiable. Pour chaque ligne concernée :
 1. date et heure de l'import, nom du fichier, numéro de ligne ;
@@ -653,7 +686,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-34 — Ligne en incohérence et réimport
-**Statut** : Validée par l'équipe le 17/11/2026 (D-036, points 3 et 4 ; question R-07 tranchée)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-036, points 3 et 4 ; question R-07 tranchée)
 **Source** : D-015, D-016, D-036.
 **Règle** :
 1. **Une seule entrée en attente par identifiant.** Quand un nouvel import contient une ligne pour un identifiant déjà en attente, l'entrée en attente est **clôturée** avec le type « Remplacée par le réimport du JJ/MM/AAAA » (historique), puis la nouvelle ligne est traitée normalement : importée, rejetée ou de nouveau mise en incohérence.
@@ -670,7 +704,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-35 — Subordonné d'un manager en incohérence
-**Statut** : Validée par l'équipe le 17/11/2026 (D-036, point 7 ; question R-03 tranchée, option A)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-036, point 7 ; question R-03 tranchée, option A)
 **Source** : D-016, D-025, D-029, D-036 ; CDC §4.2 (import « sans manager »).
 **Règle** :
 1. Un subordonné dont le manager est une ligne **en incohérence** (pas en base) n'est **pas** mis en incohérence pour cette raison : son manager existe dans le fichier. Il est **importé** normalement, avec son `id_manager` d'origine, et un avertissement « Manager 10xx en attente de décision RH (incohérence) ».
@@ -688,7 +723,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-36 — Valeur commençant par `=`, `+`, `-` ou `@`
-**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-05 ; périmètre limité aux colonnes texte : D-037, point 9 ; question R-02 tranchée).
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-026, QR-05 ; périmètre limité aux colonnes texte : D-037, point 9 ; question R-02 tranchée).
 **Source** : D-026 (QR-05). Objectif : empêcher l'injection de formules de tableur lors d'une réouverture dans Excel.
 **Règle** :
 1. Dans les **colonnes texte** (`nom, prenom, email, type_contrat, code_service, intitule_poste, niveau_classification, profil_acces, niveau_formation, competences_cles`), une valeur qui commence par `=`, `+`, `-` ou `@` (après retrait des espaces de début) entraîne le **rejet automatique** de la ligne : « Valeur interdite : une valeur ne peut pas commencer par =, +, - ou @ ».
@@ -706,7 +742,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-37 — Longueur maximale d'une valeur
-**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-12)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-026, QR-12)
 **Source** : D-026 (QR-12).
 **Règle** : toute valeur de plus de **255 caractères** (après retrait des espaces de début et de fin ; caractères comptés, accents compris, et non octets) entraîne le **rejet automatique** de la ligne : « Valeur trop longue (312 caractères, maximum 255) ».
 **Rôles concernés** : RH_ADMIN.
@@ -719,7 +756,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-38 — Taille maximale du fichier
-**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-12)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-026, QR-12)
 **Source** : D-026 (QR-12).
 **Règle** : le fichier est **refusé en entier**, avant toute lecture des lignes, s'il dépasse **1 Mo** (« Fichier trop volumineux : 1,2 Mo, maximum 1 Mo ») ou s'il contient plus de **5 000 lignes de données**, en-tête non compris (« Fichier trop long : 5 001 lignes, maximum 5 000 »). La taille est contrôlée en premier.
 **Rôles concernés** : RH_ADMIN.
@@ -732,7 +770,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-39 — Import qui laisserait zéro RH_ADMIN actif
-**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-07)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-026, QR-07)
 **Source** : D-026 (QR-07).
 **Règle** : après le traitement de toutes les lignes et **avant** tout enregistrement, l'application compte les RH_ADMIN **actifs** (RG-GTA-26, à la date de l'import) qui existeraient en base. S'il n'y en a **aucun**, l'import est **refusé en entier** : « Import refusé : après cet import, plus aucun RH_ADMIN actif ne pourrait se connecter ». La base est inchangée. Les lignes en incohérence ne comptent pas.
 La même vérification s'applique à la **validation manuelle** d'une ligne en incohérence (RG-GTA-32).
@@ -745,7 +784,8 @@ La même vérification s'applique à la **validation manuelle** d'une ligne en i
 **Simplification assumée** : aucune.
 
 ### RG-GTA-40 — Import qui modifie la fiche de son auteur
-**Statut** : Validée par l'équipe le 17/11/2026 (D-026, QR-06)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-026, QR-06)
 **Source** : D-026 (QR-06).
 **Règle** : un import qui **modifie** la fiche du RH_ADMIN qui le lance est **permis**, **signalé** par un avertissement en tête du rapport (« Cet import modifie votre propre fiche (1091) : champs modifiés … ») et **tracé** dans l'historique des imports. Les valeurs de salaire et de date de naissance ne sont pas citées dans la trace (masquage, QR-02).
 **Rôles concernés** : RH_ADMIN.
@@ -757,7 +797,8 @@ La même vérification s'applique à la **validation manuelle** d'une ligne en i
 **Simplification assumée** : aucune.
 
 ### RG-GTA-41 — Correction des intitulés de poste (liste fermée)
-**Statut** : Validée par l'équipe le 17/11/2026 (D-034)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-034)
 **Source** : D-034 (Q-05, option B). **Écart à D-003** (« contenu inchangé ») : le fichier conforme reste inchangé ; la correction a lieu à l'import. À justifier dans le README.
 **Règle** :
 1. Après la conversion d'encodage et le retrait des espaces, `intitule_poste` est comparé **exactement** (majuscules comprises) aux 14 valeurs ci-dessous. Une valeur trouvée est **remplacée** par la valeur corrigée.
@@ -793,7 +834,8 @@ La même vérification s'applique à la **validation manuelle** d'une ligne en i
 **Simplification assumée** : liste fermée non paramétrable ; aucune correction des incohérences de genre (« Cheffe d'entrepôt » pour Philippe, 1072, D-018).
 
 ### RG-GTA-42 — Catégorie Employé / TAM / Cadre
-**Statut** : Validée par l'équipe le 17/11/2026 (principe : D-020 ; avertissement pour une valeur non reconnue : validation globale, D-039 ; **table de correspondance** : D-037, point 11 ; question R-06 tranchée).
+**Statut** : Validée
+**Validation** : 17/11/2026 (principe : D-020 ; avertissement pour une valeur non reconnue : validation globale, D-039 ; **table de correspondance** : D-037, point 11 ; question R-06 tranchée).
 **Source** : D-020 ; C. trav., art. L1221-19 (durée maximale de la période d'essai du CDI : 2 mois pour les ouvriers et employés, 3 mois pour les agents de maîtrise et techniciens, 4 mois pour les cadres).
 **Règle** :
 1. À l'import, la catégorie est calculée à partir de `niveau_classification`, selon la table suivante (comparaison sans tenir compte des majuscules, des accents ni des espaces autour) :
@@ -825,7 +867,8 @@ La même vérification s'applique à la **validation manuelle** d'une ligne en i
 **Simplification assumée** : correspondance fixe de 9 libellés, sans grille conventionnelle ; renouvellement de la période d'essai et règles propres aux contrats d'apprentissage hors périmètre.
 
 ### RG-GTA-43 — Soldes CP et RTT des stagiaires
-**Statut** : Validée par l'équipe le 17/11/2026 (D-021)
+**Statut** : Validée
+**Validation** : 17/11/2026 (D-021)
 **Source** : D-021 ; C. éduc., art. L124-13 (congés prévus par la convention de stage) ; C. trav., art. L3141-3 inapplicable (le stagiaire n'est pas salarié).
 **Règle** :
 1. Pour un `Stage`, `solde_cp` et `solde_rtt` sont contrôlés (obligatoires et numériques) mais **ne sont pas chargés** ; l'application affiche « Non applicable (stagiaire) ».

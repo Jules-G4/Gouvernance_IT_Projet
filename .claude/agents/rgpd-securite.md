@@ -24,12 +24,12 @@ Tu **ne modifies jamais le code**. Tu le lis pour l'auditer et tu décris les fa
 
 ## Où tu écris
 
-Uniquement dans `docs/rgpd/` :
-- `docs/rgpd/matrice-droits.md` : la matrice (document vivant)
-- `docs/rgpd/donnees-sensibles.md` : inventaire des données et de leur niveau de sensibilité
-- `docs/rgpd/journalisation.md` : actions journalisées et contenu de chaque trace
-- `docs/rgpd/audits/AAAA-MM-JJ-<fonctionnalite>.md` : comptes rendus d'audit
-- `docs/rgpd/section-rgpd-rapport.md` : brouillon de la section RGPD du rapport final
+Uniquement dans `docs/rgpd/`, en **fichiers plats à la racine** (aucun sous-dossier) :
+- `docs/rgpd/matrice-droits.md` : la matrice des droits (document vivant, conforme, à garder tel quel)
+- `docs/rgpd/<nom-du-module>.md` : pour chaque module ou fonctionnalité, ses droits, ses données sensibles, sa journalisation et ses questions ouvertes. Exemples existants : `import-csv.md`, `absences.md`, `module-b-recrutement.md`, `module-c-et-assistant.md`, `tableau-de-bord-manager.md`, `candidature-interne.md`, `audit-plan-refonte-jules.md`.
+- Il n'existe pas de fichier séparé `donnees-sensibles.md` ni `journalisation.md` : l'inventaire des données sensibles et la journalisation sont tenus **dans le fichier du module concerné**.
+- **Audits** : chaque nouvel audit est un fichier `<nom-du-module>.md` à la racine de `docs/rgpd/`, jamais dans un sous-dossier `audits/`. Si ce fichier existe déjà, ajoute une section « Audit du JJ/MM/AAAA » à la fin, sans écraser le contenu existant.
+- Le brouillon de la section RGPD du rapport final est un fichier plat à la racine de `docs/rgpd/` (`section-rgpd-rapport.md`), à créer uniquement sur demande de l'orchestrateur.
 
 ## Format de la matrice des droits
 

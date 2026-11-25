@@ -40,7 +40,8 @@
 ## 1. Qui peut postuler
 
 ### RG-INT-01 — Collaborateurs éligibles
-**Statut** : Proposée (question Q-INT-02)
+**Statut** : Proposée
+**Validation** : non validée (question Q-INT-02)
 **Source** : CDC §7 (liste des offres visible de tous) ; RG-GTA-26 ; D-008 ; D-021 ; D-024 ; D-031 ; RG-REC-07
 **Règle** :
 1. Peut postuler un collaborateur **actif** (RG-GTA-26, recalculé chaque jour) dont le **type de contrat** est **CDI, CDD ou Alternance**, et dont le **profil d'accès** est **COLLABORATEUR ou MANAGER**.
@@ -82,7 +83,8 @@
 **Simplification assumée** : pas de nouvelle candidature après retrait (S-INT-04).
 
 ### RG-INT-03 — Conflits d'intérêts
-**Statut** : Proposée (question Q-INT-02)
+**Statut** : Proposée
+**Validation** : non validée (question Q-INT-02)
 **Source** : D-031 (aucune personne n'évalue ou ne valide sa propre affaire) ; RG-REC-05, 06, 08, 12
 **Règle** :
 1. **RH_ADMIN** : ne peut jamais postuler, quelle que soit l'offre. Il voit **toutes** les candidatures, leurs notes et motifs, et déplace les cartes (RG-REC-12) : sa propre candidature serait à la fois instruite et consultable par lui. L'exclusion générale est plus simple et plus sûre que de masquer sa carte à lui seul.
@@ -167,7 +169,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-INT-07 — Le manager actuel n'est pas prévenu
-**Statut** : Proposée (question Q-INT-01)
+**Statut** : Proposée
+**Validation** : non validée (question Q-INT-01)
 **Source** : CNIL (minimisation, finalité) ; RGPD art. 5 ; C. trav., art. L1132-1 (non-discrimination) ; RG-REC-08 ; D-006
 **Règle** :
 1. L'application **n'envoie aucune information** au manager actuel du candidat (ni message, ni rappel, ni story, ni carte à l'accueil) à propos de sa candidature. La candidature n'apparaît **jamais** dans les écrans de la ligne hiérarchique ordinaire (équipe, fiche, tableau de bord) : l'extension de la vue du manager à toute sa ligne (D-006) ne s'applique pas aux candidats (RG-REC-08).
@@ -290,7 +293,8 @@ Le collaborateur voit aussi la **date de candidature** et le **titre de l'offre*
 ## 5. Intégration, vivier, statistiques, journal
 
 ### RG-INT-13 — Intégration d'un candidat interne : on ne recrée pas le collaborateur
-**Statut** : Proposée (question Q-INT-03)
+**Statut** : Proposée
+**Validation** : non validée (question Q-INT-03)
 **Source** : RG-REC-28 à 34 ; RG-REC-42 à 48 ; RG-GTA-26, 28 ; D-015 ; D-071 ; C. trav., art. L1221-19 (période d'essai à l'embauche, simplifié)
 **Règle** :
 1. Le passage en « Intégré » d'un candidat de source « Interne » suit RG-REC-28 à 31 (date d'arrivée, offre « Pourvue », clôture des autres cartes, fiche d'onboarding avec **checklist et PDF**). Ici, la « date d'arrivée » est la **date de prise de poste**.

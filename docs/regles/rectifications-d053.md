@@ -63,7 +63,8 @@
 > **Idée directrice** : un avertissement dit « la ligne a été importée, mais elle est peut-être fausse ». Corriger un avertissement, c'est modifier la **fiche déjà importée**, après coup, sans repasser par le fichier. C'est différent d'une **incohérence** (RG-GTA-31 et 32), où la ligne n'est **pas encore importée** et attend une décision. Les deux circuits restent séparés (RG-GTA-94).
 
 ### RG-GTA-88 — Quels avertissements sont corrigeables
-**Statut** : Proposée (question QRA-01)
+**Statut** : Proposée
+**Validation** : non validée (question QRA-01)
 **Source** : CDC §4.2 ; D-053 (a) ; RG-GTA-07, 18, 20 à 28, 35, 40, 43.
 **Règle** :
 1. Une action **« Corriger »** n'existe que pour les **5 avertissements ci-dessous**, quand la fiche concernée existe en base (ligne importée, ou ligne validée après incohérence) :
@@ -171,7 +172,8 @@
 **Simplification assumée** : le rapport garde l'état d'origine ; il n'existe pas de « rapport mis à jour » (S-RX-02).
 
 ### RG-GTA-93 — Correction et réimport
-**Statut** : Proposée (question QRA-02)
+**Statut** : Proposée
+**Validation** : non validée (question QRA-02)
 **Source** : D-015 ; D-027 (Q-UX-09) ; RG-GTA-28 points 1 et 6.
 **Règle** (recommandation « le fichier l'emporte ») :
 1. Au réimport, la fiche est mise à jour **à partir du fichier**, comme le prévoit RG-GTA-28 ; une correction manuelle dont la valeur diffère de celle du fichier est donc **remplacée**.
@@ -220,7 +222,8 @@
 > **Jeux de test** : « copie 1077 » = fichier conforme où la `date_naissance` de 1077 vaut `2005-03-25` (comme RG-GTA-88) ; « copie 1054 » = fichier conforme où la `date_fin_contrat` de 1054 est vidée (comme RG-GTA-90) ; « copie 1004 » = fichier conforme où l'`id_manager` de 1004 vaut `1004`. Tous importés le 30/11/2026 par 1091.
 
 ### RG-GTA-110 — « Confirmer sans modifier » : où, pour qui, et comment c'est compté
-**Statut** : Proposée (questions QC-01 et QRA-03, option A validée par D-059 ; les trois points de détail restent à confirmer)
+**Statut** : Proposée
+**Validation** : non validée (questions QC-01 et QRA-03, option A validée par D-059 ; les trois points de détail restent à confirmer)
 **Source** : CDC §4.2 ; D-059 (QRA-03) ; D-031 et D-036 point 1 (séparation des tâches) ; D-027 (avertissements répétés au réimport) ; RG-GTA-20, 21, 88, 91.
 **Règle** :
 1. Le RH_ADMIN peut dire « j'ai vérifié, la valeur est juste » **sans modifier la fiche**. L'action « Confirmer sans modifier » n'existe que pour **3 avertissements** : âge à l'embauche inférieur à 16 ans (RG-GTA-20), CDD ou Stage sans date de fin (RG-GTA-21 point 1), CDI, Alternance ou Freelance avec date de fin (RG-GTA-21 point 2). *Pourquoi* : une date peut être exacte malgré l'avertissement (un apprenti de 15 ans, un CDD à terme imprécis).
@@ -245,7 +248,8 @@
 **Simplification assumée** : confirmation limitée à 3 avertissements (S-RX-07).
 
 ### RG-GTA-111 — Rapport trop ancien : correction et confirmation refusées
-**Statut** : Proposée (question QC-11)
+**Statut** : Proposée
+**Validation** : non validée (question QC-11)
 **Source** : D-033 (rapport détaillé conservé 6 mois en production, aucune purge pendant le projet) ; D-054 (QD-04) ; RGPD art. 5 §1 e (limitation de la conservation), règle simplifiée ; RG-GTA-33, 88, 93.
 **Règle** :
 1. Un rapport d'import est **corrigeable pendant 6 mois** : du jour de l'import jusqu'au **même quantième 6 mois plus tard inclus** (import du 30/11/2026 : dernier jour corrigeable le 30/05/2027 ; si le mois d'arrivée est plus court, c'est son dernier jour : import du 31/08/2026 → 28/02/2027).
@@ -266,7 +270,8 @@
 **Simplification assumée** : fenêtre fixe de 6 mois, non paramétrable (S-RX-08).
 
 ### RG-GTA-112 — Refus « fiche modifiée depuis l'ouverture »
-**Statut** : Proposée (proposition de rgpd-securite ; périmètre de la comparaison : question QRC-02)
+**Statut** : Proposée
+**Validation** : non validée (proposition de rgpd-securite ; périmètre de la comparaison : question QRC-02)
 **Source** : D-016 ; RG-GTA-28, 90, 91 point 5 ; CDC §5.1 ; RGPD art. 5 §1 d (exactitude) et art. 32.
 **Règle** :
 1. À l'**ouverture** du formulaire (correction ou confirmation), le serveur retient l'**état de la fiche** : toutes les colonnes importées (nom, e-mail, dates, contrat, service, poste, classification, salaire, taux, manager, profil, formation, compétences), **hors soldes CP et RTT**.
@@ -287,7 +292,8 @@
 **Simplification assumée** : comparaison de la fiche entière (hors soldes), sans fusion des deux modifications (S-RX-09).
 
 ### RG-GTA-113 — Motif de la correction
-**Statut** : Proposée (question QC-02)
+**Statut** : Proposée
+**Validation** : non validée (question QC-02)
 **Source** : D-054 (QD-03, motif pour les modifications sensibles) ; RG-GTA-89, 91 point 3 ; D-031.
 **Règle** :
 1. **Correction du manager** (avertissements « Manager = soi-même » et « Boucle hiérarchique », colonne `id_manager`) : un **motif est obligatoire**, choisi dans une liste fermée de 3 valeurs : « Erreur de saisie dans le fichier », « Régularisation demandée par la direction », « Autre ». *Pourquoi* : changer de manager change les droits de visibilité et le valideur des demandes en attente (RG-GTA-81).
@@ -314,7 +320,8 @@
 > **Idée directrice** : le **rôle réel** d'une personne vient de la colonne `profil_acces` du CSV et ne change pas. Une **vue** est une façon de regarder l'application avec **l'une des casquettes** auxquelles la personne a droit. Tout le monde est aussi un collaborateur (il a sa fiche, ses congés, son entretien) : c'est la « vue collaborateur ».
 
 ### RG-GTA-95 — Vues disponibles selon le profil
-**Statut** : Proposée (question QRV-02)
+**Statut** : Proposée
+**Validation** : non validée (question QRV-02)
 **Source** : CDC §5.1 ; D-006 ; D-024 ; D-032 ; D-053 (b) ; RG-GTA-26.
 **Règle** :
 
@@ -343,7 +350,8 @@
 **Simplification assumée** : pas de profil combiné « RH + manager » dans le CSV ; la vue manager d'un RH_ADMIN se déduit de la hiérarchie (S-RX-04).
 
 ### RG-GTA-96 — Ce que montre chaque vue
-**Statut** : Proposée (question QRV-04)
+**Statut** : Proposée
+**Validation** : non validée (question QRV-04)
 **Source** : CDC §5.1, §5.4 ; D-006, D-017, D-024, D-031, D-032 ; RG-GTA-72, 85, 86 ; D-053 (b).
 **Règle** :
 
@@ -371,7 +379,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-GTA-97 — Vue par défaut et changement de vue
-**Statut** : Proposée (question QRV-03)
+**Statut** : Proposée
+**Validation** : non validée (question QRV-03)
 **Source** : D-042 (QJ-09, QJ-10 : aucun état mémorisé par personne) ; D-053 (b).
 **Règle** :
 1. À la connexion, la vue ouverte est la **plus « haute »** : **RH** pour un RH_ADMIN, **manager** pour un MANAGER, **collaborateur** pour un COLLABORATEUR.
@@ -389,7 +398,8 @@
 **Simplification assumée** : aucune mémorisation de la dernière vue (choix D-042).
 
 ### RG-GTA-98 — La vue active plafonne les droits (contrôle côté serveur)
-**Statut** : Proposée (question QRV-01)
+**Statut** : Proposée
+**Validation** : non validée (question QRV-01)
 **Source** : CDC §5.1 (« droits contrôlés côté serveur ») ; D-006 ; D-031 ; D-049 ; D-053 (b) ; Q-16.
 **Règle** :
 1. Les droits réellement appliqués à chaque demande = **ce que permet le profil** (`profil_acces` lu en base) **et** **ce que permet la vue active**. La vue ne peut **jamais élargir** un droit ; elle ne fait que le **restreindre**.
@@ -433,7 +443,8 @@
 > **Idée directrice** : la recherche de l'accueil est **le même moteur** que le filtre des listes (D-052 point 1), avec un **périmètre** qui dépend du rôle et de la vue. Elle ne donne **jamais plus** que ce que la liste donnerait.
 
 ### RG-GTA-100 — Périmètre de la recherche
-**Statut** : Proposée (QRS-01 tranchée : recommandation A, D-059)
+**Statut** : Proposée
+**Validation** : non validée (QRS-01 tranchée : recommandation A, D-059)
 **Source** : CDC §5.1 ; D-006 ; D-024 ; D-032 ; D-052 point 1 ; D-053 (c) ; D-059 ; D-060 ; RG-GTA-31, 95, 98.
 **Règle** :
 1. **RH_ADMIN en vue RH** : toute l'entreprise, **actifs** par défaut ; une case « Inclure les inactifs » permet de trouver aussi les contrats échus (comme le filtre « Statut » de RG-GTA-26).
@@ -453,7 +464,8 @@
 **Simplification assumée** : la recherche ne couvre que les collaborateurs (pas les offres ni les candidats, qui relèveront du module B).
 
 ### RG-GTA-101 — Champs recherchés et mode de correspondance
-**Statut** : Proposée (modifiée le 18/11/2026 : D-060, QF-01 et QF-02)
+**Statut** : Proposée
+**Validation** : non validée (modifiée le 18/11/2026 : D-060, QF-01 et QF-02)
 **Source** : D-052 point 1 ; D-034 (intitulés corrigés) ; D-026 (QR-05) ; RG-GTA-13, 16, 41 ; D-053 (c) ; D-060.
 **Règle** :
 1. **Champs recherchés** : nom, prénom, **poste** (intitulé tel qu'enregistré **après** correction de RG-GTA-41) et **identifiant** pour tous les rôles ; **e-mail** (la partie **avant le @** seulement : le domaine, identique pour tous, n'est pas cherché) **pour le RH_ADMIN uniquement**. Pour un MANAGER, l'e-mail n'est ni cherché ni affiché : « s.mey » ne renvoie rien (D-060, minimisation).
@@ -482,7 +494,8 @@
 **Simplification assumée** : correspondance par **début de mot** seulement (pas « contient »), sans tolérance aux fautes de frappe, sans recherche par service ni par date (S-RX-05). Minimum 2 caractères (sauf un chiffre) pour limiter l'énumération de l'annuaire.
 
 ### RG-GTA-102 — Résultats affichés
-**Statut** : Proposée (question QRS-03)
+**Statut** : Proposée
+**Validation** : non validée (question QRS-03)
 **Source** : D-006, D-017, D-032, D-042 ; D-053 (c) ; RG-GTA-85 ; minimisation (RGPD art. 5 §1 c).
 **Règle** :
 1. Chaque résultat affiche **uniquement** : **nom en majuscules et prénom**, **poste**, **service**, **identifiant** ; pour le RH_ADMIN avec les inactifs inclus, un badge « Inactif » neutre. **Rien d'autre** : ni salaire, ni date de naissance, ni solde, ni absence, ni **e-mail** (même pour le RH_ADMIN : l'e-mail sert à chercher et à lire la fiche, pas à remplir les suggestions).
@@ -503,7 +516,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-GTA-103 — Ouverture d'un résultat : la fiche Profil uniquement
-**Statut** : Proposée (réécrite le 18/11/2026 : D-057 ; QRS-02 retirée)
+**Statut** : Proposée
+**Validation** : non validée (réécrite le 18/11/2026 : D-057 ; QRS-02 retirée)
 **Source** : D-057 ; D-059 point 1 ; D-060 ; D-006 ; D-024 ; D-031 ; D-032 ; RG-GTA-98 ; RG-GTA-47 à 49.
 **Règle** :
 1. **Un clic sur un résultat ouvre la fiche « Profil » de la personne, et rien d'autre.** Le Profil est la fiche collaborateur décrite par RG-GTA-47 : **identité, poste et service, manager, contrat** (et soldes, D-060). Il n'y a **ni rubrique « Dossier »**, **ni rubrique « Poste »** (la liste des personnes de même poste est abandonnée), **ni onglets**. Les « fiches de poste » ne sont pas une fonctionnalité séparée : le poste est un champ de la fiche (D-059).
@@ -528,7 +542,8 @@
 > **Idée directrice** : un export sort les données **de l'application** : elles ne sont plus protégées par les droits. Il faut donc exporter **le strict nécessaire**, uniquement ce que la personne a déjà le droit de voir, et laisser une **trace**.
 
 ### RG-GTA-104 — Tableaux exportables et qui peut exporter
-**Statut** : Proposée (questions QRE-02, QRE-04)
+**Statut** : Proposée
+**Validation** : non validée (questions QRE-02, QRE-04)
 **Source** : CDC §5.4, §11 ; D-017 ; D-024 ; D-026 ; D-027 (Q-UX-04) ; D-052 point 8 ; D-053 (d) ; RG-GTA-33, 85, 98.
 **Règle** :
 1. Le bouton « Exporter en Excel » (fichier `.xlsx`) existe **sur les tableaux suivants seulement** :
@@ -556,7 +571,8 @@
 **Simplification assumée** : 6 tableaux seulement ; pas d'export PDF ni CSV via ce bouton (S-RX-06).
 
 ### RG-GTA-105 — Contenu de l'export : filtres, colonnes, lignes
-**Statut** : Proposée (question QRE-03)
+**Statut** : Proposée
+**Validation** : non validée (question QRE-03)
 **Source** : D-052 points 1 et 8 ; D-006 ; D-024 ; D-026 (QR-12) ; D-053 (d).
 **Règle** :
 1. L'export reprend **les filtres, la recherche et le tri affichés** à l'écran, sur **toutes les pages** (et non les 25 lignes de la page courante).
@@ -578,7 +594,8 @@
 **Simplification assumée** : pas de mise en forme avancée, pas de formules, pas de graphiques (S-RX-06).
 
 ### RG-GTA-106 — Colonnes et données exclues
-**Statut** : Proposée (QRE-01 tranchée ; e-mail retiré des colonnes du manager le 18/11/2026, D-060)
+**Statut** : Proposée
+**Validation** : non validée (QRE-01 tranchée ; e-mail retiré des colonnes du manager le 18/11/2026, D-060)
 **Source** : D-060 ; D-017 ; D-026 (QR-02) ; D-038 point 12 ; D-051 (QR-18 à QR-26) ; RG-GTA-85 ; RGPD art. 5 §1 c ; D-053 (d).
 **Règle** :
 1. **Colonnes autorisées au maximum** (aucune autre ne peut être exportée) :
@@ -737,7 +754,8 @@ Le nom ne contient **jamais** un nom de personne, un identifiant, un texte de re
 **Simplification assumée** : aucune.
 
 ### RG-GTA-47 — Fiche : blocs et champs visibles selon le rôle
-**Statut** : Proposée (hypothèses de la maquette R-15 validées par D-060 ; point à confirmer : fin de contrat et taux visibles du manager)
+**Statut** : Proposée
+**Validation** : non validée (hypothèses de la maquette R-15 validées par D-060 ; point à confirmer : fin de contrat et taux visibles du manager)
 **Source** : CDC §5.2 (« tous les champs du CSV de façon lisible ») ; D-006 ; D-017 ; D-032 ; D-057 ; D-060 (QF-07, QF-14) ; RGPD art. 5 §1 c.
 **Règle** : **une seule fiche, une seule page, sans onglets**. Le serveur n'envoie **que** les champs autorisés :
 

@@ -33,7 +33,8 @@
 ---
 
 ### RG-GTA-130 — Contenu de l'accueil et exclusions
-**Statut** : Proposée (contenu validé : A-01, D-051)
+**Statut** : Proposée
+**Validation** : non validée (contenu validé : A-01, D-051)
 **Source** : maquette A-01, A-06 ; CDC §5.1, §11.
 **Règle** :
 1. L'accueil contient : le **bandeau** (RG-GTA-132) avec les boutons **« Poser un congé »** et **« Voir mes absences »** (toujours présents) ; la carte **« À faire maintenant »** (RG-GTA-141), dont les lignes de rappel sont celles de RG-GTA-133 et 134 (il n'existe plus de fil « Jules te rappelle » séparé, D-091) ; l'état vide (RG-GTA-137).
@@ -47,7 +48,8 @@
 **Simplification assumée** : accueil limité aux absences (S-ACC-01).
 
 ### RG-GTA-131 — Données : les siennes seulement, calculées par le serveur
-**Statut** : Proposée (CDC §5.1, QR-23)
+**Statut** : Proposée
+**Validation** : non validée (CDC §5.1, QR-23)
 **Source** : CDC §5.1 ; RG-GTA-65 point 5, 98 ; D-051 (QR-23).
 **Règle** : tout est calculé **par le serveur** pour la personne **de la session** ; aucun identifiant de collaborateur n'est accepté en paramètre. Seule donnée d'autrui : le **nom du manager** qui doit répondre ou qui a décidé. Un appel direct avec un autre identifiant (ex. 1005) est ignoré ou refusé (« Oups, cette page n'est pas pour toi. »), jamais servi. Non connecté ou inactif : rien n'est envoyé.
 **Rôles concernés** : tous.
@@ -57,7 +59,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-GTA-132 — Bandeau : solde CP et RTT, freelance et stagiaire
-**Statut** : Proposée (A-01)
+**Statut** : Proposée
+**Validation** : non validée (A-01)
 **Source** : A-01 ; CDC §5.1 ; RG-GTA-50, 27, 43 ; D-017, D-019, D-021.
 **Règle** :
 1. Le bandeau affiche le **solde actuel en base**, à une décimale : « Ton solde : 13,4 j de CP et 2,0 j de RTT. » Une demande « En attente » **ne le fait pas bouger** (il change à la validation, RG-GTA-75, ou au recrédit, RG-GTA-79).
@@ -75,7 +78,8 @@
 **Simplification assumée** : soldes figés hors absences (S-ABS-02).
 
 ### RG-GTA-133 — Rappel d'une demande en attente
-**Statut** : Proposée (A-06 §7.1, QM-02)
+**Statut** : Proposée
+**Validation** : non validée (A-06 §7.1, QM-02)
 **Source** : A-01, A-06 ; RG-GTA-61, 71, 72, 73 ; D-032 ; D-051 (QM-02).
 **Règle** :
 1. Pour chaque demande **« En attente »** de la personne : « Ta demande du 21/12 au 23/12 attend la réponse d'Adrien FRANCOIS. » avec « Voir ma demande ». Demi-journée : « à partir de l'après-midi » / « jusqu'à midi ».
@@ -92,7 +96,8 @@
 **Simplification assumée** : pas de relance ni d'ancienneté (S-TB-02).
 
 ### RG-GTA-134 — Rappel de décision visible 7 jours
-**Statut** : Proposée (QD-09, A-06 §7.1)
+**Statut** : Proposée
+**Validation** : non validée (QD-09, A-06 §7.1)
 **Source** : D-051 (QD-09) ; D-042 (QJ-10) ; RG-GTA-75, 77, 78, 83.
 **Règle** :
 1. Une décision reçue **il y a 7 jours au plus** fait l'objet d'un rappel : **validée** « Bonne nouvelle : Adrien FRANCOIS a validé ta demande du 21/12 au 23/12. » (Maladie : « Le service RH a pris en compte ta demande du … ») ; **refusée** « Adrien FRANCOIS a répondu à ta demande du 04/01 au 05/01 : elle est refusée. Je t'explique dans le détail. » avec « Voir le motif » (**motif non écrit** dans le rappel) ; **annulée par un RH_ADMIN** « Le service RH a annulé ton absence du 21/12 au 23/12. Ton solde est à jour. » (sans motif ; la mention du solde seulement s'il a été recrédité).
@@ -110,7 +115,8 @@
 **Simplification assumée** : fenêtre fixe de 7 jours, aucun historique sur l'accueil (S-ACC-02).
 
 ### RG-GTA-135 — Le type d'absence et la Maladie : jamais mis en avant
-**Statut** : Proposée (RJ-06, QD-11, QA-05 / Q-06)
+**Statut** : Proposée
+**Validation** : non validée (RJ-06, QD-11, QA-05 / Q-06)
 **Source** : D-051 ; maquette §1 (« Jules ne dit jamais le motif », « Pas de Jules près de la santé ») ; RGPD art. 9 ; RG-GTA-61, 85.
 **Règle** : l'accueil **n'affiche jamais le type** d'une absence (ni dans un rappel, une alerte, la bulle, une notification, le titre d'onglet) ; il dit « ta demande », « ton absence ». Le serveur **n'envoie pas** le type à l'accueil. Aucune couleur, icône ou formulation propre à la Maladie ; **aucun Jules** sur un message qui la concerne. Le type reste lisible par son propriétaire dans « Mes absences ».
 **Rôles concernés** : tous (pour soi).
@@ -120,7 +126,8 @@
 **Simplification assumée** : le type n'est pas sur l'accueil (S-ACC-03).
 
 ### RG-GTA-136 — Pas d'équipe pour un COLLABORATEUR
-**Statut** : Proposée (QR-21, A-01)
+**Statut** : Proposée
+**Validation** : non validée (QR-21, A-01)
 **Source** : CDC §5.1 ; D-051 (QR-21) ; D-044 ; RG-GTA-85, 96.
 **Règle** : ni « qui est absent » chez les collègues, ni nom ou nombre de collègues, ni agenda d'équipe, ni recherche de collaborateur, ni stories. Le serveur refuse ces services à un COLLABORATEUR (« Oups, cette page n'est pas pour toi. »).
 **Rôles concernés** : COLLABORATEUR ; MANAGER et RH_ADMIN en « Vue collaborateur ».
@@ -131,7 +138,8 @@
 **Simplification assumée** : pas de calendrier d'équipe pour les collaborateurs (S-ACC-04).
 
 ### RG-GTA-137 — Accueil sans contenu : « Tout est à jour. »
-**Statut** : Proposée (A-01)
+**Statut** : Proposée
+**Validation** : non validée (A-01)
 **Source** : A-01 (« aucun autre rappel : Tout est à jour. »), §6.4.
 **Règle** :
 1. Sans aucune ligne, la carte « À faire maintenant » reste affichée avec **« Tout est à jour. »** sous le bandeau (le bandeau et les deux boutons restent). C'est le **seul** « Tout est à jour. » de l'accueil (D-091) ; en v2 (D-102) le texte complet est « Tout est à jour. Rien ne t'attend aujourd'hui. ». **Plafond : 5 lignes par groupe « À faire » et « En cours » (RG-GTA-141), au lieu de 3 lignes au total.**
@@ -147,7 +155,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-GTA-138 — « Vue collaborateur » d'un MANAGER ou d'un RH_ADMIN
-**Statut** : Proposée (RG-GTA-95 à 98 validées, D-059, D-070)
+**Statut** : Proposée
+**Validation** : non validée (RG-GTA-95 à 98 validées, D-059, D-070)
 **Source** : RG-GTA-95, 96 (point 1), 97, 98 ; RG-GTA-114 (point 4) ; D-031.
 **Règle** :
 1. En « Vue collaborateur », l'accueil est **identique** à celui d'un COLLABORATEUR (RG-GTA-130 à 137), avec **uniquement ses propres données**.
@@ -165,7 +174,8 @@
 **Simplification assumée** : aucune mémorisation de la vue (D-042).
 
 ### RG-GTA-139 — Date de référence et aucun état mémorisé
-**Statut** : Proposée (D-042 QJ-10, QD-09)
+**Statut** : Proposée
+**Validation** : non validée (D-042 QJ-10, QD-09)
 **Source** : RG-GTA-126, 84 ; D-042.
 **Règle** : date de référence = jour courant **à Paris**, fixée à chaque affichage (elle sert aux 7 jours de RG-GTA-134). Chaque information se retrouve à l'identique dans « Mes absences » (dates, durée, statut) ; le solde est le même (RG-GTA-50). **Aucun état** par personne n'est enregistré (« lu », « fermé », « dernière vue ») ; un « Plus tard » ne vaut que pour la page ouverte. Pas de mise à jour en direct (S-TB-06).
 **Rôles concernés** : tous.
@@ -176,7 +186,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-GTA-140 — Démonstration
-**Statut** : Proposée (CDC §5.5, RG-GTA-87)
+**Statut** : Proposée
+**Validation** : non validée (CDC §5.5, RG-GTA-87)
 **Source** : CDC §5.5 (étapes 2 et 5) ; RG-GTA-87, 129.
 **Règle** : le mardi 15/12/2026 : (1) 1004 se connecte : « 13,4 j de CP et 2,0 j de RTT », « Tout est à jour. » ; (2) il pose un CP du 21/12/2026 au 23/12/2026 : rappel « attend la réponse d'Adrien FRANCOIS », solde **13,4 j** ; (3) 1002 valide ; (4) 1004 rouvre l'accueil : « Bonne nouvelle : Adrien FRANCOIS a validé ta demande du 21/12 au 23/12. », solde **10,4 j** ; (5) 1004 tente la fiche de 1005 : « Oups, cette page n'est pas pour toi. » ; (6) 1002 bascule en « Vue collaborateur » : 8,4 j de CP, rien de son équipe. Répétitions sur 1009 et 1010 (QA-15).
 **Rôles concernés** : COLLABORATEUR, MANAGER.
@@ -186,7 +197,8 @@
 **Simplification assumée** : aucune.
 
 ### RG-GTA-141 — Bloc « Mes tâches » (ex-carte « À faire maintenant ») : lignes, ordre figé, plafond de 5 par groupe, fusion du fil
-**Statut** : Proposée (décision D-091 ; remplace le fil « Jules te rappelle » de RG-GTA-130)
+**Statut** : Proposée
+**Validation** : non validée (décision D-091 ; remplace le fil « Jules te rappelle » de RG-GTA-130)
 **Source** : `docs/produit/a-faire-maintenant.md` §2 et §3 ; RG-GTA-133, 134, 137, 138 ; RG-ENT-15 ; RG-REC-26.
 **Règle** :
 1. Les rappels de l'accueil sont les **lignes d'une seule carte « À faire maintenant »**, placée sous le bonjour. **Accueil v2 (D-102) : deux groupes, « À faire » (les actions) et « En cours » (les informations), 5 lignes au plus par groupe**, puis « et n autres » ; chacune = une phrase + un seul bouton (« Y aller » : le bouton arrive avec le halo de Jules quand la page a un chemin accompagné). L'ordre figé ci-dessous s'applique dans chaque groupe. Aucune ligne nouvelle : mêmes sources et mêmes droits qu'avant. (Version D-091 : 3 lignes au plus.) Les textes de RG-GTA-133 et 134 sont **inchangés** (même phrase, même lien).

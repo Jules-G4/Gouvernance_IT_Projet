@@ -235,7 +235,8 @@ Contrôles **côté serveur**, y compris par appel direct (CDC §5.1). Le contr�
 **Simplification assumée** : aucun courriel au candidat (l'application n'en envoie aucun) ; le recueil se fait hors de l'application (S-VIV-03).
 
 ### RG-VIV-11 — Purge à l'expiration (visible)
-**Statut** : Proposée (question Q-VIV-03, car elle déroge à D-042 QS-04)
+**Statut** : Proposée
+**Validation** : non validée (question Q-VIV-03, car elle déroge à D-042 QS-04)
 **Source** : RGPD art. 5, 1, e ; art. 17 ; D-042 (QS-04, aucune purge des cartes pendant le projet)
 **Règle** :
 1. Une fiche dont l'expiration est **strictement antérieure à la date du jour** est **supprimée** (nom, prénom, e-mail, téléphone, compétences, étiquettes, CV supprimé du stockage). Ce n'est **pas** une simple mention : la fiche n'est plus lisible, y compris par le RH_ADMIN.
