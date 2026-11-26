@@ -150,6 +150,16 @@ Ces demandes précisent les retours R1 à R9. Elles ne sont **pas encore validé
 3. **L-C** : page publique et candidature automatique (D1), après avis rgpd-securite.
 4. **D6** : seulement après avis RGPD et décision explicite ; sinon la case facultative à la candidature.
 
+## 7 ter. Réponses de la cheffe de projet (26/11/2026, à confirmer par l'équipe)
+
+| Point | Réponse | Effet sur le cadrage | Décision |
+|---|---|---|---|
+| Invitations (D3, Q-REC-05) | La connexion à Google Agenda est **reportée** ; pas d'invitation automatique pour la soutenance | Rien à développer dans ce lot | D-121 |
+| Refus des autres (D4, Q-REC-10) | Refus des autres candidats **à l'intégration** (passage à « Intégré »), pas à l'acceptation | Le déclencheur est « Intégré », non « Offre envoyée » | D-122 |
+| Vivier (D6) | **Case facultative non pré-cochée** au moment de la candidature, acceptée | Remplace la clause dans l'offre, qui n'est pas un consentement valable | D-123 |
+
+Points restant ouverts : Q-REC-01 (nombre d'interlocuteurs), Q-REC-02 (saut de colonne), Q-REC-11 (page publique, anti-robot, plafond de CV), et l'avis rgpd-securite sur la case vivier et la page publique.
+
 ## 8. Ce que ce document ne fait pas
 
 - Il ne modifie aucun code ni aucune base.
