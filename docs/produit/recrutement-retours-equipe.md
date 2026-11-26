@@ -165,3 +165,11 @@ Points restant ouverts : Q-REC-01 (nombre d'interlocuteurs), Q-REC-02 (saut de c
 - Il ne modifie aucun code ni aucune base.
 - Il ne décide pas à la place de l'équipe sur les conflits de la section 3.
 - Il ne donne pas d'avis juridique : les points RGPD sont à faire valider par le responsable RGPD (rgpd-securite) et, si nécessaire, par l'enseignant.
+
+## 9. Périmètre retenu (26/11/2026, à confirmer par l'équipe)
+
+La cheffe de projet valide les points suivants du bilan « ce qui manque » : suivi candidat, statut détaillé de la proposition, purge automatique des candidatures (RG-REC-21), grille d'évaluation par critères sans score, questions de présélection éliminatoires, doublons inter-offres signalés au recruteur, modèles de proposition et de convocation, accessibilité mobile du Kanban.
+
+**Exclu** : l'anonymisation des CV. **Exclus aussi** : le scoring et le matching automatique par IA (RG-REC-27, D-109).
+
+Chaque point passe encore par rh-metier (règles), rgpd-securite (droits et conservation) et ux-ui (maquette) avant tout développement. Décision consignée : D-124.
