@@ -117,6 +117,39 @@ Le socle GTA reste prioritaire en cas de manque de temps (CLAUDE.md §2). Le pla
 
 ---
 
+## 7 bis. Demandes complémentaires du 26/11/2026 (orientation de la cheffe de projet, à valider)
+
+Ces demandes précisent les retours R1 à R9. Elles ne sont **pas encore validées** par l'équipe (étape 4). Aucun code n'a été écrit à ce stade.
+
+| # | Demande | Traduction en règle | Bloquant ? |
+|---|---|---|---|
+| D1 | Candidature **non saisie à la main** : les données viennent du formulaire public | Page publique par offre publiée ; création automatique de la candidature (colonne « Nouveau ») à l'envoi du formulaire | Oui : la page publique doit passer par rgpd-securite (section 4.2) avant tout code |
+| D2 | Déplacement **automatique** dans le Kanban quand un entretien est planifié | Candidature « Nouveau » ou « Présélectionné » → « Entretien planifié » lors de la planification ; réponse à Q-REC-02 : oui | Non |
+| D3 | Invitation par e-mail envoyée automatiquement à la planification | Invitation .ics envoyée par e-mail aux interlocuteurs et au candidat (option Q-REC-05 a) | Oui : choix du fournisseur d'e-mail et information du candidat à valider |
+| D4 | Acceptation d'une proposition : tous les **autres** candidats de la même offre passent en « Refusé » | Règle nouvelle : une seule candidature peut être « Intégré » par offre ; les autres sont refusées avec modèle de refus (`modeles-refus.ts`) | Non, mais **confirmer** le périmètre : « tous les autres » = même offre, pas toute l'entreprise |
+| D5 | Interlocuteurs d'entretien : seulement **N+1, N+2 et RH** (et non tout le monde) | Réponse à Q-REC-01 : interlocuteurs limités au RH_ADMIN, au manager rattaché à l'offre et à sa ligne N+2 | Non, mais confirmer si le N+2 doit être choisi automatiquement ou à la main |
+| D6 | Clause dans l'offre d'emploi : « j'accepte d'être dans le vivier pour 2 ans », pour que **tout le monde** entre au vivier | **Bloquant** (voir ci-dessous) | **Oui** |
+
+### Pourquoi D6 ne peut pas être codé en l'état
+
+- Une clause insérée dans une offre d'emploi n'est pas un **consentement** valable au sens du RGPD : il doit être libre, spécifique, éclairé et donné par un acte positif distinct de la candidature. Une clause que le candidat accepte en postulant ne remplit pas ces conditions, et une entrée automatique au vivier serait refusée par la CNIL.
+- Elle contredit D-110 (consentement enregistré avec date, mode et auteur) et D-109 (consentement obligatoire).
+- Solution compatible avec l'objectif « tout le monde ira au vivier » : une **case facultative non pré-cochée** au moment de la candidature, avec la durée de deux ans, la finalité et le moyen de retrait. Le taux de réponse n'est pas garanti : le document doit le dire à l'équipe.
+- **Demande** : avis rgpd-securite avant toute mise en œuvre, et décision explicite de l'équipe (Q-REC-07 révisée).
+
+### Questions restant à trancher pour lancer le lot (à répondre)
+
+- **Q-REC-05 (invitation)** : option a (.ics par e-mail, sans Google) ou option b (synchronisation Google Agenda) ? Quel service d'envoi d'e-mail ?
+- **Q-REC-10 (acceptation)** : « accepté » signifie-t-il la proposition acceptée (passage à « Offre envoyée » puis acceptation) ou l'intégration ? Quelle colonne déclenche le refus des autres ?
+- **Q-REC-11 (page publique)** : hébergement sur le même site Next.js, protection anti-robot, plafond de taille de CV confirmé à 2 Mo ?
+
+### Ordre proposé
+
+1. **L-A** (sans nouvelle donnée personnelle) : D2, D5, liens précis, ligne d'entretien dans « Mes tâches ».
+2. **L-B** : D4 (refus des autres) ; D3 après réponse Q-REC-05.
+3. **L-C** : page publique et candidature automatique (D1), après avis rgpd-securite.
+4. **D6** : seulement après avis RGPD et décision explicite ; sinon la case facultative à la candidature.
+
 ## 8. Ce que ce document ne fait pas
 
 - Il ne modifie aucun code ni aucune base.
