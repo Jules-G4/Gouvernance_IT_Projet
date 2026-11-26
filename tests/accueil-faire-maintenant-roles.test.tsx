@@ -47,6 +47,8 @@ vi.mock("@/lib/recrutement/entretiens", () => ({
     return etat.aVenir === null ? null : Array.from({ length: etat.aVenir }, (_, i) => ({ id: String(i) }));
   },
 }));
+// Arrivées à préparer (lot recrutement D) : service simulé, 0 par défaut (aucune ligne ajoutée aux scénarios existants)
+vi.mock("@/lib/recrutement/onboarding", () => ({ nbArriveesAPreparer: async () => 0 }));
 vi.mock("@/lib/donnees-import", () => ({
   donneesBannieres: async () => {
     etat.appels.push("imports");
@@ -411,8 +413,9 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(h).not.toContain("Tout est à jour");
   });
   it("ANO-P2-02 : entretiens de recrutement annoncés dans les 7 jours : jamais « Tout est à jour. » à côté ; lecture impossible : bloc non chargé", async () => {
+    // D-125 : les entretiens de recrutement sont désormais une ligne de « Mes tâches » (nombre seulement)
     etat.aVenir = 2;
-    expect(await carte(resumeRh(0))).toBe("");
+    expect(await carte(resumeRh(0))).toContain("2 entretiens de recrutement sont prévus dans les 7 prochains jours.");
     etat.aVenir = "erreur";
     const h = await carte(resumeRh(0));
     expect(h).not.toContain("Tout est à jour");
@@ -423,7 +426,7 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
   it("entretiens de recrutement annoncés ET autre ligne à faire : la carte reste, la carte séparée est à côté", async () => {
     etat.aVenir = 2;
     etat.candidatures = 1;
-    expect(lignes(await carte(resumeRh(0)))).toHaveLength(1);
+    expect(lignes(await carte(resumeRh(0)))).toHaveLength(2); // D-125 : entretiens et candidatures, dans la même carte
   });
   it("RH inactif : ni carte ni chiffre, aucune lecture", async () => {
     etat.ctxEtat = "inactif";

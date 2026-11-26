@@ -298,3 +298,15 @@ export async function donneesPdf(ctx: CtxRec, onboardingId: unknown): Promise<{ 
   if (trace.error) throw new Error("trace"); // pas de PDF sans trace
   return { statut: "ok", fiche: r.fiche, identifiant: ob.data.id_collaborateur };
 }
+
+/** Arrivées dans les 14 jours dont au moins une tâche d'onboarding reste à cocher. RH en vue RH seulement ; sinon null (aucune ligne, aucune donnée). */
+export async function nbArriveesAPreparer(ctx: CtxRec): Promise<number | null> {
+  if (ctx.moi.profil !== "RH_ADMIN" || ctx.vue !== "rh") return null;
+  const fin = new Date(`${ctx.dateRef}T12:00:00Z`);
+  fin.setUTCDate(fin.getUTCDate() + 14);
+  const { data, error } = await admin().from("onboardings")
+    .select("id, taches_onboarding(cochee)")
+    .gte("date_arrivee", ctx.dateRef).lte("date_arrivee", fin.toISOString().slice(0, 10));
+  if (error) throw new Error("arrivees");
+  return (data ?? []).filter((o) => (o.taches_onboarding as { cochee: boolean }[]).some((t) => !t.cochee)).length;
+}
