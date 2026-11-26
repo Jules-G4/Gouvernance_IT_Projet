@@ -51,7 +51,7 @@ const deplacer = (carte: string, depuis: string, vers: string, o: { rh?: boolean
 const colonne = async (id: string) => (await q("select colonne from candidatures where id=$1", [id]))[0].colonne;
 const demain = () => ajouterJours(dateDuJourParis(), 2);
 const planifier = (carte: string) =>
-  fn("select rec_planifier_entretien($1,'Visio', now() + interval '3 days', 45, array[1004], 1002, 'Manager') as r", [carte]);
+  fn("select rec_planifier_entretien($1,'Visio', now() + interval '3 days', 45, array[1002], 1002, 'Manager') as r", [carte]);
 
 beforeAll(async () => {
   db = new PGlite();
@@ -145,8 +145,7 @@ describe("Kanban : transitions (RG-REC-11, 12, 13, 14)", () => {
   it("RG-REC-11 : reculer de plusieurs colonnes est refusé, reculer d'une colonne est tracé « retour »", async () => {
     const c = await candidat(await offrePubliee());
     await deplacer(c, "Nouveau", "Présélectionné");
-    await planifier(c);
-    await deplacer(c, "Présélectionné", "Entretien planifié");
+    await planifier(c); // RG-REC-53 : la carte passe seule à « Entretien planifié »
     await q("update entretiens_recrutement set debut = now() - interval '1 day' where candidature_id=$1", [c]);
     expect(await deplacer(c, "Entretien planifié", "Nouveau")).toMatchObject({ code: "REC_RECUL_MULTIPLE" });
     expect((await deplacer(c, "Entretien planifié", "Présélectionné")).ok).toBe(true);
@@ -156,15 +155,14 @@ describe("Kanban : transitions (RG-REC-11, 12, 13, 14)", () => {
     const c = await candidat(await offrePubliee());
     await deplacer(c, "Nouveau", "Présélectionné");
     expect(await deplacer(c, "Présélectionné", "Entretien planifié")).toMatchObject({ code: "REC_ENTRETIEN_REQUIS" });
-    await planifier(c);
-    expect((await deplacer(c, "Présélectionné", "Entretien planifié")).ok).toBe(true);
+    await planifier(c); // RG-REC-53 : la carte passe seule à « Entretien planifié »
+    expect(await colonne(c)).toBe("Entretien planifié");
     expect(await deplacer(c, "Entretien planifié", "Présélectionné")).toMatchObject({ code: "REC_ENTRETIEN_A_VENIR" });
   });
   it("RG-REC-12 : « Offre envoyée » et « Intégré » sont réservés au RH ; un manager reçoit un refus explicite", async () => {
     const c = await candidat(await offrePubliee());
     await deplacer(c, "Nouveau", "Présélectionné");
-    await planifier(c);
-    await deplacer(c, "Présélectionné", "Entretien planifié");
+    await planifier(c); // RG-REC-53 : la carte passe seule à « Entretien planifié »
     expect(await deplacer(c, "Entretien planifié", "Offre envoyée", { rh: false })).toMatchObject({ code: "REC_RESERVE_RH" });
     expect(await colonne(c)).toBe("Entretien planifié");
     expect((await deplacer(c, "Entretien planifié", "Offre envoyée", { rh: true })).ok).toBe(true);
@@ -199,8 +197,7 @@ describe("Intégré, offre pourvue, onboarding (RG-REC-04, 15, 28 à 31)", () =>
   async function jusquOffreEnvoyee(offre: string) {
     const c = await candidat(offre);
     await deplacer(c, "Nouveau", "Présélectionné");
-    await planifier(c);
-    await deplacer(c, "Présélectionné", "Entretien planifié");
+    await planifier(c); // RG-REC-53 : la carte passe seule à « Entretien planifié »
     await deplacer(c, "Entretien planifié", "Offre envoyée");
     return c;
   }
@@ -297,8 +294,7 @@ describe("Création du collaborateur (D-071, RG-REC-34, 44, 46)", () => {
     const offre = await offrePubliee();
     const c = await candidat(offre);
     await deplacer(c, "Nouveau", "Présélectionné");
-    await planifier(c);
-    await deplacer(c, "Présélectionné", "Entretien planifié");
+    await planifier(c); // RG-REC-53 : la carte passe seule à « Entretien planifié »
     await deplacer(c, "Entretien planifié", "Offre envoyée");
     return { c, ob: (await deplacer(c, "Offre envoyée", "Intégré", { arrivee: demain() })).onboarding as string };
   }

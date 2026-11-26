@@ -67,9 +67,10 @@ describe("Scénario CDC §7.6", () => {
     const dep = (c: string, a: string, b: string, o: { rh?: boolean; motif?: string | null; arrivee?: string | null } = {}) =>
       fn("select rec_deplacer($1,$2,$3,1091,'RH',$4,$5,null,$6) as r", [c, a, b, o.rh ?? true, o.motif ?? null, o.arrivee ?? null]);
     for (const c of [lea, karim, julie]) expect((await dep(c, "Nouveau", "Présélectionné")).ok).toBe(true);
-    const e = await fn("select rec_planifier_entretien($1,'Visio', now() + interval '3 days', 45, array[1004], 1002, 'Manager') as r", [julie]);
+    const e = await fn("select rec_planifier_entretien($1,'Visio', now() + interval '3 days', 45, array[1002], 1002, 'Manager') as r", [julie]);
     expect(e.ok).toBe(true);
-    expect((await dep(julie, "Présélectionné", "Entretien planifié")).ok).toBe(true);
+    // RG-REC-53 : planifier fait passer la carte seule à « Entretien planifié » (interlocuteur = N+1 de l'offre, RG-REC-52)
+    expect(e).toMatchObject({ colonne: "Entretien planifié" });
     expect((await dep(karim, "Présélectionné", "Refusé", { motif: "Compétences insuffisantes" })).ok).toBe(true);
     expect((await dep(julie, "Entretien planifié", "Offre envoyée")).ok).toBe(true);
     const r = await dep(julie, "Offre envoyée", "Intégré", { arrivee: plusJours(10) });

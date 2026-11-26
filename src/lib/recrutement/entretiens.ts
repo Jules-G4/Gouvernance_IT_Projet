@@ -13,11 +13,18 @@ import type { PersonneChoix } from "./offres";
 export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; personnes: PersonneChoix[] } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "entretien_ecriture");
   if (!d) return refuse;
-  const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat").limit(5000);
+  const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat, profil_acces, id_manager").limit(5000);
   if (error) throw new Error("interlocuteurs");
+  // RG-REC-52 : RH (profil RH_ADMIN), N+1 (manager de l'offre) et N+2 (son manager). La base refait le même contrôle.
+  const parId = new Map((data ?? []).map((p) => [p.id_collaborateur, p]));
+  const n1 = d.offre.id_manager;
+  const n2 = n1 == null ? null : (parId.get(n1)?.id_manager ?? null);
+  const autorise = (p: { id_collaborateur: number; profil_acces: string }) =>
+    p.profil_acces === "RH_ADMIN" || p.id_collaborateur === n1 || (n2 != null && p.id_collaborateur === n2);
   return {
     statut: "ok",
     personnes: (data ?? [])
+      .filter(autorise)
       .filter((p) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef))
       .map((p) => ({ id: p.id_collaborateur, nom: p.nom, prenom: p.prenom, service: p.code_service }))
       .sort((a, b) => a.nom.localeCompare(b.nom, "fr")),
@@ -52,7 +59,7 @@ export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: Sa
   if (ids.length < 1 || ids.length > 5 || ids.some((i) => !Number.isInteger(i) || i <= 0) || new Set(ids).size !== ids.length) champs.interlocuteurs = "Choisis de 1 à 5 interlocuteurs.";
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
   const r = await rpc("rec_planifier_entretien", { p_carte: d.carte.id, p_type: brut.type, p_debut: instant, p_duree: duree, p_interlocuteurs: ids, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  if (!r.ok) return echec(r.code, r.code === "REC_INTERLOCUTEURS" ? { champs: { interlocuteurs: "Choisis de 1 à 5 interlocuteurs actifs." } } : {});
+  if (!r.ok) return echec(r.code, r.code === "REC_INTERLOCUTEURS" ? { champs: { interlocuteurs: "Choisis de 1 à 5 personnes actives : le RH, le manager de l'offre ou son manager." } } : {});
   const avertissements: string[] = [];
   const j = avertissementJour(date);
   if (j) avertissements.push(j);
