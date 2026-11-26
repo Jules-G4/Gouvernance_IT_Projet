@@ -219,7 +219,8 @@ describe("Intégré, offre pourvue, onboarding (RG-REC-04, 15, 28 à 31)", () =>
     expect((await q("select statut from offres_emploi where id=$1", [offre]))[0].statut).toBe("pourvue");
     expect((await q("select count(*)::int n from taches_onboarding where onboarding_id=$1", [r.onboarding]))[0].n).toBe(6);
     const l = (await q("select colonne, motif_refus from candidatures where id=$1", [lea]))[0];
-    expect(l).toEqual({ colonne: "Refusé", motif_refus: "Poste pourvu ou offre annulée" });
+    // RG-REC-55 : à l'intégration d'un autre candidat, le motif est « Autre candidat retenu »
+    expect(l).toEqual({ colonne: "Refusé", motif_refus: "Autre candidat retenu" });
     expect((await q("select motif_refus from candidatures where id=$1", [karim]))[0].motif_refus).toBe("Autre");
     expect(await colonne(julie)).toBe("Intégré");
   });
