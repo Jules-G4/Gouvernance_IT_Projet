@@ -997,7 +997,10 @@ with attendus(mig, genre, objet) as (
     ('20261129000001','colonne','candidatures.proposition_statut'),
     ('20261130000001','fonction','rec_candidatures_a_purger'),
     ('20261130000001','fonction','rec_purger_candidature'),
-    ('20261130000001','colonne','candidatures.fin_conservation')
+    ('20261130000001','colonne','candidatures.fin_conservation'),
+    ('20261201000001','fonction','rec_candidater_publique'),
+    ('20261201000001','colonne','candidatures.info_rgpd_le'),
+    ('20261201000001','colonne','candidatures.accord_vivier_le')
 ),
 migrations(mig, nom) as (
   values
@@ -1024,7 +1027,8 @@ migrations(mig, nom) as (
     ('20261127000002', '20261127000002_candidature_interne'),
     ('20261128000001', '20261128000001_recrutement_planification'),
     ('20261129000001', '20261129000001_recrutement_proposition'),
-    ('20261130000001', '20261130000001_recrutement_purge')
+    ('20261130000001', '20261130000001_recrutement_purge'),
+    ('20261201000001', '20261201000001_recrutement_candidature_publique')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

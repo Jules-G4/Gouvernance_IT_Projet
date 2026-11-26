@@ -1,0 +1,22 @@
+.page { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; font-family: var(--jules-font-texte); color: var(--jules-texte-2, inherit); background: var(--jules-blanc); min-height: 100vh; }
+.entete h1 { font-family: var(--jules-font-titre); font-size: 1.6rem; margin: 4px 0 8px; }
+.etiquette { font-size: .85rem; color: var(--jules-texte-deco); margin: 0; text-transform: uppercase; letter-spacing: .04em; }
+.meta { color: var(--jules-texte-deco); margin: 0; }
+.bloc { margin: 24px 0; border: 0; padding: 0; }
+.bloc h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.formulaire { display: flex; flex-direction: column; gap: 16px; }
+.grille { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 560px) { .grille { grid-template-columns: 1fr 1fr; } }
+.champ { display: flex; flex-direction: column; gap: 6px; }
+.libelle { font-weight: 600; }
+.champ input, .formulaire input[type="file"], .formulaire input[type="url"] { font: inherit; padding: 10px; border: 1px solid var(--jules-bordure-champ); border-radius: 6px; min-height: 44px; }
+.aide { color: var(--jules-texte-deco); font-size: .9rem; margin: 4px 0 8px; }
+.choixCv { display: flex; gap: 16px; margin-bottom: 8px; }
+.caseLigne { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; line-height: 1.4; }
+.caseLigne input { margin-top: 4px; min-width: 20px; min-height: 20px; }
+.erreur { color: var(--jules-danger); margin: 0; font-size: .95rem; }
+.erreurGenerale { color: var(--jules-danger); background: var(--jules-erreur-fond); border: 1px solid var(--jules-danger); padding: 10px; border-radius: 6px; margin: 0; }
+.reussite { background: var(--jules-succes-fond); border: 1px solid var(--jules-bordure); padding: 16px; border-radius: 8px; }
+.bouton { font: inherit; font-weight: 600; min-height: 48px; padding: 12px 20px; border: 0; border-radius: 8px; background: var(--jules-action); color: var(--jules-blanc); cursor: pointer; width: 100%; }
+.bouton:disabled { opacity: .6; cursor: progress; }
+.piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
