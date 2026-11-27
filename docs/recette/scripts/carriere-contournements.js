@@ -92,6 +92,10 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
   // CT-CAR-21 côté SERVEUR : le navigateur bloque déjà > 2 Mo ; ici le fichier est envoyé directement à l'action (contrôle sur le contenu reçu)
   const pdf = (extra = '') => Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n' + extra + '\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'latin1');
   const avecFichier = (nom, type, contenu) => (c, fin) => avantRacine(c, fin, `--${fin}\r\nContent-Disposition: form-data; name="_1_cv"; filename="${nom}"\r\nContent-Type: ${type}\r\n\r\n` + contenu.toString('latin1') + '\r\n');
+  // D-123 : envoi sans aucun champ « cv » (formulaire contourné) : attendu = refus côté serveur, aucune carte
+  avant = (await depots()).length;
+  { const mail = `sanscv${Math.floor(Math.random() * 1e6)}@example.org`; r = await envoyer((c) => c.replace('origine.test@example.org', mail)); const cree = (await nouveaux(avant)).some((x) => x.p_email === mail);
+    note('CT-CAR-31 (D-123) appel direct sans le champ CV', !cree, `HTTP ${r.status} ; carte créée = ${cree}${cree ? ' (écart D-123 : le CV n\'est pas exigé par le serveur)' : ''}`); }
   for (const [id, nom, type, contenu, attenduCree] of [
     ['PDF de 2,5 Mo envoyé directement', 'cv.pdf', 'application/pdf', Buffer.concat([pdf(), Buffer.alloc(2.5 * 1024 * 1024, 0x20)]), false],
     ['PDF de 2 Mo + 1 octet', 'cv.pdf', 'application/pdf', Buffer.concat([pdf(), Buffer.alloc(2 * 1024 * 1024 + 1 - pdf().length, 0x20)]), false],
@@ -108,7 +112,7 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
     r = await envoyer((c, f) => avecFichier(nom, type, contenu)(c.replace('origine.test@example.org', mail), f));
     const nv = (await nouveaux(avant)).filter((x) => x.p_email === mail);
     const cree = nv.length > 0; const avecCv = cree && nv[0].p_cv_chemin !== null;
-    note('CT-CAR-21 serveur : ' + id, attenduCree ? (cree && avecCv && !/img|\.\./.test(nv[0].p_cv_chemin + nv[0].p_cv_nom)) : !avecCv, `HTTP ${r.status} ; carte créée = ${cree} ; CV conservé = ${avecCv}${cree && !avecCv && !attenduCree ? ' (la carte est créée SANS CV, sans erreur pour le candidat)' : ''}${avecCv ? ' ; chemin=' + nv[0].p_cv_chemin.replace(/[0-9a-f]{48}/, '<48 hex>') + ' ; libellé=' + nv[0].p_cv_nom : ''}`);
+    note('CT-CAR-21 serveur : ' + id, attenduCree ? (cree && avecCv && !/img|\.\./.test(nv[0].p_cv_chemin + nv[0].p_cv_nom)) : !cree, `HTTP ${r.status} ; carte créée = ${cree} ; CV conservé = ${avecCv}${cree && !avecCv && !attenduCree ? ' (écart D-123 : la carte est créée SANS CV, sans erreur pour le candidat)' : ''}${avecCv ? ' ; chemin=' + nv[0].p_cv_chemin.replace(/[0-9a-f]{48}/, '<48 hex>') + ' ; libellé=' + nv[0].p_cv_nom : ''}`);
   }
 
   // CT-CAR-25 : paramètre de redirection

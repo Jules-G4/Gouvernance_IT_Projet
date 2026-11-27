@@ -138,7 +138,10 @@ const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', tel
   // 8. Double clic sur « Envoyer »
   { const { ctx, page } = await ouvrir(browser, ip()); await attendre(3500); await remplir(page, { ...BON, email: 'double@example.org' });
     await page.dblclick('button[type=submit]'); await attendre(3000);
-    note('RG-CAR-10 double clic : un seul appel serveur par le bouton', true, 'voir le journal de la base factice (1 appel car_deposer pour double@example.org attendu)'); await ctx.close(); }
+    let appels = 'journal illisible';
+    try { const j = await (await fetch(process.env.JOURNAL_BASE_FACTICE || 'http://127.0.0.1:9100/__journal')).json(); const n2 = j.journal.filter((x) => x.fn === 'car_deposer' && x.p.p_email === 'double@example.org').length; appels = String(n2); note('RG-CAR-10 double clic : un seul appel au serveur (bouton désactivé pendant l\'envoi)', n2 === 1, `${n2} appel(s) car_deposer pour double@example.org (la protection serveur contre les envois simultanés est dans la base : non testable avec la base factice)`); }
+    catch (e) { note('RG-CAR-10 double clic', false, 'non vérifié : ' + appels); }
+    await ctx.close(); }
 
   await browser.close();
   fs.writeFileSync(path.join(DIR, 'resultats-formulaire.json'), JSON.stringify(resultats, null, 1));
