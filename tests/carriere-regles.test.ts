@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { SOURCES, SOURCES_SAISIE, validerCandidat } from "@/lib/recrutement/regles";
 import { configCarriere } from "@/lib/carriere/config";
 import { fabriquerJeton, hacher, lireJeton } from "@/lib/carriere/jeton";
 import { MSG_CAR } from "@/lib/carriere/messages";
@@ -41,6 +42,15 @@ describe("RG-CAR-01, 02 : une offre est visible si elle est Publiée et que la c
   it("RG-CAR-03 : le service s'affiche en libellé lisible, jamais en code", () => {
     expect(libelleService("RH")).toBe("Ressources humaines");
     expect(libelleService("ZZ")).toBeNull();
+  });
+});
+
+describe("RG-CAR-13 point 2 : la source « Site carrière » n'est jamais proposée à la saisie manuelle", () => {
+  it("elle fait partie de la liste fermée des sources mais pas des sources de saisie ; une saisie du RH avec cette source est refusée", () => {
+    expect((SOURCES as readonly string[]).includes("Site carrière")).toBe(true);
+    expect((SOURCES_SAISIE as readonly string[]).includes("Site carrière")).toBe(false);
+    const e = validerCandidat({ nom: "A", prenom: "B", email: "a@example.org", telephone: "", source: "Site carrière", dateCandidature: "2026-12-16", competences: [] }, "2026-12-16");
+    expect(e.source).toBeTruthy();
   });
 });
 

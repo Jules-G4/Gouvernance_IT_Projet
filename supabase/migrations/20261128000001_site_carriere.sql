@@ -86,12 +86,15 @@ create index if not exists carriere_limites_idx on public.carriere_limites (cle,
 create table if not exists public.carriere_ecartes (
   jour     date not null,
   offre_id uuid not null,
-  code     text not null check (code in ('doublon','offre_fermee','limite_email')),
+  code     text not null check (code in ('doublon','offre_fermee','limite_email','plafond')),
   nombre   integer not null default 0,
   primary key (jour, offre_id, code)
 );
 
 -- Repère « Non consultée » : une ligne par personne qui a ouvert la fiche (RG-CAR-14 point 2)
+alter table public.carriere_ecartes drop constraint if exists carriere_ecartes_code_check;
+alter table public.carriere_ecartes add constraint carriere_ecartes_code_check check (code in ('doublon','offre_fermee','limite_email','plafond'));
+
 create table if not exists public.carriere_consultations (
   candidature_id  uuid not null references public.candidatures(id) on delete cascade,
   collaborateur_id integer not null,
@@ -220,6 +223,11 @@ begin
   if exists (select 1 from public.candidatures where offre_id = o.id and lower(email) = lower(p_email)) then
     perform public.car_noter_ecart(o.id, 'doublon', p_jour);
     return jsonb_build_object('ok', false, 'code', 'CAR_DOUBLON');
+  end if;
+  -- plafond global de sécurité (QRC-17 A) : 100 candidatures du site par offre et par jour ; au-delà, refus générique (même message que toute limite)
+  if (select count(*) from public.candidatures where offre_id = o.id and source = 'Site carrière' and date_candidature = p_jour) >= 100 then
+    perform public.car_noter_ecart(o.id, 'plafond', p_jour);
+    return jsonb_build_object('ok', false, 'code', 'CAR_LIMITE');
   end if;
   -- 3 candidatures acceptées au plus par 24 heures pour une même adresse (toutes offres confondues)
   select count(*) into v_nb from public.carriere_limites where cle = p_cle_email and genre = 'email' and instant > v_instant - interval '24 hours';

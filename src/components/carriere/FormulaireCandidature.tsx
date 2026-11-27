@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { actionDeposer, type ReponseDepot } from "@/app/carrieres/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, ZoneTexte } from "@/components/ui/base";
 import { MSG_CAR } from "@/lib/carriere/messages";
-import { resumeErreurs, type ErreursDepot } from "@/lib/carriere/regles";
+import { LIMITES, messageCv, resumeErreurs, type ErreursDepot } from "@/lib/carriere/regles";
 import AccuseReception from "./AccuseReception";
 import s from "./carriere.module.css";
 
@@ -40,7 +40,14 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
     if (occupe) return; // un double clic ne crée qu'une candidature
-    setOccupe(true); setBandeau(null); setErreurs({}); setFichierRetire(false);
+    setBandeau(null); setErreurs({}); setFichierRetire(false);
+    // Confort : un fichier trop lourd n'est pas envoyé (le serveur refait de toute façon le contrôle sur le contenu reçu)
+    if (fichier && fichier.size > LIMITES.cvOctets) {
+      setErreurs({ cv: messageCv("taille", fichier.size) }); setFichier(null); setFichierRetire(true);
+      setTimeout(() => resumeRef.current?.focus(), 0);
+      return;
+    }
+    setOccupe(true);
     const fd = new FormData();
     for (const [k, val] of Object.entries(v)) fd.set(k, val);
     if (accepte) fd.set("case", "on");

@@ -192,6 +192,17 @@ describe("RG-CAR-09, 10, 11, 13 : dépôt tout ou rien", () => {
     await db.query("update carriere_limites set instant = instant - interval '25 hours' where cle=$1", [cle]);
     expect((await deposer("limite@example.org", { ref: refs[3], cle })).ok).toBe(true);
   });
+  it("QRC-17 : plafond de sécurité de 100 candidatures du site par offre et par jour : au-delà, refus générique et compteur", async () => {
+    const o = await offrePubliee(db, { intitule: "Plafond" });
+    const ref = String((await q(db, "select reference_publique r from offres_emploi where id=$1", [o]))[0].r);
+    await db.query(`insert into candidatures (offre_id, nom, prenom, email, source, date_candidature, info_version, info_acceptee_le, reference_candidature)
+      select $1, 'N', 'P', 'p' || g || '@example.org', 'Site carrière', '2026-12-16', 1, now(), 'REF-' || g from generate_series(1, 100) g`, [o]);
+    expect(await deposer("cent-un@example.org", { ref })).toEqual({ ok: false, code: "CAR_LIMITE" });
+    expect(await nb(db, "select count(*) n from candidatures where email='cent-un@example.org'")).toBe(0);
+    expect(await nb(db, "select coalesce(sum(nombre),0) n from carriere_ecartes where code='plafond' and offre_id=$1", [o])).toBe(1);
+    // le lendemain, le plafond repart à zéro
+    expect((await deposer("cent-un@example.org", { ref, jour: "2026-12-17" })).ok).toBe(true);
+  });
   it("RG-CAR-11 : 5 envois par heure et par poste, refus compris ; les compteurs sont hachés et effacés après 24 h", async () => {
     const cle = "h".repeat(64);
     const res: boolean[] = [];
