@@ -8,7 +8,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
-import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { ajouterNote, changerProposition, definirCvFichier, definirCvLien, evaluerCritere, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
@@ -52,6 +52,12 @@ export async function actionNotes(carteId: string) {
 }
 export async function actionAjouterNote(carteId: string, texte: string, entretienId: string | null) {
   return avecCtx((ctx) => ajouterNote(ctx, carteId, texte, entretienId));
+}
+export async function actionChangerProposition(carteId: string, statut: string) {
+  return avecCtx((ctx) => changerProposition(ctx, carteId, statut));
+}
+export async function actionEvaluerCritere(carteId: string, entretienId: string, critere: string, observation: string) {
+  return avecCtx((ctx) => evaluerCritere(ctx, carteId, entretienId, critere, observation));
 }
 export async function actionLienCv(carteId: string, lien: string) {
   return avecCtx((ctx) => definirCvLien(ctx, carteId, lien));

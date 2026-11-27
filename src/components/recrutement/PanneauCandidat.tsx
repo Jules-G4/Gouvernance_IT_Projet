@@ -14,6 +14,7 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import PlanificationEntretien from "./PlanificationEntretien";
+import BlocsCandidature from "./BlocsCandidature";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
@@ -161,6 +162,7 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         </section>
       )}
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
+      <BlocsCandidature fiche={fiche} modifiable={modifiable} recharger={recharger} />
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} />
     </div>
   );

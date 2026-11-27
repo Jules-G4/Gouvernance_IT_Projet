@@ -26,13 +26,21 @@ export interface FicheVue {
   vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
   /** Candidature interne (RG-INT-05, 08) : message du candidat ; l'identifiant du collaborateur n'est renvoyé qu'au RH_ADMIN en vue RH (NC-2). Jamais d'autre donnée de la fiche. */
   interne?: { message: string | null; identifiant?: number };
+  /** Statut de la proposition (RG-REC-54) : null tant que la carte n'a pas de statut. */
+  proposition: string | null;
+  /** Vrai pour le RH en vue RH : seul à pouvoir changer la proposition (RG-REC-54). */
+  rh: boolean;
+  /** RG-REC-62 : nombre d'AUTRES candidatures de la même personne ; RH seulement (absent sinon). */
+  doublons?: number;
+  /** RG-REC-63 : observations de la grille, par entretien. Aucune note. */
+  grille: { entretienId: string; critere: string; observation: string; quand: string }[];
 }
 
 export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
   if (!d) return refuse;
   const a = admin();
-  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id").eq("id", d.carte.id).single();
+  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, proposition_statut").eq("id", d.carte.id).single();
   if (c.error || !c.data) throw new Error("carte");
   const o = await a.from("offres_emploi").select("poste_reference").eq("id", c.data.offre_id).single();
   if (o.error) throw new Error("offre");
@@ -47,6 +55,12 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   if (h.error) throw new Error("historique");
   const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
   if (e.error) throw new Error("entretiens");
+  const criteres = (e.data ?? []).length
+    ? await a.from("entretien_criteres").select("entretien_id, critere, observation, cree_le").in("entretien_id", (e.data ?? []).map((x) => x.id)).order("cree_le", { ascending: true }).limit(1000)
+    : { data: [], error: null };
+  if (criteres.error) throw new Error("grille");
+  const doublons = ctx.estRh ? await a.rpc("rec_autres_candidatures", { p_carte: d.carte.id, p_est_rh: true }) : null;
+  if (doublons && doublons.error) throw new Error("doublons");
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
   for (const x of e.data ?? []) for (const i of x.interlocuteurs as number[]) ids.add(i);
@@ -68,6 +82,10 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
+      proposition: (c.data.proposition_statut as string | null) ?? null,
+      rh: ctx.estRh,
+      ...(doublons && typeof doublons.data === "number" ? { doublons: doublons.data } : {}),
+      grille: (criteres.data ?? []).map((x) => ({ entretienId: x.entretien_id as string, critere: x.critere as string, observation: x.observation as string, quand: x.cree_le as string })),
       ...(vivier ? { vivier } : {}),
       ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),
       historique: (h.data ?? []).map((l) => ({
@@ -161,4 +179,29 @@ export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown): Promis
   const s = await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
   if (s.error || !s.data) throw new Error("adresse");
   return { statut: "ok", url: s.data.signedUrl };
+}
+
+// ---------------------------------------------------------------------------
+// Proposition (RG-REC-54) et grille d'évaluation (RG-REC-63)
+// ---------------------------------------------------------------------------
+export const STATUTS_PROPOSITION = ["envoyee", "negociation", "declinee", "acceptee"] as const;
+
+export async function changerProposition(ctx: CtxRec, carteId: unknown, statut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "proposition_ecriture");
+  if (!d) return refuse;
+  if (typeof statut !== "string" || !(STATUTS_PROPOSITION as readonly string[]).includes(statut)) return echec("REC_PROPOSITION_INCONNUE");
+  const r = await rpc("rec_changer_proposition", { p_carte: d.carte.id, p_statut: statut, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_est_rh: ctx.estRh });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+export const CRITERES_GRILLE = ["competences", "experience", "motivation", "communication", "questions_candidat"] as const;
+
+export async function evaluerCritere(ctx: CtxRec, carteId: unknown, entretienId: unknown, critere: unknown, observation: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "grille_ecriture");
+  if (!d) return refuse;
+  if (!idOpaque(entretienId)) return echec("REC_INTROUVABLE");
+  if (typeof critere !== "string" || !(CRITERES_GRILLE as readonly string[]).includes(critere)) return echec("REC_CRITERE_INCONNU");
+  if (typeof observation !== "string") return echec("REC_OBSERVATION_INVALIDE");
+  const r = await rpc("rec_evaluer_critere", { p_entretien: entretienId, p_critere: critere, p_observation: observation, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_autorise: true });
+  return r.ok ? { statut: "ok" } : echec(r.code);
 }
