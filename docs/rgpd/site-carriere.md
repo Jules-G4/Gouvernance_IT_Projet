@@ -395,7 +395,7 @@ Environnement : **fictif uniquement**, jamais de vraie donnée.
 | CT-CAR-03 | Essayer l'id interne d'offre et des références voisines | Refus identique ; aucune référence consécutive | Majeure |
 | CT-CAR-04 | Provoquer une erreur (corps trop gros, type inattendu, JSON cassé) | Message générique, aucun détail technique | Majeure |
 | CT-CAR-05 | Mesurer 100 envois : accepté, doublon, offre fermée | Écart de durée non exploitable | Majeure |
-| CT-CAR-06 | Envoi avec colonne, source, statut, auteur, date, version, id d'offre Brouillon en plus | Valeurs ignorées ou refus ; carte « Nouveau », source « Site carrière » | Bloquante |
+| CT-CAR-06 *(complété D-123 : voir aussi CT-CAR-31 à 34)* | Envoi avec colonne, source, statut, auteur, date, version, id d'offre Brouillon en plus | Valeurs ignorées ou refus ; carte « Nouveau », source « Site carrière » | Bloquante |
 | CT-CAR-07 | Envoi sans case, ou case décochée par appel direct | Refus, rien enregistré ni fichier | Bloquante |
 | CT-CAR-08 | Offre qui passe en Pourvue entre ouverture et envoi (action simultanée) | Refus en bloc ; aucune carte, aucun CV | Bloquante |
 | CT-CAR-09 | Visiteur anonyme sur API Kanban, fiche, CV, notes, journal, statistiques | 401 ou refus ; aucune donnée | Bloquante |
@@ -410,7 +410,7 @@ Environnement : **fictif uniquement**, jamais de vraie donnée.
 | CT-CAR-18 | Caractères d'injection dans les champs (apostrophes, guillemets, point-virgule) | Acceptés comme texte ou refusés ; base intacte | Majeure |
 | CT-CAR-19 | `=CMD`, `+1`, `-1`, `@x` en début de chaque champ **et de chaque ligne** du message | Refus ; « + » seul accepté en début de téléphone | Majeure |
 | CT-CAR-20 | `<script>`, `<img onerror>` dans nom et message ; ouvrir la fiche, la carte, le signal, le titre d'onglet | Affiché comme texte ; aucun script | Bloquante |
-| CT-CAR-21 | `cv.docx`, image renommée `.pdf`, PDF chiffré, vide, 2,5 Mo, PDF avec `/JavaScript` | Refus ; **aucun fichier** conservé | Majeure |
+| CT-CAR-21 *(modifié, D-123)* | `cv.docx`, image renommée `.pdf`, PDF chiffré, **vide (0 octet)**, 2,5 Mo, PDF avec `/JavaScript` | Refus avec le message « Un CV au format PDF… » ou message de type ; **aucune carte, aucun fichier** conservé ; un refus de CV **n'est plus un envoi sans CV accepté** | Majeure |
 | CT-CAR-22 | Adresse du CV copiée à un non autorisé ; adresse expirée ; deviner un nom de fichier ; clé publique sur le stockage | Refus ; réponse en pièce jointe, `no-store` | Bloquante |
 | CT-CAR-23 | Flot de 200 lectures de la liste en une minute ; remplissage du plafond d'une offre | Limitation sans plantage ; refus générique | Mineure |
 | CT-CAR-24 | Rechercher la clé de service dans le dépôt, le code client, les réponses, les journaux | Absente partout | Bloquante |
@@ -418,8 +418,14 @@ Environnement : **fictif uniquement**, jamais de vraie donnée.
 | CT-CAR-26 | Démo et préproduction : `noindex` | Présent | Mineure |
 | CT-CAR-27 | Pages publiques : requêtes vers un domaine tiers, cookies posés | Aucune requête tierce ; cookies listés ou absents | Majeure |
 | CT-CAR-28 | En-têtes : `nosniff`, `frame-ancestors`, `Referrer-Policy`, `no-store` sur accusé | Présents | Mineure |
-| CT-CAR-29 | Purge à date injectée : J-1, J, J+1 ; échec de suppression du fichier ; carte « 24 mois sans mouvement » | Fiche, CV et message disparus à J+1 ; trace anonyme sans référence ni jour ; nouvel essai en cas d'échec | Bloquante |
+| CT-CAR-29 *(voir aussi CT-CAR-36 : CV déjà supprimé)* | Purge à date injectée : J-1, J, J+1 ; échec de suppression du fichier ; carte « 24 mois sans mouvement » | Fiche, CV et message disparus à J+1 ; trace anonyme sans référence ni jour ; nouvel essai en cas d'échec | Bloquante |
 | CT-CAR-30 | Effacement à la demande : adresse identique, adresse différente, Intégré, deux fois | Selon RG-CAR-18 et QRC-12 ; **fichier supprimé du stockage** ; trace sans donnée personnelle | Bloquante |
+| CT-CAR-31 *(D-123)* | **Candidature sans CV** : appel direct à l'API sans le champ fichier ; champ présent mais vide ; champ texte à la place du fichier ; bouton contourné | Refus **côté serveur** ; message clair ; **aucune carte, aucun historique, aucun signal, aucune trace de candidature acceptée** ; compteur de refus par code seulement | Bloquante |
+| CT-CAR-32 *(D-123)* | **Fichier vide** (0 octet) nommé `cv.pdf` ; fichier contenant seulement `%PDF-` sans corps ; fichier de 2 Mo exactement, puis 2 Mo + 1 octet | 0 octet : refus comme « sans CV » ; 2 Mo pile accepté (si le PDF est valide) ; 2 Mo + 1 refusé ; **aucun fichier écrit** en cas de refus | Majeure |
+| CT-CAR-33 *(D-123)* | **Rien n'est enregistré après refus** : compter les lignes (cartes, historique, signaux) et les fichiers du stockage avant et après chaque refus de CV (CT-CAR-21, 31, 32) | Mêmes nombres avant et après ; aucun fichier orphelin ; refus tracé uniquement comme compteur anonyme | Bloquante |
+| CT-CAR-34 *(D-123)* | **Texte d'information version 2** : ouvrir le formulaire, lire la ligne « CV en PDF (obligatoire…) » et la mise en garde ; envoyer une candidature fictive ; lire la version enregistrée ; tenter de forcer `version = 1` dans la requête | Texte affiché = version 2 ; la carte porte la version 2 ; la version forcée est ignorée ; la version 1 (si elle existe) n'est liée à aucune carte réelle | Majeure |
+| CT-CAR-35 *(D-123)* | **Effacement du CV seul** par RH_ADMIN sur une carte fictive : puis ouvrir la fiche, déplacer la carte, rectifier le nom, planifier un entretien | Fichier supprimé du stockage ; carte **toujours valide** ; plus de bouton CV, mention « CV supprimé le… » ; rectification du nom possible **sans** exiger un nouveau CV ; trace sans donnée personnelle ; 1002 et 1094 refusés | Majeure |
+| CT-CAR-36 *(D-123)* | **Purge à date injectée** d'une carte dont le CV a déjà été supprimé (CT-CAR-35), puis d'une carte avec CV | La purge **réussit** dans les deux cas : fiche supprimée ; trace « fichier : absent » ou « supprimé » ; aucun blocage ni boucle de nouvel essai | Majeure |
 
 ---
 

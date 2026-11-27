@@ -176,6 +176,7 @@
 - **Aucun fichier sélectionné** → refusé avec « Joignez votre CV au format PDF (2 Mo au plus). » ; rien n'est enregistré, nom, prénom, e-mail, téléphone et message restent affichés.
 - **Fichier de 0 octet** nommé `cv.pdf` → traité comme **absent** : même message que ci-dessus (et non « Ce fichier ne peut pas être lu. »).
 - Appel direct au serveur **sans le champ CV** (contournement du formulaire) → refusé de la même façon ; l'obligation n'est pas seulement visuelle.
+- Envoi **sans CV** avec l'e-mail d'une candidature déjà reçue sur la même offre → le refus pour CV absent (contrôle de forme, avant le contrôle de doublon) est le même que pour n'importe quel visiteur ; le message de doublon (RG-CAR-10) n'est donc jamais montré à ce stade.
 - CV obligatoire **et** autre erreur (par exemple e-mail invalide) → toutes les erreurs sont listées ensemble, champ par champ.
 - CV **non PDF** (`cv.docx`) ou **trop gros** (2,5 Mo) → règles **inchangées** (point 2) : mêmes refus et mêmes messages qu'avant D-123.
 **Critères d'acceptation** :
@@ -337,7 +338,7 @@
 4. La carte porte les données de RG-CAR-05 à 08 (nom, prénom, e-mail, téléphone, CV, message, information acceptée) et **rien d'autre**.
 5. Le déroulé ensuite est **identique** à celui d'un candidat saisi à la main : transitions de RG-REC-11, qui déplace quoi selon RG-REC-12, motif de refus (RG-REC-13), notes (RG-REC-20), onboarding.
 6. La carte apparaît dans la colonne « Nouveau » selon le tri de RG-REC-09 (date de candidature croissante, puis nom).
-7. Création **tout ou rien** (RG-CAR-09 point 5) : la carte et son historique sont créés ensemble.
+7. Création **tout ou rien** (RG-CAR-09 point 5) : la carte, **son CV obligatoire** (RG-CAR-06) et son historique sont créés ensemble ; **une carte « Site carrière » est donc toujours créée avec un CV**.
 **Rôles concernés** : système ; RH_ADMIN et manager rattaché (lecture et déplacement selon RG-REC-12).
 **Cas limites** :
 - Deux candidatures le même jour → tri alphabétique sur le nom.
@@ -415,12 +416,12 @@
 
 ### RG-CAR-17 — Durée de conservation : alignée sur RG-REC-21, avec purge réelle
 **Statut** : Proposée
-**Validation** : non validée (question Q-CAR-02)
-**Source** : RG-REC-21 ; D-042 (QS-04) ; D-109 et D-110 (précédent de purge réelle du vivier) ; CDC annexe C (« 2 ans après le dernier contact ») ; CNIL, référentiel recrutement (de mémoire, à vérifier)
+**Validation** : non validée (question Q-CAR-02) ; points 3 et critères précisés par D-123, 27/11/2026 (le CV obligatoire est supprimé avec la carte)
+**Source** : RG-REC-21 ; D-123 ; D-042 (QS-04) ; D-109 et D-110 (précédent de purge réelle du vivier) ; CDC annexe C (« 2 ans après le dernier contact ») ; CNIL, référentiel recrutement (de mémoire, à vérifier)
 **Règle** :
 1. La **date de fin de conservation** d'une candidature « Site carrière » est calculée comme dans RG-REC-21 : **date du passage en « Refusé » + 2 ans** (jour inexistant → dernier jour du mois, par exemple 29/02 devient 28/02). Les refus par **clôture automatique** (RG-REC-15) partent de la date de clôture.
 2. Le texte d'information (RG-CAR-08) et la fiche affichent cette date ; pour une candidature **en cours**, « calculée à la décision (2 ans après un refus) ».
-3. **Différence avec RG-REC-21 point 5** : pour les candidatures « Site carrière » (données **réelles**), l'application **supprime réellement** la carte, le CV, le message et les notes à cette date (à minuit, fuseau Europe/Paris), la suppression étant **définitive**. Il ne reste qu'une **trace anonyme** : offre, source, dates de création et de décision, colonne finale, **sans nom, e-mail, téléphone, CV, message ni note**, pour conserver les statistiques de RG-REC-36 à 39.
+3. **Différence avec RG-REC-21 point 5** : pour les candidatures « Site carrière » (données **réelles**), l'application **supprime réellement** la carte, le CV (même s'il est obligatoire au dépôt, il est supprimé avec la carte), le message et les notes à cette date (à minuit, fuseau Europe/Paris), la suppression étant **définitive**. Il ne reste qu'une **trace anonyme** : offre, source, dates de création et de décision, colonne finale, **sans nom, e-mail, téléphone, CV, message ni note**, pour conserver les statistiques de RG-REC-36 à 39.
 4. Un candidat **Intégré** n'est pas purgé (ses données sont reprises dans le dossier du salarié, RG-REC-21 point 4).
 5. **Candidature qui ne bouge plus** : si une carte reste sans mouvement **24 mois** après son dernier mouvement dans une offre toujours Publiée, la même purge s'applique (garde-fou : « 2 ans après le dernier contact »). *(Proposition : voir Q-CAR-02.)*
 6. Le candidat qui exerce son droit à l'effacement avant cette date : RG-CAR-18.
@@ -434,22 +435,24 @@
 - **Étant donné** Samir TEST refusé le 17/12/2026, **quand** 1091 ouvre sa fiche, **alors** elle affiche « Conservation jusqu'au 17/12/2028 ».
 - **Étant donné** Samir TEST refusé le 17/12/2026, **quand** la date du jour atteint le 18/12/2028, **alors** la fiche, le CV et le message n'existent plus **et** une ligne anonyme (offre, source « Site carrière », dates, colonne « Refusé ») subsiste pour les statistiques.
 - **Étant donné** Samir TEST « Entretien planifié », **quand** on ouvre sa fiche, **alors** elle affiche « Conservation : calculée à la décision ».
+- **Étant donné** Samir TEST refusé le 17/12/2026 dont le CV a été déposé à la candidature, **quand** la purge s'exécute le 18/12/2028, **alors** le fichier CV est supprimé du stockage avec la carte (aucun fichier orphelin).
 **Simplification assumée** : durée uniforme de 2 ans ; purge réelle limitée à la source « Site carrière » (les autres sources restent régies par RG-REC-21 point 5 sauf décision contraire, Q-CAR-02).
 
 ### RG-CAR-18 — Droits du candidat : accès, rectification, effacement (procédure simplifiée)
 **Statut** : Proposée
-**Validation** : non validée (questions Q-CAR-02, Q-CAR-09)
-**Source** : RGPD art. 12, 15, 16, 17, 21 (de mémoire, à vérifier) ; D-115 (NC-5, réponse sous un mois) ; D-109 (précédent) ; RG-REC-14 (historique non modifiable)
+**Validation** : non validée (questions Q-CAR-02, Q-CAR-09) ; points 5 et 10 modifiés ou ajoutés par D-123, 27/11/2026 (effacement du CV seul malgré l'obligation)
+**Source** : D-123 ; RGPD art. 12, 15, 16, 17, 21 (de mémoire, à vérifier) ; D-115 (NC-5, réponse sous un mois) ; D-109 (précédent) ; RG-REC-14 (historique non modifiable)
 **Règle** :
 1. **Où** : le texte d'information (RG-CAR-08) et l'accusé de réception (RG-CAR-16) donnent **une adresse de contact RH** (à fournir par l'équipe : une adresse de l'entreprise, jamais une adresse personnelle d'étudiant).
 2. **Comment** : le candidat écrit à cette adresse en indiquant sa **référence** (RG-CAR-16) ou, à défaut, nom, prénom, offre et date d'envoi. Il écrit **depuis l'adresse e-mail utilisée dans la candidature** : le RH compare l'adresse expéditrice avec celle de la carte avant d'agir (vérification d'identité **simplifiée**, S-CAR-03).
 3. **Délai** : le RH_ADMIN répond **sous un mois** (RGPD art. 12, à vérifier ; cohérent avec D-115 NC-5).
 4. **Accès** : le RH_ADMIN communique au candidat les données de sa fiche (nom, prénom, e-mail, téléphone, message, CV, date, source, état) **et** l'historique des mouvements. **Les notes d'entretien** : RG-REC-20 les réserve au RH et au manager rattaché ; leur communication éventuelle est une question juridique que l'application ne tranche pas (limite signalée à rgpd-securite).
-5. **Rectification** : le RH_ADMIN corrige nom, prénom, e-mail ou téléphone sur la fiche (modification **tracée**, les anciennes valeurs ne sont pas conservées en clair dans l'historique) ; un nouveau CV peut remplacer l'ancien (RG-REC-18).
+5. **Rectification** : le RH_ADMIN corrige nom, prénom, e-mail ou téléphone sur la fiche (modification **tracée**, les anciennes valeurs ne sont pas conservées en clair dans l'historique) ; un nouveau CV peut remplacer l'ancien (RG-REC-18) ; **le CV étant obligatoire, il ne peut pas être « retiré » par une rectification** : seul le remplacement par un autre PDF est possible ici (l'effacement du CV seul relève du point 10).
 6. **Effacement** : une action réservée au RH_ADMIN, **« Supprimer à la demande du candidat »**, avec confirmation, supprime **définitivement** la carte, le CV, le message, les notes et l'historique **nominatif**. Il ne reste qu'une **trace anonyme** (comme RG-CAR-17 point 3) et une ligne de journal **sans donnée personnelle** : « Effacement à la demande, date, auteur ». Elle est **impossible** pour un candidat **Intégré** (ses données ont été reprises dans le dossier du salarié).
 7. **Opposition** : traitée comme un effacement.
 8. **Après l'effacement**, le candidat peut candidater de nouveau (RG-CAR-10 point 5).
 9. Aucun accès, rectification ou effacement n'est ouvert **en libre-service** au candidat (il n'a pas de compte).
+10. **Effacement du CV seul (ajout D-123)** : à la demande du candidat qui veut effacer **uniquement son CV** (ou s'opposer à son traitement) sans retirer sa candidature, le RH_ADMIN dispose d'une action **« Supprimer le CV à la demande du candidat »**, avec confirmation. Le fichier est supprimé **définitivement** ; la carte et ses autres données restent. **L'obligation du CV ne vaut qu'au dépôt** (RG-CAR-06 point 1) : une carte « Site carrière » **sans CV** est alors un état **valide**, affiché « CV effacé à la demande du candidat, JJ/MM/AAAA ». Une ligne de journal **sans donnée personnelle** est créée (« Effacement du CV à la demande, date, auteur »). Cette action est **impossible** pour un candidat **Intégré**, comme l'effacement complet (point 6). Le candidat est **informé** que, sans CV, le RH peut ne pas poursuivre l'examen de sa candidature (la décision reste humaine, RG-CAR-08 (h)).
 **Rôles concernés** : RH_ADMIN (traitement) ; candidat (demande hors application).
 **Cas limites** :
 - Demande reçue depuis une autre adresse que celle de la carte → le RH ne traite pas et répond qu'une preuve complémentaire est nécessaire (aucune donnée communiquée).
