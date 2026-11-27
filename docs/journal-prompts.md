@@ -2499,3 +2499,27 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 26 — Vérification de conformité du socle GTA (CDC §5)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 27/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle configuré : claude-haiku-5-5 ; modèle réellement servi non vérifié) |
+| **Objectif** | Vérifier le socle GTA par rapport au CDC §5 et consigner le résultat, sans nouvelle fonctionnalité sans validation de l'équipe. |
+| **Résultat brut** | Aucun code modifié. `npm test` : 146 fichiers, 2 591 tests verts avant et après ; `tsc --noEmit` sans erreur. Ajout de `docs/recette/conformite-gta-cdc5.md` (vérification point par point) et de la proposition D-121 dans `docs/decisions.md` (statut « Proposée »). Points non confirmés listés (ancienneté, filtre rôle, jours d'absence du mois, scénario 5.5 en ligne). |
+
+**Prompt initial** (mot pour mot) :
+
+> Tu travailles sur le dépôt du projet SIRH « Jules ». Tu es l'orchestrateur défini dans CLAUDE.md.
+>
+> ## Objectif
+> Tu dois développer le module GTA pour que le SIRH soit un best of bread de ce module.
+>
+> ## Périmètre
+> - À faire : améliore le processus, rajoute des idées, répond bien au cahier des charges
+> - Commit et push : [« aucun commit ni push » | « commite et pousse sur la branche indiquée, puis ouvre la PR »]
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+**Prompt affiné** : _À compléter par l'équipe_
+**Résultat final** : _À compléter par l'équipe_
+**Apprentissage** : _À compléter par l'équipe_
