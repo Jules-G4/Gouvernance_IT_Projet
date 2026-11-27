@@ -26,7 +26,9 @@ export const MSG_CAR = {
   CV_TYPE: "Seuls les fichiers PDF sont acceptés (2 Mo au plus).",
   CV_ILLISIBLE: "Ce fichier ne peut pas être lu. Choisissez un autre PDF, sans mot de passe.",
   CV_ACTIF: "Ce fichier ne peut pas être accepté. Enregistrez votre CV à nouveau en PDF simple, puis réessayez.",
-  CV_RETIRE: "Votre CV n'a pas été conservé. Choisissez-le à nouveau si vous souhaitez l'envoyer.",
+  // M-CAR-15 (a) : aucun fichier à l'envoi (D-123) ; (b) = M-CAR-23 : le champ fichier est revenu vide, le CV est à rechoisir.
+  CV_MANQUANT: "Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature.",
+  CV_RETIRE: "Votre CV n'a pas été conservé. Choisissez-le à nouveau : il est obligatoire pour envoyer votre candidature.",
   MESSAGE_SENSIBLE: "Ce texte ne semble pas lié au poste. Reformulez votre message ou laissez ce champ vide.",
   CASE: "Pour envoyer votre candidature, cochez la case ci-dessus.",
   CASE_LIBELLE: "J'ai pris connaissance de ces informations.",

@@ -10,8 +10,12 @@ import { brancherClient, ctxRec, nb, offrePubliee, PDF, q } from "./aides-vivier
 
 vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unknown as { __client: unknown }).__client, motDePasseDemo: () => null }));
 
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-real-ip": "198.51.100.23" }) }));
+
+import { actionDeposer } from "@/app/carrieres/actions";
 import { deposer, offrePublique, offresPubliques, type EntreeDepot } from "@/lib/carriere/service";
 import { fabriquerJeton } from "@/lib/carriere/jeton";
+import { VERSION_TEXTE_COURANTE } from "@/lib/carriere/texte-information";
 import { effacerALaDemande, purgerCarriere } from "@/lib/carriere/purge";
 import { cartesNonConsultees, doublonsEcartes, marquerConsultee, nouvellesParOffre, signauxNouvellesCandidatures } from "@/lib/carriere/signaux";
 import { kanbanDe } from "@/lib/recrutement/candidats";
@@ -30,14 +34,15 @@ let offre: string;
 let refOffre: string;
 let n = 0;
 
+const pdf = { nom: "cv-samir-test.pdf", type: "application/pdf", octets: PDF };
 const refDe = async (id: string) => String((await q(db, "select reference_publique r from offres_emploi where id=$1", [id]))[0].r);
 const entree = (email: string, o: Partial<EntreeDepot> & { ref?: string; saisie?: Record<string, unknown>; ouvert?: number } = {}): EntreeDepot => ({
-  jeton: fabriquerJeton(SECRET, { reference: o.ref ?? refOffre, version: 1, ouvertLe: o.ouvert ?? T0 }),
-  piege: "", ip: o.ip ?? `10.0.0.${++n}`, fichier: null,
+  jeton: fabriquerJeton(SECRET, { reference: o.ref ?? refOffre, version: VERSION_TEXTE_COURANTE, ouvertLe: o.ouvert ?? T0 }),
+  // D-123 : le CV est OBLIGATOIRE ; par défaut un envoi de test porte un PDF valide, un test « sans CV » passe explicitement fichier: null.
+  piege: "", ip: o.ip ?? `10.0.0.${++n}`, fichier: pdf,
   saisie: { nom: "TEST", prenom: "Samir", email, telephone: "", message: "", case: true, ...(o.saisie ?? {}) },
   ...(o.fichier !== undefined ? { fichier: o.fichier } : {}), ...(o.piege !== undefined ? { piege: o.piege } : {}), ...(o.ip ? { ip: o.ip } : {}), ...(o.jeton !== undefined ? { jeton: o.jeton } : {}),
 });
-const pdf = { nom: "cv-samir-test.pdf", type: "application/pdf", octets: PDF };
 const compte = (sql = "select count(*) n from candidatures where source='Site carrière'") => nb(db, sql);
 
 beforeAll(async () => {
@@ -101,7 +106,7 @@ describe("RG-CAR-05 à 13, 16 : dépôt accepté", () => {
     expect(r.quand.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(r.quand.heure).toMatch(/^\d{2}:\d{2}$/);
     const c = (await q(db, "select * from candidatures where email='samir.test@example.org'"))[0];
-    expect(c).toMatchObject({ source: "Site carrière", colonne: "Nouveau", message_candidat: "Je suis intéressé par le poste.", telephone: "+33 6 39 98 12 34", cv_type: "pdf", cv_nom: "CV de Samir TEST", reference_candidature: r.reference, info_version: 1 });
+    expect(c).toMatchObject({ source: "Site carrière", colonne: "Nouveau", message_candidat: "Je suis intéressé par le poste.", telephone: "+33 6 39 98 12 34", cv_type: "pdf", cv_nom: "CV de Samir TEST", reference_candidature: r.reference, info_version: 2 });
     const chemin = String(c.cv_chemin);
     expect(chemin).toMatch(/^carriere\/[0-9a-f]{48}\.pdf$/);
     expect(chemin).not.toMatch(/samir|test|cv-samir/i);
@@ -112,7 +117,7 @@ describe("RG-CAR-05 à 13, 16 : dépôt accepté", () => {
   it("les valeurs imposées par le navigateur (colonne, source, statut, auteur, date, version) sont ignorées", async () => {
     const r = await deposer(entree("malin@example.org", { saisie: { colonne: "Intégré", source: "Interne", statut: "refuse", auteur: 1091, date_candidature: "2020-01-01", collaborateur_id: 1004, info_version: 99 } }), OPTIONS);
     expect(r.statut).toBe("recu");
-    expect((await q(db, "select colonne, source, collaborateur_id, info_version, date_candidature::text d from candidatures where email='malin@example.org'"))[0]).toMatchObject({ colonne: "Nouveau", source: "Site carrière", collaborateur_id: null, info_version: 1 });
+    expect((await q(db, "select colonne, source, collaborateur_id, info_version, date_candidature::text d from candidatures where email='malin@example.org'"))[0]).toMatchObject({ colonne: "Nouveau", source: "Site carrière", collaborateur_id: null, info_version: 2 });
     expect((await q(db, "select date_candidature::text d from candidatures where email='malin@example.org'"))[0].d).not.toBe("2020-01-01");
   });
 });
@@ -154,12 +159,113 @@ describe("RG-CAR-05 à 08 : refus de champs, rien n'est enregistré", () => {
   });
 });
 
+describe("D-123 : CV obligatoire côté serveur (RG-CAR-06 point 1 ; CT-CAR-21, 31, 32, 33, 34)", () => {
+  const MO = 1024 * 1024;
+  /** PDF minimal valide, complété par des espaces jusqu'à la taille voulue (octets réellement reçus). */
+  const pdfDeTaille = (n: number) => { const o = new Uint8Array(n).fill(0x20); o.set(new TextEncoder().encode("%PDF-1.4\n"), 0); return o; };
+  const compteurs = async () => ({
+    cartes: await nb(db, "select count(*) n from candidatures"),
+    historique: await nb(db, "select count(*) n from historique_candidature"),
+    signaux: await nb(db, "select count(*) n from carriere_ecartes") + await nb(db, "select count(*) n from carriere_consultations"),
+    journal: await nb(db, "select count(*) n from journal_recrutement"),
+    fichiers: stock.de("cv-candidats").size,
+  });
+  const sansCv = [
+    ["champ absent (appel direct sans le champ fichier)", null],
+    ["fichier non choisi (nom vide, 0 octet)", { nom: "", type: "application/octet-stream", octets: new Uint8Array(0) }],
+    ["fichier cv.pdf de 0 octet", { nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0) }],
+    ["fichier de 0 octet annoncé comme tel (taille 0)", { nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0), taille: 0 }],
+  ] as const;
+
+  it("CT-CAR-31 : sans CV (absent, non choisi, 0 octet) : refusé côté serveur, message M-CAR-15 (a), CV non « retiré », valeurs à conserver", async () => {
+    for (const [nom, f] of sansCv) {
+      const r = await deposer(entree("sans.cv@example.org", { fichier: f }), OPTIONS);
+      expect(r, nom).toEqual({ statut: "champs", erreurs: { cv: "Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature." }, retireCv: false });
+    }
+    expect(await compte("select count(*) n from candidatures where email='sans.cv@example.org'")).toBe(0);
+  });
+  it("CT-CAR-31 : toutes les erreurs sont listées ensemble (CV manquant + e-mail invalide + case non cochée)", async () => {
+    const r = await deposer(entree("pas.valide", { fichier: null, saisie: { case: false } }), OPTIONS);
+    expect(r.statut).toBe("champs");
+    if (r.statut === "champs") expect(Object.keys(r.erreurs).sort()).toEqual(["case", "cv", "email"]);
+  });
+  it("CT-CAR-31 : les refus d'un CV non PDF, trop lourd, chiffré ou actif restent inchangés (messages d'avant D-123)", async () => {
+    const m = async (f: EntreeDepot["fichier"]) => { const r = await deposer(entree("inchange@example.org", { fichier: f }), OPTIONS); return r.statut === "champs" ? r.erreurs.cv : r.statut; };
+    expect(await m({ nom: "cv.docx", type: "application/vnd.openxmlformats", octets: PDF })).toBe("Seuls les fichiers PDF sont acceptés (2 Mo au plus).");
+    expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0), taille: Math.round(2.5 * MO) })).toBe("Ce fichier fait 2,5 Mo : c'est trop lourd. Choisissez un PDF de 2 Mo au plus.");
+    expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-1.4\n/Encrypt 1 0 R") })).toBe("Ce fichier ne peut pas être lu. Choisissez un autre PDF, sans mot de passe.");
+    expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-1.4\n/JavaScript") })).toBe("Ce fichier ne peut pas être accepté. Enregistrez votre CV à nouveau en PDF simple, puis réessayez.");
+    // un PDF dont le contenu est vide de page lisible (mais de plus de 0 octet) garde « Ce fichier ne peut pas être lu. »
+    expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-/Encrypt") })).toContain("Ce fichier ne peut pas être lu.");
+  });
+  it("CT-CAR-32 : 2 Mo pile (2 097 152 octets) accepté ; 2 Mo + 1 octet et 2,5 Mo refusés, aucun fichier écrit", async () => {
+    const fichiers = stock.de("cv-candidats").size;
+    expect((await deposer(entree("deux.mo@example.org", { fichier: { nom: "cv.pdf", type: "application/pdf", octets: pdfDeTaille(2 * MO) } }), OPTIONS)).statut).toBe("recu");
+    expect(stock.de("cv-candidats").size).toBe(fichiers + 1);
+    expect(await compte("select count(*) n from candidatures where email='deux.mo@example.org'")).toBe(1);
+    const apres = stock.de("cv-candidats").size;
+    for (const t of [2 * MO + 1, Math.round(2.5 * MO)]) {
+      const r = await deposer(entree("trop.gros@example.org", { fichier: { nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0), taille: t } }), OPTIONS);
+      expect(r.statut).toBe("champs");
+      if (r.statut === "champs") expect(r.erreurs.cv).toContain("trop lourd");
+    }
+    expect(stock.de("cv-candidats").size).toBe(apres);
+    expect(await compte("select count(*) n from candidatures where email='trop.gros@example.org'")).toBe(0);
+  });
+  it("CT-CAR-33 : après chaque refus (sans CV, 0 octet, non PDF, trop gros) : mêmes nombres de cartes, d'historiques, de signaux, de lignes de journal et de fichiers", async () => {
+    const avant = await compteurs();
+    for (const f of [null, { nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0) }, { nom: "cv.docx", type: "application/msword", octets: PDF },
+      { nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0), taille: 3 * MO }]) {
+      expect((await deposer(entree("rien.apres.refus@example.org", { fichier: f }), OPTIONS)).statut).toBe("champs");
+    }
+    expect(await compteurs()).toEqual(avant);
+    await q(db, "select 1");
+  });
+  it("D-123 : « CV manquant » AVANT le contrôle de doublon : un envoi sans CV avec l'e-mail d'une candidature existante ne révèle rien (même refus, aucun signal de doublon)", async () => {
+    expect((await deposer(entree("deja.la@example.org"), OPTIONS)).statut).toBe("recu");
+    const avant = await compteurs();
+    const doublonsAvant = await nb(db, "select count(*) n from carriere_ecartes where code='doublon'");
+    const sans = await deposer(entree("DEJA.LA@example.org", { fichier: null }), OPTIONS);
+    const autre = await deposer(entree("jamais.vu@example.org", { fichier: null }), OPTIONS);
+    expect(sans).toEqual(autre); // strictement la même réponse que pour n'importe quel visiteur
+    expect(sans.statut).toBe("champs");
+    expect(await nb(db, "select count(*) n from carriere_ecartes where code='doublon'")).toBe(doublonsAvant);
+    expect(await compteurs()).toEqual(avant);
+  });
+  it("CT-CAR-31 : par l'action serveur (formulaire contourné) : champ « cv » absent, texte à la place du fichier, fichier de 0 octet : tous refusés, rien d'enregistré", async () => {
+    const avant = await compteurs();
+    const formulaire = (cv: unknown | undefined, email: string) => {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries({ nom: "TEST", prenom: "Samir", email, telephone: "", message: "", case: "on", site_web: "" })) fd.set(k, v);
+      fd.set("jeton", fabriquerJeton(SECRET, { reference: refOffre, version: VERSION_TEXTE_COURANTE, ouvertLe: Date.now() - 10_000 }));
+      if (cv !== undefined) fd.set("cv", cv as string | Blob);
+      return fd;
+    };
+    for (const cv of [undefined, "du texte à la place du fichier", new File([], "cv.pdf", { type: "application/pdf" })]) {
+      const r = await actionDeposer(formulaire(cv, "action.sans.cv@example.org"));
+      expect(r).toMatchObject({ statut: "champs", erreurs: { cv: "Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature." } });
+    }
+    expect(await compteurs()).toEqual(avant);
+    // avec un vrai PDF, le même appel est accepté (contrôle témoin)
+    expect((await actionDeposer(formulaire(new File([PDF], "cv.pdf", { type: "application/pdf" }), "action.avec.cv@example.org"))).statut).toBe("recu");
+  });
+  it("CT-CAR-34 : la carte porte la version 2 ; un formulaire ouvert avec l'ancienne version 1 est refusé (rien enregistré) ; une version forcée dans la saisie est ignorée", async () => {
+    const ok = await deposer(entree("v2@example.org", { saisie: { info_version: 1, version: 1 } }), OPTIONS);
+    expect(ok.statut).toBe("recu");
+    expect(await nb(db, "select count(*) n from candidatures where email='v2@example.org' and info_version=2")).toBe(1);
+    const avant = await compteurs();
+    const ancien = fabriquerJeton(SECRET, { reference: refOffre, version: 1, ouvertLe: T0 });
+    expect(await deposer(entree("v1.ancien@example.org", { jeton: ancien }), OPTIONS)).toEqual({ statut: "probleme" });
+    expect(await compteurs()).toEqual(avant);
+  });
+});
+
 describe("RG-CAR-11 : antispam (CT-CAR-12 à 14, 16)", () => {
   it("champ-piège rempli, envoi 2 secondes après l'ouverture, jeton falsifié : MÊME message « trop de demandes », aucune carte", async () => {
     expect(await deposer(entree("piege@example.org", { piege: "http://spam" }), OPTIONS)).toEqual({ statut: "limite" });
     expect(await deposer(entree("rapide@example.org", { ouvert: MAINTENANT - 2000 }), OPTIONS)).toEqual({ statut: "limite" });
     expect(await deposer(entree("faux@example.org", { jeton: "x.1.1.zz" }), OPTIONS)).toEqual({ statut: "limite" });
-    const autre = fabriquerJeton("autre-secret", { reference: refOffre, version: 1, ouvertLe: T0 });
+    const autre = fabriquerJeton("autre-secret", { reference: refOffre, version: VERSION_TEXTE_COURANTE, ouvertLe: T0 });
     expect(await deposer(entree("faux2@example.org", { jeton: autre }), OPTIONS)).toEqual({ statut: "limite" });
     expect(await compte("select count(*) n from candidatures where email in ('piege@example.org','rapide@example.org','faux@example.org','faux2@example.org')")).toBe(0);
   });
@@ -276,7 +382,7 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
     const parRh = await ficheCandidat(rh(), id);
     expect(parRh.statut).toBe("ok");
     if (parRh.statut !== "ok") return;
-    expect(parRh.fiche.site).toMatchObject({ message: "Mon message", infoAcceptee: { version: 1 }, peutEffacer: true });
+    expect(parRh.fiche.site).toMatchObject({ message: "Mon message", infoAcceptee: { version: 2 }, peutEffacer: true });
     expect(parRh.fiche.site?.reference).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     expect(parRh.fiche).toMatchObject({ source: "Site carrière", email: "fiche@example.org", cv: { type: "pdf", nom: "CV de Samir TEST" }, conservation: { genre: "en_cours" } });
     expect(parRh.fiche.historique).toMatchObject([{ evenement: "creation", auteur: "Système (site carrière)", vers: "Nouveau" }]);

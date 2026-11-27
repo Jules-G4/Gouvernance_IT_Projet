@@ -14,7 +14,7 @@ import {
   ALPHABET_REFERENCE, controlerPdfPublic, genererReference, libelleCv, libelleService, ligneAvecFormule, lireSaisieDepot, messageCv, messageSensiblePublic,
   offreVisible, referenceOffreValide, validerDepot, type SaisieDepot,
 } from "@/lib/carriere/regles";
-import { GABARIT_V1, PARAGRAPHES_V1, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
+import { GABARIT_V1, GABARIT_V2, PARAGRAPHES_V2, VERSION_TEXTE_COURANTE, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
 
 const bonne: SaisieDepot = { nom: "TEST", prenom: "Samir", email: "samir.test@example.org", telephone: "", message: "", case: true };
 const avec = (v: Partial<SaisieDepot>) => validerDepot({ ...bonne, ...v });
@@ -227,8 +227,19 @@ describe("RG-CAR-08 : texte d'information versionné", () => {
     const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000001_site_carriere.sql"), "utf8");
     expect(sql).toContain(GABARIT_V1.replaceAll("'", "''"));
   });
+  it("CT-CAR-34 (D-123) : le gabarit v2 est identique, mot pour mot, à celui conservé en base par la migration 20261128000002 ; la version courante est 2", () => {
+    const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000002_site_carriere_cv_obligatoire.sql"), "utf8");
+    expect(sql).toContain(GABARIT_V2.replaceAll("'", "''"));
+    expect(VERSION_TEXTE_COURANTE).toBe(2);
+    expect(GABARIT_V2).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+    expect(GABARIT_V2).not.toContain("facultatif)**");
+    expect(GABARIT_V2).not.toContain("CV en PDF (facultatif)");
+    // la version 1 reste la TRACE d'origine (immuable) : « CV facultatif », jamais proposée
+    expect(GABARIT_V1).toContain("CV en PDF (facultatif)");
+    expect(paragraphesInformation(configCarriere({})).join(" ")).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+  });
   it("il cite la durée « 2 ans », l'absence de décision automatique, ne cite aucun nom de manager et ne propose aucune case vivier", () => {
-    const t = GABARIT_V1;
+    const t = GABARIT_V2;
     expect(t).toContain("2 ans");
     expect(t).toContain("pas de score, pas de tri automatique");
     expect(t).not.toMatch(/vivier|autres offres|FRANCOIS|1002/i);
@@ -242,6 +253,6 @@ describe("RG-CAR-08 : texte d'information versionné", () => {
     expect(rempli).toContain("rh@example.org");
   });
   it("les passages en gras sont rendus en éléments, jamais en HTML", () => {
-    expect(segmentsGras(PARAGRAPHES_V1[1])[2]).toEqual({ texte: "à cette offre", gras: true });
+    expect(segmentsGras(PARAGRAPHES_V2[1])[2]).toEqual({ texte: "à cette offre", gras: true });
   });
 });

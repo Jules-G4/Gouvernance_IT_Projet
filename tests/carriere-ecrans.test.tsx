@@ -143,10 +143,20 @@ describe("SC-03 : formulaire et interrupteur de sécurité (D-122)", () => {
   it("activé : champs de la maquette, case non précochée, texte d'information EN ENTIER, aucun champ interdit, aucune case « vivier »", async () => {
     complete();
     const h = await page(PagePostuler(params(ref)));
-    for (const t of ["Postuler : Chargé(e) de paie", "1. Vos coordonnées", "2. Votre CV (facultatif)", "3. Votre message (facultatif)", "4. Avant d&#x27;envoyer votre candidature",
+    for (const t of ["Postuler : Chargé(e) de paie", "1. Vos coordonnées", "2. Votre CV", "3. Votre message (facultatif)", "4. Avant d&#x27;envoyer votre candidature",
       "Les champs marqués d&#x27;une étoile (*) sont obligatoires.", "Envoyer ma candidature", "Annuler et revenir à l&#x27;offre", "J&#x27;ai pris connaissance de ces informations.",
       "Un seul fichier PDF, 2 Mo au plus.", "0 / 1 000 caractères", "Aucun e-mail de confirmation n&#x27;est envoyé : un accusé s&#x27;affiche à l&#x27;écran après l&#x27;envoi."]) expect(h, t).toContain(t);
     expect(h).toContain('accept="application/pdf"');
+    // D-123 (SC-03, M-CAR-20, M-CAR-15) : CV obligatoire, jamais « facultatif », aucune erreur avant le clic sur « Envoyer »
+    expect(h).not.toContain("2. Votre CV (facultatif)");
+    expect(h).toMatch(/<label[^>]*for="cv"[^>]*>Votre CV <span aria-hidden="true">\*<\/span><\/label>/);
+    expect(h).toMatch(/<input id="cv"[^>]*\srequired(="")?[^>]*aria-required="true"|<input id="cv"[^>]*aria-required="true"[^>]*\srequired(="")?/);
+    expect(h).toContain("Obligatoire. Un seul fichier PDF, 2 Mo au plus. N&#x27;y joignez ni photo ni pièce d&#x27;identité.");
+    expect(h).not.toContain("Joignez votre CV");
+    expect(h).not.toContain("Votre candidature n&#x27;a pas été envoyée");
+    expect(h).not.toMatch(/id="cv"[^>]*aria-invalid/);
+    expect(h).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+    expect(h).not.toContain("CV en PDF (facultatif)");
     expect(h).toContain('type="email"');
     expect(h).toContain('type="tel"');
     expect(h).toContain('autoComplete="family-name"');
@@ -190,16 +200,23 @@ describe("SC-04, SC-07 : accusé de réception et mentions légales", () => {
     expect(h).toContain("Cette page ne s&#x27;affiche qu&#x27;une seule fois, juste après l&#x27;envoi.");
     expect(h).toContain("rh@example.org");
   });
-  it("mentions légales : 7 sections, texte v1 identique à celui du formulaire, aucun cookie de suivi, valeurs « à renseigner » sans configuration", async () => {
+  it("mentions légales : 7 sections, texte v2 identique à celui du formulaire, aucun cookie de suivi, valeurs « à renseigner » sans configuration", async () => {
     sansConfig();
     const h = await page(Promise.resolve(<PageMentions />));
     for (const t of ["1. Qui publie ce site", "2. Où le site est hébergé", "3. Vos données de candidature", "4. Vos droits", "5. Cookies et suivi", "6. Les données techniques", "7. Fin du site",
-      "aucun cookie de suivi, aucun outil de mesure d&#x27;audience", "au plus 24 heures", "version 1"]) expect(h, t).toContain(t);
+      "aucun cookie de suivi, aucun outil de mesure d&#x27;audience", "au plus 24 heures", "version 2", "CV en PDF (obligatoire, 2 Mo au plus)"]) expect(h, t).toContain(t);
     expect(h).toContain("[à renseigner par l&#x27;équipe avant l&#x27;ouverture au public]");
     complete();
     const f = await page(PagePostuler(params(ref)));
     const info = (x: string) => x.match(/Qui est responsable de vos données[\s\S]*?le responsable de l&#x27;offre peut voir votre nom/)![0].replace(/<[^>]+>/g, "");
     expect(info(await page(Promise.resolve(<PageMentions />)))).toBe(info(f));
+  });
+});
+
+describe("D-123 : messages du CV obligatoire (M-CAR-15, M-CAR-20, M-CAR-23)", () => {
+  it("les textes exacts de la maquette : manquant (a) et à rechoisir (b)", () => {
+    expect(MSG_CAR.CV_MANQUANT).toBe("Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature.");
+    expect(MSG_CAR.CV_RETIRE).toBe("Votre CV n'a pas été conservé. Choisissez-le à nouveau : il est obligatoire pour envoyer votre candidature.");
   });
 });
 

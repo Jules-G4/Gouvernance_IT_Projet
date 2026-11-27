@@ -1,4 +1,4 @@
-/** Texte d'information v1 EN ENTIER, à plat (RG-CAR-08, QU-CAR-05) : même rendu sur le formulaire et sur la page des mentions. Rendu en éléments, jamais en HTML brut. */
+/** Texte d'information (version courante) EN ENTIER, à plat (RG-CAR-08, QU-CAR-05) : même rendu sur le formulaire et sur la page des mentions. Rendu en éléments, jamais en HTML brut. */
 import type { ConfigCarriere } from "@/lib/carriere/config";
 import { paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
 import s from "./carriere.module.css";

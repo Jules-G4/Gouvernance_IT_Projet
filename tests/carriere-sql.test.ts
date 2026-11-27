@@ -68,6 +68,18 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     await expect(db.query("update carriere_textes_information set texte='x' where version=1")).rejects.toThrow(/non modifiable/);
     await expect(db.query("delete from carriere_textes_information where version=1")).rejects.toThrow(/non modifiable/);
   });
+  it("CT-CAR-34 (D-123) : la version 2 (CV obligatoire) existe, est immuable, la version 1 reste inchangée ; la migration 20261128000002 est rejouable sans effet", async () => {
+    const mig2 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000002_site_carriere_cv_obligatoire.sql"), "utf8");
+    const avant = await q(db, "select version, texte from carriere_textes_information order by version");
+    await db.exec(mig2);
+    await db.exec(mig2);
+    expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
+    expect(avant.map((x) => x.version)).toEqual([1, 2]);
+    expect(String(avant[0].texte)).toContain("CV en PDF (facultatif)");
+    expect(String(avant[1].texte)).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+    await expect(db.query("update carriere_textes_information set texte='x' where version=2")).rejects.toThrow(/non modifiable/);
+    await expect(db.query("delete from carriere_textes_information where version=2")).rejects.toThrow(/non modifiable/);
+  });
   it("une carte « Site carrière » sans preuve d'information, ou l'inverse, est refusée par la base", async () => {
     await expect(db.query("insert into candidatures (offre_id, nom, prenom, email, source, date_candidature) values ($1,'A','B','sans.preuve@example.org','Site carrière','2026-12-16')", [offre])).rejects.toThrow();
     await expect(db.query("insert into candidatures (offre_id, nom, prenom, email, source, date_candidature, info_version, info_acceptee_le, reference_candidature) values ($1,'A','B','autre.src@example.org','LinkedIn','2026-12-16',1,now(),'ZZZZ-ZZZZ-ZZZZ')", [offre])).rejects.toThrow();

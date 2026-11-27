@@ -18,7 +18,7 @@ interface Props {
 type Erreurs = ErreursDepot & { cv?: string };
 const ORDRE: { cle: keyof Erreurs; libelle: string; champ: string }[] = [
   { cle: "nom", libelle: "Nom", champ: "nom" }, { cle: "prenom", libelle: "Prénom", champ: "prenom" }, { cle: "email", libelle: "Adresse e-mail", champ: "email" },
-  { cle: "telephone", libelle: "Téléphone", champ: "telephone" }, { cle: "cv", libelle: "CV", champ: "cv" }, { cle: "message", libelle: "Message", champ: "message" },
+  { cle: "telephone", libelle: "Téléphone", champ: "telephone" }, { cle: "cv", libelle: "Votre CV", champ: "cv" }, { cle: "message", libelle: "Message", champ: "message" },
   { cle: "case", libelle: "Case à cocher", champ: "case" },
 ];
 const taille = (o: number) => (o >= 1024 * 1024 ? `${(o / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(o / 1024))} Ko`);
@@ -108,15 +108,16 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
           aide="Chiffres, espaces, points ou tirets. Le + est accepté au début (exemple : 06 00 00 00 00)." />
       </fieldset>
       <section className={s.section}>
-        <h2>2. Votre CV (facultatif)</h2>
+        <h2>2. Votre CV</h2>
         <div className={s.fichierChoisi}>
-          <label htmlFor="cv" className="sous-titre">Choisir un fichier PDF</label>
-          <input id="cv" name="cv" type="file" accept="application/pdf" aria-invalid={err("cv") ? true : undefined} aria-describedby="cv-aide"
+          <label htmlFor="cv" className="sous-titre">Votre CV <span aria-hidden="true">*</span></label>
+          <input id="cv" name="cv" type="file" accept="application/pdf" required aria-required="true" aria-invalid={err("cv") ? true : undefined}
+            aria-describedby={err("cv") ? "cv-erreur cv-aide" : "cv-aide"}
             onChange={(e) => { setFichier(e.target.files?.[0] ?? null); setFichierRetire(false); }} key={fichier ? "avec" : "sans"} />
         </div>
-        <p id="cv-aide" className="legende">Un seul fichier PDF, 2 Mo au plus. N&apos;y joignez ni photo ni pièce d&apos;identité.</p>
+        <p id="cv-aide" className="legende">Obligatoire. Un seul fichier PDF, 2 Mo au plus. N&apos;y joignez ni photo ni pièce d&apos;identité.</p>
         <p role="status" className="legende">
-          {fichier ? <>Fichier choisi : {fichier.name} ({taille(fichier.size)}). <Bouton variante="discret" compact onClick={() => setFichier(null)}>Retirer le fichier</Bouton></> : fichierRetire ? MSG_CAR.CV_RETIRE : "Aucun fichier choisi"}
+          {fichier ? <>Fichier choisi : {fichier.name} ({taille(fichier.size)}). <Bouton variante="discret" compact onClick={() => { setFichier(null); setFichierRetire(false); }}>Retirer le fichier</Bouton></> : fichierRetire ? MSG_CAR.CV_RETIRE : "Aucun fichier choisi"}
         </p>
         {err("cv") && <MessageErreurChamp id="cv-erreur">{err("cv")!}</MessageErreurChamp>}
       </section>

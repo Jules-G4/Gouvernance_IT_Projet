@@ -1018,7 +1018,8 @@ with attendus(mig, genre, objet) as (
     ('20261128000001','fonction','car_marquer_consultee'),
     ('20261128000001','fonction','car_signaux'),
     ('20261128000001','fonction','car_a_purger'),
-    ('20261128000001','fonction','car_supprimer')
+    ('20261128000001','fonction','car_supprimer'),
+    ('20261128000002','table','carriere_textes_information')
 
 ),
 migrations(mig, nom) as (
@@ -1044,7 +1045,8 @@ migrations(mig, nom) as (
     ('20261126000001', '20261126000001_vivier'),
     ('20261127000001', '20261127000001_debit_glissant'),
     ('20261127000002', '20261127000002_candidature_interne'),
-    ('20261128000001', '20261128000001_site_carriere')
+    ('20261128000001', '20261128000001_site_carriere'),
+    ('20261128000002', '20261128000002_site_carriere_cv_obligatoire')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1126,7 +1128,10 @@ speciaux(mig, genre, objet, ok) as (
                  and k.conrelid = to_regclass('public.historique_candidature') and pg_get_constraintdef(k.oid) like '%creation_vivier%')),
     ('20261126000001', 'contenu', 'fonctions du vivier : réservées à la clé de service',
        coalesce((select bool_and(not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
-                   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'viv\_%'), false))
+                   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'viv\_%'), false)),
+    ('20261128000002', 'contenu', 'carriere_textes_information : version 2 (CV obligatoire) présente',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 2 and texte like ''%CV en PDF (obligatoire%''', false, true, '')))[1]::text::int = 1 end, false))
 ),
 manques as (
   select a.mig,

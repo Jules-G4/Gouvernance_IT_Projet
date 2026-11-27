@@ -15,6 +15,7 @@ import {
   controlerPdfPublic, dateFr, genererReference, libelleCv, libelleService, lireSaisieDepot, messageCv, referenceOffreValide, validerDepot,
   type ErreursDepot,
 } from "./regles";
+import { MSG_CAR } from "./messages";
 import { VERSION_TEXTE_COURANTE } from "./texte-information";
 
 export const BUCKET_CV = "cv-candidats";
@@ -109,23 +110,28 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
     const j = lireJeton(secret, e.jeton, maintenant);
     if (!j.ok) return j.raison === "expire" ? { statut: "probleme" } : { statut: "limite" };
     if (j.tropRapide) return { statut: "limite" };
-    // 4. Champs
+    // Un formulaire ouvert avec un ancien texte d'information (version 1, « CV facultatif ») n'est plus accepté : la version enregistrée est toujours la courante (D-123).
+    if (j.version !== VERSION_TEXTE_COURANTE) return { statut: "probleme" };
+    // 4. Champs (RG-CAR-06 point 1 : CV OBLIGATOIRE, contrôle de forme AVANT toute lecture de la base, donc avant le contrôle de doublon : jamais de révélation d'un doublon)
     const saisie = lireSaisieDepot(e.saisie);
     const erreurs: ErreursDepot & { cv?: string } = validerDepot(saisie);
     let retireCv = false;
-    if (e.fichier) {
-      const v = controlerPdfPublic(e.fichier.nom, e.fichier.type, e.fichier.octets, e.fichier.taille);
-      if (v !== "ok") { erreurs.cv = messageCv(v, e.fichier.taille ?? e.fichier.octets.length); retireCv = true; }
+    // Champ absent, fichier non choisi ou fichier de 0 octet : « sans CV » (même message, rien n'est enregistré)
+    const fichier = e.fichier && (e.fichier.taille ?? e.fichier.octets.length) > 0 ? e.fichier : null;
+    if (!fichier) erreurs.cv = MSG_CAR.CV_MANQUANT;
+    else {
+      const v = controlerPdfPublic(fichier.nom, fichier.type, fichier.octets, fichier.taille);
+      if (v !== "ok") { erreurs.cv = messageCv(v, fichier.taille ?? fichier.octets.length); retireCv = true; }
     }
-    if (Object.keys(erreurs).length) return { statut: "champs", erreurs, retireCv };
+    if (!fichier || Object.keys(erreurs).length) return { statut: "champs", erreurs, retireCv };
     // 5. Tout ou rien en base
     const jour = dateDuJourParis(new Date(maintenant));
     const reference = genererReference(alea);
-    const chemin = e.fichier ? `carriere/${randomBytes(24).toString("hex")}.pdf` : null;
+    const chemin = `carriere/${randomBytes(24).toString("hex")}.pdf`;
     const d = await a.rpc("car_deposer", {
       p_reference: j.reference, p_nom: saisie.nom, p_prenom: saisie.prenom, p_email: saisie.email, p_tel: saisie.telephone, p_message: saisie.message,
       p_cle_email: hacher(secret, "email", saisie.email), p_ref_candidature: reference, p_cv_chemin: chemin,
-      p_cv_nom: e.fichier ? libelleCv(saisie.prenom, saisie.nom) : null, p_version: j.version || VERSION_TEXTE_COURANTE, p_jour: jour,
+      p_cv_nom: libelleCv(saisie.prenom, saisie.nom), p_version: VERSION_TEXTE_COURANTE, p_jour: jour,
     });
     if (d.error || !d.data || typeof d.data !== "object") return { statut: "probleme" };
     const res = d.data as { ok: boolean; code?: string; id?: string; intitule?: string; enregistre_le?: string };
@@ -141,8 +147,8 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
       return { statut: "probleme" };
     }
     // 6. Fichier : écrit APRÈS la carte ; en cas d'échec la carte est retirée (jamais une carte avec un CV annoncé mais absent)
-    if (e.fichier && chemin) {
-      const up = await a.storage.from(BUCKET_CV).upload(chemin, e.fichier.octets, { contentType: "application/pdf", upsert: false });
+    {
+      const up = await a.storage.from(BUCKET_CV).upload(chemin, fichier.octets, { contentType: "application/pdf", upsert: false });
       if (up.error) {
         await a.rpc("car_annuler_depot", { p_carte: res.id });
         return { statut: "probleme" };
