@@ -9,6 +9,7 @@ import { Badge, Banniere, Bouton, Selecteur, ZoneTexte } from "@/components/ui/b
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import { dateFr } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
+import ModelesCandidature from "./ModelesCandidature";
 import s from "./recrutement.module.css";
 
 const LIBELLE_PROPOSITION: Record<string, string> = {
@@ -19,12 +20,13 @@ const LIBELLE_CRITERE: Record<string, string> = {
   communication: "Communication", questions_candidat: "Questions du candidat",
 };
 
-type Props = { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void> };
+type Props = { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; poste?: string };
 
-export default function BlocsCandidature({ fiche, modifiable, recharger }: Props) {
+export default function BlocsCandidature({ fiche, modifiable, recharger, poste }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   return (
     <>
+      <ModelesCandidature fiche={fiche} poste={poste ?? ""} />
       {fiche.colonne === "Offre envoyée" && (
         <section aria-labelledby="h-prop">
           <h3 id="h-prop">Proposition</h3>

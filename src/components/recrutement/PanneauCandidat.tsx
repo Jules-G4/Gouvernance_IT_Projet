@@ -162,7 +162,7 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         </section>
       )}
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <BlocsCandidature fiche={fiche} modifiable={modifiable} recharger={recharger} />
+      <BlocsCandidature fiche={fiche} modifiable={modifiable} recharger={recharger} poste={poste} />
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} />
     </div>
   );
