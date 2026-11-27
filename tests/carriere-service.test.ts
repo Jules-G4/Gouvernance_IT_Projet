@@ -15,6 +15,8 @@ import { fabriquerJeton } from "@/lib/carriere/jeton";
 import { effacerALaDemande, purgerCarriere } from "@/lib/carriere/purge";
 import { cartesNonConsultees, doublonsEcartes, marquerConsultee, nouvellesParOffre, signauxNouvellesCandidatures } from "@/lib/carriere/signaux";
 import { kanbanDe } from "@/lib/recrutement/candidats";
+import { adresseTemporaireCv, ficheCandidat } from "@/lib/recrutement/fiche";
+import { statistiques } from "@/lib/recrutement/statistiques";
 
 const SECRET = "secret-de-test-carriere";
 const ENV = { CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org", CARRIERE_SECRET: SECRET };
@@ -256,6 +258,7 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
   it("le Kanban porte la source « Site carrière » ; le repère de chacun disparaît quand LUI ouvre la fiche", async () => {
     const k = await kanbanDe(mgr, off);
     expect(k.statut).toBe("ok");
+    if (k.statut === "ok") expect(k.kanban.cartes.filter((x) => x.id === carte)).toMatchObject([{ source: "Site carrière", colonne: "Nouveau", nonConsultee: true }]);
     expect((await cartesNonConsultees(mgr, [{ id: carte, source: "Site carrière" }])).has(carte)).toBe(true);
     await marquerConsultee(mgr, carte);
     expect((await cartesNonConsultees(mgr, [{ id: carte, source: "Site carrière" }])).has(carte)).toBe(false);
@@ -265,6 +268,46 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
     await marquerConsultee(autreMgr, carte); await marquerConsultee(collab, carte);
     expect(await nb(db, "select count(*) n from carriere_consultations where collaborateur_id in (1094, 1004)")).toBe(0);
     expect((await cartesNonConsultees(collab, [{ id: carte, source: "Site carrière" }])).size).toBe(0);
+  });
+  it("SC-10 : la fiche montre message, preuve d'information et CV ; la RÉFÉRENCE seulement au RH_ADMIN ; l'ouverture vide le repère de la personne ; le CV s'ouvre en pièce jointe", async () => {
+    const o2 = await offrePubliee(db, { intitule: "Offre fiche" });
+    await deposer(entree("fiche@example.org", { ref: await refDe(o2), fichier: pdf, saisie: { message: "Mon message", telephone: "06 39 98 12 34" } }), OPTIONS);
+    const id = String((await q(db, "select id from candidatures where email='fiche@example.org'"))[0].id);
+    const parRh = await ficheCandidat(rh(), id);
+    expect(parRh.statut).toBe("ok");
+    if (parRh.statut !== "ok") return;
+    expect(parRh.fiche.site).toMatchObject({ message: "Mon message", infoAcceptee: { version: 1 }, peutEffacer: true });
+    expect(parRh.fiche.site?.reference).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    expect(parRh.fiche).toMatchObject({ source: "Site carrière", email: "fiche@example.org", cv: { type: "pdf", nom: "CV de Samir TEST" }, conservation: { genre: "en_cours" } });
+    expect(parRh.fiche.historique).toMatchObject([{ evenement: "creation", auteur: "Système (site carrière)", vers: "Nouveau" }]);
+    expect((await cartesNonConsultees(rh(), [{ id, source: "Site carrière" }])).has(id)).toBe(false);
+    expect((await cartesNonConsultees(mgr, [{ id, source: "Site carrière" }])).has(id)).toBe(true);
+    const parManager = await ficheCandidat(mgr, id);
+    expect(parManager.statut).toBe("ok");
+    if (parManager.statut === "ok") {
+      expect(parManager.fiche.site?.reference).toBeUndefined();
+      expect(parManager.fiche.site?.peutEffacer).toBe(false);
+      expect(JSON.stringify(parManager.fiche)).not.toMatch(/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}/);
+    }
+    expect(await ficheCandidat(autreMgr, id)).toEqual({ statut: "refuse" });
+    expect(await ficheCandidat(collab, id)).toEqual({ statut: "refuse" });
+    const url = await adresseTemporaireCv(rh(), id);
+    expect(url).toMatchObject({ statut: "ok" });
+    if (url.statut === "ok") expect(url.url).toContain("duree=60");
+    expect(await adresseTemporaireCv(autreMgr, id)).toEqual({ statut: "refuse" });
+    expect(await adresseTemporaireCv(collab, id)).toEqual({ statut: "refuse" });
+  });
+  it("RG-CAR-20 : la source « Site carrière » compte dans la répartition, et reste comptée après l'effacement (trace anonyme)", async () => {
+    const avant = await statistiques(rh(), null, "2026");
+    expect(avant.statut).toBe("ok");
+    if (avant.statut !== "ok") return;
+    const ligne = (st: typeof avant) => st.stats.sources.lignes.find((x) => x.source === "Site carrière")!;
+    const n = ligne(avant).nombre;
+    expect(n).toBeGreaterThan(0);
+    const cible = String((await q(db, "select id from candidatures where email='fiche@example.org'"))[0].id);
+    expect(await effacerALaDemande(rh(), cible)).toMatchObject({ statut: "ok" });
+    const apres = await statistiques(rh(), null, "2026");
+    if (apres.statut === "ok") expect(ligne(apres).nombre).toBe(n);
   });
   it("le compteur de doublons écartés n'est visible que du RH_ADMIN (QRC-09)", async () => {
     await deposer(entree("SIGNAL.RH@example.org", { ref: await refDe(off) }), OPTIONS);

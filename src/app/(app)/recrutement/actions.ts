@@ -16,6 +16,7 @@ import {
   ajouterAuVivier, ficheVivier, listeVivier, modifierEtiquettes, offresPubliees, reactiverVersOffre, renouvelerConsentement, retirerDuVivier,
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
+import { echec } from "@/lib/recrutement/contexte";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -23,8 +24,9 @@ export type { ReponseAction };
 export async function actionEnregistrerOffre(id: string | null, brut: Record<string, unknown>) {
   return avecCtx((ctx) => enregistrerOffre(ctx, id, typeof brut === "object" && brut ? brut : {}));
 }
-export async function actionPublierOffre(id: string) {
-  return avecCtx((ctx) => publierOffre(ctx, id));
+/** `relu` : la case « J'ai relu » de la publication (RG-CAR-03, QRC-15) : exigée ICI, côté serveur, jamais seulement par le bouton de l'écran. */
+export async function actionPublierOffre(id: string, relu?: boolean) {
+  return avecCtx((ctx) => (relu === true ? publierOffre(ctx, id) : Promise.resolve(echec("CAR_RELU"))));
 }
 export async function actionAnnulerOffre(id: string) {
   return avecCtx((ctx) => annulerOffre(ctx, id));

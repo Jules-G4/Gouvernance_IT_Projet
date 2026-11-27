@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionPublierOffre } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
@@ -17,12 +17,15 @@ import s from "./recrutement.module.css";
 
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
-export default function OffresClient({ offres, rh, vueCollaborateur = false, etatsPostuler = {} }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton> }) {
+/** `nouvelles` : nombre de candidatures du site carrière non consultées par la personne, par offre (jamais de nom) ; `doublons` : envois écartés comme doublons (RH seulement, nombre seul). */
+export default function OffresClient({ offres, rh, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number> }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
   const [occupe, setOccupe] = useState(false);
+  const [relu, setRelu] = useState(false);
+  const [erreurRelu, setErreurRelu] = useState(false);
   const visibles = offres.filter((o) => filtre === "tous" || o.statut === filtre);
 
   async function demanderAnnulation(o: OffreVue) {
@@ -37,11 +40,14 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
   }
   async function valider() {
     if (!confirmer) return;
+    // RG-CAR-03, QRC-15 : les textes de l'offre deviennent publics ; la case « J'ai relu » est exigée (et revérifiée par le serveur)
+    if (confirmer.genre === "publier" && !relu) { setErreurRelu(true); return; }
     setOccupe(true);
     const { genre, offre } = confirmer;
-    const r = genre === "publier" ? await actionPublierOffre(offre.id) : await actionAnnulerOffre(offre.id);
+    const r = genre === "publier" ? await actionPublierOffre(offre.id, relu) : await actionAnnulerOffre(offre.id);
     setOccupe(false);
     setConfirmer(null);
+    setRelu(false);
     if ("statut" in r && r.statut === "ok") {
       const n = "cartesClose" in r ? Number(r.cartesClose) : 0;
       setToast({ type: "succes", texte: genre === "publier"
@@ -91,6 +97,8 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
                 </p>
                 <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
                 {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
+                {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
+                {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
                 {vueCollaborateur && etatsPostuler[o.id] && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} />}
                 <div className={s.actions}>
                   <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
@@ -110,10 +118,17 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
           libelleConfirmer={confirmer.genre === "publier" ? "Publier" : "Annuler l'offre"}
           libelleAnnuler={confirmer.genre === "publier" ? "Pas maintenant" : "Garder l'offre"}
           danger={confirmer.genre === "annuler"}
-          onConfirmer={valider} onAnnuler={() => setConfirmer(null)} enCours={occupe}
+          onConfirmer={valider} onAnnuler={() => { setConfirmer(null); setRelu(false); setErreurRelu(false); }} enCours={occupe}
         >
           {confirmer.genre === "publier"
-            ? <p>L'offre sera visible de tous les rôles. Elle ne pourra plus repasser en brouillon.</p>
+            ? (
+              <>
+                <p>L'offre sera visible de tous les rôles. Elle ne pourra plus repasser en brouillon.</p>
+                <Banniere statut="info"><p>Ces textes seront publics sur le site carrière. N'y écris aucun nom de personne, aucun numéro, aucune information interne.</p></Banniere>
+                <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>
+                {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
+              </>
+            )
             : <><p>C'est définitif : l'offre ne pourra plus être rouverte.</p><ListeAClore lignes={confirmer.liste} /></>}
         </FenetreConfirmation>
       )}

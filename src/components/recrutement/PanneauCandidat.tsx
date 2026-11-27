@@ -6,10 +6,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, ZoneTexte } from "@/components/ui/base";
-import { OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
+import { actionEffacerCarriere } from "@/app/(app)/recrutement/actions-carriere";
+import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
-import { dateFr } from "@/lib/recrutement/regles";
+import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
@@ -59,6 +60,8 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
   const [occupe, setOccupe] = useState(false);
   const [fenetreVivier, setFenetreVivier] = useState(false);
   const [messageVivier, setMessageVivier] = useState<string | null>(null);
+  const [effacement, setEffacement] = useState(false);
+  const [messageEffacement, setMessageEffacement] = useState<string | null>(null);
   const modifiable = !fiche.lectureSeule && ouverte;
   async function televerser(f: File | undefined) {
     if (!f) return;
@@ -82,6 +85,16 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
     setOccupe(false);
   }
   const c = fiche.conservation;
+  async function effacer() {
+    setOccupe(true);
+    try {
+      const r = await actionEffacerCarriere(fiche.id);
+      if ("statut" in r && r.statut === "ok") { window.location.reload(); return; }
+      setMessageEffacement("message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché : rien n'a été supprimé. Vérifie ta connexion, puis réessaie.");
+    } catch { setMessageEffacement("Oups, ça n'a pas marché : rien n'a été supprimé. Vérifie ta connexion, puis réessaie."); }
+    setOccupe(false);
+    setEffacement(false);
+  }
   return (
     <div id="panneau-candidature" role="tabpanel" aria-labelledby="onglet-candidature" className={s.pile}>
       <Definitions elements={[
@@ -97,6 +110,16 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
           <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
           {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
           {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+        </section>
+      )}
+      {fiche.site && (
+        <section aria-labelledby="h-site">
+          <h3 id="h-site">Message du candidat</h3>
+          {/* Texte brut : jamais interprété (rgpd §6, XSS) */}
+          {fiche.site.message ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{fiche.site.message}</p> : <p className="vide">Aucun message.</p>}
+          <h3 id="h-info">Information du candidat</h3>
+          <p>Information acceptée le {dateFr(utcVersParis(fiche.site.infoAcceptee.quand).date)} à {utcVersParis(fiche.site.infoAcceptee.quand).heure} (texte v{fiche.site.infoAcceptee.version})</p>
+          {fiche.site.reference && <p>Référence de candidature : {fiche.site.reference}</p>}
         </section>
       )}
       <section aria-labelledby="h-comp">
@@ -118,6 +141,7 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         <h3 id="h-cv">CV</h3>
         {fiche.cv?.type === "pdf" && <p><a className="lien-autonome" href={`/recrutement/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a></p>}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
+        {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Ce fichier vient d&apos;un inconnu : ouvrez-le avec un lecteur à jour.</p>}
         {!fiche.cv && <p className="vide">Aucun CV.</p>}
         {modifiable && (
           <div className={s.pile}>
@@ -131,9 +155,11 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
       </section>
       <section aria-labelledby="h-cons">
         <h3 id="h-cons">Conservation</h3>
-        {c.genre === "refus" && <p>Conservation jusqu'au {dateFr(c.jusqua)} (2 ans après la fin de la candidature). En production, les candidatures non retenues seraient supprimées ou anonymisées à cette date.</p>}
+        {fiche.site && c.genre === "refus" && <p>Conservation jusqu&apos;au {dateFr(c.jusqua)} (2 ans après la fin de la candidature).</p>}
+        {fiche.site && c.genre === "integre" && <p>Conservation : voir la fiche d&apos;onboarding.</p>}
+        {!fiche.site && c.genre === "refus" && <p>Conservation jusqu'au {dateFr(c.jusqua)} (2 ans après la fin de la candidature). En production, les candidatures non retenues seraient supprimées ou anonymisées à cette date.</p>}
         {c.genre === "en_cours" && <p>Conservation : calculée à la décision (2 ans après un refus).</p>}
-        {c.genre === "integre" && <p>Durée de conservation non applicable : les données sont reprises dans le dossier du salarié.</p>}
+        {!fiche.site && c.genre === "integre" && <p>Durée de conservation non applicable : les données sont reprises dans le dossier du salarié.</p>}
       </section>
       {fiche.vivier && (
         <section aria-labelledby="h-vivier">
@@ -157,6 +183,20 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
               }
               return r;
             }} />
+          )}
+        </section>
+      )}
+      {fiche.site?.peutEffacer && (
+        <section aria-labelledby="h-droits">
+          <h3 id="h-droits">Droits du candidat</h3>
+          <p className="legende">Sur demande écrite du candidat (accès, effacement, opposition), depuis l&apos;adresse de sa candidature. Réponse sous un mois.</p>
+          <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>Supprimer à la demande du candidat</Bouton>
+          {messageEffacement && <Banniere statut="erreur"><p>{messageEffacement}</p></Banniere>}
+          {effacement && (
+            <FenetreConfirmation titre={`Supprimer la candidature de ${fiche.prenom} ${fiche.nom} ?`} libelleConfirmer="Supprimer définitivement" libelleAnnuler="Garder la candidature" danger enCours={occupe}
+              onConfirmer={effacer} onAnnuler={() => setEffacement(false)}>
+              <p>C&apos;est définitif : {fiche.colonne === "Intégré" ? "le CV, le message et les notes de cette personne seront supprimés (le reste suit son dossier de salarié)." : "la fiche, le CV, le message, les notes et l'historique de cette personne seront supprimés. Il ne restera qu'une trace anonyme (offre, source, mois)."}</p>
+            </FenetreConfirmation>
           )}
         </section>
       )}
@@ -216,7 +256,7 @@ function OngletHistorique({ fiche }: { fiche: FicheVue }) {
       <ol className={s.chronologie}>
         {fiche.historique.map((l, i) => (
           <li key={i}>
-            <strong>{LIBELLE_EVENEMENT[l.evenement] ?? l.evenement}{l.de ? ` : ${l.de} → ${l.vers}` : ` en ${l.vers}`}</strong>
+            <strong>{l.evenement === "creation" && l.auteur.startsWith("Système (site carrière)") ? "Candidature créée par le site carrière" : (LIBELLE_EVENEMENT[l.evenement] ?? l.evenement)}{l.de ? ` : ${l.de} → ${l.vers}` : ` en ${l.vers}`}</strong>
             <br /><span className={s.meta}>{dateHeure(l.quand)} — {l.auteur}{l.auteurInactif ? " (inactif)" : ""}</span>
             {l.motif && <><br /><span>Motif : {l.motif}</span></>}
             {l.commentaire && <><br /><span className={s.meta}>{l.commentaire}</span></>}

@@ -206,7 +206,9 @@ describe("Statistiques (RG-REC-36 à 39)", () => {
   });
   it("RG-REC-38 : 1 LinkedIn, 1 Indeed, 1 Cooptation = 33,3 % chacun ; aucune candidature : pas de pourcentage", () => {
     const r = repartitionSources(["LinkedIn", "Indeed", "Cooptation"]);
-    expect(r.map((x) => [x.source, x.nombre, x.pourcent])).toEqual([["LinkedIn", 1, 33.3], ["Indeed", 1, 33.3], ["Candidature spontanée", 0, 0], ["Cooptation", 1, 33.3], ["Autre", 0, 0], ["Vivier", 0, 0], ["Interne", 0, 0]]);
+    expect(r.map((x) => [x.source, x.nombre, x.pourcent])).toEqual([["LinkedIn", 1, 33.3], ["Indeed", 1, 33.3], ["Candidature spontanée", 0, 0], ["Cooptation", 1, 33.3], ["Autre", 0, 0], ["Vivier", 0, 0], ["Interne", 0, 0], ["Site carrière", 0, 0]]);
+    // RG-CAR-20 : la source « Site carrière » a sa propre ligne (8e) : 1 sur 4 = 25,0 %
+    expect(repartitionSources(["LinkedIn", "Indeed", "Cooptation", "Site carrière"]).find((x) => x.source === "Site carrière")).toMatchObject({ nombre: 1, pourcent: 25 });
     // RG-INT-15 : la source « Interne » a sa propre ligne (7e) : 1 sur 3 = 33,3 %
     expect(repartitionSources(["LinkedIn", "Indeed", "Interne"]).find((x) => x.source === "Interne")).toMatchObject({ nombre: 1, pourcent: 33.3 });
     // RG-VIV-08 / Q-VIV-01 : la source « Vivier » a sa propre ligne, pour montrer l'effet du vivier

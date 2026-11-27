@@ -205,6 +205,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
                         <span className={s.meta}>Source : {c.source}</span>
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
+                        {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
+                        {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {mouvements.length > 0 && (
                           <>

@@ -91,6 +91,7 @@ export const MSG: Record<string, string> = {
   // Site carrière (RG-CAR-18) : effacement à la demande du candidat
   CAR_VIVIER: "Cette personne figure au vivier. Retire-la d'abord du vivier, puis recommence : rien n'a été supprimé.",
   CAR_FICHIER: "Le CV n'a pas pu être supprimé : rien n'a été supprimé. Réessaie dans un instant.",
+  CAR_RELU: "Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.",
   CAR_ERREUR: "L'opération n'a pas pu être enregistrée. Rien n'a été modifié ; réessaie.",
 };
 export const texteCode = (code: string) => MSG[code] ?? MSG.REC_ERREUR;

@@ -4,6 +4,7 @@
  */
 import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
+import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
 import { comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
@@ -26,13 +27,18 @@ export interface FicheVue {
   vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
   /** Candidature interne (RG-INT-05, 08) : message du candidat ; l'identifiant du collaborateur n'est renvoyé qu'au RH_ADMIN en vue RH (NC-2). Jamais d'autre donnée de la fiche. */
   interne?: { message: string | null; identifiant?: number };
+  /**
+   * Candidature reçue par le site carrière (RG-CAR-06, 08, 16, 17) : message, preuve d'information, référence (RH_ADMIN seulement : jamais renvoyée au manager)
+   * et droit d'effacement à la demande du candidat (RH_ADMIN seulement ; le serveur le revérifie à l'appel).
+   */
+  site?: { message: string | null; infoAcceptee: { quand: string; version: number }; reference?: string; peutEffacer: boolean };
 }
 
 export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
   if (!d) return refuse;
   const a = admin();
-  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id").eq("id", d.carte.id).single();
+  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature").eq("id", d.carte.id).single();
   if (c.error || !c.data) throw new Error("carte");
   const o = await a.from("offres_emploi").select("poste_reference").eq("id", c.data.offre_id).single();
   if (o.error) throw new Error("offre");
@@ -60,6 +66,8 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const maintenant = Date.now();
   const interne = c.data.source === "Interne";
   const vivier = interne ? null : await etatVivierCarte(ctx, c.data.email, colonne); // RG-INT-14 : jamais de vivier pour une candidature interne
+  const site = c.data.source === "Site carrière";
+  if (site) await marquerConsultee(ctx, d.carte.id); // chacun vide SON repère « Non consultée » en ouvrant la fiche
   return {
     statut: "ok",
     fiche: {
@@ -69,6 +77,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       comparatif: comp,
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),
+      ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
       ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),
       historique: (h.data ?? []).map((l) => ({
         quand: l.cree_le, evenement: l.evenement, de: l.colonne_depart, vers: l.colonne_arrivee,
@@ -156,9 +165,12 @@ export async function definirCvLien(ctx: CtxRec, carteId: unknown, lien: unknown
 export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; url: string } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "cv_lecture");
   if (!d) return refuse;
-  const c = await admin().from("candidatures").select("cv_type, cv_chemin").eq("id", d.carte.id).single();
+  const c = await admin().from("candidatures").select("cv_type, cv_chemin, source").eq("id", d.carte.id).single();
   if (c.error || !c.data || c.data.cv_type !== "pdf" || !c.data.cv_chemin) return refuse;
-  const s = await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
+  // CV venu d'un inconnu (site carrière) : téléchargé en pièce jointe, jamais affiché dans une page de l'application (rgpd §5)
+  const s = c.data.source === "Site carrière"
+    ? await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60, { download: true })
+    : await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
   if (s.error || !s.data) throw new Error("adresse");
   return { statut: "ok", url: s.data.signedUrl };
 }
