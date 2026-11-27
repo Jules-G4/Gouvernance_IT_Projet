@@ -990,7 +990,35 @@ with attendus(mig, genre, objet) as (
     ('20261127000002','contrainte','candidatures.candidatures_interne_collaborateur_check'),
     ('20261127000002','index','candidatures_collaborateur_offre'),
     ('20261127000002','fonction','rec_postuler_interne'),
-    ('20261127000002','fonction','rec_retirer_interne')
+    ('20261127000002','fonction','rec_retirer_interne'),
+    ('20261128000001','colonne','offres_emploi.reference_publique'),
+    ('20261128000001','index','offres_reference_publique'),
+    ('20261128000001','table','carriere_textes_information'),
+    ('20261128000001','rls','carriere_textes_information'),
+    ('20261128000001','table','carriere_limites'),
+    ('20261128000001','rls','carriere_limites'),
+    ('20261128000001','table','carriere_ecartes'),
+    ('20261128000001','rls','carriere_ecartes'),
+    ('20261128000001','table','carriere_consultations'),
+    ('20261128000001','rls','carriere_consultations'),
+    ('20261128000001','table','carriere_traces_anonymes'),
+    ('20261128000001','rls','carriere_traces_anonymes'),
+    ('20261128000001','colonne','candidatures.message_candidat'),
+    ('20261128000001','colonne','candidatures.reference_candidature'),
+    ('20261128000001','colonne','candidatures.info_acceptee_le'),
+    ('20261128000001','colonne','candidatures.info_version'),
+    ('20261128000001','contrainte','candidatures.candidatures_site_carriere_check'),
+    ('20261128000001','contrainte','candidatures.candidatures_message_candidat_check'),
+    ('20261128000001','index','candidatures_reference_candidature'),
+    ('20261128000001','fonction','car_offres_publiques'),
+    ('20261128000001','fonction','car_offre_publique'),
+    ('20261128000001','fonction','car_limite_ip'),
+    ('20261128000001','fonction','car_deposer'),
+    ('20261128000001','fonction','car_annuler_depot'),
+    ('20261128000001','fonction','car_marquer_consultee'),
+    ('20261128000001','fonction','car_signaux'),
+    ('20261128000001','fonction','car_a_purger'),
+    ('20261128000001','fonction','car_supprimer')
 
 ),
 migrations(mig, nom) as (
@@ -1015,7 +1043,8 @@ migrations(mig, nom) as (
     ('20261125000001', '20261125000001_journal_exports_conservation'),
     ('20261126000001', '20261126000001_vivier'),
     ('20261127000001', '20261127000001_debit_glissant'),
-    ('20261127000002', '20261127000002_candidature_interne')
+    ('20261127000002', '20261127000002_candidature_interne'),
+    ('20261128000001', '20261128000001_site_carriere')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
