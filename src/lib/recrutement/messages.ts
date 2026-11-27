@@ -51,7 +51,7 @@ export const MSG: Record<string, string> = {
   REC_NOTE_LONGUE: "Ta note dépasse 2 000 caractères. Raccourcis-la.",
   REC_INSTANT_PASSE: "La date et l'heure sont déjà passées. Choisis un moment à venir.",
   REC_DUREE: "Choisis une durée entre 15 et 240 minutes, par pas de 15.",
-  REC_INTERLOCUTEURS: "Choisis de 1 à 5 interlocuteurs actifs.",
+  REC_INTERLOCUTEURS: "Choisis de 1 à 5 personnes actives : le RH, le manager de l'offre ou son manager.",
   REC_TRANSITION_ENTRETIEN: "Cet entretien ne peut plus changer de statut.",
   REC_PAS_COMMENCE: "L'entretien n'a pas encore commencé : tu pourras le marquer comme réalisé à partir de son heure de début.",
   REC_TACHE_RESERVEE_RH: "Cette tâche est réservée au service RH.",

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Badge, BadgeNiveau, Champ, EtatVide, LienBouton, Selecteur } from "@/components/ui/base";
+import FiltresEnregistres from "@/components/recrutement/FiltresEnregistres";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { urlSuivi } from "@/lib/liens";
 import { correspondRecherche } from "@/lib/recherche";
@@ -51,6 +52,9 @@ export default function ListeIncoherencesClient({ lignes, resume }: { lignes: In
   return (
     <>
       {resume && <p>{resume}</p>}
+      <FiltresEnregistres module="incoherences" auDemarrage={colonne === "toutes" && imp === "tous"}
+        criteresActuels={{ colonne, imp }}
+        onAppliquer={(c) => { if (typeof c.colonne === "string") setColonne(c.colonne); if (typeof c.imp === "string") setImp(c.imp); }} />
       <div className={s.filtres}>
         <Selecteur id="filtre-colonne" libelle={INCOHERENCES.filtreColonne} value={colonne} onChange={(e) => setColonne(e.target.value)}>
             <option value="toutes">{INCOHERENCES.toutes} ({lignes.length})</option>

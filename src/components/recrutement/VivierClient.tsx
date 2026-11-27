@@ -20,6 +20,8 @@ import FiltresRecherche, { type OptionFiltre } from "./FiltresRecherche";
 import type { ListeVivier } from "@/lib/recrutement/vivier";
 import { ETIQUETTES, libelleEtiquette } from "@/lib/recrutement/vivier-regles";
 import PanneauVivier, { BadgeEtat } from "./PanneauVivier";
+import FiltresEnregistres from "./FiltresEnregistres";
+import { extraireCriteres } from "@/lib/recrutement/filtres-modules";
 import s from "./vivier.module.css";
 
 /** M-VIV-01 : phrase de Jules, toujours la même, sans nom ni nombre. */
@@ -44,6 +46,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [toast, setMessage] = useState<ReactNode | null>(null);
   const derniere = useRef<DemandeFiltre>(filtresInitiaux);
+  const [filtreForce, setFiltreForce] = useState<{ criteres: DemandeFiltre; cle: number } | null>(null);
   const rang = useRef(0);
 
   const charger = useCallback(async (d: DemandeFiltre) => {
@@ -103,8 +106,12 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
             <JulesState etat="vide" titre="Le vivier est vide." texte="Ajoute une personne depuis la fiche d'un candidat refusé." alt={ALT_JULES.ordiVide} action={<LienBouton href="/recrutement">Aller aux offres</LienBouton>} />
           ) : (
             <>
+              <FiltresEnregistres module="vivier" auDemarrage={Object.keys(filtresInitiaux).length === 0}
+                criteresActuels={extraireCriteres("vivier", derniere.current as unknown as Record<string, unknown>)}
+                onAppliquer={(c) => { const d = c as DemandeFiltre; setFiltreForce({ criteres: d, cle: Date.now() }); charger(d); }} />
               <FiltresRecherche
-                cleSession="jules-fil-vivier" utilisateur={moi} vue={vue} initial={etatDepuisDemande(filtresInitiaux)} serveurAJour={initial !== null}
+                key={filtreForce?.cle ?? 0}
+                cleSession="jules-fil-vivier" utilisateur={moi} vue={vue} initial={etatDepuisDemande(filtreForce ? filtreForce.criteres : filtresInitiaux)} serveurAJour={initial !== null}
                 filtres={{ etiquette: ETIQUETTES_FILTRE, offre: liste.offresOrigine.map((o) => ({ valeur: o.id, libelle: o.intitule })) }}
                 tris={TRIS} unite={UNITE_PERSONNE} n={liste.lignes.length} m={liste.total} chargement={chargement} message={message} erreurServeur={false}
                 onChange={(d) => { charger(d); }} onReessayer={() => charger(derniere.current)} libelleVide={LIBELLES_FILTRES.videVivier}

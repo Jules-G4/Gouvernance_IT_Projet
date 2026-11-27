@@ -119,8 +119,22 @@ export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: nu
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */
-export function ligneCandidatures(n: number | null, ordre: number): LigneFaire | null {
-  return n && n > 0 ? { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href: "/recrutement", libelle: FAIRE.lienTableau } } : null;
+export function ligneCandidatures(n: number | null, ordre: number, offreId?: string | null): LigneFaire | null {
+  if (!n || n <= 0) return null;
+  // R6 : lien précis vers l'offre quand elle est unique ; sinon le tableau général
+  return offreId
+    ? { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href: `/recrutement/offres/${offreId}`, libelle: FAIRE.lienCandidatures } }
+    : { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href: "/recrutement", libelle: FAIRE.lienTableau } };
+}
+
+/** Entretiens de recrutement prévus dans les 7 jours : un nombre, jamais un nom. Thème « Recrutement », pas de catégorie nouvelle (D-124 / R5). */
+export function ligneEntretiensRecrutement(n: number | null, ordre: number): LigneFaire | null {
+  return n && n > 0 ? { id: "entretiens-recrutement", ordre, nombre: n, texte: FAIRE.entretiensRecrutement(n), lien: { href: "/recrutement/calendrier", libelle: FAIRE.lienCalendrier } } : null;
+}
+
+/** Arrivées à préparer dans les 14 jours (RH seulement) : un nombre. Le lien ouvre la liste des onboardings. */
+export function ligneArriveesOnboarding(n: number | null, ordre: number): LigneFaire | null {
+  return n && n > 0 ? { id: "arrivees-onboarding", ordre, nombre: n, attention: true, texte: FAIRE.arriveesAPreparer(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
 /** Manager : demandes à valider, texte RG-GTA-118 inchangé (nombre et date d'envoi de la plus ancienne, aucun nom). */

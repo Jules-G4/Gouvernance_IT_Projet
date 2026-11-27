@@ -15,6 +15,7 @@ import { BADGES, EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
 import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
 import { etiquetteFiltre, filtreVide, type FiltreListe } from "@/lib/collaborateurs/filtres-liste";
+import FiltresEnregistresAdresse from "@/components/FiltresEnregistresAdresse";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
 import { COLONNES_PAR_DEFAUT, colonnesListe } from "./colonnes";
 import { texteListe, triListe } from "@/lib/collaborateurs/cellules";
@@ -108,6 +109,9 @@ export default function ListeClient({ niveau, lignes, panneauInitial, filtre = {
           <p>{LISTE.rechercheAccueil(retenues.length)}</p>
         </Banniere>
       )}
+      <FiltresEnregistresAdresse module="collaborateurs" chemin="/collaborateurs"
+        criteresActuels={Object.fromEntries(Object.entries(rh ? filtre : { ...filtre, statut: undefined }).filter(([, v]) => typeof v === "string")) as Record<string, string>}
+        auDemarrage={filtreVide(filtre)} />
       {filtreActif && (
         <Banniere statut="info" action={<LienBouton href="/collaborateurs" variante="secondaire" compact>{LISTE.retirerFiltre}</LienBouton>}>
           <p>{LISTE.filtreApplique(etiquetteFiltre(rh ? filtre : { ...filtre, statut: undefined }))}</p>

@@ -18,7 +18,6 @@ import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import Progression from "@/components/accueil/Progression";
 import Slogan from "@/components/accueil/Slogan";
-import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -90,7 +89,6 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
-          <RappelEntretiens />
           {r ? (
             <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
               <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
@@ -142,7 +140,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <>
           {/* Sous « Mes tâches » : « Où en est l'entreprise ? » (D-104), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue (le bloc est absent sinon) */}
           {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocTableauRh />}
-          <RappelEntretiens />
         </>
       )}
       signature={<Slogan />}

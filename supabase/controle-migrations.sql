@@ -990,8 +990,26 @@ with attendus(mig, genre, objet) as (
     ('20261127000002','contrainte','candidatures.candidatures_interne_collaborateur_check'),
     ('20261127000002','index','candidatures_collaborateur_offre'),
     ('20261127000002','fonction','rec_postuler_interne'),
-    ('20261127000002','fonction','rec_retirer_interne')
-
+    ('20261127000002','fonction','rec_retirer_interne'),
+    ('20261128000001','fonction','rec_interlocuteur_autorise'),
+    ('20261128000001','fonction','rec_planifier_entretien'),
+    ('20261129000001','fonction','rec_changer_proposition'),
+    ('20261129000001','colonne','candidatures.proposition_statut'),
+    ('20261130000001','fonction','rec_candidatures_a_purger'),
+    ('20261130000001','fonction','rec_purger_candidature'),
+    ('20261130000001','colonne','candidatures.fin_conservation'),
+    ('20261201000001','fonction','rec_candidater_publique'),
+    ('20261201000001','colonne','candidatures.info_rgpd_le'),
+    ('20261201000001','colonne','candidatures.accord_vivier_le'),
+    ('20261202000001','fonction','rec_autres_candidatures'),
+    ('20261202000001','fonction','rec_evaluer_critere'),
+    ('20261202000001','table','entretien_criteres'),
+    ('20261203000001','table','questions_preselection'),
+    ('20261203000001','table','reponses_preselection'),
+    ('20261203000001','fonction','rec_definir_questions'),
+    ('20261204000001','table','messages_candidat'),
+    ('20261204000001','fonction','rec_file_messages'),
+    ('20261205000001','table','filtres_enregistres')
 ),
 migrations(mig, nom) as (
   values
@@ -1015,7 +1033,17 @@ migrations(mig, nom) as (
     ('20261125000001', '20261125000001_journal_exports_conservation'),
     ('20261126000001', '20261126000001_vivier'),
     ('20261127000001', '20261127000001_debit_glissant'),
-    ('20261127000002', '20261127000002_candidature_interne')
+    ('20261127000002', '20261127000002_candidature_interne'),
+    ('20261128000001', '20261128000001_recrutement_planification'),
+    ('20261129000001', '20261129000001_recrutement_proposition'),
+    ('20261130000001', '20261130000001_recrutement_purge'),
+    ('20261201000001', '20261201000001_recrutement_candidature_publique'),
+    ('20261202000001', '20261202000001_recrutement_doublons_grille'),
+    ('20261203000001', '20261203000001_recrutement_preselection'),
+    ('20261204000001', '20261204000001_recrutement_messages'),
+    ('20261205000001', '20261205000001_recrutement_filtres'),
+    ('20261206000001', '20261206000001_filtres_modules'),
+    ('20261207000001', '20261207000001_filtres_ecrans_adresse')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

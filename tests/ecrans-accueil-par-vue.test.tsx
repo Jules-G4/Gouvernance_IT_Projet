@@ -39,7 +39,6 @@ vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: (
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Progression", () => ({ default: () => <p>MARQUEUR-PROGRESSION</p> })); // testée dans accueil-copilote-progression.test.tsx
-vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
 // D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
 vi.mock("@/components/accueil/AFaireMaintenant", () => ({

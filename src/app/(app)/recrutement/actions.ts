@@ -5,10 +5,13 @@
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
+import { enregistrerFiltre, listerFiltres, supprimerFiltre } from "@/lib/recrutement/filtres-enregistres";
+import { definirQuestions, listerQuestions } from "@/lib/recrutement/preselection";
+import type { ModuleFiltre } from "@/lib/recrutement/filtres-modules";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
-import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { ajouterNote, changerProposition, definirCvFichier, definirCvLien, evaluerCritere, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
@@ -52,6 +55,27 @@ export async function actionNotes(carteId: string) {
 }
 export async function actionAjouterNote(carteId: string, texte: string, entretienId: string | null) {
   return avecCtx((ctx) => ajouterNote(ctx, carteId, texte, entretienId));
+}
+export async function actionChangerProposition(carteId: string, statut: string) {
+  return avecCtx((ctx) => changerProposition(ctx, carteId, statut));
+}
+export async function actionEvaluerCritere(carteId: string, entretienId: string, critere: string, observation: string) {
+  return avecCtx((ctx) => evaluerCritere(ctx, carteId, entretienId, critere, observation));
+}
+export async function actionQuestionsOffre(offreId: string) {
+  return avecCtx((ctx) => listerQuestions(ctx, offreId));
+}
+export async function actionDefinirQuestions(offreId: string, questions: unknown) {
+  return avecCtx((ctx) => definirQuestions(ctx, offreId, questions));
+}
+export async function actionFiltresOffres() {
+  return avecCtx((ctx) => listerFiltres(ctx));
+}
+export async function actionEnregistrerFiltreOffres(nom: string, criteres: unknown, parDefaut: boolean) {
+  return avecCtx((ctx) => enregistrerFiltre(ctx, nom, criteres, parDefaut));
+}
+export async function actionSupprimerFiltreOffres(id: string) {
+  return avecCtx((ctx) => supprimerFiltre(ctx, id));
 }
 export async function actionLienCv(carteId: string, lien: string) {
   return avecCtx((ctx) => definirCvLien(ctx, carteId, lien));
@@ -141,4 +165,14 @@ export async function actionRetirerCandidature(candidatureId: string) {
 }
 export async function actionEtatPostuler(offreId: string) {
   return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
+}
+
+export async function actionFiltresModule(module: ModuleFiltre) {
+  return avecCtx((ctx) => listerFiltres(ctx, module));
+}
+export async function actionEnregistrerFiltreModule(module: ModuleFiltre, nom: string, criteres: unknown, parDefaut: boolean) {
+  return avecCtx((ctx) => enregistrerFiltre(ctx, nom, criteres, parDefaut, module));
+}
+export async function actionSupprimerFiltreModule(id: string) {
+  return avecCtx((ctx) => supprimerFiltre(ctx, id));
 }
