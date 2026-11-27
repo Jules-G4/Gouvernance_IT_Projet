@@ -24,5 +24,6 @@ begin
   return null;
 end $$;
 revoke all on function public.rec_file_messages() from public, anon, authenticated;
+grant execute on function public.rec_file_messages() to service_role;
 create trigger candidatures_file_messages after insert or update on public.candidatures
   for each row execute function public.rec_file_messages();
