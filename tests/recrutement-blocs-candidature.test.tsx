@@ -10,7 +10,7 @@ import type { FicheVue } from "@/lib/recrutement/fiche";
 const base = (extra: Partial<FicheVue>): FicheVue => ({
   id: "c1", nom: "N", prenom: "P", email: "p@exemple.test", telephone: null, source: "Autre", dateCandidature: "2026-11-01", competences: [],
   colonne: "Offre envoyée", lectureSeule: false, cv: null, comparatif: null, conservation: { genre: "en_cours" }, historique: [], entretiens: [],
-  proposition: null, rh: false, grille: [], ...extra,
+  proposition: null, rh: false, grille: [], preselection: [], ...extra,
 });
 const rendu = (f: FicheVue) => rendre(createElement(BlocsCandidature, { fiche: f, modifiable: true, recharger: async () => {} }));
 
@@ -51,5 +51,19 @@ describe("grille (RG-REC-63)", () => {
     expect(h).toContain("Cas pratique réussi");
     expect(h).toContain("Compétences");
     expect(h).not.toMatch(/\b\d+\s*\/\s*(5|10|20|100)\b|note\s*:\s*\d|score\s*:/i); // aucune notation chiffrée (une date JJ/MM/AAAA n'est pas une note)
+  });
+});
+
+describe("questions de présélection (RG-REC-65)", () => {
+  it("une réponse éliminatoire « non » est signalée, sans être présentée comme une décision", () => {
+    const h = rendu(base({ rh: true, preselection: [{ libelle: "Disponible en janvier ?", reponse: false, eliminatoire: true }] }));
+    expect(h).toContain("Disponible en janvier ?");
+    expect(h).toContain("À revoir");
+    expect(h).toContain("n&#x27;est pas une décision");
+  });
+  it("une réponse non éliminatoire n'est jamais signalée", () => {
+    const h = rendu(base({ rh: true, preselection: [{ libelle: "Mobilité ?", reponse: false, eliminatoire: false }] }));
+    expect(h).toContain("Mobilité ?");
+    expect(h).not.toContain("À revoir");
   });
 });

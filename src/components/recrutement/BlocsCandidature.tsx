@@ -45,6 +45,20 @@ export default function BlocsCandidature({ fiche, modifiable, recharger }: Props
         </section>
       )}
 
+      {fiche.preselection.length > 0 && (
+        <section aria-labelledby="h-pre">
+          <h3 id="h-pre">Questions de présélection</h3>
+          <ul className={s.liste}>
+            {fiche.preselection.map((p, i) => (
+              <li key={i}>{p.libelle} : <strong>{p.reponse ? "Oui" : "Non"}</strong>{p.eliminatoire && !p.reponse && <> <Badge statut="attention">À revoir</Badge></>}</li>
+            ))}
+          </ul>
+          {fiche.preselection.some((p) => p.eliminatoire && !p.reponse) && (
+            <p className="legende">Une réponse éliminatoire ne correspond pas. Ce signalement n'est pas une décision : c'est toi qui décides.</p>
+          )}
+        </section>
+      )}
+
       {fiche.rh && fiche.doublons !== undefined && fiche.doublons > 0 && (
         <section aria-labelledby="h-doublons">
           <h3 id="h-doublons">Autres candidatures</h3>

@@ -20,3 +20,4 @@
 .bouton { font: inherit; font-weight: 600; min-height: 48px; padding: 12px 20px; border: 0; border-radius: 8px; background: var(--jules-action); color: var(--jules-blanc); cursor: pointer; width: 100%; }
 .bouton:disabled { opacity: .6; cursor: progress; }
 .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.question { margin-bottom: 12px; }

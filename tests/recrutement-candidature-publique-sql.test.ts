@@ -9,7 +9,7 @@ let db: PGlite;
 const OFFRE = "00000000-0000-4000-8000-0000000f4001";
 const OFFRE_FERMEE = "00000000-0000-4000-8000-0000000f4002";
 const N1 = 90401;
-const appel = async (args: unknown[]) => ((await db.query("select public.rec_candidater_publique($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as r", args)).rows[0] as { r: { ok: boolean; code?: string } }).r;
+const appel = async (args: unknown[]) => ((await db.query("select public.rec_candidater_publique($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as r", args.length === 10 ? [...args, {}] : args)).rows[0] as { r: { ok: boolean; code?: string } }).r;
 const cv = { type: "pdf", chemin: "cv/publique-1.pdf", nom: "cv.pdf", lien: null };
 
 beforeAll(async () => {
@@ -30,7 +30,7 @@ afterAll(async () => { await db.close(); });
 
 describe("RG-REC-57 : candidature publique", () => {
   it("une candidature complète avec CV PDF est créée en « Nouveau », source Autre, trace de l'information RGPD", async () => {
-    expect(await appel([OFFRE, "Dupont", "Léa", "lea.dupont@exemple.test", null, cv.type, cv.chemin, cv.nom, null, false])).toEqual({ ok: true });
+    expect(await appel([OFFRE, "Dupont", "Léa", "lea.dupont@exemple.test", null, cv.type, cv.chemin, cv.nom, null, false])).toMatchObject({ ok: true });
     const c = (await db.query("select colonne, source, info_rgpd_le, accord_vivier_le from public.candidatures where email = 'lea.dupont@exemple.test'")).rows[0] as Record<string, unknown>;
     expect(c).toMatchObject({ colonne: "Nouveau", source: "Autre", accord_vivier_le: null });
     expect(c.info_rgpd_le).not.toBeNull();
@@ -40,7 +40,7 @@ describe("RG-REC-57 : candidature publique", () => {
   });
   it("un lien de CV doit être en HTTPS", async () => {
     expect(await appel([OFFRE, "Martin", "Paul", "paul.martin@exemple.test", null, "lien", null, null, "http://exemple.test/cv", false])).toEqual({ ok: false, code: "REC_CV_REQUIS" });
-    expect(await appel([OFFRE, "Martin", "Paul", "paul.martin@exemple.test", null, "lien", null, null, "https://exemple.test/cv", false])).toEqual({ ok: true });
+    expect(await appel([OFFRE, "Martin", "Paul", "paul.martin@exemple.test", null, "lien", null, null, "https://exemple.test/cv", false])).toMatchObject({ ok: true });
   });
   it("une adresse invalide ou une identité vide sont refusées", async () => {
     expect(await appel([OFFRE, "Durand", "Eva", "pas-un-mail", null, cv.type, cv.chemin, cv.nom, null, false])).toEqual({ ok: false, code: "REC_EMAIL_INVALIDE" });
@@ -60,7 +60,7 @@ describe("RG-REC-57 : candidature publique", () => {
     expect(r.find((x) => x.email.startsWith("luc"))?.accord_vivier_le).toBeNull();
   });
   it("la fonction n'est appelable que par la clé de service", async () => {
-    const d = await db.query("select has_function_privilege('anon', 'rec_candidater_publique(uuid,text,text,text,text,text,text,text,text,boolean)', 'execute') as a");
+    const d = await db.query("select has_function_privilege('anon', 'rec_candidater_publique(uuid,text,text,text,text,text,text,text,text,boolean,jsonb)', 'execute') as a");
     expect((d.rows[0] as { a: boolean }).a).toBe(false);
   });
 });

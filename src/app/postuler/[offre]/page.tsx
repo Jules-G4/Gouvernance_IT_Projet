@@ -19,6 +19,7 @@ export default async function PagePostuler({ params }: { params: Promise<{ offre
     .eq("id", offre)
     .maybeSingle();
   if (!data) notFound();
+  const { data: questions } = await admin().from("questions_preselection").select("id, libelle").eq("offre_id", offre).order("ordre", { ascending: true });
   const ouverte = data.statut === "publiee" && (!data.date_cloture || data.date_cloture >= dateDuJourParis());
   return (
     <main className={s.page}>
@@ -32,7 +33,7 @@ export default async function PagePostuler({ params }: { params: Promise<{ offre
       {ouverte ? (
         <section className={s.bloc} aria-labelledby="titre-candidature">
           <h2 id="titre-candidature">Candidater</h2>
-          <FormulaireCandidature offreId={offre} />
+          <FormulaireCandidature offreId={offre} questions={questions ?? []} />
         </section>
       ) : (
         <section className={s.bloc}><p>Cette offre n'accepte plus de candidatures.</p></section>

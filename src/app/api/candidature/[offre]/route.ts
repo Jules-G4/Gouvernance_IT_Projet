@@ -21,6 +21,7 @@ const MESSAGES: Record<string, string> = {
   REC_EMAIL_INVALIDE: "Vérifie ton adresse e-mail.",
   REC_IDENTITE_REQUISE: "Indique ton nom et ton prénom.",
   REC_TELEPHONE_INVALIDE: "Vérifie ton numéro de téléphone.",
+  REC_REPONSES_INCOMPLETES: "Réponds à toutes les questions de l'offre.",
 };
 const repondre = (corps: object, status = 200) => NextResponse.json(corps, { status, headers: ENTETES });
 
@@ -68,11 +69,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ offre: 
     return repondre({ ok: false, champs: saisie.champs }, 400);
   }
 
+  // RG-REC-65 : une réponse par question de l'offre, lue dans les champs q_<identifiant> (oui / non)
+  const questions = await admin().from("questions_preselection").select("id").eq("offre_id", offre);
+  if (questions.error) return repondre({ ok: false, message: "Envoi impossible pour le moment. Réessaie." }, 500);
+  const reponses: Record<string, boolean> = {};
+  for (const q of questions.data ?? []) {
+    const r = form.get(`q_${q.id}`);
+    if (r === "oui" || r === "non") reponses[q.id] = r === "oui";
+  }
+
   const v = saisie.valeurs;
   const { data, error } = await admin().rpc("rec_candidater_publique", {
     p_offre: offre, p_nom: v.nom, p_prenom: v.prenom, p_email: v.email, p_telephone: v.telephone,
     p_cv_type: cvType, p_cv_chemin: chemin, p_cv_nom: nomCv, p_cv_lien: cvType === "lien" ? v.cvLien : null,
     p_accord_vivier: v.accordVivier,
+    p_reponses: reponses,
   });
   const resultat = data as { ok?: boolean; code?: string } | null;
   if (error || !resultat) {

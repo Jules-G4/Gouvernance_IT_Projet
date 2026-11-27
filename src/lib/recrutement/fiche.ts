@@ -30,6 +30,8 @@ export interface FicheVue {
   proposition: string | null;
   /** Vrai pour le RH en vue RH : seul à pouvoir changer la proposition (RG-REC-54). */
   rh: boolean;
+  /** RG-REC-64/65 : réponses aux questions de présélection, dans l'ordre. Une réponse éliminatoire est SIGNALÉE, jamais appliquée. */
+  preselection: { libelle: string; reponse: boolean; eliminatoire: boolean }[];
   /** RG-REC-62 : nombre d'AUTRES candidatures de la même personne ; RH seulement (absent sinon). */
   doublons?: number;
   /** RG-REC-63 : observations de la grille, par entretien. Aucune note. */
@@ -59,6 +61,13 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
     ? await a.from("entretien_criteres").select("entretien_id, critere, observation, cree_le").in("entretien_id", (e.data ?? []).map((x) => x.id)).order("cree_le", { ascending: true }).limit(1000)
     : { data: [], error: null };
   if (criteres.error) throw new Error("grille");
+  // Deux lectures simples, rassemblées ici (sans jointure imbriquée)
+  const reponsesPre = await a.from("reponses_preselection").select("question_id, reponse").eq("candidature_id", d.carte.id).limit(50);
+  if (reponsesPre.error) throw new Error("preselection");
+  const questionsPre = (reponsesPre.data ?? []).length
+    ? await a.from("questions_preselection").select("id, libelle, eliminatoire, ordre").eq("offre_id", c.data.offre_id).limit(50)
+    : { data: [], error: null };
+  if (questionsPre.error) throw new Error("questions-preselection");
   const doublons = ctx.estRh ? await a.rpc("rec_autres_candidatures", { p_carte: d.carte.id, p_est_rh: true }) : null;
   if (doublons && doublons.error) throw new Error("doublons");
   const ids = new Set<number>();
@@ -84,6 +93,11 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       proposition: (c.data.proposition_statut as string | null) ?? null,
       rh: ctx.estRh,
+      preselection: (questionsPre.data ?? [])
+        .map((qp) => ({ qp, rep: (reponsesPre.data ?? []).find((r) => r.question_id === qp.id) }))
+        .filter((x): x is { qp: typeof x.qp; rep: { question_id: string; reponse: boolean } } => x.rep !== undefined)
+        .sort((x, y) => x.qp.ordre - y.qp.ordre)
+        .map((x) => ({ libelle: x.qp.libelle as string, reponse: x.rep.reponse, eliminatoire: x.qp.eliminatoire as boolean })),
       ...(doublons && typeof doublons.data === "number" ? { doublons: doublons.data } : {}),
       grille: (criteres.data ?? []).map((x) => ({ entretienId: x.entretien_id as string, critere: x.critere as string, observation: x.observation as string, quand: x.cree_le as string })),
       ...(vivier ? { vivier } : {}),

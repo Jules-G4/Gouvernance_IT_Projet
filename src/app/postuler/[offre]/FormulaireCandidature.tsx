@@ -5,7 +5,7 @@ import s from "./postuler.module.css";
 
 type Champs = Partial<Record<"nom" | "prenom" | "email" | "telephone" | "info" | "cv", string>>;
 
-export default function FormulaireCandidature({ offreId }: { offreId: string }) {
+export default function FormulaireCandidature({ offreId, questions }: { offreId: string; questions: { id: string; libelle: string }[] }) {
   const [champs, setChamps] = useState<Champs>({});
   const [message, setMessage] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -67,6 +67,21 @@ export default function FormulaireCandidature({ offreId }: { offreId: string }) 
       </fieldset>
 
       {/* Champ piège : invisible pour une personne, rempli seulement par un robot */}
+      {questions.length > 0 && (
+        <fieldset className={s.bloc}>
+          <legend>Quelques questions</legend>
+          {questions.map((q) => (
+            <div key={q.id} className={s.question}>
+              <p className={s.libelle}>{q.libelle} *</p>
+              <div className={s.choixCv} role="radiogroup" aria-label={q.libelle}>
+                <label><input type="radio" name={`q_${q.id}`} value="oui" required /> Oui</label>
+                <label><input type="radio" name={`q_${q.id}`} value="non" required /> Non</label>
+              </div>
+            </div>
+          ))}
+        </fieldset>
+      )}
+
       <div className={s.piege} aria-hidden="true">
         <label htmlFor="site_web">Site web</label>
         <input id="site_web" name="site_web" type="text" tabIndex={-1} autoComplete="off" />
