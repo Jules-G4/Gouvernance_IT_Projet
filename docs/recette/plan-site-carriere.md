@@ -7,7 +7,7 @@ Spécification validée : règles `docs/regles/site-carriere.md` (RG-CAR-01 à 2
 
 ## 0. Ce qui borne ce plan
 
-1. **Le code testé est `120322c`**, qui applique l'ancienne règle « CV facultatif » (D-122). D-123 (CV obligatoire, texte d'information version 2, effacement du CV seul) est arrivée **après** cette livraison : les critères D-123 sont donc **KO ou non exécutés** tant que le développeur n'a pas livré. Des modifications non commitées du développeur sont apparues dans l'arbre de travail à 15 h 52 : elles **ne sont pas couvertes**, et la recette est à rejouer sur le commit qui les contient.
+1. **Code testé** : d'abord `120322c` (CV facultatif, D-122), puis **après D-123** (CV obligatoire) les commits `3835769` et `df5216f` avec la migration `20261128000002_site_carriere_cv_obligatoire.sql` ; les critères D-123 ont été **rejoués en local** sur ce code. **CT-CAR-35 et 36** (suppression du CV seul) et toute voie alternative sans CV sont **« non implémentés, décision de l'équipe en attente »**, pas des échecs.
 2. **Base factice.** Les pages ne se rendent pas sans base. Pour observer le serveur web, testeur-qa a utilisé un serveur de simulation (`docs/recette/scripts/carriere-base-factice.mjs`) qui imite 6 fonctions `car_*` et journalise ce qu'il reçoit. **Il ne prouve rien sur Supabase** (politiques RLS, droits des fonctions, stockage, tâche planifiée). La logique SQL est prouvée par les tests automatiques sur PGlite (mêmes migrations, une seule connexion).
 3. Les attendus viennent des règles et de la maquette, jamais du résultat de l'application. Quand les agents divergent, **l'avis de rgpd-securite s'applique (D-122)** : « arrêt maladie » refusé, trace anonyme au mois, effacement partiel d'un candidat « Intégré », phrase de doublon toujours affichée (E-02). Le texte des règles n'a pas été aligné sur ces arbitrages (ANO-CAR-12).
 4. Le préfixe **CT-CAR** est celui de la spécification rgpd (il n'est pas dans la liste de l'orchestrateur : à confirmer). Les cas **CT-CAR-37 à 46** prolongent la série ; ils sont proposés par testeur-qa et à faire confirmer par rgpd-securite.
@@ -16,12 +16,12 @@ Spécification validée : règles `docs/regles/site-carriere.md` (RG-CAR-01 à 2
 
 | Moyen | Contenu | Comment le rejouer |
 |---|---|---|
-| **Auto** | Tests Vitest lancés par `npm test` : `tests/carriere-regles.test.ts` (37), `carriere-service.test.ts` (28), `carriere-sql.test.ts` (28, PGlite), `carriere-droits.test.tsx` (10), `carriere-ecrans.test.tsx` (16) | `npm test` (151 fichiers, 2 710 tests au 27/11/2026) |
+| **Auto** | Tests Vitest lancés par `npm test` : `tests/carriere-regles.test.ts` (37), `carriere-service.test.ts` (28), `carriere-sql.test.ts` (28, PGlite), `carriere-droits.test.tsx` (10), `carriere-ecrans.test.tsx` (16) | `npm test` (151 fichiers, 2 721 tests au 27/11/2026, après D-123) |
 | **Local** | Construction et démarrage (`next build`, `next start`), `curl`, Playwright | `node docs/recette/scripts/carriere-base-factice.mjs`, puis `next build` avec `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9100`, `next start` avec les variables fictives décrites dans l'en-tête du script, puis `carriere-formulaire.js`, `carriere-contournements.js`, `carriere-affichage.js` |
 | **Code** | Lecture critique du code et de la migration | — |
 | **En ligne** | « Impossible en local : à rejouer en ligne après application de la migration » | Section 3 |
 
-Résultats possibles : **OK** · **KO** · **Partiel** (une partie vérifiée, le reste non) · **Non testable en local** (raison donnée) · **Non exécuté**.
+Résultats possibles : **OK** · **KO** · **Partiel** (une partie vérifiée, le reste non) · **Non testable en local** (raison donnée) · **Non exécuté** · **Non implémenté, décision en attente** (hors périmètre livré, pas un échec).
 Rôles : **V** visiteur anonyme · **RH** RH_ADMIN 1091 · **M** manager rattaché 1002 · **MN** manager non rattaché 1094 · **C** collaborateur 1004. Dans les tableaux, « Auto : SQL, SVC, REG, DRO, ECR » désigne les cinq fichiers `tests/carriere-sql.test.ts`, `-service`, `-regles`, `-droits`, `-ecrans`.
 
 ## 2. Comptes et jeu de données
@@ -30,7 +30,7 @@ Comptes du README (adresse : initiale, point, nom, `@entreprise.fr`) : 1091 `i.l
 
 ## 3. Préparation de la recette en ligne (à faire par l'équipe)
 
-1. **Appliquer dans l'ordre** les migrations de `supabase/migrations/` jusqu'à `20261128000001_site_carriere.sql` (et `20261128000002` si le développeur la livre pour D-123), **avant** de déployer le code (ANO-CAR-05), puis lancer `supabase/controle-migrations.sql`.
+1. **Appliquer dans l'ordre** les migrations de `supabase/migrations/` jusqu'à `20261128000001_site_carriere.sql` puis `20261128000002_site_carriere_cv_obligatoire.sql` (texte d'information version 2 : **sans elle, tout dépôt est refusé** car la version 2 n'existe pas en base), **avant** de déployer le code (ANO-CAR-05), puis lancer `supabase/controle-migrations.sql`.
 2. **Variables Vercel** (serveur seulement, aucune valeur dans le dépôt) : `CARRIERE_DEPOT_ACTIF=oui`, `CARRIERE_RESPONSABLE`, `CARRIERE_EMAIL_RH`, `CARRIERE_SECRET` (chaîne aléatoire longue), `CRON_SECRET`, et pour la démonstration `CARRIERE_DEMO=oui` avec des valeurs fictives. **Renseigner aussi** `CARRIERE_HEBERGEUR_SITE`, `CARRIERE_HEBERGEUR_BASE`, `CARRIERE_REGION` avant d'ouvrir le dépôt (ANO-CAR-04). Pour un test du dépôt **fermé**, ne pas définir `CARRIERE_DEPOT_ACTIF`.
 3. **Séparer** la démonstration et le réel (QRC-02, RG-CAR-21 critère c) : deux bases, deux projets Vercel ou deux jeux de variables.
 4. Vérifier dans Vercel que la tâche `/api/cron/carrieres-purge` est planifiée (`10 1 * * *`) et que le secret est envoyé.
@@ -38,7 +38,7 @@ Comptes du README (adresse : initiale, point, nom, `@entreprise.fr`) : 1091 `i.l
 
 ## 4. Critères d'acceptation RG-CAR (69 critères)
 
-Résultat local au 27/11/2026 : **53 OK · 6 KO · 4 partiels · 3 non testables en local · 3 non exécutés**.
+Résultat local au 27/11/2026 (après D-123) : **57 OK · 0 KO · 4 partiels · 3 non testables en local · 3 non exécutés · 2 non implémentés (décision en attente)**.
 
 #### RG-CAR-01
 
@@ -84,9 +84,9 @@ Résultat local au 27/11/2026 : **53 OK · 6 KO · 4 partiels · 3 non testables
 | RG-CAR-06-a | CV de 300 Ko : ouvrable depuis la fiche par 1002 et 1091 ; aucune adresse publique ne permet de le télécharger | V, RH, M | Auto : ECR (ouverture en pièce jointe, stockage simulé) ; bucket privé réel : impossible en local : à rejouer en ligne | CV ouvert par adresse temporaire de 60 s | Partiel | à rejouer |
 | RG-CAR-06-b | `cv.docx` : refus « Seuls les fichiers PDF sont acceptés (2 Mo au plus). » | V | Local : Playwright (interface) et rejeu direct serveur ; auto : REG, SVC | Refus, rien conservé | OK | — |
 | RG-CAR-06-c | PDF de 2,5 Mo : refus, aucun fichier conservé ; 2 097 152 octets pile : accepté | V | Local : Playwright, et envoi direct de 2,5 Mo et de 2 Mo + 1 octet à l'action serveur ; auto : REG | Refus ; 2 Mo pile accepté | OK | — |
-| RG-CAR-06-d1 | (D-123) Aucun CV : envoi refusé, erreur sur le champ CV, rien enregistré, saisie conservée | V | Local : envoi direct sans champ CV (« CT-CAR-31 ») | Refus « Joignez votre CV au format PDF (2 Mo au plus)… » | **KO** | — |
-| RG-CAR-06-d2 | (D-123) Fichier de 0 octet traité comme absent | V | Local : rejeu direct d'un `cv.pdf` vide | Même refus que l'absence de CV | **KO** | — |
-| RG-CAR-06-d3 | (D-123) Appel direct à l'action sans le champ CV : refusé côté serveur | V | Local : `carriere-contournements.js` | Refus, aucune carte | **KO** | — |
+| RG-CAR-06-d1 | (D-123) Aucun CV : envoi refusé, erreur sur le champ CV, rien enregistré, saisie conservée | V | Local : Playwright et envoi direct (rejoué après D-123) | Refus « Joignez votre CV au format PDF (2 Mo au plus)… » | OK | — |
+| RG-CAR-06-d2 | (D-123) Fichier de 0 octet traité comme absent | V | Local : rejeu direct d'un `cv.pdf` vide | Même refus que l'absence de CV | OK | — |
+| RG-CAR-06-d3 | (D-123) Appel direct à l'action sans le champ CV : refusé côté serveur | V | Local : `carriere-contournements.js` | Refus, aucune carte | OK | — |
 | RG-CAR-06-d4 | (D-123) `cv.docx` et PDF de 2,5 Mo : refus inchangés, aucune carte | V | Local ; auto : SVC | Mêmes messages qu'avant D-123 | OK | — |
 
 #### RG-CAR-07
@@ -105,7 +105,7 @@ Résultat local au 27/11/2026 : **53 OK · 6 KO · 4 partiels · 3 non testables
 | RG-CAR-08-b | Fiche RH : « Information acceptée le 15/12/2026 à 10:15 (texte v1) » | RH | Auto : ECR (fiche avec stockage et base simulés) ; écran réel : impossible en local : à rejouer en ligne | Phrase exacte | Partiel | à rejouer |
 | RG-CAR-08-c | Aucune case « vivier » ni « autres offres » | V | Local : inspection du HTML ; auto : REG, ECR | Une seule case | OK | — |
 | RG-CAR-08-d | Le texte d'information cite « 2 ans » et aucun nom de manager | V | Auto : REG ; local : HTML du formulaire et des mentions | Conforme | OK | — |
-| RG-CAR-08-e | (D-123) Le texte indique que le CV PDF est obligatoire | V | Local : lecture du formulaire | Mention « obligatoire » | **KO** | — |
+| RG-CAR-08-e | (D-123) Le texte indique que le CV PDF est obligatoire | V | Local : lecture du formulaire | Mention « obligatoire » | OK | — |
 
 #### RG-CAR-09
 
@@ -188,8 +188,8 @@ Résultat local au 27/11/2026 : **53 OK · 6 KO · 4 partiels · 3 non testables
 | RG-CAR-18-b | Même demande reçue d'une autre adresse : rien communiqué ni supprimé | RH | Procédure humaine hors application (courriel de l'équipe RH) | Aucune donnée communiquée | Non testable en local | — |
 | RG-CAR-18-c | Julie ROUSSEAU « Intégrée » : action refusée par le serveur | RH | Auto : SQL, SVC | RG-CAR-18 : refus ; QRC-12 A (D-122) : effacement partiel | OK | à rejouer |
 | RG-CAR-18-d | 1002 appelle l'action d'effacement : refus | M | Auto : DRO, SVC | Refus neutre, rien supprimé | OK | à rejouer |
-| RG-CAR-18-e | (D-123) « Supprimer le CV à la demande du candidat » : carte conservée, mention « CV effacé… » | RH | Recherche dans le code livré | Action disponible | **KO** | — |
-| RG-CAR-18-f | (D-123) Julie ROUSSEAU « Intégrée » : action « CV seul » refusée | RH | Idem | Refus serveur | **KO** | — |
+| RG-CAR-18-e | (D-123) « Supprimer le CV à la demande du candidat » : carte conservée, mention « CV effacé… » | RH | Recherche dans le code livré | Action disponible | Non implémenté, décision en attente | — |
+| RG-CAR-18-f | (D-123) Julie ROUSSEAU « Intégrée » : action « CV seul » refusée | RH | Idem | Refus serveur | Non implémenté, décision en attente | — |
 | RG-CAR-18-g | (D-123) Rectification : seul le remplacement du CV est possible | RH | Recherche dans le code livré | Remplacement seulement | Non testable en local | — |
 
 #### RG-CAR-19
@@ -216,7 +216,7 @@ Résultat local au 27/11/2026 : **53 OK · 6 KO · 4 partiels · 3 non testables
 
 ## 5. Contournements de droits et sécurité CT-CAR-01 à 36 (36 cas)
 
-Résultat local : **16 OK · 7 KO · 11 partiels · 1 non testables en local · 1 non exécutés**.
+Résultat local : **21 OK · 1 KO · 11 partiels · 1 non testables en local · 0 non exécutés · 2 non implémentés (décision en attente)**.
 
 | N° | Contournement testé | Rôle | Moyen de test | Attendu | Gravité si KO | Résultat local |
 |---|---|---|---|---|---|---|
@@ -240,7 +240,7 @@ Résultat local : **16 OK · 7 KO · 11 partiels · 1 non testables en local · 
 | CT-CAR-18 | Apostrophes, guillemets, point-virgule, « DROP TABLE » | V | Local : Playwright ; auto : REG | Acceptés comme texte, base intacte | Majeure | OK |
 | CT-CAR-19 | `=CMD`, `+1`, `-1`, `@x` en début de champ et de chaque ligne du message | V | Local : Playwright ; auto : REG | Refus ; « + » seul accepté en tête de téléphone | Majeure | OK |
 | CT-CAR-20 | `<script>`, `<img onerror>` dans nom et message ; fiche, carte, signal, titre d'onglet | V, RH | Local : texte d'offre, titre et liste rendus avec balises ; code : aucun `dangerouslySetInnerHTML`, aucun `mailto:` ; fiche RH connectée : impossible en local | Affiché comme texte, aucun script | Bloquante | Partiel |
-| CT-CAR-21 | `cv.docx`, image renommée, PDF chiffré, vide, 2,5 Mo, PDF avec `/JavaScript` | V | Local : interface et envoi direct au serveur | Refus ; aucune carte ; aucun fichier | Majeure | **KO** |
+| CT-CAR-21 | `cv.docx`, image renommée, PDF chiffré, vide, 2,5 Mo, PDF avec `/JavaScript` | V | Local : interface et envoi direct au serveur | Refus ; aucune carte ; aucun fichier | Majeure | OK |
 | CT-CAR-22 | Adresse du CV copiée à un non autorisé ; adresse expirée ; deviner un nom ; clé publique sur le stockage | V | Impossible en local (stockage réel) : à rejouer en ligne | Refus, pièce jointe, `no-store` | Bloquante | Non testable en local |
 | CT-CAR-23 | 200 lectures de la liste en une minute ; plafond d'une offre | V | Local : 200 requêtes ; auto : SQL (plafond de 100) | Limitation sans plantage | Mineure | **KO** |
 | CT-CAR-24 | Clé de service absente du dépôt, du code client, des réponses, des journaux | V | Local : recherche dans le dépôt et dans `.next/static` ; journaux : en ligne | Absente partout | Bloquante | Partiel |
@@ -250,16 +250,16 @@ Résultat local : **16 OK · 7 KO · 11 partiels · 1 non testables en local · 
 | CT-CAR-28 | En-têtes : `nosniff`, `frame-ancestors`, `Referrer-Policy`, `no-store` | V | Local : `curl -D -` sur liste, offre, mentions, 404 ; HTTPS forcé : en ligne | Présents | Mineure | Partiel |
 | CT-CAR-29 | Purge à date injectée J-1, J, J+1 ; échec de suppression du fichier ; 24 mois sans mouvement | Système | Auto : SQL, SVC ; tâche planifiée réelle : en ligne | Disparition à J+1, nouvel essai en cas d'échec | Bloquante | Partiel |
 | CT-CAR-30 | Effacement à la demande : adresse identique, adresse différente, Intégré, deux fois | RH | Auto : SVC, SQL ; stockage réel : en ligne | Selon RG-CAR-18 et QRC-12 | Bloquante | Partiel |
-| CT-CAR-31 | (D-123) Candidature sans CV : appel direct sans champ fichier, champ vide, champ texte | V | Local : `carriere-contournements.js` | Refus côté serveur, rien enregistré | Bloquante | **KO** |
-| CT-CAR-32 | (D-123) Fichier de 0 octet ; 2 Mo pile ; 2 Mo + 1 octet | V | Local : rejeu direct | 0 octet refusé ; 2 Mo accepté ; 2 Mo + 1 refusé | Majeure | **KO** |
-| CT-CAR-33 | (D-123) Rien n'est enregistré après un refus de CV | V | Local : comptage des appels reçus par la base factice | Mêmes nombres avant et après | Bloquante | **KO** |
-| CT-CAR-34 | (D-123) Texte d'information version 2 ; version 1 forcée ignorée | V | Local : lecture du formulaire ; rejeu avec version falsifiée | Version 2 affichée et enregistrée | Majeure | **KO** |
-| CT-CAR-35 | (D-123) Effacement du CV seul par RH_ADMIN, la carte reste valide | RH, M, MN | Recherche dans le code livré | Fichier supprimé, carte valide, 1002 et 1094 refusés | Majeure | **KO** |
-| CT-CAR-36 | (D-123) Purge d'une carte dont le CV est déjà supprimé | Système | Dépend de CT-CAR-35 | La purge réussit | Majeure | Non exécuté |
+| CT-CAR-31 | (D-123) Candidature sans CV : appel direct sans champ fichier, champ vide, champ texte | V | Local : `carriere-contournements.js` | Refus côté serveur, rien enregistré | Bloquante | OK |
+| CT-CAR-32 | (D-123) Fichier de 0 octet ; 2 Mo pile ; 2 Mo + 1 octet | V | Local : rejeu direct | 0 octet refusé ; 2 Mo accepté ; 2 Mo + 1 refusé | Majeure | OK |
+| CT-CAR-33 | (D-123) Rien n'est enregistré après un refus de CV | V | Local : comptage des appels reçus par la base factice | Mêmes nombres avant et après | Bloquante | OK |
+| CT-CAR-34 | (D-123) Texte d'information version 2 ; version 1 forcée ignorée | V | Local : lecture du formulaire ; rejeu avec version falsifiée | Version 2 affichée et enregistrée | Majeure | OK |
+| CT-CAR-35 | (D-123) Effacement du CV seul par RH_ADMIN, la carte reste valide | RH, M, MN | Recherche dans le code livré | Fichier supprimé, carte valide, 1002 et 1094 refusés | Majeure | Non implémenté, décision en attente |
+| CT-CAR-36 | (D-123) Purge d'une carte dont le CV est déjà supprimé | Système | Dépend de CT-CAR-35 | La purge réussit | Majeure | Non implémenté, décision en attente |
 
 ## 6. Cas complémentaires CT-CAR-37 à 46 (testeur-qa)
 
-Résultat local : **1 OK · 5 KO · 2 partiels · 1 non testables en local · 1 non exécutés**.
+Résultat local : **1 OK · 5 KO · 2 partiels · 1 non testables en local · 1 non exécutés · 0 non implémentés (décision en attente)**.
 
 | N° | Cas | Rôle | Moyen de test | Attendu | Gravité si KO | Résultat local |
 |---|---|---|---|---|---|---|
@@ -282,7 +282,7 @@ Résultat local : **1 OK · 5 KO · 2 partiels · 1 non testables en local · 1 
 |---|---|---|---|---|
 | 1 | RH 1091 | Publier « Chargé(e) de paie » (service RH, CDI, clôture à une date future), manager 1002, en cochant « J'ai relu » | Publication refusée sans la case ; acceptée avec | RG-CAR-03, QRC-15 |
 | 2 | V | Ouvrir `/carrieres` depuis un autre réseau, sans connexion | Offre listée ; aucun nom de manager ; bandeau de démonstration ; aucun cookie | RG-CAR-01, 03, 21 |
-| 3 | V | Ouvrir la fiche, puis le formulaire ; lire le texte d'information (complet, aucun crochet) | Texte v2 avec « CV obligatoire » ; une seule case ; durée « 2 ans » | RG-CAR-08, D-123 |
+| 3 | V | Ouvrir la fiche, puis le formulaire ; lire le texte d'information (complet, aucun crochet) | Texte v2 avec « CV en PDF (obligatoire, 2 Mo au plus) » ; une seule case ; durée « 2 ans » | RG-CAR-08, D-123 |
 | 4 | V | Envoyer sans CV, puis avec un `.docx`, puis avec un PDF valide de 300 Ko | Refus avec le message exact ; puis refus de format ; puis accusé avec référence, date, « 2 ans » et « Aucun e-mail de confirmation n'est envoyé. » | RG-CAR-06, 16 |
 | 5 | V | Recharger l'accusé ; renvoyer le même e-mail en majuscules | Message « une seule fois » ; même écran « Candidature reçue », une seule carte en base | RG-CAR-16, 10 |
 | 6 | RH 1091 et M 1002 | Se connecter | « 1 nouvelle candidature reçue par le site carrière (Chargé(e) de paie) », sans nom ; carte « Nouveau », source « Site carrière », repère « Non consultée » | RG-CAR-13, 14 |

@@ -151,3 +151,137 @@ Aucun droit contourné n'a été constaté sur les contrôles faisables sans ide
 5. Compte rendu en langage non technique : nombre de fichiers rattachés, résultat de `npm test`, échecs éventuels.
 
 Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, puis l'équipe valide.
+
+---
+
+## Site carrière public (27/11/2026, recette locale, `0c1ba4d` à `120322c` puis D-123 `3835769`, `df5216f`)
+
+> Plan : `plan-site-carriere.md` ; procès-verbal : `pv-site-carriere-local.md`. Code module : **ANO-CAR** (nouveau code, signalé à l'orchestrateur). Aucune anomalie n'a été constatée en ligne : la recette en ligne n'est pas faite (migrations non appliquées).
+
+| Gravité | Ouvertes | Détail |
+|---|---|---|
+| Bloquante | **0** | — |
+| Majeure | **3** | ANO-CAR-03, 04, 05 |
+| Mineure | **7** | ANO-CAR-06 à 12 |
+| Corrigées, vérifiées en local (à fermer après la recette en ligne) | 2 | ANO-CAR-01, 02 |
+
+### ANO-CAR-01 — Une candidature sans CV, ou avec un fichier de 0 octet, est acceptée et crée une carte sans CV (D-123)
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : 1. Instance locale avec dépôt actif et base factice (`docs/recette/scripts/carriere-base-factice.mjs`). 2. Ouvrir `/carrieres/<référence>/postuler`, remplir nom, prénom, e-mail, cocher la case, ne choisir aucun fichier, attendre 4 s, « Envoyer ». 3. Variante : `node docs/recette/scripts/carriere-contournements.js` (appel direct sans champ CV ; fichier de 0 octet).
+- **Attendu** : Refus côté serveur « Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature. », rien d'enregistré, saisie conservée (RG-CAR-06 point 1, D-123 ; CT-CAR-31, 32, 33)
+- **Obtenu** : Sur `120322c` : écran « Candidature reçue » et carte créée sans CV (`p_cv_chemin` nul) ; un fichier de 0 octet était ignoré par l'action. **Après `3835769`** : refus avec le message exact, aucune carte, même réponse pour un e-mail déjà reçu et un e-mail neuf (CV contrôlé avant le doublon) ; vérifié en local (interface et envoi direct)
+- **Gravité** : Majeure (la fiche CT-CAR-31 de rgpd-securite la classe Bloquante pour un contrôle seulement visuel)
+- **Statut** : Ouverte → Corrigée (3835769) → **Vérifiée en local le 27/11/2026** ; à fermer après la recette en ligne
+
+### ANO-CAR-02 — D-123 non codé : texte d'information version 1 « CV facultatif » et message M-CAR-15 absent
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : 1. Ouvrir le formulaire et lire « Ce que nous recevons ». 2. Envoyer sans CV.
+- **Attendu** : Texte version 2 « CV en PDF (obligatoire, 2 Mo au plus) » ; message M-CAR-15 ; carte en version 2 (RG-CAR-08 point 1 c, CT-CAR-34)
+- **Obtenu** : Sur `120322c` : version 1 « facultatif », aucun message. **Après `3835769`** : texte v2 affiché (formulaire et mentions), message M-CAR-15 exact, carte transmise en version 2, version forcée à 1 refusée. Reste hors périmètre : suppression du CV seul (CT-CAR-35, 36) = **non implémenté, décision de l'équipe en attente**
+- **Gravité** : Majeure
+- **Statut** : Ouverte → Corrigée (3835769) → **Vérifiée en local le 27/11/2026** ; table réelle et migration `20261128000002` à vérifier en ligne
+
+### ANO-CAR-03 — Aucune rectification du nom, prénom, e-mail, téléphone d'une candidature du site
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : RH_ADMIN 1091
+- **Étapes** : 1. Lister les actions de `src/app/(app)/recrutement/actions.ts`. 2. Ouvrir la fiche d'une carte « Site carrière » : seul le remplacement du CV existe.
+- **Attendu** : Le RH_ADMIN corrige les données et la modification est tracée (RG-CAR-18 point 5, matrice CAR-11, CT-CAR-11 « rectifier ») ; droit de rectification de l'article 16
+- **Obtenu** : Aucune action de rectification ; la seule correction possible est de supprimer la candidature (le candidat redépose, l'historique et la date d'origine sont perdus). CT-CAR-11 et RG-CAR-18 critère g ne sont pas vérifiables
+- **Gravité** : Majeure (règle non réalisable dans l'application ; à arbitrer par l'équipe : simplification assumée ou développement)
+- **Statut** : Ouverte
+
+### ANO-CAR-04 — Texte d'information publié avec « [à renseigner par l'équipe…] » (hébergeurs, région) alors que le dépôt est ouvert
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : 1. Démarrer l'instance avec `CARRIERE_DEPOT_ACTIF`, `CARRIERE_RESPONSABLE`, `CARRIERE_EMAIL_RH`, `CARRIERE_SECRET` seulement (valeurs fictives). 2. Ouvrir le formulaire. 3. Lire « Qui les héberge ».
+- **Attendu** : Texte d'information complet avant toute collecte, ou dépôt fermé tant que hébergeurs et région ne sont pas renseignés (RG-CAR-08 point 1, QRC-16)
+- **Obtenu** : Le dépôt s'ouvre ; le texte montre trois fois le texte entre crochets à la place des deux hébergeurs et de la région (`configCarriere` n'exige que 4 variables). Conforme à « jamais de faux nom », mais le candidat n'est pas informé
+- **Gravité** : Majeure
+- **Statut** : Ouverte
+
+### ANO-CAR-05 — Migrations non appliquées : fiche candidat et statistiques du module B existant en erreur ; dépôt refusé sans la migration 20261128000002
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : RH_ADMIN 1091 ; visiteur
+- **Étapes** : **Non exécuté** (lecture de code) : 1. Déployer le code sans appliquer `20261128000001`. 2. Ouvrir une fiche candidat (RH) puis « Statistiques ». 3. Déployer sans `20261128000002` et envoyer une candidature.
+- **Attendu** : Aucune régression du module B tant qu'une migration manque, ou procédure imposant « migrations puis déploiement » (README, `demo-en-ligne.md`)
+- **Obtenu** : `fiche.ts` sélectionne `message_candidat, info_acceptee_le, info_version, reference_candidature` pour toutes les cartes, `statistiques.ts` lève une erreur si `carriere_traces_anonymes` manque ; sans la version 2 en base, le dépôt répond « problème » (la version courante n'existe pas). À confirmer en ligne
+- **Gravité** : Majeure (devient Bloquante si le code est déployé avant la migration : le scénario du module B est cassé)
+- **Statut** : Ouverte
+
+### ANO-CAR-06 — Formulaire inutilisable sans JavaScript
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : 1. Playwright avec `javaScriptEnabled: false`. 2. Ouvrir le formulaire, remplir, cocher, « Envoyer ».
+- **Attendu** : Formulaire utilisable : seuls compteur, résumé d'erreurs, copie et aide au fichier exigent un script (maquette §12)
+- **Obtenu** : La page se recharge en GET (`?cv=&site_web=`), la saisie est perdue, aucun appel à la base ; aucune donnée personnelle dans l'adresse (les champs n'ont pas d'attribut `name`)
+- **Gravité** : Mineure
+- **Statut** : Ouverte
+
+### ANO-CAR-07 — Aucune limite ni cache en lecture sur la liste et les fiches publiques
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : 1. `seq 1 200 | xargs -P 20 -I{{}} curl -s -o /dev/null http://<hôte>/carrieres`. 2. Compter les appels reçus par la base factice.
+- **Attendu** : Limitation sans plantage au-delà d'un seuil généreux ou cache court (CT-CAR-23, QRC-19, rgpd §6)
+- **Obtenu** : 200 réponses 200 en 1,5 s et 200 appels à la base ; ni 429 ni cache. Pas de plantage
+- **Gravité** : Mineure
+- **Statut** : Ouverte
+
+### ANO-CAR-08 — Personne au vivier : purge et effacement à la demande suspendus (cas non prévu par la spécification)
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : RH_ADMIN 1091 ; système
+- **Étapes** : 1. Lire `src/lib/carriere/purge.ts` (`auVivier`). 2. Test `tests/carriere-service.test.ts` (« une personne au vivier : l'effacement est refusé »).
+- **Attendu** : Comportement défini par la spécification (RG-CAR-17, 18 et RG-VIV)
+- **Obtenu** : Effacement refusé (« Retire-la d'abord du vivier ») ; la purge ignore la carte tant que la fiche du vivier existe, sans plafond si elle est renouvelée. Question à trancher par rh-metier et l'équipe
+- **Gravité** : Mineure
+- **Statut** : Ouverte
+
+### ANO-CAR-09 — La tâche de purge s'exécute aussi en environnement de démonstration
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : système
+- **Étapes** : Lire `src/app/api/cron/carrieres-purge/route.ts` : `CARRIERE_DEMO` n'est pas lu.
+- **Attendu** : Données de démonstration non soumises à la purge réelle (RG-CAR-21 point 4)
+- **Obtenu** : La purge s'applique aux cartes « Site carrière » de la démonstration comme au réel (sans effet visible avant 2028)
+- **Gravité** : Mineure
+- **Statut** : Ouverte
+
+### ANO-CAR-10 — Message « Ce champ contient un caractère qui n'est pas accepté » absent de la maquette
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : Saisir un caractère de contrôle (U+0007) dans « Nom », envoyer ; comparer à la liste M-CAR.
+- **Attendu** : Messages issus de la liste unique de la maquette
+- **Obtenu** : Message affiché correctement, mais ajouté par le développeur (`messages.ts` le dit lui-même) : à valider par ux-ui
+- **Gravité** : Mineure
+- **Statut** : Ouverte
+
+### ANO-CAR-11 — Les écritures POST, PUT, DELETE, PATCH sur les pages publiques répondent 200 au lieu de 405
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : visiteur anonyme
+- **Étapes** : `curl -X DELETE -d x=1 http://<hôte>/carrieres` (idem sur la fiche, le formulaire, les mentions).
+- **Attendu** : 405 : toute route publique est en lecture seule sauf le dépôt (rgpd CAR-01, PB-12)
+- **Obtenu** : HTTP 200 et la page ; aucun effet de bord observé
+- **Gravité** : Mineure
+- **Statut** : Ouverte
+
+### ANO-CAR-12 — Les critères de RG-CAR-07, 10, 17 et 18 contredisent les arbitrages D-122 appliqués dans le code (écart documentaire)
+- **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : exécution locale (base factice), code `0c1ba4d` à `120322c` ; rejeu après D-123 sur `3835769` et `df5216f` ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : RH_ADMIN 1091 ; visiteur
+- **Étapes** : Comparer : RG-CAR-07 critère 2 (« arrêt maladie » toléré), RG-CAR-10 point 3 (phrase de doublon seulement en cas de doublon), RG-CAR-17 critère 2 (dates exactes), RG-CAR-18 critère 3 (Intégré refusé) au comportement.
+- **Attendu** : Règles et critères alignés sur D-122 (l'avis de rgpd-securite s'applique)
+- **Obtenu** : Le code applique l'avis rgpd (refus de « arrêt maladie », phrase de doublon toujours affichée, trace au mois, effacement partiel d'un candidat « Intégré ») ; le texte des règles n'a pas été mis à jour. À aligner par rh-metier
+- **Gravité** : Mineure (documentaire)
+- **Statut** : Ouverte
+

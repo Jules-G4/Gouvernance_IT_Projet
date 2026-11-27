@@ -10,6 +10,7 @@ const REF = process.argv[3];
 const DIR = process.argv[4] || '.';
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const resultats = [];
+const DOUBLE = `double${Math.floor(Math.random() * 1e6)}@example.org`;
 const note = (id, ok, detail) => { resultats.push({ id, ok, detail }); console.log((ok ? 'OK  ' : 'KO  ') + id + ' : ' + detail); };
 
 function fichiers() {
@@ -43,7 +44,7 @@ async function remplir(page, v) {
   if (v.piege) await page.evaluate((x) => { document.querySelector('input[name=site_web]').value = x; }, v.piege);
 }
 const textePage = async (page) => (await page.locator('main').innerText()).replace(/\s+/g, ' ');
-const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', telephone: '+33 6 39 98 12 34', message: 'Je suis intéressé par le poste.', case: true };
+const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', telephone: '+33 6 39 98 12 34', message: 'Je suis intéressé par le poste.', case: true, cv: 'cv-ok.pdf' }; // D-123 : le CV est obligatoire
 
 (async () => {
   fichiers();
@@ -63,7 +64,7 @@ const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', tel
     const { ctx, page } = await ouvrir(browser, ip()); await attendre(3500);
     await page.click('button[type=submit]'); await attendre(2500);
     const t = await textePage(page);
-    note('RG-CAR-05/08 formulaire vide', /Indiquez votre nom\./.test(t) && /Indiquez votre prénom\./.test(t) && /Indiquez votre adresse e-mail\./.test(t) && /cochez la case ci-dessus/.test(t) && /4 champs sont à corriger/.test(t), t.match(/Votre candidature n'a pas été envoyée[^.]*\./)?.[0] ?? 'résumé absent');
+    note('RG-CAR-05/08 formulaire vide', /Indiquez votre nom\./.test(t) && /Indiquez votre prénom\./.test(t) && /Indiquez votre adresse e-mail\./.test(t) && /cochez la case ci-dessus/.test(t) && /Joignez votre CV au format PDF/.test(t) && /5 champs sont à corriger/.test(t), t.match(/Votre candidature n'a pas été envoyée[^.]*\./)?.[0] ?? 'résumé absent');
     await ctx.close();
     const cas = [
       ['CT-CAR-19 nom =CMD', { nom: '=CMD' }, /Ce texte ne peut pas commencer par ce signe/],
@@ -98,13 +99,21 @@ const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', tel
     }
   }
 
+  // 3 bis. D-123 : aucun CV, toutes les autres valeurs correctes ; la saisie reste affichée ; aucun message d'erreur avant l'envoi
+  { const { ctx, page } = await ouvrir(browser, ip()); const avant = await textePage(page);
+    note('D-123 aucune erreur affichée avant l\'envoi', !/à corriger|Joignez votre CV/.test(avant), 'page vierge sans message d\'erreur');
+    note('D-123 champ CV : libellé « Votre CV * » et aria-required', (await page.locator('input#cv').getAttribute('aria-required')) === 'true' && /Votre CV/.test(avant), 'aria-required=' + (await page.locator('input#cv').getAttribute('aria-required')));
+    await attendre(3500); await remplir(page, { ...BON, email: 'sanscv@example.org', cv: undefined }); await page.click('button[type=submit]'); await attendre(2300);
+    const t = await textePage(page); const nom = await page.inputValue('#nom');
+    note('CT-CAR-31 sans CV : refus, message M-CAR-15, saisie conservée', /Joignez votre CV au format PDF \(2 Mo au plus\) pour envoyer votre candidature\./.test(t) && nom === 'TEST', /Joignez/.test(t) ? 'message affiché ; nom conservé = ' + nom : t.slice(0, 160)); await ctx.close(); }
+
   // 4. Fichiers (chaque essai sur un poste différent pour ne pas atteindre la limite horaire)
   for (const [fic, attendu, id] of [
     ['lettre.docx', /Seuls les fichiers PDF sont acceptés/, 'RG-CAR-06 .docx'],
     ['cv-image-renommee.pdf', /Seuls les fichiers PDF sont acceptés/, 'CT-CAR-21 image renommée .pdf'],
     ['cv-js.pdf', /Ce fichier ne peut pas être accepté/, 'CT-CAR-21 PDF avec /JavaScript'],
     ['cv-chiffre.pdf', /Ce fichier ne peut pas être lu/, 'CT-CAR-21 PDF chiffré'],
-    ['cv-vide.pdf', /Ce fichier ne peut pas être lu|Aucun fichier choisi/, 'CT-CAR-21 PDF vide (0 octet)'],
+    ['cv-vide.pdf', /Joignez votre CV au format PDF/, 'CT-CAR-32 PDF vide (0 octet) traité comme absent'],
     ['cv-2-5mo.pdf', /2,5 Mo : c'est trop lourd/, 'RG-CAR-06 2,5 Mo'],
     ['cv-sans-extension', /Seuls les fichiers PDF sont acceptés/, 'RG-CAR-06 fichier sans extension .pdf'],
   ]) {
@@ -127,7 +136,7 @@ const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', tel
     const t = await textePage(page); note('RG-CAR-10 doublon : même écran « Candidature reçue » + phrase neutre', /Candidature reçue/.test(t) && /Si une candidature existe déjà/.test(t) && /Votre référence/.test(t), t.slice(0, 160)); await ctx.close(); }
 
   // 7. Limite : 6 envois depuis le même poste
-  { const { ctx, page } = await ouvrir(browser, '10.99.0.1'); await attendre(3500); let dernier = '';
+  { const { ctx, page } = await ouvrir(browser, '10.99.' + Math.floor(Math.random() * 250) + '.1'); await attendre(3500); let dernier = '';
     for (let i = 1; i <= 6; i++) {
       await page.goto(`${URL_}/carrieres/${REF}/postuler`, { waitUntil: 'networkidle' }); await attendre(3300);
       await remplir(page, { ...BON, email: `l${i}@example.org` }); await page.click('button[type=submit]'); await attendre(2200); dernier = await textePage(page);
@@ -136,10 +145,10 @@ const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', tel
     note('CT-CAR-12 6e envoi du même poste refusé', /Trop de demandes\. Réessayez dans quelques minutes\./.test(dernier), dernier.includes('Trop de demandes') ? 'message générique' : dernier.slice(0, 120)); await ctx.close(); }
 
   // 8. Double clic sur « Envoyer »
-  { const { ctx, page } = await ouvrir(browser, ip()); await attendre(3500); await remplir(page, { ...BON, email: 'double@example.org' });
+  { const { ctx, page } = await ouvrir(browser, ip()); await attendre(3500); await remplir(page, { ...BON, email: DOUBLE });
     await page.dblclick('button[type=submit]'); await attendre(3000);
     let appels = 'journal illisible';
-    try { const j = await (await fetch(process.env.JOURNAL_BASE_FACTICE || 'http://127.0.0.1:9100/__journal')).json(); const n2 = j.journal.filter((x) => x.fn === 'car_deposer' && x.p.p_email === 'double@example.org').length; appels = String(n2); note('RG-CAR-10 double clic : un seul appel au serveur (bouton désactivé pendant l\'envoi)', n2 === 1, `${n2} appel(s) car_deposer pour double@example.org (la protection serveur contre les envois simultanés est dans la base : non testable avec la base factice)`); }
+    try { const j = await (await fetch(process.env.JOURNAL_BASE_FACTICE || 'http://127.0.0.1:9100/__journal')).json(); const n2 = j.journal.filter((x) => x.fn === 'car_deposer' && x.p.p_email === DOUBLE).length; appels = String(n2); note('RG-CAR-10 double clic : un seul appel au serveur (bouton désactivé pendant l\'envoi)', n2 === 1, `${n2} appel(s) car_deposer pour ${DOUBLE} (la protection serveur contre les envois simultanés est dans la base : non testable avec la base factice)`); }
     catch (e) { note('RG-CAR-10 double clic', false, 'non vérifié : ' + appels); }
     await ctx.close(); }
 

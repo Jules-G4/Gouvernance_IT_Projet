@@ -26,12 +26,14 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
   const corps = capture.body.toString('latin1');
   console.log('Requête capturée : type =', ct.split(';')[0], '| taille =', capture.body.length, '| champs =', [...corps.matchAll(/name="([^"]+)"/g)].map((m) => m[1]).join(', '));
   const base = { ...capture.headers }; delete base['content-length']; delete base['cookie'];
+  const avantRacine = (c, fin, parties) => c.replace(`--${fin}\r\nContent-Disposition: form-data; name="0"`, () => parties + `--${fin}\r\nContent-Disposition: form-data; name="0"`);
   const envoyer = async (modifier, entetes = {}) => {
     const fin = ct.match(/boundary=(.+)$/)[1];
     let c = modifier(corps, fin);
+    // D-123 : un CV valide est joint par défaut (sauf si le cas teste justement l'absence ou un autre fichier)
+    if (!entetes.sansCv && !c.includes('name="_1_cv"')) c = avantRacine(c, fin, `--${fin}\r\nContent-Disposition: form-data; name="_1_cv"; filename="cv.pdf"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n\r\n`);
     return fetch(capture.url, { method: 'POST', headers: { ...base, 'x-forwarded-for': entetes.ip ?? '10.200.1.' + Math.floor(Math.random() * 250), ...entetes.h }, body: Buffer.from(c, 'latin1') });
   };
-  const avantRacine = (c, fin, parties) => c.replace(`--${fin}\r\nContent-Disposition: form-data; name="0"`, () => parties + `--${fin}\r\nContent-Disposition: form-data; name="0"`);
   const ajout = (champs) => (c, fin) => avantRacine(c, fin, Object.entries(champs).map(([k, v]) => `--${fin}\r\nContent-Disposition: form-data; name="_1_${k}"\r\n\r\n${v}\r\n`).join(''));
   const remplace = (k, v) => (c) => c.replace(new RegExp(`(name="_1_${k}"\\r\\n\\r\\n)[^\\r]*`), `$1${v}`);
   const nouveaux = async (avant) => (await depots()).slice(avant);
@@ -47,13 +49,21 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
   r = await envoyer((c, f) => ajout({ source: 'Interne', colonne: 'Intégré', statut: 'integre', auteur: '1091', date_candidature: '2020-01-01', offre_id: '00000000-0000-0000-0000-000000000000', version: '9', info_version: '9', reference_publique: 'ffffffffffffffffffffffffffffffff' })(c.replace('origine.test@example.org', 'enplus.test@example.org'), f));
   const n = await nouveaux(avant);
   const p = n.find((x) => x.p_email === 'enplus.test@example.org');
-  note('CT-CAR-06 champs en trop (source, colonne, auteur, date, offre, version) ignorés', !!p && p.p_reference === REF && p.p_version === 1 && p.p_jour !== '2020-01-01' && Object.keys(p).every((k) => !/source|colonne|auteur/.test(k)), p ? `offre=${p.p_reference.slice(0, 6)}… version=${p.p_version} jour=${p.p_jour} ; paramètres : ${Object.keys(p).join(',')}` : `aucun appel base (HTTP ${r.status})`);
+  note('CT-CAR-06 champs en trop (source, colonne, auteur, date, offre, version) ignorés', !!p && p.p_reference === REF && p.p_version === 2 && p.p_jour !== '2020-01-01' && Object.keys(p).every((k) => !/source|colonne|auteur/.test(k)), p ? `offre=${p.p_reference.slice(0, 6)}… version=${p.p_version} jour=${p.p_jour} ; paramètres : ${Object.keys(p).join(',')}` : `aucun appel base (HTTP ${r.status})`);
+
+  // D-123 : CV manquant contrôlé AVANT le doublon (même réponse que pour n'importe quel visiteur, jamais la page « reçue » d'un doublon)
+  avant = (await depots()).length;
+  r = await envoyer((c) => c.replace('origine.test@example.org', 'rejeu.test@example.org'), { sansCv: true, ip: '10.200.6.6' });
+  const tdbl = await r.text(); const tnew = await (await envoyer((c) => c.replace('origine.test@example.org', 'tout.neuf@example.org'), { sansCv: true, ip: '10.200.6.7' })).text();
+  const msg = (t) => /Joignez votre CV/.test(t);
+  note('D-123 CV manquant avant doublon : même réponse pour un e-mail déjà reçu et pour un e-mail neuf', msg(tdbl) && msg(tnew) && (await nouveaux(avant)).length === 0, `refus CV dans les deux cas = ${msg(tdbl) && msg(tnew)} ; aucun appel base = ${(await nouveaux(avant)).length === 0}`);
 
   // CT-CAR-16 / 07 : jeton falsifié, absent, d'une autre offre
   const jetonValide = (corps.match(/name="_1_jeton"\r\n\r\n([^\r]+)/) || [])[1];
   for (const [id, mod] of [
     ['jeton modifié (référence d\'offre changée)', remplace('jeton', (jetonValide || '').replace(REF, 'ffffffffffffffffffffffffffffffff'))],
-    ['jeton modifié (version 1 -> 9)', remplace('jeton', (jetonValide || '').replace(`${REF}.1.`, `${REF}.9.`))],
+    ['jeton modifié (version 2 -> 1, CT-CAR-34)', remplace('jeton', (jetonValide || '').replace(`${REF}.2.`, `${REF}.1.`))],
+    ['jeton modifié (version 2 -> 9)', remplace('jeton', (jetonValide || '').replace(`${REF}.2.`, `${REF}.9.`))],
     ['jeton modifié (heure d\'ouverture reculée)', remplace('jeton', (jetonValide || '').replace(/\.(\d{13})\./, '.1000000000000.'))],
     ['jeton absent', (c) => c.replace(/--[^\r]*\r\nContent-Disposition: form-data; name="_1_jeton"\r\n\r\n[^\r]*\r\n/, '')],
     ['jeton vide', remplace('jeton', '')],
@@ -94,7 +104,7 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
   const avecFichier = (nom, type, contenu) => (c, fin) => avantRacine(c, fin, `--${fin}\r\nContent-Disposition: form-data; name="_1_cv"; filename="${nom}"\r\nContent-Type: ${type}\r\n\r\n` + contenu.toString('latin1') + '\r\n');
   // D-123 : envoi sans aucun champ « cv » (formulaire contourné) : attendu = refus côté serveur, aucune carte
   avant = (await depots()).length;
-  { const mail = `sanscv${Math.floor(Math.random() * 1e6)}@example.org`; r = await envoyer((c) => c.replace('origine.test@example.org', mail)); const cree = (await nouveaux(avant)).some((x) => x.p_email === mail);
+  { const mail = `sanscv${Math.floor(Math.random() * 1e6)}@example.org`; r = await envoyer((c) => c.replace('origine.test@example.org', mail), { sansCv: true }); const cree = (await nouveaux(avant)).some((x) => x.p_email === mail);
     note('CT-CAR-31 (D-123) appel direct sans le champ CV', !cree, `HTTP ${r.status} ; carte créée = ${cree}${cree ? ' (écart D-123 : le CV n\'est pas exigé par le serveur)' : ''}`); }
   for (const [id, nom, type, contenu, attenduCree] of [
     ['PDF de 2,5 Mo envoyé directement', 'cv.pdf', 'application/pdf', Buffer.concat([pdf(), Buffer.alloc(2.5 * 1024 * 1024, 0x20)]), false],
