@@ -44,3 +44,22 @@ describe("filtres des autres écrans", () => {
     expect(validerCriteres("vivier", { tri: "entree_desc" })).toEqual({ tri: "entree_desc" });
   });
 });
+
+import { validerCriteresCollaborateurs, validerCriteresEntretiens, validerCriteresIncoherences } from "@/lib/recrutement/filtres-modules";
+
+describe("filtres des écrans collaborateurs, entretiens et anomalies", () => {
+  it("collaborateurs : service, contrat et statut connus seulement", () => {
+    expect(validerCriteresCollaborateurs({ service: "IT", contrat: "CDI", statut: "actif" })).toEqual({ service: "IT", contrat: "CDI", statut: "actif" });
+    expect(validerCriteresCollaborateurs({ service: "Inconnu" })).toBeNull();
+    expect(validerCriteresCollaborateurs({ statut: "peut-etre" })).toBeNull();
+  });
+  it("entretiens : onglet connu, service connu", () => {
+    expect(validerCriteresEntretiens({ onglet: "talents", service: "RH" })).toEqual({ onglet: "talents", service: "RH" });
+    expect(validerCriteresEntretiens({ onglet: "inconnu" })).toBeNull();
+  });
+  it("anomalies : colonne et import, valeurs bornées et sans caractères inattendus", () => {
+    expect(validerCriteresIncoherences({ colonne: "salaire_brut_mensuel", imp: "tous" })).toEqual({ colonne: "salaire_brut_mensuel", imp: "tous" });
+    expect(validerCriteresIncoherences({ colonne: "<script>" })).toBeNull();
+    expect(validerCriteresIncoherences({ colonne: "x".repeat(81) })).toBeNull();
+  });
+});

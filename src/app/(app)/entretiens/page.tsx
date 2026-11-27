@@ -11,6 +11,7 @@ import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
+import FiltresEnregistresAdresse from "@/components/FiltresEnregistresAdresse";
 import TalentsClient from "@/components/entretiens/TalentsClient";
 import { listeCampagnes } from "@/lib/entretiens/campagnes";
 import { modelesCampagne } from "@/lib/entretiens/modeles-campagne";
@@ -98,7 +99,10 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     }
-    return <><div className={s.entete}><h1>Entretiens</h1></div><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
+    const serviceUrl = Array.isArray(params.service) ? params.service[0] : params.service;
+    const critere: Record<string, string> = { onglet };
+    if (serviceUrl) critere.service = serviceUrl;
+    return <><div className={s.entete}><h1>Entretiens</h1></div><FiltresEnregistresAdresse module="entretiens" chemin="/entretiens" criteresActuels={critere} auDemarrage={!brut && !serviceUrl} /><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
   } catch {
     return pageErreurRec();
   }

@@ -1042,7 +1042,8 @@ migrations(mig, nom) as (
     ('20261203000001', '20261203000001_recrutement_preselection'),
     ('20261204000001', '20261204000001_recrutement_messages'),
     ('20261205000001', '20261205000001_recrutement_filtres'),
-    ('20261206000001', '20261206000001_filtres_modules')
+    ('20261206000001', '20261206000001_filtres_modules'),
+    ('20261207000001', '20261207000001_filtres_ecrans_adresse')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

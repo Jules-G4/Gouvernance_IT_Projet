@@ -7,6 +7,7 @@
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { enregistrerFiltre, listerFiltres, supprimerFiltre } from "@/lib/recrutement/filtres-enregistres";
 import { definirQuestions, listerQuestions } from "@/lib/recrutement/preselection";
+import type { ModuleFiltre } from "@/lib/recrutement/filtres-modules";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
@@ -166,10 +167,10 @@ export async function actionEtatPostuler(offreId: string) {
   return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
 }
 
-export async function actionFiltresModule(module: "offres" | "candidatures" | "vivier") {
+export async function actionFiltresModule(module: ModuleFiltre) {
   return avecCtx((ctx) => listerFiltres(ctx, module));
 }
-export async function actionEnregistrerFiltreModule(module: "offres" | "candidatures" | "vivier", nom: string, criteres: unknown, parDefaut: boolean) {
+export async function actionEnregistrerFiltreModule(module: ModuleFiltre, nom: string, criteres: unknown, parDefaut: boolean) {
   return avecCtx((ctx) => enregistrerFiltre(ctx, nom, criteres, parDefaut, module));
 }
 export async function actionSupprimerFiltreModule(id: string) {
