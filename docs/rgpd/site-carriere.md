@@ -4,6 +4,8 @@
 > **Documents relus** : `docs/regles/site-carriere.md`, `docs/rgpd/module-b-recrutement.md` (§3, 4, 7, 9), `docs/rgpd/candidature-interne.md`, `docs/rgpd/vivier.md` (purge), `docs/rgpd/matrice-droits.md` (lignes RB-xx), D-006, D-042 (QS-04), D-047, D-081, D-109, D-110, D-115, D-121.
 > **Références juridiques citées de mémoire, NON vérifiées** (aucun accès en ligne dans cette session) : RGPD art. 5, 6, 7, 12 à 17, 21, 22, 25, 28, 30, 32, 35 ; Code du travail L1221-6, L1221-8, L1221-9, L1132-1 ; loi Informatique et Libertés (cookies et traceurs, art. 82) ; LCEN (mentions légales) ; CNIL, référentiel « recrutement » (2 ans après le dernier contact pour un candidat non retenu, repris par le CDC annexe C). **Chaque citation est « à vérifier » sur Légifrance et cnil.fr avant le rendu.**
 
+> **Amendement du 27/11/2026 (D-123)** : le CV devient **obligatoire** (PDF seul, 2 Mo au plus), en remplacement du « CV facultatif » de D-122 (Q-CAR-04). Sections touchées : 1 (CAR-04, CAR-12), 3.1 et 3.4 (texte d'information, **version 2 recommandée**), 4.1, 4.3 et 4.4 (minimisation, justification, mise en garde), 5, 8 et 8.5 (effacement partiel, purge), 12 (QRC-21 à 23), 13 (CT-CAR-21 modifié, CT-CAR-06, 17 et 29 complétés, CT-CAR-31 à 36 ajoutés), 14. Aucune décision d'équipe n'est tranchée ici. Citations juridiques de cet amendement : **non vérifiées en ligne** (recherche web indisponible dans cette session), toutes « à vérifier ».
+
 ## 0. Verdict en dix lignes
 
 C'est la **première page publique** et la **première collecte de données de vraies personnes**. Le dispositif de rh-metier est **bien pensé** (minimisation, message neutre, purge réelle, pas d'e-mail). Mais je relève **3 points Bloquants** qui ne sont pas des détails de code, avant toute mise en ligne :
@@ -25,7 +27,7 @@ Légende : « Offre visible » = Publiée et clôture non dépassée. « MANAGER
 | **CAR-01. Liste publique des offres** (page et API publique) | Oui, champs de RG-CAR-03 seulement | Idem (comme visiteur) | Idem | Idem | Idem | — | **Liste blanche** de champs ; filtre « Publiée + clôture non dépassée » appliqué **en base** ; référence opaque ; lecture seule (toute écriture : 405) | Lire la réponse brute : aucun nom de manager, id interne, nombre de candidatures, niveau, poste de référence, historique ; essayer POST/PUT/DELETE sur l'API |
 | **CAR-02. Fiche publique d'une offre** | Oui si visible | Idem | Idem | Idem | Idem | — | Même contrôle ; réponse **identique** pour inexistante, Brouillon, Pourvue, Annulée, clôturée, référence mal formée (RG-CAR-04), **même temps de réponse** à quelques ms près, même code HTTP | Comparer les réponses et les durées pour 5 cas ; essayer l'id interne à la place de la référence ; énumérer des références proches |
 | **CAR-03. Ouvrir le formulaire** | Oui si offre visible | Idem | Idem | Idem | Idem | Pose l'horodatage d'ouverture | Version du texte d'information et horodatage **signés** (non modifiables par le navigateur) | Modifier la version ou l'horodatage dans la requête |
-| **CAR-04. Envoyer une candidature** | Oui (limites RG-CAR-11) | Non (via ce formulaire : traité comme visiteur) | Idem | Idem | Idem, traité comme externe (RG-CAR-12) | Crée carte, historique, signal | Tout est recalculé : offre ouverte **à l'instant de l'envoi**, colonne « Nouveau », source, date, auteur « Système », version du texte ; champs inconnus ignorés ; tout-ou-rien ; une seule carte au double clic | Envoyer en plus : colonne, source « Interne », statut, auteur, date, id d'offre Brouillon, case non cochée, champ-piège, 2 s après ouverture, CV `.docx` renommé, 2,5 Mo, nom `=CMD`, message à 1 001 caractères |
+| **CAR-04. Envoyer une candidature** | Oui (limites RG-CAR-11) | Non (via ce formulaire : traité comme visiteur) | Idem | Idem | Idem, traité comme externe (RG-CAR-12) | Crée carte, historique, signal | Tout est recalculé : offre ouverte **à l'instant de l'envoi**, colonne « Nouveau », source, date, auteur « Système », version du texte ; champs inconnus ignorés ; tout-ou-rien ; une seule carte au double clic | Envoyer en plus : colonne, source « Interne », statut, auteur, date, id d'offre Brouillon, case non cochée, champ-piège, 2 s après ouverture, **envoi sans CV (champ absent, vide, 0 octet, `null`)**, CV `.docx` renommé, 2,5 Mo, nom `=CMD`, message à 1 001 caractères (D-123 : le CV est obligatoire, le refus se fait **côté serveur**, pas seulement par le bouton grisé) |
 | **CAR-05. Accusé de réception** | Une seule fois, juste après l'envoi | Non | Non | Non | Non | — | Aucune page « retrouver ma candidature » ; référence = aucun droit d'accès ; `no-store` | Recharger ; deviner une référence ; appeler l'API avec une référence |
 | **CAR-06. Kanban de l'offre, fiche candidat « Site carrière »** | **Non** | Oui (vue RH) | Oui, **son** offre | **Non** (dont un supérieur du manager rattaché) | **Non** | — | Mêmes contrôles que RB-06, RB-07 ; rattachement relu **depuis la carte** ; réponse identique à « inexistante » en cas de refus | 1094 et 1004 appellent directement Kanban et fiche ; visiteur appelle l'API interne sans session : 401 |
 | **CAR-07. Ouvrir le CV d'un candidat externe** | **Non** | Oui | Oui, son offre | Non | Non | — | Adresse temporaire courte (60 s) créée **après** contrôle ; `attachment`, `nosniff`, `no-store` ; stockage sans règle publique | Deviner l'URL du fichier ; ouvrir l'adresse d'un autre CV ; adresse expirée ; visiteur anonyme sur l'API de stockage |
@@ -33,7 +35,7 @@ Légende : « Offre visible » = Publiée et clôture non dépassée. « MANAGER
 | **CAR-09. Notes d'entretien d'un candidat externe** | Non | Oui | Oui, son offre | **Non, même interlocuteur** | Non | — | Comme RB-14 | Idem CT-RB-21, 23 |
 | **CAR-10. Signal « nouvelle candidature »** (RG-CAR-14) | Non | Oui (tous) | Oui, ses offres | Non | Non | Crée le signal | Compteur sans nom ; repère par personne ; aucun e-mail | Autre manager ou collaborateur : aucun signal ; réponse du compteur sans nom |
 | **CAR-11. Rectifier une candidature** (RG-CAR-18) | Non (demande hors application) | **Oui, seul** | Non | Non | Non | — | Rôle relu ; modification tracée sans anciennes valeurs en clair | 1002 appelle l'action : 403 |
-| **CAR-12. « Supprimer à la demande du candidat »** | Non | **Oui, seul**, avec confirmation | Non | Non | Non | — | Refus pour « Intégré » (voir QRC-12) ; **suppression du fichier dans le stockage** vérifiée ; trace sans donnée personnelle | 1002 appelle l'action ; effacer deux fois ; effacer un Intégré |
+| **CAR-12. « Supprimer à la demande du candidat »** | Non | **Oui, seul**, avec confirmation | Non | Non | Non | — | Refus pour « Intégré » (voir QRC-12) ; **suppression du fichier dans le stockage** vérifiée ; trace sans donnée personnelle ; **suppression du seul CV possible alors qu'il est obligatoire** (la carte reste valide, voir 8.5) | 1002 appelle l'action ; effacer deux fois ; effacer un Intégré |
 | **CAR-13. Purge à 2 ans** | — | Lecture du résultat | Non | Non | Non | **Oui, seul** | Tâche planifiée avec jour de référence Europe/Paris **et** filtre à la lecture (comme V-06 du vivier) ; fichier d'abord, ligne ensuite | Test à date injectée ; carte à J-1, J, J+1 |
 | **CAR-14. Journal du site carrière** | Non | Oui | Non | Non | Non | Écrit | Lecture RH_ADMIN seulement ; aucune modification ni suppression | Manager lit le journal : refusé |
 | **CAR-15. Statistiques « Site carrière »** | Non | Oui, agrégées | Nombre par colonne de **ses** offres | Non | Non | — | Aucun nom ; trace anonyme comptée | Appel direct des statistiques par 1004 : refusé |
@@ -72,12 +74,14 @@ Règles liées : RG-CAR-xx correspondantes. Contrôles : CT-CAR-01 à 30 (sectio
 
 ## 3. Texte d'information du candidat (version proposée) et traçabilité
 
-### 3.1 Texte proposé (version v1), affiché sur le formulaire, avant l'envoi
+### 3.1 Texte proposé (**version 2 recommandée**, voir 3.4), affiché sur le formulaire, avant l'envoi
+
+> Texte amendé le 27/11/2026 pour D-123 (ligne « Ce que nous recevons »). Les autres lignes sont inchangées.
 
 > **Avant d'envoyer votre candidature**
 > **Qui est responsable de vos données** : [raison sociale de l'organisation réelle, QRC-01]. Contact pour toute question : [adresse e-mail RH de l'organisation].
 > **Pourquoi** : examiner votre candidature **à cette offre** et organiser le recrutement. Vous demandez vous-même cet examen.
-> **Ce que nous recevons** : nom, prénom, adresse e-mail, téléphone (facultatif), message (facultatif), CV en PDF (facultatif). Merci de **ne pas** y indiquer de photo, d'âge, d'informations de santé, familiales, religieuses, politiques ou syndicales : elles ne sont pas utiles à l'examen de votre candidature.
+> **Ce que nous recevons** : nom, prénom, adresse e-mail, téléphone (facultatif), message (facultatif), **CV en PDF (obligatoire, 2 Mo au plus)**. Le CV est demandé parce que c'est la pièce qui nous permet d'examiner votre parcours et vos compétences pour ce poste. Merci de **ne pas** y faire figurer de photo, de pièce d'identité, de numéro de sécurité sociale, d'âge ou de date de naissance, ni d'informations de santé, familiales, religieuses, politiques ou syndicales : elles ne sont pas utiles à l'examen de votre candidature. Si vous ne pouvez pas fournir de CV, vous ne pouvez pas candidater par ce site : écrivez à [adresse RH].
 > **Qui les voit** : le service RH et le responsable du recrutement de cette offre, **eux seuls**. Aucune décision n'est prise automatiquement : pas de score, pas de tri automatique.
 > **Qui les héberge** : [hébergeur du site] et [hébergeur de la base et des fichiers], situés [région à vérifier, QRC-16].
 > **Combien de temps** : si votre candidature n'aboutit pas, vos données sont **supprimées 2 ans après la décision**. Si elle reste sans réponse, 2 ans après le dernier mouvement. Elles sont supprimées plus tôt à votre demande.
@@ -100,6 +104,15 @@ Une page **« Mentions légales et confidentialité »** accessible depuis toute
 3. La version est conservée dans la **trace anonyme** (pas de donnée personnelle) : elle permet de prouver l'information sans le nom.
 4. Aucune adresse de connexion n'est conservée comme « preuve ».
 
+### 3.4 Faut-il passer le texte en version 2 ? (D-123)
+
+**Recommandation : oui, numéroter ce texte « version 2 »** (choix de l'équipe, voir QRC-23). Pourquoi :
+1. **La formulation change sur le fond** : « facultatif » devient « obligatoire », et une explication de la finalité est ajoutée. Ce n'est pas une correction de forme.
+2. **Les versions sont immuables** (ligne CAR-18). Si le développeur a déjà créé la version 1 « CV facultatif » dans la table des versions (même en test), la modifier est **interdit** ; le plus simple et le plus sûr est de la laisser telle quelle et de créer la version 2.
+3. **Effet sur la traçabilité** : rien n'étant en ligne, **aucun vrai candidat n'a accepté la version 1**. La version 1 ne doit donc rester liée qu'à d'éventuelles cartes **fictives** de test ; elle doit être marquée « jamais affichée à un vrai candidat » (ou retirée si aucune carte n'y renvoie). **Toute carte réelle portera la version 2.** Le formulaire doit afficher la version **courante** à l'ouverture et la signer (CAR-03).
+4. **Si l'équipe préfère garder « version 1 »** parce que rien n'est publié : acceptable **uniquement** si la table des versions et toutes les cartes de test sont **vidées** avant l'ouverture, pour qu'aucune trace ne prétende qu'une personne a accepté un texte disant « facultatif ». Plus fragile, donc non recommandé.
+5. **À garder à l'avenir** : tout changement ultérieur du texte (adresse RH, régions, responsable réel de QRC-01) est aussi une nouvelle version dès qu'un vrai candidat a pu accepter la précédente.
+
 ---
 
 ## 4. Données collectées, minimisation, interdits
@@ -111,7 +124,7 @@ Une page **« Mentions légales et confidentialité »** accessible depuis toute
 | Nom, prénom | Formulaire | Personnelle | RH_ADMIN, manager rattaché | Sur la carte |
 | E-mail | Formulaire | Personnelle (clé de doublon) | Idem, fiche ouverte | Enregistré en minuscules ; **non vérifié** (QRC-08) |
 | Téléphone | Formulaire | Personnelle | Idem, fiche ouverte | Facultatif |
-| CV PDF | Formulaire | **Potentiellement très riche** (voir 4.3) | Idem, par adresse temporaire | Bucket privé |
+| CV PDF (**obligatoire**, D-123) | Formulaire | **Potentiellement très riche** (voir 4.3 et 4.4) | Idem, par adresse temporaire | Bucket privé ; PDF seul, 2 Mo au plus ; effaçable seul (8.5) |
 | Message | Formulaire | Peut contenir une donnée sensible malgré le filtre | Idem, fiche ouverte | 1 000 caractères |
 | Référence de candidature | Serveur | Pseudo-identifiant | RH_ADMIN | Non devinable, sans droit d'accès |
 | Date, heure, version d'acceptation | Serveur | Preuve | RH_ADMIN | RG-CAR-08 |

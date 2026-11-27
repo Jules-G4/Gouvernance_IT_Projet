@@ -16,7 +16,7 @@
 2. la durée de 2 ans (RG-REC-21), jusqu'ici « informative, sans purge » (D-042 QS-04), devient une **obligation réelle** pour ces candidats (Q-CAR-02) ;
 3. la page publique est **ouverte à tous** : elle ne doit montrer **aucune donnée interne** et le formulaire doit résister aux abus (envois en masse, faux e-mails).
 
-**Le parcours en une phrase.** Une personne non connectée ouvre la liste des offres Publiées, lit une offre, remplit le formulaire (identité, CV PDF facultatif, message facultatif, case d'information), voit un **accusé de réception à l'écran**, et une carte « Nouveau », source « Site carrière », apparaît dans le Kanban de l'offre ; le RH_ADMIN et le manager rattaché voient un **signal dans l'application** (aucun e-mail envoyé).
+**Le parcours en une phrase.** Une personne non connectée ouvre la liste des offres Publiées, lit une offre, remplit le formulaire (identité, **CV PDF obligatoire** (D-123), message facultatif, case d'information), voit un **accusé de réception à l'écran**, et une carte « Nouveau », source « Site carrière », apparaît dans le Kanban de l'offre ; le RH_ADMIN et le manager rattaché voient un **signal dans l'application** (aucun e-mail envoyé).
 
 **Ce que le candidat ne fait pas.** Il n'a **pas de compte**, ne suit pas sa candidature en ligne et ne reçoit **aucun e-mail** (faute de compte d'envoi, D-116). L'accusé de réception est donc **uniquement à l'écran**.
 
@@ -121,6 +121,7 @@
 
 ### RG-CAR-05 — Champs d'identité et contrôles
 **Statut** : Proposée
+**Validation** : ligne CV du tableau modifiée par D-123, 27/11/2026 (le reste de la règle n'est pas validé)
 **Source** : RG-REC-16, 17 ; RG-REC-10 point 4 ; D-026 ; CNIL (minimisation) ; C. trav., art. L1221-6 (lien direct et nécessaire avec l'emploi, simplifié, à vérifier)
 **Règle** :
 1. Le formulaire propose **uniquement** les champs suivants :
@@ -131,7 +132,7 @@
 | Prénom | Oui | 1 à 100 caractères |
 | E-mail | Oui | forme valide (présence de `@` et d'un domaine), 254 caractères au plus ; contrôlé **en forme seulement** (RG-REC-16) ; **adresse enregistrée en minuscules** pour la comparaison |
 | Téléphone | Non | chiffres, espaces, points, tirets et « + », 20 caractères au plus (RG-REC-17 point 4) |
-| CV | Voir Q-CAR-04 | RG-CAR-06 |
+| CV | **Oui** (D-123) | PDF seul, 2 Mo au plus, fichier non vide : RG-CAR-06 |
 | Message | Non | RG-CAR-07 |
 | Case d'information | Oui | RG-CAR-08 |
 
@@ -156,10 +157,10 @@
 
 ### RG-CAR-06 — CV : PDF seulement, taille maximale
 **Statut** : Proposée
-**Validation** : non validée (question Q-CAR-04)
-**Source** : RG-REC-18 ; D-026 ; CDC §7.3
+**Validation** : modifiée par D-123, 27/11/2026 (le CV devient obligatoire ; remplace la recommandation « facultatif » de Q-CAR-04 retenue par D-122)
+**Source** : RG-REC-18 ; D-026 ; D-123 ; CDC §7.3
 **Règle** :
-1. Le CV est **facultatif** (recommandation Q-CAR-04).
+1. Le CV est **obligatoire** sur le formulaire public (D-123). Une candidature **sans CV est refusée par le serveur** (pas seulement par un message à l'écran) : **aucune carte, aucun fichier, aucune donnée n'est enregistré**, **les valeurs déjà saisies sont conservées à l'écran** (RG-CAR-05 point 5) et l'erreur est indiquée sur le champ CV : « Joignez votre CV au format PDF (2 Mo au plus). ». **Un fichier vide (0 octet) est considéré comme absent** : même refus, même message. Cette obligation vaut **au dépôt** ; elle n'interdit pas l'effacement ultérieur du CV seul à la demande du candidat (RG-CAR-18 point 10). Elle ne concerne pas la saisie par le RH (RG-REC-18 inchangée).
 2. **Seul format accepté** : fichier **PDF**, reconnu par son **contenu** et son extension, **2 Mo au plus** (alignement sur RG-REC-18). Un seul fichier par candidature.
 3. **Différence avec RG-REC-18** : le **lien URL** n'est **pas** proposé aux candidats en ligne (un lien fourni par un inconnu serait ouvert par le RH ou le manager : risque d'hameçonnage). Le RH peut toujours en saisir un à la main sur une candidature qu'il saisit lui-même.
 4. **Aucune autre pièce jointe** (lettre, diplôme, photo, pièce d'identité) : tout autre type est refusé. Message : « Seuls les fichiers PDF sont acceptés (2 Mo au plus). ».
