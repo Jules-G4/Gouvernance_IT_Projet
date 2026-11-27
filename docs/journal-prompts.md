@@ -2499,3 +2499,74 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 26 — Revue du module Entretiens et performance (module C)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 27/11/2026 · Elsa PAYAN · Claude Code, session cloud |
+| **Objectif** | Faire le point sur le module Entretiens et performance (module C), vérifier les rapports et les règles existants, et proposer des améliorations, sans modifier le code. |
+
+**Prompt initial** (mot pour mot) :
+
+> Tu travailles sur le dépôt du projet SIRH « Jules ». Tu es l'orchestrateur défini dans CLAUDE.md.
+>
+> ## Objectif
+> Tu dois développer le module Entretien - Talent perf pour que le SIRH soit un best of bread de ce module.
+>
+> ## Périmètre
+> - À faire : améliore le processus, rajoute des idées, répond bien au cahier des charges
+> - Commit et push : [« aucun commit ni push » | « commite et pousse sur la branche indiquée, puis ouvre la PR »]
+>
+> ## Étape 0 : lecture (avant toute modification)
+> Lis `CLAUDE.md`, `docs/INDEX.md`, puis les fichiers qu'il désigne pour ce sujet, et `docs/decisions.md`.
+>
+> ## Étape 1 : vérifier avant de corriger
+> Vérifie ces points et consigne le résultat dans ton rapport : les rapports fournit par l'agent métier.
+> Si un point contredit ma demande ou la documentation, suis le code ou les fichiers qui font foi, et signale l'écart.
+>
+> ## Étape 2 : réalisation
+> [Les actions demandées, numérotées.]
+> Règles :
+> - Ne tranche aucune décision qui revient à l'équipe : décris l'état réel et propose une décision à consigner.
+> - Si un outil ou une syntaxe ne permet pas un cas, dis-le au lieu d'inventer. Vérifie dans la documentation officielle quand c'est utile.
+> - Une information n'apparaît qu'à un seul endroit ; renvoie vers le fichier qui fait foi.
+> - Aucune donnée réelle, aucun secret.
+>
+> ## Étape 3 : vérification
+> - Vérifie que chaque chemin cité existe.
+> - Lance `npm test` avant et après, et compare.
+> - [Autres contrôles : format YAML, liens, etc.]
+>
+> ## Rapport final (en français, pour des non-développeurs)
+> 1. Fichiers créés et modifiés.
+> 2. Résultat des vérifications de l'étape 1, point par point.
+> 3. Décisions que tu n'as pas prises et que l'équipe doit trancher, avec ta recommandation.
+> 4. [Ce que tu veux en plus : tests à lancer, risques, prochaines étapes.]
+> Ne déclare pas la tâche « terminée » : écris « prêt pour revue ».
+> Auteur de ce prompt pour le journal : Elsa.
+
+**Résultat brut** (résumé factuel) :
+
+- Fichier créé : `docs/produit/module-c-revue-orchestrateur-2026-11-27.md` (état vérifié, propositions P1 à P6, décisions à consigner).
+- Aucun code modifié. Aucun commit ni push (consigne non renseignée dans la demande).
+- `docs/INDEX.md` absent du dépôt ; lecture faite dans les fichiers désignés par CLAUDE.md.
+- Q-04 et Q-08 ouvertes dans `docs/decisions.md` ; statut du module C contradictoire entre D-080, D-082 et D-085.
+- Base légale vérifiée en ligne (loi n° 2025-989 du 24/10/2025, C. trav. art. L6315-1) ; périodicité « 4 ans » non confirmée, à vérifier.
+- `npm test` : 2591 tests verts avant modification.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
