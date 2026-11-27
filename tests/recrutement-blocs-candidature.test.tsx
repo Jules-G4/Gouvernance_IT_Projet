@@ -10,7 +10,7 @@ import type { FicheVue } from "@/lib/recrutement/fiche";
 const base = (extra: Partial<FicheVue>): FicheVue => ({
   id: "c1", nom: "N", prenom: "P", email: "p@exemple.test", telephone: null, source: "Autre", dateCandidature: "2026-11-01", competences: [],
   colonne: "Offre envoyée", lectureSeule: false, cv: null, comparatif: null, conservation: { genre: "en_cours" }, historique: [], entretiens: [],
-  proposition: null, rh: false, grille: [], preselection: [], ...extra,
+  proposition: null, rh: false, grille: [], preselection: [], messages: [], ...extra,
 });
 const rendu = (f: FicheVue) => rendre(createElement(BlocsCandidature, { fiche: f, modifiable: true, recharger: async () => {} }));
 
@@ -65,5 +65,14 @@ describe("questions de présélection (RG-REC-65)", () => {
     const h = rendu(base({ rh: true, preselection: [{ libelle: "Mobilité ?", reponse: false, eliminatoire: false }] }));
     expect(h).toContain("Mobilité ?");
     expect(h).not.toContain("À revoir");
+  });
+});
+
+describe("messages au candidat (RG-REC-66)", () => {
+  it("l'état d'envoi de chaque message est affiché", () => {
+    const h = rendu(base({ messages: [{ type: "accuse", statut: "envoye", quand: "2026-11-20T10:00:00Z" }, { type: "refus", statut: "en_attente", quand: "2026-11-21T10:00:00Z" }] }));
+    expect(h).toContain("Accusé de réception");
+    expect(h).toContain("Envoyé");
+    expect(h).toContain("En attente");
   });
 });

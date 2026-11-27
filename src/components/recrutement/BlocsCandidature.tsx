@@ -26,6 +26,16 @@ export default function BlocsCandidature({ fiche, modifiable, recharger, poste }
   const [message, setMessage] = useState<string | null>(null);
   return (
     <>
+      {fiche.messages.length > 0 && (
+        <section aria-labelledby="h-messages">
+          <h3 id="h-messages">Messages au candidat</h3>
+          <ul className={s.liste}>
+            {fiche.messages.map((m, i) => (
+              <li key={i}>{m.type === "accuse" ? "Accusé de réception" : "Refus poli"} : <Badge statut={m.statut === "envoye" ? "succes" : m.statut === "echec" ? "erreur" : "neutre"}>{m.statut === "envoye" ? "Envoyé" : m.statut === "echec" ? "Échec d'envoi" : "En attente"}</Badge> <span className="legende">({dateHeure(m.quand)})</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <ModelesCandidature fiche={fiche} poste={poste ?? ""} />
       {fiche.colonne === "Offre envoyée" && (
         <section aria-labelledby="h-prop">

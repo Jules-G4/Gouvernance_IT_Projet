@@ -26,6 +26,8 @@ export interface FicheVue {
   vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
   /** Candidature interne (RG-INT-05, 08) : message du candidat ; l'identifiant du collaborateur n'est renvoyé qu'au RH_ADMIN en vue RH (NC-2). Jamais d'autre donnée de la fiche. */
   interne?: { message: string | null; identifiant?: number };
+  /** RG-REC-66 : messages au candidat (accusé, refus) et leur état d'envoi. Aucun contenu ni adresse. */
+  messages: { type: string; statut: string; quand: string }[];
   /** Statut de la proposition (RG-REC-54) : null tant que la carte n'a pas de statut. */
   proposition: string | null;
   /** Vrai pour le RH en vue RH : seul à pouvoir changer la proposition (RG-REC-54). */
@@ -62,6 +64,8 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
     : { data: [], error: null };
   if (criteres.error) throw new Error("grille");
   // Deux lectures simples, rassemblées ici (sans jointure imbriquée)
+  const msgs = await a.from("messages_candidat").select("type, statut, cree_le").eq("candidature_id", d.carte.id).order("cree_le", { ascending: true }).limit(20);
+  if (msgs.error) throw new Error("messages");
   const reponsesPre = await a.from("reponses_preselection").select("question_id, reponse").eq("candidature_id", d.carte.id).limit(50);
   if (reponsesPre.error) throw new Error("preselection");
   const questionsPre = (reponsesPre.data ?? []).length
@@ -93,6 +97,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       proposition: (c.data.proposition_statut as string | null) ?? null,
       rh: ctx.estRh,
+      messages: (msgs.data ?? []).map((m) => ({ type: m.type as string, statut: m.statut as string, quand: m.cree_le as string })),
       preselection: (questionsPre.data ?? [])
         .map((qp) => ({ qp, rep: (reponsesPre.data ?? []).find((r) => r.question_id === qp.id) }))
         .filter((x): x is { qp: typeof x.qp; rep: { question_id: string; reponse: boolean } } => x.rep !== undefined)
