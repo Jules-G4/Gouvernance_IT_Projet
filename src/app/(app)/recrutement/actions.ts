@@ -6,6 +6,7 @@
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { enregistrerFiltre, listerFiltres, supprimerFiltre } from "@/lib/recrutement/filtres-enregistres";
+import { definirQuestions, listerQuestions } from "@/lib/recrutement/preselection";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
@@ -59,6 +60,12 @@ export async function actionChangerProposition(carteId: string, statut: string) 
 }
 export async function actionEvaluerCritere(carteId: string, entretienId: string, critere: string, observation: string) {
   return avecCtx((ctx) => evaluerCritere(ctx, carteId, entretienId, critere, observation));
+}
+export async function actionQuestionsOffre(offreId: string) {
+  return avecCtx((ctx) => listerQuestions(ctx, offreId));
+}
+export async function actionDefinirQuestions(offreId: string, questions: unknown) {
+  return avecCtx((ctx) => definirQuestions(ctx, offreId, questions));
 }
 export async function actionFiltresOffres() {
   return avecCtx((ctx) => listerFiltres(ctx));

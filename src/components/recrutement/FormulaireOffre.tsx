@@ -2,7 +2,8 @@
 /** RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur. */
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionDefinirQuestions, actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import EditeurQuestions from "./EditeurQuestions";
 import { Banniere, Bouton, Champ, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -12,10 +13,11 @@ interface Props {
   offre: OffreVue | null;
   managers: PersonneChoix[];
   postes: string[];
+  questions?: { libelle: string; eliminatoire: boolean }[];
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
-export default function FormulaireOffre({ offre, managers, postes }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [] }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -94,6 +96,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
         {postes.map((p) => <option key={p} value={p}>{p}</option>)}
         {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
       </Selecteur>
+      {offre ? <EditeurQuestions offreId={offre.id} initiales={questions} /> : <p className="legende">Les questions de présélection se préparent une fois l'offre enregistrée.</p>}
       <div className={s.actions}>
         <Bouton type="submit" disabled={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
         {(!offre || offre.statut === "brouillon") && <Bouton variante="secondaire" disabled={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
