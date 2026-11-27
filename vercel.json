@@ -2,6 +2,6 @@
   "crons": [
     { "path": "/api/cron/vivier-purge", "schedule": "0 1 * * *" },
     { "path": "/api/cron/recrutement-purge", "schedule": "30 1 * * *" },
-    { "path": "/api/cron/recrutement-envoi", "schedule": "*/15 * * * *" }
+    { "path": "/api/cron/recrutement-envoi", "schedule": "0 8 * * *" }
   ]
 }
