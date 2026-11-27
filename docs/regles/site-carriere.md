@@ -172,12 +172,21 @@
 - PDF de 2 097 152 octets (2 Mo pile) → accepté ; 2,5 Mo → refusé (« 2 Mo au plus »).
 - Fichier `cv.docx`, `lettre.odt`, `photo.jpg` → refusé.
 - Deux fichiers sélectionnés → un seul accepté (le formulaire n'en propose qu'un).
-- PDF protégé par mot de passe ou vide → refusé avec « Ce fichier ne peut pas être lu. ».
+- PDF protégé par mot de passe, ou PDF sans page lisible (mais de plus de 0 octet) → refusé avec « Ce fichier ne peut pas être lu. ».
+- **Aucun fichier sélectionné** → refusé avec « Joignez votre CV au format PDF (2 Mo au plus). » ; rien n'est enregistré, nom, prénom, e-mail, téléphone et message restent affichés.
+- **Fichier de 0 octet** nommé `cv.pdf` → traité comme **absent** : même message que ci-dessus (et non « Ce fichier ne peut pas être lu. »).
+- Appel direct au serveur **sans le champ CV** (contournement du formulaire) → refusé de la même façon ; l'obligation n'est pas seulement visuelle.
+- CV obligatoire **et** autre erreur (par exemple e-mail invalide) → toutes les erreurs sont listées ensemble, champ par champ.
+- CV **non PDF** (`cv.docx`) ou **trop gros** (2,5 Mo) → règles **inchangées** (point 2) : mêmes refus et mêmes messages qu'avant D-123.
 **Critères d'acceptation** :
+- **Étant donné** Samir TEST qui remplit correctement tous les champs et la case d'information **sans joindre de CV**, **quand** il envoie le 15/12/2026, **alors** l'envoi est refusé avec l'erreur sur le champ CV **et** aucune carte n'est créée dans « Chargé(e) de paie » **et** aucun fichier ni ligne d'historique n'existe **et** ses nom, prénom, e-mail `samir.test@example.org`, téléphone et message sont toujours affichés dans le formulaire.
+- **Étant donné** Samir TEST qui joint un fichier `cv.pdf` de **0 octet**, **quand** il envoie, **alors** le refus est identique à celui de l'absence de CV **et** rien n'est enregistré.
+- **Étant donné** un appel direct à l'interface d'envoi de la candidature **sans CV** (formulaire contourné), **quand** le serveur le reçoit, **alors** il le refuse et ne crée aucune carte.
+- **Étant donné** Samir TEST qui joint `cv.docx`, puis (séparément) un PDF de 2,5 Mo, **quand** il envoie, **alors** les deux envois sont refusés comme avant D-123 (messages de format et de taille) **et** aucune carte n'est créée.
 - **Étant donné** Samir TEST qui joint `cv-samir-test.pdf` de 300 Ko, **quand** il envoie, **alors** le CV est ouvrable depuis la fiche par 1002 et 1091 **et** aucune adresse publique ne permet de le télécharger.
 - **Étant donné** Samir TEST qui joint `cv.docx`, **quand** il envoie, **alors** l'envoi est refusé avec « Seuls les fichiers PDF sont acceptés (2 Mo au plus). ».
 - **Étant donné** un PDF de 2,5 Mo, **quand** Samir TEST envoie, **alors** l'envoi est refusé et **aucun fichier n'est conservé** sur le serveur.
-**Simplification assumée** : pas d'analyse antivirus ni de lecture automatique du CV au-delà du contrôle de format (S-CAR-04).
+**Simplification assumée** : pas d'analyse antivirus ni de lecture automatique du CV au-delà du contrôle de format (S-CAR-04). Le contrôle de présence du CV est **toujours** fait par le serveur, jamais seulement par le formulaire.
 
 ### RG-CAR-07 — Message du candidat
 **Statut** : Proposée
@@ -200,10 +209,10 @@
 
 ### RG-CAR-08 — Information du candidat et case d'acceptation
 **Statut** : Proposée
-**Validation** : non validée (question Q-CAR-01)
-**Source** : D-121 (consentement) ; RGPD art. 6, 7, 13 (de mémoire, à vérifier) ; CNIL, référentiel recrutement (de mémoire, à vérifier) ; RG-REC-21 ; RG-VIV-04 (précédent) ; D-110 (V-02, V-04)
+**Validation** : non validée (question Q-CAR-01) ; point 1 (c) modifié par D-123, 27/11/2026 (mention du CV obligatoire)
+**Source** : D-121 (consentement) ; D-123 ; RGPD art. 6, 7, 13 (de mémoire, à vérifier) ; CNIL, référentiel recrutement (de mémoire, à vérifier) ; RG-REC-21 ; RG-VIV-04 (précédent) ; D-110 (V-02, V-04)
 **Règle** :
-1. **Avant** l'envoi, le formulaire affiche un texte d'information **lisible sans défilement dans une autre page**, indiquant : (a) **qui** est responsable du traitement (l'entreprise, avec un contact RH) ; (b) la **finalité** : examiner la candidature à **cette offre** et organiser le recrutement ; (c) les **données collectées** (celles de RG-CAR-05 à 07) ; (d) les **destinataires** : le service RH et le manager rattaché à l'offre, **à l'exclusion de tout autre salarié** ; (e) la **durée de conservation** : alignée sur RG-REC-21, soit **2 ans après la fin de la candidature** (refus ou clôture de l'offre) ; (f) les **droits** d'accès, de rectification, d'effacement et d'opposition et la façon de les exercer (RG-CAR-18) ; (g) le fait que **refuser de cocher la case empêche seulement l'envoi**, sans autre conséquence ; (h) l'absence de **décision automatisée** : aucun score, aucun tri automatique (D-042 QJ-12).
+1. **Avant** l'envoi, le formulaire affiche un texte d'information **lisible sans défilement dans une autre page**, indiquant : (a) **qui** est responsable du traitement (l'entreprise, avec un contact RH) ; (b) la **finalité** : examiner la candidature à **cette offre** et organiser le recrutement ; (c) les **données collectées** (celles de RG-CAR-05 à 07), en précisant que **le CV (PDF) est obligatoire** pour envoyer la candidature (D-123), les autres pièces n'étant pas demandées ; (d) les **destinataires** : le service RH et le manager rattaché à l'offre, **à l'exclusion de tout autre salarié** ; (e) la **durée de conservation** : alignée sur RG-REC-21, soit **2 ans après la fin de la candidature** (refus ou clôture de l'offre) ; (f) les **droits** d'accès, de rectification, d'effacement et d'opposition et la façon de les exercer (RG-CAR-18) ; (g) le fait que **refuser de cocher la case empêche seulement l'envoi**, sans autre conséquence ; (h) l'absence de **décision automatisée** : aucun score, aucun tri automatique (D-042 QJ-12).
 2. Une **case à cocher, non précochée et obligatoire**, formulée : « J'ai pris connaissance de ces informations et j'accepte que ma candidature soit traitée dans ce cadre. ». Sans la case cochée, l'envoi est refusé.
 3. **Le vivier n'est pas inclus** : la conservation pour de **futures** offres est une **autre finalité** qui exige un consentement **séparé** (RG-VIV-03, 04) ; **aucune case « garder mon dossier pour d'autres offres »** n'est proposée sur ce formulaire. Seul le RH, après un refus et avec l'accord de la personne obtenu **hors formulaire** (RG-VIV-04), peut l'ajouter au vivier.
 4. L'application enregistre avec la carte : **date et heure** d'acceptation (serveur, non saisissable), **version du texte d'information** acceptée. Elle ne stocke aucune autre preuve.
@@ -218,23 +227,25 @@
 - **Étant donné** Samir TEST qui coche la case et envoie le 15/12/2026 à 10:15, **quand** 1091 ouvre la fiche, **alors** elle affiche « Information acceptée le 15/12/2026 à 10:15 (texte v1) ».
 - **Étant donné** le formulaire, **quand** on inspecte les cases proposées, **alors** il n'existe **aucune** case « vivier » ni « autres offres ».
 - **Étant donné** le texte d'information, **quand** on le lit, **alors** il cite la durée « 2 ans » et ne cite aucun nom de manager.
+- **Étant donné** le texte d'information, **quand** on le lit, **alors** il indique que le CV au format PDF est obligatoire pour candidater (D-123).
 **Simplification assumée** : base légale à confirmer par rgpd-securite (voir Q-CAR-01) ; pas de double confirmation par e-mail (S-CAR-03).
 
 ### RG-CAR-09 — Offre qui se ferme entre l'ouverture et l'envoi du formulaire
 **Statut** : Proposée
-**Validation** : non validée (question Q-CAR-03)
-**Source** : RG-REC-02, 15, 29 ; RG-INT-02
+**Validation** : non validée (question Q-CAR-03) ; point 5 modifié par D-123, 27/11/2026
+**Source** : RG-REC-02, 15, 29 ; RG-INT-02 ; D-123
 **Règle** :
 1. Le contrôle « l'offre est Publiée et sa clôture n'est pas dépassée » est refait **par le serveur au moment précis de l'envoi**, pas à l'ouverture de la page.
 2. Si l'offre n'est plus ouverte à cet instant (Pourvue, Annulée, clôture dépassée), l'envoi est **refusé en bloc** : **aucune carte, aucun CV, aucune donnée du candidat n'est conservé** (minimisation). Message : « Cette offre n'est plus disponible. Votre candidature n'a pas été enregistrée. » avec un lien vers la liste des autres offres.
 3. **Pas de traitement différé** : on ne « range » pas la candidature dans une autre offre ni au vivier. Le candidat peut en choisir une autre.
 4. Si l'offre se ferme **après** l'enregistrement de la carte (même seconde), la carte suit RG-REC-15 : elle passe en « Refusé » avec le motif « Poste pourvu ou offre annulée ».
-5. L'enregistrement est **tout ou rien** : jamais une carte sans CV annoncé, ni un CV sans carte.
+5. L'enregistrement est **tout ou rien** : jamais une carte **sans CV** (le CV est obligatoire, D-123), ni un CV sans carte. Si le CV manque, est vide ou ne peut pas être conservé, **rien** n'est enregistré.
 **Rôles concernés** : système ; visiteur.
 **Cas limites** :
 - Formulaire ouvert le 29/01/2027 à 23:50 et envoyé le 30/01/2027 à 00:05 → refusé (clôture dépassée à l'envoi).
 - Offre passée en Pourvue à 10:00:00 et envoi à 10:00:01 → refusé.
 - Offre annulée à 10:00:00 et envoi accepté à 09:59:59 → carte créée, puis passée en « Refusé » par l'annulation (RG-REC-15).
+- Offre fermée **et** CV absent dans le même envoi → refus en bloc, rien n'est enregistré (un seul message suffit : celui de l'offre fermée est prioritaire).
 - Échec technique du dépôt du CV → rien n'est enregistré, message « Un problème est survenu, votre candidature n'a pas été enregistrée. Réessayez. ».
 **Critères d'acceptation** :
 - **Étant donné** Samir TEST qui ouvre le formulaire de « Chargé(e) de paie » le 22/12/2026 à 09:50, **quand** l'offre passe en « Pourvue » à 10:00 (Julie ROUSSEAU intégrée) **puis** qu'il envoie à 10:05, **alors** l'envoi est refusé avec « Cette offre n'est plus disponible. Votre candidature n'a pas été enregistrée. » **et** il n'existe ni carte, ni CV, ni ligne d'historique pour Samir TEST.
@@ -317,7 +328,8 @@
 
 ### RG-CAR-13 — Atterrissage dans le Kanban : « Nouveau », date du jour, historique, auteur système
 **Statut** : Proposée
-**Source** : D-121 ; RG-REC-09, 10, 14 ; RG-INT-06 (précédent de la source « Interne »)
+**Validation** : point 7 modifié par D-123, 27/11/2026 (le reste de la règle n'est pas validé)
+**Source** : D-121 ; D-123 ; RG-REC-09, 10, 14 ; RG-INT-06 (précédent de la source « Interne »)
 **Règle** :
 1. Quand toutes les règles RG-CAR-01 à 12 sont satisfaites, **une carte** est créée sur le Kanban de l'offre, colonne **« Nouveau »**, **date de candidature = date du jour**, **source = « Site carrière »**.
 2. « Site carrière » est ajoutée à la liste fermée des sources ; elle n'est **pas proposée** quand le RH saisit un candidat à la main (elle n'est posée que par le formulaire public, comme « Vivier » et « Interne »).

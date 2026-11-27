@@ -60,7 +60,7 @@ Téléphone : l'en-tête garde le seul nom (48 px), le pied de page passe en 3 l
 1. Il ouvre l'adresse du site carrière. Il arrive sur **SC-01** : la liste des offres ouvertes. (Démo : le bandeau SC-08 est en haut.)
 2. Il peut chercher un mot ou filtrer par **service** et **type de contrat**, puis cliquer sur **« Afficher les offres »**.
 3. Il ouvre une offre : **SC-02** (description, profil, compétences, dates).
-4. Il clique sur **« Postuler à cette offre »** : **SC-03**. Il remplit nom, prénom, e-mail, (téléphone), (CV en PDF), (message), lit le texte d'information, coche **« J'ai pris connaissance de ces informations. »**, puis **« Envoyer ma candidature »**.
+4. Il clique sur **« Postuler à cette offre »** : **SC-03**. Il remplit nom, prénom, e-mail, (téléphone), **CV en PDF (obligatoire, D-123)**, (message), lit le texte d'information, coche **« J'ai pris connaissance de ces informations. »**, puis **« Envoyer ma candidature »**.
 5. Selon le résultat :
    - envoi accepté ou doublon : **SC-04** « Candidature reçue » (même page dans les deux cas, voir écart E-02) ;
    - offre devenue indisponible, trop de demandes, problème technique : **SC-05** (rien n'est enregistré) ;
@@ -259,8 +259,8 @@ Rubrique ouverte : les champs s'empilent (mot recherché, service, contrat, bout
    Les champs marqués d'une étoile (*) sont obligatoires.                         (14 px)
 
    ┌ (si erreurs) ─────────────────────────────────────────────────────────────────────┐
-   │ ✖ Votre candidature n'a pas été envoyée : 2 champs sont à corriger.   (role=alert)  │
-   │   • Adresse e-mail  • Pour envoyer votre candidature, cochez la case ci-dessous…    │
+   │ ✖ Votre candidature n'a pas été envoyée : 3 champs sont à corriger.   (role=alert)  │
+   │   • Adresse e-mail  • Votre CV (joignez-le au format PDF…)  • Cochez la case…       │
    └───────────────────────────────────────────────────────────────────────────────────┘
 
    ┌ 1. Vos coordonnées ───────────────────────────────────────────────────────────────┐
@@ -276,9 +276,12 @@ Rubrique ouverte : les champs s'empilent (mot recherché, service, contrat, bout
    │ [                                                                        ]           │
    │ Chiffres, espaces, points ou tirets. Le + est accepté au début (exemple : 06 00 00 00 00). │
    └───────────────────────────────────────────────────────────────────────────────────┘
-   ┌ 2. Votre CV (facultatif) ─────────────────────────────────────────────────────────┐
+   ┌ 2. Votre CV ──────────────────────────────────────────────────────────────────────┐
+   │ Votre CV *                                                                           │
    │ [ Choisir un fichier PDF ]   Aucun fichier choisi                                    │
-   │ Un seul fichier PDF, 2 Mo au plus. N'y joignez ni photo ni pièce d'identité.         │
+   │ ✖ Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature.      │
+   │ Obligatoire. Un seul fichier PDF, 2 Mo au plus. N'y joignez ni photo ni pièce        │
+   │ d'identité.                                                                          │
    └───────────────────────────────────────────────────────────────────────────────────┘
    ┌ 3. Votre message (facultatif) ────────────────────────────────────────────────────┐
    │ Parlez de votre intérêt pour le poste. N'indiquez aucune information de santé,       │
@@ -288,7 +291,7 @@ Rubrique ouverte : les champs s'empilent (mot recherché, service, contrat, bout
    └───────────────────────────────────────────────────────────────────────────────────┘
    ┌ 4. Avant d'envoyer votre candidature ─────────────────────────────────────────────┐
    │ (en démo : encart « Démonstration » M-CAR-30, puis…)                                 │
-   │ Texte d'information v1 EN ENTIER (section 8), sans zone qui défile                   │
+   │ Texte d'information v2 EN ENTIER (section 8), sans zone qui défile                   │
    │ ☐ J'ai pris connaissance de ces informations. *                                      │
    │ ✖ Pour envoyer votre candidature, cochez la case ci-dessus.                          │
    └───────────────────────────────────────────────────────────────────────────────────┘
@@ -322,14 +325,21 @@ Champ-piège (honeypot) : un champ **invisible** dans la page, voir section 9.
 │ vous consultez : …           │
 │ Téléphone (facultatif)       │
 │ [                          ] │
-│ 2. Votre CV (facultatif)     │
+│ 2. Votre CV                  │
+│ Votre CV *                   │
 │ [ Choisir un fichier PDF ]   │
 │ Aucun fichier choisi         │
+│ Obligatoire. PDF, 2 Mo au    │
+│ plus.                        │
+│ (si erreur) ✖ Joignez votre  │
+│ CV au format PDF (2 Mo au    │
+│ plus) pour envoyer votre     │
+│ candidature.                 │
 │ 3. Votre message (facultatif)│
 │ [ zone                     ] │
 │              0 / 1 000       │
 │ 4. Avant d'envoyer …         │
-│ (texte d'information v1,     │
+│ (texte d'information v2,     │
 │  en entier, à plat)          │
 │ ☐ J'ai pris connaissance de  │
 │   ces informations. *        │
@@ -346,7 +356,8 @@ Champs 16 px (pas de zoom automatique sur téléphone), clavier adapté (`type="
 |---|---|
 | **Rappel de l'offre** | Intitulé, service, contrat et date limite en tête (RG-CAR-05 point 6) ; lien « Revenir à l'offre ». |
 | **Contrôle** | Au clic sur « Envoyer ma candidature » (pas à chaque lettre tapée). Chaque erreur est affichée **sous son champ** avec une icône ✖ et un texte ; un résumé en haut les liste, chaque ligne étant un lien vers le champ. Le focus passe au **résumé**. Le serveur refait tous les contrôles : l'écran ne protège rien à lui seul. |
-| **Valeurs conservées** | Tout ce qui a été saisi reste. Le **fichier PDF** reste choisi si l'erreur vient d'un autre champ ; s'il est refusé, il est retiré et M-CAR-23 le dit. |
+| **Valeurs conservées** | Tout ce qui a été saisi reste. Le **fichier PDF** reste choisi si l'erreur vient d'un autre champ **et que la page n'est pas rechargée** (contrôle sur la page). **Un navigateur ne peut pas remplir un champ « fichier » à la place du candidat** : si la page est reconstruite par le serveur (contrôle refusé côté serveur, JavaScript indisponible, bandeau SC-05 b ou c), le champ CV revient **vide**, est signalé en erreur **avec le message M-CAR-15 (variante b)** et le résumé le liste ; le candidat doit **rechoisir** son fichier (les autres champs restent remplis). Si le fichier est refusé (type, poids, illisible), il est retiré et M-CAR-21 à 24 le disent. Sans CV, la candidature n'est **jamais** envoyée (M-CAR-15 variante a). |
+| **CV obligatoire** | Champ marqué « * » comme nom, prénom, e-mail et case, `aria-required="true"`, rappelé par M-CAR-10 et par le mot « Obligatoire » dans l'aide. Aucune erreur n'apparaît avant le clic sur « Envoyer ma candidature » (pas de message à l'ouverture, ni quand le visiteur retire son fichier). Le bouton « Retirer le fichier » vide le champ ; l'erreur n'apparaît qu'au prochain envoi. |
 | **Envoi en cours** | Bouton désactivé « Envoi en cours… » (`aria-busy`), annonce « Envoi en cours » : un double clic ne crée qu'une candidature. |
 | **Fichier choisi** | Sous le bouton : « Fichier choisi : cv.pdf (300 Ko). » + bouton texte « Retirer le fichier » (cible 44 px). Le nom affiché est seulement celui de l'ordinateur du candidat (il n'est pas conservé côté serveur, RG-CAR-06 point 6). |
 | **Compteur du message** | « 0 / 1 000 caractères », annoncé en `aria-live="polite"` **seulement** au franchissement de 900 et de 1 000 caractères (pas à chaque frappe). |
@@ -359,7 +370,8 @@ Champs 16 px (pas de zoom automatique sur téléphone), clavier adapté (`type="
 |---|---|---|
 | Ouverture | Formulaire vide ; si l'offre n'est plus ouverte, **SC-06** | |
 | Chargement | Squelette du titre ; formulaire affiché dès que possible | |
-| Erreurs de champ | Résumé + messages sous chaque champ | M-CAR-10 à M-CAR-26 |
+| Erreurs de champ | Résumé + messages sous chaque champ | M-CAR-10 à M-CAR-26 (dont **M-CAR-15 : CV manquant**) |
+| CV manquant ou à rechoisir | Champ CV en erreur (✖ + texte + bordure), ligne dans le résumé, focus sur le résumé | M-CAR-15 (a) ou (b) |
 | Envoi refusé en bloc | Voir SC-05 | M-CAR-40 à M-CAR-42 |
 | Succès | SC-04 | |
 
@@ -406,7 +418,7 @@ Sur téléphone : mêmes blocs empilés, boutons « Copier » et « Imprimer » 
 - **Le CV, le message et le contenu saisi ne sont pas rappelés** ; ni le nom du manager, ni l'état du Kanban (RG-CAR-16 point 2).
 - Titre et première phrase sont **vrais dans les deux cas** : « envoi reçu » (et non « candidature enregistrée »), pour qu'aucun mot ne distingue une création d'un doublon (écart E-02).
 - **Copier** : copie la référence (annonce « Référence copiée »). **Imprimer** : ouvre l'impression du navigateur ; une feuille de style d'impression ne garde que le titre, l'offre, la date, la référence et les droits (QU-CAR-08).
-- Le texte « 2 ans / dernier mouvement » reprend le texte d'information v1 (écart E-05).
+- Le texte « 2 ans / dernier mouvement » reprend le texte d'information v2 (écart E-05).
 - **Page rechargée ou rouverte plus tard** : le serveur ne remontre pas l'accusé, message **M-CAR-34** avec lien « Voir les offres ».
 - État de chargement : bouton d'envoi du formulaire déjà en « Envoi en cours » ; si la réponse n'arrive pas (coupure), le visiteur reste sur SC-03 avec M-CAR-42 (rien ne dit si la carte existe : un nouvel envoi donnera la même page, RG-CAR-16 cas limite).
 
@@ -424,13 +436,13 @@ Sur téléphone : mêmes blocs empilés, boutons « Copier » et « Imprimer » 
    [ Voir les autres offres ]
 ```
 
-**b) Trop de demandes** (limite d'envois, champ-piège, envoi trop rapide : **même message** pour toutes, RG-CAR-11 point 2) : bannière Erreur **au-dessus du formulaire SC-03**, valeurs conservées :
+**b) Trop de demandes** (limite d'envois, champ-piège, envoi trop rapide : **même message** pour toutes, RG-CAR-11 point 2) : bannière Erreur **au-dessus du formulaire SC-03**, valeurs conservées (le fichier CV à rechoisir si la page est reconstruite, voir SC-03 « Valeurs conservées ») :
 
 ```
    ✖ Trop de demandes. Réessayez dans quelques minutes.
 ```
 
-**c) Problème technique** (échec du dépôt du CV, coupure) : bannière Erreur au-dessus du formulaire, valeurs conservées :
+**c) Problème technique** (échec du dépôt du CV, coupure) : bannière Erreur au-dessus du formulaire, valeurs conservées **sauf le fichier CV si la page est reconstruite** (le champ CV est alors vide, en erreur avec M-CAR-15 variante b : le candidat rechoisit son PDF, un envoi sans CV étant refusé) :
 
 ```
    ✖ Un problème est survenu, votre candidature n'a pas été enregistrée. Réessayez.     [ Réessayer ]
@@ -462,13 +474,13 @@ Accessible depuis le **pied de page de toutes les pages publiques** et par un li
 
 ```
    Mentions légales et confidentialité                                            (H1)
-   Texte d'information, version 1 · en vigueur depuis le [date]
+   Texte d'information, version 2 · en vigueur depuis le [date]
 
    ┌ Sur cette page (sticky, 240 px) ┐  ┌ contenu (≈ 640 px) ──────────────────────────────┐
    │ 1. Qui publie ce site           │  │ 1. Qui publie ce site                              │
    │ 2. Où le site est hébergé       │  │ [raison sociale], [adresse], [contact RH]          │
    │ 3. Vos données de candidature   │  │ 2. Où le site est hébergé  …                       │
-   │ 4. Vos droits                   │  │ 3. Vos données de candidature (texte v1)           │
+   │ 4. Vos droits                   │  │ 3. Vos données de candidature (texte v2)           │
    │ 5. Cookies et suivi             │  │ 4. Vos droits                                      │
    │ 6. Les données techniques       │  │ 5. Cookies et suivi                                │
    │ 7. Fin du site                  │  │ 6. Les données techniques                          │
@@ -483,19 +495,21 @@ Téléphone : le sommaire passe **en haut**, sous forme de liste de liens (cible
 |---|---|
 | **1. Qui publie ce site** | « Ce site est édité par [raison sociale de l'organisation réelle, QRC-01], [adresse]. Contact : [adresse e-mail RH de l'organisation]. Directeur de la publication : [nom]. » |
 | **2. Où le site est hébergé** | « Le site est hébergé par [hébergeur du site]. Les données de candidature et les CV sont conservés chez [hébergeur de la base et des fichiers], dans la région suivante : [région, QRC-16]. » |
-| **3. Vos données de candidature** | Le **texte d'information v1** de la section 8.3, **mot pour mot** le même que sur le formulaire. |
+| **3. Vos données de candidature** | Le **texte d'information v2** de la section 8.3, **mot pour mot** le même que sur le formulaire. |
 | **4. Vos droits** | « Vous pouvez accéder à vos données, les faire corriger, les faire supprimer ou vous opposer à leur conservation. Écrivez à [adresse e-mail RH] depuis l'adresse utilisée dans votre candidature, en indiquant votre référence (ou, à défaut, votre nom, votre prénom, l'offre et la date d'envoi). Nous répondons sous un mois. Vous pouvez aussi saisir la CNIL (cnil.fr). » |
 | **5. Cookies et suivi** | « Ce site n'utilise aucun cookie de suivi, aucun outil de mesure d'audience et aucun service d'un autre site. [Si un cookie technique est posé : le lister ici (à vérifier par le développeur et rgpd-securite).] » |
 | **6. Les données techniques** | Proposition de rédaction, **à faire valider par rgpd-securite** (écart E-10) : « Pour protéger le formulaire contre les envois en masse, nous gardons au plus 24 heures un code illisible calculé à partir de votre connexion et de votre adresse e-mail. Il ne permet pas de vous reconnaître et n'est jamais relié à votre candidature. » |
 | **7. Fin du site** | « Ce site est ouvert jusqu'au [date de fermeture, QRC-03]. À cette date, les données de candidature [seront supprimées / continueront d'être traitées par [responsable après projet]]. » (texte exact selon la décision de l'équipe) |
 
-### 8.3 Texte d'information, version 1 (repris de `docs/rgpd/site-carriere.md` 3.1)
+### 8.3 Texte d'information, version 2 (repris de `docs/rgpd/site-carriere.md` 3.1, amendé par D-123)
+
+> **Changement par rapport à la version 1** : une seule mention, « CV en PDF (facultatif) » devient « **CV en PDF (obligatoire)** ». D-123 prévoit la version 2 si la formulation change ; rien n'étant en ligne, il n'y a pas d'ancienne version à conserver côté candidats. **Texte à confirmer par rgpd-securite** (QU-CAR-26) : la source `docs/rgpd/site-carriere.md` n'est pas modifiée ici.
 
 C'est **ce texte qui s'affiche en entier sur SC-03**, au-dessus de la case, sous le titre **« Avant d'envoyer votre candidature »**. Chaque paragraphe commence par un mot-clé en gras.
 
 > **Qui est responsable de vos données** : [raison sociale de l'organisation réelle]. Contact pour toute question : [adresse e-mail RH de l'organisation].
 > **Pourquoi** : examiner votre candidature **à cette offre** et organiser le recrutement. Vous demandez vous-même cet examen.
-> **Ce que nous recevons** : nom, prénom, adresse e-mail, téléphone (facultatif), message (facultatif), CV en PDF (facultatif). Merci de **ne pas** y indiquer de photo, d'âge, d'informations de santé, familiales, religieuses, politiques ou syndicales : elles ne sont pas utiles à l'examen de votre candidature.
+> **Ce que nous recevons** : nom, prénom, adresse e-mail, téléphone (facultatif), message (facultatif), **CV en PDF (obligatoire)**. Merci de **ne pas** y indiquer de photo, d'âge, d'informations de santé, familiales, religieuses, politiques ou syndicales : elles ne sont pas utiles à l'examen de votre candidature.
 > **Qui les voit** : le service RH et le responsable du recrutement de cette offre, **eux seuls**. Aucune décision n'est prise automatiquement : pas de score, pas de tri automatique.
 > **Qui les héberge** : [hébergeur du site] et [hébergeur de la base et des fichiers], situés [région].
 > **Combien de temps** : si votre candidature n'aboutit pas, vos données sont **supprimées 2 ans après la décision**. Si elle reste sans réponse, 2 ans après le dernier mouvement. Elles sont supprimées plus tôt à votre demande.
@@ -589,7 +603,7 @@ Nouveau · 2
 │ CV de Samir TEST    [ Ouvrir le CV ]                                              │
 │ ⚠ Ce fichier vient d'un inconnu : ouvrez-le avec un lecteur à jour.               │
 │ ─ Information du candidat ─                                                       │
-│ Information acceptée le 16/12/2026 à 09:10 (texte v1)                             │
+│ Information acceptée le 16/12/2026 à 09:10 (texte v2)                             │
 │ Référence de candidature : K7QM-4D9X-ZT2B      (RH_ADMIN seulement)               │
 │ Conservation : calculée à la décision (2 ans après un refus)                      │
 └────────────────────────────────────────────────────────────────────────────────┘
@@ -643,7 +657,7 @@ Les messages viennent d'une **liste unique** (jamais écrits en dur dans les éc
 
 | Code | Champ | Libellé / aide / erreur |
 |---|---|---|
-| — | Titres de section | « 1. Vos coordonnées », « 2. Votre CV (facultatif) », « 3. Votre message (facultatif) », « 4. Avant d'envoyer votre candidature » |
+| — | Titres de section | « 1. Vos coordonnées », « 2. Votre CV », « 3. Votre message (facultatif) », « 4. Avant d'envoyer votre candidature » |
 | M-CAR-10 | Rappel | « Les champs marqués d'une étoile (*) sont obligatoires. » |
 | M-CAR-11 | Nom, Prénom | Libellés « Nom * », « Prénom * » ; vide : « Indiquez votre nom. » / « Indiquez votre prénom. » ; trop long : « Votre nom fait 101 caractères : 1 de trop. Raccourcissez-le (100 au plus). » |
 | M-CAR-12 | E-mail | Libellé « Adresse e-mail * » ; aide : « Utilisez une adresse que vous consultez : c'est avec elle que vous pourrez faire valoir vos droits sur vos données. » ; vide : « Indiquez votre adresse e-mail. » ; format : « Cette adresse e-mail ne semble pas valide. Elle doit ressembler à prenom.nom@exemple.fr. » ; trop longue : « Cette adresse e-mail est trop longue (254 caractères au plus). » |

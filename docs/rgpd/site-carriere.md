@@ -137,7 +137,24 @@ Manager rattaché (nom, id, service), poste de référence et titulaires, niveau
 
 ### 4.3 Limite que le formulaire ne peut pas corriger
 
-Le formulaire est minimal, mais **un CV PDF libre peut contenir** photo, âge, nationalité, situation familiale, handicap, ou une pièce d'identité scannée. **Mesures** : (1) mention dans le texte d'information (3.1) ; (2) rappel au RH : **ne jamais recopier** ces éléments dans les notes ou les motifs ; (3) l'application ne lit pas le PDF (pas d'extraction, pas de recherche : RB-29) ; (4) un CV signalé comme excessif (pièce d'identité) est effaçable par le RH à la rectification (RG-CAR-18) : **QRC-18**. Ce risque est **résiduel accepté**, à écrire dans le rapport.
+Le formulaire est minimal, mais **un CV PDF libre peut contenir** photo, âge, nationalité, situation familiale, handicap, ou une pièce d'identité scannée. **Mesures** : (1) mention dans le texte d'information (3.1) ; (2) rappel au RH : **ne jamais recopier** ces éléments dans les notes ou les motifs ; (3) l'application ne lit pas le PDF (pas d'extraction, pas de recherche : RB-29) ; (4) un CV signalé comme excessif (pièce d'identité) est effaçable par le RH à la rectification (RG-CAR-18) : **QRC-18**. Ce risque est **résiduel accepté**, à écrire dans le rapport. **D-123 aggrave ce risque** : avec un CV obligatoire, **chaque** candidat dépose un fichier libre (avant, seuls ceux qui le voulaient). Voir 4.4.
+
+### 4.4 CV obligatoire : justification de la finalité et mise en garde (D-123)
+
+**Justification (art. 5.1.c, minimisation)** : une donnée est admise si elle est **adéquate, pertinente et limitée à ce qui est nécessaire** à la finalité. Ici la finalité est d'**apprécier l'aptitude du candidat à l'emploi proposé** ; le CV est la pièce **usuelle** qui présente formation, expériences et compétences, et il évite d'ajouter des champs de formulaire. Je ne vois donc **pas d'obstacle à le rendre obligatoire**, **à ces conditions** :
+1. **Lien direct avec l'emploi** : le Code du travail (art. L1221-6, **à vérifier**) dit que les informations demandées à un candidat ne peuvent avoir comme finalité que d'apprécier sa capacité à occuper l'emploi ou ses aptitudes professionnelles, et doivent présenter un lien direct et nécessaire avec l'emploi. Le **CV** respecte cela **par nature** ; ce qu'il peut contenir **en plus** (photo, âge, situation familiale, nationalité, pièce d'identité) **ne le respecte pas** et ne doit pas être demandé.
+2. **Le formulaire demande « un CV », pas ces éléments** : la mise en garde ci-dessous est donc **indispensable**, et l'obligation ne doit jamais être présentée comme obligeant à les fournir.
+3. **Non-discrimination** (L1132-1, **à vérifier**) : le RH ne note, ne recopie et ne s'appuie sur **aucun** de ces éléments (rappel déjà prévu en 4.3 point 2).
+4. **Le CV n'est pas lu automatiquement** (pas d'extraction, pas de tri, pas de score : RB-29, section 2, article 22).
+5. **Arbitrage assumé** : le CV est une collecte **plus large** que les 4 champs du formulaire ; elle est **justifiée** mais **non neutre**. À écrire dans le rapport comme choix d'équipe (D-123), avec la contrepartie : mise en garde, effacement rapide à la demande, purge à 2 ans.
+6. La CNIL (référentiel « recrutement », **à vérifier**) admet la collecte du CV ; elle insiste sur l'absence de données sans lien avec l'emploi et sur la durée de conservation.
+
+**Mise en garde à afficher au candidat, juste au-dessus du champ « CV » (libellé proposé, vouvoiement, à valider par ux-ui)** :
+> **CV en PDF (obligatoire, 2 Mo au plus).** Pour votre sécurité et la nôtre, **n'y faites pas figurer** : de photo, de pièce d'identité ni de copie de document officiel, de numéro de sécurité sociale, de date de naissance ou d'âge, de situation familiale, ni d'information de santé, religieuse, politique ou syndicale. Elles ne sont pas utiles à l'examen de votre candidature. Seuls votre parcours, vos formations et vos compétences nous intéressent.
+
+**Message d'erreur sans CV (à fournir à ux-ui, proposition)** : « Un CV au format PDF est nécessaire pour envoyer votre candidature. Ajoutez votre fichier puis réessayez. » (message **clair mais non technique**, sans détail interne ; le formulaire **conserve** les autres champs saisis côté navigateur, **rien n'étant enregistré côté serveur** tant que l'envoi est refusé).
+
+**Ce que l'application ne peut pas garantir** : elle **ne détecte pas** une photo ou une pièce d'identité dans le PDF (pas d'analyse de contenu). La mise en garde réduit le risque, elle ne le supprime pas : **risque résiduel accepté**, avec le remède QRC-18 (le RH remplace ou supprime le CV excessif) et QRC-22 (candidat sans CV).
 
 ---
 
@@ -247,6 +264,16 @@ Règles communes : auteur = **session** ou « Système (site carrière) », date
 ### 8.2 Effacement à la demande
 
 Réponse sous un mois (art. 12, à vérifier ; prolongeable de deux mois dans certains cas, ne pas s'appuyer dessus). Action **RH_ADMIN seulement** avec confirmation. **Suppression complète** : fiche, CV (fichier), message, notes, historique nominatif, entretiens, signaux, références. L'opposition (art. 21) est traitée de la même façon (RG-CAR-18 point 7).
+
+### 8.5 Effacement partiel du CV et purge : le CV obligatoire à l'envoi, effaçable ensuite (D-123)
+
+L'obligation du CV s'applique **à l'envoi** (RG-CAR-06 amendée), **pas à la vie de la carte**. Conséquences :
+1. **Effacement ou remplacement du CV seul** (rectification RG-CAR-18, QRC-18) : **autorisé** ; la carte **reste valide** (pas de suppression en cascade, pas d'état « dossier invalide », pas de blocage du Kanban ni de l'entretien). La fiche affiche « CV supprimé le [date] » (sans motif ni donnée personnelle) et le bouton d'ouverture disparaît. **Aucun contrôle d'obligation** ne doit s'appliquer à la rectification d'un CV **déjà supprimé** (sinon on ne peut plus corriger le nom).
+2. **Remplacement** : l'ancien fichier est supprimé **d'abord** du stockage, le nouveau écrit ensuite, avec les mêmes contrôles qu'à l'envoi (PDF réel, 2 Mo, non vide).
+3. **Purge à 2 ans (CAR-13)** : inchangée. Pour une carte dont le CV a déjà été supprimé, la purge ne doit **pas échouer** parce que le fichier est absent : « fichier absent » = **succès** pour cette étape, puis la ligne est retirée. Distinguer **fichier absent (normal)** et **échec de suppression (nouvel essai, ligne conservée)** ; la trace de purge note « fichier : absent / supprimé / échec ».
+4. **Effacement à la demande (CAR-12)** : même logique ; la suppression complète ne dépend pas de la présence du CV.
+5. **Trace** : « CV supprimé seul » est journalisé (auteur, référence de carte, résultat) **sans nom ni nom de fichier** (section 7, ligne Rectification).
+6. **Carte « Intégré »** : l'effacement du CV seul reste possible (QRC-12 A).
 
 ### 8.3 Anonymisation : un risque de réidentification
 
