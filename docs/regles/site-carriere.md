@@ -5,6 +5,7 @@
 > **Origine** : décision D-121 du 27/11/2026 (demande d'Elsa PAYAN, option A) : une page publique des offres « Publiée », un formulaire de candidature externe, la création automatique de la carte dans le Kanban (colonne « Nouveau », source « Site carrière »), avec de **vraies offres et de vraies données de candidats**.
 > **Sources** : CDC §7.1 à §7.3, §7.6 ; `docs/regles/module-b-recrutement.md` (RG-REC-01, 02, 03, 06, 07, 08, 09, 10, 14, 15, 16, 17, 18, 19, 20, 21, 28, 29, 30, 36, 38) ; `docs/regles/candidature-interne.md` (RG-INT-02, 03, 06, 12) ; `docs/regles/vivier.md` (RG-VIV-03, 04) ; `docs/regles/filtre-candidatures.md` (RG-FIL-16) ; décisions D-006, D-026, D-042 (QS-04), D-092, D-109, D-110, D-114 à D-117, D-121 ; CLAUDE.md §11.5 (écart voulu par D-121).
 > **Numérotation** : RG-CAR-01 à RG-CAR-21. Simplifications : S-CAR-01 à S-CAR-09. Questions : Q-CAR-01 à Q-CAR-10.
+> **Amendement D-123 (27/11/2026)** : le CV devient **obligatoire** (PDF seul, 2 Mo au plus, refus côté serveur sans CV) ; il remplace la recommandation « facultatif » de Q-CAR-04 retenue par D-122. Règles modifiées : RG-CAR-05 (tableau), 06, 08, 09, 13, 17, 18 ; Q-CAR-04 tranchée (option B). Aucune autre règle n'est modifiée.
 > **Aucun code** : ce document dit *quoi*, pas *comment*.
 > **Références juridiques** : toutes sont citées **de mémoire** et marquées « à vérifier » ; elles doivent être revérifiées sur Légifrance et cnil.fr avant le rendu (la vérification en ligne n'a pas été faite dans cette session).
 
@@ -464,6 +465,9 @@
 - **Étant donné** la même demande reçue d'une adresse différente, **quand** 1091 la traite, **alors** aucune donnée n'est communiquée ni supprimée.
 - **Étant donné** Julie ROUSSEAU « Intégrée », **quand** 1091 tente « Supprimer à la demande du candidat », **alors** l'action est refusée par le serveur.
 - **Étant donné** le MANAGER 1002 rattaché à l'offre, **quand** il appelle directement l'action d'effacement, **alors** le serveur refuse (RH_ADMIN seulement).
+- **Étant donné** Samir TEST « Présélectionné » avec son CV, qui écrit le 20/12/2026 depuis `samir.test@example.org` pour effacer **seulement** son CV, **quand** 1091 exécute « Supprimer le CV à la demande du candidat » avec confirmation, **alors** le fichier n'existe plus, la carte reste « Présélectionné » avec nom, prénom, e-mail, **et** la fiche affiche « CV effacé à la demande du candidat, 20/12/2026 » **et** la carte n'est pas considérée comme invalide.
+- **Étant donné** Julie ROUSSEAU « Intégrée », **quand** 1091 tente « Supprimer le CV à la demande du candidat », **alors** l'action est refusée par le serveur.
+- **Étant donné** la carte de Samir TEST sans CV après effacement, **quand** 1091 tente de « retirer » le CV par la rectification (point 5), **alors** seul le dépôt d'un nouveau PDF est proposé, aucune action ne crée un état « sans CV » en dehors du point 10.
 **Simplification assumée** : pas de portail candidat, vérification d'identité par l'adresse e-mail expéditrice seulement, délai d'un mois tenu à la main (S-CAR-03). **Dérogation** à D-042 QS-04 (aucune purge) pour les seules cartes « Site carrière » (Q-CAR-02).
 
 ---
@@ -561,7 +565,7 @@
 | **RG-REC-14** (« auteur : nom et identifiant du collaborateur ») | La création par le site n'a pas d'auteur connecté | Ajouter : « Pour une candidature reçue par le site carrière, l'auteur est **Système (site carrière)** (RG-CAR-13). » |
 | **RG-REC-16** (message « Une candidature avec cet e-mail existe déjà pour cette offre ») | Message trop précis pour le public (devine l'existence d'une candidature) | Ajouter : « **Sur le formulaire public**, le message est neutre (RG-CAR-10) ; le message précis reste réservé à la saisie par le RH. » |
 | **RG-REC-17 point 1** (liste limitative des données de la fiche) et **point 4** | Ajout du message du candidat, de la date et de la version d'information acceptée, de la référence de candidature | Ajouter à la liste : « message du candidat (RG-CAR-07), information acceptée (date, version, RG-CAR-08), référence de candidature (RG-CAR-16) ». |
-| **RG-REC-18** (CV : PDF ou lien) | Le formulaire public n'accepte que le PDF | Ajouter : « Sur le formulaire public, **seul le PDF** est accepté (RG-CAR-06). Le lien URL reste réservé à la saisie par le RH. » |
+| **RG-REC-18** (CV : PDF ou lien) | Le formulaire public n'accepte que le PDF | Ajouter : « Sur le formulaire public, **le CV est obligatoire** (D-123) et **seul le PDF** est accepté (RG-CAR-06). Le lien URL reste réservé à la saisie par le RH, pour qui le CV reste facultatif. » |
 | **RG-REC-21 point 5** et **D-042 QS-04** (« aucune purge pendant le projet ») | Données réelles : la purge doit être effective | Ajouter : « **Exception** : pour les candidatures de source **Site carrière**, la purge est **réelle** (RG-CAR-17) et l'effacement à la demande est possible (RG-CAR-18). » (décision d'équipe nécessaire, Q-CAR-02) |
 | **RG-REC-38** (5 sources) | Nouvelle source | « …**LinkedIn, Indeed, Candidature spontanée, Cooptation, Site carrière, Autre** » (plus « Interne » et « Vivier » si RG-INT-15 et RG-VIV-08 sont validées) ; critère mis à jour comme RG-CAR-20. |
 | **RG-REC-09 point 2** (carte : nom, prénom, date, source) | Aucun changement de contenu | Aucune modification ; la source « Site carrière » s'affiche comme les autres. |
@@ -594,9 +598,10 @@ Argument pour A : un candidat anonyme ne peut pas être « prévenu » ; une off
 Sous-question : si une offre se ferme entre l'ouverture et l'envoi, **refuser sans rien garder (recommandé)** ou **garder la candidature pour le RH** ? Garder créerait une donnée sans offre ouverte, contraire à la minimisation.
 
 ### Q-CAR-04 — CV obligatoire ou facultatif ?
-- **A (recommandée)** : facultatif (comme RG-REC-18) ; le RH décide après lecture.
-- B : obligatoire sur le site (candidatures plus complètes, mais exclut des candidats sans CV et augmente les données collectées).
-Argument pour A : cohérence avec RG-REC-18 et minimisation.
+**Statut de la question : Tranchée par D-123 (27/11/2026), option B.** D-122 avait retenu la recommandation A ; D-123 la remplace.
+- A (recommandation initiale, écartée) : facultatif (comme RG-REC-18) ; le RH décide après lecture.
+- **B (retenue, D-123)** : obligatoire sur le site (candidatures plus complètes, mais exclut des candidats sans CV et augmente les données collectées). Effets : RG-CAR-06 point 1, RG-CAR-05 (tableau), RG-CAR-08 (c), RG-CAR-09 point 5, RG-CAR-13 point 7, RG-CAR-17, RG-CAR-18 point 10.
+Contre-point conservé : minimisation (le CV est une donnée de plus), à confirmer par rgpd-securite.
 
 ### Q-CAR-05 — Message en cas de doublon : neutre ou explicite ?
 - **A (recommandée)** : message **neutre** (RG-CAR-10 point 3) pour ne pas révéler si une adresse a déjà candidaté.
@@ -635,4 +640,5 @@ Argument pour A : aucune fuite d'information sur l'effectif ; la voie interne re
 ## 9. Points à transmettre à d'autres agents
 
 - **rgpd-securite** : base légale (Q-CAR-01), purge et effacement (Q-CAR-02), texte d'information complet et version, durée de conservation des données de limitation de débit (RG-CAR-11), stockage non public des CV et nom neutre (RG-CAR-06), absence de fuite par message d'erreur (RG-CAR-04, 10, 12), registre des traitements, absence de cookies ou traceurs sur le site public, contact RH à fournir, communication éventuelle des notes d'entretien au candidat (RG-CAR-18 point 4), journal sans donnée personnelle, droits côté serveur de l'accès public (lecture seule de champs listés).
+- **D-123 (CV obligatoire)** : rgpd-securite confirme la justification (minimisation) et la version 2 éventuelle du texte d'information ; ux-ui met à jour la maquette M-CAR-20, le message « Joignez votre CV au format PDF (2 Mo au plus). », l'indication « obligatoire » du champ et l'accessibilité du champ de dépôt (étiquette, erreur lue par un lecteur d'écran).
 - **ux-ui** : page publique (liste, fiche d'offre, formulaire, accusé, message de fermeture), textes de RG-CAR-04, 08, 09, 10, 11, 16, bandeau de démonstration (RG-CAR-21), accessibilité (CDC §11), repères « nouvelle candidature » (RG-CAR-14).

@@ -359,6 +359,10 @@ Aucune n'est décidée : l'orchestrateur les consigne dans `docs/decisions.md`.
 | **QRC-18** | Mineure | CV contenant un justificatif d'identité ou une donnée sensible | **A** : le RH peut **remplacer** ou supprimer le CV (rectification), consigne écrite | — |
 | **QRC-19** | Mineure | Cache de la liste publique vs « changement immédiat » (RG-CAR-01 point 4) | **A** : cache 60 s au plus, **avec** relecture de l'état d'offre à l'envoi (RG-CAR-09) ; l'écart est écrit | B : pas de cache (plus exposé au déni de service) |
 | **QRC-20** | Mineure | Indexation par les moteurs | **A** : `noindex` sur démo et préproduction ; production : indexation autorisée mais **retrait rapide** des offres pourvues | B : `noindex` partout |
+| **QRC-21** | Majeure | **CV obligatoire et données sensibles** (D-123) : chaque candidat dépose un fichier libre pouvant contenir photo, pièce d'identité, âge, santé. Comment limiter ce risque sans analyser le contenu ? | **A** : mise en garde visible au-dessus du champ (4.4) **et** dans le texte d'information version 2 ; rappel au RH de ne rien recopier ; remplacement ou suppression par le RH (QRC-18) ; risque résiduel écrit au rapport | B : en plus, case « Mon CV ne contient ni photo ni pièce d'identité » (alourdit le parcours et ne prouve rien) ; C écarté : détection automatique de photo (analyse de contenu, hors périmètre) |
+| **QRC-22** | Majeure | **Candidat sans CV** (jeune diplômé, reconversion, personne sans moyen de produire un PDF, personne en difficulté numérique) : le formulaire l'exclut, ce qui peut créer une inégalité d'accès et un risque de discrimination indirecte | **A** : accepter un CV **très court ou simplifié** (une page de parcours suffit, pas de forme imposée) et l'écrire dans la mise en garde ; indiquer une **voie alternative** (écrire à l'adresse RH, QRC-01) pour toute personne qui ne peut pas déposer de PDF, sans la créer dans l'application ; **à valider par l'équipe** | B : aucune voie alternative (assumé, à écrire au rapport) ; C : retour au CV facultatif (contraire à D-123) |
+| **QRC-23** | Majeure | **Version du texte d'information** (D-123) : v1 modifiée ou v2 ? | **A** : créer la **version 2**, v1 non liée à une carte réelle (3.4) | B : garder v1 après avoir vidé versions et cartes de test |
+| **QRC-24** | Mineure | **Message d'erreur et conservation de la saisie** après refus du CV | **A** : message clair du 4.4, aucune donnée envoyée au serveur conservée, saisie gardée côté navigateur | B : formulaire vidé (déconseillé : irritant) |
 
 ### Corrections à demander à rh-metier sur les RG-CAR
 
@@ -432,5 +436,5 @@ Environnement : **fictif uniquement**, jamais de vraie donnée.
 ## 14. Questions pour l'équipe (résumé)
 
 1. QRC-01, 02, 03 : **à trancher avant toute autre**, car elles conditionnent l'ouverture au public.
-2. QRC-04 à 20 : voir tableau section 12, **sans décision prise ici**.
+2. QRC-04 à 24 : voir tableau section 12, **sans décision prise ici**. Nouvelles (D-123) : **QRC-21** (données sensibles dans un CV imposé), **QRC-22** (candidat sans CV), **QRC-23** (version 2 du texte), **QRC-24** (message d'erreur).
 3. À consigner dans `decisions.md` par l'orchestrateur : écart à D-042 QS-04, écart à CLAUDE.md §11.5, plan de fin de projet.
