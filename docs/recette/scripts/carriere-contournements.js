@@ -31,7 +31,8 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
     let c = modifier(corps, fin);
     return fetch(capture.url, { method: 'POST', headers: { ...base, 'x-forwarded-for': entetes.ip ?? '10.200.1.' + Math.floor(Math.random() * 250), ...entetes.h }, body: Buffer.from(c, 'latin1') });
   };
-  const ajout = (champs) => (c, fin) => c.replace(new RegExp(`--${fin}--\\r?\\n?$`), Object.entries(champs).map(([k, v]) => `--${fin}\r\nContent-Disposition: form-data; name="_1_${k}"\r\n\r\n${v}\r\n`).join('') + `--${fin}--\r\n`);
+  const avantRacine = (c, fin, parties) => c.replace(`--${fin}\r\nContent-Disposition: form-data; name="0"`, () => parties + `--${fin}\r\nContent-Disposition: form-data; name="0"`);
+  const ajout = (champs) => (c, fin) => avantRacine(c, fin, Object.entries(champs).map(([k, v]) => `--${fin}\r\nContent-Disposition: form-data; name="_1_${k}"\r\n\r\n${v}\r\n`).join(''));
   const remplace = (k, v) => (c) => c.replace(new RegExp(`(name="_1_${k}"\\r\\n\\r\\n)[^\\r]*`), `$1${v}`);
   const nouveaux = async (avant) => (await depots()).slice(avant);
 
@@ -90,7 +91,7 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
 
   // CT-CAR-21 côté SERVEUR : le navigateur bloque déjà > 2 Mo ; ici le fichier est envoyé directement à l'action (contrôle sur le contenu reçu)
   const pdf = (extra = '') => Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n' + extra + '\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'latin1');
-  const avecFichier = (nom, type, contenu) => (c, fin) => c.replace(new RegExp(`--${fin}--\\r?\\n?$`), `--${fin}\r\nContent-Disposition: form-data; name="_1_cv"; filename="${nom}"\r\nContent-Type: ${type}\r\n\r\n` + contenu.toString('latin1') + `\r\n--${fin}--\r\n`);
+  const avecFichier = (nom, type, contenu) => (c, fin) => avantRacine(c, fin, `--${fin}\r\nContent-Disposition: form-data; name="_1_cv"; filename="${nom}"\r\nContent-Type: ${type}\r\n\r\n` + contenu.toString('latin1') + '\r\n');
   for (const [id, nom, type, contenu, attenduCree] of [
     ['PDF de 2,5 Mo envoyé directement', 'cv.pdf', 'application/pdf', Buffer.concat([pdf(), Buffer.alloc(2.5 * 1024 * 1024, 0x20)]), false],
     ['PDF de 2 Mo + 1 octet', 'cv.pdf', 'application/pdf', Buffer.concat([pdf(), Buffer.alloc(2 * 1024 * 1024 + 1 - pdf().length, 0x20)]), false],
