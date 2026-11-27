@@ -40,6 +40,7 @@ vi.mock("@/lib/entretiens/tableaux", () => ({
   resumeAccueilEntretiens: async () => { etat.appels.push("entretiens"); if (etat.entretiens instanceof Error) throw etat.entretiens; return etat.entretiens; },
 }));
 vi.mock("@/lib/recrutement/entretiens", () => ({
+  offreUniqueAvecNouveaux: async () => null,
   nbNouvellesCandidatures: async () => { etat.appels.push("candidatures"); if (etat.candidatures === "erreur") throw new Error("x"); return etat.candidatures; },
   rappelEntretiens: async () => {
     etat.appels.push("rappel-recrutement");

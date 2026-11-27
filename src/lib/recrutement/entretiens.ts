@@ -190,6 +190,18 @@ export async function rappelEntretiens(ctx: CtxRec): Promise<CreneauVue[] | null
   return c === null ? null : c.filter((x) => dansLes7Jours(x.date, ctx.dateRef));
 }
 
+/** R6 : identifiant de l'offre quand TOUTES les candidatures « Nouveau » visibles concernent une seule offre ; sinon null (lien général). */
+export async function offreUniqueAvecNouveaux(ctx: CtxRec): Promise<string | null> {
+  const vis = await offresVisibles(ctx);
+  if (vis === null || (vis !== "toutes" && vis.length === 0)) return null;
+  let q = admin().from("candidatures").select("offre_id").eq("colonne", "Nouveau").limit(500);
+  if (vis !== "toutes") q = q.in("offre_id", vis);
+  const { data, error } = await q;
+  if (error) throw new Error("offre-unique");
+  const offres = [...new Set((data ?? []).map((x) => x.offre_id as string))];
+  return offres.length === 1 ? offres[0] : null;
+}
+
 /** QMB-04 : nombre (seulement) de candidatures dans « Nouveau », pour le RH et le manager rattaché ; null = rien à montrer. */
 export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | null> {
   const vis = await offresVisibles(ctx);

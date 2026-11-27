@@ -1,6 +1,6 @@
 /** « Mes tâches » : entretiens de recrutement et arrivées à préparer, en thème Recrutement, sans nom de personne (R5, R10). */
 import { describe, expect, it } from "vitest";
-import { ligneArriveesOnboarding, ligneEntretiensRecrutement, themeDe } from "@/lib/accueil-faire-maintenant";
+import { ligneArriveesOnboarding, ligneCandidatures, ligneEntretiensRecrutement, themeDe } from "@/lib/accueil-faire-maintenant";
 
 describe("entretiens de recrutement dans « Mes tâches »", () => {
   it("un nombre d'entretiens à venir donne une ligne, avec le calendrier pour lien", () => {
@@ -28,5 +28,16 @@ describe("arrivées à préparer (RH seulement)", () => {
   });
   it("aucune arrivée à préparer : pas de ligne", () => {
     expect(ligneArriveesOnboarding(0, 6)).toBeNull();
+  });
+});
+
+describe("lien « candidatures à traiter » (R6)", () => {
+  it("une seule offre concernée : le lien ouvre cette offre", () => {
+    const l = ligneCandidatures(3, 2, "00000000-0000-4000-8000-0000000f0001");
+    expect(l?.lien.href).toBe("/recrutement/offres/00000000-0000-4000-8000-0000000f0001");
+    expect(l?.lien.libelle).toBe("Voir les candidatures");
+  });
+  it("plusieurs offres concernées : le lien général reste le tableau", () => {
+    expect(ligneCandidatures(3, 2, null)?.lien.href).toBe("/recrutement");
   });
 });

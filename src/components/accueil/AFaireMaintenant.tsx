@@ -9,7 +9,7 @@ import { rappelsCollaborateur } from "@/lib/absences/services";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { donneesBannieres } from "@/lib/donnees-import";
-import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
+import { nbNouvellesCandidatures, offreUniqueAvecNouveaux, rappelEntretiens } from "@/lib/recrutement/entretiens";
 import { nbArriveesAPreparer } from "@/lib/recrutement/onboarding";
 import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
 import {
@@ -43,7 +43,8 @@ async function sourceCandidatures(ordre: number): Promise<SourceFaire> {
   try {
     const c = await contexteRec();
     if (c.etat !== "actif") return sourcePanne;
-    return sourceOk([ligneCandidatures(await nbNouvellesCandidatures(c.ctx), ordre)]);
+    const [n, offre] = await Promise.all([nbNouvellesCandidatures(c.ctx), offreUniqueAvecNouveaux(c.ctx)]);
+    return sourceOk([ligneCandidatures(n, ordre, offre)]);
   } catch {
     return sourcePanne;
   }

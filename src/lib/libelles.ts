@@ -1015,6 +1015,7 @@ export const FAIRE = {
   lienDemandes: "Voir les demandes",
   candidatures: (n: number) => (n > 1 ? `${n} candidatures attendent dans « Nouveau ».` : "1 candidature attend dans « Nouveau »."),
   lienTableau: "Voir le tableau",
+  lienCandidatures: "Voir les candidatures",
   entretiensRecrutement: (n: number) => (n > 1 ? `${n} entretiens de recrutement sont prévus dans les 7 prochains jours.` : "1 entretien de recrutement est prévu dans les 7 prochains jours."),
   lienCalendrier: "Voir le calendrier",
   arriveesAPreparer: (n: number) => (n > 1 ? `${n} arrivées sont à préparer dans les 14 prochains jours.` : "1 arrivée est à préparer dans les 14 prochains jours."),
