@@ -20,6 +20,8 @@ import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cl
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import PanneauCandidat from "./PanneauCandidat";
+import FiltresEnregistres from "./FiltresEnregistres";
+import { extraireCriteres } from "@/lib/recrutement/filtres-modules";
 import s from "./recrutement.module.css";
 
 /** RG-FIL-16 point 9 : consigne sous le champ des compétences (candidature et vivier). */
@@ -50,6 +52,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [erreurFiltre, setErreurFiltre] = useState(false);
   const [chargementFiltre, setChargementFiltre] = useState(false);
   const demandeFiltre = useRef<DemandeFiltre>({});
+  const [filtreForce, setFiltreForce] = useState<{ criteres: DemandeFiltre; cle: number } | null>(null);
   const rangFiltre = useRef(0);
   const filtreActif = retenus !== null;
 
@@ -160,8 +163,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
+        <FiltresEnregistres module="candidatures" auDemarrage={Object.keys(adresse).length === 0}
+          criteresActuels={extraireCriteres("candidatures", demandeFiltre.current as unknown as Record<string, unknown>)}
+          onAppliquer={(c) => { const d = c as DemandeFiltre; setFiltreForce({ criteres: d, cle: Date.now() }); chercher(d); }} />
+      )}
+      {kanban.cartes.length > 0 && (
         <FiltresRecherche
-          cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
+          key={filtreForce?.cle ?? 0}
+          cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(filtreForce ? filtreForce.criteres : depuisParametres(adresse))} serveurAJour={false}
           filtres={{ source: SOURCES_FILTRE, date: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
           n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}

@@ -22,3 +22,25 @@ describe("validation d'un filtre enregistré", () => {
     expect(STATUT_PAR_DEFAUT).toBe("publiee");
   });
 });
+
+import { extraireCriteres, validerCriteres, validerCriteresCandidatures, validerCriteresVivier } from "@/lib/recrutement/filtres-modules";
+
+describe("filtres des autres écrans", () => {
+  it("candidatures : étapes et sources connues, dates ISO, tri connu", () => {
+    expect(validerCriteresCandidatures({ etapes: ["Nouveau"], sources: ["LinkedIn"], du: "2026-11-01", tri: "nom" })).toEqual({ etapes: ["Nouveau"], sources: ["LinkedIn"], du: "2026-11-01", tri: "nom" });
+    expect(validerCriteresCandidatures({ etapes: ["Inconnue"] })).toBeNull();
+    expect(validerCriteresCandidatures({ du: "01/11/2026" })).toBeNull();
+    expect(validerCriteresCandidatures({ mots: ["Léa"] })).toBeNull();
+  });
+  it("vivier : étiquettes connues seulement", () => {
+    expect(validerCriteresVivier({ etiquettes: ["IT", "CADRE"], tri: "nom" })).toEqual({ etiquettes: ["IT", "CADRE"], tri: "nom" });
+    expect(validerCriteresVivier({ etiquettes: ["Pirate"] })).toBeNull();
+  });
+  it("le texte libre n'est jamais gardé, même saisi", () => {
+    expect(extraireCriteres("candidatures", { mots: ["Léa"], etapes: ["Nouveau"], du: "" })).toEqual({ etapes: ["Nouveau"] });
+  });
+  it("aiguillage par module", () => {
+    expect(validerCriteres("offres", { statut: "publiee" })).toEqual({ statut: "publiee" });
+    expect(validerCriteres("vivier", { tri: "entree_desc" })).toEqual({ tri: "entree_desc" });
+  });
+});

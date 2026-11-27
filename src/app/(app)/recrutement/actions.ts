@@ -165,3 +165,13 @@ export async function actionRetirerCandidature(candidatureId: string) {
 export async function actionEtatPostuler(offreId: string) {
   return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
 }
+
+export async function actionFiltresModule(module: "offres" | "candidatures" | "vivier") {
+  return avecCtx((ctx) => listerFiltres(ctx, module));
+}
+export async function actionEnregistrerFiltreModule(module: "offres" | "candidatures" | "vivier", nom: string, criteres: unknown, parDefaut: boolean) {
+  return avecCtx((ctx) => enregistrerFiltre(ctx, nom, criteres, parDefaut, module));
+}
+export async function actionSupprimerFiltreModule(id: string) {
+  return avecCtx((ctx) => supprimerFiltre(ctx, id));
+}
