@@ -5,6 +5,7 @@
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
+import { enregistrerFiltre, listerFiltres, supprimerFiltre } from "@/lib/recrutement/filtres-enregistres";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
@@ -58,6 +59,15 @@ export async function actionChangerProposition(carteId: string, statut: string) 
 }
 export async function actionEvaluerCritere(carteId: string, entretienId: string, critere: string, observation: string) {
   return avecCtx((ctx) => evaluerCritere(ctx, carteId, entretienId, critere, observation));
+}
+export async function actionFiltresOffres() {
+  return avecCtx((ctx) => listerFiltres(ctx));
+}
+export async function actionEnregistrerFiltreOffres(nom: string, criteres: unknown, parDefaut: boolean) {
+  return avecCtx((ctx) => enregistrerFiltre(ctx, nom, criteres, parDefaut));
+}
+export async function actionSupprimerFiltreOffres(id: string) {
+  return avecCtx((ctx) => supprimerFiltre(ctx, id));
 }
 export async function actionLienCv(carteId: string, lien: string) {
   return avecCtx((ctx) => definirCvLien(ctx, carteId, lien));

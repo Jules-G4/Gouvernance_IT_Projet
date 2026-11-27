@@ -7,7 +7,8 @@ import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionAnnulerOffre, actionCandidaturesAClore, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionAnnulerOffre, actionCandidaturesAClore, actionEnregistrerFiltreOffres, actionFiltresOffres, actionPublierOffre, actionSupprimerFiltreOffres } from "@/app/(app)/recrutement/actions";
+import type { FiltreEnregistre } from "@/lib/recrutement/filtres-enregistres";
 import { Badge, Banniere, Bouton, Carte, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
@@ -17,9 +18,13 @@ import s from "./recrutement.module.css";
 
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
-export default function OffresClient({ offres, rh, vueCollaborateur = false, etatsPostuler = {} }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton> }) {
+export default function OffresClient({ offres, rh, vueCollaborateur = false, etatsPostuler = {}, filtres = [], statutInitial = "publiee" }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; filtres?: FiltreEnregistre[]; statutInitial?: "tous" | StatutOffre }) {
   const routeur = useRouter();
-  const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
+  const [filtre, setFiltre] = useState<"tous" | StatutOffre>(statutInitial);
+  const [enregistres, setEnregistres] = useState<FiltreEnregistre[]>(filtres);
+  const [nomFiltre, setNomFiltre] = useState("");
+  const [parDefaut, setParDefaut] = useState(false);
+  const [messageFiltre, setMessageFiltre] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -66,6 +71,41 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
         </div>
       </div>
+      {rh && (
+        <section aria-labelledby="titre-filtres" className={s.pile}>
+          <h2 id="titre-filtres">Filtres enregistrés</h2>
+          {enregistres.length > 0 && (
+            <ul className={s.pastilles}>
+              {enregistres.map((f) => (
+                <li key={f.id}>
+                  <Bouton variante="secondaire" compact onClick={() => setFiltre(f.criteres.statut)} aria-label={`Appliquer le filtre ${f.nom}`}>
+                    {f.nom}{f.parDefaut ? " (par défaut)" : ""}
+                  </Bouton>
+                  <Bouton variante="discret" compact aria-label={`Supprimer le filtre ${f.nom}`} onClick={async () => {
+                    const r = await actionSupprimerFiltreOffres(f.id);
+                    if (r.statut === "ok") setEnregistres(enregistres.filter((x) => x.id !== f.id));
+                    else setMessageFiltre("message" in r ? r.message : "Le filtre n'a pas pu être supprimé.");
+                  }}>×</Bouton>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={s.actions}>
+            <input id="nom-filtre" aria-label="Nom du filtre" placeholder="Nom du filtre" value={nomFiltre} onChange={(e) => setNomFiltre(e.target.value)} maxLength={60} />
+            <label><input type="checkbox" checked={parDefaut} onChange={(e) => setParDefaut(e.target.checked)} /> Par défaut à l'ouverture</label>
+            <Bouton variante="secondaire" compact disabled={nomFiltre.trim() === ""} onClick={async () => {
+              const r = await actionEnregistrerFiltreOffres(nomFiltre, { statut: filtre }, parDefaut);
+              if (r.statut === "ok") {
+                setMessageFiltre("Filtre enregistré.");
+                setNomFiltre(""); setParDefaut(false);
+                const liste = await actionFiltresOffres();
+                if (Array.isArray(liste)) setEnregistres(liste);
+              } else setMessageFiltre("message" in r ? r.message : "Le filtre n'a pas pu être enregistré.");
+            }}>Enregistrer le filtre actuel</Bouton>
+          </div>
+          {messageFiltre && <p role="status" className="legende">{messageFiltre}</p>}
+        </section>
+      )}
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {offres.length === 0 ? (
         <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
