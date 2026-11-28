@@ -92,3 +92,9 @@
   .entete, .pied, .bandeauDemo, .boutonsRef, .noPrint { display: none !important; }
   .page, .contenu { background: var(--jules-blanc); }
 }
+
+/* Dépôt fermé : phrase à la place du bouton « Postuler » (M-CAR-81, QU-CAR-33) */
+.depotFerme { margin: 0; font-weight: 600; }
+/* Contact RH près de « CV manquant » (M-CAR-80) : l'adresse passe à la ligne, jamais de défilement horizontal */
+.contactCv { margin: 0; overflow-wrap: anywhere; }
+.contactCv a { display: inline-block; min-height: 44px; line-height: 44px; }

@@ -10,7 +10,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseEntretiens } from "./aides-entretiens";
 import { nb, offrePubliee, q } from "./aides-vivier";
 
-const MIGRATION = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000001_site_carriere.sql"), "utf8");
+const lireMigration = (f: string) => readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", f), "utf8");
+const MIGRATION = lireMigration("20261128000001_site_carriere.sql");
+// D-124 : les migrations 0003 et 0004 complètent la 0001 (contraintes de journal, fonction de purge) ; un rejeu se fait DANS L'ORDRE, de la 0001 à la 0004.
+const CHAINE = ["20261128000001_site_carriere.sql", "20261128000002_site_carriere_cv_obligatoire.sql", "20261128000003_site_carriere_texte_version_3.sql", "20261128000004_site_carriere_demandes_candidat.sql"].map(lireMigration);
 const TABLES = ["carriere_textes_information", "carriere_limites", "carriere_ecartes", "carriere_consultations", "carriere_traces_anonymes"];
 const REF = (n: number) => `K7QM-4D9X-ZT${n}B`;
 let db: PGlite;
@@ -43,8 +46,7 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     });
     const avant = await empreinte();
     const donnees = { c: await q(db, "select id, reference_candidature, email from candidatures order by id"), o: await q(db, "select id, reference_publique from offres_emploi order by id"), t: await q(db, "select * from carriere_textes_information") };
-    await db.exec(MIGRATION);
-    await db.exec(MIGRATION);
+    for (let i = 0; i < 2; i++) for (const m of CHAINE) await db.exec(m);
     expect(await empreinte()).toEqual(avant);
     expect({ c: await q(db, "select id, reference_candidature, email from candidatures order by id"), o: await q(db, "select id, reference_publique from offres_emploi order by id"), t: await q(db, "select * from carriere_textes_information") }).toEqual(donnees);
     expect(avant.fonctions.length).toBeGreaterThanOrEqual(11);
@@ -74,11 +76,30 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     await db.exec(mig2);
     await db.exec(mig2);
     expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
-    expect(avant.map((x) => x.version)).toEqual([1, 2]);
+    expect(avant.map((x) => x.version)).toEqual([1, 2, 3]);
     expect(String(avant[0].texte)).toContain("CV en PDF (facultatif)");
     expect(String(avant[1].texte)).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
     await expect(db.query("update carriere_textes_information set texte='x' where version=2")).rejects.toThrow(/non modifiable/);
     await expect(db.query("delete from carriere_textes_information where version=2")).rejects.toThrow(/non modifiable/);
+  });
+  it("CT-CAR-34 (D-124) : la version 3 existe, est immuable, les versions 1 et 2 restent inchangées ; la NOUVELLE migration 20261128000003 est rejouable sans effet", async () => {
+    const mig3 = lireMigration("20261128000003_site_carriere_texte_version_3.sql");
+    const avant = await q(db, "select version, texte from carriere_textes_information order by version");
+    await db.exec(mig3);
+    await db.exec(mig3);
+    expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
+    expect(String(avant[0].texte)).toContain("CV en PDF (facultatif)");
+    expect(String(avant[0].texte)).not.toContain("suppression de votre CV seul");
+    expect(String(avant[1].texte)).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+    expect(String(avant[1].texte)).not.toContain("Ce message ne remplace pas une candidature");
+    expect(String(avant[1].texte)).not.toContain("suppression de votre CV seul");
+    expect(String(avant[2].texte)).toContain("Ce message ne remplace pas une candidature");
+    expect(String(avant[2].texte)).toContain("suppression de votre CV seul");
+    await expect(db.query("update carriere_textes_information set texte='x' where version=3")).rejects.toThrow(/non modifiable/);
+    await expect(db.query("delete from carriere_textes_information where version=3")).rejects.toThrow(/non modifiable/);
+    // une carte peut porter la version 3, la version 2 reste liée aux cartes déjà là
+    expect((await q(db, "select car_deposer($1,'TEST','Samir','v3.sql@example.org',null,null,'cle-v3','K7QM-4D9X-ZV3B','carriere/v3.pdf','CV de Samir TEST',3,$2) r", [refOffre, jour]))[0].r).toMatchObject({ ok: true });
+    expect(await nb(db, "select count(*) n from candidatures where email='v3.sql@example.org' and info_version=3")).toBe(1);
   });
   it("une carte « Site carrière » sans preuve d'information, ou l'inverse, est refusée par la base", async () => {
     await expect(db.query("insert into candidatures (offre_id, nom, prenom, email, source, date_candidature) values ($1,'A','B','sans.preuve@example.org','Site carrière','2026-12-16')", [offre])).rejects.toThrow();

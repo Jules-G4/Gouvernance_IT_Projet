@@ -1019,7 +1019,11 @@ with attendus(mig, genre, objet) as (
     ('20261128000001','fonction','car_signaux'),
     ('20261128000001','fonction','car_a_purger'),
     ('20261128000001','fonction','car_supprimer'),
-    ('20261128000002','table','carriere_textes_information')
+    ('20261128000002','table','carriere_textes_information'),
+    ('20261128000003','table','carriere_textes_information'),
+    ('20261128000004','fonction','car_rectifier'),
+    ('20261128000004','fonction','car_effacer_cv'),
+    ('20261128000004','fonction','car_a_purger')
 
 ),
 migrations(mig, nom) as (
@@ -1046,7 +1050,9 @@ migrations(mig, nom) as (
     ('20261127000001', '20261127000001_debit_glissant'),
     ('20261127000002', '20261127000002_candidature_interne'),
     ('20261128000001', '20261128000001_site_carriere'),
-    ('20261128000002', '20261128000002_site_carriere_cv_obligatoire')
+    ('20261128000002', '20261128000002_site_carriere_cv_obligatoire'),
+    ('20261128000003', '20261128000003_site_carriere_texte_version_3'),
+    ('20261128000004', '20261128000004_site_carriere_demandes_candidat')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1131,7 +1137,22 @@ speciaux(mig, genre, objet, ok) as (
                    from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'viv\_%'), false)),
     ('20261128000002', 'contenu', 'carriere_textes_information : version 2 (CV obligatoire) présente',
        coalesce(case when to_regclass('public.carriere_textes_information') is null then false
-         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 2 and texte like ''%CV en PDF (obligatoire%''', false, true, '')))[1]::text::int = 1 end, false))
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 2 and texte like ''%CV en PDF (obligatoire%''', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261128000003', 'contenu', 'carriere_textes_information : version 3 (contact RH et suppression du CV seul) présente',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 3 and texte like ''%Ce message ne remplace pas une candidature%'' and texte like ''%suppression de votre CV seul%''', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261128000004', 'contenu', 'historique_candidature : événements coordonnees_corrigees et cv_efface autorisés',
+       exists (select 1 from pg_constraint k where k.conname = 'historique_candidature_evenement_check'
+                 and k.conrelid = to_regclass('public.historique_candidature') and pg_get_constraintdef(k.oid) like '%coordonnees_corrigees%' and pg_get_constraintdef(k.oid) like '%cv_efface%')),
+    ('20261128000004', 'contenu', 'journal_recrutement : événements rectification_carriere et cv_efface_carriere autorisés',
+       exists (select 1 from pg_constraint k where k.conname = 'journal_recrutement_evenement_check'
+                 and k.conrelid = to_regclass('public.journal_recrutement') and pg_get_constraintdef(k.oid) like '%rectification_carriere%' and pg_get_constraintdef(k.oid) like '%cv_efface_carriere%')),
+    ('20261128000004', 'contenu', 'rec_proteger_candidature : version qui autorise la rectification d''une carte du site carrière',
+       exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                where n.nspname = 'public' and p.proname = 'rec_proteger_candidature' and p.prosrc like '%jules.rectification_carriere%')),
+    ('20261128000004', 'contenu', 'car_a_purger : le dernier mouvement ignore les corrections de coordonnées et l''effacement du CV',
+       exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                where n.nspname = 'public' and p.proname = 'car_a_purger' and p.prosrc like '%cv_efface%'))
 ),
 manques as (
   select a.mig,

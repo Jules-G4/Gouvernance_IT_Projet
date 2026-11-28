@@ -14,8 +14,12 @@ import {
   ALPHABET_REFERENCE, controlerPdfPublic, genererReference, libelleCv, libelleService, ligneAvecFormule, lireSaisieDepot, messageCv, messageSensiblePublic,
   offreVisible, referenceOffreValide, validerDepot, type SaisieDepot,
 } from "@/lib/carriere/regles";
-import { GABARIT_V1, GABARIT_V2, PARAGRAPHES_V2, VERSION_TEXTE_COURANTE, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
+import { GABARIT_V1, GABARIT_V2, GABARIT_V3, PARAGRAPHES_V2, PARAGRAPHES_V3, VERSION_TEXTE_COURANTE, informationComplete, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
 
+const complete = {
+  CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org", CARRIERE_SECRET: "s",
+  CARRIERE_HEBERGEUR_SITE: "Hébergeur du site", CARRIERE_HEBERGEUR_BASE: "Hébergeur de la base", CARRIERE_REGION: "Région test",
+};
 const bonne: SaisieDepot = { nom: "TEST", prenom: "Samir", email: "samir.test@example.org", telephone: "", message: "", case: true };
 const avec = (v: Partial<SaisieDepot>) => validerDepot({ ...bonne, ...v });
 const pdf = (n = 100, extra = "") => {
@@ -197,24 +201,33 @@ describe("Jeton de formulaire signé et hachage (CT-CAR-16, QRC-13)", () => {
 });
 
 describe("D-122 : interrupteur de sécurité (dépôt désactivé par défaut)", () => {
-  const tout = { CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org", CARRIERE_SECRET: "s" };
+  const tout = {
+    CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org", CARRIERE_SECRET: "s",
+    CARRIERE_HEBERGEUR_SITE: "Hébergeur du site", CARRIERE_HEBERGEUR_BASE: "Hébergeur de la base", CARRIERE_REGION: "Région test",
+  };
   it("sans aucune variable : dépôt fermé, aucune valeur inventée", () => {
     const c = configCarriere({});
     expect(c.depotActif).toBe(false);
-    expect(c.manques).toEqual(["interrupteur", "responsable", "adresse_rh", "secret"]);
+    // D-124 (ANO-CAR-04) : l'hébergeur du site, l'hébergeur de la base et la région font désormais partie des conditions (test adapté : l'ancienne liste de 4 motifs est complétée)
+    expect(c.manques).toEqual(["interrupteur", "responsable", "adresse_rh", "hebergeur_site", "hebergeur_base", "region", "secret"]);
     expect(c.responsable).toBeNull();
     expect(c.emailRh).toBeNull();
     expect(c.demo).toBe(false);
   });
-  it("actif seulement avec l'interrupteur ET le responsable ET l'adresse RH ET le secret", () => {
+  it("D-124 : actif seulement avec l'interrupteur ET le responsable ET l'adresse RH ET l'hébergeur du site ET l'hébergeur de la base ET la région ET le secret", () => {
     expect(configCarriere(tout).depotActif).toBe(true);
     expect(configCarriere({ ...tout, CARRIERE_DEPOT_ACTIF: "non" }).depotActif).toBe(false);
     expect(configCarriere({ ...tout, CARRIERE_DEPOT_ACTIF: "" }).depotActif).toBe(false);
-    expect(configCarriere({ ...tout, CARRIERE_RESPONSABLE: "  " }).depotActif).toBe(false);
-    expect(configCarriere({ ...tout, CARRIERE_EMAIL_RH: "" }).depotActif).toBe(false);
-    expect(configCarriere({ ...tout, CARRIERE_SECRET: undefined }).depotActif).toBe(false);
-    // responsable et adresse sans interrupteur : fermé
-    expect(configCarriere({ CARRIERE_RESPONSABLE: "x", CARRIERE_EMAIL_RH: "y@z.org", CARRIERE_SECRET: "s" }).depotActif).toBe(false);
+    for (const k of ["CARRIERE_RESPONSABLE", "CARRIERE_EMAIL_RH", "CARRIERE_HEBERGEUR_SITE", "CARRIERE_HEBERGEUR_BASE", "CARRIERE_REGION", "CARRIERE_SECRET"]) {
+      expect(configCarriere({ ...tout, [k]: "" }).depotActif, `${k} vide`).toBe(false);
+      expect(configCarriere({ ...tout, [k]: "   " }).depotActif, `${k} en espaces`).toBe(false);
+      expect(configCarriere({ ...tout, [k]: undefined }).depotActif, `${k} absent`).toBe(false);
+    }
+    // sans interrupteur : fermé même si tout le reste est renseigné
+    const { CARRIERE_DEPOT_ACTIF: _ignore, ...sansInterrupteur } = tout;
+    expect(configCarriere(sansInterrupteur).depotActif).toBe(false);
+    // les quatre anciennes conditions ne suffisent plus
+    expect(configCarriere({ CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "x", CARRIERE_EMAIL_RH: "y@z.org", CARRIERE_SECRET: "s" }).depotActif).toBe(false);
   });
   it("RG-CAR-21 : le bandeau de démonstration est piloté par la configuration", () => {
     expect(configCarriere({ CARRIERE_DEMO: "oui" }).demo).toBe(true);
@@ -223,36 +236,56 @@ describe("D-122 : interrupteur de sécurité (dépôt désactivé par défaut)",
 });
 
 describe("RG-CAR-08 : texte d'information versionné", () => {
+  const lire = (f: string) => readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", f), "utf8");
   it("le gabarit v1 est identique, mot pour mot, à celui conservé en base par la migration", () => {
-    const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000001_site_carriere.sql"), "utf8");
-    expect(sql).toContain(GABARIT_V1.replaceAll("'", "''"));
+    expect(lire("20261128000001_site_carriere.sql")).toContain(GABARIT_V1.replaceAll("'", "''"));
   });
-  it("CT-CAR-34 (D-123) : le gabarit v2 est identique, mot pour mot, à celui conservé en base par la migration 20261128000002 ; la version courante est 2", () => {
-    const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000002_site_carriere_cv_obligatoire.sql"), "utf8");
-    expect(sql).toContain(GABARIT_V2.replaceAll("'", "''"));
-    expect(VERSION_TEXTE_COURANTE).toBe(2);
+  it("CT-CAR-34 (D-123) : le gabarit v2 reste identique, mot pour mot, à celui conservé en base par la migration 20261128000002 (immuable, non modifiée)", () => {
+    expect(lire("20261128000002_site_carriere_cv_obligatoire.sql")).toContain(GABARIT_V2.replaceAll("'", "''"));
     expect(GABARIT_V2).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
-    expect(GABARIT_V2).not.toContain("facultatif)**");
     expect(GABARIT_V2).not.toContain("CV en PDF (facultatif)");
+    expect(GABARIT_V2).not.toContain("Ce message ne remplace pas une candidature");
     // la version 1 reste la TRACE d'origine (immuable) : « CV facultatif », jamais proposée
     expect(GABARIT_V1).toContain("CV en PDF (facultatif)");
-    expect(paragraphesInformation(configCarriere({})).join(" ")).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+  });
+  it("CT-CAR-34 (D-124) : le gabarit v3 est identique, mot pour mot, à celui conservé en base par la NOUVELLE migration 20261128000003 ; la version courante est 3", () => {
+    expect(lire("20261128000003_site_carriere_texte_version_3.sql")).toContain(GABARIT_V3.replaceAll("'", "''"));
+    expect(VERSION_TEXTE_COURANTE).toBe(3);
+    expect(GABARIT_V3).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+    expect(GABARIT_V3).not.toContain("CV en PDF (facultatif)");
+    expect(paragraphesInformation(configCarriere(complete)).join(" ")).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+  });
+  it("M-CAR-78 et M-CAR-79 : les deux phrases ajoutées sont écrites EXACTEMENT, avec l'adresse RH de la configuration ; la version 2 ne les contient pas", () => {
+    const m78 = "Le CV est obligatoire : ce site ne propose pas d'autre façon de candidater. Si vous ne pouvez pas déposer de CV, ou pour toute question sur ce point, vous pouvez écrire à rh@example.org. Ce message ne remplace pas une candidature.";
+    const m79 = "Vous pouvez demander la suppression de votre CV seul : votre candidature est alors conservée, mais sans CV le service RH peut ne pas poursuivre son examen.";
+    const texte = paragraphesInformation(configCarriere(complete));
+    const recus = texte.find((p) => p.startsWith("**Ce que nous recevons**"))!;
+    const droits = texte.find((p) => p.startsWith("**Vos droits**"))!;
+    expect(recus.replaceAll("**", "")).toContain(m78);
+    expect(droits.replaceAll("**", "")).toContain(m79);
+    // le reste du texte est identique à la version 2 (seules deux phrases changent)
+    expect(PARAGRAPHES_V3.filter((p, i) => p !== PARAGRAPHES_V2[i]).length).toBe(2);
+    expect(GABARIT_V2).not.toContain("suppression de votre CV seul");
+    // aucune voie de candidature alternative : jamais « envoyez votre CV par e-mail », « nous accepterons », « candidature sans CV acceptée »
+    expect(GABARIT_V3).not.toMatch(/envoyez votre CV|par e-mail votre|nous accepterons|sans CV est acceptée|CV d'une page/i);
   });
   it("il cite la durée « 2 ans », l'absence de décision automatique, ne cite aucun nom de manager et ne propose aucune case vivier", () => {
-    const t = GABARIT_V2;
+    const t = GABARIT_V3;
     expect(t).toContain("2 ans");
     expect(t).toContain("pas de score, pas de tri automatique");
     expect(t).not.toMatch(/vivier|autres offres|FRANCOIS|1002/i);
   });
-  it("sans configuration, les crochets deviennent « à renseigner » : aucun faux nom", () => {
-    const p = paragraphesInformation(configCarriere({})).join(" ");
-    expect(p).toContain("[à renseigner par l'équipe avant l'ouverture au public]");
-    expect(p).not.toContain("[raison sociale");
-    const rempli = paragraphesInformation(configCarriere({ CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org" })).join(" ");
-    expect(rempli).toContain("Organisation test");
-    expect(rempli).toContain("rh@example.org");
+  it("D-124 : jamais de crochet ni de « à renseigner » côté public : information incomplète = AUCUN paragraphe ; complète = toutes les valeurs de la configuration, aucun crochet", () => {
+    expect(paragraphesInformation(configCarriere({}))).toEqual([]);
+    for (const k of ["CARRIERE_RESPONSABLE", "CARRIERE_EMAIL_RH", "CARRIERE_HEBERGEUR_SITE", "CARRIERE_HEBERGEUR_BASE", "CARRIERE_REGION"]) {
+      expect(paragraphesInformation(configCarriere({ ...complete, [k]: "" })), `${k} manquant`).toEqual([]);
+    }
+    expect(informationComplete(configCarriere({}))).toBe(false);
+    const rempli = paragraphesInformation(configCarriere(complete)).join(" ");
+    for (const v of ["Organisation test", "rh@example.org", "Hébergeur du site", "Hébergeur de la base", "Région test"]) expect(rempli).toContain(v);
+    expect(rempli).not.toMatch(/[[\]]|à renseigner/);
   });
   it("les passages en gras sont rendus en éléments, jamais en HTML", () => {
-    expect(segmentsGras(PARAGRAPHES_V2[1])[2]).toEqual({ texte: "à cette offre", gras: true });
+    expect(segmentsGras(PARAGRAPHES_V3[1])[2]).toEqual({ texte: "à cette offre", gras: true });
   });
 });

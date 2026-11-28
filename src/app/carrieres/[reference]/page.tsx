@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import OffreIntrouvable, { metadataIntrouvable } from "@/components/carriere/OffreIntrouvable";
 import { Badge, Banniere, Carte, LienBouton } from "@/components/ui/base";
+import { configCarriere, secretCarriere } from "@/lib/carriere/config";
 import { lireOffre } from "@/lib/carriere/lecture-page";
 import { titrePage } from "@/lib/carriere/titre";
 import { MSG_CAR } from "@/lib/carriere/messages";
@@ -30,6 +31,12 @@ export default async function PageOffre({ params }: Props) {
   const o = r.offre;
   if (!o) return <OffreIntrouvable />;
   const postuler = `/carrieres/${o.reference}/postuler`;
+  // QU-CAR-33 : dépôt fermé (quel qu'en soit le motif) = le bouton « Postuler » est remplacé par la même phrase, sans rien dévoiler de la configuration.
+  const cfg = configCarriere();
+  const ouvert = cfg.depotActif && !!secretCarriere();
+  const action = (pleineLargeur: boolean) => (ouvert
+    ? <LienBouton href={postuler} pleineLargeur={pleineLargeur}>Postuler à cette offre</LienBouton>
+    : <p className={s.depotFerme}>{MSG_CAR.INDISPONIBLE}</p>);
   return (
     <>
       <LienBouton href="/carrieres" variante="discret" icone="retour" className={s.retour}>Toutes les offres</LienBouton>
@@ -44,7 +51,7 @@ export default async function PageOffre({ params }: Props) {
           {o.dateCloture ? ` · Candidature possible jusqu'au ${dateFr(o.dateCloture)} inclus` : ""}
         </p>
       </div>
-      <div className={s.mobileSeulement}><LienBouton href={postuler} pleineLargeur>Postuler à cette offre</LienBouton></div>
+      <div className={s.mobileSeulement}>{action(true)}</div>
       <div className={s.detail}>
         <div className={s.blocOffre} style={{ gap: 24 }}>
           {o.description && <section className={s.blocOffre}><h2>Description du poste</h2><p className={s.texteOffre}>{o.description}</p></section>}
@@ -55,11 +62,11 @@ export default async function PageOffre({ params }: Props) {
               <ul className={s.puces}>{o.competences.map((c) => <li key={c}>{c}</li>)}</ul>
             </section>
           )}
-          <div><LienBouton href={postuler}>Postuler à cette offre</LienBouton></div>
+          <div>{action(false)}</div>
         </div>
         <aside className={`${s.laterale} ${s.ordinateurSeulement}`} aria-label="Résumé de l'offre">
           <Carte>
-            <LienBouton href={postuler} pleineLargeur>Postuler à cette offre</LienBouton>
+            {action(true)}
             <dl className={s.definitions}>
               {o.service && <div><dt>Service</dt><dd>{o.service}</dd></div>}
               {o.contrat && <div><dt>Contrat</dt><dd>{o.contrat}</dd></div>}

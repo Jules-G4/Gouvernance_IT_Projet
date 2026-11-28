@@ -1,12 +1,13 @@
 /**
  * SC-03 : formulaire de candidature. Le jeton signé (offre, version du texte, instant d'ouverture) est posé ICI par le serveur.
- * Dépôt désactivé (interrupteur de sécurité) : message d'indisponibilité, aucun champ, rien n'est enregistré.
+ * Dépôt non ouvert (quel qu'en soit le motif, D-124) : écran unique SC-03b, aucun champ, rien n'est enregistré.
  */
 import type { Metadata } from "next";
 import FormulaireCandidature from "@/components/carriere/FormulaireCandidature";
 import OffreIntrouvable, { metadataIntrouvable } from "@/components/carriere/OffreIntrouvable";
 import TexteInformation from "@/components/carriere/TexteInformation";
-import { Banniere, LienBouton } from "@/components/ui/base";
+import DepotFerme from "@/components/carriere/DepotFerme";
+import { Banniere } from "@/components/ui/base";
 import { configCarriere, secretCarriere } from "@/lib/carriere/config";
 import { fabriquerJeton } from "@/lib/carriere/jeton";
 import { lireOffre } from "@/lib/carriere/lecture-page";
@@ -31,15 +32,8 @@ export default async function PagePostuler({ params }: Props) {
   if (!o) return <OffreIntrouvable />;
   const cfg = configCarriere();
   const secret = secretCarriere();
-  if (!cfg.depotActif || !secret) {
-    return (
-      <>
-        <h1>Postuler : {o.intitule}</h1>
-        <Banniere statut="attention" role="alert"><p>{MSG_CAR.INDISPONIBLE}</p></Banniere>
-        <div><LienBouton href={`/carrieres/${o.reference}`} variante="secondaire">Revenir à l&apos;offre</LienBouton></div>
-      </>
-    );
-  }
+  // Un seul chemin pour TOUS les motifs de fermeture (interrupteur, responsable, adresse RH, hébergeurs, région, secret) : même écran, même réponse, même durée.
+  if (!cfg.depotActif || !secret) return <DepotFerme intitule={o.intitule} reference={o.reference} />;
   const jeton = fabriquerJeton(secret, { reference: o.reference, version: VERSION_TEXTE_COURANTE, ouvertLe: Date.now() });
   const resume = [o.service, o.contrat].filter(Boolean).join(" · ") + (o.dateCloture ? ` · Candidature possible jusqu'au ${dateFr(o.dateCloture)} inclus` : "");
   return (

@@ -23,6 +23,7 @@ import PageOffre from "@/app/carrieres/[reference]/page";
 import PagePostuler from "@/app/carrieres/[reference]/postuler/page";
 import IntrouvableCarrieres from "@/app/carrieres/not-found";
 import AccuseReception from "@/components/carriere/AccuseReception";
+import ContactCv, { estCvManquant } from "@/components/carriere/ContactCv";
 import { MSG_CAR } from "@/lib/carriere/messages";
 
 let db: PGlite;
@@ -41,9 +42,16 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
-const sansConfig = () => { for (const k of ["CARRIERE_DEPOT_ACTIF", "CARRIERE_RESPONSABLE", "CARRIERE_EMAIL_RH", "CARRIERE_SECRET", "CARRIERE_DEMO", "CARRIERE_NOM_ORGANISATION"]) vi.stubEnv(k, ""); };
-const complete = () => { sansConfig(); vi.stubEnv("CARRIERE_DEPOT_ACTIF", "oui"); vi.stubEnv("CARRIERE_RESPONSABLE", "Organisation test"); vi.stubEnv("CARRIERE_EMAIL_RH", "rh@example.org"); vi.stubEnv("CARRIERE_SECRET", "s"); };
+const VARIABLES = ["CARRIERE_DEPOT_ACTIF", "CARRIERE_RESPONSABLE", "CARRIERE_EMAIL_RH", "CARRIERE_SECRET", "CARRIERE_HEBERGEUR_SITE", "CARRIERE_HEBERGEUR_BASE", "CARRIERE_REGION"];
+const sansConfig = () => { for (const k of [...VARIABLES, "CARRIERE_DEMO", "CARRIERE_NOM_ORGANISATION", "CARRIERE_ADRESSE", "CARRIERE_DIRECTEUR_PUBLICATION", "CARRIERE_DATE_FERMETURE"]) vi.stubEnv(k, ""); };
+// D-124 : « complète » inclut désormais l'hébergeur du site, l'hébergeur de la base et la région
+const complete = () => {
+  sansConfig(); vi.stubEnv("CARRIERE_DEPOT_ACTIF", "oui"); vi.stubEnv("CARRIERE_RESPONSABLE", "Organisation test"); vi.stubEnv("CARRIERE_EMAIL_RH", "rh@example.org"); vi.stubEnv("CARRIERE_SECRET", "s");
+  vi.stubEnv("CARRIERE_HEBERGEUR_SITE", "Hébergeur test du site"); vi.stubEnv("CARRIERE_HEBERGEUR_BASE", "Hébergeur test de la base"); vi.stubEnv("CARRIERE_REGION", "Région test");
+};
 const page = async (p: Promise<ReactElement | null>) => renderToString(<LayoutCarrieres>{await p}</LayoutCarrieres>);
+/** Le contenu de la page seulement : l'en-tête du site (nom de l'organisation) est la même marque pour toutes les pages, il ne fait pas partie de l'écran « dépôt fermé ». */
+const contenu = (h: string) => h.match(/<main[\s\S]*<\/main>/)![0];
 const params = (reference: string) => ({ params: Promise.resolve({ reference }) });
 
 describe("RG-CAR-21 ; SC-08 : bandeau de démonstration piloté par la configuration", () => {
@@ -124,21 +132,48 @@ describe("SC-01, SC-02 : liste et détail sans connexion, aucune donnée interne
 });
 
 describe("SC-03 : formulaire et interrupteur de sécurité (D-122)", () => {
-  it("par défaut (dépôt désactivé) : message d'indisponibilité, AUCUN champ, AUCUN formulaire", async () => {
+  it("par défaut (dépôt désactivé) : M-CAR-81 (sans « n'a pas été enregistrée », aucune candidature n'ayant été envoyée), AUCUN champ, AUCUN formulaire", async () => {
     sansConfig();
     const h = await page(PagePostuler(params(ref)));
-    expect(h).toContain("Le dépôt de candidature n&#x27;est pas ouvert pour le moment. Votre candidature n&#x27;a pas été enregistrée.");
+    expect(h).toContain("Le dépôt de candidature n&#x27;est pas ouvert pour le moment. Revenez nous voir un peu plus tard.");
+    expect(h).not.toContain("n&#x27;a pas été enregistrée");
+    expect(h).toContain("Revenir à l&#x27;offre");
+    expect(h).toContain("Voir les offres ouvertes");
     expect(h).not.toContain("<form");
     expect(h).not.toContain("<input");
     expect(h).not.toContain("Envoyer ma candidature");
     // la liste des offres reste affichable avec le dépôt fermé
     expect(await page(PageOffres({ searchParams: Promise.resolve({}) }))).toContain("Chargé(e) de paie");
   });
-  it("chaque variable manquante ferme le formulaire", async () => {
-    for (const k of ["CARRIERE_DEPOT_ACTIF", "CARRIERE_RESPONSABLE", "CARRIERE_EMAIL_RH", "CARRIERE_SECRET"]) {
+  it("D-124 : chaque variable manquante (7) ferme le formulaire ; TOUS les motifs de fermeture donnent EXACTEMENT la même page, sans rien dévoiler de la configuration", async () => {
+    sansConfig();
+    const reference = contenu(await page(PagePostuler(params(ref))));
+    for (const k of VARIABLES) {
       complete(); vi.stubEnv(k, "");
-      expect(await page(PagePostuler(params(ref))), k).not.toContain("<form");
+      const h = contenu(await page(PagePostuler(params(ref))));
+      expect(h, k).not.toContain("<form");
+      expect(h, k).toBe(reference);
     }
+    // un interrupteur éteint alors que tout le reste est renseigné : même écran
+    complete(); vi.stubEnv("CARRIERE_DEPOT_ACTIF", "non");
+    expect(contenu(await page(PagePostuler(params(ref))))).toBe(reference);
+    // rien de la configuration : ni nom de réglage, ni mot technique, ni valeur, ni adresse de contact
+    expect(reference).not.toMatch(/hébergeur|région|configuration|information manquante|interrupteur|CARRIERE_|rh@example|Organisation test|à renseigner|\[/i);
+    expect(reference).toContain('role="status"');
+  });
+  it("D-124 (QU-CAR-33) : dépôt fermé, la page de l'offre remplace le bouton « Postuler » par la même phrase (aucun lien vers le formulaire) ; dépôt ouvert, le bouton est là", async () => {
+    sansConfig();
+    const ferme = contenu(await page(PageOffre(params(ref))));
+    expect(ferme).toContain("Le dépôt de candidature n&#x27;est pas ouvert pour le moment. Revenez nous voir un peu plus tard.");
+    expect(ferme).not.toContain("Postuler à cette offre");
+    expect(ferme).not.toContain(`/carrieres/${ref}/postuler`);
+    complete(); vi.stubEnv("CARRIERE_REGION", "");
+    expect(contenu(await page(PageOffre(params(ref))))).toBe(ferme);
+    complete();
+    const ouvert = await page(PageOffre(params(ref)));
+    expect(ouvert).toContain("Postuler à cette offre");
+    expect(ouvert).toContain(`/carrieres/${ref}/postuler`);
+    expect(ouvert).not.toContain("n&#x27;est pas ouvert pour le moment");
   });
   it("activé : champs de la maquette, case non précochée, texte d'information EN ENTIER, aucun champ interdit, aucune case « vivier »", async () => {
     complete();
@@ -170,8 +205,11 @@ describe("SC-03 : formulaire et interrupteur de sécurité (D-122)", () => {
     expect(h).toContain("Organisation test");
     expect(h).toContain("rh@example.org");
     expect(h).not.toMatch(/FRANCOIS|1002/);
-    // sans configuration des hébergeurs : « à renseigner », jamais un faux nom
-    expect(h).toContain("[à renseigner par l&#x27;équipe avant l&#x27;ouverture au public]");
+    expect(h).toContain("Hébergeur test du site");
+    expect(h).toContain("Hébergeur test de la base");
+    expect(h).toContain("Région test");
+    // D-124 : jamais un crochet ni « à renseigner » côté public
+    expect(h).not.toMatch(/à renseigner|\[[a-zàéèê ]+\]/i);
   });
   it("champ-piège : hors écran, caché des lecteurs d'écran et du clavier, sans libellé ; jamais display:none ; le jeton n'est pas dans le HTML en clair d'un identifiant interne", async () => {
     complete();
@@ -191,8 +229,9 @@ describe("SC-04, SC-07 : accusé de réception et mentions légales", () => {
       "Si une candidature existe déjà pour cette offre avec cette adresse, elle est conservée et aucune nouvelle candidature n&#x27;a été créée."]) expect(h, t).toContain(t);
     expect(h).not.toMatch(/FRANCOIS|manager|Nouveau|CV de/);
   });
-  it("accusé sans adresse RH configurée : « à renseigner », jamais une fausse adresse", () => {
-    expect(renderToString(<AccuseReception intitule="x" quand={{ date: "2026-12-16", heure: "09:10" }} reference="AAAA-BBBB-CCCC" emailRh={null} />)).toContain("[à renseigner par l&#x27;équipe avant l&#x27;ouverture au public]");
+  it("accusé sans adresse RH configurée (cas qui ne peut pas se produire dépôt ouvert) : aucune fausse adresse, aucun « à renseigner »", () => {
+    const h = renderToString(<AccuseReception intitule="x" quand={{ date: "2026-12-16", heure: "09:10" }} reference="AAAA-BBBB-CCCC" emailRh={null} />);
+    expect(h).not.toMatch(/à renseigner|écrivez à/);
   });
   it("page rechargée : message « ne s'affiche qu'une seule fois », sans aucune donnée de candidature", async () => {
     complete();
@@ -200,16 +239,43 @@ describe("SC-04, SC-07 : accusé de réception et mentions légales", () => {
     expect(h).toContain("Cette page ne s&#x27;affiche qu&#x27;une seule fois, juste après l&#x27;envoi.");
     expect(h).toContain("rh@example.org");
   });
-  it("mentions légales : 7 sections, texte v2 identique à celui du formulaire, aucun cookie de suivi, valeurs « à renseigner » sans configuration", async () => {
-    sansConfig();
-    const h = await page(Promise.resolve(<PageMentions />));
-    for (const t of ["1. Qui publie ce site", "2. Où le site est hébergé", "3. Vos données de candidature", "4. Vos droits", "5. Cookies et suivi", "6. Les données techniques", "7. Fin du site",
-      "aucun cookie de suivi, aucun outil de mesure d&#x27;audience", "au plus 24 heures", "version 2", "CV en PDF (obligatoire, 2 Mo au plus)"]) expect(h, t).toContain(t);
-    expect(h).toContain("[à renseigner par l&#x27;équipe avant l&#x27;ouverture au public]");
+  it("mentions légales, configuration complète : sections 1 à 6 (« Fin du site » seulement avec une date), texte v3 identique à celui du formulaire, aucun cookie de suivi, aucun crochet", async () => {
     complete();
+    const h = await page(Promise.resolve(<PageMentions />));
+    for (const t of ["1. Qui publie ce site", "2. Où le site est hébergé", "3. Vos données de candidature", "4. Vos droits", "5. Cookies et suivi", "6. Les données techniques",
+      "aucun cookie de suivi, aucun outil de mesure d&#x27;audience", "au plus 24 heures", "version 3", "CV en PDF (obligatoire, 2 Mo au plus)",
+      "Ce message ne remplace pas une candidature.", "Vous pouvez demander la suppression de votre CV seul : votre candidature est alors conservée, mais sans CV le service RH peut ne pas poursuivre son examen.",
+      "Le site est hébergé par Hébergeur test du site. Les données de candidature et les CV sont conservés chez Hébergeur test de la base, dans la région suivante : Région test."]) expect(h, t).toContain(t);
+    expect(h).not.toContain("Fin du site");
+    expect(h).not.toMatch(/à renseigner|\[[a-zàéèê ]+\]/i);
     const f = await page(PagePostuler(params(ref)));
     const info = (x: string) => x.match(/Qui est responsable de vos données[\s\S]*?le responsable de l&#x27;offre peut voir votre nom/)![0].replace(/<[^>]+>/g, "");
-    expect(info(await page(Promise.resolve(<PageMentions />)))).toBe(info(f));
+    expect(info(h)).toBe(info(f));
+    // avec une date de fermeture : la section existe, sans promesse sur le sort des données (décision de l'équipe attendue)
+    vi.stubEnv("CARRIERE_DATE_FERMETURE", "31/01/2027");
+    const fin = await page(Promise.resolve(<PageMentions />));
+    expect(fin).toContain("7. Fin du site");
+    expect(fin).toContain("Ce site est ouvert jusqu&#x27;au 31/01/2027.");
+    expect(fin).not.toMatch(/à renseigner|\[[a-zàéèê ]+\]/i);
+  });
+  it("D-124 (QU-CAR-32) : information légale manquante = la section concernée est OMISE (avec son entrée au sommaire), jamais un crochet ni « à renseigner »", async () => {
+    sansConfig();
+    const vide = await page(Promise.resolve(<PageMentions />));
+    for (const t of ["Qui publie ce site", "Où le site est hébergé", "Vos données de candidature", "Vos droits", "Fin du site"]) expect(vide, t).not.toContain(t);
+    expect(vide).toContain("1. Cookies et suivi");
+    expect(vide).toContain("2. Les données techniques");
+    expect(vide).not.toMatch(/à renseigner|\[[a-zàéèê ]+\]|version \d/i);
+    // hébergeurs absents : seule la section « Où le site est hébergé » et le texte d'information disparaissent
+    complete(); vi.stubEnv("CARRIERE_REGION", "");
+    const partiel = await page(Promise.resolve(<PageMentions />));
+    expect(partiel).toContain("Qui publie ce site");
+    expect(partiel).toContain("Vos droits");
+    expect(partiel).not.toContain("Où le site est hébergé");
+    expect(partiel).not.toContain("Vos données de candidature");
+    expect(partiel).not.toMatch(/à renseigner|\[[a-zàéèê ]+\]/i);
+    // sommaire et sections restent d'accord : autant d'entrées que de sections
+    expect((partiel.match(/href="#(?!contenu)/g) ?? []).length).toBe((partiel.match(/<section id=/g) ?? []).length);
+    expect(partiel).not.toContain("Région test");
   });
 });
 
@@ -240,5 +306,40 @@ describe("RG-CAR-01 : aucune offre ouverte", () => {
     expect(apres).toContain("Revenez nous voir un peu plus tard.");
     expect(apres).not.toContain("Rechercher et filtrer");
     expect(await page(PageOffre(params(ref)))).toContain("Cette offre n&#x27;est plus disponible.");
+  });
+});
+
+describe("D-124 : contact RH pour un candidat sans CV, aucune voie de candidature alternative (M-CAR-78, 79, 80 ; QU-CAR-31)", () => {
+  it("M-CAR-80 : texte exact avec l'adresse RH configurée en vrai lien mailto ; aucune adresse sans configuration", () => {
+    const h = renderToString(<ContactCv emailRh="rh@example.org" />);
+    expect(h.replace(/<[^>]+>/g, "")).toBe("Vous ne pouvez pas déposer de CV ? Ce site n&#x27;accepte pas de candidature sans CV. Pour toute question, écrivez à rh@example.org.");
+    expect(h).toContain('<a href="mailto:rh@example.org">rh@example.org</a>');
+    expect(h).toContain('id="cv-contact"');
+    expect(renderToString(<ContactCv emailRh={null} />)).toBe("");
+  });
+  it("QU-CAR-31 : le contact n'accompagne que « CV manquant » (a) ; pas « à rechoisir » (b), ni un fichier refusé, ni une autre erreur", () => {
+    expect(estCvManquant(MSG_CAR.CV_MANQUANT)).toBe(true);
+    for (const autre of [MSG_CAR.CV_RETIRE, MSG_CAR.CV_TYPE, MSG_CAR.CV_ILLISIBLE, MSG_CAR.CV_ACTIF, "Ce fichier fait 2,5 Mo : c'est trop lourd. Choisissez un PDF de 2 Mo au plus.", undefined, null, ""]) expect(estCvManquant(autre as string)).toBe(false);
+  });
+  it("la seule adresse e-mail écrite sur les pages publiques est celle de la configuration (jamais une adresse inventée) ; le texte d'information porte M-CAR-78 et M-CAR-79", async () => {
+    complete();
+    // l'offre de départ a été annulée par le test précédent : une offre toute neuve
+    const neuve = await offrePubliee(db, { intitule: "Offre contact", date_cloture: "2099-12-31" });
+    const refNeuve = String((await q(db, "select reference_publique r from offres_emploi where id=$1", [neuve]))[0].r);
+    const pages = [await page(PagePostuler(params(refNeuve))), await page(Promise.resolve(<PageMentions />)), await page(Promise.resolve(<PageCandidatureRecue />))];
+    for (const h of pages) {
+      const adresses = new Set(h.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
+      expect([...adresses].every((a) => a === "rh@example.org"), [...adresses].join(",")).toBe(true);
+    }
+    const f = pages[0].replace(/<[^>]+>/g, "");
+    expect(f).toContain("Le CV est obligatoire : ce site ne propose pas d&#x27;autre façon de candidater. Si vous ne pouvez pas déposer de CV, ou pour toute question sur ce point, vous pouvez écrire à rh@example.org. Ce message ne remplace pas une candidature.");
+    expect(f).toContain("Vous pouvez demander la suppression de votre CV seul : votre candidature est alors conservée, mais sans CV le service RH peut ne pas poursuivre son examen.");
+    // le formulaire ne propose toujours que ses champs : aucun champ ni bouton « candidater sans CV »
+    expect(f).not.toMatch(/sans CV\s*<\/(button|a)>|Postuler sans|Candidater sans/i);
+  });
+  it("la liste unique des messages publics reste au vouvoiement ; M-CAR-81 et M-CAR-82 exacts", () => {
+    expect(MSG_CAR.INDISPONIBLE).toBe("Le dépôt de candidature n'est pas ouvert pour le moment. Revenez nous voir un peu plus tard.");
+    expect(MSG_CAR.INDISPONIBLE_ENVOI).toBe("Le dépôt de candidature n'est pas ouvert pour le moment. Votre candidature n'a pas été enregistrée. Revenez nous voir un peu plus tard.");
+    expect(MSG_CAR.CONTACT_CV_AVANT + "rh@example.org" + MSG_CAR.CONTACT_CV_APRES).toBe("Vous ne pouvez pas déposer de CV ? Ce site n'accepte pas de candidature sans CV. Pour toute question, écrivez à rh@example.org.");
   });
 });

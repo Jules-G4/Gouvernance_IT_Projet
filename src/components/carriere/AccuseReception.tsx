@@ -5,7 +5,6 @@ import { Banniere, Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { MSG_CAR } from "@/lib/carriere/messages";
 import { dateFr } from "@/lib/carriere/regles";
-import { A_RENSEIGNER } from "@/lib/carriere/messages";
 import s from "./carriere.module.css";
 
 export default function AccuseReception({ intitule, quand, reference, emailRh }: { intitule: string; quand: { date: string; heure: string }; reference: string; emailRh: string | null }) {
@@ -37,7 +36,8 @@ export default function AccuseReception({ intitule, quand, reference, emailRh }:
       </section>
       <section>
         <h2>Vos droits</h2>
-        <p>Pour consulter, corriger ou faire supprimer vos données, écrivez à {emailRh ?? A_RENSEIGNER} depuis l&apos;adresse utilisée dans votre candidature, en indiquant votre référence. Si elle est introuvable, indiquez votre nom, votre prénom, l&apos;offre et la date d&apos;envoi. Réponse sous un mois. <a href="/carrieres/mentions-legales">{MSG_CAR.MENTIONS}</a></p>
+        {emailRh && <p>Pour consulter, corriger ou faire supprimer vos données, écrivez à {emailRh} depuis l&apos;adresse utilisée dans votre candidature, en indiquant votre référence. Si elle est introuvable, indiquez votre nom, votre prénom, l&apos;offre et la date d&apos;envoi. Réponse sous un mois.</p>}
+        <p><a href="/carrieres/mentions-legales">{MSG_CAR.MENTIONS}</a></p>
       </section>
       <div className={s.noPrint}><LienBouton href="/carrieres" variante="secondaire">Voir les autres offres</LienBouton></div>
     </div>

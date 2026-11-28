@@ -46,13 +46,15 @@ export const MSG_CAR = {
   PROBLEME: "Un problème est survenu, votre candidature n'a pas été enregistrée. Réessayez.",
   OFFRE_INTROUVABLE: "Cette offre n'est plus disponible.",
   PAGE_INCONNUE: "Cette page n'existe pas.",
-  // Dépôt désactivé (interrupteur de sécurité)
-  INDISPONIBLE: "Le dépôt de candidature n'est pas ouvert pour le moment. Votre candidature n'a pas été enregistrée. Revenez nous voir un peu plus tard.",
+  // Dépôt non ouvert, pour TOUS les motifs (M-CAR-81, 82 ; D-124) : jamais un mot sur la cause ni sur la configuration.
+  INDISPONIBLE: "Le dépôt de candidature n'est pas ouvert pour le moment. Revenez nous voir un peu plus tard.",
+  INDISPONIBLE_ENVOI: "Le dépôt de candidature n'est pas ouvert pour le moment. Votre candidature n'a pas été enregistrée. Revenez nous voir un peu plus tard.",
+  VOIR_OFFRES: "Voir les offres ouvertes",
+  // Contact RH pour un candidat qui ne peut pas déposer de CV (M-CAR-80, D-124) : l'adresse est celle de la configuration, jamais une adresse écrite ici.
+  CONTACT_CV_AVANT: "Vous ne pouvez pas déposer de CV ? Ce site n'accepte pas de candidature sans CV. Pour toute question, écrivez à ",
+  CONTACT_CV_APRES: ".",
   // Pied de page, bandeau (M-CAR-50, 51)
   MENTIONS: "Mentions légales et confidentialité",
   PIED_DEMO: "Projet M2 SIRH 2026-2027 · données fictives",
   BANDEAU_DEMO: "Démonstration : offres et candidatures fictives. N'envoyez aucune donnée réelle.",
 } as const;
-
-/** Valeur à renseigner par l'équipe : JAMAIS un faux nom (D-122). */
-export const A_RENSEIGNER = "[à renseigner par l'équipe avant l'ouverture au public]";

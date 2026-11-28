@@ -9,6 +9,8 @@ import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, ZoneTex
 import { MSG_CAR } from "@/lib/carriere/messages";
 import { LIMITES, messageCv, resumeErreurs, type ErreursDepot } from "@/lib/carriere/regles";
 import AccuseReception from "./AccuseReception";
+import ContactCv, { estCvManquant } from "./ContactCv";
+import DepotFerme from "./DepotFerme";
 import s from "./carriere.module.css";
 
 interface Props {
@@ -32,6 +34,8 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
   const [occupe, setOccupe] = useState(false);
   const [recu, setRecu] = useState<Extract<ReponseDepot, { statut: "recu" }> | null>(null);
   const [fermee, setFermee] = useState(false);
+  // Le dépôt s'est fermé pendant l'envoi (M-CAR-82)
+  const [depotFerme, setDepotFerme] = useState(false);
   const [fichierRetire, setFichierRetire] = useState(false);
   const resumeRef = useRef<HTMLDivElement>(null);
   const piege = useRef<HTMLInputElement>(null);
@@ -63,12 +67,13 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       setErreurs(r.erreurs);
       if (r.retireCv) { setFichier(null); setFichierRetire(true); }
     } else if (r.statut === "limite") setBandeau(MSG_CAR.TROP_DE_DEMANDES);
-    else if (r.statut === "indisponible") setBandeau(MSG_CAR.INDISPONIBLE);
+    else if (r.statut === "indisponible") { setDepotFerme(true); window.scrollTo(0, 0); return; }
     else setBandeau(MSG_CAR.PROBLEME);
     setTimeout(() => resumeRef.current?.focus(), 0);
   }
 
   if (recu) return <AccuseReception intitule={recu.intitule} quand={recu.quand} reference={recu.reference} emailRh={emailRh} />;
+  if (depotFerme) return <DepotFerme intitule={intitule} reference={reference} apresEnvoi />;
   if (fermee) {
     return (
       <div className={s.vide}>
@@ -79,6 +84,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
   }
   const liste = ORDRE.filter((o) => erreurs[o.cle]);
   const err = (k: keyof Erreurs) => erreurs[k] ?? null;
+  const contactCv = estCvManquant(erreurs.cv) && !!emailRh;
   return (
     <form className={s.formulaire} onSubmit={envoyer} noValidate aria-busy={occupe}>
       <LienBouton href={`/carrieres/${reference}`} variante="discret" icone="retour" className={s.retour}>Revenir à l&apos;offre</LienBouton>
@@ -112,7 +118,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         <div className={s.fichierChoisi}>
           <label htmlFor="cv" className="sous-titre">Votre CV <span aria-hidden="true">*</span></label>
           <input id="cv" name="cv" type="file" accept="application/pdf" required aria-required="true" aria-invalid={err("cv") ? true : undefined}
-            aria-describedby={err("cv") ? "cv-erreur cv-aide" : "cv-aide"}
+            aria-describedby={err("cv") ? `cv-erreur cv-aide${contactCv ? " cv-contact" : ""}` : "cv-aide"}
             onChange={(e) => { setFichier(e.target.files?.[0] ?? null); setFichierRetire(false); }} key={fichier ? "avec" : "sans"} />
         </div>
         <p id="cv-aide" className="legende">Obligatoire. Un seul fichier PDF, 2 Mo au plus. N&apos;y joignez ni photo ni pièce d&apos;identité.</p>
@@ -120,6 +126,8 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
           {fichier ? <>Fichier choisi : {fichier.name} ({taille(fichier.size)}). <Bouton variante="discret" compact onClick={() => { setFichier(null); setFichierRetire(false); }}>Retirer le fichier</Bouton></> : fichierRetire ? MSG_CAR.CV_RETIRE : "Aucun fichier choisi"}
         </p>
         {err("cv") && <MessageErreurChamp id="cv-erreur">{err("cv")!}</MessageErreurChamp>}
+        {/* M-CAR-80 : contact RH sous le message « CV manquant » (variante a seulement), absent du résumé ; aucune voie de candidature alternative */}
+        {contactCv && <ContactCv emailRh={emailRh} />}
       </section>
       <section className={s.section}>
         <h2>3. Votre message (facultatif)</h2>

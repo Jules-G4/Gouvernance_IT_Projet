@@ -1,15 +1,17 @@
 /**
- * Texte d'information du candidat, VERSION 2 (CV obligatoire, D-123 ; docs/rgpd/site-carriere.md §3.1 et 3.4, docs/maquettes/site-carriere.md §8.3).
- * La version 1 (« CV facultatif ») reste définie ci-dessous comme TRACE : elle est conservée telle quelle en base (les versions sont immuables) mais n'est
- * plus jamais proposée à un candidat.
- * Le MÊME texte s'affiche sur le formulaire et sur la page « Mentions légales et confidentialité ». Les crochets sont remplacés par la
- * configuration ; une valeur absente s'affiche « à renseigner », jamais un faux nom. Le gabarit est identique, mot pour mot, à la ligne
- * de la table carriere_textes_information (version 1 : migration 20261128000001 ; version 2 : migration 20261128000002) : un test le vérifie. Une modification crée une NOUVELLE version.
+ * Texte d'information du candidat, VERSION 3 (D-124 : contact RH pour qui ne peut pas déposer de CV, M-CAR-78, et suppression du CV seul, M-CAR-79 ;
+ * docs/rgpd/site-carriere.md §3.1 et 3.4, docs/maquettes/site-carriere.md §8.3).
+ * Les versions 1 (« CV facultatif ») et 2 (« CV obligatoire », D-123) restent définies ci-dessous comme TRACES : elles sont conservées telles quelles en base
+ * (les versions sont immuables) mais ne sont plus jamais proposées à un candidat.
+ * Le MÊME texte s'affiche sur le formulaire et sur la page « Mentions légales et confidentialité ». Les crochets sont remplacés par la configuration.
+ * Si une valeur manque, AUCUN texte n'est produit (jamais de crochet ni de « à renseigner » côté public, D-124) : le dépôt est alors fermé de toute façon.
+ * Le gabarit est identique, mot pour mot, à la ligne de la table carriere_textes_information (version 1 : migration 20261128000001 ; version 2 :
+ * 20261128000002 ; version 3 : 20261128000003) : un test le vérifie. Une modification crée une NOUVELLE version.
  */
-import { ouAremplir, type ConfigCarriere } from "./config";
+import type { ConfigCarriere } from "./config";
 
-/** Version proposée et enregistrée avec toute nouvelle candidature (D-123). */
-export const VERSION_TEXTE_COURANTE = 2;
+/** Version proposée et enregistrée avec toute nouvelle candidature (D-124). */
+export const VERSION_TEXTE_COURANTE = 3;
 
 /** Version 1 : TRACE historique (CV facultatif), jamais affichée. */
 export const PARAGRAPHES_V1: readonly string[] = [
@@ -30,18 +32,39 @@ export const PARAGRAPHES_V2: readonly string[] = PARAGRAPHES_V1.map((p) => p.sta
   ? "**Ce que nous recevons** : nom, prénom, adresse e-mail, téléphone (facultatif), message (facultatif), **CV en PDF (obligatoire, 2 Mo au plus)**. Merci de **ne pas** y indiquer de photo, d'âge, d'informations de santé, familiales, religieuses, politiques ou syndicales : elles ne sont pas utiles à l'examen de votre candidature."
   : p);
 
+/**
+ * Version 3 (D-124) : deux phrases ajoutées, en gras.
+ *  - M-CAR-78, fin de « Ce que nous recevons » : le CV est obligatoire, aucune autre façon de candidater, contact RH, « ne remplace pas une candidature » ;
+ *  - M-CAR-79, dans « Vos droits » : suppression du CV seul, avec sa conséquence.
+ */
+export const PARAGRAPHES_V3: readonly string[] = PARAGRAPHES_V2.map((p) => {
+  if (p.startsWith("**Ce que nous recevons**")) {
+    return `${p} **Le CV est obligatoire : ce site ne propose pas d'autre façon de candidater. Si vous ne pouvez pas déposer de CV, ou pour toute question sur ce point, vous pouvez écrire à [adresse e-mail RH]. Ce message ne remplace pas une candidature.**`;
+  }
+  if (p.startsWith("**Vos droits**")) {
+    return p.replace(" Vous pouvez aussi saisir la CNIL", " **Vous pouvez demander la suppression de votre CV seul : votre candidature est alors conservée, mais sans CV le service RH peut ne pas poursuivre son examen.** Vous pouvez aussi saisir la CNIL");
+  }
+  return p;
+});
+
 /** Gabarits complets tels que conservés en base (une ligne par paragraphe). */
 export const GABARIT_V1 = PARAGRAPHES_V1.join("\n");
 export const GABARIT_V2 = PARAGRAPHES_V2.join("\n");
+export const GABARIT_V3 = PARAGRAPHES_V3.join("\n");
 
-/** Paragraphes avec les valeurs de la configuration (ou « à renseigner »). */
+/** Vrai si toutes les informations légales sont renseignées : seulement alors le texte d'information (et le dépôt) existent. */
+export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsable && c.emailRh && c.hebergeurSite && c.hebergeurBase && c.region);
+
+/** Paragraphes avec les valeurs de la configuration. Information incomplète : AUCUN paragraphe (jamais de crochet montré à un candidat). */
 export function paragraphesInformation(c: ConfigCarriere): string[] {
-  return PARAGRAPHES_V2.map((p) => p
-    .replaceAll("[raison sociale de l'organisation]", ouAremplir(c.responsable))
-    .replaceAll("[adresse e-mail RH]", ouAremplir(c.emailRh))
-    .replaceAll("[hébergeur du site]", ouAremplir(c.hebergeurSite))
-    .replaceAll("[hébergeur de la base et des fichiers]", ouAremplir(c.hebergeurBase))
-    .replaceAll("[région]", ouAremplir(c.region)));
+  if (!c.responsable || !c.emailRh || !c.hebergeurSite || !c.hebergeurBase || !c.region) return [];
+  const { responsable, emailRh, hebergeurSite, hebergeurBase, region } = c;
+  return PARAGRAPHES_V3.map((p) => p
+    .replaceAll("[raison sociale de l'organisation]", responsable)
+    .replaceAll("[adresse e-mail RH]", emailRh)
+    .replaceAll("[hébergeur du site]", hebergeurSite)
+    .replaceAll("[hébergeur de la base et des fichiers]", hebergeurBase)
+    .replaceAll("[région]", region));
 }
 
 /** « **gras** » → segments pour un rendu en éléments, jamais en HTML brut (RG-CAR-03 point 4). */
