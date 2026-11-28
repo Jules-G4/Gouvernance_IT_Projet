@@ -105,6 +105,8 @@ const BON = { nom: 'TEST', prenom: 'Samir', email: 'samir.test@example.org', tel
     note('D-123 champ CV : libellé « Votre CV * » et aria-required', (await page.locator('input#cv').getAttribute('aria-required')) === 'true' && /Votre CV/.test(avant), 'aria-required=' + (await page.locator('input#cv').getAttribute('aria-required')));
     await attendre(3500); await remplir(page, { ...BON, email: 'sanscv@example.org', cv: undefined }); await page.click('button[type=submit]'); await attendre(2300);
     const t = await textePage(page); const nom = await page.inputValue('#nom');
+    const contact = await page.locator('#cv-contact a[href^="mailto:"]').count();
+    note('D-124 M-CAR-80 contact RH sous « CV manquant » (adresse de la configuration, aucune voie alternative)', contact === 1 && /ne propose pas|n'accepte pas de candidature sans CV/.test(t), `lien mailto : ${contact} ; texte : ${(t.match(/Vous ne pouvez pas déposer de CV[^.]*\./) || [''])[0]}`);
     note('CT-CAR-31 sans CV : refus, message M-CAR-15, saisie conservée', /Joignez votre CV au format PDF \(2 Mo au plus\) pour envoyer votre candidature\./.test(t) && nom === 'TEST', /Joignez/.test(t) ? 'message affiché ; nom conservé = ' + nom : t.slice(0, 160)); await ctx.close(); }
 
   // 4. Fichiers (chaque essai sur un poste différent pour ne pas atteindre la limite horaire)

@@ -49,7 +49,7 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
   r = await envoyer((c, f) => ajout({ source: 'Interne', colonne: 'Intégré', statut: 'integre', auteur: '1091', date_candidature: '2020-01-01', offre_id: '00000000-0000-0000-0000-000000000000', version: '9', info_version: '9', reference_publique: 'ffffffffffffffffffffffffffffffff' })(c.replace('origine.test@example.org', 'enplus.test@example.org'), f));
   const n = await nouveaux(avant);
   const p = n.find((x) => x.p_email === 'enplus.test@example.org');
-  note('CT-CAR-06 champs en trop (source, colonne, auteur, date, offre, version) ignorés', !!p && p.p_reference === REF && p.p_version === 2 && p.p_jour !== '2020-01-01' && Object.keys(p).every((k) => !/source|colonne|auteur/.test(k)), p ? `offre=${p.p_reference.slice(0, 6)}… version=${p.p_version} jour=${p.p_jour} ; paramètres : ${Object.keys(p).join(',')}` : `aucun appel base (HTTP ${r.status})`);
+  note('CT-CAR-06 champs en trop (source, colonne, auteur, date, offre, version) ignorés', !!p && p.p_reference === REF && p.p_version === 3 && p.p_jour !== '2020-01-01' && Object.keys(p).every((k) => !/source|colonne|auteur/.test(k)), p ? `offre=${p.p_reference.slice(0, 6)}… version=${p.p_version} jour=${p.p_jour} ; paramètres : ${Object.keys(p).join(',')}` : `aucun appel base (HTTP ${r.status})`);
 
   // D-123 : CV manquant contrôlé AVANT le doublon (même réponse que pour n'importe quel visiteur, jamais la page « reçue » d'un doublon)
   avant = (await depots()).length;
@@ -62,8 +62,8 @@ const depots = async () => (await (await fetch(JOURNAL)).json()).journal.filter(
   const jetonValide = (corps.match(/name="_1_jeton"\r\n\r\n([^\r]+)/) || [])[1];
   for (const [id, mod] of [
     ['jeton modifié (référence d\'offre changée)', remplace('jeton', (jetonValide || '').replace(REF, 'ffffffffffffffffffffffffffffffff'))],
-    ['jeton modifié (version 2 -> 1, CT-CAR-34)', remplace('jeton', (jetonValide || '').replace(`${REF}.2.`, `${REF}.1.`))],
-    ['jeton modifié (version 2 -> 9)', remplace('jeton', (jetonValide || '').replace(`${REF}.2.`, `${REF}.9.`))],
+    ['jeton modifié (version 3 -> 1, CT-CAR-34)', remplace('jeton', (jetonValide || '').replace(`${REF}.3.`, `${REF}.1.`))],
+    ['jeton modifié (version 3 -> 9)', remplace('jeton', (jetonValide || '').replace(`${REF}.3.`, `${REF}.9.`))],
     ['jeton modifié (heure d\'ouverture reculée)', remplace('jeton', (jetonValide || '').replace(/\.(\d{13})\./, '.1000000000000.'))],
     ['jeton absent', (c) => c.replace(/--[^\r]*\r\nContent-Disposition: form-data; name="_1_jeton"\r\n\r\n[^\r]*\r\n/, '')],
     ['jeton vide', remplace('jeton', '')],

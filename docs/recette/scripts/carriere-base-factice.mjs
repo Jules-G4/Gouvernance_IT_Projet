@@ -4,7 +4,7 @@
 //   1. node carriere-base-factice.mjs                       (écoute sur 127.0.0.1:9100 ; le port 9 est refusé par fetch)
 //   2. next build avec NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9100 (cette variable est figée à la compilation), puis next start avec
 //      NEXT_PUBLIC_SUPABASE_ANON_KEY=fictive SUPABASE_SERVICE_ROLE_KEY=fictive CARRIERE_DEPOT_ACTIF=oui CARRIERE_RESPONSABLE="Organisation Fictive"
-//      CARRIERE_EMAIL_RH=rh@example.org CARRIERE_SECRET=<chaîne fictive longue> CARRIERE_DEMO=oui
+//      CARRIERE_EMAIL_RH=rh@example.org CARRIERE_HEBERGEUR_SITE="Hebergeur A" CARRIERE_HEBERGEUR_BASE="Hebergeur B" CARRIERE_REGION="Region X" CARRIERE_SECRET=<chaîne fictive longue> CARRIERE_DEMO=oui (D-124 : sept variables obligatoires)
 //   3. node carriere-formulaire.js / carriere-contournements.js / carriere-affichage.js <URL> a1b2c3d4e5f60718293a4b5c6d7e8f90 ...
 //   Le journal des appels reçus est lisible sur http://127.0.0.1:9100/__journal.
 import http from "node:http";

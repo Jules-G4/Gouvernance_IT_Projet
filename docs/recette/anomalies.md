@@ -161,9 +161,9 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 | Gravité | Ouvertes | Détail |
 |---|---|---|
 | Bloquante | **0** | — |
-| Majeure | **3** | ANO-CAR-03, 04, 05 |
+| Majeure | **3** | ANO-CAR-03 (corrigée, vérifiée par les tests automatiques, rejeu en ligne à faire), 05, 13 (décision en attente) |
 | Mineure | **7** | ANO-CAR-06 à 12 |
-| Corrigées, vérifiées en local (à fermer après la recette en ligne) | 2 | ANO-CAR-01, 02 |
+| Corrigées, vérifiées en local | 3 | ANO-CAR-01, 02 (à fermer après la recette en ligne), 04 (fermée le 28/11/2026) |
 
 ### ANO-CAR-01 — Une candidature sans CV, ou avec un fichier de 0 octet, est acceptée et crée une carte sans CV (D-123)
 - **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
@@ -191,9 +191,11 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Rôle / compte** : RH_ADMIN 1091
 - **Étapes** : 1. Lister les actions de `src/app/(app)/recrutement/actions.ts`. 2. Ouvrir la fiche d'une carte « Site carrière » : seul le remplacement du CV existe.
 - **Attendu** : Le RH_ADMIN corrige les données et la modification est tracée (RG-CAR-18 point 5, matrice CAR-11, CT-CAR-11 « rectifier ») ; droit de rectification de l'article 16
-- **Obtenu** : Aucune action de rectification ; la seule correction possible est de supprimer la candidature (le candidat redépose, l'historique et la date d'origine sont perdus). CT-CAR-11 et RG-CAR-18 critère g ne sont pas vérifiables
+- **Obtenu (27/11, avant D-124)** : Aucune action de rectification ; la seule correction possible est de supprimer la candidature (le candidat redépose, l'historique et la date d'origine sont perdus). CT-CAR-11 et RG-CAR-18 critère g ne sont pas vérifiables
 - **Gravité** : Majeure (règle non réalisable dans l'application ; à arbitrer par l'équipe : simplification assumée ou développement)
-- **Statut** : Ouverte
+- **Statut** : Ouverte → Corrigée (6f343c2, D-124) → **Vérifiée par les tests automatiques le 28/11/2026** (181 tests `tests/carriere-*`, dont `carriere-demandes*`) ; **pas fermée** : rejeu à faire en ligne avec les sessions de 1091, 1002, 1094, 1004 et appel direct
+
+- **Constat du 28/11/2026** : action RH_ADMIN « Corriger les coordonnées » ajoutée (SC-10a) : mêmes contrôles que le formulaire public refaits côté serveur ; historique et journal avec les seuls noms des champs ; refus neutre pour manager rattaché, autre manager, collaborateur, RH en vue manager ou collaborateur, autre source ; fonction `car_rectifier` réservée à la clé de service. Choix par défaut appliqués et non validés : doublon d'e-mail refusé (QU-CAR-27), rectification permise pour Refusé et Intégré (QU-CAR-28) : **décision en attente**.
 
 ### ANO-CAR-04 — Texte d'information publié avec « [à renseigner par l'équipe…] » (hébergeurs, région) alors que le dépôt est ouvert
 - **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
@@ -203,7 +205,8 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Attendu** : Texte d'information complet avant toute collecte, ou dépôt fermé tant que hébergeurs et région ne sont pas renseignés (RG-CAR-08 point 1, QRC-16)
 - **Obtenu** : Le dépôt s'ouvre ; le texte montre trois fois le texte entre crochets à la place des deux hébergeurs et de la région (`configCarriere` n'exige que 4 variables). Conforme à « jamais de faux nom », mais le candidat n'est pas informé
 - **Gravité** : Majeure
-- **Statut** : Ouverte
+- **Statut** : Ouverte → Corrigée (6aac164, D-124) → **Vérifiée en local le 28/11/2026** → **Fermée** (à reconfirmer lors de la recette en ligne avec les 7 variables)
+- **Constat du 28/11/2026** : le dépôt ne s'ouvre que si l'interrupteur, le responsable, l'adresse RH, l'hébergeur du site, l'hébergeur de la base, la région et le secret sont renseignés. Neuf configurations rejouées (chaque variable retirée, interrupteur à « non », région faite d'espaces) : même écran « Le dépôt de candidature n'est pas ouvert pour le moment. Revenez nous voir un peu plus tard. », aucun crochet sur le formulaire, la fiche d'offre ni les mentions légales, aucun nom de variable exposé.
 
 ### ANO-CAR-05 — Migrations non appliquées : fiche candidat et statistiques du module B existant en erreur ; dépôt refusé sans la migration 20261128000002
 - **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
@@ -214,6 +217,7 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : `fiche.ts` sélectionne `message_candidat, info_acceptee_le, info_version, reference_candidature` pour toutes les cartes, `statistiques.ts` lève une erreur si `carriere_traces_anonymes` manque ; sans la version 2 en base, le dépôt répond « problème » (la version courante n'existe pas). À confirmer en ligne
 - **Gravité** : Majeure (devient Bloquante si le code est déployé avant la migration : le scénario du module B est cassé)
 - **Statut** : Ouverte
+- **Mise à jour 28/11/2026** : **quatre** migrations sont désormais à appliquer avant le déploiement (`20261128000001` à `20261128000004`). Sans la version 3 du texte d'information (migration 3), tout dépôt est refusé ; sans la migration 4, les actions de rectification et de suppression du CV échouent. Toujours **non exécuté** (lecture de code) ; à rejouer en ligne.
 
 ### ANO-CAR-06 — Formulaire inutilisable sans JavaScript
 - **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
@@ -264,6 +268,7 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : Message affiché correctement, mais ajouté par le développeur (`messages.ts` le dit lui-même) : à valider par ux-ui
 - **Gravité** : Mineure
 - **Statut** : Ouverte
+- **Mise à jour 28/11/2026 (D-124, point b)** : le même message existe aussi dans le jeu RH (tutoiement, « … Retire-le. », `messages-rh.ts`), également absent de la maquette. À valider par ux-ui pour les deux jeux.
 
 ### ANO-CAR-11 — Les écritures POST, PUT, DELETE, PATCH sur les pages publiques répondent 200 au lieu de 405
 - **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
@@ -285,3 +290,14 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Gravité** : Mineure (documentaire)
 - **Statut** : Ouverte
 
+- **Mise à jour 28/11/2026** : D-124 n'est repris que dans la maquette ; `docs/regles/site-carriere.md` et `docs/rgpd/site-carriere.md` ne mentionnent ni la rectification (RG-CAR-18 point 5 reste « le RH_ADMIN corrige »), ni l'ouverture conditionnée du dépôt, ni le texte version 3, ni le contact RH ; CT-CAR-35 et 36 y sont écrits pour D-123. À aligner par rh-metier et rgpd-securite.
+
+### ANO-CAR-13 — Un manager rattaché peut ajouter ou remplacer le CV (fichier ou lien) d'une carte « Site carrière », même après l'effacement du CV demandé par le candidat
+- **Date / testeur** : 28/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
+- **Version testée** : lecture de code et tests automatiques, code `6f343c2` (D-124) ; pas d'URL (migrations non appliquées)
+- **Rôle / compte** : MANAGER rattaché 1002 (appel direct)
+- **Étapes** : 1. Lire `src/lib/recrutement/fiche.ts` : `definirCvFichier` et `definirCvLien` contrôlent `droitSurCarte(ctx, carteId, "cv_ecriture")`, qui accepte le manager rattaché. 2. Le test existant `tests/recrutement-fiche.test.ts` (ligne 65, `definirCvFichier(mgr, …)` renvoie `ok`) le confirme pour un manager. 3. En ligne : avec la session de 1002, après une suppression du CV seul par 1091 sur une carte « Présélectionné », appeler `actionFichierCv` (ou `actionLienCv`) avec la carte.
+- **Attendu** : seule la personne RH_ADMIN peut ajouter ou remplacer le CV d'une carte « Site carrière » (matrice rgpd CAR-11 « rectifier / remplacer le CV : RH_ADMIN seul » ; maquette SC-10b : « Ajouter un CV (PDF) » réservé au RH_ADMIN, absent pour le manager). Droit contrôlé côté serveur, pas seulement par le masquage du bouton (CLAUDE.md §3)
+- **Obtenu** : le bouton est masqué au manager (test d'écran), mais l'action serveur reste ouverte : un manager rattaché peut remettre un fichier ou un lien sur une carte dont le candidat a fait effacer le CV (cartes non finales seulement ; `rec_definir_cv` refuse Refusé et Intégré). Comportement hérité du module B (RG-REC-18), non réexaminé pour les cartes du site. **Non rejoué avec une vraie session**
+- **Gravité** : **Majeure** (règle métier contraire à la matrice des droits ; devient Bloquante si l'équipe tient la matrice pour un droit)
+- **Statut** : Ouverte, **décision en attente** de l'équipe : restreindre ces deux actions au RH_ADMIN pour la source « Site carrière », ou accepter le comportement du module B et corriger la matrice
