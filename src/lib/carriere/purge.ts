@@ -8,7 +8,7 @@ import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type C
 import { SOURCE_SITE } from "./regles";
 import { BUCKET_CV } from "./service";
 
-async function supprimerFichier(chemin: string): Promise<boolean> {
+export async function supprimerFichier(chemin: string): Promise<boolean> {
   try {
     const r = await admin().storage.from(BUCKET_CV).remove([chemin]);
     return !r.error;

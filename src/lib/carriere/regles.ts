@@ -79,27 +79,52 @@ export function ligneAvecFormule(texte: string): number | null {
 
 export const EMAIL_PUBLIC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function validerDepot(s: SaisieDepot): ErreursDepot {
-  const e: ErreursDepot = {};
+/** Les quatre champs d'identité et de contact : ceux du dépôt public ET ceux que le RH_ADMIN peut rectifier (D-124). */
+export interface Coordonnees { nom: string; prenom: string; email: string; telephone: string }
+export type ErreursCoordonnees = Partial<Record<keyof Coordonnees, string>>;
+/** Jeu de messages d'erreur : le candidat est vouvoyé (M-CAR-10 à 14), le RH tutoyé (M-CAR-67). Les RÈGLES sont les mêmes, écrites une seule fois. */
+export interface MessagesCoordonnees {
+  nomVide: string; prenomVide: string; emailVide: string; emailForme: string; emailLong: string; telephone: string; formule: string; caractere: string;
+  nomLong: (n: number) => string; prenomLong: (n: number) => string;
+}
+export const MESSAGES_CANDIDAT: MessagesCoordonnees = {
+  nomVide: MSG_CAR.NOM_VIDE, prenomVide: MSG_CAR.PRENOM_VIDE, emailVide: MSG_CAR.EMAIL_VIDE, emailForme: MSG_CAR.EMAIL_FORME, emailLong: MSG_CAR.EMAIL_LONG,
+  telephone: MSG_CAR.TELEPHONE, formule: MSG_CAR.FORMULE, caractere: MSG_CAR.CARACTERE,
+  nomLong: (n) => `Votre nom fait ${n} caractères : ${n - LIMITES.nom} de trop. Raccourcissez-le (${LIMITES.nom} au plus).`,
+  prenomLong: (n) => `Votre prénom fait ${n} caractères : ${n - LIMITES.prenom} de trop. Raccourcissez-le (${LIMITES.prenom} au plus).`,
+};
+
+/**
+ * RG-CAR-05 + D-026 : nom et prénom de 1 à 100 caractères, e-mail de forme valide de 254 caractères au plus, téléphone facultatif (chiffres, espaces, points, tirets,
+ * « + » en première position, 20 caractères au plus), aucun texte qui commence par = + - @ (le « + » reste permis au début du téléphone), aucun caractère de contrôle.
+ * UNE SEULE source pour le formulaire public et la rectification par le RH (D-124).
+ */
+export function validerCoordonnees(s: Coordonnees, m: MessagesCoordonnees): ErreursCoordonnees {
+  const e: ErreursCoordonnees = {};
   const texte = (cle: "nom" | "prenom", max: number, vide: string, trop: (n: number) => string) => {
     const v = s[cle];
     if (!v) e[cle] = vide;
     else if (longueur(v) > max) e[cle] = trop(longueur(v));
-    else if (commenceParFormule(v)) e[cle] = MSG_CAR.FORMULE;
-    else if (CARACTERE_CONTROLE.test(v)) e[cle] = MSG_CAR.CARACTERE;
+    else if (commenceParFormule(v)) e[cle] = m.formule;
+    else if (CARACTERE_CONTROLE.test(v)) e[cle] = m.caractere;
   };
-  texte("nom", LIMITES.nom, MSG_CAR.NOM_VIDE, (n) => `Votre nom fait ${n} caractères : ${n - LIMITES.nom} de trop. Raccourcissez-le (${LIMITES.nom} au plus).`);
-  texte("prenom", LIMITES.prenom, MSG_CAR.PRENOM_VIDE, (n) => `Votre prénom fait ${n} caractères : ${n - LIMITES.prenom} de trop. Raccourcissez-le (${LIMITES.prenom} au plus).`);
+  texte("nom", LIMITES.nom, m.nomVide, m.nomLong);
+  texte("prenom", LIMITES.prenom, m.prenomVide, m.prenomLong);
   // E-mail : forme seulement (RG-REC-16), 254 caractères au plus ; refus d'un début « = + - @ » (D-026)
-  if (!s.email) e.email = MSG_CAR.EMAIL_VIDE;
-  else if (longueur(s.email) > LIMITES.email) e.email = MSG_CAR.EMAIL_LONG;
-  else if (commenceParFormule(s.email) || CARACTERE_CONTROLE.test(s.email)) e.email = commenceParFormule(s.email) ? MSG_CAR.FORMULE : MSG_CAR.EMAIL_FORME;
-  else if (!EMAIL_PUBLIC.test(s.email)) e.email = MSG_CAR.EMAIL_FORME;
+  if (!s.email) e.email = m.emailVide;
+  else if (longueur(s.email) > LIMITES.email) e.email = m.emailLong;
+  else if (commenceParFormule(s.email) || CARACTERE_CONTROLE.test(s.email)) e.email = commenceParFormule(s.email) ? m.formule : m.emailForme;
+  else if (!EMAIL_PUBLIC.test(s.email)) e.email = m.emailForme;
   // Téléphone : facultatif ; chiffres, espaces, points, tirets ; « + » seulement en première position
   if (s.telephone) {
-    if (/^[=@-]/.test(s.telephone)) e.telephone = MSG_CAR.FORMULE;
-    else if (longueur(s.telephone) > LIMITES.telephone || !/^\+?[0-9 .-]+$/.test(s.telephone) || !/[0-9]/.test(s.telephone)) e.telephone = MSG_CAR.TELEPHONE;
+    if (/^[=@-]/.test(s.telephone)) e.telephone = m.formule;
+    else if (longueur(s.telephone) > LIMITES.telephone || !/^\+?[0-9 .-]+$/.test(s.telephone) || !/[0-9]/.test(s.telephone)) e.telephone = m.telephone;
   }
+  return e;
+}
+
+export function validerDepot(s: SaisieDepot): ErreursDepot {
+  const e: ErreursDepot = { ...validerCoordonnees(s, MESSAGES_CANDIDAT) };
   // Message : facultatif, 1 000 caractères au plus, aucune ligne qui commence par = + - @, aucun mot sensible
   if (s.message) {
     const n = longueur(s.message);

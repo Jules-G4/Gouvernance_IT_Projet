@@ -27,7 +27,7 @@ vi.mock("@/lib/recrutement/contexte", async (original) => ({
 
 import { GET as cron } from "@/app/api/cron/carrieres-purge/route";
 import { actionAjouterNote, actionDeplacer, actionFiche, actionFichierCv, actionNotes, actionPublierOffre, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
-import { actionEffacerCarriere } from "@/app/(app)/recrutement/actions-carriere";
+import { actionEffacerCarriere, actionRectifierCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import OffresClient from "@/components/recrutement/OffresClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
@@ -71,6 +71,8 @@ describe("CT-CAR-09 : appels directs SANS connexion aux actions de l'application
     const reponses = [
       await actionFiche(id), await actionNotes(id), await actionDeplacer(id, { depuis: "Nouveau", vers: "Refusé", motif: "Autre" }), await actionSaisirCandidat(id, { nom: "X" }),
       await actionAjouterNote(id, "x", null), await actionPublierOffre(id, true), await actionEffacerCarriere(id), await actionFichierCv(new FormData()),
+      // D-124 : appel direct SANS connexion aux nouvelles actions du RH_ADMIN
+      await actionRectifierCarriere(id, { nom: "X", prenom: "Y", email: "x@example.org", telephone: "" }), await actionSupprimerCvCarriere(id),
     ];
     for (const r of reponses) expect(r).toEqual({ statut: "session" });
     expect(await nb(db, "select count(*) n from candidatures")).toBe(avant);
@@ -85,6 +87,26 @@ describe("CT-CAR-09 : appels directs SANS connexion aux actions de l'application
   });
   it("manager et collaborateur : l'effacement d'une candidature du site carrière est refusé (RH_ADMIN seulement)", async () => {
     for (const s of ["manager", "collab"] as const) { H.session = s; expect(await actionEffacerCarriere("00000000-0000-4000-8000-000000000001")).toEqual({ statut: "refuse" }); }
+  });
+  it("D-124 : par l'action serveur, SEUL le RH_ADMIN peut rectifier les coordonnées ou supprimer le CV seul ; manager (même rattaché) et collaborateur : refus, rien ne change", async () => {
+    const o = await offrePubliee(db, { intitule: "Offre demandes", date_cloture: "2099-12-31" });
+    const ref = String((await q(db, "select reference_publique r from offres_emploi where id=$1", [o]))[0].r);
+    const c = (await q(db, "select car_deposer($1,'TEST','Samir','demandes@example.org','06 00 00 00 00',null,'kd','DDDD-EEEE-FFFF','carriere/demandes.pdf','CV de Samir TEST',3,'2026-12-16') r", [ref]))[0].r as { id: string };
+    const avant = await q(db, "select nom, prenom, email, telephone, cv_chemin from candidatures where id=$1", [c.id]);
+    const nbTraces = async () => nb(db, "select (select count(*) from historique_candidature where candidature_id=$1) + (select count(*) from journal_recrutement where candidature_id=$1 and evenement in ('rectification_carriere','cv_efface_carriere')) n", [c.id]);
+    const traces = await nbTraces();
+    for (const s of ["manager", "collab"] as const) {
+      H.session = s;
+      expect(await actionRectifierCarriere(c.id, { nom: "PIRATE", prenom: "Y", email: "pirate@example.org", telephone: "" }), s).toEqual({ statut: "refuse" });
+      expect(await actionSupprimerCvCarriere(c.id), s).toEqual({ statut: "refuse" });
+    }
+    expect(await q(db, "select nom, prenom, email, telephone, cv_chemin from candidatures where id=$1", [c.id])).toEqual(avant);
+    expect(await nbTraces()).toBe(traces);
+    // le RH_ADMIN, lui, y arrive (la session simulée porte les droits relus en base)
+    H.session = "rh";
+    expect(await actionRectifierCarriere(c.id, { nom: "CORRIGE", prenom: "Samir", email: "demandes@example.org", telephone: "06 00 00 00 00" })).toMatchObject({ statut: "ok", champs: ["nom"] });
+    expect(await actionSupprimerCvCarriere(c.id)).toEqual({ statut: "ok" });
+    expect(await q(db, "select nom, cv_chemin from candidatures where id=$1", [c.id])).toEqual([{ nom: "CORRIGE", cv_chemin: null }]);
   });
   it("l'alerte d'accueil : rien sans connexion ni pour un collaborateur", async () => {
     H.session = "anonyme"; expect(await BandeauCandidaturesSite()).toBeNull();

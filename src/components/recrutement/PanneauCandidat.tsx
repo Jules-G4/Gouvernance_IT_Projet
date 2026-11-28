@@ -3,11 +3,14 @@
  * RB-10 : fiche candidat en panneau superposé (CDC §7.3). Les données arrivent à l'OUVERTURE ; les notes à l'ouverture de leur onglet.
  * Aucun score, aucun pourcentage, aucun classement (RG-REC-27). Textes affichés comme du texte (aucun HTML interprété).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, ZoneTexte } from "@/components/ui/base";
-import { actionEffacerCarriere } from "@/app/(app)/recrutement/actions-carriere";
+import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
+import {
+  cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
+} from "@/lib/carriere/messages-rh";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
 import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
@@ -15,6 +18,7 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import PlanificationEntretien from "./PlanificationEntretien";
+import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
@@ -24,6 +28,10 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste }: { c
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
+  // D-124 : la rectification des coordonnées REMPLACE le contenu du panneau (pas de second panneau) ; la bannière de succès reste en haut de la fiche
+  const [mode, setMode] = useState<"fiche" | "rectifier">("fiche");
+  const [succes, setSucces] = useState<string | null>(null);
+  const banniereSucces = useRef<HTMLDivElement>(null);
 
   const charger = useCallback(async () => {
     try {
@@ -33,28 +41,46 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste }: { c
     } catch { setErreur("Oups, cette fiche n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie."); }
   }, [carte.id]);
   useEffect(() => { charger(); }, [charger]);
+  /** Retour à la fiche après une demande traitée : fiche relue, bannière Succès persistante, focus sur la bannière. */
+  const apresDemande = useCallback(async (message: string) => {
+    await charger();
+    setMode("fiche"); setOnglet("candidature"); setSucces(message);
+    setTimeout(() => banniereSucces.current?.focus(), 0);
+  }, [charger]);
+  const rectification = mode === "rectifier" && fiche?.site?.peutEffacer === true;
 
   return (
     <PanneauLateral
-      titre={`${carte.prenom} ${carte.nom}`} sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
+      titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
+      sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
       libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile
     >
+      {rectification && fiche ? (
+        <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
+      ) : (
       <div className={s.pile}>
+        {succes && (
+          <Banniere statut="succes" role="status" ref={banniereSucces} tabIndex={-1}
+            action={<Bouton compact variante="discret" onClick={() => setSucces(null)}>{MSG_RH.FERMER}</Bouton>}>
+            <p>{succes}</p>
+          </Banniere>
+        )}
         <OngletsEtat
           etiquette="Sections de la fiche" actif={onglet} onChoisir={setOnglet}
           onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes" }, { id: "historique", libelle: "Historique" }]}
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
-        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} />}
+        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
+      )}
     </PanneauLateral>
   );
 }
 
-function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string }) {
+export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime }: { fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
   const [message, setMessage] = useState<string | null>(null);
   const [lien, setLien] = useState("");
   const [occupe, setOccupe] = useState(false);
@@ -62,6 +88,10 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
   const [messageVivier, setMessageVivier] = useState<string | null>(null);
   const [effacement, setEffacement] = useState(false);
   const [messageEffacement, setMessageEffacement] = useState<string | null>(null);
+  // D-124 : suppression du CV seul à la demande du candidat
+  const [suppressionCv, setSuppressionCv] = useState(false);
+  const [messageCv, setMessageCv] = useState<{ statut: "erreur" | "info"; texte: string; reessayer?: boolean } | null>(null);
+  const explicationIntegre = useRef<HTMLParagraphElement>(null);
   const modifiable = !fiche.lectureSeule && ouverte;
   async function televerser(f: File | undefined) {
     if (!f) return;
@@ -85,6 +115,26 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
     setOccupe(false);
   }
   const c = fiche.conservation;
+  async function supprimerCv() {
+    if (occupe) return; // un double clic ne supprime qu'une fois
+    setOccupe(true);
+    try {
+      const r = await actionSupprimerCvCarriere(fiche.id);
+      setSuppressionCv(false);
+      if (r.statut === "ok") { setOccupe(false); await onCvSupprime(succesSuppressionCv(fiche.prenom, fiche.nom)); return; }
+      if (r.statut === "deja") { setMessageCv({ statut: "info", texte: MSG_RH.CV_DEJA }); await recharger(); }
+      else if (r.statut === "introuvable") setMessageCv({ statut: "erreur", texte: MSG_RH.CV_DISPARUE });
+      else if (r.statut === "integre") setMessageCv({ statut: "erreur", texte: MSG_RH.CV_INTEGRE });
+      else if (r.statut === "refuse") setMessageCv({ statut: "erreur", texte: MSG_RH.CV_REFUSE });
+      else setMessageCv({ statut: "erreur", texte: MSG_RH.CV_PROBLEME, reessayer: true }); // la section CV reste inchangée
+    } catch {
+      setSuppressionCv(false);
+      setMessageCv({ statut: "erreur", texte: MSG_RH.CV_PROBLEME, reessayer: true });
+    }
+    setOccupe(false);
+  }
+  const dateCvEfface = fiche.historique.filter((l) => l.evenement === "cv_efface").map((l) => dateFr(utcVersParis(l.quand).date)).pop();
+  const estRh = fiche.site?.peutEffacer === true;
   async function effacer() {
     setOccupe(true);
     try {
@@ -142,13 +192,22 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
         {fiche.cv?.type === "pdf" && <p><a className="lien-autonome" href={`/recrutement/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a></p>}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
         {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Ce fichier vient d&apos;un inconnu : ouvrez-le avec un lecteur à jour.</p>}
-        {!fiche.cv && <p className="vide">Aucun CV.</p>}
-        {modifiable && (
+        {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
+        {!fiche.cv && fiche.site && (
+          <div className={s.pile}>
+            <p className="vide"><strong>{MSG_RH.AUCUN_CV}</strong></p>
+            {dateCvEfface && <p>{cvEfface(dateCvEfface)}</p>}
+            {estRh && <p className="legende">{MSG_RH.CV_PAS_BLOQUEE}</p>}
+          </div>
+        )}
+        {!fiche.cv && !fiche.site && <p className="vide">Aucun CV.</p>}
+        {modifiable && (!fiche.site || fiche.cv || estRh) && (
           <div className={s.pile}>
             {fiche.cv && <p className="legende">Le CV actuel sera supprimé.</p>}
-            <ChampFichier id="cv-fichier" libelle="Joindre un PDF (2 Mo au plus)" accept="application/pdf,.pdf" disabled={occupe} onChange={(e) => { televerser(e.target.files?.[0]); e.target.value = ""; }} />
-            <Champ id="cv-lien" libelle="… ou un lien https://" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />
-            <Bouton variante="secondaire" compact disabled={occupe || !lien.trim()} onClick={enregistrerLien}>Enregistrer le lien</Bouton>
+            {/* Carte du site sans CV : seul le dépôt d'un nouveau PDF est proposé, au RH_ADMIN seulement (jamais de lien, jamais de « retirer le CV ») */}
+            <ChampFichier id="cv-fichier" libelle={!fiche.cv && fiche.site ? MSG_RH.AJOUTER_CV : "Joindre un PDF (2 Mo au plus)"} accept="application/pdf,.pdf" disabled={occupe} onChange={(e) => { televerser(e.target.files?.[0]); e.target.value = ""; }} />
+            {(fiche.cv || !fiche.site) && <Champ id="cv-lien" libelle="… ou un lien https://" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />}
+            {(fiche.cv || !fiche.site) && <Bouton variante="secondaire" compact disabled={occupe || !lien.trim()} onClick={enregistrerLien}>Enregistrer le lien</Bouton>}
           </div>
         )}
         {message && <Banniere statut="info"><p>{message}</p></Banniere>}
@@ -188,10 +247,38 @@ function OngletCandidature({ fiche, ouverte, recharger, poste }: { fiche: FicheV
       )}
       {fiche.site?.peutEffacer && (
         <section aria-labelledby="h-droits">
-          <h3 id="h-droits">Droits du candidat</h3>
-          <p className="legende">Sur demande écrite du candidat (accès, effacement, opposition), depuis l&apos;adresse de sa candidature. Réponse sous un mois.</p>
-          <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>Supprimer à la demande du candidat</Bouton>
+          <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>
+          <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
+          <div className={s.demandes}>
+            <Bouton variante="secondaire" compact disabled={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
+            {/* SC-10b : visible seulement si la carte a un CV ; candidat Intégré : bouton gardé, atteignable au clavier, avec son explication TOUJOURS écrite (le serveur refuse de toute façon) */}
+            {fiche.cv && (fiche.colonne === "Intégré" ? (
+              <>
+                <Bouton variante="danger" compact aria-disabled="true" aria-describedby="cv-integre" onClick={() => explicationIntegre.current?.focus()}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
+                <p id="cv-integre" ref={explicationIntegre} tabIndex={-1} className="legende">{MSG_RH.CV_INTEGRE}</p>
+              </>
+            ) : (
+              <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
+            ))}
+            <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
+          </div>
+          {messageCv && (
+            <Banniere statut={messageCv.statut} role={messageCv.statut === "erreur" ? "alert" : "status"}>
+              <p>{messageCv.texte}</p>
+              {messageCv.reessayer && <Bouton compact variante="secondaire" onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.REESSAYER}</Bouton>}
+            </Banniere>
+          )}
           {messageEffacement && <Banniere statut="erreur"><p>{messageEffacement}</p></Banniere>}
+          {suppressionCv && (
+            <FenetreConfirmation titre={titreSuppressionCv(fiche.prenom, fiche.nom)} libelleConfirmer={occupe ? MSG_RH.CV_EN_COURS : MSG_RH.CV_CONFIRMER} libelleAnnuler={MSG_RH.ANNULER} danger enCours={occupe}
+              onConfirmer={supprimerCv} onAnnuler={() => { if (!occupe) setSuppressionCv(false); }}>
+              <p>{MSG_RH.CV_CONSIGNE}</p>
+              <p><strong>{MSG_RH.CV_CE_QUI_VA}</strong></p>
+              <ul>
+                <li>{MSG_RH.CV_PUCE_1}</li><li>{MSG_RH.CV_PUCE_2}</li><li>{MSG_RH.CV_PUCE_3}</li><li>{MSG_RH.CV_PUCE_4}</li>
+              </ul>
+            </FenetreConfirmation>
+          )}
           {effacement && (
             <FenetreConfirmation titre={`Supprimer la candidature de ${fiche.prenom} ${fiche.nom} ?`} libelleConfirmer="Supprimer définitivement" libelleAnnuler="Garder la candidature" danger enCours={occupe}
               onConfirmer={effacer} onAnnuler={() => setEffacement(false)}>
@@ -250,16 +337,26 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
   );
 }
 
-function OngletHistorique({ fiche }: { fiche: FicheVue }) {
+export function OngletHistorique({ fiche }: { fiche: FicheVue }) {
   return (
     <div id="panneau-historique" role="tabpanel" aria-labelledby="onglet-historique">
       <ol className={s.chronologie}>
         {fiche.historique.map((l, i) => (
           <li key={i}>
-            <strong>{l.evenement === "creation" && l.auteur.startsWith("Système (site carrière)") ? "Candidature créée par le site carrière" : (LIBELLE_EVENEMENT[l.evenement] ?? l.evenement)}{l.de ? ` : ${l.de} → ${l.vers}` : ` en ${l.vers}`}</strong>
-            <br /><span className={s.meta}>{dateHeure(l.quand)} — {l.auteur}{l.auteurInactif ? " (inactif)" : ""}</span>
-            {l.motif && <><br /><span>Motif : {l.motif}</span></>}
-            {l.commentaire && <><br /><span className={s.meta}>{l.commentaire}</span></>}
+            {/* D-124 : lignes de demandes du candidat : date et auteur, jamais une valeur ni un motif ; pas de « en <colonne> » (ce n'est pas un mouvement) */}
+            {l.evenement === "coordonnees_corrigees" || l.evenement === "cv_efface" ? (
+              <>
+                <strong>{l.evenement === "cv_efface" ? HISTORIQUE_CV_EFFACE : historiqueCoordonnees(l.commentaire)}</strong>
+                <br /><span className={s.meta}>{dateHeure(l.quand)} — {l.auteur}{l.auteurInactif ? " (inactif)" : ""}</span>
+              </>
+            ) : (
+              <>
+                <strong>{l.evenement === "creation" && l.auteur.startsWith("Système (site carrière)") ? "Candidature créée par le site carrière" : (LIBELLE_EVENEMENT[l.evenement] ?? l.evenement)}{l.de ? ` : ${l.de} → ${l.vers}` : ` en ${l.vers}`}</strong>
+                <br /><span className={s.meta}>{dateHeure(l.quand)} — {l.auteur}{l.auteurInactif ? " (inactif)" : ""}</span>
+                {l.motif && <><br /><span>Motif : {l.motif}</span></>}
+                {l.commentaire && <><br /><span className={s.meta}>{l.commentaire}</span></>}
+              </>
+            )}
           </li>
         ))}
       </ol>
