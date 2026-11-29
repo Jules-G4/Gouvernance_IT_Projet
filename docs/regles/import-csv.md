@@ -1072,8 +1072,8 @@ Aucune question ouverte ne reste sur l'import. La spécification complète a ét
 ## Alignement strict sur le CDC §4.2 (D-131) — 29/11/2026
 
 ### RG-GTA-145 — Séparateur : virgule uniquement
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-131) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §4 (« Séparateur : Virgule ( , ) »), §4.2 (« Colonnes obligatoires présentes → Import refusé, message explicite ») ; D-131.
 **Règle** :
 1. Le fichier est **toujours** lu avec la virgule comme séparateur. Aucune détection ni conversion du point-virgule ; aucune conversion de virgule décimale.
@@ -1089,8 +1089,8 @@ Aucune question ouverte ne reste sur l'import. La spécification complète a ét
 **Simplification assumée** : aucune.
 
 ### RG-GTA-146 — Dates : format AAAA-MM-JJ uniquement
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-131) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §4.1 (« YYYY-MM-DD »), §4.2 (« Format de date valide : 2015-13-01, 01/09/2015 → Ligne rejetée avec la valeur fautive ») ; D-131.
 **Règle** : pour `date_naissance`, `date_embauche`, `date_fin_contrat` :
 1. Seul **AAAA-MM-JJ** est accepté (date réelle du calendrier, RG-GTA-11).

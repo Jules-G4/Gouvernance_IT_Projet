@@ -864,8 +864,8 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 > Demande d'Elsa PAYAN : coller au cahier des charges. Ces règles remplacent les règles indiquées sur leur ligne **Remplacement** des règles d'origine.
 
 ### RG-GTA-142 — Équipe du manager (périmètre de visibilité)
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-130) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §5.1 (« Visualise son équipe (collaborateurs dont il est id_manager) ») ; D-130 ; repli D-024, D-032 (cas non prévu par le CDC).
 **Règle** :
 1. L'**équipe** d'un manager M = les collaborateurs **actifs** dont M est le **valideur ordinaire** au sens de RG-GTA-72 points 1 à 3 : ses subordonnés directs (`id_manager` = M) **plus** les collaborateurs dont le manager direct est inactif et dont la remontée s'arrête sur M (repli D-024). M n'en fait jamais partie.
@@ -886,8 +886,8 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 **Simplification assumée** : repli sur le N+1 pour les équipes des managers inactifs (le CDC ne prévoit pas ce cas).
 
 ### RG-GTA-143 — Maladie : circuit standard du CDC
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-129) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §5.3 (« COLLABORATEUR soumet → MANAGER valide ou refuse (motif obligatoire si refus) ») ; D-129 ; RGPD art. 9 (voir rgpd-securite).
 **Règle** :
 1. Une demande **Maladie** suit le circuit de tous les types : envoi → « En attente » → le **valideur unique** (RG-GTA-72 points 1 à 4, sans exception Maladie) **valide** ou **refuse avec un motif obligatoire** (liste de RG-GTA-77).
@@ -909,8 +909,8 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 **Simplification assumée** : ni indemnités, ni carence, ni subrogation ; refus = déclaration à corriger.
 
 ### RG-GTA-144 — Freelance : absence « Autre » soumise au valideur
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-135) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §5.3 (workflow unique) ; D-135. Risque de requalification (C. trav., art. L8221-6) à citer dans le rapport L4.
 **Règle** : pour un freelance, une absence « Autre » suit le **circuit normal** (« En attente » → valideur unique → Validée ou Refusée avec motif). Aucun solde, aucune alerte de solde.
 **Rôles concernés** : freelance (saisie), valideur unique.

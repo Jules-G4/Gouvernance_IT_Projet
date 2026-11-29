@@ -1154,8 +1154,8 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 ## Alignement strict sur le CDC §7 (D-135) — 29/11/2026
 
 ### RG-REC-52 — Checklist d'onboarding cochée par le manager
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-135) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §7.5 (« Checklist d'intégration que le MANAGER coche au fur et à mesure ») ; D-135.
 **Règle** : le **manager rattaché** à l'offre coche et décoche **toutes** les tâches, y compris « Accueil RH ». Le RH_ADMIN **lit** la checklist et son avancement, sans cocher. Traçabilité et calcul de l'avancement inchangés (RG-REC-31 points 2 à 4).
 **Rôles concernés** : MANAGER rattaché (cocher), RH_ADMIN (lecture).
@@ -1165,8 +1165,8 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Simplification assumée** : aucune.
 
 ### RG-REC-53 — Date de publication saisie à la création
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-135) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §7.1 (« Création d'une offre : … dates de publication et de clôture … ») ; D-135.
 **Règle** :
 1. Le formulaire d'offre contient la **date de publication** (préremplie avec la date du jour, modifiable) et la date de clôture.

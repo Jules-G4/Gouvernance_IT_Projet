@@ -554,8 +554,8 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 ## Alignement strict sur le CDC §8 (D-130, D-132, D-133) — 29/11/2026
 
 ### RG-ENT-27 — Population cible : tous les actifs du filtre
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-132) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §8.1 (« un par collaborateur de la population cible ») ; D-132.
 **Règle** : au lancement, la population = **tous les collaborateurs actifs** du filtre choisi (tous / un service / un type de contrat), **freelances, stagiaires, alternants, CDD et CDI compris**. Les inactifs ne sont jamais inclus (D-024). La liste reste figée au lancement (S-ENT-13).
 **Rôles concernés** : RH_ADMIN (lance), système.
@@ -586,8 +586,8 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 **Simplification assumée** : aucune.
 
 ### RG-ENT-29 — Bonus : entretien de parcours professionnel dû
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-133) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §8.1 (bonus : « 1re année d'ancienneté ou dernier entretien de plus de 4 ans ») ; C. trav., art. L6315-1 (loi n° 2025-989 du 24/10/2025, simplifié) ; D-133.
 **Règle** : pour un collaborateur **actif**, à la date du jour du serveur (J), l'entretien de parcours est **dû** si :
 1. **1re année** : `date_embauche` > J − 1 an → libellé « Dû — 1re année (avant le JJ/MM/AAAA) », échéance = date d'embauche + 1 an ;
@@ -608,8 +608,8 @@ Sinon, il n'est pas dû. Affichage (RH_ADMIN en vue RH) : à la **création** d'
 **Simplification assumée** : pas d'état des lieux des 8 ans ; pas d'historique d'entretiens professionnels antérieurs à l'application.
 
 ### RG-ENT-30 — Lecture et objectifs : équipe directe
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-130) ; détail à valider
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
 **Source** : CDC §5.1, §8.4 (« MANAGER et COLLABORATEUR peuvent mettre à jour le statut »), §8.5 ; D-130 ; RG-GTA-142.
 **Règle** :
 1. Un MANAGER en vue manager **lit** les entretiens, objectifs, historique et la 9-box des seules personnes de son **équipe** (RG-GTA-142), plus les entretiens dont il est l'évaluateur.
