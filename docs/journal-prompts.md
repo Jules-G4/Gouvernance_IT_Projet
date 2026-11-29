@@ -2499,3 +2499,51 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+---
+
+## Entrée 26 — Passage des sous-agents aux skills, recette E2E dans le navigateur et tri du journal
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5, après changement de modèle demandé en cours de session) |
+| **Objectif** | Remplacer les sous-agents par des skills, mettre en place une recette E2E dans le navigateur, rendre le code lisible par un LLM et trier le journal de prompts à rendre. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> dis moi si tu es d'accord pour:
+> et parle moi plus techniquement et synthetiquement.
+>
+> je veux plus utiliser les agents, pour le QA, je veux un QA qui utilise le navigateur pour tester chacunes des features E2E.
+> le PO je veux un skill, le rgpd pareil, redige les skills sous le fonctionnement des sous agents, je veux la même guidance, UI-UX, je veux un skill aussi, validation humaine juste de ta part quand tu le sens necessaire.
+>
+> developer je veux même pas de skill, je te mettrais sur un bon model. mais le developement doit être comprehensible le plus possible par tes agents, un LLM.
+>
+> journal de prompt, deja trie, je veux que les infos interessantes, importants, mais pas ceux ou on s'est trompé ou ceux ou on dit des trucs debile. je dois le rendre à l'école donc je dois bien me vendre dedans.
+>
+> rh-metier, un skill aussi !!
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Réponse de l'IA avant toute action : accord sur les skills, la recette E2E et les conventions de développement ; validation humaine conservée sur 6 déclencheurs (nouvelle règle, écart au CDC, périmètre, nouvel écran, suppression de données, fusion sur `main`) ; **désaccord sur le tri du journal tel que formulé** (CDC §12 : un journal sans erreurs ni dérives est jugé factice, 0/4), contre-proposition : retirer le bruit, garder les erreurs suivies d'une correction. Accord de l'équipe (« vas y »).
+- 5 skills créés dans `.claude/skills/` (product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e) à partir des consignes des agents ; dossier `.claude/agents/` supprimé.
+- `CLAUDE.md` réécrit (skills, circuit, déclencheurs de validation, conventions de développement, journal) ; `docs/architecture.md` créé.
+- Recette E2E : Playwright 1.63.0, `playwright.config.ts` (projets 13 pouces et tablette), `tests/e2e/` ; 26 tests en lecture seule joués sur l'URL publique, 26 réussis ; les scénarios qui écrivent en base sont désactivés tant qu'aucune base de test n'existe.
+- Journal : `docs/journal-prompts-rendu.md` (18 entrées retenues sur 25) et `docs/journal-prompts-selection.md` (justification) ; journal source inchangé.
+- Décision D-121 et questions Q-CDC-01 et Q-CDC-02 ajoutées à `docs/decisions.md` ; libellé d'aide de `date_fin_contrat` complété (CDD **ou stage**, comme le moteur d'import et le CDC §4.1) ; mention SQLite du README corrigée (le CDC §11 l'accepte si les données persistent).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
