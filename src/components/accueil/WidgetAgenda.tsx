@@ -1,6 +1,7 @@
 /**
  * Widget « Agenda » de l'accueil (D-078, D-083 point 4) : qui est absent cette semaine, en « Absent(e) » sans type ni motif.
- * Le périmètre vient du serveur (service `agenda`) : collaborateur = lui seul, manager = sa ligne, RH = l'entreprise.
+ * Le périmètre vient du serveur (service `agenda`) : collaborateur = lui seul, manager = son équipe (RG-GTA-142), RH = l'entreprise.
+ * Affiché dans le tableau de bord manager de l'accueil (CDC §5.4, D-138).
  * Présentation seulement : bandeau de semaine sur ordinateur (aujourd'hui mis en avant), liste groupée par jour sur téléphone ;
  * un seul message quand la semaine est vide ; fichier .ics sur chaque événement. Aucune règle métier ni aucun droit modifié.
  */

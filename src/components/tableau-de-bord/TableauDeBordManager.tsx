@@ -70,7 +70,7 @@ function Effectif({ e }: { e: BlocEffectif }) {
   return <Carte variante="poudre" as="div"><p className={s.effectif}><Icone nom="personne" taille={18} /> {TDB.effectif(e.personnes, e.salaries)}</p></Carte>;
 }
 
-/** Le tableau lui-même (alertes de soldes, demandes à valider, périmètre, effectif, jours d'absence, solde). `agenda` : ancien emplacement du widget. */
+/** Le tableau lui-même (alertes de soldes, demandes à valider, effectif, « Qui est absent cette semaine ? » = `agenda`, jours d'absence, solde ; CDC §5.4). */
 function CorpsTableau({ donnees, semaine, agenda }: { donnees: TableauDeBord; semaine: string | null; agenda?: ReactNode }) {
   return (
     <>
@@ -105,14 +105,14 @@ export default function TableauDeBordManager({
   /** Carte « À faire maintenant » (D-091) : juste sous le bonjour ; remplace la ligne « demandes en attente » des alertes. */
   carte?: ReactNode;
   /**
-   * Accueil copilote (D-094) : le bonjour, la recherche, la carte et l'agenda sont posés par l'accueil au-dessus ; ce composant ne montre plus
-   * que le tableau (alertes de soldes, demandes à valider, périmètre, effectif, jours d'absence, solde), replié par l'accueil.
+   * Accueil copilote (D-094) : le bonjour, la recherche et la carte sont posés par l'accueil au-dessus ; ce composant montre le tableau
+   * (alertes de soldes, demandes à valider, effectif, qui est absent cette semaine, jours d'absence, solde), OUVERT par l'accueil (D-138).
    */
   integre?: boolean;
 }) {
   if (integre) {
     if (donnees.vide) return <Carte as="div"><h3>{TDB.equipeVideTitre}</h3><p>{TDB.equipeVideTexte}</p></Carte>; // TB-11, sans second grand Jules
-    return <div className={s.page}><CorpsTableau donnees={donnees} semaine={semaine} /></div>;
+    return <div className={s.page}><CorpsTableau donnees={donnees} semaine={semaine} agenda={agenda} /></div>;
   }
   if (donnees.vide) {
     // TB-11 : un seul grand Jules (l'état vide), aucun bloc à zéro, aucune moyenne, aucun export, aucune bannière

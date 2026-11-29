@@ -181,3 +181,17 @@ describe("TB-11 : équipe vide", () => {
     expect(html.match(/mascotte/g)).toHaveLength(1);
   });
 });
+
+describe("D-138 : accueil manager conforme au CDC §5.4", () => {
+  it("le tableau intégré à l'accueil affiche le bloc « Qui est absent cette semaine ? » fourni par l'accueil, entre l'effectif et les jours d'absence", async () => {
+    const { ctx } = monde();
+    const r = (await tableauDeBord(ctx(1002), {})) as TableauDeBord;
+    const html = rendre(<TableauDeBordManager integre prenom="Adrien" dateRef="2026-12-15" donnees={r} semaine={null} agenda={<h2>Qui est absent cette semaine ?</h2>} />);
+    const iEffectif = html.indexOf("Ton équipe :");
+    const iAbsents = html.indexOf("Qui est absent cette semaine ?");
+    const iJours = html.indexOf("Jours d");
+    expect(iEffectif).toBeGreaterThanOrEqual(0);
+    expect(iAbsents).toBeGreaterThan(iEffectif);
+    expect(iJours).toBeGreaterThan(iAbsents);
+  });
+});
