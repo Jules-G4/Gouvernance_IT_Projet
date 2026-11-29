@@ -566,22 +566,23 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 - **Étant donné** le fichier conforme importé, **quand** 1091 lance « Entretien annuel 2027 » pour VENTES le 04/01/2027, **alors** **15 entretiens** sont créés : les 13 de RG-ENT-02 **plus** 1049 et 1051 (freelances, évaluateur 1044), **et aucun** pour 1050, 1053, 1054, 1059.
 **Simplification assumée** : évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) : risque à citer dans le rapport L4.
 
-### RG-ENT-28 — Évaluateur : `id_manager`
-**Statut** : Proposée
-**Validation** : principe validé le 29/11/2026 (D-132) ; détail à valider (question Q-ALIGN-01)
-**Source** : CDC §8.1 (« avec son id_manager comme évaluateur ») ; D-132 ; RG-GTA-73.
+### RG-ENT-28 — Évaluateur : `id_manager`, sinon N+1 actif
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-132 précisée par D-137, Elsa PAYAN)
+**Source** : CDC §8.1 (« avec son id_manager comme évaluateur ») ; D-132, D-137 ; RG-GTA-72 points 1 à 4 ; RG-GTA-142.
 **Règle** :
 1. L'évaluateur est le **`id_manager`** de l'évalué s'il est **actif**, quel que soit son contrat (freelance compris : 1096 évalue 1099).
-2. Si `id_manager` est **vide** ou **inactif** → le **RH_ADMIN désigné du code service** de l'évalué (RG-GTA-73).
-3. L'évaluateur n'est jamais l'évalué (si le désigné est l'évalué, son propre désigné, RG-GTA-74). Il est figé à la génération, sauf RG-ENT-14.
+2. Si `id_manager` est **inactif** → on remonte au **premier manager actif** au-dessus (même calcul que l'équipe, RG-GTA-142) : celui qui voit la personne l'évalue.
+3. Si `id_manager` est **vide** ou si la remontée ne trouve personne → le **RH_ADMIN désigné du code service** (RG-GTA-73).
+4. L'évaluateur n'est jamais l'évalué (RG-GTA-74). Il est figé à la génération, sauf RG-ENT-14.
 **Rôles concernés** : système ; MANAGER, RH_ADMIN.
 **Cas limites** :
-- 1001 (RH, manager 1006 inactif) → évaluateur **1091** (désigné RH). Voir Q-ALIGN-01.
+- 1001 (RH, manager 1006 inactif) → évaluateur **1094**.
 - 1094 (DIR, sans manager) → 1014 ; 1014 → 1093 (inchangé).
 **Critères d'acceptation** :
 - **Étant donné** la campagne VENTES, **alors** 1044 évalue 1049, 1051, 1056 et 1058 ; 1094 évalue 1043, 1044 et 1046.
 - **Étant donné** une campagne ACHAT lancée, **quand** on consulte l'entretien de 1099, **alors** l'évaluateur est **1096** (freelance).
-- **Étant donné** une campagne RH lancée, **quand** on consulte l'entretien de 1001, **alors** l'évaluateur est 1091.
+- **Étant donné** une campagne RH lancée, **quand** on consulte l'entretien de 1001, **alors** l'évaluateur est **1094**.
 **Simplification assumée** : aucune.
 
 ### RG-ENT-29 — Bonus : entretien de parcours professionnel dû

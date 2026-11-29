@@ -324,7 +324,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : contrôle de forme uniquement.
 
 ### RG-GTA-14 — Type de contrat et profil d'accès inconnus
-**Statut** : Validée
+**Statut** : Remplacée
+**Remplacement** : RG-GTA-147, D-137 (29/11/2026)
 **Validation** : 17/11/2026 (D-016, D-025) — **réécrite** : incohérence au lieu du rejet.
 **Source** : CDC §4.1 ; D-016, D-025. **Écart au §4.2**, qui prévoit le rejet de `type_contrat = Interim`.
 **Règle** :
@@ -453,6 +454,7 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Statut** : Validée
 **Validation** : 17/11/2026 (D-025 pour le manager inexistant ; validation globale, D-039, pour les deux autres cas) — **réécrite**.
 **Source** : CDC §4.2 ; D-025. **Écart au §4.2**, qui prévoit pour `id_manager = 9999` un simple avertissement et un import sans manager : c'est désormais l'une des deux décisions possibles du RH_ADMIN.
+**Amendement (29/11/2026, D-137)** : le point 1 est remplacé par RG-GTA-148 (avertissement et import sans manager). Points 2 à 4 inchangés.
 **Règle** : contrôle fait **après** la lecture de toutes les lignes.
 1. `id_manager` renseigné qui ne correspond à **aucun collaborateur** (ni dans le fichier, hors lignes rejetées, ni déjà en base) → **ligne en incohérence**. Le RH_ADMIN la valide en choisissant **un collaborateur existant** comme manager **ou** « importer sans manager », ou la rejette.
 2. `id_manager` qui désigne une ligne **elle-même en incohérence** → ce n'est pas un manager inexistant : voir RG-GTA-35.
@@ -1102,3 +1104,23 @@ Aucune question ouverte ne reste sur l'import. La spécification complète a ét
 **Simplification assumée** : aucune.
 
 > RG-GTA-05 (décodage de l'encodage) est **conservée** : elle correspond à la « lecture forcée » du §4.2 (accents correctement affichés).
+
+### RG-GTA-147 — Type de contrat et profil d'accès inconnus : ligne rejetée
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §4.2 (« Valeurs d'énumération : type_contrat = Interim → Ligne rejetée, valeurs autorisées rappelées ») ; D-137.
+**Règle** : `type_contrat` ∉ { CDI, CDD, Alternance, Stage, Freelance } ou `profil_acces` ∉ { RH_ADMIN, MANAGER, COLLABORATEUR } (après normalisation RG-GTA-16) → la **ligne est rejetée** ; le rapport indique ligne, colonne, valeur et « Valeurs autorisées : … ». Les autres lignes sont importées. Aucune mise en incohérence.
+**Rôles concernés** : RH_ADMIN.
+**Critères d'acceptation** :
+- **Étant donné** `C01-interim-1042.csv`, **quand** 1091 l'importe, **alors** la ligne de 1042 est **rejetée** avec « type_contrat « Interim » — Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance » **et** aucune incohérence n'est créée.
+**Simplification assumée** : aucune.
+
+### RG-GTA-148 — Manager inexistant : avertissement, import sans manager
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §4.2 (« Cohérence hiérarchique : id_manager = 9999 → Avertissement, collaborateur importé sans manager ») ; D-137.
+**Règle** : un `id_manager` renseigné qui ne correspond à aucun collaborateur (fichier hors lignes rejetées, ou base) → la ligne est **importée sans manager** avec l'avertissement « Manager 9999 introuvable : collaborateur importé sans manager ». Le cas d'un manager lui-même **en incohérence** (RG-GTA-35, cas non prévu par le CDC) est inchangé. Points 3 et 4 de RG-GTA-22 (soi-même, boucle) inchangés.
+**Rôles concernés** : RH_ADMIN.
+**Critères d'acceptation** :
+- **Étant donné** `C05-manager-9999-1001.csv`, **quand** 1091 l'importe, **alors** 1001 est **importée sans manager** **et** le rapport affiche l'avertissement pour sa ligne ; aucune incohérence n'est créée.
+**Simplification assumée** : aucune.
