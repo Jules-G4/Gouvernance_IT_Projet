@@ -45,7 +45,7 @@ test.describe("COLLABORATEUR : sa fiche uniquement (CDC §5.1)", () => {
   });
 });
 
-test.describe("MANAGER : sa ligne hiérarchique (D-006)", () => {
+test.describe("MANAGER : son équipe (D-130, CDC §5.1)", () => {
   test.beforeEach(async ({ page }) => seConnecter(page, "manager"));
 
   test("la fiche d'un membre de son équipe s'ouvre", async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe("MANAGER : sa ligne hiérarchique (D-006)", () => {
     await expect(page.getByRole("heading", { level: 1, name: TITRE_ACCES_REFUSE })).toHaveCount(0);
   });
 
-  test("la fiche de la RH_ADMIN, hors de sa ligne, est refusée", async ({ page }) => {
+  test("la fiche de la RH_ADMIN, hors de son équipe, est refusée", async ({ page }) => {
     await page.goto(`/collaborateurs/${COMPTES.rh.id}`);
     await attendreAccesRefuse(page);
   });

@@ -12,7 +12,7 @@ Une migration oubliée dans Supabase fait planter des pages sans qu'on comprenne
 1. Dans Supabase, ouvre **SQL Editor** puis **New query**.
 2. Ouvre le fichier `supabase/controle-migrations.sql` sur GitHub, copie tout son contenu et colle-le dans l'éditeur.
 3. Clique sur **Run**.
-4. Lis la **première ligne** du tableau : « **OK** » = la base est à jour ; « **À REJOUER** » = la colonne « ce qui manque » dit quelle migration rejouer (le fichier du même nom dans `supabase/migrations/`). Rejoue-la, puis refais les clics 3 et 4 jusqu'à obtenir « OK ».
+4. Lis la **première ligne** du tableau : « **OK** » = la base est à jour ; « **À REJOUER** » = la colonne « ce qui manque » dit quelle migration rejouer (le fichier du même nom dans `supabase/migrations/`). Rejoue-la, **puis rejoue toutes les migrations suivantes dans l'ordre** (certaines redéfinissent des fonctions, ex. `20261129000001_alignement_cdc.sql`), puis refais les clics 3 et 4 jusqu'à obtenir « OK ».
 
 Ce contrôle ne modifie rien (lecture seule) et ne plante jamais, même si des tables manquent. Quand une migration est ajoutée au dépôt, ses objets doivent être ajoutés au contrôle (consigne en tête du fichier).
 Si une page affiche « La base n'est pas à jour : une migration manque. Préviens l'équipe. », lance ce contrôle : le code d'erreur et l'objet manquant sont aussi écrits dans les journaux de l'application (Vercel, rubrique Logs, mot-clé « base non à jour »).
@@ -55,22 +55,28 @@ Autres comptes utiles : `f.perrin@entreprise.fr` (1094, MANAGER, supérieur de 1
  
 1. Se connecter avec le compte **RH_ADMIN**.
 2. **Importer les collaborateurs** : depuis la liste **Collaborateurs**, cliquer sur le bouton **« Importer »** (page `/imports`, onglet **Importer**), puis **« Choisir un fichier »** et lancer l'import (un fichier `.csv` de 2 Mo au plus).
-3. Lire le **rapport d'import** : lignes importées, lignes rejetées (ligne · colonne · valeur · raison), avertissements, conversions automatiques.
-**Format attendu** (CDC §4) : UTF-8, séparateur virgule, en-têtes en ligne 1, dates AAAA-MM-JJ.
-**Conversion automatique** (décision D-002) : un fichier en Windows-1252, avec le séparateur `;` ou des dates JJ/MM/AAAA, est **converti** au lieu d'être rejeté, et chaque conversion est signalée dans le rapport.
- 
+3. Lire le **rapport d'import** : lignes importées, lignes rejetées (ligne · colonne · valeur · raison), avertissements.
+**Format attendu** (CDC §4, appliqué strictement depuis D-131 et D-137) : UTF-8, séparateur **virgule**, en-têtes en ligne 1, dates **AAAA-MM-JJ**.
+- Fichier au point-virgule : **refusé** (colonnes obligatoires introuvables, message explicite).
+- Date au format JJ/MM/AAAA (ou autre) : **ligne rejetée** avec la valeur fautive.
+- Type de contrat ou profil d'accès inconnu : **ligne rejetée**, valeurs autorisées rappelées.
+- Manager inexistant : **avertissement**, collaborateur importé sans manager.
+- Encodage : un fichier Windows-1252 est décodé pour afficher correctement les accents (« lecture forcée » du §4.2).
+- Code service inconnu, valeur impossible (taux à 80, salaire nul) : ligne « en incohérence », traitée par un RH_ADMIN (cas non prévus par le CDC).
+
 Fichiers fournis :
 - `docs/donnees/collaborateurs.csv` : version conforme (données **pré-chargées** sur la version en ligne).
-- `docs/donnees/collaborateurs_original_cp1252.csv` : fichier remis d'origine, utile pour tester la conversion.
+- `docs/donnees/collaborateurs_original_cp1252.csv` : fichier remis d'origine (point-virgule, JJ/MM/AAAA) : il est **refusé** à l'import, conformément au §4.2 ; il sert de jeu de test du refus.
 ## 5. Limites connues et simplifications assumées
 
 Liste complète et numérotée : `docs/regles/simplifications.md` (S-IMP, S-RX, S-TB, S-LST, S-REC, S-VIV, S-ENT). Les principales :
 
 - **Données** : uniquement les ~100 collaborateurs fictifs du CSV et des candidats fictifs (`@example.org`) ; aucune donnée réelle. Pas de portail candidat.
-- **Import** : un fichier en Windows-1252, à point-virgule ou en JJ/MM/AAAA est **converti** au lieu d'être rejeté (écart au CDC §4.2, décision D-002, chaque conversion est signalée) ; deux encodages et deux formats de date reconnus ; une correction manuelle n'est pas conservée au réimport.
-- **Absences** : jours ouvrés (et non ouvrables), **11 jours fériés nationaux 2026-2027** sur un calendrier fixe, Alsace-Moselle exclue ; un seul niveau de validation ; pas de relance automatique.
-- **Recrutement** : une offre = un poste ; pas de dépublication ni de réouverture ; « Intégré » non annulable ; checklist d'onboarding fixe (6 tâches) et un seul modèle de PDF ; conservation affichée (2 ans) mais **sans purge réelle** des cartes pendant le projet.
-- **Entretiens** : pas de réouverture d'un entretien signé ; « signature » = deux validations horodatées (« Vu », « Finalisé »), pas de signature électronique ; potentiel et 9-box jamais visibles du collaborateur.
+- **Import** : contrôles du §4.2 appliqués strictement (virgule, AAAA-MM-JJ, énumérations, manager inexistant : voir section 4) ; code service inconnu et valeurs impossibles traités « en incohérence » (cas non prévus par le CDC) ; une correction manuelle n'est pas conservée au réimport.
+- **Absences** : durée en **jours ouvrés hors week-ends et jours fériés français**, comme l'exige le CDC §5.3 (simplification par rapport aux jours ouvrables de l'art. L3141-3, acceptée par le CDC) ; **11 jours fériés nationaux 2026-2027**, lundi de Pentecôte compris (jour férié légal, art. L3133-1), Alsace-Moselle exclue ; un seul niveau de validation ; pas de relance automatique. **Maladie** : même circuit que les autres types (le manager valide ou refuse avec motif, D-129) ; un refus signifie une déclaration à corriger ; le type n'est visible que du valideur, « Absent(e) » ailleurs.
+- **Manager** : il voit et traite **son équipe** (subordonnés directs, plus ceux d'un manager direct inactif, D-130, CDC §5.1).
+- **Recrutement** : date de publication saisie à la création ; checklist d'onboarding cochée par le manager rattaché (D-135) ; une offre = un poste ; pas de dépublication ni de réouverture ; « Intégré » non annulable ; checklist d'onboarding fixe (6 tâches) et un seul modèle de PDF ; conservation affichée (2 ans) mais **sans purge réelle** des cartes pendant le projet.
+- **Entretiens** : tous les actifs de la population sont évalués, freelances et stagiaires compris ; évaluateur = `id_manager` (D-132) ; entretien de parcours professionnel **allégé** (sans notes ni objectifs : C. trav., art. L6315-1, D-137) ; signalement des entretiens de parcours **dus** (bonus §8.1) ; pas de réouverture d'un entretien signé ; « signature » = deux validations horodatées (« Vu », « Finalisé »), pas de signature électronique ; potentiel et 9-box jamais visibles du collaborateur.
 - **Jules** : assistant à questions guidées, **sans IA générative** ; reconnaissance par mots-clés.
 - **Hors périmètre** : modules A (Formation), D (Administration du personnel) et E (Paie) ; Skills & Mobility, Career Copilot, synchronisation Google Agenda et e-mails réels renvoyés à un second temps (D-116).
 - **Application gelée** après l'envoi du 10/01/2027 à 23 h 59.

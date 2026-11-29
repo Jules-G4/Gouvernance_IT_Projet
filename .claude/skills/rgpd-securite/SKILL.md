@@ -19,7 +19,7 @@ Pendant l'application de ce skill, tu **ne modifies jamais le code**. Tu le lis 
 
 ## Sources
 
-- `docs/cahier-des-charges.md` (§5.1, §7.3, §8.5, §11, annexe C) et `docs/decisions.md` (notamment D-006 : un manager voit toute sa ligne hiérarchique).
+- `docs/cahier-des-charges.md` (§5.1, §7.3, §8.5, §11, annexe C) et `docs/decisions.md` (notamment D-130, qui remplace D-006 : un manager voit son équipe — subordonnés directs et remontés d'un manager inactif — et non plus toute sa ligne hiérarchique).
 - Les règles de `docs/regles/` (rh-metier).
 - RGPD et CNIL (référentiel « gestion du personnel » et référentiel « recrutement »).
 
@@ -36,7 +36,7 @@ Uniquement dans `docs/rgpd/`, en **fichiers plats à la racine** (aucun sous-dos
 
 | Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle liée |
 |---|---|---|---|---|---|
-| Lire la fiche d'un collaborateur | Tous | Sa ligne hiérarchique + lui-même | Lui-même uniquement | Refus (403) si l'id demandé est hors périmètre, même par URL directe | RG-GTA-xx |
+| Lire la fiche d'un collaborateur | Tous | Son équipe (D-130) + lui-même | Lui-même uniquement | Refus (403) si l'id demandé est hors périmètre, même par URL directe | RG-GTA-xx |
 
 Pour chaque ligne, précise **le cas de contournement à tester** (URL modifiée, appel API direct, changement d'identifiant dans la requête, action sur une ressource déjà signée ou clôturée).
 
@@ -53,7 +53,7 @@ Pour chaque ligne, précise **le cas de contournement à tester** (URL modifiée
 
 Pour chaque fonctionnalité, tu relis le code concerné (routes d'API, actions serveur, requêtes vers la base, règles d'accès Supabase/RLS si utilisées) et tu vérifies :
 1. Chaque lecture et chaque écriture vérifie **l'identité et le rôle de l'utilisateur côté serveur**.
-2. Le périmètre est calculé côté serveur (ligne hiérarchique, offre rattachée, entretien dont il est l'évaluateur ou l'évalué), et jamais à partir d'une valeur envoyée par le navigateur.
+2. Le périmètre est calculé côté serveur (équipe du manager D-130, offre rattachée, entretien dont il est l'évaluateur ou l'évalué), et jamais à partir d'une valeur envoyée par le navigateur.
 3. Aucun secret (clé d'API, clé de service Supabase, mot de passe) n'est présent dans le code ou dans le dépôt ; la clé de service n'est jamais envoyée au navigateur.
 4. Les mots de passe sont hachés (bonus du §11).
 5. Les actions sensibles écrivent bien une trace (qui, quoi, quand, ancienne et nouvelle valeur).

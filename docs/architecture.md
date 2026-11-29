@@ -22,7 +22,7 @@ src/lib/<domaine>/regles.ts            calculs métier purs (jours ouvrés, sold
 Supabase : fonctions SQL (statut + solde + trace en une seule opération) + RLS sur toutes les tables (défense en profondeur)
 ```
 
-Ordre des contrôles d'un service (ex. `src/lib/absences/services.ts`) : 1. personne connectée et **active**, rôle lu en base ; 2. structure de l'organisation chargée ; 3. droit recalculé (valideur, ligne hiérarchique, vue) ; 4. sinon **refus neutre** (ne dit pas si la ressource existe) ; 5. seulement ensuite, lecture ou écriture.
+Ordre des contrôles d'un service (ex. `src/lib/absences/services.ts`) : 1. personne connectée et **active**, rôle lu en base ; 2. structure de l'organisation chargée ; 3. droit recalculé (valideur, équipe du manager — `equipeDe` dans `collaborateurs/acces.ts`, RG-GTA-142 —, vue) ; 4. sinon **refus neutre** (ne dit pas si la ressource existe) ; 5. seulement ensuite, lecture ou écriture.
 
 ## 2. Arborescence utile
 
