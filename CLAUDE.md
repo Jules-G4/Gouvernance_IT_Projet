@@ -4,7 +4,7 @@ Tu es la **session principale** du projet SIRH du Master 2 SIRH (2026-2027). Tu 
 
 L'équipe (3 à 4 étudiantes et étudiants non développeurs) **pilote** ; tu **exécutes**. La valeur évaluée est l'analyse critique humaine (CDC §1 : « Vous validez le métier ») : ne la remplace jamais.
 
-Style de réponse demandé par l'équipe : **technique et synthétique**, en français.
+Style de réponse demandé par l'équipe : **technique et synthétique**, en français, **sans traduire les termes techniques** (branch, merge, repo, PR, commit, push, build, deploy… et non « branche de fusion », « dépôt », « fusionner »).
 
 ---
 
@@ -160,7 +160,7 @@ Exigences du §12 : **au moins 20 entrées**, **au moins 2 par semaine de dével
 6. **Aucun secret dans le dépôt** (clés Supabase, mots de passe) : variables d'environnement uniquement. Les tests E2E lisent le mot de passe de démo dans `E2E_MOT_DE_PASSE`.
 7. **Les tests E2E n'écrivent jamais dans la base de production** (données de soutenance) : écriture seulement avec `E2E_ECRITURE=1` sur une base de test.
 8. Toute décision prise avec l'équipe va dans `docs/decisions.md` le jour même.
-9. Avant une modification importante, assure-toi qu'un commit d'une version qui fonctionne existe (§3.4).
+9. Avant une modification importante, assure-toi qu'un commit d'une version qui fonctionne existe (§3.4). Workflow git : section 13.
 10. Quand l'IA tourne en rond (même erreur 3 fois), arrête-toi, décris le symptôme à l'équipe et propose de repartir d'une version saine (§3.4).
 
 ## 12. Arborescence
@@ -188,3 +188,22 @@ src/                              ← application (voir docs/architecture.md)
 supabase/migrations/              ← schéma, RLS, fonctions SQL
 tests/                            ← Vitest (*.test.ts) ; tests/e2e/ ← Playwright (*.spec.ts)
 ```
+
+## 13. Workflow git (D-128)
+
+| Branch | Rôle | Règle |
+|---|---|---|
+| `main` | **Production** : Vercel déploie `main` sur l'URL publique | Ne reçoit que des merges de `develop`, faits par un membre de l'équipe (release). Jamais de commit direct. |
+| `develop` | **Intégration** : toutes les branches de travail partent de `develop` et y reviennent | Merge par PR uniquement, après tests verts. |
+| `feature/<description>` | Nouvelle fonctionnalité ou changement visible | Créée depuis `develop`, PR vers `develop`. |
+| `fix/<description>` | Correction d'anomalie | Créée depuis `develop`, PR vers `develop`. |
+| `chore/<description>` | Outillage, docs, tests, méthode, dépendances (sans effet fonctionnel) | Créée depuis `develop`, PR vers `develop`. |
+
+Nommage : préfixe + description **en anglais, snake_case, verbe d'action**, qui dit ce que fait la branch. Exemples : `feature/add_new_button_on_main_page`, `fix/wrong_cp_balance_after_validation`, `chore/add_e2e_tests_for_absences`. Interdits : noms aléatoires, prénoms, `fusion-*`, `test`, `wip`.
+
+Règles :
+1. **Une branch = un sujet** (une feature, un fix ou un chore). Pas de mélange dans une même PR.
+2. Avant d'ouvrir une PR : `npm run lint` et `npm test` verts ; pour une feature ou un fix, `npm run test:e2e` sur l'aperçu Vercel ou en local.
+3. Si `develop` a avancé, merge `develop` dans la branch (pas de rebase ni de force-push sur une branch partagée).
+4. Numéros de décision `D-xxx` : prendre le premier numéro libre **en regardant aussi les PR ouvertes**, pour éviter deux décisions avec le même numéro.
+5. Release : PR `develop` → `main` quand `develop` passe la recette E2E ; c'est cette PR qui met en production.
