@@ -1,10 +1,10 @@
 /**
  * Migration 20261124000001 rejouable (ANO-D097-01) : une seconde application, par exemple après un échec partiel
- * rejoué à la main dans l'éditeur SQL, ne produit aucune erreur et ne change ni les données ni la structure.
+ * rejoué à la main dans l'éditeur SQL, suivie des migrations postérieures dans l'ordre, ne produit aucune erreur et ne change ni les données ni la structure.
  * Règles concernées : RG-ENT-21 à 26 (structure inchangée), D-097, D-098.
  */
 import type { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseEntretiens, evaluateurs } from "./aides-entretiens";
@@ -13,7 +13,11 @@ const RACINE = path.resolve(__dirname, "..");
 
 let db: PGlite;
 const q = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as Record<string, unknown>[];
-const MIGRATION = readFileSync(path.join(RACINE, "supabase", "migrations", "20261124000001_campagnes_modifiables_lots.sql"), "utf8");
+const DOSSIER = path.join(RACINE, "supabase", "migrations");
+const MIGRATION = readFileSync(path.join(DOSSIER, "20261124000001_campagnes_modifiables_lots.sql"), "utf8");
+// Migrations postérieures : elles redéfinissent certaines fonctions (ex. 20261129000001, D-132). Procédure de rejeu : une ancienne
+// migration rejouée est TOUJOURS suivie des migrations suivantes, dans l'ordre (README, « Après chaque migration »).
+const SUIVANTES = readdirSync(DOSSIER).filter((f) => f > "20261124000001_campagnes_modifiables_lots.sql").sort().map((f) => readFileSync(path.join(DOSSIER, f), "utf8"));
 
 async function empreinte() {
   const contraintes = await q(`select conrelid::regclass::text t, conname, pg_get_constraintdef(oid) d from pg_constraint
@@ -41,6 +45,7 @@ describe("Migration 20261124000001 : double application (ANO-D097-01)", () => {
 
     await db.exec(MIGRATION);
     await db.exec(MIGRATION);
+    for (const m of SUIVANTES) await db.exec(m);
 
     expect(await empreinte()).toEqual(avant);
     expect({ camp: await q("select * from campagnes_entretien order by id"), ent: await q("select id, statut, statut_avant_annulation from entretiens order by id"), lots: await q("select jeton, nb_lignes from lots_potentiel") }).toEqual(donneesAvant);

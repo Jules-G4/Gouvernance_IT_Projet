@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
+import { Icone } from "@/components/ui/Icone";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
 import { MENTION_DATES_SUGGEREES, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
@@ -83,7 +84,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
               {(f.population === "service" ? SERVICES : CONTRATS).map((v) => <option key={v}>{v}</option>)}
             </Selecteur>
           )}
-          <p className="legende">Les freelances, les stagiaires et les personnes inactives ne sont pas évalués.</p>
+          <p className="legende">Tous les collaborateurs actifs de la population sont évalués, freelances et stagiaires compris ; les personnes inactives ne le sont pas.</p>
           <div className={s.actions}><Bouton type="submit" disabled={occupe}>Créer la campagne</Bouton></div>
         </form>
       )}
@@ -96,6 +97,10 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                 <Badge statut={BADGE_ETAT[k.etat]}>{k.etatLibelle}</Badge>
               </div>
               <p className={s.meta}>{k.typeLibelle} · du {dateFr(k.dateDebut)} au {dateFr(k.dateCloture)} · {k.population}</p>
+              {k.parcoursDus !== null && k.etat !== "annulee" && (
+                // RG-ENT-29 (bonus CDC §8.1) : information sans clic, calculée par le serveur à la date du jour
+                <p><Icone nom="info" taille={16} /> {k.parcoursDus} collaborateur{k.parcoursDus > 1 ? "s" : ""} de cette population {k.parcoursDus > 1 ? "ont" : "a"} un entretien de parcours dû.</p>
+              )}
               {enModification === k.id ? (
                 <ModifierCampagne campagne={k} onFini={(m) => { setEnModification(null); if (m) { setInfo(m); setErreur(null); routeur.refresh(); } }} />
               ) : (

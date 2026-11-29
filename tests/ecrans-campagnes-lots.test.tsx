@@ -21,7 +21,7 @@ import type { CampagneVue, SuiviVue } from "@/lib/entretiens/campagnes";
 
 const base: CampagneVue = {
   id: "c1", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES",
-  lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "service", populationValeur: "VENTES", total: 13, signes: 1, annules: 0, pourcent: 8, retardataires: 0, repartition: {},
+  lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "service", populationValeur: "VENTES", parcoursDus: null, total: 13, signes: 1, annules: 0, pourcent: 8, retardataires: 0, repartition: {},
 };
 
 describe("RG-ENT-21 : modifier une campagne", () => {
@@ -54,8 +54,8 @@ describe("RG-ENT-21 : modifier une campagne", () => {
 const suivi = (o: Partial<SuiviVue> = {}, c: Partial<CampagneVue> = {}): SuiviVue => ({
   campagne: { ...base, ...c }, managersIncomplets: [], comptage: { total: 13, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: true, annulation: null,
   lignes: [
-    { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false },
-    { id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+    { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false, parcoursDu: null },
+    { id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false, parcoursDu: null },
   ], ...o,
 });
 

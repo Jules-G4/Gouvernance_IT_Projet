@@ -51,7 +51,7 @@ describe("Listes et campagnes", () => {
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
   it("campagnes : avancement en % et mention des retards", () => {
-    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "service", populationValeur: "VENTES", annules: 0, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
+    const h = renderToString(<CampagnesClient campagnes={[{ id: "c", nom: "Entretien annuel 2027", type: "annuel", typeLibelle: "Annuel d'évaluation", dateDebut: "2027-01-04", dateCloture: "2027-03-31", population: "Service VENTES", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "service", populationValeur: "VENTES", parcoursDus: null, annules: 0, total: 13, signes: 2, pourcent: 15, retardataires: 1, repartition: {} }]} />);
     for (const t of ["15 %", "2 signés sur 13", "1 en retard", "04/01/2027", "Nouvelle campagne"]) expect(h).toContain(t);
   });
   it("panneau de l'entretien : s'ouvre sans planter", () => {
@@ -96,14 +96,14 @@ import type { SuiviVue } from "@/lib/entretiens/campagnes";
 
 describe("Suivi d'une campagne : page à part, lecture seule", () => {
   const suivi: SuiviVue = {
-    campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "tous", populationValeur: null, annules: 0, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
+    campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "tous", populationValeur: null, parcoursDus: null, annules: 0, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
     managersIncomplets: [],
     // lecture seule du RH : aucune action de campagne proposée (les actions ont leurs propres tests, ecrans-campagnes-lots)
     comptage: { total: 3, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: false, annulation: null,
     lignes: [
-      { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false },
-      { id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false },
-      { id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+      { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false, parcoursDu: null },
+      { id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false, parcoursDu: null },
+      { id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false, parcoursDu: null },
     ],
   };
   it("titre, avancement, phrase de lecture seule, groupes par statut, retour vers les campagnes, aucun bouton", () => {

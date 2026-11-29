@@ -49,10 +49,10 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
   if (!ctx.estRh && options && vise([options.tri, options.filtres, options.colonnes])) { await tracerRefus(ctx, "grille_9box_potentiel", null); return refuse; }
   const filtre = typeof service === "string" && (SERVICES as readonly string[]).includes(service) ? service : null;
   const o = await organisation();
-  // Population évaluable : actifs, ni freelances ni stagiaires ; RH = tous ; manager = son équipe (RG-ENT-30). Jamais soi-même (C2).
+  // Population évaluable : tous les actifs, freelances et stagiaires compris (RG-ENT-27) ; RH = tous ; manager = son équipe (RG-ENT-30). Jamais soi-même (C2).
   const perimetre = ctx.estRh ? null : equipeDuManager(o, ctx.moi.id, ctx.dateRef);
   const ids = [...o.personnes.values()]
-    .filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef) && p.typeContrat !== "Freelance" && p.typeContrat !== "Stage")
+    .filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef))
     .filter((p) => p.id !== ctx.moi.id && (perimetre === null || perimetre.has(p.id)) && (filtre === null || p.codeService === filtre))
     .map((p) => p.id);
   const signes = await annuelsSignes();
@@ -84,7 +84,7 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
   let maLigne: NonPositionne | null = null;
   const moi = o.identites.get(ctx.moi.id);
   const moiP = o.personnes.get(ctx.moi.id);
-  if (ctx.estRh && (filtre === null || filtre === moi?.service) && moi && moiP && moiP.typeContrat !== "Freelance" && moiP.typeContrat !== "Stage" && (signes.get(ctx.moi.id)?.[0]?.evaluation ?? null) === null) {
+  if (ctx.estRh && (filtre === null || filtre === moi?.service) && moi && moiP && (signes.get(ctx.moi.id)?.[0]?.evaluation ?? null) === null) {
     maLigne = {
       id: ctx.moi.id, prenom: moi.prenom, nom: moi.nom, initiales: `${moi.prenom[0] ?? ""}${moi.nom[0] ?? ""}`.toUpperCase(), service: moi.service,
       manque: "non communiqué", ...detail(ctx.moi.id), propreLigne: true,

@@ -86,3 +86,131 @@ begin
   return jsonb_build_object('ok', true, 'statut', v_nouveau, 'solde_type', t.solde_deduit,
       'solde_avant', v_solde, 'solde_apres', case when v_solde is not null then v_solde - p_duree end);
 end $$;
+
+-- 2. Entretiens (RG-ENT-27, D-132) : population = tous les actifs du filtre, freelances et stagiaires compris
+
+create or replace function public.ent_lancer_campagne(p_id uuid, p_evaluateurs jsonb, p_auteur integer, p_libelle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c public.campagnes_entretien; p record; ev integer; n integer := 0; eid uuid;
+begin
+  if not public.ent_est_rh(p_auteur) then return jsonb_build_object('ok', false, 'code', 'ENT_RESERVE_RH'); end if;
+  select * into c from public.campagnes_entretien where id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'code', 'ENT_INTROUVABLE'); end if;
+  if c.statut = 'annulee' then return jsonb_build_object('ok', false, 'code', 'ENT_ANNULEE'); end if;
+  if c.statut = 'lancee' then return jsonb_build_object('ok', false, 'code', 'ENT_DEJA_LANCEE'); end if;
+  for p in select id_collaborateur from public.collaborateurs
+            where public.est_actif(date_embauche, date_fin_contrat) /* D-132 : freelances et stagiaires compris */
+              and (c.population_type = 'tous' or (c.population_type = 'service' and code_service = c.population_valeur)
+                   or (c.population_type = 'contrat' and type_contrat = c.population_valeur)) loop
+    n := n + 1;
+    ev := nullif(p_evaluateurs->>(p.id_collaborateur::text), '')::integer;
+    if ev is null or ev = p.id_collaborateur or not exists (
+         select 1 from public.collaborateurs m where m.id_collaborateur = ev and m.profil_acces in ('MANAGER','RH_ADMIN')) then
+      return jsonb_build_object('ok', false, 'code', 'ENT_EVALUATEUR_INVALIDE');
+    end if;
+  end loop;
+  if n = 0 then return jsonb_build_object('ok', false, 'code', 'ENT_AUCUNE_PERSONNE'); end if;
+  n := 0;
+  for p in select id_collaborateur, competences_cles from public.collaborateurs
+            where public.est_actif(date_embauche, date_fin_contrat) /* D-132 : freelances et stagiaires compris */
+              and (c.population_type = 'tous' or (c.population_type = 'service' and code_service = c.population_valeur)
+                   or (c.population_type = 'contrat' and type_contrat = c.population_valeur))
+            order by id_collaborateur loop
+    ev := (p_evaluateurs->>(p.id_collaborateur::text))::integer;
+    insert into public.entretiens (campagne_id, id_evalue, id_evaluateur) values (p_id, p.id_collaborateur, ev) returning id into eid;
+    if c.type_campagne <> 'parcours' and p.competences_cles is not null then
+      insert into public.entretien_competences (entretien_id, rang, competence)
+      select eid, (row_number() over (order by o))::smallint, left(x, 100)
+        from (select btrim(u.t) as x, min(u.o) as o from unnest(string_to_array(p.competences_cles, '|')) with ordinality as u(t, o)
+               where btrim(u.t) <> '' group by btrim(u.t) order by min(u.o) limit 20) s;
+    end if;
+    n := n + 1;
+  end loop;
+  update public.campagnes_entretien set statut = 'lancee', lancee_le = now(), lancee_par = p_auteur where id = p_id;
+  perform public.ent_journaliser('campagne_lancee', p_auteur, p_libelle, p_id, null, null, n::text);
+  return jsonb_build_object('ok', true, 'entretiens', n);
+end $$;
+
+-- RG-ENT-27 : le potentiel d'un freelance ou d'un stagiaire évalué peut être saisi en lot (plus de code ENT_NON_EVALUABLE)
+
+create or replace function public.ent_saisir_potentiel_lot(p_jeton uuid, p_empreinte text, p_lignes jsonb, p_auteur integer, p_libelle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare j public.lots_potentiel; x jsonb; cid integer; val integer; ancien smallint; typ text; vus integer[] := '{}'; n_ok integer := 0; n_inch integer := 0;
+        refus jsonb := '[]'::jsonb; code text; nature text;
+begin
+  if not public.ent_est_rh(p_auteur) then return jsonb_build_object('ok', false, 'code', 'ENT_RESERVE_RH'); end if;
+  if p_lignes is null or jsonb_typeof(p_lignes) <> 'array' or jsonb_array_length(p_lignes) < 1 or jsonb_array_length(p_lignes) > 50 then
+    return jsonb_build_object('ok', false, 'code', 'ENT_LOT_TAILLE');
+  end if;
+  select * into j from public.lots_potentiel where jeton = p_jeton for update;
+  if not found or j.auteur_id <> p_auteur or j.empreinte is distinct from p_empreinte then return jsonb_build_object('ok', false, 'code', 'ENT_LOT_JETON'); end if;
+  if j.utilise_le is not null then return jsonb_build_object('ok', false, 'code', 'ENT_LOT_REJOUE'); end if;
+  if j.expire_le < now() then return jsonb_build_object('ok', false, 'code', 'ENT_LOT_EXPIRE'); end if;
+  update public.lots_potentiel set utilise_le = now() where jeton = p_jeton;          -- consommé avant tout traitement : pas de seconde série
+  for x in select * from jsonb_array_elements(p_lignes) loop
+    code := null; cid := null; val := null;
+    begin cid := (x->>'id')::integer; exception when others then cid := null; end;
+    begin val := (x->>'valeur')::integer; exception when others then val := null; end;
+    if cid is null then code := 'ENT_INTROUVABLE';
+    elsif cid = any(vus) then code := 'ENT_LOT_DOUBLON';
+    elsif cid = p_auteur then code := 'ENT_PROPRE_POTENTIEL';
+    else
+      vus := vus || cid;
+      select type_contrat into typ from public.collaborateurs where id_collaborateur = cid and public.est_actif(date_embauche, date_fin_contrat);
+      if not found then code := 'ENT_INACTIF';
+      elsif val is null or val < 1 or val > 3 then code := 'ENT_POTENTIEL_BORNES';
+      end if;
+    end if;
+    if code is not null then
+      refus := refus || jsonb_build_array(jsonb_build_object('id', cid, 'code', code));
+      continue;
+    end if;
+    select valeur into ancien from public.potentiels where id_collaborateur = cid;
+    if ancien is not null and ancien = val then
+      nature := 'inchange'; n_inch := n_inch + 1;
+    else
+      insert into public.potentiels (id_collaborateur, valeur, saisi_par, saisi_par_libelle, saisi_le) values (cid, val, p_auteur, p_libelle, now())
+      on conflict (id_collaborateur) do update set valeur = excluded.valeur, saisi_par = excluded.saisi_par,
+         saisi_par_libelle = excluded.saisi_par_libelle, saisi_le = excluded.saisi_le;
+      nature := case when ancien is null then 'renseigne' else 'modifie' end; n_ok := n_ok + 1;
+    end if;
+    insert into public.journal_entretiens (evenement, auteur_id, auteur_libelle, detail, nouvelle_valeur, lot_id)
+    values ('potentiel_lot', p_auteur, p_libelle, 'collaborateur ' || cid, nature, p_jeton);
+  end loop;
+  return jsonb_build_object('ok', true, 'lot', p_jeton, 'enregistres', n_ok, 'inchanges', n_inch, 'refuses', refus);
+end $$;
+
+-- RG-ENT-30 point 2 (D-130, CDC §8.4) : le manager dont l'évalué est dans l'équipe met aussi à jour les objectifs.
+-- Le droit « équipe » est recalculé par le serveur (p_manager_equipe) ; la base garde ses autres contrôles.
+drop function if exists public.ent_maj_objectif(uuid, text, text, integer, text);
+
+create or replace function public.ent_maj_objectif(p_objectif uuid, p_statut text, p_commentaire text, p_auteur integer, p_libelle text, p_manager_equipe boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare ob public.entretien_objectifs; e public.entretiens; camp public.campagnes_entretien; dernier uuid;
+begin
+  select * into ob from public.entretien_objectifs where id = p_objectif for update;
+  if not found then return jsonb_build_object('ok', false, 'code', 'ENT_INTROUVABLE'); end if;
+  select * into e from public.entretiens where id = ob.entretien_id;
+  select * into camp from public.campagnes_entretien where id = e.campagne_id;
+  if p_auteur not in (e.id_evalue, e.id_evaluateur) and not coalesce(p_manager_equipe, false) then return jsonb_build_object('ok', false, 'code', 'ENT_INTERDIT'); end if; -- RG-ENT-30
+  if not exists (select 1 from public.collaborateurs c where c.id_collaborateur = p_auteur and public.est_actif(c.date_embauche, c.date_fin_contrat)) then
+    return jsonb_build_object('ok', false, 'code', 'ENT_INTERDIT');
+  end if;
+  if p_statut is null or p_statut not in ('non_demarre','en_cours','atteint','non_atteint') then return jsonb_build_object('ok', false, 'code', 'ENT_STATUT_OBJECTIF'); end if;
+  if char_length(coalesce(p_commentaire, '')) > 500 then return jsonb_build_object('ok', false, 'code', 'ENT_TEXTE_LONG', 'champ', 'commentaire'); end if;
+  select e2.id into dernier from public.entretiens e2 join public.campagnes_entretien c2 on c2.id = e2.campagne_id
+   where e2.id_evalue = e.id_evalue and e2.statut = 'signe' and c2.type_campagne = 'annuel'
+   order by e2.finalise_le desc, e2.id desc limit 1;
+  if e.statut <> 'signe' or camp.type_campagne <> 'annuel' or dernier is distinct from e.id then
+    return jsonb_build_object('ok', false, 'code', 'ENT_OBJECTIF_CLOS');
+  end if;
+  if ob.statut_suivi = p_statut and coalesce(ob.commentaire_suivi, '') = coalesce(p_commentaire, '') then return jsonb_build_object('ok', true, 'sans_effet', true); end if;
+  update public.entretien_objectifs set statut_suivi = p_statut, commentaire_suivi = nullif(p_commentaire, ''), maj_le = now(), maj_par = p_auteur where id = p_objectif;
+  insert into public.historique_objectifs (objectif_id, auteur_id, auteur_libelle, ancien_statut, nouveau_statut, commentaire)
+  values (p_objectif, p_auteur, p_libelle, ob.statut_suivi, p_statut, nullif(p_commentaire, ''));
+  perform public.ent_journaliser('objectif_maj', p_auteur, p_libelle, e.campagne_id, e.id, ob.statut_suivi, p_statut);
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke all on function public.ent_maj_objectif(uuid, text, text, integer, text, boolean) from public, anon, authenticated;
+grant execute on function public.ent_maj_objectif(uuid, text, text, integer, text, boolean) to service_role;

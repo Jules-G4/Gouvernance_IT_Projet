@@ -1,9 +1,10 @@
 /**
  * Objectifs en cours d'année et historique des entretiens (RG-ENT-15, 17) : bloc de la fiche collaborateur, mise à jour, synthèse de ligne.
- * C1 : seuls l'évalué et l'évaluateur de l'entretien d'origine écrivent ; les autres managers de la ligne LISENT.
+ * RG-ENT-30 point 2 (D-130, CDC §8.4 « MANAGER et COLLABORATEUR peuvent mettre à jour ») : écrivent l'évalué, l'évaluateur d'origine
+ * et le manager dont l'évalué est dans l'ÉQUIPE (vue manager) ; le RH_ADMIN lit.
  * C3 : aucun potentiel ni case 9-box dans ces données.
  */
-import { admin, echec, idOpaque, equipeDuManager, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
+import { admin, echec, idOpaque, equipeDuManager, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import { droitEntretien } from "./entretien";
 import { annuelsSignes, objectifsDes } from "./signes";
 import {
@@ -47,8 +48,7 @@ export async function blocEntretiensFiche(ctx: CtxRec, collabId: number): Promis
     if (h.error) throw new Error("historique");
     for (const x of h.data ?? []) hist.set(x.objectif_id, [...(hist.get(x.objectif_id) ?? []), { date: x.cree_le, auteur: x.auteur_libelle, ancien: LIBELLE_OBJECTIF[x.ancien_statut as StatutObjectif], nouveau: LIBELLE_OBJECTIF[x.nouveau_statut as StatutObjectif], commentaire: x.commentaire }]);
   }
-  const peut = (ctx.moi.id === dernier.idEvalue) || (ctx.moi.id === dernier.idEvaluateur && vueDeGestion(ctx));
-  void o;
+  const peut = (ctx.moi.id === dernier.idEvalue) || (ctx.moi.id === dernier.idEvaluateur && vueDeGestion(ctx)) || managerDeLEquipe(ctx, o, dernier.idEvalue);
   return {
     historique,
     objectifs: {
@@ -61,6 +61,10 @@ export async function blocEntretiensFiche(ctx: CtxRec, collabId: number): Promis
   };
 }
 
+/** RG-ENT-30 point 2 : le manager (vue manager) dont la personne est dans l'équipe (RG-GTA-142) met à jour ses objectifs. */
+const managerDeLEquipe = (ctx: CtxRec, o: Organisation, idEvalue: number) =>
+  ctx.vue === "manager" && vueDeGestion(ctx) && equipeDuManager(o, ctx.moi.id, ctx.dateRef).has(idEvalue);
+
 export async function majObjectif(ctx: CtxRec, objectifId: unknown, statut: unknown, commentaire: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!idOpaque(objectifId)) { await tracerRefus(ctx, "objectif_maj", null); return refuse; }
   const ob = await admin().from("entretien_objectifs").select("id, entretien_id").eq("id", objectifId).maybeSingle();
@@ -68,11 +72,13 @@ export async function majObjectif(ctx: CtxRec, objectifId: unknown, statut: unkn
   if (!ob.data) { await tracerRefus(ctx, "objectif_maj", null); return refuse; }
   const d = await droitEntretien(ctx, ob.data.entretien_id, "objectif_maj");
   if (!d) return refuse;
-  if (d.role === "lecture") { await tracerRefus(ctx, "objectif_maj", d.e.id); return refuse; }   // C1 : lecture seule pour les autres managers et le RH
+  const parManagerEquipe = d.role === "lecture" && managerDeLEquipe(ctx, await organisation(), d.e.id_evalue);
+  if (d.role === "lecture" && !parManagerEquipe) { await tracerRefus(ctx, "objectif_maj", d.e.id); return refuse; }   // lecture seule pour le RH et hors équipe
   if (typeof statut !== "string" || !(STATUTS_OBJECTIF as readonly string[]).includes(statut)) return echec("ENT_STATUT_OBJECTIF");
   const texte = typeof commentaire === "string" ? commentaire.trim() : "";
   if (texte.length > 500) return echec("ENT_TEXTE_LONG");
-  const r = await rpc("ent_maj_objectif", { p_objectif: objectifId, p_statut: statut, p_commentaire: texte || null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  // p_manager_equipe : droit calculé ICI (équipe recalculée), la base l'accepte en plus de l'évalué et de l'évaluateur (RG-ENT-30)
+  const r = await rpc("ent_maj_objectif", { p_objectif: objectifId, p_statut: statut, p_commentaire: texte || null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_manager_equipe: parManagerEquipe });
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 

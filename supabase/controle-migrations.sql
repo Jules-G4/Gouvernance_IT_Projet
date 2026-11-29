@@ -991,7 +991,10 @@ with attendus(mig, genre, objet) as (
     ('20261127000002','index','candidatures_collaborateur_offre'),
     ('20261127000002','fonction','rec_postuler_interne'),
     ('20261127000002','fonction','rec_retirer_interne'),
-    ('20261129000001','fonction','decider_absence')
+    ('20261129000001','fonction','decider_absence'),
+    ('20261129000001','fonction','ent_lancer_campagne'),
+    ('20261129000001','fonction','ent_saisir_potentiel_lot'),
+    ('20261129000001','fonction','ent_maj_objectif')
 
 ),
 migrations(mig, nom) as (

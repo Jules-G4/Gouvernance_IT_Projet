@@ -46,10 +46,10 @@ describe("Modifier une campagne (RG-ENT-21, CT-ENT-26, 29)", () => {
     const j = await q("select ancienne_valeur a, nouvelle_valeur n, detail from journal_entretiens where evenement='campagne_modifiee' and campagne_id=$1 order by id", [id]);
     expect(j).toContainEqual({ a: "Brouillon A", n: "Brouillon B", detail: "nom" });
   });
-  it("Lancée : la clôture se repousse (13 entretiens inchangés), le nom change ; début, type et population sont refusés", async () => {
+  it("Lancée : la clôture se repousse (15 entretiens inchangés, RG-ENT-27), le nom change ; début, type et population sont refusés", async () => {
     const id = await campagneLancee("Annuel modif");
     const avant = await q("select id, statut from entretiens where campagne_id=$1 order by id", [id]);
-    expect(avant).toHaveLength(13);
+    expect(avant).toHaveLength(15);
     expect(await modifier(id, { date_cloture: "2027-04-30", nom: "Annuel modifié" })).toMatchObject({ ok: true, modifications: 2 });
     expect(await q("select id, statut from entretiens where campagne_id=$1 order by id", [id])).toEqual(avant);
     expect(await modifier(id, { population_type: "tous", population_valeur: null })).toMatchObject({ ok: false, code: "ENT_MODIF_INTERDITE" });
@@ -76,13 +76,13 @@ describe("Modifier une campagne (RG-ENT-21, CT-ENT-26, 29)", () => {
 });
 
 describe("Supprimer une campagne (RG-ENT-22, CT-ENT-26, 30)", () => {
-  it("Aucun entretien commencé : la campagne et ses 13 entretiens disparaissent ; la suppression est tracée", async () => {
+  it("Aucun entretien commencé : la campagne et ses 15 entretiens disparaissent ; la suppression est tracée", async () => {
     const id = await campagneLancee("À supprimer");
-    expect(await compter(id)).toEqual({ total: 13, commences: 0, signes: 0 });
-    expect(await supprimer(id)).toMatchObject({ ok: true, entretiens: 13 });
+    expect(await compter(id)).toEqual({ total: 15, commences: 0, signes: 0 });
+    expect(await supprimer(id)).toMatchObject({ ok: true, entretiens: 15 });
     expect(await q("select id from campagnes_entretien where id=$1", [id])).toHaveLength(0);
     expect(await q("select id from entretiens where campagne_id=$1", [id])).toHaveLength(0);
-    expect((await q("select nouvelle_valeur n from journal_entretiens where evenement='campagne_supprimee' and campagne_id=$1", [id]))[0].n).toBe("13");
+    expect((await q("select nouvelle_valeur n from journal_entretiens where evenement='campagne_supprimee' and campagne_id=$1", [id]))[0].n).toBe("15");
   });
   it("Une campagne en brouillon (aucun entretien) se supprime", async () => {
     const id = (await creer("Brouillon à supprimer")).id as string;
@@ -92,7 +92,7 @@ describe("Supprimer une campagne (RG-ENT-22, CT-ENT-26, 30)", () => {
     const id = await campagneLancee("Commencée");
     await commencer(await entretien(id, 1042), ev["1042"]);
     expect(await supprimer(id)).toMatchObject({ ok: false, code: "ENT_COMMENCE" });
-    expect(Number((await q("select count(*) n from entretiens where campagne_id=$1", [id]))[0].n)).toBe(13);
+    expect(Number((await q("select count(*) n from entretiens where campagne_id=$1", [id]))[0].n)).toBe(15);
   });
   it("Sans confirmation ou avec un nombre falsifié : refus ; le serveur recalcule", async () => {
     const id = await campagneLancee("Confirmation");
@@ -124,7 +124,7 @@ describe("Annuler une campagne (RG-ENT-22, CT-ENT-30 à 33)", () => {
   it("Motif hors liste, complément de plus de 200 caractères, confirmation falsifiée : refus, rien ne change", async () => {
     expect(await annuler(id, "parce que")).toMatchObject({ ok: false, code: "ENT_MOTIF" });
     expect(await annuler(id, "autre", "x".repeat(201))).toMatchObject({ ok: false, code: "ENT_COMPLEMENT_LONG" });
-    expect(await annuler(id, "autre", null, { total: 13, commences: 0, signes: 0 })).toMatchObject({ ok: false, code: "ENT_CONFIRMATION" });
+    expect(await annuler(id, "autre", null, { total: 15, commences: 0, signes: 0 })).toMatchObject({ ok: false, code: "ENT_CONFIRMATION" });
     expect((await q("select statut from campagnes_entretien where id=$1", [id]))[0].statut).toBe("lancee");
   });
   it("CT-ENT-26 : manager et collaborateur refusés", async () => {
@@ -132,7 +132,7 @@ describe("Annuler une campagne (RG-ENT-22, CT-ENT-30 à 33)", () => {
   });
   it("Annulation : le Signé reste intact, le commencé et les brouillons passent « Annulé », la campagne est annulée", async () => {
     const avant = (await q("select statut, finalise_le::text f, evaluation_globale g from entretiens where id=$1", [e1048]))[0];
-    expect(await annuler(id, "changement_calendrier", "Report du calendrier")).toMatchObject({ ok: true, annules: 12, signes: 1 });
+    expect(await annuler(id, "changement_calendrier", "Report du calendrier")).toMatchObject({ ok: true, annules: 14, signes: 1 });
     expect((await q("select statut, finalise_le::text f, evaluation_globale g from entretiens where id=$1", [e1048]))[0]).toEqual(avant);
     expect((await q("select statut, statut_avant_annulation a, bilan_evaluateur b from entretiens where id=$1", [e1042]))[0]).toEqual({ statut: "annule", a: "en_cours", b: "Bilan" });
     expect((await q("select statut, statut_avant_annulation a from entretiens where id=$1", [e1047]))[0]).toEqual({ statut: "annule", a: "brouillon" });
@@ -150,7 +150,7 @@ describe("Annuler une campagne (RG-ENT-22, CT-ENT-30 à 33)", () => {
   });
   it("CT-ENT-33 : le journal garde le CODE du motif, jamais le complément en texte libre", async () => {
     const j = await q("select detail, nouvelle_valeur n, ancienne_valeur a from journal_entretiens where evenement='campagne_annulee' and campagne_id=$1", [id]);
-    expect(j).toEqual([{ detail: "changement_calendrier", n: "12", a: null }]);
+    expect(j).toEqual([{ detail: "changement_calendrier", n: "14", a: null }]);
     expect(JSON.stringify(await q("select * from journal_entretiens"))).not.toContain("Report du calendrier");
   });
   it("Une campagne en brouillon ne s'annule pas (on la supprime)", async () => {
@@ -167,7 +167,7 @@ describe("Potentiel en lot (RG-ENT-23, D-098, CT-ENT-34 à 38)", () => {
   const empreinte = (s: string) => s.padEnd(64, "a").slice(0, 64);
   const jeton = async (nb: number, emp = empreinte("e"), auteur = 1091) => fn("select ent_preparer_lot($1, $2, $3) as r", [emp, nb, auteur]);
   const lot = (j: unknown, emp: string, lignes: unknown, auteur = 1091) => fn("select ent_saisir_potentiel_lot($1, $2, $3::jsonb, $4, 'RH') as r", [j, emp, JSON.stringify(lignes), auteur]);
-  it("RG-ENT-23 : 1048 (2) et 1052 (3) enregistrés ; 1095 (soi), 1099 (valeur 4), un freelance et un inactif sont refusés avec leur motif", async () => {
+  it("RG-ENT-23, RG-ENT-27 : 1048 (2), 1052 (3) et le freelance 1049 (2) enregistrés ; 1095 (soi), 1099 (valeur 4) et un inactif sont refusés avec leur motif", async () => {
     const inactif = (await q("select id_collaborateur i from collaborateurs where date_fin_contrat < date '2026-11-01' limit 1"))[0]?.i as number | undefined;
     const lignes: { id: number; valeur: number }[] = [{ id: 1048, valeur: 2 }, { id: 1052, valeur: 3 }, { id: 1095, valeur: 3 }, { id: 1099, valeur: 4 }, { id: 1049, valeur: 2 }];
     if (inactif) lignes.push({ id: inactif, valeur: 1 });
@@ -175,11 +175,12 @@ describe("Potentiel en lot (RG-ENT-23, D-098, CT-ENT-34 à 38)", () => {
     const j = (await jeton(lignes.length, e, 1095)).jeton;
     expect(await lot(j, e, lignes, 1091)).toMatchObject({ ok: false, code: "ENT_LOT_JETON" });   // jeton d'un autre auteur
     const r2 = await lot(j, e, lignes, 1095);
-    expect(r2).toMatchObject({ ok: true, enregistres: 2, inchanges: 0 });
+    expect(r2).toMatchObject({ ok: true, enregistres: 3, inchanges: 0 });
     const refuses = Object.fromEntries((r2.refuses as { id: number; code: string }[]).map((x) => [x.id, x.code]));
-    expect(refuses).toMatchObject({ 1095: "ENT_PROPRE_POTENTIEL", 1099: "ENT_POTENTIEL_BORNES", 1049: "ENT_NON_EVALUABLE" });
+    expect(refuses).toMatchObject({ 1095: "ENT_PROPRE_POTENTIEL", 1099: "ENT_POTENTIEL_BORNES" });
+    expect(refuses[1049]).toBeUndefined();
     if (inactif) expect(refuses[inactif]).toBe("ENT_INACTIF");
-    expect((await q("select id_collaborateur i, valeur v from potentiels order by 1")).filter((x) => [1048, 1052, 1095, 1099, 1049].includes(x.i as number))).toEqual([{ i: 1048, v: 2 }, { i: 1052, v: 3 }]);
+    expect((await q("select id_collaborateur i, valeur v from potentiels order by 1")).filter((x) => [1048, 1052, 1095, 1099, 1049].includes(x.i as number))).toEqual([{ i: 1048, v: 2 }, { i: 1049, v: 2 }, { i: 1052, v: 3 }]);
   });
   it("CT-ENT-38 : la trace compte une ligne par personne (auteur, date, lot, nature) et AUCUNE valeur de potentiel", async () => {
     const e = empreinte("lot2");
