@@ -78,10 +78,11 @@ describe("Recherche : contrôles avant lecture", () => {
     expect(await rechercherCollaborateurs(ctx, { terme: "1008" })).toEqual(await rechercherCollaborateurs(ctx, { terme: "zzzzzz" }));
   });
   // CT-REC-04, 05
-  it("1094 trouve 1004 et 1001 (à travers 1006 inactif), pas 1006", async () => {
+  it("RG-GTA-142 : 1094 trouve 1001 (remonté à travers 1006 inactif), pas 1006 ; ni 1004 ni 1045 (équipes de 1002 et 1046) (CT-ALIGN-01)", async () => {
     const { ctx } = contexteDe(base, 1094);
-    expect(ids(await rechercherCollaborateurs(ctx, { terme: "christophe fontaine" }))).toEqual([1004]);
-    expect(ids(await rechercherCollaborateurs(ctx, { terme: "meyer" }))).toEqual([1045, 1001]);
+    expect(ids(await rechercherCollaborateurs(ctx, { terme: "christophe fontaine" }))).toEqual([]);
+    expect(ids(await rechercherCollaborateurs(ctx, { terme: "meyer" }))).toEqual([1001]);
+    expect(ids(await rechercherCollaborateurs(contexteDe(base, 1002).ctx, { terme: "christophe fontaine" }))).toEqual([1004]);
   });
   // CT-REC-02
   it("1091 trouve toujours les inactifs, sans case à cocher (D-084) ; un manager n'en voit jamais, même en forçant le paramètre (D-032)", async () => {

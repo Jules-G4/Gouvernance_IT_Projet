@@ -2,19 +2,22 @@
  * Calculs du tableau de bord manager : FONCTIONS PURES (aucun accès réseau ni base), testées dans tests/tableau-de-bord.test.ts.
  *
  * Règles : RG-GTA-120 (semaine, bornes, 12 mois), RG-GTA-121 (jours d'absence du mois, jours compris dans le mois),
- * RG-GTA-122 (solde moyen, arrondi à l'écart de zéro), RG-GTA-117 (salariés), RG-GTA-115 (deux périmètres seulement).
+ * RG-GTA-122 (solde moyen, arrondi à l'écart de zéro), RG-GTA-117 (salariés), RG-GTA-142 (un seul périmètre : l'équipe ; RG-GTA-115 remplacée).
  * La liste des absents et le total du mois partent de la MÊME fonction (joursDansFenetre) : jamais de soustraction d'un type (RG-GTA-120 point 1).
  */
 import { ajouterJours, calculerDuree, DATE_MAX, DATE_MIN, estDateIso, jourSemaineIso, type DateIso } from "@/lib/absences/calendrier";
 
 // ---------------------------------------------------------------------------
-// Périmètre (RG-GTA-115)
+// Périmètre (RG-GTA-142, D-130) : l'équipe du manager, sans choix possible
 // ---------------------------------------------------------------------------
 
-export type PerimetreTdb = "equipes" | "ligne";
+export type PerimetreTdb = "equipes";
 export const PERIMETRE_PAR_DEFAUT: PerimetreTdb = "equipes";
-/** Seules deux valeurs existent. Toute autre (« entreprise », « service=RH », un identifiant, vide…) est refusée (CT-TB-05). */
-export const estPerimetreTdb = (v: unknown): v is PerimetreTdb => v === "equipes" || v === "ligne";
+/**
+ * Valeurs acceptées dans l'entrée : « equipes », et l'ancienne valeur « ligne » (liens enregistrés avant D-130), IGNORÉE :
+ * le périmètre reste l'équipe (CT-ALIGN-03). Toute autre valeur (« entreprise », un identifiant…) est refusée (CT-TB-05).
+ */
+export const estValeurPerimetreAcceptee = (v: unknown): boolean => v === "equipes" || v === "ligne";
 
 // ---------------------------------------------------------------------------
 // Semaines et mois (RG-GTA-120, 121)

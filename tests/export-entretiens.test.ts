@@ -73,7 +73,7 @@ describe("RG-EXP-07 : périmètre", () => {
     expect(l.filter((x) => x[6] === "Signé").every((x) => x[8] === "Non")).toBe(true);
     expect(l.find((x) => x[2] === "BLANC" || x[2] === "MORIN")?.[5]).toMatch(/\S+ \S+/);
   });
-  it("RG-EXP-07 : un manager (1046) reçoit les actifs de SA ligne, jamais la sienne ; 1094 (direction) ne contient ni sa propre ligne ni un collaborateur hors de sa ligne", async () => {
+  it("RG-EXP-07, RG-ENT-30 : un manager (1046) reçoit les actifs de SON équipe, jamais la sienne ; 1094 (direction) ne contient ni sa propre ligne ni un collaborateur hors de son équipe", async () => {
     const m = ok((await exporter(ctx(1046, "MANAGER", "manager"))).r);
     const l = csv(m.octets).slice(1);
     expect(l.length).toBeGreaterThan(0);
@@ -81,10 +81,10 @@ describe("RG-EXP-07 : périmètre", () => {
     expect(l.some((x) => x[2] === "BERTRAND" && x[3] === "Olivier")).toBe(false);
     const dir = await exporter(ctx(1094, "MANAGER", "manager"));
     if (dir.r.statut === "ok") expect(csv(dir.r.octets).slice(1).some((x) => x[2] === "PERRIN")).toBe(false);
-    // la ligne de 1046 = ce qu'il voit à l'écran (même source : ligneDe)
-    const { ligneDe, organisation } = await import("@/lib/entretiens/contexte");
+    // l'équipe de 1046 = ce qu'il voit à l'écran (même source : equipeDuManager)
+    const { equipeDuManager, organisation } = await import("@/lib/entretiens/contexte");
     const o = await organisation();
-    const ligne = ligneDe(o, 1046, AUJOURDHUI);
+    const ligne = equipeDuManager(o, 1046, AUJOURDHUI);
     const attendu = (await db.query("select count(*)::int as n from entretiens where campagne_id=$1 and id_evalue = any($2) and statut <> 'non_realise_depart'", [campagne, [...ligne]])).rows[0] as { n: number };
     expect(l.length).toBe(attendu.n);
   });

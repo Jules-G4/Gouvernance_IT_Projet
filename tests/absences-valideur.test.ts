@@ -104,24 +104,24 @@ describe("RH_ADMIN désigné par code service (RG-GTA-73, D-029, D-051)", () => 
   });
 });
 
-describe("Maladie : prise en compte par le RH désigné (RG-GTA-61, QA-05 B)", () => {
-  it("RG-GTA-61 : la Maladie de 1004 (RH) va à 1091 et non à 1002", () => {
-    expect(valideur(1004, "Maladie")).toMatchObject({ ids: [1091], via: "designe" });
+describe("Maladie : même valideur que les autres types (RG-GTA-143, D-129)", () => {
+  it("RG-GTA-143 : la Maladie de 1004 (RH) va à 1002, son manager direct, comme un CP", () => {
+    expect(valideur(1004, "Maladie")).toMatchObject({ ids: [1002], via: "manager" });
+    expect(valideur(1004, "Maladie")).toEqual(valideur(1004, "CP"));
   });
-  it("RG-GTA-61 : la Maladie de 1001 va à 1091 (et non à 1094)", () => {
-    expect(idsDe(1001, "Maladie")).toEqual([1091]);
+  it("RG-GTA-143 : la Maladie de 1001 va à 1094 (1006 inactif, remontée comme pour un CP)", () => {
+    expect(idsDe(1001, "Maladie")).toEqual([1094]);
   });
-  it("RG-GTA-61, 74 : la Maladie du désigné n'est pas prise en compte par lui : 1091 (DIR) → 1014", () => {
+  it("RG-GTA-143, 74 : sans manager, la Maladie du désigné va à son propre désigné : 1091 (DIR) → 1014", () => {
     expect(idsDe(1091, "Maladie")).toEqual([1014]);
   });
-  it("RG-GTA-61 : un manager n'a aucun droit sur une Maladie, même celle d'un subordonné direct (1002 sur 1004)", () => {
+  it("RG-GTA-143 : 1002 traite la Maladie de 1004 et lit la demande ; 1094 (hors équipe) et 1091 (désigné) non", () => {
     const v = valideur(1004, "Maladie");
-    expect(droitDeTraiter(1002, 1004, v, [], P, J)).toEqual({ droit: "aucun", raison: "pas_valideur" });
+    expect(droitDeTraiter(1002, 1004, v, [], P, J)).toEqual({ droit: "valideur" });
     expect(droitDeTraiter(1094, 1004, v, [], P, J)).toEqual({ droit: "aucun", raison: "pas_valideur" });
-    expect(peutLireDemande(1002, "MANAGER", true, 1004, "en_attente", v, [], P, J)).toBe(false);
-  });
-  it("CT-ABS-12 : 1093 (RH_ADMIN non désigné pour RH) ne peut pas prendre en compte la Maladie de 1004", () => {
-    expect(droitDeTraiter(1093, 1004, valideur(1004, "Maladie"), [], P, J)).toMatchObject({ droit: "aucun" });
+    expect(droitDeTraiter(1091, 1004, v, [], P, J)).toMatchObject({ droit: "aucun" });
+    expect(peutLireDemande(1002, "MANAGER", true, 1004, "en_attente", v, [], P, J)).toBe(true);
+    expect(peutLireDemande(1094, "MANAGER", true, 1004, "en_attente", v, [], P, J)).toBe(false);
   });
 });
 
@@ -150,8 +150,10 @@ describe("Délégation du RH_ADMIN désigné (RG-GTA-80, D-030)", () => {
   const deleg = (partiel: Partial<DelegationAbs> = {}): DelegationAbs => ({
     id: "d1", idDelegant: 1091, idDelegataire: 1093, dateDebut: "2026-12-21", dateFin: "2027-01-03", revoqueeLe: null, ...partiel,
   });
-  const maladie1004 = valideur(1004, "Maladie");
-  it("RG-GTA-80 : pendant la délégation 1091 → 1093, 1093 ET 1091 traitent la Maladie de 1004", () => {
+  // Demande dont le valideur est le désigné 1091 : 1004 rattaché à aucun manager (cas « sans manager », RG-GTA-73)
+  const sansManager = personnes({ 1004: { idManager: null } });
+  const maladie1004 = calculerValideur(sansManager.get(1004)!, "Maladie", sansManager, J);
+  it("RG-GTA-80 : pendant la délégation 1091 → 1093, 1093 ET 1091 traitent la demande de 1004 sans manager", () => {
     expect(droitDeTraiter(1093, 1004, maladie1004, [deleg()], P, "2026-12-22")).toEqual({ droit: "delegataire", pour: 1091, delegation: "d1" });
     expect(droitDeTraiter(1091, 1004, maladie1004, [deleg()], P, "2026-12-22")).toEqual({ droit: "valideur" });
   });
@@ -167,9 +169,9 @@ describe("Délégation du RH_ADMIN désigné (RG-GTA-80, D-030)", () => {
     expect(droitDeTraiter(1093, 1094, valideur(1094), [deleg()], P, "2026-12-22").droit).toBe("aucun");
   });
   it("RG-GTA-80 point 5 : le délégataire est relu à chaque action : devenu COLLABORATEUR ou inactif, plus aucun effet (CT-ABS-30)", () => {
-    const m = personnes({ 1093: { profil: "COLLABORATEUR" } });
+    const m = personnes({ 1093: { profil: "COLLABORATEUR" }, 1004: { idManager: null } });
     expect(droitDeTraiter(1093, 1004, calculerValideur(m.get(1004)!, "Maladie", m, "2026-12-22"), [deleg()], m, "2026-12-22").droit).toBe("aucun");
-    const m2 = personnes({ 1093: { dateFin: "2026-12-21" } });
+    const m2 = personnes({ 1093: { dateFin: "2026-12-21" }, 1004: { idManager: null } });
     expect(droitDeTraiter(1093, 1004, calculerValideur(m2.get(1004)!, "Maladie", m2, "2026-12-22"), [deleg()], m2, "2026-12-22").droit).toBe("aucun");
   });
   it("RG-GTA-80 : 1015 ne peut jamais agir en délégataire (QA-11)", () => {

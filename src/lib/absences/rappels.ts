@@ -12,6 +12,6 @@ export function periodeRappel(debut: string, fin: string): string {
 export function texteRappel(r: RappelCollab): string {
   const p = periodeRappel(r.debut, r.fin);
   if (r.genre === "attente") return ECRAN.rappelAttente(p, r.valideur);
-  if (r.genre === "validee") return r.priseEnCompte ? ECRAN.rappelPriseEnCompte(p) : ECRAN.rappelValidee(p, r.decideur);
+  if (r.genre === "validee") return ECRAN.rappelValidee(p, r.decideur);
   return ECRAN.rappelRefusee(p, r.decideur);
 }

@@ -5,14 +5,13 @@
  */
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { actionBlocTableauDeBord } from "@/app/(app)/tableau-de-bord/actions";
-import { Banniere, Bouton, Choix, Tableau } from "@/components/ui/base";
+import { Banniere, Bouton, Tableau } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
 import { EXPORT, TDB } from "@/lib/libelles";
 import type { PerimetreTdb } from "@/lib/tableau-de-bord/calculs";
-import { urlTableau } from "@/lib/tableau-de-bord/liens";
 import type { BlocJours, LigneJours } from "@/lib/tableau-de-bord/services";
 import s from "./tdb.module.css";
 import b from "@/components/ui/ui.module.css";
@@ -33,26 +32,6 @@ export function LienChiffres({ href, children, discret }: { href: string; childr
   );
 }
 
-export function FiltrePerimetre({ perimetre, semaine, annonce }: { perimetre: PerimetreTdb; semaine: string | null; annonce: string }) {
-  const routeur = useRouter();
-  const [attente, demarrer] = useTransition();
-  const choisir = (p: PerimetreTdb) => {
-    if (p !== perimetre) demarrer(() => routeur.push(urlTableau(p, semaine)));
-  };
-  return (
-    <fieldset className={s.filtre} aria-busy={attente}>
-      <legend>{TDB.afficherLes}</legend>
-      <div className={s.choix}>
-        <Choix type="radio" name="perimetre-tdb" value="equipes" checked={perimetre === "equipes"} onChange={() => choisir("equipes")}>{TDB.mesEquipes}</Choix>
-        <Choix type="radio" name="perimetre-tdb" value="ligne" checked={perimetre === "ligne"} onChange={() => choisir("ligne")}>{TDB.toutMaLigne}</Choix>
-      </div>
-      <p className="texte-2"><Icone nom="info" taille={16} /> {TDB.aidePerimetre}</p>
-      <p role="status" className="sr-only">{annonce}</p>
-      {attente && <p role="status" className={s.chargement}>{TDB.chargementBloc}</p>}
-    </fieldset>
-  );
-}
-
 /** Erreur dans UN bloc : les autres restent affichés et aucune décision n'est perdue (M-TDB-33). */
 export function BlocErreur({ message = TDB.erreurBloc }: { message?: string } = {}) {
   const routeur = useRouter();
@@ -68,7 +47,7 @@ export function BlocErreur({ message = TDB.erreurBloc }: { message?: string } = 
  * le bloc au serveur (jamais 67 lignes chargées pour en masquer 42). Aucune mise en valeur d'un total, aucun tri par valeur.
  * Sur téléphone la carte est repliée (« 3 collaborateurs ▸ ») ; sur ordinateur elle est ouverte.
  */
-export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours: BlocJours; perimetre: PerimetreTdb; ligneHierarchique: boolean }) {
+export function BlocJoursClient({ jours, perimetre }: { jours: BlocJours; perimetre: PerimetreTdb }) {
   const [lignes, setLignes] = useState<LigneJours[]>(jours.lignes);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(false);
@@ -91,7 +70,6 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
     setOccupe(false);
   };
   const titre = TDB.titreJours(jours.mois);
-  const perimetreLibelle = ligneHierarchique ? TDB.toutMaLigne : TDB.mesEquipes;
   return (
     <section className={s.bloc} aria-labelledby="titre-jours">
       <details className={s.repliable} open={ouvert} onToggle={(e) => setOuvert((e.currentTarget as HTMLDetailsElement).open)}>
@@ -100,14 +78,14 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
           <span className="sr-only"> ({jours.total} {jours.total > 1 ? "collaborateurs" : "collaborateur"})</span>
         </summary>
         <div className={s.bloc}>
-          <p className={s.sousTitre}>{perimetreLibelle} · {TDB.sousTitreJours}</p>
+          <p className={s.sousTitre}>{TDB.monEquipe} · {TDB.sousTitreJours}</p>
           <div className={s.actionsBloc}>
             <BoutonExport
               e={{
                 tableau: "jours-absence-mois", titre: TDB.exportJoursTitre, parametres: { perimetre },
                 phrase: "toutes-pages",
                 avertissements: [
-                  TDB.exportJoursPeriode(jours.mois, jours.annee, ligneHierarchique), TDB.exportJoursColonnes, EXPORT.absences,
+                  TDB.exportJoursPeriode(jours.mois, jours.annee), TDB.exportJoursColonnes, EXPORT.absences,
                 ],
               }}
               colonnes={["nom", "prenom", "jours"]} filtres={{}} tri={null} nbLignes={jours.total}

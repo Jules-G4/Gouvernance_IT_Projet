@@ -2,7 +2,7 @@
  * Contexte serveur du module Entretiens : session, rôle, statut actif et vue RELUS en base à chaque demande (comme le recrutement).
  * SERVEUR UNIQUEMENT. La clé de service n'est utilisée qu'APRÈS les contrôles de droit de ce dossier (D-049) ; la RLS reste fermée.
  */
-import { ligneHierarchique, type Noeud } from "@/lib/collaborateurs/acces";
+import { equipeDe, type Noeud } from "@/lib/collaborateurs/acces";
 import type { PersonneAbs } from "@/lib/absences/valideur";
 import { admin, contexteRec, idOpaque, type CtxRec } from "@/lib/recrutement/contexte";
 import { texteCode } from "./messages";
@@ -74,13 +74,13 @@ export const nomDe = (o: Organisation, id: number | null | undefined): string =>
   return i ? `${i.prenom} ${i.nom}` : "";
 };
 
-/** Personnes ACTIVES de la ligne hiérarchique de `idManager` (D-006) : subordonnés directs et indirects. */
-export function ligneDe(o: Organisation, idManager: number, dateRef: string): Set<number> {
+/** Personnes ACTIVES de l'équipe de `idManager` (RG-GTA-142, RG-ENT-30, D-130) : subordonnés directs + remontés d'un manager inactif. */
+export function equipeDuManager(o: Organisation, idManager: number, dateRef: string): Set<number> {
   const noeuds: Noeud[] = [...o.personnes.values()].map((p) => ({ id: p.id, idManager: p.idManager, profil: p.profil, dateEmbauche: p.dateEmbauche, dateFin: p.dateFin }));
-  return ligneHierarchique(idManager, noeuds, dateRef);
+  return equipeDe(idManager, noeuds, dateRef);
 }
 
-/** Vue « manager » ou « RH » d'une personne qui a ce profil : seule condition pour agir en tant qu'évaluateur ou lire une ligne. */
+/** Vue « manager » ou « RH » d'une personne qui a ce profil : seule condition pour agir en tant qu'évaluateur ou lire son équipe. */
 export const vueDeGestion = (ctx: CtxRec): boolean =>
   (ctx.vue === "rh" && ctx.moi.profil === "RH_ADMIN") || (ctx.vue === "manager" && (ctx.moi.profil === "MANAGER" || ctx.moi.profil === "RH_ADMIN"));
 

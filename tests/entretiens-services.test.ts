@@ -127,18 +127,21 @@ describe("Objectifs et historique (RG-ENT-15, 17, C1)", () => {
     const b2 = await blocEntretiensFiche(C1042, 1042);
     expect(b2?.objectifs?.liste[0]).toMatchObject({ statutLibelle: "En cours", commentaire: "Démarré", historique: [{ ancien: "Non démarré", nouveau: "En cours" }] });
   });
-  it("C1 / CT-ENT-17 : 1094 (manager de la ligne) lit mais ne modifie pas ; le RH non plus ; un tiers n'y a pas accès", async () => {
-    const lecture = await blocEntretiensFiche(M1094, 1042);
-    expect(lecture?.objectifs?.peutMettreAJour).toBe(false);
+  it("C1, RG-ENT-30 / CT-ENT-17, CT-ALIGN-08 : 1094 (subordonné indirect) ne lit ni ne modifie ; le RH lit sans modifier ; un tiers n'y a pas accès", async () => {
+    const lecture = await blocEntretiensFiche(M1046, 1042);
+    expect(lecture?.objectifs?.peutMettreAJour).toBe(true);
+    expect((await blocEntretiensFiche(RH, 1042))?.objectifs?.peutMettreAJour).toBe(false);
     const id = lecture!.objectifs!.liste[1].id;
     for (const c of [M1094, RH, C1047, M1043]) expect(await majObjectif(c, id, "atteint", "")).toEqual({ statut: "refuse" });
-    expect(await blocEntretiensFiche(M1043, 1042)).toBeNull();   // hors de sa ligne
+    expect(await blocEntretiensFiche(M1094, 1042)).toBeNull();   // hors de son équipe (RG-GTA-142)
+    expect(await blocEntretiensFiche(M1043, 1042)).toBeNull();   // hors de son équipe
     expect(await blocEntretiensFiche(C1047, 1042)).toBeNull();
     expect(await majObjectif(M1046, id, "atteint", "")).toMatchObject({ statut: "ok" });   // l'évaluateur d'origine
   });
-  it("RG-ENT-15 : synthèse de la ligne de 1094 par statut", async () => {
-    const s = await syntheseObjectifs(M1094);
+  it("RG-ENT-15, RG-ENT-30 : synthèse de l'équipe de 1046 par statut ; 1094 ne compte pas 1042 (hors équipe)", async () => {
+    const s = await syntheseObjectifs(M1046);
     expect(s).toMatchObject({ total: 3, parStatut: { en_cours: 1, atteint: 1, non_demarre: 1 } });
+    expect(await syntheseObjectifs(M1094)).toMatchObject({ total: 0 });
     expect(await syntheseObjectifs(C1042)).toBeNull();
   });
   it("RG-ENT-17 : un seul entretien signé : aucune évolution ; la fiche ne contient ni potentiel ni case (CT-ENT-04, C3)", async () => {
@@ -193,10 +196,11 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     expect(f.entretien).toMatchObject({ masque: true, bilanEvaluateur: null, evaluationGlobale: null, competences: [], objectifs: [] });
     expect(JSON.stringify(f)).not.toContain("Secret manager");
   });
-  it("CT-ENT-09 / RG-ENT-13 : 1094 lit l'entretien de 1047 (ligne indirecte) mais ne peut ni soumettre ni enregistrer ; 1043 ne le lit pas", async () => {
-    expect(await ficheEntretien(M1094, e1047)).toMatchObject({ statut: "ok", entretien: { role: "lecture", droits: { soumettre: false, finaliser: false, editerEvaluateur: false } } });
-    expect(await soumettreEntretien(M1094, e1047)).toMatchObject({ statut: "echec", message: "Tu n'es pas l'évaluateur de cet entretien." });
+  it("CT-ENT-09 / RG-ENT-30 : 1094 ne lit plus l'entretien de 1047 (subordonné indirect) ; le RH le lit sans pouvoir soumettre ; 1043 ne le lit pas", async () => {
+    expect(await ficheEntretien(M1094, e1047)).toEqual({ statut: "refuse" });
     expect(await enregistrerEntretien(M1094, e1047, { bilan_evaluateur: "x" })).toEqual({ statut: "refuse" });
+    expect(await ficheEntretien(RH, e1047)).toMatchObject({ statut: "ok", entretien: { role: "lecture", droits: { soumettre: false, finaliser: false, editerEvaluateur: false } } });
+    expect(await soumettreEntretien(RH, e1047)).toMatchObject({ statut: "echec", message: "Tu n'es pas l'évaluateur de cet entretien." });
     expect(await ficheEntretien(M1043, e1047)).toEqual({ statut: "refuse" });
   });
   it("CT-ENT-15 : un manager ne crée ni ne lance de campagne ; CT-ENT-10 : on n'évalue pas son propre entretien", async () => {

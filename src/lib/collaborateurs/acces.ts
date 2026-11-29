@@ -2,7 +2,8 @@
  * Périmètre, vues et recherche : FONCTIONS PURES (aucun accès réseau ni base), testées dans
  * tests/collaborateurs-acces.test.ts.
  *
- * Règles : RG-GTA-95 à 99 (vues), RG-GTA-100 à 102 (recherche), D-006 (ligne hiérarchique),
+ * Règles : RG-GTA-95 à 99 (vues), RG-GTA-100 à 102 (recherche), RG-GTA-142 et D-130 (équipe du manager,
+ * qui remplace la ligne hiérarchique de D-006 pour la lecture),
  * D-024 (inactifs réservés au RH_ADMIN), D-032 (le calcul traverse les managers inactifs),
  * D-060 (champs, 2 à 50 caractères, 8 suggestions, plafond 10).
  *
@@ -28,7 +29,8 @@ export const noeudActif = (n: Noeud, dateRef: string) =>
   estActif({ date_embauche: n.dateEmbauche, date_fin_contrat: n.dateFin }, dateRef);
 
 // ---------------------------------------------------------------------------
-// Ligne hiérarchique (D-006, D-032)
+// Ligne hiérarchique complète (D-006, D-032)
+// N'ouvre AUCUN droit de lecture depuis D-130 : sert seulement aux contrôles de conflit d'intérêts (RG-INT).
 // ---------------------------------------------------------------------------
 
 /**
@@ -60,6 +62,47 @@ export function ligneHierarchique(idManager: number, noeuds: readonly Noeud[], d
 }
 
 // ---------------------------------------------------------------------------
+// Équipe du manager (RG-GTA-142, D-130) : périmètre de LECTURE d'un manager
+// ---------------------------------------------------------------------------
+
+/** Un « valideur possible » est actif et a le profil MANAGER ou RH_ADMIN (RG-GTA-72 point 2). */
+const estValideurPossible = (n: Noeud, dateRef: string) =>
+  noeudActif(n, dateRef) && (n.profil === "MANAGER" || n.profil === "RH_ADMIN");
+
+/**
+ * Manager « ordinaire » d'une personne (RG-GTA-72 points 1 à 3) : son `id_manager` s'il est valideur possible,
+ * sinon on remonte (en traversant les managers inactifs ou au profil COLLABORATEUR) jusqu'au premier valideur
+ * possible. `null` si la chaîne n'en trouve pas (pas de manager, manager absent de la base, boucle).
+ */
+export function managerOrdinaire(personne: Noeud, parId: ReadonlyMap<number, Noeud>, dateRef: string): number | null {
+  const vus = new Set<number>([personne.id]);
+  let idM = personne.idManager;
+  while (idM !== null && !vus.has(idM)) {
+    vus.add(idM);
+    const m = parId.get(idM);
+    if (!m) return null;
+    if (estValideurPossible(m, dateRef)) return m.id;
+    idM = m.idManager;
+  }
+  return null;
+}
+
+/**
+ * Équipe ACTIVE de `idManager` (RG-GTA-142) : les personnes actives dont il est le manager ordinaire, c'est-à-dire
+ * ses subordonnés directs, plus ceux d'un manager direct inactif qui remontent jusqu'à lui (repli D-024).
+ * Les subordonnés d'un subordonné actif n'en font PAS partie (CDC §5.1). La personne elle-même n'est jamais incluse.
+ */
+export function equipeDe(idManager: number, noeuds: readonly Noeud[], dateRef: string): Set<number> {
+  const parId = new Map(noeuds.map((n) => [n.id, n]));
+  const equipe = new Set<number>();
+  for (const n of noeuds) {
+    if (n.id === idManager || !noeudActif(n, dateRef)) continue;
+    if (managerOrdinaire(n, parId, dateRef) === idManager) equipe.add(n.id);
+  }
+  return equipe;
+}
+
+// ---------------------------------------------------------------------------
 // Vues (RG-GTA-95)
 // ---------------------------------------------------------------------------
 
@@ -72,8 +115,8 @@ export interface PersonneConnectee {
 export function vuesDisponibles(moi: PersonneConnectee, noeuds: readonly Noeud[], dateRef: string): Vue[] {
   if (moi.profil === "COLLABORATEUR") return ["collaborateur"];
   if (moi.profil === "MANAGER") return ["manager", "collaborateur"];
-  // RH_ADMIN : vue manager seulement avec au moins un subordonné actif (direct ou indirect)
-  const aEquipe = ligneHierarchique(moi.id, noeuds, dateRef).size > 0;
+  // RH_ADMIN : vue manager seulement si son équipe (RG-GTA-142) n'est pas vide
+  const aEquipe = equipeDe(moi.id, noeuds, dateRef).size > 0;
   return aEquipe ? ["rh", "manager", "collaborateur"] : ["rh", "collaborateur"];
 }
 
@@ -153,9 +196,9 @@ export function calculerPerimetre(e: EntreePerimetre): Perimetre {
   }
   if (vue === "manager") {
     if (moi.profil === "COLLABORATEUR") return { genre: "aucun" };
-    const ligne = ligneHierarchique(moi.id, e.noeuds, e.dateRef);
-    ligne.add(moi.id);
-    return { genre: "ids", ids: ligne };
+    const equipe = equipeDe(moi.id, e.noeuds, e.dateRef); // RG-GTA-142 : son équipe + sa propre fiche
+    equipe.add(moi.id);
+    return { genre: "ids", ids: equipe };
   }
   return { genre: "ids", ids: new Set([moi.id]) }; // vue collaborateur : sa fiche seulement
 }

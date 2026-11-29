@@ -990,7 +990,8 @@ with attendus(mig, genre, objet) as (
     ('20261127000002','contrainte','candidatures.candidatures_interne_collaborateur_check'),
     ('20261127000002','index','candidatures_collaborateur_offre'),
     ('20261127000002','fonction','rec_postuler_interne'),
-    ('20261127000002','fonction','rec_retirer_interne')
+    ('20261127000002','fonction','rec_retirer_interne'),
+    ('20261129000001','fonction','decider_absence')
 
 ),
 migrations(mig, nom) as (
@@ -1015,7 +1016,8 @@ migrations(mig, nom) as (
     ('20261125000001', '20261125000001_journal_exports_conservation'),
     ('20261126000001', '20261126000001_vivier'),
     ('20261127000001', '20261127000001_debit_glissant'),
-    ('20261127000002', '20261127000002_candidature_interne')
+    ('20261127000002', '20261127000002_candidature_interne'),
+    ('20261129000001', '20261129000001_alignement_cdc')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

@@ -49,7 +49,6 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
         <div className={s.pile}>
           <div className={s.statutLigne}>
             <BadgeStatut statut={l.statut} />
-            {l.statut === "validee" && l.type === "Maladie" && <span className={s.meta}>{ECRAN.prisEnCompte}{l.decideLe ? ` le ${dateHeure(l.decideLe)}` : ""}</span>}
             {l.statut === "validee" && l.indisponibilite && <span className={s.meta}>{ECRAN.indisponibiliteDeclaree}</span>}
             {l.statut === "en_attente" && soi && <span className={s.meta}>{l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh}</span>}
             {l.statut === "refusee" && l.decideur && <span className={s.meta}>{ECRAN.parToiLe(l.decideur, l.decideLe ? dateHeure(l.decideLe).slice(0, 10) : "")}</span>}

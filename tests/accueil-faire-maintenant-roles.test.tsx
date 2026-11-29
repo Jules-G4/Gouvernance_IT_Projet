@@ -119,11 +119,11 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     expect(lignes(h)).toEqual(["Adrien a répondu à ta demande du 04/01 au 05/01/2027 : elle est refusée. Voir le motif"]);
     expect(h).not.toMatch(/Autre motif|Projet urgent/);
   });
-  it("Maladie en attente : formule neutre, aucun mot de santé dans la carte", async () => {
+  it("Maladie en attente (RG-GTA-143) : chez le manager valideur, nommé ; aucun mot de santé dans la carte", async () => {
     connecter(1004, undefined, "2026-12-09");
     ok(await envoyerDemande(ctxDe(1004, undefined, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
     const h = await carte();
-    expect(lignes(h)).toEqual(["Ta demande du 07/12 au 08/12/2026 attend la réponse du service RH. Voir ma demande"]);
+    expect(lignes(h)).toEqual(["Ta demande du 07/12 au 08/12/2026 attend la réponse d'Adrien FRANCOIS (manager). Voir ma demande"]);
     expect(h).not.toMatch(/maladie|arrêt|santé|\bCP\b|RTT/i);
   });
   it("décision de plus de 7 jours : absente de la carte (« Tout est à jour. »)", async () => {
@@ -229,12 +229,12 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     expect(h).toContain('href="/absences/a-valider?jules=valider-1"'); // le bouton arrive avec le halo « Y aller » (liste fermée)
     expect(h).not.toMatch(/FONTAINE|ROUSSEL|solde/i);
   });
-  it("sa propre demande n'est jamais comptée ; une Maladie non plus (elle va au service RH)", async () => {
+  it("sa propre demande n'est jamais comptée ; la Maladie de 1004 l'est (RG-GTA-143), sans être nommée", async () => {
     await envoyer(1002, "2027-01-04", "2027-01-05", J, "CP", "collaborateur");
     await envoyer(1004, "2026-12-07", "2026-12-08", "2026-12-09", "Maladie");
     const h = await carte(await demandesDuTableau(1002));
-    expect(h).toContain("Tout est à jour.");
-    expect(h).not.toMatch(/demande/i);
+    expect(lignes(h)).toEqual(["1 demande d'absence attend ta décision. Elle a été envoyée le 09/12/2026. Voir les demandes"]);
+    expect(h).not.toMatch(/maladie|arrêt|FONTAINE/i);
   });
   it("entretiens à traiter dont en retard : lien vers l'onglet « à réaliser », accent attention ; sans retard : pas d'accent", async () => {
     etat.entretiens = { aLire: 0, aTraiter: 3, enRetard: 1, objectifsEnRetard: 0 };

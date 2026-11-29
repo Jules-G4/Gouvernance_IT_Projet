@@ -1,9 +1,9 @@
 /**
- * Potentiel et grille 9-box (RG-ENT-18, 19). Accès : RH_ADMIN (vue RH) et MANAGER (vue manager, sa ligne). JAMAIS le collaborateur
+ * Potentiel et grille 9-box (RG-ENT-18, 19). Accès : RH_ADMIN (vue RH) et MANAGER (vue manager, son équipe RG-ENT-30). JAMAIS le collaborateur
  * (ni écran, ni données, ni appel direct) ; JAMAIS la propre case ni le propre potentiel de la personne connectée (C2).
  * Le potentiel n'est lu qu'ici : il n'apparaît ni dans les PDF, ni dans l'historique, ni dans les listes, ni dans les exports (C3).
  */
-import { admin, echec, ligneDe, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
+import { admin, echec, equipeDuManager, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
 import { annuelsSignes } from "./signes";
 import { colonne9box, evaluateurPour, libelleNiveau } from "./regles";
 
@@ -49,8 +49,8 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
   if (!ctx.estRh && options && vise([options.tri, options.filtres, options.colonnes])) { await tracerRefus(ctx, "grille_9box_potentiel", null); return refuse; }
   const filtre = typeof service === "string" && (SERVICES as readonly string[]).includes(service) ? service : null;
   const o = await organisation();
-  // Population évaluable : actifs, ni freelances ni stagiaires ; RH = tous ; manager = sa ligne. Jamais soi-même (C2).
-  const perimetre = ctx.estRh ? null : ligneDe(o, ctx.moi.id, ctx.dateRef);
+  // Population évaluable : actifs, ni freelances ni stagiaires ; RH = tous ; manager = son équipe (RG-ENT-30). Jamais soi-même (C2).
+  const perimetre = ctx.estRh ? null : equipeDuManager(o, ctx.moi.id, ctx.dateRef);
   const ids = [...o.personnes.values()]
     .filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef) && p.typeContrat !== "Freelance" && p.typeContrat !== "Stage")
     .filter((p) => p.id !== ctx.moi.id && (perimetre === null || perimetre.has(p.id)) && (filtre === null || p.codeService === filtre))

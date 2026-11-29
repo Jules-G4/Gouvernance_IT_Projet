@@ -63,21 +63,22 @@ describe("Écrans des absences", () => {
     const html = renderToString(<AValiderClient cartes={r.cartes} remplacements={[]} repli={[]} rh={false} />);
     expect(html).toContain("Solde insuffisant (1,7 j pour 2 j)");
   });
-  it("A-12 : la carte Maladie du RH propose « Prendre en compte » SANS « Refuser » et sans commentaire", async () => {
+  it("A-12, RG-GTA-143 : la carte Maladie du manager valideur propose « Valider » ET « Refuser », sans commentaire, et affiche le type", async () => {
     const m = fabriquerDepotAbs();
     ok(await envoyerDemande(contexteAbs(m.depot, 1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08", commentaire: "secret" }), "envoyer"));
-    const r = ok(await demandesAValider(contexteAbs(m.depot, 1091, "2026-12-09")));
-    const html = renderToString(<AValiderClient cartes={r.cartes} remplacements={[]} repli={[]} rh />);
-    expect(html).toContain("Prendre en compte");
-    expect(html).toContain("Un arrêt maladie ne se refuse pas");
-    expect(html).not.toContain(">Refuser<");
+    const r = ok(await demandesAValider(contexteAbs(m.depot, 1002, "2026-12-09")));
+    const html = renderToString(<AValiderClient cartes={r.cartes} remplacements={[]} repli={[]} rh={false} />);
+    expect(html).toContain("Maladie");
+    expect(html).toContain(">Valider<");
+    expect(html).toContain(">Refuser<");
+    expect(html).not.toContain("Prendre en compte");
     expect(html).not.toContain("secret");
     expect(html).not.toMatch(/jules\/jules-/); // aucun Jules sur une page qui contient une Maladie
   });
-  it("A-10, PA-05 : la fiche de 1004 vue par 1002 affiche « Absent(e) » pour une Maladie et un CP : le mot Maladie n'apparaît nulle part", async () => {
+  it("A-10, PA-05, RG-GTA-143 point 5 : la fiche de 1004 vue par 1002 (hors écran de décision) affiche « Absent(e) » pour une Maladie et un CP : le mot Maladie n'apparaît nulle part", async () => {
     const m = fabriquerDepotAbs();
     const mal = ok(await envoyerDemande(contexteAbs(m.depot, 1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
-    ok(await decider(contexteAbs(m.depot, 1091, "2026-12-09"), { id: mal.id, action: "valider" }));
+    ok(await decider(contexteAbs(m.depot, 1002, "2026-12-09"), { id: mal.id, action: "valider" }));
     const cp = ok(await envoyerDemande(contexteAbs(m.depot, 1004, "2026-12-09"), saisie(), "envoyer"));
     ok(await decider(contexteAbs(m.depot, 1002, "2026-12-09"), { id: cp.id, action: "valider" }));
     const base = baseDepuisCsv();

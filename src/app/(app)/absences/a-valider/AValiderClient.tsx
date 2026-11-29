@@ -1,8 +1,8 @@
 "use client";
 /**
- * A-07, A-08, A-12 : valider, refuser avec motif, prendre en compte une Maladie.
+ * A-07, A-08, A-12 : valider, refuser avec motif ; une Maladie se valide ou se refuse comme les autres types (RG-GTA-143).
  * « Valider » n'existe que sur une carte qui montre le décompte (durée, solde avant et après, alerte). Pas de validation groupée.
- * Le bouton se désactive au premier clic ; la base ne déduit qu'une fois. Une Maladie : jamais de « Refuser », jamais de Jules.
+ * Le bouton se désactive au premier clic ; la base ne déduit qu'une fois. Une Maladie : pas de Jules dans le message (donnée de santé).
  */
 import { texteEchecAction } from "@/lib/erreurs-base";
 import Link from "next/link";
@@ -34,7 +34,6 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
   const [erreurRefus, setErreurRefus] = useState<string | null>(null);
   useFormulaireModifie("Refuser la demande", refus !== null && (refus.motif !== "" || commentaire !== ""));
   const restantes = cartes.filter((c) => !traitees.has(c.id));
-  const aMaladie = cartes.some((c) => c.maladie);
 
   const erreurGenerale = (id: string, message: string) => setErreurs((e) => ({ ...e, [id]: { message } }));
 
@@ -42,12 +41,12 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
     setOccupe(c.id);
     setErreurs((e) => { const { [c.id]: _x, ...reste } = e; return reste; });
     try {
-      const r = await actionDecider(c.id, c.maladie ? "prendre_en_compte" : "valider");
+      const r = await actionDecider(c.id, "valider");
       if (r.statut === "ok") {
         setTraitees((t) => new Set(t).add(c.id));
         setToast({
           type: "succes", sansJules: c.maladie,
-          texte: c.maladie ? M.priseEnCompte(r.prenom, r.debut, r.fin) : M.valide(r.prenom, r.typeSolde ?? undefined, r.solde ?? undefined),
+          texte: M.valide(r.prenom, r.typeSolde ?? undefined, r.solde ?? undefined),
         });
         routeur.refresh();
       } else if (r.statut === "echec") setErreurs((e) => ({ ...e, [c.id]: { message: r.message, solde: r.code === "solde_insuffisant" } }));
@@ -95,7 +94,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
       {restantes.length === 0 && integre ? (
         <p>{TDB.aucuneDemande}</p>
       ) : restantes.length === 0 ? (
-        rh || aMaladie ? <p>{ECRAN.aucuneDemandeRh}</p> : cartes.length > 0 ? (
+        rh ? <p>{ECRAN.aucuneDemandeRh}</p> : cartes.length > 0 ? (
           <JulesState etat="succes" titre={ECRAN.toutTraiteTitre} texte={ECRAN.toutTraiteTexte} alt={ALT_JULES.bravo} action={<LienBouton href="/">{"Retour à l'accueil"}</LienBouton>} />
         ) : (
           <JulesState etat="vide" titre={ECRAN.aucuneDemandeAValider} texte={ECRAN.aucuneDemandeTexte} alt={ALT_JULES.ordiVide} action={<LienBouton href="/">{ECRAN.voirAgenda}</LienBouton>} />
@@ -113,10 +112,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                     <p><strong>{libelleType(c.type)}</strong></p>
                     <p>{periodeTexte(c, true)} · {c.duree === 1 ? "1 jour ouvré" : `${String(c.duree).replace(".", ",")} jours ouvrés`}</p>
                     {c.maladie ? (
-                      <>
-                        <p>{ECRAN.aucunSoldeUtilise}</p>
-                        <p className={s.meta}>{ECRAN.arretNeSeRefusePas}</p>
-                      </>
+                      <p>{ECRAN.aucunSoldeUtilise}</p>
                     ) : (
                       <>
                         {c.solde && <p>{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
@@ -137,9 +133,9 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                       </Banniere>
                     )}
                     <div className={s.actions}>
-                      {!c.maladie && <Bouton variante="secondaire" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
+                      <Bouton variante="secondaire" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>
                       <Bouton disabled={occupe === c.id} onClick={() => void valider(c)} pleineLargeurMobile>
-                        {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : ECRAN.valider}
+                        {occupe === c.id ? ECRAN.validation : ECRAN.valider}
                       </Bouton>
                     </div>
                   </div>

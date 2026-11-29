@@ -3,7 +3,7 @@
  * l'écran et l'export lisent EXACTEMENT les mêmes lignes (ce qui est affiché est ce qui est exporté).
  *
  *  - RH_ADMIN en vue RH : toutes les demandes SAUF Brouillon, sur les 12 derniers mois et à venir ; durée et statut, jamais le type.
- *  - MANAGER (et RH_ADMIN en vue manager) : absences « Validée » seulement, des ACTIFS de sa ligne, jamais les siennes ; « Absent(e) », jamais de type.
+ *  - MANAGER (et RH_ADMIN en vue manager) : absences « Validée » seulement, des ACTIFS de son équipe (RG-GTA-142), jamais les siennes ; « Absent(e) », jamais de type.
  *  - Collaborateur, vue collaborateur : refus.
  * Jamais exportés, pour personne : type (Maladie en particulier), commentaire, motif de refus, valideur, soldes (RG-EXP-04 point 3).
  */
@@ -12,7 +12,7 @@ import { momentExport, dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { ajouterJours, calculerDuree, type DateIso } from "./calendrier";
 import { VUE_PARTAGEE } from "./messages";
 import { dansHistorique12Mois, type StatutDemande } from "./regles";
-import { ligne, type ContexteAbs, type DemandeLigne } from "./services";
+import { equipe, type ContexteAbs, type DemandeLigne } from "./services";
 import { estActifLe, type PersonneAbs } from "./valideur";
 
 export const COLONNES_ABSENCES_RH: ColonneExport[] = [
@@ -52,7 +52,7 @@ export async function listerDemandes(c: ContexteAbs): Promise<ListeDemandes> {
   let ids: number[] | null = null;
   let statuts: StatutDemande[] = ["en_attente", "validee", "refusee", "annulee"];
   if (niveau === "manager") {
-    ids = [...ligne(c.moi.id, personnes, c.dateRef)].filter((i) => i !== c.moi.id); // actifs de la ligne, jamais lui-même
+    ids = [...equipe(c.moi.id, personnes, c.dateRef)].filter((i) => i !== c.moi.id); // équipe active (RG-GTA-142), jamais lui-même
     statuts = ["validee"];
   }
   const brutes = ids !== null && ids.length === 0 ? [] : await c.depot.demandesPourExport({ finApres: debutLecture(c.dateRef), ids, statuts });

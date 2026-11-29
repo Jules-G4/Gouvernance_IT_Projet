@@ -45,13 +45,13 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Migration des absences : référentiels fixes (RG-GTA-52, 59, 73)", () => {
-  it("RG-GTA-59 : 5 types, seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
+  it("RG-GTA-59, RG-GTA-143 : 5 types, seuls CP et RTT touchent un solde, tous refusables (Maladie comprise depuis D-129)", async () => {
     const t = await q("select code, solde_deduit, refusable from types_absence order by code");
     expect(t).toHaveLength(5);
     expect(t.find((x) => x.code === "CP")?.solde_deduit).toBe("cp");
     expect(t.find((x) => x.code === "RTT")?.solde_deduit).toBe("rtt");
     expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ANR", "Autre", "Maladie"]);
-    expect(t.find((x) => x.code === "Maladie")?.refusable).toBe(false);
+    expect(t.every((x) => x.refusable === true)).toBe(true);
   });
   it("RG-GTA-52, 53 : 22 jours fériés dont les lundis de Pentecôte 2026 et 2027", async () => {
     expect(await q("select count(*)::int as n from jours_feries")).toEqual([{ n: 22 }]);
@@ -130,13 +130,16 @@ describe("Règles de décision en base (RG-GTA-61, 71, 74, 75, 76)", () => {
     expect(await decider(r, 1002, "valider", 1)).toMatchObject({ ok: false, code: "propre_demande" });
     expect(await annuler(r, 1002, "rh", "Changement de situation")).toMatchObject({ ok: false, code: "propre_demande" });
   });
-  it("RG-GTA-61 : une Maladie ne se refuse pas ; elle se prend en compte sans toucher aucun solde", async () => {
+  it("RG-GTA-143 : une Maladie se valide sans toucher aucun solde, ou se refuse avec un motif obligatoire ; « prendre_en_compte » n'existe plus", async () => {
     const r = String((await envoi(1004, "Maladie", "2026-12-07", "2026-12-08", { duree: 2 })).id);
-    expect(await decider(r, 1091, "refuser", 2, "Autre motif", "non")).toMatchObject({ ok: false, code: "maladie_non_refusable" });
-    expect(await decider(r, 1091, "valider", 2)).toMatchObject({ ok: false, code: "action_inadaptee" });
+    expect(await decider(r, 1002, "prendre_en_compte", 2)).toMatchObject({ ok: false, code: "action_inconnue" });
     const avant = [await solde(1004), await solde(1004, "solde_rtt")];
-    expect(await decider(r, 1091, "prendre_en_compte", 2)).toMatchObject({ ok: true, solde_type: null, solde_apres: null });
+    expect(await decider(r, 1002, "valider", 2)).toMatchObject({ ok: true, solde_type: null, solde_apres: null });
     expect([await solde(1004), await solde(1004, "solde_rtt")]).toEqual(avant);
+    expect(await q("select evenement from journal_absences where demande_id = $1 and nouveau_statut = 'validee'", [r])).toEqual([{ evenement: "validation" }]);
+    const r2 = String((await envoi(1004, "Maladie", "2026-12-09", "2026-12-09", { duree: 1 })).id);
+    expect(await decider(r2, 1002, "refuser", 1)).toMatchObject({ ok: false, code: "motif_manquant" });
+    expect(await decider(r2, 1002, "refuser", 1, "Autre motif", "Dates à corriger")).toMatchObject({ ok: true, statut: "refusee" });
   });
   it("QR-26 : aucun commentaire n'est possible en base pour une Maladie", async () => {
     expect(await erreur("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut, commentaire) values (1004,'Maladie','2026-12-01','2026-12-01','brouillon','opération')")).toMatch(/check/);

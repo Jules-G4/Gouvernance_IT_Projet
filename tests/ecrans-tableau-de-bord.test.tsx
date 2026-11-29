@@ -154,20 +154,20 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
   });
 });
 
-describe("TB-05 et TB-08 : 1094 (ligne plus large que l'équipe)", () => {
-  it("« Mes équipes » par défaut : sélecteur, effectif de 27, 25 lignes sur 27 ; « Toute ma ligne » : 67 personnes, pagination", async () => {
+describe("TB-05 et TB-08 : 1094, périmètre unique « Mon équipe » (RG-GTA-142, D-130)", () => {
+  it("aucun sélecteur de périmètre ; effectif de 27, 25 lignes sur 27 ; l'ancien lien « ligne » affiche la même équipe", async () => {
     const { ctx } = monde();
     const eq = await page(ctx(1094), "François");
-    expect(eq).toContain("Afficher les chiffres de :");
-    expect(eq).toContain("Mes équipes");
-    expect(eq).toContain("Ce choix ne change pas « Demandes à valider »");
+    expect(eq).not.toContain("Afficher les chiffres de :");
+    expect(eq).not.toContain("Toute ma ligne hiérarchique");
+    expect(eq).toContain("Mon équipe");
     expect(eq).toContain("Ton équipe : 27 personnes · dont 25 salariés pris en compte dans les soldes");
     expect(eq).toContain("CP 9,9 j · RTT 3,2 j");
-    const ligne = await page(ctx(1094), "François", { perimetre: "ligne" });
-    expect(ligne).toContain("Ta ligne hiérarchique : 67 personnes · dont 61 salariés pris en compte dans les soldes");
-    expect(ligne).toContain("Affichage de 25 personnes sur 67");
-    expect(ligne).toContain("Afficher 25 de plus");
-    expect(ligne).toContain("Tu vois maintenant : toute ta ligne hiérarchique (67 personnes).");
+    expect(eq).toContain("Affichage de 25 personnes sur 27");
+    expect(eq).toContain("Afficher 25 de plus");
+    const ancienLien = await page(ctx(1094), "François", { perimetre: "ligne" });
+    expect(ancienLien).toContain("Ton équipe : 27 personnes · dont 25 salariés pris en compte dans les soldes");
+    expect(ancienLien).not.toMatch(/ligne hiérarchique/);
   });
 });
 

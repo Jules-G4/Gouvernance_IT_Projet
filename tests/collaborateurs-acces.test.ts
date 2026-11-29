@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  calculerPerimetre, controlerTerme, ligneHierarchique, noeudActif, peutChangerVers, peutLireFiche, peutRechercher,
+  calculerPerimetre, controlerTerme, equipeDe, ligneHierarchique, managerOrdinaire, noeudActif, peutChangerVers, peutLireFiche, peutRechercher,
   rechercher, resoudreVue, vuesDisponibles, type CandidatRecherche, type Noeud,
 } from "@/lib/collaborateurs/acces";
 import { baseDepuisCsv, DATE_CONSULTATION as J } from "./aides-collaborateurs";
@@ -31,7 +31,7 @@ describe("Fichier de référence", () => {
   });
 });
 
-describe("Ligne hiérarchique (D-006, D-032)", () => {
+describe("Ligne hiérarchique complète (D-006, D-032) : sert seulement aux conflits d'intérêts (RG-INT) depuis D-130", () => {
   // RG-GTA-100 : 1002 voit ses subordonnés actifs seulement, jamais 1008 (inactif)
   it("1002 : 1004, 1009, 1010 (1008 inactif exclu)", () => {
     expect([...ligneHierarchique(1002, noeuds, J)].sort()).toEqual([1004, 1009, 1010]);
@@ -50,6 +50,43 @@ describe("Ligne hiérarchique (D-006, D-032)", () => {
       { id: 2, idManager: 1, profil: "MANAGER", dateEmbauche: "2020-01-01", dateFin: null },
     ];
     expect([...ligneHierarchique(1, boucle, J)]).toEqual([2]);
+  });
+});
+
+describe("Équipe du manager (RG-GTA-142, D-130, CDC §5.1)", () => {
+  const equipe = (id: number) => [...equipeDe(id, noeuds, J)].sort((a, b) => a - b);
+  it("1002 : 1004, 1009, 1010 (subordonnés directs actifs ; 1008 inactif exclu)", () => {
+    expect(equipe(1002)).toEqual([1004, 1009, 1010]);
+  });
+  it("1094 : 27 personnes, ses subordonnés directs + 1001 et 1003 remontés à travers 1006 inactif ; jamais 1004 (équipe de 1002) ni lui-même", () => {
+    const e = equipe(1094);
+    expect(e).toHaveLength(27);
+    for (const id of [1002, 1016, 1021, 1044, 1064, 1096, 1001, 1003, 1005]) expect(e).toContain(id);
+    for (const id of [1004, 1006, 1094, 1042, 1049]) expect(e).not.toContain(id);
+  });
+  it("le manager ordinaire de 1001 est 1094 (1006 inactif) ; celui de 1004 est 1002 ; 1094 (sans manager) n'en a pas", () => {
+    const parId = new Map(noeuds.map((n) => [n.id, n]));
+    expect(managerOrdinaire(parId.get(1001)!, parId, J)).toBe(1094);
+    expect(managerOrdinaire(parId.get(1004)!, parId, J)).toBe(1002);
+    expect(managerOrdinaire(parId.get(1094)!, parId, J)).toBeNull();
+  });
+  it("si 1002 devient inactif, 1004, 1009 et 1010 remontent dans l'équipe de 1094 (repli D-024)", () => {
+    const copie = noeuds.map((n) => (n.id === 1002 ? { ...n, dateFin: "2026-11-30" } : n));
+    const e = equipeDe(1094, copie, J);
+    for (const id of [1004, 1009, 1010]) expect(e.has(id)).toBe(true);
+    expect(e.has(1002)).toBe(false);
+  });
+  it("résiste à une boucle hiérarchique", () => {
+    const boucle: Noeud[] = [
+      { id: 1, idManager: 2, profil: "MANAGER", dateEmbauche: "2020-01-01", dateFin: null },
+      { id: 2, idManager: 1, profil: "MANAGER", dateEmbauche: "2020-01-01", dateFin: null },
+    ];
+    expect([...equipeDe(1, boucle, J)]).toEqual([2]);
+  });
+  it("CT-ALIGN-01 et 02 : la fiche de 1004 est refusée à 1094 (vue manager), ouverte à 1002", () => {
+    expect(peutLireFiche(perim(1094, "manager"), 1004, true)).toBe(false);
+    expect(peutLireFiche(perim(1002, "manager"), 1004, true)).toBe(true);
+    expect(peutLireFiche(perim(1094, "manager"), 1094, true)).toBe(true); // sa propre fiche (CDC §5.1)
   });
 });
 

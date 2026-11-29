@@ -50,12 +50,12 @@ describe("Rappels de l'accueil collaborateur", () => {
     expect(html(await rappelsCollaborateur(ctx(1004)))).toContain("Tout est à jour.");
   });
 
-  it("QM-02, RG-GTA-61 : une Maladie en attente est chez le service RH : formule neutre, aucun type ni nom de la personne RH", async () => {
+  it("RG-GTA-143 : une Maladie en attente est chez le manager valideur, nommé comme pour un CP ; le type n'est jamais écrit dans le rappel (RJ-06)", async () => {
     const { ctx } = monde();
     ok(await envoyerDemande(ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
     const r = await rappelsCollaborateur(ctx(1004, "2026-12-09"));
     const h = html(r);
-    expect(ok(r).rappels.map(texteRappel)).toEqual(["Ta demande du 07/12 au 08/12/2026 attend la réponse du service RH."]);
+    expect(ok(r).rappels.map(texteRappel)).toEqual(["Ta demande du 07/12 au 08/12/2026 attend la réponse d'Adrien FRANCOIS (manager)."]);
     expect(h).not.toMatch(/maladie|arrêt/i);
     expect(JSON.stringify(r)).not.toMatch(/maladie/i); // RJ-06 : le type ne sort pas du service
     expect(JSON.stringify(r)).not.toContain("1091");
@@ -86,17 +86,18 @@ describe("Rappels de l'accueil collaborateur", () => {
     expect(ok(await rappelsCollaborateur(m.ctx(1004, "2026-12-23"))).rappels).toHaveLength(0);
   });
 
-  it("RG-GTA-61 : une Maladie prise en compte : « Le service RH a pris en compte… », sans le mot Maladie ni le nom du RH", async () => {
+  it("RG-GTA-143 : une Maladie validée par 1002 s'annonce comme une autre décision, sans le mot Maladie", async () => {
     const m = monde();
     const e = ok(await envoyerDemande(m.ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
     m.etat.maintenant = "2026-12-09T10:00:00.000Z";
-    ok(await decider(m.ctx(1091, "2026-12-09"), { id: e.id, action: "valider" }));
+    ok(await decider(m.ctx(1002, "2026-12-09"), { id: e.id, action: "valider" }));
     const r = await rappelsCollaborateur(m.ctx(1004, "2026-12-10"));
-    expect(ok(r).rappels.map(texteRappel)).toEqual(["Le service RH a pris en compte ta demande du 07/12 au 08/12/2026."]);
-    expect(html(r) + JSON.stringify(r)).not.toMatch(/maladie|1091/i);
+    expect(ok(r).rappels).toHaveLength(1);
+    expect(texteRappel(ok(r).rappels[0])).toContain("Adrien");
+    expect(html(r) + JSON.stringify(r)).not.toMatch(/maladie/i);
   });
 
-  it("RG-GTA-50 : un freelance (1062) : texte de A-01 sans solde, jamais « Non applicable » ; une indisponibilité « Autre » validée automatiquement n'est pas une décision à annoncer", async () => {
+  it("RG-GTA-50, RG-GTA-144 : un freelance (1062) : texte de A-01 sans solde, jamais « Non applicable » ; son « Autre » est en attente chez son manager", async () => {
     const m = monde();
     const resume = ok(await resumeAccueil(m.ctx(1062)));
     expect(resume.soldes.cp).toBeNull();
@@ -105,8 +106,7 @@ describe("Rappels de l'accueil collaborateur", () => {
     expect(ECRAN.accueilSansSolde).not.toMatch(/non applicable/i);
     ok(await envoyerDemande(m.ctx(1062), saisie({ type: "Autre" }), "envoyer"));
     const r = await rappelsCollaborateur(m.ctx(1062));
-    expect(ok(r).rappels).toEqual([]);
-    expect(html(r)).toContain("Tout est à jour.");
+    expect(ok(r).rappels.map((x) => x.genre)).toEqual(["attente"]);
     expect(html(r)).not.toMatch(/non applicable/i);
   });
 
@@ -149,7 +149,7 @@ describe("Rappels de l'accueil collaborateur", () => {
   });
 
   it("Période sur deux années : les deux années sont écrites", () => {
-    expect(texteRappel({ genre: "attente", idDemande: "x", debut: "2026-12-30", fin: "2027-01-04", valideur: null, decideur: null, priseEnCompte: false }))
+    expect(texteRappel({ genre: "attente", idDemande: "x", debut: "2026-12-30", fin: "2027-01-04", valideur: null, decideur: null }))
       .toBe("Ta demande du 30/12/2026 au 04/01/2027 attend la réponse du service RH.");
   });
 });

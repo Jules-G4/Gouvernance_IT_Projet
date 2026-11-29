@@ -3,7 +3,7 @@
  * C1 : seuls l'évalué et l'évaluateur de l'entretien d'origine écrivent ; les autres managers de la ligne LISENT.
  * C3 : aucun potentiel ni case 9-box dans ces données.
  */
-import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
+import { admin, echec, idOpaque, equipeDuManager, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
 import { droitEntretien } from "./entretien";
 import { annuelsSignes, objectifsDes } from "./signes";
 import {
@@ -21,11 +21,11 @@ export interface BlocEntretiensFiche {
   historique: LigneHistorique[];
 }
 
-/** La personne peut-elle consulter la fiche d'entretiens de `collabId` ? Soi-même ; RH (vue RH) ; manager (vue manager) pour sa ligne. */
+/** La personne peut-elle consulter la fiche d'entretiens de `collabId` ? Soi-même ; RH (vue RH) ; manager (vue manager) pour son équipe (RG-ENT-30). */
 export async function peutVoirFiche(ctx: CtxRec, collabId: number): Promise<boolean> {
   if (ctx.moi.id === collabId) return true;
   if (ctx.estRh) return true;
-  if (ctx.vue === "manager" && vueDeGestion(ctx)) return ligneDe(await organisation(), ctx.moi.id, ctx.dateRef).has(collabId);
+  if (ctx.vue === "manager" && vueDeGestion(ctx)) return equipeDuManager(await organisation(), ctx.moi.id, ctx.dateRef).has(collabId);
   return false;
 }
 
@@ -80,14 +80,14 @@ export interface SyntheseObjectifs {
   parStatut: Record<StatutObjectif, number>; total: number; enRetard: { id: string; personne: string; personneId: number; intitule: string; echeance: string }[];
 }
 
-/** Synthèse des objectifs de la LIGNE du manager (D-006), lecture seule : nombre par statut et objectifs en retard. */
+/** Synthèse des objectifs de l'ÉQUIPE du manager (RG-ENT-30), lecture seule : nombre par statut et objectifs en retard. */
 export async function syntheseObjectifs(ctx: CtxRec, perimetre: "ligne" | "moi" | "tous" = "ligne"): Promise<SyntheseObjectifs | null> {
   if (perimetre === "ligne" && !(ctx.vue === "manager" && vueDeGestion(ctx))) return null;
   if (perimetre === "tous" && !ctx.estRh) return null;   // toute l'entreprise : RH_ADMIN en vue RH seulement
   const o = await organisation();
   const cibles = perimetre === "moi" ? new Set([ctx.moi.id])
     : perimetre === "tous" ? new Set([...o.personnes.values()].filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef)).map((p) => p.id))
-    : ligneDe(o, ctx.moi.id, ctx.dateRef);
+    : equipeDuManager(o, ctx.moi.id, ctx.dateRef);
   const signes = await annuelsSignes();
   const derniers = [...cibles].map((id) => signes.get(id)?.[0]).filter((x): x is NonNullable<typeof x> => !!x);
   const obj = await objectifsDes(derniers.map((d) => d.id));

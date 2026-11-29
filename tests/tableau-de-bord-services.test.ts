@@ -51,17 +51,17 @@ describe("RG-GTA-128 et RG-GTA-117 : équipes réelles du fichier remis, le 15/1
       expect(r.effectif).toEqual({ personnes: effectif, salaries });
     });
   }
-  it("RG-GTA-115 : 1094 voit 27 personnes avec « Mes équipes » et 67 avec « Toute ma ligne » (61 salariés)", async () => {
+  it("RG-GTA-142 : 1094 voit son équipe (27 personnes, 25 salariés) ; l'ancienne valeur « ligne » ne l'élargit pas (CT-ALIGN-03)", async () => {
     const { ctx } = monde();
     expect((await tdb(ctx(1094), { perimetre: "equipes" })).effectif).toEqual({ personnes: 27, salaries: 25 });
-    const ligne = await tdb(ctx(1094), { perimetre: "ligne" });
-    expect(ligne.effectif).toEqual({ personnes: 67, salaries: 61 });
-    expect(ligne.selecteurPerimetre).toBe(true);
+    const ancienLien = await tdb(ctx(1094), { perimetre: "ligne" });
+    expect(ancienLien.effectif).toEqual({ personnes: 27, salaries: 25 });
+    expect(ancienLien).not.toHaveProperty("selecteurPerimetre");
   });
-  it("RG-GTA-115 point 5 : 1002 n'a aucun sélecteur ; « Toute ma ligne » donne le même résultat (CT-TB-06)", async () => {
+  it("RG-GTA-142 point 4 : aucun sélecteur de périmètre ; « ligne » donne le même résultat pour 1002 (CT-TB-06)", async () => {
     const { ctx } = monde();
     const a = await tdb(ctx(1002));
-    expect(a.selecteurPerimetre).toBe(false);
+    expect(a).not.toHaveProperty("selecteurPerimetre");
     expect((await tdb(ctx(1002), { perimetre: "ligne" })).effectif).toEqual(a.effectif);
   });
   it("RG-GTA-116 : 1008 et 1011 (contrats échus) et 1002 lui-même n'apparaissent dans aucun bloc (CT-TB-08, CT-TB-09)", async () => {
@@ -75,10 +75,10 @@ describe("RG-GTA-128 et RG-GTA-117 : équipes réelles du fichier remis, le 15/1
     expect(noms(r.jours!.lignes)).toEqual(["Christophe FONTAINE", "Julie FONTAINE", "Jean ROUSSEL"]);
     expect(JSON.stringify(r)).not.toMatch(/Adrien|1008|1011/);
   });
-  it("RG-GTA-116 : 1094 en « Toute ma ligne » voit 1001 et 1003, jamais le nom du manager inactif 1006 (CT-TB-10)", async () => {
+  it("RG-GTA-142 et RG-GTA-116 : 1094 voit 1001 et 1003 (remontés à travers 1006 inactif), jamais le nom de 1006 (CT-TB-10)", async () => {
     const { ctx } = monde();
-    const r = await tdb(ctx(1094), { perimetre: "ligne", nombre: 100 as number });
-    expect(r.jours!.total).toBe(67);
+    const r = await tdb(ctx(1094), { nombre: 50 as number });
+    expect(r.jours!.total).toBe(27);
     const liste = noms(r.jours!.lignes);
     expect(liste).toContain("Sophie MEYER"); // 1001
     expect(liste).toContain("Patrick DUBOIS"); // 1003
@@ -91,10 +91,10 @@ describe("RG-GTA-128 et RG-GTA-117 : équipes réelles du fichier remis, le 15/1
     expect(noms((await tdb(ctx(1002, "2026-12-16"))).absents!.lignes)).toEqual(["Jean ROUSSEL"]);
     expect((await tdb(ctx(1002, "2026-12-17"))).absents!.lignes).toEqual([]);
   });
-  it("RG-GTA-116 : si 1002 devient inactif, ses subordonnés remontent à 1094 (29 en « Mes équipes », 66 en ligne)", async () => {
+  it("RG-GTA-142 point 1 et RG-GTA-116 : si 1002 devient inactif, ses subordonnés remontent dans l'équipe de 1094 (29 personnes)", async () => {
     const { ctx } = monde({ 1002: { dateFin: "2026-12-31" } });
     expect((await tdb(ctx(1094, "2027-01-04"), { perimetre: "equipes" })).effectif.personnes).toBe(29);
-    expect((await tdb(ctx(1094, "2027-01-04"), { perimetre: "ligne" })).effectif.personnes).toBe(66);
+    expect((await tdb(ctx(1094, "2027-01-04"), { perimetre: "ligne" })).effectif.personnes).toBe(29);
   });
 });
 
@@ -161,14 +161,14 @@ describe("RG-GTA-118 : alertes visibles dès la connexion", () => {
     const r = await tdb(ctx(1002));
     expect(r.alertes!.enAttente!.nombre).toBe(r.demandes!.length);
   });
-  it("solde négatif de 1010 : « Solde négatif : Jean ROUSSEL, CP −2,0 j » pour 1002 (pas le sien) ; absent de « Mes équipes » de 1094, présent dans sa ligne (CT-TB-24)", async () => {
+  it("solde négatif de 1010 : « Solde négatif : Jean ROUSSEL, CP −2,0 j » pour 1002 (pas le sien) ; absent de l'équipe de 1094 (RG-GTA-142, CT-TB-24)", async () => {
     const { ctx, etat } = monde();
     etat.soldes.set(1010, { cp: -2, rtt: 2 });
     etat.soldes.set(1002, { cp: -5, rtt: 0 });
     expect((await tdb(ctx(1002))).alertes!.soldesNegatifs).toEqual([{ prenom: "Jean", nom: "ROUSSEL", type: "CP", valeur: -2 }]);
-    // 1002 est un subordonné direct de 1094 : son solde négatif est dans « Mes équipes » ; celui de 1010 (équipe de 1002) non
+    // 1002 est un subordonné direct de 1094 : son solde négatif est dans l'équipe ; celui de 1010 (équipe de 1002) jamais, même avec « ligne »
     expect((await tdb(ctx(1094), { perimetre: "equipes" })).alertes!.soldesNegatifs.map((x) => x.nom)).toEqual(["FRANCOIS"]);
-    expect((await tdb(ctx(1094), { perimetre: "ligne" })).alertes!.soldesNegatifs.map((x) => x.nom)).toEqual(["FRANCOIS", "ROUSSEL"]);
+    expect((await tdb(ctx(1094), { perimetre: "ligne" })).alertes!.soldesNegatifs.map((x) => x.nom)).toEqual(["FRANCOIS"]);
   });
   it("un freelance en solde négatif ne déclenche aucune alerte (« Non applicable »)", async () => {
     const { ctx, etat } = monde();
@@ -201,21 +201,20 @@ describe("RG-GTA-119 : demandes à valider", () => {
     }
     expect((await tdb(ctx(1002))).demandes!.map((c) => c.demandeur.id)).toEqual([1004]);
   });
-  it("RG-GTA-123 point 3 et CT-TB-13 : une Maladie « En attente » n'apparaît nulle part et le compteur est inchangé", async () => {
+  it("RG-GTA-143 et CT-TB-13 : une Maladie « En attente » est une demande à valider du manager (type visible sur la carte) ; jamais dans « Qui est absent »", async () => {
     const { ctx, etat } = monde();
     await envoyerDemande(ctx(1004), saisie(), "envoyer");
     poser(etat, 1004, "2026-12-22", "2026-12-22", { type: "Maladie", statut: "en_attente" });
     const r = await tdb(ctx(1002));
-    expect(r.demandes).toHaveLength(1);
-    expect(r.alertes!.enAttente!.nombre).toBe(1);
-    expect(JSON.stringify(r)).not.toMatch(/Maladie/);
-    expect(JSON.stringify(r.absents)).not.toMatch(/FONTAINE/);
+    expect(r.demandes!.map((c) => c.type).sort()).toEqual(["CP", "Maladie"]);
+    expect(r.alertes!.enAttente!.nombre).toBe(2);
+    expect(JSON.stringify(r.absents)).not.toMatch(/FONTAINE|Maladie/);
   });
-  it("RG-GTA-114 : en vue manager, un RH_ADMIN avec subordonné ne voit pas la Maladie (ANO-A-04, CT-TB-37)", async () => {
+  it("RG-GTA-114, RG-GTA-143 : en vue manager, un RH_ADMIN valideur de son subordonné voit sa Maladie à valider (CT-TB-37)", async () => {
     const { ctx, etat } = monde({ 1004: { idManager: 1091 } });
     poser(etat, 1004, "2026-12-22", "2026-12-22", { type: "Maladie", statut: "en_attente" });
     const r = await tdb(ctx(1091, J, "manager"));
-    expect(r.demandes).toEqual([]);
+    expect(r.demandes!.map((c) => c.type)).toEqual(["Maladie"]);
     expect(r.effectif.personnes).toBeGreaterThan(0);
   });
   it("CT-TB-21 : refus de décision sur une propre demande (mêmes contrôles que les absences)", async () => {
@@ -309,11 +308,12 @@ describe("RG-GTA-120 : qui est absent cette semaine ?", () => {
     expect(l[0].libelle).toBe("Absent(e)");
     expect(JSON.stringify(l)).not.toMatch(/Autre|Indisponibilit/);
   });
-  it("RG-GTA-115 : 1094 en « Mes équipes » ne voit pas Jean ROUSSEL (équipe de 1002) ; en « Toute ma ligne » il le voit", async () => {
+  it("RG-GTA-142 : 1094 ne voit pas Jean ROUSSEL (équipe de 1002), même avec l'ancienne valeur « ligne » ; 1002 le voit", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1010, "2026-12-18", "2026-12-18", { type: "RTT" });
     expect((await tdb(ctx(1094), { perimetre: "equipes" })).absents!.lignes).toEqual([]);
-    expect(noms((await tdb(ctx(1094), { perimetre: "ligne" })).absents!.lignes)).toEqual(["Jean ROUSSEL"]);
+    expect((await tdb(ctx(1094), { perimetre: "ligne" })).absents!.lignes).toEqual([]);
+    expect(noms((await tdb(ctx(1002))).absents!.lignes)).toEqual(["Jean ROUSSEL"]);
   });
   it("aucune absence : liste vide (le texte « Personne n'est absent(e) cette semaine. » est affiché par l'écran)", async () => {
     expect((await tdb(monde().ctx(1002))).absents!.lignes).toEqual([]);
@@ -393,14 +393,14 @@ describe("RG-GTA-121 : jours d'absence du mois", () => {
     const ligne = (await tdb(ctx(1046))).jours!.lignes.find((l) => l.jours > 0)!;
     expect(ligne.jours).toBe(2);
   });
-  it("pagination : 1094 en « Toute ma ligne » reçoit 25 lignes sur 67 ; chaque page est demandée au serveur", async () => {
+  it("pagination : 1094 reçoit 25 lignes sur 27 ; la page suivante est demandée au serveur", async () => {
     const { ctx } = monde();
-    const r = await tdb(ctx(1094), { perimetre: "ligne" });
-    expect(r.jours!.total).toBe(67);
+    const r = await tdb(ctx(1094));
+    expect(r.jours!.total).toBe(27);
     expect(r.jours!.lignes).toHaveLength(PAGE_JOURS);
-    const suite = await blocJours(ctx(1094), { perimetre: "ligne", nombre: 50 });
-    expect((suite as { donnees: { lignes: unknown[] } }).donnees.lignes).toHaveLength(50);
-    expect(await blocJours(ctx(1094), { perimetre: "ligne", nombre: 7 })).toEqual({ statut: "refuse" });
+    const suite = await blocJours(ctx(1094), { nombre: 50 });
+    expect((suite as { donnees: { lignes: unknown[] } }).donnees.lignes).toHaveLength(27);
+    expect(await blocJours(ctx(1094), { nombre: 7 })).toEqual({ statut: "refuse" });
   });
   it("une personne sans absence reste listée « 0 j » ; tri par nom puis prénom", async () => {
     const l = (await tdb(monde().ctx(1002))).jours!.lignes;
@@ -473,7 +473,7 @@ describe("RG-GTA-114, 115, 126 : accès, vue active et paramètres (CT-TB-01 à 
     expect(await tableauDeBord(ctx(1096))).toEqual({ statut: "ok", vide: true });
     expect(await blocJours(ctx(1096))).toEqual({ statut: "vide" });
   });
-  it("RG-GTA-98 : un RH_ADMIN avec un subordonné actif (1004 managé par 1091) a le tableau de bord, limité à SA ligne (CT-TB-37)", async () => {
+  it("RG-GTA-98 : un RH_ADMIN avec un subordonné actif (1004 managé par 1091) a le tableau de bord, limité à SON équipe (RG-GTA-142, CT-TB-37)", async () => {
     const { ctx } = monde({ 1004: { idManager: 1091 } });
     const r = await tdb(ctx(1091, J, "manager"), { perimetre: "ligne" });
     expect(r.effectif.personnes).toBeGreaterThanOrEqual(1);
@@ -538,12 +538,12 @@ describe("RG-GTA-125 : export des deux tableaux", () => {
     expect(await preparerExportTableau(ctx(1002), "jours-absence-mois", { perimetre: "entreprise" })).toMatchObject({ ok: false });
     expect(await preparerExportTableau(ctx(1002, J, "collaborateur"), "absents-semaine", {})).toMatchObject({ ok: false });
   });
-  it("1094 « Mes équipes » exporte 27 personnes (jours d'absence, 0 j compris) ; « Toute ma ligne » 67", async () => {
+  it("1094 exporte son équipe : 27 personnes (jours d'absence, 0 j compris), même avec l'ancienne valeur « ligne » (RG-GTA-142)", async () => {
     const { ctx } = monde();
     const a = await preparerExportTableau(ctx(1094), "jours-absence-mois", { perimetre: "equipes" });
     const b = await preparerExportTableau(ctx(1094), "jours-absence-mois", { perimetre: "ligne" });
     expect(a.ok && a.lignes.length).toBe(27);
-    expect(b.ok && b.lignes.length).toBe(67);
+    expect(b.ok && b.lignes.length).toBe(27);
   });
 });
 

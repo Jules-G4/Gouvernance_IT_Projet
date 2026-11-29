@@ -932,13 +932,9 @@ export const TDB = {
   aucuneDemande: "Aucune demande à valider pour le moment.", // M-TDB-12
   voirToutesLesDemandes: (n: number) => `Voir toutes les demandes (${n})`,
   // 15.3 Périmètre et effectif
-  afficherLes: "Afficher les chiffres de :", // M-TDB-13
-  mesEquipes: "Mes équipes",
-  toutMaLigne: "Toute ma ligne hiérarchique",
-  aidePerimetre: "Ce choix ne change pas « Demandes à valider » : tu y vois toujours les demandes que tu dois traiter toi-même.", // M-TDB-14
-  annoncePerimetre: (ligne: boolean, n: number) => `Tu vois maintenant : ${ligne ? "toute ta ligne hiérarchique" : "tes équipes"} (${n} ${pluriel(n, "personne", "personnes")}).`, // M-TDB-15
-  effectif: (ligne: boolean, personnes: number, salaries: number) =>
-    `${ligne ? "Ta ligne hiérarchique" : "Ton équipe"} : ${personnes} ${pluriel(personnes, "personne", "personnes")} · dont ${salaries} ${pluriel(salaries, "salarié", "salariés")} pris en compte dans les soldes`, // M-TDB-16, 17
+  monEquipe: "Mon équipe", // RG-GTA-142 : un seul périmètre (filtre « Toute ma ligne » supprimé, D-130)
+  effectif: (personnes: number, salaries: number) =>
+    `Ton équipe : ${personnes} ${pluriel(personnes, "personne", "personnes")} · dont ${salaries} ${pluriel(salaries, "salarié", "salariés")} pris en compte dans les soldes`, // M-TDB-16, 17
   // 15.4 Absents de la semaine
   titreAbsents: "Qui est absent cette semaine ?", // M-TDB-18
   absent: "Absent(e)",
@@ -982,7 +978,7 @@ export const TDB = {
   exportAbsentsTitre: "les absents de la semaine", // M-TDB-39
   exportJoursTitre: "les jours d'absence du mois",
   exportAbsentsPeriode: (du: string, au: string, ligne: boolean) => `Semaine du ${du} au ${au} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`, // M-TDB-40
-  exportJoursPeriode: (mois: string, annee: string, ligne: boolean) => `Mois : ${mois} ${annee} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
+  exportJoursPeriode: (mois: string, annee: string) => `Mois : ${mois} ${annee} · Périmètre : Mon équipe`,
   exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
   exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
 };

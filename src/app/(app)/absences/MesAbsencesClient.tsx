@@ -19,7 +19,6 @@ import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
 
 function mentions(l: LigneMesAbsences): string[] {
   const m: string[] = [];
-  if (l.statut === "validee" && l.type === "Maladie") m.push(ECRAN.prisEnCompte);
   if (l.statut === "validee" && l.indisponibilite) m.push(ECRAN.indisponibiliteDeclaree);
   if (l.statut === "en_attente") m.push(l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh);
   if (l.statut === "refusee" && l.motifRefus) m.push(`${ECRAN.motifPrefixe} ${l.motifRefus}`);
@@ -27,7 +26,7 @@ function mentions(l: LigneMesAbsences): string[] {
     m.push(l.annulationOrigine === "rh" ? ECRAN.annuleeParRh : l.annulationOrigine === "systeme" ? (l.motifAnnulation ?? ECRAN.annuleeAuto) : ECRAN.annuleeParToi);
     if (l.annulationOrigine === "rh" && l.motifAnnulation) m.push(`${ECRAN.motifPrefixe} ${l.motifAnnulation}`);
   }
-  if (l.statut === "validee" && l.decideur && !l.indisponibilite && l.type !== "Maladie") m.push(ECRAN.parToiLe(l.decideur, l.decideLe ? dateSeule(l.decideLe) : ""));
+  if (l.statut === "validee" && l.decideur && !l.indisponibilite) m.push(ECRAN.parToiLe(l.decideur, l.decideLe ? dateSeule(l.decideLe) : ""));
   return m;
 }
 
