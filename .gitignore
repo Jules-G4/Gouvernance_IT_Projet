@@ -20,3 +20,7 @@ supabase/.branches/
 
 # Fichier régénéré par next dev (règles d agents), non versionné
 AGENTS.md
+
+# Tests E2E (Playwright) : résultats locaux, jamais versionnés
+test-results/
+playwright-report/
