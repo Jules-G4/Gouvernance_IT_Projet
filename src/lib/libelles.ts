@@ -253,15 +253,14 @@ export const IMPORT = {
     ["profil_acces", "Obligatoire. RH_ADMIN, MANAGER ou COLLABORATEUR", "COLLABORATEUR"],
     ["niveau_formation", "Facultatif. Texte", "Bac+3"],
     ["competences_cles", "Facultatif. Texte, compétences séparées par |", "SIRH|Recrutement"],
-    ["date_fin_contrat", "Facultatif. AAAA-MM-JJ ; attendue pour un CDD", "2027-06-30"],
+    ["date_fin_contrat", "Facultatif. AAAA-MM-JJ ; attendue pour un CDD ou un stage (sinon avertissement)", "2027-06-30"],
+    // Règles générales du fichier (anciennes puces sous le tableau, RG-GTA-05, 06, 14, 36, 37)
+    ["Séparateur", "la virgule est recommandée. Le point-virgule d'Excel est accepté et converti automatiquement (le rapport le signale).", ","],
+    ["Encodage", "UTF-8 de préférence. Un fichier Excel Windows (accents en Windows-1252) est accepté et converti automatiquement.", "Accents : é, è, ç"],
+    ["Valeur inconnue (type de contrat, code service ou profil d'accès)", "l'import n'est pas bloqué ; la ligne est mise « en incohérence » et un RH_ADMIN la traite ensuite.", "Type de contrat « Consultant »"],
+    ["Texte commençant par =, +, - ou @", "protection contre les formules de tableur : la ligne est rejetée.", "=1+1 (rejetée)"],
+    ["Longueur maximale", "255 caractères par valeur ; au-delà, la ligne est rejetée.", "255 caractères au plus"],
   ] as string[][],
-  format: [
-    "Séparateur : la virgule est recommandée. Le point-virgule d'Excel est accepté et converti automatiquement (le rapport le signale).",
-    "Encodage : UTF-8 de préférence. Un fichier Excel Windows (accents en Windows-1252) est accepté et converti automatiquement.",
-    "Valeur inconnue (type de contrat, code service ou profil d'accès) : l'import n'est pas bloqué ; la ligne est mise « en incohérence » et un RH_ADMIN la traite ensuite.",
-    "Dans les colonnes de texte, une valeur ne doit pas commencer par =, +, - ou @ (protection contre les formules de tableur) : la ligne est rejetée.",
-    "Longueur maximale : 255 caractères par valeur ; au-delà, la ligne est rejetée.",
-  ],
   // Confirmation (E-04, §3.3)
   confirmationTitre: "Confirmer l'import",
   confirmationIntro: (nom: string) => `Tu vas importer « ${nom} ».`,

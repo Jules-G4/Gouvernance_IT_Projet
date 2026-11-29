@@ -46,9 +46,10 @@ Autres comptes utiles : `f.perrin@entreprise.fr` (1094, MANAGER, supérieur de 1
 | Base de données et authentification | Supabase (PostgreSQL + Supabase Auth, règles d'accès RLS sur toutes les tables) — D-007 |
 | Hébergement | Vercel — D-007 (déployé le 18/11/2026, branche `main`) |
 | Génération de PDF et d'Excel | Code maison **sans bibliothèque externe** (PDF d'onboarding et d'entretien signé : `src/lib/recrutement/pdf.ts`, `src/lib/entretiens/pdf.ts` ; export Excel et CSV côté serveur) ; PDF marqués « Document fictif — projet pédagogique » |
-| Outils d'IA utilisés | Claude Code (orchestrateur + 6 sous-agents, voir `CLAUDE.md`) ; _autres outils à compléter par l'équipe (à rapprocher du journal de prompts)_ |
+| Outils d'IA utilisés | Claude Code : sous-agents spécialisés jusqu'au 28/11/2026, puis session principale avec 5 skills (product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e ; D-127, voir `CLAUDE.md`) ; _autres outils à compléter par l'équipe (à rapprocher du journal de prompts)_ |
+| Tests | Vitest (règles, services, fonctions SQL) : `npm test` · Playwright (parcours E2E dans le navigateur, 13 pouces et tablette, lecture seule sur la prod) : `npm run test:e2e` |
  
-> SQLite a été écarté : sur Vercel, il ne conserve pas les données, alors que la persistance est obligatoire (CDC §11).
+> SQLite a été écarté : le CDC (§11) l'accepte si les données persistent, mais sur Vercel le système de fichiers est éphémère et une base SQLite y serait réinitialisée à chaque déploiement.
  
 ## 4. Procédure d'import du CSV
  
