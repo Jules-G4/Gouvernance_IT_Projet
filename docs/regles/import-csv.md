@@ -186,7 +186,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : seuls UTF-8 et Windows-1252 sont reconnus ; un double encodage n'est pas réparé.
 
 ### RG-GTA-06 — Détection et conversion du séparateur
-**Statut** : Validée
+**Statut** : Remplacée
+**Remplacement** : RG-GTA-145, D-131 (29/11/2026)
 **Validation** : 17/11/2026 (D-002)
 **Source** : CDC §4 ; D-002.
 **Règle** :
@@ -253,7 +254,8 @@ Les écrans de l'import doivent aussi être **utilisables sur téléphone** (D-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-10 — Reconnaissance et conversion des formats de date
-**Statut** : Validée
+**Statut** : Remplacée
+**Remplacement** : RG-GTA-146, D-131 (29/11/2026)
 **Validation** : 17/11/2026 (D-002)
 **Source** : CDC §4.1 ; D-002. **Écart assumé au §4.2**, qui cite « 01/09/2015 » comme anomalie.
 **Règle** : pour `date_naissance`, `date_embauche`, `date_fin_contrat` :
@@ -1062,3 +1064,41 @@ Aucune question ouverte ne reste sur l'import. La spécification complète a ét
 | **R-06** | **Table de correspondance des catégories** (RG-GTA-42). | A. Valider la table telle quelle. B. La modifier. | **Tranchée → option A** : D-037, point 11 (27 Employé, 32 TAM, 39 Cadre sur 98 importés). |
 | **R-07** | **Les 4 questions de rgpd-securite sur le circuit d'incohérence** : (1) valeur inconnue jamais validée telle quelle ; (2) toute la ligne en attente pour un collaborateur déjà en base ; (3) la ligne la plus récente remplace celle en attente ; (4) seules les colonnes en cause sont corrigeables. | A. Valider ces 4 réponses. B. Revoir point par point. | **Tranchée → option A** : D-036, points 2 à 5 (RG-GTA-32, 34). |
 | **R-08** | **Autres détails du circuit** : durée d'attente (RG-GTA-31), commentaire ou motif (RG-GTA-32), historique sans nom ni prénom (RG-GTA-33). | A. Valider, avec un motif **obligatoire** en cas de rejet manuel. B. Commentaire facultatif partout. | **Tranchée → option A** : D-036, point 6 (motif obligatoire dans une liste courte, commentaire facultatif de 255 caractères au maximum) ; durée d'attente : D-038, point 13 ; reste validé par D-039. |
+
+---
+
+## Alignement strict sur le CDC §4.2 (D-131) — 29/11/2026
+
+### RG-GTA-145 — Séparateur : virgule uniquement
+**Statut** : Proposée
+**Validation** : principe validé le 29/11/2026 (D-131) ; détail à valider
+**Source** : CDC §4 (« Séparateur : Virgule ( , ) »), §4.2 (« Colonnes obligatoires présentes → Import refusé, message explicite ») ; D-131.
+**Règle** :
+1. Le fichier est **toujours** lu avec la virgule comme séparateur. Aucune détection ni conversion du point-virgule ; aucune conversion de virgule décimale.
+2. Si l'en-tête ainsi lu ne contient pas les colonnes obligatoires (RG-GTA-07), le fichier est **refusé** et rien n'est enregistré.
+3. Quand l'en-tête lu forme une seule colonne qui contient des `;`, le message précise : « Import refusé : colonnes obligatoires introuvables. Le fichier doit être séparé par des virgules (format attendu au §4 du cahier des charges). »
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** :
+- Le `|` de `competences_cles` n'est pas un séparateur.
+- Une valeur qui contient une virgule doit être entre guillemets (inchangé).
+**Critères d'acceptation** :
+- **Étant donné** le fichier d'origine `collaborateurs_original_cp1252.csv`, **quand** le RH_ADMIN 1091 l'importe, **alors** « Import refusé : colonnes obligatoires introuvables. Le fichier doit être séparé par des virgules… » **et** aucun collaborateur n'est créé ni modifié.
+- **Étant donné** le fichier conforme `collaborateurs.csv`, **quand** il est importé, **alors** le résultat est inchangé (98 importées, 2 rejetées, D-013).
+**Simplification assumée** : aucune.
+
+### RG-GTA-146 — Dates : format AAAA-MM-JJ uniquement
+**Statut** : Proposée
+**Validation** : principe validé le 29/11/2026 (D-131) ; détail à valider
+**Source** : CDC §4.1 (« YYYY-MM-DD »), §4.2 (« Format de date valide : 2015-13-01, 01/09/2015 → Ligne rejetée avec la valeur fautive ») ; D-131.
+**Règle** : pour `date_naissance`, `date_embauche`, `date_fin_contrat` :
+1. Seul **AAAA-MM-JJ** est accepté (date réelle du calendrier, RG-GTA-11).
+2. Toute autre écriture (dont **JJ/MM/AAAA**) → la **ligne est rejetée** ; le rapport indique la ligne, la colonne, la **valeur fautive** et la raison « Format attendu : AAAA-MM-JJ ». Les autres lignes sont importées.
+3. Le compteur « dates converties » disparaît du rapport.
+4. `date_fin_contrat` vide → ni anomalie ni rejet (inchangé).
+**Rôles concernés** : RH_ADMIN.
+**Critères d'acceptation** :
+- **Étant donné** une copie du fichier conforme où `date_embauche` de 1004 vaut `01/10/2007`, **quand** 1091 l'importe, **alors** la ligne de 1004 est rejetée avec « date_embauche : « 01/10/2007 » — Format attendu : AAAA-MM-JJ » **et** les autres lignes sont importées.
+- **Étant donné** `B02-date-embauche-2015-13-01.csv`, **quand** il est importé, **alors** la ligne est rejetée avec la valeur « 2015-13-01 » (inchangé).
+**Simplification assumée** : aucune.
+
+> RG-GTA-05 (décodage de l'encodage) est **conservée** : elle correspond à la « lecture forcée » du §4.2 (accents correctement affichés).

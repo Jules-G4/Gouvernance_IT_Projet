@@ -63,7 +63,8 @@ Vocabulaire :
 **Simplification assumée** : aucune.
 
 ### RG-GTA-115 — Périmètre : plafond « ligne hiérarchique » et filtre d'affichage
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-GTA-142, D-130 (filtre supprimé, périmètre = équipe) (29/11/2026)
 **Validation** : non validée (question QTB-01, option A recommandée)
 **Source** : D-006 (voir toute la ligne, valider seulement ce dont on est valideur) ; RG-GTA-72, 86, 96, 98 ; INC-RH-15.
 **Règle** :

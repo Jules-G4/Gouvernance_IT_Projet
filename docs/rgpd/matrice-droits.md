@@ -49,7 +49,8 @@ Ces principes s'appliquent à **chaque** écran et **chaque** service de l'appli
 | Périmètre | Définition | Calcul côté serveur | Source | Statut |
 |---|---|---|---|---|
 | **Lui-même** | La fiche dont l'`id_collaborateur` est celui de la personne connectée. | Identifiant tiré de la session, jamais de l'adresse. | CDC §5.1 | Proposée (CDC) |
-| **Ligne hiérarchique** (MANAGER) | Tous les collaborateurs dont il est le manager **direct ou indirect**, en remontant les `id_manager`. | Parcours de la chaîne en base. La chaîne **traverse les managers inactifs** : le DG 1094 voit 1001 et 1003 à travers 1006 (inactif). | D-006, D-032 | **Validée (D-006, D-032)** |
+| **Équipe** (MANAGER) — remplace « Ligne hiérarchique » le 29/11/2026 | Les collaborateurs **actifs** dont il est le manager **direct** (`id_manager`), plus ceux dont le manager direct est inactif et qui remontent jusqu'à lui (repli D-024). **Plus aucun subordonné indirect.** | Calcul côté serveur à chaque demande (même calcul que le valideur ordinaire, RG-GTA-72 points 1 à 3) ; jamais lu dans l'adresse. | CDC §5.1, D-130, RG-GTA-142 | Proposée (principe validé, D-130) |
+| ~~Ligne hiérarchique~~ | ~~Subordonnés directs et indirects (D-006)~~ | Remplacée par « Équipe » (D-130). Reste utilisée uniquement pour les **contrôles de conflit d'intérêts** de la candidature interne (RG-INT), qui ne donnent aucun droit de lecture. | D-006, D-130 | Remplacée |
 | **Toute l'entreprise** (RH_ADMIN) | Tous les collaborateurs, actifs et inactifs. Les inactifs ne sont visibles **que** par le RH_ADMIN, grâce à un filtre. | — | CDC §5.1, D-024 | **Validée (D-024)** |
 | **Actif / inactif** | Actif si `date_embauche` ≤ aujourd'hui et (`date_fin_contrat` vide ou ≥ aujourd'hui). | **Recalculé chaque jour** à partir des dates du contrat (et vérifié à chaque demande, P-02), jamais figé à l'import. | D-004, D-014, RG-GTA-26 | **Validée (D-014)** |
 | **Inactifs dans la ligne hiérarchique** | Un MANAGER **ne voit aucune fiche** d'inactif. Sur la fiche d'un subordonné, seul le **nom** du manager inactif apparaît, avec la mention « inactif », **sans lien**. | Filtre « actif » appliqué sur le serveur **et** en base. | D-024, D-032 | **Validée (D-032)** |
@@ -628,3 +629,40 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | 18/11/2026 | Module B (étape 2, D-069, D-071) : partie 7 rédigée (PB-01 à PB-12, RB-01 à RB-34, dont RB-24 à RB-27 pour la création du collaborateur et du compte) ; détail et CT-RB-01 à 72 dans `docs/rgpd/module-b-recrutement.md`. Statut « Proposée » sauf D-071. | agent rgpd-securite |
 | 21/11/2026 | Mise à jour D-097, D-098, D-100, D-101, D-103, D-104 : partie 6 (RG-GTA-127 remplacée, cellules RH_ADMIN barrées) ; partie 11 : TBM-14 remplacé, sous-parties 11.4 (tableau de bord RH, TBRH-01 à 12), 11.5 (tiroir de Jules, JUL-01 à 05), 11.6 (campagnes, suivi, relance, CAM-01 à 07), 11.7 (potentiel en lot, non positionnés, POT-01 à 06), 11.8 (SMIC, SMIC-01 à 03), 11.9 (liste des onboardings), 11.10 (calendrier des absences), 11.11 (PT-07 à 09) ; RB-24 et partie 8 renvoyés. Services relus en lecture seule. Statut « Proposée ». | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
+
+
+---
+
+## 12. Alignement strict sur le CDC (D-129 à D-135) — 29/11/2026
+
+Détail des risques et de la section du rapport : `docs/rgpd/alignement-cdc.md`.
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle liée |
+|---|---|---|---|---|---|
+| Lire liste, fiche, recherche, tableau de bord, « Qui est absent ? », agenda, historique d'absences | Tous (vue RH) | **Son équipe** (RG-GTA-142) + lui-même | Lui-même | Périmètre recalculé à chaque demande ; subordonné indirect = refus identique à une fiche inexistante (URL ou appel direct) | RG-GTA-142, D-130 |
+| Filtre « Toute ma ligne » du tableau de bord | — | **Supprimé** ; une valeur `ligne` envoyée par le navigateur est ignorée (périmètre = équipe) | — | Paramètre ignoré, pas d'élargissement | RG-GTA-142 point 4 |
+| Voir le type « Maladie » | Tous les RH_ADMIN actifs (inchangé) | **Seulement s'il est le valideur**, dans « Demandes à valider », le tableau de bord (liste des demandes) et le détail de la demande | Ses propres demandes | Type renvoyé par le serveur au seul valideur ; « Absent(e) » partout ailleurs (vues partagées, `.ics`, exports, Jules) | RG-GTA-143, D-129 |
+| Valider / refuser une Maladie | Si valideur (sans manager : RH désigné) | **Valideur unique**, motif obligatoire au refus | Non | Valideur recalculé sur le serveur ; refus sans motif rejeté | RG-GTA-143 |
+| Valider / refuser l'« Autre » d'un freelance | Si valideur | Valideur unique | Non | Idem | RG-GTA-144 |
+| Lire entretiens, objectifs, historique, 9-box | Tous (vue RH) | Son équipe + entretiens dont il est l'évaluateur ; jamais sa propre case 9-box | Ses entretiens ; jamais 9-box ni potentiel | Périmètre recalculé ; 9-box refusée au collaborateur (URL et appel direct) | RG-ENT-30 |
+| Mettre à jour le statut d'un objectif | Lecture | Si la personne est dans son équipe ou s'il est l'évaluateur d'origine actif | Ses propres objectifs | Contrôle sur le serveur à chaque écriture ; historisée | RG-ENT-30 |
+| Être évaluateur (freelance compris) | Si `id_manager` ou RH désigné | Si `id_manager` actif | — | Évaluateur calculé au lancement, jamais envoyé par le navigateur | RG-ENT-28 |
+| Signalement « parcours dû » | Vue RH seulement | Non | Non | Refus identique hors vue RH | RG-ENT-29 |
+| Cocher la checklist d'onboarding | **Lecture seule** | Manager rattaché : toutes les tâches | Non | Écriture refusée au RH (appel direct) | RG-REC-52 |
+| Saisir la date de publication | Oui (Brouillon) | Non | Non | Figée après « Publiée » | RG-REC-53 |
+
+### 12.1 Cas de contournement à transmettre à qa-e2e
+
+| N° | Rôle / compte | Action | Résultat attendu |
+|---|---|---|---|
+| CT-ALIGN-01 | 1094 (MANAGER) | Ouvrir `/collaborateurs/1004` (subordonné indirect) | Accès refusé ; aucune donnée |
+| CT-ALIGN-02 | 1002 (MANAGER) | Ouvrir `/collaborateurs/1004` | Fiche affichée |
+| CT-ALIGN-03 | 1094 | Tableau de bord : aucun filtre de périmètre ; appel direct avec `perimetre=ligne` | 1004 absent des blocs |
+| CT-ALIGN-04 | 1004 puis 1002 | 1004 déclare une Maladie ; 1002 la voit typée « Maladie », refuse sans motif puis avec motif | Refus sans motif bloqué ; « Refusée » avec motif |
+| CT-ALIGN-05 | 1094 | Demandes à valider, « Qui est absent ? », export : la Maladie de 1004 | Absente (hors équipe) ; chez 1002 hors écran de décision : « Absent(e) » sans type |
+| CT-ALIGN-06 | 1094 | Appel direct de décision sur la demande Maladie de 1004 | Refusé (pas valideur) |
+| CT-ALIGN-07 | 1004 (COLLABORATEUR) | Ouvrir la 9-box / Talents | Accès refusé (inchangé) |
+| CT-ALIGN-08 | 1094 | Mettre à jour un objectif de 1042 par appel direct | Refusé |
+| CT-ALIGN-09 | 1043 (vue manager) | Appel direct du signalement « parcours dû » | Refusé |
+| CT-ALIGN-10 | 1091 (RH_ADMIN) | Cocher une tâche d'onboarding par appel direct | Refusé |
+| CT-ALIGN-11 | 1091 | Importer `collaborateurs_original_cp1252.csv` | Import refusé, base inchangée |
