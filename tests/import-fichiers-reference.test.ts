@@ -6,12 +6,23 @@ import { describe, expect, it } from "vitest";
 import { analyserImport, estActif } from "@/lib/import/moteur";
 import { baseApres, contexte, DATE_REF, octetsConforme, octetsOriginal, parCode } from "./aides";
 
+// RG-GTA-145 et 146 (D-131) : le fichier remis d'origine (Windows-1252, « ; », JJ/MM/AAAA) est REFUSÉ ; seul le fichier conforme s'importe.
 const fichiers = [
-  { nom: "collaborateurs_original_cp1252.csv (remis)", octets: octetsOriginal, remis: true },
-  { nom: "collaborateurs.csv (conforme)", octets: octetsConforme, remis: false },
+  { nom: "collaborateurs.csv (conforme)", octets: octetsConforme },
 ];
 
-describe.each(fichiers)("Premier import dans une base vide — $nom", ({ octets, remis }) => {
+describe("Fichier remis d'origine — collaborateurs_original_cp1252.csv (RG-GTA-145, CT-ALIGN-11)", () => {
+  it("refusé en entier : séparateur point-virgule, colonnes obligatoires introuvables, aucun collaborateur créé", () => {
+    const r = analyserImport(octetsOriginal(), contexte());
+    expect(r.statut).toBe("refuse");
+    expect(r.refus!.code).toBe("M-IMP-07");
+    expect(r.refus!.message).toContain("Le fichier doit être séparé par des virgules");
+    expect(r.creations).toEqual([]);
+    expect(r.compteurs.creees).toBe(0);
+  });
+});
+
+describe.each(fichiers)("Premier import dans une base vide — $nom", ({ octets }) => {
   const r = analyserImport(octets(), contexte());
   const base = baseApres(r);
 
@@ -39,18 +50,11 @@ describe.each(fichiers)("Premier import dans une base vide — $nom", ({ octets,
   });
 
   // RG-GTA-05, RG-GTA-06, RG-GTA-10
-  it(remis ? "conversions : Windows-1252, point-virgule, 226 dates" : "aucune conversion de format", () => {
+  it("aucune conversion de format (RG-GTA-145, 146)", () => {
     const c = r.conversions!;
-    if (remis) {
-      expect(c.encodage).toBe("Windows-1252");
-      expect(c.encodageConverti).toBe(true);
-      expect(c.separateurConverti).toBe(true);
-      expect(c.dates).toEqual({ naissance: 100, embauche: 100, finContrat: 26, total: 226 });
-    } else {
-      expect(c.encodageConverti).toBe(false);
-      expect(c.separateurConverti).toBe(false);
-      expect(c.dates.total).toBe(0);
-    }
+    expect(c.encodageConverti).toBe(false);
+    expect(c.separateurConverti).toBe(false);
+    expect(c.dates.total).toBe(0);
   });
 
   // RG-GTA-41 : 22 intitulés corrigés (23 lignes moins 1038 rejetée), 14 correspondances
@@ -148,9 +152,10 @@ describe("Réimport (RG-GTA-28, D-015, Q-UX-09)", () => {
   const premier = analyserImport(octetsConforme(), contexte());
   const base = baseApres(premier);
 
-  // RG-GTA-28 : réimport du fichier remis après pré-chargement du conforme
-  it("fichier remis réimporté par 1091 : 98 sans changement, mêmes avertissements", () => {
-    const r = analyserImport(octetsOriginal(), contexte({ existants: base, auteurId: 1091 }));
+  // RG-GTA-28 : réimport du fichier conforme après pré-chargement ; le fichier remis d'origine est refusé (RG-GTA-145)
+  it("fichier conforme réimporté par 1091 : 98 sans changement, mêmes avertissements ; le fichier d'origine est refusé sans rien toucher", () => {
+    expect(analyserImport(octetsOriginal(), contexte({ existants: base, auteurId: 1091 })).statut).toBe("refuse");
+    const r = analyserImport(octetsConforme(), contexte({ existants: base, auteurId: 1091 }));
     expect(r.compteurs.creees).toBe(0);
     expect(r.compteurs.misesAJour).toBe(0);
     expect(r.compteurs.sansChangement).toBe(98);
@@ -159,7 +164,7 @@ describe("Réimport (RG-GTA-28, D-015, Q-UX-09)", () => {
     expect(r.compteurs.avertissements).toBe(61);
     expect(r.compteurs.lignesAvecAvertissement).toBe(48);
     expect(r.compteurs.absentsDuFichier).toBe(0);
-    expect(r.conversions!.dates.total).toBe(226);
+    expect(r.conversions!.dates.total).toBe(0);
     expect(r.conversions!.intitules.total).toBe(22);
     expect(r.modifieSaPropreFiche).toBeNull(); // RG-GTA-40 : rien ne change
   });

@@ -344,17 +344,16 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
     };
   }
 
-  // RG-GTA-06 : séparateur déterminé à partir de l'en-tête.
-  const reconnues = (sep: string) =>
-    (decouperChamps(entete.texte, sep) ?? []).map((n) => n.trim().toLowerCase()).filter((n) => (TOUTES_COLONNES as string[]).includes(n)).length;
-  const sep: "," | ";" = reconnues(";") >= 2 && reconnues(";") >= reconnues(",") ? ";" : ",";
+  // RG-GTA-145 (D-131, CDC §4) : le séparateur est TOUJOURS la virgule ; aucun point-virgule n'est détecté ni converti.
+  const sep = "," as const;
   const noms = (decouperChamps(entete.texte, sep) ?? []).map((n) => n.trim().toLowerCase());
   if (noms.filter((n) => (TOUTES_COLONNES as string[]).includes(n)).length === 0) {
     return {
       refus: {
         code: "M-IMP-07",
-        message:
-          "Import refusé : aucune colonne n'a été reconnue dans la ligne 1. Le séparateur doit être la virgule ou le point-virgule. Dans Excel, enregistre le fichier au format « CSV UTF-8 » ou « CSV (séparateur : point-virgule) ».",
+        message: entete.texte.includes(";")
+          ? "Import refusé : je ne trouve pas les colonnes obligatoires. Le fichier doit être séparé par des virgules (format attendu au §4 du cahier des charges). Enregistre-le en « CSV UTF-8 (délimité par des virgules) » puis réessaie."
+          : "Import refusé : aucune colonne n'a été reconnue dans la ligne 1. Le fichier doit être séparé par des virgules. Dans Excel, enregistre le fichier au format « CSV UTF-8 (délimité par des virgules) ».",
       },
     };
   }
@@ -420,7 +419,7 @@ export function lireFichier(octets: Uint8Array): LectureFichier | { refus: { cod
       encodage: dec.encodage,
       encodageConverti: dec.encodage !== "UTF-8",
       separateur: sep,
-      separateurConverti: sep === ";",
+      separateurConverti: false, // RG-GTA-145 : jamais de conversion du séparateur
       dates: { naissance: 0, embauche: 0, finContrat: 0, total: 0 },
       nombres: 0,
       intitules: { total: 0, detail: [] },
@@ -458,7 +457,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
       });
       continue;
     }
-    const a = analyserLigne(l.numero, l.brutes, conversions.separateur === ";");
+    const a = analyserLigne(l.numero, l.brutes, false); // plus de virgule décimale à convertir (RG-GTA-145)
     conversions.dates.naissance += a.datesConverties.naissance;
     conversions.dates.embauche += a.datesConverties.embauche;
     conversions.dates.finContrat += a.datesConverties.finContrat;
@@ -530,22 +529,16 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
     emailReserve.set(a.valeurs.email, a);
   }
 
-  // 3. Manager inexistant (RG-GTA-22) : contrôle après lecture de toutes les lignes.
+  // 3. Manager inexistant (RG-GTA-148, D-137, CDC §4.2) : contrôle après lecture de toutes les lignes ;
+  //    AVERTISSEMENT et import sans manager (plus de mise en incohérence). L'avertissement est ajouté à l'étape 5.
   const existe = (id: number) => idReserve.has(id) || ctx.existants.has(id);
+  const managersInexistants = new Map<AnalyseLigne, number>();
   for (const a of idReserve.values()) {
     const idm = a.valeurs.id_manager === "" ? null : Number(a.valeurs.id_manager);
     if (idm !== null && idm !== a.idCollaborateur && !existe(idm)) {
-      a.incoherences.push({
-        ligne: a.ligne,
-        idCollaborateur: a.idCollaborateur,
-        colonne: "id_manager",
-        valeur: String(idm),
-        niveau: "incoherence",
-        code: "M-IMP-44",
-        raison: `Manager ${idm} introuvable (aucun collaborateur ne porte cet identifiant).`,
-        action: "En attente de décision RH (pas de compte ; fiche existante non modifiée).",
-      });
-      a.collaborateur = null;
+      managersInexistants.set(a, idm);
+      a.valeurs.id_manager = "";
+      if (a.collaborateur) a.collaborateur.id_manager = null;
     }
   }
 
@@ -570,6 +563,19 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
   const ligneDe = new Map<number, AnalyseLigne>();
   for (const a of importees) {
     const c = a.collaborateur!;
+    const inexistant = managersInexistants.get(a);
+    if (inexistant !== undefined) {
+      pousser(a, {
+        ligne: a.ligne,
+        idCollaborateur: c.id_collaborateur,
+        colonne: "id_manager",
+        valeur: String(inexistant),
+        niveau: "avertissement",
+        code: "M-IMP-44",
+        raison: `Manager ${inexistant} introuvable : collaborateur importé sans manager.`,
+        action: "Importé sans manager. À corriger : vérifie la colonne id_manager.",
+      });
+    }
     if (c.id_manager === c.id_collaborateur) {
       c.id_manager = null;
       pousser(a, {

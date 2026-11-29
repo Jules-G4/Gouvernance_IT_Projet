@@ -174,14 +174,14 @@ export function analyserLigne(
         "M-IMP-22",
         c,
         valeurs[c],
-        `Date invalide : ${valeurs[c]} n'existe pas dans le calendrier. À corriger : saisis une date réelle au format AAAA-MM-JJ ou JJ/MM/AAAA.`,
+        `Date invalide : ${valeurs[c]} n'existe pas dans le calendrier. À corriger : saisis une date réelle au format AAAA-MM-JJ.`,
       );
     } else {
       rejet(
         "M-IMP-23",
         c,
         valeurs[c],
-        `Date non reconnue : ${valeurs[c]}. Formats acceptés : AAAA-MM-JJ (ex. 2015-09-01) ou JJ/MM/AAAA (ex. 01/09/2015).`,
+        `Format attendu : AAAA-MM-JJ (ex. 2015-09-01). Valeur trouvée : ${valeurs[c]}.`, // RG-GTA-146
       );
     }
   }
@@ -240,13 +240,14 @@ export function analyserLigne(
     );
   }
 
-  // 7. Listes fermées (RG-GTA-14, RG-GTA-15) → incohérence.
+  // 7. Listes fermées : type de contrat et profil inconnus → ligne REJETÉE (RG-GTA-147, D-137, CDC §4.2) ;
+  //    code service inconnu → incohérence (RG-GTA-15, cas non prévu par le CDC).
   let typeContrat: TypeContrat | null = null;
   if (ok("type_contrat")) {
     typeContrat = trouver(TYPES_CONTRAT, valeurs.type_contrat);
     if (typeContrat) valeurs.type_contrat = typeContrat;
     else
-      incoherence(
+      rejet(
         "M-IMP-29",
         "type_contrat",
         valeurs.type_contrat,
@@ -258,7 +259,7 @@ export function analyserLigne(
     profil = trouver(PROFILS_ACCES, valeurs.profil_acces);
     if (profil) valeurs.profil_acces = profil;
     else
-      incoherence(
+      rejet(
         "M-IMP-30",
         "profil_acces",
         valeurs.profil_acces,

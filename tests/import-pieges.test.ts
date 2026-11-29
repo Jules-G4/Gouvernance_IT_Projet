@@ -113,11 +113,16 @@ describe("Lignes rejetées automatiquement", () => {
     expect(r.compteurs.importees).toBe(97);
   });
 
-  // RG-GTA-11 : 31/02/2020 rejetée, 29/02/2024 acceptée, 29/02/2025 rejetée
-  it("31/02/2020 → rejet ; 29/02/2024 → acceptée ; 29/02/2025 → rejet", () => {
-    const r = importer(copieModifiee({ 1002: { date_naissance: "31/02/2020" }, 1003: { date_naissance: "29/02/2024" }, 1004: { date_naissance: "29/02/2025" } }));
+  // RG-GTA-11 et RG-GTA-146 : 2020-02-31 rejetée, 2024-02-29 acceptée, 2025-02-29 rejetée ; tout JJ/MM/AAAA rejeté avec la valeur fautive
+  it("2020-02-31 → rejet ; 2024-02-29 → acceptée ; 2025-02-29 → rejet ; 29/02/2024 (JJ/MM/AAAA) → rejet « Format attendu »", () => {
+    const r = importer(copieModifiee({ 1002: { date_naissance: "2020-02-31" }, 1003: { date_naissance: "2024-02-29" }, 1004: { date_naissance: "2025-02-29" } }));
     expect(r.rejets.map((x) => x.ligne)).toEqual([3, 5, 39, 101]);
     expect(baseApres(r).get(1003)!.date_naissance).toBe("2024-02-29");
+    const jj = importer(copieModifiee({ 1004: { date_embauche: "01/10/2007" } }));
+    const a = jj.rejets.find((x) => x.idCollaborateur === 1004)!.anomalies[0];
+    expect(a).toMatchObject({ code: "M-IMP-23", colonne: "date_embauche", valeur: "01/10/2007" });
+    expect(a.raison).toContain("Format attendu : AAAA-MM-JJ");
+    expect(jj.compteurs.importees).toBe(97);
   });
 
   // RG-GTA-10 : format non reconnu
@@ -258,10 +263,17 @@ describe("Lignes en incohérence (D-016, D-022, D-025, D-028)", () => {
     expect(baseApres(r).get(1042)!.code_service).toBe("VENTES");
   });
 
-  // RG-GTA-14 : type de contrat inconnu
-  it("type_contrat « Interim » → incohérence avec les valeurs autorisées", () => {
+  // RG-GTA-147 (CDC §4.2) : type de contrat ou profil inconnu → ligne rejetée, valeurs autorisées rappelées
+  it("type_contrat « Interim » → ligne REJETÉE avec les valeurs autorisées ; profil « ADMIN » idem ; aucune incohérence", () => {
     const r = importer(copieModifiee({ 1042: { type_contrat: "Interim" } }));
-    expect(r.incoherences[0].anomalies[0].raison).toContain("Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance");
+    expect(r.incoherences).toHaveLength(0);
+    const a = r.rejets.find((x) => x.idCollaborateur === 1042)!.anomalies[0];
+    expect(a).toMatchObject({ colonne: "type_contrat", valeur: "Interim" });
+    expect(a.raison).toContain("Valeurs autorisées : CDI, CDD, Alternance, Stage, Freelance");
+    expect(baseApres(r).has(1042)).toBe(false);
+    const p = importer(copieModifiee({ 1004: { profil_acces: "ADMIN" } }));
+    expect(p.incoherences).toHaveLength(0);
+    expect(p.rejets.find((x) => x.idCollaborateur === 1004)!.anomalies[0].colonne).toBe("profil_acces");
   });
 
   // RG-GTA-18 / D-028 : taux 80 → proposition 0,8
@@ -278,14 +290,11 @@ describe("Lignes en incohérence (D-016, D-022, D-025, D-028)", () => {
   });
 
   // RG-GTA-18 / D-045 : « 0,8% » est lu comme un pourcentage (0,008) → incohérence sans proposition
-  it("taux « 0,8% » (1023) → lu 0,008, incohérence sans proposition (D-045)", () => {
-    // Fichier à point-virgule (virgule décimale, comme le fichier remis) : « 0,8% »
-    const pointVirgule = copieModifiee({ 1023: { taux_temps_travail: "0#8%" } }).replaceAll(",", ";").replace("0#8%", "0,8%");
-    const r = importer(pointVirgule);
+  it("taux « 0.8% » (1023) → lu 0,008, incohérence sans proposition (D-045)", () => {
+    // Fichier à virgule (seul séparateur accepté, RG-GTA-145) : « 0.8% »
+    const r = importer(copieModifiee({ 1023: { taux_temps_travail: "0.8%" } }));
     expect(r.incoherences.map((i) => i.idCollaborateur)).toEqual([1023]);
     expect(r.incoherences[0].anomalies[0].valeur).toBe("0.8%");
-    // Fichier à virgule : « 0.8% »
-    expect(importer(copieModifiee({ 1023: { taux_temps_travail: "0.8%" } })).incoherences[0].propositionTaux).toBeNull();
     expect(r.incoherences[0].propositionTaux).toBeNull();
     expect(r.incoherences[0].anomalies[0].raison).toContain("lu comme un pourcentage, soit 0,008");
     expect(baseApres(r).has(1023)).toBe(false);
@@ -302,18 +311,22 @@ describe("Lignes en incohérence (D-016, D-022, D-025, D-028)", () => {
     expect(r.incoherences[0].propositionTaux).toBeNull();
   });
 
-  // RG-GTA-22 : manager inexistant
-  it("id_manager 9999 (1001) → incohérence « Manager 9999 introuvable »", () => {
+  // RG-GTA-148 (CDC §4.2) : manager inexistant → avertissement, collaborateur importé sans manager
+  it("id_manager 9999 (1001) → avertissement « Manager 9999 introuvable », 1001 importée sans manager, aucune incohérence", () => {
     const r = importer(copieModifiee({ 1001: { id_manager: "9999" } }));
-    expect(r.incoherences[0].ligne).toBe(2);
-    expect(r.incoherences[0].anomalies[0].raison).toContain("Manager 9999 introuvable");
-    expect(baseApres(r).has(1001)).toBe(false);
+    expect(r.incoherences).toHaveLength(0);
+    const av = r.anomalies.find((x) => x.idCollaborateur === 1001 && x.code === "M-IMP-44")!;
+    expect(av).toMatchObject({ ligne: 2, niveau: "avertissement", colonne: "id_manager", valeur: "9999" });
+    expect(av.raison).toContain("Manager 9999 introuvable : collaborateur importé sans manager");
+    expect(baseApres(r).get(1001)!.id_manager).toBeNull();
   });
 
-  // RG-GTA-22 : manager dont la ligne est rejetée et absent de la base → inexistant
-  it("subordonné de 1038 (rejetée) → incohérence", () => {
+  // RG-GTA-148 : manager dont la ligne est rejetée et absent de la base → inexistant → avertissement
+  it("subordonné de 1038 (rejetée) → importé sans manager, avec avertissement", () => {
     const r = importer(copieModifiee({ 1004: { id_manager: "1038" } }));
-    expect(r.incoherences.map((i) => i.idCollaborateur)).toEqual([1004]);
+    expect(r.incoherences).toHaveLength(0);
+    expect(baseApres(r).get(1004)!.id_manager).toBeNull();
+    expect(r.anomalies.some((x) => x.idCollaborateur === 1004 && x.code === "M-IMP-44" && x.niveau === "avertissement")).toBe(true);
   });
 
   // RG-GTA-35 : subordonnés d'un manager en incohérence importés avec avertissement
@@ -447,12 +460,12 @@ describe("Avertissements (lignes importées)", () => {
   });
 });
 
-describe("Virgule décimale d'un fichier à point-virgule (RG-GTA-06)", () => {
-  // RG-GTA-06 point 4
-  it("12,5 dans un fichier « ; » → 12.5, conversion signalée", () => {
+describe("Séparateur : virgule uniquement (RG-GTA-145, remplace RG-GTA-06)", () => {
+  it("le fichier conforme passé au point-virgule est refusé en entier, message explicite ; rien n'est importé", () => {
     const t = texteConforme().replaceAll(",", ";").replace("2151.01", "2151,01");
     const r = analyserImport(octets(t), contexte());
-    expect(r.conversions!.nombres).toBe(1);
-    expect(baseApres(r).get(1001)!.salaire_brut_mensuel).toBe(2151.01);
+    expect(r.statut).toBe("refuse");
+    expect(r.refus!.message).toContain("Le fichier doit être séparé par des virgules");
+    expect(r.creations).toEqual([]);
   });
 });

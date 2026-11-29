@@ -17,20 +17,21 @@ describe("Enregistrement : outils", () => {
   });
 
   // RG-GTA-32 : une ligne en incohérence corrigée repasse tous les contrôles du moteur
-  it("ligne corrigée (Interim → CDD) : importable ; valeur inconnue gardée : toujours en incohérence", () => {
-    const r = importer(copieModifiee({ 1042: { type_contrat: "Interim" } }));
+  // Code service inconnu : reste une incohérence (RG-GTA-15, cas non prévu par le CDC ; Interim est rejeté depuis RG-GTA-147)
+  it("ligne corrigée (FIN → COMPTA) : importable ; valeur inconnue gardée : toujours en incohérence", () => {
+    const r = importer(copieModifiee({ 1042: { code_service: "FIN" } }));
     const l = r.incoherences[0];
-    const corrigee = analyserImport(versCsv({ ...l.valeurs, type_contrat: "CDD" }), contexte({ existants: baseApres(r) }));
+    const corrigee = analyserImport(versCsv({ ...l.valeurs, code_service: "COMPTA" }), contexte({ existants: baseApres(r) }));
     expect(corrigee.creations.map((c) => c.id_collaborateur)).toEqual([1042]);
-    expect(corrigee.creations[0].type_contrat).toBe("CDD");
+    expect(corrigee.creations[0].code_service).toBe("COMPTA");
     const nonCorrigee = analyserImport(versCsv(l.valeurs), contexte({ existants: baseApres(r) }));
     expect(nonCorrigee.incoherences.length).toBe(1);
   });
 
   // RG-GTA-08 : une valeur contenant une virgule ou un guillemet reste lisible
   it("versCsv protège virgules et guillemets", () => {
-    const r = importer(copieModifiee({ 1042: { type_contrat: "Interim" } }));
-    const v = { ...r.incoherences[0].valeurs, type_contrat: "CDD", competences_cles: 'Excel, "SQL"' };
+    const r = importer(copieModifiee({ 1042: { code_service: "FIN" } }));
+    const v = { ...r.incoherences[0].valeurs, code_service: "COMPTA", competences_cles: 'Excel, "SQL"' };
     const c = analyserImport(versCsv(v), contexte({ existants: baseApres(r) }));
     expect(c.creations[0].competences_cles).toBe('Excel, "SQL"');
   });

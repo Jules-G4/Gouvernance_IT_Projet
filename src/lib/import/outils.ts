@@ -126,19 +126,15 @@ function dateExiste(a: number, m: number, j: number): boolean {
 
 const pad = (n: number, l = 2) => String(n).padStart(l, "0");
 
-/** RG-GTA-10 : AAAA-MM-JJ accepté ; JJ/MM/AAAA converti ; autre format non reconnu. */
+/**
+ * RG-GTA-146 (D-131, CDC §4.2) : seul AAAA-MM-JJ est accepté ; toute autre écriture (dont JJ/MM/AAAA) est « non reconnue »
+ * et la ligne est rejetée avec la valeur fautive. Plus aucune conversion (RG-GTA-10 remplacée).
+ */
 export function lireDate(valeur: string): LectureDate {
-  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valeur);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valeur);
   if (m) {
     const [a, mo, j] = [Number(m[1]), Number(m[2]), Number(m[3])];
     return dateExiste(a, mo, j) ? { statut: "ok", iso: valeur, convertie: false } : { statut: "invalide" };
-  }
-  m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valeur);
-  if (m) {
-    const [j, mo, a] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    return dateExiste(a, mo, j)
-      ? { statut: "ok", iso: `${pad(a, 4)}-${pad(mo)}-${pad(j)}`, convertie: true }
-      : { statut: "invalide" };
   }
   return { statut: "non_reconnue" };
 }
