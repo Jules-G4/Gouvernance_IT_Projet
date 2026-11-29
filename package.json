@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "precharger": "tsx scripts/precharger.ts",
     "precharger:recrutement": "tsx scripts/precharger-recrutement.ts",
-    "precharger:entretiens": "tsx scripts/precharger-entretiens.ts"
+    "precharger:entretiens": "tsx scripts/precharger-entretiens.ts",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=20"
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
