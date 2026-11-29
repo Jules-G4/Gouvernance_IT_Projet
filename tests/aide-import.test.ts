@@ -4,7 +4,8 @@ import { importer, copieModifiee, texteConforme } from "./aides";
 
 // D-083 point 7 : le tableau d'aide dit explicitement les 5 points, et chaque affirmation est vraie dans le moteur
 describe("Aide à l'import : affirmations explicites et exactes", () => {
-  const aide = IMPORT.format.join("\n");
+  // Les règles générales sont désormais des lignes du tableau : on lit « Donnée : Format » pour chaque ligne.
+  const aide = IMPORT.formatColonnes.map((c) => c.join(" : ")).join("\n");
   it("séparateur, encodage, valeurs inconnues, valeurs interdites, longueur maximale", () => {
     expect(aide).toMatch(/Séparateur : la virgule est recommandée.*point-virgule.*converti automatiquement/);
     expect(aide).toMatch(/Encodage : UTF-8.*Windows.*converti automatiquement/);
