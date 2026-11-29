@@ -79,9 +79,9 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
     const aVenir = def.numero === 6 && essai.genre === "date" && ctx.dateRef < essai.fin && !x?.cochee;
     return {
       numero: def.numero, libelle: def.libelle, cochee: !!x?.cochee, quand: x?.coche_le ?? null, par: x?.coche_par_libelle ?? null,
-      responsable: def.rh ? "Service RH" : "Manager",
+      responsable: "Manager", // RG-REC-52 (CDC §7.5) : le manager rattaché coche toutes les tâches, « Accueil RH » comprise
       etat: sansObjet ? "sans_objet" : aVenir ? "a_venir" : "normal",
-      peutBasculer: !sansObjet && !aVenir && (rh || !def.rh),
+      peutBasculer: !sansObjet && !aVenir && !rh, // le RH_ADMIN lit la checklist sans la cocher
     };
   });
   const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date");
@@ -159,11 +159,12 @@ export async function cocherTache(ctx: CtxRec, onboardingId: unknown, numero: un
   if (typeof numero !== "number" || !Number.isInteger(numero) || numero < 1 || numero > 6 || typeof cochee !== "boolean") return echec("REC_ERREUR");
   const essai = periodeEssai(l.ob.date_arrivee, categorieDuNiveau(niveauEffectif(l)), l.offre.type_contrat);
   if (numero === 6 && !tacheSixApplicable(essai)) return echec("REC_TACHE_SANS_OBJET");
+  // RG-REC-52 : seul le manager rattaché coche ; le RH_ADMIN est en lecture (refus tracé, la base refait le contrôle)
+  if (l.acces === "rh") { await tracerRefus(ctx, "onboarding_tache_rh", l.offre.id, l.carte.id); return echec("REC_TACHE_RESERVEE_MANAGER"); }
   const r = await rpc("rec_cocher_tache", {
-    p_onboarding: l.ob.id, p_numero: numero, p_cochee: cochee, p_est_rh: l.acces === "rh", p_date_min: numero === 6 && essai.genre === "date" ? essai.fin : null,
+    p_onboarding: l.ob.id, p_numero: numero, p_cochee: cochee, p_est_rh: false, /* RG-REC-52 : le RH est refusé plus haut ; la base refuse aussi un cochage RH */ p_date_min: numero === 6 && essai.genre === "date" ? essai.fin : null,
     p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
   });
-  if (!r.ok && r.code === "REC_TACHE_RESERVEE_RH") await tracerRefus(ctx, "onboarding_tache_rh", l.offre.id, l.carte.id);
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 

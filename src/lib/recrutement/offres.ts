@@ -133,6 +133,7 @@ export function lireSaisieOffre(brut: Record<string, unknown>): SaisieOffre {
     description: texteOuNull(brut.description), profil: texteOuNull(brut.profil),
     competences: typeof brut.competences === "string" ? lireCompetences(brut.competences) : [],
     posteReference: texteOuNull(brut.posteReference), idManager: m, dateCloture: texteOuNull(brut.dateCloture),
+    datePublication: texteOuNull(brut.datePublication),
   };
 }
 
@@ -152,7 +153,9 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
     existante = data as LigneOffre;
     if (existante.statut === "pourvue" || existante.statut === "annulee") return echec("REC_OFFRE_FIGEE");
   }
-  const publication = existante?.date_publication ?? ctx.dateRef;
+  // RG-REC-53 : saisie à la création (aujourd'hui si vide), modifiable en Brouillon, figée ensuite
+  const brouillon = !existante || existante.statut === "brouillon";
+  const publication = brouillon ? (s.datePublication ?? existante?.date_publication ?? ctx.dateRef) : (existante!.date_publication ?? ctx.dateRef);
   if (s.dateCloture && !champs.dateCloture && s.dateCloture < publication) champs.dateCloture = `La date de clôture (${s.dateCloture.split("-").reverse().join("/")}) est avant la date de publication (${publication.split("-").reverse().join("/")}). Choisis une date de clôture à partir de cette date.`;
   const avertissements: string[] = [];
   if (s.idManager !== null) {
@@ -178,14 +181,14 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
     p_v: {
       intitule: s.intitule, code_service: s.codeService, type_contrat: s.typeContrat, niveau_classification: s.niveau, description: s.description,
       profil_recherche: s.profil, competences: s.competences, poste_reference: s.posteReference, id_manager: s.idManager === null ? "" : String(s.idManager),
-      date_cloture: s.dateCloture ?? "",
+      date_cloture: s.dateCloture ?? "", date_publication: brouillon ? publication : "",
     },
   });
   if (!r.ok) return echec(r.code);
   return { statut: "ok", id: String(r.id), avertissements };
 }
 
-/** Publication : tous les champs obligatoires (RG-REC-01 pt 2), manager actif (RG-REC-06), date du jour inscrite par la base (RG-REC-03). */
+/** Publication : tous les champs obligatoires (RG-REC-01 pt 2), manager actif (RG-REC-06), date de publication saisie (ou du jour) figée par la base (RG-REC-53). */
 export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
   if (!idOpaque(id)) return refuse;
@@ -196,7 +199,7 @@ export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
   if (o.statut !== "brouillon") return echec("REC_TRANSITION_OFFRE");
   const manquants = champsManquantsPublication({
     intitule: o.intitule, codeService: o.code_service, typeContrat: o.type_contrat, niveau: o.niveau_classification, description: o.description,
-    profil: o.profil_recherche, competences: o.competences, posteReference: o.poste_reference, idManager: o.id_manager, dateCloture: o.date_cloture,
+    profil: o.profil_recherche, competences: o.competences, posteReference: o.poste_reference, idManager: o.id_manager, dateCloture: o.date_cloture, datePublication: o.date_publication,
   });
   if (manquants.length) return echec("REC_CHAMPS_MANQUANTS", { manquants, message: `Pour publier, il manque : ${manquants.join(", ")}. L'offre reste en brouillon.` });
   const r = await rpc("rec_publier_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });

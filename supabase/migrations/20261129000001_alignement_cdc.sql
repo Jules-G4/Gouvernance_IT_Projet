@@ -214,3 +214,110 @@ end $$;
 
 revoke all on function public.ent_maj_objectif(uuid, text, text, integer, text, boolean) from public, anon, authenticated;
 grant execute on function public.ent_maj_objectif(uuid, text, text, integer, text, boolean) to service_role;
+
+-- 3. Onboarding (RG-REC-52, D-135, CDC §7.5) : le manager rattaché coche toutes les tâches ; un cochage RH est refusé
+
+create or replace function public.rec_cocher_tache(p_onboarding uuid, p_numero integer, p_cochee boolean, p_est_rh boolean,
+                                                   p_date_min date, p_auteur integer, p_libelle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare ob public.onboardings; c public.candidatures;
+begin
+  select * into ob from public.onboardings where id = p_onboarding for update;
+  if not found then return jsonb_build_object('ok', false, 'code', 'REC_INTROUVABLE'); end if;
+  if p_numero < 1 or p_numero > 6 then return jsonb_build_object('ok', false, 'code', 'REC_INTROUVABLE'); end if;
+  if p_est_rh then return jsonb_build_object('ok', false, 'code', 'REC_TACHE_RESERVEE_MANAGER'); end if; -- RG-REC-52
+  if p_numero = 6 and p_cochee and p_date_min is not null and public.date_du_jour_paris() < p_date_min then
+    return jsonb_build_object('ok', false, 'code', 'REC_TACHE_A_VENIR');
+  end if;
+  select * into c from public.candidatures where id = ob.candidature_id;
+  update public.taches_onboarding set cochee = p_cochee,
+    coche_le = case when p_cochee then now() end, coche_par = case when p_cochee then p_auteur end,
+    coche_par_libelle = case when p_cochee then p_libelle end
+  where onboarding_id = p_onboarding and numero = p_numero;
+  perform public.rec_journaliser(case when p_cochee then 'tache_cochee' else 'tache_decochee' end, p_auteur, p_libelle, c.offre_id, c.id,
+                                 null, null, 'tache ' || p_numero);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- 4. Offre (RG-REC-53, D-135, CDC §7.1) : la date de publication est saisie à la création, modifiable tant que l'offre est Brouillon,
+--    figée au passage en « Publiée » (date du jour si elle n'a pas été saisie).
+
+create or replace function public.rec_proteger_offre() returns trigger language plpgsql as $$
+begin
+  if old.statut in ('pourvue','annulee') then raise exception 'Offre figée.'; end if;
+  if old.statut = 'publiee' and new.statut = 'brouillon' then raise exception 'Dépublication interdite.'; end if;
+  if old.statut <> 'brouillon' and old.date_publication is not null and new.date_publication is distinct from old.date_publication then -- RG-REC-53
+    raise exception 'Date de publication non modifiable.';
+  end if;
+  return new;
+end $$;
+
+create or replace function public.rec_enregistrer_offre(p_id uuid, p_v jsonb, p_auteur integer, p_libelle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare o public.offres_emploi; nouveau_id uuid;
+        comp text[];
+begin
+  comp := coalesce((select array_agg(x) from jsonb_array_elements_text(coalesce(p_v->'competences', '[]'::jsonb)) x), '{}');
+  if p_id is null then
+    insert into public.offres_emploi (intitule, code_service, type_contrat, niveau_classification, description, profil_recherche,
+                                      competences, poste_reference, id_manager, date_cloture, date_publication, cree_par)
+    values (p_v->>'intitule', p_v->>'code_service', p_v->>'type_contrat', p_v->>'niveau_classification', p_v->>'description',
+            p_v->>'profil_recherche', comp, p_v->>'poste_reference', nullif(p_v->>'id_manager','')::integer,
+            nullif(p_v->>'date_cloture','')::date, nullif(p_v->>'date_publication','')::date, p_auteur) -- RG-REC-53
+    returning id into nouveau_id;
+    perform public.rec_journaliser('offre_creee', p_auteur, p_libelle, nouveau_id, null);
+    return jsonb_build_object('ok', true, 'id', nouveau_id);
+  end if;
+  select * into o from public.offres_emploi where id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'code', 'REC_INTROUVABLE'); end if;
+  if o.statut in ('pourvue','annulee') then return jsonb_build_object('ok', false, 'code', 'REC_OFFRE_FIGEE'); end if;
+  -- RG-REC-01 pt 2 et RG-REC-06 : une offre Publiée garde ses champs obligatoires et un manager actif
+  if o.statut = 'publiee' then
+    if coalesce(trim(p_v->>'intitule'), '') = '' or coalesce(p_v->>'code_service', '') = '' or coalesce(p_v->>'type_contrat', '') = ''
+       or coalesce(p_v->>'niveau_classification', '') = '' or coalesce(trim(p_v->>'description'), '') = ''
+       or coalesce(trim(p_v->>'profil_recherche'), '') = '' or cardinality(comp) = 0
+       or nullif(p_v->>'id_manager','') is null or nullif(p_v->>'date_cloture','') is null then
+      return jsonb_build_object('ok', false, 'code', 'REC_CHAMPS_MANQUANTS');
+    end if;
+    if not exists (select 1 from public.collaborateurs c where c.id_collaborateur = nullif(p_v->>'id_manager','')::integer and c.profil_acces = 'MANAGER'
+                   and public.est_actif(c.date_embauche, c.date_fin_contrat)) then
+      return jsonb_build_object('ok', false, 'code', 'REC_MANAGER_INVALIDE');
+    end if;
+  end if;
+  update public.offres_emploi set
+    intitule = p_v->>'intitule', code_service = p_v->>'code_service', type_contrat = p_v->>'type_contrat',
+    niveau_classification = p_v->>'niveau_classification', description = p_v->>'description',
+    profil_recherche = p_v->>'profil_recherche', competences = comp, poste_reference = p_v->>'poste_reference',
+    id_manager = nullif(p_v->>'id_manager','')::integer, date_cloture = nullif(p_v->>'date_cloture','')::date,
+    date_publication = case when o.statut = 'brouillon' then nullif(p_v->>'date_publication','')::date else o.date_publication end, -- RG-REC-53
+    modifie_le = now()
+  where id = p_id;
+  perform public.rec_journaliser('offre_modifiee', p_auteur, p_libelle, p_id, null, o.date_cloture::text, p_v->>'date_cloture',
+                                 case when o.code_service is distinct from p_v->>'code_service' then 'service '||coalesce(o.code_service,'-')||' > '||coalesce(p_v->>'code_service','-') end);
+  if o.id_manager is distinct from nullif(p_v->>'id_manager','')::integer then
+    perform public.rec_journaliser('offre_reaffectee', p_auteur, p_libelle, p_id, null, o.id_manager::text, p_v->>'id_manager');
+  end if;
+  return jsonb_build_object('ok', true, 'id', p_id);
+end $$;
+
+create or replace function public.rec_publier_offre(p_id uuid, p_auteur integer, p_libelle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare o public.offres_emploi;
+begin
+  select * into o from public.offres_emploi where id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'code', 'REC_INTROUVABLE'); end if;
+  if o.statut <> 'brouillon' then return jsonb_build_object('ok', false, 'code', 'REC_TRANSITION_OFFRE'); end if;
+  if o.code_service is null or o.type_contrat is null or o.niveau_classification is null or o.description is null
+     or o.profil_recherche is null or cardinality(o.competences) = 0 or o.id_manager is null or o.date_cloture is null then
+    return jsonb_build_object('ok', false, 'code', 'REC_CHAMPS_MANQUANTS');
+  end if;
+  if o.date_cloture < coalesce(o.date_publication, public.date_du_jour_paris()) then return jsonb_build_object('ok', false, 'code', 'REC_CLOTURE_AVANT_PUBLICATION'); end if;
+  if o.date_publication > public.date_du_jour_paris() then return jsonb_build_object('ok', false, 'code', 'REC_PUBLICATION_FUTURE'); end if; -- RG-REC-53
+  if not exists (select 1 from public.collaborateurs c where c.id_collaborateur = o.id_manager and c.profil_acces = 'MANAGER'
+                 and public.est_actif(c.date_embauche, c.date_fin_contrat)) then
+    return jsonb_build_object('ok', false, 'code', 'REC_MANAGER_INVALIDE');
+  end if;
+  update public.offres_emploi set statut = 'publiee', date_publication = coalesce(o.date_publication, public.date_du_jour_paris()), modifie_le = now() where id = p_id;
+  perform public.rec_journaliser('offre_publiee', p_auteur, p_libelle, p_id, null, 'brouillon', 'publiee');
+  return jsonb_build_object('ok', true);
+end $$;

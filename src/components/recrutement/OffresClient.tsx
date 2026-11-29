@@ -86,7 +86,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
                   {[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter"}
                 </p>
                 <p className={s.meta}>
-                  {o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication"}
+                  {o.datePublication ? (o.statut === "brouillon" ? `Publication prévue le ${dateFr(o.datePublication)}` : `Publiée le ${dateFr(o.datePublication)}`) : "Date de publication : le jour de la publication"}
                   {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
                 </p>
                 <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>

@@ -26,7 +26,9 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
     intitule: offre?.intitule ?? "", codeService: offre?.codeService ?? "", typeContrat: offre?.typeContrat ?? "", niveau: offre?.niveau ?? "",
     description: offre?.description ?? "", profil: offre?.profil ?? "", competences: (offre?.competences ?? []).join(", "),
     posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? "",
+    datePublication: offre?.datePublication ?? "", // RG-REC-53 : vide = aujourd'hui (le serveur la renseigne)
   });
+  const publicationFigee = offre !== null && offre.statut !== "brouillon";
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
 
@@ -81,6 +83,10 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
         <Selecteur id="niveau" libelle="Niveau de classification cible" value={v.niveau} onChange={(e) => maj("niveau", e.target.value)} erreur={erreurs.niveau}>
           <option value="">À choisir</option>{NIVEAUX.map((c) => <option key={c} value={c}>{c}</option>)}
         </Selecteur>
+        <Champ
+          id="publication" type="date" libelle="Date de publication" value={v.datePublication} disabled={publicationFigee}
+          aide={publicationFigee ? "Fixée à la publication." : "Vide : la date du jour."} onChange={(e) => maj("datePublication", e.target.value)} erreur={erreurs.datePublication}
+        />
         <Champ id="cloture" type="date" libelle="Date de clôture" value={v.dateCloture} onChange={(e) => maj("dateCloture", e.target.value)} erreur={erreurs.dateCloture} />
       </div>
       <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>

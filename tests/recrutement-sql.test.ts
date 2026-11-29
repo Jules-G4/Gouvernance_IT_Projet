@@ -246,15 +246,16 @@ describe("Intégré, offre pourvue, onboarding (RG-REC-04, 15, 28 à 31)", () =>
     expect(await colonne(c1)).toBe("Refusé");
     expect(await deplacer(c1, "Refusé", "Nouveau")).toMatchObject({ ok: false });
   });
-  it("RG-REC-31 : la tâche 1 est réservée au RH ; cocher et décocher sont tracés ; la tâche 6 attend sa date", async () => {
+  it("RG-REC-52 : le manager coche toutes les tâches, « Accueil RH » comprise ; un cochage RH est refusé ; cocher et décocher sont tracés ; la tâche 6 attend sa date", async () => {
     const offre = await offrePubliee();
     const c = await jusquOffreEnvoyee(offre);
     const ob = (await deplacer(c, "Offre envoyée", "Intégré", { arrivee: demain() })).onboarding as string;
-    expect(await fn("select rec_cocher_tache($1,1,true,false,null,1002,'Manager') as r", [ob])).toMatchObject({ code: "REC_TACHE_RESERVEE_RH" });
+    expect((await fn("select rec_cocher_tache($1,1,true,false,null,1002,'Manager') as r", [ob])).ok).toBe(true);
+    expect(await fn("select rec_cocher_tache($1,3,true,true,null,1091,'RH') as r", [ob])).toMatchObject({ code: "REC_TACHE_RESERVEE_MANAGER" });
     expect((await fn("select rec_cocher_tache($1,2,true,false,null,1002,'Manager') as r", [ob])).ok).toBe(true);
     const t = (await q("select cochee, coche_par from taches_onboarding where onboarding_id=$1 and numero=2", [ob]))[0];
     expect(t).toEqual({ cochee: true, coche_par: 1002 });
-    expect(await fn("select rec_cocher_tache($1,6,true,true,'2099-01-01',1091,'RH') as r", [ob])).toMatchObject({ code: "REC_TACHE_A_VENIR" });
+    expect(await fn("select rec_cocher_tache($1,6,true,false,'2099-01-01',1002,'Manager') as r", [ob])).toMatchObject({ code: "REC_TACHE_A_VENIR" });
     expect((await fn("select rec_cocher_tache($1,2,false,false,null,1002,'Manager') as r", [ob])).ok).toBe(true);
   });
   it("RG-REC-28 : la date d'arrivée se corrige, jamais dans le passé", async () => {
@@ -400,5 +401,30 @@ describe("Jeu de démonstration (RG-REC-41)", () => {
     const d = await baseVierge();
     expect((await f1(d, "select rec_charger_demo() as r")).code).toBe("COLLABORATEURS_ABSENTS");
     await d.close();
+  });
+});
+
+describe("RG-REC-53 : date de publication saisie à la création (D-135, CDC §7.1)", () => {
+  it("saisie en Brouillon, modifiable, gardée à la publication ; figée ensuite ; une date future ou après la clôture est refusée", async () => {
+    const jour = String((await q("select public.date_du_jour_paris()::text d"))[0].d);
+    const avant = String((await q("select (public.date_du_jour_paris() - 3)::text d"))[0].d);
+    const id = await nouvelleOffre({ date_publication: avant });
+    expect((await q("select date_publication::text d from offres_emploi where id=$1", [id]))[0].d).toBe(avant);
+    // modifiable tant que Brouillon : on la ramène à aujourd'hui, puis on la remet 3 jours avant
+    expect((await fn("select rec_enregistrer_offre($1, $2::jsonb, 1091, 'RH') as r", [id, JSON.stringify({ ...OFFRE, date_publication: jour })])).ok).toBe(true);
+    expect((await fn("select rec_enregistrer_offre($1, $2::jsonb, 1091, 'RH') as r", [id, JSON.stringify({ ...OFFRE, date_publication: avant })])).ok).toBe(true);
+    expect((await fn("select rec_publier_offre($1, 1091, 'RH') as r", [id])).ok).toBe(true);
+    expect((await q("select date_publication::text d from offres_emploi where id=$1", [id]))[0].d).toBe(avant); // gardée, pas remplacée par aujourd'hui
+    // figée après publication : un enregistrement ne la change pas, une écriture directe est refusée
+    expect((await fn("select rec_enregistrer_offre($1, $2::jsonb, 1091, 'RH') as r", [id, JSON.stringify({ ...OFFRE, date_publication: jour })])).ok).toBe(true);
+    expect((await q("select date_publication::text d from offres_emploi where id=$1", [id]))[0].d).toBe(avant);
+    await expect(db.query("update offres_emploi set date_publication = $2 where id = $1", [id, jour])).rejects.toThrow(/non modifiable/);
+    // date future : publication refusée
+    const futur = String((await q("select (public.date_du_jour_paris() + 5)::text d"))[0].d);
+    const f = await nouvelleOffre({ date_publication: futur });
+    expect(await fn("select rec_publier_offre($1, 1091, 'RH') as r", [f])).toMatchObject({ ok: false, code: "REC_PUBLICATION_FUTURE" });
+    // sans date saisie : la date du jour à la publication (inchangé)
+    const sans = await offrePubliee();
+    expect((await q("select date_publication::text d from offres_emploi where id=$1", [sans]))[0].d).toBe(jour);
   });
 });

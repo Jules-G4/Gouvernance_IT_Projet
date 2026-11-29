@@ -994,7 +994,11 @@ with attendus(mig, genre, objet) as (
     ('20261129000001','fonction','decider_absence'),
     ('20261129000001','fonction','ent_lancer_campagne'),
     ('20261129000001','fonction','ent_saisir_potentiel_lot'),
-    ('20261129000001','fonction','ent_maj_objectif')
+    ('20261129000001','fonction','ent_maj_objectif'),
+    ('20261129000001','fonction','rec_cocher_tache'),
+    ('20261129000001','fonction','rec_proteger_offre'),
+    ('20261129000001','fonction','rec_enregistrer_offre'),
+    ('20261129000001','fonction','rec_publier_offre')
 
 ),
 migrations(mig, nom) as (

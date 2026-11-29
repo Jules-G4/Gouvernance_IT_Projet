@@ -29,14 +29,14 @@ export const STATUTS_OFFRE = ["brouillon", "publiee", "pourvue", "annulee"] as c
 export type StatutOffre = (typeof STATUTS_OFFRE)[number];
 export const LIBELLE_STATUT: Record<StatutOffre, string> = { brouillon: "Brouillon", publiee: "Publiée", pourvue: "Pourvue", annulee: "Annulée" };
 
-/** RG-REC-30 : 6 tâches fixes. `rh` : cochée par le RH_ADMIN seulement (la tâche 1). */
+/** RG-REC-30 : 6 tâches fixes, toutes cochées par le manager rattaché (RG-REC-52, CDC §7.5). */
 export const TACHES = [
-  { numero: 1, libelle: "Accueil RH", rh: true },
-  { numero: 2, libelle: "Remise du matériel", rh: false },
-  { numero: 3, libelle: "Accès informatiques", rh: false },
-  { numero: 4, libelle: "Présentation de l'équipe", rh: false },
-  { numero: 5, libelle: "Formation d'intégration", rh: false },
-  { numero: 6, libelle: "Fin de période d'essai", rh: false },
+  { numero: 1, libelle: "Accueil RH" },
+  { numero: 2, libelle: "Remise du matériel" },
+  { numero: 3, libelle: "Accès informatiques" },
+  { numero: 4, libelle: "Présentation de l'équipe" },
+  { numero: 5, libelle: "Formation d'intégration" },
+  { numero: 6, libelle: "Fin de période d'essai" },
 ] as const;
 
 export const FICTIF_BANDEAU = "Document fictif — projet pédagogique";
@@ -57,6 +57,8 @@ export interface SaisieOffre {
   posteReference: string | null;
   idManager: number | null;
   dateCloture: string | null;
+  /** RG-REC-53 : date de publication saisie à la création (modifiable en Brouillon, figée à la publication). */
+  datePublication: string | null;
 }
 export type ErreursChamps = Record<string, string>;
 
@@ -84,6 +86,10 @@ export function validerOffre(s: SaisieOffre): ErreursChamps {
   else if (s.competences.some((c) => c.length > 50)) e.competences = "Une compétence ne peut pas dépasser 50 caractères.";
   else if (s.competences.some(commenceParFormule)) e.competences = "Ce texte ne peut pas commencer par =, +, - ou @. Retire ce caractère.";
   if (s.dateCloture !== null && !estDateIso(s.dateCloture)) e.dateCloture = "La date de clôture n'est pas une date valide.";
+  if (s.datePublication !== null && !estDateIso(s.datePublication)) e.datePublication = "La date de publication n'est pas une date valide.";
+  else if (s.datePublication !== null && s.dateCloture !== null && estDateIso(s.dateCloture) && s.datePublication > s.dateCloture) {
+    e.datePublication = "La date de publication doit précéder la date de clôture."; // RG-REC-53
+  }
   return e;
 }
 

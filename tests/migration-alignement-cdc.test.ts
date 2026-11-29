@@ -13,7 +13,7 @@ let db: PGlite;
 const q = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as Record<string, unknown>[];
 const fonctions = () => q(`select p.proname, pg_get_function_identity_arguments(p.oid) a, pg_get_functiondef(p.oid) d,
   has_function_privilege('anon', p.oid, 'execute') an, has_function_privilege('authenticated', p.oid, 'execute') au, has_function_privilege('service_role', p.oid, 'execute') s
-  from pg_proc p where pronamespace = 'public'::regnamespace and proname in ('decider_absence','ent_lancer_campagne','ent_saisir_potentiel_lot','ent_maj_objectif') order by 1, 2`);
+  from pg_proc p where pronamespace = 'public'::regnamespace and proname in ('decider_absence','ent_lancer_campagne','ent_saisir_potentiel_lot','ent_maj_objectif','rec_cocher_tache','rec_proteger_offre','rec_enregistrer_offre','rec_publier_offre') order by 1, 2`);
 
 beforeAll(async () => { db = await baseEntretiens(true); }, 60000);
 afterAll(async () => { await db.close(); });
