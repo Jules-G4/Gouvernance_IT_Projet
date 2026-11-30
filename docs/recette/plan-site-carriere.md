@@ -3,7 +3,7 @@
 Rédigé par testeur-qa le 27/11/2026, mis à jour le 28/11/2026 (D-124). Lots livrés : commits `0c1ba4d` à `120322c` (base, pages publiques, côté RH, plafond), `3835769` et `df5216f` (D-123, CV obligatoire), `6aac164` et `6f343c2` (D-124 : ouverture conditionnée du dépôt, texte version 3, contact RH, rectification, suppression du CV seul) ; migrations `20261128000001` à `20261128000004` ; tests `tests/carriere-*.test.ts*`.
 Spécification validée : règles `docs/regles/site-carriere.md` (RG-CAR-01 à 21, amendées par D-123), droits et RGPD `docs/rgpd/site-carriere.md` (QRC-01 à 24, CT-CAR-01 à 36), maquette `docs/maquettes/site-carriere.md` (SC-01 à SC-11, M-CAR). Décisions : D-121 (principe), D-122 (validation, dépôt désactivé par défaut), D-123 (CV obligatoire), **D-124 (28/11/2026 : rectification, ouverture conditionnée du dépôt, suppression du CV seul, contact RH)**. Les règles et le droit RGPD (`docs/regles`, `docs/rgpd`) ne sont pas amendés pour D-124, seule la maquette l'est : ANO-CAR-12.
 
-**Statut du plan** : la recette **locale** est faite (`docs/recette/pv-site-carriere-local.md`). La recette **en ligne** n'est **pas faite** : les migrations ne sont pas appliquées à Supabase et l'équipe n'a pas les accès. La fonctionnalité n'est **pas terminée** au sens de CLAUDE.md §8 (conditions 3 et 4 manquantes : déploiement testé sur l'URL publique, validation de l'équipe).
+**Statut du plan** (mis à jour le 30/11/2026) : la recette **locale** est faite (`docs/recette/pv-site-carriere-local.md`). Les **quatre migrations sont appliquées sur la base de prod** (D-139). La recette **en ligne** est **préparée, pas jouée** : tests E2E écrits (section 9), à lancer après la saisie des variables `CARRIERE_*` et le merge vers `main` par Eloïse. La fonctionnalité n'est **pas terminée** au sens de CLAUDE.md §8 (conditions 3 et 4 manquantes : déploiement testé sur l'URL publique, validation de l'équipe).
 
 ## 0. Ce qui borne ce plan
 
@@ -311,3 +311,49 @@ Résultat local : **6 OK · 5 KO · 4 partiels · 1 non testables en local · 1 
 ## 8. Pièces de recette
 
 Scripts (observation seulement, données fictives) : `docs/recette/scripts/carriere-base-factice.mjs`, `carriere-formulaire.js`, `carriere-contournements.js`, `carriere-affichage.js`. Captures (base factice, offre de test) : `docs/recette/preuves/carriere-formulaire-mobile-390-base-factice.png` et `carriere-liste-bureau-1280-base-factice.png`.
+
+## 9. Recette en ligne : préparation du 30/11/2026
+
+### 9.1 Pré-requis (état au 30/11/2026)
+
+| Pré-requis | État |
+|---|---|
+| Migrations `20261128000001` à `20261128000004` sur la base de prod | **Fait** (D-139), contrôle après coup sans écart |
+| Code du site carrière sur `main` (URL publique) | **À faire** : PR n° 26 vers `develop`, puis PR n° 22 vers `main`, mergées par Eloïse (Vercel bloque les déploiements dont l'auteur n'est pas membre de l'équipe Vercel) |
+| 7 variables `CARRIERE_*` dans Vercel (Production et Preview) + `CRON_SECRET` | **À faire** par Eloïse ; responsable, adresse RH et région **à fournir par l'équipe** |
+| Base de test séparée de la démonstration (QRC-02, RG-CAR-21 critère c) | **Absente** : les tests qui écrivent restent désactivés sur la prod (garde `ecritureAutorisee`) |
+
+Jeu de données en ligne au 30/11/2026 : 3 offres visibles (Data Analyst RH, manager 1024 ; Gestionnaire paie, manager 1094 ; Responsable paie, manager 1002), 2 offres « Pourvue » non visibles (Chargé(e) de paie, Chargé(e) de recrutement), 7 candidatures (aucune de source « Site carrière »).
+
+### 9.2 Tests E2E (Playwright), lancés sur 13 pouces et tablette
+
+| Fichier | Écrit en base | Cas couverts |
+|---|---|---|
+| `tests/e2e/carriere-public.spec.ts` | Non | RG-CAR-01, 02, 03, 04, 06 (CV manquant côté navigateur), 08 (texte v3), 16 (accusé sans envoi), 21 ; QRC-14 ; CT-CAR-01, 02, 09, 26, 27, 28, 37, 45, 47, 48 |
+| `tests/e2e/carriere-droits.spec.ts` | Non | QRC-15 (case « J'ai relu ») ; CT-CAR-10 (MN 1094 et C 1004 refusés par adresse directe) ; CT-CAR-11 (bloc « Demandes du candidat » absent pour le manager) ; accès du manager rattaché 1002 |
+| `tests/e2e/carriere-depot.spec.ts` | **Oui** (désactivé sur la prod) | Section 7, pas 3 à 6 et 8 : dépôt avec CV PDF fictif, accusé, doublon en majuscules, carte « Site carrière » vue par le RH, refus du collaborateur |
+
+Commandes (à lancer depuis un poste de l'équipe, après le déploiement ; le mot de passe est celui du README §2) :
+
+```bash
+E2E_MOT_DE_PASSE='<mot de passe du README §2>' E2E_CARRIERE_DEPOT=ouvert E2E_CARRIERE_DEMO=oui npx playwright test tests/e2e/carriere-public.spec.ts tests/e2e/carriere-droits.spec.ts --trace off
+```
+
+- `E2E_CARRIERE_DEPOT` : `ouvert` si les 7 variables sont saisies, `ferme` sinon (les cas du formulaire ou de l'écran fermé s'activent selon cette valeur).
+- `E2E_CARRIERE_DEMO` : `oui` si `CARRIERE_DEMO=oui` dans Vercel.
+- Pour viser un déploiement de preview : ajouter `E2E_BASE_URL=<adresse du preview>` (la protection Vercel des previews peut demander une connexion).
+- `carriere-depot.spec.ts` ne tourne qu'avec `E2E_ECRITURE=1` **et** une cible autre que la production.
+
+**Essai à blanc du 30/11/2026** (instance locale sur la base factice `docs/recette/scripts/carriere-base-factice.mjs`, cas indépendants des données seulement, 13 pouces) : 9 réussis, 1 ignoré (CT-CAR-28, HTTPS en ligne seulement), 1 échec attendu : **CT-CAR-37** (POST sur `/carrieres` → 200, anomalie déjà ouverte **ANO-CAR-11**, Mineure). Les cas qui dépendent des offres réelles n'ont pas pu être joués : le réseau de la session bloque `*.vercel.app` et la base factice ne contient pas les offres de la prod.
+
+### 9.3 À jouer à la main en ligne (non automatisé ou écrit en base)
+
+1. **Section 7, pas 1 à 17** sur l'environnement de démonstration, avec des données fictives : seuls les pas 3 à 6 et 8 sont automatisés, et ils écrivent en base. **Décision de l'équipe requise** : jouer ces pas sur la prod (base de démonstration de la soutenance : une carte « Samir TEST » sera créée, puis supprimée par « Supprimer à la demande du candidat ») ou attendre une base de test.
+2. **Stockage réel** (CT-CAR-22, 53) : CV de 2 Mo, adresse de CV expirée, suppression du fichier à l'effacement et à la suppression du CV seul.
+3. **Plateforme** (CT-CAR-24, 29, 44) : adresse du poste posée par Vercel (6 envois du même poste), journaux Vercel sans corps de formulaire, tâche `carrieres-purge` planifiée à 01 h 10.
+4. **Concurrence et durées** (CT-CAR-05, 08) : deux envois simultanés ; offre passée en « Pourvue » pendant un envoi.
+5. **ANO-CAR-05** : après le déploiement, ouvrir une fiche candidat et « Statistiques » du module B avec 1091 (aucune erreur attendue).
+6. **ANO-CAR-13** (Majeure, décision en attente) : appel par 1002 de l'ajout d'un CV sur une carte « Site carrière » sans CV.
+7. Téléphone 390 px, impression de l'accusé, clavier et lecteur d'écran (CT-CAR-46).
+
+Après la campagne : procès-verbal `docs/recette/pv-AAAA-MM-JJ-site-carriere-en-ligne.md` (URL et commit testés, commande, résultat Playwright par projet, anomalies par gravité, verdict).

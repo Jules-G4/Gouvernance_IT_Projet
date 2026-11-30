@@ -218,6 +218,7 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Gravité** : Majeure (devient Bloquante si le code est déployé avant la migration : le scénario du module B est cassé)
 - **Statut** : Ouverte
 - **Mise à jour 28/11/2026** : **quatre** migrations sont désormais à appliquer avant le déploiement (`20261128000001` à `20261128000004`). Sans la version 3 du texte d'information (migration 3), tout dépôt est refusé ; sans la migration 4, les actions de rectification et de suppression du CV échouent. Toujours **non exécuté** (lecture de code) ; à rejouer en ligne.
+- **Mise à jour 30/11/2026 (D-139)** : les quatre migrations sont **appliquées sur la base de prod avant tout déploiement du code** (contrôle après coup : 5 tables `carriere_*` avec RLS, textes v1 à v3, référence publique sur les 5 offres, 14 fonctions `car_*` fermées à anon et authenticated). L'ordre « migrations puis déploiement » est donc respecté pour cette mise en ligne. **Statut proposé : Corrigée (D-139), à vérifier en ligne** (fiche candidat et statistiques du module B après le déploiement), puis Fermée.
 
 ### ANO-CAR-06 — Formulaire inutilisable sans JavaScript
 - **Date / testeur** : 27/11/2026 · testeur-qa (à faire confirmer par un membre de l'équipe)
