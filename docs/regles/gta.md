@@ -65,6 +65,14 @@
 | RG-GTA-85 | Vues partagées : « Absent(e) » | Proposée |
 | RG-GTA-86 | Liste « Demandes à valider » | Proposée |
 | RG-GTA-87 | Données et déroulé de la démonstration (scénario 5.5) | Proposée |
+| **I. Synchronisation Google Agenda (niveau 3, écart à D-048 à consigner en D-140)** | |
+| RG-GTA-142 | Périmètre des événements envoyés à Google | Proposée |
+| RG-GTA-143 | Contenu d'un événement (titre, description, aucun invité) | Proposée |
+| RG-GTA-144 | Création, modification et suppression : application → Google seulement | Proposée |
+| RG-GTA-145 | Connexion : consentement individuel, interrupteur et mode test | Proposée |
+| RG-GTA-146 | Déconnexion, départ de la personne, autorisation retirée | Proposée |
+| RG-GTA-147 | Échec d'envoi : jamais bloquant, nouvelle tentative, état affiché | Proposée |
+| RG-GTA-148 | Entretiens de recrutement dans l'agenda des interlocuteurs | Proposée |
 
 ---
 
@@ -851,3 +859,171 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 7. Écran de délégation (RH_ADMIN désigné) : délégataire, dates, révocation, mention « par délégation de 10xx » dans les listes.
 8. Vues partagées : « Absent(e) » uniquement.
 9. Maquette mobile (D-035) du formulaire et de la liste « Demandes à valider ».
+
+---
+
+## I. Synchronisation Google Agenda (niveau 3)
+
+> **Statut** : étape 1 du circuit pour une fonction **hors CDC**. Elle suppose la décision **D-140** (écart à D-048, D-080, D-116), non encore consignée. Challenge produit : `docs/produit/google-agenda-niveau-3.md` (38/50, Go sous conditions). Le fichier `.ics` (D-048) reste le repli.
+> **Constat à retenir** : les entretiens **annuels** (module C) n'ont **ni date ni heure** dans l'application (seulement une campagne avec date de début et de clôture, et des échéances d'objectifs). Seuls les entretiens de **recrutement** (RG-REC-23) ont un créneau. Il n'y a donc **rien d'autre à synchroniser** que les absences validées et ces entretiens (QGC-01).
+
+### RG-GTA-142 — Périmètre des événements envoyés à Google
+**Statut** : Proposée
+**Validation** : non validée (D-140 à prendre ; questions QGC-01, QGC-03, QGC-05)
+**Source** : CDC §5.3, §7.4 ; D-044 ; D-048 ; RG-GTA-85 ; RG-REC-23
+**Règle** :
+1. Seuls deux types d'événements existent : **(a)** les absences de la personne au statut **« Validée »** (Maladie « prise en compte » comprise, RG-GTA-61) ; **(b)** les entretiens de recrutement au statut **« Planifié »** dont la personne est interlocuteur (RG-GTA-148).
+2. **Jamais** envoyés : demandes « En attente », « Brouillon », « Refusée », « Annulée » ; absences d'une autre personne (aucun agenda d'équipe, D-044) ; entretiens annuels, campagnes, objectifs, 9-box.
+3. **Horizon** : l'absence dont la **date de fin est antérieure à aujourd'hui** (Europe/Paris) n'est pas envoyée ; les autres, y compris en cours, le sont, dans les bornes du calendrier 2026-2027 (RG-GTA-58).
+4. Une seule destination : un agenda secondaire nommé **« jules. »**, créé par l'application. L'agenda principal de la personne n'est **jamais lu ni modifié**.
+**Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN, chacun pour **lui-même**.
+**Cas limites** :
+- 1004 a un CP « En attente » du 21/12/2026 au 23/12/2026 → **aucun événement** tant que 1002 n'a pas validé.
+- Absence validée dont la fin est le 18/12/2026, connexion faite le 21/12/2026 → **non envoyée** (passée).
+- Absence en cours (début 21/12/2026, fin 23/12/2026, connexion le 22/12/2026) → envoyée en entier.
+- Collaborateur **inactif** (date de fin de contrat dépassée) → rien n'est envoyé (RG-GTA-146).
+**Critères d'acceptation** :
+- **Étant donné** 1004 connecté à Google, **quand** 1002 valide son CP du lundi 21/12/2026 au mercredi 23/12/2026, **alors** un événement « Absent(e) » apparaît dans l'agenda « jules. » de 1004 les 21, 22 et 23/12/2026, et **aucun** événement n'apparaît chez 1002 ni chez ses autres subordonnés.
+- **Étant donné** 1004 connecté, **quand** il envoie une demande restée « En attente », **alors** aucun événement n'est créé.
+**Simplification assumée** : pas de rattrapage rétroactif des absences passées ; pas d'agenda d'équipe (D-044).
+
+### RG-GTA-143 — Contenu d'un événement
+**Statut** : Proposée
+**Validation** : non validée (D-140)
+**Source** : D-044 ; RG-GTA-85 ; avis `docs/rgpd/registre-traitement-agenda.md` §3
+**Règle** :
+1. **Titre** : « **Absent(e)** » pour **tous** les types d'absence (CP, RTT, Maladie, Absence non rémunérée, Autre). Le type, le motif, le commentaire, le solde, le valideur, le nom de la personne ne figurent **ni dans le titre ni dans la description**.
+2. **Description** : « Voir dans jules. » avec l'adresse de l'**accueil** de l'application (jamais l'adresse d'une demande).
+3. **Aucun invité**, aucun lieu, aucune visioconférence, aucun rappel imposé : Google n'envoie donc **aucun e-mail** à un tiers.
+4. L'événement est sur la **journée entière** (dates de début et de fin incluses) ; la fin Google est le lendemain de la dernière journée (format d'un événement « toute la journée »).
+5. Statut de disponibilité : **« libre »** (l'absence ne bloque pas un invité à une réunion, comme dans `.ics`).
+6. Chaque événement a un **identifiant stable** (absence + personne), non signifiant, pour être retrouvé et mis à jour.
+**Rôles concernés** : tous, pour eux-mêmes.
+**Cas limites** :
+- Absence Maladie « prise en compte » de 1004 → même titre « Absent(e) » que pour un CP.
+- Demi-journée (RG-GTA-54) : voir QGC-03 ; par défaut, événement sur la journée entière avec le titre « Absent(e) » inchangé.
+**Critères d'acceptation** :
+- **Étant donné** un CP de 1004 du 21/12/2026 au 23/12/2026 validé, **quand** on lit l'événement envoyé, **alors** le titre est exactement « Absent(e) », la description ne contient ni « CP », ni « 1004 », ni le prénom, et la liste d'invités est vide.
+- **Étant donné** une Maladie prise en compte, **quand** on lit l'événement, **alors** il est identique en tous points sauf les dates.
+**Simplification assumée** : aucune.
+
+### RG-GTA-144 — Création, modification et suppression (application → Google seulement)
+**Statut** : Proposée
+**Validation** : non validée (D-140)
+**Source** : CDC §5.1, §5.3 ; D-044 ; RG-GTA-79 à 83
+**Règle** :
+1. **Création** : à la **validation** (ou à la prise en compte) d'une absence, l'événement est envoyé **après** l'enregistrement du statut, jamais avant.
+2. **Annulation** d'une absence validée (RG-GTA-79, RG-GTA-82) : l'événement est **supprimé** de l'agenda « jules. » ; le mot « annulée » n'est jamais écrit dans Google.
+3. **Modification** : une absence validée n'est pas modifiable (elle s'annule puis se repose) ; la suppression + création suffit.
+4. **Sens unique** : une modification ou suppression faite **dans Google** n'a **aucun effet** dans l'application, qui peut recréer l'événement à la prochaine synchronisation (aucune lecture de l'agenda).
+5. La **source de vérité** reste l'application ; aucun solde, statut ou durée n'est jamais lu depuis Google.
+**Rôles concernés** : système (serveur), déclenché par le valideur ou le RH.
+**Cas limites** :
+- Absence validée puis annulée avant l'envoi réussi → l'événement n'est **jamais créé** (pas de création puis suppression inutile).
+- Absence annulée par 1091 pour le compte de 1004 (RG-GTA-82) → l'événement de 1004 disparaît.
+- 1004 supprime lui-même l'événement dans Google → l'application ne le sait pas ; limite à documenter.
+**Critères d'acceptation** :
+- **Étant donné** 1004 connecté avec son CP du 21/12/2026 au 23/12/2026 validé (solde 10,4 j), **quand** il l'annule le 18/12/2026, **alors** l'événement disparaît de son agenda « jules. » **et** le solde repasse à 13,4 j (RG-GTA-79).
+- **Étant donné** l'événement supprimé par erreur dans Google, **quand** aucune action n'a lieu dans l'application, **alors** le statut de l'absence reste « Validée ».
+**Simplification assumée** : pas de synchronisation Google → application (CDC §5.3 : la validation reste dans l'application).
+
+### RG-GTA-145 — Connexion : consentement individuel, interrupteur et mode test
+**Statut** : Proposée
+**Validation** : non validée (D-140 ; PO-GCAL-2, PO-GCAL-3, PO-GCAL-6)
+**Source** : RGPD art. 6.1.a et 7 (consentement) ; `docs/rgpd/registre-traitement-agenda.md` §2 ; D-044
+**Règle** :
+1. La fonction est **désactivée par défaut** : tant que les variables d'environnement du projet Google ne sont pas **toutes** renseignées, le bouton « Connecter mon agenda » **n'apparaît pas** et aucune route Google ne répond autre chose qu'un refus neutre. Le `.ics` reste disponible.
+2. Une personne ne peut connecter **que son propre** agenda, avec l'identité de sa session (jamais un identifiant fourni par le navigateur). Aucun RH_ADMIN ne peut connecter l'agenda d'un autre.
+3. La connexion est **facultative** et un refus n'a **aucune conséquence** : aucun rappel ni droit ne passe par Google.
+4. Avant de partir chez Google, l'application affiche **ce qui sera envoyé** (dates, titre « Absent(e) »), **ce qui ne l'est jamais** (type, motif, solde, notes), **qui peut le voir** et **comment arrêter**.
+5. Permission demandée à Google : **la plus étroite** (agenda créé par l'application). Aucune lecture de l'agenda existant, du profil ou de l'e-mail.
+6. **Mode test Google (projet)** : seuls des **comptes Google de test** déclarés sont autorisés ; l'autorisation peut **expirer après 7 jours** et l'application affiche alors « à reconnecter » (RG-GTA-147). Aucun compte personnel d'étudiant n'est utilisé pour la démonstration.
+**Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN, pour eux-mêmes.
+**Cas limites** :
+- Personne inactive → bouton absent et connexion refusée côté serveur.
+- Personne qui refuse l'écran de Google → retour dans l'application avec « Ton agenda n'est pas connecté. Rien n'a changé. », sans erreur technique.
+- Compte Google non déclaré en mode test → c'est Google qui refuse ; message de l'application neutre.
+**Critères d'acceptation** :
+- **Étant donné** les variables Google absentes, **quand** 1004 ouvre « Moi », **alors** la carte « Mon agenda » ne propose pas la connexion **et** un appel direct à la route de connexion est refusé.
+- **Étant donné** 1004 connecté, **quand** 1002 tente d'appeler le service de connexion ou de synchronisation avec l'identifiant de 1004, **alors** le serveur ignore l'identifiant fourni et ne traite que la session de 1002.
+**Simplification assumée** : pas de vérification de l'application par Google avant le gel (limite à citer dans L4 et le README).
+
+### RG-GTA-146 — Déconnexion, départ de la personne, autorisation retirée
+**Statut** : Proposée
+**Validation** : non validée (D-140)
+**Source** : RGPD art. 7.3 (retrait du consentement) ; D-004 ; D-024
+**Règle** :
+1. Bouton « **Déconnecter mon agenda** » aussi simple que la connexion (1 clic + confirmation) : l'application **révoque** l'autorisation auprès de Google, **supprime** le jeton conservé, et **propose** de supprimer les événements créés (choix de la personne, par défaut : les supprimer).
+2. Si la personne devient **inactive** (date de fin de contrat dépassée, D-004), la synchronisation s'arrête, le jeton est révoqué et supprimé, sans action de sa part.
+3. Si Google signale que l'autorisation a été **retirée** par la personne ou a expiré, l'application affiche « Ton agenda Google n'est plus connecté. Reconnecte-le pour continuer. » ; aucune donnée n'est envoyée tant que la personne n'a pas reconnecté.
+4. À la **reconnexion**, les absences validées dont la fin n'est pas passée sont renvoyées (RG-GTA-142 point 3).
+5. Tout événement déjà présent dans l'agenda de la personne chez Google **lui appartient** ensuite ; l'application ne peut l'effacer qu'avec une autorisation valide.
+**Rôles concernés** : tous, pour eux-mêmes ; système pour la désactivation automatique.
+**Cas limites** :
+- 1006 (inactif) connecté auparavant → synchronisation arrêtée, jeton supprimé, aucun nouvel événement.
+- Déconnexion alors que Google est injoignable → le jeton local est supprimé quand même ; l'échec de révocation est affiché (« À retirer aussi dans les réglages de ton compte Google »).
+**Critères d'acceptation** :
+- **Étant donné** 1004 connecté, **quand** il clique sur « Déconnecter » en choisissant de supprimer les événements, **alors** l'agenda « jules. » ne contient plus d'événement **et** l'application n'a plus de jeton pour 1004.
+- **Étant donné** 1004 dont le contrat est échu, **quand** la synchronisation suivante a lieu, **alors** elle s'arrête sans erreur affichée aux autres.
+**Simplification assumée** : l'agenda « jules. » vide n'est pas supprimé chez Google (suppression par la personne).
+
+### RG-GTA-147 — Échec d'envoi : jamais bloquant
+**Statut** : Proposée
+**Validation** : non validée (D-140 ; PO-GCAL-4)
+**Source** : CDC §5.3 (validation) ; D-051
+**Règle** :
+1. Une **validation, un refus ou une annulation d'absence n'est jamais empêché ni retardé** par Google : l'envoi est un **effet secondaire** exécuté après l'enregistrement.
+2. En cas d'échec (Google injoignable, quota, autorisation expirée), l'application **conserve l'événement à envoyer** et le **réessaie** automatiquement à la prochaine synchronisation, dans la limite de **5 tentatives**.
+3. Après 5 échecs, ou si l'autorisation est expirée, la carte « Mon agenda » affiche « **À reconnecter** » ou « **Synchronisation en échec** » ; le texte de l'erreur Google n'est **jamais** affiché tel quel.
+4. Ni le valideur ni le manager n'est informé de l'échec : il ne concerne que la personne dont l'agenda est synchronisé.
+**Rôles concernés** : système ; personne synchronisée.
+**Cas limites** :
+- Google indisponible au moment où 1002 valide → la validation est bien enregistrée, l'événement est envoyé plus tard.
+- Absence annulée pendant les tentatives → l'envoi en attente est abandonné (RG-GTA-144 cas limite).
+**Critères d'acceptation** :
+- **Étant donné** Google injoignable, **quand** 1002 valide le CP de 1004, **alors** le statut passe à « Validée » **et** le solde est déduit (RG-GTA-79) **et** 1002 ne voit aucune erreur ; **quand** Google redevient disponible, **alors** l'événement apparaît.
+**Simplification assumée** : pas de file d'attente persistante au-delà de 5 tentatives ; retour à la carte « Mon agenda » pour la personne.
+
+### RG-GTA-148 — Entretiens de recrutement dans l'agenda des interlocuteurs
+**Statut** : Proposée
+**Validation** : non validée (D-140 ; question QGC-02)
+**Source** : CDC §7.4 ; RG-REC-23, RG-REC-24 ; D-044 ; avis `docs/rgpd/registre-traitement-agenda.md` §3
+**Règle** :
+1. Un entretien **Planifié** (RG-REC-23) est envoyé à l'agenda « jules. » de chaque **interlocuteur connecté** autorisé (QGC-02), à la **date et heure** et pour la **durée** saisies (fuseau Europe/Paris).
+2. **Titre** : « **Entretien de recrutement — jules.** ». **Aucune** donnée du candidat (nom, initiales, e-mail, téléphone, offre, CV, note) dans l'événement ; l'intitulé du poste n'est pas non plus envoyé. Description : « Voir dans jules. » avec l'adresse de l'accueil.
+3. Un entretien **annulé** ou **réalisé** disparaît de l'agenda (ou n'est plus modifié) comme en RG-GTA-144.
+4. Aucun invité, aucun lien de visioconférence.
+**Rôles concernés** : RH_ADMIN et MANAGER rattaché (planificateurs) ; interlocuteurs selon QGC-02.
+**Cas limites** :
+- Entretien déplacé (annulé puis replanifié) → l'ancien événement est supprimé, le nouveau créé.
+- Interlocuteur devenu inactif → plus d'envoi (RG-GTA-146).
+- Candidat refusé après planification → l'entretien est annulé par le serveur (migration `20261121000001`), l'événement est supprimé.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de Léa MARCHAND le jeudi 07/01/2027 à 14:00 (45 minutes) avec 1002 et 1004 comme interlocuteurs, 1002 connecté, **quand** il est planifié, **alors** l'agenda de 1002 contient « Entretien de recrutement — jules. » de 14:00 à 14:45 **sans** le nom « MARCHAND ».
+- **Étant donné** la carte de Léa MARCHAND passée en « Refusé », **quand** l'entretien est annulé, **alors** l'événement disparaît.
+**Simplification assumée** : pas de lien visio ni de salle (S-REC-14).
+
+### Questions à trancher par l'équipe (Google Agenda)
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| **QGC-01** | Les entretiens **annuels** n'ont ni date ni heure : que synchroniser ? | A. Rien (périmètre = absences + entretiens de recrutement) ; B. La date de **clôture** de la campagne comme rappel ; C. Ajouter une date d'entretien au module C (nouvelle règle, hors délai) | **A** : B est un rappel de campagne, pas un entretien ; C change le module C à 40 jours du gel |
+| **QGC-02** | Qui reçoit l'entretien de recrutement ? RG-REC-24 point 3 : le collaborateur interlocuteur **ne voit pas** l'entretien dans l'application | A. Planificateur + interlocuteurs RH_ADMIN et MANAGER seulement ; B. Tous les interlocuteurs, COLLABORATEUR compris ; C. Planificateur seulement | **A** : cohérent avec RG-REC-24 point 3 ; B révélerait à Google une information que l'application cache à ce profil |
+| **QGC-03** | **Demi-journée** | A. Journée entière, titre « Absent(e) » inchangé ; B. Créneau horaire (ex. matin 09:00-12:30) | **A** : B inventerait des horaires de travail que le CDC ne définit pas |
+| **QGC-04** | **Maladie** : incluse dans le flux de la personne ? | A. Oui, titre « Absent(e) » (D-044 : « tous les types ») ; B. Non, exclue | **A** : décidé par D-044 ; à confirmer par rgpd-securite |
+| **QGC-05** | **Horizon** | A. Absences dont la fin n'est pas passée ; B. 12 mois glissants ; C. Tout l'historique | **A** : minimal (RG-GTA-142 point 3) |
+
+### Simplifications assumées (ajout à `docs/regles/simplifications.md` après validation)
+
+| N° | Simplification | Règle |
+|---|---|---|
+| S-GTA-GC-01 | Mode test Google : comptes de test seulement, autorisation de 7 jours, application non vérifiée | RG-GTA-145 |
+| S-GTA-GC-02 | Sens unique application → Google ; une suppression faite dans Google n'est pas détectée | RG-GTA-144 |
+| S-GTA-GC-03 | Aucune synchronisation des entretiens annuels (aucune date dans le module C) | RG-GTA-142, QGC-01 |
+| S-GTA-GC-04 | 5 tentatives d'envoi, pas de file persistante | RG-GTA-147 |
+
+### Points transmis (Google Agenda)
+
+**À rgpd-securite** : transfert vers Google (hors UE possible) ; stockage chiffré du jeton ; `state` + PKCE ; révocation et suppression à la déconnexion et à l'inactivité ; contrôle de l'identité par la session (jamais par le navigateur) ; RLS sur la table des jetons ; aucun jeton dans les journaux ; journalisation de la connexion et de la déconnexion (qui, quand) ; matrice des droits ; mise à jour de `registre-traitement-agenda.md` (aujourd'hui « Brouillon ») ; QGC-02 et QGC-04.
+**À ux-ui** : carte « Mon agenda » dans `/moi` en 3 états (non connecté, connecté, à reconnecter) ; encart d'information avant l'écran de Google ; messages de RG-GTA-145, 146, 147 ; confirmation de déconnexion avec choix de supprimer les événements ; mobile 390 px.
+**À qa-e2e** : critères des RG-GTA-142 à 148 ; contournements de droits (connexion avec l'identifiant d'un autre, appel direct sans variables) ; **les tests ne doivent jamais appeler Google réellement** (CLAUDE.md §11.7) : un double de test du service Google est nécessaire ; une recette manuelle avec un compte Google de test, la veille de la soutenance.
