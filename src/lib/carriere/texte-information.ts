@@ -1,17 +1,18 @@
 /**
- * Texte d'information du candidat, VERSION 3 (D-124 : contact RH pour qui ne peut pas déposer de CV, M-CAR-78, et suppression du CV seul, M-CAR-79 ;
+ * Texte d'information du candidat, VERSION 4 (D-140 : le CV est lu automatiquement pour calculer une correspondance avec l'offre, aide à la lecture,
+ * aucune décision automatique ; docs/rgpd/analyse-cv.md §2). Version 3 (D-124 : contact RH pour qui ne peut pas déposer de CV, M-CAR-78, et suppression du CV seul, M-CAR-79 ;
  * docs/rgpd/site-carriere.md §3.1 et 3.4, docs/maquettes/site-carriere.md §8.3).
  * Les versions 1 (« CV facultatif ») et 2 (« CV obligatoire », D-123) restent définies ci-dessous comme TRACES : elles sont conservées telles quelles en base
  * (les versions sont immuables) mais ne sont plus jamais proposées à un candidat.
  * Le MÊME texte s'affiche sur le formulaire et sur la page « Mentions légales et confidentialité ». Les crochets sont remplacés par la configuration.
  * Si une valeur manque, AUCUN texte n'est produit (jamais de crochet ni de « à renseigner » côté public, D-124) : le dépôt est alors fermé de toute façon.
  * Le gabarit est identique, mot pour mot, à la ligne de la table carriere_textes_information (version 1 : migration 20261128000001 ; version 2 :
- * 20261128000002 ; version 3 : 20261128000003) : un test le vérifie. Une modification crée une NOUVELLE version.
+ * 20261128000002 ; version 3 : 20261128000003 ; version 4 : 20261130000001) : un test le vérifie. Une modification crée une NOUVELLE version.
  */
 import type { ConfigCarriere } from "./config";
 
-/** Version proposée et enregistrée avec toute nouvelle candidature (D-124). */
-export const VERSION_TEXTE_COURANTE = 3;
+/** Version proposée et enregistrée avec toute nouvelle candidature (D-140). */
+export const VERSION_TEXTE_COURANTE = 4;
 
 /** Version 1 : TRACE historique (CV facultatif), jamais affichée. */
 export const PARAGRAPHES_V1: readonly string[] = [
@@ -52,6 +53,15 @@ export const GABARIT_V1 = PARAGRAPHES_V1.join("\n");
 export const GABARIT_V2 = PARAGRAPHES_V2.join("\n");
 export const GABARIT_V3 = PARAGRAPHES_V3.join("\n");
 
+/**
+ * Version 4 (D-140, RG-REC-54 à 59, avis docs/rgpd/analyse-cv.md §2) : seule la fin de « Qui les voit » change. La phrase « pas de score, pas de tri
+ * automatique » des versions 1 à 3 devient fausse : le CV est lu automatiquement et un pourcentage de correspondance est montré au service RH.
+ */
+export const PARAGRAPHES_V4: readonly string[] = PARAGRAPHES_V3.map((p) => p.startsWith("**Qui les voit**")
+  ? "**Qui les voit** : le service RH et le responsable du recrutement de cette offre, **eux seuls**. Votre CV est lu automatiquement pour repérer les compétences demandées par l'offre : le service RH voit un pourcentage de correspondance et la liste des compétences repérées. C'est une aide à la lecture : chaque candidature est examinée par une personne, et **aucune décision n'est prise automatiquement**. Vous pouvez demander quelles compétences ont été repérées dans votre CV."
+  : p);
+export const GABARIT_V4 = PARAGRAPHES_V4.join("\n");
+
 /** Vrai si toutes les informations légales sont renseignées : seulement alors le texte d'information (et le dépôt) existent. */
 export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsable && c.emailRh && c.hebergeurSite && c.hebergeurBase && c.region);
 
@@ -59,7 +69,7 @@ export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsa
 export function paragraphesInformation(c: ConfigCarriere): string[] {
   if (!c.responsable || !c.emailRh || !c.hebergeurSite || !c.hebergeurBase || !c.region) return [];
   const { responsable, emailRh, hebergeurSite, hebergeurBase, region } = c;
-  return PARAGRAPHES_V3.map((p) => p
+  return PARAGRAPHES_V4.map((p) => p
     .replaceAll("[raison sociale de l'organisation]", responsable)
     .replaceAll("[adresse e-mail RH]", emailRh)
     .replaceAll("[hébergeur du site]", hebergeurSite)

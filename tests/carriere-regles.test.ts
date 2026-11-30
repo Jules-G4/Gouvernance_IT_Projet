@@ -14,7 +14,7 @@ import {
   ALPHABET_REFERENCE, controlerPdfPublic, genererReference, libelleCv, libelleService, ligneAvecFormule, lireSaisieDepot, messageCv, messageSensiblePublic,
   offreVisible, referenceOffreValide, validerDepot, type SaisieDepot,
 } from "@/lib/carriere/regles";
-import { GABARIT_V1, GABARIT_V2, GABARIT_V3, PARAGRAPHES_V2, PARAGRAPHES_V3, VERSION_TEXTE_COURANTE, informationComplete, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
+import { GABARIT_V1, GABARIT_V2, GABARIT_V3, GABARIT_V4, PARAGRAPHES_V2, PARAGRAPHES_V3, PARAGRAPHES_V4, VERSION_TEXTE_COURANTE, informationComplete, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
 
 const complete = {
   CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org", CARRIERE_SECRET: "s",
@@ -248,12 +248,20 @@ describe("RG-CAR-08 : texte d'information versionné", () => {
     // la version 1 reste la TRACE d'origine (immuable) : « CV facultatif », jamais proposée
     expect(GABARIT_V1).toContain("CV en PDF (facultatif)");
   });
-  it("CT-CAR-34 (D-124) : le gabarit v3 est identique, mot pour mot, à celui conservé en base par la NOUVELLE migration 20261128000003 ; la version courante est 3", () => {
+  it("CT-CAR-34 (D-124) : le gabarit v3 est identique, mot pour mot, à celui conservé en base par la NOUVELLE migration 20261128000003", () => {
     expect(lire("20261128000003_site_carriere_texte_version_3.sql")).toContain(GABARIT_V3.replaceAll("'", "''"));
-    expect(VERSION_TEXTE_COURANTE).toBe(3);
     expect(GABARIT_V3).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
     expect(GABARIT_V3).not.toContain("CV en PDF (facultatif)");
     expect(paragraphesInformation(configCarriere(complete)).join(" ")).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
+  });
+  it("D-140 (avis analyse-cv §2) : le gabarit v4 est identique à celui de la migration 20261130000001 ; la version courante est 4 ; seule « Qui les voit » change", () => {
+    expect(lire("20261130000001_analyse_cv.sql")).toContain(GABARIT_V4.replaceAll("'", "''"));
+    expect(VERSION_TEXTE_COURANTE).toBe(4);
+    expect(PARAGRAPHES_V4.filter((p, i) => p !== PARAGRAPHES_V3[i]).length).toBe(1);
+    expect(GABARIT_V4).not.toContain("pas de score, pas de tri automatique");
+    expect(GABARIT_V4).toContain("pourcentage de correspondance");
+    expect(GABARIT_V4).toContain("aucune décision n'est prise automatiquement");
+    expect(paragraphesInformation(configCarriere(complete)).join(" ")).toContain("Votre CV est lu automatiquement");
   });
   it("M-CAR-78 et M-CAR-79 : les deux phrases ajoutées sont écrites EXACTEMENT, avec l'adresse RH de la configuration ; la version 2 ne les contient pas", () => {
     const m78 = "Le CV est obligatoire : ce site ne propose pas d'autre façon de candidater. Si vous ne pouvez pas déposer de CV, ou pour toute question sur ce point, vous pouvez écrire à rh@example.org. Ce message ne remplace pas une candidature.";
