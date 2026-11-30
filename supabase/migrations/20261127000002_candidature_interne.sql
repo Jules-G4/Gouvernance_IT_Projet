@@ -15,7 +15,7 @@ alter table public.candidatures add constraint candidatures_message_interne_chec
 
 alter table public.candidatures drop constraint if exists candidatures_source_check;
 alter table public.candidatures add constraint candidatures_source_check
-  check (source in ('LinkedIn','Indeed','Candidature spontanée','Cooptation','Autre','Vivier','Interne'));
+  check (source in ('LinkedIn','Indeed','Candidature spontanée','Cooptation','Autre','Vivier','Interne','Site carrière'));
 -- une carte « Interne » porte toujours l'identifiant de la personne ; aucune autre source n'en porte
 alter table public.candidatures drop constraint if exists candidatures_interne_collaborateur_check;
 alter table public.candidatures add constraint candidatures_interne_collaborateur_check

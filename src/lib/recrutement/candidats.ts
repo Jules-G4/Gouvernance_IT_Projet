@@ -5,6 +5,7 @@
  */
 import { estDateIso } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
+import { cartesNonConsultees } from "@/lib/carriere/signaux";
 import { texteCode } from "./messages";
 import { positionCompetenceSensible } from "./mots";
 import { admin, droitSurCarte, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
@@ -13,7 +14,7 @@ import {
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null }
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
@@ -34,7 +35,8 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   if (o.error || !o.data) throw new Error("offre");
   const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}) }))
+  const nonConsultees = await cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string })));
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",

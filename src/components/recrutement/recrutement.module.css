@@ -92,3 +92,8 @@
 .pastilleInterne { display: inline-flex; }
 .encartInterne { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); font-size: var(--jules-t-md); }
 .messageInterne { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--jules-t-md); }
+
+/* Demandes du candidat (site carrière, D-124) : actions du panneau de rectification et du bloc « Demandes du candidat » */
+.actionsPanneau { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+.demandes { display: flex; flex-direction: column; gap: var(--jules-esp-3); align-items: flex-start; }
+@media (max-width: 767px) { .demandes > button, .actionsPanneau > button { width: 100%; min-height: 48px; } }
