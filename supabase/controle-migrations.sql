@@ -990,7 +990,40 @@ with attendus(mig, genre, objet) as (
     ('20261127000002','contrainte','candidatures.candidatures_interne_collaborateur_check'),
     ('20261127000002','index','candidatures_collaborateur_offre'),
     ('20261127000002','fonction','rec_postuler_interne'),
-    ('20261127000002','fonction','rec_retirer_interne')
+    ('20261127000002','fonction','rec_retirer_interne'),
+    ('20261128000001','colonne','offres_emploi.reference_publique'),
+    ('20261128000001','index','offres_reference_publique'),
+    ('20261128000001','table','carriere_textes_information'),
+    ('20261128000001','rls','carriere_textes_information'),
+    ('20261128000001','table','carriere_limites'),
+    ('20261128000001','rls','carriere_limites'),
+    ('20261128000001','table','carriere_ecartes'),
+    ('20261128000001','rls','carriere_ecartes'),
+    ('20261128000001','table','carriere_consultations'),
+    ('20261128000001','rls','carriere_consultations'),
+    ('20261128000001','table','carriere_traces_anonymes'),
+    ('20261128000001','rls','carriere_traces_anonymes'),
+    ('20261128000001','colonne','candidatures.message_candidat'),
+    ('20261128000001','colonne','candidatures.reference_candidature'),
+    ('20261128000001','colonne','candidatures.info_acceptee_le'),
+    ('20261128000001','colonne','candidatures.info_version'),
+    ('20261128000001','contrainte','candidatures.candidatures_site_carriere_check'),
+    ('20261128000001','contrainte','candidatures.candidatures_message_candidat_check'),
+    ('20261128000001','index','candidatures_reference_candidature'),
+    ('20261128000001','fonction','car_offres_publiques'),
+    ('20261128000001','fonction','car_offre_publique'),
+    ('20261128000001','fonction','car_limite_ip'),
+    ('20261128000001','fonction','car_deposer'),
+    ('20261128000001','fonction','car_annuler_depot'),
+    ('20261128000001','fonction','car_marquer_consultee'),
+    ('20261128000001','fonction','car_signaux'),
+    ('20261128000001','fonction','car_a_purger'),
+    ('20261128000001','fonction','car_supprimer'),
+    ('20261128000002','table','carriere_textes_information'),
+    ('20261128000003','table','carriere_textes_information'),
+    ('20261128000004','fonction','car_rectifier'),
+    ('20261128000004','fonction','car_effacer_cv'),
+    ('20261128000004','fonction','car_a_purger')
 
 ),
 migrations(mig, nom) as (
@@ -1015,7 +1048,11 @@ migrations(mig, nom) as (
     ('20261125000001', '20261125000001_journal_exports_conservation'),
     ('20261126000001', '20261126000001_vivier'),
     ('20261127000001', '20261127000001_debit_glissant'),
-    ('20261127000002', '20261127000002_candidature_interne')
+    ('20261127000002', '20261127000002_candidature_interne'),
+    ('20261128000001', '20261128000001_site_carriere'),
+    ('20261128000002', '20261128000002_site_carriere_cv_obligatoire'),
+    ('20261128000003', '20261128000003_site_carriere_texte_version_3'),
+    ('20261128000004', '20261128000004_site_carriere_demandes_candidat')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1030,6 +1067,15 @@ presents(genre, objet) as (
   select 'contrainte', c.relname::text || '.' || k.conname::text
     from pg_constraint k join pg_class c on c.oid = k.conrelid join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public'
+  union all
+  -- Contraintes « non vide » (NOT NULL) : PostgreSQL 18 les enregistre dans pg_constraint
+  -- sous le nom <table>_<colonne>_not_null, mais PostgreSQL 17 et avant ne le font pas
+  -- (Supabase tourne en 17). Sans ce bloc, le contrôle afficherait à tort « À REJOUER »
+  -- pour les migrations recrutement et entretiens. On lit donc directement l'attribut
+  -- « non vide » de chaque colonne (pg_attribute.attnotnull), quelle que soit la version.
+  select 'contrainte', c.relname::text || '.' || c.relname::text || '_' || a.attname::text || '_not_null'
+    from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind in ('r', 'p') and a.attnum > 0 and not a.attisdropped and a.attnotnull
   union all
   select 'index', indexname::text from pg_indexes where schemaname = 'public'
   union all
@@ -1097,7 +1143,25 @@ speciaux(mig, genre, objet, ok) as (
                  and k.conrelid = to_regclass('public.historique_candidature') and pg_get_constraintdef(k.oid) like '%creation_vivier%')),
     ('20261126000001', 'contenu', 'fonctions du vivier : réservées à la clé de service',
        coalesce((select bool_and(not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
-                   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'viv\_%'), false))
+                   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'viv\_%'), false)),
+    ('20261128000002', 'contenu', 'carriere_textes_information : version 2 (CV obligatoire) présente',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 2 and texte like ''%CV en PDF (obligatoire%''', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261128000003', 'contenu', 'carriere_textes_information : version 3 (contact RH et suppression du CV seul) présente',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 3 and texte like ''%Ce message ne remplace pas une candidature%'' and texte like ''%suppression de votre CV seul%''', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261128000004', 'contenu', 'historique_candidature : événements coordonnees_corrigees et cv_efface autorisés',
+       exists (select 1 from pg_constraint k where k.conname = 'historique_candidature_evenement_check'
+                 and k.conrelid = to_regclass('public.historique_candidature') and pg_get_constraintdef(k.oid) like '%coordonnees_corrigees%' and pg_get_constraintdef(k.oid) like '%cv_efface%')),
+    ('20261128000004', 'contenu', 'journal_recrutement : événements rectification_carriere et cv_efface_carriere autorisés',
+       exists (select 1 from pg_constraint k where k.conname = 'journal_recrutement_evenement_check'
+                 and k.conrelid = to_regclass('public.journal_recrutement') and pg_get_constraintdef(k.oid) like '%rectification_carriere%' and pg_get_constraintdef(k.oid) like '%cv_efface_carriere%')),
+    ('20261128000004', 'contenu', 'rec_proteger_candidature : version qui autorise la rectification d''une carte du site carrière',
+       exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                where n.nspname = 'public' and p.proname = 'rec_proteger_candidature' and p.prosrc like '%jules.rectification_carriere%')),
+    ('20261128000004', 'contenu', 'car_a_purger : le dernier mouvement ignore les corrections de coordonnées et l''effacement du CV',
+       exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                where n.nspname = 'public' and p.proname = 'car_a_purger' and p.prosrc like '%cv_efface%'))
 ),
 manques as (
   select a.mig,

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
-import { Banniere, Bouton, Champ, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
@@ -21,6 +21,8 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
   const [global, setGlobal] = useState<string | null>(null);
   const [avert, setAvert] = useState<string[]>([]);
   const [occupe, setOccupe] = useState(false);
+  const [relu, setRelu] = useState(false);
+  const [erreurRelu, setErreurRelu] = useState(false);
   const resume = useRef<HTMLDivElement>(null);
   const [v, setV] = useState({
     intitule: offre?.intitule ?? "", codeService: offre?.codeService ?? "", typeContrat: offre?.typeContrat ?? "", niveau: offre?.niveau ?? "",
@@ -31,6 +33,8 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
 
   async function envoyer(publier: boolean) {
+    // RG-CAR-03, QRC-15 : publier rend les textes publics ; la case « J'ai relu » est exigée (et revérifiée par le serveur)
+    if (publier && !relu) { setErreurRelu(true); return; }
     setOccupe(true);
     setGlobal(null);
     setErreurs({});
@@ -46,7 +50,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
     }
     setAvert(r.avertissements);
     if (publier) {
-      const p = await actionPublierOffre(r.id);
+      const p = await actionPublierOffre(r.id, relu);
       if (!("statut" in p) || p.statut !== "ok") {
         setOccupe(false);
         setGlobal("message" in p && typeof p.message === "string" ? p.message : "Oups, ça n'a pas marché.");
@@ -86,6 +90,10 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
       <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
         <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
       </Selecteur>
+      <Banniere statut="info">
+        <p>Ces textes seront publics sur le site carrière. N'y écris aucun nom de personne, aucun numéro, aucune information interne.</p>
+        <p className="legende">Public : service, type de contrat, dates, description, profil, compétences. Interne : niveau, manager, poste de référence.</p>
+      </Banniere>
       <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       <Champ id="competences" libelle="Compétences souhaitées" value={v.competences} onChange={(e) => maj("competences", e.target.value)} aide="Sépare les compétences par des virgules (20 au plus, 50 caractères chacune)." erreur={erreurs.competences} />
@@ -94,6 +102,12 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
         {postes.map((p) => <option key={p} value={p}>{p}</option>)}
         {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
       </Selecteur>
+      {(!offre || offre.statut === "brouillon") && (
+        <div>
+          <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>
+          {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
+        </div>
+      )}
       <div className={s.actions}>
         <Bouton type="submit" disabled={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
         {(!offre || offre.statut === "brouillon") && <Bouton variante="secondaire" disabled={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}

@@ -16,6 +16,15 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "same-origin" },
         ],
       },
+      // Site carrière public (rgpd §6) : aucune adresse d'origine transmise, jamais intégré dans un autre site, jamais gardé en mémoire (accusé, erreurs).
+      {
+        source: "/carrieres/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+        ],
+      },
     ];
   },
 };

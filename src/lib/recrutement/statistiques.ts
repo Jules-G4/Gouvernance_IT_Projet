@@ -21,6 +21,11 @@ export interface StatistiquesVue {
   offres: { id: string; intitule: string }[];
 }
 
+function sourcesAvecTraces(sources: string[], traces: { source: string; nombre: number }[]) {
+  const toutes = [...sources, ...traces.flatMap((x) => Array.from({ length: Number(x.nombre) }, () => x.source))];
+  return { total: toutes.length, lignes: repartitionSources(toutes) };
+}
+
 export async function statistiques(ctx: CtxRec, offreBrute: unknown, anneeBrute: unknown): Promise<{ statut: "ok"; stats: StatistiquesVue } | Refus> {
   if (!ctx.estRh) { await tracerRefus(ctx, "statistiques_page", null, null); return refuse; }
   const a = admin();
@@ -29,8 +34,11 @@ export async function statistiques(ctx: CtxRec, offreBrute: unknown, anneeBrute:
   const offres = o.data ?? [];
   const c = await a.from("candidatures").select("id, offre_id, source, colonne, integre_le").limit(20000);
   if (c.error) throw new Error("cartes");
-  const h = await a.from("historique_candidature").select("candidature_id, colonne_depart, colonne_arrivee").limit(100000);
+  const h = await a.from("historique_candidature").select("candidature_id, evenement, colonne_depart, colonne_arrivee").limit(100000);
   if (h.error) throw new Error("historique");
+  // RG-CAR-20 point 3 : les candidatures purgées ou effacées restent comptées par leur trace anonyme (source, mois), sans donnée personnelle
+  const t = await a.from("carriere_traces_anonymes").select("offre_id, source, nombre").limit(20000);
+  if (t.error) throw new Error("traces");
   const offre = idOpaque(offreBrute) && offres.some((x) => x.id === offreBrute) ? (offreBrute as string) : null;
   const anneeDef = Number(ctx.dateRef.slice(0, 4));
   const annee = anneeBrute === "2026" || anneeBrute === 2026 ? 2026 : anneeBrute === "2027" || anneeBrute === 2027 ? 2027 : anneeDef === 2026 || anneeDef === 2027 ? anneeDef : 2027;
@@ -38,7 +46,8 @@ export async function statistiques(ctx: CtxRec, offreBrute: unknown, anneeBrute:
   const horsBrouillon = new Set(offres.filter((x) => x.statut !== "brouillon").map((x) => x.id as string));
   const cartes = (c.data ?? []).filter((x) => horsBrouillon.has(x.offre_id) && (offre === null || x.offre_id === offre));
   const parCarte = new Map<string, { colonneDepart: string | null; colonneArrivee: string }[]>();
-  for (const l of h.data ?? []) parCarte.set(l.candidature_id, [...(parCarte.get(l.candidature_id) ?? []), { colonneDepart: l.colonne_depart, colonneArrivee: l.colonne_arrivee }]);
+  // D-124 : une correction de coordonnées ou un effacement de CV n'est pas un mouvement dans le Kanban : jamais compté dans les taux de conversion
+  for (const l of (h.data ?? []).filter((x) => x.evenement !== "coordonnees_corrigees" && x.evenement !== "cv_efface")) parCarte.set(l.candidature_id, [...(parCarte.get(l.candidature_id) ?? []), { colonneDepart: l.colonne_depart, colonneArrivee: l.colonne_arrivee }]);
   const compte = new Map<string, number>();
   for (const x of c.data ?? []) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + 1);
   // RG-REC-36 : offres Pourvues ; date d'intégration = jour de Paris du passage en « Intégré »
@@ -55,7 +64,7 @@ export async function statistiques(ctx: CtxRec, offreBrute: unknown, anneeBrute:
       parOffre: offres.map((x) => ({ id: x.id as string, intitule: x.intitule as string, statut: x.statut as string, candidatures: compte.get(x.id) ?? 0 })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
       delais: delaisMoyens(pourvues),
       taux: tauxConversion(cartes.map((x) => colonnesAtteintes(parCarte.get(x.id) ?? []))),
-      sources: { total: cartes.length, lignes: repartitionSources(cartes.map((x) => x.source as string)) },
+      sources: sourcesAvecTraces(cartes.map((x) => x.source as string), (t.data ?? []).filter((x) => horsBrouillon.has(x.offre_id) && (offre === null || x.offre_id === offre))),
       mois: { annee, valeurs: mois, total: mois.reduce((p, q) => p + q, 0) },
       filtre: { offre, annee },
       offres: offres.filter((x) => x.statut !== "brouillon").map((x) => ({ id: x.id as string, intitule: x.intitule as string })),

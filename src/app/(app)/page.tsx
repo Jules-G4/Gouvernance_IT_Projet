@@ -7,6 +7,7 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
+import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
 import BlocTableauRh from "@/components/tableau-de-bord-rh/BlocTableauRh";
 import { heureParis } from "@/lib/accueil-phrases";
@@ -90,6 +91,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
+          <BandeauCandidaturesSite />
           <RappelEntretiens />
           {r ? (
             <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
@@ -142,6 +144,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <>
           {/* Sous « Mes tâches » : « Où en est l'entreprise ? » (D-104), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue (le bloc est absent sinon) */}
           {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocTableauRh />}
+          <BandeauCandidaturesSite />
           <RappelEntretiens />
         </>
       )}

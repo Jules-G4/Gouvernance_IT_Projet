@@ -1,0 +1,100 @@
+/* Site carrière public (docs/maquettes/site-carriere.md) : vitrine sobre, fond crème, cartes blanches, un seul bouton primaire par écran.
+   Deux dispositions : ordinateur ≥ 1024 px, téléphone et tablette en dessous (D-035). Aucun défilement horizontal jusqu'à 320 px. */
+.page { min-height: 100vh; display: flex; flex-direction: column; background: var(--jules-papier); }
+.evitement { position: absolute; left: var(--jules-esp-2); top: -100px; z-index: 20; background: var(--jules-blanc); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); }
+.evitement:focus { top: var(--jules-esp-2); }
+.bandeauDemo { display: flex; gap: var(--jules-esp-3); align-items: flex-start; justify-content: center; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-attention-fond); color: var(--jules-attention-texte); font-weight: var(--jules-poids-action); text-align: center; overflow-wrap: anywhere; }
+.entete { background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-carte); }
+.enteteInterieur { max-width: 1120px; margin: 0 auto; padding: var(--jules-esp-4); min-height: 48px; display: flex; align-items: center; font-family: var(--jules-font-titre); font-weight: var(--jules-poids-titre); font-size: var(--jules-t-lg); overflow-wrap: anywhere; }
+@media (min-width: 1024px) { .enteteInterieur { min-height: 72px; padding: 0 var(--jules-esp-6); } }
+.contenu { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--jules-esp-6) var(--jules-esp-4); display: flex; flex-direction: column; gap: var(--jules-esp-5); }
+.etroit { max-width: 720px; }
+@media (max-width: 1023px) { .contenu { max-width: 680px; } }
+.pied { background: var(--jules-surface-2); border-top: 1px solid var(--jules-bordure-carte); }
+.piedInterieur { max-width: 1120px; margin: 0 auto; padding: var(--jules-esp-4); display: flex; flex-direction: column; gap: var(--jules-esp-2); font-size: var(--jules-t-md); color: var(--jules-texte-2); overflow-wrap: anywhere; }
+@media (min-width: 1024px) { .piedInterieur { flex-direction: row; justify-content: space-between; align-items: center; padding: var(--jules-esp-4) var(--jules-esp-6); } }
+.marque { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-titre); }
+
+.titre { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.sousTitre { color: var(--jules-texte-2); }
+.retour { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); width: fit-content; }
+.recherche { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); }
+.recherche summary { font-weight: var(--jules-poids-action); min-height: var(--jules-cible-tactile); display: flex; align-items: center; cursor: pointer; }
+@media (min-width: 1024px) { .recherche summary { display: none; } }
+.rechercheChamps { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; padding-top: var(--jules-esp-3); }
+@media (min-width: 600px) { .rechercheChamps { grid-template-columns: 1fr 1fr; } .rechercheMot { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .rechercheChamps { grid-template-columns: 2fr 1fr 1fr; padding-top: 0; } .rechercheMot { grid-column: auto; } }
+.rechercheActions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; padding-top: var(--jules-esp-3); }
+.information { display: flex; gap: var(--jules-esp-2); color: var(--jules-information-texte); background: var(--jules-information-fond); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.offre h2 { font-family: var(--jules-font-texte); font-size: var(--jules-t-lg); }
+.offre h2 a { text-decoration: none; color: var(--jules-brun); }
+.offre h2 a:hover { text-decoration: underline; }
+.badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.meta { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.offreAction { display: flex; }
+@media (min-width: 1024px) { .offreAction { justify-content: flex-end; } }
+.vide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--jules-esp-3); padding: var(--jules-esp-8) var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); }
+.vide a, .vide button { width: 100%; max-width: 320px; }
+@media (min-width: 1024px) { .vide a, .vide button { width: auto; } }
+.pastille { width: var(--jules-icone-pastille); height: var(--jules-icone-pastille); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); display: flex; align-items: center; justify-content: center; font-weight: var(--jules-poids-titre); }
+
+.detail { display: grid; gap: var(--jules-esp-6); grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .detail { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .laterale { position: sticky; top: var(--jules-esp-4); } }
+.texteOffre { white-space: pre-line; overflow-wrap: anywhere; }
+.blocOffre { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.puces { margin: 0; padding-left: var(--jules-esp-5); }
+.postulerHaut { display: block; }
+.laterale .definitions { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin: var(--jules-esp-3) 0 0; font-size: var(--jules-t-md); }
+.laterale dt { color: var(--jules-texte-2); }
+.laterale dd { margin: 0; font-weight: var(--jules-poids-action); }
+.mobileSeulement { display: block; }
+.ordinateurSeulement { display: none; }
+@media (min-width: 1024px) { .mobileSeulement { display: none; } .ordinateurSeulement { display: block; } }
+
+/* Formulaire */
+.formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-5); }
+.section { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.section h2 { font-size: var(--jules-t-lg); }
+.grille2 { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
+@media (min-width: 600px) { .grille2 { grid-template-columns: 1fr 1fr; } }
+.resume { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-4); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.resume ul { margin: 0; padding-left: var(--jules-esp-5); }
+.resume a { color: var(--jules-erreur-texte); }
+.fichierChoisi { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+.compteur { text-align: right; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.information-texte { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.information-texte p { overflow-wrap: anywhere; }
+.actionsForm { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+.actionsForm > button { min-height: var(--jules-cible-tactile); }
+@media (max-width: 1023px) { .actionsForm > button, .actionsForm > a { flex: 1 1 100%; min-height: 48px; } }
+/* Champ-piège : sorti de l'écran (jamais display:none), sans libellé, hors lecteur d'écran et hors clavier */
+.piege { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* Accusé de réception */
+.accuse { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.accuse h1 { color: var(--jules-succes-texte); display: flex; gap: var(--jules-esp-2); align-items: center; }
+.reference { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; }
+.referenceTexte { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre); font-size: 24px; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.boutonsRef { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+@media (max-width: 359px) { .boutonsRef { flex-direction: column; width: 100%; } }
+
+/* Mentions légales */
+.mentions { display: grid; gap: var(--jules-esp-6); grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .mentions { grid-template-columns: 240px minmax(0, 1fr); align-items: start; } .sommaire { position: sticky; top: var(--jules-esp-4); } }
+.sommaire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sommaire a { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+.mentionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-5); max-width: 640px; overflow-wrap: anywhere; }
+.mentionsCorps section { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+
+@media print {
+  .entete, .pied, .bandeauDemo, .boutonsRef, .noPrint { display: none !important; }
+  .page, .contenu { background: var(--jules-blanc); }
+}
+
+/* Dépôt fermé : phrase à la place du bouton « Postuler » (M-CAR-81, QU-CAR-33) */
+.depotFerme { margin: 0; font-weight: 600; }
+/* Contact RH près de « CV manquant » (M-CAR-80) : l'adresse passe à la ligne, jamais de défilement horizontal */
+.contactCv { margin: 0; overflow-wrap: anywhere; }
+.contactCv a { display: inline-block; min-height: 44px; line-height: 44px; }
