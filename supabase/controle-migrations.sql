@@ -1031,6 +1031,15 @@ presents(genre, objet) as (
     from pg_constraint k join pg_class c on c.oid = k.conrelid join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public'
   union all
+  -- Contraintes « non vide » (NOT NULL) : PostgreSQL 18 les enregistre dans pg_constraint
+  -- sous le nom <table>_<colonne>_not_null, mais PostgreSQL 17 et avant ne le font pas
+  -- (Supabase tourne en 17). Sans ce bloc, le contrôle afficherait à tort « À REJOUER »
+  -- pour les migrations recrutement et entretiens. On lit donc directement l'attribut
+  -- « non vide » de chaque colonne (pg_attribute.attnotnull), quelle que soit la version.
+  select 'contrainte', c.relname::text || '.' || c.relname::text || '_' || a.attname::text || '_not_null'
+    from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind in ('r', 'p') and a.attnum > 0 and not a.attisdropped and a.attnotnull
+  union all
   select 'index', indexname::text from pg_indexes where schemaname = 'public'
   union all
   select 'declencheur', c.relname::text || '.' || g.tgname::text
