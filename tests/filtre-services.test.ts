@@ -193,7 +193,9 @@ describe("RG-FIL-02 à 06 : critères, tris, aucune pertinence", () => {
     const txt = JSON.stringify(await rechercherCandidatures(RH, {}));
     expect(txt).not.toMatch(/@|06 39|NOTE-SECRETE|COMMENTAIRE|insuffisantes|cv_|competences|SIRH|Excel/i);
     const r = await rechercherCandidatures(RH, {});
-    if (r.statut === "ok") expect(Object.keys(r.liste.lignes[0]).sort()).toEqual(["dateCandidature", "etape", "id", "nom", "offre", "offreId", "ouverte", "prenom", "source"]);
+    // D-140 (RG-REC-58, RG-FIL-21) : badge de correspondance ajouté à la liste blanche ; jamais les mots trouvés ni le texte du CV
+    if (r.statut === "ok") expect(Object.keys(r.liste.lignes[0]).sort()).toEqual(["correspondance", "dateCandidature", "etape", "id", "nom", "offre", "offreId", "ouverte", "prenom", "source"]);
+    if (r.statut === "ok") expect(Object.keys(r.liste.lignes[0].correspondance ?? {}).sort()).not.toContain("trouves");
   });
 });
 
@@ -206,7 +208,9 @@ describe("RG-FIL-07 : Kanban d'une offre (identifiants des cartes retenues seule
     expect(r.total).toBe(3);
     const noms = (await q(db, "select nom from candidatures where id = any($1::uuid[]) order by nom", [`{${r.retenus.join(",")}}`])).map((x) => x.nom);
     expect(noms).toEqual(["MARCHAND", "ROUSSEAU"]);
-    expect(Object.keys(r).sort()).toEqual(["retenus", "statut", "total"]);
+    // D-140 (RG-FIL-19, 21) : extraits « Trouvé dans le CV » et nombre de candidatures non calculées écartées par le seuil
+    expect(Object.keys(r).sort()).toEqual(["extraits", "nonCalculeesEcartees", "retenus", "statut", "total"]);
+    expect(r.extraits).toEqual({}); // « excel » est trouvé dans les compétences, pas dans un CV
   });
   it("source et date sur le Kanban ; le filtre « étape » n'existe pas sur un Kanban (refus d'un appel direct)", async () => {
     const r = await rechercherDansKanban(M1002, offrePaie, { sources: ["Indeed"], du: "2026-12-16", au: "2026-12-16" });

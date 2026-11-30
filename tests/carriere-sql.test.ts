@@ -76,7 +76,7 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     await db.exec(mig2);
     await db.exec(mig2);
     expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
-    expect(avant.map((x) => x.version)).toEqual([1, 2, 3]);
+    expect(avant.map((x) => x.version)).toEqual([1, 2, 3, 4]); // version 4 : D-140 (analyse des CV)
     expect(String(avant[0].texte)).toContain("CV en PDF (facultatif)");
     expect(String(avant[1].texte)).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
     await expect(db.query("update carriere_textes_information set texte='x' where version=2")).rejects.toThrow(/non modifiable/);

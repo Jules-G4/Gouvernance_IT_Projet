@@ -6,6 +6,9 @@ import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
+import { analyserOctets } from "./cv-texte";
+import { correspondancesOffre } from "./candidats";
+import type { Correspondance } from "./correspondance";
 import { comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
@@ -19,7 +22,9 @@ export interface FicheVue {
   id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
   colonne: Colonne; lectureSeule: boolean;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
-  /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
+  /** null : comparatif impossible (RG-REC-19 pt 5). Compétences saisies à la main seulement (facultatives depuis D-140). */ comparatif: Comparatif | null;
+  /** RG-REC-58 : correspondance automatique avec l'offre (pourcentage, mots trouvés et manquants) ; absente si l'analyse est indisponible. Jamais le texte du CV. */
+  correspondance?: Correspondance;
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
@@ -63,6 +68,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
     for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
   }
   const colonne = c.data.colonne as Colonne;
+  const correspondance = (await correspondancesOffre(c.data.offre_id, [d.carte.id], ctx.dateRef, 1)).get(d.carte.id);
   const maintenant = Date.now();
   const interne = c.data.source === "Interne";
   const vivier = interne ? null : await etatVivierCarte(ctx, c.data.email, colonne); // RG-INT-14 : jamais de vivier pour une candidature interne
@@ -75,6 +81,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne),
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
+      ...(correspondance ? { correspondance } : {}),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
@@ -148,6 +155,7 @@ export async function definirCvFichier(ctx: CtxRec, carteId: unknown, nom: strin
   }
   if (!r.ok) { await a.storage.from(BUCKET).remove([chemin]); return echec(r.code); }
   if (typeof r.ancien_chemin === "string" && r.ancien_chemin) await a.storage.from(BUCKET).remove([r.ancien_chemin]); // l'ancien fichier est supprimé (rgpd §7)
+  await analyserOctets({ candidature: d.carte.id }, chemin, octets); // RG-REC-54 : lecture automatique, sans action du RH ; jamais bloquante
   return { statut: "ok" };
 }
 

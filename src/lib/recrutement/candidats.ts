@@ -1,8 +1,11 @@
 /**
  * Kanban et candidatures (RG-REC-09 à 16). Toutes les fonctions contrôlent d'abord le droit PAR OFFRE (droitSurOffre / droitSurCarte :
  * RH_ADMIN en vue RH ou manager rattaché en vue manager, jamais la ligne hiérarchique) AVANT de lire ou d'écrire une ligne.
- * Le Kanban n'envoie que : identifiant opaque, nom, prénom, date de candidature, source, colonne (liste blanche, RG-REC-09).
+ * Le Kanban n'envoie que : identifiant opaque, nom, prénom, date de candidature, source, colonne (liste blanche, RG-REC-09), et le badge de
+ * correspondance (pourcentage ou état, sans mot ni texte de CV : RG-REC-58, D-140).
  */
+import { correspondances, cvDesCandidatures, LECTURES_PAR_AFFICHAGE, motsClesOffre } from "./correspondance-service";
+import { resumer, type Correspondance, type ResumeCorrespondance } from "./correspondance";
 import { estDateIso } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { cartesNonConsultees } from "@/lib/carriere/signaux";
@@ -14,7 +17,9 @@ import {
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean }
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean;
+  /** RG-REC-58 : badge de correspondance (pourcentage, « Non calculé » ou « Analyse en cours ») ; absent si l'analyse est indisponible. Les mots trouvés et manquants ne sont envoyés qu'avec la fiche. */
+  correspondance?: ResumeCorrespondance }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
@@ -27,6 +32,16 @@ export interface KanbanVue {
 
 export type ReponseKanban = { statut: "ok"; kanban: KanbanVue } | Refus;
 
+/** RG-REC-56, 57 : correspondance des cartes d'une offre, APRÈS le contrôle de droit. Analyse indisponible (migration absente…) : aucune. */
+export async function correspondancesOffre(offreId: string, cartes: string[], jour: string, lire = LECTURES_PAR_AFFICHAGE): Promise<Map<string, Correspondance>> {
+  try {
+    const [mots, cvs] = await Promise.all([motsClesOffre(offreId, jour), cvDesCandidatures(cartes, lire)]);
+    return correspondances(cvs, mots);
+  } catch {
+    return new Map();
+  }
+}
+
 export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKanban> {
   const d = await droitSurOffre(ctx, offreId, "kanban_page");
   if (!d) return refuse;
@@ -36,7 +51,8 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
   const nonConsultees = await cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string })));
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
+  const corr = await correspondancesOffre(d.offre.id, (c.data ?? []).map((x) => x.id as string), ctx.dateRef);
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}), ...(corr.has(x.id) ? { correspondance: resumer(corr.get(x.id)!) } : {}) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",

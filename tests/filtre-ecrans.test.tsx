@@ -24,7 +24,7 @@ import type { ListeCandidatures } from "@/lib/recrutement/filtre-candidatures";
 const RACINE = path.resolve(__dirname, "..");
 const OFFRE = "10000000-0000-4000-8000-000000000001";
 const liste = (o: Partial<ListeCandidatures> = {}): ListeCandidatures => ({
-  total: 4, offres: [{ id: OFFRE, intitule: "Chargé(e) de paie" }],
+  total: 4, nonCalculeesEcartees: 0, offres: [{ id: OFFRE, intitule: "Chargé(e) de paie" }],
   lignes: [
     { id: "20000000-0000-4000-8000-000000000001", nom: "BENALI", prenom: "Karim", offreId: OFFRE, offre: "Chargé(e) de paie", etape: "Refusé", dateCandidature: "2026-12-16", source: "Indeed", ouverte: true },
     { id: "20000000-0000-4000-8000-000000000002", nom: "MARCHAND", prenom: "Léa", offreId: OFFRE, offre: "Chargé(e) de paie", etape: "Entretien planifié", dateCandidature: "2026-12-15", source: "LinkedIn", ouverte: true },

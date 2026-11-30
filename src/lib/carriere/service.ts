@@ -17,6 +17,7 @@ import {
 } from "./regles";
 import { MSG_CAR } from "./messages";
 import { VERSION_TEXTE_COURANTE } from "./texte-information";
+import { lireTextePdf } from "@/lib/recrutement/cv-lecture";
 
 export const BUCKET_CV = "cv-candidats";
 
@@ -153,6 +154,14 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
         await a.rpc("car_annuler_depot", { p_carte: res.id });
         return { statut: "probleme" };
       }
+    }
+    // 7. RG-REC-54 (D-140) : lecture automatique du texte du CV pour la correspondance avec l'offre. Jamais bloquante : en cas d'échec,
+    //    la candidature reste enregistrée et la carte affiche « Analyse en cours » jusqu'à la reprise (affichage du Kanban ou tâche planifiée).
+    try {
+      const l = await lireTextePdf(fichier.octets);
+      await a.rpc("cv_enregistrer_texte", { p_candidature: res.id, p_fiche: null, p_chemin: chemin, p_lisible: l.lisible, p_texte: l.lisible ? l.texte : "" });
+    } catch {
+      /* reprise plus tard */
     }
     return { statut: "recu", intitule: String(res.intitule), quand: utcVersParis(String(res.enregistre_le ?? new Date(maintenant).toISOString())), reference };
   } catch {

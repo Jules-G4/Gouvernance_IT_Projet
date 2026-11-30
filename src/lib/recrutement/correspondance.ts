@@ -22,6 +22,10 @@ export type Correspondance =
   | { etat: "non_calcule"; raison: RaisonNonCalcule }
   | { etat: "en_cours" };
 
+/** Ce qu'une carte ou une ligne de liste reçoit (RG-REC-58 point 1) : jamais les mots trouvés ni le texte du CV (envoyés seulement avec la fiche). */
+export type ResumeCorrespondance = { etat: "calcule"; pourcentage: number } | { etat: "non_calcule"; raison: RaisonNonCalcule } | { etat: "en_cours" };
+export const resumer = (c: Correspondance): ResumeCorrespondance => (c.etat === "calcule" ? { etat: "calcule", pourcentage: c.pourcentage } : c);
+
 /** RG-REC-56 point 2 : un « s » ou un « x » final est ignoré (des deux côtés), pour un mot de plus de 2 lettres. */
 export const racine = (j: string): string => (j.length > 2 && /[sx]$/.test(j) ? j.slice(0, -1) : j);
 const jetonsRacines = (t: string): string[] => jetons(t).map(racine);

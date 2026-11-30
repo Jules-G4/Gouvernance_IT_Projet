@@ -4,13 +4,18 @@
  * 3) PÉRIMÈTRE calculé par le serveur, appliqué AVANT tout critère (RG-FIL-01) ; 4) forme des critères ; 5) mots sensibles (RG-FIL-16) ;
  * 6) critères. Le navigateur n'envoie que des critères : jamais le rôle, la vue, l'auteur, ni le périmètre.
  * Les mots arrivent dans le corps d'une action serveur (POST) ; ils ne sont écrits NULLE PART : ni journal, ni console, ni trace (RG-FIL-11, 14).
- * La réponse ne contient jamais e-mail, téléphone, note, motif, CV ni aucun score ou rang (RG-FIL-04, 05).
+ * La réponse ne contient jamais e-mail, téléphone, note, motif ni rang (RG-FIL-04, 05).
+ * D-140 (RG-FIL-19 à 21, amendent RG-FIL-04 et 13) : la recherche lit AUSSI le texte des CV du périmètre (jamais renvoyé : un extrait de 160 caractères
+ * au plus) ; la réponse porte le badge de correspondance (pourcentage ou état), le filtre par seuil et le tri « correspondance » choisis par l'utilisateur.
  */
 import { estDateIso } from "@/lib/absences/calendrier";
 import { admin, echec, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { type DemandeFiltre, TRIS_CANDIDATURES } from "./filtre-codes";
 import { correspond, LIMITE_PAR_MINUTE, lireMots, motsSensibles } from "./mots";
 import { accesCandidats, COLONNES, SOURCES, type Colonne, type StatutOffre } from "./regles";
+import { atteintSeuil, cvContientMots, estSeuil, extraitCv, resumer, trierParCorrespondance, type Correspondance, type Morceau, type ResumeCorrespondance, type Seuil } from "./correspondance";
+import { correspondances, cvDesCandidatures, motsClesOffre, texteCherchable } from "./correspondance-service";
+import type { EtatCv } from "./correspondance";
 
 // ---------------------------------------------------------------------------
 // Briques communes (candidatures et vivier)
@@ -20,7 +25,7 @@ export function aUnCritere(d: unknown): boolean {
   if (!d || typeof d !== "object") return false;
   const o = d as Record<string, unknown>;
   const plein = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" ? v.trim() !== "" : v !== undefined && v !== null);
-  return ["mots", "offres", "offreId", "etapes", "sources", "etiquettes", "du", "au"].some((k) => plein(o[k])) || (typeof o.tri === "string" && o.tri !== "" && o.tri !== "nom");
+  return ["mots", "offres", "offreId", "etapes", "sources", "etiquettes", "du", "au", "correspondance", "comparer"].some((k) => plein(o[k])) || (typeof o.tri === "string" && o.tri !== "" && o.tri !== "nom");
 }
 
 /**
@@ -106,6 +111,10 @@ export interface LigneCandidature {
   id: string; nom: string; prenom: string; offreId: string; offre: string; etape: Colonne; dateCandidature: string; source: string;
   /** Vrai si l'offre est Publiée : la fiche garde ses contrôles habituels (RG-REC-02). */
   ouverte: boolean;
+  /** RG-REC-58 : badge de correspondance avec SON offre ; absent si l'analyse est indisponible. */
+  correspondance?: ResumeCorrespondance;
+  /** RG-FIL-21 : le mot cherché a été trouvé dans le CV (et pas dans le nom, le prénom ni les compétences) : extrait de 160 caractères au plus. */
+  extraitCv?: Morceau[];
 }
 export interface ListeCandidatures {
   lignes: LigneCandidature[];
@@ -113,12 +122,14 @@ export interface ListeCandidatures {
   total: number;
   /** Offres proposées au filtre « Offre » : celles du périmètre seulement. */
   offres: { id: string; intitule: string }[];
+  /** RG-FIL-19 point 2 : candidatures écartées par le seuil seulement parce qu'elles ne sont pas calculées (jamais en silence). */
+  nonCalculeesEcartees: number;
 }
 export type ReponseCandidatures = { statut: "ok"; liste: ListeCandidatures } | Refus | Echec;
 
 const comparerNom = (a: { nom: string; prenom: string }, b: { nom: string; prenom: string }) =>
   a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }) || a.prenom.localeCompare(b.prenom, "fr", { sensitivity: "base" });
-/** RG-FIL-05 : deux tris seulement, jamais de pertinence. */
+/** RG-FIL-05 : tris par nom et par date ; le tri « correspondance » (RG-FIL-20) est appliqué à part, jamais par défaut. */
 export function trierLignes<T extends { nom: string; prenom: string; dateCandidature: string }>(l: T[], tri: string): T[] {
   const copie = [...l];
   if (tri === "date_asc") return copie.sort((a, b) => (a.dateCandidature < b.dateCandidature ? -1 : a.dateCandidature > b.dateCandidature ? 1 : comparerNom(a, b)));
@@ -126,7 +137,7 @@ export function trierLignes<T extends { nom: string; prenom: string; dateCandida
   return copie.sort((a, b) => comparerNom(a, b) || (a.dateCandidature < b.dateCandidature ? -1 : a.dateCandidature > b.dateCandidature ? 1 : 0));
 }
 
-interface CriteresCandidatures { mots: string[]; etapes: string[]; sources: string[]; du: string | null; au: string | null; tri: string }
+interface CriteresCandidatures { mots: string[]; etapes: string[]; sources: string[]; du: string | null; au: string | null; tri: string; seuil: Seuil | null; nonCalculees: boolean }
 
 /** Forme des critères autres que l'offre (RG-FIL-06 point 3 : valeur hors liste = refus). */
 function lireCriteres(d: DemandeFiltre, kanban: boolean): Omit<CriteresCandidatures, "mots"> | Echec {
@@ -139,13 +150,70 @@ function lireCriteres(d: DemandeFiltre, kanban: boolean): Omit<CriteresCandidatu
   if ("statut" in dates) return dates;
   const tri = typeof d.tri === "string" && d.tri !== "" ? d.tri : "nom";
   if (!(TRIS_CANDIDATURES as readonly string[]).includes(tri)) return echec("FIL_CRITERE");
-  return { etapes, sources, du: dates.du, au: dates.au, tri };
+  const seuil = lireSeuil(d);
+  if (seuil === false) return echec("FIL_CRITERE");
+  return { etapes, sources, du: dates.du, au: dates.au, tri, seuil, nonCalculees: d.nonCalculees === true };
 }
 
-const retient = (l: LigneBrute, c: CriteresCandidatures) =>
+/** RG-FIL-19 : seuil absent = « Toutes » ; 25, 50 ou 75 seulement ; toute autre valeur est refusée (jamais ignorée en silence). */
+export function lireSeuil(d: DemandeFiltre): Seuil | null | false {
+  const v = d.correspondance;
+  if (v === undefined || v === null) return null;
+  return estSeuil(v) ? v : false;
+}
+
+const retientSansMots = (l: LigneBrute, c: CriteresCandidatures) =>
   (c.etapes.length === 0 || c.etapes.includes(l.colonne)) && (c.sources.length === 0 || c.sources.includes(l.source))
-  && (!c.du || l.date_candidature >= c.du) && (!c.au || l.date_candidature <= c.au)
-  && correspond(c.mots, [l.nom, l.prenom, ...(l.competences ?? [])]);
+  && (!c.du || l.date_candidature >= c.du) && (!c.au || l.date_candidature <= c.au);
+
+/** RG-FIL-03 et 21 : trouvé dans le nom, le prénom ou les compétences ; sinon dans le texte du CV (extrait). */
+function trouveParMots(l: LigneBrute, mots: string[], cv: EtatCv | undefined): { ok: boolean; extrait?: Morceau[] } {
+  if (correspond(mots, [l.nom, l.prenom, ...(l.competences ?? [])])) return { ok: true };
+  const texte = texteCherchable(cv);
+  if (texte && cvContientMots(texte, mots)) return { ok: true, extrait: extraitCv(texte, mots) ?? undefined };
+  return { ok: false };
+}
+
+interface Analyse { cvs: Map<string, EtatCv>; corr: Map<string, Correspondance> }
+/**
+ * CV et correspondance des candidatures du PÉRIMÈTRE (déjà calculé) : mots-clés de chaque offre (RG-REC-55). Analyse indisponible
+ * (migration absente…) : aucune donnée, la recherche reste celle d'avant (noms, prénoms, compétences).
+ */
+async function analyser(brutes: LigneBrute[], jour: string, lire = 0): Promise<Analyse> {
+  try {
+    const cvs = await cvDesCandidatures(brutes.map((l) => l.id), lire);
+    const corr = new Map<string, Correspondance>();
+    for (const offre of new Set(brutes.map((l) => l.offre_id))) {
+      const mots = await motsClesOffre(offre, jour);
+      const ids = brutes.filter((l) => l.offre_id === offre).map((l) => l.id);
+      for (const [id, c] of correspondances(new Map(ids.map((i) => [i, cvs.get(i) ?? { type: null, chemin: null, lu: null }])), mots)) corr.set(id, c);
+    }
+    return { cvs, corr };
+  } catch {
+    return { cvs: new Map(), corr: new Map() };
+  }
+}
+
+/** Filtre complet : critères, mots (zones puis CV), seuil. Renvoie les lignes retenues, leurs extraits et le nombre de « non calculées » écartées. */
+function filtrer(brutes: LigneBrute[], c: CriteresCandidatures, a: Analyse): { retenues: LigneBrute[]; extraits: Map<string, Morceau[]>; nonCalculeesEcartees: number } {
+  const extraits = new Map<string, Morceau[]>();
+  const retenues: LigneBrute[] = [];
+  let nonCalculeesEcartees = 0;
+  for (const l of brutes) {
+    if (!retientSansMots(l, c)) continue;
+    if (c.mots.length) {
+      const t = trouveParMots(l, c.mots, a.cvs.get(l.id));
+      if (!t.ok) continue;
+      if (t.extrait) extraits.set(l.id, t.extrait);
+    }
+    const corr = a.corr.get(l.id) ?? ({ etat: "en_cours" } as Correspondance);
+    if (!atteintSeuil(corr, c.seuil)) {
+      if (corr.etat !== "calcule") { if (!c.nonCalculees) { nonCalculeesEcartees++; continue; } } else continue;
+    }
+    retenues.push(l);
+  }
+  return { retenues, extraits, nonCalculeesEcartees };
+}
 
 /** Garde commune : limite, droit, périmètre. Renvoie le périmètre ou la réponse de refus à rendre telle quelle. */
 async function ouvrirPerimetre(ctx: CtxRec, demande: unknown): Promise<{ perimetre: OffrePerimetre[]; d: DemandeFiltre } | Refus | Echec> {
@@ -181,23 +249,33 @@ export async function rechercherCandidatures(ctx: CtxRec, demande: unknown): Pro
   // Le périmètre d'abord (lecture limitée aux offres du périmètre), puis seulement les critères.
   const brutes = await candidaturesDe(perimetre.map((p) => p.id));
   const parOffre = new Map(perimetre.map((p) => [p.id, p]));
-  const lignes = trierLignes(
-    brutes.filter((l) => (offres.length === 0 || offres.includes(l.offre_id)) && retient(l, criteres)).map((l): LigneCandidature => ({
+  const candidates = brutes.filter((l) => offres.length === 0 || offres.includes(l.offre_id));
+  const a = await analyser(candidates, ctx.dateRef);
+  const f = filtrer(candidates, criteres, a);
+  const parTri = trierLignes(
+    f.retenues.map((l): LigneCandidature => ({
       id: l.id, nom: l.nom, prenom: l.prenom, offreId: l.offre_id, offre: parOffre.get(l.offre_id)?.intitule ?? "", etape: l.colonne,
       dateCandidature: l.date_candidature, source: l.source, ouverte: parOffre.get(l.offre_id)?.ouverte ?? false,
+      ...(a.corr.has(l.id) ? { correspondance: resumer(a.corr.get(l.id)!) } : {}),
+      ...(f.extraits.has(l.id) ? { extraitCv: f.extraits.get(l.id)! } : {}),
     })),
-    criteres.tri,
+    criteres.tri === "correspondance" ? "nom" : criteres.tri,
   );
+  const lignes = criteres.tri === "correspondance" ? trierParCorrespondance(parTri, (l) => a.corr.get(l.id) ?? { etat: "en_cours" }) : parTri;
   return {
     statut: "ok",
-    liste: { lignes, total: brutes.length, offres: perimetre.map((p) => ({ id: p.id, intitule: p.intitule })).sort((a, b) => a.intitule.localeCompare(b.intitule, "fr")) },
+    liste: {
+      lignes, total: brutes.length, nonCalculeesEcartees: f.nonCalculeesEcartees,
+      offres: perimetre.map((p) => ({ id: p.id, intitule: p.intitule })).sort((a, b) => a.intitule.localeCompare(b.intitule, "fr")),
+    },
   };
 }
 
 // ---------------------------------------------------------------------------
 // Kanban d'une offre (RG-FIL-07) : le serveur ne renvoie que les identifiants des cartes retenues
 // ---------------------------------------------------------------------------
-export type ReponseKanbanFiltre = { statut: "ok"; retenus: string[]; total: number } | Refus | Echec;
+/** `retenus` dans l'ordre demandé (tri « correspondance » compris) ; `extraits` : cartes trouvées dans le CV seulement (RG-FIL-21). */
+export type ReponseKanbanFiltre = { statut: "ok"; retenus: string[]; total: number; extraits: Record<string, Morceau[]>; nonCalculeesEcartees: number } | Refus | Echec;
 
 export async function rechercherDansKanban(ctx: CtxRec, offreId: unknown, demande: unknown): Promise<ReponseKanbanFiltre> {
   const g = await ouvrirPerimetre(ctx, demande);
@@ -212,5 +290,8 @@ export async function rechercherDansKanban(ctx: CtxRec, offreId: unknown, demand
   if ("statut" in m) return m;
   const criteres: CriteresCandidatures = { ...crit, mots: m.mots };
   const brutes = await candidaturesDe([o[0]]);
-  return { statut: "ok", retenus: brutes.filter((l) => retient(l, criteres)).map((l) => l.id), total: brutes.length };
+  const a = await analyser(brutes, ctx.dateRef);
+  const f = filtrer(brutes, criteres, a);
+  const ordre = criteres.tri === "correspondance" ? trierParCorrespondance(f.retenues, (l) => a.corr.get(l.id) ?? { etat: "en_cours" }) : f.retenues;
+  return { statut: "ok", retenus: ordre.map((l) => l.id), total: brutes.length, extraits: Object.fromEntries(f.extraits), nonCalculeesEcartees: f.nonCalculeesEcartees };
 }
