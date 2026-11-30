@@ -22,6 +22,7 @@ Si une page affiche « La base n'est pas à jour : une migration manque. Prévie
 | Élément | Valeur |
 |---|---|
 | **URL publique** | https://gouvernance-it-projet.vercel.app |
+| **Dépôt GitHub** | https://github.com/Jules-G4/Gouvernance_IT_Projet |
 | Version livrée | _À compléter à l'envoi : commit et date (application gelée après le 10/01/2027 à 23 h 59)_ |
  
 ## 2. Comptes de démonstration (un par rôle)
