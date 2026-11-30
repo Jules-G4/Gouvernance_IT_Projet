@@ -2800,3 +2800,41 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+---
+
+## Entrée 32 — Préparation de la recette en ligne du site carrière
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5), skill `qa-e2e` |
+| **Objectif** | Préparer la recette en ligne de `/carrieres`, à lancer après le déploiement par Eloïse. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> prépare la recette en ligne de /carrieres
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- 3 fichiers de tests Playwright (30 tests par format, 60 au total) : `tests/e2e/carriere-public.spec.ts` (visiteur, lecture seule), `carriere-droits.spec.ts` (1091, 1002, 1094, 1004, lecture seule), `carriere-depot.spec.ts` (dépôt réel, désactivé sur la prod par la garde d'écriture). Compte 1094 ajouté à `tests/e2e/outils.ts`.
+- Premier jet : l'attendu « code 404 » pour une offre introuvable a été corrigé en « même code pour tous les cas » (CT-CAR-02), après lecture du code (la page répond avec un rendu, pas forcément 404).
+- Essai à blanc sur une instance locale branchée sur la base factice (cas indépendants des données) : 9 réussis, 1 ignoré, 1 échec (CT-CAR-37 : POST sur `/carrieres` → 200), qui correspond à l'anomalie déjà ouverte ANO-CAR-11 (Mineure).
+- Pas d'exécution sur la prod : le réseau de la session bloque `*.vercel.app`, et le code n'est pas encore déployé.
+- `docs/recette/plan-site-carriere.md` : nouvelle section 9 (pré-requis, commandes, cas manuels) ; `docs/recette/anomalies.md` : ANO-CAR-05 mise à jour (migrations appliquées avant le déploiement, D-139). Commit `9c61752`.
+- Question laissée à l'équipe : jouer ou non sur la prod (base de démonstration) les pas du scénario qui créent une candidature fictive.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
