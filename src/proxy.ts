@@ -12,8 +12,15 @@ import { COOKIE_ACTIVITE } from "@/lib/session-constantes";
 
 const PUBLIQUES = ["/connexion", "/deconnexion"];
 
+/**
+ * Site carrière PUBLIC (D-121, D-122) : aucune session, aucun cookie, aucun appel à Supabase Auth. Seules les adresses « /carrieres » et « /carrieres/… »
+ * sont publiques (comparaison exacte, jamais « commence par /carrieres » : « /carrieres-x » reste protégée). Tout le reste de l'application est inchangé.
+ */
+export const estPubliqueCarriere = (chemin: string) => chemin === "/carrieres" || chemin.startsWith("/carrieres/");
+
 export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
+  if (estPubliqueCarriere(chemin)) return NextResponse.next();
   const publique = PUBLIQUES.includes(chemin);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const cle = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

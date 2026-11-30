@@ -60,4 +60,19 @@ describe("Contrôle des migrations", () => {
     expect(ko.map((x) => x.migration)).toEqual(["20261120000004_absences_corrections_recette"]);
     await db.close();
   });
+
+  it("D-124 : le texte d'information version 3 omis (migration 20261128000003) est détecté, rien d'autre n'est à rejouer", async () => {
+    const db = await baseAvec(["20261128000003"]);
+    const ko = (await lignes(db)).slice(1).filter((x) => x["état"] === "À REJOUER");
+    expect(ko.map((x) => x.migration)).toEqual(["20261128000003_site_carriere_texte_version_3"]);
+    expect(ko[0]["ce qui manque"]).toContain("version 3");
+    await db.close();
+  });
+  it("D-124 : les demandes du candidat omises (migration 20261128000004) sont détectées avec ce qui manque", async () => {
+    const db = await baseAvec(["20261128000004"]);
+    const ko = (await lignes(db)).slice(1).filter((x) => x["état"] === "À REJOUER");
+    expect(ko.map((x) => x.migration)).toEqual(["20261128000004_site_carriere_demandes_candidat"]);
+    expect(ko[0]["ce qui manque"]).toMatch(/car_rectifier|car_effacer_cv/);
+    await db.close();
+  });
 });

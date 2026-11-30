@@ -9,6 +9,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseEntretiens } from "./aides-entretiens";
 import { nb, offrePubliee, q, stockageMemoire } from "./aides-vivier";
 
+// D-124 : la migration du vivier réécrit aussi la liste fermée des événements d'historique ; la migration des demandes du candidat, rejouée dans l'ordre, la complète à nouveau
+const MIGRATION_DEMANDES = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261128000004_site_carriere_demandes_candidat.sql"), "utf8");
 const MIGRATION_INTERNE = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261127000002_candidature_interne.sql"), "utf8");
 const MIGRATION = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261126000001_vivier.sql"), "utf8");
 let db: PGlite;
@@ -44,6 +46,7 @@ describe("Migration 20261126000001 : double application et protections", () => {
     await db.exec(MIGRATION);
     // D-114 : la migration du vivier réécrit la liste fermée des sources (sans « Interne ») ; la migration suivante, rejouée dans l'ordre, la complète à nouveau
     await db.exec(MIGRATION_INTERNE);
+    await db.exec(MIGRATION_DEMANDES);
     expect(await empreinte()).toEqual(avant);
     expect({ f: await q(db, "select * from vivier_fiches"), j: await q(db, "select * from journal_vivier") }).toEqual(donnees);
     expect(avant.fonctions.length).toBeGreaterThanOrEqual(10);

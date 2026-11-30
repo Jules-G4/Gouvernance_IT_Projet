@@ -2499,3 +2499,342 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+---
+
+## Entrée 26 — Passage des sous-agents aux skills, recette E2E dans le navigateur et tri du journal
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5, après changement de modèle demandé en cours de session) |
+| **Objectif** | Remplacer les sous-agents par des skills, mettre en place une recette E2E dans le navigateur, rendre le code lisible par un LLM et trier le journal de prompts à rendre. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> dis moi si tu es d'accord pour:
+> et parle moi plus techniquement et synthetiquement.
+>
+> je veux plus utiliser les agents, pour le QA, je veux un QA qui utilise le navigateur pour tester chacunes des features E2E.
+> le PO je veux un skill, le rgpd pareil, redige les skills sous le fonctionnement des sous agents, je veux la même guidance, UI-UX, je veux un skill aussi, validation humaine juste de ta part quand tu le sens necessaire.
+>
+> developer je veux même pas de skill, je te mettrais sur un bon model. mais le developement doit être comprehensible le plus possible par tes agents, un LLM.
+>
+> journal de prompt, deja trie, je veux que les infos interessantes, importants, mais pas ceux ou on s'est trompé ou ceux ou on dit des trucs debile. je dois le rendre à l'école donc je dois bien me vendre dedans.
+>
+> rh-metier, un skill aussi !!
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Réponse de l'IA avant toute action : accord sur les skills, la recette E2E et les conventions de développement ; validation humaine conservée sur 6 déclencheurs (nouvelle règle, écart au CDC, périmètre, nouvel écran, suppression de données, fusion sur `main`) ; **désaccord sur le tri du journal tel que formulé** (CDC §12 : un journal sans erreurs ni dérives est jugé factice, 0/4), contre-proposition : retirer le bruit, garder les erreurs suivies d'une correction. Accord de l'équipe (« vas y »).
+- 5 skills créés dans `.claude/skills/` (product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e) à partir des consignes des agents ; dossier `.claude/agents/` supprimé.
+- `CLAUDE.md` réécrit (skills, circuit, déclencheurs de validation, conventions de développement, journal) ; `docs/architecture.md` créé.
+- Recette E2E : Playwright 1.63.0, `playwright.config.ts` (projets 13 pouces et tablette), `tests/e2e/` ; 26 tests en lecture seule joués sur l'URL publique, 26 réussis ; les scénarios qui écrivent en base sont désactivés tant qu'aucune base de test n'existe.
+- Journal : `docs/journal-prompts-rendu.md` (18 entrées retenues sur 25) et `docs/journal-prompts-selection.md` (justification) ; journal source inchangé.
+- Décision D-127 (renumérotée : D-121 était déjà pris par d'autres PR) et questions Q-CDC-01 et Q-CDC-02 ajoutées à `docs/decisions.md` ; libellé d'aide de `date_fin_contrat` complété (CDD **ou stage**, comme le moteur d'import et le CDC §4.1) ; mention SQLite du README corrigée (le CDC §11 l'accepte si les données persistent).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 27 — Workflow git : branch develop et nommage feature/fix/chore
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Mettre en place une branch d'intégration `develop` et une convention de nommage des branches, après le retour de la consultante. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Oulalalala la consultante est pas cotente !!!!!!!
+>
+> Je veux que la branche main soit la branche develop, que les branches de la team se crée a partir de develop. et qu'elles aient les noms propoices: feature/ opur une feature, fix/ pour un fix et chore/ pour du chore.
+>
+> pas compris: fusion-elsa-*	Anciennes branches de fusion manuelle, déjà fusionnées
+>
+>
+> arrete de translate les mots techniques, branch=branch, merge=merge, repo=repo pas depot... pas de fusion MDR
+>
+> MDR je viens de voir le nom aleatoire des branchs mais ça va pas !!!! une bonne branche c'est pas exemple pour ajouter une feature de nouveaux bouton = feature/add_new_button_on_main_page
+>
+> ce sont toutes des PR pas merge ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Constat de l'IA : aucune des 6 PR ouvertes n'est mergée (dernier merge sur `main` le 25/11) ; le numéro D-121 est utilisé par trois PR différentes ; la PR n°13 crée d'autres skills qui recoupent ceux de l'entrée 26.
+- Branch `develop` créée depuis `main` (`1aac6e0`).
+- Le travail de l'entrée 26 (une seule branch au nom aléatoire, sujets mélangés) est redécoupé en 3 branches depuis `develop` : `feature/import_help_rules_in_table`, `chore/replace_agents_with_skills_and_add_e2e_tests`, `chore/sort_prompt_journal` ; la PR n°18 est remplacée par 3 PR vers `develop`.
+- Décision de l'entrée 26 renumérotée D-127 ; workflow git consigné en D-128 et dans `CLAUDE.md` §13 ; règle « termes techniques non traduits » ajoutée au style de réponse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 28 — Revue du module Entretiens et performance (module C)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 27/11/2026 · Elsa PAYAN · Claude Code, session cloud |
+| **Objectif** | Faire le point sur le module Entretiens et performance (module C), vérifier les rapports et les règles existants, et proposer des améliorations, sans modifier le code. |
+
+**Prompt initial** (mot pour mot) :
+
+> Tu travailles sur le dépôt du projet SIRH « Jules ». Tu es l'orchestrateur défini dans CLAUDE.md.
+>
+> ## Objectif
+> Tu dois développer le module Entretien - Talent perf pour que le SIRH soit un best of bread de ce module.
+>
+> ## Périmètre
+> - À faire : améliore le processus, rajoute des idées, répond bien au cahier des charges
+> - Commit et push : [« aucun commit ni push » | « commite et pousse sur la branche indiquée, puis ouvre la PR »]
+>
+> ## Étape 0 : lecture (avant toute modification)
+> Lis `CLAUDE.md`, `docs/INDEX.md`, puis les fichiers qu'il désigne pour ce sujet, et `docs/decisions.md`.
+>
+> ## Étape 1 : vérifier avant de corriger
+> Vérifie ces points et consigne le résultat dans ton rapport : les rapports fournit par l'agent métier.
+> Si un point contredit ma demande ou la documentation, suis le code ou les fichiers qui font foi, et signale l'écart.
+>
+> ## Étape 2 : réalisation
+> [Les actions demandées, numérotées.]
+> Règles :
+> - Ne tranche aucune décision qui revient à l'équipe : décris l'état réel et propose une décision à consigner.
+> - Si un outil ou une syntaxe ne permet pas un cas, dis-le au lieu d'inventer. Vérifie dans la documentation officielle quand c'est utile.
+> - Une information n'apparaît qu'à un seul endroit ; renvoie vers le fichier qui fait foi.
+> - Aucune donnée réelle, aucun secret.
+>
+> ## Étape 3 : vérification
+> - Vérifie que chaque chemin cité existe.
+> - Lance `npm test` avant et après, et compare.
+> - [Autres contrôles : format YAML, liens, etc.]
+>
+> ## Rapport final (en français, pour des non-développeurs)
+> 1. Fichiers créés et modifiés.
+> 2. Résultat des vérifications de l'étape 1, point par point.
+> 3. Décisions que tu n'as pas prises et que l'équipe doit trancher, avec ta recommandation.
+> 4. [Ce que tu veux en plus : tests à lancer, risques, prochaines étapes.]
+> Ne déclare pas la tâche « terminée » : écris « prêt pour revue ».
+> Auteur de ce prompt pour le journal : Elsa.
+
+**Résultat brut** (résumé factuel) :
+
+- Fichier créé : `docs/produit/module-c-revue-orchestrateur-2026-11-27.md` (état vérifié, propositions P1 à P6, décisions à consigner).
+- Aucun code modifié. Aucun commit ni push (consigne non renseignée dans la demande).
+- `docs/INDEX.md` absent du dépôt ; lecture faite dans les fichiers désignés par CLAUDE.md.
+- Q-04 et Q-08 ouvertes dans `docs/decisions.md` ; statut du module C contradictoire entre D-080, D-082 et D-085.
+- Base légale vérifiée en ligne (loi n° 2025-989 du 24/10/2025, C. trav. art. L6315-1) ; périodicité « 4 ans » non confirmée, à vérifier.
+- `npm test` : 2591 tests verts avant modification.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 29 — Contrôle en lecture seule des migrations sur la base de prod
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Tester l'accès à l'API Management Supabase, puis lister les migrations « À REJOUER » sur la base de prod sans rien modifier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Teste l'accès à l'API Management Supabase (GET https://api.supabase.com/v1/projects), puis exécute en lecture seule supabase/controle-migrations.sql (version de develop) sur le projet de prod et donne-moi la liste des migrations « À REJOUER ». N'applique aucune migration sans mon accord explicite, migration par migration.
+
+Relances dans la même session (mot pour mot) :
+
+> retente ? je pense que j'ai ajouyer le connecteur
+
+> tu arrives à faire les migrations ?
+
+> je ne comprendre pas, tu n'as pas pu faire les migrations ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Premier essai : `GET /v1/projects` → HTTP 401 (« Format is Authorization: Bearer [token] ») ; aucun token injecté pour `api.supabase.com`. L'IA s'est arrêtée et a proposé 3 options : reconnecter le connecteur, enregistrer un token, ou lancer le script à la main.
+- Après la relance, l'appel HTTP direct répondait toujours 401, mais le connecteur Supabase était disponible : un seul projet visible (`mpkrkpguxwxifbjvhuxv`, Postgres 17.12), retenu comme projet de prod.
+- Le script (74 Ko) est trop gros pour être envoyé en une seule requête ; il a été exécuté en 3 requêtes en lecture seule (blocs `presents` et `speciaux` copiés tels quels, puis comparaison des colonnes et contraintes attendues). Une requête a échoué une fois sur une erreur de syntaxe de l'IA (alias SQL), puis a été relancée corrigée.
+- Résultat : le script brut aurait affiché « À REJOUER » pour `20261121000001_recrutement` et `20261123000001_entretiens` (92 contraintes `*_not_null` absentes). En fait, Postgres 17 n'enregistre pas les NOT NULL dans `pg_constraint` ; les 92 colonnes sont bien NOT NULL. Les 21 migrations sont appliquées ; aucune n'est à rejouer. Aucune migration appliquée.
+- Aux relances « tu arrives à faire les migrations ? » et « tu n'as pas pu faire les migrations ? », l'IA a précisé qu'il n'y avait rien à appliquer.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 30 — Correction du script de contrôle, build et tests, déploiement de develop
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Corriger le faux « À REJOUER » du script de contrôle, vérifier `develop` (build et tests), puis déployer en production en mergeant `develop` dans `main`. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> d'accord donc est à jour ? oui corrige le script. Je peux deploy sur vercel ?
+
+Relances dans la même session (mot pour mot) :
+
+> lance le build et les tests sur develop
+
+> merge develop dans main pour déployer
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `supabase/controle-migrations.sql` corrigé : le bloc `presents` lit `pg_attribute.attnotnull` pour les contraintes `*_not_null` (commit `6604ce4`, branch `claude/funny-ptolemy-yt3w1a`, PR n° 26 vers `develop`). Vercel preview : prêt.
+- Incident : en repositionnant sa branch de travail sur `develop`, l'IA a réinitialisé une branch locale qui portait le commit `371bce6`. Vérification faite : ce commit était déjà sur `main`, rien n'a été perdu.
+- Sur `develop` (`d690cde`) : `npm run lint` 0 erreur ; `npm test` 2 591/2 591 ; `npm run build` OK avec des variables Supabase factices. Tests E2E non lancés.
+- Merge `develop` → `main` **non fait** : une PR existait déjà (n° 22, ouverte par Elsa). Le statut Vercel du commit `d690cde` est en échec (« Git author elsapayan95-ship-it must have access to the project on Vercel to create deployments »). L'IA a signalé qu'un merge fait depuis le compte d'Elsa serait probablement bloqué de la même façon, et a proposé que le merge soit fait par Eloïse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 31 — Page carrière inaccessible : diagnostic et mise en ligne préparée
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Comprendre pourquoi la page carrière ne fonctionne pas, puis préparer sa mise en ligne pour qu'Eloïse n'ait plus qu'à merger. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je n'arrive pas à faire fonctionner la page carrière. Tu sais pourquoi ?
+
+Relance dans la même session (mot pour mot) :
+
+> tu peux tout faire et comme ça je fais que faire le merge à ELOISE
+
+Accord donné par questionnaire pour chacune des 4 migrations : « Oui, appliquer » (×4).
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Diagnostic : le code du site carrière (`/carrieres`) n'existait que sur la branch `claude/lucid-thompson-ro1eeg` (absent de `develop` et de `main`) ; les tables `carriere_*` étaient absentes de la prod ; le dépôt de candidature ne s'ouvre que si 7 variables `CARRIERE_*` sont renseignées dans Vercel.
+- Merge de la branch carrière dans `claude/funny-ptolemy-yt3w1a` (commit `17fe11a`, PR n° 26 vers `develop`). Conflits limités à `docs/decisions.md` et `docs/journal-prompts.md` ; l'entrée « Revue du module C » de la branch carrière est renumérotée 28 (le n° 26 était déjà pris), contenu inchangé. Après merge : lint 0 erreur, 2 774/2 774 tests, build OK.
+- Constat : la branch modifiait une migration déjà appliquée (`20261127000002_candidature_interne`) ; sans effet, car `20261128000001` refait le même changement.
+- 4 migrations appliquées en prod via le connecteur Supabase, après accord : `20261128000001` à `20261128000004`. Avant chaque réécriture, contrôle que la nouvelle liste d'événements ou la nouvelle fonction contient l'ancienne. Contrôle après coup : 5 tables avec RLS, textes v1 à v3, référence publique sur 5 offres, 14 fonctions fermées au public, 7 candidatures intactes.
+- Décision D-139 ajoutée (commit `a562523`).
+- Variables Vercel **non saisies** : aucun accès au projet Vercel (équipe d'Eloïse, erreur 403). La liste des variables est dans la PR n° 26. Le responsable du traitement et l'adresse RH ne sont pas renseignés (à fournir par l'équipe).
+- Incident : une mise à jour de la description de la PR n° 26 l'a vidée (échec du script de l'IA) ; la description a été réécrite aussitôt.
+- Page `/carrieres` du preview non vérifiée par l'IA (domaine `vercel.app` bloqué par le réseau de la session).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 32 — Préparation de la recette en ligne du site carrière
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5), skill `qa-e2e` |
+| **Objectif** | Préparer la recette en ligne de `/carrieres`, à lancer après le déploiement par Eloïse. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> prépare la recette en ligne de /carrieres
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- 3 fichiers de tests Playwright (30 tests par format, 60 au total) : `tests/e2e/carriere-public.spec.ts` (visiteur, lecture seule), `carriere-droits.spec.ts` (1091, 1002, 1094, 1004, lecture seule), `carriere-depot.spec.ts` (dépôt réel, désactivé sur la prod par la garde d'écriture). Compte 1094 ajouté à `tests/e2e/outils.ts`.
+- Premier jet : l'attendu « code 404 » pour une offre introuvable a été corrigé en « même code pour tous les cas » (CT-CAR-02), après lecture du code (la page répond avec un rendu, pas forcément 404).
+- Essai à blanc sur une instance locale branchée sur la base factice (cas indépendants des données) : 9 réussis, 1 ignoré, 1 échec (CT-CAR-37 : POST sur `/carrieres` → 200), qui correspond à l'anomalie déjà ouverte ANO-CAR-11 (Mineure).
+- Pas d'exécution sur la prod : le réseau de la session bloque `*.vercel.app`, et le code n'est pas encore déployé.
+- `docs/recette/plan-site-carriere.md` : nouvelle section 9 (pré-requis, commandes, cas manuels) ; `docs/recette/anomalies.md` : ANO-CAR-05 mise à jour (migrations appliquées avant le déploiement, D-139). Commit `9c61752`.
+- Question laissée à l'équipe : jouer ou non sur la prod (base de démonstration) les pas du scénario qui créent une candidature fictive.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

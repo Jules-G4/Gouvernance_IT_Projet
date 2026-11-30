@@ -7,6 +7,7 @@ import OffresClient from "@/components/recrutement/OffresClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import { etatsBoutons } from "@/lib/recrutement/interne";
 import { listeOffres } from "@/lib/recrutement/offres";
+import { doublonsEcartes, nouvellesParOffre } from "@/lib/carriere/signaux";
 import { ouvrirRec, pageErreurRec } from "./garde";
 
 export const metadata: Metadata = { title: "Recrutement" };
@@ -23,11 +24,15 @@ export default async function PageRecrutement() {
   if (r.statut !== "ok") return <AccesRefuse />;
   // Candidature interne : l'état du bouton est calculé par le serveur, seulement en vue Collaborateur (jamais l'état de la candidature, NC-4)
   const etatsPostuler = g.ctx.vue === "collaborateur" ? await etatsBoutons(g.ctx, r.offres.map((o) => o.id)).catch(() => ({})) : {};
+  // Site carrière (RG-CAR-14) : nombre de candidatures non consultées par CETTE personne, par offre ; doublons écartés pour le RH seulement. Une panne n'efface pas la liste.
+  const nouvelles = await nouvellesParOffre(g.ctx).catch(() => ({}) as Record<string, number>);
+  const doublons = await doublonsEcartes(g.ctx).catch(() => ({}) as Record<string, number>);
+  const nbNouvelles = Object.values(nouvelles).reduce((a, b) => a + b, 0);
   const avecOnglets = g.ctx.estRh || (g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager");
   return (
     <>
-      {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} />}
-      <OffresClient offres={r.offres} rh={r.rh} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} />
+      {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} nouvelles={nbNouvelles} />}
+      <OffresClient offres={r.offres} rh={r.rh} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} />
     </>
   );
 }
