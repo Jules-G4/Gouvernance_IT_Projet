@@ -2667,3 +2667,136 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+---
+
+## Entrée 29 — Contrôle en lecture seule des migrations sur la base de prod
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Tester l'accès à l'API Management Supabase, puis lister les migrations « À REJOUER » sur la base de prod sans rien modifier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Teste l'accès à l'API Management Supabase (GET https://api.supabase.com/v1/projects), puis exécute en lecture seule supabase/controle-migrations.sql (version de develop) sur le projet de prod et donne-moi la liste des migrations « À REJOUER ». N'applique aucune migration sans mon accord explicite, migration par migration.
+
+Relances dans la même session (mot pour mot) :
+
+> retente ? je pense que j'ai ajouyer le connecteur
+
+> tu arrives à faire les migrations ?
+
+> je ne comprendre pas, tu n'as pas pu faire les migrations ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Premier essai : `GET /v1/projects` → HTTP 401 (« Format is Authorization: Bearer [token] ») ; aucun token injecté pour `api.supabase.com`. L'IA s'est arrêtée et a proposé 3 options : reconnecter le connecteur, enregistrer un token, ou lancer le script à la main.
+- Après la relance, l'appel HTTP direct répondait toujours 401, mais le connecteur Supabase était disponible : un seul projet visible (`mpkrkpguxwxifbjvhuxv`, Postgres 17.12), retenu comme projet de prod.
+- Le script (74 Ko) est trop gros pour être envoyé en une seule requête ; il a été exécuté en 3 requêtes en lecture seule (blocs `presents` et `speciaux` copiés tels quels, puis comparaison des colonnes et contraintes attendues). Une requête a échoué une fois sur une erreur de syntaxe de l'IA (alias SQL), puis a été relancée corrigée.
+- Résultat : le script brut aurait affiché « À REJOUER » pour `20261121000001_recrutement` et `20261123000001_entretiens` (92 contraintes `*_not_null` absentes). En fait, Postgres 17 n'enregistre pas les NOT NULL dans `pg_constraint` ; les 92 colonnes sont bien NOT NULL. Les 21 migrations sont appliquées ; aucune n'est à rejouer. Aucune migration appliquée.
+- Aux relances « tu arrives à faire les migrations ? » et « tu n'as pas pu faire les migrations ? », l'IA a précisé qu'il n'y avait rien à appliquer.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 30 — Correction du script de contrôle, build et tests, déploiement de develop
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Corriger le faux « À REJOUER » du script de contrôle, vérifier `develop` (build et tests), puis déployer en production en mergeant `develop` dans `main`. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> d'accord donc est à jour ? oui corrige le script. Je peux deploy sur vercel ?
+
+Relances dans la même session (mot pour mot) :
+
+> lance le build et les tests sur develop
+
+> merge develop dans main pour déployer
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `supabase/controle-migrations.sql` corrigé : le bloc `presents` lit `pg_attribute.attnotnull` pour les contraintes `*_not_null` (commit `6604ce4`, branch `claude/funny-ptolemy-yt3w1a`, PR n° 26 vers `develop`). Vercel preview : prêt.
+- Incident : en repositionnant sa branch de travail sur `develop`, l'IA a réinitialisé une branch locale qui portait le commit `371bce6`. Vérification faite : ce commit était déjà sur `main`, rien n'a été perdu.
+- Sur `develop` (`d690cde`) : `npm run lint` 0 erreur ; `npm test` 2 591/2 591 ; `npm run build` OK avec des variables Supabase factices. Tests E2E non lancés.
+- Merge `develop` → `main` **non fait** : une PR existait déjà (n° 22, ouverte par Elsa). Le statut Vercel du commit `d690cde` est en échec (« Git author elsapayan95-ship-it must have access to the project on Vercel to create deployments »). L'IA a signalé qu'un merge fait depuis le compte d'Elsa serait probablement bloqué de la même façon, et a proposé que le merge soit fait par Eloïse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 31 — Page carrière inaccessible : diagnostic et mise en ligne préparée
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Comprendre pourquoi la page carrière ne fonctionne pas, puis préparer sa mise en ligne pour qu'Eloïse n'ait plus qu'à merger. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je n'arrive pas à faire fonctionner la page carrière. Tu sais pourquoi ?
+
+Relance dans la même session (mot pour mot) :
+
+> tu peux tout faire et comme ça je fais que faire le merge à ELOISE
+
+Accord donné par questionnaire pour chacune des 4 migrations : « Oui, appliquer » (×4).
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Diagnostic : le code du site carrière (`/carrieres`) n'existait que sur la branch `claude/lucid-thompson-ro1eeg` (absent de `develop` et de `main`) ; les tables `carriere_*` étaient absentes de la prod ; le dépôt de candidature ne s'ouvre que si 7 variables `CARRIERE_*` sont renseignées dans Vercel.
+- Merge de la branch carrière dans `claude/funny-ptolemy-yt3w1a` (commit `17fe11a`, PR n° 26 vers `develop`). Conflits limités à `docs/decisions.md` et `docs/journal-prompts.md` ; l'entrée « Revue du module C » de la branch carrière est renumérotée 28 (le n° 26 était déjà pris), contenu inchangé. Après merge : lint 0 erreur, 2 774/2 774 tests, build OK.
+- Constat : la branch modifiait une migration déjà appliquée (`20261127000002_candidature_interne`) ; sans effet, car `20261128000001` refait le même changement.
+- 4 migrations appliquées en prod via le connecteur Supabase, après accord : `20261128000001` à `20261128000004`. Avant chaque réécriture, contrôle que la nouvelle liste d'événements ou la nouvelle fonction contient l'ancienne. Contrôle après coup : 5 tables avec RLS, textes v1 à v3, référence publique sur 5 offres, 14 fonctions fermées au public, 7 candidatures intactes.
+- Décision D-139 ajoutée (commit `a562523`).
+- Variables Vercel **non saisies** : aucun accès au projet Vercel (équipe d'Eloïse, erreur 403). La liste des variables est dans la PR n° 26. Le responsable du traitement et l'adresse RH ne sont pas renseignés (à fournir par l'équipe).
+- Incident : une mise à jour de la description de la PR n° 26 l'a vidée (échec du script de l'IA) ; la description a été réécrite aussitôt.
+- Page `/carrieres` du preview non vérifiée par l'IA (domaine `vercel.app` bloqué par le réseau de la session).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
