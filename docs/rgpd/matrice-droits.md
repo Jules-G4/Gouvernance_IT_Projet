@@ -616,6 +616,17 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 
 ---
 
+### 11.12 Analyse automatique des CV et correspondance (RG-REC-54 à 61, RG-FIL-19 à 22 ; proposé le 30/11/2026, non validé)
+
+Détail, contournements et questions : `docs/rgpd/analyse-cv.md` (ACV-01 à 07).
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle liée |
+|---|---|---|---|---|---|
+| Pourcentage, mots trouvés et manquants | Toutes les offres | Offres rattachées | Jamais | Périmètre relu depuis la session ; `AccesRefuse` hors périmètre | RG-REC-56, 58 |
+| Filtre et tri « Correspondance » | Oui | Ses offres | — | Seuils fixes, valeur inconnue ignorée | RG-FIL-19, 20 |
+| Recherche dans le texte des CV | Offres + vivier | Ses offres, jamais le vivier | Jamais | Périmètre appliqué avant la recherche ; mots sensibles refusés | RG-FIL-21 |
+| Texte extrait brut | Personne | Personne | Personne | Table à RLS fermée, aucune fonction ne le renvoie | RG-REC-54, 61 |
+
 ## Historique du document
 
 | Date | Modification | Auteur |
@@ -628,3 +639,4 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | 18/11/2026 | Module B (étape 2, D-069, D-071) : partie 7 rédigée (PB-01 à PB-12, RB-01 à RB-34, dont RB-24 à RB-27 pour la création du collaborateur et du compte) ; détail et CT-RB-01 à 72 dans `docs/rgpd/module-b-recrutement.md`. Statut « Proposée » sauf D-071. | agent rgpd-securite |
 | 21/11/2026 | Mise à jour D-097, D-098, D-100, D-101, D-103, D-104 : partie 6 (RG-GTA-127 remplacée, cellules RH_ADMIN barrées) ; partie 11 : TBM-14 remplacé, sous-parties 11.4 (tableau de bord RH, TBRH-01 à 12), 11.5 (tiroir de Jules, JUL-01 à 05), 11.6 (campagnes, suivi, relance, CAM-01 à 07), 11.7 (potentiel en lot, non positionnés, POT-01 à 06), 11.8 (SMIC, SMIC-01 à 03), 11.9 (liste des onboardings), 11.10 (calendrier des absences), 11.11 (PT-07 à 09) ; RB-24 et partie 8 renvoyés. Services relus en lecture seule. Statut « Proposée ». | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
+| 30/11/2026 | Analyse automatique des CV (proposition) : partie 11.12 ajoutée ; détail ACV-01 à 07 dans `docs/rgpd/analyse-cv.md`. |

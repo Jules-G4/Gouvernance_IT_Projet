@@ -138,6 +138,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 
 ## 3. Ordre des résultats
 
+**Amendement proposé (30/11/2026, non validé)** : le **contenu du CV** (texte extrait, RG-REC-54) devient cherchable (RG-FIL-21). Restent jamais cherchés : notes d'entretien, motifs et commentaires de refus, e-mail, téléphone, historique, entretiens.
+
 ### RG-FIL-05 — Jamais de score ni de pertinence ; deux tris seulement
 **Statut** : Proposée
 **Source** : RG-REC-27 ; RG-REC-09 point 3 ; RG-VIV-07 point 2 ; D-042 (QJ-12) ; RGPD art. 22
@@ -325,6 +327,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 - **Étant donné** 1091 sur l'accueil, **quand** il saisit « MARCHAND », **alors** aucun candidat n'apparaît.
 **Simplification assumée** : aucune.
 
+**Amendement proposé (30/11/2026, non validé)** : seul le **pourcentage de correspondance** de RG-REC-56 est admis (aide à la lecture, filtre et tri choisis par l'utilisateur, RG-FIL-19, 20). Restent exclus : suggestion de candidats, « meilleur profil », proposition automatique d'une fiche du vivier à une offre, classement par défaut.
+
 ### RG-FIL-14 — Journal et export
 **Statut** : Proposée
 **Source** : RG-REC-40 ; rgpd QRB-07 ; RG-VIV-15 ; RG-EXP-01 ; PB-05
@@ -489,3 +493,57 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 
 **À transmettre à rgpd-securite** : validation de la recherche interne (hors accueil) malgré QRB-12 et PB-05 ; mots en session et codes seuls dans l'adresse ; aucune journalisation des recherches ; contrôle de périmètre avant application des critères ; nouvelle ligne de la matrice des droits (vue transverse) ; tests CT : recherche sur e-mail, note, motif, CV = 0 résultat.
 **À transmettre à ux-ui** : barre unique et son texte d'aide (« 2 lettres au moins par mot, 5 mots au plus »), pastilles accessibles, « Tout effacer », compteur « N sur M » annoncé aux lecteurs d'écran, état vide avec aide, messages « Saisissez au moins 2 lettres par mot. », « 5 mots au plus. », « La date de début doit précéder la date de fin. », comportement d'une carte déplacée qui ne correspond plus au filtre, surlignage facultatif sur la fiche ; **D-112** : consigne de saisie des compétences, message « Ce libellé ne semble pas être une compétence professionnelle. » (avec « Vérifiez la compétence n° N. »), message « Trop de recherches, réessayez dans un instant. », texte sous la barre sur les captures (RG-FIL-16 à 18) ; **rgpd-securite** : CT-FIL-16 à 19 sont couverts par RG-FIL-16 et 17 ; relire le point 11 (stock existant) et la valeur de 30 recherches par minute (compteur propre).
+
+
+---
+
+## Analyse des CV : filtre, tri et recherche (proposition du 30/11/2026)
+
+> Suite de RG-REC-54 à 61 (`module-b-recrutement.md`). Ces règles **amendent** RG-FIL-04 et RG-FIL-13. Statut « Proposée » jusqu'à la validation humaine.
+
+### RG-FIL-19 — Filtre « Correspondance »
+**Statut** : Proposée
+**Validation** : non validée (question Q-CV-02)
+**Source** : demande d'Elsa PAYAN du 30/11/2026 ; RG-REC-56, 57 ; composant de filtres RG-FIL-05
+**Règle** :
+1. Le composant de filtres du Kanban d'une offre (FIL-01) et de l'onglet « Candidatures » (FIL-02) gagne un filtre **« Correspondance »** à 4 choix : « Toutes » (défaut), « 25 % et plus », « 50 % et plus », « 75 % et plus ».
+2. Avec un seuil choisi, les candidatures « Non calculé » ne sont **pas** retirées sans le dire : une ligne « N candidature(s) non calculée(s) : Afficher » reste visible et les montre en un clic.
+3. Le filtre se combine aux autres (ET), comme les filtres existants ; il n'est **pas mémorisé** d'une visite à l'autre.
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché (ses offres).
+**Critères d'acceptation** :
+- **Étant donné** « Gestionnaire paie » avec Samir TEST à 67 %, Christophe FONTAINE à 33 % et Léa MARCHAND « Non calculé », **quand** 1091 choisit « 50 % et plus », **alors** seule la carte de Samir reste **et** la ligne « 1 candidature non calculée : Afficher » apparaît.
+
+### RG-FIL-20 — Tri « Correspondance »
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : RG-REC-59 (pas de tri automatique par défaut) ; RG-FIL-05
+**Règle** : un tri **« Correspondance (décroissante) »** est **proposé** dans le menu de tri ; le tri par défaut reste celui d'aujourd'hui. Les « Non calculé » sont placées à la fin. À égalité, l'ordre par défaut s'applique.
+**Critères d'acceptation** :
+- **Étant donné** les 3 candidatures de RG-FIL-19, **quand** 1091 choisit « Correspondance », **alors** l'ordre est Samir (67 %), Christophe (33 %), Léa (Non calculé) ; **quand** elle revient sur la page plus tard, **alors** le tri par défaut est rétabli.
+
+### RG-FIL-21 — Recherche par mots-clés dans le texte des CV
+**Statut** : Proposée
+**Validation** : non validée (question Q-CV-03)
+**Source** : demande d'Elsa PAYAN du 30/11/2026 ; RG-FIL-02, 03 (mots entiers et débuts de mot, 5 mots au plus) ; RG-FIL-16 (mots sensibles) ; RG-REC-54
+**Règle** :
+1. La **barre de recherche existante** (Kanban d'une offre, onglet « Candidatures », onglet « Vivier ») cherche aussi dans le **texte extrait des CV**, avec les mêmes règles de saisie (RG-FIL-02, 03).
+2. Un résultat trouvé dans le CV affiche **« Trouvé dans le CV »**, un **extrait de 160 caractères au plus** autour de la première occurrence (mot trouvé mis en gras) et le lien **« Ouvrir le CV »**.
+3. **Périmètre** : RH_ADMIN, toutes les offres et le vivier ; MANAGER, seulement les candidatures des offres qui lui sont rattachées, jamais le vivier (RG-VIV, Q-VIV-02). Le serveur applique ce périmètre : un manager ne reçoit jamais un extrait d'une autre offre.
+4. Un mot recherché qui est un **mot sensible** de RG-FIL-16 est **refusé** (message existant de RG-FIL-16) : on ne peut pas retrouver un CV par une information de santé, de handicap, de grossesse, syndicale, religieuse ou d'origine.
+5. Aucune recherche n'est journalisée avec son contenu ; aucune liste de résultats n'est exportable (RG-FIL-08, 14).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Cas limites** :
+- Mot trouvé à la fois dans le nom et dans le CV → un seul résultat, avec la mention « Trouvé dans le CV ».
+- « handicap » ou « RQTH » saisi → refus, aucune requête sur les CV.
+- CV en lien ou sans texte → la candidature n'est trouvée que par les champs habituels.
+**Critères d'acceptation** :
+- **Étant donné** le CV fictif de Samir TEST qui contient « GPEC », **quand** 1091 cherche « gpec » dans l'onglet « Candidatures », **alors** la carte de Samir sort avec « Trouvé dans le CV », un extrait et « Ouvrir le CV ».
+- **Étant donné** 1094 (manager non rattaché à « Responsable paie »), **quand** il cherche un mot présent seulement dans un CV de « Responsable paie », **alors** aucun résultat n'apparaît.
+
+### RG-FIL-22 — Vivier : correspondance avec une offre choisie
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : demande d'Elsa PAYAN du 30/11/2026 ; RG-VIV (réactivation vers une offre) ; RG-REC-56
+**Règle** : dans l'onglet « Vivier » (RH_ADMIN seul), un choix **« Comparer à l'offre »** (offres « Publiée » ou « Brouillon ») affiche sur chaque fiche le pourcentage de correspondance avec cette offre ; le filtre et le tri de RG-FIL-19 et 20 s'y appliquent. Sans offre choisie, aucun pourcentage n'est affiché. Aucune fiche n'est proposée automatiquement à une offre.
+**Critères d'acceptation** :
+- **Étant donné** une fiche fictive du vivier dont le CV contient « SIRH » et « GPEC », **quand** 1091 choisit « Comparer à l'offre : Gestionnaire paie », **alors** la fiche affiche **33 %** (2 sur 6).

@@ -395,6 +395,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 - **Étant donné** l'offre de poste de référence « Gestionnaire paie » (seule titulaire active : 1001, compétences Communication|SIRH|Recrutement|GPEC|Gestion admin RH) et Léa MARCHAND qui déclare « SIRH, Paie, Recrutement, Excel », **quand** 1002 ouvre la fiche, **alors** les **communes** sont SIRH et Recrutement, les **manquantes** Communication, GPEC et Gestion admin RH, les **supplémentaires** Paie et Excel, **et** aucun score n'est affiché.
 - **Étant donné** une offre dont le poste de référence n'a plus de titulaire actif, **quand** on ouvre une fiche, **alors** le message « comparatif impossible » apparaît.
 **Simplification assumée** : égalité exacte des libellés, sans synonymes ni proximité (S-REC-10).
+**Amendement proposé (30/11/2026, non validé)** : le comparatif devient **automatique à partir du CV**, sans saisie du RH, et donne un pourcentage (RG-REC-54 à 58). Les compétences saisies à la main restent facultatives et s'affichent à part.
 
 ### RG-REC-20 — Notes d'entretien : horodatage et visibilité
 **Statut** : Proposée
@@ -543,6 +544,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Critères d'acceptation** :
 - **Étant donné** le Kanban de « Chargé(e) de paie », **quand** on inspecte les cartes et la fiche de Léa MARCHAND, **alors** aucun score, pourcentage ni classement n'est affiché.
 **Simplification assumée** : aucune.
+**Amendement proposé (30/11/2026, non validé)** : un **pourcentage de correspondance** avec l'offre est désormais calculé et affiché (RG-REC-56, 58), comme **aide à la lecture**, toujours expliqué, sans aucune décision automatique (RG-REC-59). Restent interdits : note, classement, recommandation d'embauche, refus ou déplacement automatique.
 
 ---
 
@@ -1146,3 +1148,115 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Informations demandées aux candidats** : C. trav., art. L1221-6 (lien direct et nécessaire avec l'emploi proposé), L1221-8 (information préalable sur les méthodes de recrutement).
 - **Conservation des candidatures** : CNIL, référentiel relatif au recrutement (2 ans après le dernier contact avec la personne ; au-delà, accord de la personne), cité par le CDC annexe C.
 - **Décision automatisée** : RGPD, art. 22 (ici, aucune décision automatisée, RG-REC-27).
+
+---
+
+## 12. Analyse automatique des CV et correspondance avec l'offre (proposition du 30/11/2026)
+
+> Demande d'Elsa PAYAN du 30/11/2026 : le comparatif des compétences se fait **automatiquement quand un candidat postule**, à partir du CV, **sans saisie du RH**, et donne un **pourcentage de correspondance** avec l'offre sur lequel on peut filtrer. Évaluation produit : `docs/produit/analyse-cv-correspondance.md` (41/50, Go avec garde-fous). Recherche et filtre : RG-FIL-19 à 22 (`filtre-candidatures.md`).
+> Ces règles **amendent** RG-REC-19 et RG-REC-27 (voir les lignes « Amendement proposé » de ces deux règles). Elles restent « Proposée » jusqu'à la validation humaine (CLAUDE.md §7, déclencheurs 1 et 2).
+
+### RG-REC-54 — Extraction automatique du texte du CV
+**Statut** : Proposée
+**Validation** : non validée (questions Q-CV-01 à Q-CV-03)
+**Source** : CDC §7.3 (« comparatif automatique ») ; demande d'Elsa PAYAN du 30/11/2026 ; RG-REC-17 (CV d'une candidature), RG-CAR-06 (CV du site carrière), RG-VIV (CV du vivier)
+**Règle** :
+1. Chaque fois qu'un **CV au format PDF** est enregistré (dépôt sur le site carrière, ajout ou remplacement par le RH ou le manager rattaché sur la fiche, entrée ou réactivation au vivier), le serveur **extrait automatiquement le texte** du PDF. Aucune action du RH n'est demandée.
+2. Le texte extrait est conservé **avec la candidature** (ou la fiche du vivier), limité aux **50 000 premiers caractères**, et sert seulement au calcul de RG-REC-56 et à la recherche de RG-FIL-21.
+3. **L'extraction ne bloque jamais l'enregistrement** : si elle échoue, la candidature et le CV sont enregistrés normalement, et la correspondance vaut « Non calculé » (RG-REC-57).
+4. Un CV donné **sous forme de lien** n'est pas analysé (« Non calculé : CV en lien »).
+5. Remplacement du CV → le texte est extrait à nouveau ; suppression du CV (y compris « Supprimer le CV à la demande du candidat », RG-CAR-18 point 10) → le texte est supprimé dans la même opération.
+**Rôles concernés** : système (extraction) ; RH_ADMIN et MANAGER rattaché (ajout ou remplacement d'un CV).
+**Cas limites** :
+- PDF scanné (image sans texte), PDF chiffré ou illisible → candidature enregistrée, « Non calculé : CV sans texte lisible ».
+- PDF de plus de 50 000 caractères → seuls les 50 000 premiers sont gardés (un CV fait en pratique 2 000 à 8 000 caractères).
+- Deux envois du même CV → une seule extraction par CV enregistré (le doublon est déjà refusé par RG-CAR-10).
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Gestionnaire paie » publiée, **quand** Samir TEST (`samir.test@example.org`, fictif) postule sur le site carrière avec un PDF texte de 2 pages, **alors** la carte est créée en « Nouveau » **et** le texte de son CV est enregistré sans qu'aucun RH n'intervienne.
+- **Étant donné** le même dépôt avec un PDF scanné, **quand** la candidature est envoyée, **alors** l'accusé s'affiche comme d'habitude **et** la carte porte « Non calculé ».
+**Simplification assumée** : pas de reconnaissance de texte dans les images (OCR) ; seuls les PDF sont analysés (S-REC-27).
+
+### RG-REC-55 — Mots-clés de référence d'une offre, sans saisie
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : CDC §7.3 (`competences_cles` des collaborateurs occupant le poste cible) ; RG-REC-19 point 2 (titulaires actifs, D-024) ; compétences de l'offre (RG-REC-02) ; RG-FIL-16 (mots sensibles)
+**Règle** :
+1. Les **mots-clés de référence** d'une offre sont la réunion de : (a) les **compétences de l'offre** déjà saisies à sa création ; (b) les **`competences_cles` des titulaires actifs** du poste de référence (RG-REC-19 point 2).
+2. Les doublons sont retirés après normalisation (minuscules, accents supprimés, espaces de début et de fin retirés) : « SIRH » et « sirh » ne comptent qu'une fois.
+3. Un mot-clé qui contient un **mot sensible** de RG-FIL-16 n'est **jamais** utilisé.
+4. Les mots-clés sont recalculés **à chaque affichage** : une compétence ajoutée à l'offre ou un nouveau titulaire actif change le pourcentage de toutes les candidatures de l'offre.
+5. Aucun écran ni champ nouveau : **le RH ne saisit rien de plus**.
+**Rôles concernés** : système.
+**Cas limites** :
+- Offre sans compétence et sans titulaire actif → aucun mot-clé → « Non calculé : l'offre n'a pas de mot-clé ».
+- Titulaire devenu inactif (contrat échu, D-004) → ses compétences sortent des mots-clés.
+**Critères d'acceptation** :
+- **Étant donné** l'offre « Gestionnaire paie » (compétences de l'offre : « SIRH », « Paie ») et son seul titulaire actif 1001 (Communication|SIRH|Recrutement|GPEC|Gestion admin RH), **quand** on calcule les mots-clés, **alors** on obtient 6 mots-clés : Communication, SIRH, Recrutement, GPEC, Gestion admin RH, Paie.
+**Simplification assumée** : aucune.
+
+### RG-REC-56 — Calcul du pourcentage de correspondance
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : demande d'Elsa PAYAN du 30/11/2026 ; RG-REC-55 ; RG-FIL-02 (normalisation)
+**Règle** :
+1. Le texte du CV et chaque mot-clé sont **normalisés** comme en RG-FIL-02 : minuscules, accents supprimés, ponctuation et tirets remplacés par des espaces.
+2. Un mot-clé est **trouvé** si tous ses mots apparaissent **dans cet ordre et côte à côte**, comme **mots entiers**, dans le texte du CV. Un « s » ou un « x » final est ignoré des deux côtés (« Compétences » = « Compétence »).
+3. **Pourcentage = mots-clés trouvés ÷ mots-clés de référence × 100**, arrondi à l'entier le plus proche (0,5 arrondi au-dessus). Chaque mot-clé compte une seule fois, quel que soit le nombre d'occurrences dans le CV.
+4. 0 mot-clé trouvé → **0 %** (calculé), à distinguer de « Non calculé » (RG-REC-57).
+**Rôles concernés** : système.
+**Cas limites** :
+- « RH » n'est pas trouvé dans « DRH » (mot entier exigé).
+- « Gestion admin RH » n'est pas trouvé si le CV contient « gestion administrative RH » (pas de synonyme ni d'abréviation).
+- « SIRH. » en fin de phrase → trouvé (ponctuation ignorée).
+- Mot-clé répété 10 fois dans le CV → compte pour 1.
+**Critères d'acceptation** :
+- **Étant donné** les 6 mots-clés de « Gestionnaire paie » (RG-REC-55) et un CV fictif qui contient « SIRH », « paie », « recrutement » et « communication interne », **quand** le pourcentage est calculé, **alors** il vaut **67 %** (4 sur 6), avec trouvés : Communication, SIRH, Recrutement, Paie ; manquants : GPEC, Gestion admin RH.
+- **Étant donné** un CV qui ne contient aucun des 6 mots-clés, **alors** le pourcentage vaut **0 %** et non « Non calculé ».
+**Simplification assumée** : correspondance par mots exacts, sans synonymes, sans racine ni pondération (tous les mots-clés pèsent pareil) ; texte en français ou en anglais tel quel (S-REC-28).
+
+### RG-REC-57 — « Non calculé »
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : RG-REC-54, 55 ; non-discrimination (C. trav., art. L1132-1) : un format de CV ne doit pas pénaliser un candidat
+**Règle** : la correspondance affiche **« Non calculé »** (jamais 0 %) avec sa raison, dans quatre cas : pas de CV ; CV en lien ; CV sans texte lisible ; offre sans mot-clé. Une candidature « Non calculé » n'est **jamais masquée** par un filtre sans qu'un message le dise (RG-FIL-19).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Critères d'acceptation** :
+- **Étant donné** Léa MARCHAND dont le CV est un lien, **quand** 1091 ouvre le Kanban, **alors** sa carte affiche « Non calculé » **et** la fiche précise « CV en lien : non analysé ».
+
+### RG-REC-58 — Affichage : toujours expliqué
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : RGPD art. 13 et 15 (information et droit d'accès à la logique) ; RG-REC-19 (amendée)
+**Règle** :
+1. **Carte du Kanban** : badge « 67 % » ou « Non calculé ».
+2. **Fiche candidat** : bloc **« Correspondance avec l'offre »** : le pourcentage, la liste des **mots-clés trouvés**, la liste des **mots-clés manquants**, et la mention « Aide à la lecture : ne remplace pas l'examen du CV. Aucune décision n'est prise automatiquement. ».
+3. Ce bloc **remplace** le comparatif manuel de RG-REC-19 ; les compétences déclarées saisies à la main restent possibles, facultatives, et s'affichent à part.
+4. Le texte extrait du CV n'est **jamais affiché en entier** ; seuls des extraits courts apparaissent dans la recherche (RG-FIL-21).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché.
+**Critères d'acceptation** :
+- **Étant donné** le CV fictif de RG-REC-56, **quand** 1002 ouvre la fiche, **alors** il voit « 67 % », trouvés « Communication, SIRH, Recrutement, Paie », manquants « GPEC, Gestion admin RH » et la mention « Aide à la lecture ».
+
+### RG-REC-59 — Aucune décision automatique à partir du pourcentage
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : RGPD art. 22 ; C. trav., art. L1221-6 et L1132-1 ; RG-REC-27 (amendée)
+**Règle** : le pourcentage est une **aide à la lecture**. Il ne déclenche **jamais** : refus, déplacement de carte, masquage par défaut, relance, envoi au vivier, notification, ni seuil éliminatoire mémorisé. Le tri par défaut du Kanban reste inchangé. Tout refus reste une décision humaine avec motif (règles existantes).
+**Rôles concernés** : tous.
+**Critères d'acceptation** :
+- **Étant donné** une candidature à 0 %, **quand** 24 heures passent, **alors** elle est toujours en « Nouveau », visible, et aucune action n'a été faite sans humain.
+
+### RG-REC-60 — CV déjà enregistrés
+**Statut** : Proposée
+**Validation** : non validée (question Q-CV-01)
+**Source** : texte d'information v1 à v3 du site carrière (« pas de score ») ; jeu de données entièrement fictif (CLAUDE.md §11.5)
+**Règle** (recommandation, option A de Q-CV-01) : à la mise en service, **tous les CV PDF déjà enregistrés** (candidatures et vivier) sont analysés une fois. Les candidatures reçues par le site carrière sous les versions 1 à 3 du texte d'information sont signalées comme **écart** dans la section RGPD du rapport final (L4) ; en exploitation réelle, seules les candidatures reçues sous la version 4 seraient analysées.
+**Critères d'acceptation** :
+- **Étant donné** Samir TEST et Léa MARCHAND déjà dans le Kanban de « Gestionnaire paie », **quand** la fonctionnalité est mise en service, **alors** la carte de Samir (CV PDF) porte un pourcentage **et** celle de Léa (CV en lien) « Non calculé ».
+
+### RG-REC-61 — Durée de vie du texte extrait
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : CNIL, référentiel recrutement (2 ans) ; RG-CAR-17, 18 ; RG-VIV (expiration) ; RGPD art. 5, 1, e
+**Règle** : le texte extrait suit **exactement** le sort du CV : purge à 2 ans, effacement à la demande, suppression du CV seul, expiration ou retrait du vivier, remplacement du CV. Il n'est **jamais exporté** (CSV, Excel, PDF) ni copié dans un journal.
+**Critères d'acceptation** :
+- **Étant donné** une candidature « Site carrière » dont 1091 supprime le CV à la demande du candidat, **quand** la suppression est faite, **alors** la carte affiche « Non calculé : pas de CV » **et** le texte extrait n'existe plus en base.
