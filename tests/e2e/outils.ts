@@ -10,6 +10,8 @@ export const COMPTES = {
   rh: { email: "i.lefevre@entreprise.fr", id: "1091", role: "RH_ADMIN" },
   manager: { email: "a.francois@entreprise.fr", id: "1002", role: "MANAGER" },
   collaborateur: { email: "c.fontaine@entreprise.fr", id: "1004", role: "COLLABORATEUR", nom: "FONTAINE" },
+  /** Manager N+2 de 1004 (README §2) : sert aux contrôles de l'équipe directe (D-130, CT-ALIGN-01, 03). */
+  direction: { email: "f.perrin@entreprise.fr", id: "1094", role: "MANAGER" },
 } as const;
 export type Compte = keyof typeof COMPTES;
 

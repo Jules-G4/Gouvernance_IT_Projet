@@ -23,7 +23,7 @@ Les trois types de campagne du CDC sont conservés : **annuel d'évaluation**, *
 
 ### Exclu (et dit comme tel)
 
-- **Bonus « parcours professionnel dû »** (CDC §8.1, signalement des personnes dont l'entretien est dû) : **non traité** (QC-05, option C). Le RH_ADMIN choisit lui-même la population de la campagne « parcours professionnel ».
+- **Bonus « parcours professionnel dû »** (CDC §8.1, signalement des personnes dont l'entretien est dû) : **traité** par RG-ENT-29 (D-133, 29/11/2026) ; ancien choix : non traité (QC-05, option C). Le RH_ADMIN choisit lui-même la population de la campagne « parcours professionnel ».
 - **État des lieux récapitulatif des 8 ans** (C. trav., art. L6315-1) : non géré.
 - **Entretien au retour d'une absence longue**, abondement du compte personnel de formation, sanctions de l'employeur : hors périmètre.
 - **Fonctions d'IA** du module C (D-043) : hors de ce socle, à traiter **après** le module complet. Jamais de note proposée par l'IA.
@@ -73,7 +73,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : aucune.
 
 ### RG-ENT-02 — Population cible et personnes exclues
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-ENT-27, D-132 (29/11/2026)
 **Validation** : non validée (hypothèse Q-08 option A, QC-03 option A)
 **Source** : CDC §8.1 ; D-004, D-008, D-021, D-024 ; Q-08, QC-03.
 **Règle** : au lancement, la population = les collaborateurs **actifs** du filtre choisi, **moins** : les **freelances** (non évalués : un prestataire n'est pas subordonné, C. trav., art. L8221-6, simplifié) et les **stagiaires** (non salariés). Les **alternants** et les CDD, CDI actifs sont inclus. Les inactifs (contrats échus) ne sont jamais inclus (D-024). La liste est **figée au lancement** : une personne qui devient active ensuite n'est pas ajoutée.
@@ -101,7 +102,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : aucune.
 
 ### RG-ENT-04 — Désignation de l'évaluateur
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-ENT-28, D-132 (29/11/2026)
 **Validation** : non validée (hypothèse QC-01 option A)
 **Source** : CDC §8.1 (« son `id_manager` comme évaluateur ») ; D-006, D-012, D-023, D-024, D-029, D-031 ; RG-GTA-72, 73 ; Q-01.
 **Règle** : l'évaluateur est le **même calcul que le valideur des absences** (RG-GTA-72, hors exception Maladie) : manager direct si **actif et MANAGER ou RH_ADMIN** ; sinon on remonte au premier manager actif au-dessus ; sinon (sans manager ou chaîne sans valideur possible) le **RH_ADMIN désigné du code service** (RG-GTA-73). L'évaluateur est **figé à la génération**, sauf cas de RG-ENT-14. Il ne peut jamais être l'évalué (D-031). Les autres managers de la ligne **voient** l'entretien sans l'évaluer.
@@ -250,7 +252,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-08.
 
 ### RG-ENT-13 — Étendue de lecture du manager
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-ENT-30, D-130 (29/11/2026)
 **Source** : D-006 ; RG-GTA-95 à 98 ; process-par-module.md (étape 3 bis).
 **Règle** : un MANAGER **voit** (lecture) les entretiens de toute sa ligne hiérarchique (subordonnés directs et indirects) et le sien, mais ne **remplit, soumet et finalise** que ceux dont il est l'évaluateur (RG-ENT-04). En vue « Collaborateur » (RG-GTA-98), il ne voit que le sien.
 **Rôles concernés** : MANAGER.
@@ -283,7 +286,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-09.
 
 ### RG-ENT-15 — Objectifs en cours d'année
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-ENT-30 point 2 pour les droits de mise à jour (le reste de RG-ENT-15 reste applicable), D-130 (29/11/2026)
 **Validation** : non validée (hypothèse QC-08 option A)
 **Source** : CDC §8.4.
 **Règle** : les objectifs d'une personne sont ceux de son **dernier entretien annuel Signé** (affichés sur sa fiche). Pour chaque objectif : statut **Non démarré** (par défaut) / **En cours** / **Atteint** / **Non atteint**, commentaire, date de dernière mise à jour. L'évalué et l'évaluateur (ou le MANAGER de la ligne) peuvent mettre à jour statut et commentaire ; **chaque mise à jour est historisée** (date, auteur, ancien et nouveau statut). L'intitulé, l'indicateur, l'échéance et le poids ne changent plus. Dès qu'un nouvel entretien annuel est Signé, les anciens objectifs sont **clos** (dernier statut figé). Tableau de bord MANAGER : nombre d'objectifs de sa ligne par statut.
@@ -544,3 +548,74 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 | N° | Question | Options | Recommandation |
 |---|---|---|---|
 | **QC-04** | Formulaire « mi-année » | A. Identique à l'annuel, sans effet sur historique ni 9-box. B. Allégé, sans note | **A** : aucun formulaire de plus à développer. |
+
+---
+
+## Alignement strict sur le CDC §8 (D-130, D-132, D-133) — 29/11/2026
+
+### RG-ENT-27 — Population cible : tous les actifs du filtre
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §8.1 (« un par collaborateur de la population cible ») ; D-132.
+**Règle** : au lancement, la population = **tous les collaborateurs actifs** du filtre choisi (tous / un service / un type de contrat), **freelances, stagiaires, alternants, CDD et CDI compris**. Les inactifs ne sont jamais inclus (D-024). La liste reste figée au lancement (S-ENT-13).
+**Rôles concernés** : RH_ADMIN (lance), système.
+**Cas limites** :
+- Population « type de contrat = Freelance » : un entretien par freelance actif.
+- 1050, 1053, 1054, 1059 (VENTES, CDD échus) : aucun entretien (inactifs).
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1091 lance « Entretien annuel 2027 » pour VENTES le 04/01/2027, **alors** **15 entretiens** sont créés : les 13 de RG-ENT-02 **plus** 1049 et 1051 (freelances, évaluateur 1044), **et aucun** pour 1050, 1053, 1054, 1059.
+**Simplification assumée** : évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) : risque à citer dans le rapport L4.
+
+### RG-ENT-28 — Évaluateur : `id_manager`, sinon N+1 actif
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-132 précisée par D-137, Elsa PAYAN)
+**Source** : CDC §8.1 (« avec son id_manager comme évaluateur ») ; D-132, D-137 ; RG-GTA-72 points 1 à 4 ; RG-GTA-142.
+**Règle** :
+1. L'évaluateur est le **`id_manager`** de l'évalué s'il est **actif**, quel que soit son contrat (freelance compris : 1096 évalue 1099).
+2. Si `id_manager` est **inactif** → on remonte au **premier manager actif** au-dessus (même calcul que l'équipe, RG-GTA-142) : celui qui voit la personne l'évalue.
+3. Si `id_manager` est **vide** ou si la remontée ne trouve personne → le **RH_ADMIN désigné du code service** (RG-GTA-73).
+4. L'évaluateur n'est jamais l'évalué (RG-GTA-74). Il est figé à la génération, sauf RG-ENT-14.
+**Rôles concernés** : système ; MANAGER, RH_ADMIN.
+**Cas limites** :
+- 1001 (RH, manager 1006 inactif) → évaluateur **1094**.
+- 1094 (DIR, sans manager) → 1014 ; 1014 → 1093 (inchangé).
+**Critères d'acceptation** :
+- **Étant donné** la campagne VENTES, **alors** 1044 évalue 1049, 1051, 1056 et 1058 ; 1094 évalue 1043, 1044 et 1046.
+- **Étant donné** une campagne ACHAT lancée, **quand** on consulte l'entretien de 1099, **alors** l'évaluateur est **1096** (freelance).
+- **Étant donné** une campagne RH lancée, **quand** on consulte l'entretien de 1001, **alors** l'évaluateur est **1094**.
+**Simplification assumée** : aucune.
+
+### RG-ENT-29 — Bonus : entretien de parcours professionnel dû
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §8.1 (bonus : « 1re année d'ancienneté ou dernier entretien de plus de 4 ans ») ; C. trav., art. L6315-1 (loi n° 2025-989 du 24/10/2025, simplifié) ; D-133.
+**Règle** : pour un collaborateur **actif**, à la date du jour du serveur (J), l'entretien de parcours est **dû** si :
+1. **1re année** : `date_embauche` > J − 1 an → libellé « Dû — 1re année (avant le JJ/MM/AAAA) », échéance = date d'embauche + 1 an ;
+2. **plus de 4 ans** : son dernier entretien de **parcours professionnel Signé** a été finalisé avant J − 4 ans → « Dû — dernier entretien le JJ/MM/AAAA » ;
+3. **aucun entretien** : aucun entretien de parcours Signé et ancienneté ≥ 1 an → « Dû — aucun entretien de parcours enregistré ».
+Sinon, il n'est pas dû. Affichage (RH_ADMIN en vue RH) : à la **création** d'une campagne de type parcours professionnel, la phrase « N collaborateurs de cette population ont un entretien de parcours dû » ; dans le **suivi** d'une campagne de parcours, un badge « Dû » sur chaque ligne concernée et un filtre « Dus seulement ». Aucun signalement pour les autres types de campagne, ni pour le manager ou le collaborateur.
+**Rôles concernés** : RH_ADMIN (vue RH).
+**Cas limites** :
+- Entretien de parcours Soumis mais non Signé → ne compte pas (seul « Signé » compte).
+- Inactif → jamais signalé.
+- État des lieux récapitulatif des 8 ans → non signalé (hors bonus, simplification).
+- Freelance et stagiaire : signalés comme les autres s'ils sont dans la population (RG-ENT-27).
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme (aucun entretien de parcours Signé) et J = 15/12/2026, **quand** 1091 prépare une campagne parcours pour VENTES, **alors** elle lit « 15 collaborateurs de cette population ont un entretien de parcours dû » (tous ont plus d'un an d'ancienneté).
+- **Étant donné** J = 15/12/2026 et un collaborateur fictif embauché le 01/06/2026 (test à date injectée), **alors** il est « Dû — 1re année (avant le 01/06/2027) ».
+- **Étant donné** un entretien de parcours de 1004 Signé le 10/12/2026, **quand** J = 15/12/2026, **alors** 1004 n'est **pas** dû ; **quand** J = 11/12/2030, **alors** 1004 est « Dû — dernier entretien le 10/12/2026 ».
+- **Étant donné** 1043 (MANAGER) en vue manager, **quand** il appelle directement le service du signalement, **alors** il est refusé.
+**Simplification assumée** : pas d'état des lieux des 8 ans ; pas d'historique d'entretiens professionnels antérieurs à l'application.
+
+### RG-ENT-30 — Lecture et objectifs : équipe directe
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §5.1, §8.4 (« MANAGER et COLLABORATEUR peuvent mettre à jour le statut »), §8.5 ; D-130 ; RG-GTA-142.
+**Règle** :
+1. Un MANAGER en vue manager **lit** les entretiens, objectifs, historique et la 9-box des seules personnes de son **équipe** (RG-GTA-142), plus les entretiens dont il est l'évaluateur.
+2. **Mise à jour des objectifs** : l'évalué et le **manager dont il est dans l'équipe** (ou l'évaluateur d'origine s'il est encore actif) mettent à jour statut et commentaire ; chaque mise à jour est historisée (inchangé). Le RH_ADMIN lit.
+3. La 9-box du manager ne montre que son équipe ; jamais sa propre case (C2 inchangé). Jamais accessible au collaborateur (inchangé).
+**Critères d'acceptation** :
+- **Étant donné** 1042 (évaluateur 1046, équipe de 1046), **quand** 1094 consulte « Mon équipe » ou la 9-box, **alors** 1042 n'y figure pas ; **quand** 1046 consulte, **alors** 1042 y figure.
+- **Étant donné** 1094 connecté, **quand** il appelle directement le service de mise à jour d'un objectif de 1042, **alors** il est refusé.
+**Simplification assumée** : aucune.

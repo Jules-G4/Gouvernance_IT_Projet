@@ -86,9 +86,9 @@ describe("Périmètre côté serveur (1091, 1002, 1004, 1094, 1048)", () => {
   it("1091 (RH, vue RH) voit la carte de 1004 : campagne en cours, aucun dernier entretien signé", async () => {
     expect(await carteTalent(RH, 1004)).toMatchObject({ statutGlobal: "en_cours", campagneEnCours: { nom: "Entretien annuel RH 2027" }, dernier: null });
   });
-  it("1002 voit la carte de 1004 (son subordonné) ; 1094 aussi (ligne indirecte, D-006)", async () => {
+  it("RG-ENT-30 : 1002 voit la carte de 1004 (son équipe) ; 1094 non (subordonné indirect, D-130)", async () => {
     expect(await carteTalent(M1002, 1004)).toMatchObject({ statutGlobal: "en_cours" });
-    expect(await carteTalent(M1094, 1004)).toMatchObject({ statutGlobal: "en_cours" });
+    expect(await carteTalent(M1094, 1004)).toBeNull();
   });
   it("après la clôture non signé : « Entretien en retard » ; après signature : « Aucun entretien en cours »", async () => {
     expect(await carteTalent(ctx(1091, "RH_ADMIN", "rh", "2027-04-10"), 1004)).toMatchObject({ statutGlobal: "en_retard" });

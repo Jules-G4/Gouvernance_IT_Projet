@@ -49,16 +49,23 @@ describe("Fiche d'onboarding : lecture (RG-REC-30)", () => {
   });
 });
 
-describe("Cochage et correction (RG-REC-28, 31)", () => {
-  it("RG-REC-31 : le manager ne coche pas « Accueil RH » : la base refuse, le serveur ne se fie pas au navigateur", async () => {
-    m.reponses.rec_cocher_tache = { ok: false, code: "REC_TACHE_RESERVEE_RH" };
-    expect(await o.cocherTache(mgr, ONBOARDING, 1, true)).toMatchObject({ statut: "echec", code: "REC_TACHE_RESERVEE_RH" });
-    expect(m.appels.find((a) => a.nom === "rec_cocher_tache")?.args).toMatchObject({ p_est_rh: false, p_auteur: 1002 });
+describe("Cochage et correction (RG-REC-28, 52)", () => {
+  it("RG-REC-52 : le manager rattaché coche « Accueil RH » ; le RH_ADMIN est refusé AVANT la base, et la fiche le montre en lecture seule", async () => {
+    m.reponses.rec_cocher_tache = { ok: true };
+    expect(await o.cocherTache(mgr, ONBOARDING, 1, true)).toEqual({ statut: "ok" });
+    expect(m.appels.find((a) => a.nom === "rec_cocher_tache")?.args).toMatchObject({ p_numero: 1, p_est_rh: false, p_auteur: 1002 });
+    const avant = m.appels.filter((a) => a.nom === "rec_cocher_tache").length;
+    expect(await o.cocherTache(rh, ONBOARDING, 2, true)).toMatchObject({ statut: "echec", code: "REC_TACHE_RESERVEE_MANAGER" });
+    expect(m.appels.filter((a) => a.nom === "rec_cocher_tache").length).toBe(avant); // aucun appel à la base pour le RH
+    const fRh = await o.ficheOnboarding(rh, ONBOARDING);
+    expect(fRh.statut === "ok" && fRh.fiche.taches.every((t) => t.peutBasculer === false)).toBe(true);
+    const fMgr = await o.ficheOnboarding(mgr, ONBOARDING);
+    expect(fMgr.statut === "ok" && fMgr.fiche.taches[0]).toMatchObject({ libelle: "Accueil RH", responsable: "Manager", peutBasculer: true });
   });
   it("la tâche 6 d'un CDD est sans objet ; un numéro hors 1 à 6 est refusé avant la base", async () => {
     m.tables.offres_emploi[0].type_contrat = "CDD";
-    expect(await o.cocherTache(rh, ONBOARDING, 6, true)).toMatchObject({ code: "REC_TACHE_SANS_OBJET" });
-    expect(await o.cocherTache(rh, ONBOARDING, 7, true)).toMatchObject({ statut: "echec" });
+    expect(await o.cocherTache(mgr, ONBOARDING, 6, true)).toMatchObject({ code: "REC_TACHE_SANS_OBJET" });
+    expect(await o.cocherTache(mgr, ONBOARDING, 7, true)).toMatchObject({ statut: "echec" });
     expect(m.appels.some((a) => a.nom === "rec_cocher_tache")).toBe(false);
   });
   it("RG-REC-28 : le manager ne corrige pas la date d'arrivée (refus tracé)", async () => {

@@ -14,9 +14,8 @@ import { jourEnToutesLettres } from "@/lib/absences/ecrans";
 import { soldeTexte } from "@/lib/absences/messages";
 import { ACCUEIL, ALT_JULES, EXPORT, TDB } from "@/lib/libelles";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
-import { urlTableau } from "@/lib/tableau-de-bord/liens";
 import type { BlocAbsents, BlocAlertes, BlocEffectif, BlocSolde, TableauDeBord, TableauDeBordVide } from "@/lib/tableau-de-bord/services";
-import { BlocErreur, BlocJoursClient, FiltrePerimetre, LienChiffres } from "./Interactifs";
+import { BlocErreur, BlocJoursClient, LienChiffres } from "./Interactifs";
 import s from "./tdb.module.css";
 
 const NB_SOLDES_VISIBLES = 3; // QTD-04 : 3 lignes puis « Voir les n autres »
@@ -46,12 +45,12 @@ function Alertes({ a }: { a: BlocAlertes | null }) {
   );
 }
 
-function Solde({ b, ligne }: { b: BlocSolde | null; ligne: boolean }) {
+function Solde({ b }: { b: BlocSolde | null }) {
   if (b === null) return <BlocErreur />;
   return (
     <section className={`${s.bloc} ${s.carteSolde}`} aria-labelledby="titre-solde">
       <h2 id="titre-solde">{TDB.titreSolde}</h2>
-      <p className={s.sousTitre}>{ligne ? TDB.toutMaLigne : TDB.mesEquipes}</p>
+      <p className={s.sousTitre}>{TDB.monEquipe}</p>
       {b.cp === null || b.rtt === null || b.salaries === 0 ? (
         <>
           <p><strong>{TDB.soldeNonApplicable}</strong></p>
@@ -67,29 +66,25 @@ function Solde({ b, ligne }: { b: BlocSolde | null; ligne: boolean }) {
   );
 }
 
-function Effectif({ e, ligne }: { e: BlocEffectif; ligne: boolean }) {
-  return <Carte variante="poudre" as="div"><p className={s.effectif}><Icone nom="personne" taille={18} /> {TDB.effectif(ligne, e.personnes, e.salaries)}</p></Carte>;
+function Effectif({ e }: { e: BlocEffectif }) {
+  return <Carte variante="poudre" as="div"><p className={s.effectif}><Icone nom="personne" taille={18} /> {TDB.effectif(e.personnes, e.salaries)}</p></Carte>;
 }
 
-/** Le tableau lui-même (alertes de soldes, demandes à valider, périmètre, effectif, jours d'absence, solde). `agenda` : ancien emplacement du widget. */
+/** Le tableau lui-même (alertes de soldes, demandes à valider, effectif, « Qui est absent cette semaine ? » = `agenda`, jours d'absence, solde ; CDC §5.4). */
 function CorpsTableau({ donnees, semaine, agenda }: { donnees: TableauDeBord; semaine: string | null; agenda?: ReactNode }) {
-  const ligne = donnees.perimetre === "ligne";
   return (
     <>
       <Alertes a={donnees.alertes} />
       {donnees.demandes === null ? <BlocErreur /> : <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
-      {donnees.selecteurPerimetre && (
-        <FiltrePerimetre perimetre={donnees.perimetre} semaine={semaine} annonce={TDB.annoncePerimetre(ligne, donnees.effectif.personnes)} />
-      )}
-      <Effectif e={donnees.effectif} ligne={ligne} />
+      <Effectif e={donnees.effectif} />
       {agenda}
       <div className={s.deuxColonnes}>
         {donnees.jours === null ? (
           <BlocErreur />
         ) : (
-          <BlocJoursClient key={`${donnees.perimetre}-${JSON.stringify(donnees.jours.lignes)}`} jours={donnees.jours} perimetre={donnees.perimetre} ligneHierarchique={ligne} />
+          <BlocJoursClient key={`${donnees.perimetre}-${JSON.stringify(donnees.jours.lignes)}`} jours={donnees.jours} perimetre={donnees.perimetre} />
         )}
-        <Solde b={donnees.solde} ligne={ligne} />
+        <Solde b={donnees.solde} />
       </div>
     </>
   );
@@ -101,7 +96,7 @@ export default function TableauDeBordManager({
   prenom: string;
   dateRef: string;
   donnees: TableauDeBord | TableauDeBordVide;
-  /** Semaine demandée dans l'adresse (pour la conserver quand on change de périmètre) ; null = semaine en cours. */
+  /** Semaine demandée dans l'adresse ; null = semaine en cours. */
   semaine: string | null;
   /** Barre de recherche d'accueil (R-11), posée AVANT le bonjour (point d'entrée principal, D-083 point 3). */
   recherche?: ReactNode;
@@ -110,14 +105,14 @@ export default function TableauDeBordManager({
   /** Carte « À faire maintenant » (D-091) : juste sous le bonjour ; remplace la ligne « demandes en attente » des alertes. */
   carte?: ReactNode;
   /**
-   * Accueil copilote (D-094) : le bonjour, la recherche, la carte et l'agenda sont posés par l'accueil au-dessus ; ce composant ne montre plus
-   * que le tableau (alertes de soldes, demandes à valider, périmètre, effectif, jours d'absence, solde), replié par l'accueil.
+   * Accueil copilote (D-094) : le bonjour, la recherche et la carte sont posés par l'accueil au-dessus ; ce composant montre le tableau
+   * (alertes de soldes, demandes à valider, effectif, qui est absent cette semaine, jours d'absence, solde), OUVERT par l'accueil (D-138).
    */
   integre?: boolean;
 }) {
   if (integre) {
     if (donnees.vide) return <Carte as="div"><h3>{TDB.equipeVideTitre}</h3><p>{TDB.equipeVideTexte}</p></Carte>; // TB-11, sans second grand Jules
-    return <div className={s.page}><CorpsTableau donnees={donnees} semaine={semaine} /></div>;
+    return <div className={s.page}><CorpsTableau donnees={donnees} semaine={semaine} agenda={agenda} /></div>;
   }
   if (donnees.vide) {
     // TB-11 : un seul grand Jules (l'état vide), aucun bloc à zéro, aucune moyenne, aucun export, aucune bannière
@@ -130,7 +125,6 @@ export default function TableauDeBordManager({
       </>
     );
   }
-  const ligne = donnees.perimetre === "ligne";
   const nbDemandes = donnees.demandes?.length ?? donnees.alertes?.enAttente?.nombre ?? 0;
   return (
     <div className={s.page}>

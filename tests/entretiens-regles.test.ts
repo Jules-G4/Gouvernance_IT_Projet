@@ -1,7 +1,7 @@
 /** Règles pures du module Entretiens (RG-ENT-07, 08, 12, 15, 17, 19, 02, 04) sur les données réelles du fichier fictif. */
 import { describe, expect, it } from "vitest";
 import {
-  colonne9box, controlerSoumission, estRetardataire, evolution, libelleNiveau, objectifEnRetard, pourcentComplete, populationCible, calculerEvaluateurs, noteValide,
+  colonne9box, controlerSoumission, estRetardataire, evolution, libelleNiveau, objectifEnRetard, pourcentComplete, populationCible, calculerEvaluateurs, noteValide, parcoursDu,
 } from "@/lib/entretiens/regles";
 import { baseEntretiens, personnesAbs } from "./aides-entretiens";
 
@@ -65,19 +65,41 @@ describe("RG-ENT-15 / 17 / 19", () => {
 });
 
 describe("RG-ENT-02 et 04 sur le fichier fictif", () => {
-  it("population VENTES : 13 personnes ; freelances et inactifs exclus ; stagiaires exclus", async () => {
+  it("RG-ENT-27 et 28 : population VENTES = 15 personnes, freelances 1049 et 1051 compris, inactifs exclus ; évaluateur = id_manager, freelance compris", async () => {
     const db = await baseEntretiens();
     const p = await personnesAbs(db);
-    expect(populationCible(p.values(), "service", "VENTES", "2027-01-04")).toEqual([1042, 1043, 1044, 1045, 1046, 1047, 1048, 1052, 1055, 1056, 1057, 1058, 1060]);
-    expect(populationCible(p.values(), "contrat", "Freelance", "2027-01-04")).toEqual([]);
-    expect(populationCible(p.values(), "contrat", "Stage", "2027-01-04")).toEqual([]);
+    expect(populationCible(p.values(), "service", "VENTES", "2027-01-04")).toEqual([1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1051, 1052, 1055, 1056, 1057, 1058, 1060]);
+    expect(populationCible(p.values(), "contrat", "Freelance", "2027-01-04")).toEqual([1015, 1030, 1034, 1049, 1051, 1062, 1096]);
+    expect(populationCible(p.values(), "contrat", "Stage", "2027-01-04")).toEqual([]); // aucun stagiaire actif à cette date
     const e = calculerEvaluateurs(p, "2027-01-04");
-    expect(e["1001"]).toBe(1094);
+    expect(e["1001"]).toBe(1094); // id_manager 1006 inactif : N+1 actif (RG-ENT-28 point 2)
     expect(e["1091"]).toBe(1014);
     expect(e["1014"]).toBe(1093);
-    expect(e["1099"]).toBe(1095);  // le freelance 1096 est remplacé par le RH désigné ACHAT
+    expect(e["1099"]).toBe(1096); // RG-ENT-28 point 1 : l'id_manager freelance 1096 évalue 1099
+    expect(e["1049"]).toBe(1044);
+    expect(e["1051"]).toBe(1044);
     expect(Object.entries(e).filter(([a, b]) => Number(a) === b)).toEqual([]);
     expect(e["1049"]).toBeDefined();
     await db.close();
+  });
+});
+
+describe("RG-ENT-29 : entretien de parcours professionnel dû (bonus CDC §8.1, D-133)", () => {
+  it("1re année : embauché le 01/06/2026, au 15/12/2026 → « Dû — 1re année (avant le 01/06/2027) »", () => {
+    expect(parcoursDu("2026-06-01", null, "2026-12-15")).toEqual({ du: true, motif: "premiere_annee", libelle: "Dû — 1re année (avant le 01/06/2027)" });
+  });
+  it("aucun entretien et ancienneté ≥ 1 an : 1004 (embauche 01/10/2007) au 15/12/2026 → « Dû — aucun entretien de parcours enregistré »", () => {
+    expect(parcoursDu("2007-10-01", null, "2026-12-15")).toMatchObject({ du: true, motif: "aucun" });
+  });
+  it("dernier entretien signé le 10/12/2026 : pas dû au 15/12/2026 ; dû au 11/12/2030 ; pas dû le 10/12/2030 (4 ans pile)", () => {
+    expect(parcoursDu("2007-10-01", "2026-12-10", "2026-12-15")).toEqual({ du: false, motif: null, libelle: null });
+    expect(parcoursDu("2007-10-01", "2026-12-10", "2030-12-10").du).toBe(false);
+    expect(parcoursDu("2007-10-01", "2026-12-10", "2030-12-11")).toEqual({ du: true, motif: "plus_4_ans", libelle: "Dû — dernier entretien le 10/12/2026" });
+  });
+  it("cas limites : anniversaire d'embauche le jour même = fin de la 1re année ; embauche un 29/02", () => {
+    expect(parcoursDu("2025-12-15", null, "2026-12-15").motif).toBe("aucun");
+    expect(parcoursDu("2025-12-16", null, "2026-12-15").motif).toBe("premiere_annee");
+    expect(parcoursDu("2024-02-29", null, "2025-02-27").motif).toBe("premiere_annee");
+    expect(parcoursDu("2024-02-29", null, "2025-02-28").motif).toBe("aucun");
   });
 });

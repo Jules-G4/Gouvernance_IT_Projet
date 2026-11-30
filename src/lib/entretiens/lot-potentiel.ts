@@ -38,7 +38,6 @@ const MOTIFS: Record<string, string> = {
   ENT_PROPRE_POTENTIEL: "Tu ne peux pas saisir ton propre potentiel",
   ENT_POTENTIEL_BORNES: "Valeur comprise entre 1 et 3",
   ENT_INACTIF: "Personne inactive",
-  ENT_NON_EVALUABLE: "Freelance ou stagiaire : non évalué",
   ENT_LOT_DOUBLON: "Personne en double dans le lot",
   ENT_INTROUVABLE: "Personne introuvable",
 };
@@ -70,7 +69,6 @@ export async function preparerLotPotentiel(ctx: CtxRec, brut: unknown): Promise<
     else if (vus.has(l.id)) code = "ENT_LOT_DOUBLON";
     else if (!p) code = "ENT_INTROUVABLE";
     else if (!(p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef))) code = "ENT_INACTIF";
-    else if (p.typeContrat === "Freelance" || p.typeContrat === "Stage") code = "ENT_NON_EVALUABLE";
     else if (l.valeur === null || l.valeur < 1 || l.valeur > 3) code = "ENT_POTENTIEL_BORNES";
     if (l.id !== ctx.moi.id) vus.add(l.id);
     const ancienne = l.id === ctx.moi.id ? null : ancien.get(l.id) ?? null;

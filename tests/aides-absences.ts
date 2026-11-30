@@ -138,14 +138,12 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       if (d.idCollaborateur === a.auteur) return { ok: false, code: "propre_demande" };
       if (d.statut !== "en_attente") return { ok: false, code: "pas_en_attente", statut: d.statut, decide_par: d.decidePar, decide_le: d.decideLe };
       if (a.action === "refuser") {
-        if (d.type === "Maladie") return { ok: false, code: "maladie_non_refusable" };
         if (!a.motif) return { ok: false, code: "motif_manquant" };
         if (a.motif === "Autre motif" && !a.commentaire) return { ok: false, code: "commentaire_manquant" };
         Object.assign(d, { statut: "refusee", motifRefus: a.motif, commentaireRefus: a.commentaire, decidePar: a.auteur, decidePourCompteDe: a.pourCompte, decideLe: etat.maintenant });
         jr({ evenement: "refus", auteurLibelle: a.auteurLibelle, ancienStatut: "en_attente", nouveauStatut: "refusee", motif: a.motif, pourCompteDe: a.pourCompte }, d.id);
         return { ok: true, statut: "refusee" };
       }
-      if ((a.action === "prendre_en_compte") !== (d.type === "Maladie")) return { ok: false, code: "action_inadaptee" };
       if (conflit(d.idCollaborateur, periode(d), d.id)) return { ok: false, code: "chevauchement" };
       const t = typeDeduitSolde(d.type);
       const s = etat.soldes.get(d.idCollaborateur)!;
@@ -158,7 +156,8 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       }
       Object.assign(d, { statut: "validee", duree: a.duree, dureeDecomptee: t ? a.duree : null, decidePar: a.auteur, decidePourCompteDe: a.pourCompte, decideLe: etat.maintenant });
       jr({
-        evenement: a.action === "prendre_en_compte" ? "prise_en_compte" : "validation", auteurLibelle: a.auteurLibelle, ancienStatut: "en_attente", nouveauStatut: "validee",
+        // D-129 : une Maladie se valide comme les autres types (même événement que la fonction SQL)
+        evenement: "validation", auteurLibelle: a.auteurLibelle, ancienStatut: "en_attente", nouveauStatut: "validee",
         duree: a.duree, dureeDecomptee: t ? a.duree : null, soldeType: t, soldeAvant: avant, soldeApres: avant !== null ? Math.round((avant - a.duree) * 10) / 10 : null, pourCompteDe: a.pourCompte,
       }, d.id);
       return { ok: true, statut: "validee", solde_type: t, solde_avant: avant, solde_apres: avant !== null ? Math.round((avant - a.duree) * 10) / 10 : null };

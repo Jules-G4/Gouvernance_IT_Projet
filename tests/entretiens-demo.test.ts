@@ -70,9 +70,9 @@ describe("Pré-chargement des entretiens", () => {
 });
 
 describe("Scénario du CDC §8 après le pré-chargement", () => {
-  it("étape 1 : 1091 lance « Entretien annuel 2027 » pour VENTES : 13 entretiens, 1048 compris malgré ses signés antérieurs", async () => {
+  it("étape 1 : 1091 lance « Entretien annuel 2027 » pour VENTES : 15 entretiens (freelances compris, RG-ENT-27), 1048 compris malgré ses signés antérieurs", async () => {
     const c = (await creerCampagne(ctx(1091, "RH_ADMIN", "rh"), { nom: "Entretien annuel 2027", type: "annuel", debut: "2027-01-04", cloture: "2027-03-31", population: "service", valeur: "VENTES" })) as { id: string };
-    expect(await lancerCampagne(ctx(1091, "RH_ADMIN", "rh"), c.id)).toMatchObject({ statut: "ok", entretiens: 13 });
+    expect(await lancerCampagne(ctx(1091, "RH_ADMIN", "rh"), c.id)).toMatchObject({ statut: "ok", entretiens: 15 });
     // Les objectifs suivis restent ceux du dernier annuel SIGNÉ tant que 2027 n'est pas signé (RG-ENT-15)
     expect((await blocEntretiensFiche(ctx(1048, "COLLABORATEUR", "collaborateur"), 1048))?.objectifs?.campagne).toBe("Entretien annuel 2026");
   });

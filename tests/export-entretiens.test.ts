@@ -56,24 +56,24 @@ const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n").filter
 const ok = <T extends { statut: string }>(r: T) => { if (r.statut !== "ok") throw new Error(JSON.stringify(r)); return r as T & { octets: Uint8Array; nomFichier: string; nbLignes: number }; };
 
 describe("RG-EXP-07 : périmètre", () => {
-  it("RG-EXP-07 : 1091 (RH) exporte la campagne VENTES : 13 lignes dont 2 « Signé », colonnes exactes, nom de fichier sans nom de campagne", async () => {
+  it("RG-EXP-07 : 1091 (RH) exporte la campagne VENTES : 15 lignes (freelances compris, RG-ENT-27) dont 2 « Signé », colonnes exactes, nom de fichier sans nom de campagne", async () => {
     const { r, traces } = await exporter(ctx(1091, "RH_ADMIN", "rh"));
     const f = ok(r);
     const l = csv(f.octets);
     expect(l[0]).toEqual(["Campagne", "Type de campagne", "Nom", "Prénom", "Service", "Évaluateur", "Statut", "Date de clôture de la campagne", "En retard"]);
-    expect(l).toHaveLength(14);
+    expect(l).toHaveLength(16);
     expect(l.slice(1).filter((x) => x[6] === "Signé")).toHaveLength(2);
     expect(f.nomFichier).toBe("sirh_entretiens_2027-04-01_11h00.csv");
-    expect(traces[0]).toMatchObject({ tableau: "entretiens", vue: "rh", nbLignes: 13, resultat: "reussi", filtres: { campagne } });
+    expect(traces[0]).toMatchObject({ tableau: "entretiens", vue: "rh", nbLignes: 15, resultat: "reussi", filtres: { campagne } });
   });
   it("RG-EXP-08 : au 01/04/2027, un entretien non Signé a « En retard : Oui » ; un Signé « Non » ; la ligne indique l'évaluateur (nom et prénom)", async () => {
     const l = csv(ok((await exporter(ctx(1091, "RH_ADMIN", "rh", "2027-04-01"))).r).octets).slice(1);
     const retard = l.filter((x) => x[8] === "Oui");
-    expect(retard).toHaveLength(11);
+    expect(retard).toHaveLength(13);
     expect(l.filter((x) => x[6] === "Signé").every((x) => x[8] === "Non")).toBe(true);
     expect(l.find((x) => x[2] === "BLANC" || x[2] === "MORIN")?.[5]).toMatch(/\S+ \S+/);
   });
-  it("RG-EXP-07 : un manager (1046) reçoit les actifs de SA ligne, jamais la sienne ; 1094 (direction) ne contient ni sa propre ligne ni un collaborateur hors de sa ligne", async () => {
+  it("RG-EXP-07, RG-ENT-30 : un manager (1046) reçoit les actifs de SON équipe, jamais la sienne ; 1094 (direction) ne contient ni sa propre ligne ni un collaborateur hors de son équipe", async () => {
     const m = ok((await exporter(ctx(1046, "MANAGER", "manager"))).r);
     const l = csv(m.octets).slice(1);
     expect(l.length).toBeGreaterThan(0);
@@ -81,10 +81,10 @@ describe("RG-EXP-07 : périmètre", () => {
     expect(l.some((x) => x[2] === "BERTRAND" && x[3] === "Olivier")).toBe(false);
     const dir = await exporter(ctx(1094, "MANAGER", "manager"));
     if (dir.r.statut === "ok") expect(csv(dir.r.octets).slice(1).some((x) => x[2] === "PERRIN")).toBe(false);
-    // la ligne de 1046 = ce qu'il voit à l'écran (même source : ligneDe)
-    const { ligneDe, organisation } = await import("@/lib/entretiens/contexte");
+    // l'équipe de 1046 = ce qu'il voit à l'écran (même source : equipeDuManager)
+    const { equipeDuManager, organisation } = await import("@/lib/entretiens/contexte");
     const o = await organisation();
-    const ligne = ligneDe(o, 1046, AUJOURDHUI);
+    const ligne = equipeDuManager(o, 1046, AUJOURDHUI);
     const attendu = (await db.query("select count(*)::int as n from entretiens where campagne_id=$1 and id_evalue = any($2) and statut <> 'non_realise_depart'", [campagne, [...ligne]])).rows[0] as { n: number };
     expect(l.length).toBe(attendu.n);
   });

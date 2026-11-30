@@ -23,6 +23,23 @@ export async function annuelsSignes(): Promise<Map<number, Signe[]>> {
   return par;
 }
 
+/** RG-ENT-29 : date de finalisation du dernier entretien de PARCOURS PROFESSIONNEL signé, par personne évaluée. */
+export async function derniersParcoursSignes(): Promise<Map<number, string>> {
+  const a = admin();
+  const c = await a.from("campagnes_entretien").select("id").eq("type_campagne", "parcours").limit(500);
+  if (c.error) throw new Error("campagnes");
+  const ids = (c.data ?? []).map((x) => x.id as string);
+  const dernier = new Map<number, string>();
+  if (!ids.length) return dernier;
+  const e = await a.from("entretiens").select("id_evalue, finalise_le").eq("statut", "signe").in("campagne_id", ids).limit(20000);
+  if (e.error) throw new Error("signes");
+  for (const x of e.data ?? []) {
+    const d = String(x.finalise_le).slice(0, 10);
+    if ((dernier.get(x.id_evalue) ?? "") < d) dernier.set(x.id_evalue, d);
+  }
+  return dernier;
+}
+
 export interface ObjectifLigne { id: string; entretienId: string; rang: number; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; commentaire: string | null; majLe: string | null }
 
 export async function objectifsDes(entretienIds: string[]): Promise<ObjectifLigne[]> {

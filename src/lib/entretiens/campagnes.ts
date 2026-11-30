@@ -1,11 +1,13 @@
 /**
- * Campagnes (RG-ENT-01 à 04, 12) : RH_ADMIN en vue RH SEULEMENT, contrôlé avant toute lecture ou écriture.
- * Les évaluateurs sont calculés ici (règle du valideur d'absence, freelance remplacé) puis re-contrôlés par la base.
+ * Campagnes (RG-ENT-01, 03, 12, 27, 28, 29) : RH_ADMIN en vue RH SEULEMENT, contrôlé avant toute lecture ou écriture.
+ * Population = tous les actifs du filtre (RG-ENT-27). Évaluateurs calculés ici (RG-ENT-28 : id_manager actif, freelance compris)
+ * puis re-contrôlés par la base. Campagne de parcours professionnel : signalement des entretiens dus (RG-ENT-29, bonus §8.1).
  */
 import { estDateIso } from "@/lib/absences/calendrier";
-import { admin, echec, limiter, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
+import { admin, echec, limiter, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
+import { derniersParcoursSignes } from "./signes";
 import {
-  calculerEvaluateurs, COMPLEMENT_MAX, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
+  calculerEvaluateurs, COMPLEMENT_MAX, parcoursDu, populationCible, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
   type EtatCampagne, type MotifAnnulation, type StatutEntretien, type TypeCampagne,
 } from "./regles";
 
@@ -20,8 +22,14 @@ export interface CampagneVue {
   /** Valeurs d'origine du formulaire de modification (RG-ENT-21). */
   populationType: "tous" | "service" | "contrat"; populationValeur: string | null;
   total: number; signes: number; annules: number; pourcent: number; retardataires: number; repartition: Record<string, number>;
+  /** RG-ENT-29 : campagne de parcours professionnel seulement : nombre d'actifs de la population dont l'entretien est dû ; null sinon. */
+  parcoursDus: number | null;
 }
-export interface LigneSuivi { id: string; evalue: string; evaluateur: string; evaluateurId: number; statut: StatutEntretien; statutLibelle: string; enRetard: boolean }
+export interface LigneSuivi {
+  id: string; evalue: string; evaluateur: string; evaluateurId: number; statut: StatutEntretien; statutLibelle: string; enRetard: boolean;
+  /** RG-ENT-29 : « Dû — … » (campagne de parcours seulement) ; null si non dû ou autre type de campagne. */
+  parcoursDu: string | null;
+}
 export interface ManagerIncomplet { id: number; nom: string; restants: number; total: number }
 /** Nombres rappelés par la confirmation (RG-ENT-22) : calculés par la base, jamais crus sur la requête. */
 export interface Comptage { total: number; commences: number; signes: number }
@@ -43,7 +51,15 @@ const libellePopulation = (t: string, v: string | null) => (t === "tous" ? "Tous
 
 interface LigneCampagne { id: string; nom: string; type_campagne: TypeCampagne; date_debut: string; date_cloture: string; population_type: string; population_valeur: string | null; statut: string; annulee_le?: string | null; motif_annulation?: string | null; complement_annulation?: string | null }
 
-function resume(c: LigneCampagne, entretiens: { statut: StatutEntretien }[], jour: string): CampagneVue {
+/** RG-ENT-29 : nombre de personnes de la population (actifs, au jour J) dont l'entretien de parcours est dû. */
+function compterParcoursDus(c: LigneCampagne, o: Organisation, derniers: Map<number, string>, jour: string): number | null {
+  if (c.type_campagne !== "parcours") return null;
+  const type = c.population_type as "tous" | "service" | "contrat";
+  return populationCible(o.personnes.values(), type, c.population_valeur, jour)
+    .filter((id) => parcoursDu(o.personnes.get(id)!.dateEmbauche, derniers.get(id) ?? null, jour).du).length;
+}
+
+function resume(c: LigneCampagne, entretiens: { statut: StatutEntretien }[], jour: string, parcoursDus: number | null = null): CampagneVue {
   const etat = etatCampagne(c.statut, c.date_cloture, jour);
   const statuts = entretiens.map((e) => e.statut);
   const repartition: Record<string, number> = {};
@@ -55,20 +71,26 @@ function resume(c: LigneCampagne, entretiens: { statut: StatutEntretien }[], jou
     total: statuts.filter((s) => s !== "non_realise_depart" && s !== "annule").length, annules: statuts.filter((s) => s === "annule").length,
     signes: statuts.filter((s) => s === "signe").length, pourcent: pourcentComplete(statuts), repartition,
     retardataires: statuts.filter((s) => estRetardataire(s, c.date_cloture, jour)).length,
+    parcoursDus,
   };
 }
 
 export async function listeCampagnes(ctx: CtxRec): Promise<{ statut: "ok"; campagnes: CampagneVue[] } | Refus> {
   if (!(await autoriseRh(ctx, "campagnes_liste"))) return refuse;
   const a = admin();
-  await synchroniser(ctx, await organisation());
+  const o = await organisation();
+  await synchroniser(ctx, o);
   const c = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_debut, date_cloture, population_type, population_valeur, statut").order("date_debut", { ascending: false }).limit(200);
   if (c.error) throw new Error("campagnes");
   const e = await a.from("entretiens").select("campagne_id, statut").limit(20000);
   if (e.error) throw new Error("entretiens");
   const parCampagne = new Map<string, { statut: StatutEntretien }[]>();
   for (const x of e.data ?? []) parCampagne.set(x.campagne_id, [...(parCampagne.get(x.campagne_id) ?? []), { statut: x.statut }]);
-  return { statut: "ok", campagnes: (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef)) };
+  const derniers = (c.data ?? []).some((x) => x.type_campagne === "parcours") ? await derniersParcoursSignes() : new Map<number, string>();
+  return {
+    statut: "ok",
+    campagnes: (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef, compterParcoursDus(x as LigneCampagne, o, derniers, ctx.dateRef))),
+  };
 }
 
 export type SaisieCampagne = { nom?: unknown; type?: unknown; debut?: unknown; cloture?: unknown; population?: unknown; valeur?: unknown };
@@ -153,9 +175,16 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   if (!camp) { await tracerRefus(ctx, "campagne_suivi", null); return refuse; }
   const e = await a.from("entretiens").select("id, id_evalue, id_evaluateur, statut").eq("campagne_id", id).limit(5000);
   if (e.error) throw new Error("entretiens");
+  const derniers = camp.type_campagne === "parcours" ? await derniersParcoursSignes() : new Map<number, string>();
+  const duPour = (idEvalue: number): string | null => {
+    const p = o.personnes.get(idEvalue);
+    if (camp.type_campagne !== "parcours" || !p || !(p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef))) return null;
+    return parcoursDu(p.dateEmbauche, derniers.get(idEvalue) ?? null, ctx.dateRef).libelle;
+  };
   const lignes: LigneSuivi[] = (e.data ?? []).map((x) => ({
     id: x.id, evalue: nomDe(o, x.id_evalue), evaluateur: nomDe(o, x.id_evaluateur), evaluateurId: x.id_evaluateur, statut: x.statut,
     statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, camp.date_cloture, ctx.dateRef),
+    parcoursDu: duPour(x.id_evalue),
   })).sort((p, q) => p.evalue.localeCompare(q.evalue, "fr"));
   const parManager = new Map<number, { restants: number; total: number }>();
   for (const l of lignes) {
@@ -169,7 +198,7 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   const comptage: Comptage = {
     total: lignes.length, commences: lignes.filter((l) => l.statut !== "brouillon").length, signes: lignes.filter((l) => l.statut === "signe").length,
   };
-  const campagne = resume(camp, lignes, ctx.dateRef);
+  const campagne = resume(camp, lignes, ctx.dateRef, compterParcoursDus(camp, o, derniers, ctx.dateRef));
   const motif = (MOTIFS_ANNULATION as readonly string[]).includes(camp.motif_annulation ?? "") ? (camp.motif_annulation as MotifAnnulation) : null;
   return {
     statut: "ok",

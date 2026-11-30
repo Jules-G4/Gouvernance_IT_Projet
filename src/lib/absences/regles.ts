@@ -2,7 +2,7 @@
  * Contrôles de saisie et soldes : FONCTIONS PURES, partagées par le serveur (qui décide) et l'écran (aperçu).
  * Tests : tests/absences-regles.test.ts.
  *
- * Règles : RG-GTA-59 (5 types), RG-GTA-60 (types selon le contrat), RG-GTA-64 (indisponibilité du freelance),
+ * Règles : RG-GTA-59 (5 types), RG-GTA-60 (types selon le contrat), RG-GTA-144 (« Autre » du freelance soumis au valideur, D-135),
  * RG-GTA-65 (ordre des contrôles), RG-GTA-66 (période du contrat), RG-GTA-67 (passé), RG-GTA-68 (chevauchement),
  * RG-GTA-69 (solde prévisionnel), RG-GTA-70 (commentaire), RG-GTA-75 (solde à la validation), RG-GTA-79 (recrédit).
  * Rien ici ne lit une valeur envoyée par le navigateur sans la contrôler.
@@ -25,8 +25,8 @@ export function typesAutorises(contrat: TypeContrat | string): TypeAbsence[] {
   return contrat === "Freelance" || contrat === "Stage" ? ["Autre"] : [...TYPES];
 }
 export const libelleContrat = (contrat: string) => (contrat === "Stage" ? "stagiaire" : "freelance");
-/** Indisponibilité déclarée (RG-GTA-64) : freelance + « Autre » → directement « Validée », sans valideur. */
-export const estIndisponibilite = (contrat: string, type: TypeAbsence) => contrat === "Freelance" && type === "Autre";
+// RG-GTA-64 (indisponibilité du freelance validée d'office) est remplacée par RG-GTA-144 (D-135) : l'« Autre » d'un freelance
+// suit le circuit normal. Les anciennes demandes « indisponibilite = true » restent affichées « Indisponibilité déclarée ».
 
 export const MAX_COMMENTAIRE = 255;
 

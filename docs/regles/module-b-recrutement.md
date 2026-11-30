@@ -105,6 +105,7 @@ Chaque changement de statut est **horodaté** avec son auteur.
 **Statut** : Proposée
 **Validation** : non validée (questions QB-05 et QB-18)
 **Source** : CDC §7.1 ; QB-05, QB-08
+**Amendement (29/11/2026, D-135)** : le point 1 est remplacé par RG-REC-53 (date de publication saisie à la création).
 **Règle** :
 1. La **date de publication** est **inscrite par l'application au passage en « Publiée »** (date du jour, fuseau Europe/Paris) ; elle n'est pas modifiable ensuite. Elle sert de point de départ au délai de recrutement (RG-REC-36). Avant publication, le champ affiche « Renseignée à la publication ».
 2. Une offre **Publiée** dont la date de clôture est **dépassée** (date du jour **strictement supérieure** à la date de clôture) **reste Publiée** et affiche le badge « Clôture dépassée ». Rien n'est changé automatiquement (QB-05, option A).
@@ -609,6 +610,7 @@ Chaque refus est signifié par un message explicite ; la carte revient à sa pla
 **Statut** : Proposée
 **Validation** : non validée (question QB-07, option B)
 **Source** : CDC §7.5 (« Checklist d'intégration que le MANAGER coche au fur et à mesure ») ; QB-07 ; D-031
+**Amendement (29/11/2026, D-135)** : le point 1 est remplacé par RG-REC-52 (le manager coche tout, le RH_ADMIN lit). Les points 2 à 4 restent applicables.
 **Règle** :
 1. La tâche **1 Accueil RH** est cochée par le **RH_ADMIN** ; les tâches **2 à 5** (et 6, RG-REC-32) par le **manager rattaché** ; le RH_ADMIN peut aussi cocher les tâches 2 à 6 (dépannage). Un manager **ne peut pas** cocher la tâche 1.
 2. Chaque case cochée enregistre **date, heure et auteur** ; on peut **décocher** (même droit que cocher) ; chaque cochage et décochage est tracé.
@@ -1146,3 +1148,33 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Informations demandées aux candidats** : C. trav., art. L1221-6 (lien direct et nécessaire avec l'emploi proposé), L1221-8 (information préalable sur les méthodes de recrutement).
 - **Conservation des candidatures** : CNIL, référentiel relatif au recrutement (2 ans après le dernier contact avec la personne ; au-delà, accord de la personne), cité par le CDC annexe C.
 - **Décision automatisée** : RGPD, art. 22 (ici, aucune décision automatisée, RG-REC-27).
+
+---
+
+## Alignement strict sur le CDC §7 (D-135) — 29/11/2026
+
+### RG-REC-52 — Checklist d'onboarding cochée par le manager
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §7.5 (« Checklist d'intégration que le MANAGER coche au fur et à mesure ») ; D-135.
+**Règle** : le **manager rattaché** à l'offre coche et décoche **toutes** les tâches, y compris « Accueil RH ». Le RH_ADMIN **lit** la checklist et son avancement, sans cocher. Traçabilité et calcul de l'avancement inchangés (RG-REC-31 points 2 à 4).
+**Rôles concernés** : MANAGER rattaché (cocher), RH_ADMIN (lecture).
+**Critères d'acceptation** :
+- **Étant donné** la fiche d'onboarding de Julie (offre de 1002), **quand** 1002 coche « Accueil RH » le 04/01/2027 à 09:00, **alors** la tâche affiche « 04/01/2027 09:00 — 1002 » **et** l'avancement vaut 17 %.
+- **Étant donné** la même fiche, **quand** 1091 tente de cocher une tâche (appel direct), **alors** le serveur refuse.
+**Simplification assumée** : aucune.
+
+### RG-REC-53 — Date de publication saisie à la création
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §7.1 (« Création d'une offre : … dates de publication et de clôture … ») ; D-135.
+**Règle** :
+1. Le formulaire d'offre contient la **date de publication** (préremplie avec la date du jour, modifiable) et la date de clôture.
+2. Contrôle : publication ≤ clôture ; sinon refus « La date de publication doit précéder la date de clôture ».
+3. La date saisie est celle qui sert au délai de recrutement (RG-REC-36). Elle reste modifiable tant que l'offre est Brouillon, puis figée au passage en « Publiée ».
+4. Les points 2 à 4 de RG-REC-03 (clôture dépassée, prolongation) sont inchangés.
+**Rôles concernés** : RH_ADMIN.
+**Critères d'acceptation** :
+- **Étant donné** 1091 qui crée « Chargé(e) de paie » avec publication le 14/12/2026 et clôture le 29/01/2027, **quand** elle publie le 14/12/2026, **alors** la date de publication affichée est 14/12/2026.
+- **Étant donné** une publication au 30/01/2027 et une clôture au 29/01/2027, **quand** elle enregistre, **alors** le refus s'affiche.
+**Simplification assumée** : aucune.

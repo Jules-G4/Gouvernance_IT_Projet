@@ -12,9 +12,12 @@ import { EXPORT } from "@/lib/libelles";
 const STATUT_BADGE: Record<StatutEntretien, Statut> = { brouillon: "attention", en_cours: "information", soumis: "information", signe: "succes", non_realise_depart: "inactif", annule: "inactif" };
 const ICONE_BADGE: Record<StatutEntretien, NomIcone> = { brouillon: "attention", en_cours: "info", soumis: "info", signe: "coche", non_realise_depart: "cercle", annule: "cercle" };
 
+const DU = "Dû";
+const PAS_DU = "—";
+
 export default function TableauSuiviCampagne({
-  campagneId, nomCampagne, lignes, libelles, evaluateurs,
-}: { campagneId: string; nomCampagne: string; lignes: LigneSuivi[]; libelles: string[]; evaluateurs: string[] }) {
+  campagneId, nomCampagne, lignes, libelles, evaluateurs, parcours = false,
+}: { campagneId: string; nomCampagne: string; lignes: LigneSuivi[]; libelles: string[]; evaluateurs: string[]; parcours?: boolean }) {
   return (
     <TableauInteractif
       legende={`Entretiens de la campagne ${nomCampagne}`}
@@ -23,6 +26,8 @@ export default function TableauSuiviCampagne({
         { cle: "evalue", titre: "Collaborateur", obligatoire: true },
         { cle: "evaluateur", titre: "Évaluateur", choix: evaluateurs },
         { cle: "statut", titre: "Statut", choix: libelles },
+        // RG-ENT-29 (bonus §8.1) : campagne de parcours seulement ; le filtre « Dû » donne « Dus seulement »
+        ...(parcours ? [{ cle: "parcours", titre: "Parcours", choix: [DU, PAS_DU] }] : []),
       ]}
       lignes={lignes.map((l) => ({
         cle: l.id,
@@ -35,8 +40,9 @@ export default function TableauSuiviCampagne({
               {l.enRetard && <> <Badge statut="erreur">En retard</Badge></>}
             </>
           ),
+          parcours: l.parcoursDu ? <span title={l.parcoursDu}><Badge statut="attention" icone="attention">{DU}</Badge> <span className="texte-2">{l.parcoursDu.replace(/^Dû — /, "")}</span></span> : PAS_DU,
         },
-        textes: { evalue: l.evalue, evaluateur: l.evaluateur, statut: l.statutLibelle },
+        textes: { evalue: l.evalue, evaluateur: l.evaluateur, statut: l.statutLibelle, parcours: l.parcoursDu ? DU : PAS_DU },
       }))}
       exporter={(et) => (
         <BoutonExport

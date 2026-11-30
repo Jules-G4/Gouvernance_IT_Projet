@@ -166,19 +166,19 @@ describe("Accueil copilote : RH (D-094, D-095)", () => {
   });
 });
 
-describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend et se replie)", () => {
+describe("Accueil copilote : manager (D-094, D-095 ; tableau de bord OUVERT par défaut, D-138)", () => {
   const pos = (h: string, t: string) => { const i = h.indexOf(t); expect(i, `« ${t} » absent`).toBeGreaterThanOrEqual(0); return i; };
   const detailsOuvert = (h: string) => /<details[^>]*id="tableau-equipe"[^>]*open|<details[^>]*open[^>]*id="tableau-equipe"/.test(h);
-  it("1002 : « Bonjour Adrien », ordre barre > bandeau > aide > À faire maintenant > tableau replié ; le tableau est présent mais fermé", async () => {
+  it("1002 : « Bonjour Adrien », ordre barre > bandeau > aide > À faire maintenant > tableau ; le tableau est OUVERT (CDC §5.4, D-138)", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     const h = await accueil();
     expect(h).toContain("<h1>Bonjour Adrien</h1>");
     expect(h).not.toContain("Salut");
     const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "MARQUEUR-PROGRESSION", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER", "Revoir la visite"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
-    expect(detailsOuvert(h)).toBe(false);
+    expect(detailsOuvert(h)).toBe(true);
   });
-  it("les liens de semaine et de périmètre de l'adresse ouvrent le tableau (régression TB-07 : ils marchent comme avant)", async () => {
+  it("avec une semaine ou l'ancien périmètre dans l'adresse, le tableau reste ouvert (régression TB-07)", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     expect(detailsOuvert(await accueil({ perimetre: "ligne" }))).toBe(true);
     expect(detailsOuvert(await accueil({ semaine: "2026-12-14" }))).toBe(true);

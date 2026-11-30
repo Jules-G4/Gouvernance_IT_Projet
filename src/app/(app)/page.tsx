@@ -19,6 +19,7 @@ import { etatVue } from "@/lib/collaborateurs/services";
 import Progression from "@/components/accueil/Progression";
 import Slogan from "@/components/accueil/Slogan";
 import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
+import WidgetAgenda from "@/components/accueil/WidgetAgenda";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -60,7 +61,8 @@ async function resume(): Promise<ResumeAccueil | null> {
 }
 
 /**
- * Accueil de la « Vue manager » (CDC §5.4, D-094) : bandeau, aide, carte « À faire maintenant », puis le tableau de bord de l'équipe, REPLIÉ.
+ * Accueil de la « Vue manager » (CDC §5.4, D-094, D-138) : bandeau, aide, carte « À faire maintenant », puis le tableau de bord de l'équipe,
+ * OUVERT par défaut, avec « Qui est absent cette semaine ? » (widget Agenda, D-078) : les 4 éléments du §5.4 sont visibles sans clic.
  * Le serveur relit la session, le rôle, le statut actif et la vue active à chaque affichage ; le navigateur ne choisit que le périmètre et la semaine
  * (adresse). Rien n'est mémorisé d'une connexion à l'autre. Retourne null si la vue active n'est pas « manager » : l'accueil habituel s'affiche alors.
  * Un périmètre ou une semaine dans l'adresse ouvre le tableau : les liens de semaine et de périmètre marchent comme avant.
@@ -82,7 +84,6 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus).
   // Tableau en panne : source en panne pour la carte (jamais un faux « Tout est à jour »), les autres blocs s'affichent.
   const carte = await chargerCarte(r ? sourceDemandesManager(r) : sourcePanne);
-  const ouvrirTableau = params.perimetre !== undefined || params.semaine !== undefined;
   return (
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
@@ -92,8 +93,8 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
         <>
           <RappelEntretiens />
           {r ? (
-            <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
-              <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
+            <Repliable resume={PROGRESSION.tableauManager} ouvert id="tableau-equipe">
+              <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} agenda={<WidgetAgenda params={params} />} />
             </Repliable>
           ) : (
             <BlocErreur message={texteSelonErreur(erreur, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} />

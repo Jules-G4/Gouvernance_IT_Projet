@@ -12,13 +12,13 @@
 
 | Membre | Nombre d'entrées (≥ 4) |
 |---|---|
-| Elsa PAYAN | 10 (entrées 16 à 25) ; les entrées 1 à 15 sont signées « Équipe 4 » : auteur à préciser par l équipe |
+| Elsa PAYAN | 15 (entrées 16 à 25 et 28 à 32) ; les entrées 1 à 15, 26 et 27 sont signées « Équipe 4 » ou « à préciser » : auteur à préciser par l équipe |
 | _Membre 2_ | 0 |
 | _Membre 3_ | 0 |
 
 | Semaine | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 |
 |---|---|---|---|---|---|---|---|---|
-| Entrées (≥ 2 par semaine de développement) | 14 | | | | | | | |
+| Entrées (≥ 2 par semaine de développement) | 25 | 7 | | | | | | |
 
 ---
 
@@ -2578,6 +2578,171 @@ _À compléter par l'équipe_
 - Branch `develop` créée depuis `main` (`1aac6e0`).
 - Le travail de l'entrée 26 (une seule branch au nom aléatoire, sujets mélangés) est redécoupé en 3 branches depuis `develop` : `feature/import_help_rules_in_table`, `chore/replace_agents_with_skills_and_add_e2e_tests`, `chore/sort_prompt_journal` ; la PR n°18 est remplacée par 3 PR vers `develop`.
 - Décision de l'entrée 26 renumérotée D-127 ; workflow git consigné en D-128 et dans `CLAUDE.md` §13 ; règle « termes techniques non traduits » ajoutée au style de réponse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 28 — Audit de conformité au cahier des charges
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Vérifier si le projet répond aux critères obligatoires et facultatifs du cahier des charges. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> As tu bien le cahier des charges du projet en tête ? Peux tu faire un audit du projet et regarder si nous répondons bien aux critères obligatoires du cahier ? et au choses qui sont facultatives ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+Audit en tableau (obligatoire, recommandé, bonus) après lecture du CDC, du code, du README et du journal, et exécution de `npm test` (2 591 tests verts). Points relevés : journal de prompts incomplet, aucune validation sur l'URL publique, registre d'anomalies périmé, contradictions du README, et quatre « écarts » listés (Maladie, ligne hiérarchique, jours ouvrés, Pentecôte), dont deux se sont révélés ensuite conformes au CDC (jours ouvrés et Pentecôte).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 29 — Demande d'alignement strict sur le cahier des charges
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Corriger tous les écarts au CDC, ajouter le bonus « parcours professionnel dû » et corriger les contradictions du README. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> ok, tu peux faire en sorte de répondre à tous les élèments du cahier des charges ? donc j'ai noté en manquant notamment le Le seul manque est le bonus « parcours pro dû » (§8.1), voir §2. rectifier Écart assumé : une Maladie n'est jamais refusée (D-051), à justifier en soutenance. Rectifier les élèments qui e contredise dans le readme.  Ensuite je fais les migrations, et j'irai tester sur l'URL public. Rectifie tous les écart : Écarts au CDC à défendre devant le jury : Maladie jamais refusée (§5.3), manager qui voit toute sa ligne hiérarchique et pas seulement son équipe directe (D-006 contre §5.1), jours ouvrés, Pentecôte chômée. je dois coller au cahier des charge
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+Correction de l'audit : jours ouvrés et lundi de Pentecôte déjà conformes au §5.3 (D-134). Quatre questions d'arbitrage posées (Maladie, périmètre du manager, import, campagnes) ; réponses consignées (D-129 à D-133, D-135). Deux écarts supplémentaires trouvés au balayage (valeurs inconnues « en incohérence », évaluateur) ; arbitrés (D-137). Specs (skills product-owner 40/50, rh-metier, rgpd-securite, ux-ui), puis code sur `feature/align_with_cdc` en 6 lots, migration `20261129000001_alignement_cdc.sql`, tests réécrits et ajoutés (2 596 verts), PR #24 vers `develop`. Écart de méthode : deux sous-agents lancés par erreur (la branch partait de `main`, ancien CLAUDE.md), arrêtés avant toute écriture.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 30 — Demande de passer le code en anglais
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Faire écrire le code en anglais. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> d'ailleurs il faut changer le code pour qu'il soit écrit en anglais car c'est le mieux
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+Recommandation de ne pas renommer (505 fichiers, 39 tables, environ 54 600 lignes, aucune exigence du CDC, risque avant le gel) ; proposition de commentaires techniques nouveaux en anglais. Réponse de l'équipe : code conservé en français (D-136).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 31 — Rappel de la nouvelle organisation (skills, QA E2E, journal trié)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Vérifier que la session suit l'organisation décidée : skills au lieu des sous-agents, QA E2E dans le navigateur, journal trié. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> il me semblait qu'on s'etait mis d'accord pour cette nouvelle orga, c'est bien ce que tu fais ? : [Request interrupted by user] dis moi si tu es d'accord pour: et parle moi plus techniquement et synthetiquement. je veux plus utiliser les agents, pour le QA, je veux un QA qui utilise le navigateur pour tester chacunes des features E2E. le PO je veux un skill, le rgpd pareil, redige les skills sous le fonctionnement des sous agents, je veux la même guidance, UI-UX, je veux un skill aussi, validation humaine juste de ta part quand tu le sens necessaire. developer je veux même pas de skill, je te mettrais sur un bon model. mais le developement doit être comprehensible le plus possible par tes agents, un LLM. journal de prompt, deja trie, je veux que les infos interessantes, importants, mais pas ceux ou on s'est trompé ou ceux ou on dit des trucs debile. je dois le rendre à l'école donc je dois bien me vendre dedans. rh-metier, un skill aussi !!
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+Constat : l'organisation existait déjà sur `develop` (D-127, D-128) ; la session était partie de `main`. Sous-agents arrêtés, merge de `develop`, décisions renumérotées D-129 et suivantes, base de la PR passée sur `develop`. Désaccord signalé sur le journal : retirer les erreurs expose à 0/4 (§12) ; le tri déjà en place garde les erreurs corrigées.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+## Entrée 32 — Conformité de l'accueil au cahier des charges
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Vérifier si l'accueil répond au cahier des charges. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> notre accueil répond elle bien au cahier des charges ? il me semble que non ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+Vérification du code de l'accueil : « Qui est absent cette semaine ? » (§5.4) n'était plus affiché nulle part depuis D-096, et le tableau de bord manager était replié. Arbitrage de l'équipe : bloc réaffiché et tableau ouvert par défaut (D-138) ; code et tests (commit `7ab1f86`).
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 

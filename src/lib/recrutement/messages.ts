@@ -24,7 +24,8 @@ export const MSG: Record<string, string> = {
   REC_ERREUR: "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.",
   REC_INTROUVABLE: "Oups, cette page n'est pas pour toi.",
   REC_CHAMPS_MANQUANTS: "Pour publier, il manque des informations. L'offre reste en brouillon.",
-  REC_CLOTURE_AVANT_PUBLICATION: "La date de clôture est avant la date de publication (aujourd'hui). Choisis une date de clôture à partir d'aujourd'hui.",
+  REC_CLOTURE_AVANT_PUBLICATION: "La date de clôture est avant la date de publication. Choisis une date de clôture à partir de la date de publication.",
+  REC_PUBLICATION_FUTURE: "La date de publication est dans le futur. Publie l'offre ce jour-là, ou ramène la date de publication à aujourd'hui.", // RG-REC-53
   REC_MANAGER_INVALIDE: "Choisis un manager actif. Cette personne n'est pas un manager en activité.",
   REC_TRANSITION_OFFRE: "Cette offre ne peut pas passer à ce statut.",
   REC_OFFRE_FIGEE: "Cette offre est pourvue (ou annulée) : elle ne se modifie plus. Pour recruter à nouveau, crée une nouvelle offre.",
@@ -54,7 +55,7 @@ export const MSG: Record<string, string> = {
   REC_INTERLOCUTEURS: "Choisis de 1 à 5 interlocuteurs actifs.",
   REC_TRANSITION_ENTRETIEN: "Cet entretien ne peut plus changer de statut.",
   REC_PAS_COMMENCE: "L'entretien n'a pas encore commencé : tu pourras le marquer comme réalisé à partir de son heure de début.",
-  REC_TACHE_RESERVEE_RH: "Cette tâche est réservée au service RH.",
+  REC_TACHE_RESERVEE_MANAGER: "La checklist d'intégration est cochée par le manager rattaché. Tu peux la consulter.", // RG-REC-52
   REC_TACHE_A_VENIR: "Cette tâche est « À venir » : tu pourras la cocher à partir de la fin de la période d'essai.",
   REC_TACHE_SANS_OBJET: "Cette tâche est sans objet pour ce type de contrat.",
   REC_DEJA_CREE: "Un collaborateur a déjà été créé pour cette candidature. Rien n'a été dupliqué.",

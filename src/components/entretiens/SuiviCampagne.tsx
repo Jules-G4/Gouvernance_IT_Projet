@@ -115,7 +115,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       {suivi.lignes.length === 0 ? (
         <EtatVide titre="Aucun entretien dans cette campagne.">Les entretiens apparaîtront ici dès qu&apos;ils seront créés pour les personnes concernées.</EtatVide>
       ) : (
-        <TableauSuiviCampagne campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} />
+        <TableauSuiviCampagne campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} parcours={c.type === "parcours"} />
       )}
     </div>
   );

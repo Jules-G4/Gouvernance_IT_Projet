@@ -69,33 +69,32 @@ describe("Campagnes (RG-ENT-01 à 04)", () => {
     expect(await lancer(c, 1043)).toMatchObject({ ok: false, code: "ENT_RESERVE_RH" });
     expect((await q("select statut from campagnes_entretien where id=$1", [c]))[0].statut).toBe("creee");
   });
-  it("RG-ENT-02 : 13 entretiens pour VENTES ; ni freelances (1049, 1051), ni inactifs (1050, 1053, 1054, 1059)", async () => {
+  it("RG-ENT-27 : 15 entretiens pour VENTES, freelances 1049 et 1051 compris ; aucun pour les inactifs (1050, 1053, 1054, 1059)", async () => {
     const ids = (await q("select id_evalue from entretiens where campagne_id=$1 order by 1", [c2027])).map((r) => r.id_evalue);
-    expect(ids).toEqual([1042, 1043, 1044, 1045, 1046, 1047, 1048, 1052, 1055, 1056, 1057, 1058, 1060]);
+    expect(ids).toEqual([1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1051, 1052, 1055, 1056, 1057, 1058, 1060]);
   });
-  it("RG-ENT-03 / CT-ENT-21 : relancer la même campagne est refusé, le total reste 13", async () => {
+  it("RG-ENT-03 / CT-ENT-21 : relancer la même campagne est refusé, le total reste 15", async () => {
     expect(await lancer(c2027)).toMatchObject({ ok: false, code: "ENT_DEJA_LANCEE" });
-    expect(Number((await q("select count(*) n from entretiens where campagne_id=$1", [c2027]))[0].n)).toBe(13);
+    expect(Number((await q("select count(*) n from entretiens where campagne_id=$1", [c2027]))[0].n)).toBe(15);
   });
   it("RG-ENT-04 : évaluateurs de VENTES (1046, 1043, 1044 et 1094 pour les trois managers)", async () => {
     const e = async (x: number) => (await q("select id_evaluateur from entretiens where campagne_id=$1 and id_evalue=$2", [c2027, x]))[0].id_evaluateur;
     for (const x of [1042, 1045, 1047]) expect(await e(x)).toBe(1046);
     for (const x of [1048, 1052, 1055, 1057, 1060]) expect(await e(x)).toBe(1043);
-    for (const x of [1056, 1058]) expect(await e(x)).toBe(1044);
+    for (const x of [1049, 1051, 1056, 1058]) expect(await e(x)).toBe(1044); // RG-ENT-28 : freelances évalués par leur id_manager
     for (const x of [1043, 1044, 1046]) expect(await e(x)).toBe(1094);
   });
-  it("RG-ENT-04 : campagne « tous » : 1001 évalué par 1094, 1091 par 1014, 1014 par 1093 ; jamais soi-même ; freelance remplacé (1099 par 1095, pas 1096)", async () => {
+  it("RG-ENT-28 : campagne « tous » : 1001 évalué par 1094 (N+1, 1006 inactif), 1091 par 1014, 1014 par 1093 ; jamais soi-même ; 1099 évalué par son id_manager freelance 1096", async () => {
     const c = await campagne("Tous 2027", { population_type: "tous", population_valeur: null });
     const e = async (x: number) => (await q("select id_evaluateur from entretiens where campagne_id=$1 and id_evalue=$2", [c, x]))[0].id_evaluateur;
     expect(await e(1001)).toBe(1094);
     expect(await e(1091)).toBe(1014);
     expect(await e(1014)).toBe(1093);
-    expect(await e(1099)).toBe(1095);
+    expect(await e(1099)).toBe(1096);
     expect(Number((await q("select count(*) n from entretiens where id_evalue = id_evaluateur"))[0].n)).toBe(0);
-    expect(Number((await q("select count(*) n from entretiens e join collaborateurs c on c.id_collaborateur=e.id_evaluateur where c.type_contrat='Freelance'"))[0].n)).toBe(0);
   });
-  it("RG-ENT-02 : population sans actif refusée (freelances seulement)", async () => {
-    const c = (await creer("Freelances", { population_type: "contrat", population_valeur: "Freelance" })).id as string;
+  it("RG-ENT-27 : population sans actif refusée (stagiaires : aucun en poste à cette date)", async () => {
+    const c = (await creer("Stagiaires", { population_type: "contrat", population_valeur: "Stage" })).id as string;
     expect(await lancer(c)).toMatchObject({ ok: false, code: "ENT_AUCUNE_PERSONNE" });
   });
   it("RG-ENT-11 : une campagne parcours professionnel n'a ni compétence à noter ni objectif", async () => {

@@ -60,13 +60,13 @@ describe("RG-ENT-21 : modifier une campagne", () => {
     const l = (await listeCampagnes(RH)) as { campagnes: { id: string; etat: string; etatLibelle: string }[] };
     expect(l.campagnes.find((c) => c.id === id)).toMatchObject({ etat: "brouillon", etatLibelle: "À lancer" });
   });
-  it("Lancée avec un entretien « En cours » : la clôture passe au 30/04/2027, les 13 entretiens restent, la modification est tracée", async () => {
+  it("Lancée avec un entretien « En cours » : la clôture passe au 30/04/2027, les 15 entretiens restent (RG-ENT-27), la modification est tracée", async () => {
     const id = await lancee("Annuel lancée modif");
     const e = (await db.query("select id, id_evaluateur from entretiens where campagne_id=$1 and id_evalue=1042", [id])).rows[0] as { id: string; id_evaluateur: number };
     await db.query("select ent_enregistrer($1, $2, 'E', '{\"bilan_evaluateur\":\"Bilan\"}'::jsonb)", [e.id, e.id_evaluateur]);
     expect(await modifierCampagne(RH, id, { cloture: "2027-04-30" })).toMatchObject({ statut: "ok", modifications: 1 });
     expect((await ligne(id)).cloture).toBe("2027-04-30");
-    expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(13);
+    expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(15);
     expect((await db.query("select statut from entretiens where id=$1", [e.id])).rows[0]).toEqual({ statut: "en_cours" });
     const j = (await db.query("select ancienne_valeur a, nouvelle_valeur n, auteur_id u from journal_entretiens where evenement='campagne_modifiee' and campagne_id=$1", [id])).rows;
     expect(j).toEqual([{ a: "2027-03-31", n: "2027-04-30", u: 1091 }]);
@@ -103,12 +103,12 @@ const evaluateurCtx = (id: number): CtxRec => ctx(id, id === 1095 || id === 1091
 const OBJ = [40, 30, 30].map((p, i) => ({ intitule: `Objectif ${i + 1}`, indicateur: "Indicateur", echeance: "2027-12-31", poids: p }));
 
 describe("RG-ENT-22 : supprimer une campagne", () => {
-  it("1091 supprime après confirmation : la campagne et ses 13 entretiens n'existent plus (la confirmation rappelle les nombres)", async () => {
+  it("1091 supprime après confirmation : la campagne et ses 15 entretiens n'existent plus (la confirmation rappelle les nombres)", async () => {
     const id = await lancee("Annuel à supprimer");
-    expect(await comptage(id)).toEqual({ total: 13, commences: 0, signes: 0 });
+    expect(await comptage(id)).toEqual({ total: 15, commences: 0, signes: 0 });
     const vue = (await suiviCampagne(RH, id)) as { suivi: { peutSupprimer: boolean; peutAnnuler: boolean } };
     expect(vue.suivi).toMatchObject({ peutSupprimer: true, peutAnnuler: true });
-    expect(await supprimerCampagne(RH, id, { total: 13, commences: 0, signes: 0 })).toEqual({ statut: "ok", entretiens: 13 });
+    expect(await supprimerCampagne(RH, id, { total: 15, commences: 0, signes: 0 })).toEqual({ statut: "ok", entretiens: 15 });
     expect(await nb("select count(*) n from campagnes_entretien where id=$1", [id])).toBe(0);
     expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(0);
   });
@@ -117,19 +117,19 @@ describe("RG-ENT-22 : supprimer une campagne", () => {
     const e = await entretienDe(id, 1042);
     expect((await enregistrerEntretien(evaluateurCtx(e.id_evaluateur), e.id, { bilan_evaluateur: "Bilan" })).statut).toBe("ok");
     expect(await supprimerCampagne(RH, id, await comptage(id))).toMatchObject({ statut: "echec", code: "ENT_COMMENCE", message: "Un entretien est commencé : annulez la campagne." });
-    expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(13);
+    expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(15);
     expect(((await suiviCampagne(RH, id)) as { suivi: { peutSupprimer: boolean } }).suivi.peutSupprimer).toBe(false);
   });
   it("CT-ENT-30 : sans confirmation, avec des nombres falsifiés ou mal formés : refus ; rien n'est supprimé", async () => {
     const id = await lancee("Annuel confirmation services");
-    for (const conf of [undefined, null, {}, { total: 1, commences: 0, signes: 0 }, { total: "13", commences: 0, signes: 0 }, { total: -1, commences: 0, signes: 0 }, "oui"]) {
+    for (const conf of [undefined, null, {}, { total: 1, commences: 0, signes: 0 }, { total: "15", commences: 0, signes: 0 }, { total: -1, commences: 0, signes: 0 }, "oui"]) {
       expect(await supprimerCampagne(RH, id, conf)).toMatchObject({ statut: "echec", code: "ENT_CONFIRMATION" });
     }
-    expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(13);
+    expect(await nb("select count(*) n from entretiens where campagne_id=$1", [id])).toBe(15);
   });
   it.each(SANS_DROIT)("CT-ENT-26, 27, 28 : %s appelle directement la suppression : refusé, base inchangée", async (_n, c) => {
     const id = await lancee(`Annuel suppression ${c.moi.id} ${c.vue}`);
-    expect(await supprimerCampagne(c, id, { total: 13, commences: 0, signes: 0 })).toEqual({ statut: "refuse" });
+    expect(await supprimerCampagne(c, id, { total: 15, commences: 0, signes: 0 })).toEqual({ statut: "refuse" });
     expect(await nb("select count(*) n from campagnes_entretien where id=$1", [id])).toBe(1);
   });
 });
@@ -160,7 +160,7 @@ describe("RG-ENT-22 : annuler une campagne", () => {
   });
   it("CT-ENT-30 : sans confirmation ou nombre falsifié : refus", async () => {
     expect(await annulerCampagne(RH, id, { motif: "autre" })).toMatchObject({ statut: "echec", code: "ENT_CONFIRMATION" });
-    expect(await annulerCampagne(RH, id, { motif: "autre", confirmation: { total: 13, commences: 0, signes: 0 } })).toMatchObject({ statut: "echec", code: "ENT_CONFIRMATION" });
+    expect(await annulerCampagne(RH, id, { motif: "autre", confirmation: { total: 15, commences: 0, signes: 0 } })).toMatchObject({ statut: "echec", code: "ENT_CONFIRMATION" });
     expect((await ligne(id)).statut).toBe("lancee");
   });
   it.each(SANS_DROIT)("CT-ENT-26, 27, 28 : %s appelle directement l'annulation : refusé, base inchangée", async (_n, c) => {
@@ -169,13 +169,13 @@ describe("RG-ENT-22 : annuler une campagne", () => {
   });
   it("1091 annule le 10/02 avec un motif : 1048 reste Signé, 1042 devient « Annulé » en lecture seule, le pourcentage ne les compte plus", async () => {
     const r = await annulerCampagne(RH, id, { motif: "reorganisation", complement: "Fusion de deux équipes", confirmation: await comptage(id) });
-    expect(r).toEqual({ statut: "ok", annules: 12, signes: 1 });
+    expect(r).toEqual({ statut: "ok", annules: 14, signes: 1 });
     const l = ((await listeCampagnes(RH)) as { campagnes: { id: string; etat: string; etatLibelle: string; total: number; signes: number; annules: number; pourcent: number; retardataires: number }[] }).campagnes.find((c) => c.id === id);
-    expect(l).toMatchObject({ etat: "annulee", etatLibelle: "Annulée", total: 1, signes: 1, annules: 12, retardataires: 0 });
+    expect(l).toMatchObject({ etat: "annulee", etatLibelle: "Annulée", total: 1, signes: 1, annules: 14, retardataires: 0 });
     const suivi = ((await suiviCampagne(RH, id)) as { suivi: { annulation: { motifLibelle: string; complement: string }; peutAnnuler: boolean; peutSupprimer: boolean; lignes: { statut: string; enRetard: boolean }[]; managersIncomplets: unknown[] } }).suivi;
     expect(suivi.annulation).toMatchObject({ motifLibelle: "Réorganisation", complement: "Fusion de deux équipes" });
     expect(suivi).toMatchObject({ peutAnnuler: false, peutSupprimer: false, managersIncomplets: [] });
-    expect(suivi.lignes.filter((x) => x.statut === "annule")).toHaveLength(12);
+    expect(suivi.lignes.filter((x) => x.statut === "annule")).toHaveLength(14);
     expect(suivi.lignes.every((x) => !x.enRetard)).toBe(true);
     expect(await annulerCampagne(RH, id, { motif: "autre", confirmation: await comptage(id) })).toMatchObject({ statut: "echec", code: "ENT_ANNULEE" });
     expect(await modifierCampagne(RH, id, { nom: "Autre" })).toMatchObject({ statut: "echec", code: "ENT_ANNULEE" });
@@ -291,15 +291,15 @@ describe("RG-ENT-23 : potentiel en lot", () => {
     expect(await confirmerLotPotentiel(RH, r2.jeton, avecExtras)).toMatchObject({ statut: "ok", rapport: { enregistres: 1 } });
     expect((await valeur(1055))?.v).toBe(2);
   });
-  it("CT-ENT-35 : freelance, stagiaire, inactif et personne en double refusés avec leur motif ; la valeur identique est « inchangée »", async () => {
+  it("CT-ENT-35, RG-ENT-27 : freelance et stagiaire actifs ENREGISTRÉS (évalués) ; inactif et personne en double refusés avec leur motif ; la valeur identique est « inchangée »", async () => {
     await db.query("update collaborateurs set date_fin_contrat = null where id_collaborateur = 1061");       // un stagiaire en poste (les stagiaires du fichier sont tous sortis)
     const lignes = [{ id: 1049, valeur: 2 }, { id: 1061, valeur: 2 }, { id: 1053, valeur: 2 }, { id: 1056, valeur: 1 }, { id: 1056, valeur: 3 }, { id: 1048, valeur: 2 }];
     const { recap } = await recapDe(RH, lignes);
-    expect(recap.lignes.map((l) => l.motif ?? l.etat)).toEqual(["Freelance ou stagiaire : non évalué", "Freelance ou stagiaire : non évalué", "Personne inactive", "enregistre", "Personne en double dans le lot", "inchange"]);
+    expect(recap.lignes.map((l) => l.motif ?? l.etat)).toEqual(["enregistre", "enregistre", "Personne inactive", "enregistre", "Personne en double dans le lot", "inchange"]);
     const r = await confirmerLotPotentiel(RH, recap.jeton, lignes);
-    expect(r).toMatchObject({ statut: "ok", rapport: { enregistres: 1, inchanges: 1 } });
+    expect(r).toMatchObject({ statut: "ok", rapport: { enregistres: 3, inchanges: 1 } });
     expect((await valeur(1056))?.v).toBe(1);
-    expect(await valeur(1049)).toBeUndefined();
+    expect((await valeur(1049))?.v).toBe(2);
   });
   it("CT-ENT-34 : 51 lignes, lot vide, lot sans aucune valeur, forme invalide : refusés en entier, rien ne change", async () => {
     const avant = await nb("select count(*) n from potentiels");
@@ -417,15 +417,15 @@ describe("RG-ENT-25 : tableau des « non positionnés »", () => {
   const tableau = async (c: CtxRec, service: string | null = null, options?: Record<string, unknown>) => (await grille9box(c, service, options)) as Reponse;
   const M1046 = ctx(1046, "MANAGER", "manager");
 
-  it("1091 filtre sur VENTES : 1047 figure avec ses deux données manquantes, les freelances 1049 et 1051 n'y figurent pas ; colonnes fixes et facultatives fournies", async () => {
+  it("1091 filtre sur VENTES : 1047 figure avec ses deux données manquantes, les freelances 1049 et 1051 aussi (évalués, RG-ENT-27) ; colonnes fixes et facultatives fournies", async () => {
     const g = await tableau(RH, "VENTES");
     const ligne = g.grille.nonPositionnes.find((x) => x.id === 1047);
     expect(ligne).toMatchObject({ manque: "entretien et potentiel manquants", service: "VENTES", contrat: "CDI", dernierSigne: null, evaluation: null, potentiel: null });
     expect(typeof ligne?.evaluateur).toBe("string");
     expect(ligne?.evaluateur).not.toBe("");
     const ids = g.grille.nonPositionnes.map((x) => x.id);
-    expect(ids).not.toContain(1049);
-    expect(ids).not.toContain(1051);
+    expect(ids).toContain(1049);
+    expect(ids).toContain(1051);
     expect(g.grille.nonPositionnes.every((x) => x.service === "VENTES")).toBe(true);
   });
   it("RH : la colonne Potentiel porte la valeur (1055 = 2, saisie en lot, entretien manquant)", async () => {

@@ -94,13 +94,11 @@ describe("Objectifs en retard", () => {
       expect(await demander(1048, q), q).toMatchObject({ statut: "refuse", texte: NEUTRE, lignes: [] });
     }
   });
-  it("1043 (manager de 1048) et 1094 (indirect) voient l'objectif de 1048 ; 1002 (autre ligne) ne le voit pas ; lien « Mon équipe »", async () => {
-    for (const id of [1043, 1094]) {
-      const r = await demander(id, Q.obj);
-      expect(r.lignes.join("|"), String(id)).toContain("Objectif 1");
-      expect(r.lien?.href).toBe("/entretiens?onglet=equipe");
-    }
-    expect((await demander(1002, Q.obj)).lignes).toEqual([]);
+  it("RG-ENT-30 : 1043 (manager de 1048) voit l'objectif de 1048 ; 1094 (indirect) et 1002 (autre équipe) ne le voient pas ; lien « Mon équipe »", async () => {
+    const r = await demander(1043, Q.obj);
+    expect(r.lignes.join("|")).toContain("Objectif 1");
+    expect(r.lien?.href).toBe("/entretiens?onglet=equipe");
+    for (const id of [1094, 1002]) expect((await demander(id, Q.obj)).lignes.join("|"), String(id)).not.toContain("Objectif 1");
   });
   it("1091 (RH, vue RH) voit les objectifs en retard de l'entreprise ; en vue Collaborateur elle ne reçoit que les siens (aucun)", async () => {
     expect((await demander(1091, Q.obj)).lignes.join("|")).toContain("Objectif 1");
@@ -116,9 +114,9 @@ describe("Talents à fort potentiel", () => {
     expect(r.lien?.href).toBe("/entretiens?onglet=talents");
     expect(tout(r)).not.toMatch(/potentiel (faible|moyen|fort)|9-box|case|[0-9]\s*\/\s*3/i);
   });
-  it("1043 (manager direct) et 1094 (indirect) voient 1048 ; 1002 (autre ligne) : liste vide", async () => {
+  it("RG-ENT-30 : 1043 (manager direct) voit 1048 ; 1094 (indirect) et 1002 (autre équipe) : liste vide", async () => {
     expect((await demander(1043, Q.talents)).lignes).toHaveLength(1);
-    expect((await demander(1094, Q.talents)).lignes).toHaveLength(1);
+    expect((await demander(1094, Q.talents)).lignes).toEqual([]);
     expect((await demander(1002, Q.talents)).lignes).toEqual([]);
   });
   it("CT-AST-07, 08 : 1048 (talent lui-même) et 1004 reçoivent le refus neutre, même pour « mon potentiel » ou « ma 9-box » ; 1091 en vue Collaborateur aussi", async () => {

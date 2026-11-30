@@ -153,62 +153,63 @@ describe("Refus motivé et solde insuffisant (RG-GTA-69, 75, 76)", () => {
   });
 });
 
-describe("Maladie : prise en compte par le RH désigné, jamais refusée, manager sans le type (RG-GTA-61, QA-05 B)", () => {
+describe("Maladie : circuit standard du CDC, type visible du seul valideur (RG-GTA-143, D-129)", () => {
   const declarer = async () => {
     const m = monde();
     const e = ok(await envoyerDemande(m.ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08", commentaire: "opération du genou" }), "envoyer"));
     return { ...m, e };
   };
-  it("RG-GTA-61, 67 : 1004 déclare une Maladie dans le passé ; elle est En attente, 2 jours, sans commentaire, chez 1091 et pas chez 1002", async () => {
+  it("RG-GTA-143, 67 : 1004 déclare une Maladie dans le passé ; En attente, 2 jours, sans commentaire, chez 1002 (type visible) et ni chez 1091 ni chez 1094", async () => {
     const { ctx, etat, e } = await declarer();
-    expect(e).toMatchObject({ etat: "en_attente", duree: 2, valideurPrenom: null });
-    expect(etat.demandes[0].commentaire).toBeNull(); // QR-26
-    expect(ok(await demandesAValider(ctx(1091, "2026-12-09"))).cartes.map((c) => c.type)).toEqual(["Maladie"]);
-    expect(ok(await demandesAValider(ctx(1002, "2026-12-09"))).cartes).toHaveLength(0);
+    expect(e).toMatchObject({ etat: "en_attente", duree: 2, valideurPrenom: "Adrien FRANCOIS" });
+    expect(etat.demandes[0].commentaire).toBeNull(); // QR-26 : jamais de commentaire médical
+    expect(ok(await demandesAValider(ctx(1002, "2026-12-09"))).cartes.map((c) => c.type)).toEqual(["Maladie"]);
+    expect(ok(await demandesAValider(ctx(1091, "2026-12-09"))).cartes).toHaveLength(0);
     expect(ok(await demandesAValider(ctx(1094, "2026-12-09"))).cartes).toHaveLength(0);
   });
-  it("RG-GTA-61 : 1091 prend en compte ; les soldes de 1004 restent 13,4 et 2,0 ; un refus est impossible (CT-ABS-10)", async () => {
+  it("RG-GTA-143 : 1002 refuse sans motif → bloqué ; avec motif → Refusée (CT-ALIGN-04)", async () => {
     const { ctx, etat, e } = await declarer();
-    const refus = await decider(ctx(1091, "2026-12-09"), { id: e.id, action: "refuser", motif: "Autre motif", commentaire: "non" });
-    expect(refus).toMatchObject({ statut: "echec", code: "maladie_non_refusable" });
+    expect(await decider(ctx(1002, "2026-12-09"), { id: e.id, action: "refuser" })).toMatchObject({ statut: "echec", code: "motif_manquant" });
     expect(etat.demandes[0].statut).toBe("en_attente");
-    const r = ok(await decider(ctx(1091, "2026-12-09"), { id: e.id, action: "valider" }));
-    expect(r).toMatchObject({ action: "prendre_en_compte", typeSolde: null });
+    ok(await decider(ctx(1002, "2026-12-09"), { id: e.id, action: "refuser", motif: "Autre motif", commentaire: "Dates à corriger" }));
+    expect(etat.demandes[0]).toMatchObject({ statut: "refusee", motifRefus: "Autre motif", decidePar: 1002 });
+  });
+  it("RG-GTA-143 : 1002 valide ; les soldes de 1004 restent 13,4 et 2,0", async () => {
+    const { ctx, etat, e } = await declarer();
+    const r = ok(await decider(ctx(1002, "2026-12-09"), { id: e.id, action: "valider" }));
+    expect(r).toMatchObject({ action: "valider", typeSolde: null });
     expect(etat.soldes.get(1004)).toEqual({ cp: 13.4, rtt: 2 });
-    expect(etat.demandes[0]).toMatchObject({ statut: "validee", decidePar: 1091 });
+    expect(etat.demandes[0]).toMatchObject({ statut: "validee", decidePar: 1002 });
   });
-  it("CT-ABS-11 : 1002 ne voit pas la Maladie et reçoit un refus NEUTRE sans le mot « Maladie », y compris pour un refus direct", async () => {
-    const { ctx, e } = await declarer();
-    for (const action of ["valider", "prendre_en_compte", "refuser"]) {
-      const r = await decider(ctx(1002, "2026-12-09"), { id: e.id, action, motif: "Nécessités de service" });
-      expect(r).toEqual({ statut: "refuse" });
-      expect(JSON.stringify(r)).not.toMatch(/maladie/i);
-    }
-  });
-  it("CT-ABS-12 : 1093 (RH_ADMIN non désigné pour RH, sans délégation) ne peut pas la prendre en compte", async () => {
+  it("CT-ALIGN-06 : 1094 (hors équipe) et 1091 (RH non valideur) reçoivent un refus NEUTRE, sans le mot « Maladie »", async () => {
     const { ctx, e, etat } = await declarer();
-    expect(await decider(ctx(1093, "2026-12-09"), { id: e.id, action: "valider" })).toEqual({ statut: "refuse" });
+    for (const id of [1094, 1091, 1093]) {
+      for (const action of ["valider", "refuser"]) {
+        const r = await decider(ctx(id, "2026-12-09"), { id: e.id, action, motif: "Nécessités de service" });
+        expect(r, `${id} ${action}`).toEqual({ statut: "refuse" });
+        expect(JSON.stringify(r)).not.toMatch(/maladie/i);
+      }
+    }
     expect(etat.demandes[0].statut).toBe("en_attente");
   });
-  it("CT-ABS-15, 16 : une fois prise en compte, 1002 et 1094 voient « Absent(e) » : aucune réponse ne contient le mot Maladie", async () => {
+  it("RG-GTA-143 point 5, CT-ALIGN-05 : une fois validée, l'agenda et la fiche vus par 1002 disent « Absent(e) » sans type ; 1094 ne voit pas 1004", async () => {
     const m = monde();
     const e = ok(await envoyerDemande(m.ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-14", fin: "2026-12-15" }), "envoyer"));
-    ok(await decider(m.ctx(1091, "2026-12-14"), { id: e.id, action: "valider" }));
+    ok(await decider(m.ctx(1002, "2026-12-14"), { id: e.id, action: "valider" }));
     const cp = ok(await envoyerDemande(m.ctx(1004, "2026-12-09"), saisie({ debut: "2026-12-21", fin: "2026-12-23" }), "envoyer"));
     ok(await decider(m.ctx(1002, "2026-12-14"), { id: cp.id, action: "valider" }));
-    for (const id of [1002, 1094]) {
-      const ag = ok(await agenda(m.ctx(id, "2026-12-14"), "2026-12-14"));
-      expect(ag.creneaux).toHaveLength(1);
-      expect(ag.creneaux[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Absent(e)", debut: "2026-12-14", fin: "2026-12-15" });
-      expect(JSON.stringify(ag)).not.toMatch(/maladie|"type"|CP|commentaire/i);
-      // fiche vue par le manager : même libellé pour les deux absences
-      const bloc = await absencesDeLaFiche(m.ctx(id, "2026-12-16"), 1004, { cp: 10.4, rtt: 2 });
-      expect(bloc?.genre).toBe("partage");
-      expect(bloc?.genre === "partage" && bloc.lignes.map((l) => l.libelle)).toEqual(["Absent(e)", "Absent(e)"]);
-      expect(JSON.stringify(bloc)).not.toMatch(/[Mm]aladie|"type"|"CP"|[Cc]ommentaire|[Mm]otif|statut/);
-    }
+    const ag = ok(await agenda(m.ctx(1002, "2026-12-14"), "2026-12-14"));
+    expect(ag.creneaux).toHaveLength(1);
+    expect(ag.creneaux[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Absent(e)", debut: "2026-12-14", fin: "2026-12-15" });
+    expect(JSON.stringify(ag)).not.toMatch(/maladie|"type"|CP|commentaire/i);
+    const bloc = await absencesDeLaFiche(m.ctx(1002, "2026-12-16"), 1004, { cp: 10.4, rtt: 2 });
+    expect(bloc?.genre).toBe("partage");
+    expect(bloc?.genre === "partage" && bloc.lignes.map((l) => l.libelle)).toEqual(["Absent(e)", "Absent(e)"]);
+    expect(JSON.stringify(bloc)).not.toMatch(/[Mm]aladie|"type"|"CP"|[Cc]ommentaire|[Mm]otif|statut/);
+    expect(ok(await agenda(m.ctx(1094, "2026-12-14"), "2026-12-14")).creneaux).toHaveLength(0);
+    expect(await absencesDeLaFiche(m.ctx(1094, "2026-12-16"), 1004, { cp: 10.4, rtt: 2 })).toBeNull();
   });
-  it("RG-GTA-62 : la demande Maladie d'un freelance, d'un manager ou d'un RH_ADMIN va au désigné de SON service", async () => {
+  it("RG-GTA-143 cas limite : la Maladie d'un RH_ADMIN sans manager va au désigné de son service (1091 → 1014)", async () => {
     const { ctx } = monde();
     ok(await envoyerDemande(ctx(1091, "2026-12-09", "collaborateur"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
     expect(ok(await demandesAValider(ctx(1014, "2026-12-09"))).cartes.map((c) => c.demandeur.id)).toEqual([1091]);
@@ -226,13 +227,14 @@ describe("Freelance et stagiaire (RG-GTA-60, 64)", () => {
     }
     expect(etat.demandes).toHaveLength(0);
   });
-  it("RG-GTA-64 : 1062 déclare « Autre » du 14 au 15/12/2026 : immédiatement Validée, dans aucune liste « Demandes à valider »", async () => {
+  it("RG-GTA-144 : 1062 (freelance) envoie « Autre » du 14 au 15/12/2026 : En attente chez 1064, qui la valide ; ensuite « Absent(e) »", async () => {
     const { ctx, etat } = monde();
     const e = ok(await envoyerDemande(ctx(1062, "2026-12-01"), saisie({ type: "Autre", debut: "2026-12-14", fin: "2026-12-15" }), "envoyer"));
-    expect(e).toMatchObject({ etat: "validee", duree: 2 });
-    expect(etat.demandes[0]).toMatchObject({ statut: "validee", indisponibilite: true });
-    for (const id of [1064, 1094, 1091, 1014]) expect(ok(await demandesAValider(ctx(id, "2026-12-01"))).cartes, String(id)).toHaveLength(0);
-    // elle est visible « Absent(e) » du manager
+    expect(e).toMatchObject({ etat: "en_attente", duree: 2 });
+    expect(etat.demandes[0]).toMatchObject({ statut: "en_attente", indisponibilite: false });
+    expect(ok(await demandesAValider(ctx(1064, "2026-12-01"))).cartes.map((c) => c.demandeur.id)).toEqual([1062]);
+    for (const id of [1094, 1091, 1014]) expect(ok(await demandesAValider(ctx(id, "2026-12-01"))).cartes, String(id)).toHaveLength(0);
+    ok(await decider(ctx(1064, "2026-12-01"), { id: e.id, action: "valider" }));
     const ag = ok(await agenda(ctx(1064, "2026-12-14"), "2026-12-14"));
     expect(ag.creneaux.map((c) => c.libelle)).toEqual(["Absent(e)"]);
   });
@@ -441,8 +443,8 @@ describe("Délégation du RH_ADMIN désigné (RG-GTA-80, CT-ABS-23, 27 à 30)", 
     const r = ok(await creerDelegation(m.ctx(1091), { delegataire: 1093, debut: "2026-12-21", fin: "2027-01-03" }));
     return { ...m, r };
   };
-  it("CT-ABS-23 : pendant la délégation 1091 → 1093, 1093 prend en compte la Maladie de 1004 ; trace « pour le compte de 1091 » ; le 04/01 c'est refusé", async () => {
-    const { ctx, etat } = await deleguer();
+  it("CT-ABS-23 : pendant la délégation 1091 → 1093, 1093 valide la Maladie de 1004 sans manager (désigné 1091) ; trace « pour le compte de 1091 » ; le 04/01 c'est refusé", async () => {
+    const { ctx, etat } = await deleguer(monde({ 1004: { idManager: null } }));
     const m1 = ok(await envoyerDemande(ctx(1004, "2026-12-22"), saisie({ type: "Maladie", debut: "2026-12-22", fin: "2026-12-22" }), "envoyer"));
     expect(ok(await demandesAValider(ctx(1093, "2026-12-22"))).cartes).toHaveLength(1);
     expect(ok(await demandesAValider(ctx(1091, "2026-12-22"))).cartes).toHaveLength(1);
@@ -602,16 +604,17 @@ describe("Consultation : mes absences, décisions, agenda (RG-GTA-84, 85 ; QR-20
     expect(JSON.stringify(d)).not.toContain("Arrêt pendant les congés");
     expect(ok(await mesDecisions(ctx(1094, "2026-12-23"))).lignes).toHaveLength(0);
   });
-  it("ABS-18 : « Mes décisions » d'un manager ne contient jamais de Maladie, celle du RH la contient", async () => {
+  it("ABS-18, RG-GTA-143 : « Mes décisions » du manager valideur contient la Maladie qu'il a traitée ; celles du RH non valideur non", async () => {
     const { ctx } = monde();
     const e = ok(await envoyerDemande(ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
-    ok(await decider(ctx(1091, "2026-12-09"), { id: e.id, action: "valider" }));
-    expect(ok(await mesDecisions(ctx(1091, "2026-12-09"))).lignes.map((l) => l.maladie)).toEqual([true]);
+    ok(await decider(ctx(1002, "2026-12-09"), { id: e.id, action: "valider" }));
+    expect(ok(await mesDecisions(ctx(1002, "2026-12-09"))).lignes.map((l) => l.maladie)).toEqual([true]);
+    expect(ok(await mesDecisions(ctx(1091, "2026-12-09"))).lignes).toHaveLength(0);
   });
   it("RG-GTA-84 : l'historique de 1004 garde la Maladie du 05/01/2026 le 15/12/2026, plus le 07/01/2027", async () => {
     const { ctx } = monde();
     const e = ok(await envoyerDemande(ctx(1004, "2026-01-07"), saisie({ type: "Maladie", debut: "2026-01-05", fin: "2026-01-06" }), "envoyer"));
-    ok(await decider(ctx(1091, "2026-01-07"), { id: e.id, action: "valider" }));
+    ok(await decider(ctx(1002, "2026-01-07"), { id: e.id, action: "valider" }));
     expect(ok(await mesAbsences(ctx(1004, "2026-12-15"))).historique.map((l) => l.id)).toEqual([e.id]);
     expect(ok(await mesAbsences(ctx(1004, "2027-01-07"))).historique).toHaveLength(0);
   });
@@ -663,12 +666,13 @@ describe("Valideur nommé au demandeur seul (D-077, D-080 ; RG-GTA-72 point 8)",
     ok(await envoyerDemande(ctx(1094, J, "collaborateur"), saisie(), "envoyer"));
     expect(ok(await mesAbsences(ctx(1094))).aVenir[0].chez).toBe("Maxime VINCENT (RH référent·e)");
   });
-  it("D-080 : pour une Maladie, aucun nom (service RH), ni au formulaire ni dans la liste", async () => {
+  it("RG-GTA-143 point 4 : pour une Maladie, le demandeur voit le nom de son valideur comme pour un CP ; jamais celui du RH", async () => {
     const { ctx } = monde();
     const e = ok(await envoyerDemande(ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
-    expect(e.valideurPrenom).toBeNull();
-    const liste = ok(await mesAbsences(ctx(1004, "2026-12-09")));
-    expect(JSON.stringify(liste)).not.toMatch(/LEFEVRE/);
+    expect(e.valideurPrenom).toBe("Adrien FRANCOIS");
+    const liste = JSON.stringify(ok(await mesAbsences(ctx(1004, "2026-12-09"))));
+    expect(liste).toMatch(/Adrien FRANCOIS \(manager\)/);
+    expect(liste).not.toMatch(/LEFEVRE/);
   });
   it("RG-GTA-85 : le manager ne voit ni le nom du valideur ni le type dans l'agenda", async () => {
     const { ctx } = monde();

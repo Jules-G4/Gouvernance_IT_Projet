@@ -102,20 +102,19 @@ export const LIBELLE_PERF = ["Performance faible", "Performance moyenne", "Perfo
 export const LIBELLE_POTENTIEL = ["Potentiel faible", "Potentiel moyen", "Potentiel fort"] as const;
 
 // ---------------------------------------------------------------------------
-// Évaluateur (RG-ENT-04, S-ENT-03) : calcul du valideur d'absence, jamais un freelance
+// Évaluateur (RG-ENT-28, D-132, D-137) : id_manager actif (freelance compris), sinon N+1 actif, sinon RH_ADMIN désigné
 // ---------------------------------------------------------------------------
 const rhPossible = (p: PersonneAbs | undefined, jour: string, sauf: number): p is PersonneAbs =>
   !!p && p.profil === "RH_ADMIN" && estActifLe(p, jour) && p.typeContrat !== "Freelance" && p.id !== sauf && !JAMAIS_DELEGATAIRE.includes(p.id);
 
 /**
- * Évaluateur de `p` : manager direct actif (MANAGER ou RH_ADMIN), sinon le premier au-dessus, sinon le RH_ADMIN désigné du service.
- * Un évaluateur freelance est REMPLACÉ par le RH_ADMIN désigné du service (revue de droits, ex. 1096 pour 1099).
+ * Évaluateur de `p` (RG-ENT-28) : son `id_manager` s'il est actif, QUEL QUE SOIT SON CONTRAT (1096, freelance, évalue 1099) ;
+ * sinon le premier manager actif au-dessus (même calcul que l'équipe, RG-GTA-142) ; sinon le RH_ADMIN désigné du service.
  * Jamais la personne évaluée (D-031). Null si personne ne convient.
  */
 export function evaluateurPour(p: PersonneAbs, personnes: ReadonlyMap<number, PersonneAbs>, jour: string): number | null {
   const v = calculerValideur(p, "CP", personnes, jour);
-  const choisi = v.ids[0];
-  if (choisi !== undefined && personnes.get(choisi)?.typeContrat !== "Freelance") return choisi;
+  if (v.via === "manager") return v.ids[0];
   const designe = personnes.get(RH_DESIGNES[p.codeService] ?? 0);
   if (rhPossible(designe, jour, p.id)) return designe.id;
   const repli = [...personnes.values()].filter((x) => rhPossible(x, jour, p.id)).map((x) => x.id).sort((a, b) => a - b);
@@ -133,13 +132,42 @@ export function calculerEvaluateurs(personnes: ReadonlyMap<number, PersonneAbs>,
   return r;
 }
 
-/** RG-ENT-02 : population cible d'un filtre (utile aux écrans d'aperçu et aux tests ; la base refait le calcul). */
+/** RG-ENT-27 : population cible d'un filtre = TOUS les actifs, freelances et stagiaires compris (la base refait le calcul). */
 export function populationCible(personnes: Iterable<PersonneAbs>, type: "tous" | "service" | "contrat", valeur: string | null, jour: string): number[] {
   return [...personnes]
-    .filter((p) => estActifLe(p, jour) && p.typeContrat !== "Freelance" && p.typeContrat !== "Stage")
+    .filter((p) => estActifLe(p, jour))
     .filter((p) => type === "tous" || (type === "service" ? p.codeService === valeur : p.typeContrat === valeur))
     .map((p) => p.id)
     .sort((a, b) => a - b);
+}
+
+// ---------------------------------------------------------------------------
+// Bonus CDC §8.1 : entretien de parcours professionnel dû (RG-ENT-29, D-133 ; C. trav., art. L6315-1, simplifié)
+// ---------------------------------------------------------------------------
+export type MotifParcoursDu = "premiere_annee" | "plus_4_ans" | "aucun";
+export interface ParcoursDu { du: boolean; motif: MotifParcoursDu | null; libelle: string | null }
+
+/** Même jour, `n` ans plus tard (le 29/02 retombe sur le 28/02 d'une année non bissextile). */
+function plusAns(iso: string, n: number): string {
+  const [a, m, j] = iso.slice(0, 10).split("-").map(Number);
+  const d = new Date(Date.UTC(a + n, m - 1, j));
+  if (d.getUTCMonth() !== m - 1) d.setUTCDate(0);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * RG-ENT-29 : pour une personne ACTIVE à la date `jour`, l'entretien de parcours est dû si
+ *  1. 1re année : embauche il y a moins d'un an (échéance = embauche + 1 an) ;
+ *  2. plus de 4 ans : dernier entretien de parcours SIGNÉ finalisé il y a plus de 4 ans ;
+ *  3. aucun : aucun entretien de parcours signé et ancienneté d'au moins un an.
+ * `dernierSigneLe` : date de finalisation du dernier entretien de parcours signé (null si aucun). Calcul pur, testé.
+ */
+export function parcoursDu(dateEmbauche: string, dernierSigneLe: string | null, jour: string): ParcoursDu {
+  const unAn = plusAns(dateEmbauche, 1);
+  if (jour < unAn) return { du: true, motif: "premiere_annee", libelle: `Dû — 1re année (avant le ${dateFr(unAn)})` };
+  if (dernierSigneLe === null) return { du: true, motif: "aucun", libelle: "Dû — aucun entretien de parcours enregistré" };
+  if (plusAns(dernierSigneLe, 4) < jour) return { du: true, motif: "plus_4_ans", libelle: `Dû — dernier entretien le ${dateFr(dernierSigneLe)}` };
+  return { du: false, motif: null, libelle: null };
 }
 
 export const dateFr = (iso: string | null | undefined) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");

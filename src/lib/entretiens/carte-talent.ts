@@ -1,6 +1,6 @@
 /**
  * Fiche Talent allégée (D-090, priorité 2, étape 2) : une carte sur la fiche d'une AUTRE personne, vue par le RH (vue RH) ou le manager de
- * sa ligne (vue manager), c'est-à-dire exactement ceux qui lisent déjà ses entretiens (peutVoirFiche).
+ * son équipe (vue manager, RG-ENT-30), c'est-à-dire exactement ceux qui lisent déjà ses entretiens (peutVoirFiche).
  * Contenu : statut global, campagne en cours, dernier entretien (date, statut). Rien d'autre : ni potentiel, ni 9-box, ni note, ni texte libre.
  * « Prochain entretien attendu » : NON calculé, car aucune règle écrite ne le définit (docs/regles/module-c-entretiens.md, S-ENT-01 : signalement des entretiens dus non géré).
  * Le statut global est un simple résumé des statuts existants (RG-ENT-05, RG-ENT-12), pas une nouvelle règle de gestion.

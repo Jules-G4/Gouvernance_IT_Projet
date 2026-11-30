@@ -278,7 +278,8 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 **Simplification assumée** : pas de suivi d'un nombre de jours de congés de stage (S-IMP-14).
 
 ### RG-GTA-61 — Maladie : prise en compte, jamais refusée
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-GTA-143, D-129 (29/11/2026)
 **Validation** : non validée (question QA-05 sur la personne qui prend en compte)
 **Source** : CDC §5.3 (workflow) ; INC-RH-16 ; D-046 (1) ; Q-06 et D-042 (QS-03). **Écart au §5.3** (« MANAGER valide ou refuse ») à documenter.
 **Règle** :
@@ -302,6 +303,7 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 **Statut** : Proposée
 **Validation** : non validée (question QA-06)
 **Source** : CSS, art. R321-2 et C. trav., art. L1226-1 (transmission de l'arrêt de travail dans les 48 heures, simplifié) ; minimisation des données de santé (RGPD, art. 9).
+**Amendement (29/11/2026, D-129)** : la mention « Ton manager verra seulement « Absent(e) » » et l'affichage « Envoyé au service RH » sans nom sont remplacés par RG-GTA-143 points 4 et 6. Le principe « aucun fichier reçu » est inchangé.
 **Règle** (option A recommandée) : l'application **ne reçoit aucun fichier** (pas d'arrêt de travail scanné). À l'envoi d'une demande Maladie, le message suivant s'affiche : « Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans le commentaire. »
 Complément (D-077) : le **message de justificatif ci-dessus ne change pas** (« service RH » = destinataire du justificatif papier, hors application). Complément (D-080, qui révise D-077 conformément à l'avis de rgpd-securite) : pour une **Maladie**, le demandeur voit, dans l'encart du formulaire et dans sa liste, « **Envoyé au service RH** » **sans aucun nom** (RG-GTA-72 point 8). L'encart ajoute : « Ton manager verra seulement « Absent(e) ». » Aucun nom de valideur n'est affiché pour la Maladie, ni au demandeur, ni au manager, ni en vue partagée.
 **Rôles concernés** : tous (déclaration).
@@ -325,7 +327,8 @@ Complément (D-077) : le **message de justificatif ci-dessus ne change pas** («
 **Simplification assumée** : pas de lien avec la paie.
 
 ### RG-GTA-64 — Freelance : absence « Autre »
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-GTA-144, D-135 (29/11/2026)
 **Validation** : non validée (question QA-09)
 **Source** : D-008, D-019 ; C. trav., art. L8221-6 (présomption de non-salariat ; le pouvoir d'autoriser ou de refuser des congés est un indice de subordination) ; INC-RH-04.
 **Règle** (option A recommandée) : pour un freelance, une absence « Autre » est une **déclaration d'indisponibilité**, pas une demande d'autorisation : à l'envoi, elle passe **directement « Validée »**, sans valideur, sans refus possible, avec la mention « Indisponibilité déclarée ». Elle apparaît « Absent(e) » dans les vues partagées.
@@ -471,6 +474,7 @@ Le contrôle est **refait à la validation** (deux demandes envoyées presque en
 ### RG-GTA-72 — Valideur unique : calcul
 **Statut** : Proposée
 **Source** : CDC §5.1, §5.3 ; D-006 (voir ≠ valider), D-012, D-024, D-029, D-031, D-032 ; RG-GTA-24, 25, 35 ; INC-RH-01 ; D-046 (1).
+**Amendement (29/11/2026, D-129, D-130)** : le point 5 (exception Maladie) est **supprimé** : la Maladie suit les points 1 à 4 (RG-GTA-143). Le point 7 est remplacé par RG-GTA-142 : les managers hors équipe ne voient plus l'absence. Le point 8 s'applique aussi à la Maladie.
 **Règle** : pour chaque demande d'un collaborateur **C**, le serveur calcule **un seul valideur** au moment de chaque affichage et de chaque action :
 1. **M** = le manager direct de C (`id_manager`).
 2. Tant que M existe en base **et** n'est pas « valideur possible », remonter à son propre manager. Un **valideur possible** est **actif** (RG-GTA-26) **et** a le profil **MANAGER ou RH_ADMIN**. La remontée **traverse** les managers inactifs (D-024, D-032) et ceux qui ont le profil COLLABORATEUR (RG-GTA-25, voir QA-16).
@@ -722,6 +726,7 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Statut** : Proposée
 **Validation** : non validée (application de D-042, QS-03, validée)
 **Source** : D-042 (QS-03), D-044 ; audit RJ-02 ; Q-06.
+**Amendement (29/11/2026, D-129)** : exception pour le **valideur** d'une Maladie, qui voit le type dans ses écrans de décision (RG-GTA-143 point 4). Les vues partagées restent « Absent(e) ».
 **Règle** : dans toutes les **vues partagées** — « Qui est absent cette semaine ? » (§5.4), indicateurs du tableau de bord, stories, rappels, calendrier d'équipe, agenda — une absence s'affiche **« Absent(e) »**, avec les dates et la mention « matin » / « après-midi » le cas échéant, **quel que soit son type** (le manager voit donc « Absent(e) » **sans type**, D-077). On n'y affiche **jamais** : le type, le commentaire, le solde, **le nom ou le rôle du valideur** (visible du seul demandeur, RG-GTA-72 point 8), le motif de refus. Seules les absences **« Validée »** y figurent.
 **Rôles concernés** : MANAGER, COLLABORATEUR, RH_ADMIN (dans ces vues).
 **Cas limites** :
@@ -851,3 +856,64 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 7. Écran de délégation (RH_ADMIN désigné) : délégataire, dates, révocation, mention « par délégation de 10xx » dans les listes.
 8. Vues partagées : « Absent(e) » uniquement.
 9. Maquette mobile (D-035) du formulaire et de la liste « Demandes à valider ».
+
+---
+
+## Alignement strict sur le CDC (D-129, D-130, D-135) — 29/11/2026
+
+> Demande d'Elsa PAYAN : coller au cahier des charges. Ces règles remplacent les règles indiquées sur leur ligne **Remplacement** des règles d'origine.
+
+### RG-GTA-142 — Équipe du manager (périmètre de visibilité)
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §5.1 (« Visualise son équipe (collaborateurs dont il est id_manager) ») ; D-130 ; repli D-024, D-032 (cas non prévu par le CDC).
+**Règle** :
+1. L'**équipe** d'un manager M = les collaborateurs **actifs** dont M est le **valideur ordinaire** au sens de RG-GTA-72 points 1 à 3 : ses subordonnés directs (`id_manager` = M) **plus** les collaborateurs dont le manager direct est inactif et dont la remontée s'arrête sur M (repli D-024). M n'en fait jamais partie.
+2. Les subordonnés d'un subordonné **actif** de M n'en font **pas** partie (fin de la « ligne hiérarchique » de D-006).
+3. En vue manager, ce périmètre s'applique partout : liste « Équipe », fiche, recherche, tableau de bord (§5.4), « Qui est absent cette semaine ? », agenda, historique des absences, entretiens (lecture), objectifs, 9-box, exports, accueil, réponses de Jules. M voit aussi **sa propre fiche** (CDC §5.1).
+4. Le filtre « Mes équipes / Toute ma ligne hiérarchique » du tableau de bord est **supprimé**.
+5. La vue RH (RH_ADMIN) n'est pas concernée. Un RH_ADMIN a la vue manager si son équipe (point 1) n'est pas vide.
+6. Les contrôles de **conflit d'intérêts** de la candidature interne (RG-INT) gardent la ligne hiérarchique complète : ce n'est pas un droit de lecture.
+**Rôles concernés** : MANAGER, RH_ADMIN en vue manager.
+**Cas limites** :
+- Manager direct inactif (1006 pour 1001 et 1003) → 1001 et 1003 sont dans l'équipe de 1094.
+- Collaborateur sans manager → dans l'équipe d'aucun manager ; visible du RH_ADMIN seulement.
+- Subordonné indirect atteint par une adresse modifiée ou un appel direct → refus identique à une fiche inexistante.
+**Critères d'acceptation** :
+- **Étant donné** le fichier conforme importé, **quand** 1094 ouvre la liste « Équipe » le 15/12/2026, **alors** elle contient 1002, 1016, 1021, 1024, 1039, 1043, 1044, 1046, 1064, 1065, 1076, 1077, 1092, 1096, 1098 et les collaborateurs remontés (1001, 1003, 1005, 1031, 1034, 1036, 1069, 1071, 1072, 1074, 1088, 1090) **et** ne contient **pas** 1004.
+- **Étant donné** 1094 connecté, **quand** il saisit `/collaborateurs/1004`, **alors** il reçoit « Accès refusé » ; **quand** 1002 saisit la même adresse, **alors** la fiche s'affiche.
+- **Étant donné** 1094 sur son tableau de bord, **alors** aucun filtre de périmètre n'est proposé.
+**Simplification assumée** : repli sur le N+1 pour les équipes des managers inactifs (le CDC ne prévoit pas ce cas).
+
+### RG-GTA-143 — Maladie : circuit standard du CDC
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §5.3 (« COLLABORATEUR soumet → MANAGER valide ou refuse (motif obligatoire si refus) ») ; D-129 ; RGPD art. 9 (voir rgpd-securite).
+**Règle** :
+1. Une demande **Maladie** suit le circuit de tous les types : envoi → « En attente » → le **valideur unique** (RG-GTA-72 points 1 à 4, sans exception Maladie) **valide** ou **refuse avec un motif obligatoire** (liste de RG-GTA-77).
+2. Aucun solde n'est déduit (ni à l'envoi, ni à la validation) ; aucune alerte de solde.
+3. Une Maladie peut commencer **avant** la date du jour (RG-GTA-67 inchangée).
+4. Le **valideur** voit le type « Maladie » dans « Demandes à valider », le tableau de bord et le détail de la demande. Le demandeur voit le nom du valideur comme pour les autres types (RG-GTA-72 point 8).
+5. Partout ailleurs (« Qui est absent ? », agenda, fichier `.ics`, indicateurs, exports, manager qui n'est pas le valideur), l'absence reste affichée « Absent(e) » sans type (RG-GTA-85 inchangée hors valideur).
+6. Message à l'envoi : « Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans le commentaire. Ton manager verra le type « Maladie » pour traiter ta demande. »
+**Rôles concernés** : COLLABORATEUR (déclaration), valideur unique (décision).
+**Cas limites** :
+- Refus d'une Maladie : dans l'outil, il signifie une déclaration à corriger (dates erronées, doublon) ; il n'a aucun effet sur un arrêt de travail prescrit (simplification à citer en soutenance).
+- Maladie d'un collaborateur sans manager → RH_ADMIN désigné (RG-GTA-73), comme les autres types.
+- Maladie qui chevauche des CP validés → bloquée (RG-GTA-68 inchangée).
+**Critères d'acceptation** :
+- **Étant donné** 1004 connecté le 09/12/2026, **quand** il déclare une Maladie du lundi 07/12/2026 au mardi 08/12/2026, **alors** la demande est « En attente » (2 jours) **et** elle apparaît dans « Demandes à valider » de **1002**, avec le type « Maladie », **et non** chez 1091.
+- **Étant donné** cette demande, **quand** 1002 clique « Refuser » sans motif, **alors** le refus est bloqué (« Choisis un motif ») ; avec un motif, le statut devient « Refusée ».
+- **Étant donné** une nouvelle demande identique, **quand** 1002 valide, **alors** le statut est « Validée » **et** les soldes de 1004 restent CP 13,4 j et RTT 2,0 j.
+- **Étant donné** la demande validée, **quand** 1094 ouvre « Qui est absent cette semaine ? », **alors** 1004 n'y figure pas (hors équipe, RG-GTA-142) ; **quand** 1002 l'ouvre, **alors** il lit « Absent(e) » sans type.
+**Simplification assumée** : ni indemnités, ni carence, ni subrogation ; refus = déclaration à corriger.
+
+### RG-GTA-144 — Freelance : absence « Autre » soumise au valideur
+**Statut** : Validée
+**Validation** : 29/11/2026 (D-137, Elsa PAYAN)
+**Source** : CDC §5.3 (workflow unique) ; D-135. Risque de requalification (C. trav., art. L8221-6) à citer dans le rapport L4.
+**Règle** : pour un freelance, une absence « Autre » suit le **circuit normal** (« En attente » → valideur unique → Validée ou Refusée avec motif). Aucun solde, aucune alerte de solde.
+**Rôles concernés** : freelance (saisie), valideur unique.
+**Critères d'acceptation** :
+- **Étant donné** 1062 (freelance, manager 1064) connecté le 01/12/2026, **quand** il envoie « Autre » du lundi 14/12/2026 au mardi 15/12/2026, **alors** la demande est « En attente » **et** apparaît dans « Demandes à valider » de **1064**.
+**Simplification assumée** : aucune.

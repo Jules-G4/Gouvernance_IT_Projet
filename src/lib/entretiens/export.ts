@@ -1,13 +1,13 @@
 /**
  * Export des entretiens d'UNE campagne (RG-EXP-07, 08, 09 ; avis RGPD CT-EXP-02, 03, 05). SERVEUR UNIQUEMENT.
  * Le droit est recalculé en base à chaque appel : RH_ADMIN (vue RH) = tous les entretiens de la campagne ; manager (vue manager) = entretiens des
- * ACTIFS de sa ligne hiérarchique (D-006), SANS le sien et sans « Non réalisé — départ ». Une campagne inconnue, mal écrite ou dont aucun membre
- * de sa ligne n'est ciblé reçoit le MÊME refus neutre. L'export ne contient que l'AVANCEMENT : jamais potentiel, 9-box, évaluation, notes, objectifs,
+ * ACTIFS de son équipe (RG-GTA-142, D-130), SANS le sien et sans « Non réalisé — départ ». Une campagne inconnue, mal écrite ou dont aucun membre
+ * de son équipe n'est ciblé reçoit le MÊME refus neutre. L'export ne contient que l'AVANCEMENT : jamais potentiel, 9-box, évaluation, notes, objectifs,
  * souhaits, salaire ni date de naissance (colonnes en liste fermée).
  */
 import type { LigneExport, Preparation } from "@/lib/export/moteur";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
-import { admin, idOpaque, ligneDe, nomDe, organisation, tracerRefus, vueDeGestion, type CtxRec } from "./contexte";
+import { admin, idOpaque, equipeDuManager, nomDe, organisation, tracerRefus, vueDeGestion, type CtxRec } from "./contexte";
 import { COLONNES_ENTRETIENS } from "./export-colonnes";
 import { estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, type StatutEntretien, type TypeCampagne } from "./regles";
 
@@ -24,9 +24,9 @@ export async function preparerExportEntretiens(ctx: CtxRec, campagneId: unknown)
   if (e?.error) throw new Error("entretiens");
   if (!c.data || !e) { await tracerRefus(ctx, "export_entretiens", null); return refus; }
   const o = await organisation();
-  const ligne = ctx.estRh ? null : ligneDe(o, ctx.moi.id, ctx.dateRef); // jamais lui-même : ligneDe ne contient que ses subordonnés actifs
+  const ligne = ctx.estRh ? null : equipeDuManager(o, ctx.moi.id, ctx.dateRef); // jamais lui-même : equipeDuManager ne contient que ses subordonnés actifs
   const retenus = (e.data ?? []).filter((x) => (ligne === null ? true : ligne.has(x.id_evalue) && x.statut !== "non_realise_depart"));
-  // Un manager ne voit pas une campagne dont aucun membre de sa ligne n'est ciblé : refus neutre, comme une campagne inconnue
+  // Un manager ne voit pas une campagne dont aucun membre de son équipe n'est ciblé : refus neutre, comme une campagne inconnue
   if (ligne !== null && retenus.length === 0) { await tracerRefus(ctx, "export_entretiens", null); return refus; }
   const cloture = c.data.date_cloture as string;
   const type = LIBELLE_TYPE[c.data.type_campagne as TypeCampagne];

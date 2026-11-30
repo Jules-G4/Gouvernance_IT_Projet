@@ -9,11 +9,11 @@
 
 Source détaillée : `docs/regles/import-csv.md` (section 5).
 
-1. **S-IMP-01 — Fichier hors format converti au lieu d'être rejeté.** Un fichier en Windows-1252, à point-virgule ou avec des dates JJ/MM/AAAA est converti automatiquement et la conversion est signalée. **Écart au CDC §4.2**, qui cite « 01/09/2015 » comme anomalie.
+1. **S-IMP-01 — Supprimée le 29/11/2026** : fichier hors format rejeté conformément au CDC §4.2 (RG-GTA-145, 146, D-131) ; seul le décodage de l'encodage est conservé (RG-GTA-05).
    *Règles* : RG-GTA-05, 06, 10. *Décision* : D-002.
 2. **S-IMP-02 — Deux encodages seulement.** Seuls UTF-8 et Windows-1252 sont reconnus ; un texte doublement encodé n'est pas réparé.
    *Règle* : RG-GTA-05. *Référence* : CDC §4.2.
-3. **S-IMP-03 — Deux formats de date seulement.** Seuls AAAA-MM-JJ et JJ/MM/AAAA sont reconnus ; le format américain MM/JJ n'est jamais supposé.
+3. **S-IMP-03 — Supprimée le 29/11/2026** : seul AAAA-MM-JJ est accepté (RG-GTA-146, D-131).
    *Règle* : RG-GTA-10. *Décision* : D-002.
 4. **S-IMP-04 — Statut actif / inactif calculé à partir des seules dates du contrat**, recalculé chaque jour (pas de démission, licenciement, suspension ni longue maladie).
    *Règle* : RG-GTA-26. *Décisions* : D-004, D-014.
@@ -64,11 +64,11 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
     *Règle* : RG-GTA-54. *Référence* : CDC §5.3.
 24. **S-ABS-07 — Calendrier limité** du 01/01/2026 au 31/12/2027.
     *Règle* : RG-GTA-58.
-25. **S-ABS-08 — Maladie « prise en compte », jamais refusée** (**écart au CDC §5.3**) ; ni indemnités, ni délai de carence, ni subrogation ; maladie pendant les congés non reportée automatiquement.
+25. **S-ABS-08 — Supprimée le 29/11/2026** : la Maladie suit le circuit du CDC §5.3 (RG-GTA-143, D-129). Reste assumé : ni indemnités, ni carence, ni subrogation ; un refus = déclaration à corriger.
     *Règle* : RG-GTA-61. *Références* : CDC §5.3 ; CSS, art. R321-2.
 26. **S-ABS-09 — Justificatif d'arrêt hors application** (aucun fichier de santé stocké).
     *Règle* : RG-GTA-62. *Références* : RGPD art. 9 ; C. trav., art. L1226-1.
-27. **S-ABS-10 — Freelance** : l'absence « Autre » est une indisponibilité déclarée, sans validation (selon QA-09).
+27. **S-ABS-10 — Supprimée le 29/11/2026** : l'« Autre » du freelance suit le circuit normal (RG-GTA-144, D-135).
     *Règle* : RG-GTA-64. *Décisions* : D-008, D-019. *Référence* : C. trav., art. L8221-6.
 28. **S-ABS-11 — CP, RTT, absence non rémunérée et Autre non posables dans le passé** ; pas de régularisation par le RH (selon QA-07).
     *Règle* : RG-GTA-67.
@@ -127,7 +127,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-01 | Candidats **uniquement fictifs**, sans portail candidat ni candidature en ligne ; saisie par le RH ou le manager. | CLAUDE.md §11.5 ; CDC §7 | RG-REC-10 |
 | S-REC-02 | Liste des sources et liste des motifs de refus **fixes**. | CDC §7.2 | RG-REC-10, 13 |
 | S-REC-03 | Pas de dépublication ni de réouverture d'une offre Pourvue ou Annulée. | — | RG-REC-02 |
-| S-REC-04 | **Date de publication inscrite automatiquement** au passage en Publiée (le CDC la liste comme champ de création) : écart minime au CDC §7.1. | CDC §7.1 ; QB-18 | RG-REC-03 |
+| S-REC-04 | ~~**Date de publication inscrite automatiquement** au passage en Publiée (le CDC la liste comme champ de création) : écart minime au CDC §7.1.~~ **Supprimée le 29/11/2026 : date de publication saisie à la création (RG-REC-53, D-135).** | CDC §7.1 ; QB-18 | RG-REC-03 |
 | S-REC-05 | Un seul poste par offre ; deux recrues = deux offres. | QB-04 | RG-REC-04 |
 | S-REC-06 | Un seul manager rattaché par offre, sans suppléant ; réaffectation par le RH_ADMIN seulement. | — | RG-REC-06 |
 | S-REC-07 | Kanban : **avancée d'une colonne à la fois**, retour d'une colonne, colonnes finales définitives (précision de Q-07). | CDC §7.2 | RG-REC-11 |
@@ -136,7 +136,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-10 | Comparatif de compétences par **égalité exacte** des libellés (sans accents ni casse), sans synonymes ni score. | CDC §7.3 ; D-042 QJ-12 | RG-REC-19 |
 | S-REC-11 | **Conservation** : 2 ans à partir du refus, **affichée mais sans purge réelle** pendant le projet ; pas de recueil du consentement à une durée plus longue. Référence : CNIL, référentiel recrutement (2 ans après le dernier contact). | CDC §7.3 ; D-042 QS-04 ; QB-06 | RG-REC-21 |
 | S-REC-12 | **Non-discrimination à l'embauche** : champs de la fiche limités par construction (aucun âge, sexe, photo, nationalité, situation familiale, santé) ; consigne d'objectivité affichée ; **contenu des notes et commentaires non contrôlé**. Références : C. trav., art. L1221-6, L1132-1 (simplifiés). | C. trav. | RG-REC-13, 17, 20 |
-| S-REC-13 | Candidatures internes non gérées. | QB-11 | RG-REC-22 |
+| S-REC-13 | ~~Candidatures internes non gérées.~~ **Supprimée le 29/11/2026 : la candidature interne existe (D-114, RG-INT-01 à 16).** | QB-11 | RG-REC-22 |
 | S-REC-14 | Entretiens : pas de gestion de salles, de disponibilités du candidat ni de report ; avertissement d'absence **à la journée** ; interlocuteur prévenu hors de l'application. | CDC §7.4 ; QB-17 | RG-REC-23, 24 |
 | S-REC-15 | « Intégré » **non annulable**, **même après la création du collaborateur** ; désistement après intégration traité par le fichier d'import (fin de contrat = date d'embauche), sans suppression de collaborateur. | QB-16 ; D-071 | RG-REC-28, 48 |
 | S-REC-16 | Checklist d'onboarding **fixe** (6 tâches), sans échéances ni rappels automatiques ; **un seul modèle de PDF**. | CDC §7.5 | RG-REC-30, 31, 33 |
@@ -155,8 +155,8 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | N° | Simplification | Pourquoi |
 |---|---|---|
 | S-ENT-01 | Les trois types de campagne existent mais **seul l'annuel** nourrit historique, objectifs et 9-box ; « mi-année » = formulaire annuel sans effet sur la performance ; « parcours professionnel » = formulaire allégé. **État des lieux des 8 ans, signalement des entretiens dus, entretien au retour d'une absence longue : non gérés** (C. trav., art. L6315-1, simplifié). | CDC §8.1 (bonus) ; périmètre minimal D-082 | 11, 16 |
-| S-ENT-02 | **Freelances et stagiaires exclus** des campagnes ; alternants inclus. | Évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) ; D-008, D-021 | 02 |
-| S-ENT-03 | Évaluateur = **calcul du valideur d'absence** (le manager direct, ou le suivant actif, ou le RH_ADMIN désigné), et non toujours `id_manager` comme l'écrit le CDC §8.1 ; un évaluateur freelance ou alternant est signalé, pas bloqué (D-018). | 12 actifs ont un manager inactif | 04 |
+| S-ENT-02 | ~~**Freelances et stagiaires exclus** des campagnes ; alternants inclus.~~ **Supprimée le 29/11/2026 : tous les actifs de la population, freelances et stagiaires compris (RG-ENT-27, D-132).** | Évaluer un prestataire est un indice de subordination (C. trav., art. L8221-6) ; D-008, D-021 | 02 |
+| S-ENT-03 | ~~Évaluateur = **calcul du valideur d'absence** (le manager direct, ou le suivant actif, ou le RH_ADMIN désigné), et non toujours `id_manager` comme l'écrit le CDC §8.1 ; un évaluateur freelance ou alternant est signalé, pas bloqué (D-018).~~ **Supprimée le 29/11/2026 : évaluateur = id_manager actif, sinon RH_ADMIN désigné (RG-ENT-28, D-132).** | 12 actifs ont un manager inactif | 04 |
 | S-ENT-04 | Pas de compétences à noter si `competences_cles` est vide ; liste des compétences non modifiable dans l'entretien. | Source CDC | 06 |
 | S-ENT-05 | **Aucune réouverture** d'un entretien Soumis ou Signé, aucune correction après signature. Une erreur découverte après la signature est consignée hors application. | « Non modifiable » (CDC §8.3) | 05, 10 |
 | S-ENT-06 | Poids **entiers** ; 100 % exactement. | Lisibilité du contrôle | 08 |

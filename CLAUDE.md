@@ -35,7 +35,7 @@ Le rôle vient de la colonne `profil_acces` du CSV.
 | Rôle | Droits | Données visibles |
 |---|---|---|
 | **RH_ADMIN** | Accès complet : tous les collaborateurs, saisies, statistiques, import CSV | Toute l'entreprise |
-| **MANAGER** | Voit son équipe, valide ou refuse les absences, conduit les entretiens, suit les candidatures des offres qui lui sont rattachées | **Toute sa ligne hiérarchique** (subordonnés directs et indirects, décision D-006) + sa propre fiche |
+| **MANAGER** | Voit son équipe, valide ou refuse les absences (Maladie comprise, D-129), conduit les entretiens, suit les candidatures des offres qui lui sont rattachées | **Son équipe** : subordonnés directs (`id_manager`), plus ceux d'un manager direct inactif (repli D-024) ; décision D-130 (CDC §5.1), qui remplace D-006 ; + sa propre fiche |
 | **COLLABORATEUR** | Voit sa fiche, saisit ses absences, consulte ses soldes, complète et signe son entretien | Sa propre fiche uniquement |
 
 **Les droits sont contrôlés côté serveur**, jamais seulement par le masquage de boutons (§5.1). La matrice détaillée est tenue avec le skill `rgpd-securite` dans `docs/rgpd/matrice-droits.md`.
@@ -128,7 +128,7 @@ Règles détaillées et carte du code : `docs/architecture.md`. L'essentiel :
 4. **Écriture sensible = une fonction SQL** (statut + solde + trace en une opération) ; RLS sur toute nouvelle table ; objets ajoutés à `supabase/controle-migrations.sql`.
 5. **Textes** dans `src/lib/libelles*.ts` ; refus via `AccesRefuse`.
 6. Avant chaque commit : `npm test` et `npm run lint` verts, `git diff --staged` relu (aucun secret). Message de commit en français qui cite les règles.
-7. Import CSV : contrôles du §4.2, ligne + colonne + valeur + raison dans le rapport ; conversion automatique encodage / séparateur / dates signalée (D-002). Écart assumé au §4.2 : valeurs inconnues mises « en incohérence » au lieu d'être rejetées (S-IMP-12, D-016, D-025).
+7. Import CSV : contrôles du §4.2 appliqués strictement (D-131, D-137) : virgule seule (fichier à « ; » refusé), dates AAAA-MM-JJ seules (sinon ligne rejetée avec la valeur fautive), type de contrat ou profil inconnu = ligne rejetée, manager inexistant = avertissement et import sans manager ; ligne + colonne + valeur + raison dans le rapport ; encodage décodé (lecture forcée). Code service inconnu et valeurs impossibles : « en incohérence » (cas non prévus par le CDC).
 8. Ne pas inventer de règle : un cas non couvert remonte au skill `rh-metier`.
 
 ## 10. Journal de prompts (livrable L3, noté 4/20)

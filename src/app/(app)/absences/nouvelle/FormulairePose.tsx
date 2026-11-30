@@ -62,9 +62,9 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const soldeActuel = sType === "cp" ? d.soldes.cp : sType === "rtt" ? d.soldes.rtt : null;
   const enAttenteMemeType = d.existantes.filter((e) => e.statut === "en_attente" && e.type === type).reduce((n, e) => n + e.duree, 0);
   const salarie = d.soldes.cp !== null;
-  const indispo = d.contrat === "Freelance" && type === "Autre";
-  const valideurPrenom = maladie ? null : d.valideurPrenom;
-  const sansValideur = maladie ? d.sansValideurMaladie : d.sansValideur;
+  // RG-GTA-143 et 144 (D-129, D-135) : même valideur pour tous les types, Maladie et « Autre » du freelance compris
+  const valideurPrenom = d.valideurPrenom;
+  const sansValideur = d.sansValideur;
 
   const changerType = (t: TypeAbsence) => {
     setType(t);
@@ -100,7 +100,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         <span className={s.bulleLigne}><span>{ECRAN.soldeActuel(type)}</span><strong>{soldeTexte(soldeActuel)}</strong></span>
         {enAttenteMemeType > 0 && <span className={s.bulleLigne}><span>{ECRAN.dejaDemande(`${nombreJours(enAttenteMemeType)} j`)}</span></span>}
         <span className={s.bulleLigne}><span>{ECRAN.soldeApres}</span><strong>{soldeTexte(Math.round((soldeActuel - enAttenteMemeType - dd) * 10) / 10)}</strong></span>
-        <span>{ECRAN.ceSoldeNeBougePas(maladie ? null : d.valideurComplet)}</span>
+        <span>{ECRAN.ceSoldeNeBougePas(d.valideurComplet)}</span>
       </>
     ) : null;
     // D-099 : Jules résume en 3 lignes (période et durée, solde restant, solde sans valeur) ; le détail du calcul est replié
@@ -111,8 +111,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       <BulleJules role="status">
         <p>{ECRAN.calculPeriode(du, au, `**${libelleDuree(dd)}**`).split("**").map((t, i) => (i === 1 ? <strong key={i}>{t}</strong> : t))}</p>
         {reste !== null && <p>{ECRAN.ilEnReste(reste)}</p>}
-        {!sType && !indispo && <p>{ECRAN.sansSolde}</p>}
-        {indispo && <p>{ECRAN.freelanceBulle}</p>}
+        {!sType && <p>{ECRAN.sansSolde}</p>}
         <details className={s.detailCalcul}>
           <summary>{ECRAN.voirDetailCalcul}</summary>
           <div className={s.pileSerree}>
@@ -124,7 +123,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
     );
   })();
 
-  const libelleBouton = enCours ? ECRAN.envoiEnCours : maladie ? ECRAN.declarerArret : indispo ? ECRAN.declarerIndispo : alerte ? ECRAN.envoyerQuandMemeA(valideurPrenom) : ECRAN.envoyerA(valideurPrenom);
+  const libelleBouton = enCours ? ECRAN.envoiEnCours : alerte ? ECRAN.envoyerQuandMemeA(valideurPrenom) : ECRAN.envoyerA(valideurPrenom);
 
   const soumettre = async (mode: "brouillon" | "envoyer") => {
     setErreur(null);
@@ -141,8 +140,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       }
       const p = `du ${dateFr(debut)} au ${dateFr(fin)}`.replace(/^du (.*) au \1$/, "du $1");
       const dur = libelleDuree(r.duree);
-      if (r.etat === "validee") setSucces({ titre: ECRAN.succesIndispoTitre, texte: M.indisponibilite(debut, fin), maladie: false, indispo: true });
-      else if (type === "Maladie") setSucces({ titre: ECRAN.succesMaladieTitre, texte: `${M.arretDeclare} ${M.rappelMaladie}`, maladie: true, indispo: false });
+      if (type === "Maladie") setSucces({ titre: ECRAN.succesMaladieTitre, texte: `${M.arretDeclare(r.valideurPrenom)} ${M.rappelMaladie}`, maladie: true, indispo: false });
       else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
     } catch {
       setErreur(M.erreurEnvoi);
@@ -259,7 +257,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       {maladie ? (
         <Carte variante="doux" as="div" aria-live="polite">
           <div className={s.pileSerree}>
-            {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree)).replace("Ton manager", "Ton manager")}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
+            {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree), valideurPrenom)}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
             <p>{M.rappelMaladie}</p>
           </div>
         </Carte>
@@ -270,11 +268,11 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       {alerte && (
         <Banniere statut="attention" icone="attention">{M.alerteSolde(type, alerte.soldePrevisionnel, alerte.duree)}</Banniere>
       )}
-      {sansValideur && !indispo && <Banniere statut="attention"><p>{M.aucunValideur}</p></Banniere>}
+      {sansValideur && <Banniere statut="attention"><p>{M.aucunValideur}</p></Banniere>}
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
 
       <div className={s.barreEnvoi}>
-        <Bouton type="submit" pleineLargeur disabled={enCours || !debut || !fin || sansValideur && !indispo}>{libelleBouton}</Bouton>
+        <Bouton type="submit" pleineLargeur disabled={enCours || !debut || !fin || sansValideur}>{libelleBouton}</Bouton>
         <Bouton type="button" variante="discret" pleineLargeur disabled={enCours || !debut || !fin} onClick={() => void soumettre("brouillon")}>{ECRAN.brouillonBouton}</Bouton>
       </div>
 

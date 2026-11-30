@@ -4,17 +4,17 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  bornesSemaines, choisirSemaine, dernierDuMois, dimancheDe, estPerimetreTdb, estSalarieAvecSoldes, ilYaDouzeMois, intituleSemaine,
+  bornesSemaines, choisirSemaine, dernierDuMois, dimancheDe, estValeurPerimetreAcceptee, estSalarieAvecSoldes, ilYaDouzeMois, intituleSemaine,
   joursDansFenetre, lundiDe, momentExport, moyenneDixiemes, premierDuMois, texteDates, PERIMETRE_PAR_DEFAUT,
 } from "@/lib/tableau-de-bord/calculs";
 
 const p = (debut: string, fin: string, debutApresMidi = false, finAMidi = false) => ({ debut, fin, debutApresMidi, finAMidi });
 
-describe("RG-GTA-115 : périmètre", () => {
-  it("n'accepte que « equipes » et « ligne » ; le défaut est « Mes équipes » (QTB-01 A)", () => {
+describe("RG-GTA-142 : périmètre unique (l'équipe)", () => {
+  it("le périmètre est toujours l'équipe ; « ligne » (ancien lien) est acceptée mais ignorée ; toute autre valeur est refusée (CT-TB-05, CT-ALIGN-03)", () => {
     expect(PERIMETRE_PAR_DEFAUT).toBe("equipes");
-    for (const v of ["equipes", "ligne"]) expect(estPerimetreTdb(v)).toBe(true);
-    for (const v of ["entreprise", "tous", "service=RH", "manager=1094", "equipes,ligne", "", null, undefined, 1002]) expect(estPerimetreTdb(v)).toBe(false);
+    for (const v of ["equipes", "ligne"]) expect(estValeurPerimetreAcceptee(v)).toBe(true);
+    for (const v of ["entreprise", "tous", "service=RH", "manager=1094", "equipes,ligne", "", null, undefined, 1002]) expect(estValeurPerimetreAcceptee(v)).toBe(false);
   });
 });
 

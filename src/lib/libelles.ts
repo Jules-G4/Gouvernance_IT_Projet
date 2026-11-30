@@ -239,8 +239,8 @@ export const IMPORT = {
     ["nom", "Obligatoire. Texte", "MEYER"],
     ["prenom", "Obligatoire. Texte", "Sophie"],
     ["email", "Obligatoire. Adresse e-mail, unique dans le fichier", "s.meyer@entreprise.fr"],
-    ["date_naissance", "Obligatoire. AAAA-MM-JJ (JJ/MM/AAAA est accepté et converti)", "1981-11-24"],
-    ["date_embauche", "Obligatoire. AAAA-MM-JJ (JJ/MM/AAAA est accepté et converti)", "2022-02-01"],
+    ["date_naissance", "Obligatoire. AAAA-MM-JJ uniquement (une autre écriture, comme JJ/MM/AAAA, rejette la ligne)", "1981-11-24"],
+    ["date_embauche", "Obligatoire. AAAA-MM-JJ uniquement (une autre écriture, comme JJ/MM/AAAA, rejette la ligne)", "2022-02-01"],
     ["type_contrat", "Obligatoire. CDI, CDD, Alternance, Stage ou Freelance", "CDI"],
     ["code_service", "Obligatoire. RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR ou ACHAT", "RH"],
     ["intitule_poste", "Obligatoire. Texte", "Gestionnaire paie"],
@@ -249,15 +249,16 @@ export const IMPORT = {
     ["taux_temps_travail", "Obligatoire. Nombre entre 0 et 1 (0.8 = 80 %)", "0.8"],
     ["solde_cp", "Obligatoire. Nombre (repris uniquement à la création du collaborateur)", "8.4"],
     ["solde_rtt", "Obligatoire. Nombre (repris uniquement à la création du collaborateur)", "0.7"],
-    ["id_manager", "Colonne obligatoire, valeur facultative. Identifiant d'un autre collaborateur ; vide si pas de manager", "1006"],
+    ["id_manager", "Colonne obligatoire, valeur facultative. Identifiant d'un autre collaborateur ; vide si pas de manager. Identifiant introuvable : avertissement et import sans manager", "1006"],
     ["profil_acces", "Obligatoire. RH_ADMIN, MANAGER ou COLLABORATEUR", "COLLABORATEUR"],
     ["niveau_formation", "Facultatif. Texte", "Bac+3"],
     ["competences_cles", "Facultatif. Texte, compétences séparées par |", "SIRH|Recrutement"],
     ["date_fin_contrat", "Facultatif. AAAA-MM-JJ ; attendue pour un CDD ou un stage (sinon avertissement)", "2027-06-30"],
     // Règles générales du fichier (anciennes puces sous le tableau, RG-GTA-05, 06, 14, 36, 37)
-    ["Séparateur", "la virgule est recommandée. Le point-virgule d'Excel est accepté et converti automatiquement (le rapport le signale).", ","],
+    ["Séparateur", "la virgule uniquement. Un fichier au point-virgule est refusé : dans Excel, enregistre en « CSV UTF-8 (délimité par des virgules) ».", ","],
     ["Encodage", "UTF-8 de préférence. Un fichier Excel Windows (accents en Windows-1252) est accepté et converti automatiquement.", "Accents : é, è, ç"],
-    ["Valeur inconnue (type de contrat, code service ou profil d'accès)", "l'import n'est pas bloqué ; la ligne est mise « en incohérence » et un RH_ADMIN la traite ensuite.", "Type de contrat « Consultant »"],
+    ["Valeur inconnue (type de contrat ou profil d'accès)", "la ligne est rejetée et les valeurs autorisées sont rappelées dans le rapport ; les autres lignes sont importées.", "Type de contrat « Interim »"],
+    ["Code service inconnu", "l'import n'est pas bloqué ; la ligne est mise « en incohérence » et un RH_ADMIN la traite ensuite.", "Code service « FIN »"],
     ["Texte commençant par =, +, - ou @", "protection contre les formules de tableur : la ligne est rejetée.", "=1+1 (rejetée)"],
     ["Longueur maximale", "255 caractères par valeur ; au-delà, la ligne est rejetée.", "255 caractères au plus"],
   ] as string[][],
@@ -932,13 +933,9 @@ export const TDB = {
   aucuneDemande: "Aucune demande à valider pour le moment.", // M-TDB-12
   voirToutesLesDemandes: (n: number) => `Voir toutes les demandes (${n})`,
   // 15.3 Périmètre et effectif
-  afficherLes: "Afficher les chiffres de :", // M-TDB-13
-  mesEquipes: "Mes équipes",
-  toutMaLigne: "Toute ma ligne hiérarchique",
-  aidePerimetre: "Ce choix ne change pas « Demandes à valider » : tu y vois toujours les demandes que tu dois traiter toi-même.", // M-TDB-14
-  annoncePerimetre: (ligne: boolean, n: number) => `Tu vois maintenant : ${ligne ? "toute ta ligne hiérarchique" : "tes équipes"} (${n} ${pluriel(n, "personne", "personnes")}).`, // M-TDB-15
-  effectif: (ligne: boolean, personnes: number, salaries: number) =>
-    `${ligne ? "Ta ligne hiérarchique" : "Ton équipe"} : ${personnes} ${pluriel(personnes, "personne", "personnes")} · dont ${salaries} ${pluriel(salaries, "salarié", "salariés")} pris en compte dans les soldes`, // M-TDB-16, 17
+  monEquipe: "Mon équipe", // RG-GTA-142 : un seul périmètre (filtre « Toute ma ligne » supprimé, D-130)
+  effectif: (personnes: number, salaries: number) =>
+    `Ton équipe : ${personnes} ${pluriel(personnes, "personne", "personnes")} · dont ${salaries} ${pluriel(salaries, "salarié", "salariés")} pris en compte dans les soldes`, // M-TDB-16, 17
   // 15.4 Absents de la semaine
   titreAbsents: "Qui est absent cette semaine ?", // M-TDB-18
   absent: "Absent(e)",
@@ -982,7 +979,7 @@ export const TDB = {
   exportAbsentsTitre: "les absents de la semaine", // M-TDB-39
   exportJoursTitre: "les jours d'absence du mois",
   exportAbsentsPeriode: (du: string, au: string, ligne: boolean) => `Semaine du ${du} au ${au} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`, // M-TDB-40
-  exportJoursPeriode: (mois: string, annee: string, ligne: boolean) => `Mois : ${mois} ${annee} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
+  exportJoursPeriode: (mois: string, annee: string) => `Mois : ${mois} ${annee} · Périmètre : Mon équipe`,
   exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
   exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
 };

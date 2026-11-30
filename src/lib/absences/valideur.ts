@@ -4,7 +4,7 @@
  *
  * Règles : RG-GTA-72 (valideur unique, recalculé à chaque affichage et chaque action), RG-GTA-73 (table fixe, D-051),
  * RG-GTA-74 (auto-validation interdite, D-031), RG-GTA-80 (délégation), RG-GTA-81 (valideur jamais figé),
- * RG-GTA-61 (Maladie : RH désigné, jamais le manager), QA-12 et QR-24 (repli, 1015 exclu), QA-16 (manager COLLABORATEUR : on remonte).
+ * RG-GTA-143 (D-129 : la Maladie suit le même calcul que les autres types), QA-12 et QR-24 (repli, 1015 exclu), QA-16 (manager COLLABORATEUR : on remonte).
  */
 import type { DateIso } from "./calendrier";
 import type { TypeAbsence } from "./regles";
@@ -56,8 +56,7 @@ export interface Valideur {
 
 /**
  * Valideur de la demande d'un collaborateur C (RG-GTA-72) :
- *  - Maladie : toujours le RH_ADMIN désigné du code service de C (RG-GTA-61) ;
- *  - sinon : le manager direct s'il est actif et MANAGER ou RH_ADMIN, sinon on remonte (en traversant les inactifs
+ *  - tous les types, Maladie comprise (RG-GTA-143) : le manager direct s'il est actif et MANAGER ou RH_ADMIN, sinon on remonte (en traversant les inactifs
  *    et les COLLABORATEUR) jusqu'au premier valideur possible ;
  *  - sinon (pas de manager, chaîne sans valideur, manager absent de la base) : le RH_ADMIN désigné ;
  *  - repli : si le désigné n'est plus RH_ADMIN actif, tout RH_ADMIN actif autre que le demandeur, sauf 1015 (QA-12, QR-24).
@@ -82,8 +81,7 @@ export function calculerValideur(
     return repli.length > 0 ? { ids: repli, via: "repli", designe } : { ids: [], via: "aucun", designe };
   };
 
-  if (type === "Maladie") return parDesigne();
-
+  void type; // le type ne change plus le valideur (RG-GTA-143, D-129) ; paramètre gardé pour les appelants
   const vus = new Set<number>([demandeur.id]);
   let idM = demandeur.idManager;
   while (idM !== null && !vus.has(idM)) {

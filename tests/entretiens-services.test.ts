@@ -43,17 +43,17 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Scénario du CDC §8 (étapes 1 à 4)", () => {
-  it("étape 1 : 1091 crée et lance « Entretien annuel 2027 » pour VENTES : 13 entretiens (RG-ENT-01 à 04)", async () => {
+  it("étape 1 : 1091 crée et lance « Entretien annuel 2027 » pour VENTES : 15 entretiens, freelances 1049 et 1051 compris (RG-ENT-01, 03, 27, 28)", async () => {
     const c = await creerCampagne(RH, { nom: "Entretien annuel 2027", type: "annuel", debut: "2027-01-04", cloture: "2027-03-31", population: "service", valeur: "VENTES" });
     expect(c.statut).toBe("ok");
     campagne = (c as { id: string }).id;
-    expect(await lancerCampagne(RH, campagne)).toMatchObject({ statut: "ok", entretiens: 13 });
+    expect(await lancerCampagne(RH, campagne)).toMatchObject({ statut: "ok", entretiens: 15 });
     expect(await lancerCampagne(RH, campagne)).toMatchObject({ statut: "echec", code: "ENT_DEJA_LANCEE", message: "Campagne déjà lancée. Aucun entretien n'a été ajouté." });
     e1042 = await idEntretien(1042);
     e1047 = await idEntretien(1047);
     const l = await listeCampagnes(RH);
     expect(l.statut).toBe("ok");
-    expect((l as { campagnes: { total: number; pourcent: number }[] }).campagnes[0]).toMatchObject({ total: 13, pourcent: 0 });
+    expect((l as { campagnes: { total: number; pourcent: number }[] }).campagnes[0]).toMatchObject({ total: 15, pourcent: 0, parcoursDus: null });
   });
   it("RG-ENT-03 : 1042 voit 1 entretien « Brouillon » ; 1046 a 3 entretiens à réaliser", async () => {
     const mes = await listeEntretiens(C1042, "mes");
@@ -108,10 +108,11 @@ describe("Scénario du CDC §8 (étapes 1 à 4)", () => {
     expect((await donneesPdf(C1047, e1042)).statut).toBe("refuse");
     expect((await donneesPdf(C1047, "pas-un-identifiant")).statut).toBe("refuse");
   });
-  it("RG-ENT-12 : 1 signé sur 13 = 8 % ; après la clôture le non signé est retardataire avec son évaluateur", async () => {
+  it("RG-ENT-12 : 1 signé sur 15 = 7 % ; après la clôture le non signé est retardataire avec son évaluateur", async () => {
     const s = (await suiviCampagne(RH, campagne)) as { suivi: { campagne: { pourcent: number; signes: number }; lignes: { evalue: string; evaluateur: string; statutLibelle: string }[]; managersIncomplets: { id: number; restants: number }[] } };
-    expect(s.suivi.campagne).toMatchObject({ pourcent: 8, signes: 1 });
-    expect(s.suivi.lignes).toHaveLength(13);
+    expect(s.suivi.campagne).toMatchObject({ pourcent: 7, signes: 1 });
+    expect(s.suivi.lignes).toHaveLength(15);
+    expect(s.suivi.managersIncomplets.find((m) => m.id === 1044)).toMatchObject({ restants: 4 }); // 1049, 1051 (freelances), 1056, 1058
     expect(s.suivi.managersIncomplets.find((m) => m.id === 1046)).toMatchObject({ restants: 2 });
     expect(s.suivi.managersIncomplets.find((m) => m.id === 1094)).toMatchObject({ restants: 3 });
   });
@@ -127,18 +128,21 @@ describe("Objectifs et historique (RG-ENT-15, 17, C1)", () => {
     const b2 = await blocEntretiensFiche(C1042, 1042);
     expect(b2?.objectifs?.liste[0]).toMatchObject({ statutLibelle: "En cours", commentaire: "Démarré", historique: [{ ancien: "Non démarré", nouveau: "En cours" }] });
   });
-  it("C1 / CT-ENT-17 : 1094 (manager de la ligne) lit mais ne modifie pas ; le RH non plus ; un tiers n'y a pas accès", async () => {
-    const lecture = await blocEntretiensFiche(M1094, 1042);
-    expect(lecture?.objectifs?.peutMettreAJour).toBe(false);
+  it("C1, RG-ENT-30 / CT-ENT-17, CT-ALIGN-08 : 1094 (subordonné indirect) ne lit ni ne modifie ; le RH lit sans modifier ; un tiers n'y a pas accès", async () => {
+    const lecture = await blocEntretiensFiche(M1046, 1042);
+    expect(lecture?.objectifs?.peutMettreAJour).toBe(true);
+    expect((await blocEntretiensFiche(RH, 1042))?.objectifs?.peutMettreAJour).toBe(false);
     const id = lecture!.objectifs!.liste[1].id;
     for (const c of [M1094, RH, C1047, M1043]) expect(await majObjectif(c, id, "atteint", "")).toEqual({ statut: "refuse" });
-    expect(await blocEntretiensFiche(M1043, 1042)).toBeNull();   // hors de sa ligne
+    expect(await blocEntretiensFiche(M1094, 1042)).toBeNull();   // hors de son équipe (RG-GTA-142)
+    expect(await blocEntretiensFiche(M1043, 1042)).toBeNull();   // hors de son équipe
     expect(await blocEntretiensFiche(C1047, 1042)).toBeNull();
     expect(await majObjectif(M1046, id, "atteint", "")).toMatchObject({ statut: "ok" });   // l'évaluateur d'origine
   });
-  it("RG-ENT-15 : synthèse de la ligne de 1094 par statut", async () => {
-    const s = await syntheseObjectifs(M1094);
+  it("RG-ENT-15, RG-ENT-30 : synthèse de l'équipe de 1046 par statut ; 1094 ne compte pas 1042 (hors équipe)", async () => {
+    const s = await syntheseObjectifs(M1046);
     expect(s).toMatchObject({ total: 3, parStatut: { en_cours: 1, atteint: 1, non_demarre: 1 } });
+    expect(await syntheseObjectifs(M1094)).toMatchObject({ total: 0 });
     expect(await syntheseObjectifs(C1042)).toBeNull();
   });
   it("RG-ENT-17 : un seul entretien signé : aucune évolution ; la fiche ne contient ni potentiel ni case (CT-ENT-04, C3)", async () => {
@@ -193,10 +197,11 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     expect(f.entretien).toMatchObject({ masque: true, bilanEvaluateur: null, evaluationGlobale: null, competences: [], objectifs: [] });
     expect(JSON.stringify(f)).not.toContain("Secret manager");
   });
-  it("CT-ENT-09 / RG-ENT-13 : 1094 lit l'entretien de 1047 (ligne indirecte) mais ne peut ni soumettre ni enregistrer ; 1043 ne le lit pas", async () => {
-    expect(await ficheEntretien(M1094, e1047)).toMatchObject({ statut: "ok", entretien: { role: "lecture", droits: { soumettre: false, finaliser: false, editerEvaluateur: false } } });
-    expect(await soumettreEntretien(M1094, e1047)).toMatchObject({ statut: "echec", message: "Tu n'es pas l'évaluateur de cet entretien." });
+  it("CT-ENT-09 / RG-ENT-30 : 1094 ne lit plus l'entretien de 1047 (subordonné indirect) ; le RH le lit sans pouvoir soumettre ; 1043 ne le lit pas", async () => {
+    expect(await ficheEntretien(M1094, e1047)).toEqual({ statut: "refuse" });
     expect(await enregistrerEntretien(M1094, e1047, { bilan_evaluateur: "x" })).toEqual({ statut: "refuse" });
+    expect(await ficheEntretien(RH, e1047)).toMatchObject({ statut: "ok", entretien: { role: "lecture", droits: { soumettre: false, finaliser: false, editerEvaluateur: false } } });
+    expect(await soumettreEntretien(RH, e1047)).toMatchObject({ statut: "echec", message: "Tu n'es pas l'évaluateur de cet entretien." });
     expect(await ficheEntretien(M1043, e1047)).toEqual({ statut: "refuse" });
   });
   it("CT-ENT-15 : un manager ne crée ni ne lance de campagne ; CT-ENT-10 : on n'évalue pas son propre entretien", async () => {
@@ -212,9 +217,9 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     expect(await creerCampagne(RH, { nom: "Test", type: "annuel", debut: "2027-01-04", cloture: "2026-12-31", population: "tous" })).toMatchObject({ statut: "echec", champs: { cloture: "La date de clôture doit être après la date de début." } });
     expect((await db.query("select count(*)::int n from campagnes_entretien")).rows[0]).toEqual(avant);
   });
-  it("CT-ENT-22 : aucun entretien pour un freelance (1049) ; un inactif (1050) n'en a pas non plus", async () => {
-    const n = (await db.query("select count(*)::int n from entretiens where id_evalue in (1049, 1050, 1051, 1053)")).rows[0];
-    expect(n).toEqual({ n: 0 });
+  it("CT-ENT-22, RG-ENT-27 : les freelances 1049 et 1051 ont un entretien (évaluateur 1044) ; les inactifs 1050 et 1053 n'en ont pas", async () => {
+    const r = (await db.query("select id_evalue, id_evaluateur from entretiens where id_evalue in (1049, 1050, 1051, 1053) order by id_evalue")).rows;
+    expect(r).toEqual([{ id_evalue: 1049, id_evaluateur: 1044 }, { id_evalue: 1051, id_evaluateur: 1044 }]);
   });
   it("CT-ENT-25 : un réimport qui change le manager retire l'entretien non signé à l'ancien évaluateur ; le signé garde son évaluateur", async () => {
     await db.query("update collaborateurs set id_manager = 1044 where id_collaborateur in (1047, 1042)");
@@ -224,10 +229,21 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     expect(await ficheEntretien(ctx(1044, "MANAGER", "manager"), e1047)).toMatchObject({ entretien: { role: "evaluateur" } });
     expect((await db.query("select id_evaluateur from entretiens where id=$1", [e1042])).rows[0]).toEqual({ id_evaluateur: 1046 });
   });
+  it("RG-ENT-30 point 2 : après le réimport, 1042 est dans l'équipe de 1044, qui met à jour ses objectifs sans être l'évaluateur ; 1046 (évaluateur d'origine) aussi ; 1094 non", async () => {
+    const M1044 = ctx(1044, "MANAGER", "manager");
+    const bloc = await blocEntretiensFiche(M1044, 1042);
+    expect(bloc?.objectifs?.peutMettreAJour).toBe(true);
+    const id = bloc!.objectifs!.liste[2].id;
+    expect(await majObjectif(M1044, id, "en_cours", "Point d'étape")).toMatchObject({ statut: "ok" });
+    expect(await majObjectif(M1046, id, "atteint", "")).toMatchObject({ statut: "ok" });
+    expect(await majObjectif(M1094, id, "non_atteint", "")).toEqual({ statut: "refuse" });
+    const h = (await blocEntretiensFiche(M1044, 1042))!.objectifs!.liste[2].historique.map((x) => x.auteur);
+    expect(h).toContain("P N1044"); // l'historique garde l'auteur (le manager de l'équipe)
+  });
   it("RG-ENT-14 : l'évalué inactif passe en « Non réalisé — départ » : disparaît du pourcentage et des listes du manager, lisible du seul RH", async () => {
     await db.query("update collaborateurs set date_fin_contrat = '2024-01-31' where id_collaborateur = 1055");
     const s = (await suiviCampagne(RH, campagne)) as { suivi: { campagne: { total: number }; lignes: { evalue: string; statutLibelle: string }[] } };
-    expect(s.suivi.campagne.total).toBe(12);
+    expect(s.suivi.campagne.total).toBe(14);
     expect(s.suivi.lignes.find((l) => l.evalue === "Claire BONNET")?.statutLibelle).toBe("Non réalisé — départ");
     const id = await idEntretien(1055);
     expect(await ficheEntretien(RH, id)).toMatchObject({ statut: "ok" });
@@ -238,5 +254,22 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     for (const secret of ["Très bonne année", "Merci pour cet échange", "Démarré", "Secret manager", "Solide"]) expect(tout).not.toContain(secret);
     const evts = (await db.query("select distinct evenement from journal_entretiens")).rows.map((r) => (r as { evenement: string }).evenement);
     for (const e of ["campagne_creee", "campagne_lancee", "soumis", "vu", "finalise", "potentiel_saisi", "evaluateur_recalcule", "acces_refuse", "export_pdf"]) expect(evts).toContain(e);
+  });
+});
+
+describe("RG-ENT-29 : signalement « parcours professionnel dû » (bonus CDC §8.1)", () => {
+  it("campagne de parcours pour VENTES : la liste annonce le nombre de dus, le suivi marque chaque ligne « Dû — … » ; une campagne annuelle n'a rien ; un manager est refusé", async () => {
+    const c = await creerCampagne(RH, { nom: "Parcours VENTES", type: "parcours", debut: "2027-01-04", cloture: "2027-06-30", population: "service", valeur: "VENTES" });
+    const id = (c as { id: string }).id;
+    const l = (await listeCampagnes(RH)) as { campagnes: { id: string; type: string; parcoursDus: number | null }[] };
+    const camp = l.campagnes.find((x) => x.id === id)!;
+    expect(camp.parcoursDus).toBeGreaterThan(0); // aucun entretien de parcours signé dans le jeu : tous les actifs ont un entretien dû
+    expect(l.campagnes.filter((x) => x.type === "annuel").every((x) => x.parcoursDus === null)).toBe(true);
+    expect((await lancerCampagne(RH, id)).statut).toBe("ok");
+    const s = (await suiviCampagne(RH, id)) as { suivi: { campagne: { parcoursDus: number }; lignes: { parcoursDu: string | null; statut: string }[] } };
+    const actives = s.suivi.lignes.filter((x) => x.statut !== "non_realise_depart");
+    expect(actives.every((x) => x.parcoursDu?.startsWith("Dû — "))).toBe(true);
+    expect(s.suivi.campagne.parcoursDus).toBe(camp.parcoursDus);
+    expect(await suiviCampagne(M1043, id)).toEqual({ statut: "refuse" }); // CT-ALIGN-09
   });
 });

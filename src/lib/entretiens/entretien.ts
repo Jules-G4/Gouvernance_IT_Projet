@@ -3,7 +3,7 @@
  * et à la personne évaluée (les siennes). Le rôle est RECALCULÉ ici depuis la base (jamais depuis le navigateur) ; la vue active
  * plafonne les droits (RG-GTA-98). Le potentiel et la case 9-box n'apparaissent JAMAIS ici (C3).
  */
-import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
+import { admin, echec, idOpaque, equipeDuManager, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import {
   estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, libelleNiveau, LIMITES, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
@@ -23,7 +23,7 @@ export interface DroitEntretien { role: RoleEntretien; e: LigneEntretien; type: 
 /**
  * Droit sur UN entretien, relu en base à chaque appel :
  *  - la personne évaluée voit le sien (toute vue) ; l'évaluateur agit en vue RH ou manager seulement ;
- *  - le RH_ADMIN (vue RH) lit tout ; le MANAGER (vue manager) lit les entretiens de sa ligne hiérarchique actuelle (D-006), sans écrire.
+ *  - le RH_ADMIN (vue RH) lit tout ; le MANAGER (vue manager) lit les entretiens de son équipe actuelle (RG-GTA-142, D-130), sans écrire.
  * Sinon : refus neutre et tracé (même réponse pour « n'existe pas » et « interdit »).
  */
 export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, org?: Organisation): Promise<DroitEntretien | null> {
@@ -42,7 +42,7 @@ export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, o
   if (ctx.estRh) return { role: "lecture", ...base };
   if (ctx.vue === "manager" && vueDeGestion(ctx) && e.statut !== "non_realise_depart") {
     const o = org ?? (await organisation());
-    if (ligneDe(o, moi, ctx.dateRef).has(e.id_evalue)) return { role: "lecture", ...base };
+    if (equipeDuManager(o, moi, ctx.dateRef).has(e.id_evalue)) return { role: "lecture", ...base };
   }
   await tracerRefus(ctx, action, e.id);
   return null;
@@ -199,7 +199,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   let q = a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").limit(5000);
   if (mode === "mes") q = q.eq("id_evalue", ctx.moi.id);
   else if (mode === "a_realiser") q = q.eq("id_evaluateur", ctx.moi.id);
-  else ids = [...ligneDe(o, ctx.moi.id, ctx.dateRef)];
+  else ids = [...equipeDuManager(o, ctx.moi.id, ctx.dateRef)];
   const r = await q;
   if (r.error) throw new Error("liste");
   const campagnes = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_cloture").limit(500);

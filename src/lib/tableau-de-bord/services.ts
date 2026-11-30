@@ -9,7 +9,7 @@
  *      identifiant, toute autre valeur est refusé de la même façon (RG-GTA-115 point 6) ;
  *   2. la personne est active et sa VUE ACTIVE (relue côté serveur) est « manager » ; un RH_ADMIN doit avoir au moins un
  *      subordonné actif (RG-GTA-114) ;
- *   3. l'équipe est RECALCULÉE (ligne hiérarchique, actifs, sans le manager lui-même) puis filtrée par le périmètre ;
+ *   3. l'équipe est RECALCULÉE (RG-GTA-142 : subordonnés directs et remontés d'un manager inactif, actifs, sans le manager lui-même) ;
  *   4. seulement ensuite, lecture. Chaque réponse est construite champ par champ (liste blanche) : AUCUN champ « type »,
  *      statut, valideur, date de saisie ni identifiant de demande dans « absents » et « jours d'absence » (RG-GTA-123).
  * Le refus est NEUTRE et identique pour une personne hors ligne et une personne inexistante (aucun identifiant n'est lu).
@@ -17,12 +17,12 @@
 import { ajouterJours, type DateIso } from "@/lib/absences/calendrier";
 import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import {
-  demandesAValider, ligne, type CarteDemande, type ContexteAbs, type DemandeLigne, type Refus,
+  demandesAValider, equipe, type CarteDemande, type ContexteAbs, type DemandeLigne, type Refus,
 } from "@/lib/absences/services";
 import { calculerValideur, estActifLe, type PersonneAbs } from "@/lib/absences/valideur";
 import type { ColonneExport, LigneExport, Preparation } from "@/lib/export/moteur";
 import {
-  PERIMETRE_PAR_DEFAUT, bornesSemaines, choisirSemaine, dateComplete, dernierDuMois, dimancheDe, estPerimetreTdb, estSalarieAvecSoldes,
+  PERIMETRE_PAR_DEFAUT, bornesSemaines, choisirSemaine, dateComplete, dernierDuMois, dimancheDe, estValeurPerimetreAcceptee, estSalarieAvecSoldes,
   intituleSemaine, joursDansFenetre, lundiDe, momentExport, moyenneDixiemes, nomDuMois, premierDuMois, texteDates, type PerimetreTdb,
 } from "./calculs";
 
@@ -84,8 +84,6 @@ export interface TableauDeBord {
   statut: "ok";
   vide: false;
   perimetre: PerimetreTdb;
-  /** Le filtre n'existe que si « Mes équipes » et « Toute ma ligne » diffèrent (RG-GTA-115 point 5). */
-  selecteurPerimetre: boolean;
   effectif: BlocEffectif;
   /** null : le bloc n'a pas pu être calculé (erreur dans ce bloc seulement, M-TDB-33). */
   alertes: BlocAlertes | null;
@@ -106,10 +104,8 @@ interface Base {
   c: ContexteAbs;
   personnes: Map<number, PersonneAbs>;
   perimetre: PerimetreTdb;
-  /** Équipe du périmètre choisi : actifs, sans le manager. */
+  /** Équipe du manager (RG-GTA-142) : actifs, sans le manager. */
   ids: number[];
-  idsEquipes: number[];
-  idsLigne: number[];
   lundi: DateIso;
   nombre: number;
 }
@@ -124,11 +120,8 @@ function lireEntree(entree: unknown): Lecture {
   if (typeof entree !== "object" || Array.isArray(entree)) return { ok: false };
   const e = entree as Record<string, unknown>;
   if (Object.keys(e).some((k) => !CLES_AUTORISEES.includes(k))) return { ok: false };
-  let perimetre = PERIMETRE_PAR_DEFAUT;
-  if (e.perimetre !== undefined) {
-    if (!estPerimetreTdb(e.perimetre)) return { ok: false };
-    perimetre = e.perimetre;
-  }
+  const perimetre = PERIMETRE_PAR_DEFAUT; // « ligne » (ancienne valeur) est acceptée mais ignorée (RG-GTA-142 point 4)
+  if (e.perimetre !== undefined && !estValeurPerimetreAcceptee(e.perimetre)) return { ok: false };
   let nombre = PAGE_JOURS;
   if (e.nombre !== undefined) {
     if (typeof e.nombre !== "number" || !Number.isInteger(e.nombre) || e.nombre < PAGE_JOURS || e.nombre > MAX_LIGNES_JOURS || e.nombre % PAGE_JOURS !== 0) return { ok: false };
@@ -139,18 +132,6 @@ function lireEntree(entree: unknown): Lecture {
 
 const libelleAuteur = (c: ContexteAbs) => `${c.moi.prenom} ${c.moi.nom} (${c.moi.id})`;
 const tracerRefus = (c: ContexteAbs, raison: string) => c.depot.tracer(c.moi.id, libelleAuteur(c), null, raison).catch(() => undefined);
-
-/** Équipe de valideur : les personnes de la ligne dont CE manager est le valideur ordinaire (RG-GTA-72, RG-GTA-115). */
-function equipesDeValideur(idManager: number, ligneIds: Set<number>, personnes: Map<number, PersonneAbs>, jour: DateIso): number[] {
-  const res: number[] = [];
-  for (const id of ligneIds) {
-    const p = personnes.get(id);
-    if (!p) continue;
-    const v = calculerValideur(p, "CP", personnes, jour);
-    if (v.via === "manager" && v.ids[0] === idManager) res.push(id);
-  }
-  return res;
-}
 
 /**
  * Contrôles 1 à 3. Renvoie la base de calcul, « vide » (manager sans personne active : TB-11) ou le refus neutre.
@@ -171,8 +152,8 @@ export async function preparerTableau(c: ContexteAbs, entree: unknown): Promise<
   const moi = personnes.get(c.moi.id);
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
 
-  const ligneIds = ligne(c.moi.id, personnes, c.dateRef); // actifs de la ligne, sans le manager (RG-GTA-116)
-  if (ligneIds.size === 0) {
+  const equipeIds = equipe(c.moi.id, personnes, c.dateRef); // équipe active, sans le manager (RG-GTA-142, RG-GTA-116)
+  if (equipeIds.size === 0) {
     if (c.moi.profil === "RH_ADMIN") {
       await tracerRefus(c, "tableau de bord refusé : aucun subordonné actif");
       return refuse; // RG-GTA-114 : pas de vue manager sans subordonné actif
@@ -184,10 +165,8 @@ export async function preparerTableau(c: ContexteAbs, entree: unknown): Promise<
     await tracerRefus(c, "tableau de bord refusé : semaine non autorisée");
     return refuse;
   }
-  const idsLigne = [...ligneIds].sort((a, b) => a - b);
-  const idsEquipes = equipesDeValideur(c.moi.id, ligneIds, personnes, c.dateRef).sort((a, b) => a - b);
   return {
-    c, personnes, perimetre: lecture.perimetre, idsLigne, idsEquipes, ids: lecture.perimetre === "ligne" ? idsLigne : idsEquipes,
+    c, personnes, perimetre: lecture.perimetre, ids: [...equipeIds].sort((a, b) => a - b),
     lundi: semaine.lundi, nombre: lecture.nombre,
   };
 }
@@ -359,7 +338,6 @@ export async function tableauDeBord(c: ContexteAbs, entree?: unknown): Promise<T
   const cartes = demandesBrutes && demandesBrutes.statut === "ok" ? demandesBrutes.cartes : null;
   return {
     statut: "ok", vide: false, perimetre: b.perimetre,
-    selecteurPerimetre: b.idsEquipes.length !== b.idsLigne.length,
     effectif: { personnes: b.ids.length, salaries: sal.length },
     alertes: cartes && soldes && identites ? construireAlertes(cartes, soldes, b, identites) : null,
     demandes: cartes,

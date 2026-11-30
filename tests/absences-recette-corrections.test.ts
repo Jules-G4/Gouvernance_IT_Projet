@@ -56,11 +56,11 @@ describe("ANO-A-01 : RG-GTA-82 à la consultation, pas seulement à l'ouverture 
 });
 
 describe("ANO-A-02 : RG-GTA-80 point 7 : « Mes décisions » du désigné montre ce que son délégataire a traité pour son compte", () => {
-  it("1091 délègue à 1093 ; 1004 déclare une Maladie ; 1093 la prend en compte ; 1091 la retrouve dans « Mes décisions »", async () => {
-    const m = monde();
+  it("1091 délègue à 1093 ; 1004 (sans manager, désigné 1091) déclare une Maladie ; 1093 la valide ; 1091 la retrouve dans « Mes décisions »", async () => {
+    const m = monde({ 1004: { idManager: null } });
     ok(await creerDelegation(m.ctx(1091), { delegataire: 1093, debut: "2026-12-21", fin: "2027-01-03" }));
     const envoi = ok(await envoyerDemande(m.ctx(1004, "2026-12-22"), saisie({ type: "Maladie", debut: "2026-12-22", fin: "2026-12-23" }), "envoyer"));
-    ok(await decider(m.ctx(1093, "2026-12-22"), { id: envoi.id, action: "prendre_en_compte" }));
+    ok(await decider(m.ctx(1093, "2026-12-22"), { id: envoi.id, action: "valider" }));
     const chezDelegant = ok(await mesDecisions(m.ctx(1091, "2026-12-22")));
     expect(chezDelegant.lignes).toHaveLength(1);
     expect(chezDelegant.lignes[0]).toMatchObject({ demandeur: { id: 1004 }, maladie: true, traiteePar: expect.stringContaining("DURAND"), pourCompteDe: null });
@@ -72,22 +72,23 @@ describe("ANO-A-02 : RG-GTA-80 point 7 : « Mes décisions » du désigné montr
   });
 });
 
-describe("ANO-A-04 : un RH_ADMIN en vue manager voit « Absent(e) » et jamais la Maladie (RG-GTA-98, D-070)", () => {
-  it("1091 en vue manager ne voit pas la Maladie de 1004 dans « Demandes à valider » et ne peut pas la prendre en compte ; en vue RH, oui", async () => {
+describe("ANO-A-04 revu par RG-GTA-143 (D-129) : la Maladie est vue du seul valideur, quelle que soit sa vue de gestion", () => {
+  it("1091 sans lien avec 1004 ne voit ni ne traite sa Maladie, en vue manager comme en vue RH ; 1002 (valideur) la traite", async () => {
     const m = monde();
     const envoi = ok(await envoyerDemande(m.ctx(1004), saisie({ type: "Maladie", debut: "2026-12-15", fin: "2026-12-16" }), "envoyer"));
-    expect(ok(await demandesAValider(m.ctx(1091, J, "manager"))).cartes.find((c) => c.type === "Maladie")).toBeUndefined();
-    expect(await decider(m.ctx(1091, J, "manager"), { id: envoi.id, action: "prendre_en_compte" })).toMatchObject({ statut: "refuse" });
+    for (const vue of ["manager", "rh"] as const) {
+      expect(ok(await demandesAValider(m.ctx(1091, J, vue))).cartes.find((c) => c.type === "Maladie"), vue).toBeUndefined();
+      expect(await decider(m.ctx(1091, J, vue), { id: envoi.id, action: "valider" }), vue).toMatchObject({ statut: "refuse" });
+    }
     expect(m.etat.demandes.find((d) => d.id === envoi.id)?.statut).toBe("en_attente");
-    expect(ok(await demandesAValider(m.ctx(1091, J, "rh"))).cartes.find((c) => c.type === "Maladie")).toBeDefined();
-    ok(await decider(m.ctx(1091, J, "rh"), { id: envoi.id, action: "prendre_en_compte" }));
+    ok(await decider(m.ctx(1002), { id: envoi.id, action: "valider" }));
   });
-  it("après la décision, « Mes décisions » en vue manager ne montre pas la Maladie ; en vue RH oui", async () => {
-    const m = monde();
+  it("un RH_ADMIN manager de 1004 (copie où 1004 a pour manager 1091) voit la Maladie en vue manager, la valide, et la retrouve dans « Mes décisions »", async () => {
+    const m = monde({ 1004: { idManager: 1091 } });
     const envoi = ok(await envoyerDemande(m.ctx(1004), saisie({ type: "Maladie", debut: "2026-12-15", fin: "2026-12-16" }), "envoyer"));
-    ok(await decider(m.ctx(1091, J, "rh"), { id: envoi.id, action: "prendre_en_compte" }));
-    expect(ok(await mesDecisions(m.ctx(1091, J, "manager"))).lignes).toHaveLength(0);
-    expect(ok(await mesDecisions(m.ctx(1091, J, "rh"))).lignes).toHaveLength(1);
+    expect(ok(await demandesAValider(m.ctx(1091, J, "manager"))).cartes.map((c) => c.type)).toEqual(["Maladie"]);
+    ok(await decider(m.ctx(1091, J, "manager"), { id: envoi.id, action: "valider" }));
+    expect(ok(await mesDecisions(m.ctx(1091, J, "manager"))).lignes.map((l) => l.maladie)).toEqual([true]);
   });
 });
 

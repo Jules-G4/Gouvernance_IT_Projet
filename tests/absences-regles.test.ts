@@ -1,7 +1,7 @@
 /** Contrôles d'envoi, alerte de solde, déduction et recrédit : cas réels du fichier fictif, dates 2026-2027. */
 import { describe, expect, it } from "vitest";
 import {
-  auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, soldeApresDeduction,
+  auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, soldeApresDeduction,
   soldeApresRecredit, soldePrevisionnel, soldeSuffisantPourValider, typesAutorises, type AbsenceExistante, type EntreeDemande,
 } from "@/lib/absences/regles";
 import { contexteControle, fiche } from "./aides-absences";
@@ -165,11 +165,10 @@ describe("Ordre des contrôles bloquants (RG-GTA-65)", () => {
   });
 });
 
-describe("Indisponibilité du freelance (RG-GTA-64)", () => {
-  it("RG-GTA-64 : freelance + Autre = indisponibilité (validée d'office) ; stagiaire ou salarié : circuit normal", () => {
-    expect(estIndisponibilite("Freelance", "Autre")).toBe(true);
-    expect(estIndisponibilite("Stage", "Autre")).toBe(false);
-    expect(estIndisponibilite("CDI", "Autre")).toBe(false);
+describe("« Autre » du freelance (RG-GTA-144, remplace RG-GTA-64)", () => {
+  it("RG-GTA-144 : le module de règles n'expose plus de validation d'office", async () => {
+    const regles = await import("@/lib/absences/regles");
+    expect("estIndisponibilite" in regles).toBe(false);
   });
 });
 

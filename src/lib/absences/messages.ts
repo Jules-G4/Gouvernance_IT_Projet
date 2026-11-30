@@ -67,15 +67,13 @@ export const M = {
   // 17.3 Succès
   envoye: (valideur: string) => `C'est envoyé ${valideur} !`,
   brouillonEnregistre: "Brouillon enregistré. Tu es le seul à le voir ; reprends-le quand tu veux dans « Mes absences ».",
-  indisponibilite: (debut: string, fin: string) => `C'est noté ! Ton indisponibilité du ${jj(debut)} au ${jj(fin)} est enregistrée. Ton manager verra « Absent(e) ».`,
-  arretDeclare: "Ton arrêt est déclaré. Il est En attente de prise en compte par le service RH.",
+  arretDeclare: (valideur: string | null) => `Ton arrêt est déclaré. Il est En attente : ${valideur ?? "le service RH"} va le traiter.`, // RG-GTA-143
   annuleSolde: (type: string, solde: number) => `C'est annulé. Ton solde ${type} est de ${soldeTexte(solde)}.`,
   annuleAttente: (valideur: string) => `C'est annulé. ${valideur} ne verra plus cette demande.`,
   brouillonSupprime: "Brouillon supprimé.",
   valide: (prenom: string, type?: string, solde?: number) =>
     type && solde !== undefined ? `C'est validé ! Le solde ${type} de ${prenom} passe à ${soldeTexte(solde)}. Il le verra dans ses rappels.` : `C'est validé ! ${prenom} le verra dans ses rappels.`,
   refuse: (prenom: string, motif: string) => `Demande refusée. ${prenom} verra le motif « ${motif} ». Son solde ne change pas.`,
-  priseEnCompte: (prenom: string, debut: string, fin: string) => `C'est pris en compte. ${prenom} le verra dans ses demandes ; son manager verra « Absent(e) » du ${jj(debut).slice(0, 5)} au ${jj(fin).slice(0, 5)}.`,
   toutTraite: "Tout est traité ! Plus aucune demande ne t'attend.",
   // 17.4 Décisions refusées par le serveur
   dejaTraitee: (qui: string, quand: string) => `Cette demande a déjà été traitée par ${qui} le ${quand}. Rien n'a été modifié de ton côté.`,
@@ -85,7 +83,6 @@ export const M = {
   plusValideur: "Tu n'es plus le valideur de cette demande : elle a été transmise à la personne qui la traite désormais. Rien n'a été modifié.",
   propreDemande: "Tu ne peux pas traiter ta propre demande. Elle est entre les mains de ton valideur.",
   statutDefinitif: (statut: "refusée" | "annulée") => `Cette action n'est pas possible pour une demande ${statut}. Le collaborateur peut poser une nouvelle demande.`,
-  maladieNonRefusable: "Un arrêt maladie ne peut pas être refusé. Tu peux seulement le prendre en compte.",
   delegationTerminee: (nom: string) => `Ta délégation pour ${nom} est terminée (ou révoquée) : tu ne peux plus traiter cette demande. Rien n'a été modifié.`,
   // 17.5 Refus
   motifManquant: "Choisis un motif de refus.",

@@ -9,7 +9,7 @@ import {
 
 const offre: SaisieOffre = {
   intitule: "Chargé(e) de paie", codeService: "RH", typeContrat: "CDI", niveau: "Employé N3", description: "d", profil: "p",
-  competences: ["Paie"], posteReference: "Gestionnaire paie", idManager: 1002, dateCloture: "2027-01-29",
+  competences: ["Paie"], posteReference: "Gestionnaire paie", idManager: 1002, dateCloture: "2027-01-29", datePublication: null,
 };
 
 describe("Offres (RG-REC-01, 03)", () => {
@@ -249,5 +249,14 @@ describe("Délai incohérent exclu (RG-REC-36, D-099)", () => {
   });
   it("RG-REC-36 : aucune offre valable : pas de moyenne globale", () => {
     expect(delaisMoyens([{ intitule: "x", codeService: "IT", datePublication: "2026-12-14", dateIntegre: "2026-11-19" }]).global).toBeNull();
+  });
+});
+
+describe("RG-REC-53 : date de publication saisie", () => {
+  it("publication après la clôture refusée ; date invalide refusée ; vide accepté (date du jour au serveur)", () => {
+    expect(validerOffre({ ...offre, datePublication: "2027-01-30", dateCloture: "2027-01-29" }).datePublication).toBe("La date de publication doit précéder la date de clôture.");
+    expect(validerOffre({ ...offre, datePublication: "2027-13-01" }).datePublication).toBe("La date de publication n'est pas une date valide.");
+    expect(validerOffre({ ...offre, datePublication: "2026-12-14" }).datePublication).toBeUndefined();
+    expect(validerOffre({ ...offre, datePublication: null }).datePublication).toBeUndefined();
   });
 });
