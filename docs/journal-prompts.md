@@ -3487,3 +3487,36 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 50 — Fiche collaborateur : modification validée, mise en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : rh-metier, rgpd-securite |
+| **Objectif** | Rendre la fiche modifiable selon les droits proposés, puis mettre en ligne. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Oui je valide pour la fiche. ensuite met en ligne
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fonction SQL `modifier_fiche_collaborateur` (modification et trace en une opération), contrôles de saisie, droits relus côté serveur, bouton de modification par volet (D-164, RG-FIC-01 à 08). La liste exacte des champs (hors salaire, soldes, profil d'accès, identifiant) est un choix de Claude à confirmer.
+- Migration appliquée en production par Claude, puis release sur `main`.
+- Tests ajoutés (saisie, droits, SQL).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

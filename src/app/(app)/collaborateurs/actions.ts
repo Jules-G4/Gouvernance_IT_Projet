@@ -6,7 +6,7 @@
  * la même origine (contrôle de l'origine contre le CSRF). Le texte recherché n'est jamais journalisé.
  */
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
-import { changerVue, rechercherCollaborateurs, reveler, type ReponseRecherche, type ReponseRevelation } from "@/lib/collaborateurs/services";
+import { changerVue, modifierFiche, rechercherCollaborateurs, reveler, type ReponseModification, type ReponseRecherche, type ReponseRevelation } from "@/lib/collaborateurs/services";
 import type { Vue } from "@/lib/collaborateurs/acces";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
@@ -39,6 +39,18 @@ export async function actionChangerVue(vue: string): Promise<ReponseAction<{ sta
   if (c.etat === "erreur") return { statut: "erreur" };
   try {
     return await changerVue(c.ctx, vue);
+  } catch {
+    return { statut: "erreur" };
+  }
+}
+
+/** D-164 : modification d'une fiche. Le navigateur n'envoie que l'identifiant et les valeurs saisies ; droits, vue et périmètre sont relus ici. */
+export async function actionModifierFiche(id: string, champs: Record<string, string>): Promise<ReponseAction<ReponseModification>> {
+  const c = await contexteServeur();
+  if (c.etat === "anonyme" || c.etat === "inactif") return { statut: "session" };
+  if (c.etat === "erreur") return { statut: "erreur" };
+  try {
+    return await modifierFiche(c.ctx, id, champs);
   } catch {
     return { statut: "erreur" };
   }

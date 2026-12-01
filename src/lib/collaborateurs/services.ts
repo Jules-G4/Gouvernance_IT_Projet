@@ -32,6 +32,7 @@ import {
   type Vue,
 } from "./acces";
 import { construireLigneListe, trierListe, type LigneListe, type LigneListeBrute, type NiveauListe, type NomManager } from "./liste";
+import { champsModifiables, controlerModification, MESSAGES_MODIFICATION, type ChampModifiable } from "./modification";
 import { construireFiche, estChampSensible, niveauLecture, type ChampSensible, type Fiche, type InfoManager, type LigneFiche, type NiveauLecture } from "./fiche";
 
 export interface InfoManagerBrute {
@@ -59,6 +60,8 @@ export interface Depot {
   nomsManagers(ids: number[]): Promise<NomManager[]>;
   /** Une seule valeur sensible, lue seulement à la demande « Afficher » (RG-GTA-48). */
   valeurSensible(id: number, champ: ChampSensible): Promise<string | number | null>;
+  /** D-164 : modification ET trace en une seule opération SQL (fonction `modifier_fiche_collaborateur`). Renvoie {ok} ou {code}. */
+  modifier(cible: number, auteur: number, estRh: boolean, champs: Record<string, string | number | null>): Promise<{ ok: true; champs: number } | { ok: false; code: string }>;
 }
 
 export type EvenementAcces =
@@ -70,7 +73,9 @@ export type EvenementAcces =
   | "vue_refusee"
   | "vue_changee"
   | "revelation"
-  | "revelation_refusee";
+  | "revelation_refusee"
+  | "fiche_modifiee"
+  | "fiche_modification_refusee";
 
 /** Journal minimal : jamais le texte recherché, jamais un nom (P-10). */
 export interface Journal {
@@ -262,8 +267,39 @@ export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<Repo
     }
   }
   const fiche = construireFiche(ligne, niveauLu, o.cibleActive, manager, ctx.dateRef);
+  // D-164 : ce que la personne peut modifier, décidé ici (profil RH_ADMIN ET vue RH, ou sa propre fiche), jamais par le navigateur
+  fiche.modifiables = [...champsModifiables({ estRhEnVueRh: ctx.moi.profil === "RH_ADMIN" && o.vue === "rh", estSoi: o.id === o.moiId })];
   if (propreEnVueManager) fiche.revelables = []; // aucune révélation en vue manager (reveler() refuse aussi côté serveur)
   return { statut: "ok", fiche, vue: o.vue };
+}
+
+export type ReponseModification =
+  | { statut: "ok"; champs: number }
+  | { statut: "echec"; message: string; champs?: Partial<Record<ChampModifiable, string>> }
+  | Refus;
+
+/**
+ * Modification d'une fiche (D-164, RG-FIC-01 à 08) : mêmes contrôles de périmètre que la lecture ; droits relus ici (RH_ADMIN en vue RH :
+ * tout sauf salaire, soldes, profil, identifiant ; chacun : e-mail, formation, compétences de SA fiche ; manager : rien sur les autres).
+ * Refus de droit : même refus neutre, tracé sans valeur. Valeurs contrôlées (modification.ts) puis écrites et tracées par la base en une opération.
+ */
+export async function modifierFiche(ctx: Contexte, idDemande: unknown, champsBruts: unknown): Promise<ReponseModification> {
+  const o = await ouvrirFiche(ctx, idDemande, "fiche_modification_refusee");
+  if (!o.ok) return o.refus;
+  const estRhEnVueRh = ctx.moi.profil === "RH_ADMIN" && o.vue === "rh";
+  const autorises = champsModifiables({ estRhEnVueRh, estSoi: o.id === o.moiId });
+  if (autorises.length === 0) {
+    await ctx.journal.noter(ctx.moi.id, "fiche_modification_refusee");
+    return { statut: "refuse" };
+  }
+  const r = controlerModification(champsBruts, autorises, ctx.dateRef);
+  if (!r.ok) return { statut: "echec", message: r.global ?? "Corrige les champs signalés.", champs: r.erreurs };
+  const e = await ctx.depot.modifier(o.id, ctx.moi.id, estRhEnVueRh, r.valeurs);
+  if (!e.ok) {
+    if (e.code === "FIC_DROIT" || e.code === "FIC_CHAMP_INTERDIT") await ctx.journal.noter(ctx.moi.id, "fiche_modification_refusee");
+    return { statut: "echec", message: MESSAGES_MODIFICATION[e.code] ?? "La modification n'a pas pu être enregistrée. Rien n'a été modifié." };
+  }
+  return { statut: "ok", champs: e.champs };
 }
 
 export type ReponseRevelation = { statut: "ok"; champ: ChampSensible; valeur: string } | Refus;

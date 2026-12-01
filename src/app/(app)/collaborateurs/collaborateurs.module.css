@@ -71,3 +71,4 @@
 .tags li { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-petit); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); line-height: 1.6; }
 .piedFiche { display: flex; }
 .blocFiche { padding: var(--jules-esp-6); }
+.actionsVolet { grid-column: 1 / -1; display: flex; } .actionsVolet:empty { display: none; }

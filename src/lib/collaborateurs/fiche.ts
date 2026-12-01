@@ -106,6 +106,8 @@ export interface Fiche {
   niveauFormation?: string | null;
   competencesCles?: string | null;
   profilAcces?: string;
+  /** D-164 : champs que la personne connectée peut modifier sur cette fiche (calculés par le serveur ; vide = lecture seule). */
+  modifiables?: string[];
 }
 
 /** Construit la réponse par liste blanche : un champ non listé pour le niveau n'est jamais copié. */

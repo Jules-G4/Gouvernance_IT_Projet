@@ -425,3 +425,45 @@ describe("Liste des collaborateurs (RG-GTA-44, 45, 46)", () => {
     expect([...(demandes[0] ?? [])].sort()).toEqual([1002, 1004, 1009, 1010]);
   });
 });
+
+// D-164, RG-FIC-01 à 08 : droits de modification d'une fiche (service), sur le CSV fictif
+import { modifierFiche } from "@/lib/collaborateurs/services";
+describe("Modification de fiche : droits relus par le serveur (D-164)", () => {
+  const copie = () => baseDepuisCsv();
+  it("RH_ADMIN 1091 en vue RH : modifie un champ du RH ; la fiche annonce ses champs modifiables ; tracé côté base", async () => {
+    const b = copie();
+    const { ctx, espions } = contexteDe(b, 1091, { vue: "rh" });
+    const f = await lireFiche(ctx, "1004");
+    expect(f.statut === "ok" && f.fiche.modifiables).toContain("intitule_poste");
+    expect(f.statut === "ok" && f.fiche.modifiables).not.toContain("salaire_brut_mensuel");
+    expect(await modifierFiche(ctx, "1004", { intitule_poste: "Responsable recrutement" })).toEqual({ statut: "ok", champs: 1 });
+    expect(b.find((c) => c.id_collaborateur === 1004)!.intitule_poste).toBe("Responsable recrutement");
+    expect(espions.lectures).toContain("modifier:1004");
+  });
+  it("RH_ADMIN en vue COLLABORATEUR (ou manager) : droits d'un collaborateur, pas ceux du RH", async () => {
+    const b = copie();
+    const { ctx, espions } = contexteDe(b, 1091, { vue: "collaborateur" });
+    expect(await modifierFiche(ctx, "1004", { niveau_formation: "x" })).toEqual({ statut: "refuse" }); // pas sa fiche, pas la vue RH
+    expect(espions.journal.at(-1)).toMatchObject({ auteur: 1091, evenement: "fiche_modification_refusee" });
+    expect(await modifierFiche(ctx, "1091", { intitule_poste: "x" })).toMatchObject({ statut: "echec" }); // sa fiche : champs de « soi » seulement
+    expect(await modifierFiche(ctx, "1091", { niveau_formation: "Master" })).toEqual({ statut: "ok", champs: 1 });
+  });
+  it("MANAGER 1002 : ne modifie rien chez ses subordonnés (refus neutre, tracé) ; modifie ses propres compétences", async () => {
+    const b = copie();
+    const { ctx, espions } = contexteDe(b, 1002, { vue: "manager" });
+    expect(await modifierFiche(ctx, "1004", { niveau_formation: "x" })).toEqual({ statut: "refuse" });
+    expect(espions.journal.at(-1)).toMatchObject({ evenement: "fiche_modification_refusee" });
+    expect(espions.lectures.filter((l) => l.startsWith("modifier"))).toEqual([]);
+    expect(await modifierFiche(ctx, "1002", { competences_cles: "SIRH|GPEC" })).toEqual({ statut: "ok", champs: 1 });
+  });
+  it("COLLABORATEUR 1004 : sa fiche (e-mail, formation, compétences) oui, le poste non ; la fiche d'un collègue refusée ; valeur invalide refusée avant la base", async () => {
+    const b = copie();
+    const { ctx, espions } = contexteDe(b, 1004);
+    expect(await modifierFiche(ctx, "1004", { intitule_poste: "Directeur" })).toMatchObject({ statut: "echec", message: "Tu ne peux pas modifier ce champ." });
+    expect(await modifierFiche(ctx, "1005", { niveau_formation: "x" })).toEqual({ statut: "refuse" });
+    expect(await modifierFiche(ctx, "1004", { email: "pas-un-email" })).toMatchObject({ statut: "echec", champs: { email: "Adresse e-mail invalide." } });
+    expect(espions.lectures.filter((l) => l.startsWith("modifier"))).toEqual([]);
+    expect(await modifierFiche(ctx, "1004", { email: "Nouveau@Entreprise.fr" })).toEqual({ statut: "ok", champs: 1 });
+    expect(b.find((c) => c.id_collaborateur === 1004)!.email).toBe("nouveau@entreprise.fr");
+  });
+});
