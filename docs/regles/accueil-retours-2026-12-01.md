@@ -166,3 +166,5 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 - **Étant donné** 1091 en vue RH, **quand** il clique 10 filtres du tableau « Effectifs » en une minute, **alors** aucun message « Trop de lectures » n'apparaît.
 - **Étant donné** un collaborateur sans tâche mais avec son entretien en cours, **quand** il ouvre l'accueil, **alors** Jules dit « Rien d'urgent : 1 suivi en cours ».
 
+
+- **D-154** : présentation des offres suggérées amendée : une case par offre (intitulé + bouton « Voir »), sans bulle de Jules ni phrase.
