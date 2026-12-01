@@ -45,15 +45,16 @@
   .barreEnvoi { position: sticky; bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-2)); background: var(--jules-papier); padding: var(--jules-esp-2) 0; z-index: 5; }
 }
 
-/* Calendrier (C-15) */
-.calendrier { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+/* Calendrier (C-15). Deux mois côte à côte seulement si LE CALENDRIER a la place (requête de conteneur, pas de largeur d'écran) :
+   dans « Poser un congé » le formulaire est plafonné à 640 px, deux mois y donnaient des cases de 40 px où « non compté » débordait. */
+.calendrier { display: flex; flex-direction: column; gap: var(--jules-esp-3); container-type: inline-size; container-name: calendrier; }
 .moisConteneur { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); }
-@media (min-width: 1024px) { .moisConteneur { grid-template-columns: 1fr 1fr; } .secondMois { display: block; } }
-@media (max-width: 1023px) { .secondMois { display: none; } }
+.secondMois { display: none; }
+@container calendrier (min-width: 760px) { .moisConteneur { grid-template-columns: 1fr 1fr; } .secondMois { display: block; } }
 .entreteMois { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
 .flecheSuivante { display: inline-flex; transform: rotate(180deg); }
 .masqueDesktop { }
-@media (min-width: 1024px) { .masqueDesktop { display: none; } }
+@container calendrier (min-width: 760px) { .masqueDesktop { display: none; } }
 .entreteMois h3 { margin: 0; }
 .grilleMois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .enteteJour { text-align: center; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
@@ -68,7 +69,7 @@
 .jourWeekEnd { color: var(--jules-texte-2); }
 /* Retour de recette GTA 01/12/2026 : week-ends et fériés grisés, jamais barrés */
 .jourFerie, .jourWeekEnd { background: var(--jules-surface-2); color: var(--jules-texte-2); }
-.petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 /* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). L'ancienne teinte rosée disparaît. */
 .jourInclus { background: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
 .jourInclus:hover:not(:disabled) { background: var(--jules-action-doux); }
