@@ -20,6 +20,9 @@
 .secondaire svg { color: var(--jules-action); }
 .secondaire:hover { background: var(--jules-surface-2); color: var(--jules-brun); }
 .secondaire:active { background: var(--jules-poudre); }
+.refus { background: var(--jules-blanc); color: var(--jules-brun); border-color: var(--jules-bordure-champ); }
+.refus:hover, .refus:focus-visible { background: var(--jules-danger); color: var(--jules-blanc); border-color: var(--jules-danger); }
+.refus:active { background: var(--jules-danger-survol); color: var(--jules-blanc); }
 .discret { background: transparent; color: var(--jules-action); padding: 0 var(--jules-esp-2); }
 .discret:hover { color: var(--jules-action-survol); text-decoration: underline; }
 .discretDanger { background: transparent; color: var(--jules-danger); padding: 0 var(--jules-esp-2); }

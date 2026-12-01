@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unkn
 
 import { kanbanDe, saisirCandidat } from "@/lib/recrutement/candidats";
 import { ficheCandidat } from "@/lib/recrutement/fiche";
-import { etatAffiche, etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer } from "@/lib/recrutement/interne";
+import { etatAffiche, etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { enregistrerOffre } from "@/lib/recrutement/offres";
 import { creerCollaborateur, ficheOnboarding } from "@/lib/recrutement/onboarding";
 import { repartitionSources } from "@/lib/recrutement/regles";
@@ -31,6 +31,9 @@ const C = (id: number, vue: "rh" | "manager" | "collaborateur" = "collaborateur"
   ctxRec(id, id === 1091 || id === 1015 ? "RH_ADMIN" : [1002, 1094].includes(id) || id === autreManager ? "MANAGER" : "COLLABORATEUR", vue, JOUR);
 const MOI = () => C(1004);
 const sansEmail = (t: string) => t.replace(/"(email|auteur)":"[^"]*"/g, "");
+// D-161 : le CV (PDF) est obligatoire ; ce raccourci joint un PDF valide sauf si le test précise `cv`
+const CV_VALIDE = { nom: "cv.pdf", octets: new TextEncoder().encode("%PDF-1.4 fictif") };
+const poster = (ctx: Parameters<typeof postuler>[0], offreId: unknown, d: DemandePostuler = {}) => postuler(ctx, offreId, { cv: CV_VALIDE, ...d });
 const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok"); return r as T & { statut: "ok" }; };
 
 beforeAll(async () => {
@@ -49,6 +52,25 @@ afterAll(async () => { await db.close(); });
 beforeEach(async () => { await db.query("delete from limites_debit"); });
 const cartes = async (o: string) => nb(db, "select count(*) n from candidatures where offre_id=$1", [o]);
 
+describe("D-161, RG-INT-04 amendée : CV en PDF obligatoire pour postuler", () => {
+  it("sans CV : INT_CV_MANQUANT, aucune carte créée ; fichier non PDF, vide ou trop gros : refusé ; PDF valide : accepté et rattaché à la carte", async () => {
+    const o = await offrePubliee(db, { intitule: "Offre CV obligatoire", id_manager: String(autreManager) });
+    const avant = await cartes(o);
+    expect(await postuler(MOI(), o, {})).toMatchObject({ statut: "echec", code: "INT_CV_MANQUANT" });
+    expect(await postuler(MOI(), o, { cv: null })).toMatchObject({ code: "INT_CV_MANQUANT" });
+    expect(await postuler(MOI(), o, { cv: { nom: "cv.docx", octets: new TextEncoder().encode("%PDF-1.4") } })).toMatchObject({ code: "REC_CV_EXTENSION" });
+    expect(await postuler(MOI(), o, { cv: { nom: "cv.pdf", octets: new Uint8Array() } })).toMatchObject({ code: "REC_CV_VIDE" });
+    expect(await postuler(MOI(), o, { cv: { nom: "cv.pdf", octets: new TextEncoder().encode("pas un pdf") } })).toMatchObject({ code: "REC_CV_CONTENU" });
+    expect(await postuler(MOI(), o, { cv: { nom: "cv.pdf", octets: new Uint8Array(2 * 1024 * 1024 + 1).fill(65) } })).toMatchObject({ code: "REC_CV_TAILLE" });
+    expect(await cartes(o)).toBe(avant);
+    const r = ok(await postuler(MOI(), o, { cv: CV_VALIDE }));
+    const ligne = (await q(db, "select cv_type, cv_nom, cv_chemin from candidatures where id=$1", [r.id]))[0];
+    expect(ligne.cv_type).toBe("pdf");
+    expect(ligne.cv_nom).toBe("cv.pdf");
+    expect(String(ligne.cv_chemin)).toMatch(new RegExp(`^${o}/[0-9a-f-]{36}\\.pdf$`));
+  });
+});
+
 describe("RG-INT-01, 03 : qui peut postuler (état du bouton et envoi)", () => {
   it("1004 (collaborateur actif CDI) en vue Collaborateur : « Postuler » disponible ; avertissement de ligne si le manager de l'offre est son supérieur (1002), pas sinon", async () => {
     expect(await etatPourOffre(MOI(), offre)).toEqual({ genre: "disponible", avertissementLigne: true });
@@ -56,28 +78,28 @@ describe("RG-INT-01, 03 : qui peut postuler (état du bouton et envoi)", () => {
     expect(hors).toEqual({ genre: "disponible", avertissementLigne: false });
   });
   it("RH_ADMIN (1091 et 1015 freelance) : jamais ; en vue RH ou Manager l'appel direct est refusé sans carte créée ; en vue Collaborateur : raison « rh »", async () => {
-    for (const vue of ["rh", "manager"] as const) expect(await postuler(C(1091, vue), offre, {})).toEqual({ statut: "refuse" });
+    for (const vue of ["rh", "manager"] as const) expect(await poster(C(1091, vue), offre, {})).toEqual({ statut: "refuse" });
     expect(await etatPourOffre(C(1091), offre)).toEqual({ genre: "non_eligible", raison: "rh" });
-    expect(await postuler(C(1015), offre, {})).toMatchObject({ statut: "echec", code: "INT_RH" });
+    expect(await poster(C(1015), offre, {})).toMatchObject({ statut: "echec", code: "INT_RH" });
     expect(await cartes(offre)).toBe(0);
   });
   it("stagiaire (1011), freelance (1030) et inactif (1006) : « réservé aux salariés » ; aucune carte", async () => {
     for (const id of [1011, 1030, 1006]) {
-      expect(await postuler(ctxRec(id, "COLLABORATEUR", "collaborateur", JOUR), offre, {}), String(id)).toMatchObject({ statut: "echec", code: "INT_NON_ELIGIBLE" });
+      expect(await poster(ctxRec(id, "COLLABORATEUR", "collaborateur", JOUR), offre, {}), String(id)).toMatchObject({ statut: "echec", code: "INT_NON_ELIGIBLE" });
     }
     expect(await cartes(offre)).toBe(0);
   });
   it("manager en vue Manager : refusé (aucune carte) ; manager de l'offre (1002) et supérieur de la ligne (1094) en vue Collaborateur : conflit neutre", async () => {
-    expect(await postuler(C(1002, "manager"), autreOffre, {})).toEqual({ statut: "refuse" });
-    expect(await postuler(C(1002), offre, {})).toMatchObject({ statut: "echec", code: "INT_CONFLIT", message: "Tu ne peux pas postuler à cette offre. Contacte le service RH." });
-    expect(await postuler(C(1094), offre, {})).toMatchObject({ statut: "echec", code: "INT_CONFLIT" });
+    expect(await poster(C(1002, "manager"), autreOffre, {})).toEqual({ statut: "refuse" });
+    expect(await poster(C(1002), offre, {})).toMatchObject({ statut: "echec", code: "INT_CONFLIT", message: "Tu ne peux pas postuler à cette offre. Contacte le service RH." });
+    expect(await poster(C(1094), offre, {})).toMatchObject({ statut: "echec", code: "INT_CONFLIT" });
     expect(await cartes(offre)).toBe(0);
   });
   it("offre inconnue, identifiant non opaque, offre brouillon : refus neutre identique", async () => {
     const brouillon = (await q(db, "select rec_enregistrer_offre(null, $1::jsonb, 1091, 'RH') as r", [JSON.stringify({ intitule: "Brouillon", code_service: "RH" })]))[0].r as { id: string };
-    const a = JSON.stringify(await postuler(MOI(), brouillon.id, {}));
-    const b = JSON.stringify(await postuler(MOI(), "11111111-1111-4111-8111-111111111111", {}));
-    const c = JSON.stringify(await postuler(MOI(), "1004", {}));
+    const a = JSON.stringify(await poster(MOI(), brouillon.id, {}));
+    const b = JSON.stringify(await poster(MOI(), "11111111-1111-4111-8111-111111111111", {}));
+    const c = JSON.stringify(await poster(MOI(), "1004", {}));
     expect(new Set([a, b, c]).size).toBe(1);
     expect(a).toBe('{"statut":"refuse"}');
   });
@@ -91,20 +113,20 @@ describe("RG-INT-04 à 07 : envoi, contrôles du message et des compétences, do
     expect(JSON.stringify(f)).not.toMatch(/salaire|naissance|solde|2452|1986|2007/i);
   });
   it("avertissement de ligne : l'envoi sans « Je continue » est refusé côté serveur, avec : accepté", async () => {
-    expect(await postuler(MOI(), offre, {})).toMatchObject({ statut: "echec", code: "INT_CONFIRMATION" });
+    expect(await poster(MOI(), offre, {})).toMatchObject({ statut: "echec", code: "INT_CONFIRMATION" });
     expect(await cartes(offre)).toBe(0);
   });
   it("contrôles du message : 301 caractères avec le compte, signe de formule, mot sensible ; compétence sensible ; 21 compétences ; message vide accepté", async () => {
     const base = { confirmeLigne: true, competences: ["SIRH"] };
-    expect(await postuler(MOI(), offre, { ...base, message: "a".repeat(301) })).toMatchObject({ code: "INT_MESSAGE_LONG", message: "Ton message fait 301 caractères : 1 de trop. Raccourcis-le (300 au plus)." });
-    expect(await postuler(MOI(), offre, { ...base, message: "=SOMME(A1)" })).toMatchObject({ code: "INT_MESSAGE_FORMULE" });
-    expect(await postuler(MOI(), offre, { ...base, message: "Je suis en situation de handicap" })).toMatchObject({ code: "INT_MESSAGE_SENSIBLE", message: "Ce texte ne semble pas lié au poste." });
-    expect(await postuler(MOI(), offre, { ...base, competences: ["SIRH", "enceinte"] })).toMatchObject({ code: "FIL_MOT_SENSIBLE" });
-    expect(await postuler(MOI(), offre, { ...base, competences: Array.from({ length: 21 }, (_, i) => `c${i}`) })).toMatchObject({ code: "INT_COMPETENCES" });
+    expect(await poster(MOI(), offre, { ...base, message: "a".repeat(301) })).toMatchObject({ code: "INT_MESSAGE_LONG", message: "Ton message fait 301 caractères : 1 de trop. Raccourcis-le (300 au plus)." });
+    expect(await poster(MOI(), offre, { ...base, message: "=SOMME(A1)" })).toMatchObject({ code: "INT_MESSAGE_FORMULE" });
+    expect(await poster(MOI(), offre, { ...base, message: "Je suis en situation de handicap" })).toMatchObject({ code: "INT_MESSAGE_SENSIBLE", message: "Ce texte ne semble pas lié au poste." });
+    expect(await poster(MOI(), offre, { ...base, competences: ["SIRH", "enceinte"] })).toMatchObject({ code: "FIL_MOT_SENSIBLE" });
+    expect(await poster(MOI(), offre, { ...base, competences: Array.from({ length: 21 }, (_, i) => `c${i}`) })).toMatchObject({ code: "INT_COMPETENCES" });
     expect(await cartes(offre)).toBe(0);
   });
   it("envoi : carte « Nouveau », source « Interne », date du jour, identité de la FICHE (valeurs superflues ignorées), identifiant mémorisé ; historique et journal sans le message", async () => {
-    const r = ok(await postuler(MOI(), offre, {
+    const r = ok(await poster(MOI(), offre, {
       confirmeLigne: true, competences: ["SIRH", "Recrutement"], message: "Très intéressé par la paie.",
       nom: "AUTRE", prenom: "Pirate", email: "pirate@example.org", source: "LinkedIn", colonne: "Intégré", date: "2020-01-01", collaborateur_id: 1005, id_collaborateur: 1005,
     } as never));
@@ -117,26 +139,26 @@ describe("RG-INT-04 à 07 : envoi, contrôles du message et des compétences, do
     expect(journal).not.toMatch(/intéressé|paie\./i);
   });
   it("une seule candidature par collaborateur et par offre : renvoi refusé, une seule carte ; même e-mail saisi par le RH : refusé aussi", async () => {
-    expect(await postuler(MOI(), offre, { confirmeLigne: true })).toMatchObject({ statut: "echec", code: "INT_DEJA", message: "Tu as déjà candidaté à cette offre." });
+    expect(await poster(MOI(), offre, { confirmeLigne: true })).toMatchObject({ statut: "echec", code: "INT_DEJA", message: "Tu as déjà candidaté à cette offre." });
     expect(await cartes(offre)).toBe(1);
     expect(await etatPourOffre(MOI(), offre)).toEqual({ genre: "deja" });
     // candidat externe de même e-mail saisi par le RH sur l'autre offre
     await q(db, "select rec_creer_candidature($1,'FONTAINE','Christophe',$2,null,'LinkedIn', public.date_du_jour_paris(), '{}', 1091,'RH')", [autreOffre, email1004]);
-    expect(await postuler(MOI(), autreOffre, {})).toMatchObject({ code: "INT_DEJA" });
+    expect(await poster(MOI(), autreOffre, {})).toMatchObject({ code: "INT_DEJA" });
   });
   it("double envoi simultané : une seule carte", async () => {
     const o = await offrePubliee(db, { intitule: "Doublon", id_manager: String(autreManager) });
-    const r = await Promise.all([postuler(MOI(), o, {}), postuler(MOI(), o, {})]);
+    const r = await Promise.all([poster(MOI(), o, {}), poster(MOI(), o, {})]);
     expect(r.filter((x) => x.statut === "ok")).toHaveLength(1);
     expect(await cartes(o)).toBe(1);
   });
   it("clôture : le dernier jour passe, le lendemain refus « La date limite de cette offre est dépassée. »", async () => {
     const o = await offrePubliee(db, { intitule: "Cloture", id_manager: String(autreManager) });
     await db.query("update offres_emploi set date_cloture = $2 where id=$1", [o, JOUR]);
-    expect(ok(await postuler(C(1005), o, {})).statut).toBe("ok");
+    expect(ok(await poster(C(1005), o, {})).statut).toBe("ok");
     await db.query("alter table offres_emploi drop constraint offres_emploi_check"); // la date de publication est figée : on simule une clôture passée
     await db.query("update offres_emploi set date_cloture = current_date - 1 where id=$1", [o]);
-    expect(await postuler(C(libres[0]), o, {})).toMatchObject({ statut: "echec", code: "INT_CLOTURE", message: "La date limite de cette offre est dépassée." });
+    expect(await poster(C(libres[0]), o, {})).toMatchObject({ statut: "echec", code: "INT_CLOTURE", message: "La date limite de cette offre est dépassée." });
   });
   it("le RH ne peut pas saisir la source « Interne » à la main (appel direct)", async () => {
     const r = await saisirCandidat(C(1091, "rh"), offre, { nom: "X", prenom: "Y", email: "x@example.org", source: "Interne", dateCandidature: JOUR });
@@ -175,7 +197,7 @@ describe("RG-INT-08, 09, 11 : qui voit quoi ; 5 états ; jamais le motif", () =>
   });
   it("« Mes candidatures » : liste blanche, seulement les siennes, jamais colonne, motif, commentaire, note, historique, nombre de candidats ; refus déduit « Non retenue » avec la date de conservation", async () => {
     const o = await offrePubliee(db, { intitule: "Refus", id_manager: String(autreManager) });
-    const r = ok(await postuler(MOI(), o, { message: "Motivé" }));
+    const r = ok(await poster(MOI(), o, { message: "Motivé" }));
     expect(ok(await mesCandidatures(MOI())).lignes.find((l) => l.id === r.id)).toMatchObject({ offre: "Refus", etat: "Reçue", peutRetirer: true, conserveeJusqua: null });
     await q(db, "select rec_deplacer($1,'Nouveau','Refusé',1091,'RH',true,'Autre candidat retenu','COMMENTAIRE-SECRET',null)", [r.id]);
     const l = ok(await mesCandidatures(MOI()));
@@ -191,7 +213,7 @@ describe("RG-INT-08, 09, 11 : qui voit quoi ; 5 états ; jamais le motif", () =>
 describe("RG-INT-10 : retrait", () => {
   it("1005 ne peut pas retirer la candidature de 1004 ; 1004 la retire : Refusé, « Désistement du candidat », auteur 1004, entretien annulé, état « Retirée »", async () => {
     const o = await offrePubliee(db, { intitule: "Retrait", id_manager: String(autreManager) });
-    const r = ok(await postuler(MOI(), o, {}));
+    const r = ok(await poster(MOI(), o, {}));
     await q(db, "select rec_deplacer($1,'Nouveau','Présélectionné',$2,'M',false,null,null,null)", [r.id, autreManager]);
     await db.query("insert into entretiens_recrutement (candidature_id, type_entretien, debut, duree_minutes, interlocuteurs, statut) values ($1,'Visio', now() + interval '3 days', 45, array[$2::integer], 'planifie')", [r.id, autreManager]);
     const inexistant = JSON.stringify(await retirer(C(1005), "11111111-1111-4111-8111-111111111111"));
@@ -204,7 +226,7 @@ describe("RG-INT-10 : retrait", () => {
     expect(await nb(db, "select count(*) n from entretiens_recrutement where candidature_id=$1 and statut='annule'", [r.id])).toBe(1);
     expect(ok(await mesCandidatures(MOI())).lignes.find((l) => l.id === r.id)?.etat).toBe("Retirée");
     expect(await retirer(MOI(), r.id)).toMatchObject({ statut: "echec", code: "INT_RETRAIT_IMPOSSIBLE" }); // un seul effet
-    expect(await postuler(MOI(), o, {})).toMatchObject({ code: "INT_DEJA" }); // pas de nouvelle candidature après retrait
+    expect(await poster(MOI(), o, {})).toMatchObject({ code: "INT_DEJA" }); // pas de nouvelle candidature après retrait
   });
   it("retrait refusé hors de la vue Collaborateur et pour une carte « Intégrée »", async () => {
     expect(await retirer(C(1004, "manager"), "11111111-1111-4111-8111-111111111111")).toEqual({ statut: "refuse" });
@@ -221,7 +243,7 @@ describe("RG-INT-03 point 5 et NC-1 : réaffectation d'une offre", () => {
     expect((await q(db, "select id_manager from offres_emploi where id=$1", [offre]))[0].id_manager).toBe(1002);
     // un manager candidat (autreManager postule à l'offre de 1002 depuis la vue Collaborateur, puis l'offre lui est confiée)
     const o2 = await offrePubliee(db, { intitule: "Reaffectation", id_manager: "1002" });
-    ok(await postuler(C(autreManager), o2, { confirmeLigne: true }));
+    ok(await poster(C(autreManager), o2, { confirmeLigne: true }));
     const r2 = await enregistrerOffre(rh, o2, { ...brut(autreManager), intitule: "Reaffectation" });
     expect(r2).toMatchObject({ statut: "echec", code: "INT_REAFFECTATION" });
   });
@@ -232,7 +254,7 @@ describe("RG-INT-13, 14, 16 : intégration sans recréation, pas de vivier, jour
   let onboarding: string;
   it("« Intégré » d'un candidat interne : fiche d'onboarding « collaborateur interne » (identifiant pour le RH seulement) ; création du collaborateur refusée, aucun nouvel identifiant", async () => {
     const o = await offrePubliee(db, { intitule: "Integration", id_manager: String(autreManager) });
-    carte = ok(await postuler(C(1005), o, {})).id;
+    carte = ok(await poster(C(1005), o, {})).id;
     await db.query("insert into entretiens_recrutement (candidature_id, type_entretien, debut, duree_minutes, interlocuteurs, statut) values ($1,'Visio', now() - interval '1 day', 45, array[$2::integer], 'planifie')", [carte, autreManager]);
     await q(db, "select rec_deplacer($1,'Nouveau','Présélectionné',$2,'M',false,null,null,null)", [carte, autreManager]);
     await q(db, "select rec_deplacer($1,'Présélectionné','Entretien planifié',$2,'M',false,null,null,null)", [carte, autreManager]);
@@ -254,7 +276,7 @@ describe("RG-INT-13, 14, 16 : intégration sans recréation, pas de vivier, jour
   });
   it("une candidature interne refusée n'entre pas au vivier (appel direct refusé)", async () => {
     const o = await offrePubliee(db, { intitule: "Vivier", id_manager: String(autreManager) });
-    const c = ok(await postuler(C(libres[0]), o, {})).id;
+    const c = ok(await poster(C(libres[0]), o, {})).id;
     await q(db, "select rec_deplacer($1,'Nouveau','Refusé',1091,'RH',true,'Autre candidat retenu',null,null)", [c]);
     expect(await ajouterAuVivier(C(1091, "rh"), c, { accord: true, mode: "email", etiquettes: ["RH", "EMPLOYE"] })).toMatchObject({ statut: "echec", code: "INT_VIVIER" });
     expect(await nb(db, "select count(*) n from vivier_fiches")).toBe(0);

@@ -3409,3 +3409,41 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 48 — Candidature interne : CV obligatoire ; « Refuser » rouge au survol
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Rendre le CV obligatoire en interne, aérer la fenêtre « Postuler », colorer les boutons de refus au survol. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Voici comment on postule aux offres en interne... redisgn aussi car c'est tout collé ce n'est pas UX. Pour postuler, il faut mettre le CV en PDF obligatoire. Il n'apparait pas ? C'est bizarre. Modifie cela. Pour
+
+> Oui pour l 1. Laisse tomber pour la 2. Fais toi les migrations, et met tout sur l'url en ligne
+
+> Quand je survole "Refuser" la demande je veux que a devienne rouge. Je veux ça à chaque fois que je refuse un truc
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Migration `20261201000017_kanban_multi_etapes` appliquée en production par Claude (fonction `rec_deplacer`), puis release sur `main` ([PR #71](https://github.com/Jules-G4/Gouvernance_IT_Projet/pull/71)).
+- CV obligatoire en interne (champ fichier, contrôle serveur, rattachement à la carte) ; fenêtre « Postuler » en sections ; style `refus` (rouge au survol) sur les boutons « Refuser ».
+- Le message de la première demande est resté tronqué (« Pour ») ; Claude a posé la question et l'équipe a répondu « Oui pour l 1 ».
+- 2 873 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

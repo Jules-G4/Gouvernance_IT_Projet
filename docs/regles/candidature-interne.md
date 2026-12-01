@@ -388,3 +388,8 @@ Le collaborateur voit aussi la **date de candidature** et le **titre de l'offre*
 | Date | Évolution | Auteur |
 |---|---|---|
 | 20/11/2026 | Création : RG-INT-01 à 16, S-INT-01 à 09, Q-INT-01 à 03. Statut « Proposée ». | agent rh-metier |
+
+---
+
+### Amendement du 01/12/2026 (D-161) — RG-INT-04 : CV obligatoire
+**Statut** : Validée (Elsa PAYAN). Le CV en PDF (2 Mo au plus, RG-REC-18) est **obligatoire** pour envoyer une candidature interne ; le serveur refuse l'envoi sans CV (« Ajoute ton CV au format PDF (2 Mo au plus) : il est obligatoire pour postuler. »). Le lien https n'est pas proposé à l'envoi. **Critère** : *Étant donné* 1004 sur une offre ouverte, *quand* il envoie sans fichier, *alors* aucune carte n'est créée ; *avec* un PDF valide, *alors* la carte « Nouveau » porte le CV.
