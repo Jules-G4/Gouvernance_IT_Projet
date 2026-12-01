@@ -23,7 +23,10 @@ test.describe("D-140 : Statistiques", () => {
     await seConnecter(page, "rh");
     await page.goto("/recrutement/statistiques");
     await expect(page.getByRole("heading", { level: 1, name: "Statistiques de recrutement" })).toBeVisible();
+    // D-159 : filtres en menus déroulants à cases (comme le tableau de bord des effectifs)
+    await page.getByRole("button", { name: /^Service/ }).click();
     await expect(page.getByRole("group", { name: "Service" })).toBeVisible();
+    await page.getByRole("button", { name: /^Statut de l'offre/ }).click();
     await expect(page.getByRole("group", { name: "Statut de l'offre" })).toBeVisible();
     await expect(page.getByLabel("Du")).toHaveValue(/^\d{4}-01-01$/);
     await expect(page.getByLabel("Au")).toHaveValue(/^\d{4}-12-31$/);

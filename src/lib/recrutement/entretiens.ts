@@ -154,15 +154,20 @@ async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie
     .sort((x, y) => (x.date + x.heure).localeCompare(y.date + y.heure));
 }
 
-export type ReponseCalendrier = { statut: "ok"; vue: "semaine" | "mois"; du: string; au: string; reference: string; creneaux: CreneauVue[] } | Refus;
+export type VueCalendrier = "jour" | "semaine" | "mois";
+export type ReponseCalendrier = { statut: "ok"; vue: VueCalendrier; du: string; au: string; reference: string; creneaux: CreneauVue[] } | Refus;
 
 export async function calendrierEntretiens(ctx: CtxRec, vueBrute: unknown, dateBrute: unknown): Promise<ReponseCalendrier> {
-  const vue = vueBrute === "mois" ? "mois" : "semaine";
+  // D-159 : trois vues (journée, semaine, mois) ; toute autre valeur = semaine
+  const vue: VueCalendrier = vueBrute === "mois" ? "mois" : vueBrute === "jour" ? "jour" : "semaine";
   let ref = typeof dateBrute === "string" && estDateIso(dateBrute) ? dateBrute : ctx.dateRef;
   if (ref < DATE_MIN) ref = DATE_MIN;
   if (ref > DATE_MAX) ref = DATE_MAX;
   let du: string, au: string;
-  if (vue === "semaine") {
+  if (vue === "jour") {
+    du = ref;
+    au = ref;
+  } else if (vue === "semaine") {
     const [a, m, j] = ref.split("-").map(Number);
     const jourSem = ((new Date(Date.UTC(a, m - 1, j)).getUTCDay() + 6) % 7);
     du = ajouterJours(ref, -jourSem);

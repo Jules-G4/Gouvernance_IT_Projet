@@ -214,8 +214,16 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
   .fenetreActions { margin-top: auto; }
 }
 /* Choix du format d'export (Excel / CSV) : chaque libellé est une cible de 44 px sur téléphone et tablette (ANO-EX-01) */
-.choixFormat { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-4); }
-.choixFormat legend { padding: 0; margin-bottom: var(--jules-esp-1); font-weight: var(--jules-poids-action); }
+/* D-158 : fenêtre d'export aérée (résumé, format, encadré de confidentialité) */
+.contenuExport { display: flex; flex-direction: column; gap: var(--jules-esp-5); }
+.contenuExport p { margin: 0; }
+.resumeExport { font-weight: var(--jules-poids-action); }
+.noteExport { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); border-radius: var(--jules-radius-champ); background: var(--jules-information-fond); }
+.noteExport p { margin: 0; }
+.noteExportTitre { font-weight: var(--jules-poids-action); }
+.noteExportLegende { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: 1.5; }
+.choixFormat { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-5); }
+.choixFormat legend { padding: 0; margin-bottom: var(--jules-esp-2); font-weight: var(--jules-poids-action); }
 .choixFormat label { display: inline-flex; align-items: center; gap: var(--jules-esp-2); cursor: pointer; }
 @media (max-width: 1023px) { .choixFormat label { min-height: var(--jules-cible-tactile); } .fenetreActions > * { min-height: var(--jules-cible-tactile); } }
 

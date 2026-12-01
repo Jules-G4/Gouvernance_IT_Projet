@@ -48,13 +48,14 @@ export interface ExportProps {
  */
 export function AvertissementConfidentialite({ tableau, avertissements }: { tableau: string; avertissements: string[] }) {
   // D-140 : un fichier de statistiques ne contient que des agrégats (pas de données personnelles) ; il reste un document interne
-  if (tableau.startsWith("stats-") || tableau === "tdb-effectifs") return <>{[EXPORT.stats, ...avertissements].map((a) => <p key={a}>{a}</p>)}</>;
+  // D-158 (retour d'Elsa PAYAN : « trop chargé, que ça respire ») : mêmes textes, regroupés dans un encadré aéré ; l'essentiel en gras, le reste en légende
+  if (tableau.startsWith("stats-") || tableau === "tdb-effectifs") return <div className={s.noteExport}>{[EXPORT.stats, ...avertissements].map((a) => <p key={a} className={s.noteExportLegende}>{a}</p>)}</div>;
   return (
-    <>
-      <p role="note"><strong>Attention : </strong>{EXPORT.mentionFichier}{tableau === "candidats" && <> {EXPORT.mentionCandidats}</>}</p>
-      <p><strong>{EXPORT.confidentiel}</strong></p>
-      {avertissements.map((a) => <p key={a}>{a}</p>)}
-    </>
+    <div className={s.noteExport} role="note">
+      <p className={s.noteExportTitre}>{EXPORT.confidentiel}</p>
+      <p className={s.noteExportLegende}><strong>Attention : </strong>{EXPORT.mentionFichier}{tableau === "candidats" && <> {EXPORT.mentionCandidats}</>}</p>
+      {avertissements.map((a) => <p key={a} className={s.noteExportLegende}>{a}</p>)}
+    </div>
   );
 }
 
@@ -118,7 +119,8 @@ export default function BoutonExport({
           titre={EXPORT.titreFenetre(e.titre)} libelleAnnuler={EXPORT.annuler} libelleConfirmer={encours ? EXPORT.preparation : EXPORT.exporter}
           onAnnuler={() => (encours ? undefined : setOuvert(false))} onConfirmer={() => void lancer()} enCours={encours}
         >
-          <p>{e.phrase ? `Tu vas exporter ${nbLignes} ${nbLignes > 1 ? "lignes" : "ligne"}${e.phrase === "toutes-pages" ? ", toutes pages comprises" : ""}.` : EXPORT.contenu(nbLignes, colonnes.length)}</p>
+          <div className={s.contenuExport}>
+          <p className={s.resumeExport}>{e.phrase ? `Tu vas exporter ${nbLignes} ${nbLignes > 1 ? "lignes" : "ligne"}${e.phrase === "toutes-pages" ? ", toutes pages comprises" : ""}.` : EXPORT.contenu(nbLignes, colonnes.length)}</p>
           <fieldset className={s.choixFormat}>
             <legend>{EXPORT.formatLibelle}</legend>
             <label><input type="radio" name="format-export" checked={format === "xlsx"} onChange={() => setFormat("xlsx")} /> {EXPORT.excel}</label>
@@ -127,6 +129,7 @@ export default function BoutonExport({
           <AvertissementConfidentialite tableau={e.tableau} avertissements={e.avertissements} />
           {lent && <p role="status">{EXPORT.longue}</p>}
           {message && <p role="alert"><strong>{message}</strong></p>}
+          </div>
         </FenetreConfirmation>
       )}
       {pret && <Toast type="succes" onFermer={() => setPret(null)}>{e.messagePret === "nombre" ? EXPORT.pretAvecNombre(pret.nbLignes, pret.nomFichier) : EXPORT.pret}</Toast>}
