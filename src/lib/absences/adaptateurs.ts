@@ -183,6 +183,12 @@ function creerDepot(): DepotAbsences {
         .update({ arret_verifie_le: new Date().toISOString(), arret_verifie_par: idRh }).eq("id", idDemande).eq("type_absence", "Maladie").select("id");
       return !error && (data?.length ?? 0) > 0;
     },
+    async arretsMaladie() {
+      const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, date_debut, date_fin")
+        .eq("type_absence", "Maladie").in("statut", ["en_attente", "validee"]).limit(PLAFOND);
+      if (error) throw erreurService(error, "arrets_maladie");
+      return (data ?? []).map((r) => ({ id: r.id as string, idCollaborateur: r.id_collaborateur as number, debut: r.date_debut as string, fin: r.date_fin as string }));
+    },
     async arretsNonVerifies() {
       const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, envoyee_le")
         .eq("type_absence", "Maladie").in("statut", ["en_attente", "validee"]).is("arret_verifie_le", null).limit(PLAFOND);

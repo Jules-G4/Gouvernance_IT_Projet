@@ -7,7 +7,7 @@
  * RG-GTA-69 (solde prévisionnel), RG-GTA-70 (commentaire), RG-GTA-75 (solde à la validation), RG-GTA-79 (recrédit).
  * Rien ici ne lit une valeur envoyée par le navigateur sans la contrôler.
  */
-import { calculerDuree, dansBornes, estDateIso, seChevauchent, type DateIso, type Periode } from "./calendrier";
+import { ajouterJours, calculerDuree, dansBornes, ecartJours, estDateIso, seChevauchent, type DateIso, type Periode } from "./calendrier";
 import { LIBELLES_STATUTS, M, type CodeErreurSaisie } from "./messages";
 
 export type TypeAbsence =
@@ -15,6 +15,13 @@ export type TypeAbsence =
   // RG-GTA-163 (D-150) : dix types supplémentaires, sans déduction de solde
   | "ACCIDENT_TRAVAIL" | "NAISSANCE_ADOPTION" | "PATERNITE" | "EVENEMENT_FAMILIAL" | "PROCHE_AIDANT"
   | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES";
+
+/**
+ * Circuit « RH » (RG-GTA-61, D-153) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
+ * (le contrat est suspendu de plein droit), jamais envoyés au manager, sans commentaire libre, déclarables après coup.
+ * Les champs et la pièce jointe de l'ARRÊT (RG-GTA-165, 166) ne concernent que la Maladie.
+ */
+export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean => t === "Maladie" || t === "ACCIDENT_TRAVAIL";
 
 /** Les plus utilisés, proposés d'abord (RG-GTA-162). */
 export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie"];
@@ -146,7 +153,7 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   if (e.debut < c.dateEmbauche) return erreur("hors_contrat", M.horsContrat("debut", c.dateEmbauche));
   if (c.dateFinContrat && e.fin > c.dateFinContrat) return erreur("hors_contrat", M.horsContrat("fin", c.dateFinContrat));
   // (f) passé : interdit sauf Maladie (RG-GTA-67)
-  if (type !== "Maladie" && e.debut < c.aujourdhui) return erreur("passe", M.passe);
+  if (!circuitRh(type) && e.debut < c.aujourdhui) return erreur("passe", M.passe);
   // (g) durée > 0
   const periode = periodeDe(e);
   const duree = calculerDuree(periode);
@@ -167,9 +174,9 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   return { ok: true, duree, alerte: null, soldePrevisionnel: null };
 }
 
-/** Texte de commentaire retenu : jamais pour une Maladie (QR-26), espaces de bord retirés, vide → null. */
+/** Texte de commentaire retenu : jamais pour le circuit RH (Maladie QR-26, accident du travail D-153), espaces de bord retirés, vide → null. */
 export function commentaireRetenu(type: TypeAbsence, commentaire: string): string | null {
-  if (type === "Maladie") return null;
+  if (circuitRh(type)) return null;
   const t = commentaire.trim();
   return t === "" ? null : t;
 }
@@ -271,7 +278,7 @@ export function ilYAnnees(d: DateIso, n: number): DateIso {
 }
 
 /** Types qu'un RH peut régulariser pour ce contrat : ceux de la personne, sans la Maladie (son arrêt, son circuit). */
-export const typesRegularisables = (contrat: TypeContrat | string): TypeAbsence[] => typesAutorises(contrat).filter((t) => t !== "Maladie");
+export const typesRegularisables = (contrat: TypeContrat | string): TypeAbsence[] => typesAutorises(contrat).filter((t) => !circuitRh(t));
 
 /**
  * Contrôles d'une régularisation, dans l'ordre : champs, motif, dates, type, contrat, passé, ancienneté, durée, chevauchement, solde.
@@ -288,7 +295,7 @@ export function controlerRegularisation(e: EntreeRegularisation, c: ContexteCont
   if (e.fin < e.debut) return erreur("fin_avant_debut", M.finAvantDebut);
   if (e.debut === e.fin && e.debutApresMidi && e.finAMidi) return erreur("demi_journee", M.demiJournee);
   if (!dansBornes(e.debut) || !dansBornes(e.fin)) return erreur("hors_bornes", M.horsBornes);
-  if (type === "Maladie") return erreur("regul_type_interdit", M.regulTypeInterdit);
+  if (circuitRh(type)) return erreur("regul_type_interdit", M.regulTypeInterdit);
   if (!typesAutorises(c.typeContrat).includes(type)) return erreur("type_interdit", M.typeInterdit(libelleContrat(c.typeContrat)));
   if (e.debut < c.dateEmbauche) return erreur("hors_contrat", M.horsContrat("debut", c.dateEmbauche));
   if (c.dateFinContrat && e.fin > c.dateFinContrat) return erreur("hors_contrat", M.horsContrat("fin", c.dateFinContrat));
@@ -306,3 +313,29 @@ export function controlerRegularisation(e: EntreeRegularisation, c: ContexteCont
   }
   return { ok: true, duree, alerte: null, soldePrevisionnel: null };
 }
+
+// ---------------------------------------------------------------------------
+// Arrêt de plus de 184 jours : anomalie (règle décidée par l'équipe le 01/12/2026, D-153)
+// ---------------------------------------------------------------------------
+
+/** Durée continue d'arrêt maladie au-delà de laquelle un signalement « anomalie » est fait au RH (jours calendaires). Choix de l'entreprise (aucune règle légale à 184 jours). */
+export const PLAFOND_ARRET_JOURS = 184;
+
+/**
+ * Jours calendaires de la chaîne CONTINUE d'arrêts qui contient `cible` : des demandes Maladie dont chacune commence au plus tard le lendemain
+ * de la fin de la précédente forment un seul arrêt (prolongations). Fonction pure : le serveur lui donne les périodes de la même personne.
+ */
+export function joursArretContinu(periodes: readonly { debut: DateIso; fin: DateIso }[], cible: { debut: DateIso; fin: DateIso }): number {
+  const tri = [...periodes].sort((x, y) => x.debut.localeCompare(y.debut));
+  const chaines: { debut: DateIso; fin: DateIso }[] = [];
+  for (const p of tri) {
+    const derniere = chaines[chaines.length - 1];
+    if (derniere && p.debut <= ajouterJours(derniere.fin, 1)) {
+      if (p.fin > derniere.fin) derniere.fin = p.fin;
+    } else chaines.push({ debut: p.debut, fin: p.fin });
+  }
+  const c = chaines.find((x) => cible.debut >= x.debut && cible.fin <= x.fin);
+  return c ? ecartJours(c.debut, c.fin) + 1 : 0;
+}
+
+export const arretEnAnomalie = (jours: number): boolean => jours > PLAFOND_ARRET_JOURS;

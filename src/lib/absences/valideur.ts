@@ -7,7 +7,7 @@
  * RG-GTA-61 (Maladie : RH désigné, jamais le manager), QA-12 et QR-24 (repli, 1015 exclu), QA-16 (manager COLLABORATEUR : on remonte).
  */
 import type { DateIso } from "./calendrier";
-import type { TypeAbsence } from "./regles";
+import { circuitRh, type TypeAbsence } from "./regles";
 
 export type ProfilAbs = "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
 
@@ -82,7 +82,7 @@ export function calculerValideur(
     return repli.length > 0 ? { ids: repli, via: "repli", designe } : { ids: [], via: "aucun", designe };
   };
 
-  if (type === "Maladie") return parDesigne();
+  if (circuitRh(type)) return parDesigne();
 
   const vus = new Set<number>([demandeur.id]);
   let idM = demandeur.idManager;

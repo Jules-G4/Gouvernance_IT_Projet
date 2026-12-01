@@ -102,6 +102,7 @@ export const M = {
   brouillonEnregistre: "Brouillon enregistré. Tu es le seul à le voir ; reprends-le quand tu veux dans « Mes absences ».",
   indisponibilite: (debut: string, fin: string) => `C'est noté ! Ton indisponibilité du ${jj(debut)} au ${jj(fin)} est enregistrée. Ton manager verra « Autre ».`,
   arretDeclare: "Ton arrêt est déclaré. Il est En attente de prise en compte par le service RH.",
+  accidentDeclare: "Ton accident est déclaré. Il est En attente de prise en compte par le service RH. Préviens aussi ton manager de vive voix.",
   annuleSolde: (type: string, solde: number) => `C'est annulé. Ton solde ${type} est de ${soldeTexte(solde)}.`,
   annuleAttente: (valideur: string) => `C'est annulé. ${valideur} ne verra plus cette demande.`,
   brouillonSupprime: "Brouillon supprimé.",
