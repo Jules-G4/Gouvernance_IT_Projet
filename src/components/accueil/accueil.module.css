@@ -151,9 +151,9 @@
 .soldeUnite { font-size: var(--jules-t-md); }
 .soldeLibelle { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
 .droitsAction { margin-top: var(--jules-esp-2); }
-/* D-153 : une carte par offre, bulle de Jules au-dessus de l'intitulé */
+/* D-154 : une case par offre, intitulé à gauche, bouton « Voir » à droite */
 .suggestionsOffres { display: flex; flex-direction: column; gap: var(--jules-esp-3); list-style: none; margin: 0; padding: 0; }
-.offreCarte { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
+.offreCarte { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
 .offreTitre { font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
 /* D-144 : état de la story : « En cours » (anneau plein, pastille indigo) ou « À venir » (anneau pointillé, pastille claire) ; le mot est toujours écrit */
 .storyRond[data-etat="a_venir"] { border-style: dashed; border-color: var(--jules-bordure-champ); }
