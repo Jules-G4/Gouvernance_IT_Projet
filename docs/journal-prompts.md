@@ -3520,3 +3520,35 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 51 — Offres internes : page d'une offre redessinée
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Terminer le redesign des offres internes demandé plus tôt. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Il y a des choses que tu n'as pas faite non ? l'amélioration des offres internes par exemple ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Oubli reconnu : la demande « Voici comment on postule aux offres en interne… redesign » portait sur la fenêtre « Postuler » (faite) et sur la page de l'offre (non faite). Page redessinée (D-165) : en-tête avec « Postuler », cases d'information, une carte par rubrique.
+- Pas de contrôle visuel dans un navigateur ; 2 889 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
