@@ -112,7 +112,7 @@
 }
 
 /* Touche de couleur : barre indigo devant les titres de section ; corail seulement sur l'icône de la barre de Jules */
-.faire h2::before, .contexteBloc h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
+.faire h2::before, .contexteBloc h2::before, .stories h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
 .barreIcone { color: var(--jules-terracotta); }
 
 /* Blocs vides compacts (D-099) : un groupe sans ligne tient sur UNE ligne (titre + texte), sans cadre ni grand vide */

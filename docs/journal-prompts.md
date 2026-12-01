@@ -3098,3 +3098,39 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 40 — Carte de demande : collègues déjà absents ; barre de titre des stories
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : rh-metier, ux-ui |
+| **Objectif** | Remplacer le lien vers l'agenda par la réponse directe (qui est déjà absent sur les dates de la demande). |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> au lieu de "voir qui est absent ces jours là" ecrit soit "aucun absent sur ces dates" soit "nom de la personne absente sur cette date". Dev le et met le sur l'url public directement
+
+> sur Absence de ton équipe il manque la petite bar qui signale que c'est un titre. Ajoute ça avant de publier sur l'URL public et publie les 2 truc en 1 fois
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Service « Demandes à valider » : collègues du même manager, absences validées qui chevauchent la demande, prénom et nom seulement (D-147, RG-GTA-159) ; carte : « Aucun absent dans l'équipe sur ces dates » ou « Déjà absent(s) sur ces dates : … » ; lien vers l'agenda si la lecture échoue.
+- Choix fait par Claude sans question : « équipe » = même manager que le demandeur.
+- Barre de titre ajoutée à « Absences de ton équipe ».
+- Nouveau test (aucun absent, absent sur un jour commun, absence hors dates) ; 2 800 tests verts ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

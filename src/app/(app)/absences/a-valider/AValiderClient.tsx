@@ -15,6 +15,7 @@ import { Banniere, Bouton, Carte, Choix, GroupeChoix, LienBouton, ZoneTexte } fr
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateSeule, libelleType, periodeLisible, periodeTexte } from "@/lib/absences/ecrans";
 import { M, MOTIFS_REFUS, soldeTexte } from "@/lib/absences/messages";
+import { Icone } from "@/components/ui/Icone";
 import type { CarteDemande, BanniereDelegation } from "@/lib/absences/services";
 import { ALT_JULES, TDB, BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { actionDecider } from "../actions";
@@ -138,7 +139,16 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                       </>
                     )}
                     {/* D-146 (retour d'Elsa PAYAN : « cela pollue ») : plus de date d'envoi sur la carte ; le lien vers l'agenda reste */}
-                    {!c.maladie && <p className={s.meta}><Link href={`/?agenda=${c.debut}`} className="lien-autonome">{ECRAN.voirQuiAbsent}</Link></p>}
+                    {/* D-147 : à la place du lien « Voir qui est absent ces jours-là », la réponse directe (même équipe, absences validées, jamais le type) */}
+                    {!c.maladie && c.absentsMemesDates !== null && (
+                      <p className={s.absentsMemesDates}>
+                        <Icone nom="personne" taille={16} />{" "}
+                        {c.absentsMemesDates.length === 0
+                          ? "Aucun absent dans l'équipe sur ces dates"
+                          : `Déjà absent${c.absentsMemesDates.length > 1 ? "s" : ""} sur ces dates : ${c.absentsMemesDates.map((x) => `${x.prenom} ${x.nom}`).join(", ")}`}
+                      </p>
+                    )}
+                    {!c.maladie && c.absentsMemesDates === null && <p className={s.meta}><Link href={`/?agenda=${c.debut}`} className="lien-autonome">{ECRAN.voirQuiAbsent}</Link></p>}
                     {e && (
                       <Banniere
                         statut="erreur"

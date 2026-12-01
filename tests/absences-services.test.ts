@@ -711,3 +711,21 @@ describe("Recette lots A et B : nom du valideur (L-01, L-02)", () => {
     expect(rh.ligne.chez).toBeNull();
   });
 });
+
+describe("D-147, RG-GTA-159 : collègues déjà absents sur les dates d'une demande", () => {
+  it("aucun absent : liste vide ; Jean ROUSSEL validé sur un jour commun : nommé, sans type ; absence hors dates : ignorée", async () => {
+    const { ctx } = monde();
+    // 1009 (Julie FONTAINE) demande du 21 au 23/12 ; rien d'autre dans l'équipe de 1002
+    ok(await envoyerDemande(ctx(1009), saisie(), "envoyer"));
+    let carte = ok(await demandesAValider(ctx(1002))).cartes[0];
+    expect(carte.absentsMemesDates).toEqual([]);
+    // 1010 (Jean ROUSSEL) validé le 23/12 (un jour commun), 1004 validé en janvier (hors dates)
+    const r = ok(await envoyerDemande(ctx(1010), saisie({ debut: "2026-12-23", fin: "2026-12-23" }), "envoyer"));
+    ok(await decider(ctx(1002), { id: r.id, action: "valider" }));
+    const f = ok(await envoyerDemande(ctx(1004), saisie({ debut: "2027-01-11", fin: "2027-01-12" }), "envoyer"));
+    ok(await decider(ctx(1002), { id: f.id, action: "valider" }));
+    carte = ok(await demandesAValider(ctx(1002))).cartes.find((x) => x.demandeur.id === 1009)!;
+    expect(carte.absentsMemesDates).toEqual([{ prenom: "Jean", nom: "ROUSSEL" }]);
+    expect(JSON.stringify(carte.absentsMemesDates)).not.toMatch(/CP|RTT|Maladie/);
+  });
+});
