@@ -72,3 +72,6 @@
 .piedFiche { display: flex; }
 .blocFiche { padding: var(--jules-esp-6); }
 .actionsVolet { grid-column: 1 / -1; display: flex; } .actionsVolet:empty { display: none; }
+/* D-167 : « hidden » doit l'emporter sur « display: grid » (sinon les trois volets s'affichent d'un coup) */
+.grilleFiche[hidden] { display: none; }
+.barreVolets { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }

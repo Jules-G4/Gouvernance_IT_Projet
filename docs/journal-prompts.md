@@ -3594,3 +3594,38 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 53 — Fiche : volets cassés, un seul bouton, plus d'absences sur sa fiche
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Corriger les volets de la fiche et simplifier la modification. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> SUpprime les absences quand on voit son profil. Ca n'est pas utile. mes justes les droits. Les boutons id/ poste et compétence amènent sur la même page alors que c'est censé etre différente page. Met 1 bouton pour modifier le tout. Pas plusieurs. Chaque catégories doient amener sur chaque catégories et pas tout voir d'un coup
+
+> Je suis dans la fiche collaborateur, mais la fiche de celui qui est co. Dis moi si e n'est pas claire
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Cause des volets qui s'affichaient d'un coup : la règle de mise en page `display: grid` annulait l'attribut `hidden`. Les tests de la livraison précédente ne le détectaient pas (ils lisaient le texte de la page, pas les styles) ; un test lit maintenant la feuille de style.
+- Un seul bouton « Modifier la fiche » ; liste des absences retirée de sa propre fiche (soldes conservés).
+- La précision « la fiche de celui qui est connecté » confirme l'interprétation de Claude (retrait uniquement sur sa propre fiche).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

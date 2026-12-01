@@ -40,3 +40,28 @@ describe("D-163 : volets de la fiche", () => {
     expect(h).not.toContain("a.francois@entreprise.fr");
   });
 });
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+describe("D-167 : un seul bouton, un volet à la fois, pas de liste d'absences sur sa fiche", () => {
+  it("un seul bouton « Modifier la fiche » (jamais un par volet), seulement si le serveur a indiqué des champs modifiables", () => {
+    const avec = renderToString(<FicheClient fiche={fiche({ modifiables: ["email", "niveau_formation", "competences_cles"] })} soi />).replaceAll("<!-- -->", "");
+    expect((avec.match(/Modifier la fiche/g) ?? []).length).toBe(1);
+    const sans = renderToString(<FicheClient fiche={fiche()} soi />).replaceAll("<!-- -->", "");
+    expect(sans).not.toContain("Modifier la fiche");
+  });
+  it("seul le volet choisi est visible : les autres panneaux portent « hidden » et la feuille de style les masque vraiment", () => {
+    const h = renderToString(<FicheClient fiche={fiche()} soi />).replaceAll("<!-- -->", "");
+    expect(h).toMatch(/id="panneau-identite"[^>]*(?<!hidden="")>/);
+    expect(h).toMatch(/id="panneau-poste"[^>]*hidden=""/);
+    expect(h).toMatch(/id="panneau-talent"[^>]*hidden=""/);
+    const css = readFileSync(path.resolve(__dirname, "..", "src", "app", "(app)", "collaborateurs", "collaborateurs.module.css"), "utf8");
+    expect(css).toMatch(/\.grilleFiche\[hidden\]\s*\{\s*display:\s*none/); // « display: grid » écrasait l'attribut hidden
+  });
+  it("sur SA fiche : pas de liste d'absences, les soldes (droits) restent ; sur la fiche d'un autre : la liste reste", () => {
+    const absences = { genre: "complet", moi: false, lignes: [], cp: 1, rtt: 1 } as never;
+    const soi = renderToString(<FicheClient fiche={fiche()} soi absences={absences} />).replaceAll("<!-- -->", "");
+    expect(soi).not.toContain('id="bloc-absences"');
+    expect(soi).toContain("Congés payés (CP)");
+  });
+});

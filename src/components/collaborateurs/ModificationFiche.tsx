@@ -1,6 +1,6 @@
 "use client";
 /**
- * Modification d'un volet de la fiche (D-164, RG-FIC-01 à 08). Présentation seule : le bouton n'existe que si le serveur a indiqué des champs
+ * Modification de la fiche (D-164, RG-FIC-01 à 08 ; D-167 : UN seul bouton « Modifier la fiche », une seule fenêtre avec une section par volet). Présentation seule : le bouton n'existe que si le serveur a indiqué des champs
  * modifiables (`fiche.modifiables`) ; à l'envoi, le serveur relit droits, vue et périmètre, contrôle chaque valeur puis écrit et trace en une opération.
  * Seuls les champs CHANGÉS sont envoyés. Salaire, soldes, profil d'accès et identifiant ne sont jamais proposés.
  */
@@ -19,8 +19,7 @@ const CHAMPS_VOLET: Record<VoletModifiable, ChampModifiable[]> = {
   poste: ["intitule_poste", "code_service", "categorie", "type_contrat", "taux_temps_travail", "date_embauche", "date_fin_contrat", "id_manager"],
   talent: ["niveau_formation", "competences_cles"],
 };
-const BOUTONS: Record<VoletModifiable, string> = { identite: "Modifier mes informations", poste: "Modifier le poste et le contrat", talent: "Modifier les compétences" };
-const TITRES: Record<VoletModifiable, string> = { identite: "Modifier l'identité et les coordonnées", poste: "Modifier le poste et le contrat", talent: "Modifier les compétences" };
+const SECTIONS: Record<VoletModifiable, string> = { identite: "Identité et coordonnées", poste: "Poste et contrat", talent: "Compétences et talent" };
 
 /** Valeurs de départ lues dans la fiche (la date de naissance n'y figure jamais : champ vide = inchangée). */
 function valeursDepart(f: Fiche): Record<ChampModifiable, string> {
@@ -33,9 +32,9 @@ function valeursDepart(f: Fiche): Record<ChampModifiable, string> {
   };
 }
 
-export default function ModificationFiche({ fiche, volet }: { fiche: Fiche; volet: VoletModifiable }) {
+export default function ModificationFiche({ fiche }: { fiche: Fiche }) {
   const routeur = useRouter();
-  const champs = CHAMPS_VOLET[volet].filter((c) => (fiche.modifiables ?? []).includes(c));
+  const champs = (["identite", "poste", "talent"] as VoletModifiable[]).flatMap((v) => CHAMPS_VOLET[v]).filter((c) => (fiche.modifiables ?? []).includes(c));
   const [ouvert, setOuvert] = useState(false);
   const [depart] = useState(() => valeursDepart(fiche));
   const [v, setV] = useState<Record<ChampModifiable, string>>(depart);
@@ -72,18 +71,20 @@ export default function ModificationFiche({ fiche, volet }: { fiche: Fiche; vole
   }
   return (
     <>
-      <div><Bouton variante="secondaire" compact onClick={ouvrir}>{BOUTONS[volet]}</Bouton></div>
+      <div><Bouton variante="secondaire" onClick={ouvrir}>Modifier la fiche</Bouton></div>
       {toast && <Toast onFermer={() => setToast(null)}>{toast}</Toast>}
       {ouvert && (
-        <FenetreConfirmation titre={TITRES[volet]} libelleConfirmer={occupe ? "Enregistrement…" : "Enregistrer"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setOuvert(false)} onConfirmer={() => void enregistrer()}>
+        <FenetreConfirmation titre="Modifier la fiche" libelleConfirmer={occupe ? "Enregistrement…" : "Enregistrer"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setOuvert(false)} onConfirmer={() => void enregistrer()}>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--jules-esp-4)" }}>
             {message && <Banniere statut="erreur"><p role="alert">{message}</p></Banniere>}
+            {(["nom", "prenom", "email", "date_naissance"] as ChampModifiable[]).some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.identite}</h3>}
             {a("nom") && <Champ id="f-nom" libelle="Nom" value={v.nom} maxLength={255} onChange={(e) => maj("nom", e.target.value)} erreur={erreurs.nom} />}
             {a("prenom") && <Champ id="f-prenom" libelle="Prénom" value={v.prenom} maxLength={255} onChange={(e) => maj("prenom", e.target.value)} erreur={erreurs.prenom} />}
             {a("email") && <Champ id="f-email" type="email" libelle="E-mail" value={v.email} maxLength={255} onChange={(e) => maj("email", e.target.value)} erreur={erreurs.email}
               aide="L'e-mail de la fiche ne change pas l'identifiant de connexion." />}
             {a("date_naissance") && <Champ id="f-naissance" type="date" libelle="Date de naissance" value={v.date_naissance} onChange={(e) => maj("date_naissance", e.target.value)} erreur={erreurs.date_naissance}
               aide="Laisse vide pour ne pas la changer (elle n'est jamais affichée ici)." />}
+            {CHAMPS_VOLET.poste.some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.poste}</h3>}
             {a("intitule_poste") && <Champ id="f-poste" libelle="Poste" value={v.intitule_poste} maxLength={255} onChange={(e) => maj("intitule_poste", e.target.value)} erreur={erreurs.intitule_poste} />}
             {a("code_service") && <Selecteur id="f-service" libelle="Service" value={v.code_service} onChange={(e) => maj("code_service", e.target.value)} erreur={erreurs.code_service}>{SERVICES.map((x) => <option key={x} value={x}>{x}</option>)}</Selecteur>}
             {a("categorie") && <Selecteur id="f-categorie" libelle="Catégorie" value={v.categorie} onChange={(e) => maj("categorie", e.target.value)} erreur={erreurs.categorie}>{CATEGORIES.map((x) => <option key={x} value={x}>{x}</option>)}</Selecteur>}
@@ -92,6 +93,7 @@ export default function ModificationFiche({ fiche, volet }: { fiche: Fiche; vole
             {a("date_embauche") && <Champ id="f-embauche" type="date" libelle="Date d'embauche" value={v.date_embauche} onChange={(e) => maj("date_embauche", e.target.value)} erreur={erreurs.date_embauche} />}
             {a("date_fin_contrat") && <Champ id="f-fin" type="date" libelle="Fin de contrat" value={v.date_fin_contrat} onChange={(e) => maj("date_fin_contrat", e.target.value)} erreur={erreurs.date_fin_contrat} aide="Laisse vide s'il n'y a pas de fin de contrat." />}
             {a("id_manager") && <Champ id="f-manager" inputMode="numeric" libelle="Identifiant du manager" value={v.id_manager} onChange={(e) => maj("id_manager", e.target.value)} erreur={erreurs.id_manager} aide="Laisse vide si la personne n'a pas de manager." />}
+            {CHAMPS_VOLET.talent.some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.talent}</h3>}
             {a("niveau_formation") && <Champ id="f-formation" libelle="Niveau de formation" value={v.niveau_formation} maxLength={255} onChange={(e) => maj("niveau_formation", e.target.value)} erreur={erreurs.niveau_formation} />}
             {a("competences_cles") && <ChoixCompetences id="f-competences" valeur={v.competences_cles} onChange={(x) => maj("competences_cles", x)} erreur={erreurs.competences_cles} />}
           </div>
