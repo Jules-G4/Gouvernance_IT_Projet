@@ -9,7 +9,7 @@ import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
 import { Bouton, Carte, Definitions } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
-import { ECRAN, dateHeure, libelleType, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
+import { ECRAN, dateFr, dateHeure, libelleType, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
 import { M } from "@/lib/absences/messages";
 import type { DetailDemande } from "@/lib/absences/services";
 import { actionAnnuler } from "../../actions";
@@ -56,6 +56,13 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
           </div>
           <p>{periodeTexte(l, true)}</p>
           {l.duree !== null && <p>{ECRAN.detailDuree(l.duree)}</p>}
+          {d.arret && (
+            <dl className={s.pileSerree} aria-label={ECRAN.arretTitre}>
+              <dt>{ECRAN.arretProlongation}</dt><dd>{d.arret.prolongation === null ? "—" : d.arret.prolongation ? ECRAN.oui : ECRAN.non}</dd>
+              <dt>{ECRAN.arretDateEffet}</dt><dd>{d.arret.dateEffet ? dateFr(d.arret.dateEffet) : "—"}</dd>
+              <dt>{ECRAN.arretSortie}</dt><dd>{d.arret.sortieAutorisee === null ? "—" : d.arret.sortieAutorisee ? ECRAN.oui : ECRAN.non}</dd>
+            </dl>
+          )}
           {deduit && l.statut === "validee" && solde !== null && l.duree !== null && (
             <p>{ECRAN.detailSolde(l.type, Math.round((solde + l.duree) * 10) / 10, solde)}</p>
           )}

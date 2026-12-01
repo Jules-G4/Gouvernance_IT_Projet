@@ -921,7 +921,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-165 — Arrêt maladie : trois champs obligatoires
 **Statut** : Proposée
-**Validation** : non validée (question QGR-08, Q-GTA-05)
+**Validation** : arbitrage D-150 validé le 01/12/2026 ; mise en œuvre livrée (migration `20261201000013`) ; sens exact de « date d'effet » et de « sortie autorisée » encore à confirmer par l'agent RH (QGR-08)
 **Source** : document de suivi (« Prolongation Oui/Non, Date d'effet, Sortie autorisée ») ; RG-GTA-59 (Maladie jamais refusée).
 **Règle** : une demande de type Maladie comporte **Prolongation (Oui / Non)**, **Date d'effet** (date de l'arrêt ou de sa prolongation) et **Sortie autorisée (Oui / Non)**, tous trois obligatoires. Ces champs ne sont visibles que de la personne et du RH désigné (donnée de santé), jamais du manager. Aucun commentaire n'est autorisé sur une Maladie (QR-26).
 **Rôles concernés** : COLLABORATEUR (saisie), RH_ADMIN (lecture).

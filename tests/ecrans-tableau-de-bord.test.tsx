@@ -19,7 +19,7 @@ import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
 import { composerCarte, sourceDemandesManager } from "@/lib/accueil-faire-maintenant";
 import { envoyerDemande, type ContexteAbs, type DemandeLigne } from "@/lib/absences/services";
 import { tableauDeBord, type TableauDeBord, type TableauDeBordVide } from "@/lib/tableau-de-bord/services";
-import { contexteAbs, fabriquerDepotAbs, type EtatAbs } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, type EtatAbs, avecArret } from "./aides-absences";
 
 const J = "2026-12-15";
 const monde = (modifs = {}) => {
@@ -35,7 +35,7 @@ function poser(etat: EtatAbs, id: number, debut: string, fin: string, partiel: P
     envoyeeLe: etat.maintenant, valideursConnus: [], ...partiel,
   });
 }
-const saisie = (p = {}) => ({ type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...p });
+const saisie = (p = {}) => avecArret({ type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...p });
 const page = async (ctx: ContexteAbs, prenom: string, entree?: unknown) => {
   const r = (await tableauDeBord(ctx, entree)) as TableauDeBord | TableauDeBordVide;
   expect(r.statut).toBe("ok");

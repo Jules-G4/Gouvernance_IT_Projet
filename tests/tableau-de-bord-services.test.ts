@@ -10,7 +10,7 @@ import {
   blocAbsents, blocAlertes, blocDemandes, blocEffectif, blocJours, blocSolde, preparerExportTableau, tableauDeBord, PAGE_JOURS,
   type TableauDeBord,
 } from "@/lib/tableau-de-bord/services";
-import { contexteAbs, fabriquerDepotAbs, type EtatAbs } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, type EtatAbs, avecArret } from "./aides-absences";
 
 const J = "2026-12-15";
 const monde = (modifs = {}) => {
@@ -33,7 +33,7 @@ function poser(etat: EtatAbs, id: number, debut: string, fin: string, partiel: P
     envoyeeLe: etat.maintenant, valideursConnus: [], ...partiel,
   });
 }
-const saisie = (partiel: Partial<SaisieNavigateur> = {}): SaisieNavigateur => ({
+const saisie = (partiel: Partial<SaisieNavigateur> = {}): SaisieNavigateur => avecArret({
   type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...partiel,
 });
 const noms = (l: { nom: string; prenom: string }[]) => l.map((x) => `${x.prenom} ${x.nom}`);

@@ -22,10 +22,10 @@ import FicheClient from "@/app/(app)/collaborateurs/[id]/FicheClient";
 import { lireFiche } from "@/lib/collaborateurs/services";
 import { absencesDeLaFiche, creerDelegation, decider, demandesAValider, ecranDelegation, envoyerDemande, mesAbsences, preparerPose } from "@/lib/absences/services";
 import { baseDepuisCsv, contexteDe } from "./aides-collaborateurs";
-import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, avecArret } from "./aides-absences";
 
 const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok"); return r as Extract<T, { statut: "ok" }>; };
-const saisie = (p = {}) => ({ type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...p });
+const saisie = (p = {}) => avecArret({ type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...p });
 
 describe("Écrans des absences", () => {
   it("A-03 : 1004 lit ses soldes, sa demande En attente « chez Adrien FRANCOIS » et « Après validation : CP 10,4 j »", async () => {

@@ -11,7 +11,7 @@ import { JulesState } from "@/components/jules/Jules";
 import BulleJules from "@/components/jules/BulleJules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
-import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, CarteCompteur, Champ, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
@@ -34,6 +34,11 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const [finAMidi, setFinAMidi] = useState(b?.finAMidi ?? false);
   const [commentaire, setCommentaire] = useState(b?.commentaire ?? "");
   const [commentaireOuvert, setCommentaireOuvert] = useState(Boolean(b?.commentaire));
+  // RG-GTA-165 : trois champs de l'arrêt maladie (donnée de santé : lus de la personne et du RH seulement)
+  const ouiNon = (v: boolean | null | undefined): "oui" | "non" | "" => (v === true ? "oui" : v === false ? "non" : "");
+  const [arretProlongation, setArretProlongation] = useState<"oui" | "non" | "">(ouiNon(b?.arret?.prolongation));
+  const [arretDateEffet, setArretDateEffet] = useState(b?.arret?.dateEffet ?? "");
+  const [arretSortie, setArretSortie] = useState<"oui" | "non" | "">(ouiNon(b?.arret?.sortieAutorisee));
   const [message, setMessage] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -51,11 +56,11 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const controle = useMemo(
     () => debut && fin
       ? controlerEnvoi(
-          { type, debut, fin, debutApresMidi: periode.debutApresMidi, finAMidi: periode.finAMidi, commentaire },
+          { type, debut, fin, debutApresMidi: periode.debutApresMidi, finAMidi: periode.finAMidi, commentaire, arret: { prolongation: arretProlongation === "" ? null : arretProlongation === "oui", dateEffet: arretDateEffet, sortieAutorisee: arretSortie === "" ? null : arretSortie === "oui" } },
           { typeContrat: d.contrat, dateEmbauche: d.dateEmbauche, dateFinContrat: d.dateFinContrat, aujourdhui: d.aujourdhui, existantes: d.existantes, soldes: d.soldes },
         )
       : null,
-    [type, debut, fin, periode, commentaire, d],
+    [type, debut, fin, periode, commentaire, d, arretProlongation, arretDateEffet, arretSortie],
   );
   const alerte = controle && controle.ok ? controle.alerte : null;
   const sType = typeDeduitSolde(type);
@@ -131,7 +136,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
     setMessage(null);
     setEnCours(true);
     try {
-      const r = await actionEnvoyer({ type, debut, fin, debutApresMidi: periode.debutApresMidi, finAMidi: periode.finAMidi, commentaire: maladie ? "" : commentaire, idBrouillon: b?.id }, mode);
+      const r = await actionEnvoyer({ type, debut, fin, debutApresMidi: periode.debutApresMidi, finAMidi: periode.finAMidi, commentaire: maladie ? "" : commentaire, idBrouillon: b?.id, arretProlongation, arretDateEffet, arretSortieAutorisee: arretSortie }, mode);
       if (r.statut === "session") { setErreur(M.sessionExpiree); return; }
       if (r.statut === "erreur" || r.statut === "refuse") { setErreur(M.erreurEnvoi); return; }
       if (r.statut === "echec") { setErreur(r.message); return; }
@@ -253,6 +258,22 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
           )}
           <p className="texte-2">{ECRAN.demiAide}</p>
         </div>
+      )}
+
+      {maladie && (
+        <fieldset className={s.pile} aria-label={ECRAN.arretTitre}>
+          <legend><strong>{ECRAN.arretTitre}</strong></legend>
+          <GroupeChoix legende={ECRAN.arretProlongation}>
+            <Choix type="radio" name="arret-prolongation" checked={arretProlongation === "oui"} onChange={() => setArretProlongation("oui")}>{ECRAN.oui}</Choix>
+            <Choix type="radio" name="arret-prolongation" checked={arretProlongation === "non"} onChange={() => setArretProlongation("non")}>{ECRAN.non}</Choix>
+          </GroupeChoix>
+          <Champ id="arret-date-effet" type="date" libelle={ECRAN.arretDateEffet} value={arretDateEffet} max={debut || undefined} onChange={(e) => setArretDateEffet(e.target.value)} />
+          <GroupeChoix legende={ECRAN.arretSortie}>
+            <Choix type="radio" name="arret-sortie" checked={arretSortie === "oui"} onChange={() => setArretSortie("oui")}>{ECRAN.oui}</Choix>
+            <Choix type="radio" name="arret-sortie" checked={arretSortie === "non"} onChange={() => setArretSortie("non")}>{ECRAN.non}</Choix>
+          </GroupeChoix>
+          <p className="texte-2">{ECRAN.arretAide}</p>
+        </fieldset>
       )}
 
       {maladie ? (

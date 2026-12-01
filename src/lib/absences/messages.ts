@@ -53,12 +53,18 @@ export const REFUS_NEUTRE = "Oups, cette page n'est pas pour toi. Tu n'as pas le
 export const CODES_ERREUR = [
   "type_manquant", "date_manquante", "fin_avant_debut", "demi_journee", "hors_bornes", "type_inconnu", "type_interdit",
   "commentaire_long", "hors_contrat", "passe", "aucun_jour_ouvre", "chevauchement", "aucun_valideur",
+  "arret_prolongation_manquante", "arret_date_effet_manquante", "arret_date_effet_apres_debut", "arret_sortie_manquante",
 ] as const;
 export type CodeErreurSaisie = (typeof CODES_ERREUR)[number];
 
 export const M = {
   // 17.2 Saisie et envoi
   typeManquant: "Choisis un type d'absence pour continuer.",
+  // RG-GTA-165 : trois champs de l'arrêt maladie
+  arretProlongationManquante: "Indique si ton arrêt est une prolongation. Le service RH en a besoin pour traiter ton dossier.",
+  arretDateEffetManquante: "Indique la date d'effet de ton arrêt. Le service RH en a besoin pour traiter ton dossier.",
+  arretDateEffetApresDebut: "La date d'effet ne peut pas être après le premier jour de l'arrêt. Corrige la date ou ajuste la période.",
+  arretSortieManquante: "Indique si les sorties sont autorisées pendant ton arrêt. Tu trouves cette information sur ton arrêt de travail.",
   dateManquante: "Choisis ton premier jour et ton dernier jour dans le calendrier.",
   finAvantDebut: "La date de fin doit être après la date de début. Touche d'abord ton premier jour, puis ton dernier jour.",
   demiJournee: "Pour une demande d'un seul jour, choisis une seule demi-journée : le matin ou l'après-midi.",

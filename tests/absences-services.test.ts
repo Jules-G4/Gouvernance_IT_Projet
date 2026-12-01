@@ -9,10 +9,10 @@ import {
   envoyerDemande, journalDemande, mesAbsences, mesDecisions, preparerPose, remplacementsEnCours, revoquerDelegation, supprimerBrouillon,
   type ContexteAbs, type SaisieNavigateur,
 } from "@/lib/absences/services";
-import { contexteAbs, fabriquerDepotAbs, fiche } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, fiche, avecArret } from "./aides-absences";
 
 const J = "2026-12-15";
-const saisie = (partiel: Partial<SaisieNavigateur> = {}): SaisieNavigateur => ({
+const saisie = (partiel: Partial<SaisieNavigateur> = {}): SaisieNavigateur => avecArret({
   type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...partiel,
 });
 const monde = (modifs = {}) => {
