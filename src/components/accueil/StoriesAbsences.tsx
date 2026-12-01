@@ -4,6 +4,7 @@
  * RG-GTA-119 : « Absent(e) », jamais le type) ; la section n'apparaît pas quand personne n'est absent. Aucune lecture de plus.
  */
 import Link from "next/link";
+import { Carte } from "@/components/ui/base";
 import type { LigneAbsent } from "@/lib/tableau-de-bord/services";
 import st from "./accueil.module.css";
 
@@ -15,8 +16,9 @@ export const etatStory = (a: Pick<LigneAbsent, "debut" | "fin">, jour: string): 
 export default function StoriesAbsences({ absences, jour }: { absences: LigneAbsent[] | null; jour: string }) {
   if (!absences || absences.length === 0) return null;
   return (
-    <section className={st.stories} aria-labelledby="titre-stories">
-      <h2 id="titre-stories" className={st.titreStories}>Absences de ton équipe dans les 2 prochaines semaines</h2>
+    // D-146 : encart dédié, titre « Absences de ton équipe » au même style que les autres titres de bloc (2 prochaines semaines, RG-GTA-154)
+    <Carte as="section" className={st.stories} aria-labelledby="titre-stories">
+      <h2 id="titre-stories">Absences de ton équipe</h2>
       {(
         <ul className={st.storiesListe}>
           {absences.map((a, i) => {
@@ -24,7 +26,8 @@ export default function StoriesAbsences({ absences, jour }: { absences: LigneAbs
             const libelleEtat = etat === "en_cours" ? "En cours" : "À venir";
             return (
             <li key={`${a.nom}-${a.prenom}-${i}`} className={st.story}>
-              <Link href="#tableau-equipe" className={st.storyLien} aria-label={`${a.prenom} ${a.nom} : ${a.libelle}, ${libelleEtat}, ${a.dates}`}>
+              {/* D-146 : un clic ouvre la fiche de la personne (le serveur revérifie que le manager y a droit, D-006) */}
+              <Link href={a.id !== undefined ? `/collaborateurs/${a.id}` : "#tableau-equipe"} className={st.storyLien} aria-label={`${a.prenom} ${a.nom} : ${a.libelle}, ${libelleEtat}, ${a.dates}. Ouvrir sa fiche`}>
                 <span className={st.storyRond} data-etat={etat} aria-hidden="true">{initiales(a.prenom, a.nom)}</span>
                 <span className={st.storyEtat} data-etat={etat} aria-hidden="true">{libelleEtat}</span>
                 <span className={st.storyPrenom}>{a.prenom}</span>
@@ -35,6 +38,6 @@ export default function StoriesAbsences({ absences, jour }: { absences: LigneAbs
           })}
         </ul>
       )}
-    </section>
+    </Carte>
   );
 }

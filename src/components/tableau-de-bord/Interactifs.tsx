@@ -7,7 +7,7 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { actionBlocTableauDeBord } from "@/app/(app)/tableau-de-bord/actions";
-import { Banniere, Bouton, Champ, Tableau } from "@/components/ui/base";
+import { Banniere, Bouton, Tableau } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
 import { EXPORT, TDB } from "@/lib/libelles";
@@ -118,8 +118,9 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
         <div className={s.bloc}>
           <div className={s.periode}>
           <form className={s.periodeForm} aria-busy={attente} onSubmit={(e) => { e.preventDefault(); if (periodeOk) demarrer(() => routeur.push(urlTableau(perimetre, semaine, { du, au }), { scroll: false })); }}>
-            <Champ id="jours-du" type="date" libelle="Du" value={du} max={au || undefined} onChange={(e) => setDu(e.target.value)} largeur="auto" />
-            <Champ id="jours-au" type="date" libelle="Au" value={au} min={du || undefined} onChange={(e) => setAu(e.target.value)} largeur="auto" />
+            {/* D-146 : « Du » et « Au » sur la même ligne que leur date */}
+            <label className={s.champLigne} htmlFor="jours-du"><span>Du</span><input id="jours-du" type="date" className={b.saisie} value={du} max={au || undefined} onChange={(e) => setDu(e.target.value)} /></label>
+            <label className={s.champLigne} htmlFor="jours-au"><span>Au</span><input id="jours-au" type="date" className={b.saisie} value={au} min={du || undefined} onChange={(e) => setAu(e.target.value)} /></label>
             <Bouton type="submit" variante="secondaire" disabled={!periodeOk || attente}>Afficher</Bouton>
             {!parDefaut && <Bouton type="button" variante="discret" onClick={() => demarrer(() => routeur.push(urlTableau(perimetre, semaine), { scroll: false }))}>Revenir au mois en cours</Bouton>}
           </form>

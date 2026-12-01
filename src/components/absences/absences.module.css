@@ -122,3 +122,14 @@
 .detailCalcul > summary { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action-doux-texte); text-decoration: underline; }
 .detailCalcul > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .detailCalcul > div { padding: var(--jules-esp-2) 0; }
+
+/* D-146 : carte « Demandes à valider » lisible : type en étiquette, trois cases (période, durée, solde avant → après) */
+.enteteDemande { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
+.enteteDemande h3 { margin: 0; }
+.typeDemande { display: inline-flex; align-items: center; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-petit); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
+.faitsDemande { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--jules-esp-3); margin: 0; }
+.faitsDemande > div { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); }
+.faitsDemande > div[data-insuffisant="oui"] { border-color: var(--jules-erreur-texte); background: var(--jules-erreur-fond); }
+.faitsDemande dt { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.faitsDemande dd { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.faitsDemande strong { font-size: var(--jules-t-action); font-variant-numeric: tabular-nums; }

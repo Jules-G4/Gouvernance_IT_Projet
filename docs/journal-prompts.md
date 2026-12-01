@@ -3051,3 +3051,50 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 39 — Demandes à valider, bouton du collaborateur, stories, tâches par onglet
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skill appliqué dans la conversation : ux-ui |
+| **Objectif** | Rendre lisible la carte « Demandes à valider » et appliquer une série de retours d'écran (collaborateur, manager, « Mes tâches »). |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand quelqu'un fait une demande, cela apparait comme ça pour le manager. Je ne trouve pas cela très lisible. Nottament les deux phrases : du mer. 09/12/2026 (journée entière) au mar. 15/12/2026 (journée entière) · 5 jours ouvrés
+> Solde RTT actuel 6,1 j → après validation 1,1 j. Tu peux regarder ?
+
+> Je veux pour le collaborateur un bouton "Demander une absence" en dessous de son solde sur la page d'accueil.
+
+> dans les tables, ne précise pas la date de l'envoie de la demande. Cela pollue
+
+> Quand je clique sur la story de la personne, pour les absences, je dois arriver sur sa fiche collaborateur
+
+> Supprime les taches par taches. Garde seulement par onglet
+
+> les dates doivent être aligner avec les "du" et "au"
+
+> le titre : Absences de ton équipe dans les 2 prochaines semaines n'a pas le même design que les autres titre, met le comme les autres. N'écrit sur "Absence de ton équipe" dans un encart spécifique ?
+
+> ensuite passe tout pour que je vois sur l'URL public
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Carte de demande : type en étiquette, cases Période / Durée / Solde, sans date d'envoi ; bouton « Demander une absence » du collaborateur ; story → fiche ; « Mes tâches » par onglet ; encart « Absences de ton équipe » ; Du / Au alignés (D-146, RG-GTA-158).
+- Tests mis à jour : 3 tests de la règle « aucun bouton d'action directe sur l'accueil », 9 tests de la bascule « Par tâche / Par onglet » et des groupes « À faire / En cours », 1 test du titre des stories. Suite : 2 799 tests verts ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

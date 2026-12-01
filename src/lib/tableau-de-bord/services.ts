@@ -47,6 +47,8 @@ export interface BlocAlertes {
 
 /** Une ligne « Prénom NOM — Absent(e) — dates ». Rien d'autre : ni type, ni statut, ni valideur, ni date de saisie, ni identifiant. */
 export interface LigneAbsent {
+  /** D-146 : identifiant de la personne (stories du manager → sa fiche, contrôlée côté serveur, D-006). Absent ailleurs. */
+  id?: number;
   nom: string;
   prenom: string;
   libelle: typeof VUE_PARTAGEE;
@@ -272,7 +274,7 @@ function construireProchaines(b: Base, sel: Selection, identites: Map<number, { 
     .filter((d) => d.fin >= b.c.dateRef && joursDansFenetre(d, b.c.dateRef, fin) > 0)
     .map((d) => {
       const i = identites.get(d.idCollaborateur);
-      return { nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: VUE_PARTAGEE, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, dates: texteDates(d) } satisfies LigneAbsent;
+      return { id: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: VUE_PARTAGEE, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, dates: texteDates(d) } satisfies LigneAbsent;
     })
     .sort((x, y) => x.debut.localeCompare(y.debut) || comparerNoms(x, y));
 }
