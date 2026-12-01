@@ -6,15 +6,19 @@
  * (en dessous sous 1024 px). Un filtre = un lien (adresse avec des codes seulement) : le serveur recalcule.
  * D-144 : filtres en barre de menus déroulants au-dessus des tuiles (plus de colonne de boutons), pastilles des filtres actifs,
  * et filtrage d'un clic sur une barre ou une part de graphique.
+ * D-155 : filtrage sans recharger la page (action serveur qui ne recalcule que ce tableau ; l'adresse est mise à jour sans navigation) ;
+ * les tuiles qui n'apprennent plus rien avec les filtres choisis sont masquées (tuileUtile) ; fenêtre d'export lisible.
  */
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { actionTableauEffectifs } from "@/app/(app)/accueil/actions-effectifs";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Anneau } from "./Anneau";
 import { Barres } from "./Barres";
 import FiltresEffectifs from "./FiltresEffectifs";
 import {
-  AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, STATUTS, TEMPS, versRechercheEffectifs,
-  type CleFiltre, type TableauEffectifs,
+  AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, lireFiltreEffectifs, STATUTS, TEMPS, tuileUtile, versRechercheEffectifs,
+  type CleFiltre, type FiltreEffectifs, type TableauEffectifs,
 } from "@/lib/tableau-de-bord-rh/effectifs";
 import type { Decoupage } from "@/lib/tableau-de-bord-rh/calculs";
 import st from "./effectifs.module.css";
@@ -49,7 +53,32 @@ function Tuile({ titre, d, forme = "barres", lien }: { titre: string; d: Decoupa
   );
 }
 
-export default function VueEffectifs({ t, activite }: { t: TableauEffectifs; activite: IndicateurActivite[] }) {
+export default function VueEffectifs({ t: initial, activite }: { t: TableauEffectifs; activite: IndicateurActivite[] }) {
+  const [t, setT] = useState(initial);
+  const [filtreAffiche, setFiltreAffiche] = useState(initial.filtre);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, demarrer] = useTransition();
+  /** D-155 : un clic = une action serveur pour ce seul tableau ; la case change tout de suite, les chiffres suivent. */
+  const appliquer = (f: FiltreEffectifs) => {
+    setFiltreAffiche(f);
+    setErreur(null);
+    const q = versRechercheEffectifs(f);
+    try { window.history.replaceState(window.history.state, "", `${window.location.pathname}${q ? `?${q}` : ""}#tdb-rh`); } catch { /* adresse non mise à jour : sans effet sur les chiffres */ }
+    demarrer(async () => {
+      const r = await actionTableauEffectifs(Object.fromEntries(CLES_FILTRE.map((k) => [k, f[k].join(",")])));
+      if (r.statut === "ok") setT(r.tableau);
+      else setErreur(r.statut === "limite" ? "Trop de lectures en peu de temps : réessaie dans une minute." : "Le tableau n'a pas pu être mis à jour. Réessaie.");
+    });
+  };
+  /** Clic sur une barre ou une part : le lien porte l'adresse filtrée ; on l'applique sans recharger la page. */
+  const intercepter = (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a");
+    const href = a?.getAttribute("href");
+    if (!href || !href.startsWith("/?") && !href.startsWith("/#tdb-rh")) return;
+    e.preventDefault();
+    const q = new URLSearchParams(href.split("#")[0].slice(2));
+    appliquer(lireFiltreEffectifs(Object.fromEntries(q.entries())));
+  };
   const actifs = CLES_FILTRE.reduce((n, k) => n + t.filtre[k].length, 0);
   const lien = (k: CleFiltre, v: string) => {
     const q = versRechercheEffectifs(basculerFiltre(t.filtre, k, v));
@@ -60,21 +89,31 @@ export default function VueEffectifs({ t, activite }: { t: TableauEffectifs; act
     const o = GROUPES.find((g) => g.cle === k)?.options.find((x) => x.libelle === libelle);
     return o ? lien(k, o.code) : null;
   };
+  // D-155 : seules les tuiles qui apprennent quelque chose avec ces filtres
+  const tuiles = ([
+    { cle: "directions", titre: "Effectifs par direction", d: t.directions },
+    { cle: "statuts", titre: "Effectifs par statut", d: t.statuts, forme: "anneau" },
+    { cle: "ages", titre: "Pyramide des âges", d: t.ages },
+    { cle: "anciennetes", titre: "Pyramide des anciennetés", d: t.anciennetes },
+    { cle: "contrats", titre: "Effectifs par type de contrat", d: t.contrats },
+    { cle: "temps", titre: "Effectifs par temps de travail", d: t.temps, forme: "anneau" },
+  ] as { cle: CleFiltre; titre: string; d: typeof t.directions; forme?: "barres" | "anneau" }[]).filter((x) => tuileUtile(x.d));
   const filtresExport = Object.fromEntries(CLES_FILTRE.filter((k) => t.filtre[k].length).map((k) => [k, t.filtre[k].join(",")]));
   return (
     <section id="tdb-rh" className={st.tableau} aria-labelledby="tdb-rh-titre">
       <div className={st.bandeau}>
         <h2 id="tdb-rh-titre">Où en est l&apos;entreprise ?</h2>
-        <BoutonExport
+        <span className={st.bandeauActions}><BoutonExport
           e={{ tableau: "tdb-effectifs", titre: "Tableau de bord des effectifs", avertissements: ["Chiffres agrégés, filtres compris ; un groupe de moins de 5 personnes n'est jamais détaillé."], effectifs: filtresExport, phrase: "simple", messagePret: "nombre", libelleAccessible: "Exporter le tableau de bord des effectifs" }}
           colonnes={["tuile", "libelle", "valeur"]} filtres={{}} tri={null} nbLignes={t.effectif === null ? 0 : 1}
-        />
+        /></span>
       </div>
       <p className={st.grandChiffre}>
         {t.effectif === null ? (t.tropReduit ? "Effectif trop réduit" : "Aucun collaborateur") : <>{t.effectif} <span>collaborateur{t.effectif > 1 ? "s" : ""} actif{t.effectif > 1 ? "s" : ""}{actifs ? " (filtrés)" : ""}</span></>}
       </p>
 
-      <FiltresEffectifs filtre={t.filtre} groupes={GROUPES} />
+      <FiltresEffectifs filtre={filtreAffiche} groupes={GROUPES} onChange={appliquer} enCours={enCours} />
+      {erreur && <p role="alert" className={st.note}>{erreur}</p>}
 
       <div className={st.corps}>
         <div className={st.principal}>
@@ -84,14 +123,13 @@ export default function VueEffectifs({ t, activite }: { t: TableauEffectifs; act
             {activite.map((a) => <li key={a.libelle}><Link href={a.href} className={st.lienIndicateur}><span className={st.valeur}>{a.valeur}</span><span className={st.libelle}>{a.libelle}</span></Link></li>)}
           </ul>
           {activite.length > 0 && <p className={st.note}>Les chiffres d&apos;activité (absences, recrutement, entretiens, onboarding) portent sur toute l&apos;entreprise ; les filtres s&apos;appliquent aux effectifs.</p>}
-          <div className={st.tuiles}>
-            <Tuile titre="Effectifs par direction" d={t.directions} lien={parLibelle("directions")} />
-            <Tuile titre="Effectifs par statut" d={t.statuts} lien={parLibelle("statuts")} forme="anneau" />
-            <Tuile titre="Pyramide des âges" d={t.ages} lien={parLibelle("ages")} />
-            <Tuile titre="Pyramide des anciennetés" d={t.anciennetes} lien={parLibelle("anciennetes")} />
-            <Tuile titre="Effectifs par type de contrat" d={t.contrats} lien={parLibelle("contrats")} />
-            <Tuile titre="Effectifs par temps de travail" d={t.temps} lien={parLibelle("temps")} forme="anneau" />
-          </div>
+          {tuiles.length > 0 ? (
+            <div className={st.tuiles} onClick={intercepter} aria-busy={enCours} data-maj={enCours ? "oui" : undefined}>
+              {tuiles.map((x) => <Tuile key={x.cle} titre={x.titre} d={x.d} lien={parLibelle(x.cle)} forme={x.forme} />)}
+            </div>
+          ) : (
+            <p className={st.vide}>{t.effectif === null ? "Effectif trop réduit pour détailler une répartition (moins de 5 personnes)." : "Aucune répartition à détailler avec ces filtres."}</p>
+          )}
         </div>
 
       </div>

@@ -3217,3 +3217,39 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 43 — Tableau de bord RH : tuiles inutiles, lenteur des filtres, export vide
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Rendre le tableau de bord des effectifs lisible et rapide quand on filtre, et réparer l'export. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand je met des filtres sur le tableau de bord RH et que des infos ne sont plus bonnes, elles doivent disparaitres du tableau sinon cela pollue je pense? De plus quand je séléctionne c'est très long. Tu peux tenter de rendre cela + rapide ?
+
+> Quand j'exporte le tableau de bord R ça n'affiche rien aussi
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Règle d'affichage proposée par Claude (interprétation de « infos plus bonnes ») : tuile masquée si une seule ligne, « Autres » seul, vide ou moins de 5 personnes (D-155).
+- Lenteur : chaque clic rechargeait toute la page d'accueil (tâches, 4 cartes d'activité, effectifs). Remplacé par une action serveur qui ne recalcule que le tableau ; la case cochée change immédiatement.
+- Export vide : la fenêtre héritait du texte blanc du bandeau indigo ; couleur rétablie.
+- 2 849 tests verts ; lint vert. Pas de mesure du temps de réponse ni de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

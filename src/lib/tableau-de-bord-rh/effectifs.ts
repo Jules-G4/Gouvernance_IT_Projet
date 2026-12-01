@@ -143,3 +143,13 @@ export function lignesExportEffectifs(t: TableauEffectifs): { tuile: string; lib
   ajouter("Par temps de travail", t.temps); ajouter("Par ancienneté", t.anciennetes); ajouter("Par tranche d'âge", t.ages);
   return l;
 }
+
+/**
+ * D-155 (retour d'Elsa PAYAN : « des infos ne sont plus bonnes, elles doivent disparaître ») : une tuile n'est affichée que si elle
+ * apprend quelque chose, c'est-à-dire au moins 2 lignes dont au moins une valeur nommée. Masquées : une seule ligne (100 % d'une
+ * valeur, souvent celle du filtre), « Autres (effectifs réduits) » seul, ou une répartition non affichable (vide, moins de 5 personnes).
+ */
+export function tuileUtile(d: Decoupage): boolean {
+  return d.statut === "ok" && d.lignes.length >= 2 && d.lignes.some((l) => !l.regroupe);
+}
+

@@ -41,3 +41,18 @@ describe("D-153 : accueil manager", () => {
     expect(TDB.alerteDemandes(3)).toBe("3 demandes d'absence attendent ta décision.");
   });
 });
+
+import { tuileUtile } from "@/lib/tableau-de-bord-rh/effectifs";
+describe("D-155 : tuiles du tableau « Effectifs »", () => {
+  const l = (libelle: string, nombre: number, regroupe = false) => ({ libelle, nombre, pourcent: 0, regroupe });
+  it("masque une tuile sans information : une seule ligne, « Autres » seul, vide ou trop réduite", () => {
+    expect(tuileUtile({ statut: "ok", lignes: [l("CDI", 21)] })).toBe(false);
+    expect(tuileUtile({ statut: "ok", lignes: [l("Autres (effectifs réduits)", 21, true)] })).toBe(false);
+    expect(tuileUtile({ statut: "vide" })).toBe(false);
+    expect(tuileUtile({ statut: "trop_reduit" })).toBe(false);
+  });
+  it("garde une tuile avec au moins 2 lignes dont une valeur nommée", () => {
+    expect(tuileUtile({ statut: "ok", lignes: [l("35 à 44 ans", 8), l("45 à 54 ans", 6), l("Autres (effectifs réduits)", 7, true)] })).toBe(true);
+    expect(tuileUtile({ statut: "ok", lignes: [l("Cadre", 16), l("Autres (effectifs réduits)", 5, true)] })).toBe(true);
+  });
+});
