@@ -34,7 +34,8 @@
 .valeurBarre { grid-area: valeur; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .piste { grid-area: piste; height: 12px; background: var(--jules-surface-2); border-radius: var(--jules-radius-pilule); overflow: hidden; }
 .barre { display: block; height: 100%; width: var(--part, 0%); min-width: 4px; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
-.barreAutres { background: repeating-linear-gradient(135deg, var(--jules-action) 0 4px, var(--jules-blanc) 4px 8px); border: 1px solid var(--jules-action); }
+/* D-144 : plus de hachures ; « Autres (effectifs réduits) » en gris neutre uni, nommé par son libellé */
+.barreAutres { background: var(--jules-serie-autres); }
 .infoLigne { display: flex; align-items: center; gap: var(--jules-esp-2); }
 .infoBouton { display: inline-flex; align-items: center; justify-content: center; width: var(--jules-cible-tactile); height: var(--jules-cible-tactile); padding: 0; background: transparent; border: 0; border-radius: var(--jules-radius-pilule); color: var(--jules-action); cursor: pointer; }
 .infoBouton:hover { background: var(--jules-action-doux); }
@@ -60,19 +61,21 @@
 .carteVide { gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); }
 .carteVide .pied { padding-top: 0; }
 
-/* Anneaux (D-099) : couleurs de la palette A uniquement, chaque part a aussi un motif ; légende en texte à côté (sous l'anneau à 390 px) */
+/* Anneaux (D-099, D-144) : aplats unis de la palette catégorielle ; légende en texte à côté (sous l'anneau à 390 px) */
 .anneauBloc { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-3); min-width: 0; }
 @media (min-width: 768px) and (max-width: 1023px) { .anneauBloc { flex-direction: row; align-items: center; } }
 .anneau { flex: none; width: 140px; height: 140px; transform: rotate(-90deg); }
 .anneauPiste { stroke: var(--jules-surface-2); }
-.c0 { fill: var(--jules-action); } .c1 { fill: var(--jules-terracotta); } .c2 { fill: var(--jules-jaune-chaud); }
-.c3 { fill: var(--jules-succes-texte); } .c4 { fill: var(--jules-corail-doux); } .c5 { fill: var(--jules-action-fonce); }
-.traitClair { fill: var(--jules-blanc); }
-.fondHachure { fill: var(--jules-blanc); } .traitHachure { fill: var(--jules-texte-2); }
+/* D-144 : palette catégorielle unie, ordre fixe, validée (luminance 0,43–0,78, chroma ≥ 0,1, ΔE daltonisme ≥ 8, contraste ≥ 3:1 sur blanc) */
+.c0 { --serie: var(--jules-serie-1); } .c1 { --serie: var(--jules-serie-2); } .c2 { --serie: var(--jules-serie-3); } .c3 { --serie: var(--jules-serie-4); } .c4 { --serie: var(--jules-serie-5); }
+.cAutres { --serie: var(--jules-serie-autres); }
+circle.c0, circle.c1, circle.c2, circle.c3, circle.c4, circle.cAutres { stroke: var(--serie); }
 .legendeAnneau { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); width: 100%; min-width: 0; font-size: var(--jules-t-md); }
 .ligneLegende { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: var(--jules-esp-2); }
-.puce { width: 16px; height: 16px; }
-.puceCadre { stroke: var(--jules-bordure-champ); stroke-width: 0.8; }
+.puce { display: inline-block; width: 14px; height: 14px; border-radius: var(--jules-radius-petit); background: var(--serie); }
 .lienLegende { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
 .libelleLegende { min-width: 0; overflow-wrap: anywhere; }
 .valeurLegende { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+/* D-144 : libellé de barre cliquable (filtre) */
+.lienBarre { color: var(--jules-action); text-decoration: underline; text-underline-offset: 2px; }
+.lienBarre:hover { text-decoration-thickness: 2px; }

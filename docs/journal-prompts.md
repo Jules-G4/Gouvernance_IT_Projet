@@ -2944,3 +2944,72 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 36 — Tableaux de bord : couleurs et filtres après mise en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, ux-ui ; skill dataviz (validation de la palette) |
+| **Objectif** | Retirer les motifs des graphiques et rendre le filtrage des tableaux de bord plus évident. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je valide la définition des onboardings à clôturer. Modification à faire : Les motifs sur les couleurs du tableau de bord ne font pas pro, enlève les. Sur les tableaux de bord, ce n'est pas évident de filtrer. Tu peux améliorer ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- RG-GTA-152 passée en « Validée » ; D-144.
+- Anneaux et barres en aplats unis ; nouvelle palette de 5 couleurs passée au validateur (premier essai avec les couleurs existantes de la charte : échec sur la luminance et le chroma) ; couleurs déclarées en jetons dans theme.css après l'échec du test « aucune couleur en dur hors de theme.css ».
+- Filtres du tableau RH : barre de menus déroulants, pastilles des filtres actifs, clic sur une barre ou une part pour filtrer ; manager : périmètre en boutons segmentés.
+- Tests Vitest : 2 799 verts (3 tests mis à jour : motifs, liens de filtre) ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 37 — Accueil manager : stories, demandes, période, solde moyen
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : rh-metier, ux-ui |
+| **Objectif** | Alléger l'accueil du manager et vérifier ce que le CDC impose. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Pour le manager : ne pas faire apparaite la section :  Absents de ton équipe si tout le monde est présent, par contre l'absence qui arrive 2 semaines avant sous forme de story toujours. Ne pas faire apparaitre : Demandes à valider (0) s'il n'y a rien à valider. Pour les jours d'absence en décembre : enlève que c'est que décembre et met des dates DD/MM/YYYY à DD/MM/YYY.
+
+> retire le truc : "ton equipe" en rouge aussi. Redign. Le solde moyen ne sert à rien ? Peux tu regarder ce qui doit apparaitre dans l'accueil des managers d'après le CDC ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Relecture du CDC §5.4 : 4 éléments obligatoires (vue hebdomadaire des absences, jours d'absence par collaborateur sur le mois en cours, demandes avec Valider / Refuser, solde moyen CP et RTT). Le solde moyen est conservé (exigence du CDC), en tuile compacte ; le mois en cours reste la période par défaut des jours d'absence.
+- Stories sur 2 semaines et masquées sans absent ; « Demandes à valider » masquée à 0 ; période « du … au … » (service, export, adresse) ; bandeau « Ton équipe » remplacé par des tuiles (effectif, solde moyen CP, solde moyen RTT).
+- Tests Vitest : 2 800 verts (tests du tableau de bord mis à jour, nouveau test de la période) ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

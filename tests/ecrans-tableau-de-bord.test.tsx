@@ -66,7 +66,8 @@ describe("TB-01 en mode intégré à l'accueil (D-094) : mêmes chiffres, le bon
     const complet = await page(ctx(1002), "Adrien");
     const integre = await pageIntegree(ctx(1002));
     for (const t of ["Demandes à valider (2)", "Christophe FONTAINE", "13,4 j → après validation 10,4 j", "Solde insuffisant (1,7 j pour 2 j)",
-      "Ton équipe : 3 personnes · dont 3 salariés pris en compte dans les soldes", "Jours d&#x27;absence en décembre", "Solde moyen de l&#x27;équipe", "CP 7,3 j · RTT 3,4 j", ">Exporter<"]) {
+      // D-144 : plus de bandeau « Ton équipe » : tuiles compactes (effectif, solde moyen CP, solde moyen RTT)
+      ">3</span>", "personnes · Mes équipes", "Jours d&#x27;absence du 01/12/2026 au 31/12/2026", "Solde moyen de l&#x27;équipe", ">7,3 j</span>", "solde moyen de CP", ">3,4 j</span>", "solde moyen de RTT", ">Exporter<"]) {
       expect(complet).toContain(t);
       expect(integre).toContain(t);
     }
@@ -103,13 +104,15 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).toContain("Valider");
     expect(html).toContain("Refuser");
     expect(html).toContain("Solde insuffisant (1,7 j pour 2 j)");
-    expect(html).toContain("Ton équipe : 3 personnes · dont 3 salariés pris en compte dans les soldes");
+    expect(html).not.toContain("Ton équipe :"); // D-144 : bandeau retiré
+    expect(html).toContain("personnes · Mes équipes");
     // D-078 : « Absents de la semaine » est remplacé par le widget Agenda de l'accueil (testé dans agenda-widget.test.ts)
     expect(html).not.toContain("Qui est absent cette semaine ?");
-    expect(html).toContain("Jours d&#x27;absence en décembre");
+    expect(html).toContain("Jours d&#x27;absence du 01/12/2026 au 31/12/2026");
     expect(html).toContain("Absences validées, jours à venir compris.");
     expect(html).toContain("Solde moyen de l&#x27;équipe");
-    expect(html).toContain("CP 7,3 j · RTT 3,4 j");
+    expect(html).toContain(">7,3 j</span>");
+    expect(html).toContain(">3,4 j</span>");
     expect(html).toContain("(3 salariés ; freelances et stagiaires non comptés)");
     expect(html).toContain(">Exporter<");
     // 1002 n'a aucun sélecteur de périmètre (RG-GTA-115 point 5)
@@ -128,7 +131,10 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
   it("RG-GTA-124 : sans absence, « Personne n'est absent(e) cette semaine. » ; sans demande, « Rien à valider aujourd'hui, profite ! » et aucune zone d'alertes ; la carte « À faire maintenant » dit « Tout est à jour. »", async () => {
     const html = await page(monde().ctx(1002), "Adrien");
     expect(html).toContain("Rien à valider aujourd&#x27;hui, profite !");
-    expect(html).toContain("Aucune demande à valider pour le moment.");
+    // D-144 : la section reste présente en tuile (CDC §5.4), sans liste vide
+    expect(html).toContain("demande à valider</span>");
+    expect(html).toContain("Rien en attente pour l&#x27;instant");
+    expect(html).not.toContain("Demandes à valider (0)");
     expect(html).not.toContain("titre-alertes"); // D-091 : l'ancienne zone « À faire » (maintenant « Alertes ») n'existe pas sans alerte
     expect(html).toContain("Tout est à jour.");
     expect(html).toContain("0 j");
@@ -138,14 +144,14 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     etat.soldes.set(1010, { cp: -2, rtt: 2 });
     const html = await page(ctx(1002), "Adrien");
     expect(html).toContain("Solde négatif : Jean ROUSSEL, CP −2,0 j");
-    expect(html).toContain("CP 4,4 j");
+    expect(html).toContain(">4,4 j</span>");
     expect(html.slice(0, html.indexOf("titre-alertes"))).not.toContain("ROUSSEL");
   });
   it("RG-GTA-122 : équipe sans salarié, « non applicable », jamais « 0,0 j »", async () => {
     const html = await page(monde({ 1028: { dateFin: "2026-11-30" } }).ctx(1021), "Emmanuel");
     expect(html).toContain("Solde moyen : non applicable.");
     expect(html).not.toContain("0,0 j");
-    expect(html).toContain("dont 0 salarié pris en compte");
+    expect(html).not.toContain("salarié pris en compte"); // D-144 : plus de bandeau ; « non applicable » suffit
   });
   it("un seul grand Jules par écran, aucun salaire ni donnée personnelle (charte §5.2, RG-GTA-123)", async () => {
     const html = await page(monde().ctx(1002), "Adrien");
@@ -161,10 +167,12 @@ describe("TB-05 et TB-08 : 1094 (ligne plus large que l'équipe)", () => {
     expect(eq).toContain("Afficher les chiffres de :");
     expect(eq).toContain("Mes équipes");
     expect(eq).toContain("Ce choix ne change pas « Demandes à valider »");
-    expect(eq).toContain("Ton équipe : 27 personnes · dont 25 salariés pris en compte dans les soldes");
-    expect(eq).toContain("CP 9,9 j · RTT 3,2 j");
+    expect(eq).toContain(">27</span>");
+    expect(eq).toContain(">9,9 j</span>");
+    expect(eq).toContain(">3,2 j</span>");
     const ligne = await page(ctx(1094), "François", { perimetre: "ligne" });
-    expect(ligne).toContain("Ta ligne hiérarchique : 67 personnes · dont 61 salariés pris en compte dans les soldes");
+    expect(ligne).toContain(">67</span>");
+    expect(ligne).toContain("personnes · Toute ma ligne");
     expect(ligne).toContain("Affichage de 25 personnes sur 67");
     expect(ligne).toContain("Afficher 25 de plus");
     expect(ligne).toContain("Tu vois maintenant : toute ta ligne hiérarchique (67 personnes).");

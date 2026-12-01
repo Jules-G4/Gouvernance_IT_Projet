@@ -70,9 +70,12 @@ export interface BlocAbsents {
 
 export interface LigneJours { nom: string; prenom: string; jours: number }
 export interface BlocJours {
-  /** « décembre » : le mois civil en cours, jamais un autre. */
+  /** « décembre » : le mois civil en cours (période par défaut). */
   mois: string;
   annee: string;
+  /** D-144, RG-GTA-155 : période affichée (AAAA-MM-JJ), le mois en cours par défaut. */
+  du: DateIso;
+  au: DateIso;
   /** Nombre de personnes de l'équipe (toutes pages). */
   total: number;
   lignes: LigneJours[];
@@ -93,10 +96,12 @@ export interface TableauDeBord {
   absents: BlocAbsents | null;
   jours: BlocJours | null;
   solde: BlocSolde | null;
+  /** D-144, RG-GTA-154 : absences validées des 2 prochaines semaines (aujourd'hui compris), pour les stories de l'accueil. */
+  prochaines: LigneAbsent[] | null;
 }
 export interface TableauDeBordVide { statut: "ok"; vide: true }
 
-export interface EntreeTdb { perimetre?: unknown; semaine?: unknown; nombre?: unknown }
+export interface EntreeTdb { perimetre?: unknown; semaine?: unknown; nombre?: unknown; du?: unknown; au?: unknown }
 
 // ---------------------------------------------------------------------------
 // Contrôles communs
@@ -112,15 +117,34 @@ interface Base {
   idsLigne: number[];
   lundi: DateIso;
   nombre: number;
+  /** Période des jours d'absence (RG-GTA-155). */
+  du: DateIso;
+  au: DateIso;
 }
 
-const CLES_AUTORISEES = ["perimetre", "semaine", "nombre"];
+const CLES_AUTORISEES = ["perimetre", "semaine", "nombre", "du", "au"];
 
-type Lecture = { ok: true; perimetre: PerimetreTdb; semaine: unknown; nombre: number } | { ok: false };
+type Lecture = { ok: true; perimetre: PerimetreTdb; semaine: unknown; nombre: number; du: unknown; au: unknown } | { ok: false };
+
+/** D-144 : 2 semaines de stories (aujourd'hui compris). */
+export const JOURS_STORIES = 14;
+const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const dateValide = (v: unknown): v is DateIso => typeof v === "string" && DATE_ISO.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
+
+/**
+ * RG-GTA-155 : période des jours d'absence. Absente : le mois en cours. Sinon deux dates valides, du ≤ au, 366 jours au plus,
+ * au plus 12 mois dans le passé (QTR-01) et 12 mois dans le futur. Toute autre valeur : null (refus tracé, comme les autres paramètres).
+ */
+export function periodeJours(du: unknown, au: unknown, jour: DateIso): { du: DateIso; au: DateIso } | null {
+  if (du === undefined && au === undefined) return { du: premierDuMois(jour), au: dernierDuMois(jour) };
+  if (!dateValide(du) || !dateValide(au) || du > au) return null;
+  if (au > ajouterJours(du, 365) || du < ajouterJours(jour, -366) || au > ajouterJours(jour, 366)) return null;
+  return { du, au };
+}
 
 /** Le navigateur n'envoie que ses choix : tout le reste (identifiant, service, manager, mois, date du jour…) est refusé. */
 function lireEntree(entree: unknown): Lecture {
-  if (entree === undefined || entree === null) return { ok: true, perimetre: PERIMETRE_PAR_DEFAUT, semaine: undefined, nombre: PAGE_JOURS };
+  if (entree === undefined || entree === null) return { ok: true, perimetre: PERIMETRE_PAR_DEFAUT, semaine: undefined, nombre: PAGE_JOURS, du: undefined, au: undefined };
   if (typeof entree !== "object" || Array.isArray(entree)) return { ok: false };
   const e = entree as Record<string, unknown>;
   if (Object.keys(e).some((k) => !CLES_AUTORISEES.includes(k))) return { ok: false };
@@ -134,7 +158,7 @@ function lireEntree(entree: unknown): Lecture {
     if (typeof e.nombre !== "number" || !Number.isInteger(e.nombre) || e.nombre < PAGE_JOURS || e.nombre > MAX_LIGNES_JOURS || e.nombre % PAGE_JOURS !== 0) return { ok: false };
     nombre = e.nombre;
   }
-  return { ok: true, perimetre, semaine: e.semaine, nombre };
+  return { ok: true, perimetre, semaine: e.semaine, nombre, du: e.du, au: e.au };
 }
 
 const libelleAuteur = (c: ContexteAbs) => `${c.moi.prenom} ${c.moi.nom} (${c.moi.id})`;
@@ -184,11 +208,16 @@ export async function preparerTableau(c: ContexteAbs, entree: unknown): Promise<
     await tracerRefus(c, "tableau de bord refusé : semaine non autorisée");
     return refuse;
   }
+  const periode = periodeJours(lecture.du, lecture.au, c.dateRef);
+  if (!periode) {
+    await tracerRefus(c, "tableau de bord refusé : période non autorisée");
+    return refuse;
+  }
   const idsLigne = [...ligneIds].sort((a, b) => a - b);
   const idsEquipes = equipesDeValideur(c.moi.id, ligneIds, personnes, c.dateRef).sort((a, b) => a - b);
   return {
     c, personnes, perimetre: lecture.perimetre, idsLigne, idsEquipes, ids: lecture.perimetre === "ligne" ? idsLigne : idsEquipes,
-    lundi: semaine.lundi, nombre: lecture.nombre,
+    lundi: semaine.lundi, nombre: lecture.nombre, du: periode.du, au: periode.au,
   };
 }
 
@@ -236,18 +265,29 @@ function construireAbsents(b: Base, sel: Selection, identites: Map<number, { nom
   };
 }
 
+/** RG-GTA-154 : absences qui touchent les 2 prochaines semaines (au moins un jour ouvré), triées par date de début. */
+function construireProchaines(b: Base, sel: Selection, identites: Map<number, { nom: string; prenom: string }>): LigneAbsent[] {
+  const fin = ajouterJours(b.c.dateRef, JOURS_STORIES - 1);
+  return sel.absences
+    .filter((d) => d.fin >= b.c.dateRef && joursDansFenetre(d, b.c.dateRef, fin) > 0)
+    .map((d) => {
+      const i = identites.get(d.idCollaborateur);
+      return { nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: VUE_PARTAGEE, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, dates: texteDates(d) } satisfies LigneAbsent;
+    })
+    .sort((x, y) => x.debut.localeCompare(y.debut) || comparerNoms(x, y));
+}
+
 function construireJours(b: Base, sel: Selection, identites: Map<number, { nom: string; prenom: string }>, nombre: number): BlocJours {
-  const du = premierDuMois(b.c.dateRef);
-  const au = dernierDuMois(b.c.dateRef);
+  const { du, au } = b;
   const total = new Map<number, number>(b.ids.map((id) => [id, 0]));
   for (const d of sel.absences) {
-    // pondération de RG-GTA-55, recoupée au mois : seuls les jours COMPRIS dans le mois comptent (RG-GTA-121 point 3)
+    // pondération de RG-GTA-55, recoupée à la période : seuls les jours COMPRIS dans la période comptent (RG-GTA-121 point 3, RG-GTA-155)
     total.set(d.idCollaborateur, (total.get(d.idCollaborateur) ?? 0) + joursDansFenetre(d, du, au));
   }
   const toutes = b.ids
     .map((id) => ({ nom: identites.get(id)?.nom ?? "", prenom: identites.get(id)?.prenom ?? "", jours: Math.round((total.get(id) ?? 0) * 10) / 10 }))
     .sort(comparerNoms);
-  return { mois: nomDuMois(b.c.dateRef), annee: b.c.dateRef.slice(0, 4), total: toutes.length, lignes: toutes.slice(0, nombre) };
+  return { mois: nomDuMois(b.c.dateRef), annee: b.c.dateRef.slice(0, 4), du, au, total: toutes.length, lignes: toutes.slice(0, nombre) };
 }
 
 /** Salariés de l'équipe titulaires de CP et de RTT : le MÊME ensemble pour l'effectif et la moyenne (RG-GTA-117). */
@@ -314,7 +354,7 @@ export const blocAbsents = (c: ContexteAbs, entree?: unknown) =>
 
 export const blocJours = (c: ContexteAbs, entree?: unknown) =>
   bloc<BlocJours>(c, entree, async (b) => {
-    const sel = await selectionnerAbsences(b, premierDuMois(c.dateRef), dernierDuMois(c.dateRef));
+    const sel = await selectionnerAbsences(b, b.du, b.au);
     return construireJours(b, sel, await identitesDe(b, b.ids), b.nombre);
   });
 
@@ -351,8 +391,10 @@ export async function tableauDeBord(c: ContexteAbs, entree?: unknown): Promise<T
     ou(() => demandesAValider(c)),
     ou(() => c.depot.soldesDe(sal)),
     ou(() => {
-      const mois = [premierDuMois(c.dateRef), dernierDuMois(c.dateRef)];
-      return selectionnerAbsences(b, mois[0] < b.lundi ? mois[0] : b.lundi, mois[1] > dimancheDe(b.lundi) ? mois[1] : dimancheDe(b.lundi));
+      // UNE sélection couvre la semaine affichée, la période des jours d'absence et les 2 semaines des stories
+      const debuts = [b.du, b.lundi, c.dateRef].sort();
+      const fins = [b.au, dimancheDe(b.lundi), ajouterJours(c.dateRef, JOURS_STORIES - 1)].sort();
+      return selectionnerAbsences(b, debuts[0], fins[fins.length - 1]);
     }),
   ]);
   const identites = await ou(() => identitesDe(b, b.ids));
@@ -366,6 +408,7 @@ export async function tableauDeBord(c: ContexteAbs, entree?: unknown): Promise<T
     absents: sel && identites ? construireAbsents(b, sel, identites) : null,
     jours: sel && identites ? construireJours(b, sel, identites, b.nombre) : null,
     solde: soldes ? await construireSolde(b, soldes) : null,
+    prochaines: sel && identites ? construireProchaines(b, sel, identites) : null,
   };
 }
 
@@ -401,12 +444,12 @@ export async function preparerExportTableau(c: ContexteAbs, tableau: "absents-se
     }));
     return { ok: true, ...id, vue: "manager", colonnes: COLONNES_ABSENTS, lignes, trace: { perimetre: b.perimetre, semaine: b.lundi } };
   }
-  const sel = await selectionnerAbsences(b, premierDuMois(c.dateRef), dernierDuMois(c.dateRef));
+  const sel = await selectionnerAbsences(b, b.du, b.au);
   const r = construireJours(b, sel, await identitesDe(b, b.ids), MAX_LIGNES_JOURS);
   const lignes: LigneExport[] = r.lignes.map((l) => ({
     valeurs: { nom: l.nom, prenom: l.prenom, jours: l.jours },
     textes: { nom: l.nom, prenom: l.prenom, jours: String(l.jours).replace(".", ",") },
     tris: { jours: l.jours },
   }));
-  return { ok: true, ...id, vue: "manager", colonnes: COLONNES_JOURS, lignes, trace: { perimetre: b.perimetre, mois: premierDuMois(c.dateRef).slice(0, 7) } };
+  return { ok: true, ...id, vue: "manager", colonnes: COLONNES_JOURS, lignes, trace: { perimetre: b.perimetre, du: b.du, au: b.au } };
 }

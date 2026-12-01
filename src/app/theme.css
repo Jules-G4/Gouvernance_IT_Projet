@@ -18,6 +18,9 @@
   --jules-blanc: #FFFFFF;
   --jules-peche: #FFE2C8;
   --jules-corail-doux: #F4A58A;       /* APLATS seulement (arche, progression) : jamais de texte corail doux sur crème */
+  /* D-144 : palette catégorielle des graphiques (aplats unis, ordre fixe), validée : luminance 0,43–0,78, chroma ≥ 0,1, ΔE daltonisme ≥ 8, contraste ≥ 3:1 sur blanc */
+  --jules-serie-1: #4A5AA8; --jules-serie-2: #C0552F; --jules-serie-3: #1E9478; --jules-serie-4: #B07D12; --jules-serie-5: #9B4FB8;
+  --jules-serie-autres: #9A918A;  /* « Autres (effectifs réduits) » : gris neutre */
   --jules-jaune-chaud: #F6C453;       /* aplat d'accent ponctuel ; texte encre dessus */
 
   /* Couleur du travail (D-102, palette A « Indigo ardoise ») : boutons, liens, focus, navigation active, halo.
