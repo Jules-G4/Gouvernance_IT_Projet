@@ -2978,3 +2978,38 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 37 — Accueil manager : stories, demandes, période, solde moyen
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : rh-metier, ux-ui |
+| **Objectif** | Alléger l'accueil du manager et vérifier ce que le CDC impose. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Pour le manager : ne pas faire apparaite la section :  Absents de ton équipe si tout le monde est présent, par contre l'absence qui arrive 2 semaines avant sous forme de story toujours. Ne pas faire apparaitre : Demandes à valider (0) s'il n'y a rien à valider. Pour les jours d'absence en décembre : enlève que c'est que décembre et met des dates DD/MM/YYYY à DD/MM/YYY.
+
+> retire le truc : "ton equipe" en rouge aussi. Redign. Le solde moyen ne sert à rien ? Peux tu regarder ce qui doit apparaitre dans l'accueil des managers d'après le CDC ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Relecture du CDC §5.4 : 4 éléments obligatoires (vue hebdomadaire des absences, jours d'absence par collaborateur sur le mois en cours, demandes avec Valider / Refuser, solde moyen CP et RTT). Le solde moyen est conservé (exigence du CDC), en tuile compacte ; le mois en cours reste la période par défaut des jours d'absence.
+- Stories sur 2 semaines et masquées sans absent ; « Demandes à valider » masquée à 0 ; période « du … au … » (service, export, adresse) ; bandeau « Ton équipe » remplacé par des tuiles (effectif, solde moyen CP, solde moyen RTT).
+- Tests Vitest : 2 800 verts (tests du tableau de bord mis à jour, nouveau test de la période) ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

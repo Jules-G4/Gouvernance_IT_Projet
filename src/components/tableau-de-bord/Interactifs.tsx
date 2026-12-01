@@ -7,12 +7,13 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { actionBlocTableauDeBord } from "@/app/(app)/tableau-de-bord/actions";
-import { Banniere, Bouton, Choix, Tableau } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, Tableau } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
 import { EXPORT, TDB } from "@/lib/libelles";
 import type { PerimetreTdb } from "@/lib/tableau-de-bord/calculs";
 import { urlTableau } from "@/lib/tableau-de-bord/liens";
+import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import type { BlocJours, LigneJours } from "@/lib/tableau-de-bord/services";
 import s from "./tdb.module.css";
 import b from "@/components/ui/ui.module.css";
@@ -73,7 +74,16 @@ export function BlocErreur({ message = TDB.erreurBloc }: { message?: string } = 
  * le bloc au serveur (jamais 67 lignes chargées pour en masquer 42). Aucune mise en valeur d'un total, aucun tri par valeur.
  * Sur téléphone la carte est repliée (« 3 collaborateurs ▸ ») ; sur ordinateur elle est ouverte.
  */
-export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours: BlocJours; perimetre: PerimetreTdb; ligneHierarchique: boolean }) {
+/**
+ * D-144, RG-GTA-155 : période des jours d'absence en dates (« du JJ/MM/AAAA au JJ/MM/AAAA »), le mois en cours par défaut.
+ * Le navigateur n'envoie que deux dates dans l'adresse ; le serveur les revalide (periodeJours) et recalcule.
+ */
+export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine = null, parDefaut }: { jours: BlocJours; perimetre: PerimetreTdb; ligneHierarchique: boolean; semaine?: string | null; parDefaut?: boolean }) {
+  const routeur = useRouter();
+  const [attente, demarrer] = useTransition();
+  const [du, setDu] = useState(jours.du);
+  const [au, setAu] = useState(jours.au);
+  const periodeOk = du !== "" && au !== "" && du <= au;
   const [lignes, setLignes] = useState<LigneJours[]>(jours.lignes);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(false);
@@ -87,7 +97,7 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
     setErreur(false);
     try {
       const nombre = Math.ceil(lignes.length / 25) * 25 + 25;
-      const r = await actionBlocTableauDeBord("jours", { perimetre, nombre });
+      const r = await actionBlocTableauDeBord("jours", { perimetre, nombre, ...(parDefaut ? {} : { du: jours.du, au: jours.au }) });
       if (r.statut === "ok") setLignes((r.donnees as BlocJours).lignes);
       else setErreur(true);
     } catch {
@@ -95,7 +105,7 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
     }
     setOccupe(false);
   };
-  const titre = TDB.titreJours(jours.mois);
+  const titre = TDB.titreJours(dateComplete(jours.du), dateComplete(jours.au));
   const perimetreLibelle = ligneHierarchique ? TDB.toutMaLigne : TDB.mesEquipes;
   return (
     <section className={s.bloc} aria-labelledby="titre-jours">
@@ -106,13 +116,19 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
         </summary>
         <div className={s.bloc}>
           <p className={s.sousTitre}>{perimetreLibelle} · {TDB.sousTitreJours}</p>
+          <form className={s.periode} aria-busy={attente} onSubmit={(e) => { e.preventDefault(); if (periodeOk) demarrer(() => routeur.push(urlTableau(perimetre, semaine, { du, au }), { scroll: false })); }}>
+            <Champ id="jours-du" type="date" libelle="Du" value={du} max={au || undefined} onChange={(e) => setDu(e.target.value)} largeur="auto" />
+            <Champ id="jours-au" type="date" libelle="Au" value={au} min={du || undefined} onChange={(e) => setAu(e.target.value)} largeur="auto" />
+            <Bouton type="submit" variante="secondaire" disabled={!periodeOk || attente}>Afficher</Bouton>
+            {!parDefaut && <Bouton type="button" variante="discret" onClick={() => demarrer(() => routeur.push(urlTableau(perimetre, semaine), { scroll: false }))}>Revenir au mois en cours</Bouton>}
+          </form>
           <div className={s.actionsBloc}>
             <BoutonExport
               e={{
-                tableau: "jours-absence-mois", titre: TDB.exportJoursTitre, parametres: { perimetre },
+                tableau: "jours-absence-mois", titre: TDB.exportJoursTitre, parametres: { perimetre, ...(parDefaut ? {} : { du: jours.du, au: jours.au }) },
                 phrase: "toutes-pages",
                 avertissements: [
-                  TDB.exportJoursPeriode(jours.mois, jours.annee, ligneHierarchique), TDB.exportJoursColonnes, EXPORT.absences,
+                  TDB.exportJoursPeriode(dateComplete(jours.du), dateComplete(jours.au), ligneHierarchique), TDB.exportJoursColonnes, EXPORT.absences,
                 ],
               }}
               colonnes={["nom", "prenom", "jours"]} filtres={{}} tri={null} nbLignes={jours.total}
@@ -125,7 +141,7 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique }: { jours
             lignes={lignes.map((l, i) => ({
               cle: `${i}`,
               cellules: {
-                nom: <>{l.prenom} {l.nom}<span className="sr-only"> : {TDB.joursLecteur(l.prenom, l.nom, l.jours, jours.mois)}</span></>,
+                nom: <>{l.prenom} {l.nom}<span className="sr-only"> : {TDB.joursLecteur(l.prenom, l.nom, l.jours, `du ${dateComplete(jours.du)} au ${dateComplete(jours.au)}`)}</span></>,
                 jours: <span className={s.jourLigne}>{TDB.jours(l.jours)}</span>,
               },
             }))}

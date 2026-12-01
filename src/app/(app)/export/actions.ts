@@ -41,6 +41,9 @@ export interface DemandeClient {
   /** Tableau de bord manager : périmètre et semaine affichés, SEULS choix du navigateur ; le serveur les valide (deux valeurs, un lundi dans les bornes). */
   perimetre?: string;
   semaine?: string;
+  /** D-144 : période des jours d'absence (deux dates), revalidée par le serveur (periodeJours). */
+  du?: string;
+  au?: string;
   /** Candidats : identifiant interne de l'offre (le serveur revérifie le rattachement). Entretiens : identifiant interne de la campagne. */
   offreId?: string;
   campagneId?: string;
@@ -96,7 +99,7 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         // périmètre recalculé, colonnes fixées par le serveur, aucun type d'absence).
         const a = await contexteAbsences();
         if (a.etat !== "actif") return refusRh();
-        return preparerExportTableau(a.ctx, t, { perimetre: d.perimetre, semaine: d.semaine });
+        return preparerExportTableau(a.ctx, t, { perimetre: d.perimetre, semaine: d.semaine, ...(d.du !== undefined || d.au !== undefined ? { du: d.du, au: d.au } : {}) });
       }
       if (t === "absences") {
         // RG-EXP-01, 03, 04 : mêmes lignes que l'écran « Demandes d'absence » (vue active relue en base, périmètre recalculé)

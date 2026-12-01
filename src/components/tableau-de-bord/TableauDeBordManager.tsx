@@ -13,7 +13,7 @@ import { Icone } from "@/components/ui/Icone";
 import { jourEnToutesLettres } from "@/lib/absences/ecrans";
 import { soldeTexte } from "@/lib/absences/messages";
 import { ACCUEIL, ALT_JULES, EXPORT, TDB } from "@/lib/libelles";
-import { dateComplete } from "@/lib/tableau-de-bord/calculs";
+import { dateComplete, dernierDuMois, premierDuMois } from "@/lib/tableau-de-bord/calculs";
 import { urlTableau } from "@/lib/tableau-de-bord/liens";
 import type { BlocAbsents, BlocAlertes, BlocEffectif, BlocSolde, TableauDeBord, TableauDeBordVide } from "@/lib/tableau-de-bord/services";
 import { BlocErreur, BlocJoursClient, FiltrePerimetre, LienChiffres } from "./Interactifs";
@@ -46,29 +46,29 @@ function Alertes({ a }: { a: BlocAlertes | null }) {
   );
 }
 
-function Solde({ b, ligne }: { b: BlocSolde | null; ligne: boolean }) {
-  if (b === null) return <BlocErreur />;
+/**
+ * D-144 (retour d'Elsa PAYAN : retirer le bandeau « Ton équipe », redessiner) : une ligne de chiffres compacts.
+ * Équipe (effectif du périmètre) et solde moyen CP / RTT de l'équipe (CDC §5.4, obligatoire, RG-GTA-117 inchangée).
+ */
+function Chiffres({ e, b, ligne }: { e: BlocEffectif; b: BlocSolde | null; ligne: boolean }) {
+  const nonApplicable = b !== null && (b.cp === null || b.rtt === null || b.salaries === 0);
   return (
-    <section className={`${s.bloc} ${s.carteSolde}`} aria-labelledby="titre-solde">
-      <h2 id="titre-solde">{TDB.titreSolde}</h2>
-      <p className={s.sousTitre}>{ligne ? TDB.toutMaLigne : TDB.mesEquipes}</p>
-      {b.cp === null || b.rtt === null || b.salaries === 0 ? (
-        <>
-          <p><strong>{TDB.soldeNonApplicable}</strong></p>
-          <p className={s.sousTitre}>{TDB.soldeNonApplicableTexte}</p>
-        </>
-      ) : (
-        <>
-          <p className={s.chiffresSolde}>{TDB.soldeMoyen(soldeTexte(b.cp), soldeTexte(b.rtt))}</p>
-          <p className={s.sousTitre}>{TDB.soldeSalaries(b.salaries)}</p>
-        </>
-      )}
+    <section className={s.chiffresEquipe} aria-labelledby="titre-solde">
+      <h2 id="titre-solde" className="sr-only">{TDB.titreSolde}</h2>
+      <ul className={s.tuilesEquipe}>
+        <li><span className={s.tuileValeur}>{e.personnes}</span><span className={s.tuileLibelle}>{e.personnes > 1 ? "personnes" : "personne"} · {ligne ? TDB.toutMaLigne : TDB.mesEquipes}</span></li>
+        {b === null ? <li><BlocErreur /></li> : nonApplicable ? (
+          <li><span className={s.tuileValeur}>—</span><span className={s.tuileLibelle}>{TDB.soldeNonApplicable}</span></li>
+        ) : (
+          <>
+            <li><span className={s.tuileValeur}>{soldeTexte(b.cp!)}</span><span className={s.tuileLibelle}>solde moyen de CP</span></li>
+            <li><span className={s.tuileValeur}>{soldeTexte(b.rtt!)}</span><span className={s.tuileLibelle}>solde moyen de RTT</span></li>
+          </>
+        )}
+      </ul>
+      {b !== null && !nonApplicable && <p className={s.sousTitre}>{TDB.soldeSalaries(b.salaries)}</p>}
     </section>
   );
-}
-
-function Effectif({ e, ligne }: { e: BlocEffectif; ligne: boolean }) {
-  return <Carte variante="poudre" as="div"><p className={s.effectif}><Icone nom="personne" taille={18} /> {TDB.effectif(ligne, e.personnes, e.salaries)}</p></Carte>;
 }
 
 /** Le tableau lui-même (alertes de soldes, demandes à valider, périmètre, effectif, jours d'absence, solde). `agenda` : ancien emplacement du widget. */
@@ -77,19 +77,22 @@ function CorpsTableau({ donnees, semaine, agenda }: { donnees: TableauDeBord; se
   return (
     <>
       <Alertes a={donnees.alertes} />
-      {donnees.demandes === null ? <BlocErreur /> : <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
+      {/* D-144 : la section « Demandes à valider » n'apparaît que s'il y a quelque chose à valider (jamais « (0) ») */}
+      {donnees.demandes === null ? <BlocErreur /> : donnees.demandes.length > 0 && <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
       {donnees.selecteurPerimetre && (
         <FiltrePerimetre perimetre={donnees.perimetre} semaine={semaine} annonce={TDB.annoncePerimetre(ligne, donnees.effectif.personnes)} />
       )}
-      <Effectif e={donnees.effectif} ligne={ligne} />
+      <Chiffres e={donnees.effectif} b={donnees.solde} ligne={ligne} />
       {agenda}
-      <div className={s.deuxColonnes}>
+      <div>
         {donnees.jours === null ? (
           <BlocErreur />
         ) : (
-          <BlocJoursClient key={`${donnees.perimetre}-${JSON.stringify(donnees.jours.lignes)}`} jours={donnees.jours} perimetre={donnees.perimetre} ligneHierarchique={ligne} />
+          <BlocJoursClient
+            key={`${donnees.perimetre}-${donnees.jours.du}-${donnees.jours.au}-${JSON.stringify(donnees.jours.lignes)}`} jours={donnees.jours} perimetre={donnees.perimetre} ligneHierarchique={ligne}
+            semaine={semaine} parDefaut={donnees.jours.du === premierDuMois(donnees.jours.du) && donnees.jours.au === dernierDuMois(donnees.jours.du)}
+          />
         )}
-        <Solde b={donnees.solde} ligne={ligne} />
       </div>
     </>
   );

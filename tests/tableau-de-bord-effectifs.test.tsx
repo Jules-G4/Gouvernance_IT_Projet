@@ -85,13 +85,14 @@ describe("Écran", () => {
     expect(h).toContain("Exporter");
     expect(h).toContain("Offres ouvertes");
   });
-  it("RG-GTA-154 : stories : initiales, prénom, dates, « Absent(e) » jamais le type ; semaine vide : phrase", () => {
-    const absents = { lundi: "2026-12-14", dimanche: "2026-12-20", intitule: "du 14 au 20 décembre", semaineCourante: true, precedente: null, suivante: null, limitePassee: "2026-01-01",
-      lignes: [{ nom: "FONTAINE", prenom: "Camille", libelle: "Absent(e)", debut: "2026-12-15", fin: "2026-12-16", debutApresMidi: false, finAMidi: false, dates: "15 au 16 déc." }] };
-    const h = renderToString(<StoriesAbsences absents={absents as never} />);
+  it("RG-GTA-154, D-144 : stories des 2 prochaines semaines : initiales, prénom, dates, « Absent(e) » ; personne d'absent : pas de section", () => {
+    const lignes = [{ nom: "FONTAINE", prenom: "Camille", libelle: "Absent(e)", debut: "2026-12-22", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, dates: "22 au 23 déc." }];
+    const h = renderToString(<StoriesAbsences absences={lignes as never} />);
     expect(h).toContain(">CF<");
     expect(h).toContain("Camille");
-    expect(h).toContain("Absent(e), 15 au 16 déc.");
-    expect(renderToString(<StoriesAbsences absents={{ ...absents, lignes: [] } as never} />)).toContain("Toute ton équipe est là cette semaine.");
+    expect(h).toContain("Absent(e), 22 au 23 déc.");
+    expect(h).toContain("2 prochaines semaines");
+    expect(renderToString(<StoriesAbsences absences={[]} />)).toBe("");
+    expect(renderToString(<StoriesAbsences absences={null} />)).toBe("");
   });
 });

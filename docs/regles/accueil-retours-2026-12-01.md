@@ -113,3 +113,12 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 2. Les filtres actifs en pastilles retirables (×) et « Tout effacer ».
 3. Un clic sur une barre ou une part d'un graphique (libellé) filtre sur cette valeur ; « Autres » n'est pas cliquable (seuil de 5).
 4. Manager : choix du périmètre en boutons segmentés « Mes équipes / Toute ma ligne », en tête du tableau.
+
+### RG-GTA-154 (amendée, D-144) — Stories des absences du manager
+**Règle** : les stories montrent les absences validées de l'équipe qui touchent les **2 prochaines semaines** (aujourd'hui compris, au moins un jour ouvré) ; la section **n'apparaît pas** si personne n'est absent sur cette période. CDC §5.4 « vue hebdomadaire » : couverte (la semaine en cours est incluse) ; la liste « Qui est absent » par semaine reste disponible dans l'agenda.
+
+### RG-GTA-155 — Période des jours d'absence
+**Règle** : titre « Jours d'absence du JJ/MM/AAAA au JJ/MM/AAAA » ; par défaut le **mois en cours** (CDC §5.4) ; champs « Du / Au » pour une autre période (366 jours au plus, 12 mois dans le passé au plus) ; l'export suit la période affichée. Des dates illisibles dans l'adresse ramènent au mois en cours.
+
+### RG-GTA-156 — Allègement du tableau de bord manager
+**Règle** : la section « Demandes à valider » n'apparaît que s'il y a une demande (jamais « (0) ») ; le bandeau « Ton équipe : N personnes · dont N salariés… » est remplacé par des tuiles compactes : effectif du périmètre, solde moyen de CP, solde moyen de RTT. Le **solde moyen de l'équipe est conservé** : il est exigé par le CDC §5.4.
