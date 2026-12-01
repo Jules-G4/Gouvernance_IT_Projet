@@ -109,11 +109,12 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     // D-078 : « Absents de la semaine » est remplacé par le widget Agenda de l'accueil (testé dans agenda-widget.test.ts)
     expect(html).not.toContain("Qui est absent cette semaine ?");
     expect(html).toContain("Jours d&#x27;absence du 01/12/2026 au 31/12/2026");
-    expect(html).toContain("Absences validées, jours à venir compris.");
+    expect(html).not.toContain("Absences validées, jours à venir compris."); // D-144 : sous-titre retiré
+    expect(html).toContain(">Jours d&#x27;absence</h2>");
+    expect(html).not.toContain("freelances et stagiaires non comptés");
     expect(html).toContain("Solde moyen de l&#x27;équipe");
     expect(html).toContain(">7,3 j</span>");
     expect(html).toContain(">3,4 j</span>");
-    expect(html).toContain("(3 salariés ; freelances et stagiaires non comptés)");
     expect(html).toContain(">Exporter<");
     // 1002 n'a aucun sélecteur de périmètre (RG-GTA-115 point 5)
     expect(html).not.toContain("Toute ma ligne hiérarchique");

@@ -957,6 +957,7 @@ export const TDB = {
   colDates: "Dates",
   colJours: "Jours d'absence",
   // 15.5 Jours d'absence et solde moyen
+  titreJoursCourt: "Jours d'absence", // D-144
   titreJours: (du: string, au: string) => `Jours d'absence du ${du} au ${au}`, // M-TDB-25 ; D-144 : période en dates JJ/MM/AAAA
   sousTitreJours: "Absences validées, jours à venir compris.", // M-TDB-26
   jours: (n: number) => `${String(n).replace(".", ",")} j`, // M-TDB-27

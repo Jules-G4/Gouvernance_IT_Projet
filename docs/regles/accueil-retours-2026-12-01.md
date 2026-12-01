@@ -122,3 +122,10 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 
 ### RG-GTA-156 — Allègement du tableau de bord manager
 **Règle** : « Demandes à valider » (CDC §5.4) est **toujours présente**, en tuile dans la ligne de chiffres (« 0 demande à valider · Rien en attente pour l'instant ») ; la liste avec Valider / Refuser s'affiche sous la tuile dès qu'il y a une demande (retour d'Elsa PAYAN : « garde la section au final mais incorpore le mieux ») ; le bandeau « Ton équipe : N personnes · dont N salariés… » est remplacé par des tuiles compactes : effectif du périmètre, solde moyen de CP, solde moyen de RTT. Le **solde moyen de l'équipe est conservé** : il est exigé par le CDC §5.4.
+
+### RG-GTA-157 — Retouches du tableau de bord manager (D-145)
+**Statut** : Validée (retours d'Elsa PAYAN du 01/12/2026)
+**Règle** :
+1. Plus de mention « (N salariés ; freelances et stagiaires non comptés) » ni de sous-titre « Mes équipes · Absences validées, jours à venir compris. » (la règle de calcul RG-GTA-117 et RG-GTA-121 reste inchangée).
+2. « Jours d'absence » : titre court ; un seul bloc (carte) ; Du, Au, Afficher et Exporter sur la même ligne ; la période reste lue par les lecteurs d'écran dans la légende du tableau.
+3. Stories : chaque absence porte un badge **« En cours »** (commencée, aujourd'hui compris ; anneau plein) ou **« À venir »** (anneau pointillé) ; le mot est toujours écrit (jamais la couleur seule).

@@ -3013,3 +3013,41 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 38 — Tableau de bord manager : retouches, stories « En cours / À venir », vérification de l'accueil collaborateur
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : rh-metier, ux-ui |
+| **Objectif** | Vérifier l'accueil du collaborateur au regard du CDC ; alléger le tableau de bord manager ; distinguer les absences en cours et à venir. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Super, ensuite vérifie regarde les prérequis obligatoire de l'accueil pour le collaborateur d'après le CDC et dis moi si on est ok
+
+> sur le tableau de bord manager retire : (3 salariés ; freelances et stagiaires non comptés) et Mes équipes · Absences validées, jours à venir compris. Dans les jours d'absence met tout dans un meme bloc pour + de lisibilité et les filtres doivent etre tout sur la même lignes (et exporté aussi). Dans le titre garde seulement "Jours d'absence" Je regarde ce que tu m'as dit pour le collaborateur
+
+> Pour les absences sur le tableau de bord manager rajoute un truc sur les storys pour quand l'absence est "En cours" et quand c'est "A venir"
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Vérification de l'accueil collaborateur : le CDC n'a pas de section dédiée ; exigences relevées (§5.1 soldes, saisie, fiche ; §5.3 historique 12 mois ; §5.5 étapes 2 et 5 ; §7.1 offres ; §8.2, 8.3 notification et commentaires ; §8.5 9-box interdite) toutes couvertes ; risque signalé : la fiche n'est atteignable que par le nom en haut de l'écran.
+- Tableau de bord manager : mentions retirées, « Jours d'absence » en un bloc avec filtres et export sur une ligne, badges « En cours » / « À venir » sur les stories (D-145).
+- Un test de la charte a échoué (arrondi « pilule » réservé à la barre de Jules) : badge passé en arrondi « petit ».
+- Tests Vitest : 2 800 verts ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
