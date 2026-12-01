@@ -197,6 +197,7 @@ export const ECRAN = {
   arretOuvrir: "Ouvrir l'arrêt",
   arretMarquerVerifie: "Marquer comme vérifié",
   arretFormats: "PDF, JPEG ou PNG, 5 Mo au maximum.",
+  arretAnomalie: (jours: number) => `Anomalie : cet arrêt dure ${jours} jours continus, au-delà de 184 jours. Fais le point avec la personne ; la demande n'est pas refusée pour autant.`,
   autreMotifChoisir: "Choisir un autre motif",
   soldesInfo: "Soldes",
   freelanceAide: (contrat: string) => `En tant que ${contrat === "Stage" ? "stagiaire" : "freelance"}, tu peux poser uniquement des absences de type « Autre ».`,

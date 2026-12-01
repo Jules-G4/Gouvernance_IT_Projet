@@ -1,11 +1,15 @@
 "use client";
-/** RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur. */
+/**
+ * RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur.
+ * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
+ */
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
+import ChoixCompetences from "./ChoixCompetences";
 import s from "./recrutement.module.css";
 
 interface Props {
@@ -90,13 +94,10 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
       <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
         <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
       </Selecteur>
-      <Banniere statut="info">
-        <p>Ces textes seront publics sur le site carrière. N'y écris aucun nom de personne, aucun numéro, aucune information interne.</p>
-        <p className="legende">Public : service, type de contrat, dates, description, profil, compétences. Interne : niveau, manager, poste de référence.</p>
-      </Banniere>
       <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
-      <Champ id="competences" libelle="Compétences souhaitées" value={v.competences} onChange={(e) => maj("competences", e.target.value)} aide="Sépare les compétences par des virgules (20 au plus, 50 caractères chacune)." erreur={erreurs.competences} />
+      {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
+      <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
       <Selecteur id="poste" libelle="Poste de référence (pour le comparatif de compétences)" value={v.posteReference} onChange={(e) => maj("posteReference", e.target.value)} erreur={erreurs.posteReference}>
         <option value="">Aucun</option>
         {postes.map((p) => <option key={p} value={p}>{p}</option>)}

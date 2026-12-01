@@ -1,7 +1,7 @@
 /** Aides de test des absences : personnes et soldes tirés du CSV fictif conforme (aucune donnée réelle). */
 import { baseDepuisCsv } from "./aides-collaborateurs";
 import type { PersonneAbs } from "@/lib/absences/valideur";
-import type { ContexteControle, TypeContrat } from "@/lib/absences/regles";
+import { circuitRh, type ContexteControle, type TypeContrat } from "@/lib/absences/regles";
 import type { Collaborateur } from "@/lib/import/types";
 
 export const base: Collaborateur[] = baseDepuisCsv();
@@ -112,6 +112,9 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       if (x) { x.verifieLe = etat.maintenant; x.verifiePar = idRh; } else etat.arrets.set(id, { nom: null, octets: new Uint8Array(), mime: "", deposeLe: null, verifieLe: etat.maintenant, verifiePar: idRh });
       return true;
     },
+    async arretsMaladie() {
+      return etat.demandes.filter((d) => d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee")).map((d) => ({ id: d.id, idCollaborateur: d.idCollaborateur, debut: d.debut, fin: d.fin }));
+    },
     async arretsNonVerifies() {
       return etat.demandes
         .filter((d) => d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee") && !etat.arrets.get(d.id)?.verifieLe)
@@ -164,7 +167,7 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
     async regulariser(a): Promise<ResultatRpc> {
       if (a.auteur === a.idCollaborateur) return { ok: false, code: "propre_demande" };
       if (a.motif.trim().length < 5) return { ok: false, code: "motif_manquant" };
-      if (a.type === "Maladie") return { ok: false, code: "type_non_regularisable" };
+      if (circuitRh(a.type)) return { ok: false, code: "type_non_regularisable" };
       const p = { debut: a.debut, fin: a.fin, debutApresMidi: a.debutApresMidi, finAMidi: a.finAMidi };
       if (conflit(a.idCollaborateur, p, null)) return { ok: false, code: "chevauchement" };
       const t = typeDeduitSolde(a.type);
@@ -191,14 +194,14 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       if (d.idCollaborateur === a.auteur) return { ok: false, code: "propre_demande" };
       if (d.statut !== "en_attente") return { ok: false, code: "pas_en_attente", statut: d.statut, decide_par: d.decidePar, decide_le: d.decideLe };
       if (a.action === "refuser") {
-        if (d.type === "Maladie") return { ok: false, code: "maladie_non_refusable" };
+        if (circuitRh(d.type)) return { ok: false, code: "maladie_non_refusable" };
         if (!a.motif) return { ok: false, code: "motif_manquant" };
         if (a.motif === "Autre motif" && !a.commentaire) return { ok: false, code: "commentaire_manquant" };
         Object.assign(d, { statut: "refusee", motifRefus: a.motif, commentaireRefus: a.commentaire, decidePar: a.auteur, decidePourCompteDe: a.pourCompte, decideLe: etat.maintenant });
         jr({ evenement: "refus", auteurLibelle: a.auteurLibelle, ancienStatut: "en_attente", nouveauStatut: "refusee", motif: a.motif, pourCompteDe: a.pourCompte }, d.id);
         return { ok: true, statut: "refusee" };
       }
-      if ((a.action === "prendre_en_compte") !== (d.type === "Maladie")) return { ok: false, code: "action_inadaptee" };
+      if ((a.action === "prendre_en_compte") !== circuitRh(d.type)) return { ok: false, code: "action_inadaptee" };
       if (conflit(d.idCollaborateur, periode(d), d.id)) return { ok: false, code: "chevauchement" };
       const t = typeDeduitSolde(d.type);
       const s = etat.soldes.get(d.idCollaborateur)!;

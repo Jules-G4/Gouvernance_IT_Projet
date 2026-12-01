@@ -56,3 +56,16 @@ describe("D-155 : tuiles du tableau « Effectifs »", () => {
     expect(tuileUtile({ statut: "ok", lignes: [l("Cadre", 16), l("Autres (effectifs réduits)", 5, true)] })).toBe(true);
   });
 });
+
+import { resumeTuile } from "@/lib/tableau-de-bord-rh/effectifs";
+describe("D-156 : répartitions sans graphique dites en une ligne", () => {
+  const l = (libelle: string, nombre: number, regroupe = false) => ({ libelle, nombre, pourcent: 0, regroupe });
+  it("valeur unique → « tous : … » ; « Autres » seul → non détaillé ; graphique, vide ou trop réduit → rien", () => {
+    expect(resumeTuile({ statut: "ok", lignes: [l("35 à 44 ans", 7)] })).toBe("tous : 35 à 44 ans (7)");
+    expect(resumeTuile({ statut: "ok", lignes: [l("Autres (effectifs réduits)", 7, true)] })).toBe("non détaillé (groupes de moins de 5 personnes)");
+    expect(resumeTuile({ statut: "ok", lignes: [l("CDI", 6), l("Autres (effectifs réduits)", 6, true)] })).toBeNull();
+    expect(resumeTuile({ statut: "vide" })).toBeNull();
+    expect(resumeTuile({ statut: "trop_reduit" })).toBeNull();
+  });
+});
+

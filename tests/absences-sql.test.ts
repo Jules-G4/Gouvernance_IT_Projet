@@ -256,3 +256,21 @@ describe("Régularisation d'une absence passée par un RH en base (RG-GTA-167, D
     expect(droits[0]).toEqual({ a: false, b: false });
   });
 });
+
+describe("Accident du travail : circuit de la Maladie en base (D-153)", () => {
+  it("référentiel : Maladie et accident du travail ne se refusent pas ; les autres types oui", async () => {
+    const t = await q("select code from types_absence where not refusable order by code");
+    expect(t.map((x) => x.code)).toEqual(["ACCIDENT_TRAVAIL", "Maladie"]);
+  });
+  it("accident : seule la prise en compte est permise (ni refus, ni validation) ; un CP ne se « prend » pas en compte ; aucun solde touché", async () => {
+    const avant = await solde(1004);
+    const e = await envoi(1004, "ACCIDENT_TRAVAIL", "2030-03-04", "2030-03-05", { duree: 2 });
+    expect(e).toMatchObject({ ok: true });
+    expect(await decider(e.id as string, 1091, "refuser", 2, "Nécessités de service")).toMatchObject({ ok: false, code: "maladie_non_refusable" });
+    expect(await decider(e.id as string, 1091, "valider", 2)).toMatchObject({ ok: false, code: "action_inadaptee" });
+    expect(await decider(e.id as string, 1091, "prendre_en_compte", 2)).toMatchObject({ ok: true, statut: "validee" });
+    expect(await solde(1004)).toBe(avant);
+    const cp = await envoi(1004, "CP", "2030-04-02", "2030-04-02", { duree: 1 });
+    expect(await decider(cp.id as string, 1002, "prendre_en_compte", 1)).toMatchObject({ ok: false, code: "action_inadaptee" });
+  });
+});
