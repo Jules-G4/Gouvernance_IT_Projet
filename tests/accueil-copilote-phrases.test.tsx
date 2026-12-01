@@ -14,7 +14,7 @@ const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "")
 import BandeauJules from "@/components/accueil/BandeauJules";
 import BlocAide from "@/components/accueil/BlocAide";
 import EtatDuJour from "@/components/accueil/EtatDuJour";
-import VisiteGuidee, { LienRevoirVisite } from "@/components/accueil/VisiteGuidee";
+import VisiteGuidee from "@/components/accueil/VisiteGuidee";
 import {
   actionsAide, cartesVisite, etatDuJour, heureParis, introJules, jourDeAnnee, phraseEtape, phraseJules, phraseSignes, poseAccueil, toutEstFait, varianteDuJour,
 } from "@/lib/accueil-phrases";
@@ -86,7 +86,7 @@ describe("Phrase de Jules par rôle (section 2) : la première condition vraie g
     expect(phraseJules("manager", aJour)).toBe(PHRASES.managerRien);
   });
   it("RH : lignes d'import d'abord, puis demandes et entretiens, puis aucune phrase si tout est fait", () => {
-    const imp = lignesImport({ enAttente: 4, propres: 0, dernierImport: null }, undefined);
+    const imp = lignesImport({ enAttente: 4, propres: 0, dernierImport: null });
     const dem = sourceDemandesRh({ aValider: 2 });
     expect(phraseJules("rh", carte(sourceOk(imp), dem))).toBe("4 lignes d'import attendent ta correction.");
     expect(phraseJules("rh", carte(dem, sourceOk(lignesEntretiensGestion(e({ aTraiter: 3 }), 3))))).toBe("2 demandes d'absence et 3 entretiens sont à traiter.");
@@ -203,9 +203,9 @@ describe("Visite guidée (section 9)", () => {
   it("question inconnue du rôle : on prend la première question du rôle", () => {
     expect(cartesVisite("rh", ["Combien de candidatures ?"])[2].texte).toBe("Par exemple : combien de candidatures ?");
   });
-  it("le rendu serveur est vide (pas d'écart à l'hydratation) ; le lien « Revoir la visite » existe", () => {
+  it("le rendu serveur est vide (pas d'écart à l'hydratation) ; D-141 : plus de lien « Revoir la visite »", async () => {
     expect(renderToString(<VisiteGuidee cartes={cartesVisite("rh", [])} />)).toBe("");
-    expect(renderToString(<LienRevoirVisite />)).toContain("Revoir la visite");
+    expect("LienRevoirVisite" in (await import("@/components/accueil/VisiteGuidee"))).toBe(false);
   });
   const faux = (init: Record<string, string> = {}) => {
     const m = new Map(Object.entries(init));

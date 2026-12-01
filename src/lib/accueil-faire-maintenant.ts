@@ -8,6 +8,10 @@
  *   à ordre égal, l'ordre de réception (les rappels arrivent déjà « plus récent d'abord ») ;
  * - aucun score, aucun état mémorisé : tout est recalculé à chaque affichage ;
  * - une source en panne n'efface pas les autres ; si rien d'autre ne s'affiche, on le dit (« panne »), jamais un faux « Tout est à jour ».
+ *
+ * D-141 (retours du 01/12/2026, RG-GTA-150 à 153) : seules les tâches DU RÔLE (RH : profil à corriger, absences à arbitrer, candidatures,
+ * entretiens de recrutement à venir, onboardings à clôturer ; plus de ligne « rejets du dernier import », plus d'entretiens annuels) ;
+ * une tâche peut être cochée « C'est fait » et reste masquée jusqu'à du nouveau (`appliquerMasques`).
  */
 import { FAIRE, TDB } from "@/lib/libelles";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
@@ -32,12 +36,10 @@ export interface LigneFaire {
   lien: { href: string; libelle: string };
   /** Nombre déjà calculé que la ligne annonce (demandes, entretiens, lignes d'import) : sert à la phrase de Jules, rien d'autre. */
   nombre?: number;
-  /** Identifiant d'import : ouvrir le lien ferme la ligne (cookie « fermée », ANO-CF-01). */
-  fermeImport?: string;
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
-export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour" } | { etat: "panne" };
+export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** D-141 : tâches cochées « C'est fait » et encore masquées. */ masquees?: number; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour"; masquees?: number } | { etat: "panne" };
 
 export const sourceOk = (lignes: (LigneFaire | null)[] = []): SourceFaire => ({ statut: "ok", lignes: lignes.filter((l): l is LigneFaire => l !== null) });
 export const sourcePanne: SourceFaire = { statut: "panne" };
@@ -50,16 +52,18 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
     .map((x) => x.l);
 }
 
-export function composerCarte(sources: SourceFaire[]): CarteFaire {
-  const lignes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
+export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = []): CarteFaire {
+  const toutes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
+  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques);
+  const m = masquees ? { masquees } : {};
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
   if (lignes.length > 0) {
     const autres = Math.max(0, actions.length - MAX_LIGNES_FAIRE);
     const autresEnCours = Math.max(0, infos.length - MAX_LIGNES_FAIRE);
-    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}) };
+    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}), ...m };
   }
-  return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour" };
+  return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour", ...m };
 }
 
 /** Thème d'une ligne, d'après la page qu'elle ouvre (aucune donnée de plus) : Absences, Entretiens, Recrutement, Données. */
@@ -101,21 +105,63 @@ export function ligneRappel(r: RappelCollab): LigneFaire {
   return { id: `rappel-${r.idDemande}`, ordre: r.genre === "attente" ? 4 : 5, information: true, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirMaDemande } };
 }
 
-/** Ordre des lignes d'entretien « mon entretien à lire » et « mes objectifs » pour un manager ou le RH : après les lignes de gestion. */
-const ORDRE_MES_ENTRETIENS = 20;
-
 /**
- * Manager et RH (vue de gestion) : les entretiens qu'ils conduisent (à traiter, dont en retard) puis, après les lignes de gestion,
- * leur propre entretien à lire et leurs propres objectifs en retard (anciennes bannières de l'accueil).
+ * Manager (vue manager) : les entretiens annuels qu'il conduit (à traiter, dont en retard) et la relance du RH.
+ * D-141 : ses PROPRES entretien et objectifs ne sont plus dans sa vue de gestion (ils restent dans sa vue collaborateur) ;
+ * le RH n'a plus de ligne d'entretien annuel (ce n'est pas à lui de les conduire).
  */
 export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: number): LigneFaire[] {
   const lignes: (LigneFaire | null)[] = [
     e.aTraiter > 0 ? { id: "entretiens-a-traiter", ordre: ordreATraiter, nombre: e.aTraiter, attention: e.enRetard > 0, texte: FAIRE.entretiensATraiter(e.aTraiter, e.enRetard), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
-    e.relance && e.relance > 0 ? { id: "relance-entretiens", ordre: ordreATraiter + 0.5, attention: true, texte: FAIRE.relanceEntretiens(e.relance), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
-    e.aLire > 0 ? { id: "entretien-a-lire", ordre: ORDRE_MES_ENTRETIENS, texte: FAIRE.lireEntretien, lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienLireEntretien } } : null,
-    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: ORDRE_MES_ENTRETIENS + 1, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ongletEntretiens("mes"), libelle: FAIRE.lienObjectifs } } : null,
+    e.relance && e.relance > 0 ? { id: "relance-entretiens", ordre: ordreATraiter + 0.5, nombre: e.relance, attention: true, texte: FAIRE.relanceEntretiens(e.relance), lien: { href: ongletEntretiens("a_realiser"), libelle: FAIRE.lienEntretiens } } : null,
   ];
   return lignes.filter((l): l is LigneFaire => l !== null);
+}
+
+/** D-141, RG-GTA-151 : entretiens de recrutement des 7 prochains jours (CDC §7.4), en une ligne : nombre et date du prochain, aucun nom. */
+export function ligneEntretiensRecrutement(aVenir: { date: string; heure: string }[] | null, ordre: number): LigneFaire | null {
+  if (!aVenir || aVenir.length === 0) return null;
+  const p = [...aVenir].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure))[0];
+  const [, m, j] = p.date.split("-");
+  return { id: "entretiens-recrutement", ordre, nombre: aVenir.length, texte: FAIRE.entretiensRecrutement(aVenir.length, `${j}/${m} à ${p.heure}`), lien: { href: "/recrutement/calendrier", libelle: FAIRE.lienCalendrier } };
+}
+
+/**
+ * D-141, RG-GTA-152 : onboarding à clôturer = jour d'arrivée atteint ET (fiche collaborateur pas encore créée OU checklist incomplète).
+ * Pour le RH (tous) et le manager (ses offres) : la liste est déjà filtrée par les droits de `listeOnboardings`.
+ */
+export function aCloturer(o: { arrivee: string; faites: number; total: number; statut: string }, jour: string): boolean {
+  return o.arrivee <= jour && (o.statut !== "collaborateur_cree" || o.faites < o.total);
+}
+export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
+}
+
+/** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */
+export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
+  return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: ENTRETIENS, libelle: FAIRE.lienEntretiens } } : null;
+}
+
+// ---------------------------------------------------------------------------
+// D-141, RG-GTA-150 : tâches cochées « C'est fait », masquées jusqu'à du nouveau
+// ---------------------------------------------------------------------------
+export interface MasqueTache { tache: string; nombre: number | null }
+
+/**
+ * Une ligne est masquée si la personne l'a cochée ET que son nombre n'a pas augmenté depuis (une ligne sans nombre reste masquée tant
+ * qu'elle existe). `perimes` : masques dont la tâche n'existe plus, à effacer pour qu'une réapparition soit toujours montrée.
+ */
+export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[]): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
+  const parTache = new Map(masques.map((m) => [m.tache, m]));
+  const visibles: LigneFaire[] = [];
+  let masquees = 0;
+  for (const l of lignes) {
+    const m = parTache.get(l.id);
+    if (m && (l.nombre ?? 0) <= (m.nombre ?? 0)) masquees++;
+    else visibles.push(l);
+  }
+  const presentes = new Set(lignes.map((l) => l.id));
+  return { visibles, masquees, perimes: masques.filter((m) => !presentes.has(m.tache)).map((m) => m.tache) };
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */
@@ -156,16 +202,14 @@ export interface DonneesImportFaire {
 
 /**
  * RH : import avant demandes (des données fausses faussent les droits et les soldes des autres). Lignes en attente d'autres personnes,
- * ou seulement les siennes ; puis, en information, le dernier import avec rejets s'il n'a pas été fermé (cookie existant conservé).
+ * ou seulement les siennes (« intégration d'un profil à corriger »).
+ * D-141 : plus de ligne « le dernier import a rejeté N lignes » : une ligne rejetée ne se corrige pas dans l'application, ce n'est pas une tâche.
  */
-export function lignesImport(d: DonneesImportFaire, fermee: string | undefined): LigneFaire[] {
+export function lignesImport(d: DonneesImportFaire): LigneFaire[] {
   const autres = d.enAttente - d.propres;
-  const dernier = d.dernierImport;
-  const rejets = dernier?.statut === "termine" ? dernier.compteurs?.rejetees ?? 0 : 0;
   const lignes: (LigneFaire | null)[] = [
     d.enAttente > 0 && autres > 0 ? { id: "import-attente", ordre: 1, nombre: autres, texte: FAIRE.importAttente(autres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienTraiterLignes } } : null,
     d.enAttente > 0 && autres === 0 ? { id: "import-propres", ordre: 1, nombre: d.propres, texte: FAIRE.importPropres(d.propres), lien: { href: urlSuivi("incoherences"), libelle: FAIRE.lienConsulter } } : null,
-    dernier && rejets > 0 && fermee !== dernier.id ? { id: "import-rejets", ordre: 5, information: true, texte: FAIRE.importRejets(rejets), lien: { href: `/administration/import/rapports/${dernier.id}`, libelle: FAIRE.lienRapport }, fermeImport: dernier.id } : null,
   ];
   return lignes.filter((l): l is LigneFaire => l !== null);
 }

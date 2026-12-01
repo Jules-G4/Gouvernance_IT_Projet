@@ -98,7 +98,7 @@
 .tacheGroupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .titreGroupe { margin: 0; color: var(--jules-brun); font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); line-height: 1.35; }
 .tacheVide, .tacheAutres { color: var(--jules-texte-2); font-size: var(--jules-t-md); }
-.tacheLigne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
+.tacheLigne { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
 .tachePastille { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); }
 .tacheLigne .tacheTexte { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: var(--jules-t-action); line-height: var(--jules-interligne-secondaire); }
 /* Étiquette de thème : texte généré (le texte de la ligne reste celui de la règle, sans mot ajouté) */
@@ -107,7 +107,7 @@
 .tacheTexte[data-retard]::before { content: attr(data-retard); padding-left: 22px; font-weight: var(--jules-poids-action); color: var(--jules-attention-texte); font-size: var(--jules-t-md); }
 .iconeRetard { position: absolute; top: 2px; left: 0; display: inline-flex; color: var(--jules-attention-texte); }
 @media (max-width: 639px) {
-  .tacheLigne { grid-template-columns: auto minmax(0, 1fr); }
+  .tacheLigne { grid-template-columns: auto auto minmax(0, 1fr); }
   .tacheLigne > :last-child { grid-column: 1 / -1; width: 100%; justify-content: center; }
 }
 
@@ -118,3 +118,8 @@
 /* Blocs vides compacts (D-099) : un groupe sans ligne tient sur UNE ligne (titre + texte), sans cadre ni grand vide */
 .tacheGroupeVide { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-1) var(--jules-esp-3); }
 .tacheGroupeVide .tacheVide { margin: 0; }
+
+/* D-141, RG-GTA-150 : case « C'est fait » en tête de ligne (zone tactile de 44 px) */
+.caseFait { display: inline-flex; align-items: center; justify-content: center; min-width: var(--jules-cible-tactile); min-height: var(--jules-cible-tactile); flex: 0 0 auto; }
+.caseFait input { width: 20px; height: 20px; accent-color: var(--jules-action); cursor: pointer; }
+.tacheErreur { font-size: var(--jules-t-sm); color: var(--jules-erreur-texte); }
