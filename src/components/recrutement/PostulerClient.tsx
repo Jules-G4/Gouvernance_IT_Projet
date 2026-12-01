@@ -1,14 +1,14 @@
 "use client";
 /**
  * Bouton « Postuler » à 5 états et fenêtre de candidature (RI-01, RI-02 ; RG-INT-01 à 07 ; D-115). Présentation seule : l'état arrive calculé par le serveur,
- * qui relit tout à l'envoi. Aucune case à cocher (information, pas consentement, art. 6.1.b). Dans « Offres ouvertes », l'état de la candidature n'est JAMAIS
+ * qui relit tout à l'envoi. Aucune case à cocher (information, pas consentement, art. 6.1.b). D-161 : CV en PDF OBLIGATOIRE, fenêtre aérée en sections. Dans « Offres ouvertes », l'état de la candidature n'est JAMAIS
  * affiché (NC-4) : seulement « Candidature envoyée ». Le manager actuel n'est pas prévenu : aucun envoi vers lui.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionFormulaireInterne, actionPostuler } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, ChampFichier, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { Icone } from "@/components/ui/Icone";
 import type { EtatBouton, FormulairePostuler } from "@/lib/recrutement/interne";
@@ -43,6 +43,7 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
   const [competences, setCompetences] = useState<string[]>([]);
   const [nouvelle, setNouvelle] = useState("");
   const [message, setMessage] = useState("");
+  const [cv, setCv] = useState<File | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -57,9 +58,15 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
   }
   async function envoyer() {
     if (occupe || !form) return; // double clic : une seule candidature
+    if (!cv) { setErreur(texteCode("INT_CV_MANQUANT")); return; }
     setOccupe(true); setErreur(null);
     try {
-      const r = await actionPostuler(offreId, { competences, message, confirmeLigne: form.avertissement !== null });
+      const fd = new FormData();
+      fd.set("competences", JSON.stringify(competences));
+      fd.set("message", message);
+      fd.set("confirmeLigne", form.avertissement !== null ? "1" : "0");
+      fd.set("cv", cv);
+      const r = await actionPostuler(offreId, fd);
       if (r.statut === "ok") { setOuvert(false); setToast(`C'est envoyé ! Ta candidature à « ${intitule} » est reçue. Tu peux la suivre dans « Mes candidatures ».`); routeur.refresh(); }
       else setErreur("message" in r && typeof r.message === "string" ? r.message : texteCode("INT_ENVOI"));
     } catch { setErreur(texteCode("INT_ENVOI")); } finally { setOccupe(false); }
@@ -84,14 +91,14 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
           onAnnuler={() => setOuvert(false)}
           onConfirmer={envoyer}
         >
-          <div className={s.pile}>
+          <div className={s.postulerSections}>
             {chargement && <p role="status">Chargement…</p>}
             {erreur && <Banniere statut="erreur"><p role="alert">{erreur}</p></Banniere>}
             {form && (
               <>
                 <Banniere statut="info"><p>{texteCode("INT_AVERTISSEMENT_MANAGER_ACTUEL")}</p></Banniere>
                 {form.avertissement && <Banniere statut="attention" icone="attention"><p>{form.avertissement}</p></Banniere>}
-                <section aria-labelledby="int-infos">
+                <section className={s.postulerSection} aria-labelledby="int-infos">
                   <h3 id="int-infos">Tes informations</h3>
                   <p className="legende">Ces informations viennent de ta fiche.</p>
                   <dl className={s.identiteInterne}>
@@ -100,7 +107,16 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
                     <div><dt>E-mail</dt><dd>{form.email}</dd></div>
                   </dl>
                 </section>
-                <section aria-labelledby="int-comp">
+                <section className={s.postulerSection} aria-labelledby="int-cv">
+                  <h3 id="int-cv">Ton CV <span aria-hidden="true">*</span></h3>
+                  <p className="legende">Un seul fichier PDF, 2 Mo au plus. Le CV est obligatoire pour postuler.</p>
+                  <div className={s.fichierCv}>
+                    <ChampFichier id="int-cv-fichier" libelle={cv ? "Changer de fichier" : "Choisir un PDF"} accept="application/pdf" aria-required="true"
+                      onChange={(e) => { setCv(e.target.files?.[0] ?? null); setErreur(null); }} />
+                    <span aria-live="polite">{cv ? `${cv.name} (${cv.size >= 1024 * 1024 ? `${(cv.size / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(cv.size / 1024))} Ko`})` : "Aucun fichier choisi"}</span>
+                  </div>
+                </section>
+                <section className={s.postulerSection} aria-labelledby="int-comp">
                   <h3 id="int-comp">Tes compétences</h3>
                   <ul className={s.pastillesInterne}>
                     {competences.map((c) => (
@@ -114,12 +130,15 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
                   </div>
                   <p className="legende">Indique des compétences professionnelles uniquement : pas d&apos;information de santé, familiale ou syndicale.</p>
                 </section>
-                <ZoneTexte
-                  id="int-message" libelle="Message (facultatif)" value={message} rows={5} onChange={(e) => setMessage(e.target.value)}
-                  aide={`Parle de ton intérêt pour le poste. N'indique pas d'information de santé, familiale ou syndicale. ${message.length} / ${MESSAGE_INTERNE_MAX}`}
-                  erreur={trop > 0 ? `Ton message fait ${message.length} caractères : ${trop} de trop. Raccourcis-le (${MESSAGE_INTERNE_MAX} au plus).` : undefined}
-                />
-                <details open className={s.infoInterne}>
+                <section className={s.postulerSection} aria-labelledby="int-msg">
+                  <h3 id="int-msg">Ton message</h3>
+                  <ZoneTexte
+                    id="int-message" libelle="Message (facultatif)" value={message} rows={5} onChange={(e) => setMessage(e.target.value)}
+                    aide={`Parle de ton intérêt pour le poste. N'indique pas d'information de santé, familiale ou syndicale. ${message.length} / ${MESSAGE_INTERNE_MAX}`}
+                    erreur={trop > 0 ? `Ton message fait ${message.length} caractères : ${trop} de trop. Raccourcis-le (${MESSAGE_INTERNE_MAX} au plus).` : undefined}
+                  />
+                </section>
+                <details className={s.infoInterne}>
                   <summary>Avant d&apos;envoyer ta candidature : qui verra quoi</summary>
                   <p><strong>Ce qui est transmis</strong> : {INFO_INTERNE.transmis}</p>
                   <p><strong>Qui la voit</strong> : {INFO_INTERNE.quiVoit}</p>

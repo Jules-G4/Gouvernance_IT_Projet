@@ -220,7 +220,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                               <ul className={s.menuDeplacer} aria-label={`Déplacer ${c.prenom} ${c.nom}`}>
                                 {mouvements.map((m) => (
                                   <li key={m.vers}>
-                                    <Bouton variante="discret" compact aria-disabled={!m.autorise} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
+                                    <Bouton variante={m.vers === "Refusé" ? "refus" : "discret"} compact aria-disabled={!m.autorise} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
                                     {!m.autorise && m.raison && <span className="legende"> {m.raison}</span>}
                                   </li>
                                 ))}

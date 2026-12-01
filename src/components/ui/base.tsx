@@ -12,7 +12,8 @@ import s from "./ui.module.css";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 /* ---------- C-01 Bouton ---------- */
-export type VarianteBouton = "principal" | "secondaire" | "discret" | "discretDanger" | "danger";
+/** D-161 : « refus » = bouton secondaire qui devient rouge au survol (Refuser une demande, une candidature…). */
+export type VarianteBouton = "principal" | "secondaire" | "discret" | "discretDanger" | "danger" | "refus";
 interface PropsCommunesBouton {
   variante?: VarianteBouton;
   compact?: boolean;

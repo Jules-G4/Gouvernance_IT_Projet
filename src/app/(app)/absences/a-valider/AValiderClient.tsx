@@ -152,13 +152,13 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                     {e && (
                       <Banniere
                         statut="erreur"
-                        action={e.solde ? <Bouton variante="secondaire" compact onClick={() => ouvrirRefus(c, "Solde insuffisant")}>{ECRAN.refuserAvecSolde}</Bouton> : undefined}
+                        action={e.solde ? <Bouton variante="refus" compact onClick={() => ouvrirRefus(c, "Solde insuffisant")}>{ECRAN.refuserAvecSolde}</Bouton> : undefined}
                       >
                         <p>{e.message}</p>
                       </Banniere>
                     )}
                     <div className={s.actions}>
-                      {!c.maladie && <Bouton variante="secondaire" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
+                      {!c.maladie && <Bouton variante="refus" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
                       <Bouton disabled={occupe === c.id} onClick={() => void valider(c)} pleineLargeurMobile>
                         {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : ECRAN.valider}
                       </Bouton>

@@ -17,6 +17,7 @@ export const MSG: Record<string, string> = {
   INT_COMPETENCES: "Tu peux indiquer 20 compétences au plus, de 50 caractères chacune.",
   INT_RETRAIT_IMPOSSIBLE: "Cette candidature ne peut plus être retirée.",
   INT_INTROUVABLE: "Oups, cette page n'est pas pour toi.",
+  INT_CV_MANQUANT: "Ajoute ton CV au format PDF (2 Mo au plus) : il est obligatoire pour postuler.", // D-161, RG-INT-04 amendée
   INT_ENVOI: "Ta candidature n'a pas pu être envoyée. Rien n'a été enregistré. Réessaie dans un instant.",
   INT_DEJA_COLLABORATEUR: "Ce candidat est déjà collaborateur. Il n'y a rien à créer : mets sa fiche à jour par le fichier d'import.",
   INT_VIVIER: "Une candidature interne n'entre pas au vivier : la personne reste dans l'entreprise.",
