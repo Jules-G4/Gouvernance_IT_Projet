@@ -19,7 +19,7 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
   const p: PageRecherche[] = [];
   if (vue === "collaborateur") {
     p.push({ href: "/absences", libelle: "Mes absences", motsCles: "absences conges solde historique brouillons" });
-    p.push({ href: "/absences/nouvelle", libelle: "Poser un congé", motsCles: "absence demande" });
+    p.push({ href: "/absences/nouvelle", libelle: "Faire une demande d'absence", motsCles: "absence demande" });
   } else {
     p.push({ href: "/absences/a-valider", libelle: "Absences : à traiter", motsCles: "absences conges demandes valider" });
     p.push({ href: "/absences/historique", libelle: "Absences : historique", motsCles: "absences decisions demandes historique export" });

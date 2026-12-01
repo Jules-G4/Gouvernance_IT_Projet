@@ -216,7 +216,7 @@ async function balayerPersonne(c: ContexteAbs, personnes: Map<number, PersonneAb
 const voitLaMaladie = (c: ContexteAbs) => c.moi.profil === "RH_ADMIN" && c.vue === "rh";
 
 // ---------------------------------------------------------------------------
-// Poser un congé (A-02) : données du formulaire
+// Faire une demande d'absence (A-02) : données du formulaire
 // ---------------------------------------------------------------------------
 
 export interface DonneesPose {
@@ -246,7 +246,7 @@ const enExistante = (d: DemandeLigne): AbsenceExistante & { id: string } => ({
   id: d.id, ...periodeDemande(d), statut: d.statut === "validee" ? "validee" : "en_attente", type: d.type, duree: d.duree ?? calculerDuree(periodeDemande(d)),
 });
 
-/** Données du formulaire « Poser un congé » (pour soi) : tout vient de la session. */
+/** Données du formulaire « Faire une demande d'absence » (pour soi) : tout vient de la session. */
 export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promise<DonneesPose | Refus> {
   if (!peutPoser(c)) return refuse;
   const personnes = mapPersonnes(await c.depot.personnes());

@@ -136,7 +136,7 @@ describe("ANO-A-09 : tests manquants", () => {
 import { readFileSync } from "node:fs";
 import path from "node:path";
 describe("RG-GTA-62 : écran sans dépôt de fichier, avec le message de rappel", () => {
-  it("le formulaire « Poser un congé » n'a aucun champ fichier et le rappel de l'arrêt de travail est écrit dans les libellés", () => {
+  it("le formulaire « Faire une demande d'absence » n'a aucun champ fichier et le rappel de l'arrêt de travail est écrit dans les libellés", () => {
     const racine = path.resolve(__dirname, "..", "src");
     const formulaire = readFileSync(path.join(racine, "app/(app)/absences/nouvelle/FormulairePose.tsx"), "utf8");
     expect(formulaire).not.toMatch(/type="file"|type=\{"file"\}|FormData|ZoneDepot/);

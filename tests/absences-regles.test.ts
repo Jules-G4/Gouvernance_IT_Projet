@@ -113,8 +113,8 @@ describe("Ordre des contrôles bloquants (RG-GTA-65)", () => {
     expect(controlerEnvoi(demande({ type: "Autre" }), cs)).toMatchObject({ ok: true });
   });
   it("RG-GTA-60 : types proposés selon le contrat", () => {
-    expect(typesAutorises("CDI")).toHaveLength(5);
-    expect(typesAutorises("Alternance")).toHaveLength(5);
+    expect(typesAutorises("CDI")).toHaveLength(4); // « Autre » retiré aux salariés (retour de recette GTA 01/12/2026)
+    expect(typesAutorises("Alternance")).toHaveLength(4);
     expect(typesAutorises("Freelance")).toEqual(["Autre"]);
     expect(typesAutorises("Stage")).toEqual(["Autre"]);
   });

@@ -107,9 +107,9 @@ describe("Fiche 9 : Comment poser un congé ? (RG-GTA-54, 65, 69, 75, D-077)", (
     const r = await poserQuestion(x.c, "Comment poser un congé ?");
     expect(r.statut).toBe("ok");
     expect(r.lignes).toHaveLength(4);
-    expect(r.lignes[0]).toContain("Poser un congé");
+    expect(r.lignes[0]).toContain("Faire une demande d'absence");
     expect(r.lignes[3]).toContain("ne bouge qu'à la validation");
-    expect(r.lien).toEqual({ href: "/absences/nouvelle", libelle: "Ouvrir « Poser un congé »" });
+    expect(r.lien).toEqual({ href: "/absences/nouvelle", libelle: "Ouvrir « Faire une demande d'absence »" });
     expect(x.lecture).not.toHaveBeenCalled();
   });
   it("autres formulations : « RTT », « CP », « prendre des congés »", async () => {

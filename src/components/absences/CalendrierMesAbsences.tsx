@@ -1,7 +1,7 @@
 "use client";
 /**
  * Calendrier de « Mes absences » (retour d'Elsa, D-099) : mes absences validées, en attente et brouillons, les fériés et les week-ends, avec la légende.
- * Le composant Calendrier existant est réutilisé tel quel. Choisir un jour libre (ou une plage) propose « Poser un congé » : le lien ouvre le formulaire
+ * Le composant Calendrier existant est réutilisé tel quel. Choisir un jour libre (ou une plage) propose « Faire une demande d'absence » : le lien ouvre le formulaire
  * existant avec les dates en valeurs de départ ; aucun calcul ici (durée, solde et chevauchements restent ceux du serveur).
  * Il ne reçoit que les absences de la personne connectée (déjà lues par le serveur pour elle) : jamais de données de l'équipe.
  */

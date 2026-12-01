@@ -67,7 +67,7 @@ export const VARIANTES = {
 /** Actions directes par vue (section 4) : de simples liens vers des pages existantes, chacune recontrôle les droits. */
 export const ACTIONS_AIDE = {
   collaborateur: [
-    { href: "/absences/nouvelle", libelle: "Poser un congé" },
+    { href: "/absences/nouvelle", libelle: "Faire une demande d'absence" },
     { href: "/absences", libelle: "Voir mes absences" },
     { href: "/entretiens", libelle: "Mon entretien" },
     { href: "/agenda", libelle: "Mon agenda" },

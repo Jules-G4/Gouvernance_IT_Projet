@@ -51,10 +51,10 @@ describe("Calendrier de « Mes absences »", () => {
     expect(cal).not.toMatch(/Maladie|Congés payés|RTT/);
     expect(cal).not.toMatch(/lundi 2 novembre 2026[^"]*(validée|attente|brouillon)/i);
   });
-  it("jours fériés et week-ends restent signalés (férié, non compté)", () => {
+  it("jours fériés signalés ; le libellé « non compté » des week-ends est retiré (retour de recette GTA 01/12/2026)", () => {
     const cal = page();
     expect(cal).toContain(">férié<");
-    expect(cal).toContain(">non compté<");
+    expect(cal).not.toContain(">non compté<");
   });
   it("sans date du jour fournie par le serveur, pas de calendrier ; en vue sans droit de poser, pas d'invitation à poser un congé", () => {
     expect(page({ aujourdhui: undefined })).not.toContain('id="calendrier"');
@@ -74,7 +74,7 @@ describe("Calendrier de « Mes absences »", () => {
   });
 });
 
-describe("Dates préremplies de « Poser un congé » (aucune règle nouvelle)", () => {
+describe("Dates préremplies de « Faire une demande d'absence » (aucune règle nouvelle)", () => {
   it("une date ou une plage valide est reprise ; un jour seul donne fin = début", () => {
     expect(datesPrereremplies("2026-12-22", "2026-12-30")).toEqual({ debut: "2026-12-22", fin: "2026-12-30" });
     expect(datesPrereremplies("2026-12-22", undefined)).toEqual({ debut: "2026-12-22", fin: "2026-12-22" });

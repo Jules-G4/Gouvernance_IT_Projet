@@ -1,5 +1,5 @@
 /**
- * A-02 « Poser un congé » (pour soi). Tout ce que l'écran affiche vient du serveur : types autorisés par le contrat (RG-GTA-60),
+ * A-02 « Faire une demande d'absence » (pour soi). Tout ce que l'écran affiche vient du serveur : types autorisés par le contrat (RG-GTA-60),
  * soldes, absences déjà posées (aperçu du chevauchement), valideur. L'écran ne contient aucun champ pour le demandeur, la durée,
  * le valideur ni le statut (PA-04).
  */
