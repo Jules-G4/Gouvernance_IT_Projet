@@ -1,95 +1,95 @@
 /**
- * RB-16 : statistiques de recrutement (CDC §7.6), RH_ADMIN en vue RH seulement. Calculées par le serveur à la demande, jamais exportées.
+ * RB-16 : statistiques de recrutement (CDC §7.6), RH_ADMIN en vue RH seulement. Calculées par le serveur à la demande.
+ * D-140 (retours de recette du 01/12/2026) : présentation en tableau de bord (chiffres clés + graphiques, RG-STA-05), filtres par service,
+ * offre (recherche avec suggestions), statut et période (RG-STA-01 à 04), export Excel / CSV des agrégats, global ou par tableau (RG-STA-06).
  */
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import CarteDelai from "@/components/recrutement/CarteDelai";
+import FiltresStatistiques from "@/components/recrutement/FiltresStatistiques";
+import { BarresSources, Entonnoir, Histogramme } from "@/components/recrutement/GraphiquesStatistiques";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
-import { Bouton, Carte, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
+import BoutonExport from "@/components/ui/BoutonExport";
+import { Banniere, Carte, EtatVide, Tableau } from "@/components/ui/base";
 import { dateHeure } from "@/lib/format";
+import { COLONNES_STATS, lignesStats, lignesStatsTout, type TableauStats } from "@/lib/recrutement/export-statistiques";
+import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
-import { LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
+import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Statistiques de recrutement" };
 const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
-const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const AVERT = ["Le fichier reprend les filtres affichés (service, offre, statut, période)."];
 
-export default async function PageStatistiques({ searchParams }: { searchParams: Promise<{ offre?: string; annee?: string }> }) {
+export default async function PageStatistiques({ searchParams }: { searchParams: Promise<{ services?: string; offres?: string; statuts?: string; du?: string; au?: string }> }) {
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
   const q = await searchParams;
   let r;
   try {
-    r = await statistiques(g.ctx, q.offre, q.annee);
+    r = await statistiques(g.ctx, { services: q.services, offres: q.offres, statuts: q.statuts, du: q.du, au: q.au });
   } catch {
     return pageErreurRec();
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   const st = r.stats;
-  const max = Math.max(1, ...st.mois.valeurs);
+  const f = st.filtre;
+  const filtresExport = { services: f.services, offres: f.offres, statuts: f.statuts, du: f.du, au: f.au };
+  /** Bouton « Exporter » d'un tableau : colonnes fixes, filtres de la page (relus par le serveur). */
+  const exporter = (t: TableauStats, titre: string, nb: number) => (
+    <BoutonExport
+      e={{ tableau: t, titre, avertissements: AVERT, stats: filtresExport, phrase: "simple", messagePret: "nombre", libelleAccessible: `Exporter : ${titre}`, texteVide: "Rien à exporter." }}
+      colonnes={COLONNES_STATS[t].map((c) => c.cle)} filtres={{}} tri={null} nbLignes={nb}
+    />
+  );
+  const periode = `du ${dateFr(f.du)} au ${dateFr(f.au)}`;
   return (
     <div className={s.pile}>
       <OngletsRecrutement actif="statistiques" rh />
-      <div className={s.entete}><h1>Statistiques de recrutement</h1></div>
-      <form method="get" className={s.actions}>
-        <Selecteur id="f-offre" name="offre" libelle="Offre" largeur="auto" defaultValue={st.filtre.offre ?? ""}>
-          <option value="">Toutes les offres</option>{st.offres.map((o) => <option key={o.id} value={o.id}>{o.intitule}</option>)}
-        </Selecteur>
-        <Selecteur id="f-annee" name="annee" libelle="Année" largeur="auto" defaultValue={String(st.filtre.annee)}><option>2026</option><option>2027</option></Selecteur>
-        <Bouton type="submit" variante="secondaire">Afficher</Bouton>
-      </form>
-      <p className="legende">Calculées à l'instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %. Aucun export.</p>
-      {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible." /> : (
+      <div className={s.entete}>
+        <h1>Statistiques de recrutement</h1>
+        <div className={s.actions}>{exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}</div>
+      </div>
+      <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} />
+      {st.message && <Banniere statut="attention" role="alert"><p>{st.message}</p></Banniere>}
+      <p className="legende">Période {periode}. Calculées à l&apos;instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %.</p>
+      {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible pour ces filtres." /> : (
         <>
-          <div className={s.grilleChiffres}>
+          <div className={s.grilleChiffres} aria-label="Chiffres clés">
             <Carte><h2>Offres actives</h2><p className={`chiffre ${s.grandChiffre}`}>{st.offresActives}</p></Carte>
-            <Carte><h2>Recrutements en {st.mois.annee}</h2><p className={`chiffre ${s.grandChiffre}`}>{st.mois.total}</p></Carte>
+            <Carte><h2>Candidatures reçues</h2><p className={`chiffre ${s.grandChiffre}`}>{st.cles.candidatures}</p></Carte>
+            <Carte><h2>Recrutements</h2><p className={`chiffre ${s.grandChiffre}`}>{st.cles.recrutements}</p></Carte>
+            <Carte><h2>Délai moyen</h2><p className={`chiffre ${s.grandChiffre}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p></Carte>
+            <Carte><h2>Taux de conversion</h2><p className={`chiffre ${s.grandChiffre}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className="legende">De « Nouveau » à « Intégré ».</p></Carte>
           </div>
+
+          <div className={s.grilleGraphiques}>
+            <Carte as="section" aria-labelledby="t-mois" className={s.carteLarge}>
+              <div className={s.enteteCarte}><h2 id="t-mois">Recrutements par mois</h2>{exporter("stats-mois", "Recrutements par mois", st.mois.valeurs.length)}</div>
+              <p className="legende">Un recrutement est compté dans le mois de la décision (passage en « Intégré »). Total : {st.mois.total}.</p>
+              <Histogramme valeurs={st.mois.valeurs} />
+            </Carte>
+            <Carte as="section" aria-labelledby="t-taux">
+              <div className={s.enteteCarte}><h2 id="t-taux">Entonnoir de conversion</h2>{exporter("stats-conversion", "Taux de conversion par étape", st.taux.length)}</div>
+              <Entonnoir taux={st.taux} />
+            </Carte>
+            <Carte as="section" aria-labelledby="t-sources">
+              <div className={s.enteteCarte}><h2 id="t-sources">Répartition des sources</h2>{exporter("stats-sources", "Répartition des sources", st.sources.total === 0 ? 0 : st.sources.lignes.length)}</div>
+              <BarresSources sources={st.sources} />
+            </Carte>
+          </div>
+
+          <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai moyen de recrutement", lignesStats("stats-delais", st).length)} />
+
           <Carte as="section" aria-labelledby="t-recues">
-            <h2 id="t-recues">Candidatures reçues par offre</h2>
+            <div className={s.enteteCarte}><h2 id="t-recues">Candidatures reçues par offre</h2>{exporter("stats-offres", "Candidatures reçues par offre", st.parOffre.length)}</div>
             <Tableau
               legende="Candidatures reçues par offre"
-              colonnes={[{ cle: "offre", titre: "Offre" }, { cle: "statut", titre: "Statut" }, { cle: "nb", titre: "Candidatures reçues" }]}
-              lignes={st.parOffre.map((o) => ({ cle: o.id, cellules: { offre: o.intitule, statut: LIBELLE_STATUT[o.statut as StatutOffre], nb: o.candidatures } }))}
+              colonnes={[{ cle: "offre", titre: "Offre" }, { cle: "service", titre: "Service" }, { cle: "statut", titre: "Statut" }, { cle: "nb", titre: "Candidatures reçues", nombre: true }]}
+              lignes={st.parOffre.map((o) => ({ cle: o.id, cellules: { offre: o.intitule, service: o.service || "—", statut: LIBELLE_STATUT[o.statut as StatutOffre], nb: o.candidatures } }))}
             />
-          </Carte>
-          <CarteDelai delais={st.delais} />
-          <Carte as="section" aria-labelledby="t-taux">
-            <h2 id="t-taux">Taux de conversion par étape</h2>
-            <Tableau
-              legende="Taux de conversion par étape"
-              colonnes={[{ cle: "etape", titre: "Étape" }, { cle: "depart", titre: "Ont atteint l'étape" }, { cle: "arrivee", titre: "Ont atteint la suivante" }, { cle: "taux", titre: "Taux" }]}
-              lignes={st.taux.map((t) => ({
-                cle: t.de,
-                cellules: {
-                  etape: `${t.de} → ${t.vers}`, depart: t.depart, arrivee: t.arrivee,
-                  taux: <span title={t.pourcent === null ? "Aucune candidature n'a atteint cette étape." : undefined}>{t.pourcent === null ? "—" : `${fr1(t.pourcent)} %`}</span>,
-                },
-              }))}
-            />
-          </Carte>
-          <Carte as="section" aria-labelledby="t-sources">
-            <h2 id="t-sources">Répartition des sources</h2>
-            <Tableau
-              legende="Répartition des sources de candidature"
-              vide={{ titre: "Aucune candidature." }}
-              colonnes={[{ cle: "source", titre: "Source" }, { cle: "nb", titre: "Candidatures" }, { cle: "part", titre: "Part" }]}
-              lignes={st.sources.total === 0 ? [] : [
-                ...st.sources.lignes.map((l) => ({ cle: l.source, cellules: { source: l.source, nb: l.nombre, part: l.pourcent === null ? "—" : `${fr1(l.pourcent)} %` } })),
-                { cle: "total", cellules: { source: <strong>Total</strong>, nb: <strong>{st.sources.total}</strong>, part: "" } },
-              ]}
-            />
-          </Carte>
-          <Carte as="section" aria-labelledby="t-mois">
-            <h2 id="t-mois">Recrutements par mois en {st.mois.annee}</h2>
-            <p className="legende">Un recrutement est compté dans le mois de la décision (passage en « Intégré »).</p>
-            <ul className={s.barres}>
-              {st.mois.valeurs.map((v, i) => (
-                <li key={i} className={s.barre}><span>{MOIS[i]}</span><span className={s.barreFond}><span className={s.barreValeur} style={{ width: `${(v / max) * 100}%` }} /></span><strong>{v}</strong></li>
-              ))}
-            </ul>
           </Carte>
         </>
       )}

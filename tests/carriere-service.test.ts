@@ -410,7 +410,7 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
     expect(await adresseTemporaireCv(collab, id)).toEqual({ statut: "refuse" });
   });
   it("RG-CAR-20 : la source « Site carrière » compte dans la répartition, et reste comptée après l'effacement (trace anonyme)", async () => {
-    const avant = await statistiques(rh(), null, "2026");
+    const avant = await statistiques(rh(), { du: "2024-01-01", au: "2026-12-31" });
     expect(avant.statut).toBe("ok");
     if (avant.statut !== "ok") return;
     const ligne = (st: typeof avant) => st.stats.sources.lignes.find((x) => x.source === "Site carrière")!;
@@ -418,7 +418,7 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
     expect(n).toBeGreaterThan(0);
     const cible = String((await q(db, "select id from candidatures where email='fiche@example.org'"))[0].id);
     expect(await effacerALaDemande(rh(), cible)).toMatchObject({ statut: "ok" });
-    const apres = await statistiques(rh(), null, "2026");
+    const apres = await statistiques(rh(), { du: "2024-01-01", au: "2026-12-31" });
     if (apres.statut === "ok") expect(ligne(apres).nombre).toBe(n);
   });
   it("le compteur de doublons écartés n'est visible que du RH_ADMIN (QRC-09)", async () => {

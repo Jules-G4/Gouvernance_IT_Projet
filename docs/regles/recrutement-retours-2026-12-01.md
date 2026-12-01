@@ -1,0 +1,78 @@
+# Recrutement — retours de recette du 01/12/2026 (D-140)
+
+Skill : rh-metier. Source : Google Doc de suivi de l'équipe, onglet « Copie de Suivi - 01/12/2026 » (Elsa PAYAN), arbitrages du 01/12/2026 consignés en D-140.
+Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN le 01/12/2026), sauf mention contraire.
+
+| Ligne du retour | Règle |
+|---|---|
+| Offres : toutes les offres apparaissent | RG-REC-52 |
+| Statistiques : filtres, recherche d'offre, statut, dates, export, tableau de bord | RG-STA-01 à 06 |
+| Vivier : « Étiquettes » peu clair, tri, recherche avec propositions, Jules et phrases en gris | RG-VIV-17 |
+| Calendrier (« à faire ») | Hors de ce lot : en attente des retours précis de l'équipe |
+| Onboarding (« je ne sais pas si cela a sa place ici ») | Inchangé : le CDC §7.5 place l'onboarding dans le module B (scénario de démonstration, étape 4) |
+
+---
+
+### RG-REC-52 — Liste des offres du RH : offres publiées au départ
+**Statut** : Validée (D-140)
+**Source** : CDC §7.1 (« Liste des offres actives visible par tous les rôles ») ; retour du 01/12/2026
+**Règle** :
+1. Côté RH_ADMIN, l'écran « Recrutement » affiche au départ les seules offres **Publiées** (offres actives).
+2. Les offres en **Brouillon**, **Pourvues** et **Annulées** restent accessibles par le filtre de statut (« Tous les statuts » ou un statut précis). Chaque statut affiche son nombre d'offres.
+3. Les autres rôles ne voient, comme avant, que les offres Publiées (RG-REC-07, inchangée).
+**Cas limites** : aucune offre publiée → « Aucune offre publiée pour le moment. », avec le bouton « Voir toutes les offres ».
+**Critères d'acceptation** :
+- **Étant donné** une offre Publiée et une offre en Brouillon, **quand** 1091 ouvre « Recrutement », **alors** seule l'offre Publiée apparaît ; **quand** il choisit « Brouillon (1) », **alors** l'offre en Brouillon apparaît.
+
+### RG-STA-01 — Filtres des statistiques : service, offre, statut
+**Statut** : Validée (D-140)
+**Source** : CDC §7.6 (« par poste et par service ») ; retour du 01/12/2026 ; remplace le « filtre par offre » unique de RG-REC-37 et 38
+**Règle** :
+1. Filtre **Service** (« domaine ») : les 9 codes service du CSV (D-005), choix multiples ; une offre est retenue si son service est coché.
+2. Filtre **Offre** : une ou plusieurs offres, choisies par une **barre de recherche** avec propositions (RG-STA-03).
+3. Filtre **Statut de l'offre** : Publiée, Pourvue, Annulée (choix multiples). Les **brouillons ne sont jamais comptés** (RG-REC-37 point 4, inchangé).
+4. Aucun choix dans un filtre = pas de restriction. Les filtres se combinent (ET entre filtres, OU à l'intérieur d'un filtre).
+5. Les choix sont relus par le serveur : une valeur inconnue est ignorée.
+
+### RG-STA-02 — Période « Du … au … »
+**Statut** : Validée (D-140), y compris la définition des dates (Elsa PAYAN, 01/12/2026)
+**Source** : retour du 01/12/2026 (« champs de date entière DD/MM/YYYY à DD/MM/YYYY ») ; remplace le sélecteur d'année de RG-REC-39 point 2
+**Règle** :
+1. Deux dates (du, au), bornes comprises. Par défaut : l'année civile en cours (comme l'ancien sélecteur d'année).
+2. **Candidatures** (reçues, taux de conversion, sources) : comptées si leur **date de candidature** est dans la période. Une trace anonyme de candidature effacée (RG-CAR-20) n'a que son mois : elle compte si ce mois touche la période.
+3. **Recrutements** (par mois, délai moyen) : comptés si la date du passage en « Intégré » (heure de Paris, RG-REC-28) est dans la période.
+4. « Offres actives » : état du jour (offres Publiées retenues par les filtres), indépendant de la période.
+5. Période de **36 mois au plus**. Date invalide, inversée ou période trop longue → période par défaut et message explicite.
+**Cas limites** : candidature du 30/12/2026 intégrée le 05/01/2027, période 2026 → candidature comptée, recrutement non compté (il l'est en 2027).
+
+### RG-STA-03 — Recherche d'offre avec propositions
+**Statut** : Validée (D-140)
+**Règle** : dès 1 lettre, la barre propose les offres (hors brouillon) dont un mot **commence** par le texte, sans casse ni accents ; 8 propositions au plus ; les libellés dont le premier mot correspond d'abord, puis ordre alphabétique (aucun score). Exemple : « Pa » propose « Paie », puis « Gestion de paie ». Le choix ajoute une pastille « Offre : … », retirable.
+
+### RG-STA-04 — Périmètre des offres retenues
+**Statut** : Validée (D-140)
+**Règle** : une offre est retenue si elle n'est pas en brouillon et passe les filtres de RG-STA-01. Tous les indicateurs (RG-REC-35 à 39) sont calculés sur les offres retenues.
+
+### RG-STA-05 — Présentation en tableau de bord
+**Statut** : Validée (D-140)
+**Règle** :
+1. Une ligne de **chiffres clés** : offres actives, candidatures reçues, recrutements, délai moyen (RG-REC-36), **taux de conversion global** = candidatures arrivées en « Intégré » ÷ candidatures entrées en « Nouveau », arrondi à 0,1 % (« — » si aucune).
+2. **Recrutements par mois** : histogramme vertical, un mois par barre sur la période (mois sans recrutement à 0, valeur écrite au-dessus de chaque barre non nulle) ; l'année figure dans le libellé si la période couvre deux années.
+3. **Entonnoir de conversion** (RG-REC-37 inchangée pour le calcul) et **sources** (RG-REC-38) en barres horizontales, valeur et pourcentage écrits.
+4. Le détail chiffré reste disponible sous chaque graphique (« Voir le détail »).
+
+### RG-STA-06 — Export Excel et CSV des statistiques
+**Statut** : Validée (D-140). **Remplace**, pour les statistiques agrégées, le point « aucun export » de RG-REC-35 point 4 et S-REC-19. L'interdiction d'exporter des données **nominatives** reste entière.
+**Règle** :
+1. RH_ADMIN en vue RH seulement. Un bouton « Exporter » par tableau (candidatures par offre, délai moyen, taux de conversion, sources, recrutements par mois) et un export **global** (tous les tableaux, filtres compris, en une feuille).
+2. Format au choix : Excel (.xlsx) ou CSV. Le fichier reprend les filtres affichés ; les chiffres sont **recalculés par le serveur**.
+3. Agrégats seulement : aucun nom, e-mail, téléphone, note ni motif. Mention : « Document interne : chiffres agrégés, sans donnée personnelle. »
+4. Mêmes garde-fous que les autres exports (RG-GTA-104 à 109) : trace dans le journal des exports, 5 exports par 10 minutes.
+
+### RG-VIV-17 — Présentation de la liste du vivier
+**Statut** : Validée (D-140). Amende RG-VIV-16 (emplacement) et la maquette M-VIV-01 ; RG-VIV-06 (12 étiquettes) et RG-VIV-13 (aucun classement automatique) inchangées.
+**Règle** :
+1. La colonne « Étiquettes » est remplacée par deux colonnes : **Direction** (les 9 domaines) et **Niveau** (Employé, TAM, Cadre). Les filtres suivent : « Direction » et « Niveau » (ET entre toutes les cases cochées, comme RG-VIV-07).
+2. **Tri sur toutes les colonnes** par un clic sur l'en-tête (flèches), croissant puis décroissant (RG-GTA-45). Ordre de départ : alphabétique. Ce tri est choisi par la personne : ce n'est ni un score ni un classement (RG-VIV-13 respectée).
+3. La barre de recherche propose, dès 1 lettre, les **offres d'origine**, directions et niveaux dont un mot commence par le texte (RG-STA-03) ; choisir une proposition pose le filtre correspondant.
+4. Plus de bulle de Jules ni de phrases d'aide en gris (consigne, aide de la barre, compteur des fiches purgées). L'alerte « N fiches expirent dans les 30 jours » (RG-VIV-10) reste.

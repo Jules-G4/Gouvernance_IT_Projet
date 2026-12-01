@@ -1,46 +1,42 @@
 "use client";
 /**
- * VIV-01 : liste du vivier (RG-VIV-07, 10, 11, 13). Ordre alphabétique, jamais de score ni de classement ; ni e-mail ni téléphone dans la liste ;
- * aucun bouton d'export. Colonnes masquables (Nom, Prénom et État restent), choix gardé pour la session seulement (QMV-03).
- * Sous 1024 px : cartes empilées, filtres derrière « Filtrer », colonnes toujours toutes visibles.
+ * VIV-01 : liste du vivier (RG-VIV-07, 10, 11, 13 ; D-140, RG-VIV-17). Ordre alphabétique au départ, jamais de score ni de classement ;
+ * ni e-mail ni téléphone dans la liste ; aucun bouton d'export.
+ * D-140 (retours de recette du 01/12/2026) : tableau interactif commun (tri par flèches sur TOUTES les colonnes, choix des colonnes) ;
+ * « Étiquettes » séparées en « Direction » et « Niveau » (colonnes et filtres) ; suggestions sous la barre de recherche ;
+ * plus de bulle de Jules ni de phrases d'aide en gris. Sous 1024 px : cartes empilées (tableau interactif), filtres derrière « Filtrer ».
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { actionListeVivier } from "@/app/(app)/recrutement/actions";
-import BulleJules from "@/components/jules/BulleJules";
-import { JulesState } from "@/components/jules/Jules";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Badge, Banniere, Bouton, Choix, LienBouton, Tableau, type ColonneTableau } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, EtatVide, LienBouton, type ColonneTableau } from "@/components/ui/base";
+import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Toast } from "@/components/ui/interactifs";
-import { useEcranMobile } from "@/lib/ecran-mobile";
-import { ALT_JULES } from "@/lib/libelles";
 import { dateFr } from "@/lib/recrutement/regles";
 import { etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { LIBELLES_FILTRES, UNITE_PERSONNE } from "@/lib/recrutement/filtre-libelles";
 import FiltresRecherche, { type OptionFiltre } from "./FiltresRecherche";
 import type { ListeVivier } from "@/lib/recrutement/vivier";
-import { ETIQUETTES, libelleEtiquette } from "@/lib/recrutement/vivier-regles";
+import { DOMAINES, NIVEAUX_VIVIER, libelleEtiquette } from "@/lib/recrutement/vivier-regles";
 import PanneauVivier, { BadgeEtat } from "./PanneauVivier";
 import s from "./vivier.module.css";
 
-/** M-VIV-01 : phrase de Jules, toujours la même, sans nom ni nombre. */
-const PHRASE_JULES = "Je ne classe personne : c'est toi qui choisis qui contacter.";
-const MASQUABLES = [{ cle: "etiquettes", titre: "Étiquettes" }, { cle: "offre", titre: "Offre d'origine" }, { cle: "jusqua", titre: "Jusqu'au" }] as const;
 const pluriel = (n: number, un: string, plus: string) => (n > 1 ? plus : un);
-
-const TRIS: OptionFiltre[] = [
-  { valeur: "nom", libelle: "Nom (A à Z)" }, { valeur: "entree_desc", libelle: "Date d'entrée, la plus récente d'abord" }, { valeur: "entree_asc", libelle: "Date d'entrée, la plus ancienne d'abord" },
+const CODES_DOMAINES = new Set<string>(DOMAINES.map((d) => d.code));
+const CODES_NIVEAUX = new Set<string>(NIVEAUX_VIVIER.map((n) => n.code));
+/** D-140 : les 12 étiquettes (RG-VIV-06) présentées en deux filtres. */
+export const GROUPES_ETIQUETTES: { titre: string; options: OptionFiltre[] }[] = [
+  { titre: "Direction", options: DOMAINES.map((e) => ({ valeur: e.code, libelle: e.libelle })) },
+  { titre: "Niveau", options: NIVEAUX_VIVIER.map((e) => ({ valeur: e.code, libelle: e.libelle })) },
 ];
-const ETIQUETTES_FILTRE: OptionFiltre[] = ETIQUETTES.map((e) => ({ valeur: e.code, libelle: e.libelle }));
+const ETAT_TEXTE = (e: ListeVivier["lignes"][number]["etat"]) => (e.genre === "disponible" ? "Disponible" : `En cours sur l'offre ${e.offre}`);
 
 export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, vue = "rh" }: { initial: ListeVivier | null; filtresInitiaux?: DemandeFiltre; moi?: number; vue?: string }) {
-  const mobile = useEcranMobile();
   const [liste, setListe] = useState<ListeVivier | null>(initial);
   const [indispo, setIndispo] = useState(initial === null);
   const [chargement, setChargement] = useState(false);
   const [message, setMessageFiltre] = useState<string | null>(null);
   const [refus, setRefus] = useState(false);
-  const [masquees, setMasquees] = useState<string[]>([]);
-  const [menu, setMenu] = useState(false);
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [toast, setMessage] = useState<ReactNode | null>(null);
   const derniere = useRef<DemandeFiltre>(filtresInitiaux);
@@ -66,20 +62,32 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
   const colonnes: ColonneTableau[] = [
     { cle: "nom", titre: "Nom", obligatoire: true },
     { cle: "prenom", titre: "Prénom", obligatoire: true },
-    ...MASQUABLES.filter((c) => mobile || !masquees.includes(c.cle)).map((c) => ({ cle: c.cle, titre: c.titre })),
+    { cle: "direction", titre: "Direction" },
+    { cle: "niveau", titre: "Niveau" },
+    { cle: "offre", titre: "Offre d'origine" },
+    { cle: "jusqua", titre: "Jusqu'au" },
     { cle: "etat", titre: "État", obligatoire: true },
   ];
-  const lignes = (liste?.lignes ?? []).map((l) => ({
-    cle: l.id,
-    cellules: {
-      nom: <button type="button" className={s.nomBouton} onClick={() => setOuverte(l.id)} aria-label={`Ouvrir la fiche de ${l.prenom} ${l.nom}`}>{l.nom}</button>,
-      prenom: l.prenom,
-      etiquettes: <ul className={s.etiquettes}>{l.etiquettes.map((e) => <li key={e}><Badge statut="neutre">{libelleEtiquette(e)}</Badge></li>)}</ul>,
-      offre: l.offreOrigine,
-      jusqua: <span className={s.date}>{dateFr(l.expireLe)}</span>,
-      etat: <span className={s.etiquettes}><BadgeEtat etat={l.etat} bientot={l.bientot} /></span>,
-    },
-  }));
+  const lignes = (liste?.lignes ?? []).map((l) => {
+    const directions = l.etiquettes.filter((e) => CODES_DOMAINES.has(e));
+    const niveaux = l.etiquettes.filter((e) => CODES_NIVEAUX.has(e));
+    const badges = (codes: string[]) => (codes.length === 0 ? "—" : <ul className={s.etiquettes}>{codes.map((e) => <li key={e}><Badge statut="neutre">{libelleEtiquette(e)}</Badge></li>)}</ul>);
+    return {
+      cle: l.id,
+      cellules: {
+        nom: <button type="button" className={s.nomBouton} onClick={() => setOuverte(l.id)} aria-label={`Ouvrir la fiche de ${l.prenom} ${l.nom}`}>{l.nom}</button>,
+        prenom: l.prenom,
+        direction: badges(directions),
+        niveau: badges(niveaux),
+        offre: l.offreOrigine,
+        jusqua: <span className={s.date}>{dateFr(l.expireLe)}</span>,
+        etat: <span className={s.etiquettes}><BadgeEtat etat={l.etat} bientot={l.bientot} /></span>,
+      },
+      // Textes et valeurs de tri : le tri par flèches porte sur ce qui est affiché (dates au format ISO pour l'ordre chronologique)
+      textes: { nom: l.nom, direction: directions.map(libelleEtiquette).join(", "), niveau: niveaux.map(libelleEtiquette).join(", "), jusqua: dateFr(l.expireLe), etat: ETAT_TEXTE(l.etat) },
+      tris: { nom: `${l.nom} ${l.prenom}`, jusqua: l.expireLe },
+    };
+  });
 
   return (
     <div className={s.pile}>
@@ -96,38 +104,24 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
         <>
           <div className={s.bannieres}>
             {liste.expirentBientot > 0 && <Banniere statut="info"><p>{liste.expirentBientot} {pluriel(liste.expirentBientot, "fiche expire", "fiches expirent")} dans les 30 jours.</p></Banniere>}
-            <p className="legende" role="status">{liste.purgees30} {pluriel(liste.purgees30, "fiche purgée", "fiches purgées")} ces 30 derniers jours (expiration ou retrait).</p>
           </div>
 
           {liste.total === 0 ? (
-            <JulesState etat="vide" titre="Le vivier est vide." texte="Ajoute une personne depuis la fiche d'un candidat refusé." alt={ALT_JULES.ordiVide} action={<LienBouton href="/recrutement">Aller aux offres</LienBouton>} />
+            <EtatVide titre="Le vivier est vide." action={<LienBouton href="/recrutement">Aller aux offres</LienBouton>}>Ajoute une personne depuis la fiche d'un candidat refusé.</EtatVide>
           ) : (
             <>
               <FiltresRecherche
                 cleSession="jules-fil-vivier" utilisateur={moi} vue={vue} initial={etatDepuisDemande(filtresInitiaux)} serveurAJour={initial !== null}
-                filtres={{ etiquette: ETIQUETTES_FILTRE, offre: liste.offresOrigine.map((o) => ({ valeur: o.id, libelle: o.intitule })) }}
-                tris={TRIS} unite={UNITE_PERSONNE} n={liste.lignes.length} m={liste.total} chargement={chargement} message={message} erreurServeur={false}
+                filtres={{ offre: liste.offresOrigine.map((o) => ({ valeur: o.id, libelle: o.intitule })) }} groupesEtiquettes={GROUPES_ETIQUETTES}
+                tris={[]} unite={UNITE_PERSONNE} n={liste.lignes.length} m={liste.total} chargement={chargement} message={message} erreurServeur={false}
                 onChange={(d) => { charger(d); }} onReessayer={() => charger(derniere.current)} libelleVide={LIBELLES_FILTRES.videVivier}
-                aideSupplementaire={LIBELLES_FILTRES.aideVivier} noteEtiquette="Une personne doit avoir toutes les étiquettes cochées."
+                noteEtiquette="Une personne doit correspondre à toutes les cases cochées." suggestions sansTextesAide
               />
-              <div className={s.barreOutils}>
-                <p className="legende">Tu choisis l'ordre : par nom ou par date d'entrée.</p>
-                <span className={s.etiquettes}>
-                  {!mobile && <Bouton variante="secondaire" compact icone="colonnes" aria-expanded={menu} onClick={() => setMenu(!menu)}>Colonnes</Bouton>}
-                </span>
-              </div>
-              {menu && !mobile && (
-                <div className={s.menuColonnes} role="group" aria-label="Colonnes affichées">
-                  <Choix checked disabled>Nom, prénom et état (toujours affichés)</Choix>
-                  {MASQUABLES.map((c) => <Choix key={c.cle} checked={!masquees.includes(c.cle)} onChange={(e) => setMasquees(e.target.checked ? masquees.filter((x) => x !== c.cle) : [...masquees, c.cle])}>{c.titre}</Choix>)}
-                </div>
-              )}
               <div className={s.tableau} aria-busy={chargement}>
-                {lignes.length > 0 && <Tableau legende="Fiches du vivier" colonnes={colonnes} lignes={lignes} />}
+                {lignes.length > 0 && <TableauInteractif legende="Fiches du vivier" colonnes={colonnes} lignes={lignes} />}
               </div>
             </>
           )}
-          <BulleJules role="status"><p>{PHRASE_JULES}</p></BulleJules>
         </>
       )}
 
