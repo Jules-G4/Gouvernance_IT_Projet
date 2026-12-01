@@ -73,7 +73,7 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
 }
 
 /** A-10 (manager : le type, ni motif ni pièce jointe, D-151) et A-14 (RH_ADMIN : tout, avec annulation et journal). Textes affichés comme du texte (P-09). */
-function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
+function BlocAbsencesFiche({ b, fiche, soi = false }: { b: BlocAbsences; fiche: Fiche; soi?: boolean }) {
   const routeur = useRouter();
   const [annuler, setAnnuler] = useState<CibleAnnulation | null>(null);
   const [regulariser, setRegulariser] = useState(false);
@@ -91,6 +91,15 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
       </div>
     )
     : <p>{`Soldes : ${ECRAN.nonApplicable(fiche.contrat.type)}`}</p>;
+  // D-167 : sur SA fiche, seulement les droits (soldes CP et RTT), plus de liste d'absences
+  if (soi) {
+    return (
+      <Carte className={s.blocFiche} aria-labelledby="bloc-droits">
+        <h2 id="bloc-droits">Mes droits</h2>
+        {soldes}
+      </Carte>
+    );
+  }
   return (
     <Carte className={s.blocFiche} aria-labelledby="bloc-absences">
       <h2 id="bloc-absences">{ECRAN.blocAbsences}</h2>
@@ -244,6 +253,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
           <h2 id="bloc-manager">{FICHE.blocs.manager}</h2>
           <p>{manager}</p>
         </Carte>
+        {!(soi && absences) && (
         <Carte className={s.blocFiche} aria-labelledby="bloc-soldes">
           <h2 id="bloc-soldes">{FICHE.blocs.soldes}</h2>
           <Definitions
@@ -253,6 +263,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             ]}
           />
         </Carte>
+        )}
         {f.revelables.includes("salaire_brut_mensuel") && (
           <Carte className={s.blocFiche} aria-labelledby="bloc-remuneration">
             <h2 id="bloc-remuneration">{FICHE.blocs.remuneration}</h2>
@@ -263,7 +274,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             />
           </Carte>
         )}
-        {absences && !soi && <BlocAbsencesFiche b={absences} fiche={f} />} {/* D-167 : sur SA fiche, plus de liste d'absences (les droits restent dans « Soldes ») */}
+        {absences && <BlocAbsencesFiche b={absences} fiche={f} soi={soi} />} {/* D-167 : sur SA fiche, seulement les droits (plus de liste d'absences) */}
       </div>
 
       {aTalent && (
