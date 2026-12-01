@@ -76,3 +76,15 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 2. **Tri sur toutes les colonnes** par un clic sur l'en-tête (flèches), croissant puis décroissant (RG-GTA-45). Ordre de départ : alphabétique. Ce tri est choisi par la personne : ce n'est ni un score ni un classement (RG-VIV-13 respectée).
 3. La barre de recherche propose, dès 1 lettre, les **offres d'origine**, directions et niveaux dont un mot commence par le texte (RG-STA-03) ; choisir une proposition pose le filtre correspondant.
 4. Plus de bulle de Jules ni de phrases d'aide en gris (consigne, aide de la barre, compteur des fiches purgées). L'alerte « N fiches expirent dans les 30 jours » (RG-VIV-10) reste.
+
+### RG-REC-54 — Compétences d'une offre : référentiel et ajout libre
+**Statut** : Validée (Elsa PAYAN, 01/12/2026, D-157). Complète RG-REC-05 et RG-REC-06 (contrôles de saisie inchangés).
+**Source** : demande du 01/12/2026 (« une liste déroulante avec des compétences, donc un référentiel de compétences… on peut ajouter des compétences à volet »)
+**Règle** :
+1. Le champ « Compétences souhaitées » propose, dès 1 lettre, les compétences du **référentiel** dont un mot commence par le texte (sans casse ni accents), 8 au plus, hors celles déjà choisies. Le choix ajoute une pastille retirable.
+2. Le référentiel compte **63 compétences**, reprises des compétences clés du CSV des collaborateurs (D-005) : aucune compétence inventée. Le contenu est ajustable par l'équipe.
+3. Une compétence **absente du référentiel** peut être ajoutée par la ligne « Ajouter « … » » (aucune compétence ne bloque une offre).
+4. Contrôles inchangés, relus par le serveur : 20 compétences au plus, 50 caractères chacune, pas de virgule, ne commence pas par =, +, - ou @, aucun mot sensible (RG-FIL-16).
+**Critères d'acceptation** :
+- **Étant donné** 1091 qui crée une offre, **quand** il tape « neg », **alors** « Négociation » est proposée ; **quand** il la choisit, **alors** une pastille apparaît et le compteur indique « 1 / 20 compétences ».
+- **Étant donné** une compétence absente (« Gestion de crise »), **quand** il choisit « Ajouter « Gestion de crise » », **alors** elle devient une pastille.
