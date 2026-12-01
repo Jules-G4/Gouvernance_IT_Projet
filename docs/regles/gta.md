@@ -945,7 +945,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-167 — Saisie dans le passé par le RH
 **Statut** : Proposée
-**Validation** : non validée (questions QGR-09 et QGR-10, Q-GTA-04)
+**Validation** : arbitrage D-150 validé le 01/12/2026 et mise en œuvre demandée en session (D-152) avec **N = 2 ans en hypothèse** (QGR-09, à confirmer par l'agente RH : une seule constante `ANNEES_RETROACTIVITE_RH` à changer) ; écran : action sur la fiche du collaborateur, fenêtre existante (QGR-10, option A). Livré : migration `20261201000015`, fonction `regulariser_absence`. Limites : journée entière seulement ; jamais une Maladie ; le calendrier de l'application ne gère que 2026-2027, donc la limite effective est le 01/01/2026
 **Source** : document de suivi (« que le RH peut poser jusqu'à 2 ans en arrière ? demander à la RH ») ; RG-GTA-67 ; S-ABS-11.
 **Règle** (conditionnelle) : le **RH désigné** peut **régulariser** une absence **passée** d'un collaborateur, jusqu'à **N années** en arrière (N = **à confirmer** par l'agent RH, 2 proposé) ; le collaborateur ne le peut jamais (RG-GTA-67 inchangée). La régularisation est tracée (qui, quand, motif obligatoire) et suit le circuit de solde de RG-GTA-75.
 **Rôles concernés** : RH_ADMIN seul.

@@ -245,3 +245,64 @@ export function arretAVerifier(d: { envoyeeLe: string | null; verifieLe: string 
   const ecartH = (maintenant.getTime() - new Date(d.envoyeeLe).getTime()) / 3_600_000;
   return Number.isFinite(ecartH) && ecartH >= DELAI_ARRET_HEURES;
 }
+
+// ---------------------------------------------------------------------------
+// Régularisation d'une absence passée par le RH (RG-GTA-167, D-150)
+// ---------------------------------------------------------------------------
+
+/** Ancienneté maximale d'une régularisation, en années. HYPOTHÈSE (QGR-09) : à confirmer par l'agente RH ; une seule valeur à changer ici. */
+export const ANNEES_RETROACTIVITE_RH = 2;
+
+export interface EntreeRegularisation {
+  type: TypeAbsence | "" | null;
+  debut: string;
+  fin: string;
+  debutApresMidi: boolean;
+  finAMidi: boolean;
+  motif: string;
+}
+
+/** Date il y a `n` années (AAAA-MM-JJ) ; le 29 février devient le 28 février. */
+export function ilYAnnees(d: DateIso, n: number): DateIso {
+  const [a, m, j] = d.split("-").map(Number);
+  const x = new Date(Date.UTC(a - n, m - 1, j));
+  if (x.getUTCMonth() !== m - 1) x.setUTCDate(0); // 29/02 → 28/02
+  return x.toISOString().slice(0, 10);
+}
+
+/** Types qu'un RH peut régulariser pour ce contrat : ceux de la personne, sans la Maladie (son arrêt, son circuit). */
+export const typesRegularisables = (contrat: TypeContrat | string): TypeAbsence[] => typesAutorises(contrat).filter((t) => t !== "Maladie");
+
+/**
+ * Contrôles d'une régularisation, dans l'ordre : champs, motif, dates, type, contrat, passé, ancienneté, durée, chevauchement, solde.
+ * Fonction PURE, partagée par le serveur (qui décide) et la fenêtre (aperçu). Le RH n'a pas de limite de « passé » pour la Maladie : elle n'est pas concernée.
+ */
+export function controlerRegularisation(e: EntreeRegularisation, c: ContexteControle): ResultatControle {
+  if (!e.type) return erreur("type_manquant", M.typeManquant);
+  if (!estDateIso(e.debut) || !estDateIso(e.fin)) return erreur("date_manquante", M.dateManquante);
+  if (!estType(e.type)) return erreur("type_inconnu", M.typeInconnu);
+  const type: TypeAbsence = e.type;
+  const motif = e.motif.trim();
+  if (motif.length < 5) return erreur("regul_motif_manquant", M.regulMotifManquant);
+  if (motif.length > MAX_COMMENTAIRE) return erreur("commentaire_long", M.commentaireLong(motif.length));
+  if (e.fin < e.debut) return erreur("fin_avant_debut", M.finAvantDebut);
+  if (e.debut === e.fin && e.debutApresMidi && e.finAMidi) return erreur("demi_journee", M.demiJournee);
+  if (!dansBornes(e.debut) || !dansBornes(e.fin)) return erreur("hors_bornes", M.horsBornes);
+  if (type === "Maladie") return erreur("regul_type_interdit", M.regulTypeInterdit);
+  if (!typesAutorises(c.typeContrat).includes(type)) return erreur("type_interdit", M.typeInterdit(libelleContrat(c.typeContrat)));
+  if (e.debut < c.dateEmbauche) return erreur("hors_contrat", M.horsContrat("debut", c.dateEmbauche));
+  if (c.dateFinContrat && e.fin > c.dateFinContrat) return erreur("hors_contrat", M.horsContrat("fin", c.dateFinContrat));
+  if (e.debut >= c.aujourdhui || e.fin > c.aujourdhui) return erreur("regul_pas_passe", M.regulPasPasse);
+  if (e.debut < ilYAnnees(c.aujourdhui, ANNEES_RETROACTIVITE_RH)) return erreur("regul_trop_ancienne", M.regulTropAncienne(ANNEES_RETROACTIVITE_RH));
+  const periode = periodeDe(e);
+  const duree = calculerDuree(periode);
+  if (duree <= 0) return erreur("aucun_jour_ouvre", M.aucunJourOuvre);
+  const conflit = c.existantes.find((x) => seChevauchent(periode, x));
+  if (conflit) return erreur("chevauchement", M.chevauchement(conflit.debut, conflit.fin, LIBELLES_STATUTS[conflit.statut]));
+  const sType = typeDeduitSolde(type);
+  if (sType) {
+    const solde = sType === "cp" ? c.soldes.cp : c.soldes.rtt;
+    if (solde === null || duree > solde) return erreur("solde_insuffisant" as CodeErreurSaisie, M.regulSoldeInsuffisant(sType.toUpperCase(), solde ?? 0));
+  }
+  return { ok: true, duree, alerte: null, soldePrevisionnel: null };
+}

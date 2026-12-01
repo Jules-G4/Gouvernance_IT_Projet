@@ -161,6 +161,30 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       jr({ evenement: a.statut === "validee" ? "indisponibilite" : "envoi", auteurLibelle: a.auteurLibelle, nouveauStatut: a.statut, duree: a.duree }, d.id);
       return { ok: true, id: d.id };
     },
+    async regulariser(a): Promise<ResultatRpc> {
+      if (a.auteur === a.idCollaborateur) return { ok: false, code: "propre_demande" };
+      if (a.motif.trim().length < 5) return { ok: false, code: "motif_manquant" };
+      if (a.type === "Maladie") return { ok: false, code: "type_non_regularisable" };
+      const p = { debut: a.debut, fin: a.fin, debutApresMidi: a.debutApresMidi, finAMidi: a.finAMidi };
+      if (conflit(a.idCollaborateur, p, null)) return { ok: false, code: "chevauchement" };
+      const t = typeDeduitSolde(a.type);
+      const s = etat.soldes.get(a.idCollaborateur)!;
+      let avant: number | null = null;
+      if (t) {
+        avant = (t === "cp" ? s.cp : s.rtt) ?? null;
+        if (avant === null || a.duree > avant) return { ok: false, code: "solde_insuffisant", solde: avant, duree: a.duree };
+        const apres = Math.round((avant - a.duree) * 10) / 10;
+        if (t === "cp") s.cp = apres; else s.rtt = apres;
+      }
+      const d = {
+        id: nouvelId(), idCollaborateur: a.idCollaborateur, type: a.type, ...p, statut: "validee", duree: a.duree, dureeDecomptee: t ? a.duree : null, commentaire: null,
+        indisponibilite: false, motifRefus: null, commentaireRefus: null, motifAnnulation: null, annulationOrigine: null, decidePar: a.auteur, decidePourCompteDe: null,
+        decideLe: etat.maintenant, creeLe: etat.maintenant, envoyeeLe: etat.maintenant, valideursConnus: [],
+      } as DemandeLigne;
+      etat.demandes.push(d);
+      jr({ evenement: "regularisation", auteurLibelle: a.auteurLibelle, ancienStatut: null, nouveauStatut: "validee", duree: a.duree, dureeDecomptee: t ? a.duree : null, soldeType: t, soldeAvant: avant, soldeApres: avant !== null ? Math.round((avant - a.duree) * 10) / 10 : null, motif: a.motif.trim() }, d.id);
+      return { ok: true, id: d.id, solde_type: t, solde_avant: avant, solde_apres: avant !== null ? Math.round((avant - a.duree) * 10) / 10 : null };
+    },
     async decider(a): Promise<ResultatRpc> {
       const d = etat.demandes.find((x) => x.id === a.id);
       if (!d) return { ok: false, code: "introuvable" };
