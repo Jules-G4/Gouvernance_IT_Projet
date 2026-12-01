@@ -27,6 +27,10 @@ export interface ExportProps {
   /** Candidats d'une offre / entretiens d'une campagne : identifiant INTERNE (jamais un nom) ; le serveur revérifie le droit sur cette offre ou cette campagne. */
   offreId?: string;
   campagneId?: string;
+  /** D-140 : filtres des statistiques de recrutement (codes seulement), revérifiés par le serveur. */
+  stats?: DemandeClient["stats"];
+  /** D-142 : filtres du tableau de bord des effectifs (codes seulement). */
+  effectifs?: Record<string, string>;
   /** Nouvelles listes (M-EXP-23) : « C'est prêt : N lignes exportées dans <fichier>. » ; libellé accessible complet du bouton ; texte à côté du bouton si la liste est vide (M-EXP-20). */
   messagePret?: "nombre";
   libelleAccessible?: string;
@@ -43,6 +47,8 @@ export interface ExportProps {
  * Pour les candidats, il rappelle aussi la durée maximale de conservation (2 ans après le dernier contact).
  */
 export function AvertissementConfidentialite({ tableau, avertissements }: { tableau: string; avertissements: string[] }) {
+  // D-140 : un fichier de statistiques ne contient que des agrégats (pas de données personnelles) ; il reste un document interne
+  if (tableau.startsWith("stats-") || tableau === "tdb-effectifs") return <>{[EXPORT.stats, ...avertissements].map((a) => <p key={a}>{a}</p>)}</>;
   return (
     <>
       <p role="note"><strong>Attention : </strong>{EXPORT.mentionFichier}{tableau === "candidats" && <> {EXPORT.mentionCandidats}</>}</p>
@@ -76,7 +82,7 @@ export default function BoutonExport({
     const minuteur = setTimeout(() => setLent(true), 5000);
     const demande: DemandeClient = {
       tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, format, rapportId: e.rapportId,
-      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine, offreId: e.offreId, campagneId: e.campagneId,
+      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine, offreId: e.offreId, campagneId: e.campagneId, stats: e.stats, effectifs: e.effectifs,
     };
     try {
       const r = await actionExporter(demande);

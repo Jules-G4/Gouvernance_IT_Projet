@@ -628,3 +628,31 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | 18/11/2026 | Module B (étape 2, D-069, D-071) : partie 7 rédigée (PB-01 à PB-12, RB-01 à RB-34, dont RB-24 à RB-27 pour la création du collaborateur et du compte) ; détail et CT-RB-01 à 72 dans `docs/rgpd/module-b-recrutement.md`. Statut « Proposée » sauf D-071. | agent rgpd-securite |
 | 21/11/2026 | Mise à jour D-097, D-098, D-100, D-101, D-103, D-104 : partie 6 (RG-GTA-127 remplacée, cellules RH_ADMIN barrées) ; partie 11 : TBM-14 remplacé, sous-parties 11.4 (tableau de bord RH, TBRH-01 à 12), 11.5 (tiroir de Jules, JUL-01 à 05), 11.6 (campagnes, suivi, relance, CAM-01 à 07), 11.7 (potentiel en lot, non positionnés, POT-01 à 06), 11.8 (SMIC, SMIC-01 à 03), 11.9 (liste des onboardings), 11.10 (calendrier des absences), 11.11 (PT-07 à 09) ; RB-24 et partie 8 renvoyés. Services relus en lecture seule. Statut « Proposée ». | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
+
+## Accueil : tâches masquées (D-141, RG-GTA-150)
+
+| Action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur |
+|---|---|---|---|---|
+| Cocher « C'est fait » sur une tâche de SA carte | Oui (vue RH) | Oui (vue manager) | Oui | Action serveur : session et vue relues, tâche vérifiée dans la carte recalculée, nombre relu ; table `taches_masquees` (RLS, aucun droit anon / authenticated, écriture par clé de service) |
+| Masquer une tâche d'une autre personne / d'une autre vue | Non | Non | Non | Impossible : identité et vue viennent de la session |
+| Données conservées | Identifiant, vue, code de tâche, nombre, date : aucune donnée sur une autre personne, aucun nom | | | Une tâche disparue efface son masque |
+
+## Accueil RH : tableau de bord des effectifs filtrable (D-142, RG-TBRH-17 à 21)
+
+| Point | Avis rgpd-securite |
+|---|---|
+| Filtres et export (écart à RG-TBRH-13) | Acceptable : RH_ADMIN en vue RH seulement (relu côté serveur, refus tracé sans valeur) ; codes de filtre relus ; seuil de 5 appliqué à la population FILTRÉE (sinon le croisement de filtres isolerait une personne) ; export des agrégats seuls, tracé, limité. |
+| Date de naissance | Lue côté serveur pour les seules tranches d'âge ; jamais renvoyée ni exportée. |
+| Risque résiduel | Deux requêtes filtrées différentes peuvent se soustraire (différence d'effectifs ≥ 5 toujours). Usage interne RH ; journal des exports. |
+| Stories des absences (manager) | Même liste et même périmètre que « Qui est absent cette semaine » (RG-GTA-119) : « Absent(e) », jamais le type d'absence. |
+
+## Accueil collaborateur : offres suggérées avec les souhaits d'entretien (D-143, RG-SUG-01 à 05)
+
+| Point | Avis rgpd-securite |
+|---|---|
+| Finalité | Les souhaits d'entretien sont collectés pour l'entretien annuel (module C). Les réutiliser pour suggérer des offres est une **finalité nouvelle** : base légale retenue = **consentement** (art. 6.1.a, art. 7) : case non cochée par défaut, libellé explicite, retrait à tout moment, accord daté (`accords_suggestions`). Sans accord, seuls la fiche (compétences, service) servent, base « intérêt légitime » de la mobilité interne, information affichée sur le bloc. |
+| Minimisation | Seuls `souhait_mobilite` et `souhait_evolution` du DERNIER entretien de la personne, lus à l'affichage, jamais stockés ni journalisés ; jamais le bilan, l'évaluation, le potentiel ou la 9-box. |
+| Visibilité | Personne connectée en vue collaborateur, ses propres données seulement (identité relue côté serveur) ; ni RH ni manager ne voient les suggestions ou les raisons. |
+| Décision automatisée (art. 22) | Non : simple suggestion, aucune décision ni effet ; la personne choisit de postuler ou non. |
+| Table `accords_suggestions` | RLS active, aucun droit anon / authenticated, écriture par le serveur après relecture de la session. À ajouter au registre des traitements (module B/C). |
+

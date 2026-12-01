@@ -38,7 +38,6 @@ vi.mock("@/lib/donnees-import", () => ({ donneesBannieres: async () => ({ dernie
 vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: () => <p>MARQUEUR-TABLEAU-MANAGER</p> }));
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
-vi.mock("@/components/accueil/Progression", () => ({ default: () => <p>MARQUEUR-PROGRESSION</p> })); // testée dans accueil-copilote-progression.test.tsx
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
 // D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
@@ -109,7 +108,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
     expect(h).toContain("<h1>Bonjour Camille</h1>");
     expect(h).not.toContain("Salut");
     expect((h.match(/<h1/g) ?? []).length).toBe(1);
-    const ordre = ['aria-keyshortcuts="/"', "Bonjour Camille", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/"', "Bonjour Camille", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
   it("1004 : état du jour = nombre de lignes de la carte (région status), région nommée « Comment puis-je t'aider ? », question inline, aucun bouton d'action directe", async () => {
@@ -151,7 +150,7 @@ describe("Accueil copilote : RH (D-094, D-095)", () => {
     const h = await accueil();
     expect(h).toContain("<h1>Bonjour Isabelle</h1>");
     expect((h.match(/<h1/g) ?? []).length).toBe(1);
-    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Isabelle", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Isabelle", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
   it("1091 : plus de boutons d'action directe RH (Importer, Nouvelle offre, Lancer une campagne, incohérences) ; ni action collaborateur ni action manager", async () => {
@@ -169,19 +168,20 @@ describe("Accueil copilote : RH (D-094, D-095)", () => {
 describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend et se replie)", () => {
   const pos = (h: string, t: string) => { const i = h.indexOf(t); expect(i, `« ${t} » absent`).toBeGreaterThanOrEqual(0); return i; };
   const detailsOuvert = (h: string) => /<details[^>]*id="tableau-equipe"[^>]*open|<details[^>]*open[^>]*id="tableau-equipe"/.test(h);
-  it("1002 : « Bonjour Adrien », ordre barre > bandeau > aide > À faire maintenant > tableau replié ; le tableau est présent mais fermé", async () => {
+  it("1002 : « Bonjour Adrien », ordre barre > bandeau > aide > À faire maintenant > tableau ; D-142 : le tableau est toujours visible (plus replié)", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     const h = await accueil();
     expect(h).toContain("<h1>Bonjour Adrien</h1>");
     expect(h).not.toContain("Salut");
-    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "MARQUEUR-PROGRESSION", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
-    expect(detailsOuvert(h)).toBe(false);
+    expect(h).toContain('id="tableau-equipe"');
+    expect(h).not.toMatch(/<details[^>]*id="tableau-equipe"/);
   });
-  it("les liens de semaine et de périmètre de l'adresse ouvrent le tableau (régression TB-07 : ils marchent comme avant)", async () => {
+  it("les liens de semaine et de périmètre de l'adresse affichent le tableau (régression TB-07 : ils marchent comme avant)", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
-    expect(detailsOuvert(await accueil({ perimetre: "ligne" }))).toBe(true);
-    expect(detailsOuvert(await accueil({ semaine: "2026-12-14" }))).toBe(true);
+    expect(await accueil({ perimetre: "ligne" })).toContain("MARQUEUR-TABLEAU-MANAGER");
+    expect(await accueil({ semaine: "2026-12-14" })).toContain("MARQUEUR-TABLEAU-MANAGER");
   });
   it("1002 : pas de « Chercher une personne ou une page », aucun bouton d'action directe, aucune action RH ni collaborateur", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");

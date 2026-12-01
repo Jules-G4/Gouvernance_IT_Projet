@@ -1,0 +1,50 @@
+/**
+ * Accueil collaborateur (D-143) : offres internes suggérées (RG-SUG-01 à 05) et accord d'utilisation des souhaits d'entretien. SERVEUR.
+ * Seulement en VUE COLLABORATEUR (relue côté serveur) et seulement SUR SES PROPRES données : sa fiche (compétences, service), son accord,
+ * et — si l'accord est donné — les souhaits de mobilité et d'évolution de son dernier entretien. Rien n'est enregistré à part l'accord ;
+ * personne d'autre (RH, manager) ne voit ces suggestions ni leurs raisons.
+ */
+import { admin, type CtxRec } from "./contexte";
+import { suggerer, type OffreSuggerable, type Suggestion } from "./suggestions-offres";
+
+export interface SuggestionsVue { accord: boolean; aDesSouhaits: boolean; suggestions: Suggestion[] }
+
+export async function lireAccord(moiId: number): Promise<boolean> {
+  const { data, error } = await admin().from("accords_suggestions").select("entretien").eq("collaborateur_id", moiId).maybeSingle();
+  if (error) throw new Error("accord");
+  return data?.entretien === true;
+}
+
+export async function suggestionsCollaborateur(ctx: CtxRec): Promise<SuggestionsVue | null> {
+  if (ctx.vue !== "collaborateur") return null;
+  const a = admin();
+  const [fiche, offres, deja, accord] = await Promise.all([
+    a.from("collaborateurs").select("competences_cles, code_service").eq("id_collaborateur", ctx.moi.id).maybeSingle(),
+    a.from("offres_emploi").select("id, intitule, code_service, competences").eq("statut", "publiee").limit(500),
+    a.from("candidatures").select("offre_id").eq("collaborateur_id", ctx.moi.id).limit(500),
+    lireAccord(ctx.moi.id),
+  ]);
+  if (fiche.error || offres.error || deja.error) throw new Error("suggestions");
+  let souhaits: string[] = [];
+  if (accord) {
+    // RG-SUG-03 : souhaits de SON dernier entretien commencé (jamais ceux d'une autre personne)
+    const e = await a.from("entretiens").select("souhait_mobilite, souhait_evolution, modifie_le").eq("id_evalue", ctx.moi.id).neq("statut", "brouillon").order("modifie_le", { ascending: false }).limit(1);
+    if (e.error) throw new Error("entretien");
+    const x = e.data?.[0];
+    souhaits = [x?.souhait_mobilite, x?.souhait_evolution].filter((s): s is string => typeof s === "string" && s.trim() !== "");
+  }
+  const competences = String(fiche.data?.competences_cles ?? "").split("|").map((c) => c.trim()).filter(Boolean);
+  const liste: OffreSuggerable[] = (offres.data ?? []).map((o) => ({ id: o.id, intitule: o.intitule, codeService: o.code_service, competences: o.competences ?? [] }));
+  return {
+    accord, aDesSouhaits: souhaits.length > 0,
+    suggestions: suggerer(liste, { competences, codeService: fiche.data?.code_service ?? null, souhaits }, new Set((deja.data ?? []).map((d) => d.offre_id))),
+  };
+}
+
+/** RG-SUG-03 : donner ou retirer l'accord (personne connectée seulement, vue collaborateur). */
+export async function changerAccord(ctx: CtxRec, accepte: unknown): Promise<{ statut: "ok" } | { statut: "refus" }> {
+  if (ctx.vue !== "collaborateur" || typeof accepte !== "boolean") return { statut: "refus" };
+  const { error } = await admin().from("accords_suggestions").upsert({ collaborateur_id: ctx.moi.id, entretien: accepte, modifie_le: new Date().toISOString() });
+  if (error) throw new Error("accord");
+  return { statut: "ok" };
+}

@@ -20,6 +20,9 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { preparerExportAbsences } from "@/lib/absences/export";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { preparerExportCandidats } from "@/lib/recrutement/export";
+import { estTableauStats, preparerExportStats } from "@/lib/recrutement/export-statistiques";
+import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
+import { preparerExportEffectifs } from "@/lib/tableau-de-bord-rh/export-effectifs";
 import { preparerExportEntretiens } from "@/lib/entretiens/export";
 import { COR } from "@/lib/libelles";
 import { preparerExportTableau } from "@/lib/tableau-de-bord/services";
@@ -41,6 +44,10 @@ export interface DemandeClient {
   /** Candidats : identifiant interne de l'offre (le serveur revérifie le rattachement). Entretiens : identifiant interne de la campagne. */
   offreId?: string;
   campagneId?: string;
+  /** D-140 : filtres des statistiques (codes de service, identifiants d'offre, statuts, dates) ; relus par le serveur (lireFiltreStats). */
+  stats?: { services?: string[]; offres?: string[]; statuts?: string[]; du?: string; au?: string };
+  /** D-142 : filtres du tableau de bord des effectifs (codes), relus par le serveur (lireFiltreEffectifs). */
+  effectifs?: Record<string, string>;
 }
 export type ReponseActionExport =
   | { statut: "ok"; nomFichier: string; base64: string; nbLignes: number }
@@ -102,6 +109,19 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         const r = await contexteRec();
         if (r.etat !== "actif") return refusRh();
         return preparerExportCandidats(r.ctx, d.offreId);
+      }
+      if (t === "tdb-effectifs") {
+        // D-142, RG-TBRH-21 : RH_ADMIN en vue RH relu ici ; tableau recalculé avec les filtres relus (codes) ; seuil de 5 conservé
+        const r = await contexteEffectifs();
+        if (r.etat !== "actif") return refusRh();
+        return preparerExportEffectifs(r.ctx, d.effectifs && typeof d.effectifs === "object" && !Array.isArray(d.effectifs) ? d.effectifs : {});
+      }
+      if (estTableauStats(t)) {
+        // D-140, RG-STA-06 : statistiques recalculées ici (RH_ADMIN en vue RH relu en base), filtres revérifiés ; agrégats seulement
+        const r = await contexteRec();
+        if (r.etat !== "actif") return refusRh();
+        const f = d.stats && typeof d.stats === "object" && !Array.isArray(d.stats) ? d.stats : {};
+        return preparerExportStats(r.ctx, t, { services: f.services, offres: f.offres, statuts: f.statuts, du: f.du, au: f.au });
       }
       if (t === "entretiens") {
         // RG-EXP-07, 08 : campagne désignée par son identifiant interne ; vue, rôle et ligne hiérarchique relus et recalculés ici

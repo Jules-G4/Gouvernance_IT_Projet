@@ -53,10 +53,10 @@ describe("RG-TBRH-01 : le bloc n'existe que pour un RH_ADMIN en Vue RH", () => {
       expect(await BlocTableauRh()).toBeNull();
     }
   });
-  it("la page n'appelle le bloc qu'en vue RH d'un RH_ADMIN, sous la carte « Mes tâches » et avant le rappel d'entretiens", () => {
+  it("la page n'appelle le bloc qu'en vue RH d'un RH_ADMIN, sous la carte « Mes tâches » ; D-141 : plus de carte séparée de rappel d'entretiens", () => {
     const page = readFileSync("src/app/(app)/page.tsx", "utf8");
-    expect(page).toMatch(/vueActive === "rh" && moi\.role === "RH_ADMIN" && <BlocTableauRh \/>/);
-    expect(page.indexOf("<BlocTableauRh")).toBeLessThan(page.indexOf("<RappelEntretiens />", page.indexOf("<BlocTableauRh")));
+    expect(page).toMatch(/vueActive === "rh" && moi\.role === "RH_ADMIN" && <BlocEffectifsRh filtres=\{params\} \/>/); // D-142 : tableau compact et filtrable
+    expect(page).not.toContain("<RappelEntretiens");
     const accueil = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");
     expect(accueil.indexOf("<CarteFaireMaintenant")).toBeLessThan(accueil.indexOf("{p.contexte"));
   });

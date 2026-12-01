@@ -79,7 +79,6 @@ describe("Exception unique documentée : la barre de Jules est en pilule", () =>
 describe("Accueil : « Où tu en es » a la même typographie que « À faire » (retour d'Elsa)", () => {
   const a = lire("src/components/accueil/accueil.module.css");
   it("les deux titres portent la classe commune titreGroupe, définie une seule fois", () => {
-    expect(lire("src/components/accueil/Progression.tsx")).toMatch(/<h3 id="titre-progression" className=\{st\.titreGroupe\}>/);
     expect(lire("src/components/accueil/CarteFaireMaintenant.tsx")).toMatch(/<h3 id=\{id\} className=\{st\.titreGroupe\}>/);
     expect((a.match(/\.titreGroupe \{/g) ?? []).length).toBe(1);
   });

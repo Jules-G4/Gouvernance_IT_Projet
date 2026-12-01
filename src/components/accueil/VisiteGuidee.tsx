@@ -1,6 +1,6 @@
 "use client";
 /**
- * Visite guidée de l'accueil (D-094, D-095) : 3 cartes, passable, relançable par « Revoir la visite ».
+ * Visite guidée de l'accueil (D-094, D-095) : 3 cartes, passable. D-141 : plus de lien « Revoir la visite » (retiré pour tous les rôles).
  * Dialogue natif (focus piégé dans la carte, Échap = passer). Mémoire : un indicateur dans le localStorage du navigateur, sans donnée
  * personnelle, rien envoyé au serveur. Stockage indisponible : la visite se propose à chaque connexion et se passe en un clic.
  * Le rendu serveur est vide : aucun écart possible à l'hydratation, la visite s'ouvre après l'affichage de l'accueil.
@@ -42,12 +42,5 @@ export default function VisiteGuidee({ cartes }: { cartes: CarteVisite[] }) {
         <Bouton variante="discret" onClick={fermer}>{VISITE.passer}</Bouton>
       </div>
     </dialog>
-  );
-}
-
-/** Lien « Revoir la visite » du pied d'accueil : prévient la visite (même page) sans rien enregistrer. */
-export function LienRevoirVisite() {
-  return (
-    <Bouton variante="discret" onClick={() => window.dispatchEvent(new Event(EVENEMENT_REVOIR_VISITE))}>{VISITE.revoir}</Bouton>
   );
 }

@@ -1,126 +1,129 @@
 /**
  * Carte « À faire maintenant » de l'accueil (D-091) : composant SERVEUR. Il relit la session, le rôle, le statut actif et la vue active
  * (jamais un paramètre du navigateur) puis interroge uniquement les services déjà contrôlés qui nourrissaient les anciennes bannières.
- * Chaque source est protégée : une panne n'efface pas les autres (RG-GTA-137). Rien n'est mémorisé (RG-GTA-139).
+ * Chaque source est protégée : une panne n'efface pas les autres (RG-GTA-137).
+ * D-141 (retours du 01/12/2026) : seules les tâches du rôle (RG-GTA-151, 152) ; les tâches cochées « C'est fait » sont masquées
+ * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
-import { cookies } from "next/headers";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
-import { rappelsCollaborateur } from "@/lib/absences/services";
+import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
+import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
-import { COOKIE_BANNIERE_FERMEE } from "@/lib/session-constantes";
+import { listeOnboardings } from "@/lib/recrutement/onboarding";
+import { phraseEtape } from "@/lib/accueil-phrases";
+import { tableauDeBord } from "@/lib/tableau-de-bord/services";
+import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  composerCarte, ligneCandidatures, ligneRappel, lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceOk, sourcePanne, type CarteFaire, type SourceFaire,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneOnboardings, ligneRappel,
+  lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
+  type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
 import CarteFaireMaintenant from "./CarteFaireMaintenant";
 
-async function sourceEntretiensCollaborateur(): Promise<SourceFaire> {
+/** Lit une source ; toute erreur devient une panne de CETTE source seulement. */
+async function proteger(f: () => Promise<SourceFaire>): Promise<SourceFaire> {
   try {
-    const c = await contexteRec();
-    if (c.etat !== "actif") return sourcePanne;
-    return sourceOk(lignesEntretiensCollaborateur(await resumeAccueilEntretiens(c.ctx)));
+    return await f();
   } catch {
     return sourcePanne;
   }
 }
-
-/** Manager (vue manager) : les entretiens qu'il conduit, puis les siens. */
-async function sourceEntretiensGestion(ordreATraiter: number): Promise<SourceFaire> {
-  try {
-    const c = await contexteRec();
-    if (c.etat !== "actif") return sourcePanne;
-    return sourceOk(lignesEntretiensGestion(await resumeAccueilEntretiens(c.ctx), ordreATraiter));
-  } catch {
-    return sourcePanne;
-  }
+async function ctxRec() {
+  const c = await contexteRec();
+  if (c.etat !== "actif") throw new Error("contexte");
+  return c.ctx;
 }
 
-/** Candidatures « Nouveau » : le service ne répond que pour le RH et le manager rattaché à l'offre (null : rien à montrer). */
-async function sourceCandidatures(ordre: number): Promise<SourceFaire> {
-  try {
-    const c = await contexteRec();
-    if (c.etat !== "actif") return sourcePanne;
-    return sourceOk([ligneCandidatures(await nbNouvellesCandidatures(c.ctx), ordre)]);
-  } catch {
-    return sourcePanne;
-  }
-}
+/** Collaborateur : ses entretiens et objectifs, et (D-141) l'étape de son entretien dans « En cours » (ex-« Où tu en es »). */
+const sourceEntretiensCollaborateur = () => proteger(async () => {
+  const ctx = await ctxRec();
+  // L'étape de l'entretien est une information : si elle ne peut pas être lue, elle n'est simplement pas affichée (comme l'ancienne progression)
+  const [e, mes] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "mes").catch(() => null)]);
+  const l = mes?.statut === "ok" ? mes.lignes[0] : undefined; // non signés d'abord : l'entretien en cours
+  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtape(l.statut, l.statutLibelle) : null)]);
+});
+/** Manager : les entretiens annuels qu'il conduit (D-141 : plus les siens). */
+const sourceEntretiensGestion = (ordre: number) => proteger(async () => sourceOk(lignesEntretiensGestion(await resumeAccueilEntretiens(await ctxRec()), ordre)));
+/** Candidatures « Nouveau » : le service ne répond que pour le RH et le manager rattaché à l'offre. */
+const sourceCandidatures = (ordre: number) => proteger(async () => sourceOk([ligneCandidatures(await nbNouvellesCandidatures(await ctxRec()), ordre)]));
+/** RG-GTA-151 : entretiens de recrutement des 7 prochains jours (RH : tous ; manager : ses offres). */
+const sourceEntretiensRecrutement = (ordre: number) => proteger(async () => sourceOk([ligneEntretiensRecrutement(await rappelEntretiens(await ctxRec()), ordre)]));
+/** RG-GTA-152 : onboardings à clôturer (mêmes droits que la liste des onboardings). */
+const sourceOnboardings = (ordre: number) => proteger(async () => {
+  const ctx = await ctxRec();
+  const r = await listeOnboardings(ctx);
+  if (r.statut !== "ok") return sourceOk();
+  return sourceOk([ligneOnboardings(r.lignes.filter((o) => aCloturer(o, ctx.dateRef)).length, ordre)]);
+});
+/** RH : lignes d'import à corriger (« intégration d'un profil à corriger »). D-141 : plus de ligne de rejets. */
+const sourceImport = (moiId: number) => proteger(async () => sourceOk(lignesImport(await donneesBannieres(moiId))));
+const sourceRappels = () => proteger(async () => {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif") return sourcePanne;
+  const r = await rappelsCollaborateur(c.ctx);
+  return r.statut === "ok" ? sourceOk(r.rappels.map(ligneRappel)) : sourcePanne;
+});
 
-/** RH (vue RH) : lignes d'import en attente et dernier import avec rejets (service des anciennes bannières, cookie « fermée » conservé). */
-async function sourceImport(moiId: number): Promise<SourceFaire> {
-  try {
-    const d = await donneesBannieres(moiId);
-    const fermee = (await cookies()).get(COOKIE_BANNIERE_FERMEE)?.value;
-    return sourceOk(lignesImport(d, fermee));
-  } catch {
-    return sourcePanne;
-  }
-}
+type Lecture = { etat: "carte"; sources: SourceFaire[]; moiId: number; vue: VueTaches } | { etat: "aucune" } | { etat: "panne" };
 
-/**
- * ANO-P2-02 : la carte séparée « Entretiens de recrutement » (CDC §7.4) annonce des entretiens à venir : « Tout est à jour. » n'est jamais
- * écrit à côté d'elle. Lecture seulement quand tout est vide. Entretiens annoncés : pas de carte ; lecture impossible : « bloc non chargé ».
- */
-async function verifierRappelRecrutement(carte: CarteFaire): Promise<CarteFaire | null> {
-  if (carte.etat !== "a_jour") return carte;
+/** Sources de la carte pour la personne connectée et sa vue active (relues ici). `demandes` : déjà calculée par la page, sinon relue. */
+async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
+  let c;
   try {
-    const c = await contexteRec();
-    if (c.etat !== "actif") return { etat: "panne" };
-    const aVenir = await rappelEntretiens(c.ctx);
-    return aVenir !== null && aVenir.length > 0 ? null : carte;
+    c = await contexteAbsences();
   } catch {
     return { etat: "panne" };
   }
-}
-
-async function sourceRappels(): Promise<SourceFaire> {
-  try {
-    const c = await contexteAbsences();
-    if (c.etat !== "actif") return sourcePanne;
-    const r = await rappelsCollaborateur(c.ctx);
-    return r.statut === "ok" ? sourceOk(r.rappels.map(ligneRappel)) : sourcePanne;
-  } catch {
-    return sourcePanne;
-  }
-}
-
-/**
- * `demandes` : source « demandes à valider » déjà calculée par la page (tableau de bord du manager, ou résumé de l'accueil du RH) :
- * aucune lecture de plus. Absente pour un manager ou le RH, elle est traitée comme une panne (jamais un faux « Tout est à jour. »).
- * Retourne la carte composée, ou null (statut inactif, vue sans carte, rappel de recrutement affiché à part).
- * L'accueil copilote (D-094) l'appelle UNE fois et l'affiche, et en tire l'état du jour et la phrase de Jules : aucune lecture en double.
- */
-export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire | null> {
-  let vue: string;
-  let profil: string;
-  let moiId: number;
-  try {
-    const c = await contexteAbsences();
-    if (c.etat === "inactif" || c.etat === "anonyme") return null; // statut actif relu : ni carte, ni chiffre
-    if (c.etat !== "actif") return { etat: "panne" };
-    vue = c.ctx.vue;
-    profil = c.ctx.moi.profil;
-    moiId = c.ctx.moi.id;
-  } catch {
-    return { etat: "panne" };
-  }
+  if (c.etat === "inactif" || c.etat === "anonyme") return { etat: "aucune" }; // statut actif relu : ni carte, ni chiffre
+  if (c.etat !== "actif") return { etat: "panne" };
+  const { vue } = c.ctx;
+  const { profil, id: moiId } = c.ctx.moi;
   if (vue === "collaborateur") {
-    const sources = await Promise.all([sourceEntretiensCollaborateur(), sourceRappels()]);
-    return composerCarte(sources);
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels()]) };
   }
   if (vue === "manager" && profil !== "COLLABORATEUR") {
-    // Ordre : demandes (1), entretiens à traiter (2), candidatures (3), puis mes entretiens
-    const sources = await Promise.all([Promise.resolve(demandes ?? sourcePanne), sourceEntretiensGestion(2), sourceCandidatures(3)]);
-    return verifierRappelRecrutement(composerCarte(sources));
+    const d = demandes ?? await proteger(async () => {
+      const r = await tableauDeBord(c.ctx, {});
+      return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
+    });
+    // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
-    // Ordre : import (1), demandes (2), entretiens à traiter (3), candidatures (4), rejets du dernier import (information)
-    const sources = await Promise.all([sourceImport(moiId), Promise.resolve(demandes ?? sourcePanne), sourceEntretiensGestion(3), sourceCandidatures(4)]);
-    return verifierRappelRecrutement(composerCarte(sources));
+    const d = demandes ?? await proteger(async () => {
+      const r = await resumeAccueil(c.ctx);
+      return sourceDemandesRh(r.statut === "ok" ? r : null);
+    });
+    // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
   }
-  return null;
+  return { etat: "aucune" };
+}
+
+/** Toutes les lignes (masquées comprises) de la carte de la personne connectée : sert à vérifier une demande « C'est fait » (action serveur). */
+export async function lignesDeLaCarte(): Promise<LigneFaire[] | null> {
+  const l = await lireSources();
+  return l.etat === "carte" ? l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])) : null;
+}
+
+/**
+ * Retourne la carte composée (tâches cochées masquées), ou null (statut inactif, vue sans carte).
+ * L'accueil copilote (D-094) l'appelle UNE fois et en tire l'état du jour et la phrase de Jules : aucune lecture en double.
+ */
+export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire | null> {
+  const l = await lireSources(demandes);
+  if (l.etat === "aucune") return null;
+  if (l.etat === "panne") return { etat: "panne" };
+  const masques = await lireMasques(l.moiId, l.vue);
+  // Une tâche disparue oublie son masque : si elle réapparaît, elle est de nouveau montrée (« jusqu'à du nouveau »). Seulement si toutes les sources ont répondu.
+  if (masques.length && l.sources.every((s) => s.statut === "ok")) {
+    const { perimes } = appliquerMasques(l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])), masques);
+    if (perimes.length) await effacerMasques(l.moiId, l.vue, perimes).catch(() => false);
+  }
+  return composerCarte(l.sources, masques);
 }
 
 export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {

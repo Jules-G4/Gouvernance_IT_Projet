@@ -1023,7 +1023,11 @@ with attendus(mig, genre, objet) as (
     ('20261128000003','table','carriere_textes_information'),
     ('20261128000004','fonction','car_rectifier'),
     ('20261128000004','fonction','car_effacer_cv'),
-    ('20261128000004','fonction','car_a_purger')
+    ('20261128000004','fonction','car_a_purger'),
+    ('20261201000010','table','taches_masquees'),
+    ('20261201000010','rls','taches_masquees'),
+    ('20261201000011','table','accords_suggestions'),
+    ('20261201000011','rls','accords_suggestions')
 
 ),
 migrations(mig, nom) as (
@@ -1052,7 +1056,9 @@ migrations(mig, nom) as (
     ('20261128000001', '20261128000001_site_carriere'),
     ('20261128000002', '20261128000002_site_carriere_cv_obligatoire'),
     ('20261128000003', '20261128000003_site_carriere_texte_version_3'),
-    ('20261128000004', '20261128000004_site_carriere_demandes_candidat')
+    ('20261128000004', '20261128000004_site_carriere_demandes_candidat'),
+    ('20261201000010', '20261201000010_taches_masquees'),
+    ('20261201000011', '20261201000011_suggestions_offres')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

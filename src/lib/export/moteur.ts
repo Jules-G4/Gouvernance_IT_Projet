@@ -14,7 +14,8 @@ import { correspondFiltre, trierPar, type Sens, type ValeurTri } from "@/lib/tab
 import { construireCsv } from "./csv";
 import { construireXlsx, type Cellule, type ColonneFeuille } from "./xlsx";
 
-export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens";
+export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens"
+  | "stats-tout" | "stats-offres" | "stats-delais" | "stats-conversion" | "stats-sources" | "stats-mois" | "tdb-effectifs";
 
 /** RG-GTA-104 / 108 et RG-EXP-01 : les 9 tableaux exportables et leur nom de fichier. */
 export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
@@ -28,7 +29,18 @@ export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
   absences: { slug: "absences", titre: "Demandes d'absence" },
   candidats: { slug: "candidats", titre: "Candidats d'une offre" },
   entretiens: { slug: "entretiens", titre: "Entretiens d'une campagne" },
+  // D-140, RG-STA-06 : statistiques de recrutement, agrégats seulement (aucune donnée personnelle)
+  "stats-tout": { slug: "statistiques-recrutement", titre: "Statistiques de recrutement" },
+  "stats-offres": { slug: "stats-candidatures-par-offre", titre: "Candidatures reçues par offre" },
+  "stats-delais": { slug: "stats-delai-moyen", titre: "Délai moyen de recrutement" },
+  "stats-conversion": { slug: "stats-taux-conversion", titre: "Taux de conversion par étape" },
+  "stats-sources": { slug: "stats-sources", titre: "Répartition des sources" },
+  "stats-mois": { slug: "stats-recrutements-par-mois", titre: "Recrutements par mois" },
+  // D-142, RG-TBRH-21 : tableau de bord des effectifs de l'accueil RH (agrégats, seuil de 5)
+  "tdb-effectifs": { slug: "tableau-de-bord-effectifs", titre: "Tableau de bord des effectifs" },
 };
+/** D-140 : un export de statistiques ne contient que des agrégats. */
+export const estExportStats = (t: string) => t.startsWith("stats-") || t === "tdb-effectifs";
 export const estTableau = (v: unknown): v is TableauId => typeof v === "string" && Object.prototype.hasOwnProperty.call(TABLEAUX, v);
 
 export type FormatExport = "xlsx" | "csv";
@@ -37,6 +49,8 @@ export const EXPORTS_PAR_TRANCHE = 5;
 export const TRANCHE_SECONDES = 600;
 export const MENTION = "Document confidentiel, données personnelles. Ne pas diffuser, ne pas conserver au-delà du besoin, supprimer le fichier après usage."; // avis RGPD N-01
 /** Candidats : durée de conservation maximale d'un fichier (CNIL, RG-REC-21), reprise dans le fichier Excel et dans la fenêtre d'avertissement. */
+/** D-140, RG-STA-06 : mention des fichiers de statistiques (aucune donnée personnelle, mais usage interne). */
+export const MENTION_STATS = "Document interne : chiffres agrégés, sans donnée personnelle. Ne pas diffuser hors du service RH.";
 export const MENTION_CANDIDATS = "Ne pas conserver plus de 2 ans après le dernier contact.";
 
 export const MESSAGES_EXPORT = {
@@ -215,7 +229,7 @@ export async function produireExport(
         ["Date et heure (Paris)", dateHeureParis(maintenant)],
         ["Vue", NOMS_VUE[prep.vue]],
         ["Nombre de lignes", lignes.length],
-        ["Confidentialité", MENTION],
+        ["Confidentialité", estExportStats(tableau) ? MENTION_STATS : MENTION],
         ...(tableau === "candidats" ? [["Conservation", MENTION_CANDIDATS]] : []),
       ],
     },

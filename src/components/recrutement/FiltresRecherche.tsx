@@ -14,6 +14,8 @@ import { annonceEffacement, boutonVoir, LIBELLES_FILTRES as L, libellePeriode, l
 import { decisionEntree, verdictAccepte } from "@/lib/recrutement/filtre-entree";
 import { texteCode } from "@/lib/recrutement/messages";
 import { lireMots } from "@/lib/recrutement/mots";
+import { suggerer, type Suggestion } from "@/lib/recrutement/suggestions";
+import ListeSuggestions, { clavierSuggestions, proprietesCombobox } from "./ListeSuggestions";
 import s from "./filtres.module.css";
 
 export interface OptionFiltre { valeur: string; libelle: string }
@@ -78,6 +80,15 @@ export interface PropsFiltres {
   noteEtiquette?: string;
   /** Pas de mise à jour de l'adresse (tests). */
   sansAdresse?: boolean;
+  /**
+   * D-140 (Vivier) : étiquettes présentées en plusieurs filtres (« Direction », « Niveau ») ; toutes alimentent les mêmes critères d'étiquettes.
+   * Sans cette propriété, un seul filtre « Étiquette » (`filtres.etiquette`).
+   */
+  groupesEtiquettes?: { titre: string; options: OptionFiltre[] }[];
+  /** D-140, RG-VIV-17 : suggestions sous la barre dès 1 lettre (offres et étiquettes déjà proposées dans les filtres). */
+  suggestions?: boolean;
+  /** D-140 : masque la consigne et l'aide en gris sous la barre. */
+  sansTextesAide?: boolean;
   /** Faux si la liste affichée n'a PAS été calculée avec les critères de l'adresse (le parent les enverra au premier passage). */
   serveurAJour?: boolean;
 }
@@ -154,7 +165,11 @@ export default function FiltresRecherche(p: PropsFiltres) {
     ...etat.offres.map((x) => ({ cle: `o:${x}`, libelle: `Offre : ${filtres.offre?.find((o) => o.valeur === x)?.libelle ?? "…"}`, retirer: () => bascule("offres", x) })),
     ...etat.etapes.map((x) => ({ cle: `e:${x}`, libelle: filtres.etape?.find((o) => o.valeur === x)?.libelle ?? x, retirer: () => bascule("etapes", x) })),
     ...etat.sources.map((x) => ({ cle: `s:${x}`, libelle: `Source : ${filtres.source?.find((o) => o.valeur === x)?.libelle ?? x}`, retirer: () => bascule("sources", x) })),
-    ...etat.etiquettes.map((x) => ({ cle: `t:${x}`, libelle: `Étiquette : ${filtres.etiquette?.find((o) => o.valeur === x)?.libelle ?? x}`, retirer: () => bascule("etiquettes", x) })),
+    ...etat.etiquettes.map((x) => {
+      const g = p.groupesEtiquettes?.find((y) => y.options.some((o) => o.valeur === x));
+      const lib = (g?.options ?? filtres.etiquette ?? []).find((o) => o.valeur === x)?.libelle ?? x;
+      return { cle: `t:${x}`, libelle: `${g?.titre ?? "Étiquette"} : ${lib}`, retirer: () => bascule("etiquettes", x) };
+    }),
     ...(etat.du || etat.au ? [{ cle: "d", libelle: libellePeriode(etat.du, etat.au), retirer: () => maj({ du: "", au: "" }) }] : []),
   ];
 
@@ -217,12 +232,31 @@ export default function FiltresRecherche(p: PropsFiltres) {
 
   const compteur = n === null ? "" : texteCompteur(n, m, filtreActif, unite);
   const vide = n === 0 && !chargement && !erreurServeur;
-  const nomsGroupes: { id: "offres" | "etapes" | "sources" | "etiquettes"; titre: string; options: OptionFiltre[] }[] = [
-    ...(filtres.offre ? [{ id: "offres" as const, titre: "Offre", options: filtres.offre }] : []),
-    ...(filtres.etape ? [{ id: "etapes" as const, titre: "Étape", options: filtres.etape }] : []),
-    ...(filtres.source ? [{ id: "sources" as const, titre: "Source", options: filtres.source }] : []),
-    ...(filtres.etiquette ? [{ id: "etiquettes" as const, titre: "Étiquette", options: filtres.etiquette }] : []),
+  const nomsGroupes: { id: "offres" | "etapes" | "sources" | "etiquettes"; cle: string; titre: string; options: OptionFiltre[] }[] = [
+    ...(filtres.offre ? [{ id: "offres" as const, cle: "offres", titre: "Offre", options: filtres.offre }] : []),
+    ...(filtres.etape ? [{ id: "etapes" as const, cle: "etapes", titre: "Étape", options: filtres.etape }] : []),
+    ...(filtres.source ? [{ id: "sources" as const, cle: "sources", titre: "Source", options: filtres.source }] : []),
+    ...(p.groupesEtiquettes
+      ? p.groupesEtiquettes.map((g, i) => ({ id: "etiquettes" as const, cle: `etiquettes-${i}`, titre: g.titre, options: g.options }))
+      : filtres.etiquette ? [{ id: "etiquettes" as const, cle: "etiquettes", titre: "Étiquette", options: filtres.etiquette }] : []),
   ];
+  const nbCoches = (g: (typeof nomsGroupes)[number]) => g.options.filter((o) => etat[g.id].includes(o.valeur)).length;
+
+  // D-140, RG-VIV-17 : suggestions (offres puis étiquettes), calculées dans le navigateur à partir des choix déjà affichés
+  const [active, setActive] = useState(-1);
+  const [suggFermees, setSuggFermees] = useState(false);
+  const idSugg = `${idBase}-suggestions`;
+  const optionsSugg: Suggestion[] = p.suggestions ? nomsGroupes.filter((g) => g.id === "offres" || g.id === "etiquettes").flatMap((g) => g.options.map((o) => ({ groupe: g.titre, valeur: `${g.id}|${o.valeur}`, libelle: o.libelle }))) : [];
+  const dejaSugg = [...nomsGroupes.flatMap((g) => etat[g.id].map((v) => `${g.titre}:${g.id}|${v}`))];
+  const listeSugg = p.suggestions && !suggFermees ? suggerer(texte, optionsSugg, dejaSugg) : [];
+  function choisirSuggestion(x: Suggestion) {
+    const [id, v] = x.valeur.split("|") as ["offres" | "etiquettes", string];
+    if (!etat[id].includes(v)) bascule(id, v);
+    setTexte("");
+    setActive(-1);
+    setAnnonce(`Filtre ajouté : ${x.libelle}.`);
+    champ.current?.focus();
+  }
 
   const listeChoix = (g: (typeof nomsGroupes)[number]) => (
     <div className={s.choix}>
@@ -246,11 +280,17 @@ export default function FiltresRecherche(p: PropsFiltres) {
         <div className={s.champBarre}>
           <Champ
             ref={champ} id={`${idBase}-mots`} type="text" inputMode="search" enterKeyHint="search" libelle={L.libelleBarre} placeholder={etroit ? L.placeholderCourt : L.placeholder} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
-            aide={p.aideSupplementaire ? `${L.aideBarre} ${p.aideSupplementaire}` : L.aideBarre}
+            aide={p.sansTextesAide ? undefined : p.aideSupplementaire ? `${L.aideBarre} ${p.aideSupplementaire}` : L.aideBarre}
             erreur={erreurLocale ?? message}
-            onChange={(e) => setTexte(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); entree(); } }}
+            onChange={(e) => { setTexte(e.target.value); setActive(-1); setSuggFermees(false); }}
+            onBlur={() => setSuggFermees(true)}
+            onKeyDown={(e) => {
+              if (clavierSuggestions(e, listeSugg.length, active, setActive, (i) => choisirSuggestion(listeSugg[i]), () => setSuggFermees(true))) return;
+              if (e.key === "Enter") { e.preventDefault(); entree(); }
+            }}
+            {...(p.suggestions ? proprietesCombobox(idSugg, listeSugg.length > 0, active) : {})}
           />
+          {p.suggestions && <ListeSuggestions id={idSugg} suggestions={listeSugg} active={active} onChoisir={choisirSuggestion} />}
           {texte && <BoutonIcone icone="croix" libelle={L.effacerRecherche} discret className={s.effacerTexte} onClick={() => { setTexte(""); champ.current?.focus(); }} />}
         </div>
         {etroit && (nomsGroupes.length > 0 || filtres.date) && (
@@ -259,11 +299,11 @@ export default function FiltresRecherche(p: PropsFiltres) {
           </Bouton>
         )}
       </div>
-      <p className={`legende ${s.consigne}`}>{L.consigne}</p>
+      {!p.sansTextesAide && <p className={`legende ${s.consigne}`}>{L.consigne}</p>}
 
       <div className={s.boutons}>
         {!etroit && nomsGroupes.map((g) => (
-          <MenuFiltre key={g.id} id={`${idBase}-${g.id}`} libelle={libelleBoutonFiltre(g.titre, etat[g.id].length)} titre={g.titre} ouvert={ouvert === g.id} onBascule={(o) => setOuvert(o ? g.id : null)}>
+          <MenuFiltre key={g.cle} id={`${idBase}-${g.cle}`} libelle={libelleBoutonFiltre(g.titre, nbCoches(g))} titre={g.titre} ouvert={ouvert === g.cle} onBascule={(o) => setOuvert(o ? g.cle : null)}>
             {listeChoix(g)}
           </MenuFiltre>
         ))}
@@ -317,7 +357,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
       {etroit && tiroir && (
         <Tiroir onFermer={() => setTiroir(false)} onEffacer={toutEffacer} actif={filtreActif} texteVoir={boutonVoir(n ?? m, unite)}>
           {nomsGroupes.map((g) => (
-            <fieldset key={g.id} className={s.section}><legend>{g.titre}</legend>{listeChoix(g)}</fieldset>
+            <fieldset key={g.cle} className={s.section}><legend>{g.titre}</legend>{listeChoix(g)}</fieldset>
           ))}
           {filtres.date && <fieldset className={s.section}><legend>Date de candidature</legend>{champsDate}</fieldset>}
         </Tiroir>

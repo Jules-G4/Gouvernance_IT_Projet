@@ -1,6 +1,7 @@
 /**
  * Accueil « copilote » des trois vues (D-094, D-095) : « Bonjour {prénom} » avec la phrase de Jules et l'état du jour, « Comment puis-je t'aider ? »,
  * puis la carte « À faire maintenant » (D-091), le bloc « Où en est l'entreprise ? » de la Vue RH (D-104) et les cartes de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
+ * D-141 : plus de ligne « Où tu en es » (progression) ni de carte « Entretiens de recrutement » : ces informations sont des lignes de « Mes tâches ».
  * Mise en page : src/components/accueil/AccueilCopilote.tsx ; phrases : src/lib/accueil-phrases.ts.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -9,7 +10,7 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
 import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
-import BlocTableauRh from "@/components/tableau-de-bord-rh/BlocTableauRh";
+import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -17,14 +18,14 @@ import { sourceDemandesManager, sourceDemandesRh, sourcePanne } from "@/lib/accu
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
-import Progression from "@/components/accueil/Progression";
 import Slogan from "@/components/accueil/Slogan";
-import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
-import { Banniere, Repliable } from "@/components/ui/base";
+import { Banniere } from "@/components/ui/base";
+import StoriesAbsences from "@/components/accueil/StoriesAbsences";
+import TableauCollaborateur from "@/components/accueil/TableauCollaborateur";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { PROGRESSION } from "@/lib/libelles-accueil";
 import { estDesigne } from "@/lib/absences/valideur";
@@ -83,20 +84,20 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus).
   // Tableau en panne : source en panne pour la carte (jamais un faux « Tout est à jour »), les autres blocs s'affichent.
   const carte = await chargerCarte(r ? sourceDemandesManager(r) : sourcePanne);
-  const ouvrirTableau = params.perimetre !== undefined || params.semaine !== undefined;
   return (
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
-      rechercheDePersonnes progression={<Progression />} questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
+      rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
+      sousAide={r && !r.vide ? <StoriesAbsences absents={r.absents} /> : null}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
           <BandeauCandidaturesSite />
-          <RappelEntretiens />
           {r ? (
-            <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
+            // D-142 : le tableau de bord du manager est TOUJOURS visible (plus replié)
+            <section id="tableau-equipe" aria-label={PROGRESSION.tableauManager}>
               <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
-            </Repliable>
+            </section>
           ) : (
             <BlocErreur message={texteSelonErreur(erreur, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} />
           )}
@@ -128,8 +129,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   return (
     <AccueilCopilote
       vue={vueActive} prenom={moi.prenom} dateIso={dateDuJourParis()} heure={heureParis(new Date())} carte={carte}
-      // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
-      texteSolde={r && portailCollaborateur ? ECRAN.accueilTexte(r.contrat, r.soldes) : null}
+      // D-143 : plus de solde dans la phrase de Jules ; les droits sont dans le tableau de bord du collaborateur (contexte)
+      texteSolde={null}
       rechercheDePersonnes={recherche.permise} questions={suggestionsPour(moi.role, vueActive)}
       // D-083 point 3 : recherche de personnes et de pages ; pages filtrées par vue sur le serveur ; jamais de recherche de personnes pour un COLLABORATEUR (R-11)
       barre={<BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} lienQuestion={false} />}
@@ -139,13 +140,13 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
         </>
       )}
-      progression={<Progression />}
       contexte={(
         <>
-          {/* Sous « Mes tâches » : « Où en est l'entreprise ? » (D-104), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue (le bloc est absent sinon) */}
-          {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocTableauRh />}
+          {/* Sous « Mes tâches » : « Où en est l'entreprise ? » compact et filtrable (D-142), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue */}
+          {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocEffectifsRh filtres={params} />}
+          {/* D-143 : tableau de bord du collaborateur (droits, offres suggérées), portail collaborateur seulement */}
+          {portailCollaborateur && <TableauCollaborateur soldes={r?.soldes ?? null} contrat={r?.contrat ?? null} />}
           <BandeauCandidaturesSite />
-          <RappelEntretiens />
         </>
       )}
       signature={<Slogan />}

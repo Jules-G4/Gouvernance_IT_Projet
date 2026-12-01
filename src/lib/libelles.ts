@@ -881,6 +881,7 @@ export const EXPORT = {
   csv: "CSV (.csv, séparateur point-virgule)",
   mentionFichier: "Document confidentiel, données personnelles. Ne pas diffuser, ne pas conserver au-delà du besoin, supprimer le fichier après usage.", // avis RGPD N-01 : CSV et Excel
   mentionCandidats: "Ne pas conserver plus de 2 ans après le dernier contact.", // avis RGPD N-01 : candidats
+  stats: "Document interne : chiffres agrégés, sans nom de candidat ni donnée personnelle. Ne le diffuse pas hors du service RH.", // D-140, RG-STA-06
   titreFenetre: (tableau: string) => `Exporter : ${tableau}`,
   exporter: "Exporter",
   annuler: "Annuler",
@@ -998,8 +999,9 @@ export const FAIRE = {
   enCours: "En cours",
   rienAFaire: "Rien à faire pour l'instant",
   rienEnCours: "Rien en cours",
-  parUrgence: "Par urgence",
-  parTheme: "Par thème",
+  // D-141 : « Par urgence » devient « Par tâche », « Par thème » devient « Par onglet » (retour d'Elsa PAYAN du 01/12/2026)
+  parUrgence: "Par tâche",
+  parTheme: "Par onglet",
   enRetard: "En retard",
   vue: "Affichage des tâches",
   lireEntretien: "Ton entretien est prêt à lire.",
@@ -1020,6 +1022,16 @@ export const FAIRE = {
   lienConsulter: "Consulter",
   importRejets: (n: number) => `Le dernier import a rejeté ${n} ${pluriel(n, "ligne", "lignes")}.`,
   lienRapport: "Voir le rapport",
+  // D-141 : tâches propres au RH et au manager, case « C'est fait » (RG-GTA-150 à 153)
+  entretiensRecrutement: (n: number, prochain: string) =>
+    `${n} ${pluriel(n, "entretien", "entretiens")} de recrutement dans les 7 prochains jours (prochain : ${prochain}).`,
+  lienCalendrier: "Ouvrir le calendrier",
+  onboardings: (n: number) => (n > 1 ? `${n} onboardings sont à clôturer.` : "1 onboarding est à clôturer."),
+  lienOnboarding: "Voir les onboardings",
+  cocher: (texte: string) => `C'est fait : masquer « ${texte} »`,
+  masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
+  reafficher: "Tout réafficher",
+  erreurMasquer: "Oups, la tâche n'a pas pu être masquée. Réessaie dans un instant.",
   voirLeMotif: "Voir le motif",
   voirMaDemande: "Voir ma demande",
   autres: (n: number) => `et ${n} ${pluriel(n, "autre", "autres")}`,

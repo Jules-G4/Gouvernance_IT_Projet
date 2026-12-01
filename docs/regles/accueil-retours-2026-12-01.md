@@ -1,0 +1,98 @@
+# Accueil — retours de recette du 01/12/2026 (D-141)
+
+Skill : rh-metier. Source : Google Doc de suivi, onglet « Suivi - 01/12/2026 Accueil » (Elsa PAYAN), arbitrages du 01/12/2026 consignés en D-141.
+Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = tableaux de bord RH et manager ; lot 3 = accueil collaborateur et filtres « Mes offres » du manager.
+
+| Ligne du retour | Lot | Règle |
+|---|---|---|
+| RH : « Entretiens de recrutement » à basculer dans « À faire » | 1 | RG-GTA-151 |
+| RH : cocher les tâches ; pas d'alerte pour les lignes rejetées ; seulement les tâches du RH ; renommer « Par urgence » / « Par thème » ; retirer « Revoir la visite » | 1 | RG-GTA-150 à 153 |
+| Manager : même prescription pour le tableau des tâches ; supprimer « Où tu en es » (toutes les vues) | 1 | RG-GTA-151, 153 |
+| Collaborateur : supprimer « Où en es-tu », le remplacer par « En cours » | 1 | RG-GTA-153 |
+| RH et manager : tableau de bord plus petit, filtrable, exportable ; manager toujours visible ; absences en « stories » | 2 | à rédiger |
+| Collaborateur : retirer le nombre de congés de la phrase de Jules, tableau de bord des droits, offres internes | 3 | à rédiger |
+| Manager > Mes offres : mêmes filtres que le RH | 3 | à rédiger |
+
+---
+
+### RG-GTA-150 — Case « C'est fait » : tâche masquée jusqu'à du nouveau
+**Statut** : Validée (D-141, réponse « Jusqu'à du nouveau »)
+**Règle** :
+1. Chaque ligne de « Mes tâches » (À faire et En cours, toutes les vues) a une case « C'est fait ». La cocher masque la ligne pour **cette personne et cette vue**.
+2. La ligne revient dès qu'il y a **du nouveau** : son nombre augmente (3 → 4 candidatures), ou elle avait disparu puis réapparaît. Un nombre qui baisse ne la fait pas revenir.
+3. Sous la liste : « N tâches masquées. Elles reviennent dès qu'il y a du nouveau. » et le bouton « Tout réafficher ».
+4. Le masquage est enregistré côté serveur (table `taches_masquees`), relu à chaque affichage ; il ne change ni les demandes, ni les candidatures, ni aucune donnée métier.
+5. Le serveur n'accepte de masquer qu'une tâche présente dans la carte recalculée pour la personne ; le nombre enregistré est celui du serveur.
+**Cas limites** : une absence à valider masquée revient dès qu'une nouvelle demande arrive ; toutes les tâches masquées → « Tout est à jour » avec la mention des tâches masquées.
+
+### RG-GTA-151 — Tâches de la vue RH et de la vue manager
+**Statut** : Validée (D-141)
+**Règle** :
+1. **Vue RH** (RH_ADMIN), dans l'ordre : intégration d'un profil à corriger (lignes d'import en attente), absences à arbitrer, candidatures à traiter (« Nouveau »), **entretiens de recrutement des 7 prochains jours**, **onboardings à clôturer** (RG-GTA-152).
+2. **Plus de ligne** « Le dernier import a rejeté N lignes » : une ligne rejetée ne se corrige pas dans l'application (elle se corrige dans le fichier source), ce n'est pas une tâche. Le rapport d'import reste consultable.
+3. **Plus de ligne d'entretien annuel** dans la vue RH (« entretiens à traiter », progression « 0 / 66 ») : ce n'est pas au RH de les conduire.
+4. **Vue manager** : absences à valider, entretiens annuels qu'il conduit (et relance du RH), candidatures de ses offres, entretiens de recrutement de ses offres (7 jours), onboardings de ses offres à clôturer. Ses **propres** entretien et objectifs ne sont plus dans sa vue manager : ils restent dans sa vue collaborateur.
+5. Entretiens de recrutement : une ligne avec le nombre et la date du prochain (« 2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00) »), lien vers le calendrier ; **aucun nom de candidat** sur l'accueil. Remplace la carte séparée « Entretiens de recrutement » (rappel du CDC §7.4 conservé sous forme de tâche).
+**Simplification** : le RH voit les entretiens de recrutement de toutes les offres, pas seulement ceux où il est interlocuteur.
+
+### RG-GTA-152 — Onboarding à clôturer
+**Statut** : Validée (D-141) — **définition proposée, à confirmer par l'équipe**
+**Règle** : un onboarding est « à clôturer » si le **jour d'arrivée est atteint** et que la **fiche collaborateur n'est pas créée** ou que la **checklist n'est pas entièrement cochée**. RH : tous ; manager : ceux de ses offres (mêmes droits que la liste des onboardings).
+
+### RG-GTA-153 — Allègement de l'accueil
+**Statut** : Validée (D-141)
+**Règle** :
+1. Bascule d'affichage renommée : « Par tâche » (ex-« Par urgence ») et « Par onglet » (ex-« Par thème »).
+2. Le bloc « Où tu en es » est **supprimé de toutes les vues**. Pour le collaborateur, l'étape de son entretien (« Ton entretien : étape 2 sur 4 ») devient une ligne du groupe **« En cours »**.
+3. Le lien « Revoir la visite » est retiré pour tous les rôles ; la visite guidée s'ouvre encore seule à la première connexion.
+
+---
+
+## Lot 2 — Tableaux de bord RH et manager (D-142)
+
+### RG-TBRH-17 — Tableau de bord compact de l'accueil RH
+**Statut** : Validée (D-142, réponse « KPI compacts » ; mise en page inspirée du modèle fourni par Elsa PAYAN, « adapte bien à un tableau RH »)
+**Règle** : sous « Mes tâches », toujours visible (plus de bouton « Voir le tableau de bord ») : bandeau « Où en est l'entreprise ? » avec le bouton « Exporter », effectif actif en grand, ligne de chiffres clés (entrées sur 12 mois, part de cadres, absents aujourd'hui, taux d'absence du mois, offres ouvertes, candidats en cours, entretiens signés, onboardings en cours ; chaque chiffre d'activité mène à son module), puis 6 tuiles : effectifs par direction, par statut (anneau), pyramide des âges, pyramide des anciennetés, par type de contrat, par temps de travail (anneau). Filtres en boutons à droite (en dessous sous 1024 px).
+**Écarté** : graphiques par sexe (colonne absente du CSV).
+
+### RG-TBRH-18 — Filtres
+**Règle** : Direction, Statut (Employé, TAM, Cadre, Non déterminée), Type de contrat, Temps de travail (plein si taux = 1, sinon partiel), Ancienneté (< 1 an, 1-3, 3-5, 5-10, 10 ans et plus), Tranche d'âge (< 25, 25-34, 35-44, 45-54, 55 et plus). ET entre filtres, OU dans un filtre. L'adresse ne porte que des codes ; une valeur inconnue est ignorée. « Tout effacer » revient à l'entreprise entière.
+**Portée** : les filtres s'appliquent aux effectifs (chiffre clé, entrées, part de cadres, 6 tuiles) ; les chiffres d'activité portent sur toute l'entreprise (mention affichée).
+
+### RG-TBRH-19 — Protection des petits groupes (inchangée, étendue aux filtres)
+**Règle** : population filtrée de 1 à 4 personnes → « Effectif trop réduit », aucun chiffre ni répartition ; dans une répartition, une modalité de moins de 5 personnes rejoint « Autres (effectifs réduits) » (RG-TBRH-06).
+
+### RG-TBRH-20 — Âge et ancienneté
+**Règle** : années révolues au jour J (Paris) à partir de la date de naissance et de la date d'embauche ; une fiche sans date de naissance n'entre dans aucune tranche d'âge.
+
+### RG-TBRH-21 — Export
+**Règle** : Excel ou CSV, colonnes Tuile / Libellé / Valeur, filtres compris, même protection que l'écran (trop réduit → rien à exporter) ; mêmes garde-fous que les autres exports (trace, 5 exports par 10 minutes).
+**Écart** : RG-TBRH-13 (« aucune entrée, aucun export ») est remplacée pour ce tableau par RG-TBRH-18 et 21, à la demande d'Elsa PAYAN.
+
+### RG-GTA-154 — Manager : stories des absences et tableau toujours visible
+**Règle** :
+1. Sous la barre « Demande n'importe quoi à Jules », une rangée de « stories » : une pastille par personne absente cette semaine dans le périmètre du tableau de bord (initiales, prénom, dates ; « Absent(e) », jamais le type, RG-GTA-119). Semaine sans absent : « Toute ton équipe est là cette semaine. »
+2. Le tableau de bord de l'équipe n'est plus replié : toujours visible sous « Mes tâches », avec ses filtres (périmètre, semaine) et ses exports existants.
+
+---
+
+## Lot 3 — Accueil collaborateur et « Mes offres » du manager (D-143)
+
+### RG-SUG-01 — Raisons d'une suggestion
+**Statut** : Validée (D-143, réponse « Avec l'entretien »)
+**Règle** : une offre interne publiée est suggérée si au moins une raison existe, et chaque raison est écrite : (a) une compétence de la fiche (`competences_cles`) figure dans les compétences de l'offre (sans casse ni accents) ; (b) l'offre est dans le service de la personne ; (c) avec l'accord de RG-SUG-03 seulement, un mot de ses souhaits de mobilité ou d'évolution (dernier entretien commencé) commence un mot de l'intitulé ou d'une compétence de l'offre (4 lettres et plus, mots vides exclus).
+
+### RG-SUG-02 — Sélection
+**Règle** : offres publiées où la personne n'a pas déjà candidaté ; 3 au plus ; ordre : nombre de raisons, puis intitulé (A → Z). Aucune note ni score affiché ; aucun matching automatique côté RH ou manager.
+
+### RG-SUG-03 — Accord du collaborateur pour l'entretien
+**Règle** : les souhaits d'entretien ne sont lus pour les suggestions que si la personne a coché « Utiliser mes souhaits de mobilité et d'évolution (entretien annuel) pour me suggérer des offres ». Case décochée par défaut, retirable à tout moment (effet immédiat) ; accord daté (table `accords_suggestions`).
+
+### RG-SUG-04 — Confidentialité
+**Règle** : seule la personne voit ses suggestions et leurs raisons (vue collaborateur, données relues côté serveur) ; rien n'est transmis au RH ni au manager tant qu'elle ne postule pas (candidature interne, RG-INT inchangées).
+
+### RG-SUG-05 — Tableau de bord du collaborateur
+**Règle** : sur l'accueil (portail collaborateur), un bloc « Mes droits et mes opportunités » : soldes de congés payés et de RTT (texte adapté pour stagiaire et freelance), puis les offres suggérées. Le solde n'apparaît plus dans la phrase de Jules. Pas de bouton d'action directe sur l'accueil (règle existante).
+
+### RG-REC-53 — « Mes offres » du manager : filtre de statut
+**Règle** : en vue manager, même filtre de statut que le RH (RG-REC-52) : « Publiée » par défaut ; ses offres pourvues ou annulées via le filtre ; jamais de brouillon (RG-REC-07 inchangée).

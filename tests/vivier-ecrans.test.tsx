@@ -46,12 +46,13 @@ describe("VIV-01 : liste du vivier", () => {
     expect(html.indexOf("BENALI")).toBeLessThan(html.indexOf("MARCHAND"));
     // RG-FIL-10, 12 : compteur « N personnes » annoncé ; l'ordre est au choix (nom ou date d'entrée), jamais une pertinence
     expect(html).toContain("2 personnes");
-    expect(html).toContain("Nom (A à Z)");
+    // D-140 : l'ordre se choisit par les flèches des en-têtes (toutes les colonnes), plus par une liste « Ordre »
+    expect(html).toContain('aria-label="Trier par Nom"');
     expect(html).toContain("Disponible");
     expect(html).toContain("Expire bientôt");
     expect(html).toContain("En cours sur l&#x27;offre Gestionnaire paie");
     expect(html).toContain("1 fiche expire dans les 30 jours.");
-    expect(html).toContain("3 fiches purgées ces 30 derniers jours");
+    expect(html).not.toContain("fiches purgées"); // D-140 : plus de phrases en gris
   });
   it("ni e-mail, ni téléphone, ni score, ni bouton d'export, ni mot « pertinence »", () => {
     expect(html).not.toMatch(/@|\b0[1-9]( \d\d){4}\b|score|pertinence|exporter|télécharger|pourcent/i);
@@ -59,15 +60,25 @@ describe("VIV-01 : liste du vivier", () => {
   it("RG-VIV-05 : aucun champ de texte libre ; le seul champ est la barre de recherche par mots (RG-FIL-12)", () => {
     expect(html).not.toContain("<textarea");
     expect(html).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
-    expect(html).toContain("Pour chercher par domaine, utilise le filtre Étiquette.");
+    expect(html).not.toContain("Pour chercher par domaine"); // D-140 : aide en gris retirée
   });
-  it("M-VIV-01 : la bulle de Jules dit toujours la même phrase, sans nom ni nombre", () => {
-    expect(html).toContain("Je ne classe personne : c&#x27;est toi qui choisis qui contacter.");
-    expect(renderToString(<VivierClient initial={liste({ lignes: [], total: 1, expirentBientot: 0, purgees30: 0 })} />)).toContain("Je ne classe personne");
+  it("D-140 : plus de bulle de Jules ni de consigne en gris", () => {
+    expect(html).not.toContain("Je ne classe personne");
+    expect(html).not.toContain("Ne partage pas de capture");
   });
-  it("colonnes : Nom, Prénom et État toujours présents ; les trois autres masquables", () => {
-    for (const c of ["Nom", "Prénom", "Étiquettes", "Offre d&#x27;origine", "Jusqu&#x27;au", "État"]) expect(html).toContain(`>${c}<`);
+  it("D-140 : colonnes Nom, Prénom, Direction, Niveau, Offre d'origine, Jusqu'au, État, toutes triables ; plus de colonne « Étiquettes »", () => {
+    for (const c of ["Nom", "Prénom", "Direction", "Niveau", "Offre d&#x27;origine", "Jusqu&#x27;au", "État"]) {
+      expect(html).toContain(`>${c}<`);
+      expect(html).toContain(`aria-label="Trier par ${c}"`);
+    }
+    expect(html).not.toContain(">Étiquettes<");
     expect(html).toContain("Colonnes");
+  });
+  it("D-140 : filtres « Direction » et « Niveau » à la place de « Étiquette » ; barre de recherche en combobox", () => {
+    expect(html).toMatch(/aria-controls="[^"]*etiquettes-0-panneau"/); // filtre « Direction »
+    expect(html).toMatch(/aria-controls="[^"]*etiquettes-1-panneau"/); // filtre « Niveau »
+    expect(html).not.toContain("Étiquette :");
+    expect(html).toContain('role="combobox"');
   });
   it("le nom est un bouton qui ouvre la fiche (clic, Entrée, Espace)", () => {
     expect(html).toContain('aria-label="Ouvrir la fiche de Karim BENALI"');

@@ -1,5 +1,9 @@
 "use client";
-/** RB-02 / RB-03 : liste des offres. RH : toutes, avec actions ; autres rôles : offres Publiées en lecture seule (RG-REC-07). */
+/**
+ * RB-02 / RB-03 : liste des offres. RH : toutes, avec actions ; autres rôles : offres Publiées en lecture seule (RG-REC-07).
+ * RG-REC-52 (D-140) : côté RH, seules les offres Publiées s'affichent au départ ; brouillons et anciennes offres via le filtre de statut.
+ * D-143 : même filtre pour le manager en vue manager (« Mes offres ») : Publiée par défaut, ses offres pourvues ou annulées via le filtre (jamais de brouillon).
+ */
 import ListeAClore from "./ListeAClore";
 import PostulerClient from "./PostulerClient";
 import type { EtatBouton } from "@/lib/recrutement/interne";
@@ -18,9 +22,9 @@ import s from "./recrutement.module.css";
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
 /** `nouvelles` : nombre de candidatures du site carrière non consultées par la personne, par offre (jamais de nom) ; `doublons` : envois écartés comme doublons (RH seulement, nombre seul). */
-export default function OffresClient({ offres, rh, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number> }) {
+export default function OffresClient({ offres, rh, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number> }) {
   const routeur = useRouter();
-  const [filtre, setFiltre] = useState<"tous" | StatutOffre>("tous");
+  const [filtre, setFiltre] = useState<"tous" | StatutOffre>(rh || filtreManager ? "publiee" : "tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -62,10 +66,10 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
       <div className={s.entete}>
         <h1>{rh ? "Recrutement" : vueCollaborateur ? NAVIGATION.offresOuvertes : "Offres d'emploi"}</h1>
         <div className={s.actions}>
-          {rh && (
+          {(rh || filtreManager) && (
             <Selecteur id="filtre-statut-offre" libelle="Filtrer par statut" largeur="auto" value={filtre} onChange={(e) => setFiltre(e.target.value as "tous" | StatutOffre)}>
               <option value="tous">Tous les statuts</option>
-              {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).map((k) => <option key={k} value={k}>{LIBELLE_STATUT[k]}</option>)}
+              {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).filter((k) => rh || k !== "brouillon").map((k) => <option key={k} value={k}>{`${LIBELLE_STATUT[k]} (${offres.filter((o) => o.statut === k).length})`}</option>)}
             </Selecteur>
           )}
           {rh && <LienBouton href="/recrutement/offres/nouvelle">Nouvelle offre</LienBouton>}
@@ -76,7 +80,7 @@ export default function OffresClient({ offres, rh, vueCollaborateur = false, eta
       {offres.length === 0 ? (
         <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
       ) : visibles.length === 0 ? (
-        <EtatVide titre="Aucune offre ne correspond à ce filtre." action={<Bouton variante="secondaire" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton>} />
+        <EtatVide titre={filtre === "publiee" ? "Aucune offre publiée pour le moment." : "Aucune offre ne correspond à ce filtre."} action={<Bouton variante="secondaire" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton>}>{filtre === "publiee" ? (rh ? "Les brouillons et les anciennes offres restent accessibles avec le filtre de statut." : "Tes offres pourvues ou annulées restent accessibles avec le filtre de statut.") : undefined}</EtatVide>
       ) : (
         <ul className={s.cartesOffres}>
           {visibles.map((o) => (

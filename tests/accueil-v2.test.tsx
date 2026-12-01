@@ -58,11 +58,11 @@ describe("Bloc « Mes tâches » : groupes, plafond, thèmes, halo, états", () 
     expect(x).toContain('data-retard="En retard"');
     expect(x).toContain("Attention : ");
   });
-  it("bascule « Par urgence / Par thème » : deux boutons, urgence par défaut", () => {
+  it("D-141 : bascule « Par tâche / Par onglet » : deux boutons, « Par tâche » par défaut", () => {
     const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", "/entretiens")])])} />);
-    expect(x).toContain("Par urgence");
-    expect(x).toContain("Par thème");
-    expect(x).toMatch(/aria-pressed="true"[^>]*>Par urgence/);
+    expect(x).toContain("Par tâche");
+    expect(x).toContain("Par onglet");
+    expect(x).toMatch(/aria-pressed="true"[^>]*>Par tâche/);
   });
   it("thèmes : Absences, Entretiens, Recrutement, Données, d'après la page ouverte seulement", () => {
     expect([themeDe("/absences/demande/12"), themeDe("/entretiens?onglet=mes"), themeDe("/recrutement"), themeDe("/imports?onglet=a-traiter"), themeDe("/administration/import/rapports/x")]).toEqual(["Absences", "Entretiens", "Recrutement", "Données", "Données"]);
@@ -123,10 +123,9 @@ describe("Retour d'Elsa PAYAN : « Où tu en es » et l'état du jour sont DANS 
     expect(x).not.toContain("Tout est à jour");
     expect(x).toContain("Je n'arrive pas à tout lire");
   });
-  it("la page ne rend plus la progression dans les cartes de contexte : elle la donne à l'accueil, qui la place dans le bloc", () => {
+  it("D-141 : « Où tu en es » est retiré de toutes les vues : la page ne donne plus de progression à l'accueil", () => {
     const page = readFileSync("src/app/(app)/page.tsx", "utf8");
-    expect(page).not.toMatch(/contexte=\{[^}]*<Progression/);
-    expect((page.match(/progression=\{<Progression \/>\}/g) ?? []).length).toBe(2); // manager et collaborateur / RH
+    expect(page).not.toMatch(/Progression/);
     const a = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");
     expect(a).toContain("<CarteFaireMaintenant carte={p.carte} etat={etat} progression={p.progression} />");
     expect(a).not.toContain("etat={etat}\n        pose");

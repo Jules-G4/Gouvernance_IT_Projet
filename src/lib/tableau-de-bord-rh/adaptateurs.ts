@@ -13,6 +13,8 @@ import { avancement, categorieDuNiveau, periodeEssai, TACHES } from "@/lib/recru
 import { adminServeur } from "@/lib/supabase/admin";
 import { clientServeur } from "@/lib/supabase/serveur";
 import type { DepotTbrh, ContexteTbrh } from "./services";
+import type { ContexteEffectifs } from "./effectifs-service";
+import type { PersonneEffectif } from "./effectifs";
 import type { ContextePin } from "@/lib/people-insights/services";
 
 const PLAFOND = 20000;
@@ -145,3 +147,33 @@ export async function contextePin(): Promise<{ etat: "actif"; ctx: ContextePin }
     },
   };
 }
+
+/**
+ * D-142 : contexte du tableau « Effectifs » (RH_ADMIN en vue RH, contrôlé par lireTableauEffectifs). La lecture ne prend que les
+ * colonnes nécessaires aux tranches : dates (naissance, embauche, fin), contrat, service, catégorie, taux. Jamais nom, salaire ni solde.
+ */
+export async function contexteEffectifs(): Promise<{ etat: "actif"; ctx: ContexteEffectifs } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" }> {
+  const c = await contexteTbrh();
+  if (c.etat !== "actif") return c;
+  const t = c.ctx;
+  return {
+    etat: "actif",
+    ctx: {
+      moi: t.moi, vue: t.vue, dateRef: t.dateRef, session: t.session,
+      depot: {
+        async personnesEffectif(): Promise<PersonneEffectif[]> {
+          const { data, error } = await admin().from("collaborateurs")
+            .select("id_collaborateur, date_naissance, date_embauche, date_fin_contrat, type_contrat, code_service, categorie, taux_temps_travail").limit(PLAFOND);
+          if (error) throw erreurService(error, "effectifs");
+          return (data ?? []).map((r) => ({
+            id: r.id_collaborateur, dateNaissance: r.date_naissance, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat,
+            typeContrat: r.type_contrat, codeService: r.code_service, categorie: r.categorie, taux: Number(r.taux_temps_travail),
+          }));
+        },
+        debit: (cle, max) => t.depot.debit(cle, max),
+        tracer: (auteur, carte, code) => t.depot.tracer(auteur, carte, code),
+      },
+    },
+  };
+}
+

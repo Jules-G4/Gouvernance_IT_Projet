@@ -2838,3 +2838,109 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 33 — Recrutement : application des retours de recette du 01/12/2026
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e |
+| **Objectif** | Relire le module B du CDC et appliquer les retours de recette du Google Doc de suivi (onglet « Copie de Suivi - 01/12/2026 ») sur Offres, Statistiques et Vivier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Relis de cahier des charges, le module recrutement. Voici des modifications à faire : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.61fhs3hz1le1
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lecture du CDC §7 et de l'onglet du Google Doc (5 lignes : Offres, Statistiques, Vivier, Calendrier, Onboarding). 4 questions posées avant le code ; réponses : « 2 colonnes » (Direction / Niveau), « Oui, agrégés seuls » (export des statistiques, écart à RB-16), « KPI + graphiques », « Hors de ce lot » (Calendrier et Onboarding). Décision D-140.
+- Offres : filtre de statut « Publiée » par défaut côté RH, compteur par statut (`OffresClient.tsx`).
+- Statistiques : filtres service / offre (recherche avec propositions) / statut / période « du … au … », chiffres clés, histogramme vertical par mois, entonnoir, barres des sources, export Excel / CSV des agrégats (global et par tableau). Fichiers : `statistiques.ts`, `statistiques-regles.ts`, `export-statistiques.ts`, `FiltresStatistiques.tsx`, `GraphiquesStatistiques.tsx`, page `statistiques/page.tsx`, moteur d'export.
+- Vivier : tableau interactif (tri par flèches sur toutes les colonnes), colonnes et filtres « Direction » et « Niveau », propositions dans la barre de recherche, retrait de la bulle de Jules et des phrases en gris.
+- Docs : `docs/regles/recrutement-retours-2026-12-01.md` (RG-REC-52, RG-STA-01 à 06, RG-VIV-17), `docs/produit/recrutement-retours-2026-12-01.md`, `docs/rgpd/module-b-recrutement.md` §18, D-140.
+- Tests : Vitest 2 790 / 2 790 verts (nouveaux : suggestions, filtres et export des statistiques ; tests du vivier et des statistiques mis à jour) ; `npm run lint` vert. Spécification Playwright `tests/e2e/recrutement-retours-d140.spec.ts` écrite, **non exécutée** (pas de variables d'environnement Supabase ni d'accès à l'aperçu Vercel dans la session). Aucune vérification visuelle dans un navigateur.
+- Point laissé à l'équipe : définition des dates de la période (date de candidature / date du passage en « Intégré »). Validée ensuite par Elsa PAYAN : « Je valide les dates de période proposées » (D-140).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 34 — Accueil : retours de recette du 01/12/2026, lot 1 (tâches)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui |
+| **Objectif** | Appliquer les retours de recette de l'accueil (Google Doc de suivi, onglet « Suivi - 01/12/2026 Accueil ») ; lot 1 : le bloc « Mes tâches ». |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Super nouvelle tache pour toi : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.xbht13w2ba6
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lecture de l'onglet (6 lignes : accueil RH, manager, collaborateur, « Mes offres » du manager). Les 6 captures d'écran du document n'ont pas pu être ouvertes (proxy de la session).
+- 4 questions posées ; réponses : « KPI compacts », « Jusqu'à du nouveau », « Avec l'entretien », « 3 lots, 3 PR ». Image du modèle de tableau de bord envoyée ensuite dans la conversation (« voici l'image mais c'est une inspiration pas une image à copier », puis « adapte bien à un tableau RH. C'est juste le format que j'aime »). Décision D-141.
+- Lot 1 livré : tâches du rôle (RH et manager), case « C'est fait » (table `taches_masquees`, migration `20261201000010`, action serveur), « Par tâche » / « Par onglet », suppression de « Où tu en es », de « Revoir la visite », de la ligne des rejets d'import et de la carte séparée « Entretiens de recrutement » (devenue une ligne de tâche).
+- Docs : `docs/regles/accueil-retours-2026-12-01.md` (RG-GTA-150 à 153), `docs/rgpd/matrice-droits.md`, D-141.
+- Tests Vitest verts (tests de l'accueil mis à jour ; 2 fichiers de tests supprimés avec les composants retirés : progression et rappel de recrutement ; nouveau test des actions) ; lint vert. Pas de test E2E ni de contrôle visuel dans la session. La migration est à appliquer sur Supabase avant le déploiement.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 35 — Accueil : lots 2 et 3, puis mise en ligne directe
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui |
+| **Objectif** | Livrer les lots 2 (tableaux de bord) et 3 (accueil collaborateur, « Mes offres »), appliquer les migrations et mettre l'ensemble sur `main`. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Fais tous les lots, ensuite fais les migrations puis eloise déploira en 1 fois. passe tout sur main directement car je veux voir le resultat sur l'URL public
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lot 1 (PR #30) et lot 2 (PR #31) mergés dans `develop` par Claude ; lot 3 en PR suivante. Autorisation consignée en D-142.
+- Lot 2 : tableau de bord RH compact et filtrable (6 tuiles, filtres en boutons, export, seuil de 5), stories des absences et tableau toujours visible pour le manager (D-142).
+- Lot 3 : bloc « Mes droits et mes opportunités » du collaborateur, offres suggérées avec raisons et consentement pour les souhaits d'entretien (migration `20261201000011`), filtre « Mes offres » du manager (D-143). Le bouton « Poser un congé » prévu dans le bloc a été retiré après l'échec d'un test existant (règle « aucun bouton d'action directe » sur l'accueil).
+- Signalé à Elsa PAYAN : merger sur `main` déploie automatiquement l'URL publique (Eloïse n'a plus d'action de déploiement à faire) ; E2E et contrôle visuel non faits avant la mise en ligne.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
