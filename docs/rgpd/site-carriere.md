@@ -438,3 +438,6 @@ Environnement : **fictif uniquement**, jamais de vraie donnée.
 1. QRC-01, 02, 03 : **à trancher avant toute autre**, car elles conditionnent l'ouverture au public.
 2. QRC-04 à 24 : voir tableau section 12, **sans décision prise ici**. Nouvelles (D-123) : **QRC-21** (données sensibles dans un CV imposé), **QRC-22** (candidat sans CV), **QRC-23** (version 2 du texte), **QRC-24** (message d'erreur).
 3. À consigner dans `decisions.md` par l'orchestrateur : écart à D-042 QS-04, écart à CLAUDE.md §11.5, plan de fin de projet.
+
+## Amendement D-174 (01/12/2026) : aperçu du CV en sur-couche
+La règle « un CV venu d'un inconnu n'est jamais affiché dans une page de l'application » (§5) est levée à la demande d'Elsa PAYAN. Garde-fous : droits relus côté serveur ; PDF lu par le serveur, vérifié (`%PDF-`, 3 Mo au plus) puis servi en inline avec `nosniff`, `no-store` et `Content-Security-Policy: default-src 'none'; frame-ancestors 'self'` ; `X-Frame-Options: SAMEORIGIN` limité à `/recrutement/cv/:id` ; fichier non PDF : téléchargement seul. Risque résiduel : le lecteur PDF du navigateur affiche un fichier d'inconnu (pas de `sandbox`, que Chrome n'applique pas aux PDF).

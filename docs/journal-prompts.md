@@ -3696,3 +3696,32 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 56 — Fiche candidat lisible, CV en sur-couche, bouton « Refuser »
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Rendre la fiche candidat lisible, ouvrir les CV sans téléchargement, permettre de refuser depuis la fiche. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand on ouvre les CV dans les offres, il se télécharge. il faudrait plutot qu'il s'ouvre dans l'outil comme une nouvelle page en sur-couche sans se télécharger sauf si on clique sur télécharger. On est d'accord que quand j'embauche quelqu'un, les autres sont tous déjà réjétée ?
+
+> Quand il y a un entretien d'ailleurs, ce n'est pas lisible non plus. De plus il faudrait une grille d'entretien à remplir pour aider les RH à préprarer les entretiens et prendre des notes. Je valide cette levée de regle. Commence comme tu veux
+
+> Je n'ai pas de bouton pour rejeté le candidat ? Il faut l'ajouter !
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Réponse à la question : l'embauche refuse déjà automatiquement les autres candidatures (RG-REC-15). Le téléchargement forcé des CV du site carrière venait de l'avis RGPD §5 ; la levée a été soumise puis validée.
+- Aperçu du CV en sur-couche (route inline avec contrôle `%PDF-`, en-têtes), fiche en blocs, entretiens en cartes, bouton « Refuser la candidature » (D-174). Refus en masse et grille d'entretien : non faits, en attente de validation.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

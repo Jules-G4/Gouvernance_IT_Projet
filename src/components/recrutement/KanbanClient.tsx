@@ -252,7 +252,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           }}
         />
       )}
-      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
+      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );
 }
