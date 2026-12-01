@@ -11,7 +11,7 @@ import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionAnnulerOffre, actionCandidaturesAClore, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
@@ -26,7 +26,7 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>(rh || filtreManager ? "publiee" : "tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
-  const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
+  const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier" | "rouvrir"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
@@ -42,13 +42,21 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
     }
     setConfirmer({ genre: "annuler", offre: o, cartes: l?.length ?? 0, liste: l });
   }
+  /** D-176 : copie en brouillon (même une offre pourvue ou annulée), proposée à la modification. */
+  async function dupliquer(o: OffreVue) {
+    setOccupe(true);
+    const r = await actionDupliquerOffre(o.id).catch(() => null);
+    setOccupe(false);
+    if (r && "statut" in r && r.statut === "ok") { routeur.push(`/recrutement/offres/${r.id}/modifier`); return; }
+    setToast({ type: "erreur", texte: "Oups, la copie n'a pas été créée. Vérifie ta connexion, puis réessaie." });
+  }
   async function valider() {
     if (!confirmer) return;
     // RG-CAR-03, QRC-15 : les textes de l'offre deviennent publics ; la case « J'ai relu » est exigée (et revérifiée par le serveur)
     if (confirmer.genre === "publier" && !relu) { setErreurRelu(true); return; }
     setOccupe(true);
     const { genre, offre } = confirmer;
-    const r = genre === "publier" ? await actionPublierOffre(offre.id, relu) : await actionAnnulerOffre(offre.id);
+    const r = genre === "publier" ? await actionPublierOffre(offre.id, relu) : genre === "rouvrir" ? await actionRouvrirOffre(offre.id) : await actionAnnulerOffre(offre.id);
     setOccupe(false);
     setConfirmer(null);
     setRelu(false);
@@ -56,6 +64,7 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
       const n = "cartesClose" in r ? Number(r.cartesClose) : 0;
       setToast({ type: "succes", texte: genre === "publier"
         ? `C'est publié ! L'offre « ${offre.intitule} » est visible de tous.`
+        : genre === "rouvrir" ? `L'offre « ${offre.intitule} » est rouverte : elle est de nouveau publiée.`
         : `L'offre est annulée.${n ? ` ${n} candidature${n > 1 ? "s" : ""} en cours ${n > 1 ? "sont passées" : "est passée"} en « Refusé » (motif : poste pourvu ou offre annulée).` : ""}` });
       routeur.refresh();
     } else setToast({ type: "erreur", texte: "message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie." });
@@ -111,6 +120,8 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
                   {rh && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
+                  {rh && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
+                  {rh && <Bouton variante="discret" compact disabled={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
                 </div>
               </Carte>
             </li>
@@ -119,9 +130,9 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
       )}
       {confirmer && (
         <FenetreConfirmation
-          titre={confirmer.genre === "publier" ? `Publier « ${confirmer.offre.intitule} » ?` : `Annuler « ${confirmer.offre.intitule} » ?`}
-          libelleConfirmer={confirmer.genre === "publier" ? "Publier" : "Annuler l'offre"}
-          libelleAnnuler={confirmer.genre === "publier" ? "Pas maintenant" : "Garder l'offre"}
+          titre={confirmer.genre === "publier" ? `Publier « ${confirmer.offre.intitule} » ?` : confirmer.genre === "rouvrir" ? `Rouvrir « ${confirmer.offre.intitule} » ?` : `Annuler « ${confirmer.offre.intitule} » ?`}
+          libelleConfirmer={confirmer.genre === "publier" ? "Publier" : confirmer.genre === "rouvrir" ? "Rouvrir l'offre" : "Annuler l'offre"}
+          libelleAnnuler={confirmer.genre === "publier" ? "Pas maintenant" : confirmer.genre === "rouvrir" ? "Laisser fermée" : "Garder l'offre"}
           danger={confirmer.genre === "annuler"}
           onConfirmer={valider} onAnnuler={() => { setConfirmer(null); setRelu(false); setErreurRelu(false); }} enCours={occupe}
         >
@@ -134,7 +145,9 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
                 {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
               </>
             )
-            : <><p>C'est définitif : l'offre ne pourra plus être rouverte.</p><ListeAClore lignes={confirmer.liste} /></>}
+            : confirmer.genre === "rouvrir"
+              ? <><p>L'offre repasse en « Publiée » et la date de clôture est effacée. Les candidatures déjà refusées ou intégrées ne changent pas. Pour repartir de zéro, utilise plutôt « Dupliquer ».</p></>
+              : <><p>L'offre sera annulée. Tu pourras la rouvrir ou la dupliquer ensuite ; les candidatures refusées resteront refusées.</p><ListeAClore lignes={confirmer.liste} /></>}
         </FenetreConfirmation>
       )}
     </div>

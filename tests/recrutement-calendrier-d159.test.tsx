@@ -7,10 +7,12 @@ import { minutesDe, plageHeures, positionVerticale, voies } from "@/lib/recrutem
 import CalendrierEntretiens from "@/components/recrutement/CalendrierEntretiens";
 import type { CreneauVue } from "@/lib/recrutement/entretiens";
 
+vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries("actionAjouterNote actionAjouterVivier actionFiche actionFichierCv actionLienCv actionNotes actionAvertissementsEntretien actionInterlocuteurs actionPlanifierEntretien actionStatutEntretien actionLienVisio actionGrille actionEnregistrerGrille".split(" ").map((n) => [n, vi.fn()])));
+vi.mock("@/app/(app)/recrutement/actions-carriere", () => ({ actionEffacerCarriere: vi.fn(), actionSupprimerCvCarriere: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/" }));
 
 const c = (id: string, heure: string, dureeMinutes: number, x: Partial<CreneauVue> = {}): CreneauVue => ({
-  id, date: "2026-12-01", heure, dureeMinutes, type: "Visio", statut: "planifie", aRenseigner: false, candidat: "Christophe FONTAINE", poste: "Gestionnaire paie", offreId: "o1", interlocuteurs: [], ...x,
+  id, date: "2026-12-01", heure, dureeMinutes, type: "Visio", statut: "planifie", aRenseigner: false, candidat: "Christophe FONTAINE", poste: "Gestionnaire paie", offreId: "o1", interlocuteurs: ["Isabelle CHEVALIER"], candidatureId: "cand-1", lienVisio: "https://meet.example.org/abc", ...x,
 });
 
 describe("Grille horaire (fonctions pures)", () => {
@@ -40,7 +42,13 @@ describe("Calendrier : trois vues", () => {
     expect(h).toContain("14:00");
     expect(h).toContain("Christophe FONTAINE");
     expect(h).toContain("Aujourd&#x27;hui");
-    expect(h).toContain('href="/recrutement/offres/o1"');
+    // D-178 : le rendez-vous est un bouton (clic = fiche du candidat) avec une infobulle de détails ; plus de lien vers l'offre
+    expect(h).toContain("Ouvrir la fiche du candidat.");
+    expect(h).toContain('role="tooltip"');
+    expect(h).toContain("Avec Isabelle CHEVALIER");
+    expect(h).toContain("Visio : meet.example.org");
+    expect(h).not.toContain("https://meet.example.org/abc"); // jamais le lien entier dans le calendrier
+    expect(h).not.toContain('href="/recrutement/offres/o1"');
     expect(h).toContain('href="/recrutement/calendrier?vue=jour&amp;date=2026-12-01"'); // clic sur un jour : vue Jour
   });
   it("Jour : une seule colonne avec les heures", () => {

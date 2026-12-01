@@ -14,6 +14,8 @@ export interface LigneHistorique { quand: string; evenement: string; de: string 
 export interface EntretienVue {
   id: string; type: string; debut: string; dureeMinutes: number; statut: "planifie" | "realise" | "annule";
   interlocuteurs: { id: number; nom: string; prenom: string; inactif: boolean }[]; aRenseigner: boolean;
+  /** D-178 : lien de visio (https), jamais ouvert par le serveur. */
+  lienVisio: string | null;
 }
 export interface FicheVue {
   id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
@@ -51,7 +53,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   }
   const h = await a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500);
   if (h.error) throw new Error("historique");
-  const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
+  const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
   if (e.error) throw new Error("entretiens");
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
@@ -86,7 +88,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       entretiens: (e.data ?? []).map((x) => ({
         id: x.id, type: x.type_entretien, debut: x.debut, dureeMinutes: x.duree_minutes, statut: x.statut,
         interlocuteurs: (x.interlocuteurs as number[]).map((i) => ({ id: i, nom: pers.get(i)?.nom ?? "", prenom: pers.get(i)?.prenom ?? "", inactif: pers.get(i)?.inactif ?? false })),
-        aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant,
+        aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant, lienVisio: x.lien_visio ?? null,
       })),
     },
   };

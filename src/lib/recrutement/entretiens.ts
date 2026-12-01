@@ -6,7 +6,7 @@
 import { ajouterJours, estDateIso, DATE_MAX, DATE_MIN } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
-import { avertissementJour, dansLes7Jours, dureeValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
+import { avertissementJour, dansLes7Jours, dureeValide, lienCvValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
 import type { PersonneChoix } from "./offres";
 
 /** Collaborateurs ACTIFS, champs minimaux (QRB-02) : identifiant, nom, prénom, service. */
@@ -96,11 +96,88 @@ export async function changerStatutEntretien(ctx: CtxRec, entretienId: unknown, 
 }
 
 // ---------------------------------------------------------------------------
+// Grille d'entretien (D-177, RG-REC-63 à 66)
+// ---------------------------------------------------------------------------
+export const APPRECIATIONS = ["a_approfondir", "satisfaisant", "tres_satisfaisant"] as const;
+export interface CritereGrille { libelle: string; appreciation: (typeof APPRECIATIONS)[number] | ""; note: string }
+export interface GrilleVue { lienVisio: string | null; entretienId: string; criteres: CritereGrille[]; questions: string; synthese: string; terminee: boolean; modifiable: boolean }
+const CRITERES_FIXES = ["Motivation pour le poste", "Expérience en lien avec le poste", "Savoir-être et travail en équipe"];
+
+/** Critères proposés à la première ouverture : 3 critères fixes + les compétences de l'offre (6 au plus), jamais enregistrés tant que la grille n'est pas sauvegardée. */
+export function criteresParDefaut(competencesOffre: string[]): CritereGrille[] {
+  const comp = competencesOffre.map((c) => c.trim()).filter(Boolean).slice(0, 6).map((c) => `Compétence : ${c}`.slice(0, 100));
+  return [...CRITERES_FIXES, ...comp].map((libelle) => ({ libelle, appreciation: "", note: "" }));
+}
+
+/** Nettoie ce qu'envoie le navigateur : seulement des textes et des appréciations de la liste fermée ; la base revérifie. */
+export function nettoyerCriteres(brut: unknown): CritereGrille[] | null {
+  if (!Array.isArray(brut) || brut.length > 12) return null;
+  const res: CritereGrille[] = [];
+  for (const x of brut) {
+    if (!x || typeof x !== "object") return null;
+    const o = x as Record<string, unknown>;
+    const libelle = typeof o.libelle === "string" ? o.libelle.trim() : "";
+    const note = typeof o.note === "string" ? o.note : "";
+    const appreciation = typeof o.appreciation === "string" ? o.appreciation : "";
+    if (libelle.length < 1 || libelle.length > 100 || note.length > 1000) return null;
+    if (appreciation !== "" && !(APPRECIATIONS as readonly string[]).includes(appreciation)) return null;
+    res.push({ libelle, appreciation: appreciation as CritereGrille["appreciation"], note });
+  }
+  return res;
+}
+
+async function carteDeLEntretien(ctx: CtxRec, entretienId: unknown) {
+  if (!idOpaque(entretienId)) { await tracerRefus(ctx, "entretien_ecriture", null, null); return null; }
+  const e = await admin().from("entretiens_recrutement").select("id, candidature_id, statut, lien_visio").eq("id", entretienId).maybeSingle();
+  if (e.error) throw new Error("entretien");
+  if (!e.data) { await tracerRefus(ctx, "entretien_ecriture", null, null); return null; }
+  const d = await droitSurCarte(ctx, e.data.candidature_id, "entretien_ecriture");
+  return d ? { d, e: e.data } : null;
+}
+
+/** D-178 : lien de visio (https seulement, jamais ouvert par le serveur) ; mêmes droits que les entretiens. Vide = effacer le lien. */
+export async function definirLienVisio(ctx: CtxRec, entretienId: unknown, lien: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const c = await carteDeLEntretien(ctx, entretienId);
+  if (!c) return refuse;
+  const v = typeof lien === "string" ? lien.trim() : "";
+  if (v !== "" && !lienCvValide(v)) return echec("REC_LIEN_VISIO");
+  const r = await rpc("rec_definir_lien_visio", { p_entretien: c.e.id, p_lien: v, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+export async function lireGrille(ctx: CtxRec, entretienId: unknown): Promise<{ statut: "ok"; grille: GrilleVue } | Refus> {
+  const c = await carteDeLEntretien(ctx, entretienId);
+  if (!c) return refuse;
+  const g = await admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le").eq("entretien_id", c.e.id).maybeSingle();
+  if (g.error) throw new Error("grille");
+  const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule";
+  if (g.data) {
+    return { statut: "ok", grille: { lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: nettoyerCriteres(g.data.criteres) ?? [], questions: g.data.questions ?? "", synthese: g.data.synthese ?? "", terminee: g.data.terminee_le !== null, modifiable: g.data.terminee_le === null && !ferme } };
+  }
+  const o = await admin().from("offres_emploi").select("competences").eq("id", c.d.carte.offre_id).maybeSingle();
+  if (o.error) throw new Error("offre");
+  return { statut: "ok", grille: { lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: criteresParDefaut((o.data?.competences as string[] | null) ?? []), questions: "", synthese: "", terminee: false, modifiable: !ferme } };
+}
+
+export async function enregistrerGrille(ctx: CtxRec, entretienId: unknown, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: unknown): Promise<{ statut: "ok"; terminee: boolean } | Refus | Echec> {
+  const c = await carteDeLEntretien(ctx, entretienId);
+  if (!c) return refuse;
+  const criteres = nettoyerCriteres(saisie.criteres);
+  const questions = typeof saisie.questions === "string" ? saisie.questions : "";
+  const synthese = typeof saisie.synthese === "string" ? saisie.synthese : "";
+  if (!criteres || questions.length > 2000 || synthese.length > 2000) return echec("REC_GRILLE_VALEUR");
+  const r = await rpc("rec_enregistrer_grille", { p_entretien: c.e.id, p_criteres: criteres, p_questions: questions, p_synthese: synthese, p_terminer: terminer === true, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok", terminee: terminer === true } : echec(r.code);
+}
+
+// ---------------------------------------------------------------------------
 // Calendrier (RG-REC-26) et rappel des 7 prochains jours
 // ---------------------------------------------------------------------------
 export interface CreneauVue {
   id: string; date: string; heure: string; dureeMinutes: number; type: string; statut: "planifie" | "realise"; aRenseigner: boolean;
   candidat: string; poste: string; offreId: string; interlocuteurs: string[];
+  /** D-178 : pour ouvrir la fiche du candidat depuis le calendrier. */
+  candidatureId: string; lienVisio: string | null;
 }
 
 /** Périmètre du calendrier : RH en vue RH = tout ; manager en vue manager = ses offres ; sinon refus (null). */
@@ -126,7 +203,7 @@ async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie
   const cartes = new Map((c.data ?? []).map((x) => [x.id as string, x]));
   if (cartes.size === 0) return [];
   // fenêtre élargie d'un jour de chaque côté : le filtre exact se fait sur la date de Paris
-  const e = await a.from("entretiens_recrutement").select("id, candidature_id, type_entretien, debut, duree_minutes, interlocuteurs, statut")
+  const e = await a.from("entretiens_recrutement").select("id, candidature_id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio")
     .in("candidature_id", [...cartes.keys()]).in("statut", statuts).gte("debut", `${ajouterJours(du, -1)}T00:00:00Z`).lte("debut", `${ajouterJours(au, 1)}T23:59:59Z`).limit(2000);
   if (e.error) throw new Error("entretiens");
   const offres = await a.from("offres_emploi").select("id, intitule").limit(2000);
@@ -148,6 +225,7 @@ async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie
         id: x.id, date, heure, dureeMinutes: x.duree_minutes, type: x.type_entretien, statut: x.statut, aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant,
         candidat: `${carte.prenom} ${carte.nom}`, poste: titre.get(carte.offre_id) ?? "", offreId: carte.offre_id,
         interlocuteurs: (x.interlocuteurs as number[]).map((i) => noms.get(i) ?? ""),
+        candidatureId: x.candidature_id, lienVisio: x.lien_visio ?? null,
       };
     })
     .filter((x) => x.date >= du && x.date <= au)

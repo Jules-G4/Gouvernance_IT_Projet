@@ -25,7 +25,7 @@ import s from "./recrutement.module.css";
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser }: { carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale }: { /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -72,7 +72,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
-        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} grilleInitiale={grilleInitiale} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
@@ -81,7 +81,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   );
 }
 
-export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime, onRefuser }: { onRefuser?: () => void; fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
+export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime, onRefuser, grilleInitiale }: { grilleInitiale?: string; onRefuser?: () => void; fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
   const [message, setMessage] = useState<string | null>(null);
   const [lien, setLien] = useState("");
   const [occupe, setOccupe] = useState(false);
@@ -297,7 +297,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </section>
       )}
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} />
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grilleInitiale={grilleInitiale} />
     </div>
   );
 }

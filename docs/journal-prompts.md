@@ -3725,3 +3725,34 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 57 — Kanban en deux vues, offres dupliquées/rouvertes, grille d'entretien, calendrier cliquable
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Faciliter le tri des candidatures, la réouverture des offres, la préparation des entretiens et leur lecture dans le calendrier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand je fais le glissant sur le tableau, je n'arrive pas à les apporters jusqu'à rejeter car c'est trop loin et le tableau ne défile pas avec moi quand je "porte" une candidature. On devrait faire 2 vue Kanban : 1. faire le tri "candidat/ pré-séléctionner / rejeté" on peut planifier l'entretien dedans aussi. Puis une  qui suit les pré-séléctionner / entretien / offre envoyé / rejeté et quand la personne accepté alors intégré. Pas besoin de colonne intégré ? Je ne sais pas si c'est une bonne idée. Dans les 2 cas il faut enlever la colonne intgré. Quand on a le go on clique sur "intégré" et là le collaboateur est créer tu sais le bouton qui lance l'onboarding. D'ailleurs rajoute que si la RH complète la grille d'entretien alors ca doit cocher seul que l'entretien est passé
+
+> Oui. fais tout à la suite, sans me demander. Ne met ps "Integré" met "Créer le profil collaborateur" et ça génère la fiche collab etc.. mais normalement ca excite déjà. D'ailleurs cliquer sur ce bouton clôture l'offre car on a embauché quelqu'un. Il faudrait rajouter qu'on puisse copier-coller des offres meme déjà pourvue si on doit refaire les memes, et les réouvrir si besoin.
+
+> dans le calendrier des recrutements, on voit mal les rdv. quand je survole le rdv je devrais voir les détails, et quand je clique dessus il faudra que j'arrive sur le profil candidat de la personne (avec la grille d'examen et le lien de connexion a
+
+> à la visio*
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Kanban : vues « Tri » et « Suivi », plus de colonne « Intégré », bouton « Créer le profil collaborateur », défilement au glisser (D-175).
+- Offres : « Dupliquer » et « Rouvrir » (migration 020, D-176). Grille d'entretien et lien de visio (migration 021, D-177, D-178). Calendrier : infobulle au survol, clic vers la fiche et la grille.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

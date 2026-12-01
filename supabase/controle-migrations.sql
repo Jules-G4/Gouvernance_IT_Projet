@@ -1047,7 +1047,14 @@ with attendus(mig, genre, objet) as (
     ('20261201000019','colonne','collaborateurs.adresse'),
     ('20261201000019','colonne','collaborateurs.code_postal'),
     ('20261201000019','colonne','collaborateurs.ville'),
-    ('20261201000019','colonne','collaborateurs.telephone')
+    ('20261201000019','colonne','collaborateurs.telephone'),
+    ('20261201000020','fonction','rec_dupliquer_offre'),
+    ('20261201000020','fonction','rec_rouvrir_offre'),
+    ('20261201000021','table','grilles_entretien'),
+    ('20261201000021','rls','grilles_entretien'),
+    ('20261201000021','fonction','rec_enregistrer_grille'),
+    ('20261201000021','colonne','entretiens_recrutement.lien_visio'),
+    ('20261201000021','fonction','rec_definir_lien_visio')
 
 ),
 migrations(mig, nom) as (
@@ -1086,7 +1093,9 @@ migrations(mig, nom) as (
     ('20261201000016', '20261201000016_accident_travail_circuit_rh'),
     ('20261201000017', '20261201000017_kanban_multi_etapes'),
     ('20261201000018', '20261201000018_modifier_fiche'),
-    ('20261201000019', '20261201000019_fiche_coordonnees')
+    ('20261201000019', '20261201000019_fiche_coordonnees'),
+    ('20261201000020', '20261201000020_offres_dupliquer_rouvrir'),
+    ('20261201000021', '20261201000021_grille_entretien')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

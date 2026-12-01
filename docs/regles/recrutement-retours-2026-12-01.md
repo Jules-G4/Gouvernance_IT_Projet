@@ -109,3 +109,11 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 - **RG-REC-60** : le tableau d'une offre s'affiche en vue « Tri » (Nouveau, Présélectionné, Refusé) ou « Suivi » (Présélectionné, Entretien planifié, Offre envoyée, Refusé). Même données, mêmes droits, mêmes règles de mouvement (RG-REC-11, 12, 13) ; seul l'affichage change. Une phrase signale les candidatures d'une autre étape.
 - **RG-REC-61** : plus de colonne « Intégré ». Le bouton « Créer le profil collaborateur » (RH, carte « Offre envoyée ») exécute le passage en « Intégré » existant : date d'arrivée, offre « Pourvue », autres candidatures « Refusé » (RG-REC-15), fiche d'onboarding. L'état reste en base ; une ligne « Recrutement conclu » le rappelle.
 - **RG-REC-62** : pendant un glisser-déposer, le tableau (et la page) défilent près des bords ; les boutons « Déplacer » restent disponibles.
+
+## D-176 à D-178 : offres, grille d'entretien, calendrier (RG-REC-63 à 68)
+- **RG-REC-63** : la grille d'entretien se prépare (questions, critères) avant l'entretien et se complète pendant ou après ; critères par défaut : motivation, expérience, savoir-être, puis les compétences de l'offre (6 au plus).
+- **RG-REC-64** : l'appréciation d'un critère est qualitative (3 niveaux), jamais chiffrée ; aucun total, aucun classement entre candidats (RG-REC-27).
+- **RG-REC-65** : « Terminer la grille » exige une appréciation pour chaque critère ; elle passe l'entretien en « Réalisé » (sauf s'il n'a pas encore commencé) et fige la grille. Une grille se lit seule si la candidature est « Refusé » ou « Intégré », ou l'entretien annulé.
+- **RG-REC-66** : visibilité de la grille : service RH et manager de l'offre, comme les notes ; supprimée avec la candidature.
+- **RG-REC-67** : une offre Pourvue ou Annulée peut être dupliquée (copie en brouillon) ou rouverte (retour en « Publiée », sans date de clôture) par le RH ; les candidatures refusées le restent.
+- **RG-REC-68** : lien de visio facultatif, https, 255 caractères au plus, sans identifiant ni mot de passe ; le calendrier n'en montre que le domaine.
