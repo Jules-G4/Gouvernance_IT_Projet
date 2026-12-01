@@ -16,6 +16,8 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "same-origin" },
         ],
       },
+      // D-174 : seul l'aperçu d'un CV peut être affiché dans une page de l'application (sur-couche) ; le reste reste en DENY
+      { source: "/recrutement/cv/:id", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       // Site carrière public (rgpd §6) : aucune adresse d'origine transmise, jamais intégré dans un autre site, jamais gardé en mémoire (accusé, erreurs).
       {
         source: "/carrieres/:path*",

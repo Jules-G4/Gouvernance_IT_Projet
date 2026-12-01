@@ -27,15 +27,19 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
   }
 
   return (
-    <section aria-labelledby="h-ent">
+    <section aria-labelledby="h-ent" className={s.blocFiche}>
       <h3 id="h-ent">Entretiens</h3>
       {fiche.entretiens.length === 0 ? <EtatVide titre="Aucun entretien." /> : (
-        <ul className={s.chronologie}>
+        <ul className={s.listeEntretiens}>
           {fiche.entretiens.map((e) => (
-            <li key={e.id}>
-              <strong>{e.type}</strong> le {dateHeure(e.debut)} ({e.dureeMinutes} min) <Badge statut={e.statut === "realise" ? "succes" : e.statut === "annule" ? "neutre" : "info"}>{STATUT[e.statut]}</Badge>
+            <li key={e.id} className={s.carteEntretien}>
+              <header>
+                <strong>{e.type}</strong>
+                <Badge statut={e.statut === "realise" ? "succes" : e.statut === "annule" ? "neutre" : "info"}>{STATUT[e.statut]}</Badge>
+              </header>
+              <p className={s.meta}>Le {dateHeure(e.debut)} · {e.dureeMinutes} min</p>
+              <p className={s.meta}>Avec {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</p>
               {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
-              <br /><span className={s.meta}>Interlocuteurs : {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</span>
               {modifiable && e.statut === "planifie" && (
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>

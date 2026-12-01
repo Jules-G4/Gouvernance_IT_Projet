@@ -162,13 +162,13 @@ export async function definirCvLien(ctx: CtxRec, carteId: unknown, lien: unknown
 }
 
 /** Adresse temporaire (60 secondes) créée APRÈS le contrôle de droit ; jamais enregistrée ni journalisée (rgpd §7). */
-export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; url: string } | Refus> {
+export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown, telecharger = false): Promise<{ statut: "ok"; url: string } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "cv_lecture");
   if (!d) return refuse;
   const c = await admin().from("candidatures").select("cv_type, cv_chemin, source").eq("id", d.carte.id).single();
   if (c.error || !c.data || c.data.cv_type !== "pdf" || !c.data.cv_chemin) return refuse;
-  // CV venu d'un inconnu (site carrière) : téléchargé en pièce jointe, jamais affiché dans une page de l'application (rgpd §5)
-  const s = c.data.source === "Site carrière"
+  // D-174 (levée de la règle rgpd §5, validée par Elsa PAYAN) : l'aperçu est lu par le serveur (contrôle %PDF) puis servi en inline ; le téléchargement reste en pièce jointe
+  const s = telecharger
     ? await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60, { download: true })
     : await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
   if (s.error || !s.data) throw new Error("adresse");
