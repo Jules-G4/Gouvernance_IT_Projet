@@ -88,7 +88,7 @@ describe("Accueil par vue (D-083)", () => {
     expect(h).toContain('aria-keyshortcuts="/"'); // Palier 1, Q3 : pas de Ctrl+K pour le collaborateur
     expect(h).not.toContain("Une personne ou une page");
     expect(h).not.toContain("Inclure les inactifs");
-    expect(h).not.toContain('href="/absences/nouvelle"');
+    expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146 : un seul bouton « Demander une absence », sous les soldes
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
     expect(h).toContain("MARQUEUR-A-FAIRE-MAINTENANT"); // D-091 : la carte remplace le fil « Jules te rappelle » et les bannières d'entretien
   });
@@ -119,7 +119,8 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
     expect(h).toContain('aria-labelledby="titre-aide"');
     expect(h).toContain('id="question-jules"');
     // retour de recette du 19/11/2026 : les boutons d'action directe de l'accueil sont retirés (la barre latérale suffit)
-    for (const a of ['href="/absences/nouvelle"', 'href="/agenda"']) expect(h).not.toContain(a);
+    expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146 : sous les soldes seulement
+    expect(h).not.toContain('href="/agenda"');
   });
   it("1004 : aucune recherche de personnes, aucune action de gestion ni d'import (R-11 inchangée)", async () => {
     qui(1004, "Camille", "COLLABORATEUR", "collaborateur");
@@ -136,7 +137,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
       const h = await accueil();
       expect(h).toContain(`<h1>Bonjour ${prenom}</h1>`);
       expect(h).toContain("Tu es en Vue collaborateur : tu vois seulement ta fiche.");
-      expect(h).not.toContain('href="/absences/nouvelle"');
+      expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146
       expect(h).not.toContain("Chercher une personne");
       expect(h).not.toContain("/imports");
       expect(h).not.toContain("/absences/a-valider");

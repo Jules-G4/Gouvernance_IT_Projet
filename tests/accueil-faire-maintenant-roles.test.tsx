@@ -143,7 +143,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     connecter(1004, undefined, "2026-12-23");
     expect(await carte()).toContain("Tout est à jour.");
   });
-  it("groupes : entretien à lire, refus, objectifs en retard (À faire, dans l'ordre de la spécification), puis la demande en attente dans « En cours »", async () => {
+  it("D-146 : regroupement par onglet : Entretiens (entretien à lire, objectifs), puis Absences (refus, puis la demande en attente)", async () => {
     const refusee = ok(await envoyerDemande(ctxDe(1004), saisie(), "envoyer"));
     ok(await decider(ctxDe(1002), { id: refusee.id, action: "refuser", motif: "Autre motif", commentaire: "Projet urgent" }));
     ok(await envoyerDemande(ctxDe(1004), saisie({ debut: "2027-02-01", fin: "2027-02-02" }), "envoyer"));
@@ -151,9 +151,9 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     const l = lignes(await carte());
     expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^Ton entretien est prêt à lire\./);
-    expect(l[1]).toMatch(/elle est refusée\./);
-    expect(l[2]).toMatch(/^Attention : Tu as 2 objectifs en retard\./);
-    expect(l[3]).toMatch(/attend la réponse/); // information : groupe « En cours », après toutes les actions
+    expect(l[1]).toMatch(/^Attention : Tu as 2 objectifs en retard\./);
+    expect(l[2]).toMatch(/elle est refusée\./);
+    expect(l[3]).toMatch(/attend la réponse/); // information : après les actions de son onglet
   });
   it("objectifs en retard : singulier « 1 objectif », lien « Mettre à jour »", async () => {
     etat.entretiens = { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };
@@ -190,11 +190,11 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
   });
-  it("D-141 : l'étape de son entretien (ex-« Où tu en es ») est une ligne de « En cours » ; entretien illisible : rien, jamais une panne", async () => {
+  it("D-141 : l'étape de son entretien (ex-« Où tu en es ») est une ligne d'information ; entretien illisible : rien, jamais une panne", async () => {
     etat.etape = { statut: "en_cours", statutLibelle: "En cours" };
     const h = await carte();
     expect(lignes(h)).toEqual(["Ton entretien : étape 2 sur 4 (En cours) Voir les entretiens"]);
-    expect(h).toContain("En cours (1)");
+    expect(h).toContain("Entretiens (1)"); // D-146 : regroupement par onglet
   });
   it("freelance (1062) et nouvel arrivant sans demande ni entretien : « Tout est à jour. », aucune ligne d'onboarding", async () => {
     connecter(1062);

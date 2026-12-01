@@ -13,8 +13,8 @@ import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
 import { Banniere, Bouton, Carte, Choix, GroupeChoix, LienBouton, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
-import { ECRAN, dateSeule, libelleType, periodeTexte } from "@/lib/absences/ecrans";
-import { M, MOTIFS_REFUS } from "@/lib/absences/messages";
+import { ECRAN, dateSeule, libelleType, periodeLisible, periodeTexte } from "@/lib/absences/ecrans";
+import { M, MOTIFS_REFUS, soldeTexte } from "@/lib/absences/messages";
 import type { CarteDemande, BanniereDelegation } from "@/lib/absences/services";
 import { ALT_JULES, TDB, BASE_PAS_A_JOUR } from "@/lib/libelles";
 import { actionDecider } from "../actions";
@@ -108,10 +108,23 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
               <li key={c.id}>
                 <Carte as="article" aria-label={`${c.demandeur.prenom} ${c.demandeur.nom}, ${libelleType(c.type)}`}>
                   <div className={s.carteDemande}>
-                    <h3>{c.demandeur.prenom} {c.demandeur.nom} · <span className={s.meta}>{c.demandeur.poste}</span></h3>
+                    <div className={s.enteteDemande}>
+                      <h3>{c.demandeur.prenom} {c.demandeur.nom} <span className={s.meta}>· {c.demandeur.poste}</span></h3>
+                      <span className={s.typeDemande}>{libelleType(c.type)}</span>
+                    </div>
                     {c.parDelegationDe && <p className={s.meta}>{ECRAN.parDelegationJusqu(c.parDelegationDe.nom, c.parDelegationDe.jusquau)}</p>}
-                    <p><strong>{libelleType(c.type)}</strong></p>
-                    <p>{periodeTexte(c, true)} · {c.duree === 1 ? "1 jour ouvré" : `${String(c.duree).replace(".", ",")} jours ouvrés`}</p>
+                    {/* D-146 : trois cases lisibles d'un coup d'œil (période, durée, solde avant → après) ; la phrase complète reste pour les lecteurs d'écran */}
+                    <p className="sr-only">{periodeTexte(c, true)} · {c.duree === 1 ? "1 jour ouvré" : `${String(c.duree).replace(".", ",")} jours ouvrés`}</p>
+                    <dl className={s.faitsDemande} aria-hidden="true">
+                      <div><dt>Période</dt><dd><strong>{periodeLisible(c).principal}</strong><span className={s.meta}>{periodeLisible(c).precision}</span></dd></div>
+                      <div><dt>Durée</dt><dd><strong>{c.duree === 1 ? "1 jour" : `${String(c.duree).replace(".", ",")} jours`}</strong><span className={s.meta}>ouvrés</span></dd></div>
+                      {!c.maladie && c.solde && (
+                        <div data-insuffisant={c.solde.insuffisant ? "oui" : undefined}>
+                          <dt>Solde {c.solde.type}</dt>
+                          <dd><strong>{soldeTexte(c.solde.actuel)} → {soldeTexte(c.solde.apres)}</strong><span className={s.meta}>{c.solde.insuffisant ? "insuffisant après validation" : "après validation"}</span></dd>
+                        </div>
+                      )}
+                    </dl>
                     {c.maladie ? (
                       <>
                         <p>{ECRAN.aucunSoldeUtilise}</p>
@@ -119,15 +132,13 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                       </>
                     ) : (
                       <>
-                        {c.solde && <p>{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
+                        {c.solde && <p className="sr-only">{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
                         {c.solde?.insuffisant && <Banniere statut="attention" icone="attention">{ECRAN.alerteInsuffisant(c.solde.actuel, c.duree)}</Banniere>}
                         <p className={s.meta}>{ECRAN.detailCommentaire} : {c.commentaire ?? "—"}</p>
                       </>
                     )}
-                    <p className={s.meta}>
-                      {c.envoyeeLe ? (c.maladie ? ECRAN.declareeLe(dateSeule(c.envoyeeLe)) : ECRAN.envoyeeLe(dateSeule(c.envoyeeLe))) : ""}
-                      {!c.maladie && <> · <Link href={`/?agenda=${c.debut}`} className="lien-autonome">{ECRAN.voirQuiAbsent}</Link></>}
-                    </p>
+                    {/* D-146 (retour d'Elsa PAYAN : « cela pollue ») : plus de date d'envoi sur la carte ; le lien vers l'agenda reste */}
+                    {!c.maladie && <p className={s.meta}><Link href={`/?agenda=${c.debut}`} className="lien-autonome">{ECRAN.voirQuiAbsent}</Link></p>}
                     {e && (
                       <Banniere
                         statut="erreur"

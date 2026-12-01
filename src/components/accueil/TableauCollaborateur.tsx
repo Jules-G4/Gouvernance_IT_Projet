@@ -1,7 +1,7 @@
 /**
  * Tableau de bord du collaborateur sur l'accueil (D-143) : ses droits (soldes de congés, RG-GTA existants) et des offres internes
  * qui pourraient l'intéresser, avec la RAISON de chaque suggestion (RG-SUG-01 à 05). COMPOSANT SERVEUR, vue collaborateur seulement.
- * Les soldes ne sont plus dans la phrase de Jules (retour du 01/12/2026) : ils sont ici.
+ * Les soldes ne sont plus dans la phrase de Jules (retour du 01/12/2026) : ils sont ici, avec le bouton « Demander une absence » (D-146).
  */
 import Link from "next/link";
 import { Carte, LienBouton } from "@/components/ui/base";
@@ -40,6 +40,8 @@ export default async function TableauCollaborateur({ soldes, contrat }: { soldes
               <li><span className={st.soldeValeur}>{solde(soldes?.rtt ?? null)}</span><span className="legende">jours de RTT</span></li>
             </ul>
           )}
+          {/* D-146 : bouton « Demander une absence » sous les soldes, demandé par Elsa PAYAN (exception assumée à « aucun bouton d'action directe sur l'accueil ») */}
+          <LienBouton href="/absences/nouvelle" compact>Demander une absence</LienBouton>
         </Carte>
         <Carte as="section" aria-labelledby="titre-opportunites">
           <h3 id="titre-opportunites">Offres qui pourraient t&apos;intéresser</h3>

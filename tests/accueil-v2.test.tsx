@@ -39,18 +39,14 @@ describe("Grande barre « Demande à Jules » (M-ACC-04 à 06) : les 3 rôles, l
 
 describe("Bloc « Mes tâches » : groupes, plafond, thèmes, halo, états", () => {
   const sept = ["a", "b", "c", "d", "e", "f", "g"].map((x) => l(x, "/absences/a-valider"));
-  it("« À faire » et « En cours » : titres avec le nombre, 5 lignes par groupe puis « et n autres »", () => {
+  it("D-146 : regroupement par onglet seulement : titres avec le nombre ; 5 actions puis « et n autres »", () => {
     const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([...sept, l("i", "/entretiens", { information: true })])])} />);
     expect(x).toContain("Mes tâches");
-    expect(x).toContain("À faire (7)");
-    expect(x).toContain("En cours (1)");
+    expect(x).toContain("Absences (5)");
+    expect(x).toContain("Entretiens (1)");
+    expect(x).not.toMatch(/À faire \(|En cours \(/);
     expect((x.match(/<li/g) ?? []).length).toBe(6);
     expect(x).toContain(">et 2 autres</p>");
-  });
-  it("groupe vide : « Rien à faire pour l'instant » / « Rien en cours »", () => {
-    const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", "/entretiens")])])} />);
-    expect(x).toContain("Rien en cours");
-    expect(h(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("i", "/entretiens", { information: true })])])} />)).toContain("Rien à faire pour l'instant");
   });
   it("un seul bouton par ligne ; retard : mot « En retard » et lecture « Attention : »", () => {
     const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", "/entretiens", { attention: true })])])} />);
@@ -58,11 +54,9 @@ describe("Bloc « Mes tâches » : groupes, plafond, thèmes, halo, états", () 
     expect(x).toContain('data-retard="En retard"');
     expect(x).toContain("Attention : ");
   });
-  it("D-141 : bascule « Par tâche / Par onglet » : deux boutons, « Par tâche » par défaut", () => {
+  it("D-146 : plus de bascule « Par tâche / Par onglet » (un seul affichage, par onglet)", () => {
     const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", "/entretiens")])])} />);
-    expect(x).toContain("Par tâche");
-    expect(x).toContain("Par onglet");
-    expect(x).toMatch(/aria-pressed="true"[^>]*>Par tâche/);
+    expect(x).not.toMatch(/Par tâche|Par onglet|aria-pressed/);
   });
   it("thèmes : Absences, Entretiens, Recrutement, Données, d'après la page ouverte seulement", () => {
     expect([themeDe("/absences/demande/12"), themeDe("/entretiens?onglet=mes"), themeDe("/recrutement"), themeDe("/imports?onglet=a-traiter"), themeDe("/administration/import/rapports/x")]).toEqual(["Absences", "Entretiens", "Recrutement", "Données", "Données"]);
@@ -114,7 +108,7 @@ describe("Retour d'Elsa PAYAN : « Où tu en es » et l'état du jour sont DANS 
     const x = h(<CarteFaireMaintenant carte={carte} etat={etatDuJour(carte)} progression={<section><h3>Où tu en es</h3><p>5 entretiens signés sur 9</p></section>} />);
     expect((x.match(/1 tâche t'attend/g) ?? []).length).toBe(1);
     expect(x.indexOf("1 tâche t'attend")).toBeLessThan(x.indexOf("Où tu en es"));
-    expect(x.indexOf("Où tu en es")).toBeLessThan(x.indexOf("À faire (1)"));
+    expect(x.indexOf("Où tu en es")).toBeLessThan(x.indexOf("Entretiens (1)"));
   });
   it("jamais « Tout est à jour » en panne, même dans l'en-tête", async () => {
     const { etatDuJour } = await import("@/lib/accueil-phrases");

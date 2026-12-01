@@ -129,3 +129,12 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 1. Plus de mention « (N salariés ; freelances et stagiaires non comptés) » ni de sous-titre « Mes équipes · Absences validées, jours à venir compris. » (la règle de calcul RG-GTA-117 et RG-GTA-121 reste inchangée).
 2. « Jours d'absence » : titre court ; un seul bloc (carte) ; Du, Au, Afficher et Exporter sur la même ligne ; la période reste lue par les lecteurs d'écran dans la légende du tableau.
 3. Stories : chaque absence porte un badge **« En cours »** (commencée, aujourd'hui compris ; anneau plein) ou **« À venir »** (anneau pointillé) ; le mot est toujours écrit (jamais la couleur seule).
+
+### RG-GTA-158 — Retours du 01/12/2026, suite (D-146)
+**Statut** : Validée (Elsa PAYAN)
+**Règle** :
+1. **Carte « Demandes à valider »** (manager et RH) : nom et poste, type d'absence en étiquette, puis trois cases : Période (« 09/12 → 15/12/2026 », jours de la semaine, demi-journée seulement s'il y en a une), Durée (jours ouvrés), Solde du type « actuel → après validation » (case en alerte si insuffisant) ; la phrase complète reste pour les lecteurs d'écran. **Plus de date d'envoi** sur la carte (« cela pollue ») ; le lien « Voir qui est absent ces jours-là » reste.
+2. **Collaborateur** : bouton « Demander une absence » sous ses soldes, sur l'accueil. Exception assumée, à sa demande, à la règle « aucun bouton d'action directe sur l'accueil » (D-094).
+3. **Stories du manager** : un clic ouvre la **fiche** de la personne (droit relu côté serveur, D-006) ; encart dédié, titre « Absences de ton équipe » au style des autres titres.
+4. **Mes tâches** : une seule présentation, **par onglet** (Absences, Entretiens, Recrutement, Données) ; plus de bascule « Par tâche ». Les onglets suivent l'ordre de leur tâche la plus prioritaire.
+5. **Jours d'absence** : « Du » et « Au » sur la même ligne que leur date.
