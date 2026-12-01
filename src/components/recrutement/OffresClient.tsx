@@ -73,6 +73,8 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
             </Selecteur>
           )}
           {rh && <LienBouton href="/recrutement/offres/nouvelle">Nouvelle offre</LienBouton>}
+          {/* D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
+          {rh && <LienBouton href="/carrieres" variante="secondaire" target="_blank" rel="noopener">Site carrière</LienBouton>}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
         </div>
       </div>
