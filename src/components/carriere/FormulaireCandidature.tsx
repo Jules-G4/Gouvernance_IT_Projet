@@ -137,7 +137,6 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       </section>
       <section className={s.section}>
         <h2>4. Conditions générales</h2>
-        {demo && <Banniere statut="attention"><p>{MSG_CAR.DEMO_AVANT_TEXTE}</p></Banniere>}
         {/* D-160 : tout le texte d'information (RG-CAR-08) est regroupé dans les conditions générales, lisibles en un clic ; le candidat n'a plus qu'à cocher */}
         <details className={s.conditions}>
           <summary>{MSG_CAR.CONDITIONS_RESUME}</summary>

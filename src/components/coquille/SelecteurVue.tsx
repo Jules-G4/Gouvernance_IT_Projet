@@ -93,8 +93,8 @@ export default function SelecteurVue({
             onClick={() => choisir(v)}
           >
             <span className={s.choixVueTitre}>
-              <Icone nom={ICONES[v]} taille={18} /> {v === vue && <span aria-hidden="true">✔ </span>}{VUE.noms[v]}
-              {v === vue && <span className={s.vueActuelle}> {VUE.actuelle}</span>}
+              <Icone nom={ICONES[v]} taille={18} /> <span>{VUE.noms[v]}</span>
+              {v === vue && <span className={s.vueActuelle}>{VUE.actuelle}</span>}
             </span>
             <span className={s.choixVueAide}>{VUE.explications[v]}</span>
           </button>
