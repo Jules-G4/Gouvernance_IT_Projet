@@ -932,7 +932,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-166 — Arrêt maladie : pièce jointe vérifiée par le RH
 **Statut** : Proposée
-**Validation** : décision de l'équipe du 01/12/2026 (D-151) ; **remplace** la version « aucune pièce jointe ».
+**Validation** : décision de l'équipe du 01/12/2026 (D-151) ; **remplace** la version « aucune pièce jointe ». **Mise en œuvre livrée** (migration `20261201000014`, espace de fichiers privé « arrets-maladie ») : dépôt depuis le détail de la demande, pas depuis le formulaire d'envoi ; taille 5 Mo et conservation à confirmer (QGR-14) ; la vérification est tracée par la date et l'identifiant du RH dans la demande (pas dans `journal_absences`).
 **Source** : document de suivi (« pièce jointe obligatoire sous 48 h ») ; RG-GTA-62 ; D-151.
 **Règle** : le collaborateur **dépose son arrêt** (PDF ou image, taille limitée) avec la demande Maladie, ou **sous 48 heures** après l'envoi. Le fichier est **lisible du seul RH désigné** (et son délégataire), jamais du manager. Le RH le **vérifie** puis marque « Justificatif vérifié ». **48 heures** après l'envoi sans dépôt ou sans vérification, une ligne « Arrêt à vérifier » apparaît dans **les tâches du RH** ; **le manager ne reçoit aucun rappel**. Durée de conservation du fichier : à fixer (QGR-14).
 **Rôles concernés** : COLLABORATEUR (dépôt, lecture du sien), RH_ADMIN désigné (lecture, vérification).

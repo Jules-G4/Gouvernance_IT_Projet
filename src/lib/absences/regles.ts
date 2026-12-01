@@ -212,3 +212,36 @@ export function relanceManagerDue(plusAncienneLe: DateIso | null, aujourdhui: Da
   const ecart = (Date.parse(`${aujourdhui}T00:00:00Z`) - Date.parse(`${plusAncienneLe}T00:00:00Z`)) / 86_400_000;
   return ecart >= DELAI_RELANCE_JOURS;
 }
+
+// ---------------------------------------------------------------------------
+// Pièce jointe de l'arrêt maladie (RG-GTA-166, D-151)
+// ---------------------------------------------------------------------------
+
+/** Taille maximale du fichier d'arrêt : 5 Mo (hypothèse de QGR-14, à confirmer). */
+export const TAILLE_MAX_ARRET = 5 * 1024 * 1024;
+/** Délai de dépôt et de vérification d'un arrêt : 48 heures (RG-GTA-166, à confirmer par l'agent RH, QGR-08). */
+export const DELAI_ARRET_HEURES = 48;
+
+export type ControleFichierArret = "ok" | "extension" | "vide" | "taille" | "contenu";
+
+/** PDF, JPEG ou PNG : extension ET contenu (premiers octets) ; 5 Mo au plus ; jamais vide. Le type MIME vient du contenu, jamais du navigateur. */
+export function controlerFichierArret(nom: string, octets: Uint8Array): { code: ControleFichierArret; mime: "application/pdf" | "image/jpeg" | "image/png" | null } {
+  const ext = /\.(pdf|jpe?g|png)$/i.exec(nom)?.[1]?.toLowerCase();
+  if (!ext) return { code: "extension", mime: null };
+  if (octets.length === 0) return { code: "vide", mime: null };
+  if (octets.length > TAILLE_MAX_ARRET) return { code: "taille", mime: null };
+  const t = (n: number) => Array.from(octets.slice(0, n));
+  const pdf = String.fromCharCode(...octets.slice(0, 5)) === "%PDF-";
+  const png = t(4).join() === "137,80,78,71";
+  const jpeg = t(3).join() === "255,216,255";
+  if (ext === "pdf") return pdf ? { code: "ok", mime: "application/pdf" } : { code: "contenu", mime: null };
+  if (ext === "png") return png ? { code: "ok", mime: "image/png" } : { code: "contenu", mime: null };
+  return jpeg ? { code: "ok", mime: "image/jpeg" } : { code: "contenu", mime: null };
+}
+
+/** Vrai si l'arrêt est « à vérifier » : envoyé depuis 48 heures ou plus et pas encore vérifié par le RH. `maintenant` : horloge du serveur. */
+export function arretAVerifier(d: { envoyeeLe: string | null; verifieLe: string | null }, maintenant: Date): boolean {
+  if (!d.envoyeeLe || d.verifieLe) return false;
+  const ecartH = (maintenant.getTime() - new Date(d.envoyeeLe).getTime()) / 3_600_000;
+  return Number.isFinite(ecartH) && ecartH >= DELAI_ARRET_HEURES;
+}
