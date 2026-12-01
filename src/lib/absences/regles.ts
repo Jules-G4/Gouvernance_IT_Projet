@@ -339,3 +339,17 @@ export function joursArretContinu(periodes: readonly { debut: DateIso; fin: Date
 }
 
 export const arretEnAnomalie = (jours: number): boolean => jours > PLAFOND_ARRET_JOURS;
+
+// ---------------------------------------------------------------------------
+// Conservation des arrêts maladie (RG-GTA-169, D-154)
+// ---------------------------------------------------------------------------
+
+/** Années de conservation du fichier d'arrêt et de ses trois champs APRÈS le départ du collaborateur. Proposition de l'équipe ; le reste du dossier suit la même durée. */
+export const ANNEES_CONSERVATION_ARRET_APRES_DEPART = 2;
+
+/** Dernier jour de conservation : le 2e anniversaire du départ (le 29 février devient le 28). */
+export const dernierJourConservationArret = (dateFinContrat: DateIso): DateIso => ilYAnnees(dateFinContrat, -ANNEES_CONSERVATION_ARRET_APRES_DEPART);
+
+/** Vrai si l'arrêt doit être supprimé : le collaborateur a une date de départ ET le jour dépasse son 2e anniversaire. Sans date de fin : jamais. */
+export const arretAPurger = (dateFinContrat: DateIso | null, aujourdhui: DateIso): boolean =>
+  dateFinContrat !== null && estDateIso(dateFinContrat) && aujourdhui > dernierJourConservationArret(dateFinContrat);
