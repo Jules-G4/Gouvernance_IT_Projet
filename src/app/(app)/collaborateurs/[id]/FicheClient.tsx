@@ -4,7 +4,7 @@
  * au serveur après un clic « Afficher » (RG-GTA-48), puis effacés de la mémoire de la page au clic « Masquer »,
  * en quittant la page ou en la mettant en cache (retour du navigateur).
  * D-163 (retours d'Elsa PAYAN) : la fiche est présentée en trois volets (identité et coordonnées, poste et contrat, compétences et talent), plus aérée ;
- * sur la page « Moi », `pied` porte la déconnexion. Lecture seule : aucune modification depuis la fiche.
+ * sur la page « Moi », `pied` porte la déconnexion. Modification (D-164) : bouton par volet, seulement si le serveur a indiqué des champs modifiables.
  */
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -13,6 +13,7 @@ import AnnulationRh, { type CibleAnnulation } from "@/components/absences/Annula
 import RegularisationRh from "@/components/absences/RegularisationRh";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import CarteTalent from "@/components/entretiens/CarteTalent";
+import ModificationFiche from "@/components/collaborateurs/ModificationFiche";
 import type { CarteTalent as CarteTalentDonnees } from "@/lib/entretiens/carte-talent";
 import { Toast } from "@/components/ui/interactifs";
 import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
@@ -196,6 +197,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
       </div>
 
       <div role="tabpanel" id="panneau-identite" aria-labelledby="volet-identite" hidden={volet !== "identite"} className={s.grilleFiche}>
+        <div className={s.actionsVolet}><ModificationFiche fiche={f} volet="identite" /></div>
         <Carte className={s.blocFiche} aria-labelledby="bloc-identite">
           <h2 id="bloc-identite">{FICHE.blocs.identite}</h2>
           <Definitions
@@ -209,13 +211,10 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             ]}
           />
         </Carte>
-        <Carte className={s.blocFiche} aria-labelledby="bloc-manager">
-          <h2 id="bloc-manager">{FICHE.blocs.manager}</h2>
-          <p>{manager}</p>
-        </Carte>
       </div>
 
       <div role="tabpanel" id="panneau-poste" aria-labelledby="volet-poste" hidden={volet !== "poste"} className={s.grilleFiche}>
+        <div className={s.actionsVolet}><ModificationFiche fiche={f} volet="poste" /></div>
         <Carte className={s.blocFiche} aria-labelledby="bloc-poste">
           <h2 id="bloc-poste">{FICHE.blocs.poste}</h2>
           <Definitions
@@ -238,6 +237,10 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
               { cle: "taux", terme: FICHE.taux, valeur: `${Math.round(f.contrat.taux * 100)} %` },
             ]}
           />
+        </Carte>
+        <Carte className={s.blocFiche} aria-labelledby="bloc-manager">
+          <h2 id="bloc-manager">{FICHE.blocs.manager}</h2>
+          <p>{manager}</p>
         </Carte>
         <Carte className={s.blocFiche} aria-labelledby="bloc-soldes">
           <h2 id="bloc-soldes">{FICHE.blocs.soldes}</h2>
@@ -263,6 +266,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
 
       {aTalent && (
         <div role="tabpanel" id="panneau-talent" aria-labelledby="volet-talent" hidden={volet !== "talent"} className={s.grilleFiche}>
+          <div className={s.actionsVolet}><ModificationFiche fiche={f} volet="talent" /></div>
           {peutVoirTout && (
             <Carte className={s.blocFiche} aria-labelledby="bloc-formation">
               <h2 id="bloc-formation">{FICHE.blocs.competences}</h2>

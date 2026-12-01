@@ -671,3 +671,5 @@ Détail, contournements et journalisation : `docs/rgpd/absences.md` section 12.
 | Régulariser une absence passée d'un collaborateur | Oui, jusqu'à N années, motif obligatoire, tracé | Non | Non | Rôle relu en base ; limite N contrôlée ; ligne de journal | RG-GTA-167 |
 
 > **Mise à jour du 01/12/2026 (D-163).** Fiche et page « Moi » : en **vue manager**, un MANAGER voit sa **propre** fiche complète (e-mail, catégorie, niveau de formation, compétences), jamais le salaire ni la date de naissance (révélation refusée côté serveur). La fiche d'un subordonné reste limitée au niveau « manager ». Aucune modification de fiche n'est offerte (question ouverte Q-FICHE-01).
+
+> **Mise à jour du 01/12/2026 (D-164, validée par Elsa PAYAN).** Modification de fiche : RH_ADMIN en vue RH (14 champs, hors salaire, soldes, profil d'accès, identifiant) ; chacun sur sa fiche (e-mail, formation, compétences) ; le manager ne modifie rien chez les autres. Trace sans valeur (« fiche_modifiee »). Voir `docs/regles/fiche-modification.md`.
