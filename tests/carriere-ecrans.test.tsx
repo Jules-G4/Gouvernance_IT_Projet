@@ -73,7 +73,7 @@ describe("RG-CAR-21 ; SC-08 : bandeau de démonstration piloté par la configura
     }
     // le formulaire répète le rappel au-dessus du bouton et l'encart avant le texte d'information (M-CAR-30)
     expect(pages[2].match(/Démonstration : offres et candidatures fictives/g)!.length).toBeGreaterThanOrEqual(2);
-    expect(pages[2]).toContain("Environnement de démonstration : aucune vraie candidature n&#x27;est examinée.");
+    expect(pages[2]).not.toContain("Environnement de démonstration"); // D-166 : encart supprimé avant le texte d'information
     expect((await metaLayout()).robots).toEqual({ index: false, follow: false });
   });
   it("en environnement réel : aucun bandeau de démonstration, indexation autorisée", async () => {

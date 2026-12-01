@@ -3552,3 +3552,45 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 52 — Paramètres du site, boutons flottants, retouches du site carrière et des statistiques
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : ux-ui |
+| **Objectif** | Ajouter des paramètres, remplacer la barre du bas par des boutons flottants, nettoyer deux écrans, harmoniser le sélecteur de vue. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Ensuite, peux tu ajouter les paramètres du site ? à côté de déconnection je pense. Ici, les personnes pourront modifier la langue, etc... des paramètres classiques. Pour l'applicatoin en ligne, ne met pas la bar en bas. Met des boutons flottants, c'est la nouvelle mode.
+>
+> Sur le site carrière dans les offres : conditions d'utilisation générale. Supprime : Environnement de démonstration : aucune vraie candidature n'est examinée. Le texte ci-dessous montre ce que verrait un vrai candidat et lire le texte complet (vos données, leur durée, vos droits).
+>
+> Vue RH : dans les statistiques de recrutement, remet bien les boutons exporter, ils sont collées aux choses donc c'est pas top.
+>
+> Dans la barre latérale, quand on est sur une vue, cela écrit en tout collé moche, rend cela harmonieux.
+>
+> Ensuite met en ligne le tout.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Page « Paramètres » : langue (français seul, anglais « bientôt » désactivé, car aucune traduction n'existe), taille du texte, animations réduites, cookie sans donnée personnelle (D-166). La liste des réglages est un choix de Claude.
+- Barre du bas remplacée par un bouton flottant « menu » qui déploie des boutons flottants (sous 1024 px).
+- Site carrière : encart de démonstration et fin d'intitulé supprimés ; statistiques : espace sous l'en-tête des cartes ; sélecteur de vue : pastille « Vue actuelle », titre sur une ligne.
+- Mise en ligne demandée dans le même message.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

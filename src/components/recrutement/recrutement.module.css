@@ -106,7 +106,8 @@
 .ligneFiltres { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--jules-esp-3); }
 .grilleGraphiques { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
 @media (min-width: 1024px) { .grilleGraphiques { grid-template-columns: 1fr 1fr; } .carteLarge { grid-column: 1 / -1; } }
-.enteteCarte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+/* D-166 : le bouton « Exporter » ne touche plus le contenu : espace et filet sous l'en-tête de chaque carte */
+.enteteCarte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); margin-bottom: var(--jules-esp-5); padding-bottom: var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); }
 .enteteCarte h2 { margin: 0; }
 .detail { margin-top: var(--jules-esp-3); }
 .detail summary { cursor: pointer; color: var(--jules-action); font-weight: var(--jules-poids-action); min-height: var(--jules-cible-tactile); display: flex; align-items: center; }

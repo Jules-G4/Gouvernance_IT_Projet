@@ -55,18 +55,7 @@
   .sousTitre { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
   .retour { display: inline-flex; align-items: center; gap: var(--jules-esp-1); min-height: var(--jules-cible-tactile); color: var(--jules-action); font-weight: 600; text-decoration: none; }
   .titreEnTete { font-family: var(--jules-font-titre); font-weight: 800; font-size: var(--jules-t-lg); margin: 0; }
-  .contenu { padding: var(--jules-esp-5) var(--jules-esp-4) calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-4)); gap: var(--jules-esp-5); }
-  .barreBas {
-    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--jules-hauteur-barre-bas);
-    background: var(--jules-blanc); border-top: 1px solid var(--jules-bordure-douce); padding-bottom: env(safe-area-inset-bottom);
-  }
-  .barreBas ul { list-style: none; margin: 0; padding: 0; display: flex; width: 100%; }
-  .barreBas li { flex: 1; }
-  .entree {
-    position: relative; height: 100%; min-height: var(--jules-cible-tactile); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-xs); font-weight: 600; border-top: 3px solid transparent;
-  }
-  .entree[aria-current="page"] { color: var(--jules-action); border-top-color: var(--jules-action); font-weight: 800; }
+  .contenu { padding: var(--jules-esp-5) var(--jules-esp-4) calc(88px + var(--jules-esp-4)); gap: var(--jules-esp-5); } /* D-166 : place pour le bouton flottant */
   .pastille {
     position: absolute; top: 6px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--jules-radius-pilule);
     background: var(--jules-terracotta); color: var(--jules-blanc); font-size: var(--jules-t-xs); font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
@@ -92,31 +81,31 @@ button[data-bouton-jules] + .profilEnTete { margin-left: var(--jules-esp-2); }
 .selecteurVue { position: relative; }
 button.pastilleVue { cursor: pointer; font-family: inherit; min-height: 36px; }
 button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
-.menuVue, .feuilleVue { list-style: none; margin: var(--jules-esp-2) var(--jules-esp-3) 0; padding: var(--jules-esp-2); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
-.menuVue { position: absolute; z-index: 40; left: 0; right: 0; min-width: 260px; }
-.choixVue { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); cursor: pointer; min-height: 44px; }
+.menuVue, .feuilleVue { list-style: none; margin: var(--jules-esp-2) var(--jules-esp-3) 0; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.menuVue { position: absolute; z-index: 40; left: 0; right: 0; min-width: 280px; }
+.choixVue { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); cursor: pointer; min-height: 56px; }
 .choixVue:hover:not(:disabled) { background: var(--jules-poudre); }
 .choixVue:disabled { cursor: default; background: var(--jules-surface-2); }
 .choixVue[aria-checked="true"] { font-weight: 700; }
-.choixVueTitre { display: inline-flex; align-items: center; gap: var(--jules-esp-1); font-weight: 700; color: var(--jules-brun); }
-.choixVueAide { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
-.vueActuelle { font-weight: 400; color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.choixVueTitre { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--jules-esp-2); font-weight: 700; color: var(--jules-brun); white-space: nowrap; } /* D-166 : titre sur une ligne, pastille « Vue actuelle » à droite */
+.choixVueAide { font-size: var(--jules-t-sm); line-height: 1.4; color: var(--jules-texte-2); padding-left: calc(18px + var(--jules-esp-2)); }
+.vueActuelle { margin-left: auto; padding: 1px var(--jules-esp-2); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-xs); font-weight: 700; }
 .aideVue { margin: var(--jules-esp-1) var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .erreurVue { margin: var(--jules-esp-2) var(--jules-esp-3) 0; font-size: var(--jules-t-sm); color: var(--jules-erreur-texte); }
 .bandeVue { display: none; }
 @media (max-width: 1023px) {
   .selecteurVue { display: none; }
   .bandeVue {
-    display: block; position: fixed; left: 0; right: 0; bottom: calc(var(--jules-hauteur-barre-bas) + env(safe-area-inset-bottom)); z-index: 29;
+    display: block; position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom); z-index: 29;
     background: var(--jules-poudre); border-top: 3px solid var(--jules-terracotta);
   }
   .bandeVue[data-vue="manager"] { border-top-color: var(--jules-brun); }
   .bandeVue[data-vue="collaborateur"] { border-top-style: dotted; }
   .declencheurBande { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--jules-esp-2); padding: 0 var(--jules-esp-4); font-weight: 700; color: var(--jules-terracotta-fonce); cursor: pointer; }
   .changerTexte { margin-left: auto; font-weight: 600; }
-  .feuilleVue { position: fixed; inset: 0; bottom: calc(var(--jules-hauteur-barre-bas) + 44px); margin: 0; border-radius: 0; justify-content: flex-start; padding: var(--jules-esp-4); overflow-y: auto; z-index: 50; }
+  .feuilleVue { position: fixed; inset: 0; bottom: 44px; margin: 0; border-radius: 0; justify-content: flex-start; padding: var(--jules-esp-4); overflow-y: auto; z-index: 50; }
   .feuilleVue .choixVue { min-height: 56px; border: 1px solid var(--jules-bordure); }
-  .contenu { padding-bottom: calc(var(--jules-hauteur-barre-bas) + 44px + var(--jules-esp-4)); }
+  .contenu { padding-bottom: calc(88px + 44px + var(--jules-esp-4)); }
 }
 @media (min-width: 1024px) { .declencheurBande { display: none; } }
 
@@ -165,3 +154,24 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
   .laterale .menuVue { position: static; z-index: auto; min-width: 0; max-height: none; margin: var(--jules-esp-2) var(--jules-esp-3) 0; }
   .compact .laterale .menuVue { position: fixed; left: 80px; top: 96px; width: 280px; max-height: calc(100vh - 112px); overflow-y: auto; margin: 0; z-index: 45; }
 }
+
+/* D-166 : boutons flottants de navigation (< 1024 px) */
+.flottants, .flottantsVoile { display: none; }
+@media (max-width: 1023px) {
+  .flottantsVoile { display: block; position: fixed; inset: 0; z-index: 31; background: var(--jules-voile); }
+  .flottants { display: flex; flex-direction: column; align-items: flex-end; gap: var(--jules-esp-3); position: fixed; right: var(--jules-esp-4); bottom: calc(var(--jules-esp-4) + env(safe-area-inset-bottom)); z-index: 32; }
+  .flottants[data-bande="oui"] { bottom: calc(var(--jules-esp-4) + 44px + env(safe-area-inset-bottom)); }
+  .flottantsListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); align-items: flex-end; }
+  .flottantLien { display: inline-flex; align-items: center; gap: var(--jules-esp-3); text-decoration: none; color: var(--jules-brun); }
+  .flottantLibelle { padding: var(--jules-esp-1) var(--jules-esp-3); background: var(--jules-blanc); border-radius: var(--jules-radius-pilule); box-shadow: var(--jules-ombre-flottante); font-weight: 700; font-size: var(--jules-t-md); }
+  .flottantRond, .flottantPrincipal { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--jules-blanc); color: var(--jules-action); box-shadow: var(--jules-ombre-flottante); }
+  .flottantLien[aria-current="page"] .flottantRond { background: var(--jules-action); color: var(--jules-blanc); }
+  .flottantLien[aria-current="page"] .flottantLibelle { color: var(--jules-action); }
+  .flottantPrincipal { width: 56px; height: 56px; background: var(--jules-action); color: var(--jules-blanc); cursor: pointer; }
+  .flottantPrincipal:focus-visible, .flottantLien:focus-visible .flottantRond { outline: 3px solid var(--jules-brun); outline-offset: 3px; }
+  .pastille { top: -4px; left: auto; right: -4px; }
+}
+.lienParametres { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-champ); color: var(--jules-brun); text-decoration: none; font-weight: 600; }
+.lienParametres:hover { background: var(--jules-surface-2); }
+.lienParametres[aria-current="page"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.compact .libelleParametres { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
