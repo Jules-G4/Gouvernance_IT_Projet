@@ -73,3 +73,26 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 **Règle** :
 1. Sous la barre « Demande n'importe quoi à Jules », une rangée de « stories » : une pastille par personne absente cette semaine dans le périmètre du tableau de bord (initiales, prénom, dates ; « Absent(e) », jamais le type, RG-GTA-119). Semaine sans absent : « Toute ton équipe est là cette semaine. »
 2. Le tableau de bord de l'équipe n'est plus replié : toujours visible sous « Mes tâches », avec ses filtres (périmètre, semaine) et ses exports existants.
+
+---
+
+## Lot 3 — Accueil collaborateur et « Mes offres » du manager (D-143)
+
+### RG-SUG-01 — Raisons d'une suggestion
+**Statut** : Validée (D-143, réponse « Avec l'entretien »)
+**Règle** : une offre interne publiée est suggérée si au moins une raison existe, et chaque raison est écrite : (a) une compétence de la fiche (`competences_cles`) figure dans les compétences de l'offre (sans casse ni accents) ; (b) l'offre est dans le service de la personne ; (c) avec l'accord de RG-SUG-03 seulement, un mot de ses souhaits de mobilité ou d'évolution (dernier entretien commencé) commence un mot de l'intitulé ou d'une compétence de l'offre (4 lettres et plus, mots vides exclus).
+
+### RG-SUG-02 — Sélection
+**Règle** : offres publiées où la personne n'a pas déjà candidaté ; 3 au plus ; ordre : nombre de raisons, puis intitulé (A → Z). Aucune note ni score affiché ; aucun matching automatique côté RH ou manager.
+
+### RG-SUG-03 — Accord du collaborateur pour l'entretien
+**Règle** : les souhaits d'entretien ne sont lus pour les suggestions que si la personne a coché « Utiliser mes souhaits de mobilité et d'évolution (entretien annuel) pour me suggérer des offres ». Case décochée par défaut, retirable à tout moment (effet immédiat) ; accord daté (table `accords_suggestions`).
+
+### RG-SUG-04 — Confidentialité
+**Règle** : seule la personne voit ses suggestions et leurs raisons (vue collaborateur, données relues côté serveur) ; rien n'est transmis au RH ni au manager tant qu'elle ne postule pas (candidature interne, RG-INT inchangées).
+
+### RG-SUG-05 — Tableau de bord du collaborateur
+**Règle** : sur l'accueil (portail collaborateur), un bloc « Mes droits et mes opportunités » : soldes de congés payés et de RTT (texte adapté pour stagiaire et freelance), puis les offres suggérées. Le solde n'apparaît plus dans la phrase de Jules. Pas de bouton d'action directe sur l'accueil (règle existante).
+
+### RG-REC-53 — « Mes offres » du manager : filtre de statut
+**Règle** : en vue manager, même filtre de statut que le RH (RG-REC-52) : « Publiée » par défaut ; ses offres pourvues ou annulées via le filtre ; jamais de brouillon (RG-REC-07 inchangée).

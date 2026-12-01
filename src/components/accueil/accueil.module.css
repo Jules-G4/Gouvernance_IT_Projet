@@ -135,3 +135,15 @@
 .storyRond { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--jules-surface-2); border: 3px solid var(--jules-action); font-weight: var(--jules-poids-action); color: var(--jules-brun); }
 .storyPrenom { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .storyDates { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: 1.2; }
+
+/* D-143 : tableau de bord du collaborateur (droits, offres suggérées) */
+.tdbCollab { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
+.tdbCollab > h2 { margin: 0; }
+.tdbCollabGrille { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-3); }
+@media (min-width: 768px) { .tdbCollabGrille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tdbCollabGrille h3 { margin: 0; }
+.soldes { display: flex; flex-wrap: wrap; gap: var(--jules-esp-4); list-style: none; margin: 0; padding: 0; }
+.soldes > li { display: flex; flex-direction: column; }
+.soldeValeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); color: var(--jules-action); font-variant-numeric: tabular-nums; }
+.suggestionsOffres { display: flex; flex-direction: column; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.suggestionsOffres > li { display: flex; flex-direction: column; gap: 2px; }
