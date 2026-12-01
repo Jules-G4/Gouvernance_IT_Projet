@@ -257,7 +257,7 @@ describe("Régularisation d'une absence passée par un RH en base (RG-GTA-167, D
   });
 });
 
-describe("Accident du travail : circuit de la Maladie en base (D-153)", () => {
+describe("Accident du travail : circuit de la Maladie en base (D-168)", () => {
   it("référentiel : Maladie et accident du travail ne se refusent pas ; les autres types oui", async () => {
     const t = await q("select code from types_absence where not refusable order by code");
     expect(t.map((x) => x.code)).toEqual(["ACCIDENT_TRAVAIL", "Maladie"]);

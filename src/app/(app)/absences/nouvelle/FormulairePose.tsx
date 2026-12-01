@@ -47,7 +47,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   // RG-GTA-97 point 5 : un changement de vue avec des saisies non enregistrées demande confirmation (un brouillon enregistré est conservé)
   useFormulaireModifie("Faire une demande d'absence", !succes && (debut !== (b?.debut ?? "") || fin !== (b?.fin ?? "") || commentaire !== (b?.commentaire ?? "")));
 
-  const maladie = circuitRh(type); // circuit RH : Maladie et accident du travail (D-153)
+  const maladie = circuitRh(type); // circuit RH : Maladie et accident du travail (D-168)
   const estMaladie = type === "Maladie"; // les champs et la pièce jointe de l'arrêt ne concernent que la Maladie
   const unSeulJour = debut !== "" && debut === fin;
   const rempli = Boolean(debut || fin || commentaire);
