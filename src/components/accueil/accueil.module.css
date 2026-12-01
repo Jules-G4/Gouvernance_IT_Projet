@@ -102,7 +102,7 @@
 .tachePastille { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); }
 .tacheLigne .tacheTexte { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: var(--jules-t-action); line-height: var(--jules-interligne-secondaire); }
 /* Étiquette de thème : texte généré (le texte de la ligne reste celui de la règle, sans mot ajouté) */
-.tacheTexte::after { content: attr(data-theme); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+/* D-162 : plus de rappel de la catégorie sous la tâche (« Absences », « Entretiens » : déjà dans le titre du groupe) */
 /* « En retard » : le mot est généré ici, l'icône « attention » est une vraie icône (R9) posée devant */
 .tacheTexte[data-retard]::before { content: attr(data-retard); padding-left: 22px; font-weight: var(--jules-poids-action); color: var(--jules-attention-texte); font-size: var(--jules-t-md); }
 .iconeRetard { position: absolute; top: 2px; left: 0; display: inline-flex; color: var(--jules-attention-texte); }

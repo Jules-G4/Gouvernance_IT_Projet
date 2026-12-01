@@ -50,7 +50,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
       <CaseFait l={l} />
       <span className={st.tachePastille} aria-hidden="true"><Icone nom={l.attention ? "attention" : enCours ? "historique" : "fichier"} taille={20} /></span>
       {/* « En retard » (triangle + mot) et le thème sont du texte généré par la feuille de style : le texte de la ligne reste celui de la règle */}
-      <p className={st.tacheTexte} data-theme={themeDe(l.lien.href)} data-retard={l.attention ? FAIRE.enRetard : undefined}>
+      <p className={st.tacheTexte} data-retard={l.attention ? FAIRE.enRetard : undefined}>
         {l.attention && <span className={st.iconeRetard} aria-hidden="true"><Icone nom="attention" taille={16} /></span>}
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
