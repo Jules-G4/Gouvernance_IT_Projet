@@ -3253,3 +3253,42 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 44 — Effectifs RH : garder l'information « un seul âge », retirer deux phrases
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Ne plus cacher les répartitions à valeur unique et alléger le tableau. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> j'ai rien avec que RH, mai je devrais voir si j'ai que des gens d'un seul et même age ? il faut laisser ces infos en faite. Ne les met meme pas en gros.
+
+> supprime la phrase : Astuce : clique sur une barre ou une part d'un graphique pour filtrer dessus.
+
+> supprime ausi
+
+> supprime aussi Les chiffres d'activité (absences, recrutement, entretiens, onboarding) portent sur toute l'entreprise ; les filtres s'appliquent aux effectifs.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Les répartitions sans graphique utile sont dites en une ligne discrète (« tous : … » / « non détaillé… ») au lieu d'être masquées (D-156, qui amende D-155 de la session précédente).
+- Les deux phrases supprimées. Le message « supprime ausi », sans objet précisé, a été rapproché de la phrase « Aucune répartition à détailler avec ces filtres » : Claude l'a supprimée avec le changement, interprétation à confirmer par l'équipe.
+- 2 850 tests verts ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

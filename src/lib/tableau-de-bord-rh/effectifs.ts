@@ -153,3 +153,15 @@ export function tuileUtile(d: Decoupage): boolean {
   return d.statut === "ok" && d.lignes.length >= 2 && d.lignes.some((l) => !l.regroupe);
 }
 
+/**
+ * D-156 (retour d'Elsa PAYAN : « je devrais voir si j'ai que des gens d'un seul et même âge ; ne les mets même pas en gros ») :
+ * une répartition sans graphique reste dite en une ligne discrète. Valeur unique → « Tous : CDI (7) » ; « Autres » seul → la répartition
+ * n'est pas détaillée (groupes de moins de 5 personnes, RG-TBRH-06) ; vide ou moins de 5 personnes → rien (message général).
+ */
+export function resumeTuile(d: Decoupage): string | null {
+  if (d.statut !== "ok" || tuileUtile(d)) return null;
+  const nommee = d.lignes.find((l) => !l.regroupe);
+  if (nommee && d.lignes.length === 1) return `tous : ${nommee.libelle} (${nommee.nombre})`;
+  return "non détaillé (groupes de moins de 5 personnes)";
+}
+

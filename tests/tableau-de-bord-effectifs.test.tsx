@@ -76,8 +76,10 @@ describe("Écran", () => {
     expect(h).toContain("Où en est l&#x27;entreprise ?");
     expect(h).toContain("collaborateurs actifs");
     // D-155 : filtre « Cadre » (5 cadres de l'IT, même âge, même contrat) : aucune tuile n'apprend plus rien, toutes sont masquées
-    for (const t of ["Effectifs par direction", "Effectifs par statut", "Pyramide des âges", "Effectifs par type de contrat"]) expect(h).not.toContain(t);
-    expect(h).toContain("Aucune répartition à détailler avec ces filtres.");
+    for (const t of ["Effectifs par direction", "Effectifs par statut"]) expect(h).not.toContain(`aria-label="${t}"`);
+    // D-156 : elles restent dites en une ligne discrète (« tous : … »)
+    expect(h).toContain("Pyramide des âges</span> : tous : 35 à 44 ans (5)");
+    expect(h).toContain("Effectifs par type de contrat</span> : tous : CDI (5)");
     // D-144 : barre de filtres (menus) ; le filtre actif est une pastille retirable
     expect(h).toContain('aria-label="Filtrer le tableau de bord"');
     expect(h).toContain("Statut (1)");
@@ -86,7 +88,8 @@ describe("Écran", () => {
     // et temps de travail (« Autres » seul après regroupement) sont masqués (D-155). Un clic sur une barre filtre (lien).
     const sans = renderToString(<VueEffectifs t={tableauEffectifs(base(), {}, J)} activite={[]} />).replaceAll("<!-- -->", "");
     for (const t of ["Effectifs par direction", "Effectifs par statut"]) expect(sans).toContain(t);
-    for (const t of ["Pyramide des âges", "Effectifs par type de contrat", "Effectifs par temps de travail"]) expect(sans).not.toContain(t);
+    for (const t of ["Pyramide des âges", "Effectifs par type de contrat", "Effectifs par temps de travail"]) expect(sans).not.toContain(`aria-label="${t}"`);
+    expect(sans).toContain("Effectifs par temps de travail</span> : non détaillé (groupes de moins de 5 personnes)");
     expect(sans).toContain('href="/?directions=RH#tdb-rh"');
     expect(h).not.toContain("<pattern");
     expect(h).toContain("Exporter");

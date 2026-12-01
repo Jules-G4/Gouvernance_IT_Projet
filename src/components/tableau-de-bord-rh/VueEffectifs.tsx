@@ -17,7 +17,7 @@ import { Anneau } from "./Anneau";
 import { Barres } from "./Barres";
 import FiltresEffectifs from "./FiltresEffectifs";
 import {
-  AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, lireFiltreEffectifs, STATUTS, TEMPS, tuileUtile, versRechercheEffectifs,
+  AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, lireFiltreEffectifs, resumeTuile, STATUTS, TEMPS, tuileUtile, versRechercheEffectifs,
   type CleFiltre, type FiltreEffectifs, type TableauEffectifs,
 } from "@/lib/tableau-de-bord-rh/effectifs";
 import type { Decoupage } from "@/lib/tableau-de-bord-rh/calculs";
@@ -90,14 +90,17 @@ export default function VueEffectifs({ t: initial, activite }: { t: TableauEffec
     return o ? lien(k, o.code) : null;
   };
   // D-155 : seules les tuiles qui apprennent quelque chose avec ces filtres
-  const tuiles = ([
+  const toutes = ([
     { cle: "directions", titre: "Effectifs par direction", d: t.directions },
     { cle: "statuts", titre: "Effectifs par statut", d: t.statuts, forme: "anneau" },
     { cle: "ages", titre: "Pyramide des âges", d: t.ages },
     { cle: "anciennetes", titre: "Pyramide des anciennetés", d: t.anciennetes },
     { cle: "contrats", titre: "Effectifs par type de contrat", d: t.contrats },
     { cle: "temps", titre: "Effectifs par temps de travail", d: t.temps, forme: "anneau" },
-  ] as { cle: CleFiltre; titre: string; d: typeof t.directions; forme?: "barres" | "anneau" }[]).filter((x) => tuileUtile(x.d));
+  ] as { cle: CleFiltre; titre: string; d: typeof t.directions; forme?: "barres" | "anneau" }[]);
+  const tuiles = toutes.filter((x) => tuileUtile(x.d));
+  // D-156 : les autres répartitions restent dites, en petit, sous les tuiles
+  const resumes = toutes.flatMap((x) => { const r = resumeTuile(x.d); return r ? [{ cle: x.cle, titre: x.titre, r }] : []; });
   const filtresExport = Object.fromEntries(CLES_FILTRE.filter((k) => t.filtre[k].length).map((k) => [k, t.filtre[k].join(",")]));
   return (
     <section id="tdb-rh" className={st.tableau} aria-labelledby="tdb-rh-titre">
@@ -122,13 +125,17 @@ export default function VueEffectifs({ t: initial, activite }: { t: TableauEffec
             <li><span className={st.valeur}>{t.partCadres === null ? "—" : `${fr1(t.partCadres)} %`}</span><span className={st.libelle}>de cadres</span></li>
             {activite.map((a) => <li key={a.libelle}><Link href={a.href} className={st.lienIndicateur}><span className={st.valeur}>{a.valeur}</span><span className={st.libelle}>{a.libelle}</span></Link></li>)}
           </ul>
-          {activite.length > 0 && <p className={st.note}>Les chiffres d&apos;activité (absences, recrutement, entretiens, onboarding) portent sur toute l&apos;entreprise ; les filtres s&apos;appliquent aux effectifs.</p>}
           {tuiles.length > 0 ? (
             <div className={st.tuiles} onClick={intercepter} aria-busy={enCours} data-maj={enCours ? "oui" : undefined}>
               {tuiles.map((x) => <Tuile key={x.cle} titre={x.titre} d={x.d} lien={parLibelle(x.cle)} forme={x.forme} />)}
             </div>
-          ) : (
-            <p className={st.vide}>{t.effectif === null ? "Effectif trop réduit pour détailler une répartition (moins de 5 personnes)." : "Aucune répartition à détailler avec ces filtres."}</p>
+          ) : t.effectif === null ? (
+            <p className={st.vide}>Effectif trop réduit pour détailler une répartition (moins de 5 personnes).</p>
+          ) : null}
+          {resumes.length > 0 && (
+            <ul className={st.resumes} aria-label="Autres répartitions">
+              {resumes.map((x) => <li key={x.cle}><span className={st.resumeTitre}>{x.titre}</span> : {x.r}</li>)}
+            </ul>
           )}
         </div>
 
