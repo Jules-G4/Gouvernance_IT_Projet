@@ -924,10 +924,12 @@ export const TDB = {
     n > 1
       ? `${n} demandes d'absence attendent ta décision. La plus ancienne a été envoyée le ${plusAncienne}.`
       : `1 demande d'absence attend ta décision. Elle a été envoyée le ${plusAncienne}.`, // M-TDB-01, 02
+  /** Relance automatique du manager (retour de recette GTA 01/12/2026) : une demande attend depuis 7 jours ou plus. */
+  relanceDemandes: " Relance : une demande attend depuis plus d'une semaine.",
   alerteSoldeNegatif: (prenom: string, nom: string, type: string, solde: string) => `Solde négatif : ${prenom} ${nom}, ${type} ${solde}`, // M-TDB-04
   autresSoldesNegatifs: (n: number) => (n > 1 ? `Voir les ${n} autres soldes négatifs` : "Voir l'autre solde négatif"), // M-TDB-05
   voirLesDemandes: (n: number) => `Voir les demandes (${n})`,
-  poserUnConge: "Poser un congé",
+  poserUnConge: "Faire une demande d'absence",
   // 15.2 Demandes à valider
   titreDemandes: (n: number) => `Demandes à valider (${n})`, // M-TDB-11
   aucuneDemande: "Aucune demande à valider pour le moment.", // M-TDB-12

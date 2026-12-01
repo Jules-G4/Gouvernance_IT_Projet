@@ -128,7 +128,7 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
                 onKeyDown={(e) => deplacer(e, j)}
               >
                 <span className={s.numero}>{Number(j.slice(8, 10))}</span>
-                {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{ECRAN[MARQUE[marque][0]]}</span> : we && !passe ? <span className={s.petit}>{ECRAN.jourNonCompte}</span> : null}
+                {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{ECRAN[MARQUE[marque][0]]}</span> : null}
               </button>
             );
           })}

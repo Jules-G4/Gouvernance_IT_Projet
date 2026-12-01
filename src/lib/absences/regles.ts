@@ -20,9 +20,13 @@ export type TypeContrat = "CDI" | "CDD" | "Alternance" | "Stage" | "Freelance";
 /** Seuls CP et RTT touchent un solde, et seulement à la validation (RG-GTA-59, 75). */
 export const typeDeduitSolde = (t: TypeAbsence): "cp" | "rtt" | null => (t === "CP" ? "cp" : t === "RTT" ? "rtt" : null);
 
-/** Types proposés selon le contrat (RG-GTA-60) : freelance et stage → « Autre » seulement (D-019, D-021). */
+/**
+ * Types proposés selon le contrat (RG-GTA-60) : freelance et stage → « Autre » seulement (D-019, D-021).
+ * Retour de recette GTA du 01/12/2026 : « Autre » n'est plus proposé aux salariés (CDI, CDD, alternance) ; les types
+ * CP, RTT, Maladie et Absence non rémunérée restent. L'ordre est celui de l'usage (les plus fréquents d'abord).
+ */
 export function typesAutorises(contrat: TypeContrat | string): TypeAbsence[] {
-  return contrat === "Freelance" || contrat === "Stage" ? ["Autre"] : [...TYPES];
+  return contrat === "Freelance" || contrat === "Stage" ? ["Autre"] : TYPES.filter((t) => t !== "Autre");
 }
 export const libelleContrat = (contrat: string) => (contrat === "Stage" ? "stagiaire" : "freelance");
 /** Indisponibilité déclarée (RG-GTA-64) : freelance + « Autre » → directement « Validée », sans valideur. */
@@ -159,4 +163,14 @@ export function dansHistorique12Mois(fin: DateIso, aujourdhui: DateIso): boolean
   // 29/02 → 28/02 de l'année précédente si besoin : on retombe sur le dernier jour du mois
   if (limite.getUTCMonth() !== m - 1) limite.setUTCDate(0);
   return fin >= limite.toISOString().slice(0, 10);
+}
+
+/** Délai (en jours) au bout duquel une demande non traitée déclenche une relance au manager (retour de recette GTA du 01/12/2026). */
+export const DELAI_RELANCE_JOURS = 7;
+
+/** Vrai si la plus ancienne demande en attente a été envoyée il y a 7 jours ou plus. Fonction pure : `aujourdhui` vient du serveur. */
+export function relanceManagerDue(plusAncienneLe: DateIso | null, aujourdhui: DateIso): boolean {
+  if (!plusAncienneLe || !estDateIso(plusAncienneLe) || !estDateIso(aujourdhui)) return false;
+  const ecart = (Date.parse(`${aujourdhui}T00:00:00Z`) - Date.parse(`${plusAncienneLe}T00:00:00Z`)) / 86_400_000;
+  return ecart >= DELAI_RELANCE_JOURS;
 }

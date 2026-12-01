@@ -16,7 +16,7 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
   const g = await ouvrirAbsences();
   if (!("ctx" in g)) return g.page;
   // D-083 point 6 : « Mes absences » est le portail de la vue Collaborateur ; en vue RH ou Manager, on arrive sur « À traiter » (le serveur
-  // ne change rien aux refus : poser un congé reste refusé hors vue Collaborateur).
+  // ne change rien aux refus : faire une demande d'absence reste refusé hors vue Collaborateur).
   if (g.ctx.vue !== "collaborateur") redirect("/absences/a-valider");
   const { brouillon } = await searchParams;
   let r;

@@ -1,5 +1,5 @@
 /**
- * Dates préremplies de « Poser un congé » quand on arrive depuis le calendrier de « Mes absences ».
+ * Dates préremplies de « Faire une demande d'absence » quand on arrive depuis le calendrier de « Mes absences ».
  * Ce ne sont que des valeurs de départ du formulaire : la durée, les chevauchements et le solde restent calculés et contrôlés par le serveur
  * à l'envoi (aucune règle nouvelle). Format AAAA-MM-JJ valide, dans les bornes du calendrier, fin non antérieure au début ; sinon rien n'est prérempli.
  */

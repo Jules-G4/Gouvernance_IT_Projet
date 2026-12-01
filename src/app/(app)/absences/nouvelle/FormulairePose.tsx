@@ -1,6 +1,6 @@
 "use client";
 /**
- * A-02 « Poser un congé » : type, dates, demi-journées, commentaire, bulle de calcul, envoi.
+ * A-02 « Faire une demande d'absence » : type, dates, demi-journées, commentaire, bulle de calcul, envoi.
  * La bulle est un APERÇU : elle appelle le même calcul que le serveur (controlerEnvoi), qui reste seul juge à l'envoi (RG-GTA-55).
  * Rien d'autre que le choix de l'utilisateur n'est envoyé : ni durée, ni demandeur, ni valideur, ni statut.
  */
@@ -40,7 +40,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const [succes, setSucces] = useState<null | { titre: string; texte: string; maladie: boolean; indispo: boolean }>(null);
   const [fermeture, setFermeture] = useState(false);
   // RG-GTA-97 point 5 : un changement de vue avec des saisies non enregistrées demande confirmation (un brouillon enregistré est conservé)
-  useFormulaireModifie("Poser un congé", !succes && (debut !== (b?.debut ?? "") || fin !== (b?.fin ?? "") || commentaire !== (b?.commentaire ?? "")));
+  useFormulaireModifie("Faire une demande d'absence", !succes && (debut !== (b?.debut ?? "") || fin !== (b?.fin ?? "") || commentaire !== (b?.commentaire ?? "")));
 
   const maladie = type === "Maladie";
   const unSeulJour = debut !== "" && debut === fin;

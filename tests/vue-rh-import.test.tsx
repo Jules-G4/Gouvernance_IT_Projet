@@ -142,12 +142,12 @@ describe("Vues disponibles (RG-GTA-95) — rappel pour le sélecteur", () => {
 describe("Formulaire non enregistré avant de changer de vue (RG-GTA-97 point 5, C-41 a)", () => {
   it("le registre connaît les formulaires modifiés et les oublie une fois enregistrés", () => {
     expect(formulairesModifies()).toEqual([]);
-    declarerFormulaire("a", "Poser un congé", true);
-    declarerFormulaire("b", "Poser un congé", true);
+    declarerFormulaire("a", "Faire une demande d'absence", true);
+    declarerFormulaire("b", "Faire une demande d'absence", true);
     declarerFormulaire("c", "Refuser la demande", true);
-    expect(formulairesModifies().sort()).toEqual(["Poser un congé", "Refuser la demande"]);
-    declarerFormulaire("a", "Poser un congé", false);
-    declarerFormulaire("b", "Poser un congé", false);
+    expect(formulairesModifies().sort()).toEqual(["Faire une demande d'absence", "Refuser la demande"]);
+    declarerFormulaire("a", "Faire une demande d'absence", false);
+    declarerFormulaire("b", "Faire une demande d'absence", false);
     declarerFormulaire("c", "Refuser la demande", false);
     expect(formulairesModifies()).toEqual([]);
   });

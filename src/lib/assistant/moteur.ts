@@ -17,7 +17,7 @@ import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { estAutorisee, scoreIntention, type Intention } from "./intentions";
 import type { ProfilAssistant, VueAssistant } from "./types";
 
-/** Seuil des petites phrases : plus strict que celui des sujets (« merci » ne doit pas capter « merci, comment poser un congé ? »). */
+/** Seuil des petites phrases : plus strict que celui des sujets (« merci » ne doit pas capter « merci, comment faire une demande d'absence ? »). */
 export const SEUIL_CONVERSATION = 0.85;
 
 export type Compris =
