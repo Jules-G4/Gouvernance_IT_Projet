@@ -94,8 +94,8 @@ export default function SelecteurVue({
           >
             <span className={s.choixVueTitre}>
               <Icone nom={ICONES[v]} taille={18} /> <span>{VUE.noms[v]}</span>
-              {v === vue && <span className={s.vueActuelle}>{VUE.actuelle}</span>}
             </span>
+            {v === vue && <span className={s.vueActuelle}>{VUE.actuelle}</span>}
             <span className={s.choixVueAide}>{VUE.explications[v]}</span>
           </button>
         </li>

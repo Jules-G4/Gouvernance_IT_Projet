@@ -18,7 +18,6 @@ import { sourceDemandesManager, sourceDemandesRh, sourcePanne } from "@/lib/accu
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
-import Slogan from "@/components/accueil/Slogan";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -108,7 +107,6 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
           )}
         </>
       )}
-      signature={<Slogan />}
     />
   );
 }
@@ -153,7 +151,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           <BandeauCandidaturesSite />
         </>
       )}
-      signature={<Slogan />}
     />
   );
 }

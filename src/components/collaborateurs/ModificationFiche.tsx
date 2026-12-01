@@ -15,7 +15,7 @@ import { CATEGORIES, CONTRATS, SERVICES, type ChampModifiable } from "@/lib/coll
 
 export type VoletModifiable = "identite" | "poste" | "talent";
 const CHAMPS_VOLET: Record<VoletModifiable, ChampModifiable[]> = {
-  identite: ["nom", "prenom", "email", "date_naissance"],
+  identite: ["nom", "prenom", "date_naissance", "adresse", "code_postal", "ville", "telephone"],
   poste: ["intitule_poste", "code_service", "categorie", "type_contrat", "taux_temps_travail", "date_embauche", "date_fin_contrat", "id_manager"],
   talent: ["niveau_formation", "competences_cles"],
 };
@@ -24,7 +24,7 @@ const SECTIONS: Record<VoletModifiable, string> = { identite: "Identité et coor
 /** Valeurs de départ lues dans la fiche (la date de naissance n'y figure jamais : champ vide = inchangée). */
 function valeursDepart(f: Fiche): Record<ChampModifiable, string> {
   return {
-    nom: f.nom, prenom: f.prenom, email: f.email ?? "", date_naissance: "",
+    nom: f.nom, prenom: f.prenom, date_naissance: "", adresse: f.adresse ?? "", code_postal: f.codePostal ?? "", ville: f.ville ?? "", telephone: f.telephone ?? "",
     intitule_poste: f.poste, code_service: f.service, categorie: f.categorie ?? "Non déterminée", type_contrat: f.contrat.type,
     taux_temps_travail: String(Math.round(f.contrat.taux * 100)), date_embauche: f.contrat.dateEmbauche, date_fin_contrat: f.contrat.dateFin ?? "",
     id_manager: f.manager ? String(f.manager.id) : "",
@@ -77,14 +77,20 @@ export default function ModificationFiche({ fiche }: { fiche: Fiche }) {
         <FenetreConfirmation titre="Modifier la fiche" libelleConfirmer={occupe ? "Enregistrement…" : "Enregistrer"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setOuvert(false)} onConfirmer={() => void enregistrer()}>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--jules-esp-4)" }}>
             {message && <Banniere statut="erreur"><p role="alert">{message}</p></Banniere>}
-            {(["nom", "prenom", "email", "date_naissance"] as ChampModifiable[]).some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.identite}</h3>}
+            {CHAMPS_VOLET.identite.some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.identite}</h3>}
             {a("nom") && <Champ id="f-nom" libelle="Nom" value={v.nom} maxLength={255} onChange={(e) => maj("nom", e.target.value)} erreur={erreurs.nom} />}
             {a("prenom") && <Champ id="f-prenom" libelle="Prénom" value={v.prenom} maxLength={255} onChange={(e) => maj("prenom", e.target.value)} erreur={erreurs.prenom} />}
-            {a("email") && <Champ id="f-email" type="email" libelle="E-mail" value={v.email} maxLength={255} onChange={(e) => maj("email", e.target.value)} erreur={erreurs.email}
-              aide="L'e-mail de la fiche ne change pas l'identifiant de connexion." />}
             {a("date_naissance") && <Champ id="f-naissance" type="date" libelle="Date de naissance" value={v.date_naissance} onChange={(e) => maj("date_naissance", e.target.value)} erreur={erreurs.date_naissance}
               aide="Laisse vide pour ne pas la changer (elle n'est jamais affichée ici)." />}
             {CHAMPS_VOLET.poste.some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.poste}</h3>}
+            {a("adresse") && <Champ id="f-adresse" libelle="Adresse" value={v.adresse} maxLength={255} autoComplete="street-address" onChange={(e) => maj("adresse", e.target.value)} erreur={erreurs.adresse} />}
+            {(a("code_postal") || a("ville")) && (
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr)", gap: "var(--jules-esp-3)" }}>
+                {a("code_postal") && <Champ id="f-cp" inputMode="numeric" libelle="Code postal" value={v.code_postal} maxLength={5} autoComplete="postal-code" onChange={(e) => maj("code_postal", e.target.value)} erreur={erreurs.code_postal} />}
+                {a("ville") && <Champ id="f-ville" libelle="Ville" value={v.ville} maxLength={100} autoComplete="address-level2" onChange={(e) => maj("ville", e.target.value)} erreur={erreurs.ville} />}
+              </div>
+            )}
+            {a("telephone") && <Champ id="f-tel" type="tel" libelle="Téléphone" value={v.telephone} maxLength={20} autoComplete="tel" onChange={(e) => maj("telephone", e.target.value)} erreur={erreurs.telephone} />}
             {a("intitule_poste") && <Champ id="f-poste" libelle="Poste" value={v.intitule_poste} maxLength={255} onChange={(e) => maj("intitule_poste", e.target.value)} erreur={erreurs.intitule_poste} />}
             {a("code_service") && <Selecteur id="f-service" libelle="Service" value={v.code_service} onChange={(e) => maj("code_service", e.target.value)} erreur={erreurs.code_service}>{SERVICES.map((x) => <option key={x} value={x}>{x}</option>)}</Selecteur>}
             {a("categorie") && <Selecteur id="f-categorie" libelle="Catégorie" value={v.categorie} onChange={(e) => maj("categorie", e.target.value)} erreur={erreurs.categorie}>{CATEGORIES.map((x) => <option key={x} value={x}>{x}</option>)}</Selecteur>}

@@ -87,9 +87,9 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
 .choixVue:hover:not(:disabled) { background: var(--jules-poudre); }
 .choixVue:disabled { cursor: default; background: var(--jules-surface-2); }
 .choixVue[aria-checked="true"] { font-weight: 700; }
-.choixVueTitre { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--jules-esp-2); font-weight: 700; color: var(--jules-brun); white-space: nowrap; } /* D-166 : titre sur une ligne, pastille « Vue actuelle » à droite */
+.choixVueTitre { display: flex; align-items: center; flex-wrap: wrap; gap: var(--jules-esp-2); font-weight: 700; color: var(--jules-brun); }
 .choixVueAide { font-size: var(--jules-t-sm); line-height: 1.4; color: var(--jules-texte-2); padding-left: calc(18px + var(--jules-esp-2)); }
-.vueActuelle { margin-left: auto; padding: 1px var(--jules-esp-2); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-xs); font-weight: 700; }
+.vueActuelle { align-self: flex-start; margin-left: calc(18px + var(--jules-esp-2)); padding: 1px var(--jules-esp-2); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-xs); font-weight: 700; } /* D-171 : pastille sous le titre, jamais coupée */
 .aideVue { margin: var(--jules-esp-1) var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .erreurVue { margin: var(--jules-esp-2) var(--jules-esp-3) 0; font-size: var(--jules-t-sm); color: var(--jules-erreur-texte); }
 .bandeVue { display: none; }
@@ -171,7 +171,3 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
   .flottantPrincipal:focus-visible, .flottantLien:focus-visible .flottantRond { outline: 3px solid var(--jules-brun); outline-offset: 3px; }
   .pastille { top: -4px; left: auto; right: -4px; }
 }
-.lienParametres { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-champ); color: var(--jules-brun); text-decoration: none; font-weight: 600; }
-.lienParametres:hover { background: var(--jules-surface-2); }
-.lienParametres[aria-current="page"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
-.compact .libelleParametres { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

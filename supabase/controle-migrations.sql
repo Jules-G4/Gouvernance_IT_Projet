@@ -1043,7 +1043,11 @@ with attendus(mig, genre, objet) as (
     ('20261201000015','fonction','regulariser_absence'),
     ('20261201000016','fonction','decider_absence'),
     ('20261201000017','fonction','rec_deplacer'),
-    ('20261201000018','fonction','modifier_fiche_collaborateur')
+    ('20261201000018','fonction','modifier_fiche_collaborateur'),
+    ('20261201000019','colonne','collaborateurs.adresse'),
+    ('20261201000019','colonne','collaborateurs.code_postal'),
+    ('20261201000019','colonne','collaborateurs.ville'),
+    ('20261201000019','colonne','collaborateurs.telephone')
 
 ),
 migrations(mig, nom) as (
@@ -1081,7 +1085,8 @@ migrations(mig, nom) as (
     ('20261201000015', '20261201000015_regularisation_absence_passee'),
     ('20261201000016', '20261201000016_accident_travail_circuit_rh'),
     ('20261201000017', '20261201000017_kanban_multi_etapes'),
-    ('20261201000018', '20261201000018_modifier_fiche')
+    ('20261201000018', '20261201000018_modifier_fiche'),
+    ('20261201000019', '20261201000019_fiche_coordonnees')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

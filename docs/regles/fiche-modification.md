@@ -31,3 +31,10 @@ Le navigateur n'envoie que l'identifiant et les valeurs saisies. Profil, vue, p�
 - **Étant donné** 1002 (manager), **quand** il appelle la modification de la fiche de 1004, **alors** refus neutre et aucune donnée changée.
 - **Étant donné** 1004, **quand** il change son niveau de formation, **alors** c'est enregistré ; **quand** il tente de changer son poste, **alors** refus.
 - **Étant donné** 1002, **quand** le RH lui donne pour manager 1004 (son subordonné), **alors** refus « boucle ».
+
+---
+
+### Amendement du 01/12/2026 (D-171)
+- **RG-FIC-01 et 02 modifiées** : l'**e-mail n'est modifiable par personne** (RH compris) ; il identifie la personne.
+- **Coordonnées ajoutées** : adresse (255 caractères au plus), code postal (5 chiffres), ville (100), téléphone (6 à 20 caractères : chiffres, espaces, + . - ( )). Facultatifs, effaçables. **Visibles de la personne et du RH seulement**, jamais du manager ; modifiables par la personne (sa fiche) et par le RH (vue RH). Données fictives uniquement.
+- RG-FIC-05 (e-mail unique) devient sans objet.

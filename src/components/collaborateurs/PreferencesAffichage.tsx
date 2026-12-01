@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Choix, Selecteur } from "@/components/ui/base";
 import type { Preferences, TailleTexte } from "@/lib/preferences";
-import { actionEnregistrerPreferences } from "./actions";
+import { actionEnregistrerPreferences } from "./actions-preferences";
 import s from "@/components/pages/pages.module.css";
 
-export default function FormulaireParametres({ initiales }: { initiales: Preferences }) {
+export default function PreferencesAffichage({ initiales }: { initiales: Preferences }) {
   const routeur = useRouter();
   const [p, setP] = useState(initiales);
   const [enCours, demarrer] = useTransition();

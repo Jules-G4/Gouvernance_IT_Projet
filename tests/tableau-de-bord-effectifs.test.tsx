@@ -102,7 +102,7 @@ describe("Écran", () => {
     expect(h).toContain(">À venir</span>");
     expect(h).toContain(">En cours</span>");
     expect(h).toContain("Léa MARTIN : Absent(e), En cours, 14 au 16 déc.");
-    expect(h).toContain('href="/collaborateurs/1004"'); // D-146 : la story ouvre la fiche
+    expect(h).toContain('href="/absences/planning?focus=1004&amp;date=2026-12-22&amp;vue=mois"'); // D-172 : la story ouvre le planning d'équipe, focus sur la personne
     expect(h).toContain(">CF<");
     expect(h).toContain("Camille");
     expect(h).toContain("Absent(e), À venir, 22 au 23 déc.");

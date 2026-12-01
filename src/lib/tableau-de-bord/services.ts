@@ -455,3 +455,52 @@ export async function preparerExportTableau(c: ContexteAbs, tableau: "absents-se
   }));
   return { ok: true, ...id, vue: "manager", colonnes: COLONNES_JOURS, lignes, trace: { perimetre: b.perimetre, du: b.du, au: b.au } };
 }
+
+// ---------------------------------------------------------------------------
+// Planning de l'équipe (D-172, RG-GTA-170 à 173) : absences VALIDÉES de l'équipe du manager sur une fenêtre de dates, avec un focus sur une personne.
+// Mêmes droits et même périmètre que le tableau de bord manager (vue manager, profil MANAGER ou RH_ADMIN avec subordonnés) ; aucune donnée d'une
+// personne hors de l'équipe ; seuls l'identité et les dates d'absence sont transmises (libellé « Absent(e) », jamais le motif ni le commentaire).
+// ---------------------------------------------------------------------------
+export const PLANNING_JOURS_MAX = 62;
+export interface PlanningEquipe {
+  statut: "ok";
+  du: DateIso; au: DateIso;
+  /** Identifiant mis en avant, seulement s'il fait partie de l'équipe (sinon null : aucun focus, aucune erreur). */
+  focus: number | null;
+  membres: { id: number; nom: string; prenom: string }[];
+  absences: { id: number; debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean; libelle: string }[];
+}
+
+/** RG-GTA-170 : la fenêtre est contrôlée ici (dates valides, du ≤ au, 62 jours au plus) ; une fenêtre invalide est refusée sans lire aucune absence. */
+export function fenetrePlanning(du: unknown, au: unknown): { du: DateIso; au: DateIso } | null {
+  if (!dateValide(du) || !dateValide(au) || du > au) return null;
+  let n = 0;
+  for (let d: DateIso = du; d <= au && n <= PLANNING_JOURS_MAX; d = ajouterJours(d, 1)) n++;
+  return n <= PLANNING_JOURS_MAX ? { du, au } : null;
+}
+
+export async function planningEquipe(c: ContexteAbs, entree: { du: unknown; au: unknown; focus?: unknown }): Promise<PlanningEquipe | Refus | { statut: "vide" }> {
+  const f = fenetrePlanning(entree.du, entree.au);
+  if (!f) {
+    await tracerRefus(c, "planning refusé : fenêtre non autorisée");
+    return refuse;
+  }
+  const b = await preparerTableau(c, undefined);
+  if (!estBase(b)) return "vide" in b ? { statut: "vide" } : refuse;
+  // équipes du manager par défaut (comme les stories) ; si la personne mise en avant est dans sa ligne mais hors de ses équipes directes, toute la ligne est montrée
+  const demandeFocus = typeof entree.focus === "string" ? Number(entree.focus) : typeof entree.focus === "number" ? entree.focus : NaN;
+  const base: Base = { ...b, ids: Number.isInteger(demandeFocus) && !b.idsEquipes.includes(demandeFocus) && b.idsLigne.includes(demandeFocus) ? b.idsLigne : b.idsEquipes };
+  const [sel, identites] = await Promise.all([selectionnerAbsences(base, f.du, f.au), identitesDe(base, base.ids)]);
+  const membres = base.ids
+    .map((id) => ({ id, nom: identites.get(id)?.nom ?? "", prenom: identites.get(id)?.prenom ?? "" }))
+    .sort(comparerNoms);
+  const demande = demandeFocus;
+  return {
+    statut: "ok", du: f.du, au: f.au,
+    focus: Number.isInteger(demande) && base.ids.includes(demande) ? demande : null,
+    membres,
+    absences: sel.absences
+      .map((d) => ({ id: d.idCollaborateur, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, libelle: libelleVuePartagee(d.type) }))
+      .sort((x, y) => x.debut.localeCompare(y.debut)),
+  };
+}
