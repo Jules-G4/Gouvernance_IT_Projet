@@ -980,7 +980,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 - **qa-e2e** : critères des RG-GTA-160 à 167, dont l'absence de fuite vers 1002 (type, champs de santé, rappel) par appel direct.
 
 
-### Décisions de l'équipe du 01/12/2026 sur la section J (D-153)
+### Décisions de l'équipe du 01/12/2026 sur la section J (D-168)
 
 - **QGR-08a** : délai de 48 h **conservé** comme règle de l'entreprise.
 - **QGR-08b** : le plafond de **184 jours** est une règle **décidée par l'équipe** : voir RG-GTA-168.
@@ -991,8 +991,8 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-168 — Arrêt maladie de plus de 184 jours : anomalie
 **Statut** : Proposée
-**Validation** : règle décidée par l'équipe le 01/12/2026 (D-153) ; aucune règle légale à 184 jours (la règle voisine de la Sécurité sociale est 360 indemnités journalières sur 3 ans) : c'est un **choix de l'entreprise**.
-**Source** : document de suivi de Marie-Lou (« jusqu'à 184 jours sinon anomalie ») ; D-153.
+**Validation** : règle décidée par l'équipe le 01/12/2026 (D-168) ; aucune règle légale à 184 jours (la règle voisine de la Sécurité sociale est 360 indemnités journalières sur 3 ans) : c'est un **choix de l'entreprise**.
+**Source** : document de suivi de Marie-Lou (« jusqu'à 184 jours sinon anomalie ») ; D-168.
 **Règle** : un **arrêt** est la chaîne de demandes Maladie (En attente ou Validée) dont chacune commence au plus tard le lendemain de la fin de la précédente (prolongations). Quand sa durée dépasse **184 jours calendaires**, une **anomalie** est signalée au **RH désigné** : bandeau sur le détail de la demande et ligne dans ses tâches (« N arrêts maladie dépassent 184 jours continus : anomalie à traiter », sans nom ni type). La demande **n'est jamais refusée ni bloquée** (un arrêt ne se refuse pas, RG-GTA-61). Le manager et le collaborateur ne voient pas l'anomalie.
 **Rôles concernés** : RH_ADMIN désigné (signalement) ; aucun autre.
 **Cas limites** :
