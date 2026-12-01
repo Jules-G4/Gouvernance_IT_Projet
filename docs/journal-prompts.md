@@ -2858,7 +2858,7 @@ _À compléter par l'équipe_
 - Vivier : tableau interactif (tri par flèches sur toutes les colonnes), colonnes et filtres « Direction » et « Niveau », propositions dans la barre de recherche, retrait de la bulle de Jules et des phrases en gris.
 - Docs : `docs/regles/recrutement-retours-2026-12-01.md` (RG-REC-52, RG-STA-01 à 06, RG-VIV-17), `docs/produit/recrutement-retours-2026-12-01.md`, `docs/rgpd/module-b-recrutement.md` §18, D-140.
 - Tests : Vitest 2 790 / 2 790 verts (nouveaux : suggestions, filtres et export des statistiques ; tests du vivier et des statistiques mis à jour) ; `npm run lint` vert. Spécification Playwright `tests/e2e/recrutement-retours-d140.spec.ts` écrite, **non exécutée** (pas de variables d'environnement Supabase ni d'accès à l'aperçu Vercel dans la session). Aucune vérification visuelle dans un navigateur.
-- Point laissé à l'équipe : définition des dates de la période (date de candidature / date du passage en « Intégré »).
+- Point laissé à l'équipe : définition des dates de la période (date de candidature / date du passage en « Intégré »). Validée ensuite par Elsa PAYAN : « Je valide les dates de période proposées » (D-140).
 
 **Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
 

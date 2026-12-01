@@ -35,7 +35,7 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 5. Les choix sont relus par le serveur : une valeur inconnue est ignorée.
 
 ### RG-STA-02 — Période « Du … au … »
-**Statut** : Validée (D-140) pour le principe ; **définition des dates à confirmer** par l'équipe (proposition ci-dessous)
+**Statut** : Validée (D-140), y compris la définition des dates (Elsa PAYAN, 01/12/2026)
 **Source** : retour du 01/12/2026 (« champs de date entière DD/MM/YYYY à DD/MM/YYYY ») ; remplace le sélecteur d'année de RG-REC-39 point 2
 **Règle** :
 1. Deux dates (du, au), bornes comprises. Par défaut : l'année civile en cours (comme l'ancien sélecteur d'année).
