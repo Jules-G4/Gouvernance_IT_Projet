@@ -68,11 +68,11 @@ import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
 import { decider, envoyerDemande, type SaisieNavigateur } from "@/lib/absences/services";
 import { sourceDemandesManager, sourceDemandesRh, sourcePanne, type SourceFaire } from "@/lib/accueil-faire-maintenant";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
-import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, avecArret } from "./aides-absences";
 
 const J = "2026-12-15";
 const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok"); return r as Extract<T, { statut: "ok" }>; };
-const saisie = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => ({
+const saisie = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => avecArret({
   type: "CP", debut: "2027-01-04", fin: "2027-01-05", debutApresMidi: false, finAMidi: false, commentaire: "", ...p,
 });
 let m: ReturnType<typeof fabriquerDepotAbs>;

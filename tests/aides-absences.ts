@@ -37,7 +37,7 @@ export function contexteControle(id: number, aujourdhui: string, partiel: Partia
 // dans tests/absences-sql.test.ts avec une vraie base PostgreSQL embarquée.
 // ---------------------------------------------------------------------------
 import { calculerDuree, seChevauchent } from "@/lib/absences/calendrier";
-import { typeDeduitSolde, type TypeAbsence } from "@/lib/absences/regles";
+import { typeDeduitSolde, type ArretMaladie, type TypeAbsence } from "@/lib/absences/regles";
 import type { ContexteAbs, DemandeLigne, DepotAbsences, LigneJournal, ResultatRpc } from "@/lib/absences/services";
 import type { DelegationAbs } from "@/lib/absences/valideur";
 
@@ -92,11 +92,14 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
     async decisionsDe(id) { return etat.demandes.filter((d) => d.decidePar === id || d.decidePourCompteDe === id).map((d) => ({ ...d })); },
     async delegations() { return etat.delegations.map((d) => ({ ...d })); },
     async journalDe(id) { return etat.journal.filter((j) => j.demandeId === id).map(({ demandeId: _d, ...j }) => j); },
+    async arretDe(id) {
+      return ((etat.demandes.find((x) => x.id === id) as (DemandeLigne & { arret?: ArretMaladie | null }) | undefined)?.arret) ?? null;
+    },
     async enregistrerBrouillon(collab, e, idBrouillon) {
       if (idBrouillon) {
         const d = etat.demandes.find((x) => x.id === idBrouillon && x.idCollaborateur === collab && x.statut === "brouillon");
         if (!d) return { ok: false };
-        Object.assign(d, { type: e.type, debut: e.debut, fin: e.fin, debutApresMidi: e.debutApresMidi, finAMidi: e.finAMidi, commentaire: e.commentaire });
+        Object.assign(d, { type: e.type, debut: e.debut, fin: e.fin, debutApresMidi: e.debutApresMidi, finAMidi: e.finAMidi, commentaire: e.commentaire, arret: e.arret ?? null });
         return { ok: true, id: d.id };
       }
       const d: DemandeLigne = {
@@ -104,6 +107,7 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
         statut: "brouillon", duree: null, dureeDecomptee: null, commentaire: e.commentaire, indisponibilite: false, motifRefus: null, commentaireRefus: null,
         motifAnnulation: null, annulationOrigine: null, decidePar: null, decidePourCompteDe: null, decideLe: null, creeLe: etat.maintenant, envoyeeLe: null, valideursConnus: [],
       };
+      (d as DemandeLigne & { arret?: unknown }).arret = e.arret ?? null;
       etat.demandes.push(d);
       return { ok: true, id: d.id };
     },
@@ -124,7 +128,7 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
         etat.demandes.push(d);
       }
       Object.assign(d, {
-        type: a.entree.type, debut: a.entree.debut, fin: a.entree.fin, debutApresMidi: a.entree.debutApresMidi, finAMidi: a.entree.finAMidi, commentaire: a.entree.commentaire,
+        type: a.entree.type, debut: a.entree.debut, fin: a.entree.fin, debutApresMidi: a.entree.debutApresMidi, finAMidi: a.entree.finAMidi, commentaire: a.entree.commentaire, arret: a.entree.arret ?? null,
         duree: a.duree, dureeDecomptee: null, statut: a.statut, indisponibilite: a.statut === "validee", motifRefus: null, commentaireRefus: null, motifAnnulation: null,
         annulationOrigine: null, decidePar: null, decidePourCompteDe: null, creeLe: etat.maintenant, envoyeeLe: etat.maintenant,
         decideLe: a.statut === "validee" ? etat.maintenant : null, valideursConnus: a.valideurs,
@@ -219,3 +223,9 @@ export function contexteAbs(depot: DepotAbsences, id: number, dateRef: string, v
 
 export const typeDe = (t: string) => t as TypeAbsence;
 export { calculerDuree };
+
+/** RG-GTA-165 : une Maladie exige les trois champs de l'arrêt ; les tests qui n'en parlent pas reçoivent des valeurs valides (date d'effet = premier jour). */
+export const avecArret = <T extends { type?: unknown; debut?: unknown; arretProlongation?: unknown }>(s: T): T =>
+  s.type === "Maladie" && s.arretProlongation === undefined
+    ? { ...s, arretProlongation: "non", arretDateEffet: String(s.debut), arretSortieAutorisee: "oui" }
+    : s;

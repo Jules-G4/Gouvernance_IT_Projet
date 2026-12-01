@@ -15,7 +15,7 @@
  * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
-import { MAX_COMMENTAIRE, auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
+import { MAX_COMMENTAIRE, arretRetenu, auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
   calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
@@ -67,6 +67,8 @@ export interface EntreeBrouillon {
   debutApresMidi: boolean;
   finAMidi: boolean;
   commentaire: string | null;
+  /** Trois champs de l'arrêt (RG-GTA-165), seulement pour une Maladie. */
+  arret?: ArretMaladie | null;
 }
 
 export interface LigneJournal {
@@ -106,6 +108,8 @@ export interface DepotAbsences {
   decisionsDe(idAuteur: number): Promise<DemandeLigne[]>;
   delegations(): Promise<DelegationAbs[]>;
   journalDe(idDemande: string): Promise<LigneJournal[]>;
+  /** Champs de l'arrêt maladie d'une demande (RG-GTA-165) : à ne lire que pour la personne elle-même ou le RH (donnée de santé). */
+  arretDe(idDemande: string): Promise<ArretMaladie | null>;
   enregistrerBrouillon(idCollaborateur: number, e: EntreeBrouillon, idBrouillon: string | null): Promise<{ ok: true; id: string } | { ok: false }>;
   supprimerBrouillon(idCollaborateur: number, id: string): Promise<boolean>;
   envoyer(a: {
@@ -261,7 +265,7 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   let brouillon: DonneesPose["brouillon"] = null;
   if (idValide(idBrouillon)) {
     const b = demandes.find((d) => d.id === idBrouillon && d.statut === "brouillon");
-    if (b) brouillon = { id: b.id, type: b.type, debut: b.debut, fin: b.fin, debutApresMidi: b.debutApresMidi, finAMidi: b.finAMidi, commentaire: b.commentaire };
+    if (b) brouillon = { id: b.id, type: b.type, debut: b.debut, fin: b.fin, debutApresMidi: b.debutApresMidi, finAMidi: b.finAMidi, commentaire: b.commentaire, arret: b.type === "Maladie" ? await c.depot.arretDe(b.id) : null };
   }
   return {
     statut: "ok", contrat: moi.typeContrat, types, soldes, aujourdhui: c.dateRef, dateEmbauche: moi.dateEmbauche, dateFinContrat: moi.dateFin,
@@ -284,10 +288,15 @@ export interface SaisieNavigateur {
   commentaire: unknown;
   /** Brouillon repris (identifiant non prévisible). Le demandeur, lui, n'est JAMAIS lu dans la saisie. */
   idBrouillon?: unknown;
+  /** Arrêt maladie (RG-GTA-165) : « oui » / « non » ou booléen ; date AAAA-MM-JJ. Ignorés hors Maladie. */
+  arretProlongation?: unknown;
+  arretDateEffet?: unknown;
+  arretSortieAutorisee?: unknown;
 }
 
 const bool = (v: unknown) => v === true;
 const texte = (v: unknown) => (typeof v === "string" ? v : "");
+const ouiNon = (v: unknown): boolean | null => (v === true || v === "oui" ? true : v === false || v === "non" ? false : null);
 
 export type ReponseEnvoi =
   | { statut: "ok"; id: string; etat: "brouillon" | "en_attente" | "validee"; duree: number; valideurPrenom: string | null; solde: number | null; typeSolde: "CP" | "RTT" | null; alerte: boolean }
@@ -310,6 +319,9 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
     type: (typeof type === "string" ? type : "") as TypeAbsence | "",
     debut: texte(saisie.debut), fin: texte(saisie.fin), debutApresMidi: bool(saisie.debutApresMidi), finAMidi: bool(saisie.finAMidi),
     commentaire: texte(saisie.commentaire),
+    arret: ((): ArretMaladie | null => (saisie.type === "Maladie"
+      ? { prolongation: ouiNon(saisie.arretProlongation), dateEffet: estDateIso(texte(saisie.arretDateEffet)) ? texte(saisie.arretDateEffet) : "", sortieAutorisee: ouiNon(saisie.arretSortieAutorisee) }
+      : null))(),
   };
 
   if (mode === "brouillon") {
@@ -322,7 +334,7 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
     if (entree.commentaire.length > MAX_COMMENTAIRE) return echec("commentaire_long", M.commentaireLong(entree.commentaire.length));
     const r = await c.depot.enregistrerBrouillon(c.moi.id, {
       type: entree.type, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi,
-      commentaire: commentaireRetenu(entree.type, entree.commentaire),
+      commentaire: commentaireRetenu(entree.type, entree.commentaire), arret: arretRetenu(entree.type, entree.arret),
     }, idBrouillon);
     if (!r.ok) return refuse;
     return { statut: "ok", id: r.id, etat: "brouillon", duree: calculerDuree({ debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi }), valideurPrenom: null, solde: null, typeSolde: null, alerte: false };
@@ -345,7 +357,7 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
   const rpc = await c.depot.envoyer({
     idCollaborateur: c.moi.id,
     auteurLibelle: libelleAuteur(c),
-    entree: { type: t, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi, commentaire: commentaireRetenu(t, entree.commentaire) },
+    entree: { type: t, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi, commentaire: commentaireRetenu(t, entree.commentaire), arret: arretRetenu(t, entree.arret) },
     duree: r.duree, // calculée ici : la valeur du navigateur n'existe pas
     statut: indispo ? "validee" : "en_attente",
     idBrouillon,
@@ -480,6 +492,8 @@ export interface DetailDemande {
   journal: LigneJournalVue[];
   peutAnnulerParRh: boolean;
   suivi: SuiviLigne[];
+  /** Champs de l'arrêt (RG-GTA-165) : la personne et le RH seulement, jamais le manager. */
+  arret: ArretMaladie | null;
 }
 export interface LigneJournalVue {
   quand: string;
@@ -545,6 +559,7 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
     journal: journal.map((j) => vueJournal(j, noms)),
     peutAnnulerParRh: rh && !soi && d.statut === "validee",
     suivi,
+    arret: d.type === "Maladie" ? await c.depot.arretDe(d.id) : null, // soi ou RH : contrôlé plus haut
   };
 }
 

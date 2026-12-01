@@ -141,10 +141,17 @@ function creerDepot(): DepotAbsences {
         motif: r.motif, pourCompteDe: r.pour_compte_de, delegationId: r.delegation_id, detail: r.detail,
       }));
     },
+    async arretDe(idDemande) {
+      const { data, error } = await admin().from("demandes_absence").select("arret_prolongation, arret_date_effet, arret_sortie_autorisee").eq("id", idDemande).maybeSingle();
+      if (error) throw erreurService(error, "arret");
+      if (!data || (data.arret_prolongation === null && data.arret_date_effet === null && data.arret_sortie_autorisee === null)) return null;
+      return { prolongation: data.arret_prolongation, dateEffet: data.arret_date_effet ?? "", sortieAutorisee: data.arret_sortie_autorisee };
+    },
     async enregistrerBrouillon(idCollaborateur, e, idBrouillon) {
       const valeurs = {
         type_absence: e.type, date_debut: e.debut, date_fin: e.fin, debut_apres_midi: e.debutApresMidi, fin_a_midi: e.finAMidi,
         commentaire: e.commentaire, duree: null as number | null,
+        arret_prolongation: e.arret?.prolongation ?? null, arret_date_effet: e.arret?.dateEffet ? e.arret.dateEffet : null, arret_sortie_autorisee: e.arret?.sortieAutorisee ?? null,
       };
       if (idBrouillon) {
         const { data, error } = await admin()
@@ -169,6 +176,12 @@ function creerDepot(): DepotAbsences {
       if (r.ok && a.valideurs.length) {
         // mémoire des valideurs de départ (RG-GTA-81) : sans conséquence si elle échoue
         await admin().from("demandes_absence").update({ valideurs_connus: a.valideurs }).eq("id", String(r.id));
+      }
+      if (r.ok && a.entree.arret) {
+        // RG-GTA-165 : champs de l'arrêt (le contrôle d'obligation est fait par le service avant l'appel)
+        await admin().from("demandes_absence").update({
+          arret_prolongation: a.entree.arret.prolongation, arret_date_effet: a.entree.arret.dateEffet || null, arret_sortie_autorisee: a.entree.arret.sortieAutorisee,
+        }).eq("id", String(r.id));
       }
       return r;
     },

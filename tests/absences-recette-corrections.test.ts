@@ -8,10 +8,10 @@ import {
   absencesDeLaFiche, creerDelegation, decider, demandesAValider, detailDemande, envoyerDemande, mesDecisions,
   type ContexteAbs, type SaisieNavigateur,
 } from "@/lib/absences/services";
-import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, avecArret } from "./aides-absences";
 
 const J = "2026-12-15";
-const saisie = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => ({
+const saisie = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => avecArret({
   type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...p,
 });
 const monde = (modifs = {}) => {
@@ -115,10 +115,10 @@ describe("ANO-A-07 : absencesDeLaFiche revérifie la ligne hiérarchique (défen
 
 describe("ANO-A-09 : tests manquants", () => {
   // RG-GTA-62 : aucun fichier, message à l'envoi d'une Maladie
-  it("RG-GTA-62 : la demande Maladie ne reçoit aucun fichier : la saisie n'a aucun champ de dépôt ; l'envoi aboutit sans pièce", async () => {
+  it("RG-GTA-62, 165 : la saisie d'une Maladie n'a aucun champ de dépôt de fichier ; elle porte les trois champs de l'arrêt ; l'envoi aboutit", async () => {
     const m = monde();
     const saisieMaladie = saisie({ type: "Maladie", debut: "2026-12-15", fin: "2026-12-16" });
-    expect(Object.keys(saisieMaladie).sort()).toEqual(["commentaire", "debut", "debutApresMidi", "fin", "finAMidi", "type"]);
+    expect(Object.keys(saisieMaladie).sort()).toEqual(["arretDateEffet", "arretProlongation", "arretSortieAutorisee", "commentaire", "debut", "debutApresMidi", "fin", "finAMidi", "type"]);
     const r = ok(await envoyerDemande(m.ctx(1004), saisieMaladie, "envoyer"));
     expect(r.id).toBeTruthy();
   });

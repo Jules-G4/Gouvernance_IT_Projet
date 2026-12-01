@@ -16,11 +16,11 @@ import type { RappelCollab } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { deOuD } from "@/lib/elision";
 import { decider, envoyerDemande, rappelsCollaborateur, resumeAccueil, type SaisieNavigateur } from "@/lib/absences/services";
-import { contexteAbs, fabriquerDepotAbs } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, avecArret } from "./aides-absences";
 
 const J = "2026-12-15";
 const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok"); return r as Extract<T, { statut: "ok" }>; };
-const saisie = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => ({
+const saisie = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => avecArret({
   type: "CP", debut: "2027-01-04", fin: "2027-01-05", debutApresMidi: false, finAMidi: false, commentaire: "", ...p,
 });
 const monde = () => {

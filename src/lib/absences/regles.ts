@@ -49,7 +49,22 @@ export const estIndisponibilite = (contrat: string, type: TypeAbsence) => contra
 
 export const MAX_COMMENTAIRE = 255;
 
+/** Les trois champs de l'arrêt maladie (RG-GTA-165) : donnée de santé, lue de la personne et du RH seulement. */
+export interface ArretMaladie {
+  /** null : pas encore répondu (brouillon). */
+  prolongation: boolean | null;
+  /** AAAA-MM-JJ, ou "" tant que non renseignée. */
+  dateEffet: string;
+  sortieAutorisee: boolean | null;
+}
+
+/** Les champs de l'arrêt ne sont conservés que pour une Maladie (contrainte en base) ; sinon null. */
+export const arretRetenu = (type: TypeAbsence | "" | null, arret: ArretMaladie | null | undefined): ArretMaladie | null =>
+  type === "Maladie" && arret ? arret : null;
+
 export interface EntreeDemande {
+  /** Seulement pour une Maladie (RG-GTA-165). */
+  arret?: ArretMaladie | null;
   type: TypeAbsence | "" | null;
   debut: string;
   fin: string;
@@ -112,6 +127,14 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   if (!estType(e.type)) return erreur("type_inconnu", M.typeInconnu);
   const type: TypeAbsence = e.type;
   if (e.commentaire.length > MAX_COMMENTAIRE) return erreur("commentaire_long", M.commentaireLong(e.commentaire.length));
+  // RG-GTA-165 : trois champs obligatoires pour une Maladie
+  if (type === "Maladie") {
+    const a = e.arret;
+    if (!a || a.prolongation === null) return erreur("arret_prolongation_manquante", M.arretProlongationManquante);
+    if (!estDateIso(a.dateEffet)) return erreur("arret_date_effet_manquante", M.arretDateEffetManquante);
+    if (a.sortieAutorisee === null) return erreur("arret_sortie_manquante", M.arretSortieManquante);
+    if (a.dateEffet > e.debut) return erreur("arret_date_effet_apres_debut", M.arretDateEffetApresDebut);
+  }
   // (b) fin ≥ début
   if (e.fin < e.debut) return erreur("fin_avant_debut", M.finAvantDebut);
   if (e.debut === e.fin && e.debutApresMidi && e.finAMidi) return erreur("demi_journee", M.demiJournee);
