@@ -16,7 +16,7 @@ import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M, dateFr, nombreJours, soldeTexte } from "@/lib/absences/messages";
-import { controlerEnvoi, typeDeduitSolde, TYPES_FREQUENTS, type TypeAbsence } from "@/lib/absences/regles";
+import { circuitRh, controlerEnvoi, typeDeduitSolde, TYPES_FREQUENTS, type TypeAbsence } from "@/lib/absences/regles";
 import type { DonneesPose } from "@/lib/absences/services";
 import { ALT_JULES } from "@/lib/libelles";
 import { actionEnvoyer } from "../actions";
@@ -47,7 +47,8 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   // RG-GTA-97 point 5 : un changement de vue avec des saisies non enregistrées demande confirmation (un brouillon enregistré est conservé)
   useFormulaireModifie("Faire une demande d'absence", !succes && (debut !== (b?.debut ?? "") || fin !== (b?.fin ?? "") || commentaire !== (b?.commentaire ?? "")));
 
-  const maladie = type === "Maladie";
+  const maladie = circuitRh(type); // circuit RH : Maladie et accident du travail (D-153)
+  const estMaladie = type === "Maladie"; // les champs et la pièce jointe de l'arrêt ne concernent que la Maladie
   const unSeulJour = debut !== "" && debut === fin;
   const rempli = Boolean(debut || fin || commentaire);
 
@@ -74,7 +75,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const changerType = (t: TypeAbsence) => {
     setType(t);
     setErreur(null);
-    if (t === "Maladie" && commentaire) {
+    if (circuitRh(t) && commentaire) {
       setCommentaire("");
       setCommentaireOuvert(false);
       setMessage(M_COMMENTAIRE_EFFACE);
@@ -147,7 +148,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       const p = `du ${dateFr(debut)} au ${dateFr(fin)}`.replace(/^du (.*) au \1$/, "du $1");
       const dur = libelleDuree(r.duree);
       if (r.etat === "validee") setSucces({ titre: ECRAN.succesIndispoTitre, texte: M.indisponibilite(debut, fin), maladie: false, indispo: true });
-      else if (type === "Maladie") setSucces({ titre: ECRAN.succesMaladieTitre, texte: `${M.arretDeclare} ${M.rappelMaladie}`, maladie: true, indispo: false });
+      else if (maladie) setSucces({ titre: ECRAN.succesMaladieTitre, texte: estMaladie ? `${M.arretDeclare} ${M.rappelMaladie}` : M.accidentDeclare, maladie: true, indispo: false });
       else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
     } catch {
       setErreur(M.erreurEnvoi);
@@ -260,7 +261,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         </div>
       )}
 
-      {maladie && (
+      {estMaladie && (
         <fieldset className={s.pile} aria-label={ECRAN.arretTitre}>
           <legend><strong>{ECRAN.arretTitre}</strong></legend>
           <GroupeChoix legende={ECRAN.arretProlongation}>
@@ -291,7 +292,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         <Carte variante="doux" as="div" aria-live="polite">
           <div className={s.pileSerree}>
             {debut && fin && duree !== null && duree > 0 ? <p>{ECRAN.maladieEncart(libelleDuree(duree)).replace("Ton manager", "Ton manager")}</p> : debut && fin ? <p>{ECRAN.aucunJourBulle}</p> : <p>{ECRAN.aucuneDate}</p>}
-            <p>{M.rappelMaladie}</p>
+            {estMaladie && <p>{M.rappelMaladie}</p>}
           </div>
         </Carte>
       ) : (

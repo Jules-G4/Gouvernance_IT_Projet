@@ -1041,7 +1041,8 @@ with attendus(mig, genre, objet) as (
     ('20261201000014','contrainte','demandes_absence.demandes_absence_arret_fichier_check'),
     ('20261201000015','contrainte','journal_absences.journal_absences_evenement_check'),
     ('20261201000015','fonction','regulariser_absence'),
-    ('20261201000016','fonction','rec_deplacer')
+    ('20261201000016','fonction','decider_absence'),
+    ('20261201000017','fonction','rec_deplacer')
 
 ),
 migrations(mig, nom) as (
@@ -1077,7 +1078,8 @@ migrations(mig, nom) as (
     ('20261201000013', '20261201000013_arret_maladie_champs'),
     ('20261201000014', '20261201000014_arret_maladie_piece_jointe'),
     ('20261201000015', '20261201000015_regularisation_absence_passee'),
-    ('20261201000016', '20261201000016_kanban_multi_etapes')
+    ('20261201000016', '20261201000016_accident_travail_circuit_rh'),
+    ('20261201000017', '20261201000017_kanban_multi_etapes')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1124,6 +1126,9 @@ speciaux(mig, genre, objet, ok) as (
     ('20261119000001', 'contenu', 'types_absence : 5 types d''origine au moins',
        coalesce(case when to_regclass('public.types_absence') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int >= 5 end, false)),
+    ('20261201000016', 'contenu', 'types_absence : Accident du travail non refusable (D-153)',
+       coalesce(case when to_regclass('public.types_absence') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence where code = ''ACCIDENT_TRAVAIL'' and not refusable', false, true, '')))[1]::text::int = 1 end, false)),
     ('20261201000012', 'contenu', 'types_absence : 15 types attendus (D-150)',
        coalesce(case when to_regclass('public.types_absence') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int = 15 end, false)),

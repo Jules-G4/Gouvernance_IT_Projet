@@ -1014,6 +1014,7 @@ export const FAIRE = {
   relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
   arretsAVerifier: (n: number) => (n > 1 ? `${n} arrêts à vérifier : justificatif non reçu ou non vérifié après 48 h.` : "1 arrêt à vérifier : justificatif non reçu ou non vérifié après 48 h."), // RG-GTA-166
+  arretsAnomalie: (n: number) => (n > 1 ? `${n} arrêts maladie dépassent 184 jours continus : anomalie à traiter.` : "1 arrêt maladie dépasse 184 jours continus : anomalie à traiter."), // D-153
   demandesATraiter: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."),
   lienDemandes: "Voir les demandes",
   candidatures: (n: number) => (n > 1 ? `${n} candidatures attendent dans « Nouveau ».` : "1 candidature attend dans « Nouveau »."),

@@ -7,10 +7,11 @@ import { useState } from "react";
 import AnnulationRh from "@/components/absences/AnnulationRh";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
-import { Bouton, Carte, ChampFichier, Definitions } from "@/components/ui/base";
+import { Banniere, Bouton, Carte, ChampFichier, Definitions } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateFr, dateHeure, libelleType, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
 import { M } from "@/lib/absences/messages";
+import { circuitRh } from "@/lib/absences/regles";
 import type { DetailDemande } from "@/lib/absences/services";
 import { actionAdresseArret, actionAnnuler, actionDeposerArret, actionVerifierArret } from "../../actions";
 
@@ -72,7 +73,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
         <div className={s.pile}>
           <div className={s.statutLigne}>
             <BadgeStatut statut={l.statut} />
-            {l.statut === "validee" && l.type === "Maladie" && <span className={s.meta}>{ECRAN.prisEnCompte}{l.decideLe ? ` le ${dateHeure(l.decideLe)}` : ""}</span>}
+            {l.statut === "validee" && circuitRh(l.type) && <span className={s.meta}>{ECRAN.prisEnCompte}{l.decideLe ? ` le ${dateHeure(l.decideLe)}` : ""}</span>}
             {l.statut === "validee" && l.indisponibilite && <span className={s.meta}>{ECRAN.indisponibiliteDeclaree}</span>}
             {l.statut === "en_attente" && soi && <span className={s.meta}>{l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh}</span>}
             {l.statut === "refusee" && l.decideur && <span className={s.meta}>{ECRAN.parToiLe(l.decideur, l.decideLe ? dateHeure(l.decideLe).slice(0, 10) : "")}</span>}
@@ -86,6 +87,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
               <dt>{ECRAN.arretSortie}</dt><dd>{d.arret.sortieAutorisee === null ? "—" : d.arret.sortieAutorisee ? ECRAN.oui : ECRAN.non}</dd>
             </dl>
           )}
+          {d.anomalieArret && <Banniere statut="attention"><p>{ECRAN.arretAnomalie(d.anomalieArret.jours)}</p></Banniere>}
           {(d.pieceJointe || d.peutDeposerArret || d.peutVerifierArret) && (
             <div className={s.pileSerree} aria-label={ECRAN.arretPieceJointe}>
               <p>
@@ -111,7 +113,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
           {deduit && l.statut === "validee" && solde !== null && l.duree !== null && (
             <p>{ECRAN.detailSolde(l.type, Math.round((solde + l.duree) * 10) / 10, solde)}</p>
           )}
-          {l.type !== "Maladie" && (
+          {!circuitRh(l.type) && (
             <Definitions elements={[{ cle: "c", terme: ECRAN.detailCommentaire, valeur: d.commentaire ?? ECRAN.aucunCommentaire }]} />
           )}
           {l.statut === "refusee" && (

@@ -3353,7 +3353,7 @@ _À compléter par l'équipe_
 **Résultat brut** (résumé ou extrait de ce qui a été produit) :
 
 - Phrase retirée de la bulle sous le Kanban (la demande disait « modification d'une offre » : c'est la page Kanban d'une offre qui portait la phrase).
-- Bouton « Planifier un entretien » sur « Présélectionné » ; déplacement multi-étapes (migration `20261201000016`, fonction `rec_deplacer`) avec garde-fous conservés, dont un entretien exigé pour sauter vers « Offre envoyée » ou « Intégré » (choix de Claude).
+- Bouton « Planifier un entretien » sur « Présélectionné » ; déplacement multi-étapes (migration `20261201000017`, fonction `rec_deplacer`) avec garde-fous conservés, dont un entretien exigé pour sauter vers « Offre envoyée » ou « Intégré » (choix de Claude).
 - Fenêtre d'export : mêmes textes, encadré aéré. Calendrier : vues Jour / Semaine / Mois en grille horaire. Filtres des statistiques : menus déroulants et pastilles.
 - Question « matching » : non traitée, une précision a été demandée à l'équipe (le comparatif existant dépend du poste de référence).
 - Tests ajoutés (SQL, règles, calendrier) ; migration non appliquée en production à ce stade.
