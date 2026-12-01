@@ -17,7 +17,7 @@ export type TypeAbsence =
   | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES";
 
 /**
- * Circuit « RH » (RG-GTA-61, D-153) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
+ * Circuit « RH » (RG-GTA-61, D-168) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
  * (le contrat est suspendu de plein droit), jamais envoyés au manager, sans commentaire libre, déclarables après coup.
  * Les champs et la pièce jointe de l'ARRÊT (RG-GTA-165, 166) ne concernent que la Maladie.
  */
@@ -174,7 +174,7 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   return { ok: true, duree, alerte: null, soldePrevisionnel: null };
 }
 
-/** Texte de commentaire retenu : jamais pour le circuit RH (Maladie QR-26, accident du travail D-153), espaces de bord retirés, vide → null. */
+/** Texte de commentaire retenu : jamais pour le circuit RH (Maladie QR-26, accident du travail D-168), espaces de bord retirés, vide → null. */
 export function commentaireRetenu(type: TypeAbsence, commentaire: string): string | null {
   if (circuitRh(type)) return null;
   const t = commentaire.trim();
@@ -315,7 +315,7 @@ export function controlerRegularisation(e: EntreeRegularisation, c: ContexteCont
 }
 
 // ---------------------------------------------------------------------------
-// Arrêt de plus de 184 jours : anomalie (règle décidée par l'équipe le 01/12/2026, D-153)
+// Arrêt de plus de 184 jours : anomalie (règle décidée par l'équipe le 01/12/2026, D-168)
 // ---------------------------------------------------------------------------
 
 /** Durée continue d'arrêt maladie au-delà de laquelle un signalement « anomalie » est fait au RH (jours calendaires). Choix de l'entreprise (aucune règle légale à 184 jours). */

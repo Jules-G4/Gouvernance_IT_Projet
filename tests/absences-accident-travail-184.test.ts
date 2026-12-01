@@ -1,4 +1,4 @@
-/** D-153 : accident du travail = circuit de la Maladie (prise en compte par le RH) ; arrêt de plus de 184 jours = anomalie signalée au RH. */
+/** D-168 : accident du travail = circuit de la Maladie (prise en compte par le RH) ; arrêt de plus de 184 jours = anomalie signalée au RH. */
 import { describe, expect, it } from "vitest";
 import { arretEnAnomalie, circuitRh, commentaireRetenu, controlerEnvoi, joursArretContinu, PLAFOND_ARRET_JOURS, typesRegularisables } from "@/lib/absences/regles";
 import { agenda, decider, demandesAValider, detailDemande, envoyerDemande, nombreArretsEnAnomalie, resumeAccueil, type SaisieNavigateur } from "@/lib/absences/services";
@@ -9,7 +9,7 @@ const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok")
 const at = (p: Partial<SaisieNavigateur> = {}): SaisieNavigateur => ({ type: "ACCIDENT_TRAVAIL", debut: "2026-12-07", fin: "2026-12-08", debutApresMidi: false, finAMidi: false, commentaire: "chute dans l'escalier", ...p });
 const maladie = (debut: string, fin: string): SaisieNavigateur => ({ type: "Maladie", debut, fin, debutApresMidi: false, finAMidi: false, commentaire: "", arretProlongation: "non", arretDateEffet: debut, arretSortieAutorisee: "oui" });
 
-describe("D-153 accident du travail : circuit de la Maladie", () => {
+describe("D-168 accident du travail : circuit de la Maladie", () => {
   it("circuitRh : Maladie et accident du travail seulement ; pas de commentaire libre ; déclarable après coup ; non régularisable", () => {
     expect(circuitRh("Maladie")).toBe(true);
     expect(circuitRh("ACCIDENT_TRAVAIL")).toBe(true);
@@ -45,7 +45,7 @@ describe("D-153 accident du travail : circuit de la Maladie", () => {
   });
 });
 
-describe("D-153 arrêt de plus de 184 jours : anomalie", () => {
+describe("D-168 arrêt de plus de 184 jours : anomalie", () => {
   it("jours continus : des demandes qui se suivent forment un seul arrêt ; un trou d'un jour coupe la chaîne", () => {
     expect(PLAFOND_ARRET_JOURS).toBe(184);
     const p = [{ debut: "2026-01-05", fin: "2026-03-31" }, { debut: "2026-04-01", fin: "2026-06-30" }, { debut: "2026-07-02", fin: "2026-07-10" }];

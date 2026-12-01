@@ -90,8 +90,8 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
     *Règle* : RG-GTA-62, 72, 73, 85. *Décision* : D-077, révisée par D-080. *Référence* : RGPD, art. 9 et 5 (minimisation).
 37. **S-ABS-20 — Congés posés depuis la vue Collaborateur seulement** (RH et manager compris) ; la délégation est le 4e onglet de « Absences et congés », réservé au RH désigné en vue RH.
 38. **S-ABS-21 — Tout le monde au forfait jours (D-149).** Aucun régime d'heures 35 h pour les non-cadres : les soldes et le décompte restent en jours pour tous. Le forfait jours ne vaut légalement que pour les cadres autonomes (C. trav. L3121-58 et s.) ; la distinction Employé / TAM / Cadre (RG-GTA-42) ne sert qu'à la période d'essai du module B. Idée gardée pour plus tard.
-39. **S-ABS-22 — Déclaration d'accident du travail à la CPAM hors application (D-153).** L'employeur déclare à la caisse sous 48 h ; l'application ne fait que la prise en compte de l'absence par le RH (circuit de la Maladie, jamais refusée).
-40. **S-ABS-23 — Aucune durée légale de congé spécial contrôlée (D-153).** Événement familial, naissance, paternité, proche aidant, deuil d'un enfant, réserve : le valideur apprécie ; aucun plafond n'est vérifié.
+39. **S-ABS-22 — Déclaration d'accident du travail à la CPAM hors application (D-168).** L'employeur déclare à la caisse sous 48 h ; l'application ne fait que la prise en compte de l'absence par le RH (circuit de la Maladie, jamais refusée).
+40. **S-ABS-23 — Aucune durée légale de congé spécial contrôlée (D-168).** Événement familial, naissance, paternité, proche aidant, deuil d'un enfant, réserve : le valideur apprécie ; aucun plafond n'est vérifié.
     *Règle* : RG-GTA-65, 80, 96, 98. *Décision* : D-077.
 
 ## Rectifications D-053 (S-RX)

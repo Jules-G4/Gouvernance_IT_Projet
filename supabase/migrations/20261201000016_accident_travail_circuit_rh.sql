@@ -1,5 +1,5 @@
 -- =============================================================================
--- D-153 (RG-GTA-61, QGR-06) : l'accident du travail ou de trajet suit le circuit de la Maladie.
+-- D-168 (RG-GTA-61, QGR-06) : l'accident du travail ou de trajet suit le circuit de la Maladie.
 -- Le contrat est suspendu de plein droit : le RH désigné PREND EN COMPTE, il ne peut jamais refuser ni « valider » comme un congé.
 -- Le circuit se lit désormais dans le référentiel (colonne « refusable » : faux = pris en compte par le RH) au lieu d'un nom de type en dur.
 -- Seule la fonction decider_absence change : la condition « prendre_en_compte ⇔ Maladie » devient « prendre_en_compte ⇔ type non refusable ».

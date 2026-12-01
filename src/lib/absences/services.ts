@@ -514,7 +514,7 @@ export interface DetailDemande {
   arret: ArretMaladie | null;
   /** Pièce jointe (RG-GTA-166) : la personne et le RH seulement. */
   pieceJointe: { nom: string | null; deposeLe: string | null; verifieLe: string | null } | null;
-  /** Règle des 184 jours (D-153) : jours continus de l'arrêt, seulement s'ils dépassent le plafond ; lu du RH seulement. */
+  /** Règle des 184 jours (D-168) : jours continus de l'arrêt, seulement s'ils dépassent le plafond ; lu du RH seulement. */
   anomalieArret: { jours: number } | null;
   /** La personne peut déposer son arrêt (Maladie En attente ou Validée, en vue collaborateur). */
   peutDeposerArret: boolean;
@@ -1207,7 +1207,7 @@ export interface ResumeAccueil {
   designe: boolean;
   /** RG-GTA-166 : arrêts maladie à vérifier (48 h ou plus), pour le RH seulement ; null ailleurs. */
   arretsAVerifier: number | null;
-  /** D-153 : arrêts maladie continus de plus de 184 jours, en cours, pour le RH seulement ; null ailleurs. */
+  /** D-168 : arrêts maladie continus de plus de 184 jours, en cours, pour le RH seulement ; null ailleurs. */
   arretsEnAnomalie: number | null;
 }
 
@@ -1416,7 +1416,7 @@ export async function regulariserAbsence(c: ContexteAbs, saisie: SaisieRegularis
 }
 
 // ---------------------------------------------------------------------------
-// Arrêt maladie de plus de 184 jours : anomalie signalée au RH (D-153) ; ne bloque rien, un arrêt ne se refuse jamais
+// Arrêt maladie de plus de 184 jours : anomalie signalée au RH (D-168) ; ne bloque rien, un arrêt ne se refuse jamais
 // ---------------------------------------------------------------------------
 
 /** Jours continus de l'arrêt de cette demande si > 184, sinon null. Lecture des périodes de LA personne seulement. */
