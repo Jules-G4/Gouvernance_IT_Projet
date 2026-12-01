@@ -375,9 +375,9 @@ describe("CT-CAR-36 : purge d'une carte sans CV, et ce qui compte comme « mouve
   it("les statistiques de recrutement ne comptent ni une correction de coordonnées ni un effacement de CV comme une étape du Kanban", async () => {
     const c = await carte("stats.rect@example.org");
     await db.query("update candidatures set colonne='Intégré', integre_le=now(), date_arrivee='2027-01-04' where id=$1", [c.id]);
-    const avant = await statistiques(rh(), null, "2026");
+    const avant = await statistiques(rh(), { du: "2024-01-01", au: "2026-12-31" });
     await rectifierCoordonnees(rh(), c.id, dem(c, { nom: "STATS" }));
-    const apres = await statistiques(rh(), null, "2026");
+    const apres = await statistiques(rh(), { du: "2024-01-01", au: "2026-12-31" });
     expect(avant.statut).toBe("ok");
     if (avant.statut === "ok" && apres.statut === "ok") expect(apres.stats.taux).toEqual(avant.stats.taux);
   });

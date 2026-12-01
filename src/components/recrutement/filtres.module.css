@@ -27,5 +27,10 @@
 .tiroirEntete h2 { margin: 0; color: var(--jules-brun); }
 .tiroirCorps { flex: 1; overflow: auto; padding: var(--jules-esp-4); }
 .tiroirActions { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); border-top: 1px solid var(--jules-bordure-douce); }
+/* D-140 : suggestions sous la barre de recherche (Vivier, Statistiques) */
+.suggestions { position: absolute; z-index: 25; left: 0; right: 0; top: calc(100% + var(--jules-esp-1)); margin: 0; padding: var(--jules-esp-1) 0; list-style: none; max-height: 50vh; overflow: auto; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); }
+.suggestion { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); cursor: pointer; }
+.suggestion:hover, .suggestion[data-active="oui"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.suggestionGroupe { font-size: var(--jules-t-sm); color: var(--jules-texte-2); white-space: nowrap; }
 @media (max-width: 639px) { .tri { margin-left: 0; width: 100%; } .champBarre { flex-basis: 100%; max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .pastille { transition: none; } }

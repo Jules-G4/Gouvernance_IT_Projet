@@ -642,6 +642,17 @@ Comptes comme en partie 14 ; Julie ROUSSEAU « Intégrée », offre rattachée �
 
 ---
 
+## 18. Retours du 01/12/2026 : export des statistiques et vivier (D-140)
+
+| Point | Avis rgpd-securite |
+|---|---|
+| Export Excel / CSV des statistiques (RG-STA-06) | **Acceptable** : agrégats seuls, aucune colonne nominative (liste fermée `COLONNES_STATS`). Droit relu côté serveur (RH_ADMIN en vue RH, `contexteRec`), chiffres recalculés par le serveur, filtres relus (`lireFiltreStats`), trace dans `journal_exports` (codes seulement : période, services, statuts, nombre d'offres), limite de 5 exports / 10 min. Risque résiduel : une offre à une seule candidature permet de déduire la source de cette personne → usage interne RH rappelé dans le fichier et la fenêtre. |
+| Suggestions de recherche (Vivier, Statistiques) | Calculées dans le navigateur à partir de listes **déjà affichées** (intitulés d'offre, directions, niveaux) : aucun nom de candidat, aucune requête supplémentaire. |
+| Vivier : retrait de la consigne « Ne partage pas de capture » (RG-FIL-18) | Accepté sur le Vivier à la demande de l'équipe (données fictives uniquement, CLAUDE.md §11.5). La consigne reste sur les autres écrans de recherche. |
+| Vivier : tri sur toutes les colonnes | Tri choisi par la personne, dans le navigateur, sur les lignes déjà autorisées : pas de classement automatique (RG-VIV-13). |
+
+Cas de contournement à jouer (qa-e2e) : CT-STA-01 un MANAGER (1002) et un COLLABORATEUR (1004) appellent l'action d'export avec `tableau: "stats-tout"` → refus neutre ; CT-STA-02 un RH en vue manager → refus ; CT-STA-03 filtres forgés (service inconnu, offre inexistante, statut « brouillon ») → ignorés, aucun brouillon dans le fichier.
+
 ## Historique du document
 
 | Date | Modification | Auteur |

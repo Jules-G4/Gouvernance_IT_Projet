@@ -1,24 +1,35 @@
 /**
- * Statistiques de recrutement (RG-REC-35 à 39) : RH_ADMIN actif en vue RH seulement, calculées par le serveur À LA DEMANDE.
- * Agrégats uniquement : aucun nom, e-mail, note ni motif. Aucun export (S-REC-19).
+ * Statistiques de recrutement (RG-REC-35 à 39 ; D-140, RG-STA-01 à 06) : RH_ADMIN actif en vue RH seulement, calculées par le serveur À LA DEMANDE.
+ * Agrégats uniquement : aucun nom, e-mail, note ni motif. Export des AGRÉGATS seulement (D-140, RG-STA-06 : remplace « aucun export » de S-REC-19
+ * pour les statistiques ; l'export des candidats reste celui de RG-EXP-05).
+ * Filtres (RG-STA-01 à 04) : services, offres, statuts, période du … au … ; choix du navigateur relus par `lireFiltreStats`.
  */
 import { dateDuJourParis } from "@/lib/import/outils";
-import { admin, idOpaque, refuse, tracerRefus, type CtxRec, type Refus } from "./contexte";
+import { admin, refuse, tracerRefus, type CtxRec, type Refus } from "./contexte";
 import {
-  colonnesAtteintes, delaisMoyens, recrutementsParMois, repartitionSources, tauxConversion,
+  colonnesAtteintes, delaisMoyens, repartitionSources, tauxConversion,
   type Moyenne,
 } from "./regles";
+import {
+  dansPeriode, lireFiltreStats, moisDansPeriode, offreRetenue, recrutementsParMoisPeriode, SERVICES_STATS,
+  type FiltreStats, type FiltreStatsBrut,
+} from "./statistiques-regles";
 
 export interface StatistiquesVue {
   calculeesLe: string;
   offresActives: number;
-  parOffre: { id: string; intitule: string; statut: string; candidatures: number }[];
+  /** RG-STA-05 : chiffres clés du tableau de bord. */
+  cles: { candidatures: number; recrutements: number; delaiMoyen: number | null; tauxGlobal: number | null };
+  parOffre: { id: string; intitule: string; service: string; statut: string; candidatures: number }[];
   delais: { parPoste: Moyenne[]; parService: Moyenne[]; global: { moyenne: number; offres: number } | null; exclues: { intitule: string; codeService: string }[] };
   taux: ReturnType<typeof tauxConversion>;
   sources: { total: number; lignes: ReturnType<typeof repartitionSources> };
-  mois: { annee: number; valeurs: number[]; total: number };
-  filtre: { offre: string | null; annee: number };
-  offres: { id: string; intitule: string }[];
+  mois: { valeurs: { mois: string; libelle: string; valeur: number }[]; total: number };
+  filtre: FiltreStats;
+  /** Message si une date saisie n'a pas pu être prise (RG-STA-02). */
+  message: string | null;
+  offres: { id: string; intitule: string; service: string }[];
+  services: { code: string; libelle: string }[];
 }
 
 function sourcesAvecTraces(sources: string[], traces: { source: string; nombre: number }[]) {
@@ -26,48 +37,71 @@ function sourcesAvecTraces(sources: string[], traces: { source: string; nombre: 
   return { total: toutes.length, lignes: repartitionSources(toutes) };
 }
 
-export async function statistiques(ctx: CtxRec, offreBrute: unknown, anneeBrute: unknown): Promise<{ statut: "ok"; stats: StatistiquesVue } | Refus> {
+export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Promise<{ statut: "ok"; stats: StatistiquesVue } | Refus> {
   if (!ctx.estRh) { await tracerRefus(ctx, "statistiques_page", null, null); return refuse; }
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, code_service, statut, date_publication").limit(2000);
   if (o.error) throw new Error("offres");
-  const offres = o.data ?? [];
-  const c = await a.from("candidatures").select("id, offre_id, source, colonne, integre_le").limit(20000);
+  const offres = (o.data ?? []) as { id: string; intitule: string; code_service: string | null; statut: string; date_publication: string | null }[];
+  const c = await a.from("candidatures").select("id, offre_id, source, colonne, integre_le, date_candidature").limit(20000);
   if (c.error) throw new Error("cartes");
   const h = await a.from("historique_candidature").select("candidature_id, evenement, colonne_depart, colonne_arrivee").limit(100000);
   if (h.error) throw new Error("historique");
   // RG-CAR-20 point 3 : les candidatures purgées ou effacées restent comptées par leur trace anonyme (source, mois), sans donnée personnelle
-  const t = await a.from("carriere_traces_anonymes").select("offre_id, source, nombre").limit(20000);
+  const t = await a.from("carriere_traces_anonymes").select("offre_id, source, mois, nombre").limit(20000);
   if (t.error) throw new Error("traces");
-  const offre = idOpaque(offreBrute) && offres.some((x) => x.id === offreBrute) ? (offreBrute as string) : null;
-  const anneeDef = Number(ctx.dateRef.slice(0, 4));
-  const annee = anneeBrute === "2026" || anneeBrute === 2026 ? 2026 : anneeBrute === "2027" || anneeBrute === 2027 ? 2027 : anneeDef === 2026 || anneeDef === 2027 ? anneeDef : 2027;
-  // RG-REC-37, 38 : toutes les candidatures des offres hors brouillon, avec filtre par offre
-  const horsBrouillon = new Set(offres.filter((x) => x.statut !== "brouillon").map((x) => x.id as string));
-  const cartes = (c.data ?? []).filter((x) => horsBrouillon.has(x.offre_id) && (offre === null || x.offre_id === offre));
+
+  const horsBrouillon = offres.filter((x) => x.statut !== "brouillon");
+  const { filtre, message } = lireFiltreStats(brut, new Set(horsBrouillon.map((x) => x.id)), ctx.dateRef);
+  // RG-STA-04 : offres retenues par les filtres (jamais les brouillons, RG-REC-37)
+  const retenues = horsBrouillon.filter((x) => offreRetenue(x, filtre));
+  const idsRetenus = new Set(retenues.map((x) => x.id));
+  // RG-STA-02 : une candidature compte si sa DATE DE CANDIDATURE est dans la période
+  const cartesBrutes = (c.data ?? []) as { id: string; offre_id: string; source: string; colonne: string; integre_le: string | null; date_candidature: string }[];
+  const cartes = cartesBrutes.filter((x) => idsRetenus.has(x.offre_id) && dansPeriode(x.date_candidature, filtre));
+  const traces = ((t.data ?? []) as { offre_id: string; source: string; mois: string; nombre: number }[]).filter((x) => idsRetenus.has(x.offre_id) && moisDansPeriode(x.mois, filtre));
   const parCarte = new Map<string, { colonneDepart: string | null; colonneArrivee: string }[]>();
   // D-124 : une correction de coordonnées ou un effacement de CV n'est pas un mouvement dans le Kanban : jamais compté dans les taux de conversion
   for (const l of (h.data ?? []).filter((x) => x.evenement !== "coordonnees_corrigees" && x.evenement !== "cv_efface")) parCarte.set(l.candidature_id, [...(parCarte.get(l.candidature_id) ?? []), { colonneDepart: l.colonne_depart, colonneArrivee: l.colonne_arrivee }]);
   const compte = new Map<string, number>();
-  for (const x of c.data ?? []) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + 1);
-  // RG-REC-36 : offres Pourvues ; date d'intégration = jour de Paris du passage en « Intégré »
+  for (const x of cartes) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + 1);
+  for (const x of traces) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + Number(x.nombre));
+  // RG-REC-36, RG-STA-02 : date d'intégration = jour de Paris du passage en « Intégré » ; un recrutement compte si cette date est dans la période
+  const integreParCarte = cartesBrutes
+    .filter((x) => idsRetenus.has(x.offre_id) && x.colonne === "Intégré" && x.integre_le)
+    .map((x) => ({ offre: x.offre_id, jour: dateDuJourParis(new Date(x.integre_le!)) }))
+    .filter((x) => dansPeriode(x.jour, filtre));
   const integreParOffre = new Map<string, string>();
-  for (const x of c.data ?? []) if (x.colonne === "Intégré" && x.integre_le) integreParOffre.set(x.offre_id, dateDuJourParis(new Date(x.integre_le)));
-  const pourvues = offres.filter((x) => x.statut === "pourvue" && x.date_publication && integreParOffre.has(x.id))
-    .map((x) => ({ intitule: x.intitule as string, codeService: x.code_service as string, datePublication: x.date_publication as string, dateIntegre: integreParOffre.get(x.id)! }));
-  const mois = recrutementsParMois([...integreParOffre.values()], annee);
+  for (const x of integreParCarte) integreParOffre.set(x.offre, x.jour);
+  const pourvues = retenues.filter((x) => x.statut === "pourvue" && x.date_publication && integreParOffre.has(x.id))
+    .map((x) => ({ intitule: x.intitule, codeService: x.code_service ?? "", datePublication: x.date_publication!, dateIntegre: integreParOffre.get(x.id)! }));
+  const mois = recrutementsParMoisPeriode(integreParCarte.map((x) => x.jour), filtre);
+  const taux = tauxConversion(cartes.map((x) => colonnesAtteintes(parCarte.get(x.id) ?? [])));
+  const delais = delaisMoyens(pourvues);
+  const sources = sourcesAvecTraces(cartes.map((x) => x.source), traces);
+  const nouveaux = taux[0]?.depart ?? 0;
+  const integres = taux[taux.length - 1]?.arrivee ?? 0;
   return {
     statut: "ok",
     stats: {
       calculeesLe: new Date().toISOString(),
-      offresActives: offres.filter((x) => x.statut === "publiee").length,
-      parOffre: offres.map((x) => ({ id: x.id as string, intitule: x.intitule as string, statut: x.statut as string, candidatures: compte.get(x.id) ?? 0 })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
-      delais: delaisMoyens(pourvues),
-      taux: tauxConversion(cartes.map((x) => colonnesAtteintes(parCarte.get(x.id) ?? []))),
-      sources: sourcesAvecTraces(cartes.map((x) => x.source as string), (t.data ?? []).filter((x) => horsBrouillon.has(x.offre_id) && (offre === null || x.offre_id === offre))),
-      mois: { annee, valeurs: mois, total: mois.reduce((p, q) => p + q, 0) },
-      filtre: { offre, annee },
-      offres: offres.filter((x) => x.statut !== "brouillon").map((x) => ({ id: x.id as string, intitule: x.intitule as string })),
+      offresActives: retenues.filter((x) => x.statut === "publiee").length,
+      cles: {
+        candidatures: sources.total,
+        recrutements: integreParCarte.length,
+        delaiMoyen: delais.global?.moyenne ?? null,
+        // RG-STA-05 : taux global = candidatures arrivées en « Intégré » ÷ candidatures entrées en « Nouveau », arrondi à 0,1 %
+        tauxGlobal: nouveaux === 0 ? null : Math.round((integres / nouveaux) * 1000) / 10,
+      },
+      parOffre: retenues.map((x) => ({ id: x.id, intitule: x.intitule, service: x.code_service ?? "", statut: x.statut, candidatures: compte.get(x.id) ?? 0 })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
+      delais,
+      taux,
+      sources,
+      mois: { valeurs: mois, total: mois.reduce((p, q) => p + q.valeur, 0) },
+      filtre,
+      message,
+      offres: horsBrouillon.map((x) => ({ id: x.id, intitule: x.intitule, service: x.code_service ?? "" })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
+      services: SERVICES_STATS.map((x) => ({ code: x.code, libelle: x.libelle })),
     },
   };
 }

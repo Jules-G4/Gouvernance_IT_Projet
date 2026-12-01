@@ -2838,3 +2838,40 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 33 — Recrutement : application des retours de recette du 01/12/2026
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e |
+| **Objectif** | Relire le module B du CDC et appliquer les retours de recette du Google Doc de suivi (onglet « Copie de Suivi - 01/12/2026 ») sur Offres, Statistiques et Vivier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Relis de cahier des charges, le module recrutement. Voici des modifications à faire : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.61fhs3hz1le1
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lecture du CDC §7 et de l'onglet du Google Doc (5 lignes : Offres, Statistiques, Vivier, Calendrier, Onboarding). 4 questions posées avant le code ; réponses : « 2 colonnes » (Direction / Niveau), « Oui, agrégés seuls » (export des statistiques, écart à RB-16), « KPI + graphiques », « Hors de ce lot » (Calendrier et Onboarding). Décision D-140.
+- Offres : filtre de statut « Publiée » par défaut côté RH, compteur par statut (`OffresClient.tsx`).
+- Statistiques : filtres service / offre (recherche avec propositions) / statut / période « du … au … », chiffres clés, histogramme vertical par mois, entonnoir, barres des sources, export Excel / CSV des agrégats (global et par tableau). Fichiers : `statistiques.ts`, `statistiques-regles.ts`, `export-statistiques.ts`, `FiltresStatistiques.tsx`, `GraphiquesStatistiques.tsx`, page `statistiques/page.tsx`, moteur d'export.
+- Vivier : tableau interactif (tri par flèches sur toutes les colonnes), colonnes et filtres « Direction » et « Niveau », propositions dans la barre de recherche, retrait de la bulle de Jules et des phrases en gris.
+- Docs : `docs/regles/recrutement-retours-2026-12-01.md` (RG-REC-52, RG-STA-01 à 06, RG-VIV-17), `docs/produit/recrutement-retours-2026-12-01.md`, `docs/rgpd/module-b-recrutement.md` §18, D-140.
+- Tests : Vitest 2 790 / 2 790 verts (nouveaux : suggestions, filtres et export des statistiques ; tests du vivier et des statistiques mis à jour) ; `npm run lint` vert. Spécification Playwright `tests/e2e/recrutement-retours-d140.spec.ts` écrite, **non exécutée** (pas de variables d'environnement Supabase ni d'accès à l'aperçu Vercel dans la session). Aucune vérification visuelle dans un navigateur.
+- Point laissé à l'équipe : définition des dates de la période (date de candidature / date du passage en « Intégré »).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

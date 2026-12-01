@@ -3,6 +3,7 @@
  * puis une liste par poste et par service avec barres. La valeur est toujours écrite (jamais la barre seule).
  * Une offre dont l'intégration précède la publication est une donnée incohérente : non comptée, signalée en texte (D-099).
  */
+import type { ReactNode } from "react";
 import { Carte } from "@/components/ui/base";
 import type { StatistiquesVue } from "@/lib/recrutement/statistiques";
 import s from "./recrutement.module.css";
@@ -36,13 +37,13 @@ function Groupe({ titre, lignes, exclues, max }: { titre: string; lignes: Delais
   );
 }
 
-export default function CarteDelai({ delais }: { delais: Delais }) {
+export default function CarteDelai({ delais, action }: { delais: Delais; /** D-140 : bouton d'export à droite du titre. */ action?: ReactNode }) {
   const max = Math.max(1, ...delais.parPoste.map((d) => d.moyenne), ...delais.parService.map((d) => d.moyenne));
   const exclues = [...new Set(delais.exclues.map((x) => x.intitule))];
   const exclusServices = [...new Set(delais.exclues.map((x) => x.codeService))].filter((c) => !delais.parService.some((d) => d.cle === c));
   return (
     <Carte as="section" aria-labelledby="t-delai">
-      <h2 id="t-delai">Délai moyen de recrutement</h2>
+      {action ? <div className={s.enteteCarte}><h2 id="t-delai">Délai moyen de recrutement</h2>{action}</div> : <h2 id="t-delai">Délai moyen de recrutement</h2>}
       <p className={`chiffre ${s.grandChiffre}`}>
         {delais.global ? <>{fr1(delais.global.moyenne)} <span className={s.delaiUnite}>jours</span></> : "—"}
       </p>
