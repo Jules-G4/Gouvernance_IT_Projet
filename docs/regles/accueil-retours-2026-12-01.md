@@ -138,3 +138,4 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 3. **Stories du manager** : un clic ouvre la **fiche** de la personne (droit relu côté serveur, D-006) ; encart dédié, titre « Absences de ton équipe » au style des autres titres.
 4. **Mes tâches** : une seule présentation, **par onglet** (Absences, Entretiens, Recrutement, Données) ; plus de bascule « Par tâche ». Les onglets suivent l'ordre de leur tâche la plus prioritaire.
 5. **Jours d'absence** : « Du » et « Au » sur la même ligne que leur date.
+6. **Encart « Demandes à valider »** sur l'accueil du manager, au même design que l'encart « Jours d'absence » (« met "Demande à valider" dans l'encart pour que ce soit iso au design de jour d'absence »).
