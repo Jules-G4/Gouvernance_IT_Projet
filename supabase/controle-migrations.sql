@@ -1038,7 +1038,9 @@ with attendus(mig, genre, objet) as (
     ('20261201000014','colonne','demandes_absence.arret_depose_le'),
     ('20261201000014','colonne','demandes_absence.arret_verifie_le'),
     ('20261201000014','colonne','demandes_absence.arret_verifie_par'),
-    ('20261201000014','contrainte','demandes_absence.demandes_absence_arret_fichier_check')
+    ('20261201000014','contrainte','demandes_absence.demandes_absence_arret_fichier_check'),
+    ('20261201000015','contrainte','journal_absences.journal_absences_evenement_check'),
+    ('20261201000015','fonction','regulariser_absence')
 
 ),
 migrations(mig, nom) as (
@@ -1072,7 +1074,8 @@ migrations(mig, nom) as (
     ('20261201000011', '20261201000011_suggestions_offres'),
     ('20261201000012', '20261201000012_types_absence_supplementaires'),
     ('20261201000013', '20261201000013_arret_maladie_champs'),
-    ('20261201000014', '20261201000014_arret_maladie_piece_jointe')
+    ('20261201000014', '20261201000014_arret_maladie_piece_jointe'),
+    ('20261201000015', '20261201000015_regularisation_absence_passee')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

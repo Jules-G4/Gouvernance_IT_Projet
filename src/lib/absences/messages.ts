@@ -53,13 +53,21 @@ export const REFUS_NEUTRE = "Oups, cette page n'est pas pour toi. Tu n'as pas le
 export const CODES_ERREUR = [
   "type_manquant", "date_manquante", "fin_avant_debut", "demi_journee", "hors_bornes", "type_inconnu", "type_interdit",
   "commentaire_long", "hors_contrat", "passe", "aucun_jour_ouvre", "chevauchement", "aucun_valideur",
-  "arret_prolongation_manquante", "arret_date_effet_manquante", "arret_date_effet_apres_debut", "arret_sortie_manquante",
+  "regul_motif_manquant", "regul_pas_passe", "regul_trop_ancienne", "regul_type_interdit",
+  "solde_insuffisant", "arret_prolongation_manquante", "arret_date_effet_manquante", "arret_date_effet_apres_debut", "arret_sortie_manquante",
 ] as const;
 export type CodeErreurSaisie = (typeof CODES_ERREUR)[number];
 
 export const M = {
   // 17.2 Saisie et envoi
   typeManquant: "Choisis un type d'absence pour continuer.",
+  // RG-GTA-167 : régularisation d'une absence passée par le RH
+  regulMotifManquant: "Écris le motif de la régularisation (5 caractères au moins). Il est conservé dans le journal ; n'y écris aucune information médicale.",
+  regulPasPasse: "Cette absence n'est pas dans le passé. Pour une absence en cours ou à venir, la personne fait sa demande elle-même.",
+  regulTropAncienne: (annees: number) => `Tu ne peux pas régulariser une absence de plus de ${annees} ans. Pour une période plus ancienne, contacte l'équipe.`,
+  regulTypeInterdit: "Ce type d'absence ne se régularise pas ici (une Maladie suit son propre circuit, avec l'arrêt). Choisis un autre type.",
+  regulSoldeInsuffisant: (type: string, solde: number) => `Le solde ${type} de la personne est insuffisant pour cette régularisation (${String(solde).replace(".", ",")} j). Choisis un autre type ou ajuste la période.`,
+  regulFaite: (prenom: string) => `C'est enregistré : l'absence de ${prenom} est validée et son solde est mis à jour.`,
   // RG-GTA-165 : trois champs de l'arrêt maladie
   arretProlongationManquante: "Indique si ton arrêt est une prolongation. Le service RH en a besoin pour traiter ton dossier.",
   arretFichierExtension: "Ce format n'est pas accepté. Choisis un PDF, un JPEG ou un PNG.",

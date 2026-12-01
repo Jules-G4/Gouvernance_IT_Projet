@@ -225,3 +225,34 @@ describe("Arrêt maladie : champs et pièce jointe en base (RG-GTA-165, 166, D-1
     expect(pol.map((p) => p.policyname)).toEqual(["demandes_lecture_rh", "demandes_lecture_soi"]);
   });
 });
+
+describe("Régularisation d'une absence passée par un RH en base (RG-GTA-167, D-150)", () => {
+  const regul = (collab: number, auteur: number, type: string, debut: string, fin: string, duree: number, motif: string | null = "Oubli de saisie") =>
+    fn("select regulariser_absence($1,$2,'RH',$3,$4,$5,false,false,$6,$7) as r", [collab, auteur, type, debut, fin, duree, motif]);
+  it("une opération : absence Validée + solde déduit + trace « regularisation » avec le motif", async () => {
+    const avant = await solde(1004);
+    const r = await regul(1004, 1091, "CP", "2026-10-05", "2026-10-06", 2);
+    expect(r).toMatchObject({ ok: true, solde_type: "cp" });
+    expect(await solde(1004)).toBe(Math.round((avant - 2) * 10) / 10);
+    const d = (await q("select statut, duree, duree_decomptee, decide_par from demandes_absence where id=$1", [r.id]))[0];
+    expect(d).toMatchObject({ statut: "validee", decide_par: 1091 });
+    const j = (await q("select evenement, motif, auteur_id, solde_type from journal_absences where demande_id=$1", [r.id]))[0];
+    expect(j).toMatchObject({ evenement: "regularisation", motif: "Oubli de saisie", auteur_id: 1091, solde_type: "cp" });
+  });
+  it("refus sans rien écrire : soi-même, motif trop court, Maladie, chevauchement, solde insuffisant", async () => {
+    const avant = await solde(1009);
+    expect(await regul(1009, 1009, "CP", "2026-09-07", "2026-09-07", 1)).toMatchObject({ ok: false, code: "propre_demande" });
+    expect(await regul(1009, 1091, "CP", "2026-09-07", "2026-09-07", 1, "ok")).toMatchObject({ ok: false, code: "motif_manquant" });
+    expect(await regul(1009, 1091, "CP", "2026-09-07", "2026-09-07", 1, null)).toMatchObject({ ok: false, code: "motif_manquant" });
+    expect(await regul(1009, 1091, "Maladie", "2026-09-07", "2026-09-07", 1)).toMatchObject({ ok: false, code: "type_non_regularisable" });
+    expect(await regul(1009, 1091, "CP", "2026-09-07", "2026-09-11", 5)).toMatchObject({ ok: false, code: "solde_insuffisant" }); // 1009 : 1,7 j
+    const ok1 = await regul(1009, 1091, "ANR", "2026-09-07", "2026-09-08", 2);
+    expect(ok1).toMatchObject({ ok: true });
+    expect(await regul(1009, 1091, "ANR", "2026-09-08", "2026-09-09", 2)).toMatchObject({ ok: false, code: "chevauchement" });
+    expect(await solde(1009)).toBe(avant);
+  });
+  it("la fonction n'est pas appelable par un utilisateur connecté : service_role seulement", async () => {
+    const droits = await q("select has_function_privilege('authenticated', 'regulariser_absence(integer,integer,text,text,date,date,boolean,boolean,numeric,text)', 'execute') as a, has_function_privilege('anon', 'regulariser_absence(integer,integer,text,text,date,date,boolean,boolean,numeric,text)', 'execute') as b");
+    expect(droits[0]).toEqual({ a: false, b: false });
+  });
+});
