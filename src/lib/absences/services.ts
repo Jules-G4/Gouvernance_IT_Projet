@@ -15,7 +15,7 @@
  * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
-import { MAX_COMMENTAIRE, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
+import { MAX_COMMENTAIRE, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
   calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
@@ -124,6 +124,11 @@ export interface DepotAbsences {
   envoyer(a: {
     idCollaborateur: number; auteurLibelle: string; entree: EntreeBrouillon; duree: number; statut: "en_attente" | "validee";
     idBrouillon: string | null; valideurs: number[];
+  }): Promise<ResultatRpc>;
+  /** Régularisation d'une absence passée par un RH (RG-GTA-167) : absence validée + solde déduit + trace, en une opération. */
+  regulariser(a: {
+    idCollaborateur: number; auteur: number; auteurLibelle: string; type: TypeAbsence; debut: DateIso; fin: DateIso;
+    debutApresMidi: boolean; finAMidi: boolean; duree: number; motif: string;
   }): Promise<ResultatRpc>;
   decider(a: {
     id: string; auteur: number; auteurLibelle: string; action: "valider" | "prendre_en_compte" | "refuser"; duree: number;
@@ -520,7 +525,7 @@ export interface LigneJournalVue {
 
 const EVENEMENTS: Record<string, string> = {
   envoi: "En attente", indisponibilite: "Validée (indisponibilité déclarée)", validation: "Validée", prise_en_compte: "Validée (prise en compte)",
-  refus: "Refusée", annulation_auteur: "Annulée par l'auteur", annulation_rh: "Annulée par un RH_ADMIN", annulation_systeme: "Annulée par le système",
+  refus: "Refusée", annulation_auteur: "Annulée par l'auteur", annulation_rh: "Annulée par un RH_ADMIN", annulation_systeme: "Annulée par le système", regularisation: "Régularisée par un RH_ADMIN",
   delegation_creee: "Délégation créée", delegation_revoquee: "Délégation révoquée", tentative_refusee: "Tentative refusée",
 };
 
@@ -1348,4 +1353,57 @@ export async function nombreArretsAVerifier(c: ContexteAbs): Promise<number | nu
     if (v.ids.includes(c.moi.id)) n++;
   }
   return n;
+}
+
+// ---------------------------------------------------------------------------
+// Régularisation d'une absence passée par un RH (RG-GTA-167, D-150) : depuis la fiche du collaborateur
+// ---------------------------------------------------------------------------
+
+export interface SaisieRegularisation {
+  /** La personne concernée : un CHOIX du RH, jamais un droit (le droit vient du rôle relu ici). */
+  idCollaborateur: unknown;
+  type: unknown;
+  debut: unknown;
+  fin: unknown;
+  debutApresMidi: unknown;
+  finAMidi: unknown;
+  motif: unknown;
+}
+
+export type ReponseRegularisation = { statut: "ok"; id: string; prenom: string; typeSolde: "cp" | "rtt" | null; solde: number | null } | Echec | Refus;
+
+/** Un RH_ADMIN actif en vue RH régularise une absence PASSÉE d'une autre personne ; jamais la sienne, jamais un manager ni un collaborateur. */
+export async function regulariserAbsence(c: ContexteAbs, saisie: SaisieRegularisation): Promise<ReponseRegularisation> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") return refuse;
+  const idCible = typeof saisie.idCollaborateur === "number" && Number.isInteger(saisie.idCollaborateur) ? saisie.idCollaborateur : Number(saisie.idCollaborateur);
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  const cible = Number.isInteger(idCible) ? personnes.get(idCible) : undefined;
+  if (!moi || !estActifLe(moi, c.dateRef) || !cible || cible.id === c.moi.id) return refuse;
+  const entree = {
+    type: (typeof saisie.type === "string" ? saisie.type : "") as TypeAbsence | "",
+    debut: texte(saisie.debut), fin: texte(saisie.fin), debutApresMidi: bool(saisie.debutApresMidi), finAMidi: bool(saisie.finAMidi),
+    motif: texte(saisie.motif),
+  };
+  const [demandes, soldes] = await Promise.all([c.depot.demandesDe(cible.id), c.depot.soldes(cible.id)]);
+  const existantes = demandes.filter((d) => d.statut === "en_attente" || d.statut === "validee").map(enExistante);
+  const r = controlerRegularisation(entree, { typeContrat: cible.typeContrat, dateEmbauche: cible.dateEmbauche, dateFinContrat: cible.dateFin, aujourdhui: c.dateRef, existantes, soldes });
+  if (!r.ok) return echec(r.code, r.message);
+  const type = entree.type as TypeAbsence;
+  const rpc = await c.depot.regulariser({
+    idCollaborateur: cible.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), type, debut: entree.debut, fin: entree.fin,
+    debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi, duree: r.duree, motif: entree.motif.trim(), // durée calculée ici, jamais lue du navigateur
+  });
+  if (!rpc.ok) {
+    if (rpc.code === "chevauchement") {
+      const k = rpc.conflit as { debut: string; fin: string; statut: string } | undefined;
+      return echec("chevauchement", M.chevauchement(k?.debut ?? entree.debut, k?.fin ?? entree.fin, k?.statut === "validee" ? "Validée" : "En attente"));
+    }
+    if (rpc.code === "solde_insuffisant") return echec("solde_insuffisant", M.regulSoldeInsuffisant((typeDeduitSolde(type) ?? "").toUpperCase(), Number(rpc.solde ?? 0)));
+    if (rpc.code === "motif_manquant") return echec("regul_motif_manquant", M.regulMotifManquant);
+    if (rpc.code === "type_non_regularisable") return echec("regul_type_interdit", M.regulTypeInterdit);
+    return refuse;
+  }
+  const typeSolde = rpc.solde_type === "cp" || rpc.solde_type === "rtt" ? rpc.solde_type : null;
+  return { statut: "ok", id: String(rpc.id), prenom: (await c.depot.identites([cible.id]))[0]?.prenom ?? "", typeSolde, solde: rpc.solde_apres === null || rpc.solde_apres === undefined ? null : Number(rpc.solde_apres) };
 }

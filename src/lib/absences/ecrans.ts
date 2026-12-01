@@ -176,6 +176,15 @@ export const ECRAN = {
   arretAide: "Seul le service RH lit ces informations. N'écris aucune information médicale dans le commentaire.",
   oui: "Oui",
   non: "Non",
+  // RG-GTA-167 : régularisation d'une absence passée par le RH
+  regulariser: "Régulariser une absence passée",
+  regulariserTitre: (nom: string) => `Régulariser une absence passée de ${nom}`,
+  regulariserConfirmer: "Enregistrer la régularisation",
+  regulariserAide: "Ces dates sont dans le passé. L'absence est validée tout de suite, son solde est mis à jour et ton nom figure au journal.",
+  regulMotif: "Motif de la régularisation",
+  regulMotifAide: (prenom: string) => `Conservé dans le journal, visible des RH. N'écris aucune information médicale sur ${prenom}.`,
+  regulPremierJour: "Premier jour",
+  regulDernierJour: "Dernier jour",
   // RG-GTA-166 : pièce jointe de l'arrêt (le RH seul la lit)
   arretPieceJointe: "Ton arrêt de travail",
   arretChoisir: "Choisir un fichier",

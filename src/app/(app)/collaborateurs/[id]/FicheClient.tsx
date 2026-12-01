@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AnnulationRh, { type CibleAnnulation } from "@/components/absences/AnnulationRh";
+import RegularisationRh from "@/components/absences/RegularisationRh";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import CarteTalent from "@/components/entretiens/CarteTalent";
 import type { CarteTalent as CarteTalentDonnees } from "@/lib/entretiens/carte-talent";
@@ -72,6 +73,7 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
 function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
   const routeur = useRouter();
   const [annuler, setAnnuler] = useState<CibleAnnulation | null>(null);
+  const [regulariser, setRegulariser] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   // Mêmes données et même condition qu'avant (D-099, question 2) : les soldes ne sont montrés qu'à qui les voyait déjà dans cette carte
   const soldes = fiche.soldes.cp !== null && fiche.soldes.rtt !== null
@@ -128,6 +130,12 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
         </ul>
       )}
       {b.genre === "complet" && !b.moi && <p>{ECRAN.noteBrouillons}</p>}
+      {b.genre === "complet" && !b.moi && (
+        <div className={s.actions}><Bouton variante="secondaire" onClick={() => setRegulariser(true)}>{ECRAN.regulariser}</Bouton></div>
+      )}
+      {regulariser && (
+        <RegularisationRh id={fiche.id} prenom={fiche.prenom} nom={fiche.nom} contrat={fiche.contrat.type} onFerme={() => setRegulariser(false)} onFait={(m) => { setRegulariser(false); setToast(m); routeur.refresh(); }} />
+      )}
       {annuler && <AnnulationRh cible={annuler} onFerme={() => setAnnuler(null)} onFait={(m) => { setAnnuler(null); setToast(m); routeur.refresh(); }} />}
       {toast && <Toast onFermer={() => setToast(null)}>{toast}</Toast>}
     </Carte>

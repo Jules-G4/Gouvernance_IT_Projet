@@ -227,6 +227,11 @@ function creerDepot(): DepotAbsences {
       }
       return r;
     },
+    regulariser: (a) =>
+      rpc("regulariser_absence", {
+        p_collab: a.idCollaborateur, p_auteur: a.auteur, p_auteur_libelle: a.auteurLibelle, p_type: a.type, p_debut: a.debut, p_fin: a.fin,
+        p_debut_pm: a.debutApresMidi, p_fin_midi: a.finAMidi, p_duree: a.duree, p_motif: a.motif,
+      }),
     decider: (a) =>
       rpc("decider_absence", {
         p_id: a.id, p_auteur: a.auteur, p_auteur_libelle: a.auteurLibelle, p_action: a.action, p_duree: a.duree, p_motif: a.motif,
