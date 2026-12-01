@@ -16,6 +16,8 @@ import type { DelegationAbs, PersonneAbs } from "./valideur";
 import type { ContexteAbs, DemandeLigne, DepotAbsences, Identite, LigneJournal, ResultatRpc } from "./services";
 import { erreurService } from "@/lib/erreurs-base";
 
+/** Espace de fichiers privé des arrêts maladie (migration 20261201000014) : jamais public, accès par le serveur seulement. */
+const BUCKET_ARRETS = "arrets-maladie";
 const PLAFOND = 5000;
 
 function admin(): SupabaseClient {
@@ -141,10 +143,57 @@ function creerDepot(): DepotAbsences {
         motif: r.motif, pourCompteDe: r.pour_compte_de, delegationId: r.delegation_id, detail: r.detail,
       }));
     },
+    async arretDe(idDemande) {
+      const { data, error } = await admin().from("demandes_absence").select("arret_prolongation, arret_date_effet, arret_sortie_autorisee").eq("id", idDemande).maybeSingle();
+      if (error) throw erreurService(error, "arret");
+      if (!data || (data.arret_prolongation === null && data.arret_date_effet === null && data.arret_sortie_autorisee === null)) return null;
+      return { prolongation: data.arret_prolongation, dateEffet: data.arret_date_effet ?? "", sortieAutorisee: data.arret_sortie_autorisee };
+    },
+    async arretFichierDe(idDemande) {
+      const { data, error } = await admin().from("demandes_absence").select("arret_fichier, arret_fichier_nom, arret_depose_le, arret_verifie_le").eq("id", idDemande).maybeSingle();
+      if (error) throw erreurService(error, "arret_fichier");
+      return data && data.arret_fichier ? { nom: data.arret_fichier_nom, deposeLe: data.arret_depose_le, verifieLe: data.arret_verifie_le } : null;
+    },
+    async deposerArret({ idDemande, nom, octets, mime }) {
+      const a = admin();
+      const ancien = await a.from("demandes_absence").select("arret_fichier").eq("id", idDemande).maybeSingle();
+      if (ancien.error) throw erreurService(ancien.error, "arret_fichier");
+      const ext = mime === "application/pdf" ? "pdf" : mime === "image/png" ? "png" : "jpg";
+      const chemin = `${idDemande}/${crypto.randomUUID()}.${ext}`; // nom aléatoire : le nom d'origine ne sert qu'à l'affichage
+      const up = await a.storage.from(BUCKET_ARRETS).upload(chemin, octets, { contentType: mime, upsert: false });
+      if (up.error) throw erreurService(up.error, "arret_stockage");
+      const maj = await a.from("demandes_absence")
+        .update({ arret_fichier: chemin, arret_fichier_nom: nom.replace(/[\\/]/g, "_").slice(0, 100), arret_depose_le: new Date().toISOString(), arret_verifie_le: null, arret_verifie_par: null })
+        .eq("id", idDemande).eq("type_absence", "Maladie").select("id");
+      if (maj.error || !maj.data?.length) { await a.storage.from(BUCKET_ARRETS).remove([chemin]); return false; } // pas de fichier orphelin
+      const vieux = ancien.data?.arret_fichier;
+      if (vieux) await a.storage.from(BUCKET_ARRETS).remove([vieux]); // l'ancien fichier est supprimé
+      return true;
+    },
+    async adresseArret(idDemande) {
+      const a = admin();
+      const { data, error } = await a.from("demandes_absence").select("arret_fichier").eq("id", idDemande).maybeSingle();
+      if (error) throw erreurService(error, "arret_fichier");
+      if (!data?.arret_fichier) return null;
+      const s = await a.storage.from(BUCKET_ARRETS).createSignedUrl(data.arret_fichier, 60);
+      return s.error || !s.data ? null : s.data.signedUrl;
+    },
+    async verifierArret(idDemande, idRh) {
+      const { data, error } = await admin().from("demandes_absence")
+        .update({ arret_verifie_le: new Date().toISOString(), arret_verifie_par: idRh }).eq("id", idDemande).eq("type_absence", "Maladie").select("id");
+      return !error && (data?.length ?? 0) > 0;
+    },
+    async arretsNonVerifies() {
+      const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, envoyee_le")
+        .eq("type_absence", "Maladie").in("statut", ["en_attente", "validee"]).is("arret_verifie_le", null).limit(PLAFOND);
+      if (error) throw erreurService(error, "arrets_non_verifies");
+      return (data ?? []).map((r) => ({ id: r.id as string, idCollaborateur: r.id_collaborateur as number, envoyeeLe: (r.envoyee_le as string | null) ?? null }));
+    },
     async enregistrerBrouillon(idCollaborateur, e, idBrouillon) {
       const valeurs = {
         type_absence: e.type, date_debut: e.debut, date_fin: e.fin, debut_apres_midi: e.debutApresMidi, fin_a_midi: e.finAMidi,
         commentaire: e.commentaire, duree: null as number | null,
+        arret_prolongation: e.arret?.prolongation ?? null, arret_date_effet: e.arret?.dateEffet ? e.arret.dateEffet : null, arret_sortie_autorisee: e.arret?.sortieAutorisee ?? null,
       };
       if (idBrouillon) {
         const { data, error } = await admin()
@@ -169,6 +218,12 @@ function creerDepot(): DepotAbsences {
       if (r.ok && a.valideurs.length) {
         // mémoire des valideurs de départ (RG-GTA-81) : sans conséquence si elle échoue
         await admin().from("demandes_absence").update({ valideurs_connus: a.valideurs }).eq("id", String(r.id));
+      }
+      if (r.ok && a.entree.arret) {
+        // RG-GTA-165 : champs de l'arrêt (le contrôle d'obligation est fait par le service avant l'appel)
+        await admin().from("demandes_absence").update({
+          arret_prolongation: a.entree.arret.prolongation, arret_date_effet: a.entree.arret.dateEffet || null, arret_sortie_autorisee: a.entree.arret.sortieAutorisee,
+        }).eq("id", String(r.id));
       }
       return r;
     },

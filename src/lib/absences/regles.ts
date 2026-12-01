@@ -49,7 +49,22 @@ export const estIndisponibilite = (contrat: string, type: TypeAbsence) => contra
 
 export const MAX_COMMENTAIRE = 255;
 
+/** Les trois champs de l'arrêt maladie (RG-GTA-165) : donnée de santé, lue de la personne et du RH seulement. */
+export interface ArretMaladie {
+  /** null : pas encore répondu (brouillon). */
+  prolongation: boolean | null;
+  /** AAAA-MM-JJ, ou "" tant que non renseignée. */
+  dateEffet: string;
+  sortieAutorisee: boolean | null;
+}
+
+/** Les champs de l'arrêt ne sont conservés que pour une Maladie (contrainte en base) ; sinon null. */
+export const arretRetenu = (type: TypeAbsence | "" | null, arret: ArretMaladie | null | undefined): ArretMaladie | null =>
+  type === "Maladie" && arret ? arret : null;
+
 export interface EntreeDemande {
+  /** Seulement pour une Maladie (RG-GTA-165). */
+  arret?: ArretMaladie | null;
   type: TypeAbsence | "" | null;
   debut: string;
   fin: string;
@@ -112,6 +127,14 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   if (!estType(e.type)) return erreur("type_inconnu", M.typeInconnu);
   const type: TypeAbsence = e.type;
   if (e.commentaire.length > MAX_COMMENTAIRE) return erreur("commentaire_long", M.commentaireLong(e.commentaire.length));
+  // RG-GTA-165 : trois champs obligatoires pour une Maladie
+  if (type === "Maladie") {
+    const a = e.arret;
+    if (!a || a.prolongation === null) return erreur("arret_prolongation_manquante", M.arretProlongationManquante);
+    if (!estDateIso(a.dateEffet)) return erreur("arret_date_effet_manquante", M.arretDateEffetManquante);
+    if (a.sortieAutorisee === null) return erreur("arret_sortie_manquante", M.arretSortieManquante);
+    if (a.dateEffet > e.debut) return erreur("arret_date_effet_apres_debut", M.arretDateEffetApresDebut);
+  }
   // (b) fin ≥ début
   if (e.fin < e.debut) return erreur("fin_avant_debut", M.finAvantDebut);
   if (e.debut === e.fin && e.debutApresMidi && e.finAMidi) return erreur("demi_journee", M.demiJournee);
@@ -168,7 +191,7 @@ export const soldeApresRecredit = (solde: number, dureeDecomptee: number): numbe
 /** Annulation par l'auteur d'une absence validée : seulement si le début est STRICTEMENT après aujourd'hui (RG-GTA-77). */
 export const auteurPeutAnnulerValidee = (debut: DateIso, aujourdhui: DateIso) => debut > aujourdhui;
 
-/** Un manager ne voit une absence d'un membre de sa ligne qu'une fois « Validée », sous le seul libellé « Absent(e) » (RG-GTA-85). */
+/** Un manager ne voit une absence d'un membre de sa ligne qu'une fois « Validée », avec son type (RG-GTA-85 modifiée, D-151). */
 export const estVisibleDansVueDePartage = (statut: StatutDemande) => statut === "validee";
 
 /** Historique : demandes dont la date de fin est ≥ aujourd'hui − 12 mois, plus toutes les demandes à venir (RG-GTA-84). */
@@ -188,4 +211,37 @@ export function relanceManagerDue(plusAncienneLe: DateIso | null, aujourdhui: Da
   if (!plusAncienneLe || !estDateIso(plusAncienneLe) || !estDateIso(aujourdhui)) return false;
   const ecart = (Date.parse(`${aujourdhui}T00:00:00Z`) - Date.parse(`${plusAncienneLe}T00:00:00Z`)) / 86_400_000;
   return ecart >= DELAI_RELANCE_JOURS;
+}
+
+// ---------------------------------------------------------------------------
+// Pièce jointe de l'arrêt maladie (RG-GTA-166, D-151)
+// ---------------------------------------------------------------------------
+
+/** Taille maximale du fichier d'arrêt : 5 Mo (hypothèse de QGR-14, à confirmer). */
+export const TAILLE_MAX_ARRET = 5 * 1024 * 1024;
+/** Délai de dépôt et de vérification d'un arrêt : 48 heures (RG-GTA-166, à confirmer par l'agent RH, QGR-08). */
+export const DELAI_ARRET_HEURES = 48;
+
+export type ControleFichierArret = "ok" | "extension" | "vide" | "taille" | "contenu";
+
+/** PDF, JPEG ou PNG : extension ET contenu (premiers octets) ; 5 Mo au plus ; jamais vide. Le type MIME vient du contenu, jamais du navigateur. */
+export function controlerFichierArret(nom: string, octets: Uint8Array): { code: ControleFichierArret; mime: "application/pdf" | "image/jpeg" | "image/png" | null } {
+  const ext = /\.(pdf|jpe?g|png)$/i.exec(nom)?.[1]?.toLowerCase();
+  if (!ext) return { code: "extension", mime: null };
+  if (octets.length === 0) return { code: "vide", mime: null };
+  if (octets.length > TAILLE_MAX_ARRET) return { code: "taille", mime: null };
+  const t = (n: number) => Array.from(octets.slice(0, n));
+  const pdf = String.fromCharCode(...octets.slice(0, 5)) === "%PDF-";
+  const png = t(4).join() === "137,80,78,71";
+  const jpeg = t(3).join() === "255,216,255";
+  if (ext === "pdf") return pdf ? { code: "ok", mime: "application/pdf" } : { code: "contenu", mime: null };
+  if (ext === "png") return png ? { code: "ok", mime: "image/png" } : { code: "contenu", mime: null };
+  return jpeg ? { code: "ok", mime: "image/jpeg" } : { code: "contenu", mime: null };
+}
+
+/** Vrai si l'arrêt est « à vérifier » : envoyé depuis 48 heures ou plus et pas encore vérifié par le RH. `maintenant` : horloge du serveur. */
+export function arretAVerifier(d: { envoyeeLe: string | null; verifieLe: string | null }, maintenant: Date): boolean {
+  if (!d.envoyeeLe || d.verifieLe) return false;
+  const ecartH = (maintenant.getTime() - new Date(d.envoyeeLe).getTime()) / 3_600_000;
+  return Number.isFinite(ecartH) && ecartH >= DELAI_ARRET_HEURES;
 }

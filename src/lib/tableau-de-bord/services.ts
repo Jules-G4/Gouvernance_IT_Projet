@@ -15,7 +15,7 @@
  * Le refus est NEUTRE et identique pour une personne hors ligne et une personne inexistante (aucun identifiant n'est lu).
  */
 import { ajouterJours, type DateIso } from "@/lib/absences/calendrier";
-import { VUE_PARTAGEE } from "@/lib/absences/messages";
+import { libelleVuePartagee } from "@/lib/absences/messages";
 import {
   demandesAValider, ligne, type CarteDemande, type ContexteAbs, type DemandeLigne, type Refus,
 } from "@/lib/absences/services";
@@ -45,13 +45,13 @@ export interface BlocAlertes {
   soldesNegatifs: AlerteSoldeNegatif[];
 }
 
-/** Une ligne « Prénom NOM — Absent(e) — dates ». Rien d'autre : ni type, ni statut, ni valideur, ni date de saisie, ni identifiant. */
+/** Une ligne « Prénom NOM — type — dates » (D-151). Rien d'autre : ni statut, ni valideur, ni date de saisie, ni pièce jointe. */
 export interface LigneAbsent {
   /** D-146 : identifiant de la personne (stories du manager → sa fiche, contrôlée côté serveur, D-006). Absent ailleurs. */
   id?: number;
   nom: string;
   prenom: string;
-  libelle: typeof VUE_PARTAGEE;
+  libelle: string;
   debut: DateIso;
   fin: DateIso;
   debutApresMidi: boolean;
@@ -254,7 +254,7 @@ function construireAbsents(b: Base, sel: Selection, identites: Map<number, { nom
     .map((d) => {
       const i = identites.get(d.idCollaborateur);
       return {
-        nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: VUE_PARTAGEE, debut: d.debut, fin: d.fin,
+        nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: libelleVuePartagee(d.type), debut: d.debut, fin: d.fin,
         debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, dates: texteDates(d),
       } satisfies LigneAbsent;
     })
@@ -274,7 +274,7 @@ function construireProchaines(b: Base, sel: Selection, identites: Map<number, { 
     .filter((d) => d.fin >= b.c.dateRef && joursDansFenetre(d, b.c.dateRef, fin) > 0)
     .map((d) => {
       const i = identites.get(d.idCollaborateur);
-      return { id: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: VUE_PARTAGEE, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, dates: texteDates(d) } satisfies LigneAbsent;
+      return { id: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", libelle: libelleVuePartagee(d.type), debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, dates: texteDates(d) } satisfies LigneAbsent;
     })
     .sort((x, y) => x.debut.localeCompare(y.debut) || comparerNoms(x, y));
 }
@@ -440,8 +440,8 @@ export async function preparerExportTableau(c: ContexteAbs, tableau: "absents-se
     const sel = await selectionnerAbsences(b, b.lundi, dimancheDe(b.lundi));
     const r = construireAbsents(b, sel, await identitesDe(b, [...new Set(sel.absences.map((d) => d.idCollaborateur))]));
     const lignes: LigneExport[] = r.lignes.map((l) => ({
-      valeurs: { nom: l.nom, prenom: l.prenom, absence: VUE_PARTAGEE, debut: { date: l.debut }, fin: { date: l.fin }, moment: momentExport(l) },
-      textes: { nom: l.nom, prenom: l.prenom, absence: VUE_PARTAGEE, debut: dateComplete(l.debut), fin: dateComplete(l.fin), moment: momentExport(l) },
+      valeurs: { nom: l.nom, prenom: l.prenom, absence: l.libelle, debut: { date: l.debut }, fin: { date: l.fin }, moment: momentExport(l) },
+      textes: { nom: l.nom, prenom: l.prenom, absence: l.libelle, debut: dateComplete(l.debut), fin: dateComplete(l.fin), moment: momentExport(l) },
       tris: { debut: l.debut, fin: l.fin },
     }));
     return { ok: true, ...id, vue: "manager", colonnes: COLONNES_ABSENTS, lignes, trace: { perimetre: b.perimetre, semaine: b.lundi } };

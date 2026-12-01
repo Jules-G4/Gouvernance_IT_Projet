@@ -257,6 +257,7 @@ Aucune **relance** automatique et aucun badge « en attente depuis plus de n jou
 **Simplification assumée** : moyenne simple non pondérée par le taux de temps de travail ; soldes réputés en jours ouvrés (S-TB-03).
 
 ### RG-GTA-123 — Données de santé et indices indirects : jamais affichés
+**Modification du 01/12/2026 (D-151)** : les points 1, 2 et 4 sont **remplacés** pour le TYPE de l'absence, désormais affiché au manager (voir RG-GTA-164). Restent en vigueur : le point 3 (une Maladie « En attente » n'est jamais dans « Demandes à valider »), le point 6 (aucun statut, valideur, identifiant de demande ni date de saisie) et le point 7 (stories et rappels : nombres seulement).
 **Statut** : Proposée
 **Validation** : non validée (question QTR-02)
 **Source** : D-042 (QS-03, QJ-09), D-044, D-051 (Q-06 tranchée) ; `docs/rgpd/tableau-de-bord-manager.md` §3.2 (D-1, D-3), §3.5, R-TB-07 ; RGPD art. 5 §1 c et art. 9 ; `docs/rgpd/absences.md` §3.2 ; RG-GTA-61, 85 ; TB-01, TB-02, TB-05, TB-06.

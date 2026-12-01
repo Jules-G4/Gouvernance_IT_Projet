@@ -43,19 +43,34 @@ export const MOTIFS_REFUS = [
 ] as const;
 export type MotifRefus = (typeof MOTIFS_REFUS)[number];
 
+/** Titre du fichier .ics (« Absent(e) », sans le type) ; les vues d'équipe affichent le TYPE depuis D-151 (RG-GTA-164). */
 export const VUE_PARTAGEE = "Absent(e)";
+/** Libellé d'une absence vue par un manager (D-151) : le type, jamais la pièce jointe ni les champs médicaux. */
+export const libelleVuePartagee = (type: keyof typeof LIBELLES_TYPES): string => LIBELLES_TYPES[type];
 /** Refus neutre pour toute personne qui ne voit pas la demande (M-ABS-36, QR-23) : ne dit jamais si elle existe. */
 export const REFUS_NEUTRE = "Oups, cette page n'est pas pour toi. Tu n'as pas les droits pour l'afficher. Si tu penses que c'est une erreur, contacte le service RH.";
 
 export const CODES_ERREUR = [
   "type_manquant", "date_manquante", "fin_avant_debut", "demi_journee", "hors_bornes", "type_inconnu", "type_interdit",
   "commentaire_long", "hors_contrat", "passe", "aucun_jour_ouvre", "chevauchement", "aucun_valideur",
+  "arret_prolongation_manquante", "arret_date_effet_manquante", "arret_date_effet_apres_debut", "arret_sortie_manquante",
 ] as const;
 export type CodeErreurSaisie = (typeof CODES_ERREUR)[number];
 
 export const M = {
   // 17.2 Saisie et envoi
   typeManquant: "Choisis un type d'absence pour continuer.",
+  // RG-GTA-165 : trois champs de l'arrêt maladie
+  arretProlongationManquante: "Indique si ton arrêt est une prolongation. Le service RH en a besoin pour traiter ton dossier.",
+  arretFichierExtension: "Ce format n'est pas accepté. Choisis un PDF, un JPEG ou un PNG.",
+  arretFichierVide: "Ce fichier est vide. Choisis ton arrêt de travail.",
+  arretFichierTaille: "Ce fichier est trop lourd (5 Mo maximum). Choisis un fichier plus léger.",
+  arretFichierContenu: "Ce fichier ne semble pas être un vrai PDF, JPEG ou PNG. Choisis ton arrêt de travail au bon format.",
+  arretDepose: "C'est déposé : seul le service RH lit ton arrêt.",
+  arretVerifie: "C'est noté : l'arrêt est vérifié.",
+  arretDateEffetManquante: "Indique la date d'effet de ton arrêt. Le service RH en a besoin pour traiter ton dossier.",
+  arretDateEffetApresDebut: "La date d'effet ne peut pas être après le premier jour de l'arrêt. Corrige la date ou ajuste la période.",
+  arretSortieManquante: "Indique si les sorties sont autorisées pendant ton arrêt. Tu trouves cette information sur ton arrêt de travail.",
   dateManquante: "Choisis ton premier jour et ton dernier jour dans le calendrier.",
   finAvantDebut: "La date de fin doit être après la date de début. Touche d'abord ton premier jour, puis ton dernier jour.",
   demiJournee: "Pour une demande d'un seul jour, choisis une seule demi-journée : le matin ou l'après-midi.",
@@ -71,13 +86,13 @@ export const M = {
   commentaireLong: (n: number) => `Ton commentaire dépasse 255 caractères. Raccourcis-le (il en compte ${n}).`,
   alerteSolde: (type: string, solde: number, duree: number) =>
     `Attention : ton solde ${type} prévisionnel (${soldeTexte(solde)}) est insuffisant pour cette demande (${nombreJours(duree).replace(",0", "")} j). La validation dépend du solde disponible. Tu peux réduire la période, choisir un autre type, ou l'envoyer quand même.`,
-  rappelMaladie: "Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans l'application.",
+  rappelMaladie: "Pense à déposer ton arrêt de travail dans le détail de ta demande sous 48 heures. N'écris aucune information médicale dans le commentaire.",
   dejaEnvoyee: "Ta demande est déjà envoyée : elle ne se modifie plus. Pour changer les dates, annule-la puis pose une nouvelle demande.",
   aucunValideur: "Je ne trouve personne pour traiter ta demande pour le moment. Elle n'a pas été envoyée. Enregistre-la en brouillon et préviens ton service RH.",
   // 17.3 Succès
   envoye: (valideur: string) => `C'est envoyé ${valideur} !`,
   brouillonEnregistre: "Brouillon enregistré. Tu es le seul à le voir ; reprends-le quand tu veux dans « Mes absences ».",
-  indisponibilite: (debut: string, fin: string) => `C'est noté ! Ton indisponibilité du ${jj(debut)} au ${jj(fin)} est enregistrée. Ton manager verra « Absent(e) ».`,
+  indisponibilite: (debut: string, fin: string) => `C'est noté ! Ton indisponibilité du ${jj(debut)} au ${jj(fin)} est enregistrée. Ton manager verra « Autre ».`,
   arretDeclare: "Ton arrêt est déclaré. Il est En attente de prise en compte par le service RH.",
   annuleSolde: (type: string, solde: number) => `C'est annulé. Ton solde ${type} est de ${soldeTexte(solde)}.`,
   annuleAttente: (valideur: string) => `C'est annulé. ${valideur} ne verra plus cette demande.`,
@@ -85,7 +100,7 @@ export const M = {
   valide: (prenom: string, type?: string, solde?: number) =>
     type && solde !== undefined ? `C'est validé ! Le solde ${type} de ${prenom} passe à ${soldeTexte(solde)}. Il le verra dans ses rappels.` : `C'est validé ! ${prenom} le verra dans ses rappels.`,
   refuse: (prenom: string, motif: string) => `Demande refusée. ${prenom} verra le motif « ${motif} ». Son solde ne change pas.`,
-  priseEnCompte: (prenom: string, debut: string, fin: string) => `C'est pris en compte. ${prenom} le verra dans ses demandes ; son manager verra « Absent(e) » du ${jj(debut).slice(0, 5)} au ${jj(fin).slice(0, 5)}.`,
+  priseEnCompte: (prenom: string, debut: string, fin: string) => `C'est pris en compte. ${prenom} le verra dans ses demandes ; son manager verra « Maladie » du ${jj(debut).slice(0, 5)} au ${jj(fin).slice(0, 5)}.`,
   toutTraite: "Tout est traité ! Plus aucune demande ne t'attend.",
   // 17.4 Décisions refusées par le serveur
   dejaTraitee: (qui: string, quand: string) => `Cette demande a déjà été traitée par ${qui} le ${quand}. Rien n'a été modifié de ton côté.`,

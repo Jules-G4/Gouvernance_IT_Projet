@@ -720,6 +720,7 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-85 — Vues partagées : « Absent(e) »
+**Modification du 01/12/2026 (D-151)** : dans l'agenda, le tableau de bord (absents de la semaine, prochaines absences), la fiche du collaborateur et les exports, le manager voit **le type de l'absence** à la place de « Absent(e) » (Maladie comprise) ; il ne voit jamais le commentaire, le motif de refus, la pièce jointe ni les champs médicaux. Les stories, rappels et le fichier `.ics` ne changent pas. Les critères ci-dessous sont à lire avec cette modification.
 **Statut** : Proposée
 **Validation** : non validée (application de D-042, QS-03, validée)
 **Source** : D-042 (QS-03), D-044 ; audit RJ-02 ; Q-06.
@@ -920,7 +921,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-165 — Arrêt maladie : trois champs obligatoires
 **Statut** : Proposée
-**Validation** : non validée (question QGR-08, Q-GTA-05)
+**Validation** : arbitrage D-150 validé le 01/12/2026 ; mise en œuvre livrée (migration `20261201000013`) ; sens exact de « date d'effet » et de « sortie autorisée » encore à confirmer par l'agent RH (QGR-08)
 **Source** : document de suivi (« Prolongation Oui/Non, Date d'effet, Sortie autorisée ») ; RG-GTA-59 (Maladie jamais refusée).
 **Règle** : une demande de type Maladie comporte **Prolongation (Oui / Non)**, **Date d'effet** (date de l'arrêt ou de sa prolongation) et **Sortie autorisée (Oui / Non)**, tous trois obligatoires. Ces champs ne sont visibles que de la personne et du RH désigné (donnée de santé), jamais du manager. Aucun commentaire n'est autorisé sur une Maladie (QR-26).
 **Rôles concernés** : COLLABORATEUR (saisie), RH_ADMIN (lecture).
@@ -931,7 +932,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-166 — Arrêt maladie : pièce jointe vérifiée par le RH
 **Statut** : Proposée
-**Validation** : décision de l'équipe du 01/12/2026 (D-151) ; **remplace** la version « aucune pièce jointe ».
+**Validation** : décision de l'équipe du 01/12/2026 (D-151) ; **remplace** la version « aucune pièce jointe ». **Mise en œuvre livrée** (migration `20261201000014`, espace de fichiers privé « arrets-maladie ») : dépôt depuis le détail de la demande, pas depuis le formulaire d'envoi ; taille 5 Mo et conservation à confirmer (QGR-14) ; la vérification est tracée par la date et l'identifiant du RH dans la demande (pas dans `journal_absences`).
 **Source** : document de suivi (« pièce jointe obligatoire sous 48 h ») ; RG-GTA-62 ; D-151.
 **Règle** : le collaborateur **dépose son arrêt** (PDF ou image, taille limitée) avec la demande Maladie, ou **sous 48 heures** après l'envoi. Le fichier est **lisible du seul RH désigné** (et son délégataire), jamais du manager. Le RH le **vérifie** puis marque « Justificatif vérifié ». **48 heures** après l'envoi sans dépôt ou sans vérification, une ligne « Arrêt à vérifier » apparaît dans **les tâches du RH** ; **le manager ne reçoit aucun rappel**. Durée de conservation du fichier : à fixer (QGR-14).
 **Rôles concernés** : COLLABORATEUR (dépôt, lecture du sien), RH_ADMIN désigné (lecture, vérification).

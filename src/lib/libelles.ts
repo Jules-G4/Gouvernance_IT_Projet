@@ -892,7 +892,7 @@ export const EXPORT = {
   vide: "Aucune ligne à exporter.", // M-EXP-02
   confidentiel: "Ce fichier contient des données personnelles. Ne le transmets pas par e-mail et supprime-le dès que tu n'en as plus besoin.", // M-EXP-10
   jamais: "Le salaire et la date de naissance ne sont jamais exportés.", // M-EXP-11
-  absences: "Le type d'absence n'est jamais exporté : seule la mention « Absent(e) » apparaît.", // M-EXP-12
+  absences: "L'export des absences contient leur type, jamais le commentaire ni la pièce jointe.", // M-EXP-12
   import: "Les salaires et les dates de naissance sont remplacés par « valeur masquée ». Le fichier ne contient ni nom ni prénom.", // M-EXP-13
   manager: "Ta liste ne contient que les colonnes courantes.", // M-EXP-14
   contenu: (lignes: number, colonnes: number) => `${lignes} ${lignes > 1 ? "lignes" : "ligne"} · ${colonnes} ${colonnes > 1 ? "colonnes" : "colonne"} · toutes pages comprises, avec tes filtres et tes colonnes affichées.`,
@@ -1015,6 +1015,7 @@ export const FAIRE = {
     `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
   relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
+  arretsAVerifier: (n: number) => (n > 1 ? `${n} arrêts à vérifier : justificatif non reçu ou non vérifié après 48 h.` : "1 arrêt à vérifier : justificatif non reçu ou non vérifié après 48 h."), // RG-GTA-166
   demandesATraiter: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."),
   lienDemandes: "Voir les demandes",
   candidatures: (n: number) => (n > 1 ? `${n} candidatures attendent dans « Nouveau ».` : "1 candidature attend dans « Nouveau »."),

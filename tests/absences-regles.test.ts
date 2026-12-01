@@ -6,9 +6,11 @@ import {
 } from "@/lib/absences/regles";
 import { contexteControle, fiche } from "./aides-absences";
 
-const demande = (partiel: Partial<EntreeDemande> = {}): EntreeDemande => ({
-  type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...partiel,
-});
+const demande = (partiel: Partial<EntreeDemande> = {}): EntreeDemande => {
+  const e: EntreeDemande = { type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...partiel };
+  // RG-GTA-165 : une Maladie exige les trois champs de l'arrêt ; valeurs valides par défaut (date d'effet = premier jour)
+  return e.type === "Maladie" && partiel.arret === undefined ? { ...e, arret: { prolongation: false, dateEffet: e.debut, sortieAutorisee: true } } : e;
+};
 const J = "2026-12-15"; // point de suivi
 
 describe("Données du fichier fictif (RG-GTA-50)", () => {

@@ -189,10 +189,15 @@ export function sourceDemandesManager(d: { vide: boolean; alertes?: { enAttente:
 }
 
 /** RH : demandes à valider (RH désigné, délégataire ou repli), comptées sans nommer personne ni le type (la Maladie y est comptée, pour lui seul). */
-export function sourceDemandesRh(r: { aValider: number | null } | null): SourceFaire {
+export function sourceDemandesRh(r: { aValider: number | null; arretsAVerifier?: number | null } | null): SourceFaire {
   if (r === null) return sourcePanne;
   const n = r.aValider;
-  return sourceOk([n && n > 0 ? { id: "demandes-a-valider", ordre: 2, nombre: n, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null]);
+  const arrets = r.arretsAVerifier;
+  return sourceOk([
+    n && n > 0 ? { id: "demandes-a-valider", ordre: 2, nombre: n, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null,
+    // RG-GTA-166 : sans nom ni type ; le détail s'ouvre depuis la liste. Jamais dans l'accueil du manager.
+    arrets && arrets > 0 ? { id: "arrets-a-verifier", ordre: 2, nombre: arrets, texte: FAIRE.arretsAVerifier(arrets), lien: { href: "/absences/demandes", libelle: FAIRE.lienDemandes } } : null,
+  ]);
 }
 
 /** Ce que `donneesBannieres` renvoie : lignes d'import en attente (dont celles de la personne) et dernier import. */

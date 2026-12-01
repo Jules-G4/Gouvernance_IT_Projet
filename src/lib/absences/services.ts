@@ -12,11 +12,11 @@
  *   5. seulement ensuite, lecture ou écriture. Statut, solde et trace changent EN UNE SEULE opération en base (PA-07).
  * Le navigateur n'envoie que ses choix : type, dates, demi-journées, commentaire, et pour une décision la demande, l'action
  * et le motif. Demandeur, durée, valideur, statut, soldes, auteur et date viennent toujours du serveur (PA-04).
- * AUCUN type d'absence n'est jamais renvoyé à un manager pour l'absence d'un autre (PA-05) : « Absent(e) » seulement.
+ * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
-import { MAX_COMMENTAIRE, auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
-import { M, MOTIFS_REFUS, VUE_PARTAGEE, type MotifRefus } from "./messages";
+import { MAX_COMMENTAIRE, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
+import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
   calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
   servicesDe, type DelegationAbs, type PersonneAbs, type ProfilAbs, type Valideur,
@@ -67,6 +67,8 @@ export interface EntreeBrouillon {
   debutApresMidi: boolean;
   finAMidi: boolean;
   commentaire: string | null;
+  /** Trois champs de l'arrêt (RG-GTA-165), seulement pour une Maladie. */
+  arret?: ArretMaladie | null;
 }
 
 export interface LigneJournal {
@@ -106,6 +108,17 @@ export interface DepotAbsences {
   decisionsDe(idAuteur: number): Promise<DemandeLigne[]>;
   delegations(): Promise<DelegationAbs[]>;
   journalDe(idDemande: string): Promise<LigneJournal[]>;
+  /** Champs de l'arrêt maladie d'une demande (RG-GTA-165) : à ne lire que pour la personne elle-même ou le RH (donnée de santé). */
+  arretDe(idDemande: string): Promise<ArretMaladie | null>;
+  /** Pièce jointe de l'arrêt (RG-GTA-166) : métadonnées seulement, jamais le contenu. À ne lire que pour la personne ou le RH. */
+  arretFichierDe(idDemande: string): Promise<{ nom: string | null; deposeLe: string | null; verifieLe: string | null } | null>;
+  /** Dépose (ou remplace) le fichier dans l'espace privé ; l'ancien est supprimé. */
+  deposerArret(a: { idDemande: string; nom: string; octets: Uint8Array; mime: string }): Promise<boolean>;
+  /** Adresse signée de 60 secondes, créée par le serveur après contrôle du droit ; jamais enregistrée. */
+  adresseArret(idDemande: string): Promise<string | null>;
+  verifierArret(idDemande: string, idRh: number): Promise<boolean>;
+  /** Demandes Maladie dont l'arrêt n'est pas vérifié (statut En attente ou Validée) : identifiants seulement. */
+  arretsNonVerifies(): Promise<{ id: string; idCollaborateur: number; envoyeeLe: string | null }[]>;
   enregistrerBrouillon(idCollaborateur: number, e: EntreeBrouillon, idBrouillon: string | null): Promise<{ ok: true; id: string } | { ok: false }>;
   supprimerBrouillon(idCollaborateur: number, id: string): Promise<boolean>;
   envoyer(a: {
@@ -129,6 +142,8 @@ export interface ContexteAbs {
   vue: "rh" | "manager" | "collaborateur";
   /** AAAA-MM-JJ, date du jour à Paris (D-014). */
   dateRef: DateIso;
+  /** Horloge du serveur (ISO), injectable pour les tests : sert au délai de 48 h des arrêts (RG-GTA-166). */
+  maintenant?: string;
   depot: DepotAbsences;
 }
 
@@ -261,7 +276,7 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   let brouillon: DonneesPose["brouillon"] = null;
   if (idValide(idBrouillon)) {
     const b = demandes.find((d) => d.id === idBrouillon && d.statut === "brouillon");
-    if (b) brouillon = { id: b.id, type: b.type, debut: b.debut, fin: b.fin, debutApresMidi: b.debutApresMidi, finAMidi: b.finAMidi, commentaire: b.commentaire };
+    if (b) brouillon = { id: b.id, type: b.type, debut: b.debut, fin: b.fin, debutApresMidi: b.debutApresMidi, finAMidi: b.finAMidi, commentaire: b.commentaire, arret: b.type === "Maladie" ? await c.depot.arretDe(b.id) : null };
   }
   return {
     statut: "ok", contrat: moi.typeContrat, types, soldes, aujourdhui: c.dateRef, dateEmbauche: moi.dateEmbauche, dateFinContrat: moi.dateFin,
@@ -284,10 +299,15 @@ export interface SaisieNavigateur {
   commentaire: unknown;
   /** Brouillon repris (identifiant non prévisible). Le demandeur, lui, n'est JAMAIS lu dans la saisie. */
   idBrouillon?: unknown;
+  /** Arrêt maladie (RG-GTA-165) : « oui » / « non » ou booléen ; date AAAA-MM-JJ. Ignorés hors Maladie. */
+  arretProlongation?: unknown;
+  arretDateEffet?: unknown;
+  arretSortieAutorisee?: unknown;
 }
 
 const bool = (v: unknown) => v === true;
 const texte = (v: unknown) => (typeof v === "string" ? v : "");
+const ouiNon = (v: unknown): boolean | null => (v === true || v === "oui" ? true : v === false || v === "non" ? false : null);
 
 export type ReponseEnvoi =
   | { statut: "ok"; id: string; etat: "brouillon" | "en_attente" | "validee"; duree: number; valideurPrenom: string | null; solde: number | null; typeSolde: "CP" | "RTT" | null; alerte: boolean }
@@ -310,6 +330,9 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
     type: (typeof type === "string" ? type : "") as TypeAbsence | "",
     debut: texte(saisie.debut), fin: texte(saisie.fin), debutApresMidi: bool(saisie.debutApresMidi), finAMidi: bool(saisie.finAMidi),
     commentaire: texte(saisie.commentaire),
+    arret: ((): ArretMaladie | null => (saisie.type === "Maladie"
+      ? { prolongation: ouiNon(saisie.arretProlongation), dateEffet: estDateIso(texte(saisie.arretDateEffet)) ? texte(saisie.arretDateEffet) : "", sortieAutorisee: ouiNon(saisie.arretSortieAutorisee) }
+      : null))(),
   };
 
   if (mode === "brouillon") {
@@ -322,7 +345,7 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
     if (entree.commentaire.length > MAX_COMMENTAIRE) return echec("commentaire_long", M.commentaireLong(entree.commentaire.length));
     const r = await c.depot.enregistrerBrouillon(c.moi.id, {
       type: entree.type, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi,
-      commentaire: commentaireRetenu(entree.type, entree.commentaire),
+      commentaire: commentaireRetenu(entree.type, entree.commentaire), arret: arretRetenu(entree.type, entree.arret),
     }, idBrouillon);
     if (!r.ok) return refuse;
     return { statut: "ok", id: r.id, etat: "brouillon", duree: calculerDuree({ debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi }), valideurPrenom: null, solde: null, typeSolde: null, alerte: false };
@@ -345,7 +368,7 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
   const rpc = await c.depot.envoyer({
     idCollaborateur: c.moi.id,
     auteurLibelle: libelleAuteur(c),
-    entree: { type: t, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi, commentaire: commentaireRetenu(t, entree.commentaire) },
+    entree: { type: t, debut: entree.debut, fin: entree.fin, debutApresMidi: entree.debutApresMidi, finAMidi: entree.finAMidi, commentaire: commentaireRetenu(t, entree.commentaire), arret: arretRetenu(t, entree.arret) },
     duree: r.duree, // calculée ici : la valeur du navigateur n'existe pas
     statut: indispo ? "validee" : "en_attente",
     idBrouillon,
@@ -480,6 +503,14 @@ export interface DetailDemande {
   journal: LigneJournalVue[];
   peutAnnulerParRh: boolean;
   suivi: SuiviLigne[];
+  /** Champs de l'arrêt (RG-GTA-165) : la personne et le RH seulement, jamais le manager. */
+  arret: ArretMaladie | null;
+  /** Pièce jointe (RG-GTA-166) : la personne et le RH seulement. */
+  pieceJointe: { nom: string | null; deposeLe: string | null; verifieLe: string | null } | null;
+  /** La personne peut déposer son arrêt (Maladie En attente ou Validée, en vue collaborateur). */
+  peutDeposerArret: boolean;
+  /** Le RH peut marquer l'arrêt vérifié (Maladie En attente ou Validée, vue RH, pas la sienne). */
+  peutVerifierArret: boolean;
 }
 export interface LigneJournalVue {
   quand: string;
@@ -545,6 +576,10 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
     journal: journal.map((j) => vueJournal(j, noms)),
     peutAnnulerParRh: rh && !soi && d.statut === "validee",
     suivi,
+    arret: d.type === "Maladie" ? await c.depot.arretDe(d.id) : null, // soi ou RH : contrôlé plus haut
+    pieceJointe: d.type === "Maladie" ? await c.depot.arretFichierDe(d.id) : null,
+    peutDeposerArret: soi && d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee") && peutPoser(c),
+    peutVerifierArret: rh && !soi && d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee"),
   };
 }
 
@@ -912,7 +947,7 @@ export async function mesDecisions(c: ContexteAbs): Promise<{ statut: "ok"; lign
 // Agenda de l'équipe (A-09, RG-GTA-85) et bloc « Absences » d'une fiche (A-10, A-14)
 // ---------------------------------------------------------------------------
 
-/** Ce qu'une vue partagée reçoit : « Absent(e) », des dates, rien d'autre (RG-GTA-85). Le type n'existe pas dans cette forme. */
+/** Ce qu'une vue d'équipe reçoit : le TYPE de l'absence et des dates (RG-GTA-85 modifiée, D-151). Jamais pièce jointe, commentaire ni champs médicaux. */
 export interface CreneauPartage {
   idCollaborateur: number;
   nom: string;
@@ -921,7 +956,7 @@ export interface CreneauPartage {
   fin: DateIso;
   debutApresMidi: boolean;
   finAMidi: boolean;
-  libelle: typeof VUE_PARTAGEE;
+  libelle: string;
   /** Pour ses propres absences seulement (« Mon agenda ») : le type, c'est ma donnée. */
   mien?: { type: TypeAbsence };
 }
@@ -983,10 +1018,10 @@ export async function agenda(c: ContexteAbs, semaineDu: unknown): Promise<Agenda
   const noms = new Map((retenues.length ? await c.depot.identites([...new Set(retenues.map((d) => d.idCollaborateur))]) : []).map((i) => [i.id, i]));
   const creneaux = retenues.map((d): CreneauPartage => {
     const i = noms.get(d.idCollaborateur);
-    // Liste blanche : « Absent(e) » et des dates. Le type n'est joint que pour MES absences.
+    // Liste blanche : le type (libellé) et des dates (D-151) ; jamais le commentaire ni le motif.
     const base: CreneauPartage = {
       idCollaborateur: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", debut: d.debut, fin: d.fin,
-      debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, libelle: VUE_PARTAGEE,
+      debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, libelle: libelleVuePartagee(d.type),
     };
     return d.idCollaborateur === c.moi.id ? { ...base, mien: { type: d.type } } : base;
   });
@@ -997,10 +1032,10 @@ export async function agenda(c: ContexteAbs, semaineDu: unknown): Promise<Agenda
 /** Bloc « Absences » de la fiche d'un collaborateur (le périmètre de la fiche a déjà été contrôlé par lireFiche). */
 export type BlocAbsences =
   | {
-      /** Manager (ou toute personne qui ne lit pas les types) : « Absent(e) », dates, durée ; ni type, ni commentaire, ni motif. */
+      /** Manager : type, dates, durée ; ni commentaire, ni motif, ni pièce jointe (D-151). */
       genre: "partage";
       soldes: { cp: number | null; rtt: number | null } | null;
-      lignes: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean; duree: number; libelle: typeof VUE_PARTAGEE }[];
+      lignes: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean; duree: number; libelle: string }[];
     }
   | {
       /** RH_ADMIN (ou la personne elle-même) : type, statut, décideur, motifs. */
@@ -1029,12 +1064,12 @@ export async function absencesDeLaFiche(c: ContexteAbs, idCible: number, soldes:
       lignes: lignes.map((l, i) => ({ ...l, chez: idCible === c.moi.id ? l.chez : null, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
     };
   }
-  // Manager : absences validées de la ligne, sous le seul libellé « Absent(e) » (QR-20). Le type n'est même pas lu dans la réponse.
+  // Manager : absences validées de la ligne, avec leur type (D-151) ; ni commentaire ni motif.
   const validees = (await c.depot.demandesDe(idCible)).filter((d) => d.statut === "validee" && dansHistorique12Mois(d.fin, c.dateRef));
   return {
     genre: "partage", soldes,
     lignes: validees
-      .map((d) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, duree: d.duree ?? calculerDuree(periodeDemande(d)), libelle: VUE_PARTAGEE as typeof VUE_PARTAGEE }))
+      .map((d) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, duree: d.duree ?? calculerDuree(periodeDemande(d)), libelle: libelleVuePartagee(d.type) }))
       .sort((a, b) => b.debut.localeCompare(a.debut)),
   };
 }
@@ -1160,6 +1195,8 @@ export interface ResumeAccueil {
   aValider: number | null;
   remplacements: BanniereDelegation[];
   designe: boolean;
+  /** RG-GTA-166 : arrêts maladie à vérifier (48 h ou plus), pour le RH seulement ; null ailleurs. */
+  arretsAVerifier: number | null;
 }
 
 export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Refus> {
@@ -1176,7 +1213,7 @@ export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Ref
       remplacements = r.remplacements;
     }
   }
-  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id) };
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), arretsAVerifier: await nombreArretsAVerifier(c) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1245,4 +1282,70 @@ export async function rappelsCollaborateur(c: ContexteAbs): Promise<{ statut: "o
   const decide = new Map(retenues.map((d) => [d.id, d.decideLe ?? ""]));
   rappels.sort((a, b) => (a.genre === "attente" ? 0 : 1) - (b.genre === "attente" ? 0 : 1) || (decide.get(b.idDemande) ?? "").localeCompare(decide.get(a.idDemande) ?? "") || a.debut.localeCompare(b.debut));
   return { statut: "ok", rappels: rappels.slice(0, 3) };
+}
+
+// ---------------------------------------------------------------------------
+// Pièce jointe de l'arrêt maladie (RG-GTA-166, D-151) : dépôt par la personne, lecture et vérification par le RH, jamais le manager
+// ---------------------------------------------------------------------------
+
+/** Demande Maladie En attente ou Validée dont la personne est le demandeur (dépôt) ; sinon null. */
+async function demandeArret(c: ContexteAbs, idDemande: unknown): Promise<DemandeLigne | null> {
+  if (!idValide(idDemande)) return null;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return null;
+  const d = await c.depot.demande(idDemande);
+  if (!d || d.type !== "Maladie" || (d.statut !== "en_attente" && d.statut !== "validee")) return null;
+  return d;
+}
+
+const MESSAGES_FICHIER = { extension: M.arretFichierExtension, vide: M.arretFichierVide, taille: M.arretFichierTaille, contenu: M.arretFichierContenu } as const;
+
+/** La personne dépose son arrêt : sa propre demande Maladie seulement, en vue collaborateur ; le type du fichier vient de son contenu. */
+export async function deposerArretMaladie(c: ContexteAbs, idDemande: unknown, nom: string, octets: Uint8Array): Promise<{ statut: "ok" } | Echec | Refus> {
+  if (!peutPoser(c)) return refuse;
+  const d = await demandeArret(c, idDemande);
+  if (!d || d.idCollaborateur !== c.moi.id) return refuse;
+  const ctl = controlerFichierArret(nom, octets);
+  if (ctl.code !== "ok" || !ctl.mime) return echec(`arret_fichier_${ctl.code}`, MESSAGES_FICHIER[ctl.code === "ok" ? "contenu" : ctl.code]);
+  const ok = await c.depot.deposerArret({ idDemande: d.id, nom, octets, mime: ctl.mime });
+  return ok ? { statut: "ok" } : refuse;
+}
+
+/** Adresse temporaire (60 secondes) : la personne pour SA demande, ou un RH_ADMIN actif en vue RH. Jamais un manager. */
+export async function adresseArretMaladie(c: ContexteAbs, idDemande: unknown): Promise<{ statut: "ok"; url: string } | Refus> {
+  const d = await demandeArret(c, idDemande);
+  if (!d) return refuse;
+  const soi = d.idCollaborateur === c.moi.id;
+  const rh = c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+  if (!soi && !rh) {
+    await c.depot.tracer(c.moi.id, libelleAuteur(c), null, "lecture refusée");
+    return refuse;
+  }
+  const url = await c.depot.adresseArret(d.id);
+  return url ? { statut: "ok", url } : refuse;
+}
+
+/** Le RH marque l'arrêt vérifié (jamais le sien, jamais un manager ni un collaborateur). */
+export async function verifierArretMaladie(c: ContexteAbs, idDemande: unknown): Promise<{ statut: "ok" } | Refus> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") return refuse;
+  const d = await demandeArret(c, idDemande);
+  if (!d || d.idCollaborateur === c.moi.id) return refuse;
+  return (await c.depot.verifierArret(d.id, c.moi.id)) ? { statut: "ok" } : refuse;
+}
+
+/** Nombre d'arrêts « à vérifier » (48 h ou plus, non vérifiés) pour ce RH : ceux dont il est le RH désigné ou le délégataire (RG-GTA-166). */
+export async function nombreArretsAVerifier(c: ContexteAbs): Promise<number | null> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") return null;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const maintenant = new Date(c.maintenant ?? Date.now());
+  let n = 0;
+  for (const a of await c.depot.arretsNonVerifies()) {
+    if (!arretAVerifier({ envoyeeLe: a.envoyeeLe, verifieLe: null }, maintenant)) continue;
+    const p = personnes.get(a.idCollaborateur);
+    if (!p || a.idCollaborateur === c.moi.id) continue;
+    const v = calculerValideur(p, "Maladie", personnes, c.dateRef);
+    if (v.ids.includes(c.moi.id)) n++;
+  }
+  return n;
 }

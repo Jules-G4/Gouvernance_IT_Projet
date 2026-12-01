@@ -35,7 +35,7 @@ export default async function PageFiche({ params }: { params: Promise<{ id: stri
   }
   if (r.statut === "vue_changee") redirect("/");
   if (r.statut !== "ok") return <AccesRefuse />;
-  // Bloc « Absences » : seulement APRÈS le contrôle du périmètre de la fiche ; le manager n'y reçoit jamais de type (QR-20).
+  // Bloc « Absences » : seulement APRÈS le contrôle du périmètre de la fiche ; le manager y reçoit le type, jamais le commentaire ni la pièce jointe (D-151).
   let absences: BlocAbsences | null = null;
   try {
     const a = await contexteAbsences();

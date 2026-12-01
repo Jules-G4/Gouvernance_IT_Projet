@@ -229,7 +229,7 @@ describe("Fiches 17, 18, 19 : confrontation à docs/rgpd/matrice-droits.md", () 
     const a16 = await ligne("ABS-16");
     expect(a16).toContain("Sa **ligne**");
     expect(a16).toContain("**Non** (QR-21 A)");
-    expect(a16).toContain("« Absent(e) » pour **tous** les types");
+    expect(a16).toContain("le **type** de l'absence (D-151");
     const a17 = await ligne("ABS-17");
     expect(a17).toContain("Tous, avec type");
     expect(a17).toContain("ni type, ni commentaire");
@@ -284,13 +284,13 @@ describe("Fiche 18 : Que peut faire un manager ? (D-006, RG-ENT-13)", () => {
 });
 
 describe("Fiche 19 : Qui voit mes absences ? (RG-GTA-85, D-051)", () => {
-  it("tous les rôles : « Absent(e) » sans type ; les collègues ne voient pas ; jamais le mot Maladie, aucune donnée", async () => {
+  it("tous les rôles : le type de l'absence (D-151) sans commentaire ; les collègues ne voient pas ; aucune donnée", async () => {
     for (const qui of ["collab", "manager", "rh", "rhCollab", "managerCollab"] as Qui[]) {
       const x = contexteSansLecture(qui);
       const r = await poserQuestion(x.c, "Qui voit mes absences ?");
       expect(r.statut, qui).toBe("ok");
-      expect(r.texte).toContain("« Absent(e) »");
-      expect(r.texte).toContain("jamais le type ni le commentaire");
+      expect(r.texte).toContain("le type de l'absence");
+      expect(r.texte).toContain("jamais le commentaire");
       expect(r.lignes.join("|")).toContain("Tes collègues ne voient pas tes absences");
       expect(toutLeTexte(r)).not.toMatch(/maladie|arr[êe]t|motif|\d/i);
       expect(r.lien).toEqual({ href: "/", libelle: "Ouvrir l'Accueil (agenda)" });
@@ -298,6 +298,6 @@ describe("Fiche 19 : Qui voit mes absences ? (RG-GTA-85, D-051)", () => {
     }
   });
   it("autres formulations ; « mon manager peut-il voir mes absences » va à la fiche 19, pas à la fiche 18", async () => {
-    for (const q of [...FICHES.find((f) => f.numero === 19)!.questions, "Mon manager peut-il voir mes absences ?"]) expect((await demander("collab", q)).texte, q).toContain("Absent(e)");
+    for (const q of [...FICHES.find((f) => f.numero === 19)!.questions, "Mon manager peut-il voir mes absences ?"]) expect((await demander("collab", q)).texte, q).toContain("le type de l'absence");
   });
 });
