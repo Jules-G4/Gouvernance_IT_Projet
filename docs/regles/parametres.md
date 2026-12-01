@@ -15,3 +15,8 @@ Les préférences sont mémorisées dans un cookie de CE navigateur (un an), **s
 Le serveur ne retient que des valeurs d'une liste fermée ; toute autre valeur est ramenée à la valeur par défaut, sans erreur.
 
 **Critère d'acceptation** : *Étant donné* une personne connectée, *quand* elle choisit « Grande » dans « Taille du texte », *alors* le texte s'agrandit et reste agrandi après rechargement ; *quand* elle choisit « Réduire les animations », *alors* les transitions sont supprimées.
+
+---
+
+### Amendement du 01/12/2026 (D-171)
+La page et le lien « Paramètres » sont **supprimés** de la navigation (« j'aime pas les réglages »). Les mêmes préférences (langue, taille du texte, animations) sont conservées dans la **fiche de la personne connectée** (carte « Préférences d'affichage »), mémorisées dans le navigateur.

@@ -81,3 +81,14 @@
 @media (min-width: 1024px) { .grilleFiche { column-count: 2; } }
 .grilleFiche > * { break-inside: avoid; margin-bottom: var(--jules-esp-6); }
 .grilleFiche[hidden] { display: none; }
+
+/* D-172 : bloc « Absences » de la fiche, plus lisible : tuiles de droits, une ligne par absence */
+.soldes { gap: var(--jules-esp-3); }
+.solde { padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); min-width: 120px; }
+.titreAbsences { margin: var(--jules-esp-4) 0 var(--jules-esp-2); font-size: var(--jules-t-action); }
+.aucuneAbsence { margin: 0 0 var(--jules-esp-3); color: var(--jules-texte-2); }
+.absencesLisibles { list-style: none; margin: 0 0 var(--jules-esp-4); padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.absenceLisible { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--jules-esp-1) var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); border-left: 4px solid var(--jules-action); border-radius: var(--jules-radius-petit); background: var(--jules-surface-2); }
+.absenceDates { font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+.absenceLisible .absenceType { grid-column: 1; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.absenceDureePastille { grid-column: 2; grid-row: 1 / span 2; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); font-weight: var(--jules-poids-action); font-variant-numeric: tabular-nums; }

@@ -26,8 +26,8 @@ export default function StoriesAbsences({ absences, jour }: { absences: LigneAbs
             const libelleEtat = etat === "en_cours" ? "En cours" : "À venir";
             return (
             <li key={`${a.nom}-${a.prenom}-${i}`} className={st.story}>
-              {/* D-146 : un clic ouvre la fiche de la personne (le serveur revérifie que le manager y a droit, D-006) */}
-              <Link href={a.id !== undefined ? `/collaborateurs/${a.id}` : "#tableau-equipe"} className={st.storyLien} aria-label={`${a.prenom} ${a.nom} : ${a.libelle}, ${libelleEtat}, ${a.dates}. Ouvrir sa fiche`}>
+              {/* D-172 (remplace D-146) : un clic ouvre le planning de l'équipe avec un focus sur la personne et ses dates d'absence (le serveur recontrôle le périmètre) */}
+              <Link href={a.id !== undefined ? `/absences/planning?focus=${a.id}&date=${a.debut}&vue=mois` : "#tableau-equipe"} className={st.storyLien} aria-label={`${a.prenom} ${a.nom} : ${a.libelle}, ${libelleEtat}, ${a.dates}. Voir le planning de l'équipe`}>
                 <span className={st.storyRond} data-etat={etat} aria-hidden="true">{initiales(a.prenom, a.nom)}</span>
                 <span className={st.storyEtat} data-etat={etat} aria-hidden="true">{libelleEtat}</span>
                 <span className={st.storyPrenom}>{a.prenom} {a.nom}</span>

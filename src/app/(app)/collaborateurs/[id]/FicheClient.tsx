@@ -14,6 +14,8 @@ import RegularisationRh from "@/components/absences/RegularisationRh";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import CarteTalent from "@/components/entretiens/CarteTalent";
 import ModificationFiche from "@/components/collaborateurs/ModificationFiche";
+import PreferencesAffichage from "@/components/collaborateurs/PreferencesAffichage";
+import type { Preferences } from "@/lib/preferences";
 import type { CarteTalent as CarteTalentDonnees } from "@/lib/entretiens/carte-talent";
 import { Toast } from "@/components/ui/interactifs";
 import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
@@ -106,15 +108,21 @@ function BlocAbsencesFiche({ b, fiche, soi = false }: { b: BlocAbsences; fiche: 
       {soldes}
       {b.genre === "partage" ? (
         <>
-          <h3>{ECRAN.absencesValidees}</h3>
-          {b.lignes.length === 0 ? <p>{ECRAN.aucuneAbsenceValidee}</p> : (
-            <ul>
+          {/* D-172 : liste lisible (une ligne par absence : période en gras, durée en pastille) et accès au planning de l'équipe, focus sur la personne */}
+          <h3 className={s.titreAbsences}>{ECRAN.absencesValidees}</h3>
+          {b.lignes.length === 0 ? <p className={s.aucuneAbsence}>{ECRAN.aucuneAbsenceValidee}</p> : (
+            <ul className={s.absencesLisibles}>
               {b.lignes.map((l) => (
-                <li key={l.debut + l.fin}>{l.libelle} · {periodeCourte(l)} · {dureeCourte(l.duree)}</li>
+                <li key={l.debut + l.fin} className={s.absenceLisible}>
+                  <span className={s.absenceDates}>{periodeCourte(l)}</span>
+                  <span className={s.absenceType}>{l.libelle}</span>
+                  <span className={s.absenceDureePastille}>{dureeCourte(l.duree)}</span>
+                </li>
               ))}
             </ul>
           )}
-          <p>{ECRAN.noteManager}</p>
+          <div><LienBouton href={`/absences/planning?focus=${fiche.id}&vue=mois`} variante="secondaire" compact>Voir dans le planning de l&apos;équipe</LienBouton></div>
+          <p className="legende">{ECRAN.noteManager}</p>
         </>
       ) : b.lignes.length === 0 ? <p>{ECRAN.aucuneAbsence}</p> : (
         <ul className={s.listeAbsences}>
@@ -157,7 +165,7 @@ function BlocAbsencesFiche({ b, fiche, soi = false }: { b: BlocAbsences; fiche: 
 type Volet = "identite" | "poste" | "talent";
 const LIBELLES_VOLETS: Record<Volet, string> = { identite: "Identité et coordonnées", poste: "Poste et contrat", talent: "Compétences et talent" };
 
-export default function FicheClient({ fiche: f, soi, absences, entretiens, talent, pied }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null; pied?: React.ReactNode }) {
+export default function FicheClient({ fiche: f, soi, absences, entretiens, talent, pied, preferences }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null; pied?: React.ReactNode; /** D-171 : préférences d'affichage, seulement sur SA fiche. */ preferences?: Preferences | null }) {
   const peutVoirTout = f.niveau !== "manager";
   const revelable = (c: Champ) => f.revelables.includes(c);
   const competences = (f.competencesCles ?? "").split("|").map((x) => x.trim()).filter(Boolean);
@@ -219,10 +227,18 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
                 { cle: "email", terme: FICHE.email, valeur: vide(f.email) },
                 ...(revelable("date_naissance") ? [{ cle: "naissance", terme: FICHE.naissance, valeur: <ValeurSensible id={f.id} champ="date_naissance" libelle={FICHE.naissance} formater={dateCourte} revelable /> }] : []),
                 { cle: "age", terme: FICHE.age, valeur: f.age !== undefined ? FICHE.ageValeur(f.age) : FICHE.vide },
+                { cle: "adresse", terme: FICHE.adresse, valeur: vide([f.adresse, [f.codePostal, f.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")) },
+                { cle: "telephone", terme: FICHE.telephone, valeur: vide(f.telephone) },
               ] : []),
             ]}
           />
         </Carte>
+        {soi && preferences && (
+          <Carte className={s.blocFiche} aria-labelledby="bloc-prefs">
+            <h2 id="bloc-prefs">Préférences d&apos;affichage</h2>
+            <PreferencesAffichage initiales={preferences} />
+          </Carte>
+        )}
       </div>
 
       <div role="tabpanel" id="panneau-poste" aria-labelledby="volet-poste" hidden={volet !== "poste"} className={s.grilleFiche}>

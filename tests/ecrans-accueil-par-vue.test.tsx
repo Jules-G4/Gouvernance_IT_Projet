@@ -37,7 +37,6 @@ vi.mock("@/app/(app)/assistant/actions", () => ({ poserQuestionAction: vi.fn() }
 vi.mock("@/lib/donnees-import", () => ({ donneesBannieres: async () => ({ dernierImport: null, enAttente: 0, propres: 0 }) }));
 vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: () => <p>MARQUEUR-TABLEAU-MANAGER</p> }));
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
-vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
 // D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
