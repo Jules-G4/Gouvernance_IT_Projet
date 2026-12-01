@@ -147,3 +147,8 @@
 .soldeValeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); color: var(--jules-action); font-variant-numeric: tabular-nums; }
 .suggestionsOffres { display: flex; flex-direction: column; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
 .suggestionsOffres > li { display: flex; flex-direction: column; gap: 2px; }
+/* D-144 : état de la story : « En cours » (anneau plein, pastille indigo) ou « À venir » (anneau pointillé, pastille claire) ; le mot est toujours écrit */
+.storyRond[data-etat="a_venir"] { border-style: dashed; border-color: var(--jules-bordure-champ); }
+.storyEtat { display: inline-block; margin-top: -10px; padding: 0 var(--jules-esp-2); border-radius: var(--jules-radius-petit); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); line-height: 1.5; position: relative; }
+.storyEtat[data-etat="en_cours"] { background: var(--jules-action); color: var(--jules-blanc); }
+.storyEtat[data-etat="a_venir"] { background: var(--jules-surface-2); color: var(--jules-brun); border: 1px solid var(--jules-bordure-champ); }

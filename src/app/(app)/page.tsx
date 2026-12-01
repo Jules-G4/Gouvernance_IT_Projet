@@ -93,7 +93,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
       rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
-      sousAide={r && !r.vide ? <StoriesAbsences absences={r.prochaines} /> : null}
+      sousAide={r && !r.vide ? <StoriesAbsences absences={r.prochaines} jour={c.ctx.dateRef} /> : null}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
