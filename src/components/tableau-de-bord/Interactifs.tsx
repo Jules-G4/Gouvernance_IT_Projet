@@ -105,24 +105,25 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
     }
     setOccupe(false);
   };
-  const titre = TDB.titreJours(dateComplete(jours.du), dateComplete(jours.au));
-  const perimetreLibelle = ligneHierarchique ? TDB.toutMaLigne : TDB.mesEquipes;
+  // D-144 (retour d'Elsa PAYAN) : titre court « Jours d'absence », la période est dans les champs Du / Au ; un seul bloc, filtres et export sur une ligne
+  const titre = TDB.titreJoursCourt;
+  const legende = TDB.titreJours(dateComplete(jours.du), dateComplete(jours.au));
   return (
-    <section className={s.bloc} aria-labelledby="titre-jours">
+    <section className={`${s.bloc} ${s.carteJours}`} aria-labelledby="titre-jours">
       <details className={s.repliable} open={ouvert} onToggle={(e) => setOuvert((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>
           <h2 id="titre-jours">{titre}</h2>
           <span className="sr-only"> ({jours.total} {jours.total > 1 ? "collaborateurs" : "collaborateur"})</span>
         </summary>
         <div className={s.bloc}>
-          <p className={s.sousTitre}>{perimetreLibelle} · {TDB.sousTitreJours}</p>
-          <form className={s.periode} aria-busy={attente} onSubmit={(e) => { e.preventDefault(); if (periodeOk) demarrer(() => routeur.push(urlTableau(perimetre, semaine, { du, au }), { scroll: false })); }}>
+          <div className={s.periode}>
+          <form className={s.periodeForm} aria-busy={attente} onSubmit={(e) => { e.preventDefault(); if (periodeOk) demarrer(() => routeur.push(urlTableau(perimetre, semaine, { du, au }), { scroll: false })); }}>
             <Champ id="jours-du" type="date" libelle="Du" value={du} max={au || undefined} onChange={(e) => setDu(e.target.value)} largeur="auto" />
             <Champ id="jours-au" type="date" libelle="Au" value={au} min={du || undefined} onChange={(e) => setAu(e.target.value)} largeur="auto" />
             <Bouton type="submit" variante="secondaire" disabled={!periodeOk || attente}>Afficher</Bouton>
             {!parDefaut && <Bouton type="button" variante="discret" onClick={() => demarrer(() => routeur.push(urlTableau(perimetre, semaine), { scroll: false }))}>Revenir au mois en cours</Bouton>}
           </form>
-          <div className={s.actionsBloc}>
+            <span className={s.exportLigne}>
             <BoutonExport
               e={{
                 tableau: "jours-absence-mois", titre: TDB.exportJoursTitre, parametres: { perimetre, ...(parDefaut ? {} : { du: jours.du, au: jours.au }) },
@@ -133,10 +134,11 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
               }}
               colonnes={["nom", "prenom", "jours"]} filtres={{}} tri={null} nbLignes={jours.total}
             />
+            </span>
           </div>
           {jours.total > lignes.length && <p className={s.sousTitre}>{TDB.affichage(lignes.length, jours.total)}</p>}
           <Tableau
-            legende={titre}
+            legende={legende}
             colonnes={[{ cle: "nom", titre: TDB.colCollaborateur, sansTri: true }, { cle: "jours", titre: TDB.colJours, sansTri: true }]}
             lignes={lignes.map((l, i) => ({
               cle: `${i}`,

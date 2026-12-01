@@ -74,7 +74,6 @@ function Chiffres({ e, b, ligne, demandes }: { e: BlocEffectif; b: BlocSolde | n
           </>
         )}
       </ul>
-      {b !== null && !nonApplicable && <p className={s.sousTitre}>{TDB.soldeSalaries(b.salaries)}</p>}
     </section>
   );
 }
