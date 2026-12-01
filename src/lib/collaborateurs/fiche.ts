@@ -21,7 +21,7 @@ export function niveauLecture(vue: Vue): NiveauLecture {
 
 /** Colonnes lues en base selon le niveau : jamais le salaire (lu seulement à la révélation). */
 const COMMUNES = "id_collaborateur, nom, prenom, intitule_poste, code_service, type_contrat, date_embauche, date_fin_contrat, taux_temps_travail, solde_cp, solde_rtt, id_manager";
-const COMPLETES = `${COMMUNES}, email, date_naissance, categorie, niveau_formation, competences_cles`;
+const COMPLETES = `${COMMUNES}, email, date_naissance, categorie, niveau_formation, competences_cles, adresse, code_postal, ville, telephone`;
 export const COLONNES_FICHE: Record<NiveauLecture, string> = {
   manager: COMMUNES,
   soi: COMPLETES,
@@ -62,6 +62,8 @@ export interface LigneFiche {
   niveau_formation?: string | null;
   competences_cles?: string | null;
   profil_acces?: string;
+  /** D-171 : coordonnées facultatives (la personne et le RH seulement). */
+  adresse?: string | null; code_postal?: string | null; ville?: string | null; telephone?: string | null;
 }
 
 export interface InfoManager {
@@ -106,6 +108,8 @@ export interface Fiche {
   niveauFormation?: string | null;
   competencesCles?: string | null;
   profilAcces?: string;
+  /** D-171 : coordonnées facultatives, vues par la personne et le RH seulement (jamais par un manager). */
+  adresse?: string | null; codePostal?: string | null; ville?: string | null; telephone?: string | null;
   /** D-164 : champs que la personne connectée peut modifier sur cette fiche (calculés par le serveur ; vide = lecture seule). */
   modifiables?: string[];
 }
@@ -145,6 +149,10 @@ export function construireFiche(
   if (l.categorie !== undefined) f.categorie = l.categorie;
   if (l.niveau_formation !== undefined) f.niveauFormation = l.niveau_formation;
   if (l.competences_cles !== undefined) f.competencesCles = l.competences_cles;
+  if (l.adresse !== undefined) f.adresse = l.adresse;
+  if (l.code_postal !== undefined) f.codePostal = l.code_postal;
+  if (l.ville !== undefined) f.ville = l.ville;
+  if (l.telephone !== undefined) f.telephone = l.telephone;
   f.revelables = ["date_naissance", "salaire_brut_mensuel"];
   if (niveau === "rh") {
     if (l.profil_acces !== undefined) f.profilAcces = l.profil_acces;

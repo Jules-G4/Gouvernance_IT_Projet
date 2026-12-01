@@ -37,7 +37,7 @@ export type EtatBouton =
   | { genre: "conflit" };
 
 interface FicheMinimale { id: number; profil: string; typeContrat: string; actif: boolean; email: string; nom: string; prenom: string; competences: string }
-async function noeuds(): Promise<Noeud[]> {
+export async function noeuds(): Promise<Noeud[]> {
   const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, id_manager, profil_acces, date_embauche, date_fin_contrat").limit(2000);
   if (error) throw new Error("noeuds");
   return (data ?? []).map((p) => ({ id: p.id_collaborateur, idManager: p.id_manager, profil: p.profil_acces, dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }));

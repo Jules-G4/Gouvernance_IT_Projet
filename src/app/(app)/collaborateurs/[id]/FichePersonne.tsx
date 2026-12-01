@@ -16,6 +16,8 @@ import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import { contexteRec } from "@/lib/entretiens/contexte";
 import { carteTalent, type CarteTalent } from "@/lib/entretiens/carte-talent";
 import { blocEntretiensFiche } from "@/lib/entretiens/objectifs";
+import { cookies } from "next/headers";
+import { COOKIE_PREFERENCES, lirePreferences } from "@/lib/preferences";
 import FicheClient from "./FicheClient";
 
 
@@ -55,5 +57,5 @@ export default async function FichePersonne({ id, pied }: { id: string; pied?: R
     entretiens = null;
     talent = null;
   }
-  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} talent={talent} pied={pied} />;
+  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} talent={talent} pied={pied} preferences={r.fiche.id === c.ctx.moi.id ? lirePreferences((await cookies()).get(COOKIE_PREFERENCES)?.value) : null} />;
 }

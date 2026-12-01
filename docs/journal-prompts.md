@@ -3629,3 +3629,70 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 54 — Fiche (e-mail, coordonnées), paramètres, états vides, planning d'équipe
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : rh-metier, rgpd-securite, ux-ui |
+| **Objectif** | Corriger la fiche et son menu, nettoyer l'accueil, créer le planning d'équipe avec focus. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Supprime ce truc avec le mot "Compris". J'aime pas les réglages, supprime les mais garde les dans la fiche collb, c'est une bonne idée ça
+
+> Quand il n'y a pas d'info, tu mets des trucs comme ça. Je n'aime pas, tu peux faire autres choses ? de plus sexy ?
+
+> Je ne peux modifier que ça dans la fiche ? Attention : je ne dois pas pouvoir modifier le mail !! Il faut rajouter les adresses, l'age etc... ?
+
+> Vue actuelle est encore coupé. On peut bouger pour le voir en entier mais c'est pas top
+
+> Dans la fiche de mes collaborateurs, refait l'onglet absence car c'est pas lisible. Quand je clique sur les storys avec les absences, il faudrait un focus sur un planning de mon équipe avec un focus sur la personne et les dates où elle s'absente. C'est possible ? Garde la D.A du calendrier du recrutement
+
+> Enlève la mention "calculé" à coté d'AGE
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- E-mail retiré de toutes les modifications ; coordonnées (adresse, code postal, ville, téléphone) ajoutées : la question « Il faut rajouter les adresses, l'âge etc... ? » a été comprise comme une demande d'ajout, d'où une nouvelle donnée personnelle (D-171), à valider côté RGPD. L'âge existait déjà.
+- Paramètres : retirés de la navigation, conservés dans la fiche ; carte « Compris » supprimée ; états vides redessinés ; pastille « Vue actuelle » sous le titre ; « (calculé) » retiré de l'âge.
+- Planning d'équipe (`/absences/planning`) ouvert depuis les stories, focus sur la personne ; bloc Absences de la fiche redessiné (D-172).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+
+## Entrée 55 — Offres suggérées : exclure celles que le manager recrute
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Ne plus suggérer à une personne les offres qu'elle ne peut pas postuler. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Il ne faut pas proposer les offres pour lequel le manager embauche.. il ne va pas postuler alors qu'il embauche...
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `suggestionsCollaborateur` exclut les offres dont la personne est le manager (`id_manager`), celles dont le manager est dans sa ligne (RG-INT-03) et les offres clôturées (D-173) ; test `tests/suggestions-offres-manager-d173.test.ts`.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

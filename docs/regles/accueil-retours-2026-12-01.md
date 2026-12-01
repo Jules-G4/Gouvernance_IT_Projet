@@ -170,3 +170,5 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 - **D-154** : présentation des offres suggérées amendée : une case par offre (intitulé + bouton « Voir »), sans bulle de Jules ni phrase.
 - **D-155 (RG-TBRH-19 complétée)** : une tuile du tableau « Effectifs » est masquée quand elle n'apprend rien (une seule ligne, « Autres » seul, vide ou moins de 5 personnes). Le filtrage recalcule ce seul tableau, sans recharger la page.
 - **D-156 (RG-TBRH-19 amendée)** : une répartition sans graphique utile reste dite en une ligne (« tous : … » ou « non détaillé »), jamais en grand ; phrases d'astuce et de portée des chiffres supprimées.
+
+- **RG-SUG-02 (amendée, D-173)** : les offres suggérées excluent celles que la personne ne peut pas postuler : elle en est le manager recruteur, le manager de l'offre est dans sa ligne hiérarchique (RG-INT-03), ou l'offre est clôturée.

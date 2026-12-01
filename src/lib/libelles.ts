@@ -671,7 +671,6 @@ export const AGENDA = {
   ajouter: "Ajouter à mon agenda",
 };
 
-export const SLOGAN = { compris: "Compris" };
 
 export const COMMUN = {
   fermer: "Fermer",
@@ -747,7 +746,7 @@ export const FICHE = {
   chargement: "Je charge la fiche…",
   erreur: "La fiche n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
   blocs: { identite: "Identité", poste: "Poste et service", manager: "Manager", contrat: "Contrat", soldes: "Soldes", remuneration: "Rémunération", competences: "Formation et compétences" },
-  id: "Identifiant", email: "E-mail", naissance: "Date de naissance", age: "Âge", ageValeur: (n: number) => `${n} ans (calculé)`,
+  id: "Identifiant", email: "E-mail", adresse: "Adresse", telephone: "Téléphone", naissance: "Date de naissance", age: "Âge", ageValeur: (n: number) => `${n} ans`,
   poste: "Poste", service: "Service", categorie: "Catégorie", profil: "Profil d'accès",
   type: "Type", embauche: "Embauché le", anciennete: "Ancienneté", fin: "Fin de contrat", taux: "Taux de temps de travail",
   ancienneteValeur: (ans: number, mois: number) => `${[ans > 0 ? `${ans} ${ans > 1 ? "ans" : "an"}` : "", mois > 0 || ans === 0 ? `${mois} mois` : ""].filter(Boolean).join(" et ")} (calculée)`,

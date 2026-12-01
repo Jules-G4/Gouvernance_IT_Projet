@@ -158,9 +158,6 @@ export default function Coquille({
               <span className={s.profilRole}>{ROLES[profil.role]}</span>
             </span>
           </Link>
-          <Link href="/parametres" className={s.lienParametres} aria-current={chemin === "/parametres" ? "page" : undefined}>
-            <Icone nom="reglages" taille={18} /> <span className={s.libelleParametres}>{NAVIGATION.parametres}</span>
-          </Link>
           <form action={seDeconnecter} onSubmit={() => purgerNavigateur()}>
             <Bouton type="submit" variante="discret" pleineLargeur className={s.deconnexion}>
               <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}

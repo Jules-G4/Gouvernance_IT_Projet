@@ -1,0 +1,29 @@
+/* D-172 : planning de l'équipe, même direction artistique que le calendrier des entretiens. Jetons de la charte uniquement. */
+.page { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.page h1 { margin: 0; }
+.focus { display: flex; align-items: center; gap: var(--jules-esp-4); padding: var(--jules-esp-4) var(--jules-esp-5); border-radius: var(--jules-radius-carte); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.focusRond { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); flex: 0 0 auto; }
+.focusTexte { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
+.focusDates { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-4); }
+.focusAucune { color: var(--jules-texte-2); }
+.grille { display: grid; min-width: 640px; }
+.coin, .enteteJour { position: sticky; top: 0; z-index: 2; background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); padding: var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); font-weight: var(--jules-poids-action); }
+.coin { left: 0; z-index: 3; display: flex; align-items: center; }
+.enteteJour { display: flex; flex-direction: column; align-items: center; gap: 2px; border-left: 1px solid var(--jules-bordure-douce); padding: var(--jules-esp-1); }
+.nomJour { text-transform: uppercase; letter-spacing: 0.04em; }
+.numJour { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 50%; color: var(--jules-brun); }
+.enteteJour.aujourdhui .numJour { background: var(--jules-action); color: var(--jules-blanc); }
+.nonOuvre { background: var(--jules-papier); }
+.ligne { display: grid; border-top: 1px solid var(--jules-bordure-douce); }
+.personne { position: sticky; left: 0; z-index: 1; display: flex; align-items: center; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc); font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); color: var(--jules-brun); min-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cellule { position: relative; min-height: 44px; border-left: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.cellule.nonOuvre { background: var(--jules-papier); }
+.cellule.aujourdhui { box-shadow: inset 0 0 0 2px var(--jules-action-doux); }
+.ligneFocus .personne, .ligneFocus .cellule { background: var(--jules-action-doux); }
+.ligneFocus .personne { color: var(--jules-action-doux-texte); }
+.ligneDimmee .personne { color: var(--jules-texte-2); font-weight: 400; }
+.barre { position: absolute; top: 8px; bottom: 8px; left: 0; right: 0; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-champ); }
+.barre[data-etat="matin"] { right: 50%; }
+.barre[data-etat="apres_midi"] { left: 50%; }
+.barre[data-focus="oui"] { background: var(--jules-action); border-color: var(--jules-action); }
+.ligneDimmee .barre { opacity: 0.6; }

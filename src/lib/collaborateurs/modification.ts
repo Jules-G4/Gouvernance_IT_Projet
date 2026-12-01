@@ -6,16 +6,16 @@
 import { libelleSensible } from "@/lib/recrutement/mots";
 
 export type ChampModifiable =
-  | "nom" | "prenom" | "email" | "date_naissance" | "date_embauche" | "date_fin_contrat" | "type_contrat" | "code_service" | "intitule_poste"
-  | "categorie" | "taux_temps_travail" | "niveau_formation" | "competences_cles" | "id_manager";
+  | "nom" | "prenom" | "date_naissance" | "date_embauche" | "date_fin_contrat" | "type_contrat" | "code_service" | "intitule_poste"
+  | "categorie" | "taux_temps_travail" | "niveau_formation" | "competences_cles" | "id_manager" | "adresse" | "code_postal" | "ville" | "telephone";
 
-/** RG-FIC-01 : le RH_ADMIN en vue RH modifie tous ces champs (hors salaire, soldes, profil d'accès, identifiant). */
+/** RG-FIC-01 : le RH_ADMIN en vue RH modifie tous ces champs (hors e-mail, salaire, soldes, profil d'accès, identifiant). D-171 : l'e-mail n'est modifiable par personne. */
 export const CHAMPS_RH: readonly ChampModifiable[] = [
-  "nom", "prenom", "email", "date_naissance", "date_embauche", "date_fin_contrat", "type_contrat", "code_service", "intitule_poste",
-  "categorie", "taux_temps_travail", "niveau_formation", "competences_cles", "id_manager",
+  "nom", "prenom", "date_naissance", "date_embauche", "date_fin_contrat", "type_contrat", "code_service", "intitule_poste",
+  "categorie", "taux_temps_travail", "niveau_formation", "competences_cles", "id_manager", "adresse", "code_postal", "ville", "telephone",
 ];
-/** RG-FIC-02 : chacun corrige, sur SA fiche, son e-mail, son niveau de formation et ses compétences. */
-export const CHAMPS_SOI: readonly ChampModifiable[] = ["email", "niveau_formation", "competences_cles"];
+/** RG-FIC-02 : chacun corrige, sur SA fiche, ses coordonnées (adresse, code postal, ville, téléphone), son niveau de formation et ses compétences. */
+export const CHAMPS_SOI: readonly ChampModifiable[] = ["adresse", "code_postal", "ville", "telephone", "niveau_formation", "competences_cles"];
 
 export const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"] as const;
 export const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"] as const;
@@ -33,7 +33,6 @@ export type ResultatControle = { ok: true; valeurs: Record<string, string | numb
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const dateValide = (v: string) => DATE.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const formule = (v: string) => /^[=+\-@]/.test(v.trim());
 const texte = (v: unknown) => (typeof v === "string" ? v.trim() : v === null || v === undefined ? "" : String(v).trim());
 
@@ -57,12 +56,24 @@ export function controlerModification(brut: unknown, autorises: readonly ChampMo
         else if (formule(t)) erreurs[k] = "Ce texte ne peut pas commencer par =, +, - ou @.";
         else valeurs[k] = t;
         break;
-      case "email": {
-        const e = t.toLowerCase();
-        if (!EMAIL.test(e) || e.length > 255) erreurs[k] = "Adresse e-mail invalide.";
-        else valeurs[k] = e;
+      case "adresse":
+        if (t.length > 255) erreurs[k] = "255 caractères au plus.";
+        else if (t !== "" && formule(t)) erreurs[k] = "Ce texte ne peut pas commencer par =, +, - ou @.";
+        else valeurs[k] = t === "" ? null : t;
         break;
-      }
+      case "code_postal":
+        if (t !== "" && !/^[0-9]{5}$/.test(t)) erreurs[k] = "Le code postal comporte 5 chiffres.";
+        else valeurs[k] = t === "" ? null : t;
+        break;
+      case "ville":
+        if (t.length > 100) erreurs[k] = "100 caractères au plus.";
+        else if (t !== "" && formule(t)) erreurs[k] = "Ce texte ne peut pas commencer par =, +, - ou @.";
+        else valeurs[k] = t === "" ? null : t;
+        break;
+      case "telephone":
+        if (t !== "" && !/^[0-9 .+()-]{6,20}$/.test(t)) erreurs[k] = "Numéro invalide (chiffres, espaces, + . - ( ) ; 6 à 20 caractères).";
+        else valeurs[k] = t === "" ? null : t;
+        break;
       case "date_naissance":
         if (!dateValide(t) || t > dateRef || t < "1900-01-01") erreurs[k] = "Date invalide.";
         else valeurs[k] = t;
@@ -129,7 +140,6 @@ export const MESSAGES_MODIFICATION: Record<string, string> = {
   FIC_CHAMP_INTERDIT: "Tu ne peux pas modifier ce champ.",
   FIC_MANAGER: "Ce manager n'existe pas ou n'est pas actif.",
   FIC_MANAGER_BOUCLE: "Ce manager dépend déjà de cette personne : choisis un autre manager.",
-  FIC_EMAIL_PRIS: "Cette adresse e-mail est déjà utilisée par une autre fiche.",
   FIC_VALEUR: "Une valeur n'est pas acceptée. Vérifie les champs.",
   FIC_DATES: "La fin de contrat ne peut pas précéder l'embauche.",
 };

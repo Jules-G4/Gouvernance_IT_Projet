@@ -456,14 +456,15 @@ describe("Modification de fiche : droits relus par le serveur (D-164)", () => {
     expect(espions.lectures.filter((l) => l.startsWith("modifier"))).toEqual([]);
     expect(await modifierFiche(ctx, "1002", { competences_cles: "SIRH|GPEC" })).toEqual({ statut: "ok", champs: 1 });
   });
-  it("COLLABORATEUR 1004 : sa fiche (e-mail, formation, compétences) oui, le poste non ; la fiche d'un collègue refusée ; valeur invalide refusée avant la base", async () => {
+  it("COLLABORATEUR 1004 : sa fiche (coordonnées, formation, compétences) oui, jamais l'e-mail, le poste non ; la fiche d'un collègue refusée ; valeur invalide refusée avant la base", async () => {
     const b = copie();
     const { ctx, espions } = contexteDe(b, 1004);
     expect(await modifierFiche(ctx, "1004", { intitule_poste: "Directeur" })).toMatchObject({ statut: "echec", message: "Tu ne peux pas modifier ce champ." });
     expect(await modifierFiche(ctx, "1005", { niveau_formation: "x" })).toEqual({ statut: "refuse" });
-    expect(await modifierFiche(ctx, "1004", { email: "pas-un-email" })).toMatchObject({ statut: "echec", champs: { email: "Adresse e-mail invalide." } });
+    expect(await modifierFiche(ctx, "1004", { email: "Nouveau@Entreprise.fr" })).toMatchObject({ statut: "echec", message: "Tu ne peux pas modifier ce champ." }); // D-171
+    expect(await modifierFiche(ctx, "1004", { code_postal: "7501" })).toMatchObject({ statut: "echec", champs: { code_postal: "Le code postal comporte 5 chiffres." } });
     expect(espions.lectures.filter((l) => l.startsWith("modifier"))).toEqual([]);
-    expect(await modifierFiche(ctx, "1004", { email: "Nouveau@Entreprise.fr" })).toEqual({ statut: "ok", champs: 1 });
-    expect(b.find((c) => c.id_collaborateur === 1004)!.email).toBe("nouveau@entreprise.fr");
+    expect(await modifierFiche(ctx, "1004", { telephone: "06 12 34 56 78" })).toEqual({ statut: "ok", champs: 1 });
+    expect((b.find((c) => c.id_collaborateur === 1004) as unknown as { telephone: string }).telephone).toBe("06 12 34 56 78");
   });
 });

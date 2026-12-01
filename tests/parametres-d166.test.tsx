@@ -6,7 +6,7 @@ import { renderToString } from "react-dom/server";
 import { lirePreferences, PREFERENCES_PAR_DEFAUT } from "@/lib/preferences";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/" }));
-vi.mock("@/app/(app)/parametres/actions", () => ({ actionEnregistrerPreferences: vi.fn() }));
+vi.mock("@/components/collaborateurs/actions-preferences", () => ({ actionEnregistrerPreferences: vi.fn() }));
 
 describe("RG-PAR-01 à 03 : lecture des préférences", () => {
   it("valeurs d'une liste fermée seulement ; tout le reste revient aux valeurs par défaut sans erreur", () => {
@@ -18,9 +18,9 @@ describe("RG-PAR-01 à 03 : lecture des préférences", () => {
   });
 });
 
-describe("Page Paramètres", () => {
+describe("Préférences d'affichage (dans sa fiche, D-171)", () => {
   it("langue (français seul, anglais « bientôt » désactivé), taille du texte, animations", async () => {
-    const { default: Formulaire } = await import("@/app/(app)/parametres/FormulaireParametres");
+    const { default: Formulaire } = await import("@/components/collaborateurs/PreferencesAffichage");
     const h = renderToString(<Formulaire initiales={{ langue: "fr", taille: "grande", animations: "reduites" }} />).replaceAll("<!-- -->", "");
     expect(h).toContain("Langue");
     expect(h).toMatch(/<option value="en" disabled="">English \(bientôt\)<\/option>/);
