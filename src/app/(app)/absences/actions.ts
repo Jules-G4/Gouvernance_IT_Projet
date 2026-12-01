@@ -9,7 +9,7 @@
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { reponseErreur } from "@/lib/erreurs-base";
 import {
-  annulerMaDemande, annulerParRh, creerDelegation, decider, envoyerDemande, revoquerDelegation, supprimerBrouillon,
+  adresseArretMaladie, annulerMaDemande, annulerParRh, creerDelegation, decider, deposerArretMaladie, envoyerDemande, revoquerDelegation, supprimerBrouillon, verifierArretMaladie,
   type ReponseAnnulation, type ReponseAnnulationRh, type ReponseDecision, type ReponseEnvoi, type SaisieNavigateur,
 } from "@/lib/absences/services";
 
@@ -52,4 +52,22 @@ export async function actionCreerDelegation(delegataire: string, debut: string, 
 
 export async function actionRevoquerDelegation(id: string) {
   return avecContexte((ctx) => revoquerDelegation(ctx, id));
+}
+
+// Pièce jointe de l'arrêt maladie (RG-GTA-166). Le navigateur n'envoie que l'identifiant de la demande et le fichier ;
+// la personne, son rôle et sa vue sont relus ici, et le droit est recontrôlé par le service.
+export async function actionDeposerArret(idDemande: string, formulaire: FormData) {
+  const f = formulaire.get("fichier");
+  if (!(f instanceof File)) return avecContexte(async () => ({ statut: "refuse" as const }));
+  // un fichier trop lourd n'est pas lu en mémoire : le service le refuse avec un message
+  const octets = f.size > 6 * 1024 * 1024 ? new Uint8Array(6 * 1024 * 1024) : new Uint8Array(await f.arrayBuffer());
+  return avecContexte((ctx) => deposerArretMaladie(ctx, idDemande, f.name, octets));
+}
+
+export async function actionAdresseArret(idDemande: string) {
+  return avecContexte((ctx) => adresseArretMaladie(ctx, idDemande));
+}
+
+export async function actionVerifierArret(idDemande: string) {
+  return avecContexte((ctx) => verifierArretMaladie(ctx, idDemande));
 }

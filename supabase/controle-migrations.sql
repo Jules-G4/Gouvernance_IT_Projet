@@ -1032,7 +1032,13 @@ with attendus(mig, genre, objet) as (
     ('20261201000013','colonne','demandes_absence.arret_prolongation'),
     ('20261201000013','colonne','demandes_absence.arret_date_effet'),
     ('20261201000013','colonne','demandes_absence.arret_sortie_autorisee'),
-    ('20261201000013','contrainte','demandes_absence.demandes_absence_arret_maladie_check')
+    ('20261201000013','contrainte','demandes_absence.demandes_absence_arret_maladie_check'),
+    ('20261201000014','colonne','demandes_absence.arret_fichier'),
+    ('20261201000014','colonne','demandes_absence.arret_fichier_nom'),
+    ('20261201000014','colonne','demandes_absence.arret_depose_le'),
+    ('20261201000014','colonne','demandes_absence.arret_verifie_le'),
+    ('20261201000014','colonne','demandes_absence.arret_verifie_par'),
+    ('20261201000014','contrainte','demandes_absence.demandes_absence_arret_fichier_check')
 
 ),
 migrations(mig, nom) as (
@@ -1065,7 +1071,8 @@ migrations(mig, nom) as (
     ('20261201000010', '20261201000010_taches_masquees'),
     ('20261201000011', '20261201000011_suggestions_offres'),
     ('20261201000012', '20261201000012_types_absence_supplementaires'),
-    ('20261201000013', '20261201000013_arret_maladie_champs')
+    ('20261201000013', '20261201000013_arret_maladie_champs'),
+    ('20261201000014', '20261201000014_arret_maladie_piece_jointe')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

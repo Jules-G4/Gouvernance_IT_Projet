@@ -211,3 +211,17 @@ describe("Garde-fous de la base, même avec la clé de service (ABS-20, CT-ABS-3
     expect(p.filter((x) => x.tablename === "demandes_absence")).toHaveLength(2);
   });
 });
+
+describe("Arrêt maladie : champs et pièce jointe en base (RG-GTA-165, 166, D-150, D-151)", () => {
+  it("seule une Maladie peut porter les trois champs et le fichier ; un CP avec l'un d'eux est refusé par la base", async () => {
+    const maladie = await q("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut, arret_prolongation, arret_date_effet, arret_sortie_autorisee, arret_fichier, arret_fichier_nom) values (1009,'Maladie','2030-01-07','2030-01-08','brouillon', true, '2030-01-07', false, 'x/y.pdf', 'arret.pdf') returning id");
+    expect(maladie).toHaveLength(1);
+    expect(await erreur("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut, arret_prolongation) values (1009,'CP','2030-02-01','2030-02-01','brouillon', true)")).toMatch(/check/);
+    expect(await erreur("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut, arret_fichier) values (1009,'RTT','2030-02-02','2030-02-02','brouillon', 'x/y.pdf')")).toMatch(/check/);
+    expect(await erreur("insert into demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut, arret_verifie_par) values (1009,'ANR','2030-02-03','2030-02-03','brouillon', 1091)")).toMatch(/check/);
+  });
+  it("les colonnes sont absentes de toute lecture directe d'un manager : la table n'a aucune politique pour lui (PA-06)", async () => {
+    const pol = await q("select policyname from pg_policies where tablename = 'demandes_absence' order by 1");
+    expect(pol.map((p) => p.policyname)).toEqual(["demandes_lecture_rh", "demandes_lecture_soi"]);
+  });
+});

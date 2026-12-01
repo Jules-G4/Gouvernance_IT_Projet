@@ -62,6 +62,12 @@ export const M = {
   typeManquant: "Choisis un type d'absence pour continuer.",
   // RG-GTA-165 : trois champs de l'arrêt maladie
   arretProlongationManquante: "Indique si ton arrêt est une prolongation. Le service RH en a besoin pour traiter ton dossier.",
+  arretFichierExtension: "Ce format n'est pas accepté. Choisis un PDF, un JPEG ou un PNG.",
+  arretFichierVide: "Ce fichier est vide. Choisis ton arrêt de travail.",
+  arretFichierTaille: "Ce fichier est trop lourd (5 Mo maximum). Choisis un fichier plus léger.",
+  arretFichierContenu: "Ce fichier ne semble pas être un vrai PDF, JPEG ou PNG. Choisis ton arrêt de travail au bon format.",
+  arretDepose: "C'est déposé : seul le service RH lit ton arrêt.",
+  arretVerifie: "C'est noté : l'arrêt est vérifié.",
   arretDateEffetManquante: "Indique la date d'effet de ton arrêt. Le service RH en a besoin pour traiter ton dossier.",
   arretDateEffetApresDebut: "La date d'effet ne peut pas être après le premier jour de l'arrêt. Corrige la date ou ajuste la période.",
   arretSortieManquante: "Indique si les sorties sont autorisées pendant ton arrêt. Tu trouves cette information sur ton arrêt de travail.",
@@ -80,7 +86,7 @@ export const M = {
   commentaireLong: (n: number) => `Ton commentaire dépasse 255 caractères. Raccourcis-le (il en compte ${n}).`,
   alerteSolde: (type: string, solde: number, duree: number) =>
     `Attention : ton solde ${type} prévisionnel (${soldeTexte(solde)}) est insuffisant pour cette demande (${nombreJours(duree).replace(",0", "")} j). La validation dépend du solde disponible. Tu peux réduire la période, choisir un autre type, ou l'envoyer quand même.`,
-  rappelMaladie: "Pense à envoyer ton arrêt de travail au service RH sous 48 heures. N'écris aucune information médicale dans l'application.",
+  rappelMaladie: "Pense à déposer ton arrêt de travail dans le détail de ta demande sous 48 heures. N'écris aucune information médicale dans le commentaire.",
   dejaEnvoyee: "Ta demande est déjà envoyée : elle ne se modifie plus. Pour changer les dates, annule-la puis pose une nouvelle demande.",
   aucunValideur: "Je ne trouve personne pour traiter ta demande pour le moment. Elle n'a pas été envoyée. Enregistre-la en brouillon et préviens ton service RH.",
   // 17.3 Succès

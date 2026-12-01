@@ -7,12 +7,12 @@ import { useState } from "react";
 import AnnulationRh from "@/components/absences/AnnulationRh";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
-import { Bouton, Carte, Definitions } from "@/components/ui/base";
+import { Bouton, Carte, ChampFichier, Definitions } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { ECRAN, dateFr, dateHeure, libelleType, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
 import { M } from "@/lib/absences/messages";
 import type { DetailDemande } from "@/lib/absences/services";
-import { actionAnnuler } from "../../actions";
+import { actionAdresseArret, actionAnnuler, actionDeposerArret, actionVerifierArret } from "../../actions";
 
 export default function DetailClient({ d }: { d: DetailDemande }) {
   const routeur = useRouter();
@@ -22,6 +22,29 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
   const [rh, setRh] = useState(false);
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const [fichier, setFichier] = useState<File | null>(null);
+
+  // RG-GTA-166 : le serveur recontrôle chaque action (personne, RH, vue) ; ces boutons ne sont qu'un confort
+  const actionArret = async (f: () => Promise<{ statut: string; message?: string; url?: string }>, succes: string) => {
+    setEnCours(true);
+    try {
+      const r = await f();
+      if (r.statut === "ok" && r.url) { window.open(r.url, "_blank", "noopener,noreferrer"); return; }
+      if (r.statut === "ok") { setToast({ type: "succes", texte: succes }); setFichier(null); routeur.refresh(); }
+      else if (r.statut === "echec") setToast({ type: "erreur", texte: r.message ?? ECRAN.erreurGenerale });
+      else setToast({ type: "erreur", texte: texteEchecAction(r as never, ECRAN.erreurGenerale, BASE_PAS_A_JOUR) });
+    } catch {
+      setToast({ type: "erreur", texte: ECRAN.erreurGenerale });
+    } finally {
+      setEnCours(false);
+    }
+  };
+  const deposer = () => {
+    if (!fichier) return;
+    const fd = new FormData();
+    fd.set("fichier", fichier);
+    return actionArret(() => actionDeposerArret(l.id, fd) as never, M.arretDepose);
+  };
   const deduit = l.type === "CP" || l.type === "RTT";
   const solde = l.type === "RTT" ? d.soldeRtt : d.soldeCp;
 
@@ -62,6 +85,28 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
               <dt>{ECRAN.arretDateEffet}</dt><dd>{d.arret.dateEffet ? dateFr(d.arret.dateEffet) : "—"}</dd>
               <dt>{ECRAN.arretSortie}</dt><dd>{d.arret.sortieAutorisee === null ? "—" : d.arret.sortieAutorisee ? ECRAN.oui : ECRAN.non}</dd>
             </dl>
+          )}
+          {(d.pieceJointe || d.peutDeposerArret || d.peutVerifierArret) && (
+            <div className={s.pileSerree} aria-label={ECRAN.arretPieceJointe}>
+              <p>
+                {d.pieceJointe
+                  ? `${ECRAN.arretDeposeLe(d.pieceJointe.deposeLe ? dateHeure(d.pieceJointe.deposeLe) : "—")} · ${d.pieceJointe.verifieLe ? ECRAN.arretVerifieLe(dateHeure(d.pieceJointe.verifieLe)) : ECRAN.arretNonVerifie}`
+                  : soi ? ECRAN.arretAucun : ECRAN.arretAucunRh}
+              </p>
+              {d.peutDeposerArret && (
+                <div className={s.actions}>
+                  <ChampFichier id="arret-fichier" libelle={fichier ? fichier.name : ECRAN.arretChoisir} accept=".pdf,.jpg,.jpeg,.png" onChange={(ev) => setFichier(ev.target.files?.[0] ?? null)} />
+                  <Bouton type="button" disabled={!fichier || enCours} onClick={deposer}>{ECRAN.arretDeposer}</Bouton>
+                  <span className="texte-2">{ECRAN.arretFormats}</span>
+                </div>
+              )}
+              {d.peutVerifierArret && (
+                <div className={s.actions}>
+                  {d.pieceJointe && <Bouton type="button" variante="secondaire" disabled={enCours} onClick={() => actionArret(() => actionAdresseArret(l.id) as never, "")}>{ECRAN.arretOuvrir}</Bouton>}
+                  {d.pieceJointe && !d.pieceJointe.verifieLe && <Bouton type="button" disabled={enCours} onClick={() => actionArret(() => actionVerifierArret(l.id) as never, M.arretVerifie)}>{ECRAN.arretMarquerVerifie}</Bouton>}
+                </div>
+              )}
+            </div>
           )}
           {deduit && l.statut === "validee" && solde !== null && l.duree !== null && (
             <p>{ECRAN.detailSolde(l.type, Math.round((solde + l.duree) * 10) / 10, solde)}</p>

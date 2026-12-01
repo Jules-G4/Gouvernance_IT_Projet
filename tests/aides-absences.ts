@@ -48,6 +48,8 @@ export interface EtatAbs {
   soldes: Map<number, { cp: number | null; rtt: number | null }>;
   traces: { auteur: number; idDemande: string | null; raison: string }[];
   lectures: string[];
+  /** Pièces jointes des arrêts (RG-GTA-166), par identifiant de demande. */
+  arrets: Map<string, { nom: string | null; octets: Uint8Array; mime: string; deposeLe: string | null; verifieLe: string | null; verifiePar: number | null }>;
   /** Horodatage de décision (simule l'horloge du serveur). */
   maintenant: string;
 }
@@ -58,7 +60,7 @@ const nouvelId = () => `00000000-0000-4000-8000-${String(++compteurId).padStart(
 export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> = {}): { depot: DepotAbsences; etat: EtatAbs } {
   const liste = [...personnes(modifs).values()];
   const etat: EtatAbs = {
-    demandes: [], delegations: [], journal: [], traces: [], lectures: [], maintenant: "2026-12-15T10:41:00.000Z",
+    demandes: [], delegations: [], journal: [], traces: [], lectures: [], arrets: new Map(), maintenant: "2026-12-15T10:41:00.000Z",
     soldes: new Map(base.map((c) => [c.id_collaborateur, { cp: c.solde_cp, rtt: c.solde_rtt }])),
   };
   const periode = (d: DemandeLigne) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi });
@@ -92,6 +94,29 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
     async decisionsDe(id) { return etat.demandes.filter((d) => d.decidePar === id || d.decidePourCompteDe === id).map((d) => ({ ...d })); },
     async delegations() { return etat.delegations.map((d) => ({ ...d })); },
     async journalDe(id) { return etat.journal.filter((j) => j.demandeId === id).map(({ demandeId: _d, ...j }) => j); },
+    async arretFichierDe(id) {
+      const x = etat.arrets.get(id);
+      return x ? { nom: x.nom, deposeLe: x.deposeLe, verifieLe: x.verifieLe } : null;
+    },
+    async deposerArret({ idDemande, nom, octets, mime }) {
+      etat.arrets.set(idDemande, { nom, octets, mime, deposeLe: etat.maintenant, verifieLe: null, verifiePar: null });
+      return true;
+    },
+    async adresseArret(id) {
+      return etat.arrets.has(id) ? `https://stockage.test/arrets/${id}?signature=60s` : null;
+    },
+    async verifierArret(id, idRh) {
+      const x = etat.arrets.get(id);
+      const d = etat.demandes.find((y) => y.id === id);
+      if (!d || d.type !== "Maladie") return false;
+      if (x) { x.verifieLe = etat.maintenant; x.verifiePar = idRh; } else etat.arrets.set(id, { nom: null, octets: new Uint8Array(), mime: "", deposeLe: null, verifieLe: etat.maintenant, verifiePar: idRh });
+      return true;
+    },
+    async arretsNonVerifies() {
+      return etat.demandes
+        .filter((d) => d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee") && !etat.arrets.get(d.id)?.verifieLe)
+        .map((d) => ({ id: d.id, idCollaborateur: d.idCollaborateur, envoyeeLe: d.envoyeeLe }));
+    },
     async arretDe(id) {
       return ((etat.demandes.find((x) => x.id === id) as (DemandeLigne & { arret?: ArretMaladie | null }) | undefined)?.arret) ?? null;
     },
