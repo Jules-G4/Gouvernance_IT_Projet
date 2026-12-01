@@ -32,21 +32,29 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
     if (r.statut !== "ok") return <AccesRefuse />;
     const o = r.offre;
     const etatPostuler = g.ctx.vue === "collaborateur" ? await etatPourOffre(g.ctx, id).catch(() => null) : null;
+    // D-165 (retour d'Elsa PAYAN : « tout est collé, ce n'est pas UX ») : en-tête avec le bouton « Postuler » bien visible, une carte par rubrique, compétences en petites cases
+    const infos = [o.codeService, o.typeContrat, o.niveau].filter(Boolean) as string[];
     return (
-      <div className={s.pile}>
+      <div className={s.offreSections}>
         <p><Link href="/recrutement" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux offres</Link></p>
-        <div className={s.entete}><h1>{o.intitule}</h1><Badge statut={o.statut === "publiee" ? "succes" : "neutre"}>{LIBELLE_STATUT[o.statut]}</Badge></div>
-        <Carte>
-          <p className={s.meta}>{[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ")}</p>
-          <p className={s.meta}>{o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : ""}{o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}</p>
-          {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
-          {etatPostuler && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatPostuler} />}
-          <h2>Description du poste</h2><p>{o.description}</p>
-          <h2>Profil recherché</h2><p>{o.profil}</p>
-          <h2>Compétences souhaitées</h2>
-          <ul className={s.pastilles}>{o.competences.map((c) => <li key={c}><Badge statut="neutre">{c}</Badge></li>)}</ul>
-          {o.managerNom && <p className={s.meta}>Manager de l'offre : {o.managerNom}</p>}
+        <Carte className={s.offreHero}>
+          <div className={s.offreHeroTexte}>
+            <div className={s.entete}><h1>{o.intitule}</h1><Badge statut={o.statut === "publiee" ? "succes" : "neutre"}>{LIBELLE_STATUT[o.statut]}</Badge></div>
+            {infos.length > 0 && <ul className={s.tagsOffre} aria-label="Informations de l'offre">{infos.map((x) => <li key={x}>{x}</li>)}</ul>}
+            <p className={s.meta}>{o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : ""}{o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}</p>
+            {o.clotureDepassee && <div><Badge statut="attention">Clôture dépassée</Badge></div>}
+            {o.managerNom && <p className={s.meta}>Manager de l&apos;offre : {o.managerNom}</p>}
+          </div>
+          {etatPostuler && <div className={s.offreHeroAction}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatPostuler} /></div>}
         </Carte>
+        {o.description && <Carte className={s.offreSection}><h2>Description du poste</h2><p className={s.texteOffreInterne}>{o.description}</p></Carte>}
+        {o.profil && <Carte className={s.offreSection}><h2>Profil recherché</h2><p className={s.texteOffreInterne}>{o.profil}</p></Carte>}
+        {o.competences.length > 0 && (
+          <Carte className={s.offreSection}>
+            <h2>Compétences souhaitées</h2>
+            <ul className={s.tagsOffre}>{o.competences.map((c) => <li key={c}>{c}</li>)}</ul>
+          </Carte>
+        )}
       </div>
     );
   } catch {
