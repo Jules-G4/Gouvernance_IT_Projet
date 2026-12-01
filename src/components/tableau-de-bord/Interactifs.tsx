@@ -72,7 +72,7 @@ export function BlocErreur({ message = TDB.erreurBloc }: { message?: string } = 
 /**
  * Bloc « Jours d'absence du mois » (TB-08). Le serveur envoie la première page (25 lignes) ; « Afficher 25 de plus » redemande
  * le bloc au serveur (jamais 67 lignes chargées pour en masquer 42). Aucune mise en valeur d'un total, aucun tri par valeur.
- * Sur téléphone la carte est repliée (« 3 collaborateurs ▸ ») ; sur ordinateur elle est ouverte.
+ * D-148 : la carte n'est plus repliable, sur téléphone comme sur ordinateur.
  */
 /**
  * D-144, RG-GTA-155 : période des jours d'absence en dates (« du JJ/MM/AAAA au JJ/MM/AAAA »), le mois en cours par défaut.
@@ -87,10 +87,6 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
   const [lignes, setLignes] = useState<LigneJours[]>(jours.lignes);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(false);
-  const [ouvert, setOuvert] = useState(true);
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 1023px)").matches) setOuvert(false);
-  }, []);
 
   const plus = async () => {
     setOccupe(true);
@@ -110,18 +106,15 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
   const legende = TDB.titreJours(dateComplete(jours.du), dateComplete(jours.au));
   return (
     <section className={`${s.bloc} ${s.carteJours}`} aria-labelledby="titre-jours">
-      <details className={s.repliable} open={ouvert} onToggle={(e) => setOuvert((e.currentTarget as HTMLDetailsElement).open)}>
-        <summary>
-          <h2 id="titre-jours">{titre}</h2>
-          <span className="sr-only"> ({jours.total} {jours.total > 1 ? "collaborateurs" : "collaborateur"})</span>
-        </summary>
+      {/* D-148 : le bloc n'est plus repliable (titre simple, toujours ouvert) */}
+      <h2 id="titre-jours">{titre}<span className="sr-only"> ({jours.total} {jours.total > 1 ? "collaborateurs" : "collaborateur"})</span></h2>
         <div className={s.bloc}>
           <div className={s.periode}>
           <form className={s.periodeForm} aria-busy={attente} onSubmit={(e) => { e.preventDefault(); if (periodeOk) demarrer(() => routeur.push(urlTableau(perimetre, semaine, { du, au }), { scroll: false })); }}>
             {/* D-146 : « Du » et « Au » sur la même ligne que leur date */}
             <label className={s.champLigne} htmlFor="jours-du"><span>Du</span><input id="jours-du" type="date" className={b.saisie} value={du} max={au || undefined} onChange={(e) => setDu(e.target.value)} /></label>
             <label className={s.champLigne} htmlFor="jours-au"><span>Au</span><input id="jours-au" type="date" className={b.saisie} value={au} min={du || undefined} onChange={(e) => setAu(e.target.value)} /></label>
-            <Bouton type="submit" variante="secondaire" disabled={!periodeOk || attente}>Afficher</Bouton>
+            <Bouton type="submit" variante="secondaire" disabled={!periodeOk || attente}>Valider</Bouton>
             {!parDefaut && <Bouton type="button" variante="discret" onClick={() => demarrer(() => routeur.push(urlTableau(perimetre, semaine), { scroll: false }))}>Revenir au mois en cours</Bouton>}
           </form>
             <span className={s.exportLigne}>
@@ -157,7 +150,6 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
             </div>
           )}
         </div>
-      </details>
     </section>
   );
 }
