@@ -64,7 +64,6 @@ export default function FiltresEffectifs({ filtre, groupes, onChange: aller, enC
         </ul>
       )}
       {enCours && <p role="status" className={st.note}>Mise à jour…</p>}
-      <p className={st.note}>Astuce : clique sur une barre ou une part d&apos;un graphique pour filtrer dessus.</p>
     </div>
   );
 }

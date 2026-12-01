@@ -21,6 +21,9 @@
 @media (min-width: 1280px) { .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .tuile { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
 .titreTuile { margin: 0; padding: var(--jules-esp-1) var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); text-align: center; }
+/* D-156 : répartitions sans graphique, en une ligne discrète */
+.resumes { display: flex; flex-direction: column; gap: var(--jules-esp-1); margin: 0; padding: 0; list-style: none; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.resumeTitre { font-weight: var(--jules-poids-action); }
 .vide { margin: 0; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
 
 /* D-144 : barre de filtres au-dessus des tuiles (menus déroulants à cases, pastilles des filtres actifs) */
