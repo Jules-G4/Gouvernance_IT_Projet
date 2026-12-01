@@ -132,8 +132,16 @@ export async function actionReactiverVivier(ficheId: string, saisie: SaisieReact
 export async function actionFormulaireInterne(offreId: string) {
   return avecCtx((ctx) => preparerFormulaire(ctx, offreId));
 }
-export async function actionPostuler(offreId: string, demande: DemandePostuler) {
-  return avecCtx((ctx) => postuler(ctx, offreId, typeof demande === "object" && demande ? demande : {}));
+/** D-161 : le CV (PDF) arrive dans un FormData ; le navigateur n'envoie que des choix (offre, compétences, message, confirmation) et le fichier. */
+export async function actionPostuler(offreId: string, formData: FormData) {
+  const f = formData.get("cv");
+  let competences: unknown = [];
+  try { competences = JSON.parse(String(formData.get("competences") ?? "[]")); } catch { competences = []; }
+  return avecCtx(async (ctx) => {
+    const cv = f instanceof File && f.size > 0 ? { nom: f.name, octets: new Uint8Array(await f.arrayBuffer()) } : null;
+    const demande: DemandePostuler = { competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
+    return postuler(ctx, offreId, demande);
+  });
 }
 export async function actionMesCandidatures() {
   return avecCtx((ctx) => mesCandidatures(ctx));

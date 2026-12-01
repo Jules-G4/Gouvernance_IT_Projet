@@ -3409,3 +3409,114 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 48 — Candidature interne : CV obligatoire ; « Refuser » rouge au survol
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Rendre le CV obligatoire en interne, aérer la fenêtre « Postuler », colorer les boutons de refus au survol. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Voici comment on postule aux offres en interne... redisgn aussi car c'est tout collé ce n'est pas UX. Pour postuler, il faut mettre le CV en PDF obligatoire. Il n'apparait pas ? C'est bizarre. Modifie cela. Pour
+
+> Oui pour l 1. Laisse tomber pour la 2. Fais toi les migrations, et met tout sur l'url en ligne
+
+> Quand je survole "Refuser" la demande je veux que a devienne rouge. Je veux ça à chaque fois que je refuse un truc
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Migration `20261201000017_kanban_multi_etapes` appliquée en production par Claude (fonction `rec_deplacer`), puis release sur `main` ([PR #71](https://github.com/Jules-G4/Gouvernance_IT_Projet/pull/71)).
+- CV obligatoire en interne (champ fichier, contrôle serveur, rattachement à la carte) ; fenêtre « Postuler » en sections ; style `refus` (rouge au survol) sur les boutons « Refuser ».
+- Le message de la première demande est resté tronqué (« Pour ») ; Claude a posé la question et l'équipe a répondu « Oui pour l 1 ».
+- 2 873 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 49 — Fiche collaborateur en volets, page « Moi », corrections d'affichage
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Fiches plus aérées avec volets, page « Moi » complète, doublons et défilement de Jules corrigés. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Améliore les fiches collaborateurs pour qu'elles soient plus aérer et sexy. Quand je clique sur mon profil je dois voir ma fiche manager hors je ne vois que peu d'info. Rajoute des volets avec toutes les infos de la fiche collab, modifiable si besoin etc...
+
+> Pour la fiche : C'est eux-mêmes qui se voient donc je veux Id/coordonnées, Poste/contrat et compétence/talents dessus
+
+> dans les tableaux de bord, sous les taches il y a ecrit "absence" et "entretiens" alors qu'elles sont déjà dans la catégoris. Cela fait doublon. supprime ces indications
+
+> La conversation avec Jules s'arete qund on decend. Rectifie cela aussi
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fiche en trois volets (identité et coordonnées, poste et contrat, compétences et talent), plus aérée ; page « Moi » = sa propre fiche + déconnexion ; en vue manager, sa propre fiche est complète sauf salaire et naissance (écart à RG-GTA-48 point 2, consigné D-163).
+- La modification de la fiche n'est pas réalisée : question de droits posée à l'équipe (Q-FICHE-01), la question à choix n'a pas reçu de réponse.
+- Rappel de catégorie sous les tâches supprimé ; panneau de Jules : `inset: auto` écrasait `top: 0`, ce qui empêchait le panneau de rester collé en haut (D-162).
+- Tests ajoutés (volets, fiche propre en vue manager, révélation refusée) ; 2 876 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 50 — Fiche collaborateur : modification validée, mise en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : rh-metier, rgpd-securite |
+| **Objectif** | Rendre la fiche modifiable selon les droits proposés, puis mettre en ligne. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Oui je valide pour la fiche. ensuite met en ligne
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fonction SQL `modifier_fiche_collaborateur` (modification et trace en une opération), contrôles de saisie, droits relus côté serveur, bouton de modification par volet (D-164, RG-FIC-01 à 08). La liste exacte des champs (hors salaire, soldes, profil d'accès, identifiant) est un choix de Claude à confirmer.
+- Migration appliquée en production par Claude, puis release sur `main`.
+- Tests ajoutés (saisie, droits, SQL).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

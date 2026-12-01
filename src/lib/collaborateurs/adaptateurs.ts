@@ -79,6 +79,12 @@ function creerDepot(moiId: number, profil: Profil, session: SupabaseClient): Dep
       if (error) throw erreurService(error, "noms");
       return (data ?? []).map((r) => ({ id: r.id_collaborateur, nom: r.nom, prenom: r.prenom, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat }));
     },
+    async modifier(cible, auteur, estRh, champs) {
+      const { data, error } = await admin().rpc("modifier_fiche_collaborateur", { p_cible: cible, p_auteur: auteur, p_est_rh: estRh, p_champs: champs });
+      if (error) throw erreurService(error, "modifier");
+      const r = data as { ok: boolean; code?: string; champs?: number };
+      return r.ok ? { ok: true as const, champs: Number(r.champs ?? 0) } : { ok: false as const, code: String(r.code ?? "FIC_VALEUR") };
+    },
     async valeurSensible(id: number, champ: ChampSensible) {
       const { data, error } = await client(id).from("collaborateurs").select(champ).eq("id_collaborateur", id).maybeSingle();
       if (error) throw erreurService(error, "sensible");

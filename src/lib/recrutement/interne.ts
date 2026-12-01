@@ -9,7 +9,7 @@
 import { dateDuJourParis } from "@/lib/import/outils";
 import { ligneHierarchique, noeudActif, type Noeud } from "@/lib/collaborateurs/acces";
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
-import { commenceParFormule, finConservation, type Colonne } from "./regles";
+import { commenceParFormule, controlerFichierCv, finConservation, type Colonne } from "./regles";
 import { libelleSensible, positionCompetenceSensible } from "./mots";
 import { texteCode } from "./messages";
 
@@ -109,7 +109,10 @@ function codeRefus(e: Exclude<EtatBouton, { genre: "disponible" }>): string {
   return e.raison === "rh" ? "INT_RH" : e.raison === "vue_manager" ? "INT_VUE_MANAGER" : "INT_NON_ELIGIBLE";
 }
 
-export interface DemandePostuler { competences?: unknown; message?: unknown; confirmeLigne?: unknown }
+/** D-161 : le CV (PDF) est OBLIGATOIRE ; `cv` = octets lus par la couche d'appel, jamais un chemin envoyé par le navigateur. */
+export interface DemandePostuler { competences?: unknown; message?: unknown; confirmeLigne?: unknown; cv?: { nom: string; octets: Uint8Array } | null }
+const BUCKET_CV = "cv-candidats";
+const nomAffichableCv = (nom: string) => nom.replace(/[\\/]/g, "_").replace(/[^\p{L}\p{N} ._()-]/gu, "_").slice(0, 100);
 /**
  * Envoi (RG-INT-04 à 07). Le navigateur n'envoie QUE : l'offre, les compétences relues, le message et la confirmation de la ligne. Identité, source, date, étape et
  * auteur sont décidés ici et en base. Valeurs superflues ignorées. Refus d'éligibilité = refus tracé sans donnée.
@@ -135,10 +138,33 @@ export async function postuler(ctx: CtxRec, offreId: unknown, demande: DemandePo
     await tracerRefus(ctx, "mot_exclu:interne", null, null);
     return echec("FIL_MOT_SENSIBLE", { message: "Ce libellé ne semble pas être une compétence professionnelle. Retire-le ou reformule.", champs: { competences: "Ce libellé ne semble pas être une compétence professionnelle. Retire-le ou reformule." } });
   }
-  const r = await rpc("rec_postuler_interne", { p_offre: offreId, p_collab: ctx.moi.id, p_comp: competences, p_message: message || null, p_libelle: ctx.libelle });
+  // D-161 : CV en PDF obligatoire (mêmes contrôles que RG-REC-18 : .pdf, « %PDF- », 2 Mo au plus, non vide)
+  const cv = demande.cv;
+  if (!cv || typeof cv.nom !== "string" || !(cv.octets instanceof Uint8Array)) return echec("INT_CV_MANQUANT");
+  const ctl = controlerFichierCv(cv.nom, cv.octets);
+  if (ctl !== "ok") return echec({ extension: "REC_CV_EXTENSION", vide: "REC_CV_VIDE", taille: "REC_CV_TAILLE", contenu: "REC_CV_CONTENU" }[ctl]);
+  const a = admin();
+  const chemin = `${String(offreId)}/${crypto.randomUUID()}.pdf`;
+  const up = await a.storage.from(BUCKET_CV).upload(chemin, cv.octets, { contentType: "application/pdf", upsert: false });
+  if (up.error) return echec("INT_ENVOI");
+  const retirerFichier = () => a.storage.from(BUCKET_CV).remove([chemin]);
+  let r: Awaited<ReturnType<typeof rpc>>;
+  try {
+    r = await rpc("rec_postuler_interne", { p_offre: offreId, p_collab: ctx.moi.id, p_comp: competences, p_message: message || null, p_libelle: ctx.libelle });
+  } catch (e) {
+    await retirerFichier();
+    throw e;
+  }
   if (!r.ok) {
+    await retirerFichier(); // aucun fichier orphelin dans l'espace privé
     if (["INT_NON_ELIGIBLE", "INT_CONFLIT", "INT_OFFRE_NON_PUBLIEE"].includes(r.code)) await tracerRefus(ctx, "interne_envoi", idOpaque(offreId) ? offreId : null, null);
     return echec(r.code);
+  }
+  // le CV est rattaché à la carte créée (même fonction SQL que le CV déposé depuis la fiche)
+  const def = await rpc("rec_definir_cv", { p_carte: r.id, p_type: "pdf", p_chemin: chemin, p_nom: nomAffichableCv(cv.nom), p_lien: null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle }).catch(() => null);
+  if (!def || !def.ok) {
+    await retirerFichier();
+    return echec("INT_ENVOI");
   }
   return { statut: "ok", id: String(r.id) };
 }
