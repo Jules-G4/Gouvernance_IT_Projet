@@ -6,7 +6,6 @@ import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { COLONNES_ABSENCES_MANAGER, COLONNES_ABSENCES_RH, STATUTS_RH, type LigneDemandeListe } from "@/lib/absences/export";
 import { ECRAN } from "@/lib/absences/ecrans";
-import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { EXPORT } from "@/lib/libelles";
 
@@ -33,7 +32,7 @@ export default function DemandesClient({ niveau, lignes, integre = false }: { ni
           cle: l.cle,
           inactif: !l.actif,
           cellules: {
-            id: String(l.id), nom: sansCoupure(l.nom), prenom: sansCoupure(l.prenom), service: l.service, absence: VUE_PARTAGEE, debut: sansCoupure(dateComplete(l.debut)), fin: sansCoupure(dateComplete(l.fin)),
+            id: String(l.id), nom: sansCoupure(l.nom), prenom: sansCoupure(l.prenom), service: l.service, absence: l.absence, debut: sansCoupure(dateComplete(l.debut)), fin: sansCoupure(dateComplete(l.fin)),
             moment: l.moment, duree: l.duree.toFixed(1).replace(".", ","), statut: <Badge statut={l.statut === "Validée" ? "succes" : l.statut === "En attente" ? "attention" : "neutre"}>{l.statut}</Badge>, demande: sansCoupure(dateComplete(l.demande)),
           },
           textes: { nom: l.nom, prenom: l.prenom, debut: dateComplete(l.debut), fin: dateComplete(l.fin), demande: dateComplete(l.demande), statut: l.statut },

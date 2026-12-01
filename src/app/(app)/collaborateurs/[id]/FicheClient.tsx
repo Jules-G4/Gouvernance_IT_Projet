@@ -13,7 +13,6 @@ import CarteTalent from "@/components/entretiens/CarteTalent";
 import type { CarteTalent as CarteTalentDonnees } from "@/lib/entretiens/carte-talent";
 import { Toast } from "@/components/ui/interactifs";
 import { ECRAN, dureeCourte, libelleType, periodeCourte } from "@/lib/absences/ecrans";
-import { VUE_PARTAGEE } from "@/lib/absences/messages";
 import type { BlocAbsences } from "@/lib/absences/services";
 import { Avatar, BadgeInactif, Banniere, Bouton, BoutonIcone, Carte, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { dateCourte } from "@/lib/format";
@@ -69,7 +68,7 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
   );
 }
 
-/** A-10 (manager : « Absent(e) », ni type ni motif) et A-14 (RH_ADMIN : tout, avec annulation et journal). Textes affichés comme du texte (P-09). */
+/** A-10 (manager : le type, ni motif ni pièce jointe, D-151) et A-14 (RH_ADMIN : tout, avec annulation et journal). Textes affichés comme du texte (P-09). */
 function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
   const routeur = useRouter();
   const [annuler, setAnnuler] = useState<CibleAnnulation | null>(null);
@@ -97,7 +96,7 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
           {b.lignes.length === 0 ? <p>{ECRAN.aucuneAbsenceValidee}</p> : (
             <ul>
               {b.lignes.map((l) => (
-                <li key={l.debut + l.fin}>{VUE_PARTAGEE} · {periodeCourte(l)} · {dureeCourte(l.duree)}</li>
+                <li key={l.debut + l.fin}>{l.libelle} · {periodeCourte(l)} · {dureeCourte(l.duree)}</li>
               ))}
             </ul>
           )}

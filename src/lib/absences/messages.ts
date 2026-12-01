@@ -43,7 +43,10 @@ export const MOTIFS_REFUS = [
 ] as const;
 export type MotifRefus = (typeof MOTIFS_REFUS)[number];
 
+/** Titre du fichier .ics (« Absent(e) », sans le type) ; les vues d'équipe affichent le TYPE depuis D-151 (RG-GTA-164). */
 export const VUE_PARTAGEE = "Absent(e)";
+/** Libellé d'une absence vue par un manager (D-151) : le type, jamais la pièce jointe ni les champs médicaux. */
+export const libelleVuePartagee = (type: keyof typeof LIBELLES_TYPES): string => LIBELLES_TYPES[type];
 /** Refus neutre pour toute personne qui ne voit pas la demande (M-ABS-36, QR-23) : ne dit jamais si elle existe. */
 export const REFUS_NEUTRE = "Oups, cette page n'est pas pour toi. Tu n'as pas les droits pour l'afficher. Si tu penses que c'est une erreur, contacte le service RH.";
 
@@ -77,7 +80,7 @@ export const M = {
   // 17.3 Succès
   envoye: (valideur: string) => `C'est envoyé ${valideur} !`,
   brouillonEnregistre: "Brouillon enregistré. Tu es le seul à le voir ; reprends-le quand tu veux dans « Mes absences ».",
-  indisponibilite: (debut: string, fin: string) => `C'est noté ! Ton indisponibilité du ${jj(debut)} au ${jj(fin)} est enregistrée. Ton manager verra « Absent(e) ».`,
+  indisponibilite: (debut: string, fin: string) => `C'est noté ! Ton indisponibilité du ${jj(debut)} au ${jj(fin)} est enregistrée. Ton manager verra « Autre ».`,
   arretDeclare: "Ton arrêt est déclaré. Il est En attente de prise en compte par le service RH.",
   annuleSolde: (type: string, solde: number) => `C'est annulé. Ton solde ${type} est de ${soldeTexte(solde)}.`,
   annuleAttente: (valideur: string) => `C'est annulé. ${valideur} ne verra plus cette demande.`,
@@ -85,7 +88,7 @@ export const M = {
   valide: (prenom: string, type?: string, solde?: number) =>
     type && solde !== undefined ? `C'est validé ! Le solde ${type} de ${prenom} passe à ${soldeTexte(solde)}. Il le verra dans ses rappels.` : `C'est validé ! ${prenom} le verra dans ses rappels.`,
   refuse: (prenom: string, motif: string) => `Demande refusée. ${prenom} verra le motif « ${motif} ». Son solde ne change pas.`,
-  priseEnCompte: (prenom: string, debut: string, fin: string) => `C'est pris en compte. ${prenom} le verra dans ses demandes ; son manager verra « Absent(e) » du ${jj(debut).slice(0, 5)} au ${jj(fin).slice(0, 5)}.`,
+  priseEnCompte: (prenom: string, debut: string, fin: string) => `C'est pris en compte. ${prenom} le verra dans ses demandes ; son manager verra « Maladie » du ${jj(debut).slice(0, 5)} au ${jj(fin).slice(0, 5)}.`,
   toutTraite: "Tout est traité ! Plus aucune demande ne t'attend.",
   // 17.4 Décisions refusées par le serveur
   dejaTraitee: (qui: string, quand: string) => `Cette demande a déjà été traitée par ${qui} le ${quand}. Rien n'a été modifié de ton côté.`,

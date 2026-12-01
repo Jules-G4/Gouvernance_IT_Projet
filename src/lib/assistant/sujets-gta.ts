@@ -65,7 +65,7 @@ export const SUJETS_GTA: Sujet[] = [
     id: "J-GTA-13", exemple: "Qui est absent cette semaine ?", droits: RH_MANAGER, sources: ["RG-GTA-85", "RG-GTA-120", "RG-GTA-136"], chemin: "accueil",
     plus: ["voir l'agenda de l'équipe", "qui est en congé", "voir les absents de la semaine", "agenda des absences", "absents de la semaine"],
     lien: lienMenu("/", "Ouvrir l'Accueil (agenda)", "/"),
-    texte: () => "Ouvre l'Accueil : le bloc « Qui est absent cette semaine ? » réunit ta ligne hiérarchique si tu es manager, ou toute l'entreprise si tu es au service RH. Seules les absences validées y figurent, sous la simple forme « Absent(e) » avec les dates, sans le type : savoir qui est là aide à s'organiser, la raison d'une absence relève de la vie privée. Tu peux changer de semaine, un an en arrière au plus.",
+    texte: () => "Ouvre l'Accueil : le bloc « Qui est absent cette semaine ? » réunit ta ligne hiérarchique si tu es manager, ou toute l'entreprise si tu es au service RH. Seules les absences validées y figurent, avec leur type et leurs dates : cela aide à s'organiser, et les documents justificatifs ne sont jamais montrés au manager. Tu peux changer de semaine, un an en arrière au plus.",
   }),
   definir({
     id: "J-GTA-14", exemple: "Comment déclarer une absence non rémunérée ?", droits: T6, sources: ["RG-GTA-59", "RG-GTA-63", "RG-GTA-64"], chemin: "poser-conge",
@@ -110,12 +110,12 @@ export const SUJETS_GTA: Sujet[] = [
     id: "J-GTA-21", exemple: "À quoi sert mon tableau de bord ?", droits: MANAGER_SEUL, sources: ["RG-GTA-114", "RG-GTA-118", "RG-GTA-120"], chemin: "accueil",
     plus: ["tableau de bord manager", "ma page d'accueil", "vue d'ensemble de l'équipe", "dashboard", "que montre l'accueil"],
     lien: lienMenu("/", "Ouvrir l'Accueil", "/"),
-    texte: () => "Ton tableau de bord est la page Accueil : les alertes, les demandes à valider (jamais les tiennes), qui est absent cette semaine, les jours d'absence du mois par personne et le solde moyen de l'équipe. Tout est calculé par le serveur et se met à jour après chaque décision. Il ne montre ni type d'absence ni suivi d'activité sur toi ou sur tes collègues : seulement ce qui sert à décider.",
+    texte: () => "Ton tableau de bord est la page Accueil : les alertes, les demandes à valider (jamais les tiennes), qui est absent cette semaine, les jours d'absence du mois par personne et le solde moyen de l'équipe. Tout est calculé par le serveur et se met à jour après chaque décision. Il ne montre ni commentaire, ni document justificatif, ni suivi d'activité sur toi ou sur tes collègues : seulement ce qui sert à décider.",
   }),
   definir({
     id: "J-GTA-22", exemple: "Comment exporter une liste ?", droits: RH_MANAGER, sources: ["RG-GTA-104", "RG-GTA-105", "RG-GTA-106"],
     plus: ["exporter en excel", "télécharger la liste", "export pdf", "imprimer une liste", "exporter les collaborateurs"],
-    texte: () => "Cherche le bouton Exporter en haut de la liste concernée : collaborateurs, absents de la semaine, demandes d'absence ou suivi d'une campagne, selon ton rôle. L'export contient ce que tu as déjà le droit de voir à l'écran, avec ta vue, jamais le type d'une absence. Un fichier téléchargé sort de l'application : garde-le pour toi et supprime-le dès que tu n'en as plus besoin. Les documents PDF n'existent que pour les fiches d'accueil des nouveaux arrivants et pour les évaluations signées.",
+    texte: () => "Cherche le bouton Exporter en haut de la liste concernée : collaborateurs, absents de la semaine, demandes d'absence ou suivi d'une campagne, selon ton rôle. L'export contient ce que tu as déjà le droit de voir à l'écran, avec ta vue, sans commentaire ni document justificatif. Un fichier téléchargé sort de l'application : garde-le pour toi et supprime-le dès que tu n'en as plus besoin. Les documents PDF n'existent que pour les fiches d'accueil des nouveaux arrivants et pour les évaluations signées.",
   }),
   definir({
     id: "J-GTA-24", exemple: "Pourquoi un chiffre à côté d'Absences ?", droits: RH_MANAGER, sources: ["RG-GTA-118", "RG-GTA-119"], chemin: "valider",

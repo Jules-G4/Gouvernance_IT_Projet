@@ -74,7 +74,7 @@ describe("Écrans des absences", () => {
     expect(html).not.toContain("secret");
     expect(html).not.toMatch(/jules\/jules-/); // aucun Jules sur une page qui contient une Maladie
   });
-  it("A-10, PA-05 : la fiche de 1004 vue par 1002 affiche « Absent(e) » pour une Maladie et un CP : le mot Maladie n'apparaît nulle part", async () => {
+  it("A-10, D-151 : la fiche de 1004 vue par 1002 affiche le type (Maladie et CP), jamais la pièce jointe", async () => {
     const m = fabriquerDepotAbs();
     const mal = ok(await envoyerDemande(contexteAbs(m.depot, 1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-07", fin: "2026-12-08" }), "envoyer"));
     ok(await decider(contexteAbs(m.depot, 1091, "2026-12-09"), { id: mal.id, action: "valider" }));
@@ -85,9 +85,10 @@ describe("Écrans des absences", () => {
     if (f.statut !== "ok") throw new Error("refusé");
     const bloc = await absencesDeLaFiche(contexteAbs(m.depot, 1002, "2026-12-16"), 1004, f.fiche.soldes);
     const html = renderToString(<FicheClient fiche={f.fiche} soi={false} absences={bloc} />);
-    expect(html).toContain("Absent(e)");
-    expect(html.match(/Absent\(e\)/g)).toHaveLength(2);
-    expect(html).not.toMatch(/Maladie/);
+    // D-151 : le manager voit le type de chaque absence, jamais la pièce jointe ni un motif
+    expect(html).toContain("Maladie");
+    expect(html).toContain("Congés payés");
+    expect(html).not.toMatch(/Absent\(e\)|pi[èe]ce jointe|justificatif/);
     expect(html).not.toContain("Annuler l&#x27;absence");
   });
   it("A-14 : la fiche vue par 1091 montre le type, le statut et « Annuler l'absence » + « Journal »", async () => {

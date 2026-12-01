@@ -720,6 +720,7 @@ Charge (en nombre d'actifs couverts, utile si la Maladie leur est confiée, QA-0
 **Simplification assumée** : aucune.
 
 ### RG-GTA-85 — Vues partagées : « Absent(e) »
+**Modification du 01/12/2026 (D-151)** : dans l'agenda, le tableau de bord (absents de la semaine, prochaines absences), la fiche du collaborateur et les exports, le manager voit **le type de l'absence** à la place de « Absent(e) » (Maladie comprise) ; il ne voit jamais le commentaire, le motif de refus, la pièce jointe ni les champs médicaux. Les stories, rappels et le fichier `.ics` ne changent pas. Les critères ci-dessous sont à lire avec cette modification.
 **Statut** : Proposée
 **Validation** : non validée (application de D-042, QS-03, validée)
 **Source** : D-042 (QS-03), D-044 ; audit RJ-02 ; Q-06.

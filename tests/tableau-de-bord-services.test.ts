@@ -232,24 +232,24 @@ describe("RG-GTA-119 : demandes à valider", () => {
 });
 
 describe("RG-GTA-120 : qui est absent cette semaine ?", () => {
-  it("RTT de 1010 validée le vendredi 18/12 : « Jean ROUSSEL — Absent(e) — 18/12 », le mot RTT n'apparaît nulle part", async () => {
+  it("RTT de 1010 validée le vendredi 18/12 : « Jean ROUSSEL — RTT — 18/12 » (D-151)", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1010, "2026-12-18", "2026-12-18", { type: "RTT" });
     const r = await tdb(ctx(1002));
     expect(r.absents!.lignes).toHaveLength(1);
-    expect(r.absents!.lignes[0]).toMatchObject({ nom: "ROUSSEL", prenom: "Jean", libelle: "Absent(e)", dates: "18/12" });
-    expect(JSON.stringify(r.absents)).not.toMatch(/RTT/);
+    expect(r.absents!.lignes[0]).toMatchObject({ nom: "ROUSSEL", prenom: "Jean", libelle: "RTT", dates: "18/12" });
+    expect(JSON.stringify(r.absents)).not.toMatch(/commentaire|statut/i);
     expect(r.absents!.intitule).toBe("Du 14 au 20 décembre 2026");
     expect(r.absents!.semaineCourante).toBe(true);
   });
-  it("RG-GTA-123 : la Maladie de 1004 (14 au 15/12) est dans la liste « Absent(e) — 14/12 au 15/12 » et son total est 2 j ; aucun mot Maladie ni champ type (CT-TB-12)", async () => {
+  it("RG-GTA-123 : la Maladie de 1004 (14 au 15/12) est dans la liste « Maladie — 14/12 au 15/12 » (D-151) et son total est 2 j ; ni arrêt, ni pièce jointe (CT-TB-12)", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1004, "2026-12-14", "2026-12-15", { type: "Maladie" });
     const r = await tdb(ctx(1002, "2026-12-14"));
-    expect(r.absents!.lignes[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", dates: "14/12 au 15/12" });
+    expect(r.absents!.lignes[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Maladie", dates: "14/12 au 15/12" });
     expect(r.jours!.lignes.find((l) => l.nom === "FONTAINE" && l.prenom === "Christophe")!.jours).toBe(2);
     const texte = JSON.stringify(r);
-    expect(texte).not.toMatch(/Maladie|"type"|arr[êe]t|sant[ée]/i);
+    expect(texte).not.toMatch(/"type"|arr[êe]t|sant[ée]|pi[èe]ce|justificatif/i);
   });
   it("CT-TB-16 : chaque ligne ne contient que nom, prénom, libellé, dates, demi-journées : ni statut, ni valideur, ni date de saisie, ni identifiant", async () => {
     const { ctx, etat } = monde();
@@ -260,7 +260,7 @@ describe("RG-GTA-120 : qui est absent cette semaine ?", () => {
     for (const l of r.jours!.lignes) expect(Object.keys(l).sort()).toEqual(["jours", "nom", "prenom"]);
     expect(JSON.stringify(r.absents)).not.toMatch(/statut|valid|decide|cree|envoy|"id"/i);
   });
-  it("CT-TB-15 : même structure et même libellé pour tous les types ; tri par date de début puis nom, sans critère de type", async () => {
+  it("CT-TB-15 : même structure pour tous les types, le libellé est le type (D-151) ; tri par date de début puis nom, sans critère de type", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1010, "2026-12-16", "2026-12-16", { type: "CP" });
     poser(etat, 1004, "2026-12-16", "2026-12-16", { type: "Maladie" });
@@ -268,7 +268,7 @@ describe("RG-GTA-120 : qui est absent cette semaine ?", () => {
     const l = (await tdb(ctx(1002))).absents!.lignes;
     expect(noms(l)).toEqual(["Christophe FONTAINE", "Julie FONTAINE", "Jean ROUSSEL"]);
     expect(new Set(l.map((x) => Object.keys(x).join()))).toHaveLength(1);
-    expect(new Set(l.map((x) => x.libelle))).toEqual(new Set(["Absent(e)"]));
+    expect(new Set(l.map((x) => x.libelle))).toEqual(new Set(["Congés payés", "Maladie", "RTT"]));
   });
   it("seules les absences validées figurent : « En attente », « Refusée » et « Annulée » sont exclues ; après « Valider » 1004 y figure (21/12 au 23/12)", async () => {
     const { ctx } = monde();
@@ -301,13 +301,13 @@ describe("RG-GTA-120 : qui est absent cette semaine ?", () => {
     const l = (await tdb(ctx(1002), { semaine: "2026-12-28" })).absents!.lignes;
     expect(l.map((x) => x.dates)).toEqual(["24/12 après-midi au 28/12", "29/12"]);
   });
-  it("cas limite : freelance 1030 avec une indisponibilité validée : « Absent(e) » comme les autres", async () => {
+  it("cas limite : freelance 1030 avec une indisponibilité validée : le type « Autre » (D-151)", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1030, "2026-12-16", "2026-12-16", { type: "Autre", indisponibilite: true });
     const l = (await tdb(ctx(1021))).absents!.lignes;
     expect(l).toHaveLength(1);
-    expect(l[0].libelle).toBe("Absent(e)");
-    expect(JSON.stringify(l)).not.toMatch(/Autre|Indisponibilit/);
+    expect(l[0].libelle).toBe("Autre");
+    expect(JSON.stringify(l)).not.toMatch(/Indisponibilit/);
   });
   it("RG-GTA-115 : 1094 en « Mes équipes » ne voit pas Jean ROUSSEL (équipe de 1002) ; en « Toute ma ligne » il le voit", async () => {
     const { ctx, etat } = monde();
@@ -353,7 +353,7 @@ describe("RG-GTA-121 : jours d'absence du mois", () => {
     expect(janvier.jours!.lignes.find((l) => l.prenom === "Christophe")!.jours).toBe(2);
     expect(janvier.jours!.mois).toBe("janvier");
   });
-  it("CT-TB-14 : Maladie (14 au 15/12) + CP (21 au 23/12) validés = 5 j, sans trace de la part de la Maladie ; la somme des semaines égale le total", async () => {
+  it("CT-TB-14 : Maladie (14 au 15/12) + CP (21 au 23/12) validés = 5 j, tous types confondus ; la somme des semaines égale le total", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1004, "2026-12-14", "2026-12-15", { type: "Maladie" });
     poser(etat, 1004, "2026-12-21", "2026-12-23");
@@ -374,7 +374,7 @@ describe("RG-GTA-121 : jours d'absence du mois", () => {
       }
     }
     expect(somme).toBe(5);
-    expect(JSON.stringify(r)).not.toMatch(/Maladie/);
+    expect(JSON.stringify(r.jours)).not.toMatch(/Maladie|CP/); // le nombre de jours additionne les types sans les détailler
   });
   it("« En attente » ou « Refusée » ne comptent pas", async () => {
     const { ctx, etat } = monde();
@@ -512,15 +512,15 @@ describe("RG-GTA-125 : export des deux tableaux", () => {
     expect(traces[0].filtres).toEqual({ perimetre: "equipes", du: "2026-12-01", au: "2026-12-31" }); // D-144 : période en dates
     expect(JSON.stringify(traces)).not.toMatch(/ROUSSEL|Jean/);
   });
-  it("Maladie de 1004 (14 au 15/12) : la ligne « FONTAINE Christophe — Absent(e) — 14/12/2026 — 15/12/2026 » existe, « Maladie » n'apparaît dans aucune cellule", async () => {
+  it("Maladie de 1004 (14 au 15/12) : la ligne « FONTAINE Christophe — Maladie — 14/12/2026 — 15/12/2026 » existe (D-151), sans arrêt ni pièce jointe", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1004, "2026-12-14", "2026-12-15", { type: "Maladie" });
     const prep = await preparerExportTableau(ctx(1002, "2026-12-14"), "absents-semaine", { perimetre: "equipes" });
     expect(prep.ok).toBe(true);
     if (!prep.ok) return;
     expect(prep.colonnes.map((c) => c.titre)).toEqual(["Nom", "Prénom", "Absence", "Date de début", "Date de fin", "Matin / après-midi"]);
-    expect(prep.lignes[0].textes).toMatchObject({ nom: "FONTAINE", prenom: "Christophe", absence: "Absent(e)", debut: "14/12/2026", fin: "15/12/2026" });
-    expect(JSON.stringify(prep)).not.toMatch(/Maladie/);
+    expect(prep.lignes[0].textes).toMatchObject({ nom: "FONTAINE", prenom: "Christophe", absence: "Maladie", debut: "14/12/2026", fin: "15/12/2026" });
+    expect(JSON.stringify(prep)).not.toMatch(/arr[êe]t|pi[èe]ce|justificatif/i);
   });
   it("tableau vide : l'export est refusé « Aucune ligne à exporter » (RG-GTA-104) ; colonne inventée (type, e-mail) : tout l'export est refusé (CT-TB-26)", async () => {
     const { ctx } = monde();
@@ -568,10 +568,10 @@ describe("RG-GTA-129 et RG-GTA-87 : scénario 5.5 de bout en bout vu du tableau 
     expect(apres.jours!.lignes.find((l) => l.prenom === "Christophe")!.jours).toBe(3);
     expect(apres.solde!.cp).toBe(6.3);
     const semaine = await tdb(ctx(1002), { semaine: "2026-12-21" });
-    expect(semaine.absents!.lignes[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Absent(e)", dates: "21/12 au 23/12" });
+    expect(semaine.absents!.lignes[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Congés payés", dates: "21/12 au 23/12" });
     expect((await mesAbsences(ctx(1004))) as { soldes: { cp: number } }).toMatchObject({ soldes: { cp: 10.4 } });
   });
-  it("soutenance : 1010 RTT validée le vendredi 15/01/2027 → « Jean ROUSSEL — Absent(e) — 15/01 » et « Jours d'absence en janvier : Jean ROUSSEL 1 j »", async () => {
+  it("soutenance : 1010 RTT validée le vendredi 15/01/2027 → « Jean ROUSSEL — RTT — 15/01 » et « Jours d'absence en janvier : Jean ROUSSEL 1 j »", async () => {
     const { ctx, etat } = monde();
     poser(etat, 1010, "2027-01-15", "2027-01-15", { type: "RTT" });
     const r = await tdb(ctx(1002, "2027-01-13"));

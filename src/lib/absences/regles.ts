@@ -168,7 +168,7 @@ export const soldeApresRecredit = (solde: number, dureeDecomptee: number): numbe
 /** Annulation par l'auteur d'une absence validée : seulement si le début est STRICTEMENT après aujourd'hui (RG-GTA-77). */
 export const auteurPeutAnnulerValidee = (debut: DateIso, aujourdhui: DateIso) => debut > aujourdhui;
 
-/** Un manager ne voit une absence d'un membre de sa ligne qu'une fois « Validée », sous le seul libellé « Absent(e) » (RG-GTA-85). */
+/** Un manager ne voit une absence d'un membre de sa ligne qu'une fois « Validée », avec son type (RG-GTA-85 modifiée, D-151). */
 export const estVisibleDansVueDePartage = (statut: StatutDemande) => statut === "validee";
 
 /** Historique : demandes dont la date de fin est ≥ aujourd'hui − 12 mois, plus toutes les demandes à venir (RG-GTA-84). */
