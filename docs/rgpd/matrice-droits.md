@@ -646,3 +646,13 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | Risque résiduel | Deux requêtes filtrées différentes peuvent se soustraire (différence d'effectifs ≥ 5 toujours). Usage interne RH ; journal des exports. |
 | Stories des absences (manager) | Même liste et même périmètre que « Qui est absent cette semaine » (RG-GTA-119) : « Absent(e) », jamais le type d'absence. |
 
+## Accueil collaborateur : offres suggérées avec les souhaits d'entretien (D-143, RG-SUG-01 à 05)
+
+| Point | Avis rgpd-securite |
+|---|---|
+| Finalité | Les souhaits d'entretien sont collectés pour l'entretien annuel (module C). Les réutiliser pour suggérer des offres est une **finalité nouvelle** : base légale retenue = **consentement** (art. 6.1.a, art. 7) : case non cochée par défaut, libellé explicite, retrait à tout moment, accord daté (`accords_suggestions`). Sans accord, seuls la fiche (compétences, service) servent, base « intérêt légitime » de la mobilité interne, information affichée sur le bloc. |
+| Minimisation | Seuls `souhait_mobilite` et `souhait_evolution` du DERNIER entretien de la personne, lus à l'affichage, jamais stockés ni journalisés ; jamais le bilan, l'évaluation, le potentiel ou la 9-box. |
+| Visibilité | Personne connectée en vue collaborateur, ses propres données seulement (identité relue côté serveur) ; ni RH ni manager ne voient les suggestions ou les raisons. |
+| Décision automatisée (art. 22) | Non : simple suggestion, aucune décision ni effet ; la personne choisit de postuler ou non. |
+| Table `accords_suggestions` | RLS active, aucun droit anon / authenticated, écriture par le serveur après relecture de la session. À ajouter au registre des traitements (module B/C). |
+

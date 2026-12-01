@@ -25,6 +25,7 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere } from "@/components/ui/base";
 import StoriesAbsences from "@/components/accueil/StoriesAbsences";
+import TableauCollaborateur from "@/components/accueil/TableauCollaborateur";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { PROGRESSION } from "@/lib/libelles-accueil";
 import { estDesigne } from "@/lib/absences/valideur";
@@ -128,8 +129,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   return (
     <AccueilCopilote
       vue={vueActive} prenom={moi.prenom} dateIso={dateDuJourParis()} heure={heureParis(new Date())} carte={carte}
-      // Les soldes appartiennent au portail collaborateur (D-083 point 6) ; freelance et stagiaire : texte sans solde (accueilTexte)
-      texteSolde={r && portailCollaborateur ? ECRAN.accueilTexte(r.contrat, r.soldes) : null}
+      // D-143 : plus de solde dans la phrase de Jules ; les droits sont dans le tableau de bord du collaborateur (contexte)
+      texteSolde={null}
       rechercheDePersonnes={recherche.permise} questions={suggestionsPour(moi.role, vueActive)}
       // D-083 point 3 : recherche de personnes et de pages ; pages filtrées par vue sur le serveur ; jamais de recherche de personnes pour un COLLABORATEUR (R-11)
       barre={<BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} lienQuestion={false} />}
@@ -143,6 +144,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <>
           {/* Sous « Mes tâches » : « Où en est l'entreprise ? » compact et filtrable (D-142), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue */}
           {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocEffectifsRh filtres={params} />}
+          {/* D-143 : tableau de bord du collaborateur (droits, offres suggérées), portail collaborateur seulement */}
+          {portailCollaborateur && <TableauCollaborateur soldes={r?.soldes ?? null} contrat={r?.contrat ?? null} />}
           <BandeauCandidaturesSite />
         </>
       )}

@@ -2910,3 +2910,37 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 35 — Accueil : lots 2 et 3, puis mise en ligne directe
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui |
+| **Objectif** | Livrer les lots 2 (tableaux de bord) et 3 (accueil collaborateur, « Mes offres »), appliquer les migrations et mettre l'ensemble sur `main`. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Fais tous les lots, ensuite fais les migrations puis eloise déploira en 1 fois. passe tout sur main directement car je veux voir le resultat sur l'URL public
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lot 1 (PR #30) et lot 2 (PR #31) mergés dans `develop` par Claude ; lot 3 en PR suivante. Autorisation consignée en D-142.
+- Lot 2 : tableau de bord RH compact et filtrable (6 tuiles, filtres en boutons, export, seuil de 5), stories des absences et tableau toujours visible pour le manager (D-142).
+- Lot 3 : bloc « Mes droits et mes opportunités » du collaborateur, offres suggérées avec raisons et consentement pour les souhaits d'entretien (migration `20261201000011`), filtre « Mes offres » du manager (D-143). Le bouton « Poser un congé » prévu dans le bloc a été retiré après l'échec d'un test existant (règle « aucun bouton d'action directe » sur l'accueil).
+- Signalé à Elsa PAYAN : merger sur `main` déploie automatiquement l'URL publique (Eloïse n'a plus d'action de déploiement à faire) ; E2E et contrôle visuel non faits avant la mise en ligne.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
