@@ -110,7 +110,9 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).not.toContain("Qui est absent cette semaine ?");
     expect(html).toContain("Jours d&#x27;absence du 01/12/2026 au 31/12/2026");
     expect(html).not.toContain("Absences validées, jours à venir compris."); // D-144 : sous-titre retiré
-    expect(html).toContain(">Jours d&#x27;absence</h2>");
+    expect(html).toContain('<h2 id="titre-jours">Jours d&#x27;absence<span'); // D-148 : titre simple, bloc non repliable
+    expect(html).not.toContain('id="titre-jours"></summary>');
+    expect(html).toContain('>Valider</button>');
     expect(html).not.toContain("freelances et stagiaires non comptés");
     expect(html).toContain("Solde moyen de l&#x27;équipe");
     expect(html).toContain(">7,3 j</span>");

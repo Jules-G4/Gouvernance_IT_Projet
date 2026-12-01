@@ -147,3 +147,4 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 2. Équipe = collaborateurs actifs ayant le **même manager** que le demandeur ; seules les absences **validées** qui touchent au moins un jour de la demande comptent ; jamais le type d'absence (RG-GTA-119).
 3. Lecture en panne : le lien vers l'agenda revient (la carte reste utilisable).
 4. Titre « Absences de ton équipe » : même petite barre de titre que « Mes tâches ».
+5. **Jours d'absence** (D-148) : bouton « Valider » (ex-« Afficher ») pour appliquer la période ; le bloc n'est plus repliable (toujours ouvert, ordinateur et téléphone).
