@@ -1399,7 +1399,7 @@ Questions **métier** relevées en dessinant (à renvoyer à rh-metier par l'orc
 
 > **Statut : proposé, non validé.** Aucun écran ajouté : tout se greffe sur « Mes absences » (A-01), « Faire une demande d'absence » (A-02, ex-« Poser un congé », D-149), l'accueil RH et la fiche collaborateur. Composants existants uniquement (`Onglets` C-04, `Champ`, `Bouton`, `Carte`, `Banniere` C-12, fenêtre), palette Indigo (D-102), tutoiement (D-094). Règles : `docs/regles/gta.md` section I ; droits : `docs/rgpd/absences.md` §12.
 
-### 21.1 « Mes absences » : vue du calendrier et solde à une date (RG-GTA-160, 161)
+### 21.1 « Mes absences » : vue du calendrier ; solde à une date **reporté** (RG-GTA-160 ; RG-GTA-161 mise de côté le 01/12/2026)
 
 13 pouces (grille 2 colonnes : calendrier à gauche, soldes à droite) :
 
@@ -1447,7 +1447,7 @@ Type d'absence
 
 - Menu natif `select` avec `optgroup` : accessible au clavier et sur tablette, **aucune fenêtre de plus**.
 - **Journée école** et **Congé révision** n'apparaissent que pour un contrat Alternance. Les types sensibles (RG-GTA-164) sont dans la liste ; la confidentialité n'apparaît qu'après le choix (voir ci-dessous).
-- Après choix d'un type sensible, sous le champ : « Cette demande est envoyée au service RH. Ton manager verra seulement que tu es absent(e). » (même ton que la Maladie existante).
+- Le manager voit le type de l'absence (D-151) : aucune mention de confidentialité du type. Pour une Maladie : « Ton arrêt est vérifié par le service RH. Ton manager voit le motif de ton absence, jamais ton arrêt. »
 - Libellé du bouton d'envoi inchangé : « Envoyer la demande ».
 - Ordre des types dans le menu et libellés complets : catalogue M-ABS §17 à compléter après validation de QGR-03.
 
@@ -1460,7 +1460,8 @@ Ton arrêt de travail
  Prolongation   ( ) Oui   ( ) Non                 ← obligatoire
  Date d'effet   [ jj/mm/aaaa 📅 ]                  ← obligatoire
  Sortie autorisée  ( ) Oui   ( ) Non              ← obligatoire
- ⓘ Pense à envoyer ton arrêt au service RH sous 48 heures. N'écris aucune information médicale ici.
+ Ton arrêt (PDF, JPEG ou PNG, 5 Mo max)  [ Choisir un fichier ]  ← à déposer sous 48 h
+ ⓘ Seul le service RH lit ton arrêt. N'écris aucune information médicale dans le commentaire.
 ```
 
 Erreurs (ce qui se passe, pourquoi, que faire) :
@@ -1477,7 +1478,7 @@ Dans « À faire maintenant » de la **vue RH** uniquement :
 ```
 
 - Texte sans nom ni type pour plusieurs arrêts : « 3 arrêts à vérifier : justificatif non reçu après 48 h. » ; le nom n'apparaît qu'après avoir ouvert la demande.
-- Sur la demande (RH désigné) : case « Justificatif reçu » et bouton « Enregistrer » ; confirmation : « C'est noté : le justificatif est reçu. »
+- Sur la demande (RH désigné) : lien « Ouvrir l'arrêt » (lien signé de courte durée) et bouton « Marquer comme vérifié » ; confirmation : « C'est noté : l'arrêt est vérifié. » Erreurs du dépôt : « Ce fichier est trop lourd (5 Mo maximum). Choisis un fichier plus léger. » ; « Ce format n'est pas accepté. Choisis un PDF, un JPEG ou un PNG. »
 - **Aucune ligne, aucune pastille, aucune notification** dans l'accueil du manager (RG-GTA-166, §12.5 du RGPD).
 
 ### 21.5 Fiche collaborateur (RH) : régulariser une absence passée (RG-GTA-167, QGR-10 option A)

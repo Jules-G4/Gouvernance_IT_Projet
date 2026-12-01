@@ -270,7 +270,9 @@ Ces durées sont des **propositions** à faire valider par l'équipe, puis à re
 
 > **Statut : proposé, non validé** (questions QGR-05, 08, 09, 10 de `docs/regles/gta.md` section I). Rien n'est codé. Les positions ci-dessous guident le développement une fois les règles validées.
 
-### 12.1 Constat important : le valideur voit ce qu'il valide
+> **Mise à jour du 01/12/2026 (D-151, décision de l'équipe)** : le **manager voit le type** de toute absence, Maladie comprise ; seules la **pièce jointe** et les **champs médicaux** (RG-GTA-165) restent au RH. Le masquage et le circuit RH des 4 types sensibles décrits en §12.1 sont **abandonnés**, sauf Maladie et Accident du travail, qui restent pris en compte par le RH. **Risque assumé par l'équipe** : la cause (santé, mandat syndical) devient visible du manager ; à citer dans le rapport final. **Nouveau traitement** : fichiers d'arrêts, stockage à accès restreint (voir §12.8).
+
+### 12.1 Constat important : le valideur voit ce qu'il valide (version initiale, remplacée par la décision ci-dessus)
 
 Aujourd'hui une Maladie **n'arrive jamais** au manager : elle va au RH désigné (RG-GTA-61, `services.ts`, filtre « jamais une Maladie pour un manager »). RG-GTA-164 propose que le manager voie « Absent(e) » pour 4 types sensibles. Ce n'est **pas suffisant** : si ces demandes arrivent au manager pour validation, il lit le type dans « Demandes à valider ».
 
@@ -331,3 +333,15 @@ Aujourd'hui une Maladie **n'arrive jamais** au manager : elle va au RH désigné
 | QGR-05 (précisée) | Les 4 types sensibles suivent-ils le circuit de la Maladie (envoi au RH, jamais au manager) ? | **Oui** |
 | QGR-11 | Heures syndicales : le RH seul valide, ou le manager est informé du seul fait de l'absence ? | RH seul valide ; le manager voit « Absent(e) » |
 | QGR-12 | Journaliser la lecture d'une donnée de santé par le RH ? | Non (cohérent avec l'existant) ; à noter comme limite |
+
+### 12.8 Pièce jointe d'arrêt maladie (RG-GTA-166, D-151)
+
+| Point | Position de rgpd-securite (proposée) |
+|---|---|
+| Donnée | Document de santé (art. 9 RGPD) |
+| Stockage | Espace de fichiers privé (Supabase Storage), **jamais public**, chemin non devinable, aucune URL permanente ; lecture par lien signé de courte durée, délivré par le serveur au RH désigné et à la personne |
+| Accès | RH désigné et délégataire (lecture, vérification) ; la personne (dépôt et lecture du sien) ; **aucun accès manager**, ni par l'URL, ni par l'API, ni par export |
+| Contrôles du dépôt | Formats PDF, JPEG, PNG ; taille maximale (hypothèse 5 Mo) ; nom de fichier remplacé par un identifiant ; pas d'exécution |
+| Conservation | À fixer (QGR-14, hypothèse : suppression 3 ans après la fin de l'arrêt ; **à vérifier**, aucune durée citée de mémoire comme règle) |
+| Journalisation | Dépôt, lecture par le RH, vérification, suppression : auteur, date, demande (sans contenu) |
+| Contournements à tester | 1002 (manager de 1004) demande l'URL du fichier : refusé ; 1004 demande le fichier d'un autre : refusé ; lien signé expiré : refusé ; fichier d'un format interdit : refusé |

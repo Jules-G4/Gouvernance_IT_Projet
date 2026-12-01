@@ -665,7 +665,7 @@ Détail, contournements et journalisation : `docs/rgpd/absences.md` section 12.
 |---|---|---|---|---|---|
 | Changer la vue du calendrier, lire un solde à une date | Les siens | Les siens (vue Collaborateur) | Les siens | Identité de la session ; date bornée ; aucune donnée d'une autre personne | RG-GTA-160, 161 |
 | Choisir un type parmi les 10 nouveaux | Selon son contrat | Selon son contrat | Selon son contrat | Types recalculés selon le contrat ; type interdit refusé par appel direct | RG-GTA-162, 163 |
-| Voir une demande de type sensible (accident, deuil d'un enfant, proche aidant, heures syndicales) | Oui (RH désigné) | **Non**, « Absent(e) » seulement | La sienne | Circuit de la Maladie : jamais dans les listes, plannings, exports, notifications ni réponses de Jules du manager | RG-GTA-164 |
-| Lire ou saisir prolongation, date d'effet, sortie autorisée | Lecture (RH désigné) | **Non** | Saisie pour soi | Champs absents des réponses au manager (serveur + RLS) | RG-GTA-165 |
-| Marquer « Justificatif reçu » ; recevoir « Arrêt à vérifier » | Oui (RH désigné) | **Non, aucun rappel** | Non | Rappel calculé pour le RH désigné seul | RG-GTA-166 |
+| Voir le type d'une absence (Maladie et nouveaux types compris) | Oui | **Oui** (décision D-151, remplace « Absent(e) ») | La sienne | Périmètre de la ligne hiérarchique calculé par le serveur ; **jamais** les champs médicaux ni la pièce jointe | RG-GTA-164 |
+| Lire ou saisir prolongation, date d'effet, sortie autorisée ; **déposer ou lire la pièce jointe** | Lecture et vérification (RH désigné) | **Non** | Saisie pour soi | Champs absents des réponses au manager (serveur + RLS) | RG-GTA-165 |
+| Vérifier la pièce jointe ; recevoir « Arrêt à vérifier » | Oui (RH désigné) | **Non, aucun rappel** | Non | Rappel calculé pour le RH désigné seul | RG-GTA-166 |
 | Régulariser une absence passée d'un collaborateur | Oui, jusqu'à N années, motif obligatoire, tracé | Non | Non | Rôle relu en base ; limite N contrôlée ; ligne de journal | RG-GTA-167 |

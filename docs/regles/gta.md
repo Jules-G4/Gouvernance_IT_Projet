@@ -287,6 +287,7 @@ Le formulaire ne propose que les types autorisés, **et** le serveur refuse tout
 3. Aucun solde n'est déduit.
 4. **Qui prend en compte** — option B recommandée (QA-05) : le **RH_ADMIN désigné pour le code service** du collaborateur (RG-GTA-73), ou son délégataire ; le manager ne voit **jamais** le type « Maladie », seulement « Absent(e) » (RG-GTA-85). Option A : le valideur unique (RG-GTA-72), qui voit alors le type dans sa liste « Demandes à valider ».
 5. Une demande Maladie peut être **antérieure** à la date du jour (RG-GTA-67).
+**Modification décidée le 01/12/2026 (D-151)** : la prise en compte reste au RH désigné, mais le **manager voit désormais le type « Maladie »** (RG-GTA-164) ; la **pièce jointe** n'est lisible que du RH (RG-GTA-166). Les passages ci-dessus qui parlent de « jamais le type » et d'« Absent(e) » (point 4, RG-GTA-85, 98) sont **remplacés** par RG-GTA-164 une fois le code livré.
 **Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (déclaration) ; RH_ADMIN désigné (prise en compte, option B).
 **Cas limites** :
 - Maladie qui chevauche des CP déjà validés → bloquée par RG-GTA-68 ; le collaborateur contacte le RH, qui annule les CP (RG-GTA-78) ; ensuite la maladie peut être déclarée. Le report des CP pour maladie pendant les congés n'est pas calculé automatiquement.
@@ -873,7 +874,7 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 
 ### RG-GTA-161 — Solde à une date
 **Statut** : Proposée
-**Validation** : non validée (question QGR-02, Q-GTA-03)
+**Validation** : **reportée le 01/12/2026** (« on verra plus tard », note de mémoire du projet) ; ne pas coder sans nouvel accord. Limite à rappeler : la date ne filtre que les demandes en attente (QGR-02).
 **Source** : document de suivi (« sélectionner la date, par défaut au 31 décembre, prendre en compte ou non les demandes d'absence ») ; RG-GTA-69, RG-GTA-75.
 **Règle** (option A recommandée) : le collaborateur choisit une date (par défaut le **31/12 de l'année en cours**) et une case « Inclure mes demandes en attente ». Le solde affiché = **solde actuel** − (si la case est cochée) **jours des demandes en attente de ce type dont les jours tombent au plus tard à cette date**. Les absences **validées** sont déjà déduites du solde actuel (déduction à la validation, RG-GTA-75). **Aucune acquisition de droits futurs n'est calculée** (le fichier ne contient que des soldes) ; l'écran le dit : « Droits acquis après aujourd'hui non inclus ».
 **Rôles concernés** : COLLABORATEUR (ses soldes). Freelances et stagiaires : pas de solde.
@@ -907,14 +908,15 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 - **Étant donné** 1004 (CP 13,4 j), **quand** une demande « Congé pour événement familial » de 3 jours est validée par 1002, **alors** ses soldes restent CP 13,4 j et RTT 2,0 j.
 **Simplification assumée** : aucun plafond ni durée légale contrôlé (par exemple 15 jours par an pour la réserve, 4 jours de paternité accolés) ; les ~30 autres types du document sont écartés (hors paie, hors décompte d'heures).
 
-### RG-GTA-164 — Visibilité des types sensibles
+### RG-GTA-164 — Le manager voit le type de l'absence, jamais la pièce jointe
 **Statut** : Proposée
-**Validation** : non validée (question QGR-05, à instruire par rgpd-securite)
-**Source** : RG-GTA-84, R-ABS-05 ; RGPD art. 9 (santé, appartenance syndicale).
-**Règle** (option A recommandée) : pour **Accident du travail / de trajet, Deuil d'un enfant, Congé de proche aidant, Heures syndicales**, la demande suit **le circuit de la Maladie** (RG-GTA-61) : elle est envoyée au **RH désigné**, **jamais au manager**, qui voit seulement **« Absent(e) »** dans les vues partagées, jamais le type (précision de rgpd-securite : un manager valideur lirait sinon le type, voir `docs/rgpd/absences.md` §12.1). Le RH désigné et la personne concernée voient le type.
-**Rôles concernés** : MANAGER (masquage), RH_ADMIN, COLLABORATEUR.
+**Validation** : décision de l'équipe donnée en session le 01/12/2026 (D-151) ; **remplace** la version précédente (masquage de 4 types) et **modifie** RG-GTA-61 point 4, RG-GTA-85 et RG-GTA-98 (« Absent(e) » pour la Maladie). Application au code : à livrer.
+**Source** : document de suivi ; D-151 ; RGPD art. 9.
+**Règle** : le **manager voit le type** de toute absence de sa ligne hiérarchique (D-006), **Maladie comprise**, dans « Demandes à valider » (pour celles qui lui sont adressées), les plannings, le calendrier d'équipe et le tableau de bord. Il **ne voit jamais** : la **pièce jointe** d'un arrêt, ni les champs de RG-GTA-165 (prolongation, date d'effet, sortie autorisée). Le circuit de **prise en compte de la Maladie reste au RH désigné** (RG-GTA-61, RG-GTA-73). Les autres nouveaux types suivent le circuit normal du manager ; **Accident du travail / de trajet** suit celui de la Maladie (QGR-06, à confirmer).
+**Rôles concernés** : MANAGER (voit le type), RH_ADMIN (voit tout), COLLABORATEUR (le sien).
 **Critères d'acceptation** :
-- **Étant donné** une demande « Heures syndicales » de 1004 validée, **quand** 1002 ouvre le planning de son équipe, **alors** il lit « Absent(e) » et le mot « syndicales » n'apparaît dans aucune réponse du serveur à son attention.
+- **Étant donné** une Maladie de 1004 prise en compte par 1091, **quand** 1002 ouvre le planning de son équipe, **alors** il lit « Maladie » ; **et** aucune réponse du serveur à son attention ne contient la pièce jointe ni les champs de RG-GTA-165.
+**Risque à citer au rapport RGPD** : la cause d'une absence (santé, mandat syndical) est une donnée sensible ; la divulguer au manager est un choix de l'équipe (D-151), pas une exigence légale. Mesure : la pièce jointe et les détails médicaux restent au RH seul.
 
 ### RG-GTA-165 — Arrêt maladie : trois champs obligatoires
 **Statut** : Proposée
@@ -927,15 +929,18 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 **Critères d'acceptation** :
 - **Étant donné** 1004, **quand** il envoie une Maladie du 07/12/2026 au 09/12/2026 sans choisir Prolongation, **alors** l'envoi est refusé et le champ manquant est nommé ; **avec** les trois champs, **alors** la demande passe « En attente » et 1002 ne voit aucun de ces champs.
 
-### RG-GTA-166 — Justificatif d'arrêt : rappel au RH seulement
+### RG-GTA-166 — Arrêt maladie : pièce jointe vérifiée par le RH
 **Statut** : Proposée
-**Validation** : non validée (question QGR-08)
-**Source** : document de suivi (« pièce jointe sous 48 h, rappel au manager ») ; RG-GTA-59, R-ABS-05.
-**Règle** (option A recommandée) : **aucune pièce jointe n'est stockée** (pas de Storage pour les arrêts, minimisation des données de santé). Le RH désigné marque « Justificatif reçu » sur la demande ; **48 heures** après l'envoi sans cette marque, une ligne **« Arrêt à vérifier »** apparaît dans **ses** tâches. **Le manager ne reçoit aucun rappel** : le recevoir lui révélerait le type « Maladie ».
-**Rôles concernés** : RH_ADMIN (marque et rappel), COLLABORATEUR (message existant).
+**Validation** : décision de l'équipe du 01/12/2026 (D-151) ; **remplace** la version « aucune pièce jointe ».
+**Source** : document de suivi (« pièce jointe obligatoire sous 48 h ») ; RG-GTA-62 ; D-151.
+**Règle** : le collaborateur **dépose son arrêt** (PDF ou image, taille limitée) avec la demande Maladie, ou **sous 48 heures** après l'envoi. Le fichier est **lisible du seul RH désigné** (et son délégataire), jamais du manager. Le RH le **vérifie** puis marque « Justificatif vérifié ». **48 heures** après l'envoi sans dépôt ou sans vérification, une ligne « Arrêt à vérifier » apparaît dans **les tâches du RH** ; **le manager ne reçoit aucun rappel**. Durée de conservation du fichier : à fixer (QGR-14).
+**Rôles concernés** : COLLABORATEUR (dépôt, lecture du sien), RH_ADMIN désigné (lecture, vérification).
+**Cas limites** :
+- Fichier trop lourd ou format refusé → message explicite, la demande n'est pas bloquée.
+- Dépôt après le délai de 48 h → accepté, la ligne « Arrêt à vérifier » disparaît à la vérification.
 **Critères d'acceptation** :
-- **Étant donné** une Maladie de 1004 envoyée le lundi 07/12/2026 à 10 h non marquée, **quand** le RH désigné ouvre son accueil le mercredi 09/12/2026 à 11 h, **alors** il lit « Arrêt à vérifier » ; **et** 1002 n'a aucune ligne correspondante.
-**Simplification assumée** : pas de pièce jointe numérique.
+- **Étant donné** une Maladie de 1004 envoyée le lundi 07/12/2026 à 10 h sans fichier, **quand** 1091 ouvre son accueil le mercredi 09/12/2026 à 11 h, **alors** il lit « Arrêt à vérifier » ; **et** 1002 n'a aucune ligne correspondante ; **et** un appel direct de 1002 au fichier est refusé.
+**Simplification assumée** : pas de lecture optique ni de contrôle du contenu du fichier.
 
 ### RG-GTA-167 — Saisie dans le passé par le RH
 **Statut** : Proposée
@@ -958,11 +963,13 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 | QGR-02 | « Solde à une date » : le fichier n'a pas d'acquisition mensuelle. | A. Solde actuel − demandes en attente jusqu'à la date, avec mention ; B. Modéliser l'acquisition des CP et RTT (nouvelle règle lourde) | **A** : B est hors délai et inventerait une règle |
 | QGR-03 | Liste des 10 types et leur ordre | A. Liste du challenge produit ; B. autre liste de l'agent RH | **A**, sous réserve de l'agent RH |
 | QGR-04 | Durées légales (événement familial, paternité, deuil, aidant) : les afficher à titre indicatif ? | A. Non, aucune durée affichée ni contrôlée ; B. Texte d'aide non bloquant | **A** (ne pas citer de durée de mémoire) |
-| QGR-05 | Types sensibles : le manager voit « Absent(e) » ? | A. Oui pour les 4 types de RG-GTA-164 ; B. Pour tous les nouveaux types | **A** |
+| QGR-05 | Types sensibles : le manager voit-il le type ? | **Tranchée le 01/12/2026 (D-151)** : le manager voit le type de tous les motifs, jamais la pièce jointe | — |
 | QGR-06 | Accident du travail : même circuit que Maladie (« prise en compte », jamais refusé) ? | A. Oui ; B. Validation normale | **A** si l'agent RH confirme |
 | QGR-07 | Les nouveaux types suivent RG-GTA-67 (début non passé) sauf Maladie et Accident ? | A. Oui ; B. Début passé permis pour tous | **A** |
 | QGR-08 | Arrêt maladie : 184 jours (plafond d'anomalie), délai de 48 h, signification de « Date d'effet » et de « Sortie autorisée » ? | À l'agent RH ; recommandation : pas de plafond codé, rappel au RH seul | à confirmer |
 | QGR-09 | Rétroactivité RH : durée N (2 ans ?) | À l'agent RH | N = 2 en attente de réponse |
+| QGR-13 | Qui valide les types autres que la Maladie et l'accident du travail (deuil d'un enfant, proche aidant, heures syndicales, etc.) ? | A. Le manager comme pour un CP ; B. Le RH | **A** (le manager voit désormais le type) |
+| QGR-14 | Durée de conservation du fichier d'arrêt et taille maximale | À l'agent RH et rgpd-securite | à proposer : 3 ans max, 5 Mo (hypothèse à valider) |
 | QGR-10 | La saisie RH d'une absence passée passe par quel écran ? | A. Action sur la fiche du collaborateur ; B. Nouvel écran | **A** |
 
 ### Points transmis
