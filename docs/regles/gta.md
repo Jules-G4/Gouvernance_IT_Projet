@@ -1002,3 +1002,28 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 **Critères d'acceptation** :
 - **Étant donné** 1004 avec trois arrêts qui se suivent du 01/06/2026 au 20/12/2026 (203 jours), **quand** 1091 ouvre son accueil le 09/12/2026, **alors** il lit « 1 arrêt maladie dépasse 184 jours continus : anomalie à traiter » **et** 1002 n'a aucune ligne.
 **Simplification assumée** : jours calendaires ; pas de lien avec les indemnités journalières ni les affections de longue durée.
+
+
+### RG-GTA-169 — Conservation des arrêts maladie : 2 ans après le départ du collaborateur
+**Statut** : Proposée
+**Validation** : décision de l'équipe du 01/12/2026 (D-169), après **avis de rh-metier** ci-dessous ; durée à confirmer avec le référentiel CNIL (QGR-14). Le référentiel CNIL de durées de conservation RH (avril 2026) n'a pas pu être lu : **aucune durée officielle n'est citée**.
+**Source** : RGPD art. 5 §1 e (limitation de la conservation) et art. 9 (données de santé) ; CNIL, référentiel « gestion des ressources humaines » (2019) : le motif d'un arrêt se limite à « accident du travail » ou « maladie professionnelle » dans la gestion des déclarations ; D-151 ; RG-GTA-166.
+**Règle** : le **fichier d'arrêt** (pièce jointe, RG-GTA-166) et les **trois champs de l'arrêt** (RG-GTA-165) sont **supprimés définitivement 2 ans après la date de départ du collaborateur** (`date_fin_contrat`), par une tâche planifiée quotidienne. La **demande d'absence** elle-même (type, dates, durée, statut) est conservée ; la date et l'auteur de la vérification restent comme trace. Un collaborateur **sans date de fin de contrat** (toujours dans l'entreprise) n'est **jamais** concerné par cette règle. La suppression du fichier passe **avant** celle de la base ; si le fichier ne part pas, rien n'est effacé et le passage suivant recommence.
+**Rôles concernés** : système (tâche planifiée) ; aucun rôle ne la déclenche à la main.
+**Cas limites** :
+- CDD ou stage terminé : la date de fin est celle du contrat (1066, stage terminé le 28/06/2023 → suppression possible dès le 29/06/2025).
+- Départ annulé ou contrat prolongé (date de fin repoussée ou effacée à un réimport) : la suppression ne se déclenche pas tant que la nouvelle date + 2 ans n'est pas passée.
+- Le jour même du 2e anniversaire du départ : pas de suppression ; elle commence le lendemain.
+- Collaborateur sans date de fin (1004, CDI) : aucun fichier supprimé, quelle que soit l'ancienneté de l'arrêt.
+- Échec de suppression du fichier : la demande garde son fichier, le bilan compte un échec, nouvel essai le lendemain.
+**Critères d'acceptation** :
+- **Étant donné** 1081 (stage terminé le 28/03/2026) avec un arrêt déposé, **quand** la tâche s'exécute le 15/12/2026, **alors** le fichier est conservé ; **et quand** elle s'exécute le 29/03/2028, **alors** le fichier et les trois champs sont supprimés et la demande d'absence existe toujours.
+- **Étant donné** 1066 (stage terminé le 28/06/2023) avec un arrêt déposé, **quand** la tâche s'exécute le 15/12/2026, **alors** le fichier est supprimé.
+- **Étant donné** 1004 (sans date de fin) avec un arrêt déposé en 2026, **quand** la tâche s'exécute le 15/12/2030, **alors** le fichier est conservé.
+**Simplification assumée** : une seule durée pour tous les arrêts ; pas de plafond pendant la présence du salarié (voir l'avis).
+
+**Avis de rh-metier (à lire avant de valider)**
+1. **« Pas des données trop sensibles »** : un arrêt maladie relève des **données de santé**, catégorie particulière du RGPD (art. 9), même si le **volet 3 destiné à l'employeur ne porte pas le motif médical**. Il faut donc demander au collaborateur de déposer **le volet 3** (sans motif) et jamais le volet médical ; c'est un point à écrire dans le message de dépôt.
+2. **La proposition est défendable comme plafond de fin de relation** (la même durée que le reste du dossier du collaborateur, et plus courte que beaucoup de durées de prescription). Elle est **trop longue pendant la présence du salarié** : un salarié de 15 ans d'ancienneté verrait conservés des justificatifs vieux de 15 ans, ce qui ne se justifie plus au regard de la finalité (vérifier l'arrêt, maintien de salaire, preuve en cas de litige). Le droit ne fixe aucune durée précise ; la CNIL demande une durée **justifiée par la finalité**.
+3. **Recommandation (option B, écartée par l'équipe le 01/12/2026)** : ajouter un **plafond pendant l'emploi** (par exemple 3 ans après la fin de l'arrêt, repère à confirmer : je ne l'ai pas vérifié en ligne) en plus des « 2 ans après le départ ». La règle de l'équipe (option A, codée) reste la plus simple à soutenir en soutenance.
+4. **Réponse de l'équipe (01/12/2026)** : option A, **pas de plafond pendant la présence du salarié**, seulement 2 ans après le départ (codé).
