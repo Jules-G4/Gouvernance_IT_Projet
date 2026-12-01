@@ -68,14 +68,14 @@ describe("RG-EXP-03 : périmètre des lignes", () => {
     expect(l.some((x) => x[4] === "06/01/2020")).toBe(false); // hors des 12 mois
     expect(traces[0]).toMatchObject({ tableau: "absences", format: "csv", resultat: "reussi", nbLignes: l.length - 1, vue: "rh" });
   });
-  it("RG-EXP-03 : 1002 (manager de la ligne) : 1 ligne « Absent(e) » pour 1004 (14 au 15/12), ni le CP en attente, ni le refus, ni lui-même", async () => {
+  it("RG-EXP-03 : 1002 (manager de la ligne) : 1 ligne avec le type pour 1004 (14 au 15/12, D-151), ni le CP en attente, ni le refus, ni lui-même", async () => {
     const { depot } = monde();
     const { r } = await exporter(contexteAbs(depot, 1002, J));
     if (r.statut !== "ok") throw new Error(JSON.stringify(r));
     const l = csv(r.octets);
     expect(l[0]).toEqual(["Nom", "Prénom", "Absence", "Date de début", "Date de fin", "Matin / après-midi"]);
     expect(l.slice(1).filter((x) => x[4] === "15/12/2026" && x[3] === "14/12/2026")).toHaveLength(1);
-    expect(l.slice(1).every((x) => x[2] === "Absent(e)")).toBe(true);
+    expect(l.slice(1).every((x) => x[2] !== "" && x[2] !== "Absent(e)")).toBe(true); // le type de l'absence (D-151)
     expect(l.some((x) => x[3] === "21/12/2026")).toBe(false);
     expect(l.some((x) => x[3] === "17/12/2026")).toBe(false); // sa propre absence
     expect(l.some((x) => x[3] === "16/12/2026")).toBe(false); // 1016 n'est pas de sa ligne
@@ -119,15 +119,18 @@ describe("RG-EXP-01 : droits et appel direct", () => {
 });
 
 describe("RG-EXP-04 : colonnes exportées et exclues", () => {
-  it("RG-EXP-04 : aucune cellule, aucun en-tête ni feuille ne contient « Maladie », « arrêt » ni un type (CSV et Excel, RH et manager) ; 1091 lit 2,0 et 1002 « Absent(e) » sans durée", async () => {
+  it("RG-EXP-04 : l'export RH ne contient aucun type ; l'export manager contient le type (D-151) mais ni arrêt, ni motif, ni pièce jointe ; 1091 lit 2,0 et 1002 sans durée", async () => {
     const { depot } = monde();
     for (const format of ["csv", "xlsx"] as const) {
       for (const ctx of [contexteAbs(depot, 1091, J), contexteAbs(depot, 1002, J)]) {
         const { r } = await exporter(ctx, {}, format);
         if (r.statut !== "ok") throw new Error(JSON.stringify(r));
         const brut = format === "csv" ? texte(r.octets) : tout(r.octets);
-        expect(brut).not.toMatch(/maladie|arr[êe]t|grippe|Période de clôture|erreur de saisie|Sans solde/i);
-        expect(brut).not.toMatch(/>(CP|RTT|Autre)<|(^|;)(CP|RTT)(;|\r|$)/);
+        expect(brut).not.toMatch(/arr[êe]t|grippe|Période de clôture|erreur de saisie|Sans solde|pi[èe]ce jointe|justificatif/i);
+        if (ctx.moi.id === 1091) {
+          expect(brut).not.toMatch(/maladie/i);
+          expect(brut).not.toMatch(/>(CP|RTT|Autre)<|(^|;)(CP|RTT)(;|\r|$)/);
+        }
         expect(brut).not.toMatch(/5850|24\/11\/1981|1981-11-24/);
       }
     }

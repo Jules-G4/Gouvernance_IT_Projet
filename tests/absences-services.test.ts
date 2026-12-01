@@ -190,7 +190,7 @@ describe("Maladie : prise en compte par le RH désigné, jamais refusée, manage
     expect(await decider(ctx(1093, "2026-12-09"), { id: e.id, action: "valider" })).toEqual({ statut: "refuse" });
     expect(etat.demandes[0].statut).toBe("en_attente");
   });
-  it("CT-ABS-15, 16 : une fois prise en compte, 1002 et 1094 voient « Absent(e) » : aucune réponse ne contient le mot Maladie", async () => {
+  it("CT-ABS-15, 16 (D-151) : une fois prise en compte, 1002 et 1094 voient le type « Maladie », jamais le commentaire, le motif ni une pièce jointe", async () => {
     const m = monde();
     const e = ok(await envoyerDemande(m.ctx(1004, "2026-12-09"), saisie({ type: "Maladie", debut: "2026-12-14", fin: "2026-12-15" }), "envoyer"));
     ok(await decider(m.ctx(1091, "2026-12-14"), { id: e.id, action: "valider" }));
@@ -199,13 +199,13 @@ describe("Maladie : prise en compte par le RH désigné, jamais refusée, manage
     for (const id of [1002, 1094]) {
       const ag = ok(await agenda(m.ctx(id, "2026-12-14"), "2026-12-14"));
       expect(ag.creneaux).toHaveLength(1);
-      expect(ag.creneaux[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Absent(e)", debut: "2026-12-14", fin: "2026-12-15" });
-      expect(JSON.stringify(ag)).not.toMatch(/maladie|"type"|CP|commentaire/i);
-      // fiche vue par le manager : même libellé pour les deux absences
+      expect(ag.creneaux[0]).toMatchObject({ prenom: "Christophe", nom: "FONTAINE", libelle: "Maladie", debut: "2026-12-14", fin: "2026-12-15" });
+      expect(JSON.stringify(ag)).not.toMatch(/"type"|commentaire|pi[èe]ce|justificatif|prolongation/i);
+      // fiche vue par le manager : le type de chaque absence (D-151)
       const bloc = await absencesDeLaFiche(m.ctx(id, "2026-12-16"), 1004, { cp: 10.4, rtt: 2 });
       expect(bloc?.genre).toBe("partage");
-      expect(bloc?.genre === "partage" && bloc.lignes.map((l) => l.libelle)).toEqual(["Absent(e)", "Absent(e)"]);
-      expect(JSON.stringify(bloc)).not.toMatch(/[Mm]aladie|"type"|"CP"|[Cc]ommentaire|[Mm]otif|statut/);
+      expect(bloc?.genre === "partage" && bloc.lignes.map((l) => l.libelle)).toEqual(["Congés payés", "Maladie"]);
+      expect(JSON.stringify(bloc)).not.toMatch(/"type"|[Cc]ommentaire|[Mm]otif|statut|pi[èe]ce|justificatif/);
     }
   });
   it("RG-GTA-62 : la demande Maladie d'un freelance, d'un manager ou d'un RH_ADMIN va au désigné de SON service", async () => {
@@ -232,9 +232,9 @@ describe("Freelance et stagiaire (RG-GTA-60, 64)", () => {
     expect(e).toMatchObject({ etat: "validee", duree: 2 });
     expect(etat.demandes[0]).toMatchObject({ statut: "validee", indisponibilite: true });
     for (const id of [1064, 1094, 1091, 1014]) expect(ok(await demandesAValider(ctx(id, "2026-12-01"))).cartes, String(id)).toHaveLength(0);
-    // elle est visible « Absent(e) » du manager
+    // elle est visible du manager, avec son type « Autre » (D-151)
     const ag = ok(await agenda(ctx(1064, "2026-12-14"), "2026-12-14"));
-    expect(ag.creneaux.map((c) => c.libelle)).toEqual(["Absent(e)"]);
+    expect(ag.creneaux.map((c) => c.libelle)).toEqual(["Autre"]);
   });
   it("RG-GTA-60 : un stagiaire suit le circuit normal avec « Autre » seulement", async () => {
     const { ctx, etat } = monde({ 1081: { typeContrat: "Stage", dateFin: "2027-03-28" } });
@@ -561,13 +561,13 @@ describe("Valideur recalculé (RG-GTA-81) et repli (RG-GTA-73, QA-12)", () => {
 });
 
 describe("Consultation : mes absences, décisions, agenda (RG-GTA-84, 85 ; QR-20, QR-21)", () => {
-  it("RG-GTA-85 : « Qui est absent » du 14/12 : 1002 lit « Christophe FONTAINE — Absent(e) » sans le mot RTT ; un COLLABORATEUR n'a que ses propres absences (QR-21)", async () => {
+  it("RG-GTA-85 : « Qui est absent » du 14/12 : 1002 lit « Jean ROUSSEL — RTT » (D-151) ; un COLLABORATEUR n'a que ses propres absences (QR-21)", async () => {
     const { ctx } = monde();
     const r = ok(await envoyerDemande(ctx(1010, "2026-12-01"), saisie({ type: "RTT", debut: "2026-12-18", fin: "2026-12-18" }), "envoyer"));
     ok(await decider(ctx(1002, "2026-12-01"), { id: r.id, action: "valider" }));
     const ag = ok(await agenda(ctx(1002, "2026-12-15"), null));
-    expect(ag.creneaux).toEqual([expect.objectContaining({ prenom: "Jean", nom: "ROUSSEL", libelle: "Absent(e)" })]);
-    expect(JSON.stringify(ag.creneaux)).not.toMatch(/RTT/);
+    expect(ag.creneaux).toEqual([expect.objectContaining({ prenom: "Jean", nom: "ROUSSEL", libelle: "RTT" })]);
+    expect(JSON.stringify(ag.creneaux)).not.toMatch(/commentaire|statut|pi[èe]ce/i);
     // le collègue 1004 ne voit pas l'absence de 1010 ; 1010 voit la sienne avec son type
     expect(ok(await agenda(ctx(1004, "2026-12-15"), null)).creneaux).toHaveLength(0);
     const moi = ok(await agenda(ctx(1010, "2026-12-15"), null));

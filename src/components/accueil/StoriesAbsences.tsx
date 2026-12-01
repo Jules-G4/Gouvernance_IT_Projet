@@ -1,7 +1,7 @@
 /**
  * « Stories » des absences de l'équipe sous la barre de Jules (D-142, RG-GTA-154) : vue manager seulement.
  * D-144 : absences des 2 PROCHAINES SEMAINES (aujourd'hui compris), déjà calculées par le tableau de bord (même périmètre, même règle
- * RG-GTA-119 : « Absent(e) », jamais le type) ; la section n'apparaît pas quand personne n'est absent. Aucune lecture de plus.
+ * RG-GTA-119 : nombres et noms, D-151) ; la section n'apparaît pas quand personne n'est absent. Aucune lecture de plus.
  */
 import Link from "next/link";
 import { Carte } from "@/components/ui/base";

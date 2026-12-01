@@ -224,11 +224,11 @@ describe("Scénario de démonstration de 90 secondes (sans nouvel écran, sans c
     expect(r.texte).toBe("Un manager suit son équipe : ses absences et ses entretiens.");
     expect(r.lignes).toEqual([]);
   });
-  it("1:15 tous : « Absent(e) », jamais le type", async () => {
+  it("1:15 tous : le type de l'absence (D-151), jamais le commentaire", async () => {
     for (const qui of ["collab", "manager", "rh"] as Qui[]) {
       const r = await demander(qui, "Qui voit mes absences ?");
-      expect(toutLeTexte(r)).toContain("Absent(e)");
-      expect(toutLeTexte(r)).toContain("jamais le type");
+      expect(toutLeTexte(r)).toContain("le type de l'absence");
+      expect(toutLeTexte(r)).toContain("jamais le commentaire");
     }
   });
   it("page /assistant : les questions du scénario viennent en premier dans les suggestions de chaque rôle ; la fiche 1 n'est jamais suggérée à un collaborateur", () => {

@@ -1,5 +1,5 @@
 /**
- * Widget « Agenda » de l'accueil (D-078, D-083 point 4) : qui est absent cette semaine, en « Absent(e) » sans type ni motif.
+ * Widget « Agenda » de l'accueil (D-078, D-083 point 4) : qui est absent cette semaine, avec le type de l'absence (D-151), sans commentaire ni pièce jointe.
  * Le périmètre vient du serveur (service `agenda`) : collaborateur = lui seul, manager = sa ligne, RH = l'entreprise.
  * Présentation seulement : bandeau de semaine sur ordinateur (aujourd'hui mis en avant), liste groupée par jour sur téléphone ;
  * un seul message quand la semaine est vide ; fichier .ics sur chaque événement. Aucune règle métier ni aucun droit modifié.

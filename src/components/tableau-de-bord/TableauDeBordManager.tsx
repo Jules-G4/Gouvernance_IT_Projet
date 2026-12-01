@@ -2,7 +2,7 @@
  * Tableau de bord manager (TB-01 à TB-13, CDC §5.4) : l'accueil de la « Vue manager ».
  * Composant d'affichage pur : toutes les données arrivent déjà calculées par le serveur (src/lib/tableau-de-bord/services.ts) ;
  * rien n'est calculé, filtré ni deviné ici. Ordre : bonjour, alertes, demandes à valider, périmètre, effectif, absents, jours, solde.
- * « Absent(e) » pour tous les types : l'écran ne reçoit aucun type d'absence (RG-GTA-123). Un seul grand Jules (le hero, ou l'équipe vide).
+ * Le type de l'absence est affiché (D-151, RG-GTA-123 modifiée) ; jamais de commentaire ni de pièce jointe. Un seul grand Jules (le hero, ou l'équipe vide).
  */
 import type { ReactNode } from "react";
 import AValiderClient from "@/app/(app)/absences/a-valider/AValiderClient";

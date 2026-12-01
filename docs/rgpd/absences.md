@@ -16,7 +16,7 @@
 4. **Le navigateur n'envoie que ce que l'utilisateur choisit** : type, dates, demi-journées, commentaire, et pour une décision : la demande visée, l'action et le motif. **Tout le reste est calculé par le serveur** : durée, auteur, valideur, statut, soldes avant et après, date et heure, délégant.
 5. **Freelances et stagiaires** : seul le type « Autre » est accepté par le serveur (D-019, D-021). Un CP ou une RTT envoyé par un appel direct est refusé, et rien n'est enregistré.
 6. **« Maladie » est une donnée de santé** (RGPD art. 9). Notre position (partie 3) : seuls **l'intéressé** et les **RH_ADMIN** (désigné, délégataire, consultation du journal) la voient. Un manager ne reçoit **jamais** le mot « Maladie », ni à l'écran ni dans une réponse du serveur. Il voit « Absent(e) ».
-7. **Vues partagées** (qui est absent, tableau de bord, stories, rappels, calendrier, fichier agenda `.ics`) : « Absent(e) » pour **tous** les types (D-042 QS-03, D-044). On n'y montre ni type, ni commentaire, ni motif, ni solde.
+7. **Vues d'équipe** (qui est absent, tableau de bord, calendrier, agenda, export) : **le type de l'absence est visible du manager de la ligne** (décision D-151 du 01/12/2026, qui remplace « Absent(e) » de D-042 QS-03 et D-044) ; **jamais** le commentaire, le motif de refus, la pièce jointe ni les champs médicaux. Stories, rappels et fichier agenda `.ics` : inchangés (nombres ou « Absent(e) » sans type). **Risque assumé par l'équipe** : la cause d'une absence est une donnée sensible (art. 9 RGPD) ; à citer dans le rapport final.
 8. **Commentaire libre** : 255 caractères, affiché comme du texte, avec le rappel « N'indique aucune information médicale ». Nous recommandons de **supprimer le champ commentaire pour le type Maladie** (QR-26).
 9. **Base de données** : aucune écriture directe n'est possible. Un manager ne lit **jamais** directement la table des absences (la règle d'accès en base filtre des lignes, pas des colonnes). Tout passe par des services du serveur qui retirent le type.
 10. **Journal** : chaque changement de statut, chaque mouvement de solde et chaque délégation laissent une trace non modifiable : qui, quoi, quand, **pour le compte de qui**, ancienne et nouvelle valeur. Le journal est lisible par les RH_ADMIN seulement. Conservation proposée : 3 ans en production, aucune purge pendant le projet (QR-22).
@@ -79,7 +79,7 @@ Masquer le mot à l'écran **ne suffit pas**. Un manager qui ouvre les outils de
 | Élément | Manager de la ligne (y compris le valideur) | Intéressé | RH_ADMIN |
 |---|---|---|---|
 | Absences « Validée » des 12 derniers mois et à venir | Oui, libellé **« Absent(e) »**, dates, demi-journées, durée | Oui, avec le type | Oui, avec le type |
-| Type (CP, RTT, Maladie…) | **Non**, pour **tous** les types | Oui | Oui |
+| Type (CP, RTT, Maladie…) | **Oui** depuis D-151 (01/12/2026, vues d'équipe de sa ligne, jamais la pièce jointe) | Oui | Oui |
 | Demandes « En attente », « Refusée », « Annulée » | **Non**, sauf dans sa propre liste « Demandes à valider » et dans « Mes décisions » s'il en est le valideur | Oui | Oui |
 | Commentaire, motif de refus, motif d'annulation RH | **Non** | Oui | Oui |
 | Soldes CP et RTT | Oui (D-017, fiche) | Oui | Oui |

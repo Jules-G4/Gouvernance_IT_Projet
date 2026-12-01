@@ -237,7 +237,7 @@ const FICHE_18 = fiche({
 });
 
 /**
- * ABS-16 / RG-GTA-85 : « Absent(e) » sans type ni commentaire dans les vues partagées ; un collaborateur ne voit que lui-même (QR-21) ;
+ * ABS-16 / RG-GTA-85 : type et dates, sans commentaire ni pièce jointe, dans les vues d'équipe (D-151) ; un collaborateur ne voit que lui-même (QR-21) ;
  * le valideur voit sa demande pour la traiter (RG-GTA-86) ; le service RH consulte le détail (ABS-17). L'agenda est un widget de l'Accueil (D-078).
  */
 const FICHE_19 = fiche({
@@ -246,7 +246,7 @@ const FICHE_19 = fiche({
   groupes: [["qui", "voit", "absence"], ["qui", "voir", "absence"], ["manager", "voit", "absence"], ["manager", "voir", "absence"], ["collegue", "voir", "absence"], ["collegue", "voit", "absence"], ["visible", "absence"]],
   droits: TOUS, sources: ["RG-GTA-62", "RG-GTA-85", "RG-GTA-86", "D-051", "D-078"],
   contenu: () => ({
-    texte: "Dans l'agenda de l'Accueil, les managers de ta ligne hiérarchique et le service RH voient seulement « Absent(e) » avec les dates, jamais le type ni le commentaire.",
+    texte: "Dans l'agenda de l'Accueil, les managers de ta ligne hiérarchique et le service RH voient le type de l'absence et les dates, jamais le commentaire ni les documents justificatifs.",
     lignes: ["Tes collègues ne voient pas tes absences.", "Pour traiter ta demande, ton valideur en voit le détail, sauf ce qui relève du service RH : le type d'une absence traitée par le service RH ne lui est jamais montré. Le service RH peut aussi la consulter."],
     lien: lien("/", "Ouvrir l'Accueil (agenda)", "/"),
   }),

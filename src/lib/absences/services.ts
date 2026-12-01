@@ -12,11 +12,11 @@
  *   5. seulement ensuite, lecture ou écriture. Statut, solde et trace changent EN UNE SEULE opération en base (PA-07).
  * Le navigateur n'envoie que ses choix : type, dates, demi-journées, commentaire, et pour une décision la demande, l'action
  * et le motif. Demandeur, durée, valideur, statut, soldes, auteur et date viennent toujours du serveur (PA-04).
- * AUCUN type d'absence n'est jamais renvoyé à un manager pour l'absence d'un autre (PA-05) : « Absent(e) » seulement.
+ * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
 import { MAX_COMMENTAIRE, auteurPeutAnnulerValidee, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
-import { M, MOTIFS_REFUS, VUE_PARTAGEE, type MotifRefus } from "./messages";
+import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
   calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
   servicesDe, type DelegationAbs, type PersonneAbs, type ProfilAbs, type Valideur,
@@ -912,7 +912,7 @@ export async function mesDecisions(c: ContexteAbs): Promise<{ statut: "ok"; lign
 // Agenda de l'équipe (A-09, RG-GTA-85) et bloc « Absences » d'une fiche (A-10, A-14)
 // ---------------------------------------------------------------------------
 
-/** Ce qu'une vue partagée reçoit : « Absent(e) », des dates, rien d'autre (RG-GTA-85). Le type n'existe pas dans cette forme. */
+/** Ce qu'une vue d'équipe reçoit : le TYPE de l'absence et des dates (RG-GTA-85 modifiée, D-151). Jamais pièce jointe, commentaire ni champs médicaux. */
 export interface CreneauPartage {
   idCollaborateur: number;
   nom: string;
@@ -921,7 +921,7 @@ export interface CreneauPartage {
   fin: DateIso;
   debutApresMidi: boolean;
   finAMidi: boolean;
-  libelle: typeof VUE_PARTAGEE;
+  libelle: string;
   /** Pour ses propres absences seulement (« Mon agenda ») : le type, c'est ma donnée. */
   mien?: { type: TypeAbsence };
 }
@@ -983,10 +983,10 @@ export async function agenda(c: ContexteAbs, semaineDu: unknown): Promise<Agenda
   const noms = new Map((retenues.length ? await c.depot.identites([...new Set(retenues.map((d) => d.idCollaborateur))]) : []).map((i) => [i.id, i]));
   const creneaux = retenues.map((d): CreneauPartage => {
     const i = noms.get(d.idCollaborateur);
-    // Liste blanche : « Absent(e) » et des dates. Le type n'est joint que pour MES absences.
+    // Liste blanche : le type (libellé) et des dates (D-151) ; jamais le commentaire ni le motif.
     const base: CreneauPartage = {
       idCollaborateur: d.idCollaborateur, nom: i?.nom ?? "", prenom: i?.prenom ?? "", debut: d.debut, fin: d.fin,
-      debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, libelle: VUE_PARTAGEE,
+      debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, libelle: libelleVuePartagee(d.type),
     };
     return d.idCollaborateur === c.moi.id ? { ...base, mien: { type: d.type } } : base;
   });
@@ -997,10 +997,10 @@ export async function agenda(c: ContexteAbs, semaineDu: unknown): Promise<Agenda
 /** Bloc « Absences » de la fiche d'un collaborateur (le périmètre de la fiche a déjà été contrôlé par lireFiche). */
 export type BlocAbsences =
   | {
-      /** Manager (ou toute personne qui ne lit pas les types) : « Absent(e) », dates, durée ; ni type, ni commentaire, ni motif. */
+      /** Manager : type, dates, durée ; ni commentaire, ni motif, ni pièce jointe (D-151). */
       genre: "partage";
       soldes: { cp: number | null; rtt: number | null } | null;
-      lignes: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean; duree: number; libelle: typeof VUE_PARTAGEE }[];
+      lignes: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean; duree: number; libelle: string }[];
     }
   | {
       /** RH_ADMIN (ou la personne elle-même) : type, statut, décideur, motifs. */
@@ -1029,12 +1029,12 @@ export async function absencesDeLaFiche(c: ContexteAbs, idCible: number, soldes:
       lignes: lignes.map((l, i) => ({ ...l, chez: idCible === c.moi.id ? l.chez : null, commentaire: visibles[i].commentaire, commentaireRefus: visibles[i].commentaireRefus })).sort((a, b) => b.debut.localeCompare(a.debut)),
     };
   }
-  // Manager : absences validées de la ligne, sous le seul libellé « Absent(e) » (QR-20). Le type n'est même pas lu dans la réponse.
+  // Manager : absences validées de la ligne, avec leur type (D-151) ; ni commentaire ni motif.
   const validees = (await c.depot.demandesDe(idCible)).filter((d) => d.statut === "validee" && dansHistorique12Mois(d.fin, c.dateRef));
   return {
     genre: "partage", soldes,
     lignes: validees
-      .map((d) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, duree: d.duree ?? calculerDuree(periodeDemande(d)), libelle: VUE_PARTAGEE as typeof VUE_PARTAGEE }))
+      .map((d) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi, duree: d.duree ?? calculerDuree(periodeDemande(d)), libelle: libelleVuePartagee(d.type) }))
       .sort((a, b) => b.debut.localeCompare(a.debut)),
   };
 }
