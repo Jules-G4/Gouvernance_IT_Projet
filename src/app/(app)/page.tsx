@@ -10,7 +10,7 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
 import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
-import BlocTableauRh from "@/components/tableau-de-bord-rh/BlocTableauRh";
+import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -23,7 +23,8 @@ import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
-import { Banniere, Repliable } from "@/components/ui/base";
+import { Banniere } from "@/components/ui/base";
+import StoriesAbsences from "@/components/accueil/StoriesAbsences";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { PROGRESSION } from "@/lib/libelles-accueil";
 import { estDesigne } from "@/lib/absences/valideur";
@@ -82,19 +83,20 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus).
   // Tableau en panne : source en panne pour la carte (jamais un faux « Tout est à jour »), les autres blocs s'affichent.
   const carte = await chargerCarte(r ? sourceDemandesManager(r) : sourcePanne);
-  const ouvrirTableau = params.perimetre !== undefined || params.semaine !== undefined;
   return (
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
       rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
+      sousAide={r && !r.vide ? <StoriesAbsences absents={r.absents} /> : null}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
           <BandeauCandidaturesSite />
           {r ? (
-            <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
+            // D-142 : le tableau de bord du manager est TOUJOURS visible (plus replié)
+            <section id="tableau-equipe" aria-label={PROGRESSION.tableauManager}>
               <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
-            </Repliable>
+            </section>
           ) : (
             <BlocErreur message={texteSelonErreur(erreur, TDB.erreurPageTexte, BASE_PAS_A_JOUR)} />
           )}
@@ -139,8 +141,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       )}
       contexte={(
         <>
-          {/* Sous « Mes tâches » : « Où en est l'entreprise ? » (D-104), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue (le bloc est absent sinon) */}
-          {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocTableauRh />}
+          {/* Sous « Mes tâches » : « Où en est l'entreprise ? » compact et filtrable (D-142), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue */}
+          {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocEffectifsRh filtres={params} />}
           <BandeauCandidaturesSite />
         </>
       )}

@@ -30,6 +30,8 @@ export interface PropsAccueilCopilote {
   questions: string[];
   /** Barre fine de recherche (première ligne ; absente quand la vue ne la permet pas). */
   barre?: ReactNode;
+  /** D-142 : bloc juste sous la barre « Demande n'importe quoi à Jules » (stories des absences du manager). */
+  sousAide?: ReactNode;
   /** Bannières de remplacement, mention de la vue : entre « Comment puis-je t'aider ? » et « À faire maintenant ». */
   avant?: ReactNode;
   /** Progression (« Où tu en es ») : dans l'en-tête de « Mes tâches », sous l'état du jour. */
@@ -52,6 +54,7 @@ export default function AccueilCopilote(p: PropsAccueilCopilote) {
         pose={poseAccueil(p.carte)}
       />
       <BlocAide questions={p.questions} />
+      {p.sousAide}
       {p.avant}
       {p.carte ? <CarteFaireMaintenant carte={p.carte} etat={etat} progression={p.progression} /> : p.progression ? <div className={st.contexteBloc}>{p.progression}</div> : null}
       {p.contexte && <div className={st.contexteBloc}>{p.contexte}</div>}
