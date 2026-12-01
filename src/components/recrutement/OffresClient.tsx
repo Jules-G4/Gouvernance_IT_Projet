@@ -115,7 +115,6 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
           ))}
         </ul>
       )}
-      {!rh && offres.length > 0 && <Banniere statut="info"><p>Les candidatures ne sont visibles que du service RH et du manager de l'offre.</p></Banniere>}
       {confirmer && (
         <FenetreConfirmation
           titre={confirmer.genre === "publier" ? `Publier « ${confirmer.offre.intitule} » ?` : `Annuler « ${confirmer.offre.intitule} » ?`}

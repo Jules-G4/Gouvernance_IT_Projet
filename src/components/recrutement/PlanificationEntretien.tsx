@@ -58,7 +58,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
   );
 }
 
-function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: string; onFermer: () => void; onFait: () => Promise<void> }) {
+export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: string; onFermer: () => void; onFait: () => Promise<void> }) {
   const [personnes, setPersonnes] = useState<PersonneChoix[]>([]);
   const [v, setV] = useState({ type: "", date: "", heure: "", duree: "45" });
   const [choisis, setChoisis] = useState<number[]>([]);
