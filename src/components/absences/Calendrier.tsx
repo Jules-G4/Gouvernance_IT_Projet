@@ -28,6 +28,8 @@ interface Props {
   onChange: (debut: DateIso | "", fin: DateIso | "") => void;
   /** « Mes absences » : mes propres absences à afficher (jamais celles d'une autre personne). Ces jours ne sont pas sélectionnables. */
   marques?: { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon" }[];
+  /** Jour qui fixe le mois affiché au départ (vue Année → Mois) ; par défaut la sélection ou aujourd'hui. */
+  moisDepart?: DateIso;
 }
 
 function libelleAccessible(jour: DateIso, o: { passe: boolean; borne: "debut" | "fin" | null; inclus: boolean; hors: boolean }): string {
@@ -44,9 +46,9 @@ function libelleAccessible(jour: DateIso, o: { passe: boolean; borne: "debut" | 
 
 const MARQUE = { validee: ["marqueValidee", "legendeValidee", "jourValidee"], en_attente: ["marqueAttente", "legendeAttente", "jourAttente"], brouillon: ["marqueBrouillon", "legendeBrouillon", "jourBrouillon"] } as const;
 
-export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques }: Props) {
+export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques, moisDepart }: Props) {
   const marqueDe = (j: DateIso) => (estWeekEnd(j) || estFerie(j) ? undefined : marques?.find((m) => j >= m.debut && j <= m.fin)?.statut);
-  const depart = debut || (premierJour > aujourdhui ? premierJour : aujourdhui);
+  const depart = moisDepart || debut || (premierJour > aujourdhui ? premierJour : aujourdhui);
   const [mois, setMois] = useState(() => moisDe(depart < DATE_MIN ? DATE_MIN : depart > DATE_MAX ? DATE_MAX : depart));
   const refs = useRef(new Map<DateIso, HTMLButtonElement>());
   const aFocaliser = useRef<DateIso | null>(null);
