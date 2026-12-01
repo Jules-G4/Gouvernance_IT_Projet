@@ -73,7 +73,7 @@ function ValeurSensible({ id, champ, libelle, formater, revelable }: { id: numbe
 }
 
 /** A-10 (manager : le type, ni motif ni pièce jointe, D-151) et A-14 (RH_ADMIN : tout, avec annulation et journal). Textes affichés comme du texte (P-09). */
-function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
+function BlocAbsencesFiche({ b, fiche, soi = false }: { b: BlocAbsences; fiche: Fiche; soi?: boolean }) {
   const routeur = useRouter();
   const [annuler, setAnnuler] = useState<CibleAnnulation | null>(null);
   const [regulariser, setRegulariser] = useState(false);
@@ -91,6 +91,15 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
       </div>
     )
     : <p>{`Soldes : ${ECRAN.nonApplicable(fiche.contrat.type)}`}</p>;
+  // D-167 : sur SA fiche, seulement les droits (soldes CP et RTT), plus de liste d'absences
+  if (soi) {
+    return (
+      <Carte className={s.blocFiche} aria-labelledby="bloc-droits">
+        <h2 id="bloc-droits">Mes droits</h2>
+        {soldes}
+      </Carte>
+    );
+  }
   return (
     <Carte className={s.blocFiche} aria-labelledby="bloc-absences">
       <h2 id="bloc-absences">{ECRAN.blocAbsences}</h2>
@@ -185,6 +194,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
         )}
       />
 
+      <div className={s.barreVolets}>
       <div className={s.volets} role="tablist" aria-label="Volets de la fiche">
         {volets.map((v, i) => (
           <button
@@ -195,9 +205,11 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
           </button>
         ))}
       </div>
+      {/* D-167 : UN seul bouton pour modifier toute la fiche (les champs proposés dépendent des droits relus par le serveur) */}
+      <ModificationFiche fiche={f} />
+      </div>
 
       <div role="tabpanel" id="panneau-identite" aria-labelledby="volet-identite" hidden={volet !== "identite"} className={s.grilleFiche}>
-        <div className={s.actionsVolet}><ModificationFiche fiche={f} volet="identite" /></div>
         <Carte className={s.blocFiche} aria-labelledby="bloc-identite">
           <h2 id="bloc-identite">{FICHE.blocs.identite}</h2>
           <Definitions
@@ -214,7 +226,6 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
       </div>
 
       <div role="tabpanel" id="panneau-poste" aria-labelledby="volet-poste" hidden={volet !== "poste"} className={s.grilleFiche}>
-        <div className={s.actionsVolet}><ModificationFiche fiche={f} volet="poste" /></div>
         <Carte className={s.blocFiche} aria-labelledby="bloc-poste">
           <h2 id="bloc-poste">{FICHE.blocs.poste}</h2>
           <Definitions
@@ -242,6 +253,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
           <h2 id="bloc-manager">{FICHE.blocs.manager}</h2>
           <p>{manager}</p>
         </Carte>
+        {!(soi && absences) && (
         <Carte className={s.blocFiche} aria-labelledby="bloc-soldes">
           <h2 id="bloc-soldes">{FICHE.blocs.soldes}</h2>
           <Definitions
@@ -251,6 +263,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             ]}
           />
         </Carte>
+        )}
         {f.revelables.includes("salaire_brut_mensuel") && (
           <Carte className={s.blocFiche} aria-labelledby="bloc-remuneration">
             <h2 id="bloc-remuneration">{FICHE.blocs.remuneration}</h2>
@@ -261,12 +274,11 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             />
           </Carte>
         )}
-        {absences && <BlocAbsencesFiche b={absences} fiche={f} />}
+        {absences && <BlocAbsencesFiche b={absences} fiche={f} soi={soi} />} {/* D-167 : sur SA fiche, seulement les droits (plus de liste d'absences) */}
       </div>
 
       {aTalent && (
         <div role="tabpanel" id="panneau-talent" aria-labelledby="volet-talent" hidden={volet !== "talent"} className={s.grilleFiche}>
-          <div className={s.actionsVolet}><ModificationFiche fiche={f} volet="talent" /></div>
           {peutVoirTout && (
             <Carte className={s.blocFiche} aria-labelledby="bloc-formation">
               <h2 id="bloc-formation">{FICHE.blocs.competences}</h2>

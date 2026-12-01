@@ -106,7 +106,8 @@
 .ligneFiltres { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--jules-esp-3); }
 .grilleGraphiques { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
 @media (min-width: 1024px) { .grilleGraphiques { grid-template-columns: 1fr 1fr; } .carteLarge { grid-column: 1 / -1; } }
-.enteteCarte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+/* D-166 : le bouton « Exporter » ne touche plus le contenu : espace et filet sous l'en-tête de chaque carte */
+.enteteCarte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); margin-bottom: var(--jules-esp-5); padding-bottom: var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); }
 .enteteCarte h2 { margin: 0; }
 .detail { margin-top: var(--jules-esp-3); }
 .detail summary { cursor: pointer; color: var(--jules-action); font-weight: var(--jules-poids-action); min-height: var(--jules-cible-tactile); display: flex; align-items: center; }
@@ -133,3 +134,16 @@
 .postulerSection h3 { margin: 0; }
 .postulerSection p { margin: 0; }
 .fichierCv { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); overflow-wrap: anywhere; }
+
+/* D-165 : page d'une offre (vue collaborateur et lecture) : en-tête, une carte par rubrique, compétences en petites cases */
+.offreSections { display: flex; flex-direction: column; gap: var(--jules-esp-5); }
+.offreHero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-5); padding: var(--jules-esp-6); }
+.offreHeroTexte { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; flex: 1 1 320px; }
+.offreHeroTexte h1 { margin: 0; }
+.offreHeroTexte p { margin: 0; }
+.offreHeroAction { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); }
+.offreSection { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-6); }
+.offreSection h2 { margin: 0; font-size: var(--jules-t-carte); }
+.texteOffreInterne { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.tagsOffre { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.tagsOffre li { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-petit); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); color: var(--jules-brun); font-size: var(--jules-t-md); line-height: 1.6; }

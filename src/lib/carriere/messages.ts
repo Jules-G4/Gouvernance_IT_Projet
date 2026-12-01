@@ -31,9 +31,8 @@ export const MSG_CAR = {
   MESSAGE_SENSIBLE: "Ce texte ne semble pas lié au poste. Reformulez votre message ou laissez ce champ vide.",
   CASE: "Pour envoyer votre candidature, cochez la case ci-dessus.",
   CASE_LIBELLE: "J'ai lu et j'accepte les conditions générales de candidature.", // D-160 : conditions regroupées, une seule case à cocher
-  CONDITIONS_RESUME: "Conditions générales de candidature : lire le texte complet (vos données, leur durée, vos droits)",
+  CONDITIONS_RESUME: "Conditions générales de candidature", // D-166 : intitulé seul (retour d'Elsa PAYAN)
   SOUS_BOUTON: "Vous ne créez pas de compte. Aucun e-mail de confirmation n'est envoyé : un accusé s'affiche à l'écran après l'envoi.",
-  DEMO_AVANT_TEXTE: "Environnement de démonstration : aucune vraie candidature n'est examinée. Le texte ci-dessous montre ce que verrait un vrai candidat.",
   // Accusé (M-CAR-31 à 34)
   RECU_TITRE: "Candidature reçue",
   DOUBLON_NEUTRE: "Si une candidature existe déjà pour cette offre avec cette adresse, elle est conservée et aucune nouvelle candidature n'a été créée.",

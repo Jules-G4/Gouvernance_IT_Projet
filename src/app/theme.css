@@ -210,3 +210,10 @@ svg { flex-shrink: 0; } /* icônes : jamais écrasées dans une ligne flex (ANO-
     scroll-behavior: auto !important;
   }
 }
+
+/* D-166 : paramètres du site (taille du texte, animations réduites), posés par l'attribut de <html> */
+html[data-taille="grande"] { zoom: 1.12; }
+html[data-taille="tres-grande"] { zoom: 1.25; }
+html[data-animations="reduites"] *, html[data-animations="reduites"] *::before, html[data-animations="reduites"] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+}
