@@ -135,6 +135,4 @@ export const ACCUEIL_COLLAB = {
   titre: "Mes droits et opportunités",
   droits: "Mes droits",
   offres: "Offres qui pourraient t'intéresser",
-  profil: "Tu as le profil pour",
-  interet: "Je pense que cela peut t'intéresser",
 } as const;

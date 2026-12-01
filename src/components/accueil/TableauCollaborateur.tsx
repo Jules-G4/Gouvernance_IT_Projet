@@ -2,16 +2,13 @@
  * Tableau de bord du collaborateur sur l'accueil (D-143) : ses droits (soldes de congés, RG-GTA existants) et des offres internes
  * qui pourraient l'intéresser (RG-SUG-01 à 05). COMPOSANT SERVEUR, vue collaborateur seulement.
  * Les soldes ne sont plus dans la phrase de Jules (retour du 01/12/2026) : ils sont ici, avec le bouton « Demander une absence » (D-146).
- * D-153 (retours d'Elsa PAYAN) : encart titré comme les autres blocs ; chiffres en tuiles ; une carte par offre, sans la raison écrite :
- * Jules dit « Je pense que cela peut t'intéresser » (souhait de l'entretien) ou « Tu as le profil pour » (compétence, service).
+ * D-153 (retours d'Elsa PAYAN) : encart titré comme les autres blocs ; chiffres en tuiles ; une carte par offre, sans la raison écrite.
+ * D-154 : plus de bulle de Jules (« on voit trop Jules et pas assez les offres ») : une case par offre, intitulé et bouton « Voir ».
  * Plus de case d'accord ni de phrase de confidentialité : les souhaits de l'entretien sont utilisés par défaut.
  */
-import Link from "next/link";
-import BulleJules from "@/components/jules/BulleJules";
 import { Carte, LienBouton } from "@/components/ui/base";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { suggestionsCollaborateur, type SuggestionsVue } from "@/lib/recrutement/suggestions-service";
-import type { Suggestion } from "@/lib/recrutement/suggestions-offres";
 import { ACCUEIL_COLLAB } from "@/lib/libelles-accueil";
 import st from "./accueil.module.css";
 
@@ -26,8 +23,6 @@ async function lire(): Promise<SuggestionsVue | null> {
     return null;
   }
 }
-
-const phraseJules = (x: Suggestion) => (x.raisons.some((r) => r.genre === "souhait") ? ACCUEIL_COLLAB.interet : ACCUEIL_COLLAB.profil);
 
 export default async function TableauCollaborateur({ soldes, contrat }: { soldes: { cp: number | null; rtt: number | null } | null; contrat: string | null }) {
   const s = await lire();
@@ -59,8 +54,8 @@ export default async function TableauCollaborateur({ soldes, contrat }: { soldes
             <ul className={st.suggestionsOffres}>
               {s.suggestions.map((x) => (
                 <li key={x.offre.id} className={st.offreCarte}>
-                  <BulleJules taille={24}>{phraseJules(x)}</BulleJules>
-                  <Link href={`/recrutement/offres/${x.offre.id}`} className={st.offreTitre}>{x.offre.intitule}</Link>
+                  <span className={st.offreTitre}>{x.offre.intitule}</span>
+                  <LienBouton href={`/recrutement/offres/${x.offre.id}`} variante="secondaire" compact aria-label={`Voir l'offre ${x.offre.intitule}`}>Voir</LienBouton>
                 </li>
               ))}
             </ul>

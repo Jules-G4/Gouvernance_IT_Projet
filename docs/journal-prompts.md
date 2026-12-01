@@ -3185,3 +3185,35 @@ _À compléter par l'équipe_
 
 _À compléter par l'équipe_
 
+
+## Entrée 42 — Offres suggérées : retrait des bulles de Jules
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Rendre les offres suggérées plus visibles que la mascotte. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> C'est cata ça. On voit trop jules et pas assez les offres. Met les offres dans des cases avec un bouton "Voir" et retire les bulles de Jules.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Bulles de Jules retirées ; une case par offre, intitulé à gauche, bouton « Voir » (libellé accessible « Voir l'offre … ») à droite. Libellés « Tu as le profil pour » / « Je pense que cela peut t'intéresser » supprimés (D-154).
+- 2 847 tests verts ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
