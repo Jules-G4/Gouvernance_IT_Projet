@@ -3292,3 +3292,39 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 45 — Création d'offre : bandeau retiré, compétences par référentiel
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : rh-metier |
+| **Objectif** | Alléger le formulaire d'offre et harmoniser les compétences saisies. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> dans Vue RH > creer une offre : supprime ceci "Ces textes seront publics sur le site carrière. N'y écris aucun nom de personne, aucun numéro, aucune information interne.
+> Public : service, type de contrat, dates, description, profil, compétences. Interne : niveau, manager, poste de référence."
+>
+> Pour les compétences voulues, mets une liste déroulante avec des compétences (donc un référentiel de compétence), met aussi on peut ajouter des compétences à volet, mais ça permettra déjà d'avoir les mêmes.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Bandeau retiré du formulaire (celui de la fenêtre de confirmation de publication est conservé, la demande visait le formulaire de création).
+- Référentiel de 63 compétences construit par Claude à partir des compétences clés du CSV (aucune ajoutée), liste déroulante avec recherche, pastilles retirables, ajout libre (« à volet » compris comme « à la volée »).
+- Contrôles serveur inchangés. 5 tests ajoutés ; lint vert.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
