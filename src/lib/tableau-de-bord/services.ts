@@ -128,8 +128,8 @@ const CLES_AUTORISEES = ["perimetre", "semaine", "nombre", "du", "au"];
 
 type Lecture = { ok: true; perimetre: PerimetreTdb; semaine: unknown; nombre: number; du: unknown; au: unknown } | { ok: false };
 
-/** D-144 : 2 semaines de stories (aujourd'hui compris). */
-export const JOURS_STORIES = 14;
+/** D-144, D-153 : stories = toutes les absences validées à venir, sur un an glissant (aujourd'hui compris). */
+export const JOURS_STORIES = 366;
 const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const dateValide = (v: unknown): v is DateIso => typeof v === "string" && DATE_ISO.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
 
@@ -267,7 +267,7 @@ function construireAbsents(b: Base, sel: Selection, identites: Map<number, { nom
   };
 }
 
-/** RG-GTA-154 : absences qui touchent les 2 prochaines semaines (au moins un jour ouvré), triées par date de début. */
+/** RG-GTA-154 (D-153) : absences en cours ou à venir sur l'année glissante (au moins un jour ouvré), triées par date de début. */
 function construireProchaines(b: Base, sel: Selection, identites: Map<number, { nom: string; prenom: string }>): LigneAbsent[] {
   const fin = ajouterJours(b.c.dateRef, JOURS_STORIES - 1);
   return sel.absences

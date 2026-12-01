@@ -148,3 +148,21 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 3. Lecture en panne : le lien vers l'agenda revient (la carte reste utilisable).
 4. Titre « Absences de ton équipe » : même petite barre de titre que « Mes tâches ».
 5. **Jours d'absence** (D-148) : bouton « Valider » (ex-« Afficher ») pour appliquer la période ; le bloc n'est plus repliable (toujours ouvert, ordinateur et téléphone).
+
+---
+
+## Amendements du 01/12/2026, suite (D-153)
+
+**Statut** : Validée (Elsa PAYAN, 01/12/2026).
+
+- **RG-GTA-118 (amendée)** : la ligne et la phrase de Jules du manager donnent le **nombre** de demandes seulement (« 2 demandes d'absence attendent ta décision. »), plus la date d'envoi de la plus ancienne. La relance après 7 jours est inchangée.
+- **RG-GTA-154 (amendée)** : les stories montrent **toutes** les absences validées de l'équipe **en cours ou à venir**, sur l'année glissante (366 jours, aujourd'hui compris), avec **prénom et nom**. Badge « En cours » / « À venir » inchangé.
+- **RG-GTA-153 (complétée)** : sans action mais avec des lignes « En cours », Jules dit « Rien d'urgent : n suivi(s) en cours », jamais « Tout est à jour ».
+- **RG-SUG-03 (amendée, écart RGPD assumé)** : plus de case d'accord ; les souhaits de mobilité et d'évolution du dernier entretien de la personne sont utilisés par défaut, pour elle seule. Présentation : une carte par offre, Jules dit « Je pense que cela peut t'intéresser » (souhait) ou « Tu as le profil pour » (compétence ou service) ; la raison détaillée n'est plus écrite.
+- **RG-TBRH-18 (amendée)** : le tableau « Effectifs » a son propre compteur de lectures (60 par minute et par session), distinct de celui des cartes d'activité.
+
+**Critères d'acceptation**
+- **Étant donné** 1002 avec une absence validée d'un membre de son équipe dans 6 mois, **quand** il ouvre l'accueil, **alors** la story apparaît avec le prénom et le nom.
+- **Étant donné** 1091 en vue RH, **quand** il clique 10 filtres du tableau « Effectifs » en une minute, **alors** aucun message « Trop de lectures » n'apparaît.
+- **Étant donné** un collaborateur sans tâche mais avec son entretien en cours, **quand** il ouvre l'accueil, **alors** Jules dit « Rien d'urgent : 1 suivi en cours ».
+

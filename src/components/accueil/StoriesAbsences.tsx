@@ -16,7 +16,7 @@ export const etatStory = (a: Pick<LigneAbsent, "debut" | "fin">, jour: string): 
 export default function StoriesAbsences({ absences, jour }: { absences: LigneAbsent[] | null; jour: string }) {
   if (!absences || absences.length === 0) return null;
   return (
-    // D-146 : encart dédié, titre « Absences de ton équipe » au même style que les autres titres de bloc (2 prochaines semaines, RG-GTA-154)
+    // D-146 : encart dédié, titre « Absences de ton équipe » au même style que les autres titres de bloc (toutes les absences à venir, RG-GTA-154 amendée par D-153)
     <Carte as="section" className={st.stories} aria-labelledby="titre-stories">
       <h2 id="titre-stories">Absences de ton équipe</h2>
       {(
@@ -30,7 +30,7 @@ export default function StoriesAbsences({ absences, jour }: { absences: LigneAbs
               <Link href={a.id !== undefined ? `/collaborateurs/${a.id}` : "#tableau-equipe"} className={st.storyLien} aria-label={`${a.prenom} ${a.nom} : ${a.libelle}, ${libelleEtat}, ${a.dates}. Ouvrir sa fiche`}>
                 <span className={st.storyRond} data-etat={etat} aria-hidden="true">{initiales(a.prenom, a.nom)}</span>
                 <span className={st.storyEtat} data-etat={etat} aria-hidden="true">{libelleEtat}</span>
-                <span className={st.storyPrenom}>{a.prenom}</span>
+                <span className={st.storyPrenom}>{a.prenom} {a.nom}</span>
                 <span className={st.storyDates}>{a.dates}</span>
               </Link>
             </li>

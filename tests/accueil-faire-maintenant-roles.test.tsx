@@ -239,7 +239,7 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     await envoyer(1004, "2026-12-21", "2026-12-23", "2026-12-14");
     await envoyer(1009, "2027-01-04", "2027-01-05");
     const h = await carte(await demandesDuTableau(1002));
-    expect(lignes(h)).toEqual(["2 demandes d'absence attendent ta décision. La plus ancienne a été envoyée le 14/12/2026. Voir les demandes"]);
+    expect(lignes(h)).toEqual(["2 demandes d'absence attendent ta décision. Voir les demandes"]);
     expect(h).toContain('href="/absences/a-valider?jules=valider-1"'); // le bouton arrive avec le halo « Y aller » (liste fermée)
     expect(h).not.toMatch(/FONTAINE|ROUSSEL|solde/i);
   });
@@ -481,7 +481,7 @@ describe("Carte « À faire maintenant » : comptes de recette et cohérence", (
     await envoyer(1002, "2027-01-04", "2027-01-05", J, "CP", "collaborateur");
     await envoyer(1094, "2027-02-01", "2027-02-02", J, "CP", "collaborateur");
     const l = lignes(await carte(await demandesDuTableau(1094)));
-    expect(l).toEqual(["1 demande d'absence attend ta décision. Elle a été envoyée le 15/12/2026. Voir les demandes"]);
+    expect(l).toEqual(["1 demande d'absence attend ta décision. Voir les demandes"]);
   });
   it("1048 (collaborateur de 1043) : sa demande attend la réponse de son manager, nommé par le texte existant, jamais un autre nom", async () => {
     connecter(1048);

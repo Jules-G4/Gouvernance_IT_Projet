@@ -18,6 +18,8 @@ export default function EtatDuJour({ etat }: { etat: EtatJour | null }) {
   let contenu: React.ReactNode;
   if (etat.genre === "a_jour") {
     icone = "coche"; classe = st.etatBon; contenu = <strong>{COPILOTE.toutAJour}</strong>;
+  } else if (etat.genre === "en_cours") {
+    icone = "info"; classe = st.etatBon; contenu = <strong>{COPILOTE.suivisEnCours(etat.total)}</strong>;
   } else if (etat.genre === "panne") {
     icone = "attention"; classe = st.etatPanne;
     contenu = <><strong>{COPILOTE.panne}</strong> {COPILOTE.panneSuite} <Link href="/" className="lien-autonome">{COPILOTE.reessayer}</Link></>;

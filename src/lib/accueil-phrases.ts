@@ -45,6 +45,8 @@ export function introJules(dateIso: string, heure: number, toutFait: boolean): s
 
 export type EtatJour =
   | { genre: "a_jour" }
+  /** D-153 : aucune action, mais des suivis « En cours » (demande en attente, étape de l'entretien) : jamais « Tout est à jour ». */
+  | { genre: "en_cours"; total: number }
   | { genre: "actions"; total: number; enRetard: number }
   | { genre: "panne" };
 
@@ -56,7 +58,11 @@ export function etatDuJour(carte: CarteFaire | null): EtatJour | null {
   // ANO-AC-01 : seules les vraies actions comptent, pas les lignes d'information
   const total = carte.lignes.filter((l) => !l.information).length + (carte.autres ?? 0);
   // ANO-QA-01 : une source en panne + seulement des informations = jamais « Tout est à jour »
-  if (total === 0) return carte.panne ? { genre: "panne" } : { genre: "a_jour" };
+  if (total === 0) {
+    if (carte.panne) return { genre: "panne" };
+    const suivis = carte.lignes.length + (carte.autresEnCours ?? 0);
+    return suivis > 0 ? { genre: "en_cours", total: suivis } : { genre: "a_jour" };
+  }
   return { genre: "actions", total, enRetard: carte.lignes.filter((l) => l.attention).length };
 }
 

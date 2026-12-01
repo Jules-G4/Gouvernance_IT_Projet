@@ -94,9 +94,9 @@ describe("ANO-QA-01 : jamais « Tout est à jour » si une source est en panne, 
     expect(x).not.toContain("Tout est à jour");
     expect(x).toContain("Texte i."); // les autres lignes restent
   });
-  it("sans panne, une information seule laisse « à jour » ; avec une action et une panne : les actions sont comptées", async () => {
+  it("sans panne, une information seule donne « suivis en cours » (D-153) ; avec une action et une panne : les actions sont comptées", async () => {
     const { etatDuJour } = await import("@/lib/accueil-phrases");
-    expect(etatDuJour(composerCarte([sourceOk([l("i", "/entretiens", { information: true })])]))).toEqual({ genre: "a_jour" });
+    expect(etatDuJour(composerCarte([sourceOk([l("i", "/entretiens", { information: true })])]))).toEqual({ genre: "en_cours", total: 1 });
     expect(etatDuJour(composerCarte([{ statut: "panne" }, sourceOk([l("a", "/entretiens")])]))).toMatchObject({ genre: "actions", total: 1 });
   });
 });

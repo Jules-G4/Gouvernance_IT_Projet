@@ -14,7 +14,6 @@
  * une tâche peut être cochée « C'est fait » et reste masquée jusqu'à du nouveau (`appliquerMasques`).
  */
 import { FAIRE, TDB } from "@/lib/libelles";
-import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { urlSuivi } from "@/lib/liens";
 import { adresseAvecRepere } from "@/lib/assistant/accompagnement";
 import { texteRappel } from "@/lib/absences/rappels";
@@ -170,13 +169,13 @@ export function ligneCandidatures(n: number | null, ordre: number): LigneFaire |
   return n && n > 0 ? { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href: "/recrutement", libelle: FAIRE.lienTableau } } : null;
 }
 
-/** Manager : demandes à valider, texte RG-GTA-118 inchangé (nombre et date d'envoi de la plus ancienne, aucun nom). */
+/** Manager : demandes à valider, nombre seul (D-153 : plus de date d'envoi), relance après 7 jours, aucun nom. */
 export function ligneDemandesManager(nombre: number, plusAncienneLe: string | null, aujourdhui: string = new Date().toISOString().slice(0, 10)): LigneFaire | null {
   if (nombre <= 0) return null;
   const relance = relanceManagerDue(plusAncienneLe, aujourdhui) ? TDB.relanceDemandes : "";
   return {
     id: "demandes-a-valider", ordre: 1, nombre,
-    texte: TDB.alerteDemandes(nombre, plusAncienneLe ? dateComplete(plusAncienneLe) : "—") + relance,
+    texte: TDB.alerteDemandes(nombre) + relance,
     lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes },
   };
 }
