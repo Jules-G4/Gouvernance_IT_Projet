@@ -102,10 +102,10 @@ describe("Navigation selon la vue (RG-GTA-98, C-41 b)", () => {
 });
 
 describe("Sélecteur de vue (C-39, RG-GTA-95, M-VUE-12 et 13)", () => {
-  it("1091 (RH, sans équipe) : Vue RH (vue actuelle) et Vue collaborateur, jamais Vue manager", () => {
+  it("1091 (RH, sans équipe) : Vue RH (pastille « Vue actuelle ») et Vue collaborateur, jamais Vue manager", () => {
     const h = renderToString(<SelecteurVue vue="rh" vues={["rh", "collaborateur"]} variante="laterale" ouvertInitial />);
     expect(h).toContain("Vue RH");
-    expect(h).toContain("(vue actuelle)");
+    expect(h).toContain("Vue actuelle");
     expect(h).toContain("Vue collaborateur");
     expect(h).not.toContain("Vue manager");
     expect(h).toContain("Toute l&#x27;entreprise : import, absences à valider.");

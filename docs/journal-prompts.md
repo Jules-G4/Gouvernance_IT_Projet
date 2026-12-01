@@ -3447,3 +3447,185 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 49 — Fiche collaborateur en volets, page « Moi », corrections d'affichage
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Fiches plus aérées avec volets, page « Moi » complète, doublons et défilement de Jules corrigés. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Améliore les fiches collaborateurs pour qu'elles soient plus aérer et sexy. Quand je clique sur mon profil je dois voir ma fiche manager hors je ne vois que peu d'info. Rajoute des volets avec toutes les infos de la fiche collab, modifiable si besoin etc...
+
+> Pour la fiche : C'est eux-mêmes qui se voient donc je veux Id/coordonnées, Poste/contrat et compétence/talents dessus
+
+> dans les tableaux de bord, sous les taches il y a ecrit "absence" et "entretiens" alors qu'elles sont déjà dans la catégoris. Cela fait doublon. supprime ces indications
+
+> La conversation avec Jules s'arete qund on decend. Rectifie cela aussi
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fiche en trois volets (identité et coordonnées, poste et contrat, compétences et talent), plus aérée ; page « Moi » = sa propre fiche + déconnexion ; en vue manager, sa propre fiche est complète sauf salaire et naissance (écart à RG-GTA-48 point 2, consigné D-163).
+- La modification de la fiche n'est pas réalisée : question de droits posée à l'équipe (Q-FICHE-01), la question à choix n'a pas reçu de réponse.
+- Rappel de catégorie sous les tâches supprimé ; panneau de Jules : `inset: auto` écrasait `top: 0`, ce qui empêchait le panneau de rester collé en haut (D-162).
+- Tests ajoutés (volets, fiche propre en vue manager, révélation refusée) ; 2 876 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 50 — Fiche collaborateur : modification validée, mise en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : rh-metier, rgpd-securite |
+| **Objectif** | Rendre la fiche modifiable selon les droits proposés, puis mettre en ligne. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Oui je valide pour la fiche. ensuite met en ligne
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fonction SQL `modifier_fiche_collaborateur` (modification et trace en une opération), contrôles de saisie, droits relus côté serveur, bouton de modification par volet (D-164, RG-FIC-01 à 08). La liste exacte des champs (hors salaire, soldes, profil d'accès, identifiant) est un choix de Claude à confirmer.
+- Migration appliquée en production par Claude, puis release sur `main`.
+- Tests ajoutés (saisie, droits, SQL).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 51 — Offres internes : page d'une offre redessinée
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Terminer le redesign des offres internes demandé plus tôt. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Il y a des choses que tu n'as pas faite non ? l'amélioration des offres internes par exemple ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Oubli reconnu : la demande « Voici comment on postule aux offres en interne… redesign » portait sur la fenêtre « Postuler » (faite) et sur la page de l'offre (non faite). Page redessinée (D-165) : en-tête avec « Postuler », cases d'information, une carte par rubrique.
+- Pas de contrôle visuel dans un navigateur ; 2 889 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 52 — Paramètres du site, boutons flottants, retouches du site carrière et des statistiques
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : ux-ui |
+| **Objectif** | Ajouter des paramètres, remplacer la barre du bas par des boutons flottants, nettoyer deux écrans, harmoniser le sélecteur de vue. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Ensuite, peux tu ajouter les paramètres du site ? à côté de déconnection je pense. Ici, les personnes pourront modifier la langue, etc... des paramètres classiques. Pour l'applicatoin en ligne, ne met pas la bar en bas. Met des boutons flottants, c'est la nouvelle mode.
+>
+> Sur le site carrière dans les offres : conditions d'utilisation générale. Supprime : Environnement de démonstration : aucune vraie candidature n'est examinée. Le texte ci-dessous montre ce que verrait un vrai candidat et lire le texte complet (vos données, leur durée, vos droits).
+>
+> Vue RH : dans les statistiques de recrutement, remet bien les boutons exporter, ils sont collées aux choses donc c'est pas top.
+>
+> Dans la barre latérale, quand on est sur une vue, cela écrit en tout collé moche, rend cela harmonieux.
+>
+> Ensuite met en ligne le tout.
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Page « Paramètres » : langue (français seul, anglais « bientôt » désactivé, car aucune traduction n'existe), taille du texte, animations réduites, cookie sans donnée personnelle (D-166). La liste des réglages est un choix de Claude.
+- Barre du bas remplacée par un bouton flottant « menu » qui déploie des boutons flottants (sous 1024 px).
+- Site carrière : encart de démonstration et fin d'intitulé supprimés ; statistiques : espace sous l'en-tête des cartes ; sélecteur de vue : pastille « Vue actuelle », titre sur une ligne.
+- Mise en ligne demandée dans le même message.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 53 — Fiche : volets cassés, un seul bouton, plus d'absences sur sa fiche
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Corriger les volets de la fiche et simplifier la modification. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> SUpprime les absences quand on voit son profil. Ca n'est pas utile. mes justes les droits. Les boutons id/ poste et compétence amènent sur la même page alors que c'est censé etre différente page. Met 1 bouton pour modifier le tout. Pas plusieurs. Chaque catégories doient amener sur chaque catégories et pas tout voir d'un coup
+
+> Je suis dans la fiche collaborateur, mais la fiche de celui qui est co. Dis moi si e n'est pas claire
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Cause des volets qui s'affichaient d'un coup : la règle de mise en page `display: grid` annulait l'attribut `hidden`. Les tests de la livraison précédente ne le détectaient pas (ils lisaient le texte de la page, pas les styles) ; un test lit maintenant la feuille de style.
+- Un seul bouton « Modifier la fiche » ; liste des absences retirée de sa propre fiche (soldes conservés).
+- La précision « la fiche de celui qui est connecté » confirme l'interprétation de Claude (retrait uniquement sur sa propre fiche).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

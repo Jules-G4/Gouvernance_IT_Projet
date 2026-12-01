@@ -57,6 +57,14 @@ export function fabriquerDepot(base: Collaborateur[], lectures: string[] = []): 
       lectures.push("noms");
       return base.filter((c) => ids.includes(c.id_collaborateur)).map((c) => ({ id: c.id_collaborateur, nom: c.nom, prenom: c.prenom, dateEmbauche: c.date_embauche, dateFin: c.date_fin_contrat }));
     },
+    async modifier(cible, auteur, estRh, champs) {
+      lectures.push("modifier:" + cible);
+      const c = base.find((x) => x.id_collaborateur === cible);
+      if (!c) return { ok: false, code: "FIC_INTROUVABLE" };
+      Object.assign(c as unknown as Record<string, unknown>, champs);
+      void auteur; void estRh;
+      return { ok: true, champs: Object.keys(champs).length };
+    },
     async valeurSensible(id, champ) {
       lectures.push("sensible:" + champ);
       const c = base.find((x) => x.id_collaborateur === id);

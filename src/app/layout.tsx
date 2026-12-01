@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { cookies } from "next/headers";
+import { COOKIE_PREFERENCES, lirePreferences } from "@/lib/preferences";
 import "./theme.css";
 
 // Polices de la charte (§3), chargées par next/font : aucun lien externe bloquant.
@@ -22,9 +24,11 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // D-166 : préférences d'affichage (taille du texte, animations) lues dans le cookie de ce navigateur ; valeurs d'une liste fermée seulement
+  const prefs = lirePreferences((await cookies()).get(COOKIE_PREFERENCES)?.value);
   return (
-    <html lang="fr" className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang={prefs.langue} className={`${bricolage.variable} ${figtree.variable}`} data-taille={prefs.taille} data-animations={prefs.animations}>
       <body>{children}</body>
     </html>
   );

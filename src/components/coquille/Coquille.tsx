@@ -1,7 +1,7 @@
 "use client";
 /**
  * Coquille de l'application connectée : C-20 barre latérale (≥ 1024 px), C-22 en-tête mobile
- * et C-21 barre du bas (< 1024 px), M-03 astuce de Jules, pied de page (slogan).
+ * et, D-166, boutons flottants de navigation (< 1024 px, plus de barre en bas : un bouton « menu » qui déploie les entrées), M-03 astuce de Jules, pied de page (slogan).
  * Le rôle et le compteur d'incohérences sont calculés sur le serveur et transmis ici ;
  * le compteur n'existe que pour un RH_ADMIN actif (INC-01).
  */
@@ -76,8 +76,10 @@ export default function Coquille({
   children: ReactNode;
 }) {
   const chemin = usePathname() ?? "/";
+  useEffect(() => { setMenuFlottant(false); }, [chemin]);
   // Barre latérale à 3 états (D-080), mémorisée dans le navigateur de l'appareil ; sans effet sous 1024 px (barre du bas inchangée)
   const [barre, setBarre] = useState<EtatBarre>(barreInitiale);
+  const [menuFlottant, setMenuFlottant] = useState(false);
   const appliquer = (n: EtatBarre) => {
     setBarre(n);
     try { document.cookie = cookieBarre(n); } catch { /* mémorisation impossible : l'état reste valable pour la page */ }
@@ -156,6 +158,9 @@ export default function Coquille({
               <span className={s.profilRole}>{ROLES[profil.role]}</span>
             </span>
           </Link>
+          <Link href="/parametres" className={s.lienParametres} aria-current={chemin === "/parametres" ? "page" : undefined}>
+            <Icone nom="reglages" taille={18} /> <span className={s.libelleParametres}>{NAVIGATION.parametres}</span>
+          </Link>
           <form action={seDeconnecter} onSubmit={() => purgerNavigateur()}>
             <Bouton type="submit" variante="discret" pleineLargeur className={s.deconnexion}>
               <Icone nom="sortie" taille={18} /> {NAVIGATION.seDeconnecter}
@@ -209,26 +214,38 @@ export default function Coquille({
       </div>
 
       {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="bande" />}
-      <nav className={s.barreBas} aria-label={NAVIGATION.etiquetteBas}>
-        <ul>
-          {bas.map((e) => {
-            const actif = estActive(e.href, chemin, bas.map((x) => x.href));
-            return (
-              <li key={e.href}>
-                <Link href={e.href} className={s.entree} aria-current={actif ? "page" : undefined}>
-                  <Icone nom={e.icone} taille={22} />
-                  <span>{e.libelle}</span>
-                  {e.compteur !== undefined && e.compteur > 0 && (
-                    <span className={s.pastille}>
-                      <span aria-hidden="true">{e.compteur}</span>
-                      <span className="sr-only">, {(e.texteCompteur ?? NAVIGATION.compteurAccessible)(e.compteur)}</span>
+      {/* D-166 : plus de barre en bas ; un bouton flottant « menu » déploie les entrées en boutons flottants (< 1024 px) */}
+      {menuFlottant && <div className={s.flottantsVoile} onClick={() => setMenuFlottant(false)} aria-hidden="true" />}
+      <nav className={s.flottants} aria-label={NAVIGATION.etiquetteBas} data-bande={vue && vues && vues.length >= 2 ? "oui" : undefined}>
+        {menuFlottant && (
+          <ul id="menu-flottant" className={s.flottantsListe}>
+            {bas.map((e) => {
+              const actif = estActive(e.href, chemin, bas.map((x) => x.href));
+              return (
+                <li key={e.href}>
+                  <Link href={e.href} className={s.flottantLien} aria-current={actif ? "page" : undefined}>
+                    <span className={s.flottantLibelle}>{e.libelle}</span>
+                    <span className={s.flottantRond}>
+                      <Icone nom={e.icone} taille={22} />
+                      {e.compteur !== undefined && e.compteur > 0 && (
+                        <span className={s.pastille}>
+                          <span aria-hidden="true">{e.compteur}</span>
+                          <span className="sr-only">, {(e.texteCompteur ?? NAVIGATION.compteurAccessible)(e.compteur)}</span>
+                        </span>
+                      )}
                     </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <button
+          type="button" className={s.flottantPrincipal} aria-expanded={menuFlottant} aria-controls="menu-flottant"
+          aria-label={menuFlottant ? NAVIGATION.fermerNavigation : NAVIGATION.ouvrirNavigation} onClick={() => setMenuFlottant((o) => !o)}
+        >
+          <Icone nom={menuFlottant ? "croix" : "menu"} taille={26} />
+        </button>
       </nav>
       <TiroirJules />
       <Accompagnement />

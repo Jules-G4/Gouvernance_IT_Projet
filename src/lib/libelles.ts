@@ -117,6 +117,8 @@ export const NAVIGATION = {
   delegation: "Délégation (absences)",
   profilLien: (prenom: string, nom: string, role: string) => `Mon profil et déconnexion : ${prenom} ${nom}, ${role}`,
   seDeconnecter: "Se déconnecter",
+  parametres: "Paramètres", // D-166
+  ouvrirNavigation: "Ouvrir la navigation", fermerNavigation: "Fermer la navigation",
   retour: "Retour",
   compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
 };
@@ -776,7 +778,7 @@ export const VUE = {
     collaborateur: "Seulement tes propres informations.",
   } as Record<string, string>,
   changer: "Changer de vue",
-  actuelle: "(vue actuelle)",
+  actuelle: "Vue actuelle", // D-166 : affichée en pastille
   ouvrirMenu: (nom: string) => `${nom}. Changer de vue`,
   /** M-VUE-06 */
   passe: (nom: string) => `Tu es passé(e) en ${nom}.`,
