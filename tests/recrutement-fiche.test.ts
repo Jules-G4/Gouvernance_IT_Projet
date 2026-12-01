@@ -35,11 +35,12 @@ describe("Fiche et notes : qui lit (RG-REC-17, 20)", () => {
     const n = await f.notesCandidat(ctx(1091, "RH_ADMIN", "rh"), CARTE);
     expect(n.statut === "ok" && n.notes[0].texte).toBe("Bonne maîtrise de la paie");
   });
-  it("RG-REC-19 : sans poste de référence ni titulaire actif, le comparatif est impossible et aucun score n'existe", async () => {
+  it("RG-REC-19, D-179 : sans poste de référence ni titulaire actif, le comparatif est impossible ; aucun score ni rang (le seul pourcentage est la correspondance des compétences, RG-REC-69)", async () => {
     const r = await f.ficheCandidat(ctx(1002, "MANAGER", "manager"), CARTE);
     if (r.statut !== "ok") throw new Error();
     expect(r.fiche.comparatif).toBeNull();
-    expect(JSON.stringify(r)).not.toMatch(/score|pourcent/i);
+    expect(JSON.stringify(r)).not.toMatch(/score|rang|classement/i);
+    expect(Object.keys(r.fiche.correspondance).sort()).toEqual(["couvertes", "demandees", "enPlus", "manquantes", "pourcentage"]);
   });
   it("RG-REC-21 : conservation en cours, puis 2 ans après le refus", async () => {
     const mgr = ctx(1002, "MANAGER", "manager");

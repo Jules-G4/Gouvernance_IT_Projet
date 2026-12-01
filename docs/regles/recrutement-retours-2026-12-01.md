@@ -117,3 +117,10 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 - **RG-REC-66** : visibilité de la grille : service RH et manager de l'offre, comme les notes ; supprimée avec la candidature.
 - **RG-REC-67** : une offre Pourvue ou Annulée peut être dupliquée (copie en brouillon) ou rouverte (retour en « Publiée », sans date de clôture) par le RH ; les candidatures refusées le restent.
 - **RG-REC-68** : lien de visio facultatif, https, 255 caractères au plus, sans identifiant ni mot de passe ; le calendrier n'en montre que le domaine.
+
+## D-179 : correspondance avec l'offre et mode tri (RG-REC-69 à 72) ; amende RG-REC-27
+- **RG-REC-69** : pourcentage = compétences de l'offre couvertes par celles déclarées du candidat ÷ compétences de l'offre, arrondi à l'entier ; comparaison sans casse, sans accents, espaces et doublons ignorés.
+- **RG-REC-70** : non calculable (aucun pourcentage) si l'offre ou le candidat n'a aucune compétence ; jamais « 0 % » par défaut.
+- **RG-REC-71** : affichage en tête de fiche : pourcentage, « n compétences sur m demandées », listes couvertes / manquantes / en plus, et mention « aide à la lecture : ne décide de rien ». Aucune autre donnée n'entre dans le calcul ; aucun classement, tri ou décision automatique.
+- **RG-REC-72** : « Trier les nouveaux (n) » (colonne « Nouveau ») ouvre les fiches une à une dans l'ordre du tableau, avec « k sur n », « Présélectionner », « Refuser » (motif obligatoire, RG-REC-13) et « Passer » ; la fiche suivante s'ouvre après chaque décision ; fin de liste : message « Tri terminé ».
+- **RG-REC-27 (amendée)** : « aucun score » ne s'applique plus à la correspondance de compétences (RG-REC-69) ; reste vrai pour la grille d'entretien (RG-REC-64), le classement et les décisions.
