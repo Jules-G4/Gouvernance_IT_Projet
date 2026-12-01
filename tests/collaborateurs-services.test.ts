@@ -226,8 +226,18 @@ describe("Fiche Profil : contenu selon le rôle (RG-GTA-47 à 49, D-060)", () =>
   });
   it("un manager lit sa propre fiche en vue manager SANS salaire ni naissance (RG-GTA-48 point 2)", async () => {
     const f = await ok(base, 1002, "1002");
-    expect(f.niveau).toBe("manager");
-    expect(f.revelables).toEqual([]);
+    expect(f.niveau).toBe("soi"); // D-163 : sa propre fiche est complète (e-mail, catégorie, compétences), même en vue manager
+    expect(f.email).toBeTruthy();
+    expect(f.competencesCles).toBeDefined();
+    expect(f.revelables).toEqual([]); // jamais de salaire ni de naissance en vue manager (RG-GTA-48 point 2)
+    expect(f.profilAcces).toBeUndefined();
+    // la révélation reste refusée côté serveur en vue manager, même pour sa propre fiche
+    expect(await reveler(contexteDe(base, 1002, {}).ctx, "1002", "salaire_brut_mensuel")).toEqual({ statut: "refuse" });
+    expect(await reveler(contexteDe(base, 1002, {}).ctx, "1002", "date_naissance")).toEqual({ statut: "refuse" });
+    // la fiche d'un collaborateur de sa ligne reste limitée (niveau « manager »)
+    const autre = await ok(base, 1002, "1004");
+    expect(autre.niveau).toBe("manager");
+    expect(autre.email).toBeUndefined();
     // RG-GTA-49 : son propre manager 1094 hors de sa ligne, sans lien
     expect(f.manager).toMatchObject({ id: 1094, lien: false });
   });
