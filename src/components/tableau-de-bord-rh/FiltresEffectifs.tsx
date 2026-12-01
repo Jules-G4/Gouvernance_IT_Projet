@@ -4,20 +4,17 @@
  *  - une ligne de menus déroulants (Direction, Statut, Contrat, Temps de travail, Ancienneté, Âge), chacun avec ses cases à cocher
  *    et le nombre de choix actifs dans son bouton ; un clic applique tout de suite (pas de bouton « Appliquer ») ;
  *  - les filtres actifs en pastilles retirables (×) et « Tout effacer ».
- * Le navigateur ne fait que changer l'adresse (codes seulement) ; le serveur relit les filtres et recalcule (RG-TBRH-18 inchangée).
+ * Le navigateur n'envoie que des codes ; le serveur relit les filtres et recalcule (RG-TBRH-18 inchangée).
+ * D-155 : plus de navigation de page : `onChange` demande au serveur le seul tableau (action), la case change tout de suite.
  */
-import { useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Icone } from "@/components/ui/Icone";
-import { basculerFiltre, CLES_FILTRE, FILTRE_VIDE, versRechercheEffectifs, type CleFiltre, type FiltreEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
+import { basculerFiltre, CLES_FILTRE, FILTRE_VIDE, type CleFiltre, type FiltreEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
 import st from "./effectifs.module.css";
 
 export interface GroupeFiltre { cle: CleFiltre; titre: string; options: { code: string; libelle: string }[] }
 
-export default function FiltresEffectifs({ filtre, groupes }: { filtre: FiltreEffectifs; groupes: GroupeFiltre[] }) {
-  const routeur = useRouter();
-  const chemin = usePathname();
-  const [enCours, demarrer] = useTransition();
+export default function FiltresEffectifs({ filtre, groupes, onChange: aller, enCours }: { filtre: FiltreEffectifs; groupes: GroupeFiltre[]; onChange: (f: FiltreEffectifs) => void; enCours: boolean }) {
   const [ouvert, setOuvert] = useState<CleFiltre | null>(null);
   const zone = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,10 +23,6 @@ export default function FiltresEffectifs({ filtre, groupes }: { filtre: FiltreEf
     document.addEventListener("pointerdown", dehors);
     return () => document.removeEventListener("pointerdown", dehors);
   }, [ouvert]);
-  const aller = (f: FiltreEffectifs) => {
-    const q = versRechercheEffectifs(f);
-    demarrer(() => routeur.replace(`${chemin}${q ? `?${q}` : ""}#tdb-rh`, { scroll: false }));
-  };
   const actifs = CLES_FILTRE.flatMap((k) => filtre[k].map((v) => ({ k, v, libelle: groupes.find((g) => g.cle === k)?.options.find((o) => o.code === v)?.libelle ?? v })));
   return (
     <div className={st.barreFiltres} ref={zone} aria-busy={enCours}>
