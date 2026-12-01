@@ -11,12 +11,12 @@ import { JulesState } from "@/components/jules/Jules";
 import BulleJules from "@/components/jules/BulleJules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
-import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, CarteCompteur, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M, dateFr, nombreJours, soldeTexte } from "@/lib/absences/messages";
-import { controlerEnvoi, typeDeduitSolde, type TypeAbsence } from "@/lib/absences/regles";
+import { controlerEnvoi, typeDeduitSolde, TYPES_FREQUENTS, type TypeAbsence } from "@/lib/absences/regles";
 import type { DonneesPose } from "@/lib/absences/services";
 import { ALT_JULES } from "@/lib/libelles";
 import { actionEnvoyer } from "../actions";
@@ -198,12 +198,22 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       )}
 
       <div className={s.pileSerree}>
+        {/* RG-GTA-162 : les plus utilisés en puces, le reste dans « Autres motifs » (un seul écran, pas de clic de plus pour un CP). */}
         <Puces
           etiquette={ECRAN.typeEtiquette}
           valeur={type}
           onChange={changerType}
-          options={d.types.map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
+          options={d.types.filter((t) => d.types.length === 1 || TYPES_FREQUENTS.includes(t)).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
         />
+        {d.types.length > 1 && (
+          <Selecteur
+            id="autre-motif" libelle={ECRAN.autresMotifs} value={TYPES_FREQUENTS.includes(type) ? "" : type}
+            onChange={(e) => { if (e.target.value) changerType(e.target.value as TypeAbsence); }}
+          >
+            <option value="">{ECRAN.autreMotifChoisir}</option>
+            {d.types.filter((t) => !TYPES_FREQUENTS.includes(t)).map((t) => <option key={t} value={t}>{LIBELLES_TYPES[t]}</option>)}
+          </Selecteur>
+        )}
         {d.types.length === 1 && <p className="texte-2">{ECRAN.freelanceAide(d.contrat)}</p>}
       </div>
 

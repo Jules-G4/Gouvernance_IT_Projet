@@ -71,7 +71,7 @@ export const SUJETS_GTA: Sujet[] = [
     id: "J-GTA-14", exemple: "Comment déclarer une absence non rémunérée ?", droits: T6, sources: ["RG-GTA-59", "RG-GTA-63", "RG-GTA-64"], chemin: "poser-conge",
     plus: ["absence exceptionnelle", "autre absence", "congé spécial", "type autre dans la demande"],
     lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Faire une demande d'absence »", "/absences") : null),
-    texte: (p, v) => apresVueC(p, v, "ouvre Faire une demande d'absence et choisis « Absence non rémunérée » dans le menu Type. La demande suit le circuit normal, ton valideur décide, mais ton solde n'est pas touché et aucune alerte de solde n'apparaît. Rien de ce qui relève de ta vie privée n'a à être saisi dans cette demande."),
+    texte: (p, v) => apresVueC(p, v, "ouvre Faire une demande d'absence et choisis « Absence non rémunérée » dans la liste déroulante sous les puces. La demande suit le circuit normal, ton valideur décide, mais ton solde n'est pas touché et aucune alerte de solde n'apparaît. Rien de ce qui relève de ta vie privée n'a à être saisi dans cette demande."),
   }),
   definir({
     id: "J-GTA-16", exemple: "Comment corriger les lignes en erreur après un import ?", droits: RH_SEUL, sources: ["RG-GTA-02", "RG-GTA-31", "RG-GTA-32", "RG-GTA-33"], chemin: "imports-a-traiter",
