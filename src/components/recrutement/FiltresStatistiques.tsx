@@ -3,10 +3,11 @@
  * Filtres des statistiques de recrutement (D-140, RG-STA-01 à 03) : services (« domaine »), offres cherchées par leur nom avec suggestions,
  * statuts d'offre, période « Du … au … ». Le navigateur n'envoie que des CHOIX dans l'adresse (codes, identifiants, dates) ; le serveur
  * les relit (lireFiltreStats) et recalcule tout. Bouton « Afficher » : un seul calcul par validation.
+ * D-159 : présentation alignée sur les autres filtres de l'application (menus déroulants à cases + pastilles retirables).
  */
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bouton, Champ, Choix } from "@/components/ui/base";
+import { Bouton, Champ } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { LIBELLE_STATUT } from "@/lib/recrutement/regles";
 import { STATUTS_STATS, versRecherche, type FiltreStats, type StatutStats } from "@/lib/recrutement/statistiques-regles";
@@ -14,6 +15,7 @@ import { suggerer, type Suggestion } from "@/lib/recrutement/suggestions";
 import ListeSuggestions, { clavierSuggestions, proprietesCombobox } from "./ListeSuggestions";
 import f from "./filtres.module.css";
 import s from "./recrutement.module.css";
+import st from "../tableau-de-bord-rh/effectifs.module.css";
 
 export default function FiltresStatistiques({ filtre, offres, services, defaut }: {
   filtre: FiltreStats;
@@ -40,20 +42,50 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut }
   }
   const afficher = (cible: FiltreStats) => routeur.push(`/recrutement/statistiques?${versRecherche(cible)}`);
 
+  // D-159 : même barre que le tableau de bord des effectifs (menus déroulants à cases, pastilles retirables) ; « Afficher » : un calcul par validation
+  const [ouvert, setOuvert] = useState<"services" | "statuts" | null>(null);
+  const zone = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!ouvert) return;
+    const dehors = (ev: PointerEvent) => { if (zone.current && !zone.current.contains(ev.target as Node)) setOuvert(null); };
+    document.addEventListener("pointerdown", dehors);
+    return () => document.removeEventListener("pointerdown", dehors);
+  }, [ouvert]);
+  const menus: { cle: "services" | "statuts"; titre: string; options: { code: string; libelle: string }[] }[] = [
+    { cle: "services", titre: "Service", options: services },
+    { cle: "statuts", titre: "Statut de l'offre", options: STATUTS_STATS.map((x: StatutStats) => ({ code: x, libelle: LIBELLE_STATUT[x] })) },
+  ];
+  const pastilles = [
+    ...e.services.map((v) => ({ cle: `s-${v}`, libelle: services.find((x) => x.code === v)?.libelle ?? v, retirer: () => basculer("services", v) })),
+    ...e.statuts.map((v) => ({ cle: `t-${v}`, libelle: LIBELLE_STATUT[v], retirer: () => basculer("statuts", v) })),
+    ...e.offres.map((id) => ({ cle: `o-${id}`, libelle: `Offre : ${offres.find((o) => o.id === id)?.intitule ?? "Offre"}`, retirer: () => setE((x) => ({ ...x, offres: x.offres.filter((y) => y !== id) })) })),
+  ];
   return (
-    <form className={s.filtresStats} aria-label="Filtres des statistiques" onSubmit={(ev) => { ev.preventDefault(); afficher(e); }}>
-      <fieldset className={s.groupeFiltre}>
-        <legend>Service</legend>
-        <div className={s.choixLigne}>
-          {services.map((x) => <Choix key={x.code} checked={e.services.includes(x.code)} onChange={() => basculer("services", x.code)}>{x.libelle}</Choix>)}
-        </div>
-      </fieldset>
-      <fieldset className={s.groupeFiltre}>
-        <legend>Statut de l&apos;offre</legend>
-        <div className={s.choixLigne}>
-          {STATUTS_STATS.map((x: StatutStats) => <Choix key={x} checked={e.statuts.includes(x)} onChange={() => basculer("statuts", x)}>{LIBELLE_STATUT[x]}</Choix>)}
-        </div>
-      </fieldset>
+    <form className={st.barreFiltres} ref={zone} aria-label="Filtres des statistiques" onSubmit={(ev) => { ev.preventDefault(); afficher(e); }}>
+      <div className={st.menus} role="group" aria-label="Filtrer les statistiques">
+        <span className={st.libelleFiltrer}><Icone nom="filtre" taille={16} /> Filtrer :</span>
+        {menus.map((m) => {
+          const n = e[m.cle].length;
+          const id = `${idBase}-${m.cle}`;
+          return (
+            <div key={m.cle} className={st.menu} onKeyDown={(ev) => { if (ev.key === "Escape") setOuvert(null); }}>
+              <button type="button" className={st.boutonMenu} data-actif={n ? "oui" : undefined} aria-expanded={ouvert === m.cle} aria-controls={id} onClick={() => setOuvert(ouvert === m.cle ? null : m.cle)}>
+                {m.titre}{n ? ` (${n})` : ""} <Icone nom={ouvert === m.cle ? "chevronHaut" : "chevronBas"} taille={16} />
+              </button>
+              {ouvert === m.cle && (
+                <div id={id} className={st.panneau} role="group" aria-label={m.titre}>
+                  {m.options.map((o) => (
+                    <label key={o.code} className={st.option}>
+                      <input type="checkbox" checked={(e[m.cle] as string[]).includes(o.code)} onChange={() => basculer(m.cle, o.code as never)} />
+                      {o.libelle}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
       <div className={s.ligneFiltres}>
         <div className={f.champBarre}>
           <Champ
@@ -72,18 +104,13 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut }
         <Champ id={`${idBase}-du`} type="date" libelle="Du" value={e.du} max={e.au || undefined} onChange={(x) => setE({ ...e, du: x.target.value })} />
         <Champ id={`${idBase}-au`} type="date" libelle="Au" value={e.au} min={e.du || undefined} onChange={(x) => setE({ ...e, au: x.target.value })} />
       </div>
-      {e.offres.length > 0 && (
-        <ul className={f.pastilles} aria-label="Offres choisies">
-          {e.offres.map((id) => {
-            const nom = offres.find((o) => o.id === id)?.intitule ?? "Offre";
-            return (
-              <li key={id}>
-                <button type="button" className={f.pastille} aria-label={`Retirer l'offre ${nom}`} onClick={() => setE({ ...e, offres: e.offres.filter((y) => y !== id) })}>
-                  <span>Offre : {nom}</span><Icone nom="croix" taille={16} />
-                </button>
-              </li>
-            );
-          })}
+      {pastilles.length > 0 && (
+        <ul className={st.pastilles} aria-label="Filtres choisis">
+          {pastilles.map((p) => (
+            <li key={p.cle}>
+              <button type="button" className={st.pastille} aria-label={`Retirer le filtre ${p.libelle}`} onClick={p.retirer}>{p.libelle} <Icone nom="croix" taille={14} /></button>
+            </li>
+          ))}
         </ul>
       )}
       <div className={s.actions}>

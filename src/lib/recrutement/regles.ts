@@ -153,16 +153,16 @@ export function mouvementsPossibles(colonne: Colonne, estRh: boolean, offreOuver
   const i = COLONNES_ACTIVES.indexOf(colonne);
   const res: Mouvement[] = [];
   const reserve = (vers: Colonne) => vers === "Offre envoyée" || colonne === "Offre envoyée";
-  if (i > 0) {
-    const vers = COLONNES_ACTIVES[i - 1];
+  // D-158, RG-REC-55 : toutes les étapes sont proposées (avancer ou reculer de plusieurs étapes d'un coup), plus seulement la voisine
+  for (let k = i - 1; k >= 0; k--) {
+    const vers = COLONNES_ACTIVES[k];
     res.push({ vers, libelle: `Revenir en « ${vers} »`, autorise: estRh || !reserve(vers), ...(!estRh && reserve(vers) ? { raison: RAISON_RESERVE_RH } : {}) });
   }
-  if (i < COLONNES_ACTIVES.length - 1) {
-    const vers = COLONNES_ACTIVES[i + 1];
+  for (let k = i + 1; k < COLONNES_ACTIVES.length; k++) {
+    const vers = COLONNES_ACTIVES[k];
     res.push({ vers, libelle: `Passer en « ${vers} »`, autorise: estRh || !reserve(vers), ...(!estRh && reserve(vers) ? { raison: RAISON_RESERVE_RH } : {}) });
-  } else {
-    res.push({ vers: "Intégré", libelle: "Passer en « Intégré »", autorise: estRh, ...(!estRh ? { raison: RAISON_RESERVE_RH } : {}) });
   }
+  res.push({ vers: "Intégré", libelle: "Passer en « Intégré »", autorise: estRh, ...(!estRh ? { raison: RAISON_RESERVE_RH } : {}) });
   res.push({ vers: "Refusé", libelle: "Refuser la candidature", autorise: true });
   return res;
 }

@@ -119,7 +119,7 @@ describe("RI-04 Kanban : pastille « Interne », extrait du message, bulle de Ju
     const h = renderToString(<KanbanClient kanban={k([carte("20000000-0000-4000-8000-000000000001", "Interne", "Très intéressé par la paie."), carte("20000000-0000-4000-8000-000000000002", "Indeed"), carte("20000000-0000-4000-8000-000000000003", "LinkedIn")]) as never} moi={1091} vue="rh" />);
     expect(h).toContain(">Interne<");
     expect(h).toContain("« Très intéressé par la paie. »");
-    expect(h).toContain("1 candidature interne sur 3 dans cette offre. Je ne trie jamais à ta place.");
+    expect(h).toContain("1 candidature interne sur 3 dans cette offre.");
     expect(h).not.toMatch(/Ajouter au vivier/);
   });
   it("aucune candidature interne : pas de bulle ; « Interne » absent de la saisie manuelle (liste de saisie sans « Interne »)", () => {

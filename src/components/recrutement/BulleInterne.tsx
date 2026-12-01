@@ -5,7 +5,7 @@ export default function BulleInterne({ internes, total }: { internes: number; to
   if (internes <= 0) return null;
   return (
     <BulleJules role="status">
-      <p>{internes} candidature{internes > 1 ? "s" : ""} interne{internes > 1 ? "s" : ""} sur {total} dans cette offre. Je ne trie jamais à ta place.</p>
+      <p>{internes} candidature{internes > 1 ? "s" : ""} interne{internes > 1 ? "s" : ""} sur {total} dans cette offre.</p>
     </BulleJules>
   );
 }

@@ -10,6 +10,7 @@ import { actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/a
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import BulleInterne from "./BulleInterne";
+import { FormulaireEntretien } from "./PlanificationEntretien";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
@@ -39,6 +40,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [refus, setRefus] = useState<CarteVue | null>(null);
   const [integre, setIntegre] = useState<CarteVue | null>(null);
   const [saisie, setSaisie] = useState(false);
+  // D-158 : bouton « Planifier un entretien » sur les cartes « Présélectionné » : ouvre directement le formulaire d'entretien
+  const [planification, setPlanification] = useState<CarteVue | null>(null);
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const fermerToast = useCallback(() => setToast(null), []);
@@ -208,6 +211,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
+                        {c.colonne === "Présélectionné" && ouverte && (
+                          <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
+                        )}
                         {mouvements.length > 0 && (
                           <>
                             {menu === c.id && (
@@ -235,6 +241,17 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) setRefus(null); }} />}
       {integre && <DialogueIntegre carte={integre} aClore={candidaturesAClore(kanban.cartes, integre.id)} occupe={occupe} onAnnuler={() => setIntegre(null)} onConfirmer={async (date) => { if (await envoyer(integre, "Intégré", { dateArrivee: date })) setIntegre(null); }} />}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
+      {planification && (
+        <FormulaireEntretien
+          carteId={planification.id} onFermer={() => setPlanification(null)}
+          onFait={async () => {
+            const nom = `${planification.prenom} ${planification.nom}`;
+            setPlanification(null);
+            setToast({ type: "succes", texte: `L'entretien de ${nom} est planifié. Tu peux maintenant la passer en « Entretien planifié ».` });
+            routeur.refresh();
+          }}
+        />
+      )}
       {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );

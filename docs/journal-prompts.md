@@ -3328,3 +3328,84 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 46 — Recrutement : Kanban (plusieurs étapes, planifier), export, calendrier, filtres des statistiques
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : rh-metier, ux-ui |
+| **Objectif** | Rendre le Kanban plus souple, l'export et le calendrier lisibles, harmoniser les filtres. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> dans la modification d'une offre Jules ne doit pas dire "Je ne trie jamais à ta place." donc retire le. Je ne vois toujours pas les matching ?
+>
+> Dans le tableau Kanban > préselectionner > rajoute un bouton "Planifier un entretien".
+
+> Ensuite fait en sorte que je puisse avancer d'autant d'étape que je veux sur le tableau Kanban, et pas une à une
+
+> quand j'exporte les données du recrutement c'est trop chargée les infos, fait en sorte que ce soit claire et que ça respire
+
+> Le calendrier est affreux, redsgn pour qu'il est un look un peuplus google calendar. On doit pouvoir choisir sa vue (journée, semaine ou mois) et voir les heures pour les formats jours et semaines
+
+> les filtres dans les statistiques de recrutement ne sont pas sexy. Modifie les pour rendres conformes aux restes
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Phrase retirée de la bulle sous le Kanban (la demande disait « modification d'une offre » : c'est la page Kanban d'une offre qui portait la phrase).
+- Bouton « Planifier un entretien » sur « Présélectionné » ; déplacement multi-étapes (migration `20261201000017`, fonction `rec_deplacer`) avec garde-fous conservés, dont un entretien exigé pour sauter vers « Offre envoyée » ou « Intégré » (choix de Claude).
+- Fenêtre d'export : mêmes textes, encadré aéré. Calendrier : vues Jour / Semaine / Mois en grille horaire. Filtres des statistiques : menus déroulants et pastilles.
+- Question « matching » : non traitée, une précision a été demandée à l'équipe (le comparatif existant dépend du poste de référence).
+- Tests ajoutés (SQL, règles, calendrier) ; migration non appliquée en production à ce stade.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+## Entrée 47 — Site carrière : phrase retirée, compétences en cases, conditions générales
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : ux-ui |
+| **Objectif** | Alléger et embellir le site carrière. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Sur le site carrière supprime la phrase : Vous êtes salarié ? Postulez depuis votre espace, onglet Offres ouvertes.
+>
+> Les offres sont mieux mais manque un peu de sexy, on peut mettre les compétences dans des petites cases un peu en mode Notion ?
+>
+> Quand on postule sur le site carrière, on a : Avant d'envoyer votre candidature. Met tout cela dans des conditions générales et comme ça les gens ont juste à coché. Ca améliore la visibilité car la c'est cata
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Phrase supprimée ; compétences en petites cases ; texte d'information intégré dans des conditions générales repliables avec une seule case à cocher (écart à RG-CAR-08, signalé et consigné en D-160).
+- Test ajouté ; lint vert.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

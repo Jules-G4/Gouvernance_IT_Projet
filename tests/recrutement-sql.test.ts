@@ -134,21 +134,36 @@ describe("Candidatures (RG-REC-10, 16)", () => {
 });
 
 describe("Kanban : transitions (RG-REC-11, 12, 13, 14)", () => {
-  it("RG-REC-11 : avancer d'une colonne est tracé ; sauter une colonne est refusé et la carte reste en place", async () => {
+  it("RG-REC-11, RG-REC-55 : avancer d'une colonne est tracé ; sauter vers « Offre envoyée » sans entretien est refusé et la carte reste en place", async () => {
     const c = await candidat(await offrePubliee());
-    expect(await deplacer(c, "Nouveau", "Offre envoyée")).toMatchObject({ ok: false, code: "REC_SAUT_COLONNE" });
+    expect(await deplacer(c, "Nouveau", "Offre envoyée")).toMatchObject({ ok: false, code: "REC_ENTRETIEN_REQUIS" });
     expect(await colonne(c)).toBe("Nouveau");
     expect((await deplacer(c, "Nouveau", "Présélectionné", { rh: false })).ok).toBe(true);
     const h = await q("select evenement, colonne_depart, colonne_arrivee from historique_candidature where candidature_id=$1 order by id", [c]);
     expect(h[1]).toEqual({ evenement: "avance", colonne_depart: "Nouveau", colonne_arrivee: "Présélectionné" });
   });
-  it("RG-REC-11 : reculer de plusieurs colonnes est refusé, reculer d'une colonne est tracé « retour »", async () => {
+  it("RG-REC-55 (D-158) : avancer de plusieurs étapes d'un coup avec un entretien planifié, puis reculer de plusieurs étapes, est tracé", async () => {
+    const c = await candidat(await offrePubliee());
+    await planifier(c);
+    expect((await deplacer(c, "Nouveau", "Entretien planifié")).ok).toBe(true); // Nouveau → Entretien planifié : 2 étapes
+    expect(await colonne(c)).toBe("Entretien planifié");
+    await q("update entretiens_recrutement set debut = now() - interval '1 day' where candidature_id=$1", [c]);
+    expect((await deplacer(c, "Entretien planifié", "Nouveau")).ok).toBe(true);
+    expect((await q("select evenement, colonne_depart, colonne_arrivee from historique_candidature where candidature_id=$1 order by id desc limit 1", [c]))[0])
+      .toEqual({ evenement: "retour", colonne_depart: "Entretien planifié", colonne_arrivee: "Nouveau" });
+  });
+  it("RG-REC-55 : sauter vers « Offre envoyée » exige un entretien planifié ou réalisé, et reste réservé au RH", async () => {
+    const c = await candidat(await offrePubliee());
+    await planifier(c);
+    expect(await deplacer(c, "Nouveau", "Offre envoyée", { rh: false })).toMatchObject({ code: "REC_RESERVE_RH" });
+    expect((await deplacer(c, "Nouveau", "Offre envoyée")).ok).toBe(true);
+  });
+  it("RG-REC-11 (ancienne règle remplacée par RG-REC-55) : reculer d'une colonne est tracé « retour »", async () => {
     const c = await candidat(await offrePubliee());
     await deplacer(c, "Nouveau", "Présélectionné");
     await planifier(c);
     await deplacer(c, "Présélectionné", "Entretien planifié");
     await q("update entretiens_recrutement set debut = now() - interval '1 day' where candidature_id=$1", [c]);
-    expect(await deplacer(c, "Entretien planifié", "Nouveau")).toMatchObject({ code: "REC_RECUL_MULTIPLE" });
     expect((await deplacer(c, "Entretien planifié", "Présélectionné")).ok).toBe(true);
     expect((await q("select evenement from historique_candidature where candidature_id=$1 order by id desc limit 1", [c]))[0].evenement).toBe("retour");
   });

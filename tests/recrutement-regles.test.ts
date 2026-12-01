@@ -59,15 +59,16 @@ describe("Accès par offre (RG-REC-08, rgpd §5.1)", () => {
 
 describe("Kanban (RG-REC-11, 12)", () => {
   const vers = (c: Colonne, rh: boolean) => mouvementsPossibles(c, rh).map((m) => `${m.vers}:${m.autorise ? "oui" : "non"}`);
-  it("RG-REC-11 : une carte avance ou recule d'une colonne, ou est refusée ; jamais de saut", () => {
-    expect(vers("Présélectionné", true)).toEqual(["Nouveau:oui", "Entretien planifié:oui", "Refusé:oui"]);
-    expect(vers("Nouveau", true)).toEqual(["Présélectionné:oui", "Refusé:oui"]);
+  it("RG-REC-55 (D-158) : une carte peut avancer ou reculer de plusieurs étapes d'un coup, ou être refusée", () => {
+    expect(vers("Présélectionné", true)).toEqual(["Nouveau:oui", "Entretien planifié:oui", "Offre envoyée:oui", "Intégré:oui", "Refusé:oui"]);
+    expect(vers("Nouveau", true)).toEqual(["Présélectionné:oui", "Entretien planifié:oui", "Offre envoyée:oui", "Intégré:oui", "Refusé:oui"]);
+    expect(vers("Offre envoyée", true)).toEqual(["Entretien planifié:oui", "Présélectionné:oui", "Nouveau:oui", "Intégré:oui", "Refusé:oui"]);
   });
   it("RG-REC-12 : « Offre envoyée » et « Intégré » sont réservés au RH, avec la raison écrite", () => {
-    expect(vers("Entretien planifié", false)).toEqual(["Présélectionné:oui", "Offre envoyée:non", "Refusé:oui"]);
-    expect(mouvementsPossibles("Entretien planifié", false)[1].raison).toBe("Cette étape est réservée au service RH.");
-    expect(vers("Offre envoyée", false)).toEqual(["Entretien planifié:non", "Intégré:non", "Refusé:oui"]);
-    expect(vers("Offre envoyée", true)).toEqual(["Entretien planifié:oui", "Intégré:oui", "Refusé:oui"]);
+    expect(vers("Entretien planifié", false)).toEqual(["Présélectionné:oui", "Nouveau:oui", "Offre envoyée:non", "Intégré:non", "Refusé:oui"]);
+    expect(mouvementsPossibles("Entretien planifié", false)[2].raison).toBe("Cette étape est réservée au service RH.");
+    expect(vers("Offre envoyée", false)).toEqual(["Entretien planifié:non", "Présélectionné:non", "Nouveau:non", "Intégré:non", "Refusé:oui"]);
+    expect(vers("Offre envoyée", true)).toEqual(["Entretien planifié:oui", "Présélectionné:oui", "Nouveau:oui", "Intégré:oui", "Refusé:oui"]);
   });
   it("RG-REC-11 : aucune sortie d'une colonne finale ni d'une offre fermée", () => {
     expect(mouvementsPossibles("Refusé", true)).toEqual([]);

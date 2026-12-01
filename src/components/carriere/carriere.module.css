@@ -44,7 +44,14 @@
 @media (min-width: 1024px) { .detail { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .laterale { position: sticky; top: var(--jules-esp-4); } }
 .texteOffre { white-space: pre-line; overflow-wrap: anywhere; }
 .blocOffre { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.puces { margin: 0; padding-left: var(--jules-esp-5); }
+/* D-160 : compétences en petites cases façon Notion */
+.puces { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.puces li { display: inline-flex; align-items: center; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-petit); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); color: var(--jules-brun); font-size: var(--jules-t-md); line-height: 1.6; }
+/* D-160 : conditions générales repliables (texte complet en un clic) */
+.conditions { border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.conditions > summary { cursor: pointer; padding: var(--jules-esp-3) var(--jules-esp-4); font-weight: var(--jules-poids-action); color: var(--jules-action); min-height: var(--jules-cible-tactile); display: flex; align-items: center; }
+.conditions > summary:focus-visible { outline: 3px solid var(--jules-action); outline-offset: 2px; }
+.conditionsTexte { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: 0 var(--jules-esp-4) var(--jules-esp-4); max-height: 360px; overflow: auto; }
 .postulerHaut { display: block; }
 .laterale .definitions { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin: var(--jules-esp-3) 0 0; font-size: var(--jules-t-md); }
 .laterale dt { color: var(--jules-texte-2); }

@@ -88,3 +88,19 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 **Critères d'acceptation** :
 - **Étant donné** 1091 qui crée une offre, **quand** il tape « neg », **alors** « Négociation » est proposée ; **quand** il la choisit, **alors** une pastille apparaît et le compteur indique « 1 / 20 compétences ».
 - **Étant donné** une compétence absente (« Gestion de crise »), **quand** il choisit « Ajouter « Gestion de crise » », **alors** elle devient une pastille.
+
+### RG-REC-55 — Kanban : avancer ou reculer de plusieurs étapes d'un coup
+**Statut** : Validée dans son principe (Elsa PAYAN, 01/12/2026, D-158) ; garde-fous ci-dessous proposés par Claude, à confirmer. **Amende** RG-REC-11 (« une étape à la fois »).
+**Règle** :
+1. Depuis les colonnes actives (Nouveau, Présélectionné, Entretien planifié, Offre envoyée), la carte peut aller vers **n'importe quelle autre colonne active** (avancer ou reculer), ou vers Intégré (RH) ou Refusé.
+2. Garde-fous conservés : (a) « Entretien planifié » exige un entretien **planifié** (RG-REC-25) ; (b) vers « Offre envoyée » ou « Intégré » depuis avant « Entretien planifié », un entretien **planifié ou réalisé** doit exister ; (c) « Offre envoyée » et « Intégré » sont réservés au RH (RG-REC-12) ; (d) on ne quitte pas « Entretien planifié » ou « Offre envoyée » vers une colonne antérieure tant qu'un entretien est à venir ; (e) Intégré demande toujours la date d'arrivée.
+3. Chaque déplacement est tracé (« avance » ou « retour », colonne de départ et d'arrivée), tout ou rien.
+**Critères d'acceptation** :
+- **Étant donné** un candidat en « Nouveau » avec un entretien planifié, **quand** le RH choisit « Passer en « Entretien planifié » », **alors** la carte y arrive en un seul geste.
+- **Étant donné** un candidat en « Nouveau » sans entretien, **quand** le RH choisit « Offre envoyée », **alors** le refus « REC_ENTRETIEN_REQUIS » s'affiche et la carte reste en place.
+
+### RG-REC-56 — Bouton « Planifier un entretien » sur « Présélectionné »
+**Statut** : Validée (Elsa PAYAN, 01/12/2026, D-158). Les cartes de la colonne « Présélectionné » portent un bouton « Planifier un entretien » (offre ouverte) qui ouvre le formulaire d'entretien de RG-REC-23 ; mêmes contrôles côté serveur.
+
+### RG-REC-26 (amendée, D-159) — Calendrier : vues Jour, Semaine, Mois
+**Statut** : Validée (Elsa PAYAN, 01/12/2026). Voir D-159. Heures visibles en Jour et Semaine ; droits inchangés (RG-REC-26, RB-12).

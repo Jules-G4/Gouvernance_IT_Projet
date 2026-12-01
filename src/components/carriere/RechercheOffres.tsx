@@ -80,7 +80,6 @@ export default function RechercheOffres({ offres, serviceInitial, contratInitial
         </form>
       )}
       <p className="sr-only" role="status" aria-live="polite">{annonce}</p>
-      <p className={s.information}><Icone nom="info" taille={20} /><span>{MSG_CAR.SALARIES}</span></p>
       {offres.length === 0 ? (
         <div className={s.vide}>
           <span className={s.pastille} aria-hidden="true"><Icone nom="info" taille={22} /></span>

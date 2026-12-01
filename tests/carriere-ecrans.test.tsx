@@ -97,7 +97,7 @@ describe("SC-01, SC-02 : liste et détail sans connexion, aucune donnée interne
     expect(h).toContain("CDI");
     expect(h).toContain("jusqu&#x27;au 31/12/2099 inclus");
     expect(h).toContain(`/carrieres/${ref}`);
-    expect(h).toContain("Vous êtes salarié ? Postulez depuis votre espace, onglet Offres ouvertes.");
+    expect(h).not.toContain("Vous êtes salarié"); // D-160 : phrase supprimée
     expect(h).not.toMatch(/FRANCOIS|1002|Employé N3|Gestionnaire paie|Brouillon secret/);
     expect(h).not.toContain(id);
     expect(h).not.toContain(refBrouillon);
@@ -178,8 +178,8 @@ describe("SC-03 : formulaire et interrupteur de sécurité (D-122)", () => {
   it("activé : champs de la maquette, case non précochée, texte d'information EN ENTIER, aucun champ interdit, aucune case « vivier »", async () => {
     complete();
     const h = await page(PagePostuler(params(ref)));
-    for (const t of ["Postuler : Chargé(e) de paie", "1. Vos coordonnées", "2. Votre CV", "3. Votre message (facultatif)", "4. Avant d&#x27;envoyer votre candidature",
-      "Les champs marqués d&#x27;une étoile (*) sont obligatoires.", "Envoyer ma candidature", "Annuler et revenir à l&#x27;offre", "J&#x27;ai pris connaissance de ces informations.",
+    for (const t of ["Postuler : Chargé(e) de paie", "1. Vos coordonnées", "2. Votre CV", "3. Votre message (facultatif)", "4. Conditions générales",
+      "Les champs marqués d&#x27;une étoile (*) sont obligatoires.", "Envoyer ma candidature", "Annuler et revenir à l&#x27;offre", "J&#x27;ai lu et j&#x27;accepte les conditions générales de candidature.",
       "Un seul fichier PDF, 2 Mo au plus.", "0 / 1 000 caractères", "Aucun e-mail de confirmation n&#x27;est envoyé : un accusé s&#x27;affiche à l&#x27;écran après l&#x27;envoi."]) expect(h, t).toContain(t);
     expect(h).toContain('accept="application/pdf"');
     // D-123 (SC-03, M-CAR-20, M-CAR-15) : CV obligatoire, jamais « facultatif », aucune erreur avant le clic sur « Envoyer »
