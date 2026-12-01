@@ -60,6 +60,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [planification, setPlanification] = useState<CarteVue | null>(null);
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
+  // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
+  const [tri, setTri] = useState<{ ids: string[]; pos: number } | null>(null);
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const [affichage, setAffichage] = useState<VueKanban>("tri");
   const fermerToast = useCallback(() => setToast(null), []);
@@ -135,6 +137,16 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     } finally {
       setOccupe(false);
     }
+  }
+
+  function triSuivant() {
+    setTri((t) => {
+      if (!t) return null;
+      if (t.pos + 1 < t.ids.length) return { ...t, pos: t.pos + 1 };
+      setToast({ type: "succes", texte: `Tri terminé : ${t.ids.length} candidature${t.ids.length > 1 ? "s" : ""} passée${t.ids.length > 1 ? "s" : ""} en revue.` });
+      routeur.refresh();
+      return null;
+    });
   }
 
   function demander(carte: CarteVue, vers: Colonne) {
@@ -220,6 +232,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
             >
               <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></h3>
+              {col === "Nouveau" && ouverte && cartes.length > 0 && (
+                <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setTri({ ids: cartes.map((x) => x.id), pos: 0 })}>Trier les nouveaux ({cartes.length})</Bouton>
+              )}
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
@@ -275,7 +290,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         })}
       </div>
 
-      {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) setRefus(null); }} />}
+      {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) { setRefus(null); if (tri) triSuivant(); } }} />}
       {integre && <DialogueIntegre carte={integre} aClore={candidaturesAClore(kanban.cartes, integre.id)} occupe={occupe} onAnnuler={() => setIntegre(null)} onConfirmer={async (date) => { if (await envoyer(integre, "Intégré", { dateArrivee: date })) setIntegre(null); }} />}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
       {planification && (
@@ -289,6 +304,25 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           }}
         />
       )}
+      {tri && !fiche && (() => {
+        const carte = kanban.cartes.find((x) => x.id === tri.ids[tri.pos]);
+        if (!carte) return null;
+        return (
+          <PanneauCandidat
+            key={carte.id} carte={carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setTri(null); routeur.refresh(); }}
+            barre={(
+              <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
+                <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
+                <div className={s.actions}>
+                  <Bouton compact disabled={occupe} onClick={async () => { if (await envoyer(carte, "Présélectionné")) triSuivant(); }}>Présélectionner</Bouton>
+                  <Bouton variante="refus" compact disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
+                  <Bouton variante="discret" compact disabled={occupe} onClick={triSuivant}>Passer</Bouton>
+                </div>
+              </div>
+            )}
+          />
+        );
+      })()}
       {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );

@@ -3756,3 +3756,29 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 58 — Pourcentage de correspondance et mode tri des nouveaux
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Aider à trier les nouvelles candidatures avec un pourcentage de correspondance, en ouvrant les fiches une à une. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Il faudrait un focus sur les nouveaux avec un système de match : dans le tableau Kanban je clique sur nouveau pour voir les candidats > la j'ai un profil (une fiche candidat) avec le noueau format > j'ai un scoring de est ce que le profil match avec l'offre > ensuite je dis présélectionner" ou "rejeté" et je fais àa sur tout. comme ça, ça les ouvre tout seul et m'aide à décider et moi juste je clique. Tu vois ?
+
+> Non je veux revenir sur la regle de l'equipe et faire cette nouvelle fonctionnalité. Garde tes idées, elles sont bonnes, mais rajoute un % de matching à l'offre.  Quel problème avec le tri autm-omatisé ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- L'IA a signalé le conflit avec RG-REC-27 et les risques (RGPD art. 22, biais), puis, sur décision explicite, a ajouté un pourcentage limité aux compétences (D-179) et le mode « Trier les nouveaux » (Présélectionner, Refuser, Passer), sans tri ni décision automatique.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

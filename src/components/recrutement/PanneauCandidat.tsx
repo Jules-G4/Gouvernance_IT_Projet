@@ -25,7 +25,7 @@ import s from "./recrutement.module.css";
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale }: { /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre }: { /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -60,6 +60,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
       ) : (
       <div className={s.pile}>
+        {barre}
         {succes && (
           <Banniere statut="succes" role="status" ref={banniereSucces} tabIndex={-1}
             action={<Bouton compact variante="discret" onClick={() => setSucces(null)}>{MSG_RH.FERMER}</Bouton>}>
@@ -152,6 +153,28 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {onRefuser && modifiable && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && (
         <div className={s.actions}><Bouton variante="refus" compact onClick={onRefuser}>Refuser la candidature</Bouton></div>
+      )}
+      {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
+      {fiche.correspondance && (
+        <section aria-labelledby="h-match" className={s.blocFiche}>
+          <h3 id="h-match">Correspondance avec l&apos;offre</h3>
+          {fiche.correspondance.pourcentage === null ? (
+            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "le candidat n'a déclaré aucune compétence."}</p>
+          ) : (
+            <p className={s.correspondance}>
+              <strong className={s.pourcentage}>{fiche.correspondance.pourcentage} %</strong>
+              <span>{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""} par l&apos;offre</span>
+            </p>
+          )}
+          {fiche.correspondance.pourcentage !== null && (
+            <div className={s.troisCartes}>
+              <div><h4>Couvertes</h4>{liste(fiche.correspondance.couvertes)}</div>
+              <div><h4>Manquantes</h4>{liste(fiche.correspondance.manquantes)}</div>
+              <div><h4>En plus</h4>{liste(fiche.correspondance.enPlus)}</div>
+            </div>
+          )}
+          <p className="legende">Calculée sur les compétences déclarées uniquement (rien d&apos;autre n&apos;entre dans le calcul). C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
+        </section>
       )}
       <section aria-label="Coordonnées" className={s.blocFiche}>
         <Definitions elements={[
