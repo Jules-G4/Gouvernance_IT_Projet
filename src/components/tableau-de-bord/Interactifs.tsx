@@ -42,9 +42,14 @@ export function FiltrePerimetre({ perimetre, semaine, annonce }: { perimetre: Pe
   return (
     <fieldset className={s.filtre} aria-busy={attente}>
       <legend>{TDB.afficherLes}</legend>
-      <div className={s.choix}>
-        <Choix type="radio" name="perimetre-tdb" value="equipes" checked={perimetre === "equipes"} onChange={() => choisir("equipes")}>{TDB.mesEquipes}</Choix>
-        <Choix type="radio" name="perimetre-tdb" value="ligne" checked={perimetre === "ligne"} onChange={() => choisir("ligne")}>{TDB.toutMaLigne}</Choix>
+      {/* D-144 : boutons segmentés (radios natifs, mêmes valeurs) : le choix actif se voit d'un coup d'œil */}
+      <div className={s.segments}>
+        {(["equipes", "ligne"] as const).map((p) => (
+          <label key={p} className={s.segment} data-actif={perimetre === p ? "oui" : undefined}>
+            <input type="radio" name="perimetre-tdb" value={p} checked={perimetre === p} onChange={() => choisir(p)} className="sr-only" />
+            {p === "equipes" ? TDB.mesEquipes : TDB.toutMaLigne}
+          </label>
+        ))}
       </div>
       <p className="texte-2"><Icone nom="info" taille={16} /> {TDB.aidePerimetre}</p>
       <p role="status" className="sr-only">{annonce}</p>

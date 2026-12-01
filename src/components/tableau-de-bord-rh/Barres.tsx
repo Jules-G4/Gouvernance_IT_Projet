@@ -4,9 +4,11 @@
  * La largeur passe par une propriété personnalisée (--part), jamais par un style de mise en forme.
  */
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import st from "./tbrh.module.css";
 
-export interface LigneBarre { libelle: string; valeur: string; part: number; hachure?: boolean }
+/** `href` (D-144) : un clic sur le libellé de la ligne filtre le tableau sur cette valeur. */
+export interface LigneBarre { libelle: string; valeur: string; part: number; hachure?: boolean; href?: string; titreLien?: string }
 
 export function Barres({ resume, lignes }: { resume: string; lignes: LigneBarre[] }) {
   return (
@@ -15,7 +17,7 @@ export function Barres({ resume, lignes }: { resume: string; lignes: LigneBarre[
       <ul className={st.barres}>
         {lignes.map((l) => (
           <li key={l.libelle} className={st.ligneBarre}>
-            <span className={st.libelleBarre}>{l.libelle}</span>
+            <span className={st.libelleBarre}>{l.href ? <Link href={l.href} scroll={false} className={st.lienBarre} aria-label={l.titreLien}>{l.libelle}</Link> : l.libelle}</span>
             <span className={st.piste} aria-hidden="true">
               {l.part > 0 && <span className={`${st.barre} ${l.hachure ? st.barreAutres : ""}`} style={{ "--part": `${Math.min(100, l.part)}%` } as CSSProperties} />}
             </span>

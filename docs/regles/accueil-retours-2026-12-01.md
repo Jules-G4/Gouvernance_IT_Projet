@@ -36,7 +36,7 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 **Simplification** : le RH voit les entretiens de recrutement de toutes les offres, pas seulement ceux où il est interlocuteur.
 
 ### RG-GTA-152 — Onboarding à clôturer
-**Statut** : Validée (D-141) — **définition proposée, à confirmer par l'équipe**
+**Statut** : Validée (D-141 ; définition validée par Elsa PAYAN le 01/12/2026, D-144)
 **Règle** : un onboarding est « à clôturer » si le **jour d'arrivée est atteint** et que la **fiche collaborateur n'est pas créée** ou que la **checklist n'est pas entièrement cochée**. RH : tous ; manager : ceux de ses offres (mêmes droits que la liste des onboardings).
 
 ### RG-GTA-153 — Allègement de l'accueil
@@ -96,3 +96,20 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 
 ### RG-REC-53 — « Mes offres » du manager : filtre de statut
 **Règle** : en vue manager, même filtre de statut que le RH (RG-REC-52) : « Publiée » par défaut ; ses offres pourvues ou annulées via le filtre ; jamais de brouillon (RG-REC-07 inchangée).
+
+
+---
+
+## Retours du 01/12/2026 après mise en ligne (D-144)
+
+### RG-TBRH-22 — Graphiques en aplats unis
+**Statut** : Validée (D-144, « les motifs sur les couleurs du tableau de bord ne font pas pro, enlève-les »)
+**Règle** : anneaux et barres sans motif ni hachure ; palette catégorielle de 5 couleurs à ordre fixe (jetons `--jules-serie-1` à `5` de theme.css, validée : luminance, chroma, séparation pour les daltonismes ΔE ≥ 8, contraste ≥ 3:1) ; « Autres (effectifs réduits) » en gris neutre. L'identité n'est jamais portée par la couleur seule : chaque part est nommée avec son nombre et son pourcentage dans la légende.
+
+### RG-TBRH-23 — Filtrer plus facilement
+**Statut** : Validée (D-144, « ce n'est pas évident de filtrer »)
+**Règle** :
+1. Une barre « Filtrer : » au-dessus des tuiles, avec un menu déroulant par critère (Direction, Statut, Type de contrat, Temps de travail, Ancienneté, Tranche d'âge) ; le bouton du menu affiche le nombre de choix actifs ; une case cochée s'applique tout de suite.
+2. Les filtres actifs en pastilles retirables (×) et « Tout effacer ».
+3. Un clic sur une barre ou une part d'un graphique (libellé) filtre sur cette valeur ; « Autres » n'est pas cliquable (seuil de 5).
+4. Manager : choix du périmètre en boutons segmentés « Mes équipes / Toute ma ligne », en tête du tableau.

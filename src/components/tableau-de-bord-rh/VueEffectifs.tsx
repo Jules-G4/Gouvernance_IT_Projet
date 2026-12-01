@@ -4,11 +4,14 @@
  * les chiffres arrivent calculés par le serveur (seuil de 5 appliqué) ; rien n'est calculé ni filtré ici.
  * Mise en page inspirée du modèle d'Elsa PAYAN : bandeau de titre, chiffre clé, tuiles de graphiques, filtres en boutons à droite
  * (en dessous sous 1024 px). Un filtre = un lien (adresse avec des codes seulement) : le serveur recalcule.
+ * D-144 : filtres en barre de menus déroulants au-dessus des tuiles (plus de colonne de boutons), pastilles des filtres actifs,
+ * et filtrage d'un clic sur une barre ou une part de graphique.
  */
 import Link from "next/link";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Anneau } from "./Anneau";
 import { Barres } from "./Barres";
+import FiltresEffectifs from "./FiltresEffectifs";
 import {
   AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, STATUTS, TEMPS, versRechercheEffectifs,
   type CleFiltre, type TableauEffectifs,
@@ -29,16 +32,18 @@ const GROUPES: { cle: CleFiltre; titre: string; options: { code: string; libelle
   { cle: "ages", titre: "Tranche d'âge", options: [...AGES] },
 ];
 
-function Tuile({ titre, d, forme = "barres" }: { titre: string; d: Decoupage; forme?: "barres" | "anneau" }) {
+/** `lien` (D-144) : adresse qui filtre sur une valeur (clic sur une barre ou une part) ; null pour « Autres ». */
+function Tuile({ titre, d, forme = "barres", lien }: { titre: string; d: Decoupage; forme?: "barres" | "anneau"; lien?: (libelle: string) => string | null }) {
+  const href = (libelle: string, regroupe: boolean) => (regroupe || !lien ? undefined : lien(libelle) ?? undefined);
   return (
     <section className={st.tuile} aria-label={titre}>
       <h3 className={st.titreTuile}>{titre}</h3>
       {d.statut !== "ok" ? (
         <p className={st.vide}>{d.statut === "vide" ? "Personne ne correspond à ces filtres." : "Effectif trop réduit pour être affiché (moins de 5 personnes)."}</p>
       ) : forme === "anneau" ? (
-        <Anneau resume={`${titre} : ${d.lignes.map((l) => `${l.libelle} ${l.nombre}`).join(", ")}.`} parts={d.lignes.map((l) => ({ libelle: l.libelle, nombre: l.nombre, valeur: `${l.nombre} (${fr1(l.pourcent)} %)`, hachure: l.regroupe }))} />
+        <Anneau resume={`${titre} : ${d.lignes.map((l) => `${l.libelle} ${l.nombre}`).join(", ")}.`} parts={d.lignes.map((l) => ({ libelle: l.libelle, nombre: l.nombre, valeur: `${l.nombre} (${fr1(l.pourcent)} %)`, hachure: l.regroupe, href: href(l.libelle, l.regroupe), titreLien: `Filtrer sur ${l.libelle}` }))} />
       ) : (
-        <Barres resume={`${titre} : ${d.lignes.map((l) => `${l.libelle} ${l.nombre}`).join(", ")}.`} lignes={d.lignes.map((l) => ({ libelle: l.libelle, valeur: String(l.nombre), part: l.pourcent, hachure: l.regroupe }))} />
+        <Barres resume={`${titre} : ${d.lignes.map((l) => `${l.libelle} ${l.nombre}`).join(", ")}.`} lignes={d.lignes.map((l) => ({ libelle: l.libelle, valeur: String(l.nombre), part: l.pourcent, hachure: l.regroupe, href: href(l.libelle, l.regroupe), titreLien: `Filtrer sur ${l.libelle}` }))} />
       )}
     </section>
   );
@@ -49,6 +54,11 @@ export default function VueEffectifs({ t, activite }: { t: TableauEffectifs; act
   const lien = (k: CleFiltre, v: string) => {
     const q = versRechercheEffectifs(basculerFiltre(t.filtre, k, v));
     return q ? `/?${q}#tdb-rh` : "/#tdb-rh";
+  };
+  /** Clic sur une valeur d'un graphique : bascule le filtre correspondant (même effet que la case du menu). */
+  const parLibelle = (k: CleFiltre) => (libelle: string) => {
+    const o = GROUPES.find((g) => g.cle === k)?.options.find((x) => x.libelle === libelle);
+    return o ? lien(k, o.code) : null;
   };
   const filtresExport = Object.fromEntries(CLES_FILTRE.filter((k) => t.filtre[k].length).map((k) => [k, t.filtre[k].join(",")]));
   return (
@@ -64,6 +74,8 @@ export default function VueEffectifs({ t, activite }: { t: TableauEffectifs; act
         {t.effectif === null ? (t.tropReduit ? "Effectif trop réduit" : "Aucun collaborateur") : <>{t.effectif} <span>collaborateur{t.effectif > 1 ? "s" : ""} actif{t.effectif > 1 ? "s" : ""}{actifs ? " (filtrés)" : ""}</span></>}
       </p>
 
+      <FiltresEffectifs filtre={t.filtre} groupes={GROUPES} />
+
       <div className={st.corps}>
         <div className={st.principal}>
           <ul className={st.indicateurs} aria-label="Chiffres clés">
@@ -73,38 +85,15 @@ export default function VueEffectifs({ t, activite }: { t: TableauEffectifs; act
           </ul>
           {activite.length > 0 && <p className={st.note}>Les chiffres d&apos;activité (absences, recrutement, entretiens, onboarding) portent sur toute l&apos;entreprise ; les filtres s&apos;appliquent aux effectifs.</p>}
           <div className={st.tuiles}>
-            <Tuile titre="Effectifs par direction" d={t.directions} />
-            <Tuile titre="Effectifs par statut" d={t.statuts} forme="anneau" />
-            <Tuile titre="Pyramide des âges" d={t.ages} />
-            <Tuile titre="Pyramide des anciennetés" d={t.anciennetes} />
-            <Tuile titre="Effectifs par type de contrat" d={t.contrats} />
-            <Tuile titre="Effectifs par temps de travail" d={t.temps} forme="anneau" />
+            <Tuile titre="Effectifs par direction" d={t.directions} lien={parLibelle("directions")} />
+            <Tuile titre="Effectifs par statut" d={t.statuts} lien={parLibelle("statuts")} forme="anneau" />
+            <Tuile titre="Pyramide des âges" d={t.ages} lien={parLibelle("ages")} />
+            <Tuile titre="Pyramide des anciennetés" d={t.anciennetes} lien={parLibelle("anciennetes")} />
+            <Tuile titre="Effectifs par type de contrat" d={t.contrats} lien={parLibelle("contrats")} />
+            <Tuile titre="Effectifs par temps de travail" d={t.temps} lien={parLibelle("temps")} forme="anneau" />
           </div>
         </div>
 
-        <aside className={st.filtres} aria-label="Filtres du tableau de bord">
-          <div className={st.enteteFiltres}>
-            <h3>Filtres</h3>
-            {actifs > 0 && <Link href="/#tdb-rh" className={st.effacer}>Tout effacer ({actifs})</Link>}
-          </div>
-          {GROUPES.map((g) => (
-            <fieldset key={g.cle} className={st.groupe}>
-              <legend>{g.titre}</legend>
-              <ul className={st.puces}>
-                {g.options.map((o) => {
-                  const choisi = t.filtre[g.cle].includes(o.code);
-                  return (
-                    <li key={o.code}>
-                      <Link href={lien(g.cle, o.code)} scroll={false} className={st.puce} data-choisi={choisi ? "oui" : undefined} aria-current={choisi ? "true" : undefined}>
-                        {o.libelle}{choisi && <span className="sr-only"> (filtre actif, cliquer pour le retirer)</span>}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </fieldset>
-          ))}
-        </aside>
       </div>
     </section>
   );

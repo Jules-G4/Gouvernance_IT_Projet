@@ -76,8 +76,12 @@ describe("Écran", () => {
     expect(h).toContain("Où en est l&#x27;entreprise ?");
     expect(h).toContain("collaborateurs actifs");
     for (const t of ["Effectifs par direction", "Effectifs par statut", "Pyramide des âges", "Pyramide des anciennetés", "Effectifs par type de contrat", "Effectifs par temps de travail"]) expect(h).toContain(t);
-    expect(h).toContain('href="/?directions=RH&amp;statuts=Cadre#tdb-rh"');
-    expect(h).toContain('aria-current="true"');
+    // D-144 : barre de filtres (menus) ; le filtre actif est une pastille retirable ; un clic sur une barre filtre
+    expect(h).toContain('aria-label="Filtrer le tableau de bord"');
+    expect(h).toContain("Statut (1)");
+    expect(h).toContain('aria-label="Retirer le filtre Cadre"');
+    expect(h).toContain('href="/?directions=IT&amp;statuts=Cadre#tdb-rh"'); // barre « Informatique » de la tuile Direction
+    expect(h).not.toContain("<pattern");
     expect(h).toContain("Exporter");
     expect(h).toContain("Offres ouvertes");
   });

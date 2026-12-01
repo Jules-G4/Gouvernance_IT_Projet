@@ -41,3 +41,10 @@
 .chargement { color: var(--jules-texte-2); margin: 0; }
 .actionsVide { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
 @media (max-width: 1023px) { .actionsVide > a, .actionsVide > button { width: 100%; } }
+
+/* D-144 : périmètre en boutons segmentés */
+.segments { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.segment { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); background: var(--jules-blanc); }
+.segment + .segment { border-left: 1px solid var(--jules-action); }
+.segment[data-actif="oui"] { background: var(--jules-action); color: var(--jules-blanc); }
+.segment:focus-within { outline: 3px solid var(--jules-action); outline-offset: 2px; }

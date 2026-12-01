@@ -1,4 +1,4 @@
-// RG-TBRH-05, 06 ; D-099 : répartitions en anneau SVG accessible (légende en texte, motifs, « Autres » en hachures, seuil de 5 inchangé)
+// RG-TBRH-05, 06 ; D-099, D-144 : répartitions en anneau SVG accessible (légende en texte, aplats unis, « Autres » en gris, seuil de 5 inchangé)
 import { readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -17,9 +17,10 @@ describe("Anneau accessible", () => {
     for (const t of ["RH", "7 · 9,6 %", "IT", "5 · 6,8 %", "Autres (effectifs réduits)", "6 · 8,2 %"]) expect(x).toContain(t);
     expect(x).toContain("Répartition : RH 7, IT 5.");
   });
-  it("chaque part a un motif (pas la couleur seule) ; « Autres » est en hachures", () => {
-    expect((x.match(/<pattern/g) ?? []).length).toBeGreaterThanOrEqual(6); // 3 parts × (anneau + légende)
-    expect(x).toContain("traitHachure");
+  it("D-144 : aplats unis, plus aucun motif ; chaque part reste nommée dans la légende ; « Autres » en gris neutre", () => {
+    expect(x).not.toContain("<pattern");
+    expect(x).toContain("cAutres");
+    expect((x.match(/<li/g) ?? []).length).toBe(3);
   });
   it("couleurs de la palette seulement (aucune couleur en dur)", () => {
     const css = readFileSync("src/components/tableau-de-bord-rh/tbrh.module.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
