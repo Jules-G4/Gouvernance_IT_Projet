@@ -168,3 +168,4 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 
 
 - **D-154** : présentation des offres suggérées amendée : une case par offre (intitulé + bouton « Voir »), sans bulle de Jules ni phrase.
+- **D-155 (RG-TBRH-19 complétée)** : une tuile du tableau « Effectifs » est masquée quand elle n'apprend rien (une seule ligne, « Autres » seul, vide ou moins de 5 personnes). Le filtrage recalcule ce seul tableau, sans recharger la page.

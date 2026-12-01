@@ -1,7 +1,9 @@
 /* D-142 : tableau de bord compact de l'accueil RH (bandeau, chiffre clé, tuiles, filtres en boutons à droite). Jetons de la charte uniquement. */
 .tableau { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
 .bandeau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); background: var(--jules-action); color: var(--jules-blanc); }
-.bandeau h2 { margin: 0; color: var(--jules-blanc); font-size: var(--jules-t-xl); }
+.bandeau > h2 { margin: 0; color: var(--jules-blanc); font-size: var(--jules-t-xl); }
+/* D-155 : la fenêtre d'export s'ouvre DANS le bandeau : elle ne doit pas hériter du texte blanc (fenêtre vide, retour d'Elsa PAYAN) */
+.bandeauActions { color: var(--jules-brun); }
 .grandChiffre { margin: 0; text-align: center; font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); color: var(--jules-action); font-variant-numeric: tabular-nums; }
 .grandChiffre span { font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); }
 .corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); align-items: start; }
@@ -14,6 +16,7 @@
 .libelle { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .note { margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .tuiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-3); }
+.tuiles[data-maj="oui"] { opacity: 0.6; transition: opacity 0.15s; } /* D-155 : mise à jour en cours */
 @media (min-width: 768px) { .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1280px) { .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .tuile { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
