@@ -45,12 +45,12 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Migration des absences : référentiels fixes (RG-GTA-52, 59, 73)", () => {
-  it("RG-GTA-59 : 5 types, seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
+  it("RG-GTA-59, 163 : 15 types (5 d'origine et 10 de D-150), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
     const t = await q("select code, solde_deduit, refusable from types_absence order by code");
-    expect(t).toHaveLength(5);
+    expect(t).toHaveLength(15);
     expect(t.find((x) => x.code === "CP")?.solde_deduit).toBe("cp");
     expect(t.find((x) => x.code === "RTT")?.solde_deduit).toBe("rtt");
-    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ANR", "Autre", "Maladie"]);
+    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "Autre", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION"]);
     expect(t.find((x) => x.code === "Maladie")?.refusable).toBe(false);
   });
   it("RG-GTA-52, 53 : 22 jours fériés dont les lundis de Pentecôte 2026 et 2027", async () => {

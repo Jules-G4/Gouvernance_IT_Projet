@@ -1027,7 +1027,8 @@ with attendus(mig, genre, objet) as (
     ('20261201000010','table','taches_masquees'),
     ('20261201000010','rls','taches_masquees'),
     ('20261201000011','table','accords_suggestions'),
-    ('20261201000011','rls','accords_suggestions')
+    ('20261201000011','rls','accords_suggestions'),
+    ('20261201000012','contrainte','types_absence.types_absence_code_check')
 
 ),
 migrations(mig, nom) as (
@@ -1058,7 +1059,8 @@ migrations(mig, nom) as (
     ('20261128000003', '20261128000003_site_carriere_texte_version_3'),
     ('20261128000004', '20261128000004_site_carriere_demandes_candidat'),
     ('20261201000010', '20261201000010_taches_masquees'),
-    ('20261201000011', '20261201000011_suggestions_offres')
+    ('20261201000011', '20261201000011_suggestions_offres'),
+    ('20261201000012', '20261201000012_types_absence_supplementaires')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1102,9 +1104,12 @@ presents(genre, objet) as (
 -- Chaque lecture est protégée : si la table manque, le contrôle vaut « faux » sans erreur.
 speciaux(mig, genre, objet, ok) as (
   values
-    ('20261119000001', 'contenu', 'types_absence : 5 types attendus',
+    ('20261119000001', 'contenu', 'types_absence : 5 types d''origine au moins',
        coalesce(case when to_regclass('public.types_absence') is null then false
-         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int = 5 end, false)),
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int >= 5 end, false)),
+    ('20261201000012', 'contenu', 'types_absence : 15 types attendus (D-150)',
+       coalesce(case when to_regclass('public.types_absence') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int = 15 end, false)),
     ('20261119000001', 'contenu', 'jours_feries : 22 jours attendus',
        coalesce(case when to_regclass('public.jours_feries') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.jours_feries', false, true, '')))[1]::text::int = 22 end, false)),

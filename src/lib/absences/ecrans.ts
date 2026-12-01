@@ -167,6 +167,8 @@ export const ECRAN = {
   titrePose: "Faire une demande d'absence",
   fermer: "Fermer sans enregistrer",
   typeEtiquette: "Type",
+  autresMotifs: "Autres motifs",
+  autreMotifChoisir: "Choisir un autre motif",
   soldesInfo: "Soldes",
   freelanceAide: (contrat: string) => `En tant que ${contrat === "Stage" ? "stagiaire" : "freelance"}, tu peux poser uniquement des absences de type « Autre ».`,
   aucuneDate: "Choisis ton premier jour, puis ton dernier jour. Je fais le calcul.",
