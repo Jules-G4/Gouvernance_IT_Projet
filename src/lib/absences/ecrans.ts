@@ -35,6 +35,20 @@ export function periodeTexte(p: { debut: DateIso; fin: DateIso; debutApresMidi: 
   return `du ${d} au ${f}`;
 }
 
+/**
+ * D-146 (carte « Demandes à valider », retour d'Elsa PAYAN : « pas très lisible ») : période en deux morceaux courts.
+ * principal : « 09/12 → 15/12/2026 » ou « mar. 22/12/2026 » ; precision : « mer. → mar. », complété d'une demi-journée seulement s'il y en a une.
+ */
+export function periodeLisible(p: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }): { principal: string; precision: string } {
+  const jj = (d: DateIso) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  const jour = (d: DateIso) => jourComplet(d).split(" ")[0];
+  if (p.debut === p.fin) {
+    return { principal: jourComplet(p.debut), precision: p.debutApresMidi ? "Après-midi seulement" : p.finAMidi ? "Matin seulement" : "Journée entière" };
+  }
+  const demi = [p.debutApresMidi ? "début l'après-midi" : "", p.finAMidi ? "fin à midi" : ""].filter(Boolean).join(", ");
+  return { principal: `${jj(p.debut)} → ${jj(p.fin)}/${p.fin.slice(0, 4)}`, precision: `${jour(p.debut)} → ${jour(p.fin)}${demi ? ` · ${demi}` : ""}` };
+}
+
 /** Forme courte pour un tableau : « 21/12 → 23/12/2026 », « ven. 18/12/2026 ». */
 export function periodeCourte(p: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }): string {
   const m = p.debutApresMidi && p.debut === p.fin ? " (après-midi)" : p.finAMidi && p.debut === p.fin ? " (matin)" : "";

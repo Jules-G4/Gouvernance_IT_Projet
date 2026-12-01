@@ -86,16 +86,17 @@ describe("Écran", () => {
     expect(h).toContain("Offres ouvertes");
   });
   it("RG-GTA-154, D-144 : stories des 2 prochaines semaines : initiales, prénom, dates, « Absent(e) » ; personne d'absent : pas de section", () => {
-    const lignes = [{ nom: "FONTAINE", prenom: "Camille", libelle: "Absent(e)", debut: "2026-12-22", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, dates: "22 au 23 déc." }];
+    const lignes = [{ id: 1004, nom: "FONTAINE", prenom: "Camille", libelle: "Absent(e)", debut: "2026-12-22", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, dates: "22 au 23 déc." }];
     const h = renderToString(<StoriesAbsences absences={[...lignes, { ...lignes[0], prenom: "Léa", nom: "MARTIN", debut: "2026-12-14", fin: "2026-12-16", dates: "14 au 16 déc." }] as never} jour="2026-12-15" />);
     // D-144 : badge « À venir » / « En cours », écrit et lu par les lecteurs d'écran
     expect(h).toContain(">À venir</span>");
     expect(h).toContain(">En cours</span>");
     expect(h).toContain("Léa MARTIN : Absent(e), En cours, 14 au 16 déc.");
+    expect(h).toContain('href="/collaborateurs/1004"'); // D-146 : la story ouvre la fiche
     expect(h).toContain(">CF<");
     expect(h).toContain("Camille");
     expect(h).toContain("Absent(e), À venir, 22 au 23 déc.");
-    expect(h).toContain("2 prochaines semaines");
+    expect(h).toContain(">Absences de ton équipe</h2>"); // D-146 : encart, titre court
     expect(renderToString(<StoriesAbsences absences={[]} jour="2026-12-15" />)).toBe("");
     expect(renderToString(<StoriesAbsences absences={null} jour="2026-12-15" />)).toBe("");
   });

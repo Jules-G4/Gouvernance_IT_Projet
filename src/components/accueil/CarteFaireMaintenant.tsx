@@ -86,20 +86,14 @@ function Masquees({ n }: { n: number }) {
  * puis les groupes. Les sources ne changent pas ; « Tout est à jour » reste interdit si une source est en panne.
  */
 export default function CarteFaireMaintenant({ carte, etat, progression }: { carte: CarteFaire; etat?: EtatJour | null; progression?: ReactNode }) {
-  const [theme, setTheme] = useState(false);
+  // D-146 (retour d'Elsa PAYAN : « Supprime les tâches par tâches. Garde seulement par onglet ») : un seul regroupement, par onglet du menu
   const lignes = carte.etat === "lignes" ? carte.lignes : [];
-  const aFaire = lignes.filter((l) => !l.information);
-  const enCours = lignes.filter((l) => l.information);
+  const autres = carte.etat === "lignes" ? (carte.autres ?? 0) + (carte.autresEnCours ?? 0) : 0;
+  const rang = (t: string) => { const i = lignes.findIndex((x) => themeDe(x.lien.href) === t); return i < 0 ? Infinity : i; };
   return (
     <Carte accent aria-labelledby="titre-faire-maintenant" className={st.faire}>
       <div className={st.tachesEnTete}>
         <h2 id="titre-faire-maintenant">{FAIRE.titre}</h2>
-        {carte.etat === "lignes" && (
-          <div role="group" aria-label={FAIRE.vue} className={st.bascule}>
-            <button type="button" aria-pressed={!theme} onClick={() => setTheme(false)}>{FAIRE.parUrgence}</button>
-            <button type="button" aria-pressed={theme} onClick={() => setTheme(true)}>{FAIRE.parTheme}</button>
-          </div>
-        )}
       </div>
       {etat !== undefined && <EtatDuJour etat={etat} />}
       {progression}
@@ -107,21 +101,18 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
       {carte.etat === "a_jour" && etat?.genre !== "a_jour" && <p>{FAIRE.aJour}</p>}
       {carte.etat === "panne" && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
       {carte.etat === "lignes" && carte.panne && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurPartielle} />}
-      {carte.etat === "lignes" && !theme && (
-        <>
-          <Groupe id="taches-a-faire" titre={FAIRE.aFaire} lignes={aFaire} vide={FAIRE.rienAFaire} enCours={false} autres={carte.autres} />
-          <Groupe id="taches-en-cours" titre={FAIRE.enCours} lignes={enCours} vide={FAIRE.rienEnCours} enCours autres={carte.autresEnCours} />
-        </>
-      )}
-      {carte.etat === "lignes" && theme && THEMES.map((t) => {
+      {/* Les onglets apparaissent dans l'ordre de leur tâche la plus prioritaire (les lignes arrivent déjà ordonnées, RG-GTA-141) */}
+      {carte.etat === "lignes" && [...THEMES].sort((a, b) => rang(a) - rang(b)).map((t) => {
         const l = lignes.filter((x) => themeDe(x.lien.href) === t);
+        const id = `taches-${t.toLowerCase().replace(/[^a-z]/g, "")}`;
         return l.length === 0 ? null : (
-          <section key={t} aria-label={t} className={st.tacheGroupe}>
-            <h3 className={st.titreGroupe}>{t} ({l.length})</h3>
+          <section key={t} aria-labelledby={id} className={st.tacheGroupe}>
+            <h3 id={id} className={st.titreGroupe}>{t} ({l.length})</h3>
             <ul className={st.faireListe}>{l.map((x) => <Ligne key={x.id} l={x} enCours={!!x.information} />)}</ul>
           </section>
         );
       })}
+      {autres > 0 && <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p>}
       {carte.etat !== "panne" && carte.masquees ? <Masquees n={carte.masquees} /> : null}
     </Carte>
   );

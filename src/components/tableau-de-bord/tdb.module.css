@@ -48,11 +48,13 @@
 .segment + .segment { border-left: 1px solid var(--jules-action); }
 .segment[data-actif="oui"] { background: var(--jules-action); color: var(--jules-blanc); }
 .segment:focus-within { outline: 3px solid var(--jules-action); outline-offset: 2px; }
-.periode { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.periode { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
 /* D-144 : jours d'absence dans un seul bloc ; Du, Au, Afficher et Exporter sur la même ligne (export poussé à droite) */
 .carteJours { padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
-.periodeForm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
-.exportLigne { margin-left: auto; display: inline-flex; align-items: flex-end; }
+.periodeForm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.champLigne { display: inline-flex; align-items: center; gap: var(--jules-esp-2); font-weight: var(--jules-poids-action); }
+.champLigne input { width: auto; }
+.exportLigne { margin-left: auto; display: inline-flex; align-items: center; }
 @media (max-width: 639px) { .exportLigne { margin-left: 0; } }
 /* D-144 : chiffres compacts de l'équipe (effectif, soldes moyens CP / RTT, CDC §5.4) */
 .chiffresEquipe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }

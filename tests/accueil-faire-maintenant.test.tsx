@@ -112,12 +112,11 @@ describe("D-141 : tâches du rôle et case « C'est fait » (RG-GTA-150 à 152)"
     expect(h).toContain("Tout réafficher");
     expect(rendu(<CarteFaireMaintenant carte={{ etat: "a_jour", masquees: 2 }} />)).toContain("2 tâches masquées");
   });
-  it("D-141 : bascule « Par tâche / Par onglet »", () => {
+  it("D-146 : un seul affichage, par onglet (plus de bascule)", () => {
     const ligne = { id: "x", ordre: 1, texte: "T.", lien: { href: "/absences", libelle: "Voir" } };
     const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne] }} />);
-    expect(h).toContain(">Par tâche</button>");
-    expect(h).toContain(">Par onglet</button>");
-    expect(h).not.toMatch(/Par urgence|Par thème/);
+    expect(h).toContain("Absences (1)");
+    expect(h).not.toMatch(/Par tâche|Par onglet|Par urgence|Par thème/);
   });
 });
 
