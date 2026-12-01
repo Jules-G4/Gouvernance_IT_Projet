@@ -139,18 +139,18 @@ const FICHE_04 = fiche({
 /** On pose ses congés depuis la Vue collaborateur seulement (RG-GTA-65 point 6, D-077) : ailleurs, pas de lien vers le formulaire. */
 const FICHE_09 = fiche({
   numero: 9, code: "FICHE_09", chemin: "poser-conge", exemple: "Comment poser un congé ?",
-  questions: ["Comment poser un congé ?", "Comment prendre des congés ?", "Comment demander un RTT ?", "Comment poser un CP ?"],
-  groupes: [["poser", "conge"], ["prendre", "conge"], ["demander", "conge"], ["poser", "absence"], ["demander", "absence"], ["poser", "rtt"], ["demander", "rtt"], ["poser", "cp"], ["demander", "cp"]],
+  questions: ["Comment faire une demande d'absence ?", "Comment poser un congé ?", "Comment prendre des congés ?", "Comment demander un RTT ?", "Comment poser un CP ?"],
+  groupes: [["poser", "conge"], ["prendre", "conge"], ["demander", "conge"], ["poser", "absence"], ["demander", "absence"], ["poser", "rtt"], ["demander", "rtt"], ["poser", "cp"], ["demander", "cp"], ["faire", "demande", "absence"]],
   sauf: ["combien", "rest", "solde"], // « Combien de RTT puis-je poser ? » reste une question de solde
   droits: TOUS, sources: ["RG-GTA-54", "RG-GTA-65", "RG-GTA-69", "RG-GTA-75", "D-077"],
   contenu: (profil, vue) => {
     const etapes = [
-      `1. Ouvre « ${NAVIGATION.absencesCollaborateur} » (« ${NAVIGATION.conges} » dans la barre du bas du téléphone), puis « Poser un congé ».`,
+      `1. Ouvre « ${NAVIGATION.absencesCollaborateur} » (« ${NAVIGATION.conges} » dans la barre du bas du téléphone), puis « Faire une demande d'absence ».`,
       "2. Choisis le type et les dates (demi-journée possible au premier et au dernier jour).",
       "3. Vérifie la durée en jours ouvrés et ton solde après validation.",
       "4. Envoie ta demande, ou enregistre-la en brouillon. Ton solde ne bouge qu'à la validation.",
     ];
-    if (profil === "COLLABORATEUR" || vue === "collaborateur") return { texte: "Voici les étapes pour poser un congé :", lignes: etapes, lien: lien("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") };
+    if (profil === "COLLABORATEUR" || vue === "collaborateur") return { texte: "Voici les étapes pour faire une demande d'absence :", lignes: etapes, lien: lien("/absences/nouvelle", "Ouvrir « Faire une demande d'absence »", "/absences") };
     return { texte: "On pose ses congés depuis la Vue collaborateur : choisis-la dans « Changer de vue » (en haut), puis suis ces étapes :", lignes: etapes };
   },
 });
@@ -165,7 +165,7 @@ const FICHE_11 = fiche({
   contenu: (profil, vue) => ({
     texte: "Les jours sont comptés en jours ouvrés : du lundi au vendredi, sans les jours fériés. Une demi-journée compte 0,5 jour.",
     lignes: ["Exemple : du 21/12/2026 au 04/01/2027, cela fait 9 jours ouvrés (le 25/12 et le 01/01 sont fériés)."],
-    lien: profil === "COLLABORATEUR" || vue === "collaborateur" ? lien("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") : null,
+    lien: profil === "COLLABORATEUR" || vue === "collaborateur" ? lien("/absences/nouvelle", "Ouvrir « Faire une demande d'absence »", "/absences") : null,
   }),
 });
 

@@ -27,7 +27,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   "poser-conge": [
     { repere: "poser-conge-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
-    { repere: "poser-conge-2", cible: "/absences/nouvelle", zone: "page", nom: "Poser un congé", consigne: "Clique sur « Poser un congé »." },
+    { repere: "poser-conge-2", cible: "/absences/nouvelle", zone: "page", nom: "Faire une demande d'absence", consigne: "Clique sur « Faire une demande d'absence »." },
   ],
   valider: [
     { repere: "valider-1", cible: "/absences/a-valider", zone: "page", nom: "Demandes à valider", consigne: "Voilà les demandes qui t'attendent. Clique sur « Demandes à valider »." },

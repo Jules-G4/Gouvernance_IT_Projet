@@ -219,7 +219,7 @@ describe("ANO-QA-05 : restauration du fil, le texte vient de la fiche", () => {
     const { c } = contexte("collab");
     const r = await textesDeFiches(c, ["FICHE_09", "FICHE_11", "FICHE_02", "FICHE_01", "FICHE_99", "<img onerror=x>", "FICHE_09"]);
     expect(r.map((x) => x.code)).toEqual(["FICHE_09", "FICHE_11"]);
-    expect(r[0].texte).toBe("Voici les étapes pour poser un congé :");
+    expect(r[0].texte).toBe("Voici les étapes pour faire une demande d'absence :");
     for (const x of r) expect(Object.keys(x).sort()).toEqual(["code", "lignes", "texte"]);
   });
   it("entrées invalides (non-liste, trop nombreuses, non texte, vide, trop long) : rien ; limite de débit respectée ; journal sans valeur reçue", async () => {

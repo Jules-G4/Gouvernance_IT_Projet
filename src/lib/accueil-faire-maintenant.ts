@@ -18,6 +18,7 @@ import { dateComplete } from "@/lib/tableau-de-bord/calculs";
 import { urlSuivi } from "@/lib/liens";
 import { adresseAvecRepere } from "@/lib/assistant/accompagnement";
 import { texteRappel } from "@/lib/absences/rappels";
+import { relanceManagerDue } from "@/lib/absences/regles";
 import type { RappelCollab } from "@/lib/absences/services";
 
 /** Plafond par groupe (« À faire », « En cours »), accueil v2 (D-102, RG-GTA-137). */
@@ -170,11 +171,12 @@ export function ligneCandidatures(n: number | null, ordre: number): LigneFaire |
 }
 
 /** Manager : demandes à valider, texte RG-GTA-118 inchangé (nombre et date d'envoi de la plus ancienne, aucun nom). */
-export function ligneDemandesManager(nombre: number, plusAncienneLe: string | null): LigneFaire | null {
+export function ligneDemandesManager(nombre: number, plusAncienneLe: string | null, aujourdhui: string = new Date().toISOString().slice(0, 10)): LigneFaire | null {
   if (nombre <= 0) return null;
+  const relance = relanceManagerDue(plusAncienneLe, aujourdhui) ? TDB.relanceDemandes : "";
   return {
     id: "demandes-a-valider", ordre: 1, nombre,
-    texte: TDB.alerteDemandes(nombre, plusAncienneLe ? dateComplete(plusAncienneLe) : "—"),
+    texte: TDB.alerteDemandes(nombre, plusAncienneLe ? dateComplete(plusAncienneLe) : "—") + relance,
     lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes },
   };
 }

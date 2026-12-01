@@ -66,7 +66,8 @@
 .jour:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 1px; }
 .jour:disabled { color: var(--jules-texte-2); cursor: not-allowed; background: var(--jules-surface-2); }
 .jourWeekEnd { color: var(--jules-texte-2); }
-.jourFerie .numero { text-decoration: line-through; }
+/* Retour de recette GTA 01/12/2026 : week-ends et fériés grisés, jamais barrés */
+.jourFerie, .jourWeekEnd { background: var(--jules-surface-2); color: var(--jules-texte-2); }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 /* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). L'ancienne teinte rosée disparaît. */
 .jourInclus { background: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
@@ -83,7 +84,7 @@
 .echantillon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--jules-radius-champ); background: var(--jules-blanc); border: 1px solid var(--jules-bordure); color: var(--jules-brun); font-size: var(--jules-t-sm); }
 .echAujourdhui { text-decoration: underline; text-underline-offset: 3px; }
 .echPeriode { background: var(--jules-action-doux); border-color: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
-.echFerie { text-decoration: line-through; }
+.echFerie { background: var(--jules-surface-2); color: var(--jules-texte-2); }
 .echIndisponible { background: var(--jules-surface-2); color: var(--jules-texte-2); }
 
 /* Agenda */

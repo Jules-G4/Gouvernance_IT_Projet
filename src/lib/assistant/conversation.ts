@@ -26,7 +26,7 @@ export const CONVERSATION: PhraseConv[] = [
   { code: "J-CONV-07", formulations: ["tu es sympa", "t es sympa", "t es drole", "tu es drole", "raconte une blague", "une blague", "t es le meilleur"],
     variantes: ["Merci, c'est gentil ! Je suis meilleur en RH qu'en blagues. Qu'est-ce que je peux faire pour toi ?", "Merci ! Pour les blagues, repasse plus tard ; pour l'application RH, je suis là."] },
   { code: "J-CONV-08", formulations: ["je suis perdu", "je suis perdue", "je ne trouve pas", "je trouve pas", "je comprends rien", "je ne comprends rien", "j y comprends rien", "au secours"],
-    variantes: ["Pas de souci, on va y arriver. Dis-moi ce que tu veux faire (poser un congé, valider une demande, voir un entretien…) et je te guide.", "Respire, je suis là. Dis-moi en quelques mots ce que tu cherches et je t'indique le chemin."] },
+    variantes: ["Pas de souci, on va y arriver. Dis-moi ce que tu veux faire (faire une demande d'absence, valider une demande, voir un entretien…) et je te guide.", "Respire, je suis là. Dis-moi en quelques mots ce que tu cherches et je t'indique le chemin."] },
   { code: "J-CONV-09", formulations: ["genial", "parfait", "c est clair", "tres clair", "super", "excellent", "bravo", "ok merci", "d accord", "ok"],
     variantes: ["Content que ça t'aide !", "Parfait ! Dis-moi si tu veux autre chose."] },
   { code: "J-CONV-11", formulations: ["je n ai pas compris", "j ai pas compris", "repete", "explique autrement", "je ne comprends pas", "pas clair", "tu peux repeter", "reformule"],

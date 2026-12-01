@@ -2,7 +2,7 @@
  * Sujets « Gestion des temps et des absences » de Jules (chantier D-099). Une réponse = un fil naturel de deux à cinq phrases :
  * le chemin (comment), la règle en langage simple (process), puis la raison quand elle aide (pourquoi). Texte FIXE : aucune lecture, aucun nom, aucun chiffre.
  * Sources : docs/produit/jules-contenu-comment.md, docs/regles/jules-contenu-process.md (ses écarts priment), docs/rgpd/jules-contenu-pourquoi.md.
- * Les sujets déjà couverts par les fiches du lot D-091 (poser un congé, jours ouvrés, valider, importer, changer de vue, qui voit mes absences)
+ * Les sujets déjà couverts par les fiches du lot D-091 (faire une demande d'absence, jours ouvrés, valider, importer, changer de vue, qui voit mes absences)
  * sont reliés à ces fiches par des formulations supplémentaires (voir `PLUS_ANCIENNES`).
  */
 import { RH_MANAGER, RH_SEUL, T6, VUE_C, MANAGER_SEUL, definir, estC, apresVueC, lienMenu, type Sujet } from "./sujets-outils";
@@ -11,8 +11,8 @@ export const SUJETS_GTA: Sujet[] = [
   definir({
     id: "J-GTA-02", exemple: "Quels types d'absence existent ?", droits: T6, sources: ["RG-GTA-59", "RG-GTA-60", "RG-GTA-61"], chemin: "poser-conge",
     plus: ["quels types de congés", "quelles sortes d'absences", "différence entre CP et RTT", "quelle absence choisir", "types de congés disponibles"],
-    lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") : null),
-    texte: (p, v) => apresVueC(p, v, "ouvre Poser un congé : le menu « Type » liste ce que ton contrat permet, par exemple congés payés, RTT, absence non rémunérée ou autre. Seuls les congés payés et les RTT font baisser ton solde, et seulement quand la demande est validée. Tous les types ne sont pas proposés à tout le monde, car cela dépend du contrat ; rien de ce qui relève de ta vie privée n'a à être saisi ici."),
+    lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Faire une demande d'absence »", "/absences") : null),
+    texte: (p, v) => apresVueC(p, v, "ouvre Faire une demande d'absence : le menu « Type » liste ce que ton contrat permet, par exemple congés payés, RTT, absence non rémunérée ou autre. Seuls les congés payés et les RTT font baisser ton solde, et seulement quand la demande est validée. Tous les types ne sont pas proposés à tout le monde, car cela dépend du contrat ; rien de ce qui relève de ta vie privée n'a à être saisi ici."),
   }),
   definir({
     id: "J-GTA-05", exemple: "Où est affiché mon solde ?", droits: T6, sources: ["RG-GTA-27", "RG-GTA-43", "RG-GTA-96"], chemin: "suivre-absences",
@@ -23,13 +23,13 @@ export const SUJETS_GTA: Sujet[] = [
   definir({
     id: "J-GTA-06", exemple: "Puis-je poser seulement le matin ?", droits: T6, sources: ["RG-GTA-54", "RG-GTA-55"], chemin: "poser-conge",
     plus: ["poser l'après-midi seulement", "matin seulement", "congé le matin", "poser un après-midi", "moitié de journée"],
-    lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") : null),
-    texte: (p, v) => apresVueC(p, v, "ouvre Poser un congé : tu peux choisir le matin ou l'après-midi sur le premier et sur le dernier jour de la période, jamais au milieu. Pour un seul jour, tu choisis journée entière, matin ou après-midi. Une demi-journée compte un demi-jour, et si tu veux une demi-journée au milieu, fais deux demandes."),
+    lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Faire une demande d'absence »", "/absences") : null),
+    texte: (p, v) => apresVueC(p, v, "ouvre Faire une demande d'absence : tu peux choisir le matin ou l'après-midi sur le premier et sur le dernier jour de la période, jamais au milieu. Pour un seul jour, tu choisis journée entière, matin ou après-midi. Une demi-journée compte un demi-jour, et si tu veux une demi-journée au milieu, fais deux demandes."),
   }),
   definir({
     id: "J-GTA-07", exemple: "Quels jours fériés sont retirés ?", droits: T6, sources: ["RG-GTA-51", "RG-GTA-52", "RG-GTA-53"],
     plus: ["le premier mai", "jour férié qui tombe un week-end", "liste des jours fériés", "Pâques Ascension Pentecôte", "lundi de Pentecôte", "pont entre deux jours fériés"],
-    texte: () => "Les fêtes légales, dont Pâques, l'Ascension et la Pentecôte qui bougent chaque année, ne sont jamais décomptées de ta durée : la page Poser un congé les retire toute seule et te montre le résultat avant l'envoi. Un jour férié un week-end n'enlève rien, et un pont est bien décompté. Les fériés propres à l'Alsace-Moselle ne sont pas gérés, c'est une simplification assumée.",
+    texte: () => "Les fêtes légales, dont Pâques, l'Ascension et la Pentecôte qui bougent chaque année, ne sont jamais décomptées de ta durée : la page Faire une demande d'absence les retire toute seule et te montre le résultat avant l'envoi. Un jour férié un week-end n'enlève rien, et un pont est bien décompté. Les fériés propres à l'Alsace-Moselle ne sont pas gérés, c'est une simplification assumée.",
   }),
   definir({
     id: "J-GTA-08", exemple: "Comment annuler une absence ?", droits: T6, sources: ["RG-GTA-77", "RG-GTA-78", "RG-GTA-79"], chemin: "suivre-absences",
@@ -47,7 +47,7 @@ export const SUJETS_GTA: Sujet[] = [
     id: "J-GTA-10", exemple: "Comment enregistrer une demande en brouillon ?", droits: T6, sources: ["RG-GTA-65", "RG-GTA-67", "RG-GTA-97"], chemin: "suivre-absences",
     plus: ["enregistrer sans envoyer", "brouillon de congé", "finir ma demande plus tard", "garder une demande de côté"],
     lien: (p, v) => (estC(p, v) ? lienMenu("/absences", "Ouvrir « Mes absences »", "/absences") : null),
-    texte: (p, v) => apresVueC(p, v, "ouvre Poser un congé et choisis Enregistrer en brouillon : rien n'est envoyé et ton solde ne bouge pas. Tu le retrouves dans Mes absences pour le modifier, l'envoyer ou le supprimer quand tu veux. Un brouillon n'est vu que de toi, personne n'est prévenu tant que tu n'as pas envoyé."),
+    texte: (p, v) => apresVueC(p, v, "ouvre Faire une demande d'absence et choisis Enregistrer en brouillon : rien n'est envoyé et ton solde ne bouge pas. Tu le retrouves dans Mes absences pour le modifier, l'envoyer ou le supprimer quand tu veux. Un brouillon n'est vu que de toi, personne n'est prévenu tant que tu n'as pas envoyé."),
   }),
   definir({
     id: "J-GTA-11", exemple: "Où retrouver les demandes que j'ai traitées ?", droits: RH_MANAGER, sources: ["RG-GTA-77", "RG-GTA-80", "RG-GTA-83"], chemin: "historique-absences",
@@ -70,8 +70,8 @@ export const SUJETS_GTA: Sujet[] = [
   definir({
     id: "J-GTA-14", exemple: "Comment déclarer une absence non rémunérée ?", droits: T6, sources: ["RG-GTA-59", "RG-GTA-63", "RG-GTA-64"], chemin: "poser-conge",
     plus: ["absence exceptionnelle", "autre absence", "congé spécial", "type autre dans la demande"],
-    lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Poser un congé »", "/absences") : null),
-    texte: (p, v) => apresVueC(p, v, "ouvre Poser un congé et choisis « Absence non rémunérée » ou « Autre » dans le menu Type. La demande suit le circuit normal, ton valideur décide, mais ton solde n'est pas touché et aucune alerte de solde n'apparaît. Rien de ce qui relève de ta vie privée n'a à être saisi dans cette demande."),
+    lien: (p, v) => (estC(p, v) ? lienMenu("/absences/nouvelle", "Ouvrir « Faire une demande d'absence »", "/absences") : null),
+    texte: (p, v) => apresVueC(p, v, "ouvre Faire une demande d'absence et choisis « Absence non rémunérée » dans le menu Type. La demande suit le circuit normal, ton valideur décide, mais ton solde n'est pas touché et aucune alerte de solde n'apparaît. Rien de ce qui relève de ta vie privée n'a à être saisi dans cette demande."),
   }),
   definir({
     id: "J-GTA-16", exemple: "Comment corriger les lignes en erreur après un import ?", droits: RH_SEUL, sources: ["RG-GTA-02", "RG-GTA-31", "RG-GTA-32", "RG-GTA-33"], chemin: "imports-a-traiter",

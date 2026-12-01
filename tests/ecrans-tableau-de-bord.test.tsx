@@ -186,7 +186,7 @@ describe("TB-11 : équipe vide", () => {
   it("1096 quand 1099 devient inactif : message seul, aucun bloc, aucune moyenne, aucun export", async () => {
     const html = await page(monde({ 1099: { dateFin: "2026-10-31" } }).ctx(1096), "Maxime");
     expect(html).toContain("Aucun collaborateur dans ton équipe pour le moment.");
-    expect(html).not.toContain("Poser un congé"); // D-077 : on pose en vue collaborateur
+    expect(html).not.toContain("Faire une demande d'absence"); // D-077 : on pose en vue collaborateur
     expect(html).not.toContain("Passer en Vue collaborateur"); // D-083 : le sélecteur de vue suffit
     expect(html).not.toMatch(/Solde moyen|Exporter|Jours d&#x27;absence|Qui est absent/);
     expect(html.match(/mascotte/g)).toHaveLength(1);
