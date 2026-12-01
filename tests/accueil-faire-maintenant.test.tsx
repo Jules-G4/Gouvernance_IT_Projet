@@ -84,21 +84,40 @@ describe("Carte « Mes tâches » : états", () => {
   });
 });
 
-describe("ANO-CF-01 : la ligne des rejets d'import se ferme en ouvrant le rapport", () => {
-  it("RG-GTA-137 : la ligne porte l'identifiant de l'import et ouvrir le rapport pose le cookie de fermeture", async () => {
+describe("D-141 : tâches du rôle et case « C'est fait » (RG-GTA-150 à 152)", () => {
+  it("RG-GTA-151 : le dernier import avec rejets ne crée plus de ligne ; les lignes à corriger restent", async () => {
     const { lignesImport } = await import("@/lib/accueil-faire-maintenant");
-    const { COOKIE_BANNIERE_FERMEE } = await import("@/lib/session-constantes");
-    const { default: LienFermeRejets } = await import("@/components/accueil/LienFermeRejets");
-    const [ligne] = lignesImport({ enAttente: 0, propres: 0, dernierImport: { id: "imp-7", statut: "termine", compteurs: { rejetees: 2 } } }, undefined);
-    expect(ligne.fermeImport).toBe("imp-7");
-    expect(rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne] }} />)).toContain("/administration/import/rapports/imp-7");
-    const doc = { cookie: "" };
-    vi.stubGlobal("document", doc);
-    const el = LienFermeRejets({ importId: "imp-7", href: ligne.lien.href, children: "Voir le rapport" }) as ReactElement<{ onClick: () => void }>;
-    el.props.onClick();
-    vi.unstubAllGlobals();
-    expect(doc.cookie).toContain(`${COOKIE_BANNIERE_FERMEE}=imp-7`);
-    expect(lignesImport({ enAttente: 0, propres: 0, dernierImport: { id: "imp-7", statut: "termine", compteurs: { rejetees: 2 } } }, "imp-7")).toEqual([]);
+    expect(lignesImport({ enAttente: 0, propres: 0, dernierImport: { id: "imp-7", statut: "termine", compteurs: { rejetees: 2 } } })).toEqual([]);
+    expect(lignesImport({ enAttente: 2, propres: 0, dernierImport: null }).map((l) => l.id)).toEqual(["import-attente"]);
+  });
+  it("RG-GTA-150 : une tâche cochée reste masquée tant que son nombre n'augmente pas ; elle revient s'il augmente ; un masque sans tâche est périmé", async () => {
+    const { appliquerMasques } = await import("@/lib/accueil-faire-maintenant");
+    const l = (id: string, nombre?: number) => ({ id, ordre: 1, texte: id, lien: { href: "/", libelle: "x" }, ...(nombre === undefined ? {} : { nombre }) });
+    const masques = [{ tache: "candidatures-nouveau", nombre: 3 }, { tache: "etape-entretien", nombre: null }, { tache: "disparue", nombre: 1 }];
+    let r = appliquerMasques([l("candidatures-nouveau", 3), l("etape-entretien"), l("demandes-a-valider", 1)], masques);
+    expect(r.visibles.map((x) => x.id)).toEqual(["demandes-a-valider"]);
+    expect(r.masquees).toBe(2);
+    expect(r.perimes).toEqual(["disparue"]);
+    r = appliquerMasques([l("candidatures-nouveau", 4)], masques);
+    expect(r.visibles.map((x) => x.id)).toEqual(["candidatures-nouveau"]); // 3 → 4 : du nouveau
+    r = appliquerMasques([l("candidatures-nouveau", 2)], masques);
+    expect(r.visibles).toEqual([]); // 3 → 2 : rien de nouveau
+  });
+  it("RG-GTA-150 : chaque ligne a une case « C'est fait » nommée ; les tâches masquées sont annoncées avec « Tout réafficher »", () => {
+    const ligne = { id: "candidatures-nouveau", ordre: 1, nombre: 2, texte: "2 candidatures attendent.", lien: { href: "/recrutement", libelle: "Voir" } };
+    const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne], masquees: 1 }} />);
+    expect(h).toContain('type="checkbox"');
+    expect(h).toContain("C&#x27;est fait : masquer « 2 candidatures attendent. »");
+    expect(h).toContain("1 tâche masquée. Elles reviennent dès qu&#x27;il y a du nouveau.");
+    expect(h).toContain("Tout réafficher");
+    expect(rendu(<CarteFaireMaintenant carte={{ etat: "a_jour", masquees: 2 }} />)).toContain("2 tâches masquées");
+  });
+  it("D-141 : bascule « Par tâche / Par onglet »", () => {
+    const ligne = { id: "x", ordre: 1, texte: "T.", lien: { href: "/absences", libelle: "Voir" } };
+    const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne] }} />);
+    expect(h).toContain(">Par tâche</button>");
+    expect(h).toContain(">Par onglet</button>");
+    expect(h).not.toMatch(/Par urgence|Par thème/);
   });
 });
 

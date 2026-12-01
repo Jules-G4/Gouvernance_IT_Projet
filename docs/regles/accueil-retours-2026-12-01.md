@@ -1,0 +1,47 @@
+# Accueil — retours de recette du 01/12/2026 (D-141)
+
+Skill : rh-metier. Source : Google Doc de suivi, onglet « Suivi - 01/12/2026 Accueil » (Elsa PAYAN), arbitrages du 01/12/2026 consignés en D-141.
+Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = tableaux de bord RH et manager ; lot 3 = accueil collaborateur et filtres « Mes offres » du manager.
+
+| Ligne du retour | Lot | Règle |
+|---|---|---|
+| RH : « Entretiens de recrutement » à basculer dans « À faire » | 1 | RG-GTA-151 |
+| RH : cocher les tâches ; pas d'alerte pour les lignes rejetées ; seulement les tâches du RH ; renommer « Par urgence » / « Par thème » ; retirer « Revoir la visite » | 1 | RG-GTA-150 à 153 |
+| Manager : même prescription pour le tableau des tâches ; supprimer « Où tu en es » (toutes les vues) | 1 | RG-GTA-151, 153 |
+| Collaborateur : supprimer « Où en es-tu », le remplacer par « En cours » | 1 | RG-GTA-153 |
+| RH et manager : tableau de bord plus petit, filtrable, exportable ; manager toujours visible ; absences en « stories » | 2 | à rédiger |
+| Collaborateur : retirer le nombre de congés de la phrase de Jules, tableau de bord des droits, offres internes | 3 | à rédiger |
+| Manager > Mes offres : mêmes filtres que le RH | 3 | à rédiger |
+
+---
+
+### RG-GTA-150 — Case « C'est fait » : tâche masquée jusqu'à du nouveau
+**Statut** : Validée (D-141, réponse « Jusqu'à du nouveau »)
+**Règle** :
+1. Chaque ligne de « Mes tâches » (À faire et En cours, toutes les vues) a une case « C'est fait ». La cocher masque la ligne pour **cette personne et cette vue**.
+2. La ligne revient dès qu'il y a **du nouveau** : son nombre augmente (3 → 4 candidatures), ou elle avait disparu puis réapparaît. Un nombre qui baisse ne la fait pas revenir.
+3. Sous la liste : « N tâches masquées. Elles reviennent dès qu'il y a du nouveau. » et le bouton « Tout réafficher ».
+4. Le masquage est enregistré côté serveur (table `taches_masquees`), relu à chaque affichage ; il ne change ni les demandes, ni les candidatures, ni aucune donnée métier.
+5. Le serveur n'accepte de masquer qu'une tâche présente dans la carte recalculée pour la personne ; le nombre enregistré est celui du serveur.
+**Cas limites** : une absence à valider masquée revient dès qu'une nouvelle demande arrive ; toutes les tâches masquées → « Tout est à jour » avec la mention des tâches masquées.
+
+### RG-GTA-151 — Tâches de la vue RH et de la vue manager
+**Statut** : Validée (D-141)
+**Règle** :
+1. **Vue RH** (RH_ADMIN), dans l'ordre : intégration d'un profil à corriger (lignes d'import en attente), absences à arbitrer, candidatures à traiter (« Nouveau »), **entretiens de recrutement des 7 prochains jours**, **onboardings à clôturer** (RG-GTA-152).
+2. **Plus de ligne** « Le dernier import a rejeté N lignes » : une ligne rejetée ne se corrige pas dans l'application (elle se corrige dans le fichier source), ce n'est pas une tâche. Le rapport d'import reste consultable.
+3. **Plus de ligne d'entretien annuel** dans la vue RH (« entretiens à traiter », progression « 0 / 66 ») : ce n'est pas au RH de les conduire.
+4. **Vue manager** : absences à valider, entretiens annuels qu'il conduit (et relance du RH), candidatures de ses offres, entretiens de recrutement de ses offres (7 jours), onboardings de ses offres à clôturer. Ses **propres** entretien et objectifs ne sont plus dans sa vue manager : ils restent dans sa vue collaborateur.
+5. Entretiens de recrutement : une ligne avec le nombre et la date du prochain (« 2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00) »), lien vers le calendrier ; **aucun nom de candidat** sur l'accueil. Remplace la carte séparée « Entretiens de recrutement » (rappel du CDC §7.4 conservé sous forme de tâche).
+**Simplification** : le RH voit les entretiens de recrutement de toutes les offres, pas seulement ceux où il est interlocuteur.
+
+### RG-GTA-152 — Onboarding à clôturer
+**Statut** : Validée (D-141) — **définition proposée, à confirmer par l'équipe**
+**Règle** : un onboarding est « à clôturer » si le **jour d'arrivée est atteint** et que la **fiche collaborateur n'est pas créée** ou que la **checklist n'est pas entièrement cochée**. RH : tous ; manager : ceux de ses offres (mêmes droits que la liste des onboardings).
+
+### RG-GTA-153 — Allègement de l'accueil
+**Statut** : Validée (D-141)
+**Règle** :
+1. Bascule d'affichage renommée : « Par tâche » (ex-« Par urgence ») et « Par onglet » (ex-« Par thème »).
+2. Le bloc « Où tu en es » est **supprimé de toutes les vues**. Pour le collaborateur, l'étape de son entretien (« Ton entretien : étape 2 sur 4 ») devient une ligne du groupe **« En cours »**.
+3. Le lien « Revoir la visite » est retiré pour tous les rôles ; la visite guidée s'ouvre encore seule à la première connexion.

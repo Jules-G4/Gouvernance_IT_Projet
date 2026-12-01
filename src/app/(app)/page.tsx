@@ -1,6 +1,7 @@
 /**
  * Accueil « copilote » des trois vues (D-094, D-095) : « Bonjour {prénom} » avec la phrase de Jules et l'état du jour, « Comment puis-je t'aider ? »,
  * puis la carte « À faire maintenant » (D-091), le bloc « Où en est l'entreprise ? » de la Vue RH (D-104) et les cartes de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
+ * D-141 : plus de ligne « Où tu en es » (progression) ni de carte « Entretiens de recrutement » : ces informations sont des lignes de « Mes tâches ».
  * Mise en page : src/components/accueil/AccueilCopilote.tsx ; phrases : src/lib/accueil-phrases.ts.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -17,9 +18,7 @@ import { sourceDemandesManager, sourceDemandesRh, sourcePanne } from "@/lib/accu
 import { peutRechercher, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
-import Progression from "@/components/accueil/Progression";
 import Slogan from "@/components/accueil/Slogan";
-import RappelEntretiens from "@/components/recrutement/RappelEntretiens";
 import BarreRecherche from "./collaborateurs/BarreRecherche";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
@@ -87,12 +86,11 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   return (
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
-      rechercheDePersonnes progression={<Progression />} questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
+      rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
           <BandeauCandidaturesSite />
-          <RappelEntretiens />
           {r ? (
             <Repliable resume={PROGRESSION.tableauManager} ouvert={ouvrirTableau} id="tableau-equipe">
               <TableauDeBordManager integre prenom={prenom} dateRef={c.ctx.dateRef} donnees={r} semaine={semaine ?? null} />
@@ -139,13 +137,11 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
           {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
         </>
       )}
-      progression={<Progression />}
       contexte={(
         <>
           {/* Sous « Mes tâches » : « Où en est l'entreprise ? » (D-104), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue (le bloc est absent sinon) */}
           {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocTableauRh />}
           <BandeauCandidaturesSite />
-          <RappelEntretiens />
         </>
       )}
       signature={<Slogan />}

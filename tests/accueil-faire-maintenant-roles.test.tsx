@@ -19,6 +19,8 @@ const H = vi.hoisted(() => ({
     imports: { enAttente: 0, propres: 0, dernier: null as null | { id: string; statut: string; debute_le: string; compteurs: { rejetees: number } } } as unknown,
     cookieFerme: undefined as string | undefined,
     aVenir: 0 as number | null | "erreur",
+    onboardings: [] as { arrivee: string; faites: number; total: number; statut: string }[] | "erreur",
+    etape: null as null | { statut: string; statutLibelle: string },
     appels: [] as string[],
   },
 }));
@@ -44,8 +46,14 @@ vi.mock("@/lib/recrutement/entretiens", () => ({
   rappelEntretiens: async () => {
     etat.appels.push("rappel-recrutement");
     if (etat.aVenir === "erreur") throw new Error("x");
-    return etat.aVenir === null ? null : Array.from({ length: etat.aVenir }, (_, i) => ({ id: String(i) }));
+    return etat.aVenir === null ? null : Array.from({ length: etat.aVenir }, (_, i) => ({ id: String(i), date: `2026-12-${String(16 + i).padStart(2, "0")}`, heure: "10:00" }));
   },
+}));
+vi.mock("@/lib/recrutement/onboarding", () => ({
+  listeOnboardings: async () => { etat.appels.push("onboardings"); if (etat.onboardings === "erreur") throw new Error("x"); return { statut: "ok", lignes: etat.onboardings }; },
+}));
+vi.mock("@/lib/entretiens/entretien", () => ({
+  listeEntretiens: async () => ({ statut: "ok", lignes: etat.etape ? [etat.etape] : [] }),
 }));
 vi.mock("@/lib/donnees-import", () => ({
   donneesBannieres: async () => {
@@ -85,7 +93,7 @@ beforeEach(() => {
   m = fabriquerDepotAbs();
   Object.assign(etat, {
     ctxEtat: "actif", entretiens: { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 0 }, candidatures: 0,
-    imports: { enAttente: 0, propres: 0, dernier: null }, cookieFerme: undefined, appels: [], aVenir: 0,
+    imports: { enAttente: 0, propres: 0, dernier: null }, cookieFerme: undefined, appels: [], aVenir: 0, onboardings: [], etape: null,
   });
   connecter(1004);
 });
@@ -182,6 +190,12 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
   });
+  it("D-141 : l'étape de son entretien (ex-« Où tu en es ») est une ligne de « En cours » ; entretien illisible : rien, jamais une panne", async () => {
+    etat.etape = { statut: "en_cours", statutLibelle: "En cours" };
+    const h = await carte();
+    expect(lignes(h)).toEqual(["Ton entretien : étape 2 sur 4 (En cours) Voir les entretiens"]);
+    expect(h).toContain("En cours (1)");
+  });
   it("freelance (1062) et nouvel arrivant sans demande ni entretien : « Tout est à jour. », aucune ligne d'onboarding", async () => {
     connecter(1062);
     const h = await carte();
@@ -253,22 +267,24 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.candidatures = null;
     expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
   });
-  it("ordre figé : demandes, entretiens, candidatures, puis son entretien à lire et ses objectifs (5 actions au plus par groupe)", async () => {
+  it("D-141, RG-GTA-151 : ordre figé : demandes, entretiens à conduire, candidatures, entretiens de recrutement, onboardings ; plus ses propres entretien et objectifs", async () => {
     await envoyer(1004, "2026-12-21", "2026-12-23");
     etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
     etat.candidatures = 5;
+    etat.aVenir = 2;
+    etat.onboardings = [{ arrivee: "2026-12-10", faites: 2, total: 6, statut: "collaborateur_cree" }];
     const l = lignes(await carte(await demandesDuTableau(1002)));
     expect(l).toHaveLength(5);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
     expect(l[2]).toMatch(/^5 candidatures/);
-    expect(l[3]).toMatch(/^Ton entretien est prêt à lire/);
-    expect(l[4]).toMatch(/objectif/);
+    expect(l[3]).toBe("2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier");
+    expect(l[4]).toBe("1 onboarding est à clôturer. Voir les onboardings");
+    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif/);
   });
-  it("son entretien à lire et ses objectifs en retard restent visibles quand il y a de la place (anciennes bannières)", async () => {
+  it("D-141 : son entretien à lire et ses objectifs en retard ne sont plus dans sa vue manager (ils restent dans sa vue collaborateur)", async () => {
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };
-    const l = lignes(await carte(await demandesDuTableau(1002)));
-    expect(l).toEqual(["Ton entretien est prêt à lire. Lire mon entretien", "Attention : Tu as 1 objectif en retard. Mettre à jour"]);
+    expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
   });
   it("équipe sans personne active : la carte montre quand même entretiens ou candidatures, sinon « Tout est à jour. »", async () => {
     const vide = sourceDemandesManager({ vide: true });
@@ -287,8 +303,9 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
   });
-  it("source des demandes absente (oubli de la page) : traitée comme une panne, jamais un faux « Tout est à jour. »", async () => {
-    expect(await carte()).not.toContain("Tout est à jour");
+  it("D-141 : source des demandes absente : le serveur la recalcule lui-même (vérification d'une case « C'est fait »)", async () => {
+    await envoyer(1004, "2026-12-21", "2026-12-23");
+    expect(lignes(await carte())[0]).toMatch(/^1 demande d'absence attend ta décision/);
   });
   it("une panne du module Entretiens ou Recrutement n'efface pas les demandes", async () => {
     await envoyer(1004, "2026-12-21", "2026-12-23");
@@ -358,43 +375,41 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
   it("RH non désigné (aucune validation à sa charge, aValider = null) : pas de ligne de demandes", async () => {
     expect(await carte(resumeRh(null))).toContain("Tout est à jour.");
   });
-  it("dernier import avec rejets : « Le dernier import a rejeté 3 lignes. » vers le rapport ; fermé avec le cookie existant, il ne revient pas", async () => {
+  it("D-141 : le dernier import avec rejets ne crée plus de tâche (une ligne rejetée ne se corrige pas dans l'application)", async () => {
     etat.imports = { enAttente: 0, propres: 0, dernier: rejets(3) };
-    const h = await carte(resumeRh(0));
-    expect(lignes(h)).toEqual(["Le dernier import a rejeté 3 lignes. Voir le rapport"]);
-    expect(h).toContain('href="/administration/import/rapports/imp-1"');
-    etat.cookieFerme = "imp-1";
     expect(await carte(resumeRh(0))).toContain("Tout est à jour.");
-    etat.cookieFerme = "autre-import"; // un nouvel import avec rejets revient
-    expect(lignes(await carte(resumeRh(0)))).toHaveLength(1);
   });
-  it("entretiens à traiter, dont en retard, puis candidatures « Nouveau » (toutes les offres)", async () => {
+  it("D-141 : le RH n'a plus d'entretien annuel à traiter ; candidatures « Nouveau » (toutes les offres)", async () => {
     etat.entretiens = { aLire: 0, aTraiter: 3, enRetard: 1, objectifsEnRetard: 0 };
     etat.candidatures = 2;
     const h = await carte(resumeRh(0));
-    expect(lignes(h)).toEqual(["Attention : Tu as 3 entretiens à traiter, dont 1 en retard. Voir les entretiens", "2 candidatures attendent dans « Nouveau ». Voir le tableau"]);
-    expect(h).toContain('href="/entretiens?onglet=a_realiser"');
+    expect(lignes(h)).toEqual(["2 candidatures attendent dans « Nouveau ». Voir le tableau"]);
     expect(h).toContain('href="/recrutement"');
+    expect(etat.appels).not.toContain("entretiens");
   });
-  it("4 sources pleines : 5 actions au plus dans l'ordre import, demandes, entretiens, entretien à lire, objectifs ; la 6e action est comptée « et 1 autre », les rejets vont dans « En cours »", async () => {
+  it("D-141, RG-GTA-151 : tâches du RH dans l'ordre profil à corriger, absences, candidatures, entretiens de recrutement, onboardings ; la 6e est comptée", async () => {
     etat.imports = { enAttente: 4, propres: 1, dernier: rejets(3) };
-    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
     etat.candidatures = 6;
+    etat.aVenir = 1;
+    etat.onboardings = [
+      { arrivee: "2026-12-01", faites: 6, total: 6, statut: "en_cours" }, // collaborateur pas créé : à clôturer
+      { arrivee: "2026-12-14", faites: 3, total: 6, statut: "collaborateur_cree" }, // checklist incomplète : à clôturer
+      { arrivee: "2026-12-20", faites: 0, total: 6, statut: "arrivee_a_venir" }, // arrivée à venir : pas encore
+      { arrivee: "2026-12-02", faites: 6, total: 6, statut: "collaborateur_cree" }, // terminé
+    ];
     const l = lignes(await carte(resumeRh(5)));
-    expect(l).toHaveLength(6);
+    expect(l).toHaveLength(5);
     expect(l[0]).toMatch(/^3 lignes d'import attendent ta correction/);
     expect(l[1]).toMatch(/^5 demandes d'absence/);
-    expect(l[2]).toMatch(/^Tu as 2 entretiens à traiter/);
-    expect(l[5]).toMatch(/^Le dernier import a rejeté 3 lignes/);
-    expect(await carte(resumeRh(5))).toContain(">et 1 autre</p>");
+    expect(l[2]).toMatch(/^6 candidatures/);
+    expect(l[3]).toMatch(/^1 entretien de recrutement dans les 7 prochains jours/);
+    expect(l[4]).toBe("2 onboardings sont à clôturer. Voir les onboardings");
+    expect(l.join(" ")).not.toMatch(/rejeté/);
   });
-  it("les informations ne cachent jamais une action : les rejets passent après toutes les actions", async () => {
-    etat.imports = { enAttente: 0, propres: 0, dernier: rejets(2) };
-    etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
+  it("onboardings illisibles : panne de cette source seulement, les autres lignes restent", async () => {
+    etat.onboardings = "erreur";
     etat.candidatures = 1;
-    const l = lignes(await carte(resumeRh(1)));
-    expect(l.map((x) => x.split(" ")[0])).toEqual(["1", "Tu", "1", "Le"]); // les rejets (information) viennent en dernier, dans « En cours »
-    expect(l[3]).toMatch(/rejeté/);
+    expect(lignes(await carte(resumeRh(1)))).toHaveLength(2);
   });
   it("une lecture des demandes qui échoue ne produit jamais un faux « Tout est à jour. » (ANO-P2-01)", async () => {
     const h = await carte(sourceDemandesRh(null));
@@ -410,9 +425,9 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
   });
-  it("ANO-P2-02 : entretiens de recrutement annoncés dans les 7 jours : jamais « Tout est à jour. » à côté ; lecture impossible : bloc non chargé", async () => {
+  it("D-141 : entretiens de recrutement annoncés : une ligne de « Mes tâches » ; lecture impossible et rien d'autre : bloc non chargé", async () => {
     etat.aVenir = 2;
-    expect(await carte(resumeRh(0))).toBe("");
+    expect(lignes(await carte(resumeRh(0)))).toEqual(["2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier"]);
     etat.aVenir = "erreur";
     const h = await carte(resumeRh(0));
     expect(h).not.toContain("Tout est à jour");
@@ -420,10 +435,10 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     etat.aVenir = 0;
     expect(await carte(resumeRh(0))).toContain("Tout est à jour.");
   });
-  it("entretiens de recrutement annoncés ET autre ligne à faire : la carte reste, la carte séparée est à côté", async () => {
+  it("entretiens de recrutement annoncés ET autre ligne à faire : deux lignes dans la même carte", async () => {
     etat.aVenir = 2;
     etat.candidatures = 1;
-    expect(lignes(await carte(resumeRh(0)))).toHaveLength(1);
+    expect(lignes(await carte(resumeRh(0)))).toHaveLength(2);
   });
   it("RH inactif : ni carte ni chiffre, aucune lecture", async () => {
     etat.ctxEtat = "inactif";
@@ -494,8 +509,10 @@ describe("Carte « À faire maintenant » : comptes de recette et cohérence", (
     // 12 jours ouvrés distincts de mars 2027 (jamais un week-end, jamais un férié)
     const jours = Array.from({ length: 31 }, (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`).filter((d) => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())).slice(0, 12);
     for (const d of jours) await envoyer(1004, d, d, "2026-12-14");
-    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 2, objectifsEnRetard: 2 };
+    etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 2, objectifsEnRetard: 2, relance: 1 };
     etat.candidatures = 9;
+    etat.aVenir = 3;
+    etat.onboardings = [{ arrivee: "2026-12-01", faites: 1, total: 6, statut: "en_cours" }];
     const h = await carte(await demandesDuTableau(1002));
     expect(lignes(h)).toHaveLength(5);
     expect(h).toContain("12 demandes d&#x27;absence attendent ta décision.");

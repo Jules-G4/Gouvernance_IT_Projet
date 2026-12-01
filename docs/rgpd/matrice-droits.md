@@ -628,3 +628,12 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | 18/11/2026 | Module B (étape 2, D-069, D-071) : partie 7 rédigée (PB-01 à PB-12, RB-01 à RB-34, dont RB-24 à RB-27 pour la création du collaborateur et du compte) ; détail et CT-RB-01 à 72 dans `docs/rgpd/module-b-recrutement.md`. Statut « Proposée » sauf D-071. | agent rgpd-securite |
 | 21/11/2026 | Mise à jour D-097, D-098, D-100, D-101, D-103, D-104 : partie 6 (RG-GTA-127 remplacée, cellules RH_ADMIN barrées) ; partie 11 : TBM-14 remplacé, sous-parties 11.4 (tableau de bord RH, TBRH-01 à 12), 11.5 (tiroir de Jules, JUL-01 à 05), 11.6 (campagnes, suivi, relance, CAM-01 à 07), 11.7 (potentiel en lot, non positionnés, POT-01 à 06), 11.8 (SMIC, SMIC-01 à 03), 11.9 (liste des onboardings), 11.10 (calendrier des absences), 11.11 (PT-07 à 09) ; RB-24 et partie 8 renvoyés. Services relus en lecture seule. Statut « Proposée ». | agent rgpd-securite |
 | 18/11/2026 | Absences et congés (étape 2) : partie 5 rédigée (principes PA-01 à PA-08, droits ABS-01 à ABS-24, cas particuliers, CT-ABS-01 à 33) et partie 6 pour les absences (TB-01 à TB-06), d'après `docs/regles/gta.md` (RG-GTA-50 à 87). Détail dans `docs/rgpd/absences.md` (questions QR-18 à QR-26). Partie 1 : table des désignés renvoyée à RG-GTA-73. Statut « Proposée » sauf points déjà validés (D-019, D-021, D-024, D-030, D-031, D-042, D-044, D-048). | agent rgpd-securite |
+
+## Accueil : tâches masquées (D-141, RG-GTA-150)
+
+| Action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur |
+|---|---|---|---|---|
+| Cocher « C'est fait » sur une tâche de SA carte | Oui (vue RH) | Oui (vue manager) | Oui | Action serveur : session et vue relues, tâche vérifiée dans la carte recalculée, nombre relu ; table `taches_masquees` (RLS, aucun droit anon / authenticated, écriture par clé de service) |
+| Masquer une tâche d'une autre personne / d'une autre vue | Non | Non | Non | Impossible : identité et vue viennent de la session |
+| Données conservées | Identifiant, vue, code de tâche, nombre, date : aucune donnée sur une autre personne, aucun nom | | | Une tâche disparue efface son masque |
+

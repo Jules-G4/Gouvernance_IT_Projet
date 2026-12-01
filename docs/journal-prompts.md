@@ -2875,3 +2875,38 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 34 — Accueil : retours de recette du 01/12/2026, lot 1 (tâches)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui |
+| **Objectif** | Appliquer les retours de recette de l'accueil (Google Doc de suivi, onglet « Suivi - 01/12/2026 Accueil ») ; lot 1 : le bloc « Mes tâches ». |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Super nouvelle tache pour toi : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.xbht13w2ba6
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lecture de l'onglet (6 lignes : accueil RH, manager, collaborateur, « Mes offres » du manager). Les 6 captures d'écran du document n'ont pas pu être ouvertes (proxy de la session).
+- 4 questions posées ; réponses : « KPI compacts », « Jusqu'à du nouveau », « Avec l'entretien », « 3 lots, 3 PR ». Image du modèle de tableau de bord envoyée ensuite dans la conversation (« voici l'image mais c'est une inspiration pas une image à copier », puis « adapte bien à un tableau RH. C'est juste le format que j'aime »). Décision D-141.
+- Lot 1 livré : tâches du rôle (RH et manager), case « C'est fait » (table `taches_masquees`, migration `20261201000010`, action serveur), « Par tâche » / « Par onglet », suppression de « Où tu en es », de « Revoir la visite », de la ligne des rejets d'import et de la carte séparée « Entretiens de recrutement » (devenue une ligne de tâche).
+- Docs : `docs/regles/accueil-retours-2026-12-01.md` (RG-GTA-150 à 153), `docs/rgpd/matrice-droits.md`, D-141.
+- Tests Vitest verts (tests de l'accueil mis à jour ; 2 fichiers de tests supprimés avec les composants retirés : progression et rappel de recrutement ; nouveau test des actions) ; lint vert. Pas de test E2E ni de contrôle visuel dans la session. La migration est à appliquer sur Supabase avant le déploiement.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

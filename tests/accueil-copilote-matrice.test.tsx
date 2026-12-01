@@ -36,7 +36,7 @@ describe.each(["collaborateur", "manager", "rh"] as const)("Accueil copilote, vu
     expect(h(vue, ETATS.deux)).toContain("2 tâches t&#x27;attendent");
     const x = h(vue, ETATS.sept);
     expect(x).toContain("7 tâches t&#x27;attendent");
-    expect((x.match(/Ligne \d\./g) ?? []).length).toBe(5);
+    expect((x.match(/>Ligne \d\./g) ?? []).length).toBe(5); // le texte de la ligne (la case « C'est fait » le reprend dans son libellé accessible)
     expect(x).toContain("2 autres");
     expect(x).toContain("fait coucou");
     expect(x).not.toContain("Tout est à jour");
@@ -59,6 +59,6 @@ describe("Première visite", () => {
     expect(visiteDejaVue({ getItem: () => null, setItem: () => {} })).toBe(false);
     const x = h("manager", ETATS.deux);
     expect(x).toContain("Bonjour Léa");
-    expect(x).toContain("Revoir la visite");
+    expect(x).not.toContain("Revoir la visite"); // D-141 : lien retiré pour tous les rôles
   });
 });

@@ -38,7 +38,6 @@ vi.mock("@/lib/donnees-import", () => ({ donneesBannieres: async () => ({ dernie
 vi.mock("@/components/tableau-de-bord/TableauDeBordManager", () => ({ default: () => <p>MARQUEUR-TABLEAU-MANAGER</p> }));
 vi.mock("@/components/accueil/WidgetAgenda", () => ({ default: () => null }));
 vi.mock("@/components/accueil/Slogan", () => ({ default: () => null }));
-vi.mock("@/components/accueil/Progression", () => ({ default: () => <p>MARQUEUR-PROGRESSION</p> })); // testée dans accueil-copilote-progression.test.tsx
 vi.mock("@/components/recrutement/RappelEntretiens", () => ({ default: () => null }));
 vi.mock("@/components/entretiens/AccueilEntretiens", () => ({ default: () => null }));
 // D-094 : la page charge la carte une fois (chargerCarte) puis l'affiche ; le marqueur est le texte de l'unique ligne de la carte
@@ -109,7 +108,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
     expect(h).toContain("<h1>Bonjour Camille</h1>");
     expect(h).not.toContain("Salut");
     expect((h.match(/<h1/g) ?? []).length).toBe(1);
-    const ordre = ['aria-keyshortcuts="/"', "Bonjour Camille", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/"', "Bonjour Camille", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
   it("1004 : état du jour = nombre de lignes de la carte (région status), région nommée « Comment puis-je t'aider ? », question inline, aucun bouton d'action directe", async () => {
@@ -151,7 +150,7 @@ describe("Accueil copilote : RH (D-094, D-095)", () => {
     const h = await accueil();
     expect(h).toContain("<h1>Bonjour Isabelle</h1>");
     expect((h.match(/<h1/g) ?? []).length).toBe(1);
-    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Isabelle", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Isabelle", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
   it("1091 : plus de boutons d'action directe RH (Importer, Nouvelle offre, Lancer une campagne, incohérences) ; ni action collaborateur ni action manager", async () => {
@@ -174,7 +173,7 @@ describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend 
     const h = await accueil();
     expect(h).toContain("<h1>Bonjour Adrien</h1>");
     expect(h).not.toContain("Salut");
-    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "MARQUEUR-PROGRESSION", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER", "Revoir la visite"].map((t) => pos(h, t));
+    const ordre = ['aria-keyshortcuts="/ Control+K Meta+K"', "Bonjour Adrien", "Comment puis-je t&#x27;aider ?", "titre-faire-maintenant", "Voir le tableau de bord de l&#x27;équipe", "MARQUEUR-TABLEAU-MANAGER"].map((t) => pos(h, t));
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
     expect(detailsOuvert(h)).toBe(false);
   });

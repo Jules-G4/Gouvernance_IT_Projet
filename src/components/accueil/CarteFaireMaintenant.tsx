@@ -3,12 +3,15 @@
  * Bloc « Mes tâches » de l'accueil v2 (D-102, M-ACC-10 à 18) : présentation seule. Il reçoit le résultat déjà composé par le serveur
  * (src/lib/accueil-faire-maintenant.ts : mêmes sources, mêmes droits) ; rien n'est lu, filtré ni mémorisé ici.
  * Deux groupes « À faire » et « En cours », 5 lignes au plus chacun, un seul bouton par ligne ; le bouton arrive avec le halo « Y aller »
- * quand la page a un chemin accompagné. Bascule « Par urgence / Par thème » : simple regroupement d'affichage, jamais mémorisé.
+ * quand la page a un chemin accompagné. Bascule « Par tâche / Par onglet » (D-141) : simple regroupement d'affichage, jamais mémorisé.
+ * D-141, RG-GTA-150 : case « C'est fait » sur chaque ligne : l'action serveur relit la session et la carte, la page est recalculée ;
+ * la tâche revient dès qu'il y a du nouveau. « Tout réafficher » efface les masques de la vue.
  */
-import { useState } from "react";
-import { Carte, LienBouton } from "@/components/ui/base";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { actionMasquerTache, actionReafficherTaches } from "@/app/(app)/accueil/actions";
+import { Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
-import LienFermeRejets from "./LienFermeRejets";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { FAIRE } from "@/lib/libelles";
 import EtatDuJour from "./EtatDuJour";
@@ -17,18 +20,41 @@ import type { ReactNode } from "react";
 import { THEMES, lienAvecHalo, themeDe, type CarteFaire, type LigneFaire } from "@/lib/accueil-faire-maintenant";
 import st from "./accueil.module.css";
 
+/** Case « C'est fait » : masque la tâche jusqu'à du nouveau (RG-GTA-150). */
+function CaseFait({ l }: { l: LigneFaire }) {
+  const routeur = useRouter();
+  const [enCours, demarrer] = useTransition();
+  const [erreur, setErreur] = useState(false);
+  return (
+    <span className={st.caseFait}>
+      <input
+        type="checkbox" aria-label={FAIRE.cocher(l.texte)} title="C'est fait" disabled={enCours}
+        onChange={(e) => {
+          if (!e.target.checked) return;
+          setErreur(false);
+          demarrer(async () => {
+            const r = await actionMasquerTache(l.id);
+            if (r.statut === "ok") routeur.refresh();
+            else { e.target.checked = false; setErreur(true); }
+          });
+        }}
+      />
+      {erreur && <span role="alert" className={st.tacheErreur}>{FAIRE.erreurMasquer}</span>}
+    </span>
+  );
+}
+
 function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
   return (
     <li className={st.tacheLigne}>
+      <CaseFait l={l} />
       <span className={st.tachePastille} aria-hidden="true"><Icone nom={l.attention ? "attention" : enCours ? "historique" : "fichier"} taille={20} /></span>
       {/* « En retard » (triangle + mot) et le thème sont du texte généré par la feuille de style : le texte de la ligne reste celui de la règle */}
       <p className={st.tacheTexte} data-theme={themeDe(l.lien.href)} data-retard={l.attention ? FAIRE.enRetard : undefined}>
         {l.attention && <span className={st.iconeRetard} aria-hidden="true"><Icone nom="attention" taille={16} /></span>}
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
-      {l.fermeImport
-        ? <LienFermeRejets importId={l.fermeImport} href={l.lien.href}>{l.lien.libelle}</LienFermeRejets>
-        : <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>}
+      <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>
     </li>
   );
 }
@@ -40,6 +66,18 @@ function Groupe({ id, titre, lignes, vide, enCours, autres }: { id: string; titr
       {lignes.length === 0 ? <p className={st.tacheVide}>{vide}</p> : <ul className={st.faireListe}>{lignes.map((l) => <Ligne key={l.id} l={l} enCours={enCours} />)}</ul>}
       {autres ? <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p> : null}
     </section>
+  );
+}
+
+/** « N tâches masquées · Tout réafficher » (RG-GTA-150). */
+function Masquees({ n }: { n: number }) {
+  const routeur = useRouter();
+  const [enCours, demarrer] = useTransition();
+  return (
+    <p className={st.tacheAutres}>
+      {FAIRE.masquees(n)}{" "}
+      <Bouton variante="discret" compact disabled={enCours} onClick={() => demarrer(async () => { const r = await actionReafficherTaches(); if (r.statut === "ok") routeur.refresh(); })}>{FAIRE.reafficher}</Bouton>
+    </p>
   );
 }
 
@@ -84,6 +122,7 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
           </section>
         );
       })}
+      {carte.etat !== "panne" && carte.masquees ? <Masquees n={carte.masquees} /> : null}
     </Carte>
   );
 }
