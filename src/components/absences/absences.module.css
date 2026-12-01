@@ -133,3 +133,5 @@
 .faitsDemande dt { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .faitsDemande dd { margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .faitsDemande strong { font-size: var(--jules-t-action); font-variant-numeric: tabular-nums; }
+/* D-147 : collègues déjà absents sur les dates de la demande */
+.absentsMemesDates { display: flex; align-items: center; gap: var(--jules-esp-1); margin: 0; font-size: var(--jules-t-md); color: var(--jules-brun); }

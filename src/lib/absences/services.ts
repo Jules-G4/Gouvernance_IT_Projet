@@ -634,6 +634,11 @@ export interface CarteDemande {
   commentaire: string | null;
   envoyeeLe: string | null;
   parDelegationDe: { nom: string; jusquau: DateIso } | null;
+  /**
+   * D-147 (RG-GTA-159) : collègues de la même équipe (même manager que le demandeur, actifs) déjà absents (absence VALIDÉE) sur au moins
+   * un jour de la demande. Prénom et nom seulement, jamais le type d'absence (RG-GTA-119). null : non calculé (Maladie, ou lecture en panne).
+   */
+  absentsMemesDates: { prenom: string; nom: string }[] | null;
 }
 
 export interface BanniereDelegation { pour: string; jusquau: DateIso }
@@ -676,6 +681,36 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
   const attenteParPersonne = new Map<number, DemandeLigne[]>();
   for (const d of enAttente) attenteParPersonne.set(d.idCollaborateur, [...(attenteParPersonne.get(d.idCollaborateur) ?? []), d]);
 
+  // D-147, RG-GTA-159 : collègues de la même équipe déjà absents sur les mêmes dates (une seule lecture pour toutes les cartes)
+  const collegues = (idDemandeur: number): number[] => {
+    const m = personnes.get(idDemandeur)?.idManager ?? null;
+    if (m === null) return [];
+    return [...personnes.values()].filter((p) => p.id !== idDemandeur && p.idManager === m && estActifLe(p, c.dateRef)).map((p) => p.id);
+  };
+  const nonMaladie = retenues.filter((r) => r.d.type !== "Maladie");
+  let validees: DemandeLigne[] | null = [];
+  let nomsCollegues = new Map<number, { nom: string; prenom: string }>();
+  if (nonMaladie.length) {
+    try {
+      const ids = [...new Set(nonMaladie.flatMap((r) => collegues(r.d.idCollaborateur)))];
+      const du = nonMaladie.map((r) => r.d.debut).sort()[0];
+      const au = nonMaladie.map((r) => r.d.fin).sort().reverse()[0];
+      validees = ids.length ? (await c.depot.valideesDans(ids, du, au)).filter((x) => x.statut === "validee") : [];
+      const idsAbs = [...new Set(validees.map((x) => x.idCollaborateur))];
+      nomsCollegues = new Map((idsAbs.length ? await c.depot.identites(idsAbs) : []).map((i) => [i.id, { nom: i.nom, prenom: i.prenom }]));
+    } catch {
+      validees = null; // la carte reste affichée, sans l'information
+    }
+  }
+  const absentsPendant = (d: DemandeLigne): { prenom: string; nom: string }[] | null => {
+    if (d.type === "Maladie" || validees === null) return null;
+    const ids = new Set(collegues(d.idCollaborateur));
+    const vus = new Set<number>();
+    for (const x of validees) if (ids.has(x.idCollaborateur) && x.debut <= d.fin && x.fin >= d.debut) vus.add(x.idCollaborateur);
+    return [...vus].map((id) => nomsCollegues.get(id)).filter((x): x is { nom: string; prenom: string } => !!x)
+      .map((x) => ({ prenom: x.prenom, nom: x.nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.prenom.localeCompare(b.prenom, "fr"));
+  };
+
   const cartes: CarteDemande[] = retenues
     .sort((a, b) => comparerDates(a.d, b.d))
     .map(({ d, pour }): CarteDemande => {
@@ -695,6 +730,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
         commentaire: d.type === "Maladie" ? null : d.commentaire,
         envoyeeLe: d.envoyeeLe,
         parDelegationDe: pour ? { nom: nom(noms.get(pour)), jusquau: dele?.dateFin ?? c.dateRef } : null,
+        absentsMemesDates: absentsPendant(d),
       };
     });
 

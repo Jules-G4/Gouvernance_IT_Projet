@@ -139,3 +139,11 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 4. **Mes tâches** : une seule présentation, **par onglet** (Absences, Entretiens, Recrutement, Données) ; plus de bascule « Par tâche ». Les onglets suivent l'ordre de leur tâche la plus prioritaire.
 5. **Jours d'absence** : « Du » et « Au » sur la même ligne que leur date.
 6. **Encart « Demandes à valider »** sur l'accueil du manager, au même design que l'encart « Jours d'absence » (« met "Demande à valider" dans l'encart pour que ce soit iso au design de jour d'absence »).
+
+### RG-GTA-159 — Collègues déjà absents sur les dates d'une demande (D-147)
+**Statut** : Validée (Elsa PAYAN : « au lieu de "voir qui est absent ces jours là" ecrit soit "aucun absent sur ces dates" soit "nom de la personne absente sur cette date" »)
+**Règle** :
+1. Sur chaque carte « Demandes à valider » (hors Maladie), à la place du lien vers l'agenda : « Aucun absent dans l'équipe sur ces dates » ou « Déjà absent(s) sur ces dates : Prénom NOM, … ».
+2. Équipe = collaborateurs actifs ayant le **même manager** que le demandeur ; seules les absences **validées** qui touchent au moins un jour de la demande comptent ; jamais le type d'absence (RG-GTA-119).
+3. Lecture en panne : le lien vers l'agenda revient (la carte reste utilisable).
+4. Titre « Absences de ton équipe » : même petite barre de titre que « Mes tâches ».
