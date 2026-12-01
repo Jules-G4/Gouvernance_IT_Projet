@@ -50,12 +50,20 @@ function Alertes({ a }: { a: BlocAlertes | null }) {
  * D-144 (retour d'Elsa PAYAN : retirer le bandeau « Ton équipe », redessiner) : une ligne de chiffres compacts.
  * Équipe (effectif du périmètre) et solde moyen CP / RTT de l'équipe (CDC §5.4, obligatoire, RG-GTA-117 inchangée).
  */
-function Chiffres({ e, b, ligne }: { e: BlocEffectif; b: BlocSolde | null; ligne: boolean }) {
+function Chiffres({ e, b, ligne, demandes }: { e: BlocEffectif; b: BlocSolde | null; ligne: boolean; demandes: number | null }) {
   const nonApplicable = b !== null && (b.cp === null || b.rtt === null || b.salaries === 0);
   return (
     <section className={s.chiffresEquipe} aria-labelledby="titre-solde">
       <h2 id="titre-solde" className="sr-only">{TDB.titreSolde}</h2>
       <ul className={s.tuilesEquipe}>
+        {/* D-144 (retour d'Elsa PAYAN) : « Demandes à valider » (CDC §5.4) toujours présente, en tuile ; la liste Valider / Refuser suit dès qu'il y a une demande */}
+        {demandes !== null && (
+          <li className={demandes > 0 ? s.tuileAction : undefined} aria-labelledby="tuile-demandes">
+            <span className={s.tuileValeur}>{demandes}</span>
+            <span id="tuile-demandes" className={s.tuileLibelle}>{demandes > 1 ? "demandes à valider" : "demande à valider"}</span>
+            {demandes > 0 ? <a href="#demandes-a-valider" className={s.tuileLien}>Voir les demandes</a> : <span className={s.tuileLibelle}>Rien en attente pour l&apos;instant</span>}
+          </li>
+        )}
         <li><span className={s.tuileValeur}>{e.personnes}</span><span className={s.tuileLibelle}>{e.personnes > 1 ? "personnes" : "personne"} · {ligne ? TDB.toutMaLigne : TDB.mesEquipes}</span></li>
         {b === null ? <li><BlocErreur /></li> : nonApplicable ? (
           <li><span className={s.tuileValeur}>—</span><span className={s.tuileLibelle}>{TDB.soldeNonApplicable}</span></li>
@@ -77,12 +85,12 @@ function CorpsTableau({ donnees, semaine, agenda }: { donnees: TableauDeBord; se
   return (
     <>
       <Alertes a={donnees.alertes} />
-      {/* D-144 : la section « Demandes à valider » n'apparaît que s'il y a quelque chose à valider (jamais « (0) ») */}
-      {donnees.demandes === null ? <BlocErreur /> : donnees.demandes.length > 0 && <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
       {donnees.selecteurPerimetre && (
         <FiltrePerimetre perimetre={donnees.perimetre} semaine={semaine} annonce={TDB.annoncePerimetre(ligne, donnees.effectif.personnes)} />
       )}
-      <Chiffres e={donnees.effectif} b={donnees.solde} ligne={ligne} />
+      <Chiffres e={donnees.effectif} b={donnees.solde} ligne={ligne} demandes={donnees.demandes === null ? null : donnees.demandes.length} />
+      {/* D-144 : la liste « Demandes à valider » (Valider / Refuser) suit la tuile dès qu'il y a une demande ; à 0, la tuile « 0 demande à valider » suffit */}
+      {donnees.demandes === null ? <BlocErreur /> : donnees.demandes.length > 0 && <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
       {agenda}
       <div>
         {donnees.jours === null ? (

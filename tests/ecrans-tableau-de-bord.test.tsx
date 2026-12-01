@@ -131,7 +131,10 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
   it("RG-GTA-124 : sans absence, « Personne n'est absent(e) cette semaine. » ; sans demande, « Rien à valider aujourd'hui, profite ! » et aucune zone d'alertes ; la carte « À faire maintenant » dit « Tout est à jour. »", async () => {
     const html = await page(monde().ctx(1002), "Adrien");
     expect(html).toContain("Rien à valider aujourd&#x27;hui, profite !");
-    expect(html).not.toContain("Demandes à valider"); // D-144 : section masquée quand il n'y a rien à valider
+    // D-144 : la section reste présente en tuile (CDC §5.4), sans liste vide
+    expect(html).toContain("demande à valider</span>");
+    expect(html).toContain("Rien en attente pour l&#x27;instant");
+    expect(html).not.toContain("Demandes à valider (0)");
     expect(html).not.toContain("titre-alertes"); // D-091 : l'ancienne zone « À faire » (maintenant « Alertes ») n'existe pas sans alerte
     expect(html).toContain("Tout est à jour.");
     expect(html).toContain("0 j");

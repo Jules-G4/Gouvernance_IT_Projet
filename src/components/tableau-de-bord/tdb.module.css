@@ -55,3 +55,5 @@
 .tuilesEquipe > li { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
 .tuileValeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-xl); font-weight: var(--jules-poids-chiffre); color: var(--jules-brun); font-variant-numeric: tabular-nums; }
 .tuileLibelle { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.tuileAction { border-color: var(--jules-action) !important; background: var(--jules-action-doux) !important; }
+.tuileLien { font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
