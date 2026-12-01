@@ -89,7 +89,8 @@ function CorpsTableau({ donnees, semaine, agenda }: { donnees: TableauDeBord; se
       )}
       <Chiffres e={donnees.effectif} b={donnees.solde} ligne={ligne} demandes={donnees.demandes === null ? null : donnees.demandes.length} />
       {/* D-144 : la liste « Demandes à valider » (Valider / Refuser) suit la tuile dès qu'il y a une demande ; à 0, la tuile « 0 demande à valider » suffit */}
-      {donnees.demandes === null ? <BlocErreur /> : donnees.demandes.length > 0 && <AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre />}
+      {/* D-146 : encart identique à « Jours d'absence » */}
+      {donnees.demandes === null ? <BlocErreur /> : donnees.demandes.length > 0 && <div className={s.carteJours}><AValiderClient cartes={donnees.demandes} remplacements={[]} repli={[]} rh={false} integre /></div>}
       {agenda}
       <div>
         {donnees.jours === null ? (
