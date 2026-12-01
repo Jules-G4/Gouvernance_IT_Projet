@@ -3134,3 +3134,54 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 41 — Accueil : dernières retouches manager, collaborateur et RH ; filtres RH bloqués
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : rh-metier, ux-ui |
+| **Objectif** | Finaliser l'accueil manager et collaborateur, corriger le filtre du tableau de bord RH. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je n'ai pas assez de token mais à reprendre quand j'en récupère. Dans ce que dis Jules, supprime : Elle a été envoyée le 01/12/2026.. Cela ne doit pas apparaitre. Sur les absences, finalement ne te restreint pas à mettre ceux des 2 dernières semaines. met toutes celle à venir, même dans 6 mois. Ensuite, je pense qu'on aura terminé avec l'accueil du Manager.
+
+> sur les storys il faut mettre le nom de famille des personnes aussi. pas que les prénom.
+
+> à rajouter à ta todo : pour l'écran d'accueil des collaborateurs. Supprime cette phrase : Tu es en Vue collaborateur : tu vois seulement ta fiche. Ensuite il faut mettre le titre "Mes droits et opportunités dans un bloc comme on a fait tout à l'heure. Le bouton "demander une absence" est coller au reste alors qu'il y a plein de place. Réarrange cela. Pareil "offre qui pourraient t'interesser" tout est collé c'est illislbe. Supprime cette phrase : Toi seul vois ces suggestions : ni le service RH ni ton manager. Rien n'est envoyé à personne tant que tu ne postules pas. Ton entretien ne contient pas encore de souhait de mobilité ou d'évolution. Rearrange la proposition des offres pour que ce soit plus sexy (chacun un encart, ca respire). Ne précise pas pourquoi on lui recommande. Met jules qui dit "Tu as le profil pour" et "Je pense que cela peut t'interesser" pour celle qui matche avec les entretiens. Enlève l'autorisation des entretiens. par du principe que c'est oui. Toujours pour collaborateur, Jules dit que c'est à jour alors qu'il y a l'entretien à faire ? Ce n'est pas logique ? 
+>
+> Pour les vues RH et Manager : dans la bar de recherche ecrit "Recherche une personne, une fonction..." au lieu de ce qui est marqué dedans car ce n'est pas intuitif. 
+>
+> Vue manager : le bouton "reafficher" ne fonctionne pas il renvoie vers une erreur
+
+> Pour les droits, fait en sorte que les numéros soient plus identifiable aussi. Quand je veux filtrer le tableau de bord en vue RH sur l'accueil j'ai ce message d'erreur. Ainsi, il ne fonctionne pas...
+
+> le bouton reafficher fonctionnent en faite. Il est juste un peu long. oublie cette demande
+
+> super met tout direct sur l'URL Public
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Cause de l'erreur « Trop de lectures » trouvée : le tableau « Effectifs » partageait le compteur (30/min) avec les 4 cartes d'activité, soit 5 lectures par affichage, donc bloqué dès le 6e filtre. Compteur propre (60/min).
+- Manager : phrase des demandes sans date ; stories sur 366 jours ; prénom + nom.
+- Collaborateur : phrase de vue retirée ; encart titré ; soldes en tuiles ; une carte par offre avec bulle de Jules ; case d'accord et phrases de confidentialité supprimées (souhaits utilisés par défaut, écart RGPD signalé par Claude et consigné en D-153) ; nouvel état « Rien d'urgent : n suivi(s) en cours » à la place de « Tout est à jour ».
+- Barre de recherche RH / manager : « Recherche une personne, une fonction… ».
+- Numéro de décision : D-149 à D-152 déjà pris par d'autres PR, D-153 retenu.
+- 8 tests mis à jour (anciens textes), 4 tests ajoutés ; 2 847 tests verts ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+

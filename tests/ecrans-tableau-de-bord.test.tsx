@@ -97,7 +97,7 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     const html = await page(ctx(1002), "Adrien");
     expect(html).toContain("Salut Adrien !");
     expect(html).toContain("J&#x27;ai préparé ta journée : 2 demandes d&#x27;absence à valider.");
-    expect(html).toContain("2 demandes d&#x27;absence attendent ta décision. La plus ancienne a été envoyée le 14/12/2026.");
+    expect(html).toContain("2 demandes d&#x27;absence attendent ta décision.");
     expect(html).toContain("Demandes à valider (2)");
     expect(html).toContain("Christophe FONTAINE");
     expect(html).toContain("13,4 j → après validation 10,4 j");

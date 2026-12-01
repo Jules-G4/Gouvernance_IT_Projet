@@ -32,7 +32,7 @@ import { estDesigne } from "@/lib/absences/valideur";
 import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
 import { periodeJours, tableauDeBord } from "@/lib/tableau-de-bord/services";
-import { ACCUEIL, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
+import { ACCUEIL, BASE_PAS_A_JOUR, TDB } from "@/lib/libelles";
 import { texteSelonErreur } from "@/lib/erreurs-base";
 import { lireSession } from "@/lib/session";
 
@@ -142,7 +142,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       avant={(
         <>
           {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
-          {portailCollaborateur && moi.role !== "COLLABORATEUR" && <p className="texte-2">{VUE.aideCollaborateur}</p>}
         </>
       )}
       contexte={(

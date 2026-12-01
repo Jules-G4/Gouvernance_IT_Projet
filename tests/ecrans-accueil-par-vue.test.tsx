@@ -65,7 +65,7 @@ describe("Accueil par vue (D-083)", () => {
   it("1091 en vue RH : recherche de personnes et de pages, pas de soldes ni de bouton de pose de congé", async () => {
     const h = await accueil();
     expect(h).toContain("Bonjour Isabelle"); // D-095 : « Bonjour » sur l'accueil, « Salut » reste sur la connexion
-    expect(h).toContain("Une personne ou une page");
+    expect(h).toContain("Recherche une personne, une fonction…"); // D-153
     expect(h).toContain('aria-keyshortcuts="/ Control+K Meta+K"'); // Palier 1, Q3
     expect(h).not.toContain("Inclure les inactifs");
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
@@ -131,12 +131,12 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
     expect(h).not.toContain("/absences/a-valider");
     expect(h).not.toContain("/recrutement/offres/nouvelle");
   });
-  it("RH et manager en vue collaborateur : mêmes blocs et mêmes actions que le collaborateur, mention de la vue, aucune recherche de personnes", async () => {
+  it("RH et manager en vue collaborateur : mêmes blocs et mêmes actions que le collaborateur, sans mention de la vue (D-153), aucune recherche de personnes", async () => {
     for (const [id, prenom, role] of [[1091, "Isabelle", "RH_ADMIN"], [1002, "Adrien", "MANAGER"]] as const) {
       qui(id, prenom, role, "collaborateur");
       const h = await accueil();
       expect(h).toContain(`<h1>Bonjour ${prenom}</h1>`);
-      expect(h).toContain("Tu es en Vue collaborateur : tu vois seulement ta fiche.");
+      expect(h).not.toContain("Tu es en Vue collaborateur"); // D-153 : phrase retirée
       expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146
       expect(h).not.toContain("Chercher une personne");
       expect(h).not.toContain("/imports");
