@@ -136,10 +136,16 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         <p className={s.compteur} aria-live={v.message.length >= 900 ? "polite" : "off"}>{Array.from(v.message).length} / 1 000 caractères</p>
       </section>
       <section className={s.section}>
-        <h2>4. Avant d&apos;envoyer votre candidature</h2>
+        <h2>4. Conditions générales</h2>
         {demo && <Banniere statut="attention"><p>{MSG_CAR.DEMO_AVANT_TEXTE}</p></Banniere>}
-        {texteInformation}
-        <p><a href="/carrieres/mentions-legales" target="_blank" rel="noopener">{MSG_CAR.MENTIONS} (s&apos;ouvre dans un nouvel onglet)</a></p>
+        {/* D-160 : tout le texte d'information (RG-CAR-08) est regroupé dans les conditions générales, lisibles en un clic ; le candidat n'a plus qu'à cocher */}
+        <details className={s.conditions}>
+          <summary>{MSG_CAR.CONDITIONS_RESUME}</summary>
+          <div className={s.conditionsTexte}>
+            {texteInformation}
+            <p><a href="/carrieres/mentions-legales" target="_blank" rel="noopener">{MSG_CAR.MENTIONS} (s&apos;ouvre dans un nouvel onglet)</a></p>
+          </div>
+        </details>
         <div>
           <Choix id="case" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} aria-required="true" aria-invalid={err("case") ? true : undefined} aria-describedby={err("case") ? "case-erreur" : undefined}>
             {MSG_CAR.CASE_LIBELLE} <span aria-hidden="true">*</span>

@@ -3373,3 +3373,39 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 47 — Site carrière : phrase retirée, compétences en cases, conditions générales
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5), skills appliqués dans la conversation : ux-ui |
+| **Objectif** | Alléger et embellir le site carrière. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Sur le site carrière supprime la phrase : Vous êtes salarié ? Postulez depuis votre espace, onglet Offres ouvertes.
+>
+> Les offres sont mieux mais manque un peu de sexy, on peut mettre les compétences dans des petites cases un peu en mode Notion ?
+>
+> Quand on postule sur le site carrière, on a : Avant d'envoyer votre candidature. Met tout cela dans des conditions générales et comme ça les gens ont juste à coché. Ca améliore la visibilité car la c'est cata
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Phrase supprimée ; compétences en petites cases ; texte d'information intégré dans des conditions générales repliables avec une seule case à cocher (écart à RG-CAR-08, signalé et consigné en D-160).
+- Test ajouté ; lint vert.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

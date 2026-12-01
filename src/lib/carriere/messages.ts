@@ -11,7 +11,6 @@ export const MSG_CAR = {
   EFFACER_FILTRES: "Effacer la recherche et les filtres",
   ERREUR_CHARGEMENT: "Cette page ne s'affiche pas pour le moment. Rechargez la page. Si le problème continue, réessayez un peu plus tard.",
   RECHARGER: "Recharger la page",
-  SALARIES: "Vous êtes salarié ? Postulez depuis votre espace, onglet Offres ouvertes.",
   // Formulaire (M-CAR-10 à 30)
   OBLIGATOIRES: "Les champs marqués d'une étoile (*) sont obligatoires.",
   NOM_VIDE: "Indiquez votre nom.",
@@ -31,7 +30,8 @@ export const MSG_CAR = {
   CV_RETIRE: "Votre CV n'a pas été conservé. Choisissez-le à nouveau : il est obligatoire pour envoyer votre candidature.",
   MESSAGE_SENSIBLE: "Ce texte ne semble pas lié au poste. Reformulez votre message ou laissez ce champ vide.",
   CASE: "Pour envoyer votre candidature, cochez la case ci-dessus.",
-  CASE_LIBELLE: "J'ai pris connaissance de ces informations.",
+  CASE_LIBELLE: "J'ai lu et j'accepte les conditions générales de candidature.", // D-160 : conditions regroupées, une seule case à cocher
+  CONDITIONS_RESUME: "Conditions générales de candidature : lire le texte complet (vos données, leur durée, vos droits)",
   SOUS_BOUTON: "Vous ne créez pas de compte. Aucun e-mail de confirmation n'est envoyé : un accusé s'affiche à l'écran après l'envoi.",
   DEMO_AVANT_TEXTE: "Environnement de démonstration : aucune vraie candidature n'est examinée. Le texte ci-dessous montre ce que verrait un vrai candidat.",
   // Accusé (M-CAR-31 à 34)
