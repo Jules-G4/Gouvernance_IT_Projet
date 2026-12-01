@@ -41,3 +41,19 @@
 .chargement { color: var(--jules-texte-2); margin: 0; }
 .actionsVide { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
 @media (max-width: 1023px) { .actionsVide > a, .actionsVide > button { width: 100%; } }
+
+/* D-144 : périmètre en boutons segmentés */
+.segments { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.segment { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); background: var(--jules-blanc); }
+.segment + .segment { border-left: 1px solid var(--jules-action); }
+.segment[data-actif="oui"] { background: var(--jules-action); color: var(--jules-blanc); }
+.segment:focus-within { outline: 3px solid var(--jules-action); outline-offset: 2px; }
+.periode { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+/* D-144 : chiffres compacts de l'équipe (effectif, soldes moyens CP / RTT, CDC §5.4) */
+.chiffresEquipe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.tuilesEquipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--jules-esp-3); list-style: none; margin: 0; padding: 0; }
+.tuilesEquipe > li { display: flex; flex-direction: column; gap: 2px; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
+.tuileValeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-xl); font-weight: var(--jules-poids-chiffre); color: var(--jules-brun); font-variant-numeric: tabular-nums; }
+.tuileLibelle { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.tuileAction { border-color: var(--jules-action) !important; background: var(--jules-action-doux) !important; }
+.tuileLien { font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }

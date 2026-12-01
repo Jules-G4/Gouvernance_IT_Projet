@@ -4,10 +4,12 @@
  */
 import type { PerimetreTdb } from "./calculs";
 
-export function urlTableau(perimetre: PerimetreTdb, semaine?: string | null): string {
+/** D-144 : `periode` = période des jours d'absence (deux dates AAAA-MM-JJ), omise pour le mois en cours. */
+export function urlTableau(perimetre: PerimetreTdb, semaine?: string | null, periode?: { du: string; au: string } | null): string {
   const q = new URLSearchParams();
   if (perimetre === "ligne") q.set("perimetre", "ligne");
   if (semaine) q.set("semaine", semaine);
+  if (periode) { q.set("du", periode.du); q.set("au", periode.au); }
   const texte = q.toString();
   return texte ? `/?${texte}` : "/";
 }

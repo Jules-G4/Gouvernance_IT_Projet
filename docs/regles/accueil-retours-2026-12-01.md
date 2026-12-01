@@ -36,7 +36,7 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 **Simplification** : le RH voit les entretiens de recrutement de toutes les offres, pas seulement ceux où il est interlocuteur.
 
 ### RG-GTA-152 — Onboarding à clôturer
-**Statut** : Validée (D-141) — **définition proposée, à confirmer par l'équipe**
+**Statut** : Validée (D-141 ; définition validée par Elsa PAYAN le 01/12/2026, D-144)
 **Règle** : un onboarding est « à clôturer » si le **jour d'arrivée est atteint** et que la **fiche collaborateur n'est pas créée** ou que la **checklist n'est pas entièrement cochée**. RH : tous ; manager : ceux de ses offres (mêmes droits que la liste des onboardings).
 
 ### RG-GTA-153 — Allègement de l'accueil
@@ -96,3 +96,29 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 
 ### RG-REC-53 — « Mes offres » du manager : filtre de statut
 **Règle** : en vue manager, même filtre de statut que le RH (RG-REC-52) : « Publiée » par défaut ; ses offres pourvues ou annulées via le filtre ; jamais de brouillon (RG-REC-07 inchangée).
+
+
+---
+
+## Retours du 01/12/2026 après mise en ligne (D-144)
+
+### RG-TBRH-22 — Graphiques en aplats unis
+**Statut** : Validée (D-144, « les motifs sur les couleurs du tableau de bord ne font pas pro, enlève-les »)
+**Règle** : anneaux et barres sans motif ni hachure ; palette catégorielle de 5 couleurs à ordre fixe (jetons `--jules-serie-1` à `5` de theme.css, validée : luminance, chroma, séparation pour les daltonismes ΔE ≥ 8, contraste ≥ 3:1) ; « Autres (effectifs réduits) » en gris neutre. L'identité n'est jamais portée par la couleur seule : chaque part est nommée avec son nombre et son pourcentage dans la légende.
+
+### RG-TBRH-23 — Filtrer plus facilement
+**Statut** : Validée (D-144, « ce n'est pas évident de filtrer »)
+**Règle** :
+1. Une barre « Filtrer : » au-dessus des tuiles, avec un menu déroulant par critère (Direction, Statut, Type de contrat, Temps de travail, Ancienneté, Tranche d'âge) ; le bouton du menu affiche le nombre de choix actifs ; une case cochée s'applique tout de suite.
+2. Les filtres actifs en pastilles retirables (×) et « Tout effacer ».
+3. Un clic sur une barre ou une part d'un graphique (libellé) filtre sur cette valeur ; « Autres » n'est pas cliquable (seuil de 5).
+4. Manager : choix du périmètre en boutons segmentés « Mes équipes / Toute ma ligne », en tête du tableau.
+
+### RG-GTA-154 (amendée, D-144) — Stories des absences du manager
+**Règle** : les stories montrent les absences validées de l'équipe qui touchent les **2 prochaines semaines** (aujourd'hui compris, au moins un jour ouvré) ; la section **n'apparaît pas** si personne n'est absent sur cette période. CDC §5.4 « vue hebdomadaire » : couverte (la semaine en cours est incluse) ; la liste « Qui est absent » par semaine reste disponible dans l'agenda.
+
+### RG-GTA-155 — Période des jours d'absence
+**Règle** : titre « Jours d'absence du JJ/MM/AAAA au JJ/MM/AAAA » ; par défaut le **mois en cours** (CDC §5.4) ; champs « Du / Au » pour une autre période (366 jours au plus, 12 mois dans le passé au plus) ; l'export suit la période affichée. Des dates illisibles dans l'adresse ramènent au mois en cours.
+
+### RG-GTA-156 — Allègement du tableau de bord manager
+**Règle** : « Demandes à valider » (CDC §5.4) est **toujours présente**, en tuile dans la ligne de chiffres (« 0 demande à valider · Rien en attente pour l'instant ») ; la liste avec Valider / Refuser s'affiche sous la tuile dès qu'il y a une demande (retour d'Elsa PAYAN : « garde la section au final mais incorpore le mieux ») ; le bandeau « Ton équipe : N personnes · dont N salariés… » est remplacé par des tuiles compactes : effectif du périmètre, solde moyen de CP, solde moyen de RTT. Le **solde moyen de l'équipe est conservé** : il est exigé par le CDC §5.4.

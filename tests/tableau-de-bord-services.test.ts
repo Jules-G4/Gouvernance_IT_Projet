@@ -509,7 +509,7 @@ describe("RG-GTA-125 : export des deux tableaux", () => {
     const r = await produireExport("jours-absence-mois", async () => prep, d, { tableau: "jours-absence-mois", colonnes: ["nom", "prenom", "jours"] }, new Date("2026-12-15T08:05:00Z"));
     expect(r).toMatchObject({ statut: "ok", nbLignes: 3, nomFichier: "sirh_jours-absence-mois_2026-12-15_09h05.xlsx" });
     expect(traces[0]).toMatchObject({ resultat: "reussi", nbLignes: 3, vue: "manager", tableau: "jours-absence-mois" });
-    expect(traces[0].filtres).toEqual({ perimetre: "equipes", mois: "2026-12" });
+    expect(traces[0].filtres).toEqual({ perimetre: "equipes", du: "2026-12-01", au: "2026-12-31" }); // D-144 : période en dates
     expect(JSON.stringify(traces)).not.toMatch(/ROUSSEL|Jean/);
   });
   it("Maladie de 1004 (14 au 15/12) : la ligne « FONTAINE Christophe — Absent(e) — 14/12/2026 — 15/12/2026 » existe, « Maladie » n'apparaît dans aucune cellule", async () => {
@@ -580,3 +580,15 @@ describe("RG-GTA-129 et RG-GTA-87 : scénario 5.5 de bout en bout vu du tableau 
     expect(r.jours!.lignes.find((l) => l.nom === "ROUSSEL")!.jours).toBe(1);
   });
 });
+
+describe("D-144, RG-GTA-155 : période des jours d'absence", () => {
+  it("par défaut le mois ; sinon deux dates valides, du ≤ au, 366 jours au plus, 12 mois dans le passé au plus", async () => {
+    const { periodeJours } = await import("@/lib/tableau-de-bord/services");
+    expect(periodeJours(undefined, undefined, "2026-12-15")).toEqual({ du: "2026-12-01", au: "2026-12-31" });
+    expect(periodeJours("2026-11-15", "2026-12-15", "2026-12-15")).toEqual({ du: "2026-11-15", au: "2026-12-15" });
+    for (const [du, au] of [["2026-12-15", "2026-11-15"], ["2026-02-30", "2026-03-01"], ["2025-01-01", "2026-12-31"], ["2026-12-01", undefined], ["x", "y"]]) {
+      expect(periodeJours(du, au, "2026-12-15")).toBeNull();
+    }
+  });
+});
+

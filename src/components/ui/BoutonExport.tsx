@@ -23,7 +23,7 @@ export interface ExportProps {
   /** Texte de recherche (accueil) : n'est ni conservé ni écrit dans le fichier. */
   recherche?: string;
   /** Tableau de bord manager : les DEUX seuls choix du navigateur (périmètre, semaine). Le serveur les valide et recalcule tout le reste. */
-  parametres?: { perimetre?: string; semaine?: string };
+  parametres?: { perimetre?: string; semaine?: string; du?: string; au?: string };
   /** Candidats d'une offre / entretiens d'une campagne : identifiant INTERNE (jamais un nom) ; le serveur revérifie le droit sur cette offre ou cette campagne. */
   offreId?: string;
   campagneId?: string;
@@ -82,7 +82,7 @@ export default function BoutonExport({
     const minuteur = setTimeout(() => setLent(true), 5000);
     const demande: DemandeClient = {
       tableau: e.tableau, colonnes, filtres: { ...filtres, ...(e.filtresExternes ?? {}) }, tri, recherche: e.recherche, format, rapportId: e.rapportId,
-      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine, offreId: e.offreId, campagneId: e.campagneId, stats: e.stats, effectifs: e.effectifs,
+      perimetre: e.parametres?.perimetre, semaine: e.parametres?.semaine, du: e.parametres?.du, au: e.parametres?.au, offreId: e.offreId, campagneId: e.campagneId, stats: e.stats, effectifs: e.effectifs,
     };
     try {
       const r = await actionExporter(demande);

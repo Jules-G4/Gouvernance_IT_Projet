@@ -957,11 +957,11 @@ export const TDB = {
   colDates: "Dates",
   colJours: "Jours d'absence",
   // 15.5 Jours d'absence et solde moyen
-  titreJours: (mois: string) => `Jours d'absence en ${mois}`, // M-TDB-25
+  titreJours: (du: string, au: string) => `Jours d'absence du ${du} au ${au}`, // M-TDB-25 ; D-144 : période en dates JJ/MM/AAAA
   sousTitreJours: "Absences validées, jours à venir compris.", // M-TDB-26
   jours: (n: number) => `${String(n).replace(".", ",")} j`, // M-TDB-27
   joursLecteur: (prenom: string, nom: string, n: number, mois: string) =>
-    `${prenom} ${nom}, ${n === 0 ? "0 jour" : `${String(n).replace(".", ",")} ${n > 1 ? "jours" : "jour"}`} d'absence en ${mois}`,
+    `${prenom} ${nom}, ${n === 0 ? "0 jour" : `${String(n).replace(".", ",")} ${n > 1 ? "jours" : "jour"}`} d'absence sur la période ${mois}`,
   affichage: (affichees: number, total: number) => `Affichage de ${affichees} ${pluriel(affichees, "personne", "personnes")} sur ${total}`, // M-TDB-28
   afficherPlus: "Afficher 25 de plus",
   titreSolde: "Solde moyen de l'équipe", // M-TDB-29
@@ -983,7 +983,7 @@ export const TDB = {
   exportAbsentsTitre: "les absents de la semaine", // M-TDB-39
   exportJoursTitre: "les jours d'absence du mois",
   exportAbsentsPeriode: (du: string, au: string, ligne: boolean) => `Semaine du ${du} au ${au} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`, // M-TDB-40
-  exportJoursPeriode: (mois: string, annee: string, ligne: boolean) => `Mois : ${mois} ${annee} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
+  exportJoursPeriode: (du: string, au: string, ligne: boolean) => `Période : du ${du} au ${au} · Périmètre : ${ligne ? "Toute ma ligne hiérarchique" : "Mes équipes"}`,
   exportAbsentsColonnes: "Colonnes : Nom, Prénom, Absence, Début, Fin, Matin ou après-midi.",
   exportJoursColonnes: "Colonnes : Nom, Prénom, Jours d'absence. Le fichier contient toutes les lignes, y compris les 0 j.",
 };

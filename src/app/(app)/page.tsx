@@ -31,7 +31,7 @@ import { PROGRESSION } from "@/lib/libelles-accueil";
 import { estDesigne } from "@/lib/absences/valideur";
 import { pagesRecherche, type VueRecherche } from "@/lib/pages-recherche";
 import { choisirSemaine } from "@/lib/tableau-de-bord/calculs";
-import { tableauDeBord } from "@/lib/tableau-de-bord/services";
+import { periodeJours, tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { ACCUEIL, BASE_PAS_A_JOUR, TDB, VUE } from "@/lib/libelles";
 import { texteSelonErreur } from "@/lib/erreurs-base";
 import { lireSession } from "@/lib/session";
@@ -76,7 +76,12 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   let r;
   let erreur: unknown = null;
   try {
-    r = await tableauDeBord(c.ctx, { perimetre: params.perimetre, semaine });
+    // D-144 : période des jours d'absence (du / au) seulement si les deux dates sont dans l'adresse ; le serveur les revalide
+    const du = Array.isArray(params.du) ? params.du[0] : params.du;
+    const au = Array.isArray(params.au) ? params.au[0] : params.au;
+    // Dates illisibles (adresse modifiée à la main) : retour au mois en cours, sans message technique (comme la semaine, TB-07)
+    const periodeLue = du !== undefined || au !== undefined ? periodeJours(du, au, c.ctx.dateRef) : null;
+    r = await tableauDeBord(c.ctx, { perimetre: params.perimetre, semaine, ...(periodeLue ? periodeLue : {}) });
   } catch (e) {
     erreur = e;
   }
@@ -88,7 +93,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
       rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
-      sousAide={r && !r.vide ? <StoriesAbsences absents={r.absents} /> : null}
+      sousAide={r && !r.vide ? <StoriesAbsences absences={r.prochaines} /> : null}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
