@@ -104,3 +104,8 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ### RG-REC-26 (amendée, D-159) — Calendrier : vues Jour, Semaine, Mois
 **Statut** : Validée (Elsa PAYAN, 01/12/2026). Voir D-159. Heures visibles en Jour et Semaine ; droits inchangés (RG-REC-26, RB-12).
+
+## D-175 : Kanban en deux vues (RG-REC-60 à 62)
+- **RG-REC-60** : le tableau d'une offre s'affiche en vue « Tri » (Nouveau, Présélectionné, Refusé) ou « Suivi » (Présélectionné, Entretien planifié, Offre envoyée, Refusé). Même données, mêmes droits, mêmes règles de mouvement (RG-REC-11, 12, 13) ; seul l'affichage change. Une phrase signale les candidatures d'une autre étape.
+- **RG-REC-61** : plus de colonne « Intégré ». Le bouton « Créer le profil collaborateur » (RH, carte « Offre envoyée ») exécute le passage en « Intégré » existant : date d'arrivée, offre « Pourvue », autres candidatures « Refusé » (RG-REC-15), fiche d'onboarding. L'état reste en base ; une ligne « Recrutement conclu » le rappelle.
+- **RG-REC-62** : pendant un glisser-déposer, le tableau (et la page) défilent près des bords ; les boutons « Déplacer » restent disponibles.

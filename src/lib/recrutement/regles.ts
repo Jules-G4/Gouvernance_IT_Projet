@@ -162,7 +162,7 @@ export function mouvementsPossibles(colonne: Colonne, estRh: boolean, offreOuver
     const vers = COLONNES_ACTIVES[k];
     res.push({ vers, libelle: `Passer en « ${vers} »`, autorise: estRh || !reserve(vers), ...(!estRh && reserve(vers) ? { raison: RAISON_RESERVE_RH } : {}) });
   }
-  res.push({ vers: "Intégré", libelle: "Passer en « Intégré »", autorise: estRh, ...(!estRh ? { raison: RAISON_RESERVE_RH } : {}) });
+  res.push({ vers: "Intégré", libelle: "Créer le profil collaborateur", autorise: estRh, ...(!estRh ? { raison: RAISON_RESERVE_RH } : {}) });
   res.push({ vers: "Refusé", libelle: "Refuser la candidature", autorise: true });
   return res;
 }

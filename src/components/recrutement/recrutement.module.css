@@ -168,3 +168,4 @@
 .carteEntretien { list-style: none; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .carteEntretien header { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; justify-content: space-between; }
 .listeEntretiens { margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.vuesKanban { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }

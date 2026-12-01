@@ -27,6 +27,22 @@ import s from "./recrutement.module.css";
 export const CONSIGNE_COMPETENCES = "Indique des compétences professionnelles. Pas d'information de santé, de handicap, de grossesse, d'opinion, de syndicat ou de vie privée.";
 const ERREUR_RESEAU = "Je n'ai pas pu déplacer la candidature : elle est restée à sa place. Vérifie ta connexion, puis réessaie.";
 
+export type VueKanban = "tri" | "suivi";
+export const COLONNES_PAR_VUE: Record<VueKanban, readonly Colonne[]> = {
+  tri: ["Nouveau", "Présélectionné", "Refusé"],
+  suivi: ["Présélectionné", "Entretien planifié", "Offre envoyée", "Refusé"],
+};
+const LIBELLE_VUE: Record<VueKanban, string> = { tri: "Tri", suivi: "Suivi" };
+/** Défilement automatique pendant le glisser : près d'un bord du tableau (horizontal) ou de la fenêtre (vertical). */
+function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
+  const zone = e.currentTarget.getBoundingClientRect();
+  const BORD = 90, PAS = 24;
+  if (e.clientX > zone.right - BORD) e.currentTarget.scrollLeft += PAS;
+  else if (e.clientX < zone.left + BORD) e.currentTarget.scrollLeft -= PAS;
+  if (e.clientY > window.innerHeight - BORD) window.scrollBy(0, PAS);
+  else if (e.clientY < BORD) window.scrollBy(0, -PAS);
+}
+
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
 
@@ -44,6 +60,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [planification, setPlanification] = useState<CarteVue | null>(null);
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
+  // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
+  const [affichage, setAffichage] = useState<VueKanban>("tri");
   const fermerToast = useCallback(() => setToast(null), []);
 
   // Filtres (RG-FIL-07) : le serveur ne renvoie que les identifiants des cartes retenues ; les colonnes restent toutes affichées, les cartes non retenues sont masquées.
@@ -170,8 +188,24 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
-      <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
-        {COLONNES.map((col) => {
+      {kanban.cartes.length > 0 && (
+        <div className={s.vuesKanban} role="group" aria-label="Vue du tableau">
+          {(["tri", "suivi"] as const).map((v) => (
+            <Bouton key={v} variante={affichage === v ? "principal" : "secondaire"} compact aria-pressed={affichage === v} onClick={() => setAffichage(v)}>{LIBELLE_VUE[v]}</Bouton>
+          ))}
+          <span className={s.meta}>{affichage === "tri" ? "Trier les nouvelles candidatures : Nouveau, Présélectionné, Refusé." : "Suivre les candidats retenus : Présélectionné, Entretien planifié, Offre envoyée, Refusé."}</span>
+        </div>
+      )}
+      {(() => {
+        const masquees = kanban.cartes.filter((x) => x.colonne !== "Intégré" && x.colonne !== "Refusé" && !COLONNES_PAR_VUE[affichage].includes(x.colonne) && visible(x)).length;
+        const autre = affichage === "tri" ? "Suivi" : "Tri";
+        return masquees > 0 ? <p className={s.meta}>{masquees} candidature{masquees > 1 ? "s" : ""} à une autre étape : voir la vue « {autre} ».</p> : null;
+      })()}
+      {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
+        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}. <Link href="/recrutement/onboarding">Voir l'onboarding</Link></p></Banniere>
+      ))}
+      <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
+        {COLONNES_PAR_VUE[affichage].map((col) => {
           const cartes = parColonne(col);
           return (
             <section
@@ -213,6 +247,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {c.colonne === "Présélectionné" && ouverte && (
                           <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
+                        )}
+                        {c.colonne === "Offre envoyée" && ouverte && estRh && (
+                          <Bouton variante="secondaire" compact disabled={occupe} onClick={() => demander(c, "Intégré")}>Créer le profil collaborateur</Bouton>
                         )}
                         {mouvements.length > 0 && (
                           <>
@@ -288,7 +325,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
   const avert = date ? avertissementJour(date) : null;
   return (
     <FenetreConfirmation
-      titre={`Passer ${carte.prenom} ${carte.nom} en « Intégré » ?`} libelleConfirmer="Passer en « Intégré »" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
+      titre={`Créer le profil collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Créer le profil collaborateur" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => { if (!date) { setErreur("Indique la date d'arrivée."); return; } onConfirmer(date); }}
     >
       <div className={s.formulaire}>
@@ -296,7 +333,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
         <ul className={s.liste}>
           <li>L'offre passera en « Pourvue ».</li>
           <li>{aClore.length ? "Les autres candidatures en cours passeront en « Refusé » (liste ci-dessous)." : "Aucune autre candidature en cours."}</li>
-          <li>La fiche d'onboarding sera créée.</li>
+          <li>La candidature passe en « Intégré » et la fiche d'onboarding est créée ; le profil collaborateur se crée depuis cette fiche.</li>
         </ul>
         <ListeAClore lignes={aClore} />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
