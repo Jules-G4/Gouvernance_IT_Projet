@@ -11,6 +11,8 @@ export const COPILOTE = {
   allerEssentiel: "Aller à l'essentiel",
   // Bloc (2) : l'état du jour (icône + mot, jamais la couleur seule)
   toutAJour: "Tout est à jour",
+  // D-153 : rien à faire, mais des suivis en cours (retour d'Elsa PAYAN : « Tout est à jour » contredisait l'entretien affiché)
+  suivisEnCours: (n: number) => (n > 1 ? `Rien d'urgent : ${n} suivis en cours` : "Rien d'urgent : 1 suivi en cours"),
   actionsAttendent: (n: number) => (n > 1 ? `${n} tâches t'attendent` : "1 tâche t'attend"), // M-ACC-03
   dontEnRetard: (n: number) => `dont ${n} en retard`,
   panne: "Je n'arrive pas à tout lire pour l'instant.",
@@ -126,4 +128,13 @@ export const VISITE = {
     rh: "Combien de demandes sont à valider ?",
   },
   exemplePrefixe: "Par exemple : ",
+} as const;
+
+/** D-153 : bloc « Mes droits et opportunités » de l'accueil collaborateur (retours d'Elsa PAYAN du 01/12/2026). */
+export const ACCUEIL_COLLAB = {
+  titre: "Mes droits et opportunités",
+  droits: "Mes droits",
+  offres: "Offres qui pourraient t'intéresser",
+  profil: "Tu as le profil pour",
+  interet: "Je pense que cela peut t'intéresser",
 } as const;

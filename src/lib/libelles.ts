@@ -684,7 +684,7 @@ export const COMMUN = {
 export const RECHERCHE = {
   libelle: "Chercher un collaborateur",
   libelleGlobal: "Rechercher",
-  aideGlobale: "Une personne ou une page : nom, poste, Absences, Imports…",
+  aideGlobale: "Recherche une personne, une fonction…", // D-153 (retour d'Elsa PAYAN : plus intuitif)
   aidePages: "Une page : Absences, Offres…",
   page: "Page",
   aideRh: "Nom, prénom, poste, identifiant ou e-mail",
@@ -920,10 +920,8 @@ export const TDB = {
   // 15.1 Bonjour, alertes
   heroDemandes: (n: number) => `J'ai préparé ta journée : ${n} ${pluriel(n, "demande d'absence", "demandes d'absence")} à valider.`, // M-TDB-06, 07
   heroRien: "Rien à valider aujourd'hui, profite !", // M-TDB-08
-  alerteDemandes: (n: number, plusAncienne: string) =>
-    n > 1
-      ? `${n} demandes d'absence attendent ta décision. La plus ancienne a été envoyée le ${plusAncienne}.`
-      : `1 demande d'absence attend ta décision. Elle a été envoyée le ${plusAncienne}.`, // M-TDB-01, 02
+  // D-153 : plus de date d'envoi dans la phrase (retour d'Elsa PAYAN, 01/12/2026)
+  alerteDemandes: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."), // M-TDB-01, 02
   /** Relance automatique du manager (retour de recette GTA 01/12/2026) : une demande attend depuis 7 jours ou plus. */
   relanceDemandes: " Relance : une demande attend depuis plus d'une semaine.",
   alerteSoldeNegatif: (prenom: string, nom: string, type: string, solde: string) => `Solde négatif : ${prenom} ${nom}, ${type} ${solde}`, // M-TDB-04

@@ -18,15 +18,17 @@ export async function lireAccord(moiId: number): Promise<boolean> {
 export async function suggestionsCollaborateur(ctx: CtxRec): Promise<SuggestionsVue | null> {
   if (ctx.vue !== "collaborateur") return null;
   const a = admin();
-  const [fiche, offres, deja, accord] = await Promise.all([
+  const [fiche, offres, deja] = await Promise.all([
     a.from("collaborateurs").select("competences_cles, code_service").eq("id_collaborateur", ctx.moi.id).maybeSingle(),
     a.from("offres_emploi").select("id, intitule, code_service, competences").eq("statut", "publiee").limit(500),
     a.from("candidatures").select("offre_id").eq("collaborateur_id", ctx.moi.id).limit(500),
-    lireAccord(ctx.moi.id),
   ]);
+  const accord = true;
   if (fiche.error || offres.error || deja.error) throw new Error("suggestions");
   let souhaits: string[] = [];
-  if (accord) {
+  // D-153 (Elsa PAYAN, 01/12/2026) : plus de case d'accord, les souhaits de SON entretien sont utilisés par défaut.
+  // La table accords_suggestions est conservée (aucune migration destructive) mais n'est plus lue pour décider.
+  {
     // RG-SUG-03 : souhaits de SON dernier entretien commencé (jamais ceux d'une autre personne)
     const e = await a.from("entretiens").select("souhait_mobilite, souhait_evolution, modifie_le").eq("id_evalue", ctx.moi.id).neq("statut", "brouillon").order("modifie_le", { ascending: false }).limit(1);
     if (e.error) throw new Error("entretien");

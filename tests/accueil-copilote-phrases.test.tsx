@@ -73,12 +73,12 @@ describe("Phrase de Jules par rôle (section 2) : la première condition vraie g
     expect(phraseJules("collaborateur", { etat: "panne" }, "x")).toBeNull();
     expect(phraseJules("collaborateur", null, "x")).toBeNull();
   });
-  it("RG-GTA-118 manager : demandes en attente = le texte existant (nombre et date de la plus ancienne), sans nom", () => {
+  it("RG-GTA-118 manager : demandes en attente = le nombre seul, sans date d'envoi (D-153) ni nom", () => {
     const l = ligneDemandesManager(2, "2026-12-14")!;
     const p = phraseJules("manager", carte(sourceOk([l])))!;
     expect(p).toBe(l.texte);
     expect(p).toContain("2 demandes d'absence attendent ta décision");
-    expect(p).toContain("14/12/2026");
+    expect(p).not.toContain("14/12/2026"); // D-153
   });
   it("manager : sans demande mais avec des entretiens à traiter ; tout fait", () => {
     expect(phraseJules("manager", carte(sourceOk(lignesEntretiensGestion(e({ aTraiter: 3 }), 2))))).toBe("Tes demandes sont à jour. 3 entretiens attendent ta main.");
@@ -246,7 +246,7 @@ describe("Progression (section 7) : seulement des nombres déjà calculés", () 
 describe("ANO-AC-01 : l'état du jour ne compte que les vraies actions", () => {
   it("une carte faite seulement de lignes d'information ne dit pas « 1 action »", () => {
     const info: CarteFaire = { etat: "lignes", lignes: [{ id: "x", ordre: 9, texte: "Ta demande est en attente", information: true } as never] };
-    expect(etatDuJour(info)).toEqual({ genre: "a_jour" });
+    expect(etatDuJour(info)).toEqual({ genre: "en_cours", total: 1 }); // D-153 : jamais « Tout est à jour » face à un suivi
     expect(toutEstFait(info)).toBe(false);
   });
 });
