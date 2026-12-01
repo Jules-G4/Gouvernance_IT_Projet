@@ -1394,3 +1394,117 @@ Questions **métier** relevées en dessinant (à renvoyer à rh-metier par l'orc
 | Date | Modification | Auteur |
 |---|---|---|
 | 18/11/2026 | Création (étape 3 du circuit pour les absences) : 16 écrans ou éléments (A-01 à A-16) en ordinateur et téléphone 390 px, parcours des 3 rôles, états, catalogue M-ABS, scénario 5.5 écran par écran, hypothèses H-01 à H-22, questions QD-01 à QD-13 et QM-01, QM-02. Statut « Proposée ». | agent ux-ui |
+
+## 21. Retours de recette GTA du 01/12/2026 : maquettes proposées (RG-GTA-160 à 167)
+
+> **Statut : proposé, non validé.** Aucun écran ajouté : tout se greffe sur « Mes absences » (A-01), « Faire une demande d'absence » (A-02, ex-« Poser un congé », D-149), l'accueil RH et la fiche collaborateur. Composants existants uniquement (`Onglets` C-04, `Champ`, `Bouton`, `Carte`, `Banniere` C-12, fenêtre), palette Indigo (D-102), tutoiement (D-094). Règles : `docs/regles/gta.md` section I ; droits : `docs/rgpd/absences.md` §12.
+
+### 21.1 « Mes absences » : vue du calendrier et solde à une date (RG-GTA-160, 161)
+
+13 pouces (grille 2 colonnes : calendrier à gauche, soldes à droite) :
+
+```
+Mes absences                                   [ Faire une demande d'absence ]
+┌─ Calendrier ───────────────────────────────┐ ┌─ Mes soldes ───────────────────┐
+│ ( Semaine | [Mois] | Année )   ◀ décembre 2026 ▶ │ │ Solde au  [ 31/12/2026 📅 ]   │
+│ L  M  M  J  V  S  D                        │ │ ☐ Inclure mes demandes en attente│
+│ 30  1  2  3  4  5  6   (week-ends grisés)  │ │  Congés payés   10,4 j          │
+│  7  8  9 10 11 12 13                       │ │  RTT             2,0 j          │
+│ 14 15 16 17 18 19 20   ▓▓ En attente       │ │ ⓘ Droits acquis après aujourd'hui │
+│ …                                          │ │   non inclus.                   │
+│ Légende : ▓ Validée  ▒ En attente  ░ Brouillon  grisé = week-end ou férié │ └────────────────────────────────┘
+└────────────────────────────────────────────┘
+```
+
+Tablette (768 à 1023 px) : une colonne ; les soldes passent **au-dessus** du calendrier ; le sélecteur de vue reste sur une ligne.
+
+| Élément | Comportement |
+|---|---|
+| Sélecteur « Semaine / Mois / Année » | Onglets segmentés (`Onglets`), **Mois** actif par défaut ; choix mémorisé pour la session seulement (aucune donnée serveur) ; `aria-label` « Affichage du calendrier » |
+| Vue Semaine | Lundi au dimanche, 7 grandes cases ; flèches = semaine précédente ou suivante ; sélection d'une plage possible |
+| Vue Année | 12 mini-mois, **lecture seule** (QGR-01) ; toucher un jour ouvre la vue Mois sur ce mois ; indication « Choisis un mois pour sélectionner des jours. » |
+| Champ « Solde au » | Date, présélectionnée au 31/12 de l'année ; minimum = aujourd'hui |
+| Case « Inclure mes demandes en attente » | Décochée par défaut ; le chiffre change **sans recharger la page** (aperçu calculé par le serveur) |
+| Mention | Toujours visible sous les soldes : « Droits acquis après aujourd'hui non inclus. » (jamais en infobulle seule) |
+
+Messages : date avant aujourd'hui : « Choisis une date à partir d'aujourd'hui pour voir ton solde à venir. » ; freelance ou stagiaire : bloc absent, remplacé par « Tes congés se gèrent hors solde. » (existant).
+
+### 21.2 « Faire une demande d'absence » : menu Type groupé (RG-GTA-162, 163)
+
+```
+Type d'absence
+┌──────────────────────────────────────────┐
+│ Congés payés                           ▾ │   ← présélectionné
+├──────────────────────────────────────────┤
+│ Les plus utilisés                        │
+│   Congés payés · RTT · Maladie           │
+│ Autres motifs                            │
+│   Absence non rémunérée                  │
+│   Congé pour événement familial          │
+│   Congé naissance ou adoption …          │
+└──────────────────────────────────────────┘
+```
+
+- Menu natif `select` avec `optgroup` : accessible au clavier et sur tablette, **aucune fenêtre de plus**.
+- **Journée école** et **Congé révision** n'apparaissent que pour un contrat Alternance. Les types sensibles (RG-GTA-164) sont dans la liste ; la confidentialité n'apparaît qu'après le choix (voir ci-dessous).
+- Après choix d'un type sensible, sous le champ : « Cette demande est envoyée au service RH. Ton manager verra seulement que tu es absent(e). » (même ton que la Maladie existante).
+- Libellé du bouton d'envoi inchangé : « Envoyer la demande ».
+- Ordre des types dans le menu et libellés complets : catalogue M-ABS §17 à compléter après validation de QGR-03.
+
+### 21.3 Arrêt maladie : trois champs (RG-GTA-165)
+
+Affichés **uniquement** si le type « Maladie » est choisi ; un seul bloc, sans nouvelle page.
+
+```
+Ton arrêt de travail
+ Prolongation   ( ) Oui   ( ) Non                 ← obligatoire
+ Date d'effet   [ jj/mm/aaaa 📅 ]                  ← obligatoire
+ Sortie autorisée  ( ) Oui   ( ) Non              ← obligatoire
+ ⓘ Pense à envoyer ton arrêt au service RH sous 48 heures. N'écris aucune information médicale ici.
+```
+
+Erreurs (ce qui se passe, pourquoi, que faire) :
+- Champ vide : « Indique si l'arrêt est une prolongation. Le service RH en a besoin pour traiter ton dossier. »
+- Date d'effet après le début : « La date d'effet ne peut pas être après le premier jour de l'arrêt. Corrige la date ou ajuste la période. »
+- Aucun commentaire libre n'est proposé pour une Maladie (existant).
+
+### 21.4 Accueil RH : ligne « Arrêt à vérifier » (RG-GTA-166)
+
+Dans « À faire maintenant » de la **vue RH** uniquement :
+
+```
+⚑ 1 arrêt à vérifier : justificatif non reçu après 48 h      [ Voir la demande ]
+```
+
+- Texte sans nom ni type pour plusieurs arrêts : « 3 arrêts à vérifier : justificatif non reçu après 48 h. » ; le nom n'apparaît qu'après avoir ouvert la demande.
+- Sur la demande (RH désigné) : case « Justificatif reçu » et bouton « Enregistrer » ; confirmation : « C'est noté : le justificatif est reçu. »
+- **Aucune ligne, aucune pastille, aucune notification** dans l'accueil du manager (RG-GTA-166, §12.5 du RGPD).
+
+### 21.5 Fiche collaborateur (RH) : régulariser une absence passée (RG-GTA-167, QGR-10 option A)
+
+- Dans la fiche d'un collaborateur, vue RH uniquement : bouton secondaire « Régulariser une absence passée » dans le bloc « Absences ».
+- Ouvre la **fenêtre existante** (pas de page) avec : Type · Période · Demi-journées · **Motif de la régularisation (obligatoire)** · « Enregistrer la régularisation ».
+- Messages : début trop ancien : « Tu ne peux pas régulariser une absence de plus de {N} ans. Pour une période plus ancienne, contacte l'équipe. » ; chevauchement : « Cette période recoupe une absence déjà enregistrée. Choisis d'autres dates. » ; confirmation : « C'est enregistré : l'absence est validée et le solde est mis à jour. »
+- {N} vient du serveur (valeur à confirmer, QGR-09).
+
+### 21.6 États, accessibilité, responsive
+
+| Sujet | Décision |
+|---|---|
+| Vide | Aucune absence : « Tu n'as aucune absence sur cette période. » (existant) ; vue Année vide : même message |
+| Chargement | Le chiffre du solde affiche « … » le temps du calcul ; la case reste utilisable |
+| Clavier | Onglets de vue : flèches gauche et droite ; vue Année : Tab entre les mois ; focus visible |
+| Couleur | Statuts toujours doublés d'une forme et d'un libellé (légende), week-ends et fériés grisés + libellé « férié » |
+| Cibles | 44 px minimum sur tablette |
+
+### 21.7 Questions de design pour l'équipe
+
+1. Le choix de la vue (Semaine / Mois / Année) doit-il être mémorisé entre deux visites ? **Reco** : non (session seulement).
+2. Vue Année en lecture seule : validé ? **Reco** : oui (QGR-01).
+3. Le bouton « Régulariser une absence passée » sur la fiche est un changement de parcours : validation humaine requise.
+
+### 21.8 Points d'attention pour le développement et les tests E2E
+
+- Sélecteurs stables : rôle `tablist` « Affichage du calendrier » avec onglets « Semaine », « Mois », « Année » ; champ « Solde au » ; case « Inclure mes demandes en attente » ; `optgroup` « Les plus utilisés » et « Autres motifs » ; groupe « Ton arrêt de travail » avec « Prolongation », « Date d'effet », « Sortie autorisée » ; texte « arrêt à vérifier » (vue RH seulement) ; bouton « Régulariser une absence passée ».
+- Textes dans `src/lib/absences/ecrans.ts` (jamais dans un composant).
+- Le serveur calcule le solde à une date et les types autorisés ; le navigateur n'envoie que la date et la case.
