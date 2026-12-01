@@ -24,7 +24,7 @@
 .mentionManager { font-size: var(--jules-t-md); }
 
 /* Fiche */
-.grilleFiche { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); align-items: start; } /* ANO-RG-03 : chaque carte garde sa hauteur */
+.grilleFiche { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-6); align-items: start; } /* ANO-RG-03 : chaque carte garde sa hauteur */
 @media (min-width: 1024px) { .grilleFiche { grid-template-columns: 1fr 1fr; } }
 /* Titre de carte 17 px ; sous-titre interne 15 px 600 ; écart titre → contenu 12 px */
 .blocFiche h2 { font-family: var(--jules-font-texte); font-size: var(--jules-t-carte); line-height: 1.3; margin: 0 0 var(--jules-esp-3); }
@@ -59,3 +59,15 @@
 
 /* Touche de couleur : barre indigo devant les titres de carte */
 .blocFiche h2::before { content: ""; display: inline-block; width: 4px; height: 1em; margin-right: var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action); vertical-align: -0.12em; }
+
+/* D-163 : fiche en volets, plus aérée */
+.pageFiche { display: flex; flex-direction: column; gap: var(--jules-esp-6); }
+.volets { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); padding: var(--jules-esp-1); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); align-self: flex-start; max-width: 100%; }
+.volet { min-height: 40px; padding: 0 var(--jules-esp-4); font: inherit; font-weight: var(--jules-poids-action); color: var(--jules-brun); background: transparent; border: 0; border-radius: var(--jules-radius-pilule); cursor: pointer; }
+.volet:hover { background: var(--jules-action-doux); }
+.volet[aria-selected="true"] { background: var(--jules-action); color: var(--jules-blanc); }
+.volet:focus-visible { outline: 3px solid var(--jules-action); outline-offset: 2px; }
+.tags { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.tags li { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-petit); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); line-height: 1.6; }
+.piedFiche { display: flex; }
+.blocFiche { padding: var(--jules-esp-6); }

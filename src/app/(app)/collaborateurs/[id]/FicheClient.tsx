@@ -3,9 +3,11 @@
  * R-15 / R-16 : fiche. Le salaire et la date de naissance ne figurent PAS dans la fiche reçue : ils sont demandés
  * au serveur après un clic « Afficher » (RG-GTA-48), puis effacés de la mémoire de la page au clic « Masquer »,
  * en quittant la page ou en la mettant en cache (retour du navigateur).
+ * D-163 (retours d'Elsa PAYAN) : la fiche est présentée en trois volets (identité et coordonnées, poste et contrat, compétences et talent), plus aérée ;
+ * sur la page « Moi », `pied` porte la déconnexion. Lecture seule : aucune modification depuis la fiche.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import AnnulationRh, { type CibleAnnulation } from "@/components/absences/AnnulationRh";
 import RegularisationRh from "@/components/absences/RegularisationRh";
@@ -142,9 +144,22 @@ function BlocAbsencesFiche({ b, fiche }: { b: BlocAbsences; fiche: Fiche }) {
   );
 }
 
-export default function FicheClient({ fiche: f, soi, absences, entretiens, talent }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null }) {
+type Volet = "identite" | "poste" | "talent";
+const LIBELLES_VOLETS: Record<Volet, string> = { identite: "Identité et coordonnées", poste: "Poste et contrat", talent: "Compétences et talent" };
+
+export default function FicheClient({ fiche: f, soi, absences, entretiens, talent, pied }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null; pied?: React.ReactNode }) {
   const peutVoirTout = f.niveau !== "manager";
   const revelable = (c: Champ) => f.revelables.includes(c);
+  const competences = (f.competencesCles ?? "").split("|").map((x) => x.trim()).filter(Boolean);
+  const aTalent = peutVoirTout || Boolean(talent) || Boolean(entretiens);
+  const volets: Volet[] = aTalent ? ["identite", "poste", "talent"] : ["identite", "poste"];
+  const [volet, setVolet] = useState<Volet>("identite");
+  const onglets = useRef<Record<string, HTMLButtonElement | null>>({});
+  const aller = (v: Volet) => { setVolet(v); onglets.current[v]?.focus(); };
+  const clavier = (e: KeyboardEvent, i: number) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); aller(volets[(i + 1) % volets.length]); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); aller(volets[(i - 1 + volets.length) % volets.length]); }
+  };
   const manager = f.manager ? (
     <>
       {f.manager.lien ? <Link href={`/collaborateurs/${f.manager.id}`}>{f.manager.nom} {f.manager.prenom} ({f.manager.id})</Link> : <span>{f.manager.nom} {f.manager.prenom}</span>}
@@ -155,7 +170,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
   );
 
   return (
-    <>
+    <div className={s.pageFiche}>
       <EnTetePage
         retour={{ href: soi || f.niveau === "soi" ? "/" : "/collaborateurs", libelle: soi || f.niveau === "soi" ? FICHE.retourAccueil : FICHE.retourListe }}
         avatar={<Avatar prenom={f.prenom} nom={f.nom} taille={64} />}
@@ -169,12 +184,18 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
         )}
       />
 
-      <div className={s.grilleFiche}>
-        <Carte className={s.blocFiche} aria-labelledby="bloc-manager">
-          <h2 id="bloc-manager">{FICHE.blocs.manager}</h2>
-          <p>{manager}</p>
-        </Carte>
+      <div className={s.volets} role="tablist" aria-label="Volets de la fiche">
+        {volets.map((v, i) => (
+          <button
+            key={v} type="button" role="tab" id={`volet-${v}`} aria-selected={volet === v} aria-controls={`panneau-${v}`} tabIndex={volet === v ? 0 : -1}
+            className={s.volet} ref={(el) => { onglets.current[v] = el; }} onClick={() => setVolet(v)} onKeyDown={(e) => clavier(e, i)}
+          >
+            {LIBELLES_VOLETS[v]}
+          </button>
+        ))}
+      </div>
 
+      <div role="tabpanel" id="panneau-identite" aria-labelledby="volet-identite" hidden={volet !== "identite"} className={s.grilleFiche}>
         <Carte className={s.blocFiche} aria-labelledby="bloc-identite">
           <h2 id="bloc-identite">{FICHE.blocs.identite}</h2>
           <Definitions
@@ -182,13 +203,19 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
               { cle: "id", terme: FICHE.id, valeur: f.id },
               ...(peutVoirTout ? [
                 { cle: "email", terme: FICHE.email, valeur: vide(f.email) },
-                { cle: "naissance", terme: FICHE.naissance, valeur: <ValeurSensible id={f.id} champ="date_naissance" libelle={FICHE.naissance} formater={dateCourte} revelable={revelable("date_naissance")} /> },
+                ...(revelable("date_naissance") ? [{ cle: "naissance", terme: FICHE.naissance, valeur: <ValeurSensible id={f.id} champ="date_naissance" libelle={FICHE.naissance} formater={dateCourte} revelable /> }] : []),
                 { cle: "age", terme: FICHE.age, valeur: f.age !== undefined ? FICHE.ageValeur(f.age) : FICHE.vide },
               ] : []),
             ]}
           />
         </Carte>
+        <Carte className={s.blocFiche} aria-labelledby="bloc-manager">
+          <h2 id="bloc-manager">{FICHE.blocs.manager}</h2>
+          <p>{manager}</p>
+        </Carte>
+      </div>
 
+      <div role="tabpanel" id="panneau-poste" aria-labelledby="volet-poste" hidden={volet !== "poste"} className={s.grilleFiche}>
         <Carte className={s.blocFiche} aria-labelledby="bloc-poste">
           <h2 id="bloc-poste">{FICHE.blocs.poste}</h2>
           <Definitions
@@ -200,7 +227,6 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             ]}
           />
         </Carte>
-
         <Carte className={s.blocFiche} aria-labelledby="bloc-contrat">
           <h2 id="bloc-contrat">{FICHE.blocs.contrat}</h2>
           <Definitions
@@ -213,7 +239,6 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             ]}
           />
         </Carte>
-
         <Carte className={s.blocFiche} aria-labelledby="bloc-soldes">
           <h2 id="bloc-soldes">{FICHE.blocs.soldes}</h2>
           <Definitions
@@ -223,7 +248,6 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             ]}
           />
         </Carte>
-
         {f.revelables.includes("salaire_brut_mensuel") && (
           <Carte className={s.blocFiche} aria-labelledby="bloc-remuneration">
             <h2 id="bloc-remuneration">{FICHE.blocs.remuneration}</h2>
@@ -234,23 +258,26 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
             />
           </Carte>
         )}
-
         {absences && <BlocAbsencesFiche b={absences} fiche={f} />}
-        {talent && <CarteTalent carte={talent} className={s.blocFiche} />}
-        {entretiens}
-
-        {peutVoirTout && (
-          <Carte className={s.blocFiche} aria-labelledby="bloc-formation">
-            <h2 id="bloc-formation">{FICHE.blocs.competences}</h2>
-            <Definitions
-              elements={[
-                { cle: "formation", terme: FICHE.formation, valeur: vide(f.niveauFormation) },
-                { cle: "competences", terme: FICHE.competences, valeur: vide(f.competencesCles?.split("|").join(", ")) },
-              ]}
-            />
-          </Carte>
-        )}
       </div>
-    </>
+
+      {aTalent && (
+        <div role="tabpanel" id="panneau-talent" aria-labelledby="volet-talent" hidden={volet !== "talent"} className={s.grilleFiche}>
+          {peutVoirTout && (
+            <Carte className={s.blocFiche} aria-labelledby="bloc-formation">
+              <h2 id="bloc-formation">{FICHE.blocs.competences}</h2>
+              <Definitions elements={[{ cle: "formation", terme: FICHE.formation, valeur: vide(f.niveauFormation) }]} />
+              <h3>{FICHE.competences}</h3>
+              {competences.length > 0
+                ? <ul className={s.tags}>{competences.map((c) => <li key={c}>{c}</li>)}</ul>
+                : <p>{FICHE.vide}</p>}
+            </Carte>
+          )}
+          {talent && <CarteTalent carte={talent} className={s.blocFiche} />}
+          {entretiens}
+        </div>
+      )}
+      {pied && <div className={s.piedFiche}>{pied}</div>}
+    </div>
   );
 }

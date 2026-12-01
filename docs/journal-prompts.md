@@ -3447,3 +3447,43 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+## Entrée 49 — Fiche collaborateur en volets, page « Moi », corrections d'affichage
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Fiches plus aérées avec volets, page « Moi » complète, doublons et défilement de Jules corrigés. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Améliore les fiches collaborateurs pour qu'elles soient plus aérer et sexy. Quand je clique sur mon profil je dois voir ma fiche manager hors je ne vois que peu d'info. Rajoute des volets avec toutes les infos de la fiche collab, modifiable si besoin etc...
+
+> Pour la fiche : C'est eux-mêmes qui se voient donc je veux Id/coordonnées, Poste/contrat et compétence/talents dessus
+
+> dans les tableaux de bord, sous les taches il y a ecrit "absence" et "entretiens" alors qu'elles sont déjà dans la catégoris. Cela fait doublon. supprime ces indications
+
+> La conversation avec Jules s'arete qund on decend. Rectifie cela aussi
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Fiche en trois volets (identité et coordonnées, poste et contrat, compétences et talent), plus aérée ; page « Moi » = sa propre fiche + déconnexion ; en vue manager, sa propre fiche est complète sauf salaire et naissance (écart à RG-GTA-48 point 2, consigné D-163).
+- La modification de la fiche n'est pas réalisée : question de droits posée à l'équipe (Q-FICHE-01), la question à choix n'a pas reçu de réponse.
+- Rappel de catégorie sous les tâches supprimé ; panneau de Jules : `inset: auto` écrasait `top: 0`, ce qui empêchait le panneau de rester collé en haut (D-162).
+- Tests ajoutés (volets, fiche propre en vue manager, révélation refusée) ; 2 876 tests verts.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_

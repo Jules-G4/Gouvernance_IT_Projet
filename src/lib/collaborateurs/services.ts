@@ -244,7 +244,10 @@ async function ouvrirFiche(ctx: Contexte, idDemande: unknown, evenementRefus: Ev
 export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<ReponseFiche> {
   const o = await ouvrirFiche(ctx, idDemande, "fiche_refusee");
   if (!o.ok) return o.refus;
-  const ligne = await ctx.depot.fiche(o.id, o.niveau);
+  // D-163 : sa PROPRE fiche en vue manager est complète (e-mail, catégorie, formation, compétences) ; salaire et naissance restent masqués (RG-GTA-48 point 2)
+  const propreEnVueManager = o.id === o.moiId && o.vue === "manager";
+  const niveauLu: NiveauLecture = propreEnVueManager ? "soi" : o.niveau;
+  const ligne = await ctx.depot.fiche(o.id, niveauLu);
   if (!ligne) {
     await ctx.journal.noter(ctx.moi.id, "fiche_refusee");
     return { statut: "refuse" };
@@ -258,7 +261,9 @@ export async function lireFiche(ctx: Contexte, idDemande: unknown): Promise<Repo
       manager = { id: m.id, nom: m.nom, prenom: m.prenom, actif: actifM, lien: peutLireFiche(o.perimetre, m.id, actifM) };
     }
   }
-  return { statut: "ok", fiche: construireFiche(ligne, o.niveau, o.cibleActive, manager, ctx.dateRef), vue: o.vue };
+  const fiche = construireFiche(ligne, niveauLu, o.cibleActive, manager, ctx.dateRef);
+  if (propreEnVueManager) fiche.revelables = []; // aucune révélation en vue manager (reveler() refuse aussi côté serveur)
+  return { statut: "ok", fiche, vue: o.vue };
 }
 
 export type ReponseRevelation = { statut: "ok"; champ: ChampSensible; valeur: string } | Refus;
