@@ -144,13 +144,13 @@ describe("FIL-01 : Kanban avec barre de recherche (carte vide : aucune barre)", 
     estRh: true, ouverte: true,
     cartes: cartes.map((c) => ({ ...c, dateCandidature: "2026-12-15", source: "Indeed" })),
   });
-  it("la barre propose la source et la date, pas l'offre ni l'étape (RG-FIL-07) ; les 6 colonnes restent affichées avec leur total", () => {
+  it("la barre propose la source et la date, pas l'offre ni l'étape (RG-FIL-07) ; les colonnes de la vue « Tri » restent affichées avec leur total (D-175)", () => {
     const h = renderToString(<KanbanClient kanban={kanban([{ id: "20000000-0000-4000-8000-000000000001", nom: "BENALI", prenom: "Karim", colonne: "Refusé" }])} moi={1091} vue="rh" />);
     expect(h).toContain("Rechercher");
     expect(h).toContain("Source");
     expect(h).toContain("Date de candidature");
     expect(h).not.toMatch(/>Offre( \(\d\))?<|>Étape( \(\d\))?<\/button>/);
-    for (const c of ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Intégré", "Refusé"]) expect(h).toContain(c);
+    for (const c of ["Nouveau", "Présélectionné", "Refusé"]) expect(h).toContain(c);
     expect(h).toContain("Refusé : 1 candidature");
     expect(h).toContain("Ne partage pas de capture d&#x27;écran de cette page");
   });

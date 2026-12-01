@@ -1,9 +1,11 @@
 "use client";
 /** RB-11 : entretiens d'une candidature : planifier (avertissements non bloquants), marquer réalisé, annuler (RG-REC-23 à 25). */
 import { useEffect, useState } from "react";
-import { actionAvertissementsEntretien, actionInterlocuteurs, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
+import { actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
+import { lienVisioAffichage } from "@/lib/recrutement/visio";
+import GrilleEntretien from "./GrilleEntretien";
 import { dateHeure } from "@/lib/format";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import type { PersonneChoix } from "@/lib/recrutement/offres";
@@ -12,9 +14,10 @@ import s from "./recrutement.module.css";
 
 const STATUT = { planifie: "Planifié", realise: "Réalisé", annule: "Annulé" } as const;
 
-export default function PlanificationEntretien({ fiche, modifiable, recharger }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void> }) {
+export default function PlanificationEntretien({ fiche, modifiable, recharger, grilleInitiale }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; grilleInitiale?: string }) {
   const [ouvert, setOuvert] = useState(false);
   const [annuler, setAnnuler] = useState<string | null>(null);
+  const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
   const [message, setMessage] = useState<string | null>(null);
 
   async function statut(id: string, st: "realise" | "annule") {
@@ -39,7 +42,9 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
               </header>
               <p className={s.meta}>Le {dateHeure(e.debut)} · {e.dureeMinutes} min</p>
               <p className={s.meta}>Avec {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</p>
+              {e.lienVisio && lienVisioAffichage(e.lienVisio) && <p className={s.meta}><a className="lien-autonome" href={e.lienVisio} target="_blank" rel="noopener noreferrer">Rejoindre la visio ({lienVisioAffichage(e.lienVisio)})</a></p>}
               {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
+              {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => setGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
               {modifiable && e.statut === "planifie" && (
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>
@@ -53,6 +58,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
       {modifiable ? <Bouton variante="secondaire" compact onClick={() => setOuvert(true)}>Planifier un entretien</Bouton> : <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
+      {grille && <GrilleEntretien entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={recharger} />}
       {annuler && (
         <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
           <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
@@ -64,7 +70,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger }:
 
 export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: string; onFermer: () => void; onFait: () => Promise<void> }) {
   const [personnes, setPersonnes] = useState<PersonneChoix[]>([]);
-  const [v, setV] = useState({ type: "", date: "", heure: "", duree: "45" });
+  const [v, setV] = useState({ type: "", date: "", heure: "", duree: "45", visio: "" });
   const [choisis, setChoisis] = useState<number[]>([]);
   const [ajout, setAjout] = useState("");
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
@@ -86,7 +92,11 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
         setOccupe(true); setErreurs({}); setGlobal(null);
         try {
           const r = await actionPlanifierEntretien(carteId, { type: v.type, date: v.date, heure: v.heure, duree: Number(v.duree), interlocuteurs: choisis });
-          if ("statut" in r && r.statut === "ok") { await onFait(); return; }
+          if ("statut" in r && r.statut === "ok") {
+            // D-178 : le lien de visio s'enregistre juste après la planification (il est facultatif ; en cas d'erreur, l'entretien est planifié et le lien se corrige ensuite)
+            if (v.type === "Visio" && v.visio.trim()) await actionLienVisio(r.id, v.visio.trim()).catch(() => null);
+            await onFait(); return;
+          }
           if ("statut" in r && r.statut === "echec") { setErreurs(r.champs ?? {}); setGlobal(r.message); }
           else setGlobal("Oups, ça n'a pas marché : rien n'a été planifié. Vérifie ta connexion, puis réessaie.");
         } catch { setGlobal("Oups, ça n'a pas marché : rien n'a été planifié."); }
@@ -102,6 +112,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
           <Champ id="e-date" type="date" libelle="Date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} erreur={erreurs.date} />
           <Champ id="e-heure" type="time" libelle="Heure de début" value={v.heure} onChange={(e) => setV({ ...v, heure: e.target.value })} />
         </div>
+        {v.type === "Visio" && <Champ id="e-visio" libelle="Lien de visio (facultatif)" value={v.visio} onChange={(e) => setV({ ...v, visio: e.target.value })} placeholder="https://" aide="Commence par https://. Le lien est visible du service RH et du manager de l'offre." />}
         <Selecteur id="e-duree" libelle="Durée" value={v.duree} onChange={(e) => setV({ ...v, duree: e.target.value })} erreur={erreurs.duree}>
           {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
         </Selecteur>
