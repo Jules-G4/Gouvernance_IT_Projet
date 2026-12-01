@@ -45,3 +45,31 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 1. Bascule d'affichage renommée : « Par tâche » (ex-« Par urgence ») et « Par onglet » (ex-« Par thème »).
 2. Le bloc « Où tu en es » est **supprimé de toutes les vues**. Pour le collaborateur, l'étape de son entretien (« Ton entretien : étape 2 sur 4 ») devient une ligne du groupe **« En cours »**.
 3. Le lien « Revoir la visite » est retiré pour tous les rôles ; la visite guidée s'ouvre encore seule à la première connexion.
+
+---
+
+## Lot 2 — Tableaux de bord RH et manager (D-142)
+
+### RG-TBRH-17 — Tableau de bord compact de l'accueil RH
+**Statut** : Validée (D-142, réponse « KPI compacts » ; mise en page inspirée du modèle fourni par Elsa PAYAN, « adapte bien à un tableau RH »)
+**Règle** : sous « Mes tâches », toujours visible (plus de bouton « Voir le tableau de bord ») : bandeau « Où en est l'entreprise ? » avec le bouton « Exporter », effectif actif en grand, ligne de chiffres clés (entrées sur 12 mois, part de cadres, absents aujourd'hui, taux d'absence du mois, offres ouvertes, candidats en cours, entretiens signés, onboardings en cours ; chaque chiffre d'activité mène à son module), puis 6 tuiles : effectifs par direction, par statut (anneau), pyramide des âges, pyramide des anciennetés, par type de contrat, par temps de travail (anneau). Filtres en boutons à droite (en dessous sous 1024 px).
+**Écarté** : graphiques par sexe (colonne absente du CSV).
+
+### RG-TBRH-18 — Filtres
+**Règle** : Direction, Statut (Employé, TAM, Cadre, Non déterminée), Type de contrat, Temps de travail (plein si taux = 1, sinon partiel), Ancienneté (< 1 an, 1-3, 3-5, 5-10, 10 ans et plus), Tranche d'âge (< 25, 25-34, 35-44, 45-54, 55 et plus). ET entre filtres, OU dans un filtre. L'adresse ne porte que des codes ; une valeur inconnue est ignorée. « Tout effacer » revient à l'entreprise entière.
+**Portée** : les filtres s'appliquent aux effectifs (chiffre clé, entrées, part de cadres, 6 tuiles) ; les chiffres d'activité portent sur toute l'entreprise (mention affichée).
+
+### RG-TBRH-19 — Protection des petits groupes (inchangée, étendue aux filtres)
+**Règle** : population filtrée de 1 à 4 personnes → « Effectif trop réduit », aucun chiffre ni répartition ; dans une répartition, une modalité de moins de 5 personnes rejoint « Autres (effectifs réduits) » (RG-TBRH-06).
+
+### RG-TBRH-20 — Âge et ancienneté
+**Règle** : années révolues au jour J (Paris) à partir de la date de naissance et de la date d'embauche ; une fiche sans date de naissance n'entre dans aucune tranche d'âge.
+
+### RG-TBRH-21 — Export
+**Règle** : Excel ou CSV, colonnes Tuile / Libellé / Valeur, filtres compris, même protection que l'écran (trop réduit → rien à exporter) ; mêmes garde-fous que les autres exports (trace, 5 exports par 10 minutes).
+**Écart** : RG-TBRH-13 (« aucune entrée, aucun export ») est remplacée pour ce tableau par RG-TBRH-18 et 21, à la demande d'Elsa PAYAN.
+
+### RG-GTA-154 — Manager : stories des absences et tableau toujours visible
+**Règle** :
+1. Sous la barre « Demande n'importe quoi à Jules », une rangée de « stories » : une pastille par personne absente cette semaine dans le périmètre du tableau de bord (initiales, prénom, dates ; « Absent(e) », jamais le type, RG-GTA-119). Semaine sans absent : « Toute ton équipe est là cette semaine. »
+2. Le tableau de bord de l'équipe n'est plus replié : toujours visible sous « Mes tâches », avec ses filtres (périmètre, semaine) et ses exports existants.

@@ -123,3 +123,15 @@
 .caseFait { display: inline-flex; align-items: center; justify-content: center; min-width: var(--jules-cible-tactile); min-height: var(--jules-cible-tactile); flex: 0 0 auto; }
 .caseFait input { width: 20px; height: 20px; accent-color: var(--jules-action); cursor: pointer; }
 .tacheErreur { font-size: var(--jules-t-sm); color: var(--jules-erreur-texte); }
+
+/* D-142, RG-GTA-154 : absences de l'équipe en « stories » sous la barre de Jules (vue manager) ; défilement horizontal, aucune couleur seule */
+.stories { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
+.titreStories { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+.storiesVide { margin: 0; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.storiesListe { display: flex; gap: var(--jules-esp-3); list-style: none; margin: 0; padding: var(--jules-esp-1) 0 var(--jules-esp-2); overflow-x: auto; scroll-snap-type: x proximity; }
+.story { flex: 0 0 auto; scroll-snap-align: start; }
+.storyLien { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 88px; text-align: center; color: inherit; text-decoration: none; }
+.storyLien:focus-visible { outline: 3px solid var(--jules-action); outline-offset: 2px; border-radius: var(--jules-radius-champ); }
+.storyRond { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--jules-surface-2); border: 3px solid var(--jules-action); font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+.storyPrenom { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.storyDates { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: 1.2; }

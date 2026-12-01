@@ -15,7 +15,7 @@ import { construireCsv } from "./csv";
 import { construireXlsx, type Cellule, type ColonneFeuille } from "./xlsx";
 
 export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens"
-  | "stats-tout" | "stats-offres" | "stats-delais" | "stats-conversion" | "stats-sources" | "stats-mois";
+  | "stats-tout" | "stats-offres" | "stats-delais" | "stats-conversion" | "stats-sources" | "stats-mois" | "tdb-effectifs";
 
 /** RG-GTA-104 / 108 et RG-EXP-01 : les 9 tableaux exportables et leur nom de fichier. */
 export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
@@ -36,9 +36,11 @@ export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
   "stats-conversion": { slug: "stats-taux-conversion", titre: "Taux de conversion par étape" },
   "stats-sources": { slug: "stats-sources", titre: "Répartition des sources" },
   "stats-mois": { slug: "stats-recrutements-par-mois", titre: "Recrutements par mois" },
+  // D-142, RG-TBRH-21 : tableau de bord des effectifs de l'accueil RH (agrégats, seuil de 5)
+  "tdb-effectifs": { slug: "tableau-de-bord-effectifs", titre: "Tableau de bord des effectifs" },
 };
 /** D-140 : un export de statistiques ne contient que des agrégats. */
-export const estExportStats = (t: string) => t.startsWith("stats-");
+export const estExportStats = (t: string) => t.startsWith("stats-") || t === "tdb-effectifs";
 export const estTableau = (v: unknown): v is TableauId => typeof v === "string" && Object.prototype.hasOwnProperty.call(TABLEAUX, v);
 
 export type FormatExport = "xlsx" | "csv";

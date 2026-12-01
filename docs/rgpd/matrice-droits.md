@@ -637,3 +637,12 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | Masquer une tâche d'une autre personne / d'une autre vue | Non | Non | Non | Impossible : identité et vue viennent de la session |
 | Données conservées | Identifiant, vue, code de tâche, nombre, date : aucune donnée sur une autre personne, aucun nom | | | Une tâche disparue efface son masque |
 
+## Accueil RH : tableau de bord des effectifs filtrable (D-142, RG-TBRH-17 à 21)
+
+| Point | Avis rgpd-securite |
+|---|---|
+| Filtres et export (écart à RG-TBRH-13) | Acceptable : RH_ADMIN en vue RH seulement (relu côté serveur, refus tracé sans valeur) ; codes de filtre relus ; seuil de 5 appliqué à la population FILTRÉE (sinon le croisement de filtres isolerait une personne) ; export des agrégats seuls, tracé, limité. |
+| Date de naissance | Lue côté serveur pour les seules tranches d'âge ; jamais renvoyée ni exportée. |
+| Risque résiduel | Deux requêtes filtrées différentes peuvent se soustraire (différence d'effectifs ≥ 5 toujours). Usage interne RH ; journal des exports. |
+| Stories des absences (manager) | Même liste et même périmètre que « Qui est absent cette semaine » (RG-GTA-119) : « Absent(e) », jamais le type d'absence. |
+
