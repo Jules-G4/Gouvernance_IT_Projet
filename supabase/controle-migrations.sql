@@ -1133,7 +1133,7 @@ speciaux(mig, genre, objet, ok) as (
     ('20261119000001', 'contenu', 'types_absence : 5 types d''origine au moins',
        coalesce(case when to_regclass('public.types_absence') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int >= 5 end, false)),
-    ('20261201000016', 'contenu', 'types_absence : Accident du travail non refusable (D-153)',
+    ('20261201000016', 'contenu', 'types_absence : Accident du travail non refusable (D-168)',
        coalesce(case when to_regclass('public.types_absence') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence where code = ''ACCIDENT_TRAVAIL'' and not refusable', false, true, '')))[1]::text::int = 1 end, false)),
     ('20261201000012', 'contenu', 'types_absence : 15 types attendus (D-150)',
