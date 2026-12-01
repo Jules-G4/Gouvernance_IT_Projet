@@ -1,5 +1,5 @@
 /**
- * Tâche planifiée quotidienne (vercel.json) : purge des arrêts maladie échus, 2 ans après le départ du collaborateur (RG-GTA-169, D-154).
+ * Tâche planifiée quotidienne (vercel.json) : purge des arrêts maladie échus, 2 ans après le départ du collaborateur (RG-GTA-169, D-169).
  * Protégée par le secret CRON_SECRET (variable d'environnement, jamais dans le dépôt) : sans lui, ou avec un autre, la réponse est un 401 sans
  * rien exécuter. La réponse ne contient que des nombres. Jour de référence : date du jour à Paris.
  */

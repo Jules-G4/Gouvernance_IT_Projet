@@ -1,5 +1,5 @@
 /**
- * Purge des arrêts maladie 2 ans après le départ du collaborateur (RG-GTA-169, D-154). SERVEUR UNIQUEMENT, tâche planifiée quotidienne.
+ * Purge des arrêts maladie 2 ans après le départ du collaborateur (RG-GTA-169, D-169). SERVEUR UNIQUEMENT, tâche planifiée quotidienne.
  * Ordre : le FICHIER d'abord, la base ensuite ; si le fichier ne part pas, rien n'est effacé et le passage suivant recommence (même principe que la purge du site carrière).
  * Effacés : le fichier et les trois champs de l'arrêt. Conservés : la demande d'absence (type, dates, durée, statut) et la date et l'auteur de la vérification.
  * Le jour de référence vient du serveur. Le bilan ne contient que des nombres : ni nom, ni identifiant, ni chemin.

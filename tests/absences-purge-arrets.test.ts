@@ -1,4 +1,4 @@
-/** RG-GTA-169 (D-154) : les arrêts maladie sont supprimés 2 ans après le départ du collaborateur ; sans date de départ, jamais. */
+/** RG-GTA-169 (D-169) : les arrêts maladie sont supprimés 2 ans après le départ du collaborateur ; sans date de départ, jamais. */
 import { describe, expect, it } from "vitest";
 import { arretAPurger, dernierJourConservationArret, ANNEES_CONSERVATION_ARRET_APRES_DEPART } from "@/lib/absences/regles";
 import { purgerArretsAvec, type CandidatPurgeArret, type DepotPurgeArrets } from "@/lib/absences/purge-arrets";

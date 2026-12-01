@@ -341,7 +341,7 @@ export function joursArretContinu(periodes: readonly { debut: DateIso; fin: Date
 export const arretEnAnomalie = (jours: number): boolean => jours > PLAFOND_ARRET_JOURS;
 
 // ---------------------------------------------------------------------------
-// Conservation des arrêts maladie (RG-GTA-169, D-154)
+// Conservation des arrêts maladie (RG-GTA-169, D-169)
 // ---------------------------------------------------------------------------
 
 /** Années de conservation du fichier d'arrêt et de ses trois champs APRÈS le départ du collaborateur. Proposition de l'équipe ; le reste du dossier suit la même durée. */
