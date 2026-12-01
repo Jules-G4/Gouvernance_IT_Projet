@@ -45,15 +45,16 @@
   .barreEnvoi { position: sticky; bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-2)); background: var(--jules-papier); padding: var(--jules-esp-2) 0; z-index: 5; }
 }
 
-/* Calendrier (C-15) */
-.calendrier { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+/* Calendrier (C-15). Deux mois côte à côte seulement si LE CALENDRIER a la place (requête de conteneur, pas de largeur d'écran) :
+   dans « Poser un congé » le formulaire est plafonné à 640 px, deux mois y donnaient des cases de 40 px où « non compté » débordait. */
+.calendrier { display: flex; flex-direction: column; gap: var(--jules-esp-3); container-type: inline-size; container-name: calendrier; }
 .moisConteneur { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); }
-@media (min-width: 1024px) { .moisConteneur { grid-template-columns: 1fr 1fr; } .secondMois { display: block; } }
-@media (max-width: 1023px) { .secondMois { display: none; } }
+.secondMois { display: none; }
+@container calendrier (min-width: 760px) { .moisConteneur { grid-template-columns: 1fr 1fr; } .secondMois { display: block; } }
 .entreteMois { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
 .flecheSuivante { display: inline-flex; transform: rotate(180deg); }
 .masqueDesktop { }
-@media (min-width: 1024px) { .masqueDesktop { display: none; } }
+@container calendrier (min-width: 760px) { .masqueDesktop { display: none; } }
 .entreteMois h3 { margin: 0; }
 .grilleMois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .enteteJour { text-align: center; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2); padding: var(--jules-esp-1) 0; }
@@ -68,7 +69,7 @@
 .jourWeekEnd { color: var(--jules-texte-2); }
 /* Retour de recette GTA 01/12/2026 : week-ends et fériés grisés, jamais barrés */
 .jourFerie, .jourWeekEnd { background: var(--jules-surface-2); color: var(--jules-texte-2); }
-.petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 /* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). L'ancienne teinte rosée disparaît. */
 .jourInclus { background: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
 .jourInclus:hover:not(:disabled) { background: var(--jules-action-doux); }
@@ -136,3 +137,28 @@
 .faitsDemande strong { font-size: var(--jules-t-action); font-variant-numeric: tabular-nums; }
 /* D-147 : collègues déjà absents sur les dates de la demande */
 .absentsMemesDates { display: flex; align-items: center; gap: var(--jules-esp-1); margin: 0; font-size: var(--jules-t-md); color: var(--jules-brun); }
+
+/* Vues Semaine / Année du calendrier de « Mes absences » (RG-GTA-160, D-150) */
+.vues { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); align-self: flex-start; }
+.vueOnglet { min-height: 44px; padding: 0 var(--jules-esp-4); border: 0; border-radius: var(--jules-radius-champ); background: transparent; color: var(--jules-brun); font: inherit; cursor: pointer; }
+.vueOnglet[aria-selected="true"] { background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); }
+.vueOnglet:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.vueNav { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.vueNav h3 { margin: 0; text-align: center; }
+.semaineJours { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-2); }
+@media (min-width: 768px) { .semaineJours { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.semaineJours .jour { min-height: 96px; }
+.nomJour { font-size: var(--jules-t-sm); color: inherit; }
+.anneeGrille { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); }
+@media (min-width: 768px) { .anneeGrille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .anneeGrille { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.miniMois { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.miniMois h3 { margin: 0; font-size: var(--jules-t-md); }
+.miniMois .grilleMois { gap: 1px; }
+.miniJour { display: flex; align-items: center; justify-content: center; min-height: 28px; font-size: var(--jules-t-sm); border-radius: var(--jules-radius-champ); color: var(--jules-brun); background: var(--jules-blanc); }
+.miniFerie, .miniWeekEnd { background: var(--jules-surface-2); color: var(--jules-texte-2); }
+.miniJour.jourValidee { background: var(--jules-succes-fond); color: var(--jules-succes-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-succes-texte); }
+.miniJour.jourAttente { background: var(--jules-attention-fond); color: var(--jules-attention-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-attention-texte); }
+.miniJour.jourBrouillon { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); border: 1px dashed var(--jules-inactif-texte); }
+.lienMois { padding: 0; border: 0; background: transparent; color: var(--jules-action); font: inherit; font-weight: var(--jules-poids-action); text-decoration: underline; cursor: pointer; min-height: 44px; text-align: left; }
+.lienMois:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }

@@ -15,6 +15,16 @@ export const LIBELLES_TYPES = {
   Maladie: "Maladie",
   ANR: "Absence non rémunérée",
   Autre: "Autre",
+  ACCIDENT_TRAVAIL: "Accident du travail ou de trajet",
+  NAISSANCE_ADOPTION: "Congé naissance ou adoption",
+  PATERNITE: "Congé paternité",
+  EVENEMENT_FAMILIAL: "Congé pour événement familial",
+  PROCHE_AIDANT: "Congé de proche aidant",
+  DEUIL_ENFANT: "Deuil d'un enfant",
+  JOURNEE_ECOLE: "Journée école (alternant)",
+  REVISION: "Congé révision (alternant)",
+  RESERVE: "Réserve militaire, police ou sapeur-pompier",
+  HEURES_SYNDICALES: "Heures syndicales",
 } as const;
 
 export const LIBELLES_STATUTS = {

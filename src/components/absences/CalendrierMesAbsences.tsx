@@ -3,13 +3,16 @@
  * Calendrier de « Mes absences » (retour d'Elsa, D-099) : mes absences validées, en attente et brouillons, les fériés et les week-ends, avec la légende.
  * Le composant Calendrier existant est réutilisé tel quel. Choisir un jour libre (ou une plage) propose « Faire une demande d'absence » : le lien ouvre le formulaire
  * existant avec les dates en valeurs de départ ; aucun calcul ici (durée, solde et chevauchements restent ceux du serveur).
+ * Vues Semaine / Mois (par défaut) / Année (RG-GTA-160, D-150) : le choix n'est qu'un affichage, rien n'est envoyé au serveur.
  * Il ne reçoit que les absences de la personne connectée (déjà lues par le serveur pour elle) : jamais de données de l'équipe.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LienBouton } from "@/components/ui/base";
 import { ECRAN, dateFr } from "@/lib/absences/ecrans";
 import type { DateIso } from "@/lib/absences/calendrier";
+import { decalerAnnee, decalerSemaine, VUE_PAR_DEFAUT, VUES, type VueCalendrier } from "@/lib/absences/vues";
 import Calendrier from "./Calendrier";
+import { VueAnnee, VueSemaine } from "./VuesCalendrier";
 import s from "./absences.module.css";
 
 export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon" };
@@ -18,15 +21,52 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }
   const [debut, setDebut] = useState<DateIso | "">("");
   const [fin, setFin] = useState<DateIso | "">("");
   const f = fin || debut;
+  const [vue, setVue] = useState<VueCalendrier>(VUE_PAR_DEFAUT);
+  const [jourSemaine, setJourSemaine] = useState<DateIso>(aujourdhui);
+  const [annee, setAnnee] = useState(() => Number(aujourdhui.slice(0, 4)));
+  const [moisDepart, setMoisDepart] = useState<DateIso | undefined>(undefined);
+  const onglets = useRef<(HTMLButtonElement | null)[]>([]);
+  const LIBELLE: Record<VueCalendrier, string> = { semaine: ECRAN.vueSemaine, mois: ECRAN.vueMois, annee: ECRAN.vueAnnee };
+  const choisir = (j: DateIso) => {
+    if (!peutPoser) return;
+    if (!debut || (debut && fin) || j < debut) { setDebut(j); setFin(""); } else setFin(j);
+  };
+  const clavier = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const k = (i + d + VUES.length) % VUES.length;
+    setVue(VUES[k]);
+    onglets.current[k]?.focus();
+  };
   return (
     <section className={s.pile} aria-labelledby="titre-calendrier" id="calendrier">
       <h2 id="titre-calendrier">{ECRAN.calendrierTitre}</h2>
       {peutPoser && <p className="texte-2">{ECRAN.calendrierAide}</p>}
-      <div>
-        <Calendrier
-          debut={debut} fin={fin} premierJour={aujourdhui} aujourdhui={aujourdhui} marques={marques}
-          onChange={(a, b) => { if (peutPoser) { setDebut(a); setFin(b); } }}
-        />
+      <div className={s.vues} role="tablist" aria-label={ECRAN.vueEtiquette}>
+        {VUES.map((v, i) => (
+          <button
+            key={v} type="button" role="tab" id={`vue-${v}`} ref={(el) => { onglets.current[i] = el; }} className={s.vueOnglet}
+            aria-selected={vue === v} tabIndex={vue === v ? 0 : -1} onClick={() => setVue(v)} onKeyDown={(e) => clavier(e, i)}
+          >{LIBELLE[v]}</button>
+        ))}
+      </div>
+      <div role="tabpanel" aria-labelledby={`vue-${vue}`}>
+        {vue === "mois" && (
+          <Calendrier
+            key={moisDepart ?? "mois"} debut={debut} fin={fin} premierJour={aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart}
+            onChange={(a, b) => { if (peutPoser) { setDebut(a); setFin(b); } }}
+          />
+        )}
+        {vue === "semaine" && (
+          <VueSemaine
+            jour={jourSemaine} debut={debut} fin={fin} premierJour={aujourdhui} marques={marques} peutChoisir={peutPoser}
+            onChoisir={choisir} onSemaine={(n) => setJourSemaine((j) => decalerSemaine(j, n))}
+          />
+        )}
+        {vue === "annee" && (
+          <VueAnnee annee={annee} marques={marques} onAnnee={(n) => setAnnee((a) => decalerAnnee(a, n))} onMois={(premier) => { setMoisDepart(premier); setVue("mois"); }} />
+        )}
       </div>
       {peutPoser && debut && (
         <div className={s.actionPoser} role="status">

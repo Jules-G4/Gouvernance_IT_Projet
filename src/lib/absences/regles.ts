@@ -10,8 +10,22 @@
 import { calculerDuree, dansBornes, estDateIso, seChevauchent, type DateIso, type Periode } from "./calendrier";
 import { LIBELLES_STATUTS, M, type CodeErreurSaisie } from "./messages";
 
-export type TypeAbsence = "CP" | "RTT" | "Maladie" | "ANR" | "Autre";
-export const TYPES: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "ANR", "Autre"];
+export type TypeAbsence =
+  | "CP" | "RTT" | "Maladie" | "ANR" | "Autre"
+  // RG-GTA-163 (D-150) : dix types supplémentaires, sans déduction de solde
+  | "ACCIDENT_TRAVAIL" | "NAISSANCE_ADOPTION" | "PATERNITE" | "EVENEMENT_FAMILIAL" | "PROCHE_AIDANT"
+  | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES";
+
+/** Les plus utilisés, proposés d'abord (RG-GTA-162). */
+export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie"];
+/** Groupe « Autres motifs » (RG-GTA-162, 163) : Absence non rémunérée et les dix types supplémentaires. */
+export const TYPES_AUTRES_MOTIFS: readonly TypeAbsence[] = [
+  "ANR", "EVENEMENT_FAMILIAL", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "DEUIL_ENFANT",
+  "ACCIDENT_TRAVAIL", "RESERVE", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "REVISION",
+];
+/** Réservés au contrat Alternance (RG-GTA-163). */
+export const TYPES_ALTERNANTS: readonly TypeAbsence[] = ["JOURNEE_ECOLE", "REVISION"];
+export const TYPES: readonly TypeAbsence[] = [...TYPES_FREQUENTS, ...TYPES_AUTRES_MOTIFS, "Autre"];
 export const estType = (v: unknown): v is TypeAbsence => typeof v === "string" && (TYPES as readonly string[]).includes(v);
 
 export type StatutDemande = "brouillon" | "en_attente" | "validee" | "refusee" | "annulee";
@@ -22,11 +36,12 @@ export const typeDeduitSolde = (t: TypeAbsence): "cp" | "rtt" | null => (t === "
 
 /**
  * Types proposés selon le contrat (RG-GTA-60) : freelance et stage → « Autre » seulement (D-019, D-021).
- * Retour de recette GTA du 01/12/2026 : « Autre » n'est plus proposé aux salariés (CDI, CDD, alternance) ; les types
- * CP, RTT, Maladie et Absence non rémunérée restent. L'ordre est celui de l'usage (les plus fréquents d'abord).
+ * Retour de recette GTA du 01/12/2026 : « Autre » n'est plus proposé aux salariés (CDI, CDD, alternance). Les types
+ * s'affichent par fréquence d'usage (RG-GTA-162) ; Journée école et Congé révision sont réservés à l'Alternance (RG-GTA-163).
  */
 export function typesAutorises(contrat: TypeContrat | string): TypeAbsence[] {
-  return contrat === "Freelance" || contrat === "Stage" ? ["Autre"] : TYPES.filter((t) => t !== "Autre");
+  if (contrat === "Freelance" || contrat === "Stage") return ["Autre"];
+  return [...TYPES_FREQUENTS, ...TYPES_AUTRES_MOTIFS.filter((t) => contrat === "Alternance" || !TYPES_ALTERNANTS.includes(t))];
 }
 export const libelleContrat = (contrat: string) => (contrat === "Stage" ? "stagiaire" : "freelance");
 /** Indisponibilité déclarée (RG-GTA-64) : freelance + « Autre » → directement « Validée », sans valideur. */

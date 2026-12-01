@@ -265,3 +265,83 @@ Ces durées sont des **propositions** à faire valider par l'équipe, puis à re
 | Date | Modification | Auteur |
 |---|---|---|
 | 18/11/2026 | Création (étape 2 des absences) : inventaire, position sur QA-05 / Q-06, calculs côté serveur, règles d'accès en base, journalisation et conservation, risques, positions sur QA-xx, questions QR-18 à QR-26, consignes ux-ui. Statut « Proposée ». | agent rgpd-securite |
+
+## 12. Retours de recette GTA du 01/12/2026 (RG-GTA-160 à 167) : droits, données sensibles, journalisation
+
+> **Statut : proposé, non validé** (questions QGR-05, 08, 09, 10 de `docs/regles/gta.md` section I). Rien n'est codé. Les positions ci-dessous guident le développement une fois les règles validées.
+
+> **Mise à jour du 01/12/2026 (D-151, décision de l'équipe)** : le **manager voit le type** de toute absence, Maladie comprise ; seules la **pièce jointe** et les **champs médicaux** (RG-GTA-165) restent au RH. Le masquage et le circuit RH des 4 types sensibles décrits en §12.1 sont **abandonnés**, sauf Maladie et Accident du travail, qui restent pris en compte par le RH. **Risque assumé par l'équipe** : la cause (santé, mandat syndical) devient visible du manager ; à citer dans le rapport final. **Nouveau traitement** : fichiers d'arrêts, stockage à accès restreint (voir §12.8).
+
+### 12.1 Constat important : le valideur voit ce qu'il valide (version initiale, remplacée par la décision ci-dessus)
+
+Aujourd'hui une Maladie **n'arrive jamais** au manager : elle va au RH désigné (RG-GTA-61, `services.ts`, filtre « jamais une Maladie pour un manager »). RG-GTA-164 propose que le manager voie « Absent(e) » pour 4 types sensibles. Ce n'est **pas suffisant** : si ces demandes arrivent au manager pour validation, il lit le type dans « Demandes à valider ».
+
+**Position (à valider, QGR-05)** : les **4 types sensibles** (Accident du travail / de trajet, Deuil d'un enfant, Congé de proche aidant, Heures syndicales) suivent **le circuit de la Maladie** : demande envoyée au **RH désigné**, jamais au manager, qui ne voit que « Absent(e) » dans les vues partagées. Les 6 autres nouveaux types (naissance ou adoption, paternité, événement familial, journée école, révision, réserve) suivent le circuit des CP (le manager valide et voit le type).
+*Pourquoi* : art. 9 RGPD (santé, appartenance syndicale) ; **les heures syndicales sont un motif protégé** (discrimination syndicale, C. trav. L2141-5) ; le manager n'a pas besoin de connaître la cause pour planifier une absence.
+*Résiduel* : le manager peut déduire un motif par élimination (R-ABS-05, déjà cité).
+
+### 12.2 Inventaire des nouvelles données
+
+| Donnée | Catégorie | Qui la voit | Conservation / minimisation |
+|---|---|---|---|
+| Type d'absence sensible (4 types) | **Sensible** (santé, syndical) | La personne, le RH désigné et son délégataire ; **jamais** le manager | Comme les absences (RG-GTA-83) ; jamais dans une notification, un export ou un message destiné au manager |
+| Prolongation, date d'effet, sortie autorisée (Maladie, RG-GTA-165) | **Santé** | La personne, le RH désigné | Colonnes dédiées, jamais dans les vues partagées ni les exports ; pas de commentaire libre sur une Maladie (QR-26) |
+| Marque « Justificatif reçu » (RG-GTA-166) | Santé indirecte | RH désigné | Booléen et date seulement, **aucune pièce jointe stockée** (minimisation) |
+| Vue calendrier, date du solde (RG-GTA-160, 161) | Aucune nouvelle donnée | La personne, ses données seulement | Calcul à l'affichage, rien de stocké |
+| Régularisation dans le passé par le RH (RG-GTA-167) | Donnée RH existante | RH désigné ; la personne voit le résultat | Trace obligatoire (voir 12.4) |
+
+### 12.3 Droits proposés (contrôle serveur)
+
+| Règle | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu |
+|---|---|---|---|---|
+| RG-GTA-160, 161 | ses données | ses données (sa vue Collaborateur) | ses données | L'identité vient de la session ; aucun identifiant de personne dans la requête ; `date` contrôlée (bornes) |
+| RG-GTA-162, 163 | — | — | types selon son **contrat** | `typesAutorises(contrat)` recalculé sur le serveur ; un type interdit (ex. Journée école pour un CDI, 1004) refusé même par appel direct |
+| RG-GTA-164 | voit le type | **jamais** le type ni la demande des 4 types sensibles | voit le sien | Filtre comme `voitLaMaladie` étendu aux 4 types : liste « Demandes à valider », planning, calendrier d'équipe, tableau de bord, exports, assistant, recherche |
+| RG-GTA-165 | lit | **aucun accès** | saisit les siens | Colonnes absentes de toute réponse destinée au manager (RLS + serveur) |
+| RG-GTA-166 | marque « reçu » et reçoit le rappel | **aucun rappel** | message existant | Le rappel est calculé pour le seul RH désigné ; rien dans l'accueil du manager |
+| RG-GTA-167 | régularise | non | non | Rôle relu en base ; refus (403 / « accès refusé ») pour un autre rôle ; limite de N années contrôlée sur le serveur |
+
+### 12.4 Journalisation (qui, quoi, quand, ancienne et nouvelle valeur)
+
+- **Régularisation dans le passé (RG-GTA-167)** : une ligne de `journal_absences` par régularisation avec l'auteur (RH), la personne concernée, le type, la période, le **motif obligatoire**, l'ancien et le nouveau solde.
+- **Marque « Justificatif reçu »** : auteur, date, demande concernée.
+- **Lecture d'une donnée de santé par le RH** : pas de trace de lecture (cohérent avec l'existant), à confirmer par l'équipe.
+- Le journal reste immuable (trigger existant).
+
+### 12.5 Contournements à faire tester (qa-e2e)
+
+1. 1002 (manager de 1004) appelle directement la liste « Demandes à valider » après une demande « Heures syndicales » de 1004 : **absente**, et le mot « syndicales » n'apparaît dans aucune réponse.
+2. 1002 ouvre le planning de son équipe : il lit « Absent(e) » pour la période.
+3. 1004 (CDI) forge un envoi de type « Journée école » : refusé.
+4. 1004 appelle l'action de régularisation RG-GTA-167 : refusé.
+5. 1002 ouvre l'accueil le lendemain de 48 h après une Maladie de 1004 : **aucune ligne** « Arrêt à vérifier ».
+6. Export des absences ou assistant Jules interrogé par 1002 : aucun des 4 types sensibles ni des champs de RG-GTA-165.
+
+### 12.6 Risques
+
+| Risque | Niveau | Mesure |
+|---|---|---|
+| Déduction d'un motif par élimination (vue partagée) | Moyen | Déjà signalé (R-ABS-05) ; rapport final |
+| Types sensibles envoyés par erreur au manager | **Majeur** si oublié | Test E2E du §12.5 ; liste des types sensibles **dans `regles.ts` uniquement** (une source de vérité) |
+| Pièce jointe médicale stockée | Évité | Aucune pièce jointe (RG-GTA-166 option A) |
+| Régularisation sans trace | Majeur | Motif obligatoire et ligne de journal ; test E2E |
+
+### 12.7 Questions pour l'équipe
+
+| N° | Question | Recommandation |
+|---|---|---|
+| QGR-05 (précisée) | Les 4 types sensibles suivent-ils le circuit de la Maladie (envoi au RH, jamais au manager) ? | **Oui** |
+| QGR-11 | Heures syndicales : le RH seul valide, ou le manager est informé du seul fait de l'absence ? | RH seul valide ; le manager voit « Absent(e) » |
+| QGR-12 | Journaliser la lecture d'une donnée de santé par le RH ? | Non (cohérent avec l'existant) ; à noter comme limite |
+
+### 12.8 Pièce jointe d'arrêt maladie (RG-GTA-166, D-151)
+
+| Point | Position de rgpd-securite (proposée) |
+|---|---|
+| Donnée | Document de santé (art. 9 RGPD) |
+| Stockage | Espace de fichiers privé (Supabase Storage), **jamais public**, chemin non devinable, aucune URL permanente ; lecture par lien signé de courte durée, délivré par le serveur au RH désigné et à la personne |
+| Accès | RH désigné et délégataire (lecture, vérification) ; la personne (dépôt et lecture du sien) ; **aucun accès manager**, ni par l'URL, ni par l'API, ni par export |
+| Contrôles du dépôt | Formats PDF, JPEG, PNG ; taille maximale (hypothèse 5 Mo) ; nom de fichier remplacé par un identifiant ; pas d'exécution |
+| Conservation | À fixer (QGR-14, hypothèse : suppression 3 ans après la fin de l'arrêt ; **à vérifier**, aucune durée citée de mémoire comme règle) |
+| Journalisation | Dépôt, lecture par le RH, vérification, suppression : auteur, date, demande (sans contenu) |
+| Contournements à tester | 1002 (manager de 1004) demande l'URL du fichier : refusé ; 1004 demande le fichier d'un autre : refusé ; lien signé expiré : refusé ; fichier d'un format interdit : refusé |
