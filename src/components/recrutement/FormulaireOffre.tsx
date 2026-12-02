@@ -10,16 +10,20 @@ import { Banniere, Bouton, Champ, Choix, MessageErreurChamp, Selecteur, ZoneText
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import ChoixCompetences from "./ChoixCompetences";
+import EditeurQuestions, { type QuestionBrouillon } from "./EditeurQuestions";
+import type { QuestionOffre } from "@/lib/recrutement/questions-offre";
 import s from "./recrutement.module.css";
 
 interface Props {
   offre: OffreVue | null;
   managers: PersonneChoix[];
   postes: string[];
+  /** D-204 : questions déjà définies (modification d'une offre). */
+  questions?: QuestionOffre[];
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
-export default function FormulaireOffre({ offre, managers, postes }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [] }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -33,6 +37,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
     description: offre?.description ?? "", profil: offre?.profil ?? "", competences: (offre?.competences ?? []).join(", "),
     posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? "",
   });
+  const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options.join("\n"), obligatoire: q.obligatoire })));
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
 
@@ -42,7 +47,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
     setOccupe(true);
     setGlobal(null);
     setErreurs({});
-    const r = await actionEnregistrerOffre(offre?.id ?? null, { ...v, idManager: manager });
+    const r = await actionEnregistrerOffre(offre?.id ?? null, { ...v, idManager: manager, questions: qs.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options.split("\n"), obligatoire: q.obligatoire })) });
     if (!("statut" in r) || r.statut === "session") { setOccupe(false); window.location.assign("/connexion"); return; }
     if (r.statut === "erreur" || r.statut === "refuse") { setOccupe(false); setGlobal("Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie."); return; }
     if (r.statut === "echec") {
@@ -103,6 +108,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
         {postes.map((p) => <option key={p} value={p}>{p}</option>)}
         {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
       </Selecteur>
+      <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} />
       {(!offre || offre.statut === "brouillon") && (
         <div>
           <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>

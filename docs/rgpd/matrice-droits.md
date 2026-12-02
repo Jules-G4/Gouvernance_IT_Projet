@@ -704,3 +704,13 @@ Les modèles ne contiennent que des questions types : aucune donnée personnelle
 | Agenda du jour dans le formulaire d'entretien | Oui (périmètre RH) | Oui (ses offres) | Non |
 
 Table `evenements_calendrier` : RLS activée, aucun accès direct, fonctions SQL appelées par le serveur ; l'auteur est relu côté serveur, jamais reçu du navigateur.
+
+## Questions personnalisées par offre (D-204)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (offre rattachée) | COLLABORATEUR / visiteur |
+|---|---|---|---|
+| Définir les questions d'une offre | Oui (offre Brouillon ou Publiée) | Non (refus neutre) | Non |
+| Voir les questions | Oui | Oui (ses offres publiées) | Oui, sur une offre publiée (formulaire de candidature) |
+| Voir les réponses d'un candidat | Oui | Oui (avec la fiche, ses offres) | Non |
+
+Donnée du candidat : conservée comme la candidature (2 ans après refus), jamais copiée dans un journal technique ; tables `offre_questions` et `reponses_candidature` : RLS activée, aucun accès direct.

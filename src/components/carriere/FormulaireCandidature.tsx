@@ -5,7 +5,8 @@
  */
 import { useRef, useState } from "react";
 import { actionDeposer, type ReponseDepot } from "@/app/carrieres/actions";
-import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { CONSIGNE_REPONSES, MAX_REPONSE, type QuestionOffre } from "@/lib/recrutement/questions-offre";
 import { MSG_CAR } from "@/lib/carriere/messages";
 import { LIMITES, messageCv, resumeErreurs, type ErreursDepot } from "@/lib/carriere/regles";
 import AccuseReception from "./AccuseReception";
@@ -16,8 +17,9 @@ import s from "./carriere.module.css";
 interface Props {
   jeton: string; intitule: string; reference: string; emailRh: string | null; demo: boolean; texteInformation: React.ReactNode;
   /** Résumé de l'offre en tête (RG-CAR-05 point 6) */ resume: string;
+  /** D-204 : questions du recruteur (facultatives, 5 au plus). */ questions?: QuestionOffre[];
 }
-type Erreurs = ErreursDepot & { cv?: string };
+type Erreurs = ErreursDepot & { cv?: string } & Record<string, string | undefined>;
 const ORDRE: { cle: keyof Erreurs; libelle: string; champ: string }[] = [
   { cle: "nom", libelle: "Nom", champ: "nom" }, { cle: "prenom", libelle: "Prénom", champ: "prenom" }, { cle: "email", libelle: "Adresse e-mail", champ: "email" },
   { cle: "telephone", libelle: "Téléphone", champ: "telephone" }, { cle: "cv", libelle: "Votre CV", champ: "cv" }, { cle: "message", libelle: "Message", champ: "message" },
@@ -25,7 +27,8 @@ const ORDRE: { cle: keyof Erreurs; libelle: string; champ: string }[] = [
 ];
 const taille = (o: number) => (o >= 1024 * 1024 ? `${(o / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(o / 1024))} Ko`);
 
-export default function FormulaireCandidature({ jeton, intitule, reference, emailRh, demo, texteInformation, resume }: Props) {
+export default function FormulaireCandidature({ jeton, intitule, reference, emailRh, demo, texteInformation, resume, questions = [] }: Props) {
+  const [rep, setRep] = useState<Record<string, string>>({});
   const [v, setV] = useState({ nom: "", prenom: "", email: "", telephone: "", message: "" });
   const [accepte, setAccepte] = useState(false);
   const [fichier, setFichier] = useState<File | null>(null);
@@ -54,6 +57,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
     setOccupe(true);
     const fd = new FormData();
     for (const [k, val] of Object.entries(v)) fd.set(k, val);
+    for (const [k, val] of Object.entries(rep)) fd.set(`q${k}`, val);
     if (accepte) fd.set("case", "on");
     if (fichier) fd.set("cv", fichier);
     fd.set("jeton", jeton);
@@ -82,7 +86,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       </div>
     );
   }
-  const liste = ORDRE.filter((o) => erreurs[o.cle]);
+  const liste = [...ORDRE.filter((o) => erreurs[o.cle]), ...questions.filter((q) => erreurs[`q${q.rang}`]).map((q) => ({ cle: `q${q.rang}`, libelle: `Question ${q.rang}`, champ: `question-${q.rang}` }))];
   const err = (k: keyof Erreurs) => erreurs[k] ?? null;
   const contactCv = estCvManquant(erreurs.cv) && !!emailRh;
   return (
@@ -98,7 +102,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         {liste.length > 0 && (
           <div className={s.resume} role="alert">
             <p><strong>{resumeErreurs(liste.length)}</strong></p>
-            <ul>{liste.map((o) => <li key={o.cle}><a href={`#${o.champ}`}>{o.libelle}</a> : {erreurs[o.cle]}</li>)}</ul>
+            <ul>{liste.map((o) => <li key={o.cle}><a href={`#${o.champ}`}>{o.libelle}</a> : {erreurs[o.cle as string]}</li>)}</ul>
           </div>
         )}
       </div>
@@ -129,6 +133,25 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         {/* M-CAR-80 : contact RH sous le message « CV manquant » (variante a seulement), absent du résumé ; aucune voie de candidature alternative */}
         {contactCv && <ContactCv emailRh={emailRh} />}
       </section>
+      {questions.length > 0 && (
+        <section className={s.section}>
+          <h2>Questions du recruteur</h2>
+          <p className="legende">{CONSIGNE_REPONSES}</p>
+          {questions.map((q) => {
+            const k = String(q.rang);
+            const e = erreurs[`q${q.rang}`] ?? undefined;
+            const libelle = `${q.libelle}${q.obligatoire ? "" : " (facultatif)"}`;
+            return q.genre === "choix" ? (
+              <Selecteur key={q.rang} id={`question-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} value={rep[k] ?? ""} onChange={(ev) => setRep((x) => ({ ...x, [k]: ev.target.value }))} erreur={e}>
+                <option value="">À choisir</option>
+                {q.options.map((o) => <option key={o} value={o}>{o}</option>)}
+              </Selecteur>
+            ) : (
+              <ZoneTexte key={q.rang} id={`question-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} value={rep[k] ?? ""} onChange={(ev) => setRep((x) => ({ ...x, [k]: ev.target.value }))} erreur={e} aide={`${(rep[k] ?? "").length} / ${MAX_REPONSE} caractères`} />
+            );
+          })}
+        </section>
+      )}
       <section className={s.section}>
         <h2>3. Votre message (facultatif)</h2>
         <ZoneTexte id="message" libelle="Parlez de votre intérêt pour le poste. N'indiquez aucune information de santé, familiale, religieuse, politique ou syndicale." rows={6}

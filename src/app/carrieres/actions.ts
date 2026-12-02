@@ -24,6 +24,10 @@ export async function actionDeposer(formData: FormData): Promise<ReponseDepot> {
     const saisie: Record<string, unknown> = {};
     for (const c of CHAMPS) { const v = formData.get(c); saisie[c] = typeof v === "string" ? v : ""; }
     saisie.case = formData.get("case") === "on";
+    // D-204 : réponses aux questions de l'offre (q1 à q5) : seulement des textes ; le serveur les relit contre les questions de l'offre
+    const reponses: Record<string, string> = {};
+    for (let i = 1; i <= 5; i++) { const v = formData.get(`q${i}`); if (typeof v === "string") reponses[String(i)] = v.slice(0, 1200); }
+    saisie.reponses = reponses;
     const f = formData.get("cv");
     let fichier = null;
     if (f instanceof File && f.size > 0) {
