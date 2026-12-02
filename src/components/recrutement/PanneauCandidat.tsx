@@ -55,7 +55,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
       sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
-      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile
+      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
     >
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
@@ -150,7 +150,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
     setEffacement(false);
   }
   return (
-    <div id="panneau-candidature" role="tabpanel" aria-labelledby="onglet-candidature" className={s.pile}>
+    <div id="panneau-candidature" role="tabpanel" aria-labelledby="onglet-candidature" className={`${s.pile} ${s.candidatureGrille}`}>
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {onRefuser && modifiable && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && (
         <div className={s.barreRefus}><Bouton variante="refus" onClick={onRefuser}>Refuser la candidature</Bouton></div>

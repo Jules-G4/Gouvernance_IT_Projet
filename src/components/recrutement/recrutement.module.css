@@ -192,3 +192,13 @@
 .pourcentage[data-niveau="moyen"] { color: var(--jules-attention-texte); }
 .pourcentage[data-niveau="faible"] { color: var(--jules-erreur-texte); }
 .niveauMatch { font-weight: var(--jules-poids-action); }
+/* D-183 : dans la grande fenêtre, la fiche candidat se lit sur deux colonnes ; comparatif, CV, entretiens et demandes prennent toute la largeur */
+@media (min-width: 900px) {
+  .candidatureGrille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .candidatureGrille > * { min-width: 0; }
+  .candidatureGrille > .barreRefus, .candidatureGrille > [aria-labelledby="h-cmp"], .candidatureGrille > [aria-labelledby="h-ent"], .candidatureGrille > [aria-labelledby="h-droits"], .candidatureGrille > [aria-labelledby="h-cons"], .candidatureGrille > [aria-labelledby="h-interne"] { grid-column: 1 / -1; }
+}
+.barreTri { flex-direction: column; align-items: stretch; }
+.barreTriHaut { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); }
+.glisse { border-style: solid; }
+.glisseGauche > *, .glisseDroite > * { width: 100%; }
