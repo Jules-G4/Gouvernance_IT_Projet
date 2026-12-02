@@ -12,11 +12,11 @@ import { texteCode } from "./messages";
 import { positionCompetenceSensible } from "./mots";
 import { admin, droitSurCarte, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, trierCartes, validerCandidat,
+  avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, MOTIF_A_PRECISER, trierCartes, validerCandidat,
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null }
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
@@ -35,12 +35,12 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences").eq("id", d.offre.id).single();
   if (o.error || !o.data) throw new Error("offre");
-  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le").eq("offre_id", d.offre.id).limit(2000);
+  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le, motif_refus").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
   // D-185 : CV pas encore analysés (8 au plus par chargement) : analysés ici, le pourcentage s'affiche aussitôt
   const nouvelles = await analyserCartesEnAttente((c.data ?? []).map((x) => ({ id: x.id as string, colonne: x.colonne as string, cvType: x.cv_type as string | null, analyse: x.cv_analyse_le !== null })), ctx.moi.id, ctx.libelle);
   const nonConsultees = await cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string })));
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.motif_refus === MOTIF_A_PRECISER ? { motifAPreciser: true } : {}), correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",
@@ -108,7 +108,7 @@ export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: Dema
   if (!d) return refuse;
   if (!estColonne(demande.depuis) || !estColonne(demande.vers)) return echec("REC_ERREUR");
   const motif = typeof demande.motif === "string" ? demande.motif : null;
-  if (demande.vers === "Refusé" && !(motif && (MOTIFS_REFUS as readonly string[]).includes(motif))) return echec("REC_MOTIF_REQUIS");
+  if (demande.vers === "Refusé" && !(motif && ((MOTIFS_REFUS as readonly string[]).includes(motif) || motif === MOTIF_A_PRECISER))) return echec("REC_MOTIF_REQUIS");
   const commentaire = typeof demande.commentaire === "string" ? demande.commentaire.trim() : null;
   if (commentaire && commentaire.length > 255) return echec("REC_COMMENTAIRE_LONG");
   let arrivee: string | null = null;
