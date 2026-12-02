@@ -51,6 +51,8 @@ export interface DemandeLigne {
   envoyeeLe: string | null;
   /** Personnes qui ont été valideurs au moment de l'envoi (sert au message « Tu n'es plus le valideur », RG-GTA-81). */
   valideursConnus: number[];
+  /** RG-GTA-177 : date du premier accord (manager) d'un télétravail ; null tant qu'il manque. */
+  accordManagerLe?: string | null;
 }
 
 export interface Identite {
@@ -134,6 +136,8 @@ export interface DepotAbsences {
     idCollaborateur: number; auteur: number; auteurLibelle: string; type: TypeAbsence; debut: DateIso; fin: DateIso;
     debutApresMidi: boolean; finAMidi: boolean; duree: number; motif: string;
   }): Promise<ResultatRpc>;
+  /** RG-GTA-177 : premier accord (manager) d'un télétravail : enregistré sur la demande SANS la valider. */
+  accorderTeletravail(a: { id: string; auteur: number; auteurLibelle: string; pourCompte: number | null; delegation: string | null }): Promise<ResultatRpc>;
   decider(a: {
     id: string; auteur: number; auteurLibelle: string; action: "valider" | "prendre_en_compte" | "refuser"; duree: number;
     motif: string | null; commentaire: string | null; pourCompte: number | null; delegation: string | null;
@@ -237,6 +241,20 @@ async function balayerPersonne(c: ContexteAbs, personnes: Map<number, PersonneAb
 }
 
 /** ANO-A-04 : seule la VUE RH d'un RH_ADMIN voit et traite une Maladie ; en vue manager il voit ce que voit un manager (RG-GTA-98). */
+/**
+ * Valideur d'une demande (RG-GTA-72, 177). Télétravail : le manager donne le PREMIER accord ; une fois donné, le RH désigné du service
+ * donne le SECOND (même circuit que la Maladie). Sans manager valideur (désigné, repli), un seul accord, celui du RH.
+ */
+function valideurDemande(demandeur: PersonneAbs, d: { type: TypeAbsence; accordManagerLe?: string | null }, personnes: Map<number, PersonneAbs>, jour: DateIso): Valideur {
+  const v = calculerValideur(demandeur, d.type, personnes, jour);
+  if (d.type === "TELETRAVAIL" && d.accordManagerLe && v.via === "manager") return calculerValideur(demandeur, "Maladie", personnes, jour);
+  return v;
+}
+
+/** Étape de la demande de télétravail pour son valideur : 1 = accord du manager, 2 = accord du RH ; null = ce n'est pas un télétravail en deux temps. */
+const etapeTeletravail = (d: { type: TypeAbsence; accordManagerLe?: string | null }, v: Valideur): 1 | 2 | null =>
+  d.type !== "TELETRAVAIL" ? null : v.via === "manager" ? 1 : d.accordManagerLe ? 2 : null;
+
 const voitLaMaladie = (c: ContexteAbs) => c.moi.profil === "RH_ADMIN" && c.vue === "rh";
 
 // ---------------------------------------------------------------------------
@@ -450,9 +468,9 @@ async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], perso
   for (const d of demandes) {
     if (d.decidePar) idsNoms.add(d.decidePar);
     if (d.statut === "en_attente") {
-      const v = calculerValideur(moi, d.type, personnes, c.dateRef);
+      const v = valideurDemande(moi, d, personnes, c.dateRef);
       valideurs.set(d.id, v);
-      if (v.via !== "aucun" && !circuitRh(d.type)) idsNoms.add(v.ids[0]);
+      if (v.via !== "aucun" && !circuitRh(d.type) && !(d.type === "TELETRAVAIL" && d.accordManagerLe)) idsNoms.add(v.ids[0]);
     }
   }
   const noms = new Map((idsNoms.size ? await c.depot.identites([...idsNoms]) : []).map((i) => [i.id, i]));
@@ -624,7 +642,7 @@ export async function annulerMaDemande(c: ContexteAbs, idDemande: unknown): Prom
     await c.depot.tracer(c.moi.id, libelleAuteur(c), d.id, "annulation d'une absence commencée");
     return echec("deja_commencee", M.dejaCommencee);
   }
-  const v = calculerValideur(moi, d.type, personnes, c.dateRef);
+  const v = valideurDemande(moi, d, personnes, c.dateRef);
   const r = await c.depot.annuler({ id: d.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), origine: "auteur", motif: null });
   if (!r.ok) {
     if (r.code === "deja_commencee") return echec("deja_commencee", M.dejaCommencee);
@@ -684,6 +702,8 @@ export interface CarteDemande {
   commentaire: string | null;
   envoyeeLe: string | null;
   parDelegationDe: { nom: string; jusquau: DateIso } | null;
+  /** RG-GTA-177 : étape d'une demande de télétravail pour ce valideur (1 = accord du manager, 2 = accord du RH) ; null pour un autre type. */
+  etapeTeletravail: 1 | 2 | null;
   /** RG-GTA-174 : réserve au-delà de 10 jours ouvrés dans l'année civile (demande comprise) ; null sinon ou pour un autre type. Non bloquant. */
   alerteReserve: AlerteReserve | null;
   /**
@@ -718,7 +738,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
   for (const d of enAttente) {
     const demandeur = personnes.get(d.idCollaborateur);
     if (!demandeur) continue;
-    const v = calculerValideur(demandeur, d.type, personnes, c.dateRef);
+    const v = valideurDemande(demandeur, d, personnes, c.dateRef);
     if (v.via === "repli" && v.ids.includes(c.moi.id)) repli.add(demandeur.codeService);
     const droit = droitDeTraiter(c.moi.id, d.idCollaborateur, v, delegations, personnes, c.dateRef);
     if (droit.droit === "aucun") continue;
@@ -788,6 +808,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
         commentaire: circuitRh(d.type) ? null : d.commentaire,
         envoyeeLe: d.envoyeeLe,
         parDelegationDe: pour ? { nom: nom(noms.get(pour)), jusquau: dele?.dateFin ?? c.dateRef } : null,
+        etapeTeletravail: d.type === "TELETRAVAIL" ? etapeTeletravail(d, valideurDemande(personnes.get(d.idCollaborateur)!, d, personnes, c.dateRef)) : null,
         alerteReserve: d.type === "RESERVE" ? alerteReserveCumul(periodeDemande(d), reserveDe(d.idCollaborateur, d.id)) : null,
         absentsMemesDates: absentsPendant(d),
       };
@@ -815,7 +836,7 @@ export interface SaisieDecision {
 }
 
 export type ReponseDecision =
-  | { statut: "ok"; action: "valider" | "prendre_en_compte" | "refuser"; prenom: string; type: TypeAbsence; debut: DateIso; fin: DateIso; typeSolde: "CP" | "RTT" | null; solde: number | null; motif: string | null; resteAtraiter: number }
+  | { statut: "ok"; action: "valider" | "prendre_en_compte" | "refuser" | "accorder"; prenom: string; type: TypeAbsence; debut: DateIso; fin: DateIso; typeSolde: "CP" | "RTT" | null; solde: number | null; motif: string | null; resteAtraiter: number }
   | (Echec & { action?: "refuser_solde"; details?: { solde: number; duree: number } })
   | Refus;
 
@@ -838,7 +859,7 @@ export async function decider(c: ContexteAbs, saisie: SaisieDecision): Promise<R
   if (!demandeur) return refuse;
 
   // 2. Valideur recalculé maintenant ; droit de traiter (propre demande d'abord, RG-GTA-74)
-  const v = calculerValideur(demandeur, d.type, personnes, c.dateRef);
+  const v = valideurDemande(demandeur, d, personnes, c.dateRef);
   const delegations = await c.depot.delegations();
   const droit = droitDeTraiter(c.moi.id, d.idCollaborateur, v, delegations, personnes, c.dateRef);
   if (droit.droit === "aucun") {
@@ -882,6 +903,17 @@ export async function decider(c: ContexteAbs, saisie: SaisieDecision): Promise<R
     action = circuitRh(d.type) ? "prendre_en_compte" : "valider";
   }
 
+  // RG-GTA-177 : télétravail en deux temps. Le manager donne le PREMIER accord, enregistré sans valider ; le RH donne le second (décision habituelle).
+  if (actionDemandee === "valider" && d.type === "TELETRAVAIL" && etapeTeletravail(d, v) === 1) {
+    const a = await c.depot.accorderTeletravail({ id: d.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), pourCompte, delegation });
+    if (!a.ok) {
+      if (a.code === "deja_accorde" || a.code === "pas_en_attente") return echec("deja_traitee", M.dejaTraitee("une autre personne", "—"));
+      if (a.code === "propre_demande") return echec("propre_demande", M.propreDemande);
+      return refuse;
+    }
+    const apres = (await demandesAValider(c)) as DemandesAValider | Refus;
+    return { statut: "ok", action: "accorder", prenom, type: d.type, debut: d.debut, fin: d.fin, typeSolde: null, solde: null, motif: null, resteAtraiter: apres.statut === "ok" ? apres.cartes.length : 0 };
+  }
   const duree = calculerDuree(periodeDemande(d)); // recalculée (RG-GTA-75), jamais lue dans la demande ni dans le navigateur
   const r = await c.depot.decider({
     id: d.id, auteur: c.moi.id, auteurLibelle: libelleAuteur(c), action, duree, motif, commentaire, pourCompte, delegation,
@@ -1289,7 +1321,7 @@ export async function rappelsCollaborateur(c: ContexteAbs): Promise<{ statut: "o
   const valideurs = new Map<string, Valideur>();
   for (const d of retenues) {
     if (d.statut === "en_attente") {
-      const v = calculerValideur(moi, d.type, personnes, c.dateRef);
+      const v = valideurDemande(moi, d, personnes, c.dateRef);
       valideurs.set(d.id, v);
       if (v.via === "manager") ids.add(v.ids[0]);
     } else if (d.decidePar) ids.add(d.decidePar);

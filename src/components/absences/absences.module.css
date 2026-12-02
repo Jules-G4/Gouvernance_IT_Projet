@@ -162,3 +162,12 @@
 .miniJour.jourBrouillon { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); border: 1px dashed var(--jules-inactif-texte); }
 .lienMois { padding: 0; border: 0; background: transparent; color: var(--jules-action); font: inherit; font-weight: var(--jules-poids-action); text-decoration: underline; cursor: pointer; min-height: 44px; text-align: left; }
 .lienMois:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* Télétravail (RG-GTA-176) : couleur BLEUE propre, distincte des absences (vert validée, orange en attente, gris brouillon) ; le mot « télétravail » est écrit,
+   la couleur ne porte jamais seule l'information ; en attente = pointillés. Information générale : fond 8,4:1 (token --jules-information-*). */
+.jourTeletravail, .jourTeletravail:disabled { background: var(--jules-information-fond); color: var(--jules-information-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-information-texte); }
+.jourTeletravailAttente, .jourTeletravailAttente:disabled { border: 2px dashed var(--jules-information-texte); }
+.jourTeletravail .petit { color: inherit; }
+.miniJour.jourTeletravail { background: var(--jules-information-fond); color: var(--jules-information-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-information-texte); border: 0; }
+.miniJour.jourTeletravailAttente { border: 1px dashed var(--jules-information-texte); }
+.echTeletravail { background: var(--jules-information-fond); color: var(--jules-information-texte); border-color: var(--jules-information-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-information-texte); }
