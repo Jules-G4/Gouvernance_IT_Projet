@@ -8,7 +8,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
-import { preciserMotif, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { preciserMotif, retirerRefus, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
@@ -41,6 +41,9 @@ export async function actionRouvrirOffre(id: string) {
 }
 export async function actionPreciserMotif(carteId: string, motif: string, commentaire: string) {
   return avecCtx((ctx) => preciserMotif(ctx, carteId, motif, commentaire));
+}
+export async function actionRetirerRefus(carteId: string, motif: string) {
+  return avecCtx((ctx) => retirerRefus(ctx, carteId, motif));
 }
 export async function actionAnalyserOffre(offreId: string) {
   return avecCtx((ctx) => analyserOffre(ctx, offreId));

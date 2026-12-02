@@ -237,3 +237,35 @@ describe("D-200 : modèles de grille d'entretien", () => {
     expect((await q("select statut from entretiens_recrutement where id=$1", [e]))[0].statut).toBe("realise");
   });
 });
+
+describe("D-202 : retirer un refus", () => {
+  const retirer = (c: string, motif = "Refus par erreur") => fn("select rec_annuler_refus($1,$2,1091,'RH') as r", [c, motif]);
+  it("une candidature refusée revient à « Nouveau » : motif et date effacés, historique et journal tracés", async () => {
+    const o = await offrePubliee();
+    const c = await candidat(o);
+    expect((await deplacer(c, "Nouveau", "Refusé", { motif: "Compétences insuffisantes" })).ok).toBe(true);
+    expect(await retirer(c)).toMatchObject({ ok: true });
+    expect((await q("select colonne, motif_refus, refuse_le from candidatures where id=$1", [c]))[0]).toEqual({ colonne: "Nouveau", motif_refus: null, refuse_le: null });
+    expect((await q("select motif from historique_candidature where candidature_id=$1 and evenement='refus_retire'", [c]))[0].motif).toBe("Refus par erreur");
+    expect((await q("select count(*)::int n from journal_recrutement where evenement='refus_retire' and candidature_id=$1", [c]))[0].n).toBeGreaterThan(0);
+    expect((await deplacer(c, "Nouveau", "Présélectionné")).ok).toBe(true); // elle repart dans le circuit
+  });
+  it("refusé : motif obligatoire, carte non refusée, offre pourvue ou annulée (refus automatique)", async () => {
+    const o = await offrePubliee();
+    const c = await candidat(o);
+    expect(await retirer(c)).toMatchObject({ ok: false, code: "REC_PAS_REFUSEE" });
+    expect((await deplacer(c, "Nouveau", "Refusé", { motif: "Autre" })).ok).toBe(true);
+    expect(await retirer(c, "  ")).toMatchObject({ ok: false, code: "REC_MOTIF_RETRAIT" });
+    expect(await retirer(c, "x".repeat(256))).toMatchObject({ ok: false, code: "REC_MOTIF_RETRAIT" });
+    const o2 = await offrePubliee();
+    const c2 = await candidat(o2);
+    expect((await fn("select rec_annuler_offre($1, 1091, 'RH') as r", [o2])).ok).toBe(true);
+    expect(await colonne(c2)).toBe("Refusé");
+    expect(await retirer(c2)).toMatchObject({ ok: false, code: "REC_OFFRE_FERMEE" });
+    expect(await fn("select rec_annuler_refus('00000000-0000-4000-8000-0000000000cc','x',1091,'RH') as r")).toMatchObject({ code: "REC_INTROUVABLE" });
+  });
+  it("aucun accès direct à la fonction", async () => {
+    const d = (await q("select has_function_privilege('anon','rec_annuler_refus(uuid,text,integer,text)','execute') a, has_function_privilege('authenticated','rec_annuler_refus(uuid,text,integer,text)','execute') u"))[0];
+    expect(d).toEqual({ a: false, u: false });
+  });
+});

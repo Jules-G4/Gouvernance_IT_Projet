@@ -688,3 +688,9 @@ Le manager de la ligne voit l'**e-mail professionnel** (identifiant de connexion
 | Choisir un modèle dans la grille d'un entretien | Oui | Oui, entretiens de SES offres (droits de la grille inchangés) | Non |
 
 Les modèles ne contiennent que des questions types : aucune donnée personnelle. Table `modeles_grille` : RLS activée, aucun accès direct, fonctions SQL appelées par le serveur.
+
+## Retirer un refus (D-202)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Retirer le refus d'une candidature (motif obligatoire, tracé) | Oui, offre Publiée seulement | Non (refus neutre) | Non (refus neutre) |

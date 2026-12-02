@@ -168,3 +168,7 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 - **RG-REC-91** : une grille compte des **questions** (réponse libre, aucune appréciation exigée) et des **compétences** de l'offre (appréciation seule, exigée pour terminer). Les grilles enregistrées avant D-200 gardent leur ancienne règle. Aucun score (RG-REC-27).
 - **RG-REC-92** : créer, modifier, supprimer un modèle : RH_ADMIN en vue RH seulement (contrôlé côté serveur). Supprimer un modèle ne change pas les grilles déjà remplies.
 - **RG-REC-93** : le tri des candidatures s'applique aux étapes « Nouveau » (Présélectionner, Refuser) et « Présélectionné » (Planifier l'entretien, Refuser) ; aucune décision n'est automatique.
+
+## Retirer un refus (D-202)
+
+- **RG-REC-94** (amende RG-REC-11) : le service RH (vue RH) peut retirer le refus d'une candidature « Refusé » dont l'offre est encore **Publiée**. La candidature revient à « Nouveau », le motif, le commentaire et la date de refus sont effacés. Un motif de retrait (255 caractères au plus) est obligatoire ; il est tracé dans l'historique de la candidature (« refus_retire ») et dans le journal. Les entretiens annulés par le refus ne sont pas rétablis. Un refus automatique (offre pourvue ou annulée) ne se retire pas ; « Intégré » reste définitif.
