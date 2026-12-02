@@ -26,7 +26,7 @@ const fiche = (o: Partial<FicheVue> & { rh?: boolean } = {}): FicheVue => {
   const { rh = true, ...reste } = o;
   return {
     id: "20000000-0000-4000-8000-000000000001", nom: "TEST", prenom: "Samir", email: "samir.test@example.org", telephone: "+33 6 39 98 12 34", source: "Site carrière",
-    dateCandidature: "2026-12-16", competences: [], colonne: "Nouveau", lectureSeule: false, correspondance: { pourcentage: null, couvertes: [], manquantes: [], enPlus: [], demandees: 0 },
+    dateCandidature: "2026-12-16", competences: [], colonne: "Nouveau", lectureSeule: false, competencesCv: [], correspondance: { pourcentage: null, couvertes: [], manquantes: [], enPlus: [], demandees: 0 },
     cv: { type: "pdf", nom: "CV de Samir TEST", lien: null }, comparatif: null, conservation: { genre: "en_cours" },
     historique: [{ quand: "2026-12-16T08:10:00Z", evenement: "creation", de: null, vers: "Nouveau", auteur: "Système (site carrière)", auteurInactif: false, motif: null, commentaire: null }],
     entretiens: [], site: { message: "Bonjour", infoAcceptee: { quand: "2026-12-16T08:10:00Z", version: 3 }, ...(rh ? { reference: "K7QM-4D9X-ZT2B" } : {}), peutEffacer: rh },

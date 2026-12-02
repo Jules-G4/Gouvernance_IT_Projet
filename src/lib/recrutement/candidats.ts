@@ -3,6 +3,7 @@
  * RH_ADMIN en vue RH ou manager rattaché en vue manager, jamais la ligne hiérarchique) AVANT de lire ou d'écrire une ligne.
  * Le Kanban n'envoie que : identifiant opaque, nom, prénom, date de candidature, source, colonne (liste blanche, RG-REC-09).
  */
+import { analyserCartesEnAttente, competencesPourMatching } from "./analyse-cv";
 import { correspondance } from "./correspondance";
 import { estDateIso } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -34,10 +35,12 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const a = admin();
   const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences").eq("id", d.offre.id).single();
   if (o.error || !o.data) throw new Error("offre");
-  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences").eq("offre_id", d.offre.id).limit(2000);
+  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
+  // D-185 : CV pas encore analysés (8 au plus par chargement) : analysés ici, le pourcentage s'affiche aussitôt
+  const nouvelles = await analyserCartesEnAttente((c.data ?? []).map((x) => ({ id: x.id as string, colonne: x.colonne as string, cvType: x.cv_type as string | null, analyse: x.cv_analyse_le !== null })), ctx.moi.id, ctx.libelle);
   const nonConsultees = await cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string })));
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, correspondance: correspondance((o.data.competences as string[] | null) ?? [], (x.competences as string[] | null) ?? []).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",

@@ -444,3 +444,6 @@ La règle « un CV venu d'un inconnu n'est jamais affiché dans une page de l'ap
 
 ## Amendement D-179 (02/12/2026) : texte d'information, version 4
 Le texte version 3 affirmait « pas de score, pas de tri automatique ». Un pourcentage de correspondance des compétences étant désormais affiché au service RH, la **version 4** remplace ce passage dans « Qui les voit » : décision toujours humaine, pourcentage = aide à la lecture, aucun classement, précisions sur demande à l'adresse RH. Version 3 conservée telle quelle (immuable) pour les candidatures déjà déposées ; toute nouvelle candidature porte la version 4 (migration `20261201000022`).
+
+## Amendement D-186 (02/12/2026) : texte d'information, version 5
+La lecture automatique du texte du CV pour repérer des compétences est annoncée au candidat (version 5, paragraphe « Qui les voit »). Minimisation : seules les compétences du référentiel ou de l'offre trouvées dans le texte sont conservées ; le texte lu n'est ni enregistré ni journalisé ; les compétences repérées sont supprimées avec la candidature. Décision toujours humaine ; aucun classement. Versions 1 à 4 conservées (immuables).
