@@ -1814,3 +1814,597 @@ _À compléter par l'équipe_
 **Apprentissage** (ce que cette session nous a appris sur le prompting) :
 
 _À compléter par l'équipe_
+
+
+## Entrée 19 — Passage des sous-agents aux skills, recette E2E dans le navigateur et tri du journal
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5, après changement de modèle demandé en cours de session) |
+| **Objectif** | Remplacer les sous-agents par des skills, mettre en place une recette E2E dans le navigateur, rendre le code lisible par un LLM et trier le journal de prompts à rendre. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> dis moi si tu es d'accord pour:
+> et parle moi plus techniquement et synthetiquement.
+>
+> je veux plus utiliser les agents, pour le QA, je veux un QA qui utilise le navigateur pour tester chacunes des features E2E.
+> le PO je veux un skill, le rgpd pareil, redige les skills sous le fonctionnement des sous agents, je veux la même guidance, UI-UX, je veux un skill aussi, validation humaine juste de ta part quand tu le sens necessaire.
+>
+> developer je veux même pas de skill, je te mettrais sur un bon model. mais le developement doit être comprehensible le plus possible par tes agents, un LLM.
+>
+> journal de prompt, deja trie, je veux que les infos interessantes, importants, mais pas ceux ou on s'est trompé ou ceux ou on dit des trucs debile. je dois le rendre à l'école donc je dois bien me vendre dedans.
+>
+> rh-metier, un skill aussi !!
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Réponse de l'IA avant toute action : accord sur les skills, la recette E2E et les conventions de développement ; validation humaine conservée sur 6 déclencheurs (nouvelle règle, écart au CDC, périmètre, nouvel écran, suppression de données, fusion sur `main`) ; **désaccord sur le tri du journal tel que formulé** (CDC §12 : un journal sans erreurs ni dérives est jugé factice, 0/4), contre-proposition : retirer le bruit, garder les erreurs suivies d'une correction. Accord de l'équipe (« vas y »).
+- 5 skills créés dans `.claude/skills/` (product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e) à partir des consignes des agents ; dossier `.claude/agents/` supprimé.
+- `CLAUDE.md` réécrit (skills, circuit, déclencheurs de validation, conventions de développement, journal) ; `docs/architecture.md` créé.
+- Recette E2E : Playwright 1.63.0, `playwright.config.ts` (projets 13 pouces et tablette), `tests/e2e/` ; 26 tests en lecture seule joués sur l'URL publique, 26 réussis ; les scénarios qui écrivent en base sont désactivés tant qu'aucune base de test n'existe.
+- Journal : `docs/journal-prompts-rendu.md` (18 entrées retenues sur 25) et `docs/journal-prompts-selection.md` (justification) ; journal source inchangé.
+- Décision D-127 (renumérotée : D-121 était déjà pris par d'autres PR) et questions Q-CDC-01 et Q-CDC-02 ajoutées à `docs/decisions.md` ; libellé d'aide de `date_fin_contrat` complété (CDD **ou stage**, comme le moteur d'import et le CDC §4.1) ; mention SQLite du README corrigée (le CDC §11 l'accepte si les données persistent).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+
+## Entrée 20 — Workflow git : branch develop et nommage feature/fix/chore
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 29/11/2026 · _Auteur à préciser par l'équipe_ · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Mettre en place une branch d'intégration `develop` et une convention de nommage des branches, après le retour de la consultante. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Oulalalala la consultante est pas cotente !!!!!!!
+>
+> Je veux que la branche main soit la branche develop, que les branches de la team se crée a partir de develop. et qu'elles aient les noms propoices: feature/ opur une feature, fix/ pour un fix et chore/ pour du chore.
+>
+> pas compris: fusion-elsa-*	Anciennes branches de fusion manuelle, déjà fusionnées
+>
+>
+> arrete de translate les mots techniques, branch=branch, merge=merge, repo=repo pas depot... pas de fusion MDR
+>
+> MDR je viens de voir le nom aleatoire des branchs mais ça va pas !!!! une bonne branche c'est pas exemple pour ajouter une feature de nouveaux bouton = feature/add_new_button_on_main_page
+>
+> ce sont toutes des PR pas merge ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Constat de l'IA : aucune des 6 PR ouvertes n'est mergée (dernier merge sur `main` le 25/11) ; le numéro D-121 est utilisé par trois PR différentes ; la PR n°13 crée d'autres skills qui recoupent ceux de l'entrée 26.
+- Branch `develop` créée depuis `main` (`1aac6e0`).
+- Le travail de l'entrée 26 (une seule branch au nom aléatoire, sujets mélangés) est redécoupé en 3 branches depuis `develop` : `feature/import_help_rules_in_table`, `chore/replace_agents_with_skills_and_add_e2e_tests`, `chore/sort_prompt_journal` ; la PR n°18 est remplacée par 3 PR vers `develop`.
+- Décision de l'entrée 26 renumérotée D-127 ; workflow git consigné en D-128 et dans `CLAUDE.md` §13 ; règle « termes techniques non traduits » ajoutée au style de réponse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+
+## Entrée 21 — Revue du module Entretiens et performance (module C)
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 27/11/2026 · Elsa PAYAN · Claude Code, session cloud |
+| **Objectif** | Faire le point sur le module Entretiens et performance (module C), vérifier les rapports et les règles existants, et proposer des améliorations, sans modifier le code. |
+
+**Prompt initial** (mot pour mot) :
+
+> Tu travailles sur le dépôt du projet SIRH « Jules ». Tu es l'orchestrateur défini dans CLAUDE.md.
+>
+> ## Objectif
+> Tu dois développer le module Entretien - Talent perf pour que le SIRH soit un best of bread de ce module.
+>
+> ## Périmètre
+> - À faire : améliore le processus, rajoute des idées, répond bien au cahier des charges
+> - Commit et push : [« aucun commit ni push » | « commite et pousse sur la branche indiquée, puis ouvre la PR »]
+>
+> ## Étape 0 : lecture (avant toute modification)
+> Lis `CLAUDE.md`, `docs/INDEX.md`, puis les fichiers qu'il désigne pour ce sujet, et `docs/decisions.md`.
+>
+> ## Étape 1 : vérifier avant de corriger
+> Vérifie ces points et consigne le résultat dans ton rapport : les rapports fournit par l'agent métier.
+> Si un point contredit ma demande ou la documentation, suis le code ou les fichiers qui font foi, et signale l'écart.
+>
+> ## Étape 2 : réalisation
+> [Les actions demandées, numérotées.]
+> Règles :
+> - Ne tranche aucune décision qui revient à l'équipe : décris l'état réel et propose une décision à consigner.
+> - Si un outil ou une syntaxe ne permet pas un cas, dis-le au lieu d'inventer. Vérifie dans la documentation officielle quand c'est utile.
+> - Une information n'apparaît qu'à un seul endroit ; renvoie vers le fichier qui fait foi.
+> - Aucune donnée réelle, aucun secret.
+>
+> ## Étape 3 : vérification
+> - Vérifie que chaque chemin cité existe.
+> - Lance `npm test` avant et après, et compare.
+> - [Autres contrôles : format YAML, liens, etc.]
+>
+> ## Rapport final (en français, pour des non-développeurs)
+> 1. Fichiers créés et modifiés.
+> 2. Résultat des vérifications de l'étape 1, point par point.
+> 3. Décisions que tu n'as pas prises et que l'équipe doit trancher, avec ta recommandation.
+> 4. [Ce que tu veux en plus : tests à lancer, risques, prochaines étapes.]
+> Ne déclare pas la tâche « terminée » : écris « prêt pour revue ».
+> Auteur de ce prompt pour le journal : Elsa.
+
+**Résultat brut** (résumé factuel) :
+
+- Fichier créé : `docs/produit/module-c-revue-orchestrateur-2026-11-27.md` (état vérifié, propositions P1 à P6, décisions à consigner).
+- Aucun code modifié. Aucun commit ni push (consigne non renseignée dans la demande).
+- `docs/INDEX.md` absent du dépôt ; lecture faite dans les fichiers désignés par CLAUDE.md.
+- Q-04 et Q-08 ouvertes dans `docs/decisions.md` ; statut du module C contradictoire entre D-080, D-082 et D-085.
+- Base légale vérifiée en ligne (loi n° 2025-989 du 24/10/2025, C. trav. art. L6315-1) ; périodicité « 4 ans » non confirmée, à vérifier.
+- `npm test` : 2591 tests verts avant modification.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+
+## Entrée 22 — Correction du script de contrôle, build et tests, déploiement de develop
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Corriger le faux « À REJOUER » du script de contrôle, vérifier `develop` (build et tests), puis déployer en production en mergeant `develop` dans `main`. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> d'accord donc est à jour ? oui corrige le script. Je peux deploy sur vercel ?
+
+Relances dans la même session (mot pour mot) :
+
+> lance le build et les tests sur develop
+
+> merge develop dans main pour déployer
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `supabase/controle-migrations.sql` corrigé : le bloc `presents` lit `pg_attribute.attnotnull` pour les contraintes `*_not_null` (commit `6604ce4`, branch `claude/funny-ptolemy-yt3w1a`, PR n° 26 vers `develop`). Vercel preview : prêt.
+- Incident : en repositionnant sa branch de travail sur `develop`, l'IA a réinitialisé une branch locale qui portait le commit `371bce6`. Vérification faite : ce commit était déjà sur `main`, rien n'a été perdu.
+- Sur `develop` (`d690cde`) : `npm run lint` 0 erreur ; `npm test` 2 591/2 591 ; `npm run build` OK avec des variables Supabase factices. Tests E2E non lancés.
+- Merge `develop` → `main` **non fait** : une PR existait déjà (n° 22, ouverte par Elsa). Le statut Vercel du commit `d690cde` est en échec (« Git author elsapayan95-ship-it must have access to the project on Vercel to create deployments »). L'IA a signalé qu'un merge fait depuis le compte d'Elsa serait probablement bloqué de la même façon, et a proposé que le merge soit fait par Eloïse.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+
+## Entrée 23 — Page carrière inaccessible : diagnostic et mise en ligne préparée
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 30/11/2026 · Elsa PAYAN · Claude Code, session cloud (application de bureau) (modèle : claude-opus-5-5) |
+| **Objectif** | Comprendre pourquoi la page carrière ne fonctionne pas, puis préparer sa mise en ligne pour qu'Eloïse n'ait plus qu'à merger. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je n'arrive pas à faire fonctionner la page carrière. Tu sais pourquoi ?
+
+Relance dans la même session (mot pour mot) :
+
+> tu peux tout faire et comme ça je fais que faire le merge à ELOISE
+
+Accord donné par questionnaire pour chacune des 4 migrations : « Oui, appliquer » (×4).
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Diagnostic : le code du site carrière (`/carrieres`) n'existait que sur la branch `claude/lucid-thompson-ro1eeg` (absent de `develop` et de `main`) ; les tables `carriere_*` étaient absentes de la prod ; le dépôt de candidature ne s'ouvre que si 7 variables `CARRIERE_*` sont renseignées dans Vercel.
+- Merge de la branch carrière dans `claude/funny-ptolemy-yt3w1a` (commit `17fe11a`, PR n° 26 vers `develop`). Conflits limités à `docs/decisions.md` et `docs/journal-prompts.md` ; l'entrée « Revue du module C » de la branch carrière est renumérotée 28 (le n° 26 était déjà pris), contenu inchangé. Après merge : lint 0 erreur, 2 774/2 774 tests, build OK.
+- Constat : la branch modifiait une migration déjà appliquée (`20261127000002_candidature_interne`) ; sans effet, car `20261128000001` refait le même changement.
+- 4 migrations appliquées en prod via le connecteur Supabase, après accord : `20261128000001` à `20261128000004`. Avant chaque réécriture, contrôle que la nouvelle liste d'événements ou la nouvelle fonction contient l'ancienne. Contrôle après coup : 5 tables avec RLS, textes v1 à v3, référence publique sur 5 offres, 14 fonctions fermées au public, 7 candidatures intactes.
+- Décision D-139 ajoutée (commit `a562523`).
+- Variables Vercel **non saisies** : aucun accès au projet Vercel (équipe d'Eloïse, erreur 403). La liste des variables est dans la PR n° 26. Le responsable du traitement et l'adresse RH ne sont pas renseignés (à fournir par l'équipe).
+- Incident : une mise à jour de la description de la PR n° 26 l'a vidée (échec du script de l'IA) ; la description a été réécrite aussitôt.
+- Page `/carrieres` du preview non vérifiée par l'IA (domaine `vercel.app` bloqué par le réseau de la session).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+---
+
+
+## Entrée 24 — Recrutement : application des retours de recette du 01/12/2026
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, rh-metier, rgpd-securite, ux-ui, qa-e2e |
+| **Objectif** | Relire le module B du CDC et appliquer les retours de recette du Google Doc de suivi (onglet « Copie de Suivi - 01/12/2026 ») sur Offres, Statistiques et Vivier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Relis de cahier des charges, le module recrutement. Voici des modifications à faire : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.61fhs3hz1le1
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Lecture du CDC §7 et de l'onglet du Google Doc (5 lignes : Offres, Statistiques, Vivier, Calendrier, Onboarding). 4 questions posées avant le code ; réponses : « 2 colonnes » (Direction / Niveau), « Oui, agrégés seuls » (export des statistiques, écart à RB-16), « KPI + graphiques », « Hors de ce lot » (Calendrier et Onboarding). Décision D-140.
+- Offres : filtre de statut « Publiée » par défaut côté RH, compteur par statut (`OffresClient.tsx`).
+- Statistiques : filtres service / offre (recherche avec propositions) / statut / période « du … au … », chiffres clés, histogramme vertical par mois, entonnoir, barres des sources, export Excel / CSV des agrégats (global et par tableau). Fichiers : `statistiques.ts`, `statistiques-regles.ts`, `export-statistiques.ts`, `FiltresStatistiques.tsx`, `GraphiquesStatistiques.tsx`, page `statistiques/page.tsx`, moteur d'export.
+- Vivier : tableau interactif (tri par flèches sur toutes les colonnes), colonnes et filtres « Direction » et « Niveau », propositions dans la barre de recherche, retrait de la bulle de Jules et des phrases en gris.
+- Docs : `docs/regles/recrutement-retours-2026-12-01.md` (RG-REC-52, RG-STA-01 à 06, RG-VIV-17), `docs/produit/recrutement-retours-2026-12-01.md`, `docs/rgpd/module-b-recrutement.md` §18, D-140.
+- Tests : Vitest 2 790 / 2 790 verts (nouveaux : suggestions, filtres et export des statistiques ; tests du vivier et des statistiques mis à jour) ; `npm run lint` vert. Spécification Playwright `tests/e2e/recrutement-retours-d140.spec.ts` écrite, **non exécutée** (pas de variables d'environnement Supabase ni d'accès à l'aperçu Vercel dans la session). Aucune vérification visuelle dans un navigateur.
+- Point laissé à l'équipe : définition des dates de la période (date de candidature / date du passage en « Intégré »). Validée ensuite par Elsa PAYAN : « Je valide les dates de période proposées » (D-140).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+
+## Entrée 25 — Tableaux de bord : couleurs et filtres après mise en ligne
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5), skills appliqués dans la conversation : product-owner, ux-ui ; skill dataviz (validation de la palette) |
+| **Objectif** | Retirer les motifs des graphiques et rendre le filtrage des tableaux de bord plus évident. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je valide la définition des onboardings à clôturer. Modification à faire : Les motifs sur les couleurs du tableau de bord ne font pas pro, enlève les. Sur les tableaux de bord, ce n'est pas évident de filtrer. Tu peux améliorer ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- RG-GTA-152 passée en « Validée » ; D-144.
+- Anneaux et barres en aplats unis ; nouvelle palette de 5 couleurs passée au validateur (premier essai avec les couleurs existantes de la charte : échec sur la luminance et le chroma) ; couleurs déclarées en jetons dans theme.css après l'échec du test « aucune couleur en dur hors de theme.css ».
+- Filtres du tableau RH : barre de menus déroulants, pastilles des filtres actifs, clic sur une barre ou une part pour filtrer ; manager : périmètre en boutons segmentés.
+- Tests Vitest : 2 799 verts (3 tests mis à jour : motifs, liens de filtre) ; lint vert. Pas de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+
+## Entrée 26 — Tableau de bord RH : tuiles inutiles, lenteur des filtres, export vide
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Objectif** | Rendre le tableau de bord des effectifs lisible et rapide quand on filtre, et réparer l'export. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand je met des filtres sur le tableau de bord RH et que des infos ne sont plus bonnes, elles doivent disparaitres du tableau sinon cela pollue je pense? De plus quand je séléctionne c'est très long. Tu peux tenter de rendre cela + rapide ?
+
+> Quand j'exporte le tableau de bord R ça n'affiche rien aussi
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Règle d'affichage proposée par Claude (interprétation de « infos plus bonnes ») : tuile masquée si une seule ligne, « Autres » seul, vide ou moins de 5 personnes (D-155).
+- Lenteur : chaque clic rechargeait toute la page d'accueil (tâches, 4 cartes d'activité, effectifs). Remplacé par une action serveur qui ne recalcule que le tableau ; la case cochée change immédiatement.
+- Export vide : la fenêtre héritait du texte blanc du bandeau indigo ; couleur rétablie.
+- 2 849 tests verts ; lint vert. Pas de mesure du temps de réponse ni de contrôle visuel dans un navigateur.
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+
+## Entrée 27 — Fiche : volets cassés, un seul bouton, plus d'absences sur sa fiche
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Corriger les volets de la fiche et simplifier la modification. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> SUpprime les absences quand on voit son profil. Ca n'est pas utile. mes justes les droits. Les boutons id/ poste et compétence amènent sur la même page alors que c'est censé etre différente page. Met 1 bouton pour modifier le tout. Pas plusieurs. Chaque catégories doient amener sur chaque catégories et pas tout voir d'un coup
+
+> Je suis dans la fiche collaborateur, mais la fiche de celui qui est co. Dis moi si e n'est pas claire
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Cause des volets qui s'affichaient d'un coup : la règle de mise en page `display: grid` annulait l'attribut `hidden`. Les tests de la livraison précédente ne le détectaient pas (ils lisaient le texte de la page, pas les styles) ; un test lit maintenant la feuille de style.
+- Un seul bouton « Modifier la fiche » ; liste des absences retirée de sa propre fiche (soldes conservés).
+- La précision « la fiche de celui qui est connecté » confirme l'interprétation de Claude (retrait uniquement sur sa propre fiche).
+
+**Problèmes identifiés** (fonctionnel, métier, ergonomique, sécurité) :
+
+_À compléter par l'équipe_
+
+**Prompt affiné** (le prompt corrigé avec les précisions métier ajoutées) :
+
+_À compléter par l'équipe_
+
+**Résultat final** (solution retenue ; modifications manuelles éventuelles) :
+
+_À compléter par l'équipe_
+
+**Apprentissage** (ce que cette session nous a appris sur le prompting) :
+
+_À compléter par l'équipe_
+
+
+## Entrée 28 — Offres suggérées : exclure celles que le manager recrute
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Ne plus suggérer à une personne les offres qu'elle ne peut pas postuler. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Il ne faut pas proposer les offres pour lequel le manager embauche.. il ne va pas postuler alors qu'il embauche...
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- `suggestionsCollaborateur` exclut les offres dont la personne est le manager (`id_manager`), celles dont le manager est dans sa ligne (RG-INT-03) et les offres clôturées (D-173) ; test `tests/suggestions-offres-manager-d173.test.ts`.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 29 — Recette de la preview : bouton Refuser, matching visible, planification au glisser
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Corriger les retours de la preview sur la fiche candidat et le Kanban. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> J'ai pu voir dans la preview les nouveautés, il faut que le bouton "Refuser la candidature" soit plus voyant.  (là on voit plus les supprimer qui prennent trop de place). Et je ne vois pas le système de matching
+
+> Quand je met de présélctionner à Entretien Planifier en glissant sur le tableau, s'il n'y a pas d'entretien cela doit ouvrir directement la page "Planifier un entretien"
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Bouton « Refuser la candidature » large et collant, demandes du candidat repliées, pourcentage affiché sur les cartes du Kanban, formulaire d'entretien ouvert au glisser vers « Entretien planifié » (D-180).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 30 — Nombre de collaborateurs, adresses automatiques, matching sur CV, tri en trois volets
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Préparer des données de test réalistes, automatiser les adresses de connexion, calculer le matching depuis le CV et alléger le tri. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Le matching doit se faire sur le CV (tu dois extraire les infos sur PDF pour remplir les champs des compétences toi-même et faire le matching). Quand quelqu'un met son CV sur les offres, tu peux d'ailleurs pré-remplir le champs des compétences pour que la personne corrige.
+
+> par contre si, fait des faux CV pour les candidats générées après. Tu pux pas trouver une solution ? Ah garde 120 personnes alors. Pas 500 mdr, je me suis peut etre emballée. Créer leur des ID (car quand tu les integre ca créer automatiquement les accès normalement : adresse mail et le MDP qui est le même pour tous)
+
+> le mail qui est créer automatiquement quand on import des données ou intègre quelqu'un après son recrutement c'est "première lettre du prénom""nom de famille"@exemple.fr et si c'est déjà pris on rajoute 1, puis 2 puis  3 après le @. Il faut peut etre ajouter la fonctionnalité, je pensais que ça créer direct les id mais si ça ne le fait pas, paramètre le
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Matching sur le CV, texte d'information v5, tri en trois volets, motif à préciser plus tard (D-188, D-189). Fichier de 20 collaborateurs fictifs importables, adresse automatique à l'intégration, correction de la suppression des grilles (D-190). Faux CV, offres et candidats de test, documents complémentaires et questions personnalisées : non faits.
+
+
+## Entrée 31 — Correction du GTA : cadrage et prompt de recette de Marie-Lou
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Faire appliquer au socle GTA les retours de recette rédigés par Marie-Lou dans un document partagé, sans perdre le travail déjà fait. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Dans cette conversation on vas faire la correction GTA, ma collaboratrice Marie-Lou a préparer un prompt de correction que je vais t'envoyer ensuite, avant que tu commences le travail check-up de ce qu'y a était fais entre temps (pour pas le supprimer) et ensuite tu lances le travail : comprendre ce qu'elle attend et la mise en place en fonction.
+
+> tu fais en prio les corrections de marie lou (elles toucheront pas ces sujets de tête c'est ok), fais le prompt de marie lou et passe tous en main
+
+> voici le liens du prompt de Marie-Lou, fais le mets le en main et publie le sur le lien public. c'est partie
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Inventaire des PR ouvertes touchant le GTA (#17, #24, #25), lecture du document de suivi « GTA » (deux onglets identiques, 01/12 et 02/12), tableau de couverture, puis découpage en chantiers appliqués dans l'ordre du circuit (product-owner, rh-metier, rgpd-securite, ux-ui, développement, tests).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 32 — Régime de temps de travail : tout le monde au forfait jours
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Décider si les cadres et les non-cadres ont des régimes de temps de travail différents. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> question : on a des cadres et des non-cadres qui se distingue dans nos collaborateurs
+
+> parce que on vondrait mettre en place u régime différents de temps de travail selon la cat en gros : cadre ont un forfait jours et les non-cadres forfait heures 35h
+
+> on vas mettre tous le monde au forfait jour tant pis c'est trop compliqué on garde en tête l'idée pour plus tard
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Question posée à l'IA, options présentées, décision orale de l'équipe consignée : forfait jours pour tous, distinction cadre / non-cadre gardée pour plus tard (heures, CET et paie hors périmètre).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 33 — Chantiers GTA enchaînés, arbitrages RH et migrations Supabase
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Enchaîner les chantiers issus des retours de recette, trancher les règles avec le skill rh-metier et mettre en ligne chaque lot. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> lance les chantiers suivants, automatiquement les uns après les autres
+
+> on verra plus tard gardde en t^te ça : Le solde « à une date » ne servira presque à rien... pour le 2. c'est les RH qui valide la maladie, et c'ets lui qui vérifié la PJ. le manager vois le motif (type) mais pas la PJ. oui lance les arbitrages
+
+> tu peux pas faire toi même les migrations ?
+
+> Mets en place les durées de conversation des arrêts ... 2 ans après qu'il soit parti de l'entreprise ... demande à notre skills RH ...
+
+> Non, pas de plafond pendant que le collaborateur est dans l'entreprise, juste après. La période d'Elsa laisse-la de côté ...
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Chantiers livrés : arrêt maladie (champs et pièce jointe visibles du RH et de la personne seulement), régularisation d'une absence passée, circuit RH de l'accident du travail, alerte d'arrêt continu de plus de 184 jours, conservation des arrêts 2 ans après le départ (cron de purge). PR #52 à #56, #63 fusionnées, migrations 015 et 016 fournies à copier-coller, releases vers `main`. Décisions D-168 à D-170.
+- La PR #24 est laissée ouverte à la demande de l'équipe.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 34 — Télétravail, plafond de la réserve, anomalie paternité, couleur distincte
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Mettre en place les points du tableau de couverture retenus par l'équipe. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> CET ... ok / Solde à une date on vas le revoir / Télétravail ça il faut lancer le chantier / Horaires ok / Plafond réserve à mettre en place / Une vingtaine de types j'ai pas compris / Repos de travail de nuit et d'astreinte faut le faire / Anomalie paternité oui à faire
+
+> Télétravail oui / Repos compensateurs on met de coter on vois apres / types: On peut les trier pour facilité le visuel genre un onglet principale + un onglets particulier à toi de réfléchie avec SKILL RH-Métier comment faire ce tri
+
+> mets un couleur différente pour le TT genre pour le différencier des absences
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Plafond de 10 jours par an pour la réserve avec alerte non bloquante, anomalie « paternité non accolée » visible du RH (PR #94). Télétravail avec double accord manager puis RH, ancienneté de 3 mois, 25 jours par trimestre, couleur bleue propre dans les calendriers (PR #98, migration `20261202000001`). Repos compensateurs mis de côté. Règles RG-GTA-174 à 178.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
