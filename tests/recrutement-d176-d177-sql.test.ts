@@ -269,3 +269,27 @@ describe("D-202 : retirer un refus", () => {
     expect(d).toEqual({ a: false, u: false });
   });
 });
+
+describe("D-203 : événements personnels du calendrier", () => {
+  const enr = (id: string | null, auteur: number, titre = "Point recrutement", duree = 60, note: string | null = null) =>
+    fn("select rec_enregistrer_evenement($1,$2,$3, now() + interval '2 days', $4, $5) as r", [id, auteur, titre, duree, note]);
+  it("créer, modifier, supprimer : seul l'auteur y touche", async () => {
+    const r = await enr(null, 1091);
+    expect(r.ok).toBe(true);
+    expect(await enr(r.id as string, 1002, "Détourné")).toMatchObject({ ok: false, code: "REC_INTROUVABLE" });
+    expect(await enr(r.id as string, 1091, "Point renommé", 30, "Salle B")).toMatchObject({ ok: true });
+    expect((await q("select titre, duree_minutes, note from evenements_calendrier where id=$1", [r.id]))[0]).toEqual({ titre: "Point renommé", duree_minutes: 30, note: "Salle B" });
+    expect(await fn("select rec_supprimer_evenement($1, 1002) as r", [r.id])).toMatchObject({ ok: false, code: "REC_INTROUVABLE" });
+    expect(await fn("select rec_supprimer_evenement($1, 1091) as r", [r.id])).toMatchObject({ ok: true });
+  });
+  it("valeurs refusées : titre vide ou trop long, durée hors bornes, note trop longue ; RLS active, aucun accès direct", async () => {
+    expect(await enr(null, 1091, " ")).toMatchObject({ code: "REC_EVT_VALEUR" });
+    expect(await enr(null, 1091, "x".repeat(101))).toMatchObject({ code: "REC_EVT_VALEUR" });
+    expect(await enr(null, 1091, "ok", 3)).toMatchObject({ code: "REC_EVT_VALEUR" });
+    expect(await enr(null, 1091, "ok", 1441)).toMatchObject({ code: "REC_EVT_VALEUR" });
+    expect(await enr(null, 1091, "ok", 60, "n".repeat(256))).toMatchObject({ code: "REC_EVT_VALEUR" });
+    expect((await q("select relrowsecurity r from pg_class where relname='evenements_calendrier'"))[0].r).toBe(true);
+    const d = (await q("select has_table_privilege('anon','evenements_calendrier','select') a, has_table_privilege('authenticated','evenements_calendrier','insert') u"))[0];
+    expect(d).toEqual({ a: false, u: false });
+  });
+});

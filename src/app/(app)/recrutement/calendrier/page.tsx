@@ -8,6 +8,7 @@ import CalendrierEntretiens from "@/components/recrutement/CalendrierEntretiens"
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
 import { calendrierEntretiens } from "@/lib/recrutement/entretiens";
+import { evenementsEntre } from "@/lib/recrutement/evenements-calendrier";
 import { dateFr } from "@/lib/recrutement/regles";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
@@ -18,8 +19,10 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   if (!("ctx" in g)) return g.page;
   const q = await searchParams;
   let r;
+  let evenements: Awaited<ReturnType<typeof evenementsEntre>> = [];
   try {
     r = await calendrierEntretiens(g.ctx, q.vue, q.date);
+    if (r.statut === "ok") evenements = await evenementsEntre(g.ctx, r.du, r.au);
   } catch {
     return pageErreurRec();
   }
@@ -27,9 +30,9 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   return (
     <div className={s.pile}>
       <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} />
-      <div className={s.entete}><h1>Calendrier des entretiens</h1></div>
-      <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} />
-      {r.creneaux.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
+      <div className={s.entete}><h1>Calendrier</h1></div>
+      <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} evenements={evenements} />
+      {r.creneaux.length === 0 && evenements.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
     </div>
   );
 }

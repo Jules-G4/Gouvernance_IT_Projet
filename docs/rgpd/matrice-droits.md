@@ -694,3 +694,13 @@ Les modèles ne contiennent que des questions types : aucune donnée personnelle
 | Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
 |---|---|---|---|
 | Retirer le refus d'une candidature (motif obligatoire, tracé) | Oui, offre Publiée seulement | Non (refus neutre) | Non (refus neutre) |
+
+## Événements du calendrier (D-203)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Créer, voir, modifier, supprimer SES événements | Oui | Oui | Non (refus neutre) |
+| Voir les événements d'une autre personne | Non | Non | Non |
+| Agenda du jour dans le formulaire d'entretien | Oui (périmètre RH) | Oui (ses offres) | Non |
+
+Table `evenements_calendrier` : RLS activée, aucun accès direct, fonctions SQL appelées par le serveur ; l'auteur est relu côté serveur, jamais reçu du navigateur.
