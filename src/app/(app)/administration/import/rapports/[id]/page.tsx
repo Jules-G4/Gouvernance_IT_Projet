@@ -152,7 +152,8 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
       {termine && (
         <>
           <section className={s.pile} aria-labelledby="titre-conversions">
-            <h2 id="titre-conversions">{RAPPORT.conversionsTitre}</h2>
+            <h2 id="titre-conversions" className="sr-only">{RAPPORT.conversionsTitre}</h2>
+            <Repliable resume={RAPPORT.conversionsTitre}>
             <Carte variante="poudre" as="div"><div className={s.bandeauPoudre}>
               {conv && (conv.encodageConverti || conv.separateurConverti || conv.dates.total > 0 || conv.nombres > 0) && <p>{RAPPORT.conversionsIntro}</p>}
               <ul>
@@ -176,10 +177,12 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
                 </Repliable>
               )}
             </div></Carte>
+            </Repliable>
           </section>
 
           <section className={s.pile} aria-labelledby="titre-chiffres">
-            <h2 id="titre-chiffres">{RAPPORT.chiffresTitre}</h2>
+            <h2 id="titre-chiffres" className="sr-only">{RAPPORT.chiffresTitre}</h2>
+            <Repliable resume={RAPPORT.chiffresTitre}>
             <div className={s.grilleCompteurs}>
               <CarteCompteur titre={RAPPORT.carteLues} chiffre={c.lues} note={RAPPORT.carteLuesNote} />
               <CarteCompteur
@@ -207,6 +210,7 @@ export default async function PageRapport({ params, searchParams }: { params: Pr
                 lien={<a href="#anomalies">{RAPPORT.voirAvertissements}</a>}
               />
             </div>
+            </Repliable>
           </section>
 
           {(resume.a_corriger + resume.corrige + resume.verifie) > 0 && (

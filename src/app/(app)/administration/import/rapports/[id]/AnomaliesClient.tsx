@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeNiveau, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
+import { BadgeNiveau, Bouton, Champ, EtatVide, Repliable, Selecteur } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Puces } from "@/components/ui/interactifs";
@@ -61,6 +61,43 @@ export function SuiteADonner({ a }: { a: AnomalieAffichee }) {
   );
 }
 
+const LIGNES_PAR_GROUPE = 8;
+
+/** D-192 : un groupe = une raison. L'intitulé et la suite à donner s'écrivent une fois ; chaque ligne ne garde que ce qui change (ligne, identifiant, valeur, précision). */
+function GroupeAnomalies({ code, items }: { code: string; items: AnomalieAffichee[] }) {
+  const [toutes, setToutes] = useState(false);
+  const premiere = items[0];
+  const actionCommune = items.every((x) => x.action === premiere.action) ? premiere.action : null;
+  const vues = toutes ? items : items.slice(0, LIGNES_PAR_GROUPE);
+  const bloquant = premiere.niveau === "rejet" || premiere.niveau === "incoherence";
+  return (
+    <Repliable
+      ouvert={bloquant}
+      resume={<span className={s.resumeGroupe}><BadgeNiveau niveau={premiere.niveau} /> <strong>{RAISONS_COURTES[code] ?? premiere.raison}</strong> <span className={s.nbGroupe}>{items.length}</span></span>}
+    >
+      {actionCommune && <p className="legende">{actionCommune}</p>}
+      <ul className={s.lignesGroupe}>
+        {vues.map((a) => (
+          <li key={a.cle}>
+            <span className={s.reperesLigne}>{a.ligne === null ? "—" : a.ligne === 1 ? RAPPORT.enTete : `Ligne ${a.ligne}`}{a.id !== null ? ` · n° ${a.id}` : ""}</span>
+            <span className={s.detailLigne}>
+              {a.colonne ? `${LIBELLES_COLONNES[a.colonne as NomColonne] ?? a.colonne}` : ""}
+              {a.valeur ? <> : <span className={s.valeurCode}>{a.valeur}</span></> : null}
+              {" "}<span className={s.precisionLigne}>{a.raison}</span>
+              {!actionCommune && <span className="legende"> {a.action}</span>}
+              {a.traiter && <> <Link href={`/administration/incoherences/${a.traiter}`} className="lien-autonome">{RAPPORT.traiter}</Link></>}
+            </span>
+            {a.suite && <span className={s.suiteLigne}><SuiteADonner a={a} /></span>}
+          </li>
+        ))}
+      </ul>
+      {items.length > LIGNES_PAR_GROUPE && (
+        <Bouton variante="secondaire" compact onClick={() => setToutes(!toutes)}>{toutes ? "Réduire" : `Afficher les ${items.length} lignes`}</Bouton>
+      )}
+    </Repliable>
+  );
+}
+
 const ORDRE: Record<string, number> = { rejet: 0, incoherence: 1, avertissement: 2, information: 3 };
 const PAR_PAGE = 25;
 type Filtre = "tout" | "rejet" | "incoherence" | "avertissement";
@@ -77,6 +114,8 @@ export default function AnomaliesClient({ anomalies, rapportId }: { anomalies: A
   const [raison, setRaison] = useState("toutes");
   const [recherche, setRecherche] = useState("");
   const [etat, setEtat] = useState("tous");
+  // D-192 : par défaut, les anomalies sont regroupées par raison (beaucoup plus lisible) ; la liste complète reste disponible
+  const [presentation, setPresentation] = useState<"groupes" | "liste">("groupes");
 
   const triees = useMemo(
     () => [...anomalies].sort((a, b) => (ORDRE[a.niveau] ?? 9) - (ORDRE[b.niveau] ?? 9) || (a.ligne ?? 0) - (b.ligne ?? 0)),
@@ -136,12 +175,24 @@ export default function AnomaliesClient({ anomalies, rapportId }: { anomalies: A
             <Champ id="filtre-recherche" libelle={RAPPORT.rechercher} type="search" inputMode="numeric" value={recherche} onChange={(e) => { setRecherche(e.target.value); reinit(); }} aide={RAPPORT.rechercherAide} />
           </div>
 
+          <div className={s.pileSerree}>
+            <span className={s.libelleFiltre}>Présentation</span>
+            <Puces etiquette="Présentation" options={[{ valeur: "groupes" as const, libelle: "Regroupé par raison" }, { valeur: "liste" as const, libelle: "Liste complète" }]} valeur={presentation} onChange={setPresentation} />
+          </div>
+
+          {filtrees.length > 0 && presentation === "groupes" && (() => {
+            const groupes = new Map<string, AnomalieAffichee[]>();
+            for (const a of filtrees) groupes.set(a.code, [...(groupes.get(a.code) ?? []), a]);
+            const ordonnes = [...groupes.entries()].sort((x, y) => (ORDRE[x[1][0].niveau] ?? 9) - (ORDRE[y[1][0].niveau] ?? 9) || y[1].length - x[1].length);
+            return <div className={s.groupesAnomalies}>{ordonnes.map(([code, items]) => <GroupeAnomalies key={code} code={code} items={items} />)}</div>;
+          })()}
+
           {filtrees.length === 0 ? (
             <EtatVide
               titre={RAPPORT.aucunResultat}
               action={<Bouton variante="secondaire" compact onClick={() => { setNiveau("tout"); setRaison("toutes"); setRecherche(""); reinit(); }}>{RAPPORT.afficherTout}</Bouton>}
             />
-          ) : (
+          ) : presentation === "groupes" ? null : (
             <TableauInteractif
               exporter={(et) => (
                 <BoutonExport
