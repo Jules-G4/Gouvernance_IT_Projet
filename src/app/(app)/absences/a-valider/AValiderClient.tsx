@@ -133,6 +133,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                       </>
                     ) : (
                       <>
+                        {c.alerteReserve && <Banniere statut="attention" icone="attention">{M.alerteReserve(c.alerteReserve.annee, c.alerteReserve.total)}</Banniere>}
                         {c.solde && <p className="sr-only">{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
                         {c.solde?.insuffisant && <Banniere statut="attention" icone="attention">{ECRAN.alerteInsuffisant(c.solde.actuel, c.duree)}</Banniere>}
                         <p className={s.meta}>{ECRAN.detailCommentaire} : {c.commentaire ?? "—"}</p>

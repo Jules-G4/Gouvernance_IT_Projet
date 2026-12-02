@@ -87,6 +87,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
               <dt>{ECRAN.arretSortie}</dt><dd>{d.arret.sortieAutorisee === null ? "—" : d.arret.sortieAutorisee ? ECRAN.oui : ECRAN.non}</dd>
             </dl>
           )}
+          {d.anomaliePaternite && <Banniere statut="attention"><p>{ECRAN.paterniteAnomalie}</p></Banniere>}
           {d.anomalieArret && <Banniere statut="attention"><p>{ECRAN.arretAnomalie(d.anomalieArret.jours)}</p></Banniere>}
           {(d.pieceJointe || d.peutDeposerArret || d.peutVerifierArret) && (
             <div className={s.pileSerree} aria-label={ECRAN.arretPieceJointe}>
