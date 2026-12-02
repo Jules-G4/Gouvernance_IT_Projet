@@ -159,3 +159,12 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ## D-190 : adresse de connexion automatique (RG-REC-88)
 - **RG-REC-88** : à la création du collaborateur depuis un recrutement, une adresse e-mail laissée vide devient première lettre du prénom + nom de famille (minuscules, sans accents, espaces, tirets ni apostrophes) suivie de `@entreprise.fr` ; si elle est prise par un collaborateur (actif ou non, casse ignorée), `1`, puis `2`, puis `3`… s'ajoute avant le `@`. Le compte de connexion est créé avec cette adresse et le mot de passe de démonstration. Une adresse saisie reste acceptée et contrôlée (unicité, format).
+
+
+## Modèles de grille d'entretien (D-200, D-201)
+
+- **RG-REC-89** : un modèle de grille porte un nom unique (80 caractères au plus) et de 1 à 8 questions (100 caractères au plus chacune). Il peut être lié à un seul type de contrat, un type de contrat n'ayant qu'un modèle. Un seul modèle est favori ; le favori ne se supprime pas (on en choisit d'abord un autre).
+- **RG-REC-90** : à la première ouverture de la grille d'un entretien, le modèle proposé est celui du type de contrat de l'offre ; à défaut, le favori ; à défaut, le premier modèle. La personne peut changer de modèle ou modifier la grille ; les réponses déjà saisies à une question de même libellé sont conservées. La grille n'est enregistrée qu'à l'enregistrement.
+- **RG-REC-91** : une grille compte des **questions** (réponse libre, aucune appréciation exigée) et des **compétences** de l'offre (appréciation seule, exigée pour terminer). Les grilles enregistrées avant D-200 gardent leur ancienne règle. Aucun score (RG-REC-27).
+- **RG-REC-92** : créer, modifier, supprimer un modèle : RH_ADMIN en vue RH seulement (contrôlé côté serveur). Supprimer un modèle ne change pas les grilles déjà remplies.
+- **RG-REC-93** : le tri des candidatures s'applique aux étapes « Nouveau » (Présélectionner, Refuser) et « Présélectionné » (Planifier l'entretien, Refuser) ; aucune décision n'est automatique.

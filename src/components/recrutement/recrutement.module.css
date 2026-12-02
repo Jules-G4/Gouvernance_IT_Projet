@@ -294,3 +294,17 @@
 .enteteCarte h2 { font-size: var(--jules-t-lg); }
 .barreFond { height: 14px; border-radius: 999px; }
 .barreValeur { height: 14px; border-radius: 999px; }
+
+/* D-201 : tri sur deux volets (fiche + aide), barre de décision collée en haut de la fenêtre */
+.tri3 { grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .tri3 { grid-template-columns: minmax(0, 1fr) 340px; } }
+.triBarre { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 var(--jules-esp-4); margin-bottom: var(--jules-esp-3); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
+.triBarre .triCase { align-self: center; }
+
+/* D-201 : la grille d'entretien s'ouvre à côté de la fiche (deux colonnes qui défilent séparément) */
+.ficheEtGrille { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); align-items: start; }
+@media (min-width: 1100px) { .ficheEtGrille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ficheEtGrille > :first-child, .grilleCol { max-height: calc(92vh - 9rem); overflow-y: auto; } }
+.grilleCol { position: sticky; top: 0; }
+.grilleCote { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); }
+.grilleCoteEntete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); }
+.grilleCoteEntete h2 { margin: 0; font-size: var(--jules-t-lg); }

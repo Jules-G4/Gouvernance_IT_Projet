@@ -22,6 +22,7 @@ import ApercuCv from "./ApercuCv";
 import PreciserMotif from "./PreciserMotif";
 import { etiquetteCandidat } from "@/lib/recrutement/regles";
 import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntretien";
+import GrilleEntretien from "./GrilleEntretien";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
@@ -38,6 +39,8 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   const banniereSucces = useRef<HTMLDivElement>(null);
   // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
   const [planifier, setPlanifier] = useState(false);
+  // D-201 : la grille d'entretien s'ouvre À CÔTÉ de la fiche (colonne de droite), pour mener l'entretien sans perdre le profil de vue
+  const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
 
   const charger = useCallback(async () => {
     try {
@@ -58,11 +61,12 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
-            libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre tresLarge={grille !== null && !rectification}
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton> : undefined}
     >
       {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
+      <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
       ) : (
@@ -80,17 +84,21 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
-        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} grilleInitiale={grilleInitiale} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
       )}
+      {grille !== null && !rectification && fiche && (
+        <aside className={s.grilleCol}><GrilleEntretien key={grille} integre entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={charger} /></aside>
+      )}
+      </div>
       {pied && <div className={s.pieds}>{pied}</div>}
     </PanneauLateral>
   );
 }
 
-export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime, onRefuser, grilleInitiale }: { grilleInitiale?: string; onRefuser?: () => void; fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
+export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime, onRefuser, grille = null, onGrille = () => {} }: { grille?: string | null; onGrille?: (id: string | null) => void; onRefuser?: () => void; fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
   const [message, setMessage] = useState<string | null>(null);
   const [lien, setLien] = useState("");
   const [occupe, setOccupe] = useState(false);
@@ -331,7 +339,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grilleInitiale={grilleInitiale} />
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grille={grille} onGrille={onGrille} />
     </div>
   );
 }

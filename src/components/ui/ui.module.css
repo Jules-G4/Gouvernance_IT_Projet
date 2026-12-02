@@ -431,3 +431,4 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 /* D-199 : boutons d'action à gauche de la croix dans l'en-tête d'une fenêtre */
 .fenetreActionsEntete { display: flex; align-items: center; gap: var(--jules-esp-3); flex-shrink: 0; }
 .fenetreTitreLigne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.fenetreCentreLarge { width: min(1560px, 100%); }

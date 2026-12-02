@@ -183,3 +183,57 @@ describe("D-190 : suppression d'un entretien avec sa grille (purge, effacement)"
     expect((await q("select count(*)::int n from grilles_entretien where entretien_id=$1", [p.id]))[0].n).toBe(0);
   });
 });
+
+describe("D-200 : modèles de grille d'entretien", () => {
+  const enregistrerModele = (id: string | null, nom: string, contrat: string | null, questions: unknown, favori = false) =>
+    fn("select rec_enregistrer_modele($1,$2,$3,$4::jsonb,$5,1091) as r", [id, nom, contrat, JSON.stringify(questions), favori]);
+
+  it("modèles de départ : un seul favori, un modèle par type de contrat, RLS active et aucun accès direct", async () => {
+    const l = await q("select nom, type_contrat, favori from modeles_grille order by nom");
+    expect(l.filter((x) => x.favori)).toHaveLength(1);
+    expect(l.map((x) => x.type_contrat).filter(Boolean).sort()).toEqual(["Alternance", "CDD", "CDI", "Stage"]);
+    expect((await q("select relrowsecurity r from pg_class where relname='modeles_grille'"))[0].r).toBe(true);
+    const d = (await q("select has_table_privilege('anon','modeles_grille','select') a, has_table_privilege('authenticated','modeles_grille','insert') u"))[0];
+    expect(d).toEqual({ a: false, u: false });
+  });
+  it("créer, modifier, refuser un doublon de nom ou de contrat, un favori à la fois", async () => {
+    const r = await enregistrerModele(null, "Grille freelance", "Freelance", ["Votre TJM ?", "Vos références ?"]);
+    expect(r.ok).toBe(true);
+    expect(await enregistrerModele(null, "grille FREELANCE", null, ["Q"])).toMatchObject({ ok: false, code: "REC_MODELE_NOM" });
+    expect(await enregistrerModele(null, "Autre freelance", "Freelance", ["Q"])).toMatchObject({ ok: false, code: "REC_MODELE_CONTRAT" });
+    expect(await enregistrerModele(r.id as string, "Grille freelance", "Freelance", ["Votre TJM ?", "Vos références ?", "Votre disponibilité ?"])).toMatchObject({ ok: true });
+    expect((await q("select jsonb_array_length(questions)::int n from modeles_grille where id=$1", [r.id]))[0].n).toBe(3);
+    expect(await enregistrerModele(r.id as string, "Grille freelance", "Freelance", ["Q"], true)).toMatchObject({ ok: true });
+    expect((await q("select count(*)::int n from modeles_grille where favori"))[0].n).toBe(1);
+    expect((await q("select favori from modeles_grille where id=$1", [r.id]))[0].favori).toBe(true);
+  });
+  it("valeurs refusées : nom vide, 0 ou 9 questions, question trop longue, contrat inconnu, modèle introuvable", async () => {
+    const base = ["Q"];
+    expect(await enregistrerModele(null, " ", null, base)).toMatchObject({ code: "REC_MODELE_VALEUR" });
+    expect(await enregistrerModele(null, "Vide", null, [])).toMatchObject({ code: "REC_MODELE_VALEUR" });
+    expect(await enregistrerModele(null, "Trop", null, Array.from({ length: 9 }, (_, i) => `Q${i}`))).toMatchObject({ code: "REC_MODELE_VALEUR" });
+    expect(await enregistrerModele(null, "Long", null, ["x".repeat(101)])).toMatchObject({ code: "REC_MODELE_VALEUR" });
+    expect(await enregistrerModele(null, "Contrat", "Bénévolat", base)).toMatchObject({ code: "REC_MODELE_VALEUR" });
+    expect(await enregistrerModele("00000000-0000-4000-8000-0000000000bb", "Fantôme", null, base)).toMatchObject({ code: "REC_INTROUVABLE" });
+  });
+  it("le favori ne se supprime pas ; un autre modèle se supprime", async () => {
+    const fav = (await q("select id from modeles_grille where favori"))[0].id as string;
+    expect(await fn("select rec_supprimer_modele($1) as r", [fav])).toMatchObject({ ok: false, code: "REC_MODELE_FAVORI" });
+    const r = await enregistrerModele(null, "À jeter", null, ["Q"]);
+    expect(await fn("select rec_supprimer_modele($1) as r", [r.id])).toMatchObject({ ok: true });
+  });
+  it("grille : les questions n'exigent pas d'appréciation pour terminer, les compétences oui ; une ancienne grille sans type garde la règle", async () => {
+    const o = await offrePubliee();
+    const c = await candidat(o);
+    expect((await deplacer(c, "Nouveau", "Présélectionné")).ok).toBe(true);
+    const p = await planifier(c);
+    await db.query("update entretiens_recrutement set debut = now() - interval '1 hour' where id=$1", [p.id]);
+    const e = p.id as string;
+    const enr = (crit: unknown, terminer: boolean) => fn("select rec_enregistrer_grille($1,$2::jsonb,'','S',$3,1091,'RH') as r", [e, JSON.stringify(crit), terminer]);
+    const question = { libelle: "Votre parcours ?", type: "question", appreciation: "", note: "Longue réponse" };
+    expect(await enr([question, { libelle: "Compétence : SIRH", type: "competence", appreciation: "", note: "" }], true)).toMatchObject({ code: "REC_GRILLE_INCOMPLETE" });
+    expect(await enr([{ ...question, type: "autre" }], false)).toMatchObject({ code: "REC_GRILLE_VALEUR" });
+    expect(await enr([question, { libelle: "Compétence : SIRH", type: "competence", appreciation: "satisfaisant", note: "" }], true)).toMatchObject({ ok: true, terminee: true });
+    expect((await q("select statut from entretiens_recrutement where id=$1", [e]))[0].statut).toBe("realise");
+  });
+});

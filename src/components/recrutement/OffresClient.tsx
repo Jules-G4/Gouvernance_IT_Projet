@@ -94,6 +94,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
             </Selecteur>
           )}
           {rh && <Bouton onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
+          {rh && <Bouton variante="secondaire" onClick={() => routeur.push("/recrutement/modeles-grille")}>Modèles de grille</Bouton>}
           {/* D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
           {rh && <LienBouton href="/carrieres" variante="secondaire" target="_blank" rel="noopener">Site carrière</LienBouton>}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}

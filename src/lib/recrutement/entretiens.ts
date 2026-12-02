@@ -8,6 +8,8 @@ import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { avertissementJour, dansLes7Jours, dureeValide, lienCvValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
 import type { PersonneChoix } from "./offres";
+import { chargerModeles } from "./modeles-grille";
+import { critereDepuisModele, modelePropose, type ModeleGrille } from "./modeles-grille-regles";
 
 /** Collaborateurs ACTIFS, champs minimaux (QRB-02) : identifiant, nom, prénom, service. */
 export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; personnes: PersonneChoix[] } | Refus> {
@@ -99,14 +101,15 @@ export async function changerStatutEntretien(ctx: CtxRec, entretienId: unknown, 
 // Grille d'entretien (D-177, RG-REC-63 à 66)
 // ---------------------------------------------------------------------------
 export const APPRECIATIONS = ["a_approfondir", "satisfaisant", "tres_satisfaisant"] as const;
-export interface CritereGrille { libelle: string; appreciation: (typeof APPRECIATIONS)[number] | ""; note: string }
-export interface GrilleVue { lienVisio: string | null; entretienId: string; criteres: CritereGrille[]; questions: string; synthese: string; terminee: boolean; modifiable: boolean }
+/** `type` : « question » (réponse libre), « compétence » (appréciation seule) ; absent = grille d'avant D-200 (appréciation et notes). */
+export interface CritereGrille { libelle: string; type?: "question" | "competence"; appreciation: (typeof APPRECIATIONS)[number] | ""; note: string }
+export interface GrilleVue { /** Modèles à proposer (RH et manager) et modèle retenu d'office pour cet entretien. */ modeles: ModeleGrille[]; modeleId: string | null; /** Compétences de l'offre (pour recomposer la grille quand on change de modèle). */ competencesOffre: string[]; lienVisio: string | null; entretienId: string; criteres: CritereGrille[]; questions: string; synthese: string; terminee: boolean; modifiable: boolean }
 const CRITERES_FIXES = ["Motivation pour le poste", "Expérience en lien avec le poste", "Savoir-être et travail en équipe"];
 
 /** Critères proposés à la première ouverture : 3 critères fixes + les compétences de l'offre (6 au plus), jamais enregistrés tant que la grille n'est pas sauvegardée. */
 export function criteresParDefaut(competencesOffre: string[]): CritereGrille[] {
   const comp = competencesOffre.map((c) => c.trim()).filter(Boolean).slice(0, 6).map((c) => `Compétence : ${c}`.slice(0, 100));
-  return [...CRITERES_FIXES, ...comp].map((libelle) => ({ libelle, appreciation: "", note: "" }));
+  return [...CRITERES_FIXES, ...comp].map((libelle) => ({ libelle, appreciation: "" as const, note: "" }));
 }
 
 /** Nettoie ce qu'envoie le navigateur : seulement des textes et des appréciations de la liste fermée ; la base revérifie. */
@@ -121,7 +124,8 @@ export function nettoyerCriteres(brut: unknown): CritereGrille[] | null {
     const appreciation = typeof o.appreciation === "string" ? o.appreciation : "";
     if (libelle.length < 1 || libelle.length > 100 || note.length > 1000) return null;
     if (appreciation !== "" && !(APPRECIATIONS as readonly string[]).includes(appreciation)) return null;
-    res.push({ libelle, appreciation: appreciation as CritereGrille["appreciation"], note });
+    const type = o.type === "question" || o.type === "competence" ? o.type : undefined;
+    res.push({ libelle, ...(type ? { type } : {}), appreciation: appreciation as CritereGrille["appreciation"], note });
   }
   return res;
 }
@@ -151,12 +155,17 @@ export async function lireGrille(ctx: CtxRec, entretienId: unknown): Promise<{ s
   const g = await admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le").eq("entretien_id", c.e.id).maybeSingle();
   if (g.error) throw new Error("grille");
   const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule";
-  if (g.data) {
-    return { statut: "ok", grille: { lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: nettoyerCriteres(g.data.criteres) ?? [], questions: g.data.questions ?? "", synthese: g.data.synthese ?? "", terminee: g.data.terminee_le !== null, modifiable: g.data.terminee_le === null && !ferme } };
-  }
-  const o = await admin().from("offres_emploi").select("competences").eq("id", c.d.carte.offre_id).maybeSingle();
+  const modeles = await chargerModeles();
+  const o = await admin().from("offres_emploi").select("competences, type_contrat").eq("id", c.d.carte.offre_id).maybeSingle();
   if (o.error) throw new Error("offre");
-  return { statut: "ok", grille: { lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: criteresParDefaut((o.data?.competences as string[] | null) ?? []), questions: "", synthese: "", terminee: false, modifiable: !ferme } };
+  const propose = modelePropose(modeles, (o.data?.type_contrat as string | null) ?? null);
+  if (g.data) {
+    return { statut: "ok", grille: { modeles, modeleId: null, competencesOffre: (o.data?.competences as string[] | null) ?? [], lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: nettoyerCriteres(g.data.criteres) ?? [], questions: g.data.questions ?? "", synthese: g.data.synthese ?? "", terminee: g.data.terminee_le !== null, modifiable: g.data.terminee_le === null && !ferme } };
+  }
+  // première ouverture : modèle du contrat de l'offre (sinon favori), jamais enregistré tant que la grille n'est pas sauvegardée
+  const competences = (o.data?.competences as string[] | null) ?? [];
+  const criteres = propose ? critereDepuisModele(propose.questions, competences) : criteresParDefaut(competences);
+  return { statut: "ok", grille: { modeles, modeleId: propose?.id ?? null, competencesOffre: competences, lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres, questions: "", synthese: "", terminee: false, modifiable: !ferme } };
 }
 
 export async function enregistrerGrille(ctx: CtxRec, entretienId: unknown, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: unknown): Promise<{ statut: "ok"; terminee: boolean } | Refus | Echec> {

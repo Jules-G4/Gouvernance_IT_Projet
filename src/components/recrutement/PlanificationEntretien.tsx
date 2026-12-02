@@ -5,7 +5,6 @@ import { actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, a
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { lienVisioAffichage } from "@/lib/recrutement/visio";
-import GrilleEntretien from "./GrilleEntretien";
 import { dateHeure } from "@/lib/format";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import type { PersonneChoix } from "@/lib/recrutement/offres";
@@ -14,10 +13,9 @@ import s from "./recrutement.module.css";
 
 const STATUT = { planifie: "Planifié", realise: "Réalisé", annule: "Annulé" } as const;
 
-export default function PlanificationEntretien({ fiche, modifiable, recharger, grilleInitiale }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; grilleInitiale?: string }) {
+export default function PlanificationEntretien({ fiche, modifiable, recharger, grille, onGrille }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; /** Entretien dont la grille est ouverte (la grille s'affiche à côté de la fiche, gérée par le panneau). */ grille: string | null; onGrille: (id: string | null) => void }) {
   const [ouvert, setOuvert] = useState(false);
   const [annuler, setAnnuler] = useState<string | null>(null);
-  const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
   const [message, setMessage] = useState<string | null>(null);
 
   async function statut(id: string, st: "realise" | "annule") {
@@ -44,7 +42,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
               <p className={s.meta}>Avec {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</p>
               {e.lienVisio && lienVisioAffichage(e.lienVisio) && <p className={s.meta}><a className="lien-autonome" href={e.lienVisio} target="_blank" rel="noopener noreferrer">Rejoindre la visio ({lienVisioAffichage(e.lienVisio)})</a></p>}
               {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
-              {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => setGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
+              {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => onGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
               {modifiable && e.statut === "planifie" && (
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>
@@ -58,7 +56,6 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
       {!modifiable && <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
-      {grille && <GrilleEntretien entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={recharger} />}
       {annuler && (
         <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
           <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
