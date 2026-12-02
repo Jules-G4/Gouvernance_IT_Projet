@@ -1,4 +1,4 @@
-// D-193, RG-GTA-181 : e-mail absent du fichier d'import = adresse créée automatiquement (initiale du prénom + nom @exemple.fr)
+// D-193, RG-GTA-181 : e-mail absent du fichier d'import = adresse créée automatiquement (initiale du prénom + nom @entreprise.fr)
 import { describe, expect, it } from "vitest";
 import { analyserImport } from "@/lib/import/moteur";
 import { contexte, texteConforme } from "./aides";
@@ -10,11 +10,11 @@ const sansEmail = (ids: Record<string, string>) => {
 };
 
 describe("RG-GTA-181 : adresse automatique à l'import", () => {
-  it("une adresse vide n'est plus un rejet : adresse initiale+nom@exemple.fr, information dans le rapport, collaborateur importé", () => {
+  it("une adresse vide n'est plus un rejet : adresse initiale+nom@entreprise.fr, information dans le rapport, collaborateur importé", () => {
     const r = analyserImport(sansEmail({ "s.meyer@entreprise.fr": "" }), contexte());
     expect(r.compteurs.importees).toBe(98); // la ligne sans e-mail est importée (elle aurait été rejetée : 97)
     const info = r.anomalies.find((x) => x.code === "M-IMP-70");
-    expect(info).toMatchObject({ niveau: "information", idCollaborateur: 1001, valeur: "smeyer@exemple.fr", colonne: "email" });
+    expect(info).toMatchObject({ niveau: "information", idCollaborateur: 1001, valeur: "smeyer@entreprise.fr", colonne: "email" });
   });
   it("deux personnes qui donneraient la même adresse : la seconde reçoit 1 avant le @", () => {
     const r = analyserImport(sansEmail({ "s.meyer@entreprise.fr": "", "s.meyer2@entreprise.fr": "" }), contexte());

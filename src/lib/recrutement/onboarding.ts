@@ -261,7 +261,7 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   if (ctl.smicRefuse) await tracerRefus(ctx, "collaborateur_creation_smic", l.offre.id, l.carte.id);
   if (Object.keys(ctl.erreurs).length || !ctl.valeurs) return echec("REC_VALIDATION", { champs: ctl.erreurs });
   const v = ctl.valeurs;
-  // D-190 : adresse vide = adresse automatique (initiale + nom @exemple.fr, suffixe si prise) ; l'unicité est contrôlée ci-dessous comme pour une adresse saisie
+  // D-190 : adresse vide = adresse automatique (initiale + nom @entreprise.fr, suffixe si prise) ; l'unicité est contrôlée ci-dessous comme pour une adresse saisie
   if (!v.email) {
     const racine = racineEmailAuto(v.prenom, v.nom);
     const prises = await admin().from("collaborateurs").select("email").ilike("email", `${racine.replace(/[\\%_]/g, "\\$&")}%@${DOMAINE_EMAIL_AUTO}`).limit(1000);

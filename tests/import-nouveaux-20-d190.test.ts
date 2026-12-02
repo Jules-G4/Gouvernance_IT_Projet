@@ -17,11 +17,11 @@ describe("D-190 : 20 collaborateurs fictifs de plus (120 au total)", () => {
     expect(r.compteurs.rejetees).toBe(2); // les 2 lignes volontairement fausses du fichier de référence
     expect(r.anomalies.filter((a) => (a.ligne ?? 0) > 101)).toEqual([]);
   });
-  it("adresses : initiale du prénom + nom @exemple.fr, uniques, identifiants 1101 à 1120, données fictives", () => {
+  it("adresses : initiale du prénom + nom @entreprise.fr, uniques, identifiants 1101 à 1120, données fictives", () => {
     expect(lignesNouveaux).toHaveLength(20);
     const mails = lignesNouveaux.map((l) => l.split(",")[3]);
     expect(new Set(mails).size).toBe(20);
-    for (const m of mails) expect(m).toMatch(/^[a-z0-9]+@exemple\.fr$/);
+    for (const m of mails) expect(m).toMatch(/^[a-z0-9]+@entreprise\.fr$/);
     expect(lignesNouveaux.map((l) => Number(l.split(",")[0]))).toEqual(Array.from({ length: 20 }, (_, i) => 1101 + i));
   });
 });
