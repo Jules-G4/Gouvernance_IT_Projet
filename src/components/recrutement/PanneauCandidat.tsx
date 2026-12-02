@@ -216,17 +216,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
-      <section aria-labelledby="h-cmp" className={s.blocFiche}>
-        <h3 id="h-cmp">Comparatif de compétences</h3>
-        <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
-        {fiche.comparatif === null ? <p>Aucun collaborateur actif n'occupe ce poste : comparatif impossible.</p> : (
-          <div className={s.troisCartes}>
-            <div data-ton="vert"><h4>En commun</h4>{liste(fiche.comparatif.communes)}</div>
-            <div data-ton="rouge"><h4>Manquantes pour le poste</h4>{liste(fiche.comparatif.manquantes)}</div>
-            <div data-ton="bleu"><h4>En plus chez le candidat</h4>{liste(fiche.comparatif.supplementaires)}</div>
-          </div>
-        )}
-      </section>
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
         <div className={s.pile}>

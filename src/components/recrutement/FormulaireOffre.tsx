@@ -98,7 +98,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
       <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
-      <Selecteur id="poste" libelle="Poste de référence (pour le comparatif de compétences)" value={v.posteReference} onChange={(e) => maj("posteReference", e.target.value)} erreur={erreurs.posteReference}>
+      <Selecteur id="poste" libelle="Poste de référence (facultatif)" value={v.posteReference} onChange={(e) => maj("posteReference", e.target.value)} erreur={erreurs.posteReference}>
         <option value="">Aucun</option>
         {postes.map((p) => <option key={p} value={p}>{p}</option>)}
         {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
