@@ -43,6 +43,8 @@ export const MSG: Record<string, string> = {
   REC_GRILLE_TERMINEE: "Cette grille est terminée : elle ne se modifie plus.",
   REC_GRILLE_INCOMPLETE: "Pour terminer la grille, choisis une appréciation pour chaque critère.",
   REC_GRILLE_VALEUR: "Une valeur de la grille n'est pas valide : vérifie les longueurs et les appréciations.",
+  REC_PAS_REFUSEE: "Cette candidature n'est pas refusée : rien à retirer.",
+  REC_MOTIF_RETRAIT: "Explique en quelques mots pourquoi tu retires le refus (255 caractères au plus).",
   REC_MODELE_VALEUR: "Le modèle n'est pas valide : un nom (80 caractères au plus), de 1 à 8 questions de 100 caractères au plus.",
   REC_MODELE_NOM: "Un modèle porte déjà ce nom : choisis un autre nom.",
   REC_MODELE_CONTRAT: "Un autre modèle est déjà lié à ce type de contrat : retire-le d'abord de l'autre modèle.",
