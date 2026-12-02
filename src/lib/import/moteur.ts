@@ -468,7 +468,7 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
   }
   conversions.dates.total = conversions.dates.naissance + conversions.dates.embauche + conversions.dates.finContrat;
 
-  // 1 bis. D-193 : e-mail absent = adresse automatique (initiale du prénom + nom @exemple.fr, 1, 2, 3… si prise) ; une fiche existante garde son adresse.
+  // 1 bis. D-193 : e-mail absent = adresse automatique (initiale du prénom + nom @entreprise.fr, 1, 2, 3… si prise) ; une fiche existante garde son adresse.
   {
     const prises = new Set<string>([...ctx.existants.values()].map((c) => c.email.toLowerCase()));
     for (const a of analyses) if (a.valeurs.email) prises.add(a.valeurs.email.toLowerCase());

@@ -41,7 +41,7 @@ export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typ
   };
   texte("nom", s.nom, 255, "le nom"); texte("prenom", s.prenom, 255, "le prénom"); texte("intitule", s.intitule, 100, "l'intitulé du poste");
   texte("niveauFormation", s.niveauFormation, 255, "", false);
-  // D-190 : adresse laissée vide = adresse créée automatiquement (initiale du prénom + nom @exemple.fr, suffixe 1, 2, 3… si prise)
+  // D-190 : adresse laissée vide = adresse créée automatiquement (initiale du prénom + nom @entreprise.fr, suffixe 1, 2, 3… si prise)
   if (s.email && !estEmail(s.email)) e.email = "Cette adresse e-mail n'est pas valide. Vérifie-la (exemple : prenom.nom@entreprise.fr).";
   if (!s.dateNaissance || !estDateIso(s.dateNaissance)) e.dateNaissance = "Saisis la date de naissance.";
   else if (s.dateNaissance >= ctx.arrivee) e.dateNaissance = `La date de naissance doit être avant le ${ctx.arrivee.split("-").reverse().join("/")} (date d'arrivée).`;
@@ -90,13 +90,13 @@ export function ageA(naissance: string, jour: string): number {
 }
 
 
-export const DOMAINE_EMAIL_AUTO = "exemple.fr";
+export const DOMAINE_EMAIL_AUTO = "entreprise.fr";
 const sansAccents = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** Racine de l'adresse automatique : première lettre du prénom + nom de famille, sans accents, espaces ni tirets (« Élodie Le Gall » → « elegall »). */
 export const racineEmailAuto = (prenom: string, nom: string): string => `${sansAccents(prenom).slice(0, 1)}${sansAccents(nom)}`;
 
-/** Adresse automatique : racine@exemple.fr ; si elle est prise (casse ignorée), racine1@exemple.fr, racine2@exemple.fr… La liste des adresses prises vient de la base. */
+/** Adresse automatique : racine@entreprise.fr ; si elle est prise (casse ignorée), racine1@entreprise.fr, racine2@entreprise.fr… La liste des adresses prises vient de la base. */
 export function genererEmailAuto(prenom: string, nom: string, prises: ReadonlySet<string>): string {
   const racine = racineEmailAuto(prenom, nom) || "collaborateur";
   for (let n = 0; n < 10000; n++) {
