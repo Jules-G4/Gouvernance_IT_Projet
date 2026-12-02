@@ -1,5 +1,5 @@
 -- =============================================================================
--- D-183 (02/12/2026, RG-GTA-176 et 177) : TÉLÉTRAVAIL, un type de demande avec DOUBLE ACCORD (le manager, puis le RH désigné).
+-- D-186 (02/12/2026, RG-GTA-176 et 177) : TÉLÉTRAVAIL, un type de demande avec DOUBLE ACCORD (le manager, puis le RH désigné).
 --  * type « TELETRAVAIL » : aucun solde touché, refusable (le refus doit être motivé) ;
 --  * le premier accord (manager) est enregistré sur la demande SANS la valider ; le second (RH) passe par decider_absence (valider) ;
 --  * ancienneté de 3 mois, plafond de 25 jours par trimestre et circuit sont contrôlés par le serveur AVANT l'appel ; ces fonctions

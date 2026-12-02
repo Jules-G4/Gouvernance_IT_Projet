@@ -15,9 +15,9 @@ export type TypeAbsence =
   // RG-GTA-163 (D-150) : dix types supplémentaires, sans déduction de solde
   | "ACCIDENT_TRAVAIL" | "NAISSANCE_ADOPTION" | "PATERNITE" | "EVENEMENT_FAMILIAL" | "PROCHE_AIDANT"
   | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES"
-  // RG-GTA-176 (D-183) : télétravail, double accord (manager puis RH), aucun solde touché
+  // RG-GTA-176 (D-186) : télétravail, double accord (manager puis RH), aucun solde touché
   | "TELETRAVAIL"
-  // RG-GTA-179 (D-184) : six types « situations particulières », sans solde ; paternité supplémentaire → PATERNITE, délai de route → NAISSANCE_ADOPTION
+  // RG-GTA-179 (D-187) : six types « situations particulières », sans solde ; paternité supplémentaire → PATERNITE, délai de route → NAISSANCE_ADOPTION
   | "CONGE_PATHOLOGIQUE" | "MECENAT" | "ASSOCIATION" | "CONGE_EXCEPTIONNEL" | "INSTANCES_REPRESENTATIVES" | "DELEGATION";
 
 /**
@@ -378,7 +378,7 @@ export const arretAPurger = (dateFinContrat: DateIso | null, aujourdhui: DateIso
   dateFinContrat !== null && estDateIso(dateFinContrat) && aujourdhui > dernierJourConservationArret(dateFinContrat);
 
 // ---------------------------------------------------------------------------
-// Télétravail : ancienneté de 3 mois et plafond de 25 jours par trimestre civil (RG-GTA-176, accord collectif de l'entreprise, D-183)
+// Télétravail : ancienneté de 3 mois et plafond de 25 jours par trimestre civil (RG-GTA-176, accord collectif de l'entreprise, D-186)
 // ---------------------------------------------------------------------------
 
 export const ANCIENNETE_TELETRAVAIL_MOIS = 3;

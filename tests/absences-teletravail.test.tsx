@@ -1,4 +1,4 @@
-/** RG-GTA-176 et 177 (D-183) : télétravail, ancienneté de 3 mois, 25 jours par trimestre, double accord manager puis RH ; couleur propre. */
+/** RG-GTA-176 et 177 (D-186) : télétravail, ancienneté de 3 mois, 25 jours par trimestre, double accord manager puis RH ; couleur propre. */
 import { describe, expect, it } from "vitest";
 import { ajouterMois, controlerEnvoi, dateEligibiliteTeletravail, depassementTeletravail, joursOuvresDansFenetre, PLAFOND_TELETRAVAIL_TRIMESTRE, trimestreDe, type AbsenceExistante, type EntreeDemande } from "@/lib/absences/regles";
 import { decider, demandesAValider, detailDemande, envoyerDemande, mesAbsences, type SaisieNavigateur } from "@/lib/absences/services";

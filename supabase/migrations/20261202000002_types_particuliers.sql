@@ -1,5 +1,5 @@
 -- =============================================================================
--- D-184 (02/12/2026, RG-GTA-179 et 180) : SIX types « situations particulières », sans solde, sans règle de calcul.
+-- D-187 (02/12/2026, RG-GTA-179 et 180) : SIX types « situations particulières », sans solde, sans règle de calcul.
 --  * Congé pathologique avant maternité : circuit RH comme la Maladie (jamais refusé, refusable = false) ;
 --  * Mécénat de compétences, association, don du sang ou autre congé exceptionnel, réunion des instances représentatives, délégation : refusables (motif obligatoire).
 --  * Congé paternité supplémentaire → PATERNITE ; délai de route naissance → NAISSANCE_ADOPTION ; crédit d'heures, bon de délégation, fonction syndicale → DELEGATION.

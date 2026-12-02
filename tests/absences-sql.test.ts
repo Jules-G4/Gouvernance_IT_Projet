@@ -45,7 +45,7 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Migration des absences : référentiels fixes (RG-GTA-52, 59, 73)", () => {
-  it("RG-GTA-59, 163 : 22 types (5 d'origine, 10 de D-150, le télétravail de D-183 et 6 situations particulières de D-184), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
+  it("RG-GTA-59, 163 : 22 types (5 d'origine, 10 de D-150, le télétravail de D-186 et 6 situations particulières de D-187), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
     const t = await q("select code, solde_deduit, refusable from types_absence order by code");
     expect(t).toHaveLength(22);
     expect(t.find((x) => x.code === "CP")?.solde_deduit).toBe("cp");
@@ -275,7 +275,7 @@ describe("Accident du travail : circuit de la Maladie en base (D-168)", () => {
   });
 });
 
-describe("Télétravail : double accord en base (D-183, RG-GTA-177)", () => {
+describe("Télétravail : double accord en base (D-186, RG-GTA-177)", () => {
   it("accorder_teletravail : enregistre le 1er accord sans valider ; refus de la propre demande, d'un autre type, d'un second accord ; seul le télétravail porte l'accord", async () => {
     const e = await envoi(1009, "TELETRAVAIL", "2030-05-06", "2030-05-07", { duree: 2 });
     expect(e).toMatchObject({ ok: true });

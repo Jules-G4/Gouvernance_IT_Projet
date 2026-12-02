@@ -209,3 +209,5 @@
 .troisCartes > div[data-ton="rouge"] { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-left: 5px solid var(--jules-erreur-texte); }
 .troisCartes > div[data-ton="bleu"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-left: 5px solid var(--jules-action); }
 .troisCartes > div[data-ton] h4 { color: inherit; }
+/* D-185 : vue collaborateur de la liste des offres : le badge « Publiée » et le bouton « Postuler » partagent le même bord droit */
+.alignDroite { display: flex; justify-content: flex-end; width: 100%; }
