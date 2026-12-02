@@ -211,3 +211,30 @@
 .troisCartes > div[data-ton] h4 { color: inherit; }
 /* D-185 : vue collaborateur de la liste des offres : le badge « Publiée » et le bouton « Postuler » partagent le même bord droit */
 .alignDroite { display: flex; justify-content: flex-end; width: 100%; }
+.motifAPreciser { border-color: var(--jules-attention-texte); background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.motifAPreciser h3 { color: inherit; }
+/* D-188 : tri en trois volets */
+.tri3 { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); align-items: start; }
+@media (min-width: 1000px) { .tri3 { grid-template-columns: 240px minmax(0, 1fr) 320px; } }
+.triFile ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); max-height: 70vh; overflow: auto; }
+.triFileItem { width: 100%; display: flex; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.triFileItem > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.triFileItem[aria-current="true"] { border-color: var(--jules-action); background: var(--jules-action-doux); }
+.triFiche { display: flex; flex-direction: column; gap: var(--jules-esp-3); min-width: 0; }
+.triFiche h3, .triFiche h4 { margin: 0; }
+.triCv { width: 100%; height: 480px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.triAide { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); position: sticky; top: 0; }
+.triAide h4 { margin: 0; font-size: var(--jules-t-md); }
+.triAideEntete { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.triAideEntete > div { display: flex; flex-direction: column; }
+.triPoints { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.triPoints li { display: flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); }
+.triPoints li[data-ton="vert"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.triPoints li[data-ton="jaune"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.triDecision { margin: 0; padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); text-align: center; }
+.triCase { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); cursor: pointer; }
+.triBoutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--jules-esp-3); }
+.rondVide { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 2px dashed var(--jules-bordure-champ); color: var(--jules-texte-2); }
+/* rond de correspondance : épaisseur d'anneau lisible pour « 100% » */
+.rondMatch { width: 52px; height: 52px; }
+.rondMatch > span { width: 40px; height: 40px; font-size: var(--jules-t-sm); letter-spacing: -0.03em; }

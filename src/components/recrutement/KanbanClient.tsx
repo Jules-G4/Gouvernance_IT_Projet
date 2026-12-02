@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { actionAnalyserOffre, actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import BulleInterne from "./BulleInterne";
@@ -19,9 +19,9 @@ import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } fro
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
-import GlisseTri from "./GlisseTri";
+import TriNouveaux from "./TriNouveaux";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
@@ -66,6 +66,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [occupe, setOccupe] = useState(false);
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
   const [tri, setTri] = useState<{ ids: string[]; pos: number } | null>(null);
+  // D-188 : « Je donnerai un motif plus tard » : coché une fois, il le reste (mémorisé sur cet appareil) ; décochable à tout moment
+  const [motifPlusTard, setMotifPlusTardEtat] = useState(false);
+  useEffect(() => { try { setMotifPlusTardEtat(localStorage.getItem("jules-motif-plus-tard") === "1"); } catch { /* stockage indisponible : la case reste décochée */ } }, []);
+  const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const [affichage, setAffichage] = useState<VueKanban>("tri");
   const fermerToast = useCallback(() => setToast(null), []);
@@ -110,7 +114,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       if (r.statut === "session") { window.location.assign("/connexion"); return false; }
       if (r.statut === "ok") {
         const nom = `${carte.prenom} ${carte.nom}`;
-        if (vers === "Refusé") setToast({ type: "succes", texte: `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
+        if (vers === "Refusé") setToast({ type: "succes", texte: extra.motif === MOTIF_A_PRECISER ? `La candidature de ${nom} est refusée. Le motif est à préciser plus tard (voir « Motif à préciser » dans la colonne Refusé).` : `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
         else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue et sa fiche d'onboarding est prête.`, lien: r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
         else {
           const recul = COLONNES.indexOf(vers) < COLONNES.indexOf(carte.colonne);
@@ -146,6 +150,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     } finally {
       setOccupe(false);
     }
+  }
+
+  /** D-188 : les CV pas encore lus sont analysés avant d'ouvrir le tri (au mieux : un échec n'empêche pas de trier). */
+  async function entrerTri(ids: string[]) {
+    setOccupe(true);
+    try { const r = await actionAnalyserOffre(offre.id); if ("analyses" in r && r.analyses > 0) routeur.refresh(); } catch { /* sans effet */ }
+    setOccupe(false);
+    setTri({ ids, pos: 0 });
   }
 
   function triSuivant() {
@@ -232,7 +244,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             <Bouton key={v} variante={affichage === v ? "principal" : "secondaire"} compact aria-pressed={affichage === v} onClick={() => setAffichage(v)}>{LIBELLE_VUE[v]}</Bouton>
           ))}
           {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
-            <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) setTri({ ids, pos: 0 }); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
+            <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
           )}
         </div>
       )}
@@ -261,7 +273,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             >
               <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></h3>
               {col === "Nouveau" && ouverte && estRh && cartes.length > 0 && (
-                <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setTri({ ids: cartes.map((x) => x.id), pos: 0 })}>Trier les nouveaux ({cartes.length})</Bouton>
+                <Bouton variante="secondaire" compact disabled={occupe} onClick={() => void entrerTri(cartes.map((x) => x.id))}>Trier les nouveaux ({cartes.length})</Bouton>
               )}
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
                 <ul className={s.cartes}>
@@ -291,6 +303,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             <span>{c.correspondance}%</span>
                           </span>
                         )}
+                        {c.motifAPreciser && <Badge statut="attention" icone="info">Motif à préciser</Badge>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {c.colonne === "Présélectionné" && ouverte && (
@@ -345,34 +358,22 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         />
       )}
       {tri && !fiche && (() => {
-        const carte = kanban.cartes.find((x) => x.id === tri.ids[tri.pos]);
+        const cartesTri = tri.ids.map((id) => kanban.cartes.find((x) => x.id === id)).filter((x): x is CarteVue => !!x);
+        const carte = cartesTri[tri.pos];
         if (!carte) return null;
         const pre = async () => { if (await envoyer(carte, "Présélectionné")) triSuivant(); };
-        actionsTri.current = { pre, ref: () => setRefus(carte), passer: triSuivant };
+        const refuser = async () => {
+          // « motif plus tard » coché : refus immédiat avec le motif provisoire ; sinon le dialogue demande le motif (obligatoire)
+          if (motifPlusTard) { if (await envoyer(carte, "Refusé", { motif: MOTIF_A_PRECISER })) triSuivant(); }
+          else setRefus(carte);
+        };
+        actionsTri.current = { pre, ref: refuser, passer: triSuivant };
         return (
-          <PanneauCandidat
-            key={carte.id} carte={carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setTri(null); routeur.refresh(); }}
-            barre={(
-              <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
-                <div className={s.barreTriHaut}>
-                  <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
-                  <Bouton variante="secondaire" compact disabled={occupe} onClick={triSuivant}>Voir plus tard</Bouton>
-                  <span aria-hidden="true" />
-                </div>
-                <GlisseTri
-                  desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)}
-                  gauche={<Bouton variante="danger" disabled={occupe} onClick={() => setRefus(carte)}>← Refuser</Bouton>}
-                  droite={<Bouton disabled={occupe} onClick={pre}>Présélectionner →</Bouton>}
-                />
-                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour voir plus tard.</p>
-              </div>
-            )}
-            pied={(
-              <>
-                <Bouton variante="danger" disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
-                <Bouton disabled={occupe} onClick={pre}>Présélectionner</Bouton>
-              </>
-            )}
+          <TriNouveaux
+            cartes={cartesTri} pos={tri.pos} onPos={(n) => setTri({ ...tri, pos: n })} occupe={occupe}
+            motifPlusTard={motifPlusTard} onMotifPlusTard={changerMotifPlusTard}
+            onPresel={pre} onRefuser={refuser} onPlusTard={triSuivant}
+            onFermer={() => { setTri(null); routeur.refresh(); }} onOuvrirFiche={() => setFiche({ carte })}
           />
         );
       })()}
