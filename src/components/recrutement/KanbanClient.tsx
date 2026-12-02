@@ -220,7 +220,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
-          cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
+          sansConsigne cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
           filtres={{ source: SOURCES_FILTRE, date: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
           n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
@@ -234,7 +234,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {ouverte && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
             <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) setTri({ ids, pos: 0 }); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
           )}
-          <span className={s.meta}>{affichage === "tri" ? "Trier les nouvelles candidatures : Nouveau, Présélectionné, Refusé." : "Suivre les candidats retenus : Présélectionné, Entretien planifié, Offre envoyée, Refusé."}</span>
         </div>
       )}
       {(() => {

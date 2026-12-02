@@ -152,7 +152,7 @@ describe("FIL-01 : Kanban avec barre de recherche (carte vide : aucune barre)", 
     expect(h).not.toMatch(/>Offre( \(\d\))?<|>Étape( \(\d\))?<\/button>/);
     for (const c of ["Nouveau", "Présélectionné", "Refusé"]) expect(h).toContain(c);
     expect(h).toContain("Refusé : 1 candidature");
-    expect(h).toContain("Ne partage pas de capture d&#x27;écran de cette page");
+    expect(h).not.toContain("Ne partage pas de capture d&#x27;écran de cette page"); // D-185 : consigne retirée du tableau d'une offre (demande d'Elsa PAYAN)
   });
   it("aucun candidat : pas de barre de recherche, l'état vide habituel", () => {
     const h = renderToString(<KanbanClient kanban={kanban([])} moi={1091} vue="rh" />);
