@@ -318,6 +318,9 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         bulle
       )}
 
+      {controle && controle.ok && controle.alerteReserve && (
+        <Banniere statut="attention" icone="attention">{M.alerteReserve(controle.alerteReserve.annee, controle.alerteReserve.total)}</Banniere>
+      )}
       {alerte && (
         <Banniere statut="attention" icone="attention">{M.alerteSolde(type, alerte.soldePrevisionnel, alerte.duree)}</Banniere>
       )}

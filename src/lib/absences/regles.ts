@@ -7,7 +7,7 @@
  * RG-GTA-69 (solde prévisionnel), RG-GTA-70 (commentaire), RG-GTA-75 (solde à la validation), RG-GTA-79 (recrédit).
  * Rien ici ne lit une valeur envoyée par le navigateur sans la contrôler.
  */
-import { ajouterJours, calculerDuree, dansBornes, ecartJours, estDateIso, seChevauchent, type DateIso, type Periode } from "./calendrier";
+import { ajouterJours, calculerDuree, dansBornes, ecartJours, estDateIso, estJourOuvre, seChevauchent, type DateIso, type Periode } from "./calendrier";
 import { LIBELLES_STATUTS, M, type CodeErreurSaisie } from "./messages";
 
 export type TypeAbsence =
@@ -116,9 +116,12 @@ export interface Alerte {
   duree: number;
 }
 
+/** Plafond de la réserve dépassé (RG-GTA-174) : année civile et total de jours ouvrés (demande comprise). Non bloquant. */
+export interface AlerteReserve { annee: number; total: number }
+
 export type ResultatControle =
   | { ok: false; code: CodeErreurSaisie; message: string }
-  | { ok: true; duree: number; alerte: Alerte | null; soldePrevisionnel: number | null };
+  | { ok: true; duree: number; alerte: Alerte | null; soldePrevisionnel: number | null; alerteReserve?: AlerteReserve | null };
 
 const erreur = (code: CodeErreurSaisie, message: string): ResultatControle => ({ ok: false, code, message });
 
@@ -180,16 +183,18 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
     const depasse = depassementTeletravail(e, c.existantes);
     if (depasse) return erreur("teletravail_quota", M.teletravailQuota(depasse.deja, depasse.trimestre, depasse.annee));
   }
+  // Alerte de la réserve, non bloquante (RG-GTA-174)
+  const alerteReserve = type === "RESERVE" ? alerteReserveCumul(e, c.existantes) : null;
   // Alerte de solde, non bloquante (CP et RTT seulement)
   const sType = typeDeduitSolde(type);
   if (sType) {
     const solde = sType === "cp" ? c.soldes.cp : c.soldes.rtt;
     if (solde !== null) {
       const prev = soldePrevisionnel(solde, c.existantes, type as "CP" | "RTT");
-      return { ok: true, duree, soldePrevisionnel: prev, alerte: duree > prev ? { type: type as "CP" | "RTT", soldePrevisionnel: prev, duree } : null };
+      return { ok: true, duree, soldePrevisionnel: prev, alerte: duree > prev ? { type: type as "CP" | "RTT", soldePrevisionnel: prev, duree } : null, alerteReserve };
     }
   }
-  return { ok: true, duree, alerte: null, soldePrevisionnel: null };
+  return { ok: true, duree, alerte: null, soldePrevisionnel: null, alerteReserve };
 }
 
 /** Texte de commentaire retenu : jamais pour le circuit RH (Maladie QR-26, accident du travail D-168), espaces de bord retirés, vide → null. */
@@ -421,4 +426,57 @@ export function depassementTeletravail(e: Periode, existantes: readonly AbsenceE
     if (t.fin >= e.fin) return null;
     t = trimestreDe(ajouterJours(t.fin, 1));
   }
+}
+
+// ---------------------------------------------------------------------------
+// Réserve : plafond de 10 jours ouvrés par année civile (RG-GTA-174, demande de l'équipe du 02/12/2026)
+// ---------------------------------------------------------------------------
+
+/** Jours ouvrés par année civile au-delà desquels l'accord de l'employeur est nécessaire (réserve opérationnelle, loi n° 2023-703 : à confirmer pour police et sapeurs-pompiers). */
+export const PLAFOND_RESERVE_JOURS = 10;
+
+/** Jours ouvrés d'une période qui tombent dans l'année civile `annee` (les demi-journées ne comptent que si le bord de la période est conservé). */
+export function joursOuvresDansAnnee(p: Periode, annee: number): number {
+  const debutAnnee = `${annee}-01-01`, finAnnee = `${annee}-12-31`;
+  if (p.fin < debutAnnee || p.debut > finAnnee) return 0;
+  const debut = p.debut < debutAnnee ? debutAnnee : p.debut;
+  const fin = p.fin > finAnnee ? finAnnee : p.fin;
+  return calculerDuree({ debut, fin, debutApresMidi: debut === p.debut ? p.debutApresMidi : false, finAMidi: fin === p.fin ? p.finAMidi : false });
+}
+
+/** Alerte si, demande comprise, le total de Réserve (En attente et Validée) dépasse 10 jours ouvrés dans une année civile ; sinon null. */
+export function alerteReserveCumul(e: Periode, existantes: readonly AbsenceExistante[]): AlerteReserve | null {
+  const annees = new Set([Number(e.debut.slice(0, 4)), Number(e.fin.slice(0, 4))]);
+  for (const annee of [...annees].sort()) {
+    const nouveau = joursOuvresDansAnnee(e, annee);
+    if (nouveau <= 0) continue;
+    const deja = existantes.filter((x) => x.type === "RESERVE").reduce((n, x) => n + joursOuvresDansAnnee(x, annee), 0);
+    const total = Math.round((deja + nouveau) * 10) / 10;
+    if (total > PLAFOND_RESERVE_JOURS) return { annee, total };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Paternité non accolée à la naissance : anomalie (RG-GTA-175)
+// ---------------------------------------------------------------------------
+
+/** Premier jour ouvré qui suit `d` (week-ends et jours fériés ignorés). */
+export function jourOuvreSuivant(d: DateIso): DateIso {
+  let j = ajouterJours(d, 1);
+  while (!estJourOuvre(j)) j = ajouterJours(j, 1);
+  return j;
+}
+
+/**
+ * La PREMIÈRE demande de paternité d'une personne est « accolée » si elle commence le premier jour ouvré qui suit la fin d'une demande de naissance ou d'adoption.
+ * `demandes` : les périodes En attente et Validée de la MÊME personne, types PATERNITE et NAISSANCE_ADOPTION. Retourne l'id de la paternité non accolée, ou null.
+ */
+export function paterniteNonAccolee(demandes: readonly { id: string; type: TypeAbsence; debut: DateIso; fin: DateIso }[]): string | null {
+  const paternites = demandes.filter((d) => d.type === "PATERNITE").sort((a, b) => a.debut.localeCompare(b.debut));
+  if (paternites.length === 0) return null;
+  const premiere = paternites[0];
+  const naissances = demandes.filter((d) => d.type === "NAISSANCE_ADOPTION");
+  const accolee = naissances.some((n) => jourOuvreSuivant(n.fin) === premiere.debut || n.fin === ajouterJours(premiere.debut, -1));
+  return accolee ? null : premiere.id;
 }

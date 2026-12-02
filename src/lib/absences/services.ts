@@ -15,7 +15,7 @@
  * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
-import { MAX_COMMENTAIRE, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
+import { MAX_COMMENTAIRE, alerteReserveCumul, paterniteNonAccolee, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type AlerteReserve, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
   calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
@@ -119,6 +119,8 @@ export interface DepotAbsences {
   /** Adresse signée de 60 secondes, créée par le serveur après contrôle du droit ; jamais enregistrée. */
   adresseArret(idDemande: string): Promise<string | null>;
   verifierArret(idDemande: string, idRh: number): Promise<boolean>;
+  /** Périodes des demandes de paternité et de naissance ou adoption En attente ou Validée de tout le monde (RG-GTA-175) : identifiants et dates seulement. */
+  periodesPaternite(): Promise<{ id: string; idCollaborateur: number; type: TypeAbsence; debut: DateIso; fin: DateIso }[]>;
   /** Périodes des demandes Maladie En attente ou Validée de tout le monde (règle des 184 jours) : identifiants et dates seulement. */
   arretsMaladie(): Promise<{ id: string; idCollaborateur: number; debut: DateIso; fin: DateIso }[]>;
   /** Demandes Maladie dont l'arrêt n'est pas vérifié (statut En attente ou Validée) : identifiants seulement. */
@@ -532,6 +534,8 @@ export interface DetailDemande {
   arret: ArretMaladie | null;
   /** Pièce jointe (RG-GTA-166) : la personne et le RH seulement. */
   pieceJointe: { nom: string | null; deposeLe: string | null; verifieLe: string | null } | null;
+  /** RG-GTA-175 : cette demande est la paternité non accolée au congé de naissance ; lu du RH seulement. */
+  anomaliePaternite: boolean;
   /** Règle des 184 jours (D-168) : jours continus de l'arrêt, seulement s'ils dépassent le plafond ; lu du RH seulement. */
   anomalieArret: { jours: number } | null;
   /** La personne peut déposer son arrêt (Maladie En attente ou Validée, en vue collaborateur). */
@@ -606,6 +610,7 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
     arret: d.type === "Maladie" ? await c.depot.arretDe(d.id) : null, // soi ou RH : contrôlé plus haut
     pieceJointe: d.type === "Maladie" ? await c.depot.arretFichierDe(d.id) : null,
     anomalieArret: rh && !soi && d.type === "Maladie" ? await anomalieDe(c, d) : null,
+    anomaliePaternite: rh && !soi && d.type === "PATERNITE" ? (await paterniteNonAccoleeDe(c, d.idCollaborateur)) === d.id : false,
     peutDeposerArret: soi && d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee") && peutPoser(c),
     peutVerifierArret: rh && !soi && d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee"),
   };
@@ -699,6 +704,8 @@ export interface CarteDemande {
   parDelegationDe: { nom: string; jusquau: DateIso } | null;
   /** RG-GTA-177 : étape d'une demande de télétravail pour ce valideur (1 = accord du manager, 2 = accord du RH) ; null pour un autre type. */
   etapeTeletravail: 1 | 2 | null;
+  /** RG-GTA-174 : réserve au-delà de 10 jours ouvrés dans l'année civile (demande comprise) ; null sinon ou pour un autre type. Non bloquant. */
+  alerteReserve: AlerteReserve | null;
   /**
    * D-147 (RG-GTA-159) : collègues de la même équipe (même manager que le demandeur, actifs) déjà absents (absence VALIDÉE) sur au moins
    * un jour de la demande. Prénom et nom seulement, jamais le type d'absence (RG-GTA-119). null : non calculé (Maladie, ou lecture en panne).
@@ -776,6 +783,12 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
       .map((x) => ({ prenom: x.prenom, nom: x.nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.prenom.localeCompare(b.prenom, "fr"));
   };
 
+  // RG-GTA-174 : réserve En attente et Validée de chaque demandeur concerné (une lecture par personne, seulement s'il y a une demande de Réserve)
+  const reserveParPersonne = new Map<number, (AbsenceExistante & { id: string })[]>();
+  for (const id of new Set(retenues.filter((r) => r.d.type === "RESERVE").map((r) => r.d.idCollaborateur))) {
+    reserveParPersonne.set(id, (await c.depot.demandesDe(id)).filter((x) => x.type === "RESERVE" && (x.statut === "en_attente" || x.statut === "validee")).map(enExistante));
+  }
+  const reserveDe = (id: number, sauf: string): AbsenceExistante[] => (reserveParPersonne.get(id) ?? []).filter((x) => x.id !== sauf);
   const cartes: CarteDemande[] = retenues
     .sort((a, b) => comparerDates(a.d, b.d))
     .map(({ d, pour }): CarteDemande => {
@@ -796,6 +809,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
         envoyeeLe: d.envoyeeLe,
         parDelegationDe: pour ? { nom: nom(noms.get(pour)), jusquau: dele?.dateFin ?? c.dateRef } : null,
         etapeTeletravail: d.type === "TELETRAVAIL" ? etapeTeletravail(d, valideurDemande(personnes.get(d.idCollaborateur)!, d, personnes, c.dateRef)) : null,
+        alerteReserve: d.type === "RESERVE" ? alerteReserveCumul(periodeDemande(d), reserveDe(d.idCollaborateur, d.id)) : null,
         absentsMemesDates: absentsPendant(d),
       };
     });
@@ -1241,6 +1255,8 @@ export interface ResumeAccueil {
   arretsAVerifier: number | null;
   /** D-168 : arrêts maladie continus de plus de 184 jours, en cours, pour le RH seulement ; null ailleurs. */
   arretsEnAnomalie: number | null;
+  /** RG-GTA-175 : congés de paternité non accolés au congé de naissance, pour le RH seulement ; null ailleurs. */
+  paternitesNonAccolees: number | null;
 }
 
 export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Refus> {
@@ -1257,7 +1273,7 @@ export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Ref
       remplacements = r.remplacements;
     }
   }
-  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), arretsAVerifier: await nombreArretsAVerifier(c), arretsEnAnomalie: await nombreArretsEnAnomalie(c) };
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), arretsAVerifier: await nombreArretsAVerifier(c), arretsEnAnomalie: await nombreArretsEnAnomalie(c), paternitesNonAccolees: await nombrePaternitesNonAccolees(c) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1471,6 +1487,31 @@ export async function nombreArretsEnAnomalie(c: ContexteAbs): Promise<number | n
     const enCours = periodes.filter((x) => x.fin >= c.dateRef);
     if (!enCours.length || !enCours.some((x) => arretEnAnomalie(joursArretContinu(periodes, x)))) continue;
     if (calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
+  }
+  return n;
+}
+
+// ---------------------------------------------------------------------------
+// Paternité non accolée au congé de naissance : anomalie signalée au RH (RG-GTA-175) ; ne bloque rien
+// ---------------------------------------------------------------------------
+
+/** Id de la paternité non accolée de cette personne (la première), ou null. Lecture des périodes de LA personne seulement. */
+async function paterniteNonAccoleeDe(c: ContexteAbs, idPersonne: number): Promise<string | null> {
+  const demandes = (await c.depot.demandesDe(idPersonne)).filter((x) => (x.type === "PATERNITE" || x.type === "NAISSANCE_ADOPTION") && (x.statut === "en_attente" || x.statut === "validee"));
+  return paterniteNonAccolee(demandes);
+}
+
+/** Nombre de personnes dont la paternité n'est pas accolée à la naissance, pour ce RH (désigné ou délégataire) seulement. */
+export async function nombrePaternitesNonAccolees(c: ContexteAbs): Promise<number | null> {
+  if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") return null;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const parPersonne = new Map<number, { id: string; type: TypeAbsence; debut: DateIso; fin: DateIso }[]>();
+  for (const a of await c.depot.periodesPaternite()) parPersonne.set(a.idCollaborateur, [...(parPersonne.get(a.idCollaborateur) ?? []), a]);
+  let n = 0;
+  for (const [id, periodes] of parPersonne) {
+    const p = personnes.get(id);
+    if (!p || id === c.moi.id || paterniteNonAccolee(periodes) === null) continue;
+    if (calculerValideur(p, "PATERNITE", personnes, c.dateRef).ids.includes(c.moi.id) || calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
   }
   return n;
 }

@@ -112,6 +112,10 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       if (x) { x.verifieLe = etat.maintenant; x.verifiePar = idRh; } else etat.arrets.set(id, { nom: null, octets: new Uint8Array(), mime: "", deposeLe: null, verifieLe: etat.maintenant, verifiePar: idRh });
       return true;
     },
+    async periodesPaternite() {
+      return etat.demandes.filter((d) => (d.type === "PATERNITE" || d.type === "NAISSANCE_ADOPTION") && (d.statut === "en_attente" || d.statut === "validee"))
+        .map((d) => ({ id: d.id, idCollaborateur: d.idCollaborateur, type: d.type, debut: d.debut, fin: d.fin }));
+    },
     async arretsMaladie() {
       return etat.demandes.filter((d) => d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee")).map((d) => ({ id: d.id, idCollaborateur: d.idCollaborateur, debut: d.debut, fin: d.fin }));
     },

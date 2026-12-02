@@ -103,6 +103,7 @@ export const M = {
   chevauchement: (debut: string, fin: string, statut: string) =>
     `Tu as déjà une absence du ${jj(debut)} au ${jj(fin)} (${statut}) sur cette période. Change tes dates, ou annule d'abord l'autre demande.`,
   commentaireLong: (n: number) => `Ton commentaire dépasse 255 caractères. Raccourcis-le (il en compte ${n}).`,
+  alerteReserve: (annee: number, total: number) => `Cette demande porte la réserve à ${String(total).replace(".", ",")} jours ouvrés en ${annee}, au-delà de 10 : l'accord de l'employeur est nécessaire.`,
   alerteSolde: (type: string, solde: number, duree: number) =>
     `Attention : ton solde ${type} prévisionnel (${soldeTexte(solde)}) est insuffisant pour cette demande (${nombreJours(duree).replace(",0", "")} j). La validation dépend du solde disponible. Tu peux réduire la période, choisir un autre type, ou l'envoyer quand même.`,
   rappelMaladie: "Pense à déposer ton arrêt de travail dans le détail de ta demande sous 48 heures. N'écris aucune information médicale dans le commentaire.",

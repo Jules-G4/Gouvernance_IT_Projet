@@ -12,6 +12,7 @@ import { etatVue } from "@/lib/collaborateurs/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { lireSession } from "@/lib/session";
 import { adminServeur } from "@/lib/supabase/admin";
+import type { TypeAbsence } from "./regles";
 import type { DelegationAbs, PersonneAbs } from "./valideur";
 import type { ContexteAbs, DemandeLigne, DepotAbsences, Identite, LigneJournal, ResultatRpc } from "./services";
 import { erreurService } from "@/lib/erreurs-base";
@@ -183,6 +184,12 @@ function creerDepot(): DepotAbsences {
       const { data, error } = await admin().from("demandes_absence")
         .update({ arret_verifie_le: new Date().toISOString(), arret_verifie_par: idRh }).eq("id", idDemande).eq("type_absence", "Maladie").select("id");
       return !error && (data?.length ?? 0) > 0;
+    },
+    async periodesPaternite() {
+      const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, type_absence, date_debut, date_fin")
+        .in("type_absence", ["PATERNITE", "NAISSANCE_ADOPTION"]).in("statut", ["en_attente", "validee"]).limit(PLAFOND);
+      if (error) throw erreurService(error, "periodes_paternite");
+      return (data ?? []).map((r) => ({ id: r.id as string, idCollaborateur: r.id_collaborateur as number, type: r.type_absence as TypeAbsence, debut: r.date_debut as string, fin: r.date_fin as string }));
     },
     async arretsMaladie() {
       const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, date_debut, date_fin")
