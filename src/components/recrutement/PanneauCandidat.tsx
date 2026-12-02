@@ -188,7 +188,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <section aria-labelledby="h-match" className={s.blocFiche}>
           <h3 id="h-match">Correspondance avec l&apos;offre</h3>
           {fiche.correspondance.pourcentage === null ? (
-            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "le candidat n'a déclaré aucune compétence."}</p>
+            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "aucune compétence n'a été repérée dans le CV ni déclarée."}</p>
           ) : (
             <p className={s.correspondance}>
               <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
@@ -203,12 +203,12 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               <div data-ton="bleu"><h4>En plus</h4>{liste(fiche.correspondance.enPlus)}</div>
             </div>
           )}
-          <p className="legende">Calculée sur les compétences déclarées uniquement (rien d&apos;autre n&apos;entre dans le calcul). C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
+          <p className="legende">Calculée sur les compétences repérées dans le CV (à défaut, celles que le candidat a déclarées) ; rien d&apos;autre n&apos;entre dans le calcul. C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
         </section>
       )}
       <section aria-labelledby="h-comp" className={s.blocFiche}>
-        <h3 id="h-comp">Compétences déclarées</h3>
-        {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+        <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
+        {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
       <section aria-labelledby="h-cmp" className={s.blocFiche}>
         <h3 id="h-cmp">Comparatif de compétences</h3>

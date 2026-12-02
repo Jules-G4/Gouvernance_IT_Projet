@@ -32,7 +32,7 @@ describe("RG-REC-69 : calcul", () => {
 
 const fiche = (c: FicheVue["correspondance"]): FicheVue => ({
   id: "20000000-0000-4000-8000-000000000001", nom: "TEST", prenom: "Samir", email: "s@example.org", telephone: null, source: "Autre", dateCandidature: "2026-12-16",
-  competences: [], colonne: "Nouveau", lectureSeule: false, cv: null, comparatif: null, correspondance: c, conservation: { genre: "en_cours" }, historique: [], entretiens: [],
+  competences: [], colonne: "Nouveau", lectureSeule: false, cv: null, comparatif: null, competencesCv: [], correspondance: c, conservation: { genre: "en_cours" }, historique: [], entretiens: [],
 } as FicheVue);
 const vue = (f: FicheVue) => renderToString(<OngletCandidature fiche={f} ouverte recharger={async () => {}} onRectifier={() => {}} onCvSupprime={async () => {}} />);
 
@@ -47,7 +47,7 @@ describe("RG-REC-71 : affichage", () => {
   });
   it("non calculable : message explicite, aucun pourcentage", () => {
     const h = vue(fiche(correspondance(["Paie"], [])));
-    expect(h).toContain("Non calculable : le candidat n&#x27;a déclaré aucune compétence.");
+    expect(h).toContain("Non calculable : aucune compétence n&#x27;a été repérée dans le CV ni déclarée.");
     expect(h).not.toContain(" %");
   });
 });

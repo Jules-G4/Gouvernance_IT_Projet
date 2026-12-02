@@ -17,6 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { analyserOffre } from "@/lib/recrutement/analyse-cv";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -36,6 +37,9 @@ export async function actionDupliquerOffre(id: string) {
 }
 export async function actionRouvrirOffre(id: string) {
   return avecCtx((ctx) => rouvrirOffre(ctx, id));
+}
+export async function actionAnalyserOffre(offreId: string) {
+  return avecCtx((ctx) => analyserOffre(ctx, offreId));
 }
 export async function actionLienVisio(entretienId: string, lien: string) {
   return avecCtx((ctx) => definirLienVisio(ctx, entretienId, lien));
