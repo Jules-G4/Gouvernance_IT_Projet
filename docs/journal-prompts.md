@@ -63,7 +63,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, application de bureau, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, application de bureau, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Mettre en place dans le dépôt une équipe de 5 agents IA pilotés par un orchestrateur, avec la documentation de cadrage. |
 
 **Prompt initial** (mot pour mot ; deux fichiers joints : `CDC_SIRH_M2-2026-2027.docx` et `collaborateurs.csv`) :
@@ -136,7 +136,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, application de bureau, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, application de bureau, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Répondre aux points signalés par l'IA et faire créer les fichiers du dépôt. |
 
 **Prompt initial** (mot pour mot) :
@@ -203,7 +203,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Consigner la validation de la stack et lancer le circuit de spécification de l'import CSV (règles, droits, maquette) jusqu'à la validation humaine, avant tout code. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -255,7 +255,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Trancher les propositions de rh-metier (Q-01 à Q-03 et 9 nouvelles questions) sur la spécification de l'import CSV. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; il reprend en partie le texte d'une réponse précédente de l'IA, annoté par l'équipe) :
@@ -315,7 +315,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Terminer l'arbitrage des questions Q-01 à Q-03 et des valeurs hors limites, puis obtenir la liste de tout ce qui reste à décider avant le développement de l'import et la première maquette. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -356,7 +356,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Valider les recommandations restantes des agents sur l'import CSV, préciser Q-01 et D-023, et obtenir des précisions sur Q-05. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -394,7 +394,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Trancher Q-05, ajouter l'exigence d'affichage sur téléphone mobile et obtenir la spécification finale de l'import CSV. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -435,7 +435,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Trancher les 14 points soulevés par rh-metier et rgpd-securite en intégrant les décisions précédentes. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; précédé de la question « ok on attend la spec finale ; on a des trucs à valider de nouveaux ? ») :
@@ -469,7 +469,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 17/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 17/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Valider la spécification complète de l'import CSV (étape 4 du circuit) et obtenir une maquette visuelle cliquable, réutilisable dans le rapport de cadrage L1. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -504,7 +504,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 18/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 18/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Adopter la charte graphique « jules. » et obtenir un plan de refonte écran par écran (avec une proposition séparée de liaison Google Agenda), vérifié par rgpd-securite, avant tout code. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; une archive zip était jointe) :
@@ -576,7 +576,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 18/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 18/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Trancher les 30 points en attente (refonte « jules. », Google Agenda, import, registre de rh-metier, points différés). |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA, en réponse à une liste numérotée de 30 points préparée par l'IA) :
@@ -619,7 +619,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 18/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 18/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Choisir le niveau de la liaison Google Agenda, reporter les choix sur l'IA et voir la maquette avec la charte « jules. ». |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -655,7 +655,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 18/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-opus-5-5) |
+| **Date, auteur & outil** | 18/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-opus-5-5) |
 | **Objectif** | Autoriser l'usage de la clé serveur, choisir la méthode de pré-chargement et comprendre pourquoi la connexion ne fonctionne pas sur les prévisualisations. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -689,7 +689,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 18/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5, après changement de modèle demandé par l'équipe en cours de session) |
+| **Date, auteur & outil** | 18/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-sonnet-5-5, après changement de modèle demandé par l'équipe en cours de session) |
 | **Objectif** | Valider la spécification des absences et congés (règles, droits, maquette) et savoir s'il est possible de charger les comptes pour se connecter ou s'il faut attendre. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -723,7 +723,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 19/11/2026 · Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 19/11/2026 · Éloïse SCHMIT · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Reprendre le fil après l'avancement fait par une autre session (autre compte Claude) : lire ce qui a été fait, puis poursuivre le socle GTA. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA ; le texte colle une réponse reçue de l'autre session) :
@@ -3857,7 +3857,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Faire appliquer au socle GTA les retours de recette rédigés par Marie-Lou dans un document partagé, sans perdre le travail déjà fait. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3885,7 +3885,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Décider si les cadres et les non-cadres ont des régimes de temps de travail différents. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3913,7 +3913,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Enchaîner les chantiers issus des retours de recette, trancher les règles avec le skill rh-metier et mettre en ligne chaque lot. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3946,7 +3946,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Mettre en place les points du tableau de couverture retenus par l'équipe. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3974,7 +3974,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou SIMON (prompts envoyés par Éloïse SCHMIT, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Coder le tri des types d'absence, appliquer les migrations et mettre en production. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
