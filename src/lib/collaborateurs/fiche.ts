@@ -23,7 +23,7 @@ export function niveauLecture(vue: Vue): NiveauLecture {
 const COMMUNES = "id_collaborateur, nom, prenom, intitule_poste, code_service, type_contrat, date_embauche, date_fin_contrat, taux_temps_travail, solde_cp, solde_rtt, id_manager";
 const COMPLETES = `${COMMUNES}, email, date_naissance, categorie, niveau_formation, competences_cles, adresse, code_postal, ville, telephone`;
 export const COLONNES_FICHE: Record<NiveauLecture, string> = {
-  manager: COMMUNES,
+  manager: `${COMMUNES}, email`, // D-194 : l'e-mail professionnel (identifiant de connexion) est visible du manager de la ligne
   soi: COMPLETES,
   rh: `${COMPLETES}, profil_acces`,
 };
@@ -141,10 +141,10 @@ export function construireFiche(
     soldes: { cp: l.solde_cp ?? null, rtt: l.solde_rtt ?? null },
     revelables: [],
   };
-  if (niveau === "manager") return f; // ni e-mail, ni naissance, ni âge, ni catégorie, ni formation, ni profil
+  if (l.email !== undefined) f.email = l.email; // D-194 : visible aussi du manager
+  if (niveau === "manager") return f; // ni naissance, ni âge, ni catégorie, ni formation, ni profil, ni coordonnées
 
   // « rh » et « soi » : fiche complète (sans le profil d'accès pour « soi »)
-  if (l.email !== undefined) f.email = l.email;
   if (l.date_naissance !== undefined) f.age = ageA(l.date_naissance, dateRef);
   if (l.categorie !== undefined) f.categorie = l.categorie;
   if (l.niveau_formation !== undefined) f.niveauFormation = l.niveau_formation;

@@ -187,10 +187,11 @@ describe("Fiche Profil : contenu selon le rôle (RG-GTA-47 à 49, D-060)", () =>
     return r.fiche;
   };
   // RG-GTA-47 critère 2
-  it("MANAGER : identité réduite, aucun e-mail, naissance, âge, salaire, catégorie, formation, compétences, profil", async () => {
+  it("MANAGER : identité réduite (e-mail visible, D-194), aucune naissance, âge, salaire, catégorie, formation, compétences, profil", async () => {
     const f = await ok(base, 1002, "1004");
     const clefs = JSON.stringify(f);
-    expect(clefs).not.toMatch(/salaire|naissance|"age"|email|@entreprise|formation|competences|profil|categorie/i);
+    expect(clefs).not.toMatch(/salaire|naissance|"age"|formation|competences|profil|categorie/i);
+    expect(f.email).toBeTruthy(); // D-194 : l'e-mail professionnel est visible du manager
     expect(f.niveau).toBe("manager");
     expect(f.poste).toBe("Chargé de recrutement");
     expect(f.service).toBe("RH");
@@ -237,7 +238,7 @@ describe("Fiche Profil : contenu selon le rôle (RG-GTA-47 à 49, D-060)", () =>
     // la fiche d'un collaborateur de sa ligne reste limitée (niveau « manager »)
     const autre = await ok(base, 1002, "1004");
     expect(autre.niveau).toBe("manager");
-    expect(autre.email).toBeUndefined();
+    expect(autre.email).toBeTruthy(); // D-194 : e-mail visible du manager de la ligne
     // RG-GTA-49 : son propre manager 1094 hors de sa ligne, sans lien
     expect(f.manager).toMatchObject({ id: 1094, lien: false });
   });

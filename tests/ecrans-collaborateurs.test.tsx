@@ -40,11 +40,12 @@ describe("Écran fiche", () => {
     expect(html).not.toMatch(/2452|2 452|22\/12\/1986|1986-12-22/);
     expect(html).toContain("Afficher");
   });
-  it("MANAGER : aucun bouton « Afficher », aucun e-mail, aucune rémunération", async () => {
+  it("MANAGER : aucun bouton « Afficher », e-mail visible (D-194), aucune rémunération", async () => {
     const f = await fiche(1002, "1004");
     const html = renderToString(<FicheClient fiche={f} soi={false} />);
     expect(html).not.toContain("Afficher");
-    expect(html).not.toMatch(/@entreprise|Rémunération|Salaire|naissance/i);
+    expect(html).toContain("@entreprise"); // D-194
+    expect(html).not.toMatch(/Rémunération|Salaire|naissance/i);
     expect(html).toContain("Chargé de recrutement");
   });
   // RG-GTA-49
