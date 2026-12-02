@@ -223,8 +223,8 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
           <Definitions
             elements={[
               { cle: "id", terme: FICHE.id, valeur: f.id },
+              { cle: "email", terme: FICHE.email, valeur: vide(f.email) },
               ...(peutVoirTout ? [
-                { cle: "email", terme: FICHE.email, valeur: vide(f.email) },
                 ...(revelable("date_naissance") ? [{ cle: "naissance", terme: FICHE.naissance, valeur: <ValeurSensible id={f.id} champ="date_naissance" libelle={FICHE.naissance} formater={dateCourte} revelable /> }] : []),
                 { cle: "age", terme: FICHE.age, valeur: f.age !== undefined ? FICHE.ageValeur(f.age) : FICHE.vide },
                 { cle: "adresse", terme: FICHE.adresse, valeur: vide([f.adresse, [f.codePostal, f.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")) },
