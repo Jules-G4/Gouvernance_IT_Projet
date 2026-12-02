@@ -220,21 +220,20 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
-          cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
+          sansConsigne cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
           filtres={{ source: SOURCES_FILTRE, date: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
           n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
-      {kanban.cartes.length > 0 && (
+      {(
         <div className={s.vuesKanban} role="group" aria-label="Vue du tableau">
           {(["tri", "suivi"] as const).map((v) => (
             <Bouton key={v} variante={affichage === v ? "principal" : "secondaire"} compact aria-pressed={affichage === v} onClick={() => setAffichage(v)}>{LIBELLE_VUE[v]}</Bouton>
           ))}
-          {ouverte && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
+          {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
             <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) setTri({ ids, pos: 0 }); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
           )}
-          <span className={s.meta}>{affichage === "tri" ? "Trier les nouvelles candidatures : Nouveau, Présélectionné, Refusé." : "Suivre les candidats retenus : Présélectionné, Entretien planifié, Offre envoyée, Refusé."}</span>
         </div>
       )}
       {(() => {
@@ -261,7 +260,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
             >
               <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></h3>
-              {col === "Nouveau" && ouverte && cartes.length > 0 && (
+              {col === "Nouveau" && ouverte && estRh && cartes.length > 0 && (
                 <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setTri({ ids: cartes.map((x) => x.id), pos: 0 })}>Trier les nouveaux ({cartes.length})</Bouton>
               )}
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
@@ -355,15 +354,24 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             key={carte.id} carte={carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setTri(null); routeur.refresh(); }}
             barre={(
               <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
-                <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
-                <div className={s.actions}>
-                  <Bouton compact disabled={occupe} onClick={pre}>Présélectionner</Bouton>
-                  <Bouton variante="refus" compact disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
-                  <Bouton variante="discret" compact disabled={occupe} onClick={triSuivant}>Passer</Bouton>
+                <div className={s.barreTriHaut}>
+                  <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
+                  <Bouton variante="secondaire" compact disabled={occupe} onClick={triSuivant}>Voir plus tard</Bouton>
+                  <span aria-hidden="true" />
                 </div>
-                <GlisseTri desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)} />
-                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour passer.</p>
+                <GlisseTri
+                  desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)}
+                  gauche={<Bouton variante="danger" disabled={occupe} onClick={() => setRefus(carte)}>← Refuser</Bouton>}
+                  droite={<Bouton disabled={occupe} onClick={pre}>Présélectionner →</Bouton>}
+                />
+                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour voir plus tard.</p>
               </div>
+            )}
+            pied={(
+              <>
+                <Bouton variante="danger" disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
+                <Bouton disabled={occupe} onClick={pre}>Présélectionner</Bouton>
+              </>
             )}
           />
         );

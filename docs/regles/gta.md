@@ -1149,11 +1149,11 @@ Un **refus** à l'une des deux étapes met la demande à « Refusée » avec le 
 
 ## L. Tri des types d'absence : menu à deux onglets (rh-metier, 02/12/2026) : Proposé, rien n'est validé
 
-> Demande de l'équipe : « les trier pour faciliter le visuel, un onglet principal et un onglet particulier ». Contraintes : forfait jours pour tous (D-149) ; paie, CET, heures et temps compensateurs hors périmètre (D-183) ; repos compensateurs de nuit et d'astreinte mis de côté (02/12/2026) ; **aucun type ne touche un solde sauf CP et RTT** ; aucune durée légale contrôlée (S-ABS-23). **Aucun chiffre de durée n'est donné ici.**
+> Demande de l'équipe : « les trier pour faciliter le visuel, un onglet principal et un onglet particulier ». Contraintes : forfait jours pour tous (D-149) ; paie, CET, heures et temps compensateurs hors périmètre (D-186) ; repos compensateurs de nuit et d'astreinte mis de côté (02/12/2026) ; **aucun type ne touche un solde sauf CP et RTT** ; aucune durée légale contrôlée (S-ABS-23). **Aucun chiffre de durée n'est donné ici.**
 
 ### RG-GTA-179 — Menu des types : deux onglets, « Courants » et « Situations particulières »
-**Statut** : Proposée
-**Validation** : demande de l'équipe du 02/12/2026 ; classement proposé par rh-metier, non validé (questions QL-01 à QL-03).
+**Statut** : Validée
+**Validation** : 02/12/2026, « OK pour tout, code le tri » (réponses QL-01 à QL-06 : recommandations A) ; D-187.
 **Source** : document de suivi de Marie-Lou (liste de types, « limiter les clics ») ; RG-GTA-162 (puces puis « Autres motifs », livrée).
 **Règle** : le choix du type du formulaire « Faire une demande d'absence » se fait dans **deux onglets** (un seul écran, pas de page de plus) :
 - **Courants** (ouvert par défaut, **5 choix**) : **Congés payés** (présélectionné), **RTT**, **Maladie**, **Télétravail**, **Absence non rémunérée**.
@@ -1175,9 +1175,9 @@ Le serveur filtre toujours la liste selon le contrat (RG-GTA-60, 163) ; un freel
 **Simplification assumée** : aucune.
 
 ### RG-GTA-180 — Types ajoutés (motifs simples), fusions et types écartés
-**Statut** : Proposée
-**Validation** : non validée (questions QL-02, QL-04, QL-05).
-**Source** : liste de types du document de Marie-Lou ; D-183 (paie, CET, heures hors périmètre) ; S-ABS-23.
+**Statut** : Validée
+**Validation** : 02/12/2026, « OK pour tout, code le tri » (QL-02, QL-04, QL-05 : recommandations A) ; D-187.
+**Source** : liste de types du document de Marie-Lou ; D-186 (paie, CET, heures hors périmètre) ; S-ABS-23.
 **Règle** :
 **1. À AJOUTER (6 types, motifs simples)** : même circuit que les types existants (valideur unique, RG-GTA-72), **aucun solde touché**, aucune durée contrôlée.
 
