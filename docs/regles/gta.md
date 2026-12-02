@@ -1144,3 +1144,88 @@ Un **refus** à l'une des deux étapes met la demande à « Refusée » avec le 
 - **rgpd-securite** : le télétravail n'est pas sensible ; un repos compensateur révèle un travail de nuit ou d'astreinte (donnée d'organisation visible du manager, D-151) ; trace de chaque crédit ; les anomalies de paternité et de réserve ne sont visibles que du RH désigné.
 - **ux-ui** : menu « Autres motifs » (télétravail et repos compensateur), message « Ton télétravail est envoyé à ton manager, puis au service RH », carte « Repos compensateur », fenêtre de déclaration sur la fiche, alertes de la réserve.
 - **qa-e2e** : critères des RG-GTA-174 à 178 ; contournements : un collaborateur donne son propre accord, un manager hors ligne déclare une nuit, un RH donne les deux accords sans y avoir droit.
+
+---
+
+## L. Tri des types d'absence : menu à deux onglets (rh-metier, 02/12/2026) : Proposé, rien n'est validé
+
+> Demande de l'équipe : « les trier pour faciliter le visuel, un onglet principal et un onglet particulier ». Contraintes : forfait jours pour tous (D-149) ; paie, CET, heures et temps compensateurs hors périmètre (D-183) ; repos compensateurs de nuit et d'astreinte mis de côté (02/12/2026) ; **aucun type ne touche un solde sauf CP et RTT** ; aucune durée légale contrôlée (S-ABS-23). **Aucun chiffre de durée n'est donné ici.**
+
+### RG-GTA-179 — Menu des types : deux onglets, « Courants » et « Situations particulières »
+**Statut** : Proposée
+**Validation** : demande de l'équipe du 02/12/2026 ; classement proposé par rh-metier, non validé (questions QL-01 à QL-03).
+**Source** : document de suivi de Marie-Lou (liste de types, « limiter les clics ») ; RG-GTA-162 (puces puis « Autres motifs », livrée).
+**Règle** : le choix du type du formulaire « Faire une demande d'absence » se fait dans **deux onglets** (un seul écran, pas de page de plus) :
+- **Courants** (ouvert par défaut, **5 choix**) : **Congés payés** (présélectionné), **RTT**, **Maladie**, **Télétravail**, **Absence non rémunérée**.
+- **Situations particulières** (liste groupée par famille, un seul choix à faire) :
+  - **Famille** : Naissance ou adoption · Paternité · Événement familial · Proche aidant · Deuil d'un enfant · Congé pathologique avant maternité ;
+  - **Santé et accident** : Accident du travail ou de trajet ;
+  - **Engagement** : Réserve militaire, police ou sapeur-pompier · Mécénat de compétences · Association · Don du sang ou autre congé exceptionnel ;
+  - **Représentation** : Heures syndicales · Réunion des instances représentatives · Délégation (crédit d'heures, bon de délégation, fonction syndicale) ;
+  - **Alternance** (alternants seulement) : Journée école · Congé révision.
+Le serveur filtre toujours la liste selon le contrat (RG-GTA-60, 163) ; un freelance ou un stagiaire ne voit que « Autre ». Une famille vide pour le contrat n'est pas affichée. L'onglet « Situations particulières » n'est pas affiché si la personne n'a aucun type dedans.
+**Rôles concernés** : COLLABORATEUR.
+**Cas limites** :
+- Brouillon repris d'un type particulier : l'onglet « Situations particulières » s'ouvre sur ce type.
+- Alternante (1018) : voit la famille « Alternance » ; un CDI (1004) ne la voit pas.
+- Freelance (1062) : ni onglet ni famille, seulement « Autre ».
+**Critères d'acceptation** :
+- **Étant donné** 1004 (CDI), **quand** il ouvre le formulaire, **alors** l'onglet « Courants » est affiché avec Congés payés présélectionné **et** « Situations particulières » liste les familles Famille, Santé et accident, Engagement, Représentation **sans** Alternance.
+- **Étant donné** 1018 (alternant), **alors** la famille Alternance apparaît avec Journée école et Congé révision.
+**Simplification assumée** : aucune.
+
+### RG-GTA-180 — Types ajoutés (motifs simples), fusions et types écartés
+**Statut** : Proposée
+**Validation** : non validée (questions QL-02, QL-04, QL-05).
+**Source** : liste de types du document de Marie-Lou ; D-183 (paie, CET, heures hors périmètre) ; S-ABS-23.
+**Règle** :
+**1. À AJOUTER (6 types, motifs simples)** : même circuit que les types existants (valideur unique, RG-GTA-72), **aucun solde touché**, aucune durée contrôlée.
+
+| Type | Famille | Justificatif attendu | Qui valide | Vu du manager (D-151) | Donnée sensible |
+|---|---|---|---|---|---|
+| Congé pathologique avant maternité | Famille | Certificat médical (non stocké, hors application) | **Option RH** (QL-05) | Oui, le type | **Oui** : santé et grossesse |
+| Mécénat de compétences | Engagement | Convention avec l'organisme (hors application) | Manager | Oui | Non |
+| Association | Engagement | Aucun dans l'application | Manager | Oui | Possible (appartenance associative) |
+| Don du sang ou autre congé exceptionnel | Engagement | Aucun dans l'application | Manager | Oui | Possible (santé : don) |
+| Réunion des instances représentatives | Représentation | Convocation (hors application) | Manager | Oui | **Oui** : mandat syndical ou de représentation |
+| Délégation (crédit d'heures, bon de délégation, fonction syndicale) | Représentation | Bon de délégation (hors application) | Manager | Oui | **Oui** : mandat syndical |
+
+**2. À FUSIONNER** (aucun type de plus) :
+- **Congé paternité supplémentaire** → dans **Paternité** : les jours facultatifs sont déjà couverts ; le mécanisme « par CET » est écarté (voir 3).
+- **Délai de route (naissance)** → dans **Naissance ou adoption** : la personne indique le délai dans ses dates ; le valideur apprécie.
+- **Crédit d'heures de délégation, bon de délégation valorisé, congé supplémentaire de fonction syndicale** → dans **Délégation** (un seul type : en forfait jours, tout se compte en jours).
+
+**3. À ÉCARTER** (simplifications à ajouter à `simplifications.md`) :
+| Type du document | Raison |
+|---|---|
+| Absence CET compte courant, Absences CET événements familiaux, Paternité CET compte courant | Compte épargne-temps : un **solde à gérer**, c'est de la paie et des droits acquis (D-183) |
+| Repos compensateur férié, Temps compensateur crédit d'heure, Temps compensateur dépassement programmé | Décompte d'**heures** et soldes de repos : hors périmètre en forfait jours |
+| Repos travail de nuit, Repos compensateur astreinte | **Mis de côté** par l'équipe le 02/12/2026 (barème inconnu, RG-GTA-178) |
+| Période d'astreinte, Intervention sur astreinte | Ce **ne sont pas des absences** : événements posés par le manager ou le RH, sans lien avec les demandes de la personne (voir RG-GTA-178, mise de côté) |
+| Absence temps partiel | **Dérivée du taux de temps de travail** (`taux_temps_travail`) : l'application ne gère pas de planning ; ce n'est pas une demande |
+| Congé annuel N+1 | Demande une **acquisition anticipée** que l'application ne calcule pas (soldes figés issus du fichier) |
+**Rôles concernés** : COLLABORATEUR (demande), MANAGER (validation et vue du type), RH_ADMIN.
+**Cas limites** :
+- Les 6 nouveaux types ne sont pas **refusables par erreur** : un refus doit avoir un motif (RG-GTA-76) ; aucune durée n'est contrôlée (S-ABS-23).
+- Types sensibles (santé, mandat syndical, appartenance associative) visibles du manager **par le type seulement** (D-151) : risque RGPD déjà assumé, à citer au rapport.
+**Critères d'acceptation** :
+- **Étant donné** 1004 qui demande « Délégation » du 14/12 au 15/12/2026, **quand** 1002 valide, **alors** l'absence est « Validée » **et** ses soldes CP 13,4 j et RTT 2,0 j ne bougent pas.
+- **Étant donné** la liste de types d'un CDI, **alors** elle ne contient aucun des types écartés (CET, temps compensateur, astreinte, congé annuel N+1, temps partiel).
+**Simplification assumée** : le tri écarte la gestion des heures, du CET et des astreintes ; les durées légales ne sont pas contrôlées.
+
+### Questions à trancher (QL)
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| QL-01 | Contenu de l'onglet « Courants » | A. CP, RTT, Maladie, Télétravail, Absence non rémunérée ; B. sans Absence non rémunérée (4 choix) | **A** (5 choix tiennent sur une ligne) |
+| QL-02 | Fusions (paternité supplémentaire, délai de route, délégation) | A. Oui ; B. Un type par ligne du document | **A** (6 types de moins) |
+| QL-03 | Libellé du second onglet | A. « Situations particulières » ; B. « Autres motifs » (comme aujourd'hui) | **A** (plus parlant) |
+| QL-04 | Les 6 types ajoutés : valider la liste, ou en retirer (Association, Don du sang) | A. Les 6 ; B. Seulement 4 | **A** |
+| QL-05 | Congé pathologique avant maternité : pris en compte par le **RH** (comme l'accident du travail) ou validé par le **manager** ? | A. RH (donnée de santé, de droit) ; B. Manager | **A** (cohérent avec la Maladie, D-168) ; ajoute une ligne au référentiel et une migration |
+| QL-06 | Les types sensibles (mandat, santé) restent visibles du manager par leur type (D-151) | A. Oui (cohérent) ; B. Masquer les types syndicaux | **A** tant que D-151 tient ; à citer au rapport RGPD |
+
+### Points transmis
+
+- **rgpd-securite** : trois types portent un risque d'appartenance syndicale ou de santé visible du manager (D-151) ; pas de pièce jointe pour eux.
+- **ux-ui** : deux onglets (composant `Onglets` ou puces), familles repliables ou titres de groupe, présélection de CP, onglet particulier ouvert si le brouillon porte un type particulier, 44 px minimum en tablette.
+- **qa-e2e** : critères des RG-GTA-179 et 180, dont l'absence des types écartés et la filtrage par contrat (1004, 1018, 1062).
