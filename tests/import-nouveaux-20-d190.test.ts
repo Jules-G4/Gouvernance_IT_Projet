@@ -15,7 +15,7 @@ describe("D-190 : 20 collaborateurs fictifs de plus (120 au total)", () => {
     expect(r.compteurs.importees).toBe(118);
     expect(r.compteurs.actives).toBe(93);
     expect(r.compteurs.rejetees).toBe(2); // les 2 lignes volontairement fausses du fichier de référence
-    expect(r.anomalies.filter((a) => a.ligne > 101)).toEqual([]);
+    expect(r.anomalies.filter((a) => (a.ligne ?? 0) > 101)).toEqual([]);
   });
   it("adresses : initiale du prénom + nom @exemple.fr, uniques, identifiants 1101 à 1120, données fictives", () => {
     expect(lignesNouveaux).toHaveLength(20);
