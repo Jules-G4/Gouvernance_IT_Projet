@@ -108,7 +108,7 @@ describe("Sélecteur de vue (C-39, RG-GTA-95, M-VUE-12 et 13)", () => {
     expect(h).toContain("Vue actuelle");
     expect(h).toContain("Vue collaborateur");
     expect(h).not.toContain("Vue manager");
-    expect(h).toContain("Toute l&#x27;entreprise : import, absences à valider.");
+    expect(h).not.toContain("Toute l&#x27;entreprise : import, absences à valider."); // D-191 : les petits textes du sélecteur de vue sont retirés (demande d'Elsa PAYAN)
     expect(h).not.toContain("ne te donne jamais plus de droits");
   });
   it("la vue actuelle est cochée et son choix n'est pas cliquable ; l'information n'est pas portée par la couleur seule (mot + icône)", () => {

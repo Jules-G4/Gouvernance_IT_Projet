@@ -3,6 +3,7 @@
  * Création du collaborateur (D-071) : RH_ADMIN ACTIF en vue RH uniquement, revérifié en base AVANT d'utiliser la clé de service (D-049) ;
  * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
  */
+import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creation";
 import { estDateIso } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
@@ -260,6 +261,13 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   if (ctl.smicRefuse) await tracerRefus(ctx, "collaborateur_creation_smic", l.offre.id, l.carte.id);
   if (Object.keys(ctl.erreurs).length || !ctl.valeurs) return echec("REC_VALIDATION", { champs: ctl.erreurs });
   const v = ctl.valeurs;
+  // D-190 : adresse vide = adresse automatique (initiale + nom @entreprise.fr, suffixe si prise) ; l'unicité est contrôlée ci-dessous comme pour une adresse saisie
+  if (!v.email) {
+    const racine = racineEmailAuto(v.prenom, v.nom);
+    const prises = await admin().from("collaborateurs").select("email").ilike("email", `${racine.replace(/[\\%_]/g, "\\$&")}%@${DOMAINE_EMAIL_AUTO}`).limit(1000);
+    if (prises.error) throw new Error("email");
+    v.email = genererEmailAuto(v.prenom, v.nom, new Set((prises.data ?? []).map((x) => String(x.email).toLowerCase())));
+  }
   // 4. e-mail unique parmi les collaborateurs, actifs ou inactifs, casse ignorée
   const dup = await admin().from("collaborateurs").select("id_collaborateur").ilike("email", v.email.replace(/[\\%_]/g, "\\$&")).limit(1);
   if (dup.error) throw new Error("email");

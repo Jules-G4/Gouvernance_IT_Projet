@@ -41,8 +41,8 @@ export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typ
   };
   texte("nom", s.nom, 255, "le nom"); texte("prenom", s.prenom, 255, "le prénom"); texte("intitule", s.intitule, 100, "l'intitulé du poste");
   texte("niveauFormation", s.niveauFormation, 255, "", false);
-  if (!s.email) e.email = "Saisis l'adresse e-mail professionnelle.";
-  else if (!estEmail(s.email)) e.email = "Cette adresse e-mail n'est pas valide. Vérifie-la (exemple : prenom.nom@entreprise.fr).";
+  // D-190 : adresse laissée vide = adresse créée automatiquement (initiale du prénom + nom @entreprise.fr, suffixe 1, 2, 3… si prise)
+  if (s.email && !estEmail(s.email)) e.email = "Cette adresse e-mail n'est pas valide. Vérifie-la (exemple : prenom.nom@entreprise.fr).";
   if (!s.dateNaissance || !estDateIso(s.dateNaissance)) e.dateNaissance = "Saisis la date de naissance.";
   else if (s.dateNaissance >= ctx.arrivee) e.dateNaissance = `La date de naissance doit être avant le ${ctx.arrivee.split("-").reverse().join("/")} (date d'arrivée).`;
   else if (ageA(s.dateNaissance, ctx.arrivee) < 16) avert.push("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");
@@ -87,4 +87,21 @@ export function ageA(naissance: string, jour: string): number {
   const [an, mn, jn] = naissance.split("-").map(Number);
   const [a, m, j] = jour.split("-").map(Number);
   return a - an - (m < mn || (m === mn && j < jn) ? 1 : 0);
+}
+
+
+export const DOMAINE_EMAIL_AUTO = "entreprise.fr";
+const sansAccents = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Racine de l'adresse automatique : première lettre du prénom + nom de famille, sans accents, espaces ni tirets (« Élodie Le Gall » → « elegall »). */
+export const racineEmailAuto = (prenom: string, nom: string): string => `${sansAccents(prenom).slice(0, 1)}${sansAccents(nom)}`;
+
+/** Adresse automatique : racine@entreprise.fr ; si elle est prise (casse ignorée), racine1@entreprise.fr, racine2@entreprise.fr… La liste des adresses prises vient de la base. */
+export function genererEmailAuto(prenom: string, nom: string, prises: ReadonlySet<string>): string {
+  const racine = racineEmailAuto(prenom, nom) || "collaborateur";
+  for (let n = 0; n < 10000; n++) {
+    const adresse = `${racine}${n === 0 ? "" : n}@${DOMAINE_EMAIL_AUTO}`;
+    if (!prises.has(adresse)) return adresse;
+  }
+  throw new Error("adresse");
 }

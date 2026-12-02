@@ -146,3 +146,16 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 - **RG-REC-80** : le texte d'un CV en PDF est extrait sans bibliothèque externe, dans le navigateur ou sur le serveur ; sont couverts les PDF « texte » (flux simples ou Flate, polices avec table ToUnicode) ; ne sont pas couverts : PDF scannés (images), polices sans table, PDF chiffrés (texte vide : « CV non lisible automatiquement », rien n'est deviné). Le texte n'est ni enregistré ni journalisé.
 - **RG-REC-81** : les compétences « repérées » dans un CV sont celles du référentiel du projet (et des compétences de l'offre) dont le libellé apparaît dans le texte, mot entier, sans casse ni accents ; 40 au plus ; aucune inférence.
 - À brancher (D-185, suite) : matching calculé sur les compétences du CV (colonne `competences_cv`, migration 023), pré-remplissage des compétences du formulaire de candidature interne, « Motif à préciser ».
+
+## D-188 : matching sur le CV (RG-REC-82, 83)
+- **RG-REC-82** : à l'ouverture d'une fiche, au dépôt d'un CV (site carrière ou RH) et au chargement d'un tableau (8 au plus), le CV PDF est analysé une seule fois : compétences repérées enregistrées (`competences_cv`, `cv_analyse_le`), texte jamais conservé ; l'ajout d'un nouveau CV relance l'analyse.
+- **RG-REC-83** : le pourcentage (RG-REC-69) utilise les compétences repérées dans le CV ; à défaut, les compétences déclarées. La fiche affiche « Compétences repérées dans le CV ». Le formulaire de candidature interne pré-remplit les compétences depuis le CV (lecture dans le navigateur).
+
+## D-189 : tri en trois volets, motif plus tard (RG-REC-84 à 87)
+- **RG-REC-84** : « Trier les nouveaux » (RH) ouvre une grande fenêtre centrée à trois volets : file (ordre du tableau), fiche utile (CV, compétences), aide à la décision (correspondance, forces, points à creuser) ; actions : Présélectionner, Refuser, Voir plus tard ; la fiche complète reste accessible ; les CV non lus sont analysés à l'ouverture.
+- **RG-REC-85** : la case « Je donnerai un motif plus tard » (mémorisée sur l'appareil, cochable et décochable) fait enregistrer le refus avec le motif provisoire « Motif à préciser » ; sans la case, le motif de la liste fermée reste demandé (RG-REC-13).
+- **RG-REC-86** : un refus « Motif à préciser » est signalé (badge sur la carte, bloc en tête de fiche) ; le motif se précise une fois, dans la liste fermée, avec commentaire facultatif ; événement `motif_precise` dans l'historique et le journal.
+- **RG-REC-87** : la fiche candidat masque dans un seul bloc « Autres informations » : coordonnées, message du candidat, conservation, vivier, demandes du candidat ; restent visibles : motif à préciser, CV, correspondance, compétences, comparatif, entretiens.
+
+## D-190 : adresse de connexion automatique (RG-REC-88)
+- **RG-REC-88** : à la création du collaborateur depuis un recrutement, une adresse e-mail laissée vide devient première lettre du prénom + nom de famille (minuscules, sans accents, espaces, tirets ni apostrophes) suivie de `@entreprise.fr` ; si elle est prise par un collaborateur (actif ou non, casse ignorée), `1`, puis `2`, puis `3`… s'ajoute avant le `@`. Le compte de connexion est créé avec cette adresse et le mot de passe de démonstration. Une adresse saisie reste acceptée et contrôlée (unicité, format).

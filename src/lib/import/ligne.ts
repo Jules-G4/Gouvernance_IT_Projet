@@ -124,6 +124,8 @@ export function analyserLigne(
       bloquee.add(c);
       continue;
     }
+    // D-193 : e-mail vide avec prénom et nom présents = adresse créée automatiquement (initiale du prénom + nom @entreprise.fr) après l'analyse des lignes
+    if (c === "email" && v === "" && valeurs.nom !== "" && valeurs.prenom !== "" && !bloquee.has("nom") && !bloquee.has("prenom")) continue;
     if (v === "" && VALEURS_OBLIGATOIRES.includes(c)) {
       rejet("M-IMP-20", c, "(vide)", `Valeur obligatoire manquante. À corriger : renseigne ${c}.`);
       bloquee.add(c);

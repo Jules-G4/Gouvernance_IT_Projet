@@ -51,3 +51,45 @@
 | Analyse critique présente | **Les 4 champs humains sont vides partout** | L'équipe rédige « Problèmes identifiés », « Prompt affiné », « Résultat final », « Apprentissage » |
 
 Le rendu sera régénéré à partir du journal source avant l'envoi du 10/01/2027, avec la même règle de tri.
+
+## Tri des entrées 26 à 66 (VALIDÉ par l'équipe le 02/12/2026, D-192)
+
+> Proposition préparée par la session principale, d'après les titres et les « Résultat brut » des entrées, puis **validée telle quelle par l'équipe le 02/12/2026** (D-192). Même règle de tri que ci-dessus. Les entrées retenues sont reprises dans `journal-prompts-rendu.md` : source 26, 27, 28, 30, 31, 33, 36, 43, 53, 55, 59, 61, 62, 63, 64, 65 = rendu 19 à 34, dans cet ordre. Les entrées 26 et 27 n'ont toujours pas d'auteur (à préciser avant le rendu). Le journal sera encore complété : Marie-Lou SIMON va envoyer d'autres prompts de correction du GTA.
+
+| Source | Titre | Auteur | Verdict | Raison |
+|---|---|---|---|---|
+| 26 | Passage aux skills, recette E2E et tri du jour | à préciser | Retenue | Changement de méthode important |
+| 27 | Workflow git : branch develop | à préciser | Retenue | Correction de méthode après un retour externe |
+| 28 | Revue du module C | Elsa PAYAN | Retenue | Revue critique, propositions P1 à P6 à décider |
+| 29 | Contrôle des migrations en lecture seule | Elsa PAYAN | Écartée | Échange technique (HTTP 401), repris par l'entrée 30 |
+| 30 | Correction du script de contrôle, build, déploiement | Elsa PAYAN | Retenue | **Erreur suivie d'une correction** (contrôle des contraintes) |
+| 31 | Page carrière inaccessible : diagnostic | Elsa PAYAN | Retenue | **Erreur diagnostiquée** : code absent de `develop` et de `main` |
+| 32 | Préparation de la recette en ligne du site carrière | Elsa PAYAN | Écartée | Préparatif sans décision |
+| 33 | Recrutement : retours de recette du 01/12 | Elsa PAYAN | Retenue | Questions posées avant le code, réponses de l'équipe |
+| 34, 35 | Accueil : lots 1 à 3 | Elsa PAYAN | Écartée | Retouches d'affichage en série |
+| 36 | Tableaux de bord : couleurs et filtres | Elsa PAYAN | Retenue | Règle validée après mise en ligne (D-144) |
+| 37 à 42 | Accueil manager, demandes, stories, retouches | Elsa PAYAN | Écartée | Retouches d'affichage, doublons entre elles |
+| 43 | Tableau de bord RH : tuiles inutiles | Elsa PAYAN | Retenue | Interprétation de l'IA d'une consigne vague, règle proposée puis arbitrée (D-155) |
+| 44 à 52 | Effectifs, offres, Kanban, site carrière, fiche | Elsa PAYAN | Écartée | Retouches d'interface et de libellés |
+| 53 | Fiche : volets cassés | Elsa PAYAN | Retenue | **Erreur non vue par les tests** de la livraison précédente, puis corrigée |
+| 54 | Fiche, paramètres, états vides | Elsa PAYAN | Écartée | Retouches |
+| 55 | Offres suggérées : exclure celles que le manager recrute | Elsa PAYAN | Retenue | Règle métier ajoutée avec test (D-173) |
+| 56 à 58, 60 | Fiche candidat, Kanban, matching, tri | Elsa PAYAN | Écartée | Retouches d'interface (le matching est repris par 59 et 61) |
+| 59 | Recette de la preview | Elsa PAYAN | Retenue | Retour de recette suivi de corrections (D-180) |
+| 61 | Matching sur le CV, tri en trois volets | Elsa PAYAN | Retenue | Changement de principe : matching sur le CV (D-188, D-189) |
+| 62 | Correction du GTA : cadrage | Marie-Lou SIMON | Retenue | Cadrage d'une recette rédigée par une autre personne, sans perdre l'existant |
+| 63 | Régime de temps de travail | Marie-Lou SIMON | Retenue | Arbitrage métier : forfait jours pour tous, idée gardée pour plus tard |
+| 64 | Chantiers GTA, arbitrages RH, migrations | Marie-Lou SIMON | Retenue | Arbitrages RH et règles de conservation (2 ans après le départ) |
+| 65 | Télétravail, réserve, paternité | Marie-Lou SIMON | Retenue | Décisions sur le télétravail et mise de côté des repos compensateurs |
+| 66 | Deux onglets, release, Supabase et Vercel | Marie-Lou SIMON | Écartée | Pilotage opérationnel (fusions, migrations), peu d'analyse |
+
+### Effet sur les exigences du §12 (rendu au 02/12/2026)
+
+| Exigence | Avant | Après |
+|---|---|---|
+| ≥ 20 entrées | 18 | **34** (18 + 16) |
+| ≥ 2 entrées par semaine de développement | S1 seulement | S1 : 18, S2 (24 au 30/11) : 5, S3 (01 au 07/12) : 11 |
+| ≥ 4 entrées par membre | Éloïse SCHMIT 9, Elsa PAYAN 9, Marie-Lou SIMON 0 | Éloïse SCHMIT 9, Elsa PAYAN 19, **Marie-Lou SIMON 4** (+ 2 entrées sans auteur) |
+| Erreurs suivies d'une correction gardées | entrées 09, 11 | + 30, 31, 53, 59 |
+
+Reste à faire par l'équipe : l'auteur des entrées 26 et 27, et **les quatre champs d'analyse à rédiger à la main** (« Problèmes identifiés », « Prompt affiné », « Résultat final », « Apprentissage ») : ils sont vides partout, et c'est eux que le jury note.

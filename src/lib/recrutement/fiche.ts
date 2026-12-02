@@ -2,12 +2,13 @@
  * Fiche candidat en panneau (RG-REC-17 à 22), notes (appel SÉPARÉ, RG-REC-20) et CV (RG-REC-18, espace privé).
  * Les données de la fiche ne sont envoyées qu'à l'ouverture explicite d'une carte ; les notes qu'à l'ouverture de leur onglet.
  */
+import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
-import { comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
+import { MOTIF_A_PRECISER, MOTIFS_REFUS, comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
 
@@ -23,6 +24,8 @@ export interface FicheVue {
   colonne: Colonne; lectureSeule: boolean;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
   /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
+  /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
+  /** D-185 : compétences repérées dans le CV (vide : CV non lu automatiquement ou pas de CV PDF). */ competencesCv: string[];
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
@@ -42,7 +45,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
   if (!d) return refuse;
   const a = admin();
-  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature").eq("id", d.carte.id).single();
+  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus").eq("id", d.carte.id).single();
   if (c.error || !c.data) throw new Error("carte");
   const o = await a.from("offres_emploi").select("poste_reference, competences").eq("id", c.data.offre_id).single();
   if (o.error) throw new Error("offre");
@@ -67,6 +70,9 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
     for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
   }
   const colonne = c.data.colonne as Colonne;
+  // D-185 : CV PDF pas encore analysé (candidature antérieure) : analysé maintenant, une seule fois
+  let competencesCv = (c.data.competences_cv as string[] | null) ?? [];
+  if (c.data.cv_type === "pdf" && c.data.cv_analyse_le === null) competencesCv = (await analyserCvCarte(d.carte.id, ctx.moi.id, ctx.libelle)) ?? [];
   const maintenant = Date.now();
   const interne = c.data.source === "Interne";
   const vivier = interne ? null : await etatVivierCarte(ctx, c.data.email, colonne); // RG-INT-14 : jamais de vivier pour une candidature interne
@@ -79,7 +85,9 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne),
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
-      correspondance: correspondance((o.data?.competences as string[] | null) ?? [], (c.data.competences as string[] | null) ?? []),
+      motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
+      competencesCv,
+      correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
@@ -153,6 +161,7 @@ export async function definirCvFichier(ctx: CtxRec, carteId: unknown, nom: strin
   }
   if (!r.ok) { await a.storage.from(BUCKET).remove([chemin]); return echec(r.code); }
   if (typeof r.ancien_chemin === "string" && r.ancien_chemin) await a.storage.from(BUCKET).remove([r.ancien_chemin]); // l'ancien fichier est supprimé (rgpd §7)
+  await analyserCvCarte(d.carte.id, ctx.moi.id, ctx.libelle); // D-185 : compétences repérées dans le nouveau CV (sans effet si illisible)
   return { statut: "ok" };
 }
 
@@ -178,4 +187,15 @@ export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown, telecha
     : await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
   if (s.error || !s.data) throw new Error("adresse");
   return { statut: "ok", url: s.data.signedUrl };
+}
+
+/** D-188 : préciser le motif d'un refus enregistré sans motif (« Je donnerai un motif plus tard »). Mêmes droits que le refus, liste fermée de RG-REC-13. */
+export async function preciserMotif(ctx: CtxRec, carteId: unknown, motif: unknown, commentaire: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "motif_ecriture");
+  if (!d) return refuse;
+  if (typeof motif !== "string" || !(MOTIFS_REFUS as readonly string[]).includes(motif)) return echec("REC_MOTIF_REQUIS");
+  const com = typeof commentaire === "string" ? commentaire.trim() : "";
+  if (com.length > 255) return echec("REC_COMMENTAIRE_LONG");
+  const r = await rpc("rec_preciser_motif", { p_carte: d.carte.id, p_motif: motif, p_commentaire: com, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
 }

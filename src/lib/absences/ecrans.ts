@@ -347,7 +347,7 @@ export const ECRAN = {
   blocAbsences: "Absences",
   soldesFiche: (cp: string, rtt: string) => `Soldes : CP ${cp} · RTT ${rtt}`,
   absencesValidees: "Absences validées (12 derniers mois et à venir)",
-  noteManager: "Les types d'absence et les demandes non validées ne sont pas affichés ici. Tes décisions sont dans « Mes décisions ».",
+  noteManager: "Seules les absences validées sont affichées (sans leur type).",
   aucuneAbsenceValidee: "Aucune absence validée sur les 12 derniers mois.",
   aucuneAbsence: "Aucune absence sur les 12 derniers mois.",
   annulerAbsence: "Annuler l'absence",

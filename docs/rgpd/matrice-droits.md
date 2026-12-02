@@ -675,3 +675,6 @@ Détail, contournements et journalisation : `docs/rgpd/absences.md` section 12.
 > **Mise à jour du 01/12/2026 (D-164, validée par Elsa PAYAN).** Modification de fiche : RH_ADMIN en vue RH (14 champs, hors salaire, soldes, profil d'accès, identifiant) ; chacun sur sa fiche (e-mail, formation, compétences) ; le manager ne modifie rien chez les autres. Trace sans valeur (« fiche_modifiee »). Voir `docs/regles/fiche-modification.md`.
 
 > **Mise à jour du 01/12/2026 (D-171, D-172).** Fiche : l'e-mail n'est modifiable par personne. Nouvelles coordonnées facultatives (adresse, code postal, ville, téléphone) : lisibles par la personne et le RH, jamais par le manager ; modifiables par la personne et par le RH. Planning de l'équipe : mêmes droits que le tableau de bord manager (vue manager), absences validées seulement, sans motif ni commentaire.
+
+## Amendement D-194 (02/12/2026) : e-mail professionnel de la fiche
+Le manager de la ligne voit l'**e-mail professionnel** (identifiant de connexion) d'un membre de sa ligne, comme le RH et la personne elle-même. Donnée professionnelle, sans sensibilité particulière ; l'adresse personnelle, le téléphone, la date de naissance, le salaire et le reste de la fiche complète restent hors de sa vue.

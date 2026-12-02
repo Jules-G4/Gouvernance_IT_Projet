@@ -19,12 +19,13 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ApercuCv from "./ApercuCv";
+import PreciserMotif from "./PreciserMotif";
 import PlanificationEntretien from "./PlanificationEntretien";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
-const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
+const LIBELLE_EVENEMENT: Record<string, string> = { motif_precise: "Motif précisé", creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
 export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied }: { /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
@@ -156,6 +157,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {onRefuser && modifiable && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && (
         <div className={s.barreRefus}><Bouton variante="refus" onClick={onRefuser}>Refuser la candidature</Bouton></div>
       )}
+      {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {/* D-184 : le CV est en tête de fiche */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
@@ -188,7 +190,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <section aria-labelledby="h-match" className={s.blocFiche}>
           <h3 id="h-match">Correspondance avec l&apos;offre</h3>
           {fiche.correspondance.pourcentage === null ? (
-            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "le candidat n'a déclaré aucune compétence."}</p>
+            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "aucune compétence n'a été repérée dans le CV ni déclarée."}</p>
           ) : (
             <p className={s.correspondance}>
               <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
@@ -203,12 +205,12 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               <div data-ton="bleu"><h4>En plus</h4>{liste(fiche.correspondance.enPlus)}</div>
             </div>
           )}
-          <p className="legende">Calculée sur les compétences déclarées uniquement (rien d&apos;autre n&apos;entre dans le calcul). C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
+          <p className="legende">Calculée sur les compétences repérées dans le CV (à défaut, celles que le candidat a déclarées) ; rien d&apos;autre n&apos;entre dans le calcul. C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
         </section>
       )}
       <section aria-labelledby="h-comp" className={s.blocFiche}>
-        <h3 id="h-comp">Compétences déclarées</h3>
-        {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+        <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
+        {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
       <section aria-labelledby="h-cmp" className={s.blocFiche}>
         <h3 id="h-cmp">Comparatif de compétences</h3>
@@ -221,114 +223,117 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </div>
         )}
       </section>
-      <section aria-label="Coordonnées" className={s.blocFiche}>
-        <Definitions elements={[
-          { cle: "email", terme: "E-mail", valeur: fiche.email },
-          { cle: "tel", terme: "Téléphone", valeur: fiche.telephone ?? "Non renseigné" },
-          { cle: "source", terme: "Source", valeur: fiche.source },
-          { cle: "date", terme: "Candidature du", valeur: dateFr(fiche.dateCandidature) },
-        ]} />
-      </section>
-      {fiche.interne && (
-        <section aria-labelledby="h-interne" className={s.encartInterne}>
-          <h3 id="h-interne">Candidature interne</h3>
-          {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
-          <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
-          {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
-          {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
-        </section>
-      )}
-      <section aria-labelledby="h-cons" className={s.blocFiche}>
-        <h3 id="h-cons">Conservation</h3>
-        {fiche.site && c.genre === "refus" && <p>Conservation jusqu&apos;au {dateFr(c.jusqua)} (2 ans après la fin de la candidature).</p>}
-        {fiche.site && c.genre === "integre" && <p>Conservation : voir la fiche d&apos;onboarding.</p>}
-        {!fiche.site && c.genre === "refus" && <p>Conservation jusqu'au {dateFr(c.jusqua)} (2 ans après la fin de la candidature). En production, les candidatures non retenues seraient supprimées ou anonymisées à cette date.</p>}
-        {c.genre === "en_cours" && <p>Conservation : calculée à la décision (2 ans après un refus).</p>}
-        {!fiche.site && c.genre === "integre" && <p>Durée de conservation non applicable : les données sont reprises dans le dossier du salarié.</p>}
-      </section>
-      {fiche.vivier && (
-        <section aria-labelledby="h-vivier" className={s.blocFiche}>
-          <h3 id="h-vivier">Vivier</h3>
-          {fiche.vivier.genre === "dedans"
-            ? <p>Dans le vivier jusqu'au {dateFr(fiche.vivier.jusqua)}.</p>
-            : <>
-                <p className="legende">Avec l'accord du candidat, tu peux garder sa fiche 2 ans pour de futurs postes. Sa candidature d'origine ne change pas.</p>
-                <Bouton variante="secondaire" compact onClick={() => { setMessageVivier(null); setFenetreVivier(true); }}>Ajouter au vivier</Bouton>
-              </>}
-          {messageVivier && <Banniere statut="succes"><p>{messageVivier}</p></Banniere>}
-          {fenetreVivier && (
-            <FenetreConsentement genre="ajout" nomComplet={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setFenetreVivier(false)} onValider={async (saisie) => {
-              const brut = await actionAjouterVivier(fiche.id, saisie).catch(() => null);
-              const r = lireReponse(brut);
-              if (r.statut === "ok") {
-                const fin = (brut as { expireLe: string }).expireLe;
-                setFenetreVivier(false);
-                setMessageVivier(`${fiche.prenom} ${fiche.nom} est dans le vivier jusqu'au ${dateFr(fin)}. Sa candidature d'origine n'a pas changé.`);
-                await recharger();
-              }
-              return r;
-            }} />
+      {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
+      <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
+        <div className={s.pile}>
+          <section aria-label="Coordonnées" className={s.blocFiche}>
+            <Definitions elements={[
+              { cle: "email", terme: "E-mail", valeur: fiche.email },
+              { cle: "tel", terme: "Téléphone", valeur: fiche.telephone ?? "Non renseigné" },
+              { cle: "source", terme: "Source", valeur: fiche.source },
+              { cle: "date", terme: "Candidature du", valeur: dateFr(fiche.dateCandidature) },
+            ]} />
+          </section>
+          {fiche.interne && (
+            <section aria-labelledby="h-interne" className={s.encartInterne}>
+              <h3 id="h-interne">Candidature interne</h3>
+              {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
+              <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
+              {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
+              {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+            </section>
           )}
-        </section>
-      )}
-      {fiche.site?.peutEffacer && (
-        <section aria-labelledby="h-droits" className={s.blocFiche}>
-          <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>
-          <Repliable resume="Voir les actions (rectifier, supprimer)">
-          <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
-          <div className={s.demandes}>
-            <Bouton variante="secondaire" compact disabled={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
-            {/* SC-10b : visible seulement si la carte a un CV ; candidat Intégré : bouton gardé, atteignable au clavier, avec son explication TOUJOURS écrite (le serveur refuse de toute façon) */}
-            {fiche.cv && (fiche.colonne === "Intégré" ? (
-              <>
-                <Bouton variante="danger" compact aria-disabled="true" aria-describedby="cv-integre" onClick={() => explicationIntegre.current?.focus()}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
-                <p id="cv-integre" ref={explicationIntegre} tabIndex={-1} className="legende">{MSG_RH.CV_INTEGRE}</p>
-              </>
-            ) : (
-              <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
-            ))}
-            <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
-          </div>
-          {messageCv && (
-            <Banniere statut={messageCv.statut} role={messageCv.statut === "erreur" ? "alert" : "status"}>
-              <p>{messageCv.texte}</p>
-              {messageCv.reessayer && <Bouton compact variante="secondaire" onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.REESSAYER}</Bouton>}
-            </Banniere>
+          {fiche.site && (
+            <section aria-labelledby="h-site" className={s.blocFiche}>
+              <h3 id="h-site">Message du candidat</h3>
+              {/* Texte brut : jamais interprété (rgpd §6, XSS) */}
+              {fiche.site.message ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{fiche.site.message}</p> : <p className="vide">Aucun message.</p>}
+              <h3 id="h-info">Information du candidat</h3>
+              <p>Information acceptée le {dateFr(utcVersParis(fiche.site.infoAcceptee.quand).date)} à {utcVersParis(fiche.site.infoAcceptee.quand).heure} (texte v{fiche.site.infoAcceptee.version})</p>
+              {fiche.site.reference && <p>Référence de candidature : {fiche.site.reference}</p>}
+            </section>
           )}
-          {messageEffacement && <Banniere statut="erreur"><p>{messageEffacement}</p></Banniere>}
-          {suppressionCv && (
-            <FenetreConfirmation titre={titreSuppressionCv(fiche.prenom, fiche.nom)} libelleConfirmer={occupe ? MSG_RH.CV_EN_COURS : MSG_RH.CV_CONFIRMER} libelleAnnuler={MSG_RH.ANNULER} danger enCours={occupe}
-              onConfirmer={supprimerCv} onAnnuler={() => { if (!occupe) setSuppressionCv(false); }}>
-              <p>{MSG_RH.CV_CONSIGNE}</p>
-              <p><strong>{MSG_RH.CV_CE_QUI_VA}</strong></p>
-              <ul>
-                <li>{MSG_RH.CV_PUCE_1}</li><li>{MSG_RH.CV_PUCE_2}</li><li>{MSG_RH.CV_PUCE_3}</li><li>{MSG_RH.CV_PUCE_4}</li>
-              </ul>
-            </FenetreConfirmation>
+          <section aria-labelledby="h-cons" className={s.blocFiche}>
+            <h3 id="h-cons">Conservation</h3>
+            {fiche.site && c.genre === "refus" && <p>Conservation jusqu&apos;au {dateFr(c.jusqua)} (2 ans après la fin de la candidature).</p>}
+            {fiche.site && c.genre === "integre" && <p>Conservation : voir la fiche d&apos;onboarding.</p>}
+            {!fiche.site && c.genre === "refus" && <p>Conservation jusqu'au {dateFr(c.jusqua)} (2 ans après la fin de la candidature). En production, les candidatures non retenues seraient supprimées ou anonymisées à cette date.</p>}
+            {c.genre === "en_cours" && <p>Conservation : calculée à la décision (2 ans après un refus).</p>}
+            {!fiche.site && c.genre === "integre" && <p>Durée de conservation non applicable : les données sont reprises dans le dossier du salarié.</p>}
+          </section>
+          {fiche.vivier && (
+            <section aria-labelledby="h-vivier" className={s.blocFiche}>
+              <h3 id="h-vivier">Vivier</h3>
+              {fiche.vivier.genre === "dedans"
+                ? <p>Dans le vivier jusqu'au {dateFr(fiche.vivier.jusqua)}.</p>
+                : <>
+                    <p className="legende">Avec l'accord du candidat, tu peux garder sa fiche 2 ans pour de futurs postes. Sa candidature d'origine ne change pas.</p>
+                    <Bouton variante="secondaire" compact onClick={() => { setMessageVivier(null); setFenetreVivier(true); }}>Ajouter au vivier</Bouton>
+                  </>}
+              {messageVivier && <Banniere statut="succes"><p>{messageVivier}</p></Banniere>}
+              {fenetreVivier && (
+                <FenetreConsentement genre="ajout" nomComplet={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setFenetreVivier(false)} onValider={async (saisie) => {
+                  const brut = await actionAjouterVivier(fiche.id, saisie).catch(() => null);
+                  const r = lireReponse(brut);
+                  if (r.statut === "ok") {
+                    const fin = (brut as { expireLe: string }).expireLe;
+                    setFenetreVivier(false);
+                    setMessageVivier(`${fiche.prenom} ${fiche.nom} est dans le vivier jusqu'au ${dateFr(fin)}. Sa candidature d'origine n'a pas changé.`);
+                    await recharger();
+                  }
+                  return r;
+                }} />
+              )}
+            </section>
           )}
-          {effacement && (
-            <FenetreConfirmation titre={`Supprimer la candidature de ${fiche.prenom} ${fiche.nom} ?`} libelleConfirmer="Supprimer définitivement" libelleAnnuler="Garder la candidature" danger enCours={occupe}
-              onConfirmer={effacer} onAnnuler={() => setEffacement(false)}>
-              <p>C&apos;est définitif : {fiche.colonne === "Intégré" ? "le CV, le message et les notes de cette personne seront supprimés (le reste suit son dossier de salarié)." : "la fiche, le CV, le message, les notes et l'historique de cette personne seront supprimés. Il ne restera qu'une trace anonyme (offre, source, mois)."}</p>
-            </FenetreConfirmation>
+          {fiche.site?.peutEffacer && (
+            <section aria-labelledby="h-droits" className={s.blocFiche}>
+              <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>
+              <Repliable resume="Voir les actions (rectifier, supprimer)">
+              <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
+              <div className={s.demandes}>
+                <Bouton variante="secondaire" compact disabled={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
+                {/* SC-10b : visible seulement si la carte a un CV ; candidat Intégré : bouton gardé, atteignable au clavier, avec son explication TOUJOURS écrite (le serveur refuse de toute façon) */}
+                {fiche.cv && (fiche.colonne === "Intégré" ? (
+                  <>
+                    <Bouton variante="danger" compact aria-disabled="true" aria-describedby="cv-integre" onClick={() => explicationIntegre.current?.focus()}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
+                    <p id="cv-integre" ref={explicationIntegre} tabIndex={-1} className="legende">{MSG_RH.CV_INTEGRE}</p>
+                  </>
+                ) : (
+                  <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
+                ))}
+                <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
+              </div>
+              {messageCv && (
+                <Banniere statut={messageCv.statut} role={messageCv.statut === "erreur" ? "alert" : "status"}>
+                  <p>{messageCv.texte}</p>
+                  {messageCv.reessayer && <Bouton compact variante="secondaire" onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.REESSAYER}</Bouton>}
+                </Banniere>
+              )}
+              {messageEffacement && <Banniere statut="erreur"><p>{messageEffacement}</p></Banniere>}
+              {suppressionCv && (
+                <FenetreConfirmation titre={titreSuppressionCv(fiche.prenom, fiche.nom)} libelleConfirmer={occupe ? MSG_RH.CV_EN_COURS : MSG_RH.CV_CONFIRMER} libelleAnnuler={MSG_RH.ANNULER} danger enCours={occupe}
+                  onConfirmer={supprimerCv} onAnnuler={() => { if (!occupe) setSuppressionCv(false); }}>
+                  <p>{MSG_RH.CV_CONSIGNE}</p>
+                  <p><strong>{MSG_RH.CV_CE_QUI_VA}</strong></p>
+                  <ul>
+                    <li>{MSG_RH.CV_PUCE_1}</li><li>{MSG_RH.CV_PUCE_2}</li><li>{MSG_RH.CV_PUCE_3}</li><li>{MSG_RH.CV_PUCE_4}</li>
+                  </ul>
+                </FenetreConfirmation>
+              )}
+              {effacement && (
+                <FenetreConfirmation titre={`Supprimer la candidature de ${fiche.prenom} ${fiche.nom} ?`} libelleConfirmer="Supprimer définitivement" libelleAnnuler="Garder la candidature" danger enCours={occupe}
+                  onConfirmer={effacer} onAnnuler={() => setEffacement(false)}>
+                  <p>C&apos;est définitif : {fiche.colonne === "Intégré" ? "le CV, le message et les notes de cette personne seront supprimés (le reste suit son dossier de salarié)." : "la fiche, le CV, le message, les notes et l'historique de cette personne seront supprimés. Il ne restera qu'une trace anonyme (offre, source, mois)."}</p>
+                </FenetreConfirmation>
+              )}
+              </Repliable>
+            </section>
           )}
-          </Repliable>
-        </section>
-      )}
+        </div>
+      </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grilleInitiale={grilleInitiale} />
-      {fiche.site && (
-        <section aria-labelledby="h-site" className={s.blocFiche}>
-          <Repliable resume="Message et informations du candidat (preuve d'information, référence)">
-          <h3 id="h-site">Message du candidat</h3>
-          {/* Texte brut : jamais interprété (rgpd §6, XSS) */}
-          {fiche.site.message ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{fiche.site.message}</p> : <p className="vide">Aucun message.</p>}
-          <h3 id="h-info">Information du candidat</h3>
-          <p>Information acceptée le {dateFr(utcVersParis(fiche.site.infoAcceptee.quand).date)} à {utcVersParis(fiche.site.infoAcceptee.quand).heure} (texte v{fiche.site.infoAcceptee.version})</p>
-          {fiche.site.reference && <p>Référence de candidature : {fiche.site.reference}</p>}
-          </Repliable>
-        </section>
-      )}
     </div>
   );
 }

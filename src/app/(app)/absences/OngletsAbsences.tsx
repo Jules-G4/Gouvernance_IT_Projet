@@ -12,14 +12,16 @@ export const delegationVisible = (c: Pick<ContexteAbs, "moi" | "vue">) => c.moi.
 
 export default function OngletsAbsences({
   actif, role, vue, aValider, delegation = false,
-}: { actif: "valider" | "historique" | "delegation"; role: string; vue: string; aValider: number; delegation?: boolean }) {
+}: { actif: "valider" | "historique" | "planning" | "delegation"; role: string; vue: string; aValider: number | null; delegation?: boolean }) {
   if (role === "COLLABORATEUR" || vue === "collaborateur") return null;
   return (
     <Onglets
       etiquette={ECRAN.etiquetteOnglets}
       onglets={[
-        { href: "/absences/a-valider", libelle: ECRAN.aValider(aValider), actif: actif === "valider" },
+        { href: "/absences/a-valider", libelle: aValider === null ? ECRAN.aValider(0).replace(/\s*\(0\)$/, "") : ECRAN.aValider(aValider), actif: actif === "valider" },
         { href: "/absences/historique", libelle: ECRAN.ongletHistorique, actif: actif === "historique" },
+        // D-193 : le manager ouvre le planning (tableau) de son équipe depuis les Absences
+        ...(vue === "manager" ? [{ href: "/absences/planning", libelle: "Planning de l'équipe", actif: actif === "planning" }] : []),
         ...(delegation ? [{ href: "/absences/delegation", libelle: ECRAN.titreOngletDelegation, actif: actif === "delegation" }] : []),
       ]}
     />

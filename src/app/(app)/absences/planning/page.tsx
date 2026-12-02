@@ -10,6 +10,7 @@ import { EtatVide } from "@/components/ui/base";
 import { ajouterJours, DATE_MAX, DATE_MIN } from "@/lib/absences/calendrier";
 import { planningEquipe } from "@/lib/tableau-de-bord/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
+import OngletsAbsences from "../OngletsAbsences";
 import s from "@/components/recrutement/recrutement.module.css";
 
 export const metadata: Metadata = { title: "Planning de l'équipe" };
@@ -46,5 +47,10 @@ export default async function PagePlanning({ searchParams }: { searchParams: Pro
   }
   if (r.statut === "vide") return <div className={s.pile}><EtatVide titre="Tu n'as pas encore d'équipe à afficher." /></div>;
   if (r.statut !== "ok") return <AccesRefuse />;
-  return <PlanningEquipe vue={vue} reference={ref} aujourdhui={g.ctx.dateRef} planning={r} />;
+  return (
+    <>
+      <OngletsAbsences actif="planning" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={null} />
+      <PlanningEquipe vue={vue} reference={ref} aujourdhui={g.ctx.dateRef} planning={r} />
+    </>
+  );
 }

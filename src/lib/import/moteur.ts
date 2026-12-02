@@ -2,6 +2,7 @@
  * Moteur d'import CSV des collaborateurs (logique pure, exécutée côté serveur).
  * Aucune écriture : il calcule ce qu'il faut enregistrer et le rapport (RG-GTA-01 à 43).
  */
+import { genererEmailAuto } from "@/lib/recrutement/creation";
 import {
   COLONNES_FACULTATIVES,
   COLONNES_OBLIGATOIRES,
@@ -466,6 +467,25 @@ export function analyserImport(octets: Uint8Array, ctx: ContexteImport): Resulta
     analyses.push(a);
   }
   conversions.dates.total = conversions.dates.naissance + conversions.dates.embauche + conversions.dates.finContrat;
+
+  // 1 bis. D-193 : e-mail absent = adresse automatique (initiale du prénom + nom @entreprise.fr, 1, 2, 3… si prise) ; une fiche existante garde son adresse.
+  {
+    const prises = new Set<string>([...ctx.existants.values()].map((c) => c.email.toLowerCase()));
+    for (const a of analyses) if (a.valeurs.email) prises.add(a.valeurs.email.toLowerCase());
+    for (const a of analyses) {
+      if (a.rejets.length > 0 || a.valeurs.email !== "" || a.idCollaborateur === null || !a.valeurs.prenom || !a.valeurs.nom) continue;
+      const existant = ctx.existants.get(a.idCollaborateur);
+      const adresse = existant ? existant.email : genererEmailAuto(a.valeurs.prenom, a.valeurs.nom, prises);
+      prises.add(adresse.toLowerCase());
+      a.valeurs.email = adresse;
+      if (a.collaborateur) a.collaborateur.email = adresse;
+      a.avertissements.push({
+        ligne: a.ligne, idCollaborateur: a.idCollaborateur, colonne: "email", valeur: adresse, niveau: "information", code: "M-IMP-70",
+        raison: existant ? "Adresse e-mail absente du fichier : l'adresse déjà enregistrée est conservée." : "Adresse e-mail absente du fichier : adresse créée automatiquement (première lettre du prénom + nom).",
+        action: "Importé avec cette adresse, qui sert d'identifiant de connexion.",
+      });
+    }
+  }
 
   // 2. Unicité de l'identifiant et de l'e-mail (RG-GTA-12, RG-GTA-13), dans l'ordre du fichier.
   const emailFichierDe = new Map<number, string>();

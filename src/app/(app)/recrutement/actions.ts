@@ -8,7 +8,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
-import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { preciserMotif, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
@@ -17,6 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { analyserOffre } from "@/lib/recrutement/analyse-cv";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -36,6 +37,12 @@ export async function actionDupliquerOffre(id: string) {
 }
 export async function actionRouvrirOffre(id: string) {
   return avecCtx((ctx) => rouvrirOffre(ctx, id));
+}
+export async function actionPreciserMotif(carteId: string, motif: string, commentaire: string) {
+  return avecCtx((ctx) => preciserMotif(ctx, carteId, motif, commentaire));
+}
+export async function actionAnalyserOffre(offreId: string) {
+  return avecCtx((ctx) => analyserOffre(ctx, offreId));
 }
 export async function actionLienVisio(entretienId: string, lien: string) {
   return avecCtx((ctx) => definirLienVisio(ctx, entretienId, lien));

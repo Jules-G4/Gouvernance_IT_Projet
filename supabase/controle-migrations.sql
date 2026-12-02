@@ -1060,11 +1060,13 @@ with attendus(mig, genre, objet) as (
     ('20261201000023','colonne','candidatures.cv_analyse_le'),
     ('20261201000023','fonction','rec_preciser_motif'),
     ('20261201000023','fonction','rec_enregistrer_competences_cv'),
+    ('20261201000024','table','carriere_textes_information'),
     ('20261202000001','colonne','demandes_absence.accord_manager_par'),
     ('20261202000001','colonne','demandes_absence.accord_manager_le'),
     ('20261202000001','contrainte','demandes_absence.demandes_absence_accord_manager_check'),
     ('20261202000001','fonction','accorder_teletravail'),
-    ('20261202000002','contrainte','types_absence.types_absence_code_check')
+    ('20261202000002','contrainte','types_absence.types_absence_code_check'),
+    ('20261202000003','contrainte','grilles_entretien.grilles_entretien_entretien_id_fkey')
 
 ),
 migrations(mig, nom) as (
@@ -1108,8 +1110,10 @@ migrations(mig, nom) as (
     ('20261201000021', '20261201000021_grille_entretien'),
     ('20261201000022', '20261201000022_site_carriere_texte_version_4'),
     ('20261201000023', '20261201000023_motif_plus_tard_competences_cv'),
+    ('20261201000024', '20261201000024_site_carriere_texte_version_5'),
     ('20261202000001', '20261202000001_teletravail'),
-    ('20261202000002', '20261202000002_types_particuliers')
+    ('20261202000002', '20261202000002_types_particuliers'),
+    ('20261202000003', '20261202000003_grilles_suppression_en_cascade')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1222,6 +1226,9 @@ speciaux(mig, genre, objet, ok) as (
     ('20261201000022', 'contenu', 'carriere_textes_information : version 4 (pourcentage de correspondance, aide à la lecture) présente',
        coalesce(case when to_regclass('public.carriere_textes_information') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 4 and texte like ''%pourcentage de correspondance%''', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261201000024', 'contenu', 'carriere_textes_information : version 5 (lecture du texte du CV) présente',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 5 and texte like ''%lit le texte de votre CV%''', false, true, '')))[1]::text::int = 1 end, false)),
     ('20261128000004', 'contenu', 'historique_candidature : événements coordonnees_corrigees et cv_efface autorisés',
        exists (select 1 from pg_constraint k where k.conname = 'historique_candidature_evenement_check'
                  and k.conrelid = to_regclass('public.historique_candidature') and pg_get_constraintdef(k.oid) like '%coordonnees_corrigees%' and pg_get_constraintdef(k.oid) like '%cv_efface%')),

@@ -5,6 +5,7 @@
  * filtre « Publiée + clôture non dépassée » appliqué en base) appelées avec la clé de service, qui n'existe que sur le serveur (D-049) et n'est
  * jamais envoyée au navigateur. Aucune route publique ne renvoie une ligne brute de la base ; aucun message d'erreur ne cite une cause technique.
  */
+import { analyserCvCarte } from "@/lib/recrutement/analyse-cv";
 import { randomBytes, randomInt } from "node:crypto";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { utcVersParis } from "@/lib/recrutement/regles";
@@ -154,6 +155,8 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
         return { statut: "probleme" };
       }
     }
+    // D-185 : compétences repérées dans le CV déposé (au mieux : un échec n'empêche jamais le dépôt)
+    if (res.id) await analyserCvCarte(String(res.id), null, "Système (analyse du CV déposé)");
     return { statut: "recu", intitule: String(res.intitule), quand: utcVersParis(String(res.enregistre_le ?? new Date(maintenant).toISOString())), reference };
   } catch {
     return { statut: "probleme" };
