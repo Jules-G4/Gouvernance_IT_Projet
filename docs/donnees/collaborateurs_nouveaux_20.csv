@@ -1,0 +1,21 @@
+id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces,niveau_formation,competences_cles,date_fin_contrat
+1101,BERTRAND,Camille,cbertrand@exemple.fr,1997-10-18,2023-04-01,CDI,RH,Responsable formation,TAM N3,3219.48,1.0,21.1,7.0,1002,COLLABORATEUR,Bac+3,SIRH|PowerPoint|Recrutement|Formation,
+1102,MOREAU,Louis,lmoreau@exemple.fr,1977-08-01,2023-02-01,CDI,RH,Chargé de recrutement,Employé N2,1213.23,1.0,20.4,6.2,1002,COLLABORATEUR,Bac+5,Paie|Communication|Gestion admin RH,
+1103,FOURNIER,Inès,ifournier@exemple.fr,1993-07-24,2025-06-01,CDI,IT,Data Analyst,TAM N3,3384.56,1.0,12.8,0.7,1016,COLLABORATEUR,Bac+3,React|Java|Agile,
+1104,GIRARD,Hugo,hgirard@exemple.fr,1990-01-28,2025-05-01,CDD,IT,Administrateurtrice systèmes,TAM N2,2721.98,1.0,17.8,3.3,1016,COLLABORATEUR,Bac+3,React|Java|Agile,2027-05-28
+1105,BONNET,Léa,lbonnet@exemple.fr,2002-07-17,2026-02-01,CDD,IT,DevOps Engineer,Cadre,2672.62,1.0,6.5,3.8,1016,COLLABORATEUR,Bac+3,DevOps|Java|React|Scrum,2027-02-28
+1106,LAMBERT,Nathan,nlambert@exemple.fr,1977-12-20,2024-03-01,CDI,VENTES,Directeurtrice commercial,Cadre dirigeant,6098.11,1.0,10.7,1.3,1043,COLLABORATEUR,Bac+2,CRM|Prospection|PowerPoint,
+1107,FONTAINE,Manon,mfontaine@exemple.fr,2004-12-16,2026-09-01,Alternance,VENTES,Ingénieure commerciale,Employé N1,1043.2,1.0,20.1,3.6,1043,COLLABORATEUR,Bac+2,Gestion de comptes|PowerPoint|Prospection,
+1108,ROUSSEAU,Théo,trousseau@exemple.fr,2000-09-16,2023-03-01,CDI,VENTES,Chargée de comptes,TAM N2,2818.47,1.0,9.0,1.8,1043,COLLABORATEUR,Bac+5,PowerPoint|Gestion de comptes|Salesforce|Prospection|Négociation,
+1109,VINCENT,Chloé,cvincent@exemple.fr,1973-05-11,2026-07-01,CDD,LOG,Gestionnaire stocks,Employé N2,1609.45,1.0,11.4,7.3,1064,COLLABORATEUR,Bac+3,SST|CACES|Gestion des stocks|ERP,2027-07-28
+1110,MULLER,Lucas,lmuller@exemple.fr,1982-07-27,2025-08-01,CDD,LOG,Cheffe d'entrepôt,Cadre,3813.64,1.0,18.2,8.5,1064,COLLABORATEUR,Bac+5,Excel|ERP|Logistique|Supply Chain,2027-08-28
+1111,LEFEBVRE,Sarah,slefebvre@exemple.fr,1997-03-15,2023-04-01,CDI,COMPTA,Contrôleureuse de gestion,Employé N3,2175.8,1.0,22.9,0.8,1039,COLLABORATEUR,Bac+3,Contrôle de gestion|Excel|Fiscalité|Comptabilité générale|Sage,
+1112,FAURE,Maxime,mfaure@exemple.fr,1973-09-09,2024-04-01,CDI,COMPTA,Responsable comptabilité,Cadre confirmé,2391.82,1.0,16.7,5.7,1039,COLLABORATEUR,Bac+2,Audit|Excel|Contrôle de gestion,
+1113,ANDRE,Jade,jandre@exemple.fr,2004-05-03,2026-03-01,Alternance,MKT,Graphiste,Employé N1,1049.93,1.0,10.4,1.4,1076,COLLABORATEUR,Bac+2,Canva|Analyse de données|Adobe Suite,
+1114,MERCIER,Antoine,amercier@exemple.fr,1983-07-01,2026-07-01,CDD,MKT,Graphiste,TAM N3,3051.08,1.0,24.0,3.5,1076,COLLABORATEUR,Bac+2,Google Ads|Canva|CRM|Adobe Suite|Inbound Marketing,2027-07-28
+1115,BLANC,Zoé,zblanc@exemple.fr,2000-08-15,2025-01-01,Alternance,JUR,Paralégale,Employé N1,1050.22,1.0,14.3,7.2,1094,COLLABORATEUR,Bac+2,Droit social|Anglais juridique|Droit des contrats|Droit des affaires|Rédaction juridique,
+1116,GUERIN,Julien,jguerin@exemple.fr,1985-11-23,2026-06-01,CDI,JUR,Juriste contrats,TAM N2,2722.65,1.0,1.7,3.6,1094,COLLABORATEUR,Bac+2,Droit des affaires|Droit des contrats|Rédaction juridique,
+1117,BOYER,Clara,cboyer@exemple.fr,2000-03-21,2023-08-01,Alternance,ACHAT,Responsable sourcing,Employé N1,1065.88,1.0,13.2,7.1,1096,COLLABORATEUR,Bac+5,ERP|Négociation|SAP|Sourcing|Gestion fournisseurs,
+1118,GARNIER,Romain,rgarnier@exemple.fr,2001-06-06,2024-07-01,Alternance,ACHAT,Acheteuruse,Employé N1,1055.64,1.0,6.6,4.5,1096,COLLABORATEUR,Bac+3,Anglais|Gestion fournisseurs|Négociation,
+1119,CHEVALIER,Anaïs,achevalier@exemple.fr,1978-09-26,2025-09-01,CDI,DIR,Directeurtrice général,Cadre dirigeant,5480.69,1.0,13.1,2.5,1094,COLLABORATEUR,Bac+2,Management|PowerPoint|Anglais|Stratégie,
+1120,FRANCOIS,Quentin,qfrancois@exemple.fr,1997-09-26,2023-08-01,CDI,IT,Développeuruse Full-Stack,Cadre,3178.72,1.0,20.8,7.6,1016,COLLABORATEUR,Bac+2,React|Linux|Cybersécurité,

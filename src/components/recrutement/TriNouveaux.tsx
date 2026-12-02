@@ -1,0 +1,119 @@
+"use client";
+/**
+ * D-188 : tri des nouvelles candidatures en trois volets dans une grande fenêtre centrée : la file à gauche, la fiche utile au centre (CV lu sur place,
+ * compétences, comparatif), l'aide à la décision à droite (correspondance, forces et points à surveiller). La décision reste la personne : Présélectionner,
+ * Refuser (motif demandé, sauf « Je donnerai un motif plus tard ») ou Voir plus tard. Aucune décision automatique, aucun classement (ordre du tableau).
+ */
+import { useEffect, useState } from "react";
+import { actionFiche } from "@/app/(app)/recrutement/actions";
+import { Badge, Banniere, Bouton } from "@/components/ui/base";
+import { PanneauLateral } from "@/components/ui/interactifs";
+import type { CarteVue } from "@/lib/recrutement/candidats";
+import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
+import type { FicheVue } from "@/lib/recrutement/fiche";
+import { dateFr } from "@/lib/recrutement/regles";
+import GlisseTri from "./GlisseTri";
+import s from "./recrutement.module.css";
+
+export interface PropsTri {
+  cartes: CarteVue[]; pos: number; onPos: (n: number) => void; occupe: boolean;
+  motifPlusTard: boolean; onMotifPlusTard: (b: boolean) => void;
+  onPresel: () => void; onRefuser: () => void; onPlusTard: () => void; onFermer: () => void; onOuvrirFiche: () => void;
+}
+
+function Rond({ valeur }: { valeur: number | null | undefined }) {
+  if (typeof valeur !== "number") return <span className={s.rondVide} aria-label="Correspondance non calculable">–</span>;
+  return (
+    <span className={s.rondMatch} data-niveau={niveauCorrespondance(valeur)} style={{ "--p": valeur } as React.CSSProperties} role="img"
+      aria-label={`Correspondance : ${valeur} %, ${LIBELLE_NIVEAU[niveauCorrespondance(valeur)]}`}><span>{valeur}%</span></span>
+  );
+}
+
+export default function TriNouveaux(p: PropsTri) {
+  const carte = p.cartes[p.pos];
+  const [fiche, setFiche] = useState<FicheVue | null>(null);
+  const [erreur, setErreur] = useState(false);
+  useEffect(() => {
+    setFiche(null); setErreur(false);
+    if (!carte) return;
+    let actif = true;
+    actionFiche(carte.id).then((r) => { if (!actif) return; if (r.statut === "ok") setFiche(r.fiche); else setErreur(true); }).catch(() => { if (actif) setErreur(true); });
+    return () => { actif = false; };
+  }, [carte?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!carte) return null;
+  const corr = fiche?.correspondance;
+  const competences = fiche ? (fiche.competencesCv?.length ? fiche.competencesCv : fiche.competences) : [];
+  return (
+    <PanneauLateral titre="Trier les nouveaux" sousTitre={<p className={s.meta}>{p.pos + 1} sur {p.cartes.length}</p>} libelleFermer="Fermer" onFermer={p.onFermer} centre>
+      <div className={s.tri3}>
+        <nav className={s.triFile} aria-label="Candidatures à trier">
+          <ul>
+            {p.cartes.map((c, i) => (
+              <li key={c.id}>
+                <button type="button" className={s.triFileItem} aria-current={i === p.pos ? "true" : undefined} onClick={() => p.onPos(i)}>
+                  <Rond valeur={c.correspondance} />
+                  <span><strong>{c.prenom} {c.nom}</strong><span className={s.meta}>{dateFr(c.dateCandidature)}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <section className={s.triFiche} aria-label="Fiche de la personne">
+          <h3>{carte.prenom} {carte.nom}</h3>
+          {erreur && <Banniere statut="erreur"><p>Oups, cette fiche n&apos;a pas pu être ouverte.</p></Banniere>}
+          {!fiche && !erreur && <p>Je prépare la fiche…</p>}
+          {fiche && (
+            <>
+              <div className={s.blocFiche}>
+                <h4>CV</h4>
+                {fiche.cv?.type === "pdf" ? (
+                  <>
+                    <iframe className={s.triCv} title={`CV de ${carte.prenom} ${carte.nom}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />
+                    <a className="lien-autonome" href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</a>
+                  </>
+                ) : fiche.cv?.type === "lien" && fiche.cv.lien ? <a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV (lien externe)</a> : <p className="vide">Aucun CV.</p>}
+              </div>
+              <div className={s.blocFiche}>
+                <h4>{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h4>
+                {competences.length ? <ul className={s.pastilles}>{competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence.</p>}
+              </div>
+              <Bouton variante="secondaire" compact onClick={p.onOuvrirFiche}>Ouvrir la fiche complète</Bouton>
+            </>
+          )}
+        </section>
+
+        <aside className={s.triAide} aria-label="Aide à la décision">
+          <div className={s.triAideEntete}>
+            <Rond valeur={corr?.pourcentage ?? carte.correspondance} />
+            <div>
+              <strong>Comparé à l&apos;offre</strong>
+              <span className={s.meta}>{typeof (corr?.pourcentage ?? carte.correspondance) === "number" ? LIBELLE_NIVEAU[niveauCorrespondance((corr?.pourcentage ?? carte.correspondance) as number)] : "non calculable"}</span>
+            </div>
+          </div>
+          {corr && corr.pourcentage !== null && (
+            <>
+              <h4>Forces et points à surveiller</h4>
+              <ul className={s.triPoints}>
+                {corr.couvertes.slice(0, 6).map((c) => <li key={`v${c}`} data-ton="vert"><span aria-hidden="true">✓</span> {c}</li>)}
+                {corr.manquantes.slice(0, 6).map((c) => <li key={`m${c}`} data-ton="jaune"><span aria-hidden="true">!</span> À creuser : {c}</li>)}
+              </ul>
+            </>
+          )}
+          <p className={s.triDecision}>La décision vous appartient.</p>
+          <label className={s.triCase}>
+            <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
+            <span>Je donnerai un motif plus tard</span>
+          </label>
+          <div className={s.triBoutons}>
+            <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
+            <Bouton disabled={p.occupe} onClick={p.onPresel}>Présélectionner</Bouton>
+          </div>
+          <Bouton variante="secondaire" compact disabled={p.occupe} onClick={p.onPlusTard}>Voir plus tard</Bouton>
+          <GlisseTri desactive={p.occupe} onDroite={p.onPresel} onGauche={p.onRefuser} gauche="← Refuser" droite="Présélectionner →" />
+          <p className="legende">Glisse la poignée, ou flèche droite / gauche / bas au clavier.</p>
+        </aside>
+      </div>
+    </PanneauLateral>
+  );
+}

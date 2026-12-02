@@ -52,6 +52,6 @@ describe("RG-REC-76 : glisser et clavier", () => {
     expect(h).toContain("← Refuser");
     expect(h).toContain("Présélectionner →");
     const src = readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8");
-    for (const t of ['e.key === "ArrowRight"', 'e.key === "ArrowLeft"', 'e.key === "ArrowDown"', "onGauche={() => setRefus(carte)}", "onDroite={pre}"]) expect(src).toContain(t);
+    for (const t of ['e.key === "ArrowRight"', 'e.key === "ArrowLeft"', 'e.key === "ArrowDown"', "onPresel={pre} onRefuser={refuser}"]) expect(src).toContain(t);
   });
 });

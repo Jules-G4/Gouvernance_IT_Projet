@@ -4,6 +4,8 @@
  * qui relit tout à l'envoi. Aucune case à cocher (information, pas consentement, art. 6.1.b). D-161 : CV en PDF OBLIGATOIRE, fenêtre aérée en sections. Dans « Offres ouvertes », l'état de la candidature n'est JAMAIS
  * affiché (NC-4) : seulement « Candidature envoyée ». Le manager actuel n'est pas prévenu : aucun envoi vers lui.
  */
+import { detecterCompetences } from "@/lib/cv/competences-cv";
+import { extraireTextePdf } from "@/lib/cv/extraction-pdf";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -44,6 +46,7 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
   const [nouvelle, setNouvelle] = useState("");
   const [message, setMessage] = useState("");
   const [cv, setCv] = useState<File | null>(null);
+  const [reperees, setReperees] = useState<string[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -70,6 +73,20 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
       if (r.statut === "ok") { setOuvert(false); setToast(`C'est envoyé ! Ta candidature à « ${intitule} » est reçue. Tu peux la suivre dans « Mes candidatures ».`); routeur.refresh(); }
       else setErreur("message" in r && typeof r.message === "string" ? r.message : texteCode("INT_ENVOI"));
     } catch { setErreur(texteCode("INT_ENVOI")); } finally { setOccupe(false); }
+  }
+  /** D-185 : le texte du CV est lu DANS LE NAVIGATEUR (le fichier ne part qu'à l'envoi) ; les compétences repérées s'ajoutent à la liste, à corriger. */
+  async function preremplir(f: File) {
+    try {
+      if (f.size > 2 * 1024 * 1024) return;
+      const texte = await extraireTextePdf(new Uint8Array(await f.arrayBuffer()));
+      const trouvees = detecterCompetences(texte);
+      setReperees(trouvees);
+      setCompetences((actuelles) => {
+        const res = [...actuelles];
+        for (const c of trouvees) if (res.length < 20 && !res.some((x) => x.toLowerCase() === c.toLowerCase())) res.push(c);
+        return res;
+      });
+    } catch { setReperees([]); }
   }
   const trop = message.length - MESSAGE_INTERNE_MAX;
   const ajouter = () => {
@@ -112,12 +129,15 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
                   <p className="legende">Un seul fichier PDF, 2 Mo au plus. Le CV est obligatoire pour postuler.</p>
                   <div className={s.fichierCv}>
                     <ChampFichier id="int-cv-fichier" libelle={cv ? "Changer de fichier" : "Choisir un PDF"} accept="application/pdf" aria-required="true"
-                      onChange={(e) => { setCv(e.target.files?.[0] ?? null); setErreur(null); }} />
+                      onChange={(e) => { const f = e.target.files?.[0] ?? null; setCv(f); setErreur(null); setReperees(null); if (f) void preremplir(f); }} />
                     <span aria-live="polite">{cv ? `${cv.name} (${cv.size >= 1024 * 1024 ? `${(cv.size / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(cv.size / 1024))} Ko`})` : "Aucun fichier choisi"}</span>
                   </div>
                 </section>
                 <section className={s.postulerSection} aria-labelledby="int-comp">
                   <h3 id="int-comp">Tes compétences</h3>
+                  {reperees !== null && (
+                    <p className="legende" role="status">{reperees.length ? `Pré-remplies depuis ton CV (${reperees.length}) : retire celles qui ne te correspondent pas et ajoute les autres.` : "Je n'ai pas pu lire de compétence dans ce CV : ajoute-les toi-même."}</p>
+                  )}
                   <ul className={s.pastillesInterne}>
                     {competences.map((c) => (
                       <li key={c}><Bouton variante="secondaire" compact onClick={() => setCompetences(competences.filter((x) => x !== c))} aria-label={`Retirer la compétence ${c}`}>{c} <Icone nom="croix" taille={14} /></Bouton></li>

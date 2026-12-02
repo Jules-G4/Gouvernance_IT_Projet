@@ -136,7 +136,9 @@
 .faitsDemande dd { margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .faitsDemande strong { font-size: var(--jules-t-action); font-variant-numeric: tabular-nums; }
 /* D-147 : collègues déjà absents sur les dates de la demande */
-.absentsMemesDates { display: flex; align-items: center; gap: var(--jules-esp-1); margin: 0; font-size: var(--jules-t-md); color: var(--jules-brun); }
+.absentsMemesDates { display: flex; align-items: center; gap: var(--jules-esp-2); margin: 0; padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); border-left: 6px solid var(--jules-attention-texte); background: var(--jules-attention-fond); color: var(--jules-attention-texte); font-size: var(--jules-t-base); }
+.aucunAbsent { display: flex; align-items: center; gap: var(--jules-esp-1); margin: 0; font-size: var(--jules-t-md); color: var(--jules-succes-texte); }
+.commentaireDemande { margin: 0; padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); font-size: var(--jules-t-md); }
 
 /* Vues Semaine / Année du calendrier de « Mes absences » (RG-GTA-160, D-150) */
 .vues { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); align-self: flex-start; }
@@ -171,3 +173,7 @@
 .miniJour.jourTeletravail { background: var(--jules-information-fond); color: var(--jules-information-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-information-texte); border: 0; }
 .miniJour.jourTeletravailAttente { border: 1px dashed var(--jules-information-texte); }
 .echTeletravail { background: var(--jules-information-fond); color: var(--jules-information-texte); border-color: var(--jules-information-texte); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-information-texte); }
+
+/* D-191 : les demandes à valider se distinguent nettement l'une de l'autre (bord coloré, ombre, espace) */
+.liste:has(.carteDemande) { gap: var(--jules-esp-6); }
+.liste:has(.carteDemande) > li > article { border-left: 6px solid var(--jules-action); box-shadow: var(--jules-ombre-carte); }
