@@ -41,15 +41,14 @@ describe("Écrans du module B", () => {
   it("RB-02 : sans offre, pas de plantage", () => {
     expect(() => renderToString(<OffresClient offres={[]} rh={false} />)).not.toThrow();
   });
-  it("RB-05 : D-175 : le Kanban affiche la vue « Tri » (3 colonnes, sans « Intégré »), la vue « Suivi » est proposée et la carte du candidat fictif est là", () => {
+  it("RB-05 : D-175 : D-197 : le Kanban affiche toutes les étapes sur un seul tableau (sans « Intégré ») et la carte du candidat fictif est là", () => {
     const k: KanbanVue = {
       offre: { id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé de recrutement", statut: "publiee", clotureDepassee: false, datePublication: "2026-12-01", dateCloture: null },
       estRh: true, ouverte: true,
       cartes: [{ id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Site", colonne: "Nouveau" } as KanbanVue["cartes"][number]],
     };
     const html = renderToString(<KanbanClient kanban={k} />);
-    for (const c of ["Nouveau", "Présélectionné", "Refusé", "Suivi"]) expect(html).toContain(c);
-    for (const c of ["Entretien planifié", "Offre envoyée"]) expect(html).not.toContain(`<span>${c}</span>`);
+    for (const c of ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Refusé"]) expect(html).toContain(`<span>${c}</span>`);
     expect(html).not.toContain("<span>Intégré</span>");
     expect(html).toContain("Léa");
   });

@@ -22,14 +22,15 @@ const noop = () => {};
 
 describe("RG-REC-84 : tri en trois volets", () => {
   it("file, fiche et aide à la décision ; « La décision vous appartient » ; case « motif plus tard » ; boutons ; ordre du tableau", () => {
-    const h = renderToString(<TriNouveaux cartes={cartes} pos={0} onPos={noop} occupe={false} motifPlusTard={false} onMotifPlusTard={noop} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
+    const h = renderToString(<TriNouveaux cartes={cartes} pos={0} onPos={noop} occupe={false} motifPlusTard={false} onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
     for (const t of ['aria-label="Candidatures à trier"', 'aria-label="Fiche de la personne"', 'aria-label="Aide à la décision"', "La décision vous appartient.", "Je donnerai un motif plus tard", "Voir plus tard", "Présélectionner", "Refuser", "1 sur 2"]) expect(h, t).toContain(t);
     expect(h.indexOf("Julia")).toBeLessThan(h.indexOf("Camille")); // ordre du tableau, pas de classement par pourcentage
-    expect(h).toContain("--p:80");
+    expect(h).toContain("notifMatch");
+    expect(h.replaceAll("<!-- -->", "")).toContain("80 %");
     expect(h).toContain('aria-label="Correspondance non calculable"');
   });
   it("la case reflète l'état", () => {
-    const h = renderToString(<TriNouveaux cartes={cartes} pos={1} onPos={noop} occupe={false} motifPlusTard onMotifPlusTard={noop} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
+    const h = renderToString(<TriNouveaux cartes={cartes} pos={1} onPos={noop} occupe={false} motifPlusTard onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
     expect(h).toMatch(/type="checkbox"[^>]*checked/);
     expect(h).toContain("2 sur 2");
   });
@@ -39,7 +40,7 @@ describe("RG-REC-85, 86 : motif plus tard et motif à préciser", () => {
   it("le motif provisoire n'est pas dans la liste des motifs proposés ; le code l'envoie seulement quand la case est cochée", () => {
     expect((MOTIFS_REFUS as readonly string[]).includes(MOTIF_A_PRECISER)).toBe(false);
     const src = readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8");
-    expect(src).toContain("if (motifPlusTard) { if (await envoyer(carte, \"Refusé\", { motif: MOTIF_A_PRECISER })) triSuivant(); }");
+    expect(src).toContain("if (motifPlusTard) { if (await envoyer(carte, \"Refusé\", { motif: MOTIF_A_PRECISER })) triRetirer(carte.id); return; }");
     expect(src).toContain('localStorage.setItem("jules-motif-plus-tard"');
   });
   it("une carte refusée sans motif porte le badge « Motif à préciser » ; le bloc de précision liste les motifs fermés", () => {

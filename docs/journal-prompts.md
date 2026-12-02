@@ -4000,3 +4000,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 62 : Tri fluide, tableau Kanban unique, recherche des offres
+
+**Date, auteur et outil** : 02/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Corriger le mode tri (présélectionner ferme la page, refus muet), revenir à un seul tableau Kanban, ajouter la recherche et le filtre « mes offres » côté RH.
+
+**Prompt initial** : « Quand je fais "présélectionner" cela ferme la page alors que j'ai d'autre candidat à trier » · « Finalement remet tout sur un meme tableau Kanban. cela mutiplie les clics pour rien » · « Rajoute un filtre pour la RH pour qu'elle puisse filtrer sur ces offres à elle […] » · « Rajoute une barre de recherche pour qu'on puisse chercher le nom de l'offre »
+
+**Résultat brut** : file de tri qui se vide, motif inline, pastille de correspondance, tableau à 5 colonnes sans bascule de vue, recherche par intitulé, case « Mes offres à gérer », bouton « Annuler » rouge dans le formulaire d'offre ; décision D-197 ; 2 985 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

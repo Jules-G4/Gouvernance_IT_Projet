@@ -6,12 +6,12 @@
  */
 import { useEffect, useState } from "react";
 import { actionFiche } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Selecteur } from "@/components/ui/base";
 import { PanneauLateral } from "@/components/ui/interactifs";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { FicheVue } from "@/lib/recrutement/fiche";
-import { dateFr } from "@/lib/recrutement/regles";
+import { dateFr, MOTIFS_REFUS } from "@/lib/recrutement/regles";
 import GlisseTri from "./GlisseTri";
 import s from "./recrutement.module.css";
 
@@ -19,13 +19,14 @@ export interface PropsTri {
   cartes: CarteVue[]; pos: number; onPos: (n: number) => void; occupe: boolean;
   motifPlusTard: boolean; onMotifPlusTard: (b: boolean) => void;
   onPresel: () => void; onRefuser: () => void; onPlusTard: () => void; onFermer: () => void; onOuvrirFiche: () => void;
+  /** Motif de refus choisi dans le volet (obligatoire sans la case « motif plus tard »). */ motif: string; onMotif: (m: string) => void; erreurMotif: string | null;
 }
 
-function Rond({ valeur }: { valeur: number | null | undefined }) {
-  if (typeof valeur !== "number") return <span className={s.rondVide} aria-label="Correspondance non calculable">–</span>;
+function Rond({ valeur, grande }: { valeur: number | null | undefined; grande?: boolean }) {
+  if (typeof valeur !== "number") return <span className={s.notifVide} aria-label="Correspondance non calculable">–</span>;
   return (
-    <span className={s.rondMatch} data-niveau={niveauCorrespondance(valeur)} style={{ "--p": valeur } as React.CSSProperties} role="img"
-      aria-label={`Correspondance : ${valeur} %, ${LIBELLE_NIVEAU[niveauCorrespondance(valeur)]}`}><span>{valeur}%</span></span>
+    <span className={`${s.notifMatch} ${grande ? s.notifGrande : ""}`} data-niveau={niveauCorrespondance(valeur)} role="img"
+      aria-label={`Correspondance : ${valeur} %, ${LIBELLE_NIVEAU[niveauCorrespondance(valeur)]}`}>{valeur} %</span>
   );
 }
 
@@ -85,7 +86,7 @@ export default function TriNouveaux(p: PropsTri) {
 
         <aside className={s.triAide} aria-label="Aide à la décision">
           <div className={s.triAideEntete}>
-            <Rond valeur={corr?.pourcentage ?? carte.correspondance} />
+            <Rond grande valeur={corr?.pourcentage ?? carte.correspondance} />
             <div>
               <strong>Comparé à l&apos;offre</strong>
               <span className={s.meta}>{typeof (corr?.pourcentage ?? carte.correspondance) === "number" ? LIBELLE_NIVEAU[niveauCorrespondance((corr?.pourcentage ?? carte.correspondance) as number)] : "non calculable"}</span>
@@ -105,13 +106,19 @@ export default function TriNouveaux(p: PropsTri) {
             <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
             <span>Je donnerai un motif plus tard</span>
           </label>
+          {!p.motifPlusTard && (
+            <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
+              <option value="">À choisir</option>
+              {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
+            </Selecteur>
+          )}
           <div className={s.triBoutons}>
             <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
             <Bouton disabled={p.occupe} onClick={p.onPresel}>Présélectionner</Bouton>
           </div>
           <Bouton variante="secondaire" compact disabled={p.occupe} onClick={p.onPlusTard}>Voir plus tard</Bouton>
-          <GlisseTri desactive={p.occupe} onDroite={p.onPresel} onGauche={p.onRefuser} gauche="← Refuser" droite="Présélectionner →" />
-          <p className="legende">Glisse la poignée, ou flèche droite / gauche / bas au clavier.</p>
+          <GlisseTri desactive={p.occupe} onDroite={p.onPresel} onGauche={p.onRefuser} gauche="←" droite="→" />
+          <p className="legende">Glisse la poignée à droite (présélectionner) ou à gauche (refuser). Clavier : flèches droite, gauche, bas.</p>
         </aside>
       </div>
     </PanneauLateral>

@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
@@ -22,7 +22,7 @@ import s from "./recrutement.module.css";
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
 /** `nouvelles` : nombre de candidatures du site carrière non consultées par la personne, par offre (jamais de nom) ; `doublons` : envois écartés comme doublons (RH seulement, nombre seul). */
-export default function OffresClient({ offres, rh, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number> }) {
+export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number> }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>(rh || filtreManager ? "publiee" : "tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -30,7 +30,19 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
-  const visibles = offres.filter((o) => filtre === "tous" || o.statut === filtre);
+  // D-197 : recherche par intitulé ; côté RH, filtre « Mes offres à gérer » (offres dont la personne est le manager rattaché) ; ses offres passent en tête, les autres restent consultables
+  const [recherche, setRecherche] = useState("");
+  const [seulementMiennes, setSeulementMiennes] = useState(false);
+  const miennes = (o: OffreVue) => rh && moiId !== null && o.idManager === moiId;
+  const nbMiennes = offres.filter(miennes).length;
+  const mot = recherche.trim().toLowerCase();
+  const visibles = offres
+    .filter((o) => filtre === "tous" || o.statut === filtre)
+    .filter((o) => !mot || o.intitule.toLowerCase().includes(mot))
+    .filter((o) => !seulementMiennes || miennes(o))
+    .map((o, i) => ({ o, i }))
+    .sort((a, b) => Number(miennes(b.o)) - Number(miennes(a.o)) || a.i - b.i)
+    .map((x) => x.o);
 
   async function demanderAnnulation(o: OffreVue) {
     let l: CandidatureAClore[] | null = null;
@@ -81,17 +93,25 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
               {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).filter((k) => rh || k !== "brouillon").map((k) => <option key={k} value={k}>{`${LIBELLE_STATUT[k]} (${offres.filter((o) => o.statut === k).length})`}</option>)}
             </Selecteur>
           )}
-          {rh && <LienBouton href="/recrutement/offres/nouvelle">Nouvelle offre</LienBouton>}
+          {rh && <Bouton onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
           {/* D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
           {rh && <LienBouton href="/carrieres" variante="secondaire" target="_blank" rel="noopener">Site carrière</LienBouton>}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+      {offres.length > 0 && (
+        <div className={s.actions}>
+          <Champ id="recherche-offre" libelle="Rechercher une offre" type="search" placeholder="Nom de l'offre" value={recherche} onChange={(e) => setRecherche(e.target.value)} maxLength={80} autoComplete="off" />
+          {rh && moiId !== null && nbMiennes > 0 && (
+            <Choix checked={seulementMiennes} onChange={(e) => setSeulementMiennes(e.target.checked)}>{`Mes offres à gérer (${nbMiennes})`}</Choix>
+          )}
+        </div>
+      )}
       {offres.length === 0 ? (
         <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
       ) : visibles.length === 0 ? (
-        <EtatVide titre={filtre === "publiee" ? "Aucune offre publiée pour le moment." : "Aucune offre ne correspond à ce filtre."} action={<Bouton variante="secondaire" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton>}>{filtre === "publiee" ? (rh ? "Les brouillons et les anciennes offres restent accessibles avec le filtre de statut." : "Tes offres pourvues ou annulées restent accessibles avec le filtre de statut.") : undefined}</EtatVide>
+        <EtatVide titre={mot ? "Aucune offre ne porte ce nom." : filtre === "publiee" ? "Aucune offre publiée pour le moment." : "Aucune offre ne correspond à ce filtre."} action={<Bouton variante="secondaire" compact onClick={() => { setFiltre("tous"); setRecherche(""); setSeulementMiennes(false); }}>Voir toutes les offres</Bouton>}>{filtre === "publiee" ? (rh ? "Les brouillons et les anciennes offres restent accessibles avec le filtre de statut." : "Tes offres pourvues ou annulées restent accessibles avec le filtre de statut.") : undefined}</EtatVide>
       ) : (
         <ul className={s.cartesOffres}>
           {visibles.map((o) => (
@@ -121,7 +141,7 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
                   {rh && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
                   {rh && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
-                  {rh && <Bouton variante="discret" compact disabled={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
+                  {rh && <Bouton variante="secondaire" compact disabled={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
                 </div>
               </Carte>
             </li>
