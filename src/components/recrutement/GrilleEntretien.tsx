@@ -56,7 +56,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   }
 
   return (
-    <PanneauLateral titre={`Grille d'entretien : ${candidat}`} sousTitre={<p className={s.meta}>{g?.terminee ? "Grille terminée" : "Préparer, noter, apprécier"}</p>} libelleFermer="Fermer" onFermer={onFermer} large>
+    <PanneauLateral titre={`Grille d'entretien : ${candidat}`} sousTitre={<p className={s.meta}>{g?.terminee ? "Grille terminée" : "Préparer, noter, apprécier"}</p>} libelleFermer="Fermer" onFermer={onFermer} centre>
       <div className={s.pile}>
         <p className="legende">Visible seulement du service RH et du manager de l&apos;offre. Note uniquement des éléments objectifs en lien avec le poste. Aucun score : la grille aide à préparer et à garder une trace, elle ne classe personne.</p>
         {message && <Banniere statut={message.statut} role={message.statut === "erreur" ? "alert" : "status"}><p>{message.texte}</p></Banniere>}

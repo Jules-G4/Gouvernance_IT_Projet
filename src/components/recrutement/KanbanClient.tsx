@@ -355,13 +355,15 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             key={carte.id} carte={carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setTri(null); routeur.refresh(); }}
             barre={(
               <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
-                <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
-                <div className={s.actions}>
-                  <Bouton compact disabled={occupe} onClick={pre}>Présélectionner</Bouton>
-                  <Bouton variante="refus" compact disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
+                <div className={s.barreTriHaut}>
+                  <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
                   <Bouton variante="discret" compact disabled={occupe} onClick={triSuivant}>Passer</Bouton>
                 </div>
-                <GlisseTri desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)} />
+                <GlisseTri
+                  desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)}
+                  gauche={<Bouton variante="refus" disabled={occupe} onClick={() => setRefus(carte)}>← Refuser</Bouton>}
+                  droite={<Bouton disabled={occupe} onClick={pre}>Présélectionner →</Bouton>}
+                />
                 <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour passer.</p>
               </div>
             )}
