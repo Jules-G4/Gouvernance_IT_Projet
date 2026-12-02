@@ -678,3 +678,13 @@ Détail, contournements et journalisation : `docs/rgpd/absences.md` section 12.
 
 ## Amendement D-194 (02/12/2026) : e-mail professionnel de la fiche
 Le manager de la ligne voit l'**e-mail professionnel** (identifiant de connexion) d'un membre de sa ligne, comme le RH et la personne elle-même. Donnée professionnelle, sans sensibilité particulière ; l'adresse personnelle, le téléphone, la date de naissance, le salaire et le reste de la fiche complète restent hors de sa vue.
+
+
+## Modèles de grille d'entretien (D-200)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Voir, créer, modifier, supprimer un modèle (écran « Modèles de grille ») | Oui | Non (refus neutre) | Non (refus neutre) |
+| Choisir un modèle dans la grille d'un entretien | Oui | Oui, entretiens de SES offres (droits de la grille inchangés) | Non |
+
+Les modèles ne contiennent que des questions types : aucune donnée personnelle. Table `modeles_grille` : RLS activée, aucun accès direct, fonctions SQL appelées par le serveur.

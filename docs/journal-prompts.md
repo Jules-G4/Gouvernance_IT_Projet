@@ -4020,3 +4020,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 63 : Modèles de grille d'entretien, tri des présélectionnés, grille à côté de la fiche
+
+**Date, auteur et outil** : 02/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Offrir des grilles d'entretien modèles (par contrat, avec favori), trier aussi les présélectionnés, afficher la grille à côté de la fiche, colorer les exports Excel.
+
+**Prompt initial** : « Créer un truc avec plusieurs template de grille d'entretien avec des questions pré-faite et pré-enregistrer donc 1 question / 1 champs réponse pour plusieurs. Comme ça la RH peu choisir la grille qui lui plait et en créer des nouvelles. Ensuite elle choisit sa favorite qui est par défaut même si elle peut modifier sur le moment si c'est pas bon. […] » · « ajoute aussi des trucs logique genre si on fait un entretien pour un poste d'Alternance alors ça met la grille alternance par défaut meme si c'est pas la fav » · « je dois pouvoir faire le truc du tri sur les pré-séléctionner aussi. Avec "rejeté" ou "Planifier l'entretien" » · « les boutons rejeter et préselec doivent etre en haut et pas en bas. Enlève la bar latérale avec le nom des personnes […] » · « Par contre quand j'ouvre la grille d'entretien via le calendrier, cela cache le recap du profil. […] Cela devrait etre cote à cote » · « On peut designer ques les exports excel et CSV soit en tableau et en mode les en-tête c'est avec les couleurs du site ? »
+
+**Résultat brut** : migration 20261202000010 (table modeles_grille, 2 fonctions, grille questions/compétences), écran « Modèles de grille », choix automatique du modèle, tri des présélectionnés, boutons de décision en haut sans liste latérale, grille en colonne de droite de la fiche, classeur Excel à en-tête indigo ; décisions D-200 et D-201 ; 2 998 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

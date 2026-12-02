@@ -17,6 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre } from "@/lib/recrutement/analyse-cv";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
 
@@ -173,4 +174,15 @@ export async function actionRetirerCandidature(candidatureId: string) {
 }
 export async function actionEtatPostuler(offreId: string) {
   return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
+}
+
+/** D-200 : modèles de grille d'entretien (RH seulement ; le contrôle est refait côté serveur). */
+export async function actionListeModeles() {
+  return avecCtx((ctx) => listeModeles(ctx));
+}
+export async function actionEnregistrerModele(id: string | null, brut: Record<string, unknown>) {
+  return avecCtx((ctx) => enregistrerModele(ctx, id, brut));
+}
+export async function actionSupprimerModele(id: string) {
+  return avecCtx((ctx) => supprimerModele(ctx, id));
 }

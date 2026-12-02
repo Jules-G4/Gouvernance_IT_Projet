@@ -9,11 +9,13 @@ import { Banniere, Bouton, Champ, Selecteur, ZoneTexte } from "@/components/ui/b
 import { PanneauLateral } from "@/components/ui/interactifs";
 import type { CritereGrille, GrilleVue } from "@/lib/recrutement/entretiens";
 import { lienVisioAffichage } from "@/lib/recrutement/visio";
+import { critereDepuisModele } from "@/lib/recrutement/modeles-grille-regles";
 import s from "./recrutement.module.css";
 
 export const APPRECIATION_LIBELLE: Record<string, string> = { "": "À choisir", a_approfondir: "À approfondir", satisfaisant: "Satisfaisant", tres_satisfaisant: "Très satisfaisant" };
 
-export default function GrilleEntretien({ entretienId, candidat, onFermer, onChange }: { entretienId: string; candidat: string; onFermer: () => void; onChange: () => Promise<void> }) {
+/** `integre` : la grille s'affiche dans la colonne de droite de la fiche (fiche et grille côte à côte, pour mener l'entretien) au lieu d'une fenêtre à part. */
+export default function GrilleEntretien({ entretienId, candidat, onFermer, onChange, integre = false }: { entretienId: string; candidat: string; onFermer: () => void; onChange: () => Promise<void>; integre?: boolean }) {
   const [g, setG] = useState<GrilleVue | null>(null);
   const [criteres, setCriteres] = useState<CritereGrille[]>([]);
   const [questions, setQuestions] = useState("");
@@ -21,16 +23,25 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   const [message, setMessage] = useState<{ statut: "info" | "erreur" | "succes"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [lien, setLien] = useState("");
+  const [modeleId, setModeleId] = useState<string>("");
 
   useEffect(() => {
     actionGrille(entretienId).then((r) => {
-      if ("statut" in r && r.statut === "ok") { setG(r.grille); setLien(r.grille.lienVisio ?? ""); setCriteres(r.grille.criteres); setQuestions(r.grille.questions); setSynthese(r.grille.synthese); }
+      if ("statut" in r && r.statut === "ok") { setG(r.grille); setLien(r.grille.lienVisio ?? ""); setCriteres(r.grille.criteres); setModeleId(r.grille.modeleId ?? ""); setQuestions(r.grille.questions); setSynthese(r.grille.synthese); }
       else setMessage({ statut: "erreur", texte: "Oups, la grille n'a pas pu être ouverte." });
     }).catch(() => setMessage({ statut: "erreur", texte: "Oups, la grille n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie." }));
   }, [entretienId]);
 
   const modifiable = g?.modifiable === true;
   const maj = (i: number, p: Partial<CritereGrille>) => setCriteres((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
+
+  /** D-200 : changer de modèle recompose la grille ; les réponses déjà saisies à une question identique sont gardées. */
+  function changerModele(id: string) {
+    const m = g?.modeles.find((x) => x.id === id);
+    if (!m || !g) return;
+    setModeleId(id);
+    setCriteres((actuels) => critereDepuisModele(m.questions, g.competencesOffre, actuels));
+  }
 
   async function enregistrerLien() {
     setOccupe(true); setMessage(null);
@@ -55,8 +66,21 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
     setOccupe(false);
   }
 
-  return (
+  const Enveloppe = ({ children }: { children: React.ReactNode }) => integre ? (
+    <section className={s.grilleCote} aria-label={`Grille d'entretien : ${candidat}`}>
+      <header className={s.grilleCoteEntete}>
+        <div><h2>Grille d&apos;entretien</h2><p className={s.meta}>{g?.terminee ? "Grille terminée" : "Préparer, noter, apprécier"}</p></div>
+        <Bouton variante="secondaire" compact onClick={onFermer}>Fermer la grille</Bouton>
+      </header>
+      {children}
+    </section>
+  ) : (
     <PanneauLateral titre={`Grille d'entretien : ${candidat}`} sousTitre={<p className={s.meta}>{g?.terminee ? "Grille terminée" : "Préparer, noter, apprécier"}</p>} libelleFermer="Fermer" onFermer={onFermer} centre>
+      {children}
+    </PanneauLateral>
+  );
+  return (
+    <Enveloppe>
       <div className={s.pile}>
         <p className="legende">Visible seulement du service RH et du manager de l&apos;offre. Note uniquement des éléments objectifs en lien avec le poste. Aucun score : la grille aide à préparer et à garder une trace, elle ne classe personne.</p>
         {message && <Banniere statut={message.statut} role={message.statut === "erreur" ? "alert" : "status"}><p>{message.texte}</p></Banniere>}
@@ -72,15 +96,25 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                 </div>
               )}
             </section>
-            <ZoneTexte id="grille-questions" libelle="Questions à poser (préparation)" value={questions} disabled={!modifiable} onChange={(e) => setQuestions(e.target.value)} aide={`${questions.length} / 2 000 caractères`} />
+            {modifiable && g.modeles.length > 0 && !g.terminee && (
+              <Selecteur id="grille-modele" libelle="Modèle de grille" value={modeleId} onChange={(e) => changerModele(e.target.value)}>
+                {modeleId === "" && <option value="">Grille actuelle</option>}
+                {g.modeles.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.typeContrat ? ` (${m.typeContrat})` : ""}{m.favori ? " ★" : ""}</option>)}
+              </Selecteur>
+            )}
+            {questions && <ZoneTexte id="grille-questions" libelle="Questions à poser (préparation)" value={questions} disabled={!modifiable} onChange={(e) => setQuestions(e.target.value)} aide={`${questions.length} / 2 000 caractères`} />}
             {criteres.map((c, i) => (
-              <section key={i} className={s.blocFiche} aria-label={c.libelle}>
-                <h3>{c.libelle}</h3>
-                <Selecteur id={`grille-app-${i}`} libelle="Appréciation" value={c.appreciation} disabled={!modifiable} onChange={(e) => maj(i, { appreciation: e.target.value as CritereGrille["appreciation"] })}>
-                  {Object.entries(APPRECIATION_LIBELLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </Selecteur>
-                <ZoneTexte id={`grille-note-${i}`} libelle="Notes" value={c.note} disabled={!modifiable} onChange={(e) => maj(i, { note: e.target.value })} aide={`${c.note.length} / 1 000 caractères`} />
-              </section>
+              c.type === "question" ? (
+                <ZoneTexte key={i} id={`grille-note-${i}`} libelle={c.libelle} value={c.note} disabled={!modifiable} onChange={(e) => maj(i, { note: e.target.value })} aide={`${c.note.length} / 1 000 caractères`} />
+              ) : (
+                <section key={i} className={s.blocFiche} aria-label={c.libelle}>
+                  <h3>{c.libelle}</h3>
+                  <Selecteur id={`grille-app-${i}`} libelle="Appréciation" value={c.appreciation} disabled={!modifiable} onChange={(e) => maj(i, { appreciation: e.target.value as CritereGrille["appreciation"] })}>
+                    {Object.entries(APPRECIATION_LIBELLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </Selecteur>
+                  {c.type === undefined && <ZoneTexte id={`grille-note-${i}`} libelle="Notes" value={c.note} disabled={!modifiable} onChange={(e) => maj(i, { note: e.target.value })} aide={`${c.note.length} / 1 000 caractères`} />}
+                </section>
+              )
             ))}
             <ZoneTexte id="grille-synthese" libelle="Synthèse" value={synthese} disabled={!modifiable} onChange={(e) => setSynthese(e.target.value)} aide={`${synthese.length} / 2 000 caractères`} />
             {modifiable ? (
@@ -89,10 +123,10 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                 <Bouton disabled={occupe} onClick={() => enregistrer(true)}>Terminer la grille</Bouton>
               </div>
             ) : <p className="legende">{g.terminee ? "Cette grille est terminée : elle ne se modifie plus." : "Cette candidature est fermée ou l'entretien annulé : la grille est en lecture seule."}</p>}
-            {modifiable && <p className="legende">« Terminer la grille » exige une appréciation pour chaque critère et marque l&apos;entretien comme réalisé.</p>}
+            {modifiable && <p className="legende">« Terminer la grille » exige une appréciation pour chaque compétence et marque l&apos;entretien comme réalisé.</p>}
           </>
         )}
       </div>
-    </PanneauLateral>
+    </Enveloppe>
   );
 }

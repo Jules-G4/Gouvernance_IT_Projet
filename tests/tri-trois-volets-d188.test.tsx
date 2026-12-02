@@ -20,14 +20,21 @@ const cartes = [
 ] as CarteVue[];
 const noop = () => {};
 
-describe("RG-REC-84 : tri en trois volets", () => {
+describe("RG-REC-84, D-201 : tri sur deux volets, décision en haut", () => {
   it("file, fiche et aide à la décision ; « La décision vous appartient » ; case « motif plus tard » ; boutons ; ordre du tableau", () => {
     const h = renderToString(<TriNouveaux cartes={cartes} pos={0} onPos={noop} occupe={false} motifPlusTard={false} onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
-    for (const t of ['aria-label="Candidatures à trier"', 'aria-label="Fiche de la personne"', 'aria-label="Aide à la décision"', "La décision vous appartient.", "Je donnerai un motif plus tard", "Voir plus tard", "Présélectionner", "Refuser", "1 sur 2"]) expect(h, t).toContain(t);
-    expect(h.indexOf("Julia")).toBeLessThan(h.indexOf("Camille")); // ordre du tableau, pas de classement par pourcentage
-    expect(h).toContain("notifMatch");
+    expect(h).not.toContain('aria-label="Candidatures à trier"'); // plus de liste des personnes à gauche (D-201)
+    expect(h.indexOf('aria-label="Décision"')).toBeLessThan(h.indexOf('aria-label="Fiche de la personne"')); // boutons en haut
+    for (const t of ['aria-label="Fiche de la personne"', 'aria-label="Aide à la décision"', "La décision vous appartient.", "Je donnerai un motif plus tard", "Voir plus tard", "Présélectionner", "Refuser", "1 sur 2"]) expect(h, t).toContain(t);
+        expect(h).toContain("notifMatch");
     expect(h.replaceAll("<!-- -->", "")).toContain("80 %");
-    expect(h).toContain('aria-label="Correspondance non calculable"');
+  });
+  it("étape « Présélectionné » : « Planifier l'entretien » remplace « Présélectionner »", () => {
+    const h = renderToString(<TriNouveaux cartes={cartes} pos={0} onPos={noop} occupe={false} etape="Présélectionné" motifPlusTard={false} onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
+    expect(h).toContain("Trier les présélectionnés");
+    expect(h).toContain("Planifier l&#x27;entretien");
+    expect(h).not.toContain(">Présélectionner<");
+    expect(h).toContain(">Refuser<");
   });
   it("la case reflète l'état", () => {
     const h = renderToString(<TriNouveaux cartes={cartes} pos={1} onPos={noop} occupe={false} motifPlusTard onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);

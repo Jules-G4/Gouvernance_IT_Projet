@@ -61,7 +61,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
-  const [tri, setTri] = useState<{ ids: string[]; pos: number } | null>(null);
+  const [tri, setTri] = useState<{ ids: string[]; pos: number; etape: "Nouveau" | "Présélectionné" } | null>(null);
+  const [triPlanif, setTriPlanif] = useState(false);
   // D-188 : « Je donnerai un motif plus tard » : coché une fois, il le reste (mémorisé sur cet appareil) ; décochable à tout moment
   const [motifPlusTard, setMotifPlusTardEtat] = useState(false);
   const [motifTri, setMotifTri] = useState("");
@@ -150,8 +151,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   }
 
   /** D-188 : les CV pas encore lus sont analysés avant d'ouvrir le tri (au mieux : un échec n'empêche pas de trier). */
-  async function entrerTri(ids: string[]) {
-    setTri({ ids, pos: 0 }); // ouverture immédiate : l'analyse des CV se fait en arrière-plan
+  async function entrerTri(ids: string[], etape: "Nouveau" | "Présélectionné" = "Nouveau") {
+    setTriPlanif(false);
+    setTri({ ids, pos: 0, etape }); // ouverture immédiate : l'analyse des CV se fait en arrière-plan
   }
 
   // D-197 : analyse des CV pas encore lus, en arrière-plan à l'ouverture du tableau ; le tableau se rafraîchit seulement si quelque chose a été analysé
@@ -168,11 +170,11 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       if (!t) return null;
       const ids = t.ids.filter((x) => x !== id);
       if (ids.length === 0) {
-        setToast({ type: "succes", texte: "Tri terminé : toutes les nouvelles candidatures ont été passées en revue." });
+        setToast({ type: "succes", texte: t.etape === "Présélectionné" ? "Tri terminé : toutes les candidatures présélectionnées ont été passées en revue." : "Tri terminé : toutes les nouvelles candidatures ont été passées en revue." });
         routeur.refresh();
         return null;
       }
-      return { ids, pos: Math.min(t.pos, ids.length - 1) };
+      return { ...t, ids, pos: Math.min(t.pos, ids.length - 1) };
     });
     setErreurMotifTri(null);
   }
@@ -181,7 +183,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     setTri((t) => {
       if (!t) return null;
       const ids = [...t.ids.filter((x) => x !== id), id];
-      return { ids, pos: Math.min(t.pos, ids.length - 1) };
+      return { ...t, ids, pos: Math.min(t.pos, ids.length - 1) };
     });
     setErreurMotifTri(null);
   }
@@ -253,9 +255,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
-      {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
+      {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau" || x.colonne === "Présélectionné") && (
         <div className={s.vuesKanban}>
-          <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
+          {kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
+          {kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
         </div>
       )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
@@ -362,7 +365,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         const cartesTri = tri.ids.map((id) => kanban.cartes.find((x) => x.id === id)).filter((x): x is CarteVue => !!x);
         const carte = cartesTri[tri.pos];
         if (!carte) return null;
-        const pre = async () => { if (await envoyer(carte, "Présélectionné")) triRetirer(carte.id); };
+        const presel = tri.etape === "Présélectionné";
+        // étape « Nouveau » : Présélectionner ; étape « Présélectionné » : Planifier l'entretien (formulaire dans la fenêtre), puis la carte passe en « Entretien planifié »
+        const pre = async () => { if (presel) { setTriPlanif(true); return; } if (await envoyer(carte, "Présélectionné")) triRetirer(carte.id); };
         const refuser = async () => {
           // « motif plus tard » : refus immédiat avec le motif provisoire ; sinon le motif choisi dans le champ du volet de droite est obligatoire (pas de fenêtre : le tri reste fluide)
           if (motifPlusTard) { if (await envoyer(carte, "Refusé", { motif: MOTIF_A_PRECISER })) triRetirer(carte.id); return; }
@@ -376,6 +381,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             motifPlusTard={motifPlusTard} onMotifPlusTard={changerMotifPlusTard}
             onPresel={pre} onRefuser={refuser} onPlusTard={() => triReporter(carte.id)}
             motif={motifTri} onMotif={(m) => { setMotifTri(m); setErreurMotifTri(null); }} erreurMotif={erreurMotifTri}
+            etape={tri.etape} planifOuvert={triPlanif} onPlanif={setTriPlanif}
+            onPlanifie={async () => { if (await envoyer(carte, "Entretien planifié")) triRetirer(carte.id); }}
             onFermer={() => { setTri(null); routeur.refresh(); }} onOuvrirFiche={() => setFiche({ carte })}
           />
         );
