@@ -161,10 +161,12 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-184 : le CV est en tête de fiche */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
+        {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
+        {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
         {fiche.cv?.type === "pdf" && <p><button type="button" className="lien-autonome" onClick={() => setApercuCv(true)}>Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</button></p>}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
-        {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Ce fichier vient d&apos;un inconnu : il est affiché sans être téléchargé. Ne le télécharge que si besoin, avec un lecteur à jour.</p>}
+        {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Fichier envoyé par le candidat : ne le télécharge que si besoin.</p>}
         {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
         {!fiche.cv && fiche.site && (
           <div className={s.pile}>
@@ -175,6 +177,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         )}
         {!fiche.cv && !fiche.site && <p className="vide">Aucun CV.</p>}
         {modifiable && (!fiche.site || fiche.cv || estRh) && (
+          <Repliable resume={fiche.cv ? "Remplacer le CV ou ajouter un lien" : "Ajouter un CV"}>
           <div className={s.pile}>
             {fiche.cv && <p className="legende">Le CV actuel sera supprimé.</p>}
             {/* Carte du site sans CV : seul le dépôt d'un nouveau PDF est proposé, au RH_ADMIN seulement (jamais de lien, jamais de « retirer le CV ») */}
@@ -182,6 +185,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
             {(fiche.cv || !fiche.site) && <Champ id="cv-lien" libelle="… ou un lien https://" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />}
             {(fiche.cv || !fiche.site) && <Bouton variante="secondaire" compact disabled={occupe || !lien.trim()} onClick={enregistrerLien}>Enregistrer le lien</Bouton>}
           </div>
+          </Repliable>
         )}
         {message && <Banniere statut="info"><p>{message}</p></Banniere>}
       </section>

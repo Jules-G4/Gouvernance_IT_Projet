@@ -238,3 +238,4 @@
 /* rond de correspondance : épaisseur d'anneau lisible pour « 100% » */
 .rondMatch { width: 52px; height: 52px; }
 .rondMatch > span { width: 40px; height: 40px; font-size: var(--jules-t-sm); letter-spacing: -0.03em; }
+.cvIntegre { width: 100%; height: 560px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); }
