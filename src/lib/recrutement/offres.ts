@@ -210,6 +210,22 @@ export async function annulerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
   return r.ok ? { statut: "ok", cartesClose: Number(r.cartes_closes ?? 0) } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
 }
 
+/** D-176 : copie d'une offre (quel que soit son statut) en brouillon, RH_ADMIN en vue RH ; le serveur relit tout, le navigateur n'envoie que l'identifiant. */
+export async function dupliquerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; id: string } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (!idOpaque(id)) return refuse;
+  const r = await rpc("rec_dupliquer_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok", id: String(r.id) } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
+}
+
+/** D-176 : rouvre une offre Pourvue ou Annulée (retour en « Publiée », date de clôture effacée) ; les candidatures déjà refusées ou intégrées ne changent pas. */
+export async function rouvrirOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (!idOpaque(id)) return refuse;
+  const r = await rpc("rec_rouvrir_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
+}
+
 /** Nombre de cartes actives, pour la confirmation d'annulation (RG-REC-15). */
 export async function cartesActivesDe(ctx: CtxRec, id: unknown): Promise<number | null> {
   const d = await droitSurOffre(ctx, id, "offre_page");

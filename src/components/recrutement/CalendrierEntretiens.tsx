@@ -10,14 +10,12 @@ import { ajouterJours, DATE_MAX, DATE_MIN, jourSemaineIso } from "@/lib/absences
 import { plageHeures, positionVerticale, voies } from "@/lib/recrutement/calendrier-vue";
 import type { CreneauVue, VueCalendrier } from "@/lib/recrutement/entretiens";
 import { dateFr, nomDuJour } from "@/lib/recrutement/regles";
+import CreneauCalendrier from "./CreneauCalendrier";
 import c from "./calendrier.module.css";
 
 const HAUTEUR_HEURE = 56; // px
 const format = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const statutDe = (x: CreneauVue) => (x.statut === "realise" ? "realise" : x.aRenseigner ? "a_renseigner" : "planifie");
-const libelleStatut = { planifie: "Planifié", realise: "Réalisé", a_renseigner: "À renseigner" } as const;
-const lienOffre = (x: CreneauVue) => `/recrutement/offres/${x.offreId}`;
-const description = (x: CreneauVue) => `${x.heure}, ${x.type} avec ${x.candidat}, ${x.poste}, ${x.dureeMinutes} minutes, ${libelleStatut[statutDe(x)]}`;
 
 export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhui, creneaux }: {
   vue: VueCalendrier; du: string; au: string; reference: string; aujourdhui: string; creneaux: CreneauVue[];
@@ -87,14 +85,14 @@ function Grille({ jours, creneaux, aujourdhui, lien }: { jours: string[]; crenea
                 {ici.map(({ creneau: x, voie, nbVoies }) => {
                   const p = positionVerticale(x, plage);
                   return (
-                    <Link
-                      key={x.id} href={lienOffre(x)} className={c.creneau} data-statut={statutDe(x)} aria-label={description(x)} title={description(x)}
+                    <CreneauCalendrier
+                      key={x.id} x={x} statut={statutDe(x)} forme="bloc" cote={jours.indexOf(j) >= jours.length - 3 && jours.length > 3 ? "gauche" : "droite"}
                       style={{ top: `${p.haut}%`, height: `${p.hauteur}%`, left: `calc(${(voie / nbVoies) * 100}% + 2px)`, width: `calc(${100 / nbVoies}% - 4px)` }}
                     >
                       <span className={c.creneauNom}>{x.candidat}</span>
                       <span className={c.creneauMeta}><span className={c.creneauHeure}>{x.heure}</span> · {x.type}</span>
                       {p.hauteur * (hauteur / 100) >= 64 && <span className={c.creneauMeta}>{x.poste} · {x.dureeMinutes} min</span>}
-                    </Link>
+                    </CreneauCalendrier>
                   );
                 })}
               </section>
@@ -118,7 +116,7 @@ function Mois({ jours, du, creneaux, aujourdhui, lien }: { jours: string[]; du: 
           return (
             <section key={j} className={`${c.celluleMois} ${j === aujourdhui ? c.aujourdhui : ""}`} aria-label={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} entretien${ici.length > 1 ? "s" : ""}`}>
               <Link href={lien("jour", j)} className={c.numMois} aria-label={`Ouvrir ${nomDuJour(j)} ${dateFr(j)}`}>{Number(j.slice(8))}</Link>
-              {ici.slice(0, 3).map((x) => <Link key={x.id} href={lienOffre(x)} className={c.puce} data-statut={statutDe(x)} title={description(x)}>{x.heure} {x.candidat}</Link>)}
+              {ici.slice(0, 3).map((x) => <CreneauCalendrier key={x.id} x={x} statut={statutDe(x)} forme="puce" cote={jours.indexOf(j) % 7 >= 4 ? "gauche" : "droite"}>{x.heure} {x.candidat}</CreneauCalendrier>)}
               {ici.length > 3 && <Link href={lien("jour", j)} className={c.plus}>+ {ici.length - 3} autre{ici.length - 3 > 1 ? "s" : ""}</Link>}
             </section>
           );

@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
@@ -20,12 +20,30 @@ import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/r
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
+import GlisseTri from "./GlisseTri";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
 /** RG-FIL-16 point 9 : consigne sous le champ des compétences (candidature et vivier). */
 export const CONSIGNE_COMPETENCES = "Indique des compétences professionnelles. Pas d'information de santé, de handicap, de grossesse, d'opinion, de syndicat ou de vie privée.";
 const ERREUR_RESEAU = "Je n'ai pas pu déplacer la candidature : elle est restée à sa place. Vérifie ta connexion, puis réessaie.";
+
+export type VueKanban = "tri" | "suivi";
+export const COLONNES_PAR_VUE: Record<VueKanban, readonly Colonne[]> = {
+  tri: ["Nouveau", "Présélectionné", "Refusé"],
+  suivi: ["Présélectionné", "Entretien planifié", "Offre envoyée", "Refusé"],
+};
+const LIBELLE_VUE: Record<VueKanban, string> = { tri: "Tri", suivi: "Suivi" };
+/** Défilement automatique pendant le glisser : près d'un bord du tableau (horizontal) ou de la fenêtre (vertical). */
+function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
+  const zone = e.currentTarget.getBoundingClientRect();
+  const BORD = 90, PAS = 24;
+  if (e.clientX > zone.right - BORD) e.currentTarget.scrollLeft += PAS;
+  else if (e.clientX < zone.left + BORD) e.currentTarget.scrollLeft -= PAS;
+  if (e.clientY > window.innerHeight - BORD) window.scrollBy(0, PAS);
+  else if (e.clientY < BORD) window.scrollBy(0, -PAS);
+}
 
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
@@ -42,8 +60,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [saisie, setSaisie] = useState(false);
   // D-158 : bouton « Planifier un entretien » sur les cartes « Présélectionné » : ouvre directement le formulaire d'entretien
   const [planification, setPlanification] = useState<CarteVue | null>(null);
+  // D-180 : déplacement vers « Entretien planifié » sans entretien : le formulaire s'ouvre tout de suite, puis la carte est déplacée après la planification
+  const [deplacerApres, setDeplacerApres] = useState(false);
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
+  // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
+  const [tri, setTri] = useState<{ ids: string[]; pos: number } | null>(null);
+  // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
+  const [affichage, setAffichage] = useState<VueKanban>("tri");
   const fermerToast = useCallback(() => setToast(null), []);
 
   // Filtres (RG-FIL-07) : le serveur ne renvoie que les identifiants des cartes retenues ; les colonnes restent toutes affichées, les cartes non retenues sont masquées.
@@ -104,6 +128,11 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         }
         return true;
       }
+      if (r.statut === "echec" && r.code === "REC_ENTRETIEN_REQUIS" && vers === "Entretien planifié") {
+        setDeplacerApres(true);
+        setPlanification(carte);
+        return false;
+      }
       if (r.statut === "echec") {
         setToast({ type: "erreur", texte: r.message, planifier: r.code === "REC_ENTRETIEN_REQUIS" || r.code === "REC_ENTRETIEN_A_VENIR" ? carte : undefined });
         if (r.code === "REC_DEPLACEE") routeur.refresh();
@@ -118,6 +147,33 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       setOccupe(false);
     }
   }
+
+  function triSuivant() {
+    setTri((t) => {
+      if (!t) return null;
+      if (t.pos + 1 < t.ids.length) return { ...t, pos: t.pos + 1 };
+      setToast({ type: "succes", texte: `Tri terminé : ${t.ids.length} candidature${t.ids.length > 1 ? "s" : ""} passée${t.ids.length > 1 ? "s" : ""} en revue.` });
+      routeur.refresh();
+      return null;
+    });
+  }
+
+  // D-181 : au clavier, pendant le tri : → présélectionner, ← refuser (motif demandé), ↓ passer ; jamais pendant la saisie d'un motif ou d'un texte
+  const actionsTri = useRef<{ pre: () => void; ref: () => void; passer: () => void } | null>(null);
+  useEffect(() => {
+    if (!tri) return;
+    const touche = (e: KeyboardEvent) => {
+      const cible = e.target as HTMLElement | null;
+      if (refus || occupe || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (cible && (["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName) || cible.isContentEditable)) return;
+      if (document.querySelector('[aria-modal="true"] [aria-modal="true"]')) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); actionsTri.current?.pre(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); actionsTri.current?.ref(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); actionsTri.current?.passer(); }
+    };
+    document.addEventListener("keydown", touche);
+    return () => document.removeEventListener("keydown", touche);
+  }, [tri, refus, occupe]);
 
   function demander(carte: CarteVue, vers: Colonne) {
     if (vers === carte.colonne) return;
@@ -170,8 +226,27 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
-      <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
-        {COLONNES.map((col) => {
+      {kanban.cartes.length > 0 && (
+        <div className={s.vuesKanban} role="group" aria-label="Vue du tableau">
+          {(["tri", "suivi"] as const).map((v) => (
+            <Bouton key={v} variante={affichage === v ? "principal" : "secondaire"} compact aria-pressed={affichage === v} onClick={() => setAffichage(v)}>{LIBELLE_VUE[v]}</Bouton>
+          ))}
+          {ouverte && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
+            <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) setTri({ ids, pos: 0 }); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
+          )}
+          <span className={s.meta}>{affichage === "tri" ? "Trier les nouvelles candidatures : Nouveau, Présélectionné, Refusé." : "Suivre les candidats retenus : Présélectionné, Entretien planifié, Offre envoyée, Refusé."}</span>
+        </div>
+      )}
+      {(() => {
+        const masquees = kanban.cartes.filter((x) => x.colonne !== "Intégré" && x.colonne !== "Refusé" && !COLONNES_PAR_VUE[affichage].includes(x.colonne) && visible(x)).length;
+        const autre = affichage === "tri" ? "Suivi" : "Tri";
+        return masquees > 0 ? <p className={s.meta}>{masquees} candidature{masquees > 1 ? "s" : ""} à une autre étape : voir la vue « {autre} ».</p> : null;
+      })()}
+      {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
+        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}. <Link href="/recrutement/onboarding">Voir l'onboarding</Link></p></Banniere>
+      ))}
+      <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
+        {COLONNES_PAR_VUE[affichage].map((col) => {
           const cartes = parColonne(col);
           return (
             <section
@@ -186,6 +261,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
             >
               <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></h3>
+              {col === "Nouveau" && ouverte && cartes.length > 0 && (
+                <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setTri({ ids: cartes.map((x) => x.id), pos: 0 })}>Trier les nouveaux ({cartes.length})</Bouton>
+              )}
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
@@ -209,10 +287,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         <span className={s.meta}>Source : {c.source}</span>
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
+                        {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
+                          <span className={s.rondMatch} data-niveau={niveauCorrespondance(c.correspondance)} style={{ "--p": c.correspondance } as React.CSSProperties} role="img" aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`} title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien">
+                            <span>{c.correspondance}%</span>
+                          </span>
+                        )}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {c.colonne === "Présélectionné" && ouverte && (
                           <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
+                        )}
+                        {c.colonne === "Offre envoyée" && ouverte && estRh && (
+                          <Bouton variante="secondaire" compact disabled={occupe} onClick={() => demander(c, "Intégré")}>Créer le profil collaborateur</Bouton>
                         )}
                         {mouvements.length > 0 && (
                           <>
@@ -238,21 +324,51 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         })}
       </div>
 
-      {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) setRefus(null); }} />}
+      {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) { setRefus(null); if (tri) triSuivant(); } }} />}
       {integre && <DialogueIntegre carte={integre} aClore={candidaturesAClore(kanban.cartes, integre.id)} occupe={occupe} onAnnuler={() => setIntegre(null)} onConfirmer={async (date) => { if (await envoyer(integre, "Intégré", { dateArrivee: date })) setIntegre(null); }} />}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
       {planification && (
         <FormulaireEntretien
-          carteId={planification.id} onFermer={() => setPlanification(null)}
+          carteId={planification.id} onFermer={() => { setPlanification(null); setDeplacerApres(false); }}
           onFait={async () => {
             const nom = `${planification.prenom} ${planification.nom}`;
+            const carte = planification;
             setPlanification(null);
+            if (deplacerApres) {
+              // la carte rejoint « Entretien planifié » juste après la planification (le serveur revérifie l'entretien)
+              setDeplacerApres(false);
+              await envoyer(carte, "Entretien planifié");
+              return;
+            }
             setToast({ type: "succes", texte: `L'entretien de ${nom} est planifié. Tu peux maintenant la passer en « Entretien planifié ».` });
             routeur.refresh();
           }}
         />
       )}
-      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
+      {tri && !fiche && (() => {
+        const carte = kanban.cartes.find((x) => x.id === tri.ids[tri.pos]);
+        if (!carte) return null;
+        const pre = async () => { if (await envoyer(carte, "Présélectionné")) triSuivant(); };
+        actionsTri.current = { pre, ref: () => setRefus(carte), passer: triSuivant };
+        return (
+          <PanneauCandidat
+            key={carte.id} carte={carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setTri(null); routeur.refresh(); }}
+            barre={(
+              <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
+                <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
+                <div className={s.actions}>
+                  <Bouton compact disabled={occupe} onClick={pre}>Présélectionner</Bouton>
+                  <Bouton variante="refus" compact disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
+                  <Bouton variante="discret" compact disabled={occupe} onClick={triSuivant}>Passer</Bouton>
+                </div>
+                <GlisseTri desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)} />
+                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour passer.</p>
+              </div>
+            )}
+          />
+        );
+      })()}
+      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );
 }
@@ -288,7 +404,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
   const avert = date ? avertissementJour(date) : null;
   return (
     <FenetreConfirmation
-      titre={`Passer ${carte.prenom} ${carte.nom} en « Intégré » ?`} libelleConfirmer="Passer en « Intégré »" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
+      titre={`Créer le profil collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Créer le profil collaborateur" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => { if (!date) { setErreur("Indique la date d'arrivée."); return; } onConfirmer(date); }}
     >
       <div className={s.formulaire}>
@@ -296,7 +412,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
         <ul className={s.liste}>
           <li>L'offre passera en « Pourvue ».</li>
           <li>{aClore.length ? "Les autres candidatures en cours passeront en « Refusé » (liste ci-dessous)." : "Aucune autre candidature en cours."}</li>
-          <li>La fiche d'onboarding sera créée.</li>
+          <li>La candidature passe en « Intégré » et la fiche d'onboarding est créée ; le profil collaborateur se crée depuis cette fiche.</li>
         </ul>
         <ListeAClore lignes={aClore} />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}

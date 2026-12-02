@@ -9,7 +9,7 @@ import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
-import { avertissementsEntretien, changerStatutEntretien, interlocuteursPossibles, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
+import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
 import {
@@ -17,7 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
-import { annulerOffre, candidaturesAClorePour, cartesActivesDe, enregistrerOffre, publierOffre } from "@/lib/recrutement/offres";
+import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -30,6 +30,21 @@ export async function actionPublierOffre(id: string, relu?: boolean) {
 }
 export async function actionAnnulerOffre(id: string) {
   return avecCtx((ctx) => annulerOffre(ctx, id));
+}
+export async function actionDupliquerOffre(id: string) {
+  return avecCtx((ctx) => dupliquerOffre(ctx, id));
+}
+export async function actionRouvrirOffre(id: string) {
+  return avecCtx((ctx) => rouvrirOffre(ctx, id));
+}
+export async function actionLienVisio(entretienId: string, lien: string) {
+  return avecCtx((ctx) => definirLienVisio(ctx, entretienId, lien));
+}
+export async function actionGrille(entretienId: string) {
+  return avecCtx((ctx) => lireGrille(ctx, entretienId));
+}
+export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: boolean) {
+  return avecCtx((ctx) => enregistrerGrille(ctx, entretienId, saisie, terminer));
 }
 export async function actionCartesActives(id: string) {
   return avecCtx((ctx) => cartesActivesDe(ctx, id));

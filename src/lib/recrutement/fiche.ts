@@ -2,6 +2,7 @@
  * Fiche candidat en panneau (RG-REC-17 à 22), notes (appel SÉPARÉ, RG-REC-20) et CV (RG-REC-18, espace privé).
  * Les données de la fiche ne sont envoyées qu'à l'ouverture explicite d'une carte ; les notes qu'à l'ouverture de leur onglet.
  */
+import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
@@ -14,12 +15,15 @@ export interface LigneHistorique { quand: string; evenement: string; de: string 
 export interface EntretienVue {
   id: string; type: string; debut: string; dureeMinutes: number; statut: "planifie" | "realise" | "annule";
   interlocuteurs: { id: number; nom: string; prenom: string; inactif: boolean }[]; aRenseigner: boolean;
+  /** D-178 : lien de visio (https), jamais ouvert par le serveur. */
+  lienVisio: string | null;
 }
 export interface FicheVue {
   id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
   colonne: Colonne; lectureSeule: boolean;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
   /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
+  /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
@@ -40,7 +44,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const a = admin();
   const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature").eq("id", d.carte.id).single();
   if (c.error || !c.data) throw new Error("carte");
-  const o = await a.from("offres_emploi").select("poste_reference").eq("id", c.data.offre_id).single();
+  const o = await a.from("offres_emploi").select("poste_reference, competences").eq("id", c.data.offre_id).single();
   if (o.error) throw new Error("offre");
   let comp: Comparatif | null = null;
   if (o.data?.poste_reference) {
@@ -51,7 +55,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   }
   const h = await a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500);
   if (h.error) throw new Error("historique");
-  const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
+  const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
   if (e.error) throw new Error("entretiens");
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
@@ -75,6 +79,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne),
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
+      correspondance: correspondance((o.data?.competences as string[] | null) ?? [], (c.data.competences as string[] | null) ?? []),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
@@ -86,7 +91,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       entretiens: (e.data ?? []).map((x) => ({
         id: x.id, type: x.type_entretien, debut: x.debut, dureeMinutes: x.duree_minutes, statut: x.statut,
         interlocuteurs: (x.interlocuteurs as number[]).map((i) => ({ id: i, nom: pers.get(i)?.nom ?? "", prenom: pers.get(i)?.prenom ?? "", inactif: pers.get(i)?.inactif ?? false })),
-        aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant,
+        aRenseigner: x.statut === "planifie" && new Date(x.debut).getTime() < maintenant, lienVisio: x.lien_visio ?? null,
       })),
     },
   };
@@ -162,13 +167,13 @@ export async function definirCvLien(ctx: CtxRec, carteId: unknown, lien: unknown
 }
 
 /** Adresse temporaire (60 secondes) créée APRÈS le contrôle de droit ; jamais enregistrée ni journalisée (rgpd §7). */
-export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; url: string } | Refus> {
+export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown, telecharger = false): Promise<{ statut: "ok"; url: string } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "cv_lecture");
   if (!d) return refuse;
   const c = await admin().from("candidatures").select("cv_type, cv_chemin, source").eq("id", d.carte.id).single();
   if (c.error || !c.data || c.data.cv_type !== "pdf" || !c.data.cv_chemin) return refuse;
-  // CV venu d'un inconnu (site carrière) : téléchargé en pièce jointe, jamais affiché dans une page de l'application (rgpd §5)
-  const s = c.data.source === "Site carrière"
+  // D-174 (levée de la règle rgpd §5, validée par Elsa PAYAN) : l'aperçu est lu par le serveur (contrôle %PDF) puis servi en inline ; le téléchargement reste en pièce jointe
+  const s = telecharger
     ? await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60, { download: true })
     : await admin().storage.from(BUCKET).createSignedUrl(c.data.cv_chemin, 60);
   if (s.error || !s.data) throw new Error("adresse");

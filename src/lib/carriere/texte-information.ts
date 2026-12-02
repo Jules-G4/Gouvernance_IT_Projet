@@ -1,17 +1,17 @@
 /**
- * Texte d'information du candidat, VERSION 3 (D-124 : contact RH pour qui ne peut pas déposer de CV, M-CAR-78, et suppression du CV seul, M-CAR-79 ;
+ * Texte d'information du candidat, VERSION 4 (D-179, voir plus bas) ; la version 3 (D-124 : contact RH pour qui ne peut pas déposer de CV, M-CAR-78, et suppression du CV seul, M-CAR-79 ;
  * docs/rgpd/site-carriere.md §3.1 et 3.4, docs/maquettes/site-carriere.md §8.3).
  * Les versions 1 (« CV facultatif ») et 2 (« CV obligatoire », D-123) restent définies ci-dessous comme TRACES : elles sont conservées telles quelles en base
  * (les versions sont immuables) mais ne sont plus jamais proposées à un candidat.
  * Le MÊME texte s'affiche sur le formulaire et sur la page « Mentions légales et confidentialité ». Les crochets sont remplacés par la configuration.
  * Si une valeur manque, AUCUN texte n'est produit (jamais de crochet ni de « à renseigner » côté public, D-124) : le dépôt est alors fermé de toute façon.
  * Le gabarit est identique, mot pour mot, à la ligne de la table carriere_textes_information (version 1 : migration 20261128000001 ; version 2 :
- * 20261128000002 ; version 3 : 20261128000003) : un test le vérifie. Une modification crée une NOUVELLE version.
+ * 20261128000002 ; version 3 : 20261128000003 ; version 4 : 20261201000022) : un test le vérifie. Une modification crée une NOUVELLE version.
  */
 import type { ConfigCarriere } from "./config";
 
 /** Version proposée et enregistrée avec toute nouvelle candidature (D-124). */
-export const VERSION_TEXTE_COURANTE = 3;
+export const VERSION_TEXTE_COURANTE = 4;
 
 /** Version 1 : TRACE historique (CV facultatif), jamais affichée. */
 export const PARAGRAPHES_V1: readonly string[] = [
@@ -47,10 +47,20 @@ export const PARAGRAPHES_V3: readonly string[] = PARAGRAPHES_V2.map((p) => {
   return p;
 });
 
+/**
+ * Version 4 (D-179, 02/12/2026) : la phrase « pas de score, pas de tri automatique » n'est plus exacte, car l'application affiche au service RH un pourcentage
+ * de correspondance entre les compétences déclarées et celles de l'offre. Seul le paragraphe « Qui les voit » change : une personne décide toujours,
+ * le pourcentage est une aide à la lecture, il n'écarte aucune candidature, et le candidat peut demander des précisions.
+ */
+export const PARAGRAPHES_V4: readonly string[] = PARAGRAPHES_V3.map((p) => p.startsWith("**Qui les voit**")
+  ? "**Qui les voit** : le service RH et le responsable du recrutement de cette offre, **eux seuls**. **Aucune décision n'est prise automatiquement** : une personne examine chaque candidature et décide. Pour l'aider à lire les candidatures, l'application compare les compétences que vous déclarez avec celles de l'offre et affiche un **pourcentage de correspondance** ; ce pourcentage n'est qu'une aide, il ne décide de rien, n'écarte aucune candidature et n'entre pas dans un classement. Vous pouvez demander des précisions sur ce calcul à [adresse e-mail RH]."
+  : p);
+
 /** Gabarits complets tels que conservés en base (une ligne par paragraphe). */
 export const GABARIT_V1 = PARAGRAPHES_V1.join("\n");
 export const GABARIT_V2 = PARAGRAPHES_V2.join("\n");
 export const GABARIT_V3 = PARAGRAPHES_V3.join("\n");
+export const GABARIT_V4 = PARAGRAPHES_V4.join("\n");
 
 /** Vrai si toutes les informations légales sont renseignées : seulement alors le texte d'information (et le dépôt) existent. */
 export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsable && c.emailRh && c.hebergeurSite && c.hebergeurBase && c.region);
@@ -59,7 +69,7 @@ export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsa
 export function paragraphesInformation(c: ConfigCarriere): string[] {
   if (!c.responsable || !c.emailRh || !c.hebergeurSite || !c.hebergeurBase || !c.region) return [];
   const { responsable, emailRh, hebergeurSite, hebergeurBase, region } = c;
-  return PARAGRAPHES_V3.map((p) => p
+  return PARAGRAPHES_V4.map((p) => p
     .replaceAll("[raison sociale de l'organisation]", responsable)
     .replaceAll("[adresse e-mail RH]", emailRh)
     .replaceAll("[hébergeur du site]", hebergeurSite)

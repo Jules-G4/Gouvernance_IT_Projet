@@ -3696,3 +3696,139 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 56 — Fiche candidat lisible, CV en sur-couche, bouton « Refuser »
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Rendre la fiche candidat lisible, ouvrir les CV sans téléchargement, permettre de refuser depuis la fiche. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand on ouvre les CV dans les offres, il se télécharge. il faudrait plutot qu'il s'ouvre dans l'outil comme une nouvelle page en sur-couche sans se télécharger sauf si on clique sur télécharger. On est d'accord que quand j'embauche quelqu'un, les autres sont tous déjà réjétée ?
+
+> Quand il y a un entretien d'ailleurs, ce n'est pas lisible non plus. De plus il faudrait une grille d'entretien à remplir pour aider les RH à préprarer les entretiens et prendre des notes. Je valide cette levée de regle. Commence comme tu veux
+
+> Je n'ai pas de bouton pour rejeté le candidat ? Il faut l'ajouter !
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Réponse à la question : l'embauche refuse déjà automatiquement les autres candidatures (RG-REC-15). Le téléchargement forcé des CV du site carrière venait de l'avis RGPD §5 ; la levée a été soumise puis validée.
+- Aperçu du CV en sur-couche (route inline avec contrôle `%PDF-`, en-têtes), fiche en blocs, entretiens en cartes, bouton « Refuser la candidature » (D-174). Refus en masse et grille d'entretien : non faits, en attente de validation.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 57 — Kanban en deux vues, offres dupliquées/rouvertes, grille d'entretien, calendrier cliquable
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Faciliter le tri des candidatures, la réouverture des offres, la préparation des entretiens et leur lecture dans le calendrier. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Quand je fais le glissant sur le tableau, je n'arrive pas à les apporters jusqu'à rejeter car c'est trop loin et le tableau ne défile pas avec moi quand je "porte" une candidature. On devrait faire 2 vue Kanban : 1. faire le tri "candidat/ pré-séléctionner / rejeté" on peut planifier l'entretien dedans aussi. Puis une  qui suit les pré-séléctionner / entretien / offre envoyé / rejeté et quand la personne accepté alors intégré. Pas besoin de colonne intégré ? Je ne sais pas si c'est une bonne idée. Dans les 2 cas il faut enlever la colonne intgré. Quand on a le go on clique sur "intégré" et là le collaboateur est créer tu sais le bouton qui lance l'onboarding. D'ailleurs rajoute que si la RH complète la grille d'entretien alors ca doit cocher seul que l'entretien est passé
+
+> Oui. fais tout à la suite, sans me demander. Ne met ps "Integré" met "Créer le profil collaborateur" et ça génère la fiche collab etc.. mais normalement ca excite déjà. D'ailleurs cliquer sur ce bouton clôture l'offre car on a embauché quelqu'un. Il faudrait rajouter qu'on puisse copier-coller des offres meme déjà pourvue si on doit refaire les memes, et les réouvrir si besoin.
+
+> dans le calendrier des recrutements, on voit mal les rdv. quand je survole le rdv je devrais voir les détails, et quand je clique dessus il faudra que j'arrive sur le profil candidat de la personne (avec la grille d'examen et le lien de connexion a
+
+> à la visio*
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Kanban : vues « Tri » et « Suivi », plus de colonne « Intégré », bouton « Créer le profil collaborateur », défilement au glisser (D-175).
+- Offres : « Dupliquer » et « Rouvrir » (migration 020, D-176). Grille d'entretien et lien de visio (migration 021, D-177, D-178). Calendrier : infobulle au survol, clic vers la fiche et la grille.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 58 — Pourcentage de correspondance et mode tri des nouveaux
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 01/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Aider à trier les nouvelles candidatures avec un pourcentage de correspondance, en ouvrant les fiches une à une. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Il faudrait un focus sur les nouveaux avec un système de match : dans le tableau Kanban je clique sur nouveau pour voir les candidats > la j'ai un profil (une fiche candidat) avec le noueau format > j'ai un scoring de est ce que le profil match avec l'offre > ensuite je dis présélectionner" ou "rejeté" et je fais àa sur tout. comme ça, ça les ouvre tout seul et m'aide à décider et moi juste je clique. Tu vois ?
+
+> Non je veux revenir sur la regle de l'equipe et faire cette nouvelle fonctionnalité. Garde tes idées, elles sont bonnes, mais rajoute un % de matching à l'offre.  Quel problème avec le tri autm-omatisé ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- L'IA a signalé le conflit avec RG-REC-27 et les risques (RGPD art. 22, biais), puis, sur décision explicite, a ajouté un pourcentage limité aux compétences (D-179) et le mode « Trier les nouveaux » (Présélectionner, Refuser, Passer), sans tri ni décision automatique.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 59 — Recette de la preview : bouton Refuser, matching visible, planification au glisser
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Corriger les retours de la preview sur la fiche candidat et le Kanban. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> J'ai pu voir dans la preview les nouveautés, il faut que le bouton "Refuser la candidature" soit plus voyant.  (là on voit plus les supprimer qui prennent trop de place). Et je ne vois pas le système de matching
+
+> Quand je met de présélctionner à Entretien Planifier en glissant sur le tableau, s'il n'y a pas d'entretien cela doit ouvrir directement la page "Planifier un entretien"
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Bouton « Refuser la candidature » large et collant, demandes du candidat repliées, pourcentage affiché sur les cartes du Kanban, formulaire d'entretien ouvert au glisser vers « Entretien planifié » (D-180).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 60 — Rond de correspondance et tri par glisser
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Rendre le matching visible sur les cartes et le tri des nouveaux plus fluide. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je veux que le matching apparaissent sur les petites carte avec un rond et le pourcentage dedans. Et comment j'ouvre le système de tri du matching ? avec le truc de swipe ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Rond de correspondance sur les cartes, bouton « Trier les nouveaux » dans la barre des vues, poignée à glisser et flèches clavier en mode tri (D-181).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

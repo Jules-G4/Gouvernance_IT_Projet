@@ -104,3 +104,34 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ### RG-REC-26 (amendée, D-159) — Calendrier : vues Jour, Semaine, Mois
 **Statut** : Validée (Elsa PAYAN, 01/12/2026). Voir D-159. Heures visibles en Jour et Semaine ; droits inchangés (RG-REC-26, RB-12).
+
+## D-175 : Kanban en deux vues (RG-REC-60 à 62)
+- **RG-REC-60** : le tableau d'une offre s'affiche en vue « Tri » (Nouveau, Présélectionné, Refusé) ou « Suivi » (Présélectionné, Entretien planifié, Offre envoyée, Refusé). Même données, mêmes droits, mêmes règles de mouvement (RG-REC-11, 12, 13) ; seul l'affichage change. Une phrase signale les candidatures d'une autre étape.
+- **RG-REC-61** : plus de colonne « Intégré ». Le bouton « Créer le profil collaborateur » (RH, carte « Offre envoyée ») exécute le passage en « Intégré » existant : date d'arrivée, offre « Pourvue », autres candidatures « Refusé » (RG-REC-15), fiche d'onboarding. L'état reste en base ; une ligne « Recrutement conclu » le rappelle.
+- **RG-REC-62** : pendant un glisser-déposer, le tableau (et la page) défilent près des bords ; les boutons « Déplacer » restent disponibles.
+
+## D-176 à D-178 : offres, grille d'entretien, calendrier (RG-REC-63 à 68)
+- **RG-REC-63** : la grille d'entretien se prépare (questions, critères) avant l'entretien et se complète pendant ou après ; critères par défaut : motivation, expérience, savoir-être, puis les compétences de l'offre (6 au plus).
+- **RG-REC-64** : l'appréciation d'un critère est qualitative (3 niveaux), jamais chiffrée ; aucun total, aucun classement entre candidats (RG-REC-27).
+- **RG-REC-65** : « Terminer la grille » exige une appréciation pour chaque critère ; elle passe l'entretien en « Réalisé » (sauf s'il n'a pas encore commencé) et fige la grille. Une grille se lit seule si la candidature est « Refusé » ou « Intégré », ou l'entretien annulé.
+- **RG-REC-66** : visibilité de la grille : service RH et manager de l'offre, comme les notes ; supprimée avec la candidature.
+- **RG-REC-67** : une offre Pourvue ou Annulée peut être dupliquée (copie en brouillon) ou rouverte (retour en « Publiée », sans date de clôture) par le RH ; les candidatures refusées le restent.
+- **RG-REC-68** : lien de visio facultatif, https, 255 caractères au plus, sans identifiant ni mot de passe ; le calendrier n'en montre que le domaine.
+
+## D-179 : correspondance avec l'offre et mode tri (RG-REC-69 à 72) ; amende RG-REC-27
+- **RG-REC-69** : pourcentage = compétences de l'offre couvertes par celles déclarées du candidat ÷ compétences de l'offre, arrondi à l'entier ; comparaison sans casse, sans accents, espaces et doublons ignorés.
+- **RG-REC-70** : non calculable (aucun pourcentage) si l'offre ou le candidat n'a aucune compétence ; jamais « 0 % » par défaut.
+- **RG-REC-71** : affichage en tête de fiche : pourcentage, « n compétences sur m demandées », listes couvertes / manquantes / en plus, et mention « aide à la lecture : ne décide de rien ». Aucune autre donnée n'entre dans le calcul ; aucun classement, tri ou décision automatique.
+- **RG-REC-72** : « Trier les nouveaux (n) » (colonne « Nouveau ») ouvre les fiches une à une dans l'ordre du tableau, avec « k sur n », « Présélectionner », « Refuser » (motif obligatoire, RG-REC-13) et « Passer » ; la fiche suivante s'ouvre après chaque décision ; fin de liste : message « Tri terminé ».
+- **RG-REC-27 (amendée)** : « aucun score » ne s'applique plus à la correspondance de compétences (RG-REC-69) ; reste vrai pour la grille d'entretien (RG-REC-64), le classement et les décisions.
+
+## D-180 : retours de recette (RG-REC-73, 74)
+- **RG-REC-73** : le pourcentage de correspondance (RG-REC-69) s'affiche aussi sur les cartes des colonnes « Nouveau » et « Présélectionné » ; aucun tri ni classement par pourcentage ; la liste du Kanban ne renvoie que ce nombre (jamais les compétences).
+- **RG-REC-74** : déplacer une carte vers « Entretien planifié » alors qu'aucun entretien n'est planifié ouvre le formulaire de planification ; une fois l'entretien enregistré, la carte est déplacée (le serveur revérifie, RG-REC-11 et RG-REC-23).
+
+## D-181 : rond de correspondance et tri par glisser (RG-REC-75, 76)
+- **RG-REC-75** : le pourcentage de correspondance (RG-REC-69) s'affiche sur les cartes « Nouveau » et « Présélectionné » dans un rond (anneau proportionnel, nombre au centre) ; pas de rond si non calculable ; l'ordre des cartes ne dépend pas du pourcentage.
+- **RG-REC-76** : en mode tri, glisser la poignée à droite présélectionne, à gauche ouvre le refus (motif obligatoire, RG-REC-13) ; flèches droite, gauche et bas au clavier (hors saisie de texte, hors dialogue ouvert) ; les boutons équivalents restent ; le serveur décide de toute façon.
+
+## D-182 : couleur du rond (RG-REC-77)
+- **RG-REC-77** : rond et pourcentage de la fiche en vert à partir de 70 %, en jaune de 30 à 69 %, en rouge sous 30 % ; couleurs du thème ; libellé écrit « correspondance élevée / moyenne / faible » ; aucune conséquence automatique.
