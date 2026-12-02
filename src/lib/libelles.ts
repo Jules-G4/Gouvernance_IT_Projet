@@ -354,6 +354,7 @@ export const RAISONS_COURTES: Record<string, string> = {
   "M-IMP-59": "Collaborateurs absents du fichier",
   "M-IMP-66": "Stagiaire : soldes du fichier ignorés",
   "M-IMP-67": "Classification non reconnue",
+  "M-IMP-70": "Adresse e-mail créée automatiquement",
   "M-IMP-68": "Manager en attente de décision RH",
 };
 
