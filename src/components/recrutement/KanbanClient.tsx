@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
@@ -20,6 +20,7 @@ import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/r
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import GlisseTri from "./GlisseTri";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
@@ -156,6 +157,23 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     });
   }
 
+  // D-181 : au clavier, pendant le tri : → présélectionner, ← refuser (motif demandé), ↓ passer ; jamais pendant la saisie d'un motif ou d'un texte
+  const actionsTri = useRef<{ pre: () => void; ref: () => void; passer: () => void } | null>(null);
+  useEffect(() => {
+    if (!tri) return;
+    const touche = (e: KeyboardEvent) => {
+      const cible = e.target as HTMLElement | null;
+      if (refus || occupe || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (cible && (["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName) || cible.isContentEditable)) return;
+      if (document.querySelector('[aria-modal="true"] [aria-modal="true"]')) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); actionsTri.current?.pre(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); actionsTri.current?.ref(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); actionsTri.current?.passer(); }
+    };
+    document.addEventListener("keydown", touche);
+    return () => document.removeEventListener("keydown", touche);
+  }, [tri, refus, occupe]);
+
   function demander(carte: CarteVue, vers: Colonne) {
     if (vers === carte.colonne) return;
     if (vers === "Refusé") setRefus(carte);
@@ -212,6 +230,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {(["tri", "suivi"] as const).map((v) => (
             <Bouton key={v} variante={affichage === v ? "principal" : "secondaire"} compact aria-pressed={affichage === v} onClick={() => setAffichage(v)}>{LIBELLE_VUE[v]}</Bouton>
           ))}
+          {ouverte && kanban.cartes.some((x) => x.colonne === "Nouveau") && (
+            <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) setTri({ ids, pos: 0 }); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>
+          )}
           <span className={s.meta}>{affichage === "tri" ? "Trier les nouvelles candidatures : Nouveau, Présélectionné, Refusé." : "Suivre les candidats retenus : Présélectionné, Entretien planifié, Offre envoyée, Refusé."}</span>
         </div>
       )}
@@ -266,7 +287,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
-                          <span className={s.pastilleMatch} title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien">Correspondance {c.correspondance} %</span>
+                          <span className={s.rondMatch} style={{ "--p": c.correspondance } as React.CSSProperties} role="img" aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %. Une aide, qui ne décide de rien.`} title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien">
+                            <span>{c.correspondance}%</span>
+                          </span>
                         )}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
@@ -324,6 +347,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {tri && !fiche && (() => {
         const carte = kanban.cartes.find((x) => x.id === tri.ids[tri.pos]);
         if (!carte) return null;
+        const pre = async () => { if (await envoyer(carte, "Présélectionné")) triSuivant(); };
+        actionsTri.current = { pre, ref: () => setRefus(carte), passer: triSuivant };
         return (
           <PanneauCandidat
             key={carte.id} carte={carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onFermer={() => { setTri(null); routeur.refresh(); }}
@@ -331,10 +356,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
                 <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
                 <div className={s.actions}>
-                  <Bouton compact disabled={occupe} onClick={async () => { if (await envoyer(carte, "Présélectionné")) triSuivant(); }}>Présélectionner</Bouton>
+                  <Bouton compact disabled={occupe} onClick={pre}>Présélectionner</Bouton>
                   <Bouton variante="refus" compact disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
                   <Bouton variante="discret" compact disabled={occupe} onClick={triSuivant}>Passer</Bouton>
                 </div>
+                <GlisseTri desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)} />
+                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour passer.</p>
               </div>
             )}
           />

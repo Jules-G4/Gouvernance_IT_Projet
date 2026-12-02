@@ -3808,3 +3808,27 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 60 — Rond de correspondance et tri par glisser
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Rendre le matching visible sur les cartes et le tri des nouveaux plus fluide. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Je veux que le matching apparaissent sur les petites carte avec un rond et le pourcentage dedans. Et comment j'ouvre le système de tri du matching ? avec le truc de swipe ?
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Rond de correspondance sur les cartes, bouton « Trier les nouveaux » dans la barre des vues, poignée à glisser et flèches clavier en mode tri (D-181).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
