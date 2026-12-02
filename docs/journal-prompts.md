@@ -3838,7 +3838,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Faire appliquer au socle GTA les retours de recette rédigés par Marie-Lou dans un document partagé, sans perdre le travail déjà fait. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3866,7 +3866,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Décider si les cadres et les non-cadres ont des régimes de temps de travail différents. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3894,7 +3894,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Enchaîner les chantiers issus des retours de recette, trancher les règles avec le skill rh-metier et mettre en ligne chaque lot. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3927,7 +3927,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Mettre en place les points du tableau de couverture retenus par l'équipe. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
@@ -3955,7 +3955,7 @@ _À compléter par l'équipe_
 
 | Champ | Contenu |
 |---|---|
-| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou (prompts envoyés par Éloïse, Marie-Lou n'ayant pas accès à Claude) · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
 | **Objectif** | Coder le tri des types d'absence, appliquer les migrations et mettre en production. |
 
 **Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
