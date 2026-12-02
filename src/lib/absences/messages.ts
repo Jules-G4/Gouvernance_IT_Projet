@@ -25,6 +25,13 @@ export const LIBELLES_TYPES = {
   REVISION: "Congé révision (alternant)",
   RESERVE: "Réserve militaire, police ou sapeur-pompier",
   HEURES_SYNDICALES: "Heures syndicales",
+  TELETRAVAIL: "Télétravail",
+  CONGE_PATHOLOGIQUE: "Congé pathologique avant maternité",
+  MECENAT: "Mécénat de compétences",
+  ASSOCIATION: "Congé pour association",
+  CONGE_EXCEPTIONNEL: "Don du sang ou autre congé exceptionnel",
+  INSTANCES_REPRESENTATIVES: "Réunion des instances représentatives",
+  DELEGATION: "Délégation (crédit d'heures, bon de délégation, fonction syndicale)",
 } as const;
 
 export const LIBELLES_STATUTS = {
@@ -53,7 +60,7 @@ export const REFUS_NEUTRE = "Oups, cette page n'est pas pour toi. Tu n'as pas le
 export const CODES_ERREUR = [
   "type_manquant", "date_manquante", "fin_avant_debut", "demi_journee", "hors_bornes", "type_inconnu", "type_interdit",
   "commentaire_long", "hors_contrat", "passe", "aucun_jour_ouvre", "chevauchement", "aucun_valideur",
-  "regul_motif_manquant", "regul_pas_passe", "regul_trop_ancienne", "regul_type_interdit",
+  "teletravail_anciennete", "teletravail_quota", "regul_motif_manquant", "regul_pas_passe", "regul_trop_ancienne", "regul_type_interdit",
   "solde_insuffisant", "arret_prolongation_manquante", "arret_date_effet_manquante", "arret_date_effet_apres_debut", "arret_sortie_manquante",
 ] as const;
 export type CodeErreurSaisie = (typeof CODES_ERREUR)[number];
@@ -61,6 +68,10 @@ export type CodeErreurSaisie = (typeof CODES_ERREUR)[number];
 export const M = {
   // 17.2 Saisie et envoi
   typeManquant: "Choisis un type d'absence pour continuer.",
+  // RG-GTA-176 : télétravail (accord collectif de l'entreprise)
+  teletravailAnciennete: (date: string) => `Le télétravail est ouvert après 3 mois d'ancienneté : tu pourras en demander à partir du ${jj(date)}.`,
+  teletravailQuota: (deja: number, trimestre: number, annee: number) => `Tu as déjà ${String(deja).replace(".", ",")} jours de télétravail au trimestre ${trimestre} de ${annee}, le maximum est 25. Réduis ta demande ou choisis d'autres dates.`,
+  accordTeletravail: (prenom: string) => `C'est noté : ton accord est enregistré. La demande de télétravail de ${prenom} part au service RH pour le second accord.`,
   // RG-GTA-167 : régularisation d'une absence passée par le RH
   regulMotifManquant: "Écris le motif de la régularisation (5 caractères au moins). Il est conservé dans le journal ; n'y écris aucune information médicale.",
   regulPasPasse: "Cette absence n'est pas dans le passé. Pour une absence en cours ou à venir, la personne fait sa demande elle-même.",

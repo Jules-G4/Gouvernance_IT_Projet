@@ -15,7 +15,7 @@ import Calendrier from "./Calendrier";
 import { VueAnnee, VueSemaine } from "./VuesCalendrier";
 import s from "./absences.module.css";
 
-export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon" };
+export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean };
 
 export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean }) {
   const [debut, setDebut] = useState<DateIso | "">("");

@@ -10,7 +10,8 @@ export const VUES: readonly VueCalendrier[] = ["semaine", "mois", "annee"];
 export const VUE_PAR_DEFAUT: VueCalendrier = "mois";
 
 export type StatutMarque = "validee" | "en_attente" | "brouillon";
-export interface MarqueAbsence { debut: DateIso; fin: DateIso; statut: StatutMarque }
+/** `teletravail` : le jour est un jour de télétravail (couleur propre, RG-GTA-176), pas une absence. */
+export interface MarqueAbsence { debut: DateIso; fin: DateIso; statut: StatutMarque; teletravail?: boolean }
 
 /** Lundi de la semaine qui contient `d` (semaine du lundi au dimanche). */
 export const lundiDe = (d: DateIso): DateIso => ajouterJours(d, -(jourSemaineIso(d) - 1));
@@ -31,6 +32,10 @@ export function decalerSemaine(d: DateIso, n: number): DateIso {
 /** Statut de l'absence qui couvre le jour (la première trouvée) ou undefined. Week-ends et fériés ne sont jamais marqués. */
 export const marqueDuJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): StatutMarque | undefined =>
   marques?.find((m) => j >= m.debut && j <= m.fin)?.statut;
+
+/** Vrai si l'absence qui couvre le jour (la première trouvée) est du télétravail. */
+export const teletravailLeJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): boolean =>
+  marques?.find((m) => j >= m.debut && j <= m.fin)?.teletravail === true;
 
 /** Les années affichables : bornes de l'application. */
 export const anneeMin = Number(DATE_MIN.slice(0, 4));

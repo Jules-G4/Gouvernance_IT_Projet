@@ -115,10 +115,10 @@ describe("Ordre des contrôles bloquants (RG-GTA-65)", () => {
     expect(controlerEnvoi(demande({ type: "Autre" }), cs)).toMatchObject({ ok: true });
   });
   it("RG-GTA-60 : types proposés selon le contrat", () => {
-    expect(typesAutorises("CDI")).toHaveLength(12); // « Autre » retiré, 8 types supplémentaires sans les 2 de l'alternance (RG-GTA-162, 163)
-    expect(typesAutorises("Alternance")).toHaveLength(14);
+    expect(typesAutorises("CDI")).toHaveLength(19); // 5 courants + 14 situations particulières hors alternance (RG-GTA-162, 163, 176, 179, 180)
+    expect(typesAutorises("Alternance")).toHaveLength(21);
     expect(typesAutorises("Freelance")).toEqual(["Autre"]);
-    expect(typesAutorises("Stage")).toEqual(["Autre"]);
+    expect(typesAutorises("Stage")).toEqual(["TELETRAVAIL", "Autre"]); // télétravail ouvert à tous les contrats sauf freelance (RG-GTA-176)
   });
   it("(e) RG-GTA-66 : 1054 (CDD à 2026-12-31) ne peut pas dépasser la fin du contrat ; du 28 au 31/12 : 4 jours", () => {
     const c54 = contexteControle(1054, "2026-12-15", { dateFinContrat: "2026-12-31" });
