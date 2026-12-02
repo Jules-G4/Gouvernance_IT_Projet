@@ -168,6 +168,9 @@ export const ECRAN = {
   fermer: "Fermer sans enregistrer",
   typeEtiquette: "Type",
   autresMotifs: "Autres motifs",
+  ongletCourants: "Courants",
+  ongletParticuliers: "Situations particulières",
+  ongletsTypes: "Catégorie de motif",
   // RG-GTA-165 : arrêt maladie
   arretTitre: "Ton arrêt de travail",
   arretProlongation: "Prolongation",
