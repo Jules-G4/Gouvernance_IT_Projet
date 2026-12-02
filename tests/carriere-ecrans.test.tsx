@@ -239,11 +239,11 @@ describe("SC-04, SC-07 : accusé de réception et mentions légales", () => {
     expect(h).toContain("Cette page ne s&#x27;affiche qu&#x27;une seule fois, juste après l&#x27;envoi.");
     expect(h).toContain("rh@example.org");
   });
-  it("mentions légales, configuration complète : sections 1 à 6 (« Fin du site » seulement avec une date), texte v3 identique à celui du formulaire, aucun cookie de suivi, aucun crochet", async () => {
+  it("mentions légales, configuration complète : sections 1 à 6 (« Fin du site » seulement avec une date), texte v4 identique à celui du formulaire, aucun cookie de suivi, aucun crochet", async () => {
     complete();
     const h = await page(Promise.resolve(<PageMentions />));
     for (const t of ["1. Qui publie ce site", "2. Où le site est hébergé", "3. Vos données de candidature", "4. Vos droits", "5. Cookies et suivi", "6. Les données techniques",
-      "aucun cookie de suivi, aucun outil de mesure d&#x27;audience", "au plus 24 heures", "version 3", "CV en PDF (obligatoire, 2 Mo au plus)",
+      "aucun cookie de suivi, aucun outil de mesure d&#x27;audience", "au plus 24 heures", "version 4", "CV en PDF (obligatoire, 2 Mo au plus)",
       "Ce message ne remplace pas une candidature.", "Vous pouvez demander la suppression de votre CV seul : votre candidature est alors conservée, mais sans CV le service RH peut ne pas poursuivre son examen.",
       "Le site est hébergé par Hébergeur test du site. Les données de candidature et les CV sont conservés chez Hébergeur test de la base, dans la région suivante : Région test."]) expect(h, t).toContain(t);
     expect(h).not.toContain("Fin du site");

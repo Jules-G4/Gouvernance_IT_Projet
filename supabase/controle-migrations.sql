@@ -1054,7 +1054,8 @@ with attendus(mig, genre, objet) as (
     ('20261201000021','rls','grilles_entretien'),
     ('20261201000021','fonction','rec_enregistrer_grille'),
     ('20261201000021','colonne','entretiens_recrutement.lien_visio'),
-    ('20261201000021','fonction','rec_definir_lien_visio')
+    ('20261201000021','fonction','rec_definir_lien_visio'),
+    ('20261201000022','table','carriere_textes_information')
 
 ),
 migrations(mig, nom) as (
@@ -1095,7 +1096,8 @@ migrations(mig, nom) as (
     ('20261201000018', '20261201000018_modifier_fiche'),
     ('20261201000019', '20261201000019_fiche_coordonnees'),
     ('20261201000020', '20261201000020_offres_dupliquer_rouvrir'),
-    ('20261201000021', '20261201000021_grille_entretien')
+    ('20261201000021', '20261201000021_grille_entretien'),
+    ('20261201000022', '20261201000022_site_carriere_texte_version_4')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1199,6 +1201,9 @@ speciaux(mig, genre, objet, ok) as (
     ('20261128000003', 'contenu', 'carriere_textes_information : version 3 (contact RH et suppression du CV seul) présente',
        coalesce(case when to_regclass('public.carriere_textes_information') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 3 and texte like ''%Ce message ne remplace pas une candidature%'' and texte like ''%suppression de votre CV seul%''', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261201000022', 'contenu', 'carriere_textes_information : version 4 (pourcentage de correspondance, aide à la lecture) présente',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 4 and texte like ''%pourcentage de correspondance%''', false, true, '')))[1]::text::int = 1 end, false)),
     ('20261128000004', 'contenu', 'historique_candidature : événements coordonnees_corrigees et cv_efface autorisés',
        exists (select 1 from pg_constraint k where k.conname = 'historique_candidature_evenement_check'
                  and k.conrelid = to_regclass('public.historique_candidature') and pg_get_constraintdef(k.oid) like '%coordonnees_corrigees%' and pg_get_constraintdef(k.oid) like '%cv_efface%')),

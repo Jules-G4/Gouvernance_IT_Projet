@@ -110,7 +110,7 @@ describe("RG-CAR-05 à 13, 16 : dépôt accepté", () => {
     expect(r.quand.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(r.quand.heure).toMatch(/^\d{2}:\d{2}$/);
     const c = (await q(db, "select * from candidatures where email='samir.test@example.org'"))[0];
-    expect(c).toMatchObject({ source: "Site carrière", colonne: "Nouveau", message_candidat: "Je suis intéressé par le poste.", telephone: "+33 6 39 98 12 34", cv_type: "pdf", cv_nom: "CV de Samir TEST", reference_candidature: r.reference, info_version: 3 });
+    expect(c).toMatchObject({ source: "Site carrière", colonne: "Nouveau", message_candidat: "Je suis intéressé par le poste.", telephone: "+33 6 39 98 12 34", cv_type: "pdf", cv_nom: "CV de Samir TEST", reference_candidature: r.reference, info_version: 4 });
     const chemin = String(c.cv_chemin);
     expect(chemin).toMatch(/^carriere\/[0-9a-f]{48}\.pdf$/);
     expect(chemin).not.toMatch(/samir|test|cv-samir/i);
@@ -121,7 +121,7 @@ describe("RG-CAR-05 à 13, 16 : dépôt accepté", () => {
   it("les valeurs imposées par le navigateur (colonne, source, statut, auteur, date, version) sont ignorées", async () => {
     const r = await deposer(entree("malin@example.org", { saisie: { colonne: "Intégré", source: "Interne", statut: "refuse", auteur: 1091, date_candidature: "2020-01-01", collaborateur_id: 1004, info_version: 99 } }), OPTIONS);
     expect(r.statut).toBe("recu");
-    expect((await q(db, "select colonne, source, collaborateur_id, info_version, date_candidature::text d from candidatures where email='malin@example.org'"))[0]).toMatchObject({ colonne: "Nouveau", source: "Site carrière", collaborateur_id: null, info_version: 3 });
+    expect((await q(db, "select colonne, source, collaborateur_id, info_version, date_candidature::text d from candidatures where email='malin@example.org'"))[0]).toMatchObject({ colonne: "Nouveau", source: "Site carrière", collaborateur_id: null, info_version: 4 });
     expect((await q(db, "select date_candidature::text d from candidatures where email='malin@example.org'"))[0].d).not.toBe("2020-01-01");
   });
 });
@@ -253,12 +253,12 @@ describe("D-123 : CV obligatoire côté serveur (RG-CAR-06 point 1 ; CT-CAR-21, 
     // avec un vrai PDF, le même appel est accepté (contrôle témoin)
     expect((await actionDeposer(formulaire(new File([PDF], "cv.pdf", { type: "application/pdf" }), "action.avec.cv@example.org"))).statut).toBe("recu");
   });
-  it("CT-CAR-34 (D-124, version 3) : la carte porte la version 3 ; un formulaire ouvert avec une ancienne version (1 ou 2) est refusé (rien enregistré) ; une version forcée dans la saisie est ignorée", async () => {
+  it("CT-CAR-34 (D-124, D-179, version 4) : la carte porte la version 4 ; un formulaire ouvert avec une ancienne version (1, 2 ou 3) est refusé (rien enregistré) ; une version forcée dans la saisie est ignorée", async () => {
     const ok = await deposer(entree("v3@example.org", { saisie: { info_version: 1, version: 1 } }), OPTIONS);
     expect(ok.statut).toBe("recu");
-    expect(await nb(db, "select count(*) n from candidatures where email='v3@example.org' and info_version=3")).toBe(1);
+    expect(await nb(db, "select count(*) n from candidatures where email='v3@example.org' and info_version=4")).toBe(1);
     const avant = await compteurs();
-    for (const v of [1, 2]) {
+    for (const v of [1, 2, 3]) {
       const ancien = fabriquerJeton(SECRET, { reference: refOffre, version: v, ouvertLe: T0 });
       expect(await deposer(entree(`v${v}.ancien@example.org`, { jeton: ancien }), OPTIONS)).toEqual({ statut: "probleme" });
     }
@@ -388,7 +388,7 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
     const parRh = await ficheCandidat(rh(), id);
     expect(parRh.statut).toBe("ok");
     if (parRh.statut !== "ok") return;
-    expect(parRh.fiche.site).toMatchObject({ message: "Mon message", infoAcceptee: { version: 3 }, peutEffacer: true });
+    expect(parRh.fiche.site).toMatchObject({ message: "Mon message", infoAcceptee: { version: 4 }, peutEffacer: true });
     expect(parRh.fiche.site?.reference).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     expect(parRh.fiche).toMatchObject({ source: "Site carrière", email: "fiche@example.org", cv: { type: "pdf", nom: "CV de Samir TEST" }, conservation: { genre: "en_cours" } });
     expect(parRh.fiche.historique).toMatchObject([{ evenement: "creation", auteur: "Système (site carrière)", vers: "Nouveau" }]);

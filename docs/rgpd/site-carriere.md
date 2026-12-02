@@ -441,3 +441,6 @@ Environnement : **fictif uniquement**, jamais de vraie donnée.
 
 ## Amendement D-174 (01/12/2026) : aperçu du CV en sur-couche
 La règle « un CV venu d'un inconnu n'est jamais affiché dans une page de l'application » (§5) est levée à la demande d'Elsa PAYAN. Garde-fous : droits relus côté serveur ; PDF lu par le serveur, vérifié (`%PDF-`, 3 Mo au plus) puis servi en inline avec `nosniff`, `no-store` et `Content-Security-Policy: default-src 'none'; frame-ancestors 'self'` ; `X-Frame-Options: SAMEORIGIN` limité à `/recrutement/cv/:id` ; fichier non PDF : téléchargement seul. Risque résiduel : le lecteur PDF du navigateur affiche un fichier d'inconnu (pas de `sandbox`, que Chrome n'applique pas aux PDF).
+
+## Amendement D-179 (02/12/2026) : texte d'information, version 4
+Le texte version 3 affirmait « pas de score, pas de tri automatique ». Un pourcentage de correspondance des compétences étant désormais affiché au service RH, la **version 4** remplace ce passage dans « Qui les voit » : décision toujours humaine, pourcentage = aide à la lecture, aucun classement, précisions sur demande à l'adresse RH. Version 3 conservée telle quelle (immuable) pour les candidatures déjà déposées ; toute nouvelle candidature porte la version 4 (migration `20261201000022`).
