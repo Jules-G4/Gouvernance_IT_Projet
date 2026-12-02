@@ -3832,3 +3832,152 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 61 — Correction du GTA : cadrage et prompt de recette de Marie-Lou
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Faire appliquer au socle GTA les retours de recette rédigés par Marie-Lou dans un document partagé, sans perdre le travail déjà fait. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Dans cette conversation on vas faire la correction GTA, ma collaboratrice Marie-Lou a préparer un prompt de correction que je vais t'envoyer ensuite, avant que tu commences le travail check-up de ce qu'y a était fais entre temps (pour pas le supprimer) et ensuite tu lances le travail : comprendre ce qu'elle attend et la mise en place en fonction.
+
+> tu fais en prio les corrections de marie lou (elles toucheront pas ces sujets de tête c'est ok), fais le prompt de marie lou et passe tous en main
+
+> voici le liens du prompt de Marie-Lou, fais le mets le en main et publie le sur le lien public. c'est partie
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Inventaire des PR ouvertes touchant le GTA (#17, #24, #25), lecture du document de suivi « GTA » (deux onglets identiques, 01/12 et 02/12), tableau de couverture, puis découpage en chantiers appliqués dans l'ordre du circuit (product-owner, rh-metier, rgpd-securite, ux-ui, développement, tests).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 62 — Régime de temps de travail : tout le monde au forfait jours
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Décider si les cadres et les non-cadres ont des régimes de temps de travail différents. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> question : on a des cadres et des non-cadres qui se distingue dans nos collaborateurs
+
+> parce que on vondrait mettre en place u régime différents de temps de travail selon la cat en gros : cadre ont un forfait jours et les non-cadres forfait heures 35h
+
+> on vas mettre tous le monde au forfait jour tant pis c'est trop compliqué on garde en tête l'idée pour plus tard
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Question posée à l'IA, options présentées, décision orale de l'équipe consignée : forfait jours pour tous, distinction cadre / non-cadre gardée pour plus tard (heures, CET et paie hors périmètre).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 63 — Chantiers GTA enchaînés, arbitrages RH et migrations Supabase
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Enchaîner les chantiers issus des retours de recette, trancher les règles avec le skill rh-metier et mettre en ligne chaque lot. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> lance les chantiers suivants, automatiquement les uns après les autres
+
+> on verra plus tard gardde en t^te ça : Le solde « à une date » ne servira presque à rien... pour le 2. c'est les RH qui valide la maladie, et c'ets lui qui vérifié la PJ. le manager vois le motif (type) mais pas la PJ. oui lance les arbitrages
+
+> tu peux pas faire toi même les migrations ?
+
+> Mets en place les durées de conversation des arrêts ... 2 ans après qu'il soit parti de l'entreprise ... demande à notre skills RH ...
+
+> Non, pas de plafond pendant que le collaborateur est dans l'entreprise, juste après. La période d'Elsa laisse-la de côté ...
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Chantiers livrés : arrêt maladie (champs et pièce jointe visibles du RH et de la personne seulement), régularisation d'une absence passée, circuit RH de l'accident du travail, alerte d'arrêt continu de plus de 184 jours, conservation des arrêts 2 ans après le départ (cron de purge). PR #52 à #56, #63 fusionnées, migrations 015 et 016 fournies à copier-coller, releases vers `main`. Décisions D-168 à D-170.
+- La PR #24 est laissée ouverte à la demande de l'équipe.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 64 — Télétravail, plafond de la réserve, anomalie paternité, couleur distincte
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Mettre en place les points du tableau de couverture retenus par l'équipe. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> CET ... ok / Solde à une date on vas le revoir / Télétravail ça il faut lancer le chantier / Horaires ok / Plafond réserve à mettre en place / Une vingtaine de types j'ai pas compris / Repos de travail de nuit et d'astreinte faut le faire / Anomalie paternité oui à faire
+
+> Télétravail oui / Repos compensateurs on met de coter on vois apres / types: On peut les trier pour facilité le visuel genre un onglet principale + un onglets particulier à toi de réfléchie avec SKILL RH-Métier comment faire ce tri
+
+> mets un couleur différente pour le TT genre pour le différencier des absences
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Plafond de 10 jours par an pour la réserve avec alerte non bloquante, anomalie « paternité non accolée » visible du RH (PR #94). Télétravail avec double accord manager puis RH, ancienneté de 3 mois, 25 jours par trimestre, couleur bleue propre dans les calendriers (PR #98, migration `20261202000001`). Repos compensateurs mis de côté. Règles RG-GTA-174 à 178.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 65 — Menu des motifs d'absence en deux onglets, release et branchement Supabase / Vercel
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Marie-Lou, avec l'aide d'Éloïse · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Coder le tri des types d'absence, appliquer les migrations et mettre en production. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> OK pour tout, code le tri
+
+> donne les codes à copier coller dans supabase je le fais
+
+> c'est fait, fusionne tout et fais la release
+
+> je viens de te connecter à supabase maintenant tu peux le faire tous seule
+
+> tu as même accès à vercel maintenant ma star
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Onglets « Courants » et « Situations particulières » (5 familles), six types ajoutés, congé pathologique en circuit RH (PR #99, migration `20261202000002`, D-187, RG-GTA-179 et 180). Fusion de #94, #95, #98 et #99 dans `develop` avec résolution de conflits et renumérotation des décisions (télétravail D-186, tri D-187) après collision avec celles d'Elsa. Migration `20261201000023` (d'Elsa) appliquée via la connexion Supabase, objets vérifiés par requêtes. Release #102 vers `main`, déploiement Vercel `READY`, aucune erreur d'exécution sur 2 h. Contrôle navigateur en lecture seule des deux onglets en 13 pouces et en tablette.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
