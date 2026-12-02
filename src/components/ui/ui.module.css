@@ -427,3 +427,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 /* ---------- Champ : grille de formulaire, deux colonnes dès 768 px ; libellé → champ 8, champ → champ 16 ---------- */
 .grilleChamps { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-4); }
 @media (min-width: 768px) { .grilleChamps { grid-template-columns: 1fr 1fr; } }
+
+/* D-199 : boutons d'action à gauche de la croix dans l'en-tête d'une fenêtre */
+.fenetreActionsEntete { display: flex; align-items: center; gap: var(--jules-esp-3); flex-shrink: 0; }
+.fenetreTitreLigne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--jules-esp-3); }

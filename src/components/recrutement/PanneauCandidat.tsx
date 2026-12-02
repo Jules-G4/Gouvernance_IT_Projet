@@ -20,7 +20,8 @@ import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ApercuCv from "./ApercuCv";
 import PreciserMotif from "./PreciserMotif";
-import PlanificationEntretien from "./PlanificationEntretien";
+import { etiquetteCandidat } from "@/lib/recrutement/regles";
+import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntretien";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
@@ -35,6 +36,8 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   const [mode, setMode] = useState<"fiche" | "rectifier">("fiche");
   const [succes, setSucces] = useState<string | null>(null);
   const banniereSucces = useRef<HTMLDivElement>(null);
+  // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
+  const [planifier, setPlanifier] = useState(false);
 
   const charger = useCallback(async () => {
     try {
@@ -55,9 +58,11 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
-      sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
-      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+            libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+      etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
+      actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton> : undefined}
     >
+      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
       ) : (

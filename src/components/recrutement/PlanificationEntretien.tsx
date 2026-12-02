@@ -56,7 +56,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
         </ul>
       )}
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
-      {modifiable ? <Bouton variante="secondaire" compact onClick={() => setOuvert(true)}>Planifier un entretien</Bouton> : <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
+      {!modifiable && <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
       {grille && <GrilleEntretien entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={recharger} />}
       {annuler && (

@@ -44,15 +44,17 @@ export default function CarteDelai({ delais, action }: { delais: Delais; /** D-1
   return (
     <Carte as="section" aria-labelledby="t-delai">
       {action ? <div className={s.enteteCarte}><h2 id="t-delai">Délai moyen de recrutement</h2>{action}</div> : <h2 id="t-delai">Délai moyen de recrutement</h2>}
-      <p className={`chiffre ${s.grandChiffre}`}>
-        {delais.global ? <>{fr1(delais.global.moyenne)} <span className={s.delaiUnite}>jours</span></> : "—"}
-      </p>
-      <p className="legende">
-        De la publication de l'offre au passage en « Intégré ». Offres pourvues seulement
-        {delais.global ? ` (${delais.global.offres === 1 ? "1 offre" : `${delais.global.offres} offres`}).` : "."}
-      </p>
-      {delais.global === null && delais.exclues.length === 0 && <p className="legende">Aucune offre pourvue pour l'instant.</p>}
-      <div className={s.trois}>
+      <div className={s.delaiResume}>
+        <p className={`chiffre ${s.grandChiffre}`}>
+          {delais.global ? <>{fr1(delais.global.moyenne)} <span className={s.delaiUnite}>jours</span></> : "—"}
+        </p>
+        <p className="legende">
+          De la publication de l'offre au passage en « Intégré ». Offres pourvues seulement
+          {delais.global ? ` (${delais.global.offres === 1 ? "1 offre" : `${delais.global.offres} offres`}).` : "."}
+        </p>
+        {delais.global === null && delais.exclues.length === 0 && <p className="legende">Aucune offre pourvue pour l'instant.</p>}
+      </div>
+      <div className={s.delaiGroupes}>
         <Groupe titre="Par poste" lignes={delais.parPoste} exclues={exclues} max={max} />
         <Groupe titre="Par service" lignes={delais.parService} exclues={exclusServices} max={max} />
       </div>
