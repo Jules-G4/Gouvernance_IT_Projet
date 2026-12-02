@@ -231,6 +231,14 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
+      {fiche.reponses && fiche.reponses.length > 0 && (
+        <section aria-labelledby="h-reponses" className={s.blocFiche}>
+          <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
+          <ul className={s.reponsesQuestions}>
+            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong><p>{r.reponse}</p></li>)}
+          </ul>
+        </section>
+      )}
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
         <div className={s.pile}>

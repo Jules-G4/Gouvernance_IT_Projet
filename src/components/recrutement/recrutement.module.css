@@ -308,3 +308,7 @@
 .grilleCote { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); }
 .grilleCoteEntete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); }
 .grilleCoteEntete h2 { margin: 0; font-size: var(--jules-t-lg); }
+
+/* D-204 : réponses du candidat aux questions du recruteur */
+.reponsesQuestions { display: grid; gap: var(--jules-esp-4); margin: 0; padding: 0; list-style: none; }
+.reponsesQuestions p { margin: var(--jules-esp-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

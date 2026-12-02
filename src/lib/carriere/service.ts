@@ -13,10 +13,12 @@ import { adminServeur } from "@/lib/supabase/admin";
 import { configCarriere, secretCarriere } from "./config";
 import { hacher, lireJeton } from "./jeton";
 import {
-  controlerPdfPublic, dateFr, genererReference, libelleCv, libelleService, lireSaisieDepot, messageCv, referenceOffreValide, validerDepot,
+  controlerPdfPublic, dateFr, ligneAvecFormule, messageSensiblePublic, genererReference, libelleCv, libelleService, lireSaisieDepot, messageCv, referenceOffreValide, validerDepot,
   type ErreursDepot,
 } from "./regles";
 import { MSG_CAR } from "./messages";
+import { validerReponses } from "@/lib/recrutement/questions-offre";
+import { enregistrerReponses, questionsParReference } from "@/lib/recrutement/questions-offre-serveur";
 import { VERSION_TEXTE_COURANTE } from "./texte-information";
 
 export const BUCKET_CV = "cv-candidats";
@@ -67,7 +69,7 @@ export interface FichierDepose { nom: string; type: string; octets: Uint8Array; 
 export interface EntreeDepot { jeton: unknown; piege: unknown; saisie: Record<string, unknown>; fichier: FichierDepose | null; ip: string }
 export type ResultatDepot =
   | { statut: "recu"; intitule: string; quand: { date: string; heure: string }; reference: string }
-  | { statut: "champs"; erreurs: ErreursDepot & { cv?: string }; retireCv: boolean }
+  | { statut: "champs"; erreurs: ErreursDepot & { cv?: string } & Record<string, string | undefined>; retireCv: boolean }
   | { statut: "offre_fermee" }
   | { statut: "limite" }
   | { statut: "probleme" }
@@ -115,7 +117,12 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
     if (j.version !== VERSION_TEXTE_COURANTE) return { statut: "probleme" };
     // 4. Champs (RG-CAR-06 point 1 : CV OBLIGATOIRE, contrôle de forme AVANT toute lecture de la base, donc avant le contrôle de doublon : jamais de révélation d'un doublon)
     const saisie = lireSaisieDepot(e.saisie);
-    const erreurs: ErreursDepot & { cv?: string } = validerDepot(saisie);
+    const erreurs: ErreursDepot & { cv?: string } & Record<string, string | undefined> = validerDepot(saisie);
+    // D-204 : questions de l'offre (mêmes pour tout visiteur : leur lecture ne révèle ni doublon ni état d'une candidature)
+    const questions = await questionsParReference(j.reference);
+    const brutReponses = e.saisie.reponses && typeof e.saisie.reponses === "object" ? (e.saisie.reponses as Record<string, unknown>) : {};
+    const rep = validerReponses(questions, brutReponses, (t) => (messageSensiblePublic(t) ? MSG_CAR.MESSAGE_SENSIBLE : ligneAvecFormule(t) !== null ? "Une ligne commence par un signe qui n'est pas accepté (= + - @). Retirez-le." : null));
+    for (const [rang, m] of Object.entries(rep.erreurs)) erreurs[`q${rang}`] = m;
     let retireCv = false;
     // Champ absent, fichier non choisi ou fichier de 0 octet : « sans CV » (même message, rien n'est enregistré)
     const fichier = e.fichier && (e.fichier.taille ?? e.fichier.octets.length) > 0 ? e.fichier : null;
@@ -146,6 +153,11 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
         return { statut: "recu", intitule: off.intitule, quand: utcVersParis(new Date(maintenant).toISOString()), reference };
       }
       return { statut: "probleme" };
+    }
+    // D-204 : réponses aux questions, enregistrées juste après la carte ; en cas d'échec la carte est retirée (jamais une carte sans les réponses exigées)
+    if (questions.length > 0 && res.id) {
+      const er = await enregistrerReponses(String(res.id), rep.reponses);
+      if (!er.ok) { await a.rpc("car_annuler_depot", { p_carte: res.id }); return { statut: "probleme" }; }
     }
     // 6. Fichier : écrit APRÈS la carte ; en cas d'échec la carte est retirée (jamais une carte avec un CV annoncé mais absent)
     {

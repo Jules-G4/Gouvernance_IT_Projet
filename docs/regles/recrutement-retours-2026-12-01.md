@@ -177,3 +177,10 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 - **RG-REC-95** : le service RH (vue RH) et le manager (vue manager) peuvent créer des événements personnels dans le calendrier : titre (100 caractères au plus), date, heure (Paris), durée (15 min à 8 h), note facultative (255 caractères). 500 événements au plus par personne. Un événement n'est lu, modifié et supprimé que par son auteur ; il ne contient aucune donnée de candidat.
 - **RG-REC-96** : en planifiant un entretien, l'agenda du jour choisi est affiché (entretiens planifiés du périmètre de la personne et ses événements). Un créneau qui en chevauche un autre déclenche un avertissement non bloquant.
+
+## Questions personnalisées par offre (D-204)
+
+- **RG-REC-97** : le RH (vue RH) peut définir jusqu'à 5 questions par offre Brouillon ou Publiée (200 caractères au plus chacune). Une question est « à choisir » (2 à 6 réponses de 80 caractères au plus) ou « à rédiger » (réponse de 1 000 caractères au plus) ; elle est obligatoire ou facultative. Une offre pourvue ou annulée ne se modifie plus.
+- **RG-REC-98** : les questions sont posées sur le site carrière et dans le formulaire interne. Les contrôles sont faits côté serveur avant toute écriture : réponses obligatoires présentes, choix dans la liste, 1 000 caractères au plus, mêmes filtres que le message du candidat (mots sensibles RG-FIL-16, lignes commençant par = + - @). La base revérifie à l'enregistrement.
+- **RG-REC-99** : les réponses sont enregistrées avec le libellé de la question telle qu'elle était posée, et affichées dans la fiche (RH et manager de l'offre). Elles ne participent ni à la correspondance ni à aucun classement (RG-REC-27).
+- **RG-REC-100** : les réponses suivent la candidature : supprimées avec elle (purge à 2 ans, effacement à la demande, retrait du dépôt), et effacées lors de l'effacement partiel d'un candidat intégré. Une offre dupliquée garde ses questions.

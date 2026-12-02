@@ -293,3 +293,55 @@ describe("D-203 : événements personnels du calendrier", () => {
     expect(d).toEqual({ a: false, u: false });
   });
 });
+
+describe("D-204 : questions personnalisées et réponses", () => {
+  const questions = [
+    { libelle: "Êtes-vous mobile ?", genre: "choix", options: ["Oui", "Non"], obligatoire: true },
+    { libelle: "Pourquoi ce poste ?", genre: "texte", options: [], obligatoire: false },
+  ];
+  const definir = (o: string, q: unknown) => fn("select rec_definir_questions($1,$2::jsonb,1091,'RH') as r", [o, JSON.stringify(q)]);
+  const repondre = (c: string, r: Record<string, string>) => fn("select rec_enregistrer_reponses($1,$2::jsonb) as r", [c, JSON.stringify(r)]);
+
+  it("définir, relire dans l'ordre, remplacer, retirer ; limites (5 questions, 2 à 6 réponses)", async () => {
+    const o = await offrePubliee();
+    expect(await definir(o, questions)).toMatchObject({ ok: true });
+    expect((await q("select rang, libelle, genre, obligatoire from offre_questions where offre_id=$1 order by rang", [o])).map((x) => [x.rang, x.genre, x.obligatoire])).toEqual([[1, "choix", true], [2, "texte", false]]);
+    expect(await definir(o, [questions[1]])).toMatchObject({ ok: true });
+    expect((await q("select count(*)::int n from offre_questions where offre_id=$1", [o]))[0].n).toBe(1);
+    expect(await definir(o, [])).toMatchObject({ ok: true });
+    expect((await q("select count(*)::int n from offre_questions where offre_id=$1", [o]))[0].n).toBe(0);
+    expect(await definir(o, Array.from({ length: 6 }, (_, i) => ({ libelle: `Q${i}`, genre: "texte", options: [], obligatoire: false })))).toMatchObject({ code: "REC_QUESTION_VALEUR" });
+    expect(await definir(o, [{ libelle: "Choix", genre: "choix", options: ["Seule"], obligatoire: false }])).toMatchObject({ code: "REC_QUESTION_VALEUR" });
+    expect(await definir(o, [{ libelle: "x".repeat(201), genre: "texte", options: [], obligatoire: false }])).toMatchObject({ code: "REC_QUESTION_VALEUR" });
+    expect(await definir(o, [{ libelle: "Genre", genre: "autre", options: [], obligatoire: false }])).toMatchObject({ code: "REC_QUESTION_VALEUR" });
+  });
+  it("réponses : obligatoire exigée, choix dans la liste, libellé recopié, remplacement ; offre fermée refuse de redéfinir", async () => {
+    const o = await offrePubliee();
+    await definir(o, questions);
+    const c = await candidat(o);
+    expect(await repondre(c, {})).toMatchObject({ ok: false, code: "REC_REPONSE_MANQUANTE", rang: 1 });
+    expect(await repondre(c, { "1": "Peut-être" })).toMatchObject({ ok: false, code: "REC_REPONSE_VALEUR", rang: 1 });
+    expect(await repondre(c, { "1": "Oui", "2": "x".repeat(1001) })).toMatchObject({ ok: false, code: "REC_REPONSE_VALEUR", rang: 2 });
+    expect(await repondre(c, { "1": "Oui", "2": "Pour le métier" })).toMatchObject({ ok: true });
+    expect((await q("select rang, question, reponse from reponses_candidature where candidature_id=$1 order by rang", [c])).map((x) => [x.rang, x.question, x.reponse])).toEqual([[1, "Êtes-vous mobile ?", "Oui"], [2, "Pourquoi ce poste ?", "Pour le métier"]]);
+    expect(await repondre(c, { "1": "Non" })).toMatchObject({ ok: true });
+    expect((await q("select count(*)::int n from reponses_candidature where candidature_id=$1", [c]))[0].n).toBe(1);
+    expect((await fn("select rec_annuler_offre($1, 1091, 'RH') as r", [o])).ok).toBe(true);
+    expect(await definir(o, [])).toMatchObject({ ok: false, code: "REC_OFFRE_FERMEE" });
+    expect(await repondre("00000000-0000-4000-8000-0000000000dd", {})).toMatchObject({ code: "REC_INTROUVABLE" });
+  });
+  it("une offre dupliquée garde ses questions ; les réponses disparaissent avec la candidature (effacement)", async () => {
+    const o = await offrePubliee();
+    await definir(o, questions);
+    const copie = await fn("select rec_dupliquer_offre($1, 1091, 'RH') as r", [o]);
+    expect((await q("select count(*)::int n from offre_questions where offre_id=$1", [copie.id]))[0].n).toBe(2);
+    // les réponses suivent la candidature : clé étrangère « on delete cascade » (purge, effacement, retrait du dépôt)
+    expect((await q("select confdeltype::text t from pg_constraint where conrelid = 'reponses_candidature'::regclass and contype = 'f'"))[0].t).toBe("c");
+  });
+  it("RLS active, aucun accès direct", async () => {
+    for (const t of ["offre_questions", "reponses_candidature"]) {
+      expect((await q("select relrowsecurity r from pg_class where relname=$1", [t]))[0].r).toBe(true);
+      expect((await q(`select has_table_privilege('anon','${t}','select') a, has_table_privilege('authenticated','${t}','insert') u`))[0]).toEqual({ a: false, u: false });
+    }
+  });
+});

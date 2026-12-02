@@ -4040,3 +4040,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 64 : Retirer un refus, événements du calendrier, questions personnalisées par offre
+
+**Date, auteur et outil** : 02/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Pouvoir retirer un refus en « commande spéciale », créer des événements dans le calendrier avec l'agenda sous les yeux en planifiant un entretien, ajouter des questions personnalisées aux offres.
+
+**Prompt initial** : « d'ailleurs je dois pouvoir retirer un refus si besoin. En mode "commande spéciale" mais on ne sait jamais » · « Je dois pouvoir créer des evenements dans le Calendrier. Quand je créer un entretien dans les offres, le calendrier doit s'ouvrir pour m'aider à voir mes dispo » · « je valide tout l'ami » · (rappel de la demande initiale) « Quand on créer une offre d'embauche, rajoute qu'on peut rajouter des questions (soit avec un choix de réponse, soit avec rédaction) »
+
+**Résultat brut** : fonction SQL de retrait du refus (RH, motif obligatoire, tracé) et bouton replié dans la fiche ; table d'événements personnels, bouton « Nouvel événement », agenda du jour dans le formulaire d'entretien avec avertissement de chevauchement ; tables de questions et de réponses, éditeur dans le formulaire d'offre, questions posées sur le site carrière et le formulaire interne, réponses dans la fiche ; décisions D-202, D-203, D-204 ; 3 014 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

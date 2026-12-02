@@ -11,6 +11,7 @@ import { Banniere } from "@/components/ui/base";
 import { configCarriere, secretCarriere } from "@/lib/carriere/config";
 import { fabriquerJeton } from "@/lib/carriere/jeton";
 import { lireOffre } from "@/lib/carriere/lecture-page";
+import { questionsParReference } from "@/lib/recrutement/questions-offre-serveur";
 import { titrePage } from "@/lib/carriere/titre";
 import { MSG_CAR } from "@/lib/carriere/messages";
 import { dateFr } from "@/lib/carriere/regles";
@@ -38,7 +39,7 @@ export default async function PagePostuler({ params }: Props) {
   const resume = [o.service, o.contrat].filter(Boolean).join(" · ") + (o.dateCloture ? ` · Candidature possible jusqu'au ${dateFr(o.dateCloture)} inclus` : "");
   return (
     <div className={s.etroit} style={{ width: "100%" }}>
-      <FormulaireCandidature jeton={jeton} intitule={o.intitule} reference={o.reference} emailRh={cfg.emailRh} demo={cfg.demo} resume={resume}
+      <FormulaireCandidature questions={await questionsParReference(o.reference)} jeton={jeton} intitule={o.intitule} reference={o.reference} emailRh={cfg.emailRh} demo={cfg.demo} resume={resume}
         texteInformation={<TexteInformation config={cfg} />} />
     </div>
   );

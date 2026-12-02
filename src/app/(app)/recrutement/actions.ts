@@ -164,9 +164,11 @@ export async function actionPostuler(offreId: string, formData: FormData) {
   const f = formData.get("cv");
   let competences: unknown = [];
   try { competences = JSON.parse(String(formData.get("competences") ?? "[]")); } catch { competences = []; }
+  let reponses: unknown = {};
+  try { reponses = JSON.parse(String(formData.get("reponses") ?? "{}")); } catch { reponses = {}; }
   return avecCtx(async (ctx) => {
     const cv = f instanceof File && f.size > 0 ? { nom: f.name, octets: new Uint8Array(await f.arrayBuffer()) } : null;
-    const demande: DemandePostuler = { competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
+    const demande: DemandePostuler = { reponses, competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
     return postuler(ctx, offreId, demande);
   });
 }
