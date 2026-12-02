@@ -220,8 +220,8 @@ export function FenetreConfirmation({
 
 /** Panneau latéral (fiche candidat, entretien) : même coque que la fenêtre de confirmation, à droite, 560 px (760 px si `large`). */
 export function PanneauLateral({
-  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile, centre,
-}: { titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean; /** D-183 : grande fenêtre centrée au lieu du panneau latéral (fiches de travail : candidat, grille). */ centre?: boolean }) {
+  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile, centre, actionsEntete, etiquette,
+}: { /** Étiquette (badge) affichée à côté du titre. */ etiquette?: ReactNode; /** Boutons affichés à gauche de la croix (action principale toujours visible). */ actionsEntete?: ReactNode; titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean; /** D-183 : grande fenêtre centrée au lieu du panneau latéral (fiches de travail : candidat, grille). */ centre?: boolean }) {
   const idTitre = useId();
   const refPanneau = useRef<HTMLDivElement>(null);
   const refFermer = useRef<HTMLButtonElement>(null);
@@ -231,12 +231,15 @@ export function PanneauLateral({
       <div ref={refPanneau} className={cx(s.fenetre, centre ? s.fenetreCentre : s.fenetrePanneau, !centre && large && s.fenetrePanneauLarge)} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
         <div className={s.fenetreEntete}>
           <div className={s.fenetreTitres}>
-            <h2 id={idTitre}>{titre}</h2>
+            {etiquette ? <div className={s.fenetreTitreLigne}><h2 id={idTitre}>{titre}</h2>{etiquette}</div> : <h2 id={idTitre}>{titre}</h2>}
             {sousTitre}
           </div>
-          <button ref={refFermer} type="button" className={s.boutonIcone} onClick={onFermer} aria-label={libelleFermer}>
-            <Icone nom="croix" />
-          </button>
+          <div className={s.fenetreActionsEntete}>
+            {actionsEntete}
+            <button ref={refFermer} type="button" className={s.boutonIcone} onClick={onFermer} aria-label={libelleFermer}>
+              <Icone nom="croix" />
+            </button>
+          </div>
         </div>
         <div>{children}</div>
       </div>

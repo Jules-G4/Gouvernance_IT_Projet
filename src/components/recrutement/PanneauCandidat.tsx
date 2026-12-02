@@ -20,7 +20,8 @@ import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ApercuCv from "./ApercuCv";
 import PreciserMotif from "./PreciserMotif";
-import PlanificationEntretien from "./PlanificationEntretien";
+import { etiquetteCandidat } from "@/lib/recrutement/regles";
+import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntretien";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
@@ -35,6 +36,8 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   const [mode, setMode] = useState<"fiche" | "rectifier">("fiche");
   const [succes, setSucces] = useState<string | null>(null);
   const banniereSucces = useRef<HTMLDivElement>(null);
+  // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
+  const [planifier, setPlanifier] = useState(false);
 
   const charger = useCallback(async () => {
     try {
@@ -55,9 +58,11 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
-      sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
-      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+            libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+      etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
+      actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton> : undefined}
     >
+      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
       ) : (
@@ -215,17 +220,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       <section aria-labelledby="h-comp" className={s.blocFiche}>
         <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
-      </section>
-      <section aria-labelledby="h-cmp" className={s.blocFiche}>
-        <h3 id="h-cmp">Comparatif de compétences</h3>
-        <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
-        {fiche.comparatif === null ? <p>Aucun collaborateur actif n'occupe ce poste : comparatif impossible.</p> : (
-          <div className={s.troisCartes}>
-            <div data-ton="vert"><h4>En commun</h4>{liste(fiche.comparatif.communes)}</div>
-            <div data-ton="rouge"><h4>Manquantes pour le poste</h4>{liste(fiche.comparatif.manquantes)}</div>
-            <div data-ton="bleu"><h4>En plus chez le candidat</h4>{liste(fiche.comparatif.supplementaires)}</div>
-          </div>
-        )}
       </section>
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">

@@ -252,3 +252,45 @@
 .glisse { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); overflow: hidden; padding: var(--jules-esp-2) var(--jules-esp-3); }
 .glisseGauche, .glisseDroite { font-size: var(--jules-t-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .glissePoignee { min-width: 5.5rem; text-align: center; }
+
+/* D-199 : étiquette d'état style Notion (fond teinté, texte foncé, coins arrondis) ; la couleur ne porte jamais seule l'information (le texte est écrit) */
+.etiquette { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 6px; font-size: var(--jules-t-md); font-weight: 600; line-height: 1.3; white-space: nowrap; background: var(--jules-surface-2); color: var(--jules-texte); }
+.etiquette[data-ton="nouveau"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.etiquette[data-ton="presel"] { background: var(--jules-info-fond); color: var(--jules-info-texte); }
+.etiquette[data-ton="avenir"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.etiquette[data-ton="passe"] { background: var(--jules-bordure-carte); color: var(--jules-texte); }
+.etiquette[data-ton="offre"], .etiquette[data-ton="integre"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.etiquette[data-ton="refuse"] { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+
+/* D-199 : statistiques aérées (blocs séparés, titres détachés, lignes espacées) */
+.delaiResume { display: grid; gap: var(--jules-esp-2); margin-bottom: var(--jules-esp-8); }
+.delaiGroupes { display: grid; gap: var(--jules-esp-8); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.delaiGroupes h3 { margin: 0 0 var(--jules-esp-4); padding-bottom: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure-douce); }
+.delaiListe { gap: var(--jules-esp-6); }
+.delaiLigne { row-gap: var(--jules-esp-2); }
+.delaiLigne > .barreFond { height: 12px; }
+.delaiLigne .barreValeur { height: 12px; }
+.grilleGraphiques { gap: var(--jules-esp-6); }
+.grilleChiffres { gap: var(--jules-esp-4); }
+.grilleChiffres h2 { margin: 0 0 var(--jules-esp-3); font-size: var(--jules-t-md); }
+.grilleGraphiques > section > p.legende { margin: 0 0 var(--jules-esp-5); }
+.barres { gap: var(--jules-esp-4); }
+.barresH { gap: var(--jules-esp-4); }
+
+/* D-199 : chiffres clés « Notion » : tuiles teintées, petit libellé, très grand chiffre, une phrase qui explique */
+.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--jules-esp-4); }
+.kpi { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-5); border-radius: 16px; background: var(--jules-surface-2); color: var(--jules-texte); transition: transform 0.15s ease; }
+.kpi:hover { transform: translateY(-3px); }
+.kpi h2 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
+.kpiValeur { margin: 0; font-size: 3rem; line-height: 1.05; color: inherit; }
+.kpiNote { margin: 0; font-size: var(--jules-t-sm); color: inherit; opacity: 0.85; }
+.kpi[data-ton="bleu"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.kpi[data-ton="jaune"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.kpi[data-ton="vert"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.kpi[data-ton="rose"] { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.kpi[data-ton="violet"] { background: var(--jules-info-fond); color: var(--jules-info-texte); }
+@media (prefers-reduced-motion: reduce) { .kpi { transition: none; } .kpi:hover { transform: none; } }
+.grilleGraphiques > section, .grilleGraphiques > article { border-radius: 16px; padding: var(--jules-esp-6); }
+.enteteCarte h2 { font-size: var(--jules-t-lg); }
+.barreFond { height: 14px; border-radius: 999px; }
+.barreValeur { height: 14px; border-radius: 999px; }
