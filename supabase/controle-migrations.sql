@@ -1055,7 +1055,11 @@ with attendus(mig, genre, objet) as (
     ('20261201000021','fonction','rec_enregistrer_grille'),
     ('20261201000021','colonne','entretiens_recrutement.lien_visio'),
     ('20261201000021','fonction','rec_definir_lien_visio'),
-    ('20261201000022','table','carriere_textes_information')
+    ('20261201000022','table','carriere_textes_information'),
+    ('20261202000001','colonne','demandes_absence.accord_manager_par'),
+    ('20261202000001','colonne','demandes_absence.accord_manager_le'),
+    ('20261202000001','contrainte','demandes_absence.demandes_absence_accord_manager_check'),
+    ('20261202000001','fonction','accorder_teletravail')
 
 ),
 migrations(mig, nom) as (
@@ -1097,7 +1101,8 @@ migrations(mig, nom) as (
     ('20261201000019', '20261201000019_fiche_coordonnees'),
     ('20261201000020', '20261201000020_offres_dupliquer_rouvrir'),
     ('20261201000021', '20261201000021_grille_entretien'),
-    ('20261201000022', '20261201000022_site_carriere_texte_version_4')
+    ('20261201000022', '20261201000022_site_carriere_texte_version_4'),
+    ('20261202000001', '20261202000001_teletravail')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1149,7 +1154,10 @@ speciaux(mig, genre, objet, ok) as (
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence where code = ''ACCIDENT_TRAVAIL'' and not refusable', false, true, '')))[1]::text::int = 1 end, false)),
     ('20261201000012', 'contenu', 'types_absence : 15 types attendus (D-150)',
        coalesce(case when to_regclass('public.types_absence') is null then false
-         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int = 15 end, false)),
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence', false, true, '')))[1]::text::int >= 15 end, false)),
+    ('20261202000001', 'contenu', 'types_absence : Télétravail présent (D-183)',
+       coalesce(case when to_regclass('public.types_absence') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.types_absence where code = ''TELETRAVAIL''', false, true, '')))[1]::text::int = 1 end, false)),
     ('20261119000001', 'contenu', 'jours_feries : 22 jours attendus',
        coalesce(case when to_regclass('public.jours_feries') is null then false
          else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.jours_feries', false, true, '')))[1]::text::int = 22 end, false)),

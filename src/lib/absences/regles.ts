@@ -14,7 +14,9 @@ export type TypeAbsence =
   | "CP" | "RTT" | "Maladie" | "ANR" | "Autre"
   // RG-GTA-163 (D-150) : dix types supplémentaires, sans déduction de solde
   | "ACCIDENT_TRAVAIL" | "NAISSANCE_ADOPTION" | "PATERNITE" | "EVENEMENT_FAMILIAL" | "PROCHE_AIDANT"
-  | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES";
+  | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES"
+  // RG-GTA-176 (D-183) : télétravail, double accord (manager puis RH), aucun solde touché
+  | "TELETRAVAIL";
 
 /**
  * Circuit « RH » (RG-GTA-61, D-168) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
@@ -24,7 +26,7 @@ export type TypeAbsence =
 export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean => t === "Maladie" || t === "ACCIDENT_TRAVAIL";
 
 /** Les plus utilisés, proposés d'abord (RG-GTA-162). */
-export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie"];
+export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "TELETRAVAIL"];
 /** Groupe « Autres motifs » (RG-GTA-162, 163) : Absence non rémunérée et les dix types supplémentaires. */
 export const TYPES_AUTRES_MOTIFS: readonly TypeAbsence[] = [
   "ANR", "EVENEMENT_FAMILIAL", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "DEUIL_ENFANT",
@@ -47,7 +49,8 @@ export const typeDeduitSolde = (t: TypeAbsence): "cp" | "rtt" | null => (t === "
  * s'affichent par fréquence d'usage (RG-GTA-162) ; Journée école et Congé révision sont réservés à l'Alternance (RG-GTA-163).
  */
 export function typesAutorises(contrat: TypeContrat | string): TypeAbsence[] {
-  if (contrat === "Freelance" || contrat === "Stage") return ["Autre"];
+  if (contrat === "Freelance") return ["Autre"];
+  if (contrat === "Stage") return ["TELETRAVAIL", "Autre"]; // le télétravail est ouvert à tous les contrats sauf freelance (RG-GTA-176)
   return [...TYPES_FREQUENTS, ...TYPES_AUTRES_MOTIFS.filter((t) => contrat === "Alternance" || !TYPES_ALTERNANTS.includes(t))];
 }
 export const libelleContrat = (contrat: string) => (contrat === "Stage" ? "stagiaire" : "freelance");
@@ -162,6 +165,13 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   const conflit = c.existantes.find((x) => seChevauchent(periode, x));
   if (conflit) return erreur("chevauchement", M.chevauchement(conflit.debut, conflit.fin, LIBELLES_STATUTS[conflit.statut]));
 
+  // Télétravail (RG-GTA-176) : ancienneté de 3 mois puis plafond de 25 jours par trimestre civil, bloquants
+  if (type === "TELETRAVAIL") {
+    const eligible = dateEligibiliteTeletravail(c.dateEmbauche);
+    if (e.debut < eligible) return erreur("teletravail_anciennete", M.teletravailAnciennete(eligible));
+    const depasse = depassementTeletravail(e, c.existantes);
+    if (depasse) return erreur("teletravail_quota", M.teletravailQuota(depasse.deja, depasse.trimestre, depasse.annee));
+  }
   // Alerte de solde, non bloquante (CP et RTT seulement)
   const sType = typeDeduitSolde(type);
   if (sType) {
@@ -353,3 +363,54 @@ export const dernierJourConservationArret = (dateFinContrat: DateIso): DateIso =
 /** Vrai si l'arrêt doit être supprimé : le collaborateur a une date de départ ET le jour dépasse son 2e anniversaire. Sans date de fin : jamais. */
 export const arretAPurger = (dateFinContrat: DateIso | null, aujourdhui: DateIso): boolean =>
   dateFinContrat !== null && estDateIso(dateFinContrat) && aujourdhui > dernierJourConservationArret(dateFinContrat);
+
+// ---------------------------------------------------------------------------
+// Télétravail : ancienneté de 3 mois et plafond de 25 jours par trimestre civil (RG-GTA-176, accord collectif de l'entreprise, D-183)
+// ---------------------------------------------------------------------------
+
+export const ANCIENNETE_TELETRAVAIL_MOIS = 3;
+export const PLAFOND_TELETRAVAIL_TRIMESTRE = 25;
+
+/** Jours ouvrés d'une période qui tombent dans la fenêtre [du, au] (les demi-journées ne comptent que si le bord de la période est conservé). */
+export function joursOuvresDansFenetre(p: Periode, du: DateIso, au: DateIso): number {
+  if (p.fin < du || p.debut > au) return 0;
+  const debut = p.debut < du ? du : p.debut;
+  const fin = p.fin > au ? au : p.fin;
+  return calculerDuree({ debut, fin, debutApresMidi: debut === p.debut ? p.debutApresMidi : false, finAMidi: fin === p.fin ? p.finAMidi : false });
+}
+
+/** Date + n mois ; le 31 devient le dernier jour du mois d'arrivée (30/11 + 3 mois = 28/02). */
+export function ajouterMois(d: DateIso, n: number): DateIso {
+  const [a, m, j] = d.split("-").map(Number);
+  const x = new Date(Date.UTC(a, m - 1 + n, 1));
+  const dernier = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate();
+  x.setUTCDate(Math.min(j, dernier));
+  return x.toISOString().slice(0, 10);
+}
+
+/** Premier jour de télétravail possible : la date anniversaire du 3e mois d'ancienneté (jour compris). */
+export const dateEligibiliteTeletravail = (dateEmbauche: DateIso): DateIso => ajouterMois(dateEmbauche, ANCIENNETE_TELETRAVAIL_MOIS);
+
+/** Trimestre civil (janvier-mars, avril-juin, juillet-septembre, octobre-décembre) qui contient la date. */
+export function trimestreDe(d: DateIso): { annee: number; numero: number; debut: DateIso; fin: DateIso } {
+  const annee = Number(d.slice(0, 4)), mois = Number(d.slice(5, 7));
+  const numero = Math.floor((mois - 1) / 3) + 1;
+  const m1 = (numero - 1) * 3 + 1;
+  const p = (n: number) => String(n).padStart(2, "0");
+  const fin = new Date(Date.UTC(annee, m1 + 2, 0)).getUTCDate();
+  return { annee, numero, debut: `${annee}-${p(m1)}-01`, fin: `${annee}-${p(m1 + 2)}-${p(fin)}` };
+}
+
+/** Premier trimestre où, demande comprise, les jours ouvrés de télétravail (En attente et Validée) dépassent 25 ; sinon null. */
+export function depassementTeletravail(e: Periode, existantes: readonly AbsenceExistante[]): { annee: number; trimestre: number; deja: number } | null {
+  let t = trimestreDe(e.debut);
+  for (;;) {
+    const nouveau = joursOuvresDansFenetre(e, t.debut, t.fin);
+    if (nouveau > 0) {
+      const deja = Math.round(existantes.filter((x) => x.type === "TELETRAVAIL").reduce((n, x) => n + joursOuvresDansFenetre(x, t.debut, t.fin), 0) * 10) / 10;
+      if (deja + nouveau > PLAFOND_TELETRAVAIL_TRIMESTRE) return { annee: t.annee, trimestre: t.numero, deja };
+    }
+    if (t.fin >= e.fin) return null;
+    t = trimestreDe(ajouterJours(t.fin, 1));
+  }
+}

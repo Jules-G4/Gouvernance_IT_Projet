@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/ui/Icone";
 import { ajouterJours, DATE_MAX, DATE_MIN, estFerie, estWeekEnd, jourSemaineIso, JOURS_FERIES, type DateIso } from "@/lib/absences/calendrier";
 import { ECRAN, ENTETES_JOURS, jourEnToutesLettres, nomMois } from "@/lib/absences/ecrans";
+import { teletravailLeJour } from "@/lib/absences/vues";
 import s from "./absences.module.css";
 import ui from "@/components/ui/ui.module.css";
 
@@ -27,7 +28,7 @@ interface Props {
   aujourdhui: DateIso;
   onChange: (debut: DateIso | "", fin: DateIso | "") => void;
   /** « Mes absences » : mes propres absences à afficher (jamais celles d'une autre personne). Ces jours ne sont pas sélectionnables. */
-  marques?: { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon" }[];
+  marques?: { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean }[];
   /** Jour qui fixe le mois affiché au départ (vue Année → Mois) ; par défaut la sélection ou aujourd'hui. */
   moisDepart?: DateIso;
 }
@@ -114,7 +115,8 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
             const ferie = estFerie(j);
             const we = estWeekEnd(j);
             const marque = marqueDe(j);
-            const classes = [s.jour, marque && s[MARQUE[marque][2]], we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, (borne || (debut && !fin && j === debut)) && s.jourBorne, j === aujourdhui && s.jourAujourdhui].filter(Boolean).join(" ");
+            const tt = Boolean(marque) && teletravailLeJour(j, marques);
+            const classes = [s.jour, marque && s[MARQUE[marque][2]], tt && s.jourTeletravail, tt && marque === "en_attente" && s.jourTeletravailAttente, we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, (borne || (debut && !fin && j === debut)) && s.jourBorne, j === aujourdhui && s.jourAujourdhui].filter(Boolean).join(" ");
             return (
               <button
                 key={j}
@@ -124,13 +126,13 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
                 disabled={passe || hors || marque !== undefined}
                 tabIndex={j === actif ? 0 : -1}
                 aria-pressed={borne !== null || inclus}
-                aria-label={libelleAccessible(j, { passe, borne, inclus, hors }) + (marque ? `, ${ECRAN[MARQUE[marque][1]].toLowerCase()}` : "")}
+                aria-label={libelleAccessible(j, { passe, borne, inclus, hors }) + (marque ? `, ${tt ? ECRAN.marqueTeletravail + ", " : ""}${ECRAN[MARQUE[marque][1]].toLowerCase()}` : "")}
                 onClick={() => { setActif(j); choisir(j); }}
                 onFocus={() => setActif(j)}
                 onKeyDown={(e) => deplacer(e, j)}
               >
                 <span className={s.numero}>{Number(j.slice(8, 10))}</span>
-                {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{ECRAN[MARQUE[marque][0]]}</span> : null}
+                {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{tt ? ECRAN.marqueTeletravail : ECRAN[MARQUE[marque][0]]}</span> : null}
               </button>
             );
           })}
@@ -151,6 +153,7 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
         <li><span className={`${s.echantillon} ${s.echPeriode}`} aria-hidden="true">12</span>{ECRAN.legendePeriode}</li>
         <li><span className={`${s.echantillon} ${s.echFerie}`} aria-hidden="true">12</span>{ECRAN.legendeFerie}</li>
         <li><span className={`${s.echantillon} ${s.echIndisponible}`} aria-hidden="true">12</span>{ECRAN.legendeIndisponible}</li>
+        {marques?.some((m) => m.teletravail) && <li><span className={`${s.echantillon} ${s.echTeletravail}`} aria-hidden="true">12</span>{ECRAN.legendeTeletravail}</li>}
         {marques && (["validee", "en_attente", "brouillon"] as const).map((k) => (
           <li key={k}><span className={`${s.echantillon} ${s[MARQUE[k][2]]}`} aria-hidden="true">12</span>{ECRAN[MARQUE[k][1]]}</li>
         ))}

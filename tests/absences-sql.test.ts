@@ -45,12 +45,12 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Migration des absences : référentiels fixes (RG-GTA-52, 59, 73)", () => {
-  it("RG-GTA-59, 163 : 15 types (5 d'origine et 10 de D-150), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
+  it("RG-GTA-59, 163 : 16 types (5 d'origine, 10 de D-150 et le télétravail de D-183), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
     const t = await q("select code, solde_deduit, refusable from types_absence order by code");
-    expect(t).toHaveLength(15);
+    expect(t).toHaveLength(16);
     expect(t.find((x) => x.code === "CP")?.solde_deduit).toBe("cp");
     expect(t.find((x) => x.code === "RTT")?.solde_deduit).toBe("rtt");
-    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "Autre", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION"]);
+    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "Autre", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION", "TELETRAVAIL"]);
     expect(t.find((x) => x.code === "Maladie")?.refusable).toBe(false);
   });
   it("RG-GTA-52, 53 : 22 jours fériés dont les lundis de Pentecôte 2026 et 2027", async () => {
@@ -272,5 +272,29 @@ describe("Accident du travail : circuit de la Maladie en base (D-168)", () => {
     expect(await solde(1004)).toBe(avant);
     const cp = await envoi(1004, "CP", "2030-04-02", "2030-04-02", { duree: 1 });
     expect(await decider(cp.id as string, 1002, "prendre_en_compte", 1)).toMatchObject({ ok: false, code: "action_inadaptee" });
+  });
+});
+
+describe("Télétravail : double accord en base (D-183, RG-GTA-177)", () => {
+  it("accorder_teletravail : enregistre le 1er accord sans valider ; refus de la propre demande, d'un autre type, d'un second accord ; seul le télétravail porte l'accord", async () => {
+    const e = await envoi(1009, "TELETRAVAIL", "2030-05-06", "2030-05-07", { duree: 2 });
+    expect(e).toMatchObject({ ok: true });
+    const accorder = (id: string, auteur: number) => fn("select accorder_teletravail($1,$2,'Manager',null,null) as r", [id, auteur]);
+    expect(await accorder(e.id as string, 1009)).toMatchObject({ ok: false, code: "propre_demande" });
+    expect(await accorder(e.id as string, 1002)).toMatchObject({ ok: true, statut: "en_attente" });
+    expect(await accorder(e.id as string, 1002)).toMatchObject({ ok: false, code: "deja_accorde" });
+    const d = (await q("select statut, accord_manager_par from demandes_absence where id=$1", [e.id]))[0];
+    expect(d).toMatchObject({ statut: "en_attente", accord_manager_par: 1002 });
+    expect((await q("select evenement from journal_absences where demande_id=$1 order by id", [e.id])).map((x) => x.evenement)).toEqual(["envoi", "accord_manager"]);
+    const cp = await envoi(1009, "CP", "2030-06-03", "2030-06-03", { duree: 1 });
+    expect(await accorder(cp.id as string, 1002)).toMatchObject({ ok: false, code: "action_inadaptee" });
+    expect(await erreur("update demandes_absence set accord_manager_par = 1002, accord_manager_le = now() where id = $1", [cp.id])).toMatch(/check/);
+  });
+  it("le second accord (RH) passe par la validation habituelle : Validée, aucun solde touché", async () => {
+    const avant = await solde(1009);
+    const e = await envoi(1009, "TELETRAVAIL", "2030-07-01", "2030-07-02", { duree: 2 });
+    await fn("select accorder_teletravail($1,1002,'Manager',null,null) as r", [e.id]);
+    expect(await decider(e.id as string, 1091, "valider", 2)).toMatchObject({ ok: true, statut: "validee", solde_type: null });
+    expect(await solde(1009)).toBe(avant);
   });
 });

@@ -8,7 +8,7 @@ import { Icone } from "@/components/ui/Icone";
 import ui from "@/components/ui/ui.module.css";
 import { estFerie, estWeekEnd, JOURS_FERIES, type DateIso } from "@/lib/absences/calendrier";
 import { ECRAN, dateFr, jourEnToutesLettres, nomMois } from "@/lib/absences/ecrans";
-import { cellulesDuMois, decalerAnnee, joursDeLaSemaine, marqueDuJour, type MarqueAbsence, type StatutMarque } from "@/lib/absences/vues";
+import { cellulesDuMois, decalerAnnee, joursDeLaSemaine, marqueDuJour, teletravailLeJour, type MarqueAbsence, type StatutMarque } from "@/lib/absences/vues";
 import s from "./absences.module.css";
 
 const CLASSE: Record<StatutMarque, string> = { validee: s.jourValidee, en_attente: s.jourAttente, brouillon: s.jourBrouillon };
@@ -34,17 +34,18 @@ export function VueSemaine({ jour, debut, fin, premierJour, marques, peutChoisir
           const marque = ferie || we ? undefined : marqueDuJour(j, marques);
           const borne = j === debut || j === fin;
           const inclus = Boolean(debut && fin && j > debut && j < fin);
-          const classes = [s.jour, marque && CLASSE[marque], we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, borne && s.jourBorne].filter(Boolean).join(" ");
+          const tt = Boolean(marque) && teletravailLeJour(j, marques);
+          const classes = [s.jour, marque && CLASSE[marque], tt && s.jourTeletravail, tt && marque === "en_attente" && s.jourTeletravailAttente, we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, borne && s.jourBorne].filter(Boolean).join(" ");
           const ouvrable = peutChoisir && j >= premierJour && !marque;
           return (
             <button
               key={j} type="button" className={classes} disabled={!ouvrable} aria-pressed={borne || inclus}
-              aria-label={`${jourEnToutesLettres(j)}${ferie ? `, férié, ${JOURS_FERIES[j]}` : ""}${marque ? `, ${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`}
+              aria-label={`${jourEnToutesLettres(j)}${ferie ? `, férié, ${JOURS_FERIES[j]}` : ""}${marque ? `, ${tt ? ECRAN.marqueTeletravail + ", " : ""}${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`}
               onClick={() => onChoisir(j)}
             >
               <span className={s.nomJour}>{jourEnToutesLettres(j).split(" ")[0]}</span>
               <span className={s.numero}>{Number(j.slice(8, 10))}</span>
-              {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{ECRAN[MARQUE_TEXTE[marque]]}</span> : null}
+              {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{tt ? ECRAN.marqueTeletravail : ECRAN[MARQUE_TEXTE[marque]]}</span> : null}
             </button>
           );
         })}
@@ -74,8 +75,9 @@ export function VueAnnee({ annee, marques, onAnnee, onMois }: { annee: number; m
                   const ferie = estFerie(j);
                   const we = estWeekEnd(j);
                   const marque = ferie || we ? undefined : marqueDuJour(j, marques);
-                  const classes = [s.miniJour, marque && CLASSE[marque], ferie && s.miniFerie, we && s.miniWeekEnd].filter(Boolean).join(" ");
-                  return <span key={j} className={classes} aria-label={`${jourEnToutesLettres(j)}${ferie ? ", férié" : ""}${marque ? `, ${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`}>{Number(j.slice(8, 10))}</span>;
+                  const tt = Boolean(marque) && teletravailLeJour(j, marques);
+                  const classes = [s.miniJour, marque && CLASSE[marque], tt && s.jourTeletravail, tt && marque === "en_attente" && s.jourTeletravailAttente, ferie && s.miniFerie, we && s.miniWeekEnd].filter(Boolean).join(" ");
+                  return <span key={j} className={classes} aria-label={`${jourEnToutesLettres(j)}${ferie ? ", férié" : ""}${marque ? `, ${tt ? ECRAN.marqueTeletravail + ", " : ""}${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`}>{Number(j.slice(8, 10))}</span>;
                 })}
               </div>
             </div>

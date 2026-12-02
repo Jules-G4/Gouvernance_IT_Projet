@@ -149,7 +149,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       const dur = libelleDuree(r.duree);
       if (r.etat === "validee") setSucces({ titre: ECRAN.succesIndispoTitre, texte: M.indisponibilite(debut, fin), maladie: false, indispo: true });
       else if (maladie) setSucces({ titre: ECRAN.succesMaladieTitre, texte: estMaladie ? `${M.arretDeclare} ${M.rappelMaladie}` : M.accidentDeclare, maladie: true, indispo: false });
-      else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
+      else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: type === "TELETRAVAIL" ? (r.valideurPrenom ? ECRAN.teletravailEnvoye : ECRAN.teletravailSansManager) : ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
     } catch {
       setErreur(M.erreurEnvoi);
     } finally {

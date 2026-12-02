@@ -176,6 +176,10 @@ export const ECRAN = {
   arretAide: "Seul le service RH lit ces informations. N'écris aucune information médicale dans le commentaire.",
   oui: "Oui",
   non: "Non",
+  // RG-GTA-177 : télétravail en deux temps
+  donnerAccord: "Donner mon accord",
+  teletravailEnvoye: "Ton télétravail est envoyé à ton manager, puis au service RH.",
+  teletravailSansManager: "Ton télétravail est envoyé au service RH.",
   // RG-GTA-167 : régularisation d'une absence passée par le RH
   regulariser: "Régulariser une absence passée",
   regulariserTitre: (nom: string) => `Régulariser une absence passée de ${nom}`,
@@ -249,6 +253,8 @@ export const ECRAN = {
   legendeAttente: "En attente",
   legendeBrouillon: "Brouillon",
   marqueValidee: "validée",
+  marqueTeletravail: "télétravail",
+  legendeTeletravail: "Télétravail (case bleue ; pointillés si en attente)",
   marqueAttente: "attente",
   marqueBrouillon: "brouillon",
   poserCes: (debut: string, fin: string) => (debut === fin ? `Faire une demande d'absence le ${debut}` : `Faire une demande d'absence du ${debut} au ${fin}`),
