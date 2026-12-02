@@ -26,7 +26,7 @@ import s from "./recrutement.module.css";
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre }: { /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied }: { /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -79,6 +79,7 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
       )}
+      {pied && <div className={s.pieds}>{pied}</div>}
     </PanneauLateral>
   );
 }
@@ -155,71 +156,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {onRefuser && modifiable && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && (
         <div className={s.barreRefus}><Bouton variante="refus" onClick={onRefuser}>Refuser la candidature</Bouton></div>
       )}
-      {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
-      {fiche.correspondance && (
-        <section aria-labelledby="h-match" className={s.blocFiche}>
-          <h3 id="h-match">Correspondance avec l&apos;offre</h3>
-          {fiche.correspondance.pourcentage === null ? (
-            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "le candidat n'a déclaré aucune compétence."}</p>
-          ) : (
-            <p className={s.correspondance}>
-              <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
-              <span className={s.niveauMatch} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{LIBELLE_NIVEAU[niveauCorrespondance(fiche.correspondance.pourcentage)]}</span>
-              <span>{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""} par l&apos;offre</span>
-            </p>
-          )}
-          {fiche.correspondance.pourcentage !== null && (
-            <div className={s.troisCartes}>
-              <div><h4>Couvertes</h4>{liste(fiche.correspondance.couvertes)}</div>
-              <div><h4>Manquantes</h4>{liste(fiche.correspondance.manquantes)}</div>
-              <div><h4>En plus</h4>{liste(fiche.correspondance.enPlus)}</div>
-            </div>
-          )}
-          <p className="legende">Calculée sur les compétences déclarées uniquement (rien d&apos;autre n&apos;entre dans le calcul). C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
-        </section>
-      )}
-      <section aria-label="Coordonnées" className={s.blocFiche}>
-        <Definitions elements={[
-          { cle: "email", terme: "E-mail", valeur: fiche.email },
-          { cle: "tel", terme: "Téléphone", valeur: fiche.telephone ?? "Non renseigné" },
-          { cle: "source", terme: "Source", valeur: fiche.source },
-          { cle: "date", terme: "Candidature du", valeur: dateFr(fiche.dateCandidature) },
-        ]} />
-      </section>
-      {fiche.interne && (
-        <section aria-labelledby="h-interne" className={s.encartInterne}>
-          <h3 id="h-interne">Candidature interne</h3>
-          {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
-          <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
-          {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
-          {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
-        </section>
-      )}
-      {fiche.site && (
-        <section aria-labelledby="h-site" className={s.blocFiche}>
-          <h3 id="h-site">Message du candidat</h3>
-          {/* Texte brut : jamais interprété (rgpd §6, XSS) */}
-          {fiche.site.message ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{fiche.site.message}</p> : <p className="vide">Aucun message.</p>}
-          <h3 id="h-info">Information du candidat</h3>
-          <p>Information acceptée le {dateFr(utcVersParis(fiche.site.infoAcceptee.quand).date)} à {utcVersParis(fiche.site.infoAcceptee.quand).heure} (texte v{fiche.site.infoAcceptee.version})</p>
-          {fiche.site.reference && <p>Référence de candidature : {fiche.site.reference}</p>}
-        </section>
-      )}
-      <section aria-labelledby="h-comp" className={s.blocFiche}>
-        <h3 id="h-comp">Compétences déclarées</h3>
-        {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
-      </section>
-      <section aria-labelledby="h-cmp" className={s.blocFiche}>
-        <h3 id="h-cmp">Comparatif de compétences</h3>
-        <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
-        {fiche.comparatif === null ? <p>Aucun collaborateur actif n'occupe ce poste : comparatif impossible.</p> : (
-          <div className={s.troisCartes}>
-            <div><h4>En commun</h4>{liste(fiche.comparatif.communes)}</div>
-            <div><h4>Manquantes pour le poste</h4>{liste(fiche.comparatif.manquantes)}</div>
-            <div><h4>En plus chez le candidat</h4>{liste(fiche.comparatif.supplementaires)}</div>
-          </div>
-        )}
-      </section>
+      {/* D-184 : le CV est en tête de fiche */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
         {fiche.cv?.type === "pdf" && <p><button type="button" className="lien-autonome" onClick={() => setApercuCv(true)}>Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</button></p>}
@@ -246,6 +183,61 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         )}
         {message && <Banniere statut="info"><p>{message}</p></Banniere>}
       </section>
+      {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
+      {fiche.correspondance && (
+        <section aria-labelledby="h-match" className={s.blocFiche}>
+          <h3 id="h-match">Correspondance avec l&apos;offre</h3>
+          {fiche.correspondance.pourcentage === null ? (
+            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "le candidat n'a déclaré aucune compétence."}</p>
+          ) : (
+            <p className={s.correspondance}>
+              <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
+              <span className={s.niveauMatch} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{LIBELLE_NIVEAU[niveauCorrespondance(fiche.correspondance.pourcentage)]}</span>
+              <span>{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""} par l&apos;offre</span>
+            </p>
+          )}
+          {fiche.correspondance.pourcentage !== null && (
+            <div className={s.troisCartes}>
+              <div data-ton="vert"><h4>Couvertes</h4>{liste(fiche.correspondance.couvertes)}</div>
+              <div data-ton="rouge"><h4>Manquantes</h4>{liste(fiche.correspondance.manquantes)}</div>
+              <div data-ton="bleu"><h4>En plus</h4>{liste(fiche.correspondance.enPlus)}</div>
+            </div>
+          )}
+          <p className="legende">Calculée sur les compétences déclarées uniquement (rien d&apos;autre n&apos;entre dans le calcul). C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
+        </section>
+      )}
+      <section aria-labelledby="h-comp" className={s.blocFiche}>
+        <h3 id="h-comp">Compétences déclarées</h3>
+        {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+      </section>
+      <section aria-labelledby="h-cmp" className={s.blocFiche}>
+        <h3 id="h-cmp">Comparatif de compétences</h3>
+        <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
+        {fiche.comparatif === null ? <p>Aucun collaborateur actif n'occupe ce poste : comparatif impossible.</p> : (
+          <div className={s.troisCartes}>
+            <div data-ton="vert"><h4>En commun</h4>{liste(fiche.comparatif.communes)}</div>
+            <div data-ton="rouge"><h4>Manquantes pour le poste</h4>{liste(fiche.comparatif.manquantes)}</div>
+            <div data-ton="bleu"><h4>En plus chez le candidat</h4>{liste(fiche.comparatif.supplementaires)}</div>
+          </div>
+        )}
+      </section>
+      <section aria-label="Coordonnées" className={s.blocFiche}>
+        <Definitions elements={[
+          { cle: "email", terme: "E-mail", valeur: fiche.email },
+          { cle: "tel", terme: "Téléphone", valeur: fiche.telephone ?? "Non renseigné" },
+          { cle: "source", terme: "Source", valeur: fiche.source },
+          { cle: "date", terme: "Candidature du", valeur: dateFr(fiche.dateCandidature) },
+        ]} />
+      </section>
+      {fiche.interne && (
+        <section aria-labelledby="h-interne" className={s.encartInterne}>
+          <h3 id="h-interne">Candidature interne</h3>
+          {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
+          <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
+          {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
+          {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+        </section>
+      )}
       <section aria-labelledby="h-cons" className={s.blocFiche}>
         <h3 id="h-cons">Conservation</h3>
         {fiche.site && c.genre === "refus" && <p>Conservation jusqu&apos;au {dateFr(c.jusqua)} (2 ans après la fin de la candidature).</p>}
@@ -325,6 +317,18 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       )}
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grilleInitiale={grilleInitiale} />
+      {fiche.site && (
+        <section aria-labelledby="h-site" className={s.blocFiche}>
+          <Repliable resume="Message et informations du candidat (preuve d'information, référence)">
+          <h3 id="h-site">Message du candidat</h3>
+          {/* Texte brut : jamais interprété (rgpd §6, XSS) */}
+          {fiche.site.message ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{fiche.site.message}</p> : <p className="vide">Aucun message.</p>}
+          <h3 id="h-info">Information du candidat</h3>
+          <p>Information acceptée le {dateFr(utcVersParis(fiche.site.infoAcceptee.quand).date)} à {utcVersParis(fiche.site.infoAcceptee.quand).heure} (texte v{fiche.site.infoAcceptee.version})</p>
+          {fiche.site.reference && <p>Référence de candidature : {fiche.site.reference}</p>}
+          </Repliable>
+        </section>
+      )}
     </div>
   );
 }
