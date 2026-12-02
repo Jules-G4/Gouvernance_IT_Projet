@@ -45,12 +45,12 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Migration des absences : référentiels fixes (RG-GTA-52, 59, 73)", () => {
-  it("RG-GTA-59, 163 : 16 types (5 d'origine, 10 de D-150 et le télétravail de D-183), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
+  it("RG-GTA-59, 163 : 22 types (5 d'origine, 10 de D-150, le télétravail de D-183 et 6 situations particulières de D-184), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
     const t = await q("select code, solde_deduit, refusable from types_absence order by code");
-    expect(t).toHaveLength(16);
+    expect(t).toHaveLength(22);
     expect(t.find((x) => x.code === "CP")?.solde_deduit).toBe("cp");
     expect(t.find((x) => x.code === "RTT")?.solde_deduit).toBe("rtt");
-    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "Autre", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION", "TELETRAVAIL"]);
+    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "ASSOCIATION", "Autre", "CONGE_EXCEPTIONNEL", "CONGE_PATHOLOGIQUE", "DELEGATION", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "INSTANCES_REPRESENTATIVES", "JOURNEE_ECOLE", "MECENAT", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION", "TELETRAVAIL"]);
     expect(t.find((x) => x.code === "Maladie")?.refusable).toBe(false);
   });
   it("RG-GTA-52, 53 : 22 jours fériés dont les lundis de Pentecôte 2026 et 2027", async () => {
@@ -258,9 +258,9 @@ describe("Régularisation d'une absence passée par un RH en base (RG-GTA-167, D
 });
 
 describe("Accident du travail : circuit de la Maladie en base (D-168)", () => {
-  it("référentiel : Maladie et accident du travail ne se refusent pas ; les autres types oui", async () => {
+  it("référentiel : Maladie, accident du travail et congé pathologique ne se refusent pas ; les autres types oui", async () => {
     const t = await q("select code from types_absence where not refusable order by code");
-    expect(t.map((x) => x.code)).toEqual(["ACCIDENT_TRAVAIL", "Maladie"]);
+    expect(t.map((x) => x.code)).toEqual(["ACCIDENT_TRAVAIL", "CONGE_PATHOLOGIQUE", "Maladie"]);
   });
   it("accident : seule la prise en compte est permise (ni refus, ni validation) ; un CP ne se « prend » pas en compte ; aucun solde touché", async () => {
     const avant = await solde(1004);

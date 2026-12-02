@@ -26,6 +26,12 @@ export const LIBELLES_TYPES = {
   RESERVE: "Réserve militaire, police ou sapeur-pompier",
   HEURES_SYNDICALES: "Heures syndicales",
   TELETRAVAIL: "Télétravail",
+  CONGE_PATHOLOGIQUE: "Congé pathologique avant maternité",
+  MECENAT: "Mécénat de compétences",
+  ASSOCIATION: "Congé pour association",
+  CONGE_EXCEPTIONNEL: "Don du sang ou autre congé exceptionnel",
+  INSTANCES_REPRESENTATIVES: "Réunion des instances représentatives",
+  DELEGATION: "Délégation (crédit d'heures, bon de délégation, fonction syndicale)",
 } as const;
 
 export const LIBELLES_STATUTS = {

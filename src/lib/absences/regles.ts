@@ -16,22 +16,30 @@ export type TypeAbsence =
   | "ACCIDENT_TRAVAIL" | "NAISSANCE_ADOPTION" | "PATERNITE" | "EVENEMENT_FAMILIAL" | "PROCHE_AIDANT"
   | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES"
   // RG-GTA-176 (D-183) : télétravail, double accord (manager puis RH), aucun solde touché
-  | "TELETRAVAIL";
+  | "TELETRAVAIL"
+  // RG-GTA-179 (D-184) : six types « situations particulières », sans solde ; paternité supplémentaire → PATERNITE, délai de route → NAISSANCE_ADOPTION
+  | "CONGE_PATHOLOGIQUE" | "MECENAT" | "ASSOCIATION" | "CONGE_EXCEPTIONNEL" | "INSTANCES_REPRESENTATIVES" | "DELEGATION";
 
 /**
  * Circuit « RH » (RG-GTA-61, D-168) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
  * (le contrat est suspendu de plein droit), jamais envoyés au manager, sans commentaire libre, déclarables après coup.
  * Les champs et la pièce jointe de l'ARRÊT (RG-GTA-165, 166) ne concernent que la Maladie.
  */
-export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean => t === "Maladie" || t === "ACCIDENT_TRAVAIL";
+export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean =>
+  t === "Maladie" || t === "ACCIDENT_TRAVAIL" || t === "CONGE_PATHOLOGIQUE"; // RG-GTA-179 : le congé pathologique est lui aussi médical, jamais refusé
 
-/** Les plus utilisés, proposés d'abord (RG-GTA-162). */
-export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "TELETRAVAIL"];
-/** Groupe « Autres motifs » (RG-GTA-162, 163) : Absence non rémunérée et les dix types supplémentaires. */
-export const TYPES_AUTRES_MOTIFS: readonly TypeAbsence[] = [
-  "ANR", "EVENEMENT_FAMILIAL", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "DEUIL_ENFANT",
-  "ACCIDENT_TRAVAIL", "RESERVE", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "REVISION",
+/** Onglet « Courants » (RG-GTA-180) : très peu de choix, les motifs de tous les jours. */
+export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "TELETRAVAIL", "ANR"];
+/** Onglet « Situations particulières » (RG-GTA-180) : les situations rares, regroupées par famille métier. */
+export const FAMILLES_PARTICULIERES: readonly { code: string; libelle: string; types: readonly TypeAbsence[] }[] = [
+  { code: "famille", libelle: "Famille", types: ["NAISSANCE_ADOPTION", "PATERNITE", "EVENEMENT_FAMILIAL", "PROCHE_AIDANT", "DEUIL_ENFANT", "CONGE_PATHOLOGIQUE"] },
+  { code: "sante", libelle: "Santé et accident", types: ["ACCIDENT_TRAVAIL"] },
+  { code: "engagement", libelle: "Engagement", types: ["RESERVE", "MECENAT", "ASSOCIATION", "CONGE_EXCEPTIONNEL"] },
+  { code: "representation", libelle: "Représentation du personnel", types: ["HEURES_SYNDICALES", "INSTANCES_REPRESENTATIVES", "DELEGATION"] },
+  { code: "alternance", libelle: "Alternance", types: ["JOURNEE_ECOLE", "REVISION"] },
 ];
+/** Tous les types de l'onglet « Situations particulières », à plat. */
+export const TYPES_AUTRES_MOTIFS: readonly TypeAbsence[] = FAMILLES_PARTICULIERES.flatMap((f) => f.types);
 /** Réservés au contrat Alternance (RG-GTA-163). */
 export const TYPES_ALTERNANTS: readonly TypeAbsence[] = ["JOURNEE_ECOLE", "REVISION"];
 export const TYPES: readonly TypeAbsence[] = [...TYPES_FREQUENTS, ...TYPES_AUTRES_MOTIFS, "Autre"];

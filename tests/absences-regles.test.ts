@@ -115,8 +115,8 @@ describe("Ordre des contrôles bloquants (RG-GTA-65)", () => {
     expect(controlerEnvoi(demande({ type: "Autre" }), cs)).toMatchObject({ ok: true });
   });
   it("RG-GTA-60 : types proposés selon le contrat", () => {
-    expect(typesAutorises("CDI")).toHaveLength(13); // « Autre » retiré, 8 types supplémentaires sans les 2 de l'alternance, plus le télétravail (RG-GTA-162, 163, 176)
-    expect(typesAutorises("Alternance")).toHaveLength(15);
+    expect(typesAutorises("CDI")).toHaveLength(19); // 5 courants + 14 situations particulières hors alternance (RG-GTA-162, 163, 176, 179, 180)
+    expect(typesAutorises("Alternance")).toHaveLength(21);
     expect(typesAutorises("Freelance")).toEqual(["Autre"]);
     expect(typesAutorises("Stage")).toEqual(["TELETRAVAIL", "Autre"]); // télétravail ouvert à tous les contrats sauf freelance (RG-GTA-176)
   });
