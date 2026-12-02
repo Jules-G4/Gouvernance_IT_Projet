@@ -100,7 +100,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   // Mes propres absences seulement (déjà dans `donnees`, lues pour la personne connectée) ; les refusées et annulées ne bloquent aucun jour
   const marques: MarqueAbsence[] = [...d.aVenir, ...d.brouillons, ...d.historique]
     .filter((l) => l.statut === "validee" || l.statut === "en_attente" || l.statut === "brouillon")
-    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"] }));
+    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL" }));
   const vide = d.aVenir.length === 0 && d.brouillons.length === 0 && d.historique.length === 0;
   return (
     <div className={s.pile}>

@@ -16,7 +16,7 @@ import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M, dateFr, nombreJours, soldeTexte } from "@/lib/absences/messages";
-import { circuitRh, controlerEnvoi, typeDeduitSolde, TYPES_FREQUENTS, type TypeAbsence } from "@/lib/absences/regles";
+import { circuitRh, controlerEnvoi, typeDeduitSolde, FAMILLES_PARTICULIERES, TYPES_AUTRES_MOTIFS, type TypeAbsence } from "@/lib/absences/regles";
 import type { DonneesPose } from "@/lib/absences/services";
 import { ALT_JULES } from "@/lib/libelles";
 import { actionEnvoyer } from "../actions";
@@ -27,6 +27,9 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const routeur = useRouter();
   const b = d.brouillon;
   const [type, setType] = useState<TypeAbsence>(b?.type ?? (d.types.includes("CP") ? "CP" : d.types[0]));
+  // RG-GTA-180 : deux onglets, « Courants » (peu de choix) et « Situations particulières » (regroupées par famille)
+  const particulierDispo = d.types.some((t) => TYPES_AUTRES_MOTIFS.includes(t));
+  const [onglet, setOnglet] = useState<"courants" | "particuliers">(TYPES_AUTRES_MOTIFS.includes(type) ? "particuliers" : "courants");
   const [debut, setDebut] = useState<string>(b?.debut ?? datesInitiales?.debut ?? "");
   const [fin, setFin] = useState<string>(b?.fin ?? datesInitiales?.fin ?? "");
   const [demiOuverte, setDemiOuverte] = useState(Boolean(b && (b.debutApresMidi || b.finAMidi)));
@@ -149,7 +152,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       const dur = libelleDuree(r.duree);
       if (r.etat === "validee") setSucces({ titre: ECRAN.succesIndispoTitre, texte: M.indisponibilite(debut, fin), maladie: false, indispo: true });
       else if (maladie) setSucces({ titre: ECRAN.succesMaladieTitre, texte: estMaladie ? `${M.arretDeclare} ${M.rappelMaladie}` : M.accidentDeclare, maladie: true, indispo: false });
-      else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
+      else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: type === "TELETRAVAIL" ? (r.valideurPrenom ? ECRAN.teletravailEnvoye : ECRAN.teletravailSansManager) : ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
     } catch {
       setErreur(M.erreurEnvoi);
     } finally {
@@ -204,20 +207,36 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       )}
 
       <div className={s.pileSerree}>
-        {/* RG-GTA-162 : les plus utilisés en puces, le reste dans « Autres motifs » (un seul écran, pas de clic de plus pour un CP). */}
-        <Puces
-          etiquette={ECRAN.typeEtiquette}
-          valeur={type}
-          onChange={changerType}
-          options={d.types.filter((t) => d.types.length === 1 || TYPES_FREQUENTS.includes(t)).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
-        />
-        {d.types.length > 1 && (
+        {/* RG-GTA-180 : « Courants » en puces (un CP reste à un clic), « Situations particulières » en liste groupée par famille. */}
+        {particulierDispo && (
+          <div className={s.vues} role="tablist" aria-label={ECRAN.ongletsTypes}>
+            {(["courants", "particuliers"] as const).map((o) => (
+              <button
+                key={o} type="button" role="tab" id={`onglet-type-${o}`} className={s.vueOnglet} aria-selected={onglet === o}
+                onClick={() => { setOnglet(o); if (o === "courants" && TYPES_AUTRES_MOTIFS.includes(type)) changerType(d.types.includes("CP") ? "CP" : d.types[0]); }}
+              >{o === "courants" ? ECRAN.ongletCourants : ECRAN.ongletParticuliers}</button>
+            ))}
+          </div>
+        )}
+        {onglet === "courants" || !particulierDispo ? (
+          <Puces
+            etiquette={ECRAN.typeEtiquette}
+            valeur={type}
+            onChange={changerType}
+            options={d.types.filter((t) => !TYPES_AUTRES_MOTIFS.includes(t)).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
+          />
+        ) : (
           <Selecteur
-            id="autre-motif" libelle={ECRAN.autresMotifs} value={TYPES_FREQUENTS.includes(type) ? "" : type}
+            id="autre-motif" libelle={ECRAN.autresMotifs} value={TYPES_AUTRES_MOTIFS.includes(type) ? type : ""}
             onChange={(e) => { if (e.target.value) changerType(e.target.value as TypeAbsence); }}
           >
             <option value="">{ECRAN.autreMotifChoisir}</option>
-            {d.types.filter((t) => !TYPES_FREQUENTS.includes(t)).map((t) => <option key={t} value={t}>{LIBELLES_TYPES[t]}</option>)}
+            {FAMILLES_PARTICULIERES.map((f) => {
+              const dispo = f.types.filter((t) => d.types.includes(t));
+              return dispo.length === 0 ? null : (
+                <optgroup key={f.code} label={f.libelle}>{dispo.map((t) => <option key={t} value={t}>{LIBELLES_TYPES[t]}</option>)}</optgroup>
+              );
+            })}
           </Selecteur>
         )}
         {d.types.length === 1 && <p className="texte-2">{ECRAN.freelanceAide(d.contrat)}</p>}

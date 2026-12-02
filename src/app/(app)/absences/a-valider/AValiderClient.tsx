@@ -48,7 +48,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         setTraitees((t) => new Set(t).add(c.id));
         setToast({
           type: "succes", sansJules: c.maladie,
-          texte: c.maladie ? M.priseEnCompte(r.prenom, r.debut, r.fin) : M.valide(r.prenom, r.typeSolde ?? undefined, r.solde ?? undefined),
+          texte: r.action === "accorder" ? M.accordTeletravail(r.prenom) : c.maladie ? M.priseEnCompte(r.prenom, r.debut, r.fin) : M.valide(r.prenom, r.typeSolde ?? undefined, r.solde ?? undefined),
         });
         routeur.refresh();
       } else if (r.statut === "echec") setErreurs((e) => ({ ...e, [c.id]: { message: r.message, solde: r.code === "solde_insuffisant" } }));
@@ -161,7 +161,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                     <div className={s.actions}>
                       {!c.maladie && <Bouton variante="refus" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
                       <Bouton disabled={occupe === c.id} onClick={() => void valider(c)} pleineLargeurMobile>
-                        {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : ECRAN.valider}
+                        {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : c.etapeTeletravail === 1 ? ECRAN.donnerAccord : ECRAN.valider}
                       </Bouton>
                     </div>
                   </div>
