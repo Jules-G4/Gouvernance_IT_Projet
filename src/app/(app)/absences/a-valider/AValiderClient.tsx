@@ -48,7 +48,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         setTraitees((t) => new Set(t).add(c.id));
         setToast({
           type: "succes", sansJules: c.maladie,
-          texte: c.maladie ? M.priseEnCompte(r.prenom, r.debut, r.fin) : M.valide(r.prenom, r.typeSolde ?? undefined, r.solde ?? undefined),
+          texte: r.action === "accorder" ? M.accordTeletravail(r.prenom) : c.maladie ? M.priseEnCompte(r.prenom, r.debut, r.fin) : M.valide(r.prenom, r.typeSolde ?? undefined, r.solde ?? undefined),
         });
         routeur.refresh();
       } else if (r.statut === "echec") setErreurs((e) => ({ ...e, [c.id]: { message: r.message, solde: r.code === "solde_insuffisant" } }));
@@ -133,6 +133,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                       </>
                     ) : (
                       <>
+                        {c.alerteReserve && <Banniere statut="attention" icone="attention">{M.alerteReserve(c.alerteReserve.annee, c.alerteReserve.total)}</Banniere>}
                         {c.solde && <p className="sr-only">{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
                         {c.solde?.insuffisant && <Banniere statut="attention" icone="attention">{ECRAN.alerteInsuffisant(c.solde.actuel, c.duree)}</Banniere>}
                         <p className={s.meta}>{ECRAN.detailCommentaire} : {c.commentaire ?? "—"}</p>
@@ -160,7 +161,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                     <div className={s.actions}>
                       {!c.maladie && <Bouton variante="refus" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
                       <Bouton disabled={occupe === c.id} onClick={() => void valider(c)} pleineLargeurMobile>
-                        {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : ECRAN.valider}
+                        {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : c.etapeTeletravail === 1 ? ECRAN.donnerAccord : ECRAN.valider}
                       </Bouton>
                     </div>
                   </div>

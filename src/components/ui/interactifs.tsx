@@ -220,15 +220,15 @@ export function FenetreConfirmation({
 
 /** Panneau latéral (fiche candidat, entretien) : même coque que la fenêtre de confirmation, à droite, 560 px (760 px si `large`). */
 export function PanneauLateral({
-  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile,
-}: { titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean }) {
+  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile, centre,
+}: { titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean; /** D-183 : grande fenêtre centrée au lieu du panneau latéral (fiches de travail : candidat, grille). */ centre?: boolean }) {
   const idTitre = useId();
   const refPanneau = useRef<HTMLDivElement>(null);
   const refFermer = useRef<HTMLButtonElement>(null);
   useCoque(refPanneau, refFermer, onFermer);
   return (
-    <div className={cx(s.voile, s.voilePanneau)} onClick={fermerSurVoile ? (e) => { if (e.target === e.currentTarget) onFermer(); } : undefined}>
-      <div ref={refPanneau} className={cx(s.fenetre, s.fenetrePanneau, large && s.fenetrePanneauLarge)} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
+    <div className={cx(s.voile, !centre && s.voilePanneau)} onClick={fermerSurVoile ? (e) => { if (e.target === e.currentTarget) onFermer(); } : undefined}>
+      <div ref={refPanneau} className={cx(s.fenetre, centre ? s.fenetreCentre : s.fenetrePanneau, !centre && large && s.fenetrePanneauLarge)} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
         <div className={s.fenetreEntete}>
           <div className={s.fenetreTitres}>
             <h2 id={idTitre}>{titre}</h2>

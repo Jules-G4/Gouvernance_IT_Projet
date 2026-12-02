@@ -17,7 +17,7 @@
 
 .titre { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .sousTitre { color: var(--jules-texte-2); }
-.retour { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); width: fit-content; }
+.retour { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); width: fit-content; align-self: flex-start; margin-right: auto; margin-left: 0; /* D-185 : bouton aligné à gauche, sur le bord du titre */ }
 .recherche { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); }
 .recherche summary { font-weight: var(--jules-poids-action); min-height: var(--jules-cible-tactile); display: flex; align-items: center; cursor: pointer; }
 @media (min-width: 1024px) { .recherche summary { display: none; } }

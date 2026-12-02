@@ -87,6 +87,8 @@ export interface PropsFiltres {
   groupesEtiquettes?: { titre: string; options: OptionFiltre[] }[];
   /** D-140, RG-VIV-17 : suggestions sous la barre dès 1 lettre (offres et étiquettes déjà proposées dans les filtres). */
   suggestions?: boolean;
+  /** D-185 : masque seulement la consigne « captures d'écran » (demande d'Elsa PAYAN) ; l'aide « 2 lettres au moins… » reste. */
+  sansConsigne?: boolean;
   /** D-140 : masque la consigne et l'aide en gris sous la barre. */
   sansTextesAide?: boolean;
   /** Faux si la liste affichée n'a PAS été calculée avec les critères de l'adresse (le parent les enverra au premier passage). */
@@ -299,7 +301,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
           </Bouton>
         )}
       </div>
-      {!p.sansTextesAide && <p className={`legende ${s.consigne}`}>{L.consigne}</p>}
+      {!p.sansTextesAide && !p.sansConsigne && <p className={`legende ${s.consigne}`}>{L.consigne}</p>}
 
       <div className={s.boutons}>
         {!etroit && nomsGroupes.map((g) => (

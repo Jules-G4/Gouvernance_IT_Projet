@@ -12,6 +12,7 @@ import { etatVue } from "@/lib/collaborateurs/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { lireSession } from "@/lib/session";
 import { adminServeur } from "@/lib/supabase/admin";
+import type { TypeAbsence } from "./regles";
 import type { DelegationAbs, PersonneAbs } from "./valideur";
 import type { ContexteAbs, DemandeLigne, DepotAbsences, Identite, LigneJournal, ResultatRpc } from "./services";
 import { erreurService } from "@/lib/erreurs-base";
@@ -28,14 +29,14 @@ function admin(): SupabaseClient {
 
 const COLONNES =
   "id, id_collaborateur, type_absence, date_debut, date_fin, debut_apres_midi, fin_a_midi, statut, duree, duree_decomptee, commentaire, indisponibilite, " +
-  "motif_refus, commentaire_refus, motif_annulation, annulation_origine, decide_par, decide_pour_compte_de, decide_le, cree_le, envoyee_le, valideurs_connus";
+  "motif_refus, commentaire_refus, motif_annulation, annulation_origine, decide_par, decide_pour_compte_de, decide_le, cree_le, envoyee_le, valideurs_connus, accord_manager_le";
 
 interface LigneBase {
   id: string; id_collaborateur: number; type_absence: DemandeLigne["type"]; date_debut: string; date_fin: string;
   debut_apres_midi: boolean; fin_a_midi: boolean; statut: DemandeLigne["statut"]; duree: number | null; duree_decomptee: number | null;
   commentaire: string | null; indisponibilite: boolean; motif_refus: string | null; commentaire_refus: string | null;
   motif_annulation: string | null; annulation_origine: DemandeLigne["annulationOrigine"]; decide_par: number | null;
-  decide_pour_compte_de: number | null; decide_le: string | null; cree_le: string; envoyee_le: string | null; valideurs_connus: number[] | null;
+  decide_pour_compte_de: number | null; decide_le: string | null; cree_le: string; envoyee_le: string | null; valideurs_connus: number[] | null; accord_manager_le: string | null;
 }
 
 const enDemande = (r: LigneBase): DemandeLigne => ({
@@ -46,6 +47,7 @@ const enDemande = (r: LigneBase): DemandeLigne => ({
   motifAnnulation: r.motif_annulation, annulationOrigine: r.annulation_origine, decidePar: r.decide_par,
   decidePourCompteDe: r.decide_pour_compte_de, decideLe: r.decide_le, creeLe: r.cree_le, envoyeeLe: r.envoyee_le,
   valideursConnus: r.valideurs_connus ?? [],
+  accordManagerLe: r.accord_manager_le ?? null,
 });
 
 const rpc = async (nom: string, args: Record<string, unknown>): Promise<ResultatRpc> => {
@@ -183,6 +185,12 @@ function creerDepot(): DepotAbsences {
         .update({ arret_verifie_le: new Date().toISOString(), arret_verifie_par: idRh }).eq("id", idDemande).eq("type_absence", "Maladie").select("id");
       return !error && (data?.length ?? 0) > 0;
     },
+    async periodesPaternite() {
+      const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, type_absence, date_debut, date_fin")
+        .in("type_absence", ["PATERNITE", "NAISSANCE_ADOPTION"]).in("statut", ["en_attente", "validee"]).limit(PLAFOND);
+      if (error) throw erreurService(error, "periodes_paternite");
+      return (data ?? []).map((r) => ({ id: r.id as string, idCollaborateur: r.id_collaborateur as number, type: r.type_absence as TypeAbsence, debut: r.date_debut as string, fin: r.date_fin as string }));
+    },
     async arretsMaladie() {
       const { data, error } = await admin().from("demandes_absence").select("id, id_collaborateur, date_debut, date_fin")
         .eq("type_absence", "Maladie").in("statut", ["en_attente", "validee"]).limit(PLAFOND);
@@ -238,6 +246,8 @@ function creerDepot(): DepotAbsences {
         p_collab: a.idCollaborateur, p_auteur: a.auteur, p_auteur_libelle: a.auteurLibelle, p_type: a.type, p_debut: a.debut, p_fin: a.fin,
         p_debut_pm: a.debutApresMidi, p_fin_midi: a.finAMidi, p_duree: a.duree, p_motif: a.motif,
       }),
+    accorderTeletravail: (a) =>
+      rpc("accorder_teletravail", { p_id: a.id, p_auteur: a.auteur, p_auteur_libelle: a.auteurLibelle, p_pour_compte: a.pourCompte, p_delegation: a.delegation }),
     decider: (a) =>
       rpc("decider_absence", {
         p_id: a.id, p_auteur: a.auteur, p_auteur_libelle: a.auteurLibelle, p_action: a.action, p_duree: a.duree, p_motif: a.motif,

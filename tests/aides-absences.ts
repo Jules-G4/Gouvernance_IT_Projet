@@ -112,6 +112,10 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       if (x) { x.verifieLe = etat.maintenant; x.verifiePar = idRh; } else etat.arrets.set(id, { nom: null, octets: new Uint8Array(), mime: "", deposeLe: null, verifieLe: etat.maintenant, verifiePar: idRh });
       return true;
     },
+    async periodesPaternite() {
+      return etat.demandes.filter((d) => (d.type === "PATERNITE" || d.type === "NAISSANCE_ADOPTION") && (d.statut === "en_attente" || d.statut === "validee"))
+        .map((d) => ({ id: d.id, idCollaborateur: d.idCollaborateur, type: d.type, debut: d.debut, fin: d.fin }));
+    },
     async arretsMaladie() {
       return etat.demandes.filter((d) => d.type === "Maladie" && (d.statut === "en_attente" || d.statut === "validee")).map((d) => ({ id: d.id, idCollaborateur: d.idCollaborateur, debut: d.debut, fin: d.fin }));
     },
@@ -187,6 +191,17 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       etat.demandes.push(d);
       jr({ evenement: "regularisation", auteurLibelle: a.auteurLibelle, ancienStatut: null, nouveauStatut: "validee", duree: a.duree, dureeDecomptee: t ? a.duree : null, soldeType: t, soldeAvant: avant, soldeApres: avant !== null ? Math.round((avant - a.duree) * 10) / 10 : null, motif: a.motif.trim() }, d.id);
       return { ok: true, id: d.id, solde_type: t, solde_avant: avant, solde_apres: avant !== null ? Math.round((avant - a.duree) * 10) / 10 : null };
+    },
+    async accorderTeletravail(a): Promise<ResultatRpc> {
+      const d = etat.demandes.find((x) => x.id === a.id);
+      if (!d) return { ok: false, code: "introuvable" };
+      if (d.type !== "TELETRAVAIL") return { ok: false, code: "action_inadaptee" };
+      if (d.idCollaborateur === a.auteur) return { ok: false, code: "propre_demande" };
+      if (d.statut !== "en_attente") return { ok: false, code: "pas_en_attente", statut: d.statut, decide_par: d.decidePar, decide_le: d.decideLe };
+      if (d.accordManagerLe) return { ok: false, code: "deja_accorde", decide_par: a.auteur, decide_le: d.accordManagerLe };
+      d.accordManagerLe = etat.maintenant;
+      jr({ evenement: "accord_manager", auteurLibelle: a.auteurLibelle, ancienStatut: "en_attente", nouveauStatut: "en_attente", pourCompteDe: a.pourCompte }, d.id);
+      return { ok: true, statut: "en_attente" };
     },
     async decider(a): Promise<ResultatRpc> {
       const d = etat.demandes.find((x) => x.id === a.id);

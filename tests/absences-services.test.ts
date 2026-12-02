@@ -236,9 +236,9 @@ describe("Freelance et stagiaire (RG-GTA-60, 64)", () => {
     const ag = ok(await agenda(ctx(1064, "2026-12-14"), "2026-12-14"));
     expect(ag.creneaux.map((c) => c.libelle)).toEqual(["Autre"]);
   });
-  it("RG-GTA-60 : un stagiaire suit le circuit normal avec « Autre » seulement", async () => {
+  it("RG-GTA-60, 176 : un stagiaire suit le circuit normal avec « Autre » et le télétravail", async () => {
     const { ctx, etat } = monde({ 1081: { typeContrat: "Stage", dateFin: "2027-03-28" } });
-    expect(ok(await preparerPose(ctx(1081, "2026-12-01"))).types).toEqual(["Autre"]);
+    expect(ok(await preparerPose(ctx(1081, "2026-12-01"))).types).toEqual(["TELETRAVAIL", "Autre"]);
     const e = ok(await envoyerDemande(ctx(1081, "2026-12-01"), saisie({ type: "Autre", debut: "2026-12-14", fin: "2026-12-14" }), "envoyer"));
     expect(e.etat).toBe("en_attente");
     expect(etat.demandes[0].indisponibilite).toBe(false);

@@ -39,7 +39,7 @@ export default async function PageOffre({ params }: Props) {
     : <p className={s.depotFerme}>{MSG_CAR.INDISPONIBLE}</p>);
   return (
     <>
-      <LienBouton href="/carrieres" variante="discret" icone="retour" className={s.retour}>Toutes les offres</LienBouton>
+      <LienBouton href="/carrieres" variante="secondaire" icone="retour" className={s.retour}>Toutes les offres</LienBouton>
       <div className={s.titre}>
         <h1>{o.intitule}</h1>
         <div className={s.badges}>

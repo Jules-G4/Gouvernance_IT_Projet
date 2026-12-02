@@ -7,29 +7,39 @@
  * RG-GTA-69 (solde prévisionnel), RG-GTA-70 (commentaire), RG-GTA-75 (solde à la validation), RG-GTA-79 (recrédit).
  * Rien ici ne lit une valeur envoyée par le navigateur sans la contrôler.
  */
-import { ajouterJours, calculerDuree, dansBornes, ecartJours, estDateIso, seChevauchent, type DateIso, type Periode } from "./calendrier";
+import { ajouterJours, calculerDuree, dansBornes, ecartJours, estDateIso, estJourOuvre, seChevauchent, type DateIso, type Periode } from "./calendrier";
 import { LIBELLES_STATUTS, M, type CodeErreurSaisie } from "./messages";
 
 export type TypeAbsence =
   | "CP" | "RTT" | "Maladie" | "ANR" | "Autre"
   // RG-GTA-163 (D-150) : dix types supplémentaires, sans déduction de solde
   | "ACCIDENT_TRAVAIL" | "NAISSANCE_ADOPTION" | "PATERNITE" | "EVENEMENT_FAMILIAL" | "PROCHE_AIDANT"
-  | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES";
+  | "DEUIL_ENFANT" | "JOURNEE_ECOLE" | "REVISION" | "RESERVE" | "HEURES_SYNDICALES"
+  // RG-GTA-176 (D-186) : télétravail, double accord (manager puis RH), aucun solde touché
+  | "TELETRAVAIL"
+  // RG-GTA-179 (D-187) : six types « situations particulières », sans solde ; paternité supplémentaire → PATERNITE, délai de route → NAISSANCE_ADOPTION
+  | "CONGE_PATHOLOGIQUE" | "MECENAT" | "ASSOCIATION" | "CONGE_EXCEPTIONNEL" | "INSTANCES_REPRESENTATIVES" | "DELEGATION";
 
 /**
  * Circuit « RH » (RG-GTA-61, D-168) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
  * (le contrat est suspendu de plein droit), jamais envoyés au manager, sans commentaire libre, déclarables après coup.
  * Les champs et la pièce jointe de l'ARRÊT (RG-GTA-165, 166) ne concernent que la Maladie.
  */
-export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean => t === "Maladie" || t === "ACCIDENT_TRAVAIL";
+export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean =>
+  t === "Maladie" || t === "ACCIDENT_TRAVAIL" || t === "CONGE_PATHOLOGIQUE"; // RG-GTA-179 : le congé pathologique est lui aussi médical, jamais refusé
 
-/** Les plus utilisés, proposés d'abord (RG-GTA-162). */
-export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie"];
-/** Groupe « Autres motifs » (RG-GTA-162, 163) : Absence non rémunérée et les dix types supplémentaires. */
-export const TYPES_AUTRES_MOTIFS: readonly TypeAbsence[] = [
-  "ANR", "EVENEMENT_FAMILIAL", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "DEUIL_ENFANT",
-  "ACCIDENT_TRAVAIL", "RESERVE", "HEURES_SYNDICALES", "JOURNEE_ECOLE", "REVISION",
+/** Onglet « Courants » (RG-GTA-180) : très peu de choix, les motifs de tous les jours. */
+export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "TELETRAVAIL", "ANR"];
+/** Onglet « Situations particulières » (RG-GTA-180) : les situations rares, regroupées par famille métier. */
+export const FAMILLES_PARTICULIERES: readonly { code: string; libelle: string; types: readonly TypeAbsence[] }[] = [
+  { code: "famille", libelle: "Famille", types: ["NAISSANCE_ADOPTION", "PATERNITE", "EVENEMENT_FAMILIAL", "PROCHE_AIDANT", "DEUIL_ENFANT", "CONGE_PATHOLOGIQUE"] },
+  { code: "sante", libelle: "Santé et accident", types: ["ACCIDENT_TRAVAIL"] },
+  { code: "engagement", libelle: "Engagement", types: ["RESERVE", "MECENAT", "ASSOCIATION", "CONGE_EXCEPTIONNEL"] },
+  { code: "representation", libelle: "Représentation du personnel", types: ["HEURES_SYNDICALES", "INSTANCES_REPRESENTATIVES", "DELEGATION"] },
+  { code: "alternance", libelle: "Alternance", types: ["JOURNEE_ECOLE", "REVISION"] },
 ];
+/** Tous les types de l'onglet « Situations particulières », à plat. */
+export const TYPES_AUTRES_MOTIFS: readonly TypeAbsence[] = FAMILLES_PARTICULIERES.flatMap((f) => f.types);
 /** Réservés au contrat Alternance (RG-GTA-163). */
 export const TYPES_ALTERNANTS: readonly TypeAbsence[] = ["JOURNEE_ECOLE", "REVISION"];
 export const TYPES: readonly TypeAbsence[] = [...TYPES_FREQUENTS, ...TYPES_AUTRES_MOTIFS, "Autre"];
@@ -47,7 +57,8 @@ export const typeDeduitSolde = (t: TypeAbsence): "cp" | "rtt" | null => (t === "
  * s'affichent par fréquence d'usage (RG-GTA-162) ; Journée école et Congé révision sont réservés à l'Alternance (RG-GTA-163).
  */
 export function typesAutorises(contrat: TypeContrat | string): TypeAbsence[] {
-  if (contrat === "Freelance" || contrat === "Stage") return ["Autre"];
+  if (contrat === "Freelance") return ["Autre"];
+  if (contrat === "Stage") return ["TELETRAVAIL", "Autre"]; // le télétravail est ouvert à tous les contrats sauf freelance (RG-GTA-176)
   return [...TYPES_FREQUENTS, ...TYPES_AUTRES_MOTIFS.filter((t) => contrat === "Alternance" || !TYPES_ALTERNANTS.includes(t))];
 }
 export const libelleContrat = (contrat: string) => (contrat === "Stage" ? "stagiaire" : "freelance");
@@ -105,9 +116,12 @@ export interface Alerte {
   duree: number;
 }
 
+/** Plafond de la réserve dépassé (RG-GTA-174) : année civile et total de jours ouvrés (demande comprise). Non bloquant. */
+export interface AlerteReserve { annee: number; total: number }
+
 export type ResultatControle =
   | { ok: false; code: CodeErreurSaisie; message: string }
-  | { ok: true; duree: number; alerte: Alerte | null; soldePrevisionnel: number | null };
+  | { ok: true; duree: number; alerte: Alerte | null; soldePrevisionnel: number | null; alerteReserve?: AlerteReserve | null };
 
 const erreur = (code: CodeErreurSaisie, message: string): ResultatControle => ({ ok: false, code, message });
 
@@ -162,16 +176,25 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   const conflit = c.existantes.find((x) => seChevauchent(periode, x));
   if (conflit) return erreur("chevauchement", M.chevauchement(conflit.debut, conflit.fin, LIBELLES_STATUTS[conflit.statut]));
 
+  // Télétravail (RG-GTA-176) : ancienneté de 3 mois puis plafond de 25 jours par trimestre civil, bloquants
+  if (type === "TELETRAVAIL") {
+    const eligible = dateEligibiliteTeletravail(c.dateEmbauche);
+    if (e.debut < eligible) return erreur("teletravail_anciennete", M.teletravailAnciennete(eligible));
+    const depasse = depassementTeletravail(e, c.existantes);
+    if (depasse) return erreur("teletravail_quota", M.teletravailQuota(depasse.deja, depasse.trimestre, depasse.annee));
+  }
+  // Alerte de la réserve, non bloquante (RG-GTA-174)
+  const alerteReserve = type === "RESERVE" ? alerteReserveCumul(e, c.existantes) : null;
   // Alerte de solde, non bloquante (CP et RTT seulement)
   const sType = typeDeduitSolde(type);
   if (sType) {
     const solde = sType === "cp" ? c.soldes.cp : c.soldes.rtt;
     if (solde !== null) {
       const prev = soldePrevisionnel(solde, c.existantes, type as "CP" | "RTT");
-      return { ok: true, duree, soldePrevisionnel: prev, alerte: duree > prev ? { type: type as "CP" | "RTT", soldePrevisionnel: prev, duree } : null };
+      return { ok: true, duree, soldePrevisionnel: prev, alerte: duree > prev ? { type: type as "CP" | "RTT", soldePrevisionnel: prev, duree } : null, alerteReserve };
     }
   }
-  return { ok: true, duree, alerte: null, soldePrevisionnel: null };
+  return { ok: true, duree, alerte: null, soldePrevisionnel: null, alerteReserve };
 }
 
 /** Texte de commentaire retenu : jamais pour le circuit RH (Maladie QR-26, accident du travail D-168), espaces de bord retirés, vide → null. */
@@ -353,3 +376,107 @@ export const dernierJourConservationArret = (dateFinContrat: DateIso): DateIso =
 /** Vrai si l'arrêt doit être supprimé : le collaborateur a une date de départ ET le jour dépasse son 2e anniversaire. Sans date de fin : jamais. */
 export const arretAPurger = (dateFinContrat: DateIso | null, aujourdhui: DateIso): boolean =>
   dateFinContrat !== null && estDateIso(dateFinContrat) && aujourdhui > dernierJourConservationArret(dateFinContrat);
+
+// ---------------------------------------------------------------------------
+// Télétravail : ancienneté de 3 mois et plafond de 25 jours par trimestre civil (RG-GTA-176, accord collectif de l'entreprise, D-186)
+// ---------------------------------------------------------------------------
+
+export const ANCIENNETE_TELETRAVAIL_MOIS = 3;
+export const PLAFOND_TELETRAVAIL_TRIMESTRE = 25;
+
+/** Jours ouvrés d'une période qui tombent dans la fenêtre [du, au] (les demi-journées ne comptent que si le bord de la période est conservé). */
+export function joursOuvresDansFenetre(p: Periode, du: DateIso, au: DateIso): number {
+  if (p.fin < du || p.debut > au) return 0;
+  const debut = p.debut < du ? du : p.debut;
+  const fin = p.fin > au ? au : p.fin;
+  return calculerDuree({ debut, fin, debutApresMidi: debut === p.debut ? p.debutApresMidi : false, finAMidi: fin === p.fin ? p.finAMidi : false });
+}
+
+/** Date + n mois ; le 31 devient le dernier jour du mois d'arrivée (30/11 + 3 mois = 28/02). */
+export function ajouterMois(d: DateIso, n: number): DateIso {
+  const [a, m, j] = d.split("-").map(Number);
+  const x = new Date(Date.UTC(a, m - 1 + n, 1));
+  const dernier = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate();
+  x.setUTCDate(Math.min(j, dernier));
+  return x.toISOString().slice(0, 10);
+}
+
+/** Premier jour de télétravail possible : la date anniversaire du 3e mois d'ancienneté (jour compris). */
+export const dateEligibiliteTeletravail = (dateEmbauche: DateIso): DateIso => ajouterMois(dateEmbauche, ANCIENNETE_TELETRAVAIL_MOIS);
+
+/** Trimestre civil (janvier-mars, avril-juin, juillet-septembre, octobre-décembre) qui contient la date. */
+export function trimestreDe(d: DateIso): { annee: number; numero: number; debut: DateIso; fin: DateIso } {
+  const annee = Number(d.slice(0, 4)), mois = Number(d.slice(5, 7));
+  const numero = Math.floor((mois - 1) / 3) + 1;
+  const m1 = (numero - 1) * 3 + 1;
+  const p = (n: number) => String(n).padStart(2, "0");
+  const fin = new Date(Date.UTC(annee, m1 + 2, 0)).getUTCDate();
+  return { annee, numero, debut: `${annee}-${p(m1)}-01`, fin: `${annee}-${p(m1 + 2)}-${p(fin)}` };
+}
+
+/** Premier trimestre où, demande comprise, les jours ouvrés de télétravail (En attente et Validée) dépassent 25 ; sinon null. */
+export function depassementTeletravail(e: Periode, existantes: readonly AbsenceExistante[]): { annee: number; trimestre: number; deja: number } | null {
+  let t = trimestreDe(e.debut);
+  for (;;) {
+    const nouveau = joursOuvresDansFenetre(e, t.debut, t.fin);
+    if (nouveau > 0) {
+      const deja = Math.round(existantes.filter((x) => x.type === "TELETRAVAIL").reduce((n, x) => n + joursOuvresDansFenetre(x, t.debut, t.fin), 0) * 10) / 10;
+      if (deja + nouveau > PLAFOND_TELETRAVAIL_TRIMESTRE) return { annee: t.annee, trimestre: t.numero, deja };
+    }
+    if (t.fin >= e.fin) return null;
+    t = trimestreDe(ajouterJours(t.fin, 1));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Réserve : plafond de 10 jours ouvrés par année civile (RG-GTA-174, demande de l'équipe du 02/12/2026)
+// ---------------------------------------------------------------------------
+
+/** Jours ouvrés par année civile au-delà desquels l'accord de l'employeur est nécessaire (réserve opérationnelle, loi n° 2023-703 : à confirmer pour police et sapeurs-pompiers). */
+export const PLAFOND_RESERVE_JOURS = 10;
+
+/** Jours ouvrés d'une période qui tombent dans l'année civile `annee` (les demi-journées ne comptent que si le bord de la période est conservé). */
+export function joursOuvresDansAnnee(p: Periode, annee: number): number {
+  const debutAnnee = `${annee}-01-01`, finAnnee = `${annee}-12-31`;
+  if (p.fin < debutAnnee || p.debut > finAnnee) return 0;
+  const debut = p.debut < debutAnnee ? debutAnnee : p.debut;
+  const fin = p.fin > finAnnee ? finAnnee : p.fin;
+  return calculerDuree({ debut, fin, debutApresMidi: debut === p.debut ? p.debutApresMidi : false, finAMidi: fin === p.fin ? p.finAMidi : false });
+}
+
+/** Alerte si, demande comprise, le total de Réserve (En attente et Validée) dépasse 10 jours ouvrés dans une année civile ; sinon null. */
+export function alerteReserveCumul(e: Periode, existantes: readonly AbsenceExistante[]): AlerteReserve | null {
+  const annees = new Set([Number(e.debut.slice(0, 4)), Number(e.fin.slice(0, 4))]);
+  for (const annee of [...annees].sort()) {
+    const nouveau = joursOuvresDansAnnee(e, annee);
+    if (nouveau <= 0) continue;
+    const deja = existantes.filter((x) => x.type === "RESERVE").reduce((n, x) => n + joursOuvresDansAnnee(x, annee), 0);
+    const total = Math.round((deja + nouveau) * 10) / 10;
+    if (total > PLAFOND_RESERVE_JOURS) return { annee, total };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Paternité non accolée à la naissance : anomalie (RG-GTA-175)
+// ---------------------------------------------------------------------------
+
+/** Premier jour ouvré qui suit `d` (week-ends et jours fériés ignorés). */
+export function jourOuvreSuivant(d: DateIso): DateIso {
+  let j = ajouterJours(d, 1);
+  while (!estJourOuvre(j)) j = ajouterJours(j, 1);
+  return j;
+}
+
+/**
+ * La PREMIÈRE demande de paternité d'une personne est « accolée » si elle commence le premier jour ouvré qui suit la fin d'une demande de naissance ou d'adoption.
+ * `demandes` : les périodes En attente et Validée de la MÊME personne, types PATERNITE et NAISSANCE_ADOPTION. Retourne l'id de la paternité non accolée, ou null.
+ */
+export function paterniteNonAccolee(demandes: readonly { id: string; type: TypeAbsence; debut: DateIso; fin: DateIso }[]): string | null {
+  const paternites = demandes.filter((d) => d.type === "PATERNITE").sort((a, b) => a.debut.localeCompare(b.debut));
+  if (paternites.length === 0) return null;
+  const premiere = paternites[0];
+  const naissances = demandes.filter((d) => d.type === "NAISSANCE_ADOPTION");
+  const accolee = naissances.some((n) => jourOuvreSuivant(n.fin) === premiere.debut || n.fin === ajouterJours(premiere.debut, -1));
+  return accolee ? null : premiere.id;
+}

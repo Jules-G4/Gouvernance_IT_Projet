@@ -188,17 +188,20 @@ export function sourceDemandesManager(d: { vide: boolean; alertes?: { enAttente:
 }
 
 /** RH : demandes à valider (RH désigné, délégataire ou repli), comptées sans nommer personne ni le type (la Maladie y est comptée, pour lui seul). */
-export function sourceDemandesRh(r: { aValider: number | null; arretsAVerifier?: number | null; arretsEnAnomalie?: number | null } | null): SourceFaire {
+export function sourceDemandesRh(r: { aValider: number | null; arretsAVerifier?: number | null; arretsEnAnomalie?: number | null; paternitesNonAccolees?: number | null } | null): SourceFaire {
   if (r === null) return sourcePanne;
   const n = r.aValider;
   const arrets = r.arretsAVerifier;
   const anomalies = r.arretsEnAnomalie;
+  const paternites = r.paternitesNonAccolees;
   return sourceOk([
     n && n > 0 ? { id: "demandes-a-valider", ordre: 2, nombre: n, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null,
     // RG-GTA-166 : sans nom ni type ; le détail s'ouvre depuis la liste. Jamais dans l'accueil du manager.
     arrets && arrets > 0 ? { id: "arrets-a-verifier", ordre: 2, nombre: arrets, texte: FAIRE.arretsAVerifier(arrets), lien: { href: "/absences/demandes", libelle: FAIRE.lienDemandes } } : null,
     // D-153 : plus de 184 jours continus ; sans nom ni type, jamais chez le manager
     anomalies && anomalies > 0 ? { id: "arrets-anomalie", ordre: 2, nombre: anomalies, texte: FAIRE.arretsAnomalie(anomalies), lien: { href: "/absences/demandes", libelle: FAIRE.lienDemandes } } : null,
+    // RG-GTA-175 : paternité non accolée à la naissance ; sans nom ni type, jamais chez le manager
+    paternites && paternites > 0 ? { id: "paternite-non-accolee", ordre: 2, nombre: paternites, texte: FAIRE.paternitesNonAccolees(paternites), lien: { href: "/absences/demandes", libelle: FAIRE.lienDemandes } } : null,
   ]);
 }
 
