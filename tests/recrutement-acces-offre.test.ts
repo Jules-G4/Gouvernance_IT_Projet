@@ -38,7 +38,7 @@ describe("Kanban : qui y accède (CT-RB, RG-REC-08)", () => {
   it("RG-REC-09 : la liste du Kanban ne contient ni e-mail, ni téléphone, ni compétences", async () => {
     const r = await svc.kanbanDe(ctx(1002, "MANAGER", "manager"), OFFRE);
     if (r.statut !== "ok") throw new Error();
-    expect(Object.keys(r.kanban.cartes[0]).sort()).toEqual(["colonne", "dateCandidature", "id", "nom", "prenom", "source"]);
+    expect(Object.keys(r.kanban.cartes[0]).sort()).toEqual(["colonne", "correspondance", "dateCandidature", "id", "nom", "prenom", "source"]); // D-179 : le pourcentage est la seule donnée ajoutée (jamais compétences, e-mail ni téléphone)
     expect(JSON.stringify(r)).not.toMatch(/example\.org|06 39/);
   });
   it("un manager rattaché à une offre en brouillon n'y accède pas (RG-REC-07)", async () => {

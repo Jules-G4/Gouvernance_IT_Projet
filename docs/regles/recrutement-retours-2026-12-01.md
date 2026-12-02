@@ -124,3 +124,7 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 - **RG-REC-71** : affichage en tête de fiche : pourcentage, « n compétences sur m demandées », listes couvertes / manquantes / en plus, et mention « aide à la lecture : ne décide de rien ». Aucune autre donnée n'entre dans le calcul ; aucun classement, tri ou décision automatique.
 - **RG-REC-72** : « Trier les nouveaux (n) » (colonne « Nouveau ») ouvre les fiches une à une dans l'ordre du tableau, avec « k sur n », « Présélectionner », « Refuser » (motif obligatoire, RG-REC-13) et « Passer » ; la fiche suivante s'ouvre après chaque décision ; fin de liste : message « Tri terminé ».
 - **RG-REC-27 (amendée)** : « aucun score » ne s'applique plus à la correspondance de compétences (RG-REC-69) ; reste vrai pour la grille d'entretien (RG-REC-64), le classement et les décisions.
+
+## D-180 : retours de recette (RG-REC-73, 74)
+- **RG-REC-73** : le pourcentage de correspondance (RG-REC-69) s'affiche aussi sur les cartes des colonnes « Nouveau » et « Présélectionné » ; aucun tri ni classement par pourcentage ; la liste du Kanban ne renvoie que ce nombre (jamais les compétences).
+- **RG-REC-74** : déplacer une carte vers « Entretien planifié » alors qu'aucun entretien n'est planifié ouvre le formulaire de planification ; une fois l'entretien enregistré, la carte est déplacée (le serveur revérifie, RG-REC-11 et RG-REC-23).

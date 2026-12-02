@@ -58,6 +58,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [saisie, setSaisie] = useState(false);
   // D-158 : bouton « Planifier un entretien » sur les cartes « Présélectionné » : ouvre directement le formulaire d'entretien
   const [planification, setPlanification] = useState<CarteVue | null>(null);
+  // D-180 : déplacement vers « Entretien planifié » sans entretien : le formulaire s'ouvre tout de suite, puis la carte est déplacée après la planification
+  const [deplacerApres, setDeplacerApres] = useState(false);
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
@@ -123,6 +125,11 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           }
         }
         return true;
+      }
+      if (r.statut === "echec" && r.code === "REC_ENTRETIEN_REQUIS" && vers === "Entretien planifié") {
+        setDeplacerApres(true);
+        setPlanification(carte);
+        return false;
       }
       if (r.statut === "echec") {
         setToast({ type: "erreur", texte: r.message, planifier: r.code === "REC_ENTRETIEN_REQUIS" || r.code === "REC_ENTRETIEN_A_VENIR" ? carte : undefined });
@@ -258,6 +265,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         <span className={s.meta}>Source : {c.source}</span>
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
+                        {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
+                          <span className={s.pastilleMatch} title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien">Correspondance {c.correspondance} %</span>
+                        )}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {c.colonne === "Présélectionné" && ouverte && (
@@ -295,10 +305,17 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
       {planification && (
         <FormulaireEntretien
-          carteId={planification.id} onFermer={() => setPlanification(null)}
+          carteId={planification.id} onFermer={() => { setPlanification(null); setDeplacerApres(false); }}
           onFait={async () => {
             const nom = `${planification.prenom} ${planification.nom}`;
+            const carte = planification;
             setPlanification(null);
+            if (deplacerApres) {
+              // la carte rejoint « Entretien planifié » juste après la planification (le serveur revérifie l'entretien)
+              setDeplacerApres(false);
+              await envoyer(carte, "Entretien planifié");
+              return;
+            }
             setToast({ type: "succes", texte: `L'entretien de ${nom} est planifié. Tu peux maintenant la passer en « Entretien planifié ».` });
             routeur.refresh();
           }}
