@@ -68,7 +68,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
         {champ("nom", "Nom", { obligatoire: true })}
         {champ("prenom", "Prénom", { obligatoire: true })}
       </div>
-      {champ("email", "Adresse e-mail professionnelle", { type: "email", obligatoire: true, aide: "Saisis l'adresse professionnelle de la personne : elle servira d'identifiant de connexion." })}
+      {champ("email", "Adresse e-mail professionnelle (facultatif)", { type: "email", obligatoire: false, aide: "Laisse vide : l'adresse est créée automatiquement (première lettre du prénom + nom@exemple.fr, avec 1, 2, 3… si elle existe déjà). Elle servira d'identifiant de connexion." })}
       <div className={s.grille2}>
         <Champ id="f-ro-embauche" libelle="Date d'embauche" value={dateFr(f.arrivee)} disabled readOnly aria-label="Date d'embauche (date d'arrivée)" />
         <Champ id="f-ro-contrat" libelle="Type de contrat" value={f.contrat} disabled readOnly aria-label="Type de contrat" />
@@ -106,7 +106,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {confirmer && (
         <FenetreConfirmation titre={`Créer la fiche et le compte de ${v.prenom} ${v.nom} ?`} libelleConfirmer="Créer" libelleAnnuler="Retour au formulaire" enCours={occupe} onAnnuler={() => setConfirmer(false)} onConfirmer={creer}>
           <ul className={s.liste}>
-            <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email}) seront créés ensemble.</li>
+            <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email || "créé automatiquement : initiale du prénom + nom@exemple.fr"}) seront créés ensemble.</li>
             <li>Le mot de passe de démonstration commun s'applique (voir le README).</li>
             <li>{f.arrivee > dateDuJourParis() ? `Embauche à venir le ${dateFr(f.arrivee)} : la personne sera inactive et invisible des managers jusqu'à son arrivée.` : "La date d'arrivée est atteinte : la personne sera active tout de suite."}</li>
             <li>Un collaborateur ne se supprime pas dans l'application.</li>

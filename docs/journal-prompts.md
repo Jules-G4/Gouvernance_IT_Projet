@@ -3832,3 +3832,31 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 61 — Nombre de collaborateurs, adresses automatiques, matching sur CV, tri en trois volets
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Préparer des données de test réalistes, automatiser les adresses de connexion, calculer le matching depuis le CV et alléger le tri. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> Le matching doit se faire sur le CV (tu dois extraire les infos sur PDF pour remplir les champs des compétences toi-même et faire le matching). Quand quelqu'un met son CV sur les offres, tu peux d'ailleurs pré-remplir le champs des compétences pour que la personne corrige.
+
+> par contre si, fait des faux CV pour les candidats générées après. Tu pux pas trouver une solution ? Ah garde 120 personnes alors. Pas 500 mdr, je me suis peut etre emballée. Créer leur des ID (car quand tu les integre ca créer automatiquement les accès normalement : adresse mail et le MDP qui est le même pour tous)
+
+> le mail qui est créer automatiquement quand on import des données ou intègre quelqu'un après son recrutement c'est "première lettre du prénom""nom de famille"@exemple.fr et si c'est déjà pris on rajoute 1, puis 2 puis  3 après le @. Il faut peut etre ajouter la fonctionnalité, je pensais que ça créer direct les id mais si ça ne le fait pas, paramètre le
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Matching sur le CV, texte d'information v5, tri en trois volets, motif à préciser plus tard (D-188, D-189). Fichier de 20 collaborateurs fictifs importables, adresse automatique à l'intégration, correction de la suppression des grilles (D-190). Faux CV, offres et candidats de test, documents complémentaires et questions personnalisées : non faits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

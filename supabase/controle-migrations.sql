@@ -1065,7 +1065,8 @@ with attendus(mig, genre, objet) as (
     ('20261202000001','colonne','demandes_absence.accord_manager_le'),
     ('20261202000001','contrainte','demandes_absence.demandes_absence_accord_manager_check'),
     ('20261202000001','fonction','accorder_teletravail'),
-    ('20261202000002','contrainte','types_absence.types_absence_code_check')
+    ('20261202000002','contrainte','types_absence.types_absence_code_check'),
+    ('20261202000003','contrainte','grilles_entretien.grilles_entretien_entretien_id_fkey')
 
 ),
 migrations(mig, nom) as (
@@ -1111,7 +1112,8 @@ migrations(mig, nom) as (
     ('20261201000023', '20261201000023_motif_plus_tard_competences_cv'),
     ('20261201000024', '20261201000024_site_carriere_texte_version_5'),
     ('20261202000001', '20261202000001_teletravail'),
-    ('20261202000002', '20261202000002_types_particuliers')
+    ('20261202000002', '20261202000002_types_particuliers'),
+    ('20261202000003', '20261202000003_grilles_suppression_en_cascade')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

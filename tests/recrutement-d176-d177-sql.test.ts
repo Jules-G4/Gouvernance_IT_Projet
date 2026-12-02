@@ -170,3 +170,16 @@ describe("D-177 : grille d'entretien", () => {
     expect(d).toEqual({ a: false, u: false });
   });
 });
+
+describe("D-190 : suppression d'un entretien avec sa grille (purge, effacement)", () => {
+  it("supprimer l'entretien supprime sa grille (sinon car_supprimer échouerait)", async () => {
+    const o = await offrePubliee();
+    const c = await candidat(o);
+    await deplacer(c, "Nouveau", "Présélectionné");
+    const p = await planifier(c);
+    await fn("select rec_enregistrer_grille($1,$2::jsonb,'Q','S',false,1091,'RH') as r", [p.id, JSON.stringify(grilleOk)]);
+    expect((await q("select count(*)::int n from grilles_entretien where entretien_id=$1", [p.id]))[0].n).toBe(1);
+    await db.query("delete from entretiens_recrutement where candidature_id=$1", [c]);
+    expect((await q("select count(*)::int n from grilles_entretien where entretien_id=$1", [p.id]))[0].n).toBe(0);
+  });
+});
