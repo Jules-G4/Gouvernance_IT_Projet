@@ -1,0 +1,184 @@
+/**
+ * D-185 : extraction du TEXTE d'un CV en PDF, sans bibliothèque externe (CLAUDE.md §5). Fonctionne dans le navigateur et sur le serveur
+ * (DecompressionStream). Couvre les PDF « texte » courants : flux non compressés ou Flate, textes (…) Tj / [...] TJ, polices à codage simple
+ * et polices à deux octets avec table ToUnicode (Word, Google Docs). Ne couvre PAS : PDF scannés (images), polices sans table ToUnicode, PDF chiffrés.
+ * Dans ces cas, le texte vide est renvoyé : l'appelant le dit (« CV non lisible automatiquement ») et ne devine rien.
+ * Fonction sans effet de bord : le texte n'est ni enregistré ni journalisé par ce module.
+ */
+
+const dec = new TextDecoder("latin1");
+const MAX_FLUX = 8 * 1024 * 1024;
+
+async function inflater(octets: Uint8Array): Promise<Uint8Array | null> {
+  try {
+    if (typeof DecompressionStream === "undefined") return null;
+    const flux = new Blob([octets as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate"));
+    const buf = new Uint8Array(await new Response(flux).arrayBuffer());
+    return buf.length > MAX_FLUX ? null : buf;
+  } catch {
+    return null;
+  }
+}
+
+interface Objet { dict: string; flux: Uint8Array | null }
+
+async function lireObjets(octets: Uint8Array): Promise<Map<number, Objet>> {
+  const bin = dec.decode(octets);
+  const objets = new Map<number, Objet>();
+  const re = /(\d+)\s+(\d+)\s+obj\b/g;
+  let m: RegExpExecArray | null;
+  const debuts: { num: number; pos: number }[] = [];
+  while ((m = re.exec(bin))) debuts.push({ num: Number(m[1]), pos: m.index + m[0].length });
+  for (let i = 0; i < debuts.length; i++) {
+    const { num, pos } = debuts[i];
+    const fin = bin.indexOf("endobj", pos);
+    const corps = bin.slice(pos, fin === -1 ? undefined : fin);
+    const iFlux = corps.indexOf("stream");
+    let dict = corps;
+    let flux: Uint8Array | null = null;
+    if (iFlux !== -1) {
+      dict = corps.slice(0, iFlux);
+      let debut = pos + iFlux + "stream".length;
+      if (bin[debut] === "\r") debut++;
+      if (bin[debut] === "\n") debut++;
+      let finFlux = bin.indexOf("endstream", debut);
+      if (finFlux === -1) finFlux = fin === -1 ? bin.length : fin;
+      // longueur annoncée quand elle est directe ; sinon on retire le retour à la ligne qui précède « endstream »
+      const longueur = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict);
+      let brut = longueur && debut + Number(longueur[1]) <= finFlux ? octets.slice(debut, debut + Number(longueur[1])) : octets.slice(debut, finFlux);
+      if (!longueur) { let n = brut.length; while (n > 0 && (brut[n - 1] === 10 || brut[n - 1] === 13)) n--; brut = brut.slice(0, n); }
+      if (/\/FlateDecode|\/Fl\b/.test(dict)) flux = await inflater(brut);
+      else flux = brut;
+    }
+    objets.set(num, { dict, flux });
+  }
+  return objets;
+}
+
+/** Table ToUnicode : code (entier) → texte ; `octets` = largeur des codes (1 ou 2). */
+interface TableCodes { map: Map<number, string>; octets: 1 | 2 }
+
+function hexVersTexte(h: string): string {
+  let r = "";
+  for (let i = 0; i + 3 < h.length + 1; i += 4) { const c = parseInt(h.slice(i, i + 4), 16); if (!Number.isNaN(c)) r += String.fromCharCode(c); }
+  return r;
+}
+
+function lireToUnicode(texte: string): TableCodes {
+  const map = new Map<number, string>();
+  let octets: 1 | 2 = 1;
+  const espace = /begincodespacerange\s*<([0-9A-Fa-f]+)>/.exec(texte);
+  if (espace && espace[1].length >= 4) octets = 2;
+  for (const bloc of texte.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
+    for (const p of bloc[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) map.set(parseInt(p[1], 16), hexVersTexte(p[2].padStart(4, "0")));
+  }
+  for (const bloc of texte.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+    for (const p of bloc[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([^\]]*)\])/g)) {
+      const a = parseInt(p[1], 16), b = parseInt(p[2], 16);
+      if (b < a || b - a > 65535) continue;
+      if (p[3] !== undefined) {
+        const base = parseInt(p[3], 16);
+        for (let c = a; c <= b; c++) map.set(c, String.fromCharCode(base + (c - a)));
+      } else if (p[4] !== undefined) {
+        const liste = [...p[4].matchAll(/<([0-9A-Fa-f]+)>/g)].map((x) => hexVersTexte(x[1].padStart(4, "0")));
+        for (let c = a; c <= b && c - a < liste.length; c++) map.set(c, liste[c - a]);
+      }
+    }
+  }
+  return { map, octets };
+}
+
+function chaineLitterale(s: string): string {
+  // contenu entre parenthèses : séquences d'échappement du PDF
+  let r = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c !== "\\") { r += c; continue; }
+    const n = s[++i];
+    if (n === "n") r += "\n"; else if (n === "r") r += "\r"; else if (n === "t") r += "\t"; else if (n === "b") r += "\b"; else if (n === "f") r += "\f";
+    else if (n >= "0" && n <= "7") { let o = n; while (o.length < 3 && s[i + 1] >= "0" && s[i + 1] <= "7") o += s[++i]; r += String.fromCharCode(parseInt(o, 8)); }
+    else if (n === "\n" || n === "\r") { /* continuation de ligne */ }
+    else r += n ?? "";
+  }
+  return r;
+}
+
+const NET = (t: string) => t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+
+function decoderChaine(brut: string, table: TableCodes | null, hex: boolean): string {
+  let octets: number[];
+  if (hex) {
+    const h = brut.replace(/\s+/g, "");
+    const largeur = table?.octets === 2 ? 4 : 2;
+    octets = [];
+    for (let i = 0; i < h.length; i += largeur) octets.push(parseInt(h.slice(i, i + largeur).padEnd(largeur, "0"), 16));
+  } else {
+    const l = chaineLitterale(brut);
+    if (table?.octets === 2) { octets = []; for (let i = 0; i + 1 < l.length; i += 2) octets.push((l.charCodeAt(i) << 8) | l.charCodeAt(i + 1)); }
+    else octets = [...l].map((c) => c.charCodeAt(0));
+  }
+  if (table && table.map.size) return octets.map((c) => table.map.get(c) ?? "").join("");
+  return octets.map((c) => (c > 255 ? "" : String.fromCharCode(c))).join("");
+}
+
+function texteDuFlux(contenu: string, polices: Map<string, TableCodes>): string {
+  let sortie = "";
+  let table: TableCodes | null = null;
+  const jetons = /\/([A-Za-z0-9_.+-]+)\s+[\d.]+\s+Tf|\[((?:[^\]\\]|\\.)*)\]\s*TJ|\(((?:[^()\\]|\\.|\((?:[^()\\]|\\.)*\))*)\)\s*(?:Tj|'|")|<([0-9A-Fa-f\s]+)>\s*Tj|(T\*|Td|TD|ET|Tm)\b/g;
+  let m: RegExpExecArray | null;
+  while ((m = jetons.exec(contenu))) {
+    if (m[1] !== undefined) table = polices.get(m[1]) ?? null;
+    else if (m[2] !== undefined) {
+      for (const p of m[2].matchAll(/\(((?:[^()\\]|\\.)*)\)|<([0-9A-Fa-f\s]+)>|(-?\d+(?:\.\d+)?)/g)) {
+        if (p[1] !== undefined) sortie += decoderChaine(p[1], table, false);
+        else if (p[2] !== undefined) sortie += decoderChaine(p[2], table, true);
+        else if (p[3] !== undefined && Number(p[3]) < -200) sortie += " ";
+      }
+    } else if (m[3] !== undefined) sortie += decoderChaine(m[3], table, false);
+    else if (m[4] !== undefined) sortie += decoderChaine(m[4], table, true);
+    else if (m[5] !== undefined) sortie += m[5] === "Td" || m[5] === "TD" || m[5] === "T*" || m[5] === "ET" || m[5] === "Tm" ? "\n" : "";
+  }
+  return NET(sortie);
+}
+
+/** Texte brut d'un PDF (vide si rien de lisible). Jamais d'exception : un fichier illisible donne "". */
+export async function extraireTextePdf(octets: Uint8Array): Promise<string> {
+  try {
+    if (octets.length < 8 || dec.decode(octets.slice(0, 5)) !== "%PDF-") return "";
+    const objets = await lireObjets(octets);
+    // 1. tables ToUnicode par police, puis noms de police -> table (premier nom rencontré gagne)
+    const tablesObjet = new Map<number, TableCodes>();
+    const tableDePolice = new Map<number, TableCodes>();
+    for (const [num, o] of objets) {
+      const tu = /\/ToUnicode\s+(\d+)\s+\d+\s+R/.exec(o.dict);
+      if (tu && /\/Type\s*\/Font/.test(o.dict)) {
+        const cible = objets.get(Number(tu[1]));
+        if (cible?.flux) {
+          if (!tablesObjet.has(Number(tu[1]))) tablesObjet.set(Number(tu[1]), lireToUnicode(dec.decode(cible.flux)));
+          tableDePolice.set(num, tablesObjet.get(Number(tu[1]))!);
+        }
+      }
+    }
+    const polices = new Map<string, TableCodes>();
+    for (const o of objets.values()) {
+      for (const bloc of o.dict.matchAll(/\/Font\s*<<([^>]*(?:<<[^>]*>>[^>]*)*)>>/g)) {
+        for (const p of bloc[1].matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g)) {
+          const t = tableDePolice.get(Number(p[2]));
+          if (t && !polices.has(p[1])) polices.set(p[1], t);
+        }
+      }
+    }
+    // 2. flux de contenu (ceux qui contiennent un bloc de texte)
+    const morceaux: string[] = [];
+    for (const o of objets.values()) {
+      if (!o.flux || /\/Type\s*\/(XObject|Font|FontDescriptor)|\/Subtype\s*\/(Image|Type1C|CIDFontType0C|OpenType)|\/Length1\b/.test(o.dict)) continue;
+      const c = dec.decode(o.flux);
+      if (!c.includes("BT")) continue;
+      const t = texteDuFlux(c, polices);
+      if (t.trim()) morceaux.push(t);
+    }
+    return morceaux.join("\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 200_000);
+  } catch {
+    return "";
+  }
+}

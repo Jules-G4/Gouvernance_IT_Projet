@@ -98,7 +98,7 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
             <li key={o.id}>
               <Carte as="article" className={s.offre}>
                 <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
-                <div className={s.badges}>
+                <div className={`${s.badges} ${vueCollaborateur ? s.alignDroite : ""}`}>
                   <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
                   {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
                   {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
@@ -114,7 +114,7 @@ export default function OffresClient({ offres, rh, filtreManager = false, vueCol
                 {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
                 {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
                 {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
-                {vueCollaborateur && etatsPostuler[o.id] && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} />}
+                {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
                 <div className={s.actions}>
                   <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
                   {rh && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}

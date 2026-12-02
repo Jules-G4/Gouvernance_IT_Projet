@@ -1055,7 +1055,11 @@ with attendus(mig, genre, objet) as (
     ('20261201000021','fonction','rec_enregistrer_grille'),
     ('20261201000021','colonne','entretiens_recrutement.lien_visio'),
     ('20261201000021','fonction','rec_definir_lien_visio'),
-    ('20261201000022','table','carriere_textes_information')
+    ('20261201000022','table','carriere_textes_information'),
+    ('20261201000023','colonne','candidatures.competences_cv'),
+    ('20261201000023','colonne','candidatures.cv_analyse_le'),
+    ('20261201000023','fonction','rec_preciser_motif'),
+    ('20261201000023','fonction','rec_enregistrer_competences_cv')
 
 ),
 migrations(mig, nom) as (
@@ -1097,7 +1101,8 @@ migrations(mig, nom) as (
     ('20261201000019', '20261201000019_fiche_coordonnees'),
     ('20261201000020', '20261201000020_offres_dupliquer_rouvrir'),
     ('20261201000021', '20261201000021_grille_entretien'),
-    ('20261201000022', '20261201000022_site_carriere_texte_version_4')
+    ('20261201000022', '20261201000022_site_carriere_texte_version_4'),
+    ('20261201000023', '20261201000023_motif_plus_tard_competences_cv')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
