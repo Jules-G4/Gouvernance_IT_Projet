@@ -8,6 +8,7 @@ const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "")
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries("actionDeplacer actionRechercheKanban actionSaisirCandidat actionFiche actionNotes actionAjouterNote actionLienCv actionFichierCv actionInterlocuteurs actionAvertissementsEntretien actionPlanifierEntretien actionStatutEntretien actionAjouterVivier actionLienVisio actionGrille actionEnregistrerGrille".split(" ").map((n) => [n, vi.fn()])));
 vi.mock("@/app/(app)/recrutement/actions-carriere", () => ({ actionEffacerCarriere: vi.fn(), actionSupprimerCvCarriere: vi.fn() }));
+import { niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import GlisseTri from "@/components/recrutement/GlisseTri";
 import type { KanbanVue } from "@/lib/recrutement/candidats";
@@ -26,13 +27,22 @@ describe("RG-REC-75 : rond de correspondance", () => {
     const h = renderToString(<KanbanClient kanban={kanban()} />);
     expect(h).toContain("--p:60");
     expect(h).toContain(">60%<");
-    expect(h).toContain("Correspondance des compétences avec l&#x27;offre : 60 %. Une aide, qui ne décide de rien.");
+    expect(h).toContain("Correspondance des compétences avec l&#x27;offre : 60 %, correspondance moyenne. Une aide, qui ne décide de rien.");
     expect(h.match(/role="img"/g)?.length).toBe(1); // la carte « non calculable » n'a pas de rond
   });
   it("le bouton « Trier les nouveaux (2) » est dans la barre des vues, donc toujours visible", () => {
     const h = renderToString(<KanbanClient kanban={kanban()} />);
     expect(h).toContain('aria-label="Vue du tableau"');
     expect(h).toMatch(/Vue du tableau[\s\S]*Trier les nouveaux \(2\)/);
+  });
+});
+
+describe("D-182 : couleur du rond (vert, jaune, rouge)", () => {
+  it("seuils : 70 et plus vert, 30 à 69 jaune, sous 30 rouge ; libellé écrit avec la couleur", () => {
+    expect([100, 70, 69, 30, 29, 0].map(niveauCorrespondance)).toEqual(["eleve", "eleve", "moyen", "moyen", "faible", "faible"]);
+    const h = renderToString(<KanbanClient kanban={kanban()} />);
+    expect(h).toContain('data-niveau="moyen"'); // 60 %
+    expect(h).toContain("60 %, correspondance moyenne");
   });
 });
 

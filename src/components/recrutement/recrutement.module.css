@@ -182,3 +182,13 @@
 .glissePoignee { cursor: grab; padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: 999px; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); touch-action: none; }
 .glisse[data-sens="droite"] { border-color: var(--jules-action); }
 .glisse[data-sens="gauche"] { border-color: var(--jules-brun); }
+.rondMatch[data-niveau="eleve"] { background: conic-gradient(var(--jules-succes-texte) calc(var(--p) * 1%), var(--jules-succes-fond) 0); }
+.rondMatch[data-niveau="moyen"] { background: conic-gradient(var(--jules-attention-texte) calc(var(--p) * 1%), var(--jules-attention-fond) 0); }
+.rondMatch[data-niveau="faible"] { background: conic-gradient(var(--jules-erreur-texte) calc(var(--p) * 1%), var(--jules-erreur-fond) 0); }
+.rondMatch[data-niveau="eleve"] > span { color: var(--jules-succes-texte); }
+.rondMatch[data-niveau="moyen"] > span { color: var(--jules-attention-texte); }
+.rondMatch[data-niveau="faible"] > span { color: var(--jules-erreur-texte); }
+.pourcentage[data-niveau="eleve"] { color: var(--jules-succes-texte); }
+.pourcentage[data-niveau="moyen"] { color: var(--jules-attention-texte); }
+.pourcentage[data-niveau="faible"] { color: var(--jules-erreur-texte); }
+.niveauMatch { font-weight: var(--jules-poids-action); }
