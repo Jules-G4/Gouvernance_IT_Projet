@@ -1027,3 +1027,120 @@ Reprises dans `docs/regles/simplifications.md` (section 2), pour le README et le
 2. **La proposition est défendable comme plafond de fin de relation** (la même durée que le reste du dossier du collaborateur, et plus courte que beaucoup de durées de prescription). Elle est **trop longue pendant la présence du salarié** : un salarié de 15 ans d'ancienneté verrait conservés des justificatifs vieux de 15 ans, ce qui ne se justifie plus au regard de la finalité (vérifier l'arrêt, maintien de salaire, preuve en cas de litige). Le droit ne fixe aucune durée précise ; la CNIL demande une durée **justifiée par la finalité**.
 3. **Recommandation (option B, écartée par l'équipe le 01/12/2026)** : ajouter un **plafond pendant l'emploi** (par exemple 3 ans après la fin de l'arrêt, repère à confirmer : je ne l'ai pas vérifié en ligne) en plus des « 2 ans après le départ ». La règle de l'équipe (option A, codée) reste la plus simple à soutenir en soutenance.
 4. **Réponse de l'équipe (01/12/2026)** : option A, **pas de plafond pendant la présence du salarié**, seulement 2 ans après le départ (codé).
+
+---
+
+## K. Réserve, paternité, télétravail, repos compensateurs (rh-metier, 02/12/2026) : Proposées, rien n'est validé
+
+> Demande de l'équipe du 02/12/2026 après les retours de Marie-Lou. Sources en ligne vérifiées le 02/12/2026 ; **les numéros d'articles varient selon les sources** : à revérifier sur Légifrance avant le rapport. Les numéros RG-GTA-170 à 173 sont déjà pris ailleurs dans le registre : cette section commence à **RG-GTA-174**. Challenge produit : `docs/produit/teletravail-et-repos-compensateurs-2026-12-02.md`.
+
+### RG-GTA-174 — Réserve : plafond de 10 jours ouvrés par année civile (alerte, non bloquant)
+**Statut** : Proposée
+**Validation** : demande de l'équipe du 02/12/2026 (« à mettre en place ») ; le chiffre de **10 jours** remplace le « 15 jours » du document de suivi (QGR-04a, section J) ; police nationale et sapeurs-pompiers non vérifiés.
+**Source** : Code de la défense, art. L4221-4 (réserve opérationnelle : autorisation d'absence de plein droit de **10 jours ouvrés par année civile**, loi n° 2023-703 du 1er août 2023, selon la [DREETS Normandie](https://normandie.dreets.gouv.fr/Vous-etes-employeur-et-vous-avez-des-collaborateurs-reservistes)) ; **refus de l'employeur motivé et notifié sous 15 jours** ; un accord peut étendre ce plafond.
+**Règle** : pour le type « Réserve militaire, police ou sapeur-pompier » (`RESERVE`), le serveur additionne les jours ouvrés des demandes **En attente et Validées** de la personne dans l'**année civile** du premier jour de la demande. Si le total, **demande comprise, dépasse 10 jours ouvrés**, une **alerte non bloquante** s'affiche au demandeur (« Au-delà de 10 jours par an, l'accord de ton employeur est nécessaire ») et au valideur (même texte, avec le total). Le valideur décide : il peut valider (accord de l'entreprise) ou refuser avec un motif.
+**Rôles concernés** : COLLABORATEUR (alerte à la saisie), MANAGER (alerte à la validation).
+**Cas limites** :
+- Demande à cheval sur deux années civiles : chaque jour ouvré compte dans **son** année ; l'alerte porte sur l'année où le plafond est dépassé.
+- Demande annulée ou refusée : ne compte plus.
+- Demi-journées : comptées 0,5.
+- Un seul type pour les trois réserves : le plafond est **cumulé** (hypothèse prudente, QRT-01).
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec une Réserve **Validée** de 8 jours ouvrés en 2026, **quand** il demande 3 jours ouvrés de Réserve du 14/12 au 16/12/2026, **alors** une alerte « 11 jours ouvrés cette année, au-delà de 10 » s'affiche **et** la demande reste envoyable.
+- **Étant donné** la même personne avec 8 jours, **quand** elle demande 2 jours, **alors** aucune alerte (total 10).
+**Simplification assumée** : plafond cumulé pour les trois réserves ; pas de contrôle de la durée d'une activité précise.
+
+### RG-GTA-175 — Congé de paternité non accolé au congé de naissance : anomalie
+**Statut** : Proposée
+**Validation** : demande de l'équipe du 02/12/2026 (« oui à faire ») ; document de Marie-Lou : « 4 jours de congé de paternité doivent être accolés au congé naissance/adoption, doit créer une anomalie automatique ».
+**Source** : Code du travail, congé de naissance de 3 jours puis **4 premiers jours de paternité pris immédiatement après**, soit 7 jours d'absence continue (voir [info.gouv.fr](https://www.info.gouv.fr/actualite/conge-de-paternite-et-d-accueil-de-l-enfant-regles-demarches-et-evolutions-recentes), [justice.fr](https://www.justice.fr/fiche/conge-paternite-accueil-enfant-salarie-secteur-prive)) ; article exact (L1225-35 ?) **non vérifié**.
+**Règle** : une demande « Congé paternité » (`PATERNITE`, En attente ou Validée) est **accolée** si elle commence **le premier jour ouvré qui suit** la fin d'une demande « Congé naissance ou adoption » (`NAISSANCE_ADOPTION`, En attente ou Validée) de la **même personne** (week-ends et jours fériés entre les deux ne comptent pas). Si **aucune** demande de naissance n'est accolée, le serveur signale au **RH désigné** l'**anomalie** « Congé paternité non accolé au congé de naissance » : ligne dans ses tâches (« N congés de paternité non accolés au congé de naissance ») et bandeau sur le détail de la demande. **Rien n'est refusé ni bloqué.** Le manager et la personne ne voient pas l'anomalie.
+**Rôles concernés** : RH_ADMIN désigné (signalement).
+**Cas limites** :
+- Les 21 jours facultatifs de paternité, pris plus tard : seule la **première** demande de paternité de la personne est contrôlée (les suivantes ne sont pas des « 4 jours obligatoires »).
+- Naissance déclarée **après** la paternité (saisie dans le désordre) : l'anomalie disparaît dès que la demande de naissance accolée existe.
+- Les deux demandes se chevauchent : refus habituel de chevauchement (RG-GTA-68).
+- Demande de naissance annulée : l'anomalie réapparaît.
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec une naissance du lundi 07/12 au mercredi 09/12/2026 et une paternité du jeudi 10/12 au lundi 14/12/2026, **quand** 1091 ouvre son accueil, **alors** aucune anomalie.
+- **Étant donné** la même naissance et une paternité du lundi 04/01 au jeudi 07/01/2027, **alors** 1091 lit « 1 congé de paternité non accolé au congé de naissance » **et** 1002 n'a aucune ligne.
+**Simplification assumée** : le droit parle de « jours calendaires » pour la paternité et de « jours ouvrables » pour la naissance ; l'application raisonne en jours ouvrés (S-ABS-01).
+
+### RG-GTA-176 — Télétravail : éligibilité (ancienneté 3 mois) et plafond de 25 jours par trimestre
+**Statut** : Proposée
+**Validation** : règles de l'**accord collectif de l'entreprise** rapportées par Marie-Lou (« 3 mois d'ancienneté minimum pour tous les types de contrat, accord du manager et du pôle RH, maximum 25 jours par trimestre ») ; lancement du chantier demandé par l'équipe le 02/12/2026 ; non validée (questions QTR-02 à 05).
+**Source** : Code du travail, art. L1222-9 : le **Code ne fixe ni ancienneté ni nombre de jours** ; l'accord collectif ou la charte les fixent, et l'employeur qui refuse à un salarié d'un poste éligible doit **motiver sa réponse** (version en vigueur depuis 2023, selon [Légifrance](https://www.legifrance.gouv.fr/codes/id/LEGIARTI000025558060/2026-08-06) et [justice.fr](https://www.justice.fr/fiche/teletravail-secteur-prive)). Les règles ci-dessous sont donc des **choix de l'entreprise**.
+**Règle** : « Télétravail » est un type de demande (groupe « Autres motifs »), **sans effet sur les soldes**. À l'envoi, le serveur refuse (**bloquant**, message qui dit quoi faire) :
+1. **Ancienneté** : si le premier jour demandé est **avant** `date_embauche` + 3 mois (la date anniversaire du 3e mois, jour compris) → « Le télétravail est ouvert après 3 mois d'ancienneté : tu pourras en demander à partir du JJ/MM/AAAA ». Tous les contrats **sauf freelance** (QTR-04).
+2. **Plafond** : si, avec cette demande, la personne dépasse **25 jours ouvrés** de télétravail (demandes **En attente et Validées**) dans le **trimestre civil** concerné → « Tu as déjà N jours de télétravail ce trimestre, le maximum est 25 ».
+3. Jours comptés : jours ouvrés de la demande (week-ends et fériés exclus), demi-journées 0,5 ; pas de passé (RG-GTA-67).
+**Rôles concernés** : COLLABORATEUR (demande, vue collaborateur), manager et RH (accord, RG-GTA-177).
+**Cas limites** :
+- Demande à cheval sur deux trimestres : chaque jour compte dans **son** trimestre ; le blocage s'applique au trimestre qui dépasse.
+- Ancienneté atteinte **en cours de période** : la demande est refusée en bloc si son **premier** jour est avant l'éligibilité (la personne refait une demande à partir de la bonne date).
+- Annulation d'un jour validé : le jour est recrédité dans le quota du trimestre (RG-GTA-77).
+- Jour férié ou week-end dans la période : non compté.
+- Stagiaire et alternant : éligibles comme les autres contrats (« tous les types de contrat »).
+**Critères d'acceptation** :
+- **Étant donné** 1081 (stagiaire, embauchée le 13/11/2025), **quand** elle demande du télétravail le lundi 12/01/2026 (moins de 3 mois), **alors** refus avec la date « à partir du 13/02/2026 ».
+- **Étant donné** 1004 avec 24 jours de télétravail Validés au 4e trimestre 2026, **quand** il en demande 2 de plus entre le 14/12 et le 15/12/2026, **alors** refus (total 26) ; avec 1 jour, accepté (total 25).
+**Simplification assumée** : pas de jours fixes récurrents, pas de télétravail par demi-journée au planning, pas de statistiques.
+
+### RG-GTA-177 — Télétravail : double accord, manager puis RH
+**Statut** : Proposée
+**Validation** : non validée (questions QTR-02, QTR-03).
+**Source** : accord collectif de l'entreprise (rapporté par Marie-Lou) ; art. L1222-9 (refus motivé).
+**Règle** : une demande de télétravail est **En attente** jusqu'à **deux accords successifs** :
+1. **Accord du manager** (valideur habituel, RG-GTA-72) : il enregistre son accord ; la demande **reste En attente** et passe dans « Demandes à valider » du **RH désigné** du service du demandeur (RG-GTA-73) ;
+2. **Accord du RH désigné** : la demande devient **Validée**.
+Un **refus** à l'une des deux étapes met la demande à « Refusée » avec le **motif obligatoire** (liste de RG-GTA-76, texte libre si « Autre motif ») : l'employeur doit motiver son refus (L1222-9). Pas de délégation entre les deux étapes ; **la même personne ne donne jamais les deux accords** ; jamais pour soi (D-031).
+**Rôles concernés** : MANAGER (1er accord), RH_ADMIN désigné (2e accord), COLLABORATEUR (demande, annulation).
+**Cas limites** :
+- Manager sans valideur actif ou collaborateur sans manager : le RH désigné donne les **deux accords** dans la même liste (QTR-03).
+- Annulation par le demandeur avant le 2e accord : possible (RG-GTA-77) ; le quota est libéré.
+- Le manager change entre les deux accords : le 1er accord reste valable, la demande n'est pas rejouée.
+- Une demande Validée dont le premier jour est passé ne s'annule plus par le demandeur seul (RG-GTA-77).
+**Critères d'acceptation** :
+- **Étant donné** une demande de télétravail de 1004 du 14/12 au 15/12/2026, **quand** 1002 donne son accord, **alors** elle reste « En attente » et apparaît chez 1091 ; **quand** 1091 donne le sien, **alors** elle est « Validée » et aucun solde ne bouge.
+- **Étant donné** la même demande accordée par 1002, **quand** 1091 refuse avec « Nécessités de service », **alors** elle est « Refusée » et 1004 lit le motif.
+**Simplification assumée** : deux accords sur une même demande plutôt que deux demandes ; pas de délai de réponse imposé.
+
+### RG-GTA-178 — Repos compensateurs de nuit et d'astreinte : structure (le barème reste à fournir)
+**Statut** : Proposée
+**Validation** : demande de l'équipe du 02/12/2026 (« faut le faire ») ; **barème inconnu : non codable** (questions QRC-01 à 04).
+**Source** : Code du travail, art. L3122-6 : le travailleur de nuit bénéficie de **contreparties sous forme de repos compensateur** et, le cas échéant, d'une compensation salariale ; le **seuil** d'heures qui fait un « travailleur de nuit » et le **barème** relèvent de l'accord collectif ([Légifrance](https://www.legifrance.gouv.fr/codes/id/LEGIARTI000006902509/2026-08-06), [juritravail](https://www.juritravail.com/Actualite/travail-de-nuit/Id/218811)) ; astreinte : art. L3121-9, **contrepartie financière ou en repos**, modalités fixées par accord d'entreprise ou de branche (L3121-11), sinon par l'employeur après avis du CSE (L3121-12) ([code.travail.gouv.fr](https://code.travail.gouv.fr/code-du-travail/l3121-9), [legisocial](https://www.legisocial.fr/contrat-de-travail/execution-contrat-travail/questions-reponses-astreintes.html)). **Aucun chiffre légal** : c'est un **choix de l'entreprise ou de la convention**.
+**Règle (structure seulement)** :
+1. Un **manager** (de la ligne) ou un **RH désigné** **déclare**, depuis la fiche du collaborateur, un **événement** : « nuit travaillée » (date) ou « astreinte » (période) ou « intervention sur astreinte » (date). **Jamais pour soi-même.**
+2. Le serveur **crédite** un solde **« Repos compensateur » en jours**, selon le **barème de l'entreprise** (valeur fournie en QRC-01 à 03) ; le crédit et l'événement sont **tracés** (auteur, date, motif, solde avant et après).
+3. Un type « Repos compensateur » se pose comme un CP : il **déduit** ce solde à la validation, jamais en dessous de 0 (RG-GTA-69, 75).
+4. Un événement déclaré par erreur s'annule par le RH, avec **motif obligatoire**, et débite le crédit correspondant.
+**Rôles concernés** : MANAGER (déclaration pour sa ligne), RH_ADMIN désigné (déclaration, annulation), COLLABORATEUR (consulte son solde et pose son repos).
+**Cas limites** :
+- Solde déjà consommé quand l'événement est annulé : l'annulation est refusée avec un message (le RH ajuste par régularisation).
+- Collaborateur sans solde de départ : le solde « Repos compensateur » vaut 0, pas « non applicable ».
+- Freelance et stagiaire : pas de solde (comme CP et RTT, D-008).
+- Date limite d'utilisation du solde : **inconnue** (QRC-03) ; sans réponse, pas de limite.
+**Critères d'acceptation** (valeurs du barème à compléter) :
+- **Étant donné** 1002 (manager de 1004) qui déclare une nuit travaillée de 1004 le 10/12/2026, **quand** le barème est fixé à X jours, **alors** le solde « Repos compensateur » de 1004 passe de 0 à X **et** le journal porte le nom de 1002.
+- **Étant donné** 1004 qui déclare une nuit pour lui-même, **alors** refus.
+**Simplification assumée** : aucun horaire, aucune heure : un événement = un crédit en jours (forfait jours, D-149) ; pas de majoration, pas de paie.
+
+### Questions à trancher (QRT = réserve, paternité, télétravail ; QRC = repos compensateurs)
+
+| N° | Question | Options | Recommandation |
+|---|---|---|---|
+| QRT-01 | Plafond de la réserve : un seul total pour militaire, police et sapeur-pompier ? | A. Oui (cumul) ; B. Un plafond par réserve | **A** (un seul type) |
+| QRT-02 | Télétravail : accord du manager puis du RH, **dans cet ordre** ? | A. Oui ; B. RH puis manager ; C. Les deux en parallèle | **A** |
+| QRT-03 | Sans manager valideur actif : le RH donne les deux accords ? | A. Oui ; B. Demande impossible | **A** |
+| QRT-04 | Freelances exclus du télétravail ? | A. Oui ; B. Inclus | **A** (pas de lien de subordination) |
+| QRT-05 | Quota de 25 jours : trimestre civil (janvier-mars, etc.) ? | A. Oui ; B. Trimestre glissant | **A** (plus simple à expliquer) |
+| **QRC-01** | **Barème d'une nuit travaillée** (21 h 30 - 6 h 30) : combien de jours de repos ? | À fournir (accord d'entreprise ou convention) | **à fournir** |
+| **QRC-02** | **Barème d'une astreinte** (par jour ou par semaine) et d'une **intervention** | À fournir | **à fournir** |
+| QRC-03 | Date limite d'utilisation du solde « Repos compensateur » ? | A. Aucune ; B. 12 mois ; C. fin d'année | **A** tant que rien n'est fourni |
+| QRC-04 | Qui déclare : manager de la ligne, RH désigné, ou les deux ? | A. Les deux ; B. RH seul | **A** (jamais pour soi) |
+
+### Points transmis
+
+- **rgpd-securite** : le télétravail n'est pas sensible ; un repos compensateur révèle un travail de nuit ou d'astreinte (donnée d'organisation visible du manager, D-151) ; trace de chaque crédit ; les anomalies de paternité et de réserve ne sont visibles que du RH désigné.
+- **ux-ui** : menu « Autres motifs » (télétravail et repos compensateur), message « Ton télétravail est envoyé à ton manager, puis au service RH », carte « Repos compensateur », fenêtre de déclaration sur la fiche, alertes de la réserve.
+- **qa-e2e** : critères des RG-GTA-174 à 178 ; contournements : un collaborateur donne son propre accord, un manager hors ligne déclare une nuit, un RH donne les deux accords sans y avoir droit.
