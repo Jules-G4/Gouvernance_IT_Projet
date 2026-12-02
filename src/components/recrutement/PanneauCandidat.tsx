@@ -20,14 +20,17 @@ import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ApercuCv from "./ApercuCv";
 import PreciserMotif from "./PreciserMotif";
-import PlanificationEntretien from "./PlanificationEntretien";
+import RetirerRefus from "./RetirerRefus";
+import { etiquetteCandidat } from "@/lib/recrutement/regles";
+import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntretien";
+import GrilleEntretien from "./GrilleEntretien";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { motif_precise: "Motif précisé", creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied }: { /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied }: { /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -35,6 +38,10 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   const [mode, setMode] = useState<"fiche" | "rectifier">("fiche");
   const [succes, setSucces] = useState<string | null>(null);
   const banniereSucces = useRef<HTMLDivElement>(null);
+  // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
+  const [planifier, setPlanifier] = useState(false);
+  // D-201 : la grille d'entretien s'ouvre À CÔTÉ de la fiche (colonne de droite), pour mener l'entretien sans perdre le profil de vue
+  const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
 
   const charger = useCallback(async () => {
     try {
@@ -55,9 +62,12 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
-      sousTitre={<p className={s.meta}>Étape : {fiche?.colonne ?? carte.colonne}</p>}
-      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+      libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre tresLarge={grille !== null && !rectification}
+      etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
+      actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton> : undefined}
     >
+      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
+      <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
       ) : (
@@ -75,17 +85,21 @@ export default function PanneauCandidat({ carte, ouverte, onFermer, poste, onRef
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
-        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} grilleInitiale={grilleInitiale} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
       )}
+      {grille !== null && !rectification && fiche && (
+        <aside className={s.grilleCol}><GrilleEntretien key={grille} integre entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={charger} /></aside>
+      )}
+      </div>
       {pied && <div className={s.pieds}>{pied}</div>}
     </PanneauLateral>
   );
 }
 
-export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime, onRefuser, grilleInitiale }: { grilleInitiale?: string; onRefuser?: () => void; fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
+export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifier, onCvSupprime, onRefuser, rh, grille = null, onGrille = () => {} }: { rh?: boolean; grille?: string | null; onGrille?: (id: string | null) => void; onRefuser?: () => void; fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; poste?: string; onRectifier: () => void; onCvSupprime: (message: string) => Promise<void> }) {
   const [message, setMessage] = useState<string | null>(null);
   const [lien, setLien] = useState("");
   const [occupe, setOccupe] = useState(false);
@@ -158,13 +172,16 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <div className={s.barreRefus}><Bouton variante="refus" onClick={onRefuser}>Refuser la candidature</Bouton></div>
       )}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
+      {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
       {/* D-184 : le CV est en tête de fiche */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
+        {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
+        {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
         {fiche.cv?.type === "pdf" && <p><button type="button" className="lien-autonome" onClick={() => setApercuCv(true)}>Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</button></p>}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
-        {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Ce fichier vient d&apos;un inconnu : il est affiché sans être téléchargé. Ne le télécharge que si besoin, avec un lecteur à jour.</p>}
+        {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Fichier envoyé par le candidat : ne le télécharge que si besoin.</p>}
         {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
         {!fiche.cv && fiche.site && (
           <div className={s.pile}>
@@ -175,6 +192,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         )}
         {!fiche.cv && !fiche.site && <p className="vide">Aucun CV.</p>}
         {modifiable && (!fiche.site || fiche.cv || estRh) && (
+          <Repliable resume={fiche.cv ? "Remplacer le CV ou ajouter un lien" : "Ajouter un CV"}>
           <div className={s.pile}>
             {fiche.cv && <p className="legende">Le CV actuel sera supprimé.</p>}
             {/* Carte du site sans CV : seul le dépôt d'un nouveau PDF est proposé, au RH_ADMIN seulement (jamais de lien, jamais de « retirer le CV ») */}
@@ -182,6 +200,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
             {(fiche.cv || !fiche.site) && <Champ id="cv-lien" libelle="… ou un lien https://" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />}
             {(fiche.cv || !fiche.site) && <Bouton variante="secondaire" compact disabled={occupe || !lien.trim()} onClick={enregistrerLien}>Enregistrer le lien</Bouton>}
           </div>
+          </Repliable>
         )}
         {message && <Banniere statut="info"><p>{message}</p></Banniere>}
       </section>
@@ -212,17 +231,14 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
-      <section aria-labelledby="h-cmp" className={s.blocFiche}>
-        <h3 id="h-cmp">Comparatif de compétences</h3>
-        <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
-        {fiche.comparatif === null ? <p>Aucun collaborateur actif n'occupe ce poste : comparatif impossible.</p> : (
-          <div className={s.troisCartes}>
-            <div data-ton="vert"><h4>En commun</h4>{liste(fiche.comparatif.communes)}</div>
-            <div data-ton="rouge"><h4>Manquantes pour le poste</h4>{liste(fiche.comparatif.manquantes)}</div>
-            <div data-ton="bleu"><h4>En plus chez le candidat</h4>{liste(fiche.comparatif.supplementaires)}</div>
-          </div>
-        )}
-      </section>
+      {fiche.reponses && fiche.reponses.length > 0 && (
+        <section aria-labelledby="h-reponses" className={s.blocFiche}>
+          <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
+          <ul className={s.reponsesQuestions}>
+            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong><p>{r.reponse}</p></li>)}
+          </ul>
+        </section>
+      )}
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
         <div className={s.pile}>
@@ -333,7 +349,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grilleInitiale={grilleInitiale} />
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grille={grille} onGrille={onGrille} />
     </div>
   );
 }

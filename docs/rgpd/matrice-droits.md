@@ -678,3 +678,39 @@ Détail, contournements et journalisation : `docs/rgpd/absences.md` section 12.
 
 ## Amendement D-194 (02/12/2026) : e-mail professionnel de la fiche
 Le manager de la ligne voit l'**e-mail professionnel** (identifiant de connexion) d'un membre de sa ligne, comme le RH et la personne elle-même. Donnée professionnelle, sans sensibilité particulière ; l'adresse personnelle, le téléphone, la date de naissance, le salaire et le reste de la fiche complète restent hors de sa vue.
+
+
+## Modèles de grille d'entretien (D-200)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Voir, créer, modifier, supprimer un modèle (écran « Modèles de grille ») | Oui | Non (refus neutre) | Non (refus neutre) |
+| Choisir un modèle dans la grille d'un entretien | Oui | Oui, entretiens de SES offres (droits de la grille inchangés) | Non |
+
+Les modèles ne contiennent que des questions types : aucune donnée personnelle. Table `modeles_grille` : RLS activée, aucun accès direct, fonctions SQL appelées par le serveur.
+
+## Retirer un refus (D-202)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Retirer le refus d'une candidature (motif obligatoire, tracé) | Oui, offre Publiée seulement | Non (refus neutre) | Non (refus neutre) |
+
+## Événements du calendrier (D-203)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Créer, voir, modifier, supprimer SES événements | Oui | Oui | Non (refus neutre) |
+| Voir les événements d'une autre personne | Non | Non | Non |
+| Agenda du jour dans le formulaire d'entretien | Oui (périmètre RH) | Oui (ses offres) | Non |
+
+Table `evenements_calendrier` : RLS activée, aucun accès direct, fonctions SQL appelées par le serveur ; l'auteur est relu côté serveur, jamais reçu du navigateur.
+
+## Questions personnalisées par offre (D-204)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (offre rattachée) | COLLABORATEUR / visiteur |
+|---|---|---|---|
+| Définir les questions d'une offre | Oui (offre Brouillon ou Publiée) | Non (refus neutre) | Non |
+| Voir les questions | Oui | Oui (ses offres publiées) | Oui, sur une offre publiée (formulaire de candidature) |
+| Voir les réponses d'un candidat | Oui | Oui (avec la fiche, ses offres) | Non |
+
+Donnée du candidat : conservée comme la candidature (2 ans après refus), jamais copiée dans un journal technique ; tables `offre_questions` et `reponses_candidature` : RLS activée, aucun accès direct.

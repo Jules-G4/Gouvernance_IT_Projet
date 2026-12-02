@@ -8,7 +8,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
-import { preciserMotif, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { preciserMotif, retirerRefus, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
@@ -17,6 +17,8 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
+import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre } from "@/lib/recrutement/analyse-cv";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
 
@@ -40,6 +42,9 @@ export async function actionRouvrirOffre(id: string) {
 }
 export async function actionPreciserMotif(carteId: string, motif: string, commentaire: string) {
   return avecCtx((ctx) => preciserMotif(ctx, carteId, motif, commentaire));
+}
+export async function actionRetirerRefus(carteId: string, motif: string) {
+  return avecCtx((ctx) => retirerRefus(ctx, carteId, motif));
 }
 export async function actionAnalyserOffre(offreId: string) {
   return avecCtx((ctx) => analyserOffre(ctx, offreId));
@@ -159,9 +164,11 @@ export async function actionPostuler(offreId: string, formData: FormData) {
   const f = formData.get("cv");
   let competences: unknown = [];
   try { competences = JSON.parse(String(formData.get("competences") ?? "[]")); } catch { competences = []; }
+  let reponses: unknown = {};
+  try { reponses = JSON.parse(String(formData.get("reponses") ?? "{}")); } catch { reponses = {}; }
   return avecCtx(async (ctx) => {
     const cv = f instanceof File && f.size > 0 ? { nom: f.name, octets: new Uint8Array(await f.arrayBuffer()) } : null;
-    const demande: DemandePostuler = { competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
+    const demande: DemandePostuler = { reponses, competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
     return postuler(ctx, offreId, demande);
   });
 }
@@ -173,4 +180,26 @@ export async function actionRetirerCandidature(candidatureId: string) {
 }
 export async function actionEtatPostuler(offreId: string) {
   return avecCtx(async (ctx) => ({ statut: "ok" as const, etat: await etatPourOffre(ctx, offreId) }));
+}
+
+/** D-200 : modèles de grille d'entretien (RH seulement ; le contrôle est refait côté serveur). */
+export async function actionListeModeles() {
+  return avecCtx((ctx) => listeModeles(ctx));
+}
+export async function actionEnregistrerModele(id: string | null, brut: Record<string, unknown>) {
+  return avecCtx((ctx) => enregistrerModele(ctx, id, brut));
+}
+export async function actionSupprimerModele(id: string) {
+  return avecCtx((ctx) => supprimerModele(ctx, id));
+}
+
+/** D-203 : événements personnels du calendrier et agenda d'un jour (aide à la planification). */
+export async function actionEnregistrerEvenement(id: string | null, saisie: SaisieEvenement) {
+  return avecCtx((ctx) => enregistrerEvenement(ctx, id, typeof saisie === "object" && saisie ? saisie : { titre: "", date: "", heure: "", duree: 0, note: "" }));
+}
+export async function actionSupprimerEvenement(id: string) {
+  return avecCtx((ctx) => supprimerEvenement(ctx, id));
+}
+export async function actionAgendaJour(jour: string) {
+  return avecCtx((ctx) => agendaDuJour(ctx, jour));
 }

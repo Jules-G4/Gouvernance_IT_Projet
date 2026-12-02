@@ -424,3 +424,15 @@ export function utcVersParis(iso: string): { date: string; heure: string } {
 
 /** Lundi de la semaine d'une date. */
 export const lundiDe = (d: string) => ajouterJours(d, -(jourSemaineIso(d) - 1));
+
+/** D-199 : étiquette d'état d'une candidature à côté du nom, style Notion (aide à la lecture, aucun effet sur le circuit). */
+export type TonEtiquette = "nouveau" | "presel" | "avenir" | "passe" | "offre" | "refuse" | "integre";
+export function etiquetteCandidat(colonne: string, entretiens: { statut: string; debut: string }[], maintenant: Date = new Date()): { texte: string; ton: TonEtiquette } {
+  if (colonne === "Refusé") return { texte: "Refusé", ton: "refuse" };
+  if (colonne === "Intégré") return { texte: "Intégré", ton: "integre" };
+  if (colonne === "Offre envoyée") return { texte: "Offre envoyée", ton: "offre" };
+  const actifs = entretiens.filter((e) => e.statut !== "annule");
+  if (actifs.some((e) => e.statut === "planifie" && new Date(e.debut) > maintenant)) return { texte: "Entretien à venir", ton: "avenir" };
+  if (actifs.length > 0) return { texte: "Entretien passé", ton: "passe" };
+  return colonne === "Nouveau" ? { texte: "Nouveau", ton: "nouveau" } : { texte: colonne, ton: "presel" };
+}

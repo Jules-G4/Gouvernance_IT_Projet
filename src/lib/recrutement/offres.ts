@@ -2,6 +2,7 @@
  * Offres d'emploi (RG-REC-01 à 08). Lecture selon le rôle (liste blanche) ; écritures réservées au RH_ADMIN actif en vue RH.
  * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
  */
+import { nettoyerQuestions } from "./questions-offre";
 import { estActifLe } from "@/lib/absences/valideur";
 import { conflitReaffectation } from "./interne";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
@@ -144,6 +145,9 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
   if (id !== null && !idOpaque(id)) return refuse;
   const s = lireSaisieOffre(brut);
   const champs = validerOffre(s);
+  // D-204 : questions personnalisées (facultatives) : forme vérifiée AVANT toute écriture
+  const questions = nettoyerQuestions(brut.questions);
+  if (!questions) champs.questions = "Une question n'est pas valide : 5 au plus, 200 caractères chacune ; une question à choisir propose de 2 à 6 réponses.";
   let existante: LigneOffre | null = null;
   if (id !== null) {
     const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
@@ -182,6 +186,10 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
     },
   });
   if (!r.ok) return echec(r.code);
+  if (brut.questions !== undefined) {
+    const q = await rpc("rec_definir_questions", { p_offre: String(r.id), p_questions: questions ?? [], p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+    if (!q.ok) return echec(q.code);
+  }
   return { statut: "ok", id: String(r.id), avertissements };
 }
 

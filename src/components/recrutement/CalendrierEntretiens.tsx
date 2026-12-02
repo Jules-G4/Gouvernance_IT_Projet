@@ -10,15 +10,17 @@ import { ajouterJours, DATE_MAX, DATE_MIN, jourSemaineIso } from "@/lib/absences
 import { plageHeures, positionVerticale, voies } from "@/lib/recrutement/calendrier-vue";
 import type { CreneauVue, VueCalendrier } from "@/lib/recrutement/entretiens";
 import { dateFr, nomDuJour } from "@/lib/recrutement/regles";
+import type { EvenementVue } from "@/lib/recrutement/evenements-calendrier-regles";
 import CreneauCalendrier from "./CreneauCalendrier";
+import { BoutonNouvelEvenement, EvenementBloc } from "./EvenementCalendrier";
 import c from "./calendrier.module.css";
 
 const HAUTEUR_HEURE = 56; // px
 const format = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const statutDe = (x: CreneauVue) => (x.statut === "realise" ? "realise" : x.aRenseigner ? "a_renseigner" : "planifie");
 
-export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhui, creneaux }: {
-  vue: VueCalendrier; du: string; au: string; reference: string; aujourdhui: string; creneaux: CreneauVue[];
+export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhui, creneaux, evenements = [] }: {
+  vue: VueCalendrier; du: string; au: string; reference: string; aujourdhui: string; creneaux: CreneauVue[]; /** D-203 : événements personnels de la personne. */ evenements?: EvenementVue[];
 }) {
   const lien = (v: string, d: string) => `/recrutement/calendrier?vue=${v}&date=${d}`;
   const prec = vue === "semaine" ? ajouterJours(du, -7) : ajouterJours(du, -1);
@@ -39,6 +41,7 @@ export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhu
           {suiv <= DATE_MAX ? <LienBouton href={lien(vue, suiv)} variante="secondaire" compact aria-label="Période suivante"><Icone nom="suivant" /></LienBouton> : null}
           <h2 className={c.titrePeriode} aria-live="polite">{titre}</h2>
         </nav>
+        <BoutonNouvelEvenement dateDefaut={reference} />
         <div className={c.vues} role="group" aria-label="Choisir la vue">
           {(["jour", "semaine", "mois"] as const).map((v) => (
             <Link key={v} href={lien(v, reference)} className={c.vue} aria-current={vue === v ? "page" : undefined}>{v === "jour" ? "Jour" : v === "semaine" ? "Semaine" : "Mois"}</Link>
@@ -46,17 +49,17 @@ export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhu
         </div>
       </div>
 
-      {vue === "mois" ? <Mois jours={jours} du={du} creneaux={creneaux} aujourdhui={aujourdhui} lien={lien} /> : <Grille jours={jours} creneaux={creneaux} aujourdhui={aujourdhui} lien={lien} />}
+      {vue === "mois" ? <Mois jours={jours} du={du} creneaux={creneaux} evenements={evenements} aujourdhui={aujourdhui} lien={lien} /> : <Grille jours={jours} creneaux={creneaux} evenements={evenements} aujourdhui={aujourdhui} lien={lien} />}
 
       <p className={c.legende} aria-label="Légende">
-        <span data-statut="planifie">Planifié</span><span data-statut="a_renseigner">À renseigner</span><span data-statut="realise">Réalisé</span>
+        <span data-statut="planifie">Planifié</span><span data-statut="a_renseigner">À renseigner</span><span data-statut="realise">Réalisé</span><span data-statut="evenement">Événement</span>
       </p>
     </div>
   );
 }
 
-function Grille({ jours, creneaux, aujourdhui, lien }: { jours: string[]; creneaux: CreneauVue[]; aujourdhui: string; lien: (v: string, d: string) => string }) {
-  const plage = plageHeures(creneaux);
+function Grille({ jours, creneaux, evenements, aujourdhui, lien }: { jours: string[]; creneaux: CreneauVue[]; evenements: EvenementVue[]; aujourdhui: string; lien: (v: string, d: string) => string }) {
+  const plage = plageHeures([...creneaux, ...evenements]);
   const heures = Array.from({ length: plage.fin - plage.debut + 1 }, (_, i) => plage.debut + i);
   const hauteur = (plage.fin - plage.debut) * HAUTEUR_HEURE;
   const colonnes = `56px repeat(${jours.length}, minmax(0, 1fr))`;
@@ -77,13 +80,28 @@ function Grille({ jours, creneaux, aujourdhui, lien }: { jours: string[]; crenea
             {heures.slice(0, -1).map((h) => <span key={h} className={c.heureAxe} style={{ top: (h - plage.debut) * HAUTEUR_HEURE + (h === plage.debut ? 8 : 0) }}>{String(h).padStart(2, "0")}:00</span>)}
           </div>
           {jours.map((j) => {
-            const ici = voies(creneaux.filter((x) => x.date === j));
+            type Element = { id: string; heure: string; dureeMinutes: number; entretien?: CreneauVue; evenement?: EvenementVue };
+            const elements: Element[] = [
+              ...creneaux.filter((x) => x.date === j).map((x): Element => ({ id: x.id, heure: x.heure, dureeMinutes: x.dureeMinutes, entretien: x })),
+              ...evenements.filter((x) => x.date === j).map((x): Element => ({ id: x.id, heure: x.heure, dureeMinutes: x.dureeMinutes, evenement: x })),
+            ];
+            const ici = voies(elements);
             return (
-              <section key={j} className={c.colonneJour} aria-label={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} entretien${ici.length > 1 ? "s" : ""}`}>
+              <section key={j} className={c.colonneJour} aria-label={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} rendez-vous`}>
                 {j === aujourdhui && <div className={c.maintenant} />}
                 {heures.slice(0, -1).map((h) => <div key={h} className={c.ligneHeure} style={{ top: (h - plage.debut) * HAUTEUR_HEURE }} />)}
-                {ici.map(({ creneau: x, voie, nbVoies }) => {
-                  const p = positionVerticale(x, plage);
+                {ici.map(({ creneau: el, voie, nbVoies }) => {
+                  const p = positionVerticale(el, plage);
+                  if (el.evenement) {
+                    const e = el.evenement;
+                    return (
+                      <EvenementBloc key={e.id} e={e} forme="bloc" style={{ top: `${p.haut}%`, height: `${p.hauteur}%`, left: `calc(${(voie / nbVoies) * 100}% + 2px)`, width: `calc(${100 / nbVoies}% - 4px)` }}>
+                        <span className={c.creneauNom}>{e.titre}</span>
+                        <span className={c.creneauMeta}><span className={c.creneauHeure}>{e.heure}</span> · {e.dureeMinutes} min</span>
+                      </EvenementBloc>
+                    );
+                  }
+                  const x = el.entretien!;
                   return (
                     <CreneauCalendrier
                       key={x.id} x={x} statut={statutDe(x)} forme="bloc" cote={jours.indexOf(j) >= jours.length - 3 && jours.length > 3 ? "gauche" : "droite"}
@@ -104,7 +122,7 @@ function Grille({ jours, creneaux, aujourdhui, lien }: { jours: string[]; crenea
   );
 }
 
-function Mois({ jours, du, creneaux, aujourdhui, lien }: { jours: string[]; du: string; creneaux: CreneauVue[]; aujourdhui: string; lien: (v: string, d: string) => string }) {
+function Mois({ jours, du, creneaux, evenements, aujourdhui, lien }: { jours: string[]; du: string; creneaux: CreneauVue[]; evenements: EvenementVue[]; aujourdhui: string; lien: (v: string, d: string) => string }) {
   const vides = jourSemaineIso(du) - 1;
   return (
     <div className={c.cadre}>
@@ -116,6 +134,7 @@ function Mois({ jours, du, creneaux, aujourdhui, lien }: { jours: string[]; du: 
           return (
             <section key={j} className={`${c.celluleMois} ${j === aujourdhui ? c.aujourdhui : ""}`} aria-label={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} entretien${ici.length > 1 ? "s" : ""}`}>
               <Link href={lien("jour", j)} className={c.numMois} aria-label={`Ouvrir ${nomDuJour(j)} ${dateFr(j)}`}>{Number(j.slice(8))}</Link>
+              {evenements.filter((e) => e.date === j).slice(0, 2).map((e) => <EvenementBloc key={e.id} e={e} forme="puce">{e.heure} {e.titre}</EvenementBloc>)}
               {ici.slice(0, 3).map((x) => <CreneauCalendrier key={x.id} x={x} statut={statutDe(x)} forme="puce" cote={jours.indexOf(j) % 7 >= 4 ? "gauche" : "droite"}>{x.heure} {x.candidat}</CreneauCalendrier>)}
               {ici.length > 3 && <Link href={lien("jour", j)} className={c.plus}>+ {ici.length - 3} autre{ici.length - 3 > 1 ? "s" : ""}</Link>}
             </section>

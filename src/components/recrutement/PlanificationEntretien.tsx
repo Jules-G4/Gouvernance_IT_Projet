@@ -1,23 +1,23 @@
 "use client";
 /** RB-11 : entretiens d'une candidature : planifier (avertissements non bloquants), marquer réalisé, annuler (RG-REC-23 à 25). */
 import { useEffect, useState } from "react";
-import { actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
+import { actionAgendaJour, actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { lienVisioAffichage } from "@/lib/recrutement/visio";
-import GrilleEntretien from "./GrilleEntretien";
 import { dateHeure } from "@/lib/format";
+import { dateFr } from "@/lib/recrutement/regles";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import type { PersonneChoix } from "@/lib/recrutement/offres";
 import { DUREES, TYPES_ENTRETIEN } from "@/lib/recrutement/regles";
+import { chevauche } from "@/lib/recrutement/evenements-calendrier-regles";
 import s from "./recrutement.module.css";
 
 const STATUT = { planifie: "Planifié", realise: "Réalisé", annule: "Annulé" } as const;
 
-export default function PlanificationEntretien({ fiche, modifiable, recharger, grilleInitiale }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; grilleInitiale?: string }) {
+export default function PlanificationEntretien({ fiche, modifiable, recharger, grille, onGrille }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; /** Entretien dont la grille est ouverte (la grille s'affiche à côté de la fiche, gérée par le panneau). */ grille: string | null; onGrille: (id: string | null) => void }) {
   const [ouvert, setOuvert] = useState(false);
   const [annuler, setAnnuler] = useState<string | null>(null);
-  const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
   const [message, setMessage] = useState<string | null>(null);
 
   async function statut(id: string, st: "realise" | "annule") {
@@ -44,7 +44,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
               <p className={s.meta}>Avec {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</p>
               {e.lienVisio && lienVisioAffichage(e.lienVisio) && <p className={s.meta}><a className="lien-autonome" href={e.lienVisio} target="_blank" rel="noopener noreferrer">Rejoindre la visio ({lienVisioAffichage(e.lienVisio)})</a></p>}
               {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
-              {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => setGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
+              {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => onGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
               {modifiable && e.statut === "planifie" && (
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>
@@ -56,9 +56,8 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
         </ul>
       )}
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
-      {modifiable ? <Bouton variante="secondaire" compact onClick={() => setOuvert(true)}>Planifier un entretien</Bouton> : <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
+      {!modifiable && <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
-      {grille && <GrilleEntretien entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={recharger} />}
       {annuler && (
         <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
           <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
@@ -76,8 +75,16 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
   const [avert, setAvert] = useState<string[]>([]);
+  // D-203 : agenda du jour choisi (entretiens et événements), pour voir ses disponibilités en planifiant
+  const [agenda, setAgenda] = useState<{ jour: string; lignes: { heure: string; dureeMinutes: number; libelle: string; genre: string }[] } | null>(null);
   const [occupe, setOccupe] = useState(false);
   useEffect(() => { actionInterlocuteurs(carteId).then((r) => { if (r.statut === "ok") setPersonnes(r.personnes); }).catch(() => setGlobal("La liste des interlocuteurs n'a pas pu être chargée.")); }, [carteId]);
+  useEffect(() => {
+    if (!v.date) { setAgenda(null); return; }
+    let actif = true;
+    actionAgendaJour(v.date).then((r) => { if (actif && "statut" in r && r.statut === "ok") setAgenda({ jour: r.jour, lignes: r.lignes }); else if (actif) setAgenda(null); }).catch(() => { if (actif) setAgenda(null); });
+    return () => { actif = false; };
+  }, [v.date]);
   useEffect(() => {
     if (!v.date || choisis.length === 0) { setAvert([]); return; }
     let actif = true;
@@ -129,6 +136,19 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
           </ul>
         </div>
         {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
+        {agenda && (
+          <section className={s.blocFiche} aria-label="Mon agenda du jour">
+            <h4>Mon agenda du {dateFr(agenda.jour)}</h4>
+            {agenda.lignes.length === 0 ? <p className="legende">Rien de prévu ce jour-là : tu es disponible.</p> : (
+              <ul>
+                {agenda.lignes.map((l, i) => {
+                  const conflit = v.heure !== "" && chevauche(v.heure, Number(v.duree) || 45, l);
+                  return <li key={i}>{l.heure} ({l.dureeMinutes} min) · {l.libelle}{conflit && <strong> : chevauche le créneau choisi</strong>}</li>;
+                })}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
     </FenetreConfirmation>
   );

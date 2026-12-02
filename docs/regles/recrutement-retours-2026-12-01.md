@@ -159,3 +159,28 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ## D-190 : adresse de connexion automatique (RG-REC-88)
 - **RG-REC-88** : à la création du collaborateur depuis un recrutement, une adresse e-mail laissée vide devient première lettre du prénom + nom de famille (minuscules, sans accents, espaces, tirets ni apostrophes) suivie de `@entreprise.fr` ; si elle est prise par un collaborateur (actif ou non, casse ignorée), `1`, puis `2`, puis `3`… s'ajoute avant le `@`. Le compte de connexion est créé avec cette adresse et le mot de passe de démonstration. Une adresse saisie reste acceptée et contrôlée (unicité, format).
+
+
+## Modèles de grille d'entretien (D-200, D-201)
+
+- **RG-REC-89** : un modèle de grille porte un nom unique (80 caractères au plus) et de 1 à 8 questions (100 caractères au plus chacune). Il peut être lié à un seul type de contrat, un type de contrat n'ayant qu'un modèle. Un seul modèle est favori ; le favori ne se supprime pas (on en choisit d'abord un autre).
+- **RG-REC-90** : à la première ouverture de la grille d'un entretien, le modèle proposé est celui du type de contrat de l'offre ; à défaut, le favori ; à défaut, le premier modèle. La personne peut changer de modèle ou modifier la grille ; les réponses déjà saisies à une question de même libellé sont conservées. La grille n'est enregistrée qu'à l'enregistrement.
+- **RG-REC-91** : une grille compte des **questions** (réponse libre, aucune appréciation exigée) et des **compétences** de l'offre (appréciation seule, exigée pour terminer). Les grilles enregistrées avant D-200 gardent leur ancienne règle. Aucun score (RG-REC-27).
+- **RG-REC-92** : créer, modifier, supprimer un modèle : RH_ADMIN en vue RH seulement (contrôlé côté serveur). Supprimer un modèle ne change pas les grilles déjà remplies.
+- **RG-REC-93** : le tri des candidatures s'applique aux étapes « Nouveau » (Présélectionner, Refuser) et « Présélectionné » (Planifier l'entretien, Refuser) ; aucune décision n'est automatique.
+
+## Retirer un refus (D-202)
+
+- **RG-REC-94** (amende RG-REC-11) : le service RH (vue RH) peut retirer le refus d'une candidature « Refusé » dont l'offre est encore **Publiée**. La candidature revient à « Nouveau », le motif, le commentaire et la date de refus sont effacés. Un motif de retrait (255 caractères au plus) est obligatoire ; il est tracé dans l'historique de la candidature (« refus_retire ») et dans le journal. Les entretiens annulés par le refus ne sont pas rétablis. Un refus automatique (offre pourvue ou annulée) ne se retire pas ; « Intégré » reste définitif.
+
+## Événements du calendrier (D-203)
+
+- **RG-REC-95** : le service RH (vue RH) et le manager (vue manager) peuvent créer des événements personnels dans le calendrier : titre (100 caractères au plus), date, heure (Paris), durée (15 min à 8 h), note facultative (255 caractères). 500 événements au plus par personne. Un événement n'est lu, modifié et supprimé que par son auteur ; il ne contient aucune donnée de candidat.
+- **RG-REC-96** : en planifiant un entretien, l'agenda du jour choisi est affiché (entretiens planifiés du périmètre de la personne et ses événements). Un créneau qui en chevauche un autre déclenche un avertissement non bloquant.
+
+## Questions personnalisées par offre (D-204)
+
+- **RG-REC-97** : le RH (vue RH) peut définir jusqu'à 5 questions par offre Brouillon ou Publiée (200 caractères au plus chacune). Une question est « à choisir » (2 à 6 réponses de 80 caractères au plus) ou « à rédiger » (réponse de 1 000 caractères au plus) ; elle est obligatoire ou facultative. Une offre pourvue ou annulée ne se modifie plus.
+- **RG-REC-98** : les questions sont posées sur le site carrière et dans le formulaire interne. Les contrôles sont faits côté serveur avant toute écriture : réponses obligatoires présentes, choix dans la liste, 1 000 caractères au plus, mêmes filtres que le message du candidat (mots sensibles RG-FIL-16, lignes commençant par = + - @). La base revérifie à l'enregistrement.
+- **RG-REC-99** : les réponses sont enregistrées avec le libellé de la question telle qu'elle était posée, et affichées dans la fiche (RH et manager de l'offre). Elles ne participent ni à la correspondance ni à aucun classement (RG-REC-27).
+- **RG-REC-100** : les réponses suivent la candidature : supprimées avec elle (purge à 2 ans, effacement à la demande, retrait du dépôt), et effacées lors de l'effacement partiel d'un candidat intégré. Une offre dupliquée garde ses questions.

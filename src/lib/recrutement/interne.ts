@@ -11,6 +11,8 @@ import { ligneHierarchique, noeudActif, type Noeud } from "@/lib/collaborateurs/
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { commenceParFormule, controlerFichierCv, finConservation, type Colonne } from "./regles";
 import { libelleSensible, positionCompetenceSensible } from "./mots";
+import { validerReponses, type QuestionOffre } from "./questions-offre";
+import { enregistrerReponses, questionsDeOffre } from "./questions-offre-serveur";
 import { texteCode } from "./messages";
 
 import { MESSAGE_INTERNE_MAX } from "./libelles-interne";
@@ -90,7 +92,7 @@ export async function etatsBoutons(ctx: CtxRec, offreIds: string[]): Promise<Rec
   return sortie;
 }
 
-export interface FormulairePostuler { competences: string[]; avertissement: string | null; nom: string; prenom: string; email: string }
+export interface FormulairePostuler { competences: string[]; avertissement: string | null; nom: string; prenom: string; email: string; /** D-204 : questions du recruteur pour cette offre. */ questions: QuestionOffre[] }
 /** RI-02 : identité (lecture seule) et compétences préremplies depuis la fiche, copiées ; rien d'autre n'est lu (ni salaire, ni naissance, ni soldes). */
 export async function preparerFormulaire(ctx: CtxRec, offreId: unknown): Promise<{ statut: "ok"; formulaire: FormulairePostuler } | Refus | Echec> {
   const e = await etatPourOffre(ctx, offreId);
@@ -99,7 +101,7 @@ export async function preparerFormulaire(ctx: CtxRec, offreId: unknown): Promise
   const moi = await fiche(ctx.moi.id, ctx.dateRef);
   if (!moi) return refuse;
   const competences = moi.competences.split("|").map((c) => c.trim()).filter(Boolean).slice(0, COMPETENCES_MAX);
-  return { statut: "ok", formulaire: { competences, avertissement: e.avertissementLigne ? texteCode("INT_LIGNE") : null, nom: moi.nom, prenom: moi.prenom, email: moi.email } };
+  return { statut: "ok", formulaire: { competences, avertissement: e.avertissementLigne ? texteCode("INT_LIGNE") : null, nom: moi.nom, prenom: moi.prenom, email: moi.email, questions: await questionsDeOffre(String(offreId)) } };
 }
 
 function codeRefus(e: Exclude<EtatBouton, { genre: "disponible" }>): string {
@@ -110,7 +112,7 @@ function codeRefus(e: Exclude<EtatBouton, { genre: "disponible" }>): string {
 }
 
 /** D-161 : le CV (PDF) est OBLIGATOIRE ; `cv` = octets lus par la couche d'appel, jamais un chemin envoyé par le navigateur. */
-export interface DemandePostuler { competences?: unknown; message?: unknown; confirmeLigne?: unknown; cv?: { nom: string; octets: Uint8Array } | null }
+export interface DemandePostuler { /** D-204 : réponses aux questions de l'offre ({ rang → texte }). */ reponses?: unknown; competences?: unknown; message?: unknown; confirmeLigne?: unknown; cv?: { nom: string; octets: Uint8Array } | null }
 const BUCKET_CV = "cv-candidats";
 const nomAffichableCv = (nom: string) => nom.replace(/[\\/]/g, "_").replace(/[^\p{L}\p{N} ._()-]/gu, "_").slice(0, 100);
 /**
@@ -138,6 +140,14 @@ export async function postuler(ctx: CtxRec, offreId: unknown, demande: DemandePo
     await tracerRefus(ctx, "mot_exclu:interne", null, null);
     return echec("FIL_MOT_SENSIBLE", { message: "Ce libellé ne semble pas être une compétence professionnelle. Retire-le ou reformule.", champs: { competences: "Ce libellé ne semble pas être une compétence professionnelle. Retire-le ou reformule." } });
   }
+  // D-204 : réponses aux questions de l'offre (obligatoires, choix dans la liste, mêmes filtres que le message) : AVANT toute écriture
+  const questions = await questionsDeOffre(String(offreId));
+  const rep = validerReponses(questions, demande.reponses && typeof demande.reponses === "object" ? (demande.reponses as Record<string, unknown>) : {},
+    (t) => (libelleSensible(t) ? texteCode("INT_MESSAGE_SENSIBLE") : commenceParFormule(t) ? texteCode("INT_MESSAGE_FORMULE") : null));
+  if (Object.keys(rep.erreurs).length) {
+    const champs = Object.fromEntries(Object.entries(rep.erreurs).map(([rang, m]) => [`q${rang}`, m]));
+    return echec("REC_REPONSE_MANQUANTE", { champs, message: "Vérifie tes réponses aux questions du recruteur." });
+  }
   // D-161 : CV en PDF obligatoire (mêmes contrôles que RG-REC-18 : .pdf, « %PDF- », 2 Mo au plus, non vide)
   const cv = demande.cv;
   if (!cv || typeof cv.nom !== "string" || !(cv.octets instanceof Uint8Array)) return echec("INT_CV_MANQUANT");
@@ -159,6 +169,14 @@ export async function postuler(ctx: CtxRec, offreId: unknown, demande: DemandePo
     await retirerFichier(); // aucun fichier orphelin dans l'espace privé
     if (["INT_NON_ELIGIBLE", "INT_CONFLIT", "INT_OFFRE_NON_PUBLIEE"].includes(r.code)) await tracerRefus(ctx, "interne_envoi", idOpaque(offreId) ? offreId : null, null);
     return echec(r.code);
+  }
+  if (questions.length > 0) {
+    const er = await enregistrerReponses(String(r.id), rep.reponses).catch(() => ({ ok: false as const, code: "INT_ENVOI" }));
+    if (!er.ok) {
+      await rpc("rec_retirer_interne", { p_carte: r.id, p_collab: ctx.moi.id, p_libelle: ctx.libelle }).catch(() => null);
+      await retirerFichier();
+      return echec("INT_ENVOI");
+    }
   }
   // le CV est rattaché à la carte créée (même fonction SQL que le CV déposé depuis la fiche)
   const def = await rpc("rec_definir_cv", { p_carte: r.id, p_type: "pdf", p_chemin: chemin, p_nom: nomAffichableCv(cv.nom), p_lien: null, p_auteur: ctx.moi.id, p_libelle: ctx.libelle }).catch(() => null);

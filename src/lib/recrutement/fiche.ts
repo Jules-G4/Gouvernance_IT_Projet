@@ -5,7 +5,9 @@
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
-import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
+import { reponsesDeCarte } from "./questions-offre-serveur";
+import type { ReponseVue } from "./questions-offre";
+import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
 import { MOTIF_A_PRECISER, MOTIFS_REFUS, comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
@@ -27,6 +29,7 @@ export interface FicheVue {
   /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
   /** D-185 : compétences repérées dans le CV (vide : CV non lu automatiquement ou pas de CV PDF). */ competencesCv: string[];
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
+  /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
@@ -87,6 +90,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       comparatif: comp,
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
+      reponses: await reponsesDeCarte(d.carte.id),
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),
@@ -197,5 +201,16 @@ export async function preciserMotif(ctx: CtxRec, carteId: unknown, motif: unknow
   const com = typeof commentaire === "string" ? commentaire.trim() : "";
   if (com.length > 255) return echec("REC_COMMENTAIRE_LONG");
   const r = await rpc("rec_preciser_motif", { p_carte: d.carte.id, p_motif: motif, p_commentaire: com, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+/** D-202 : retirer un refus (« commande spéciale ») : RH seulement (vue RH), motif obligatoire tracé ; la candidature revient à « Nouveau ». Le serveur relit tout. */
+export async function retirerRefus(ctx: CtxRec, carteId: unknown, motif: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "refus_retrait", null, null); return refuse; }
+  const d = await droitSurCarte(ctx, carteId, "refus_retrait");
+  if (!d) return refuse;
+  const m = typeof motif === "string" ? motif.trim() : "";
+  if (m.length < 1 || m.length > 255) return echec("REC_MOTIF_RETRAIT");
+  const r = await rpc("rec_annuler_refus", { p_carte: d.carte.id, p_motif: m, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return r.ok ? { statut: "ok" } : echec(r.code);
 }

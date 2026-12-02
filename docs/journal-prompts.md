@@ -4000,3 +4000,63 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 62 : Tri fluide, tableau Kanban unique, recherche des offres
+
+**Date, auteur et outil** : 02/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Corriger le mode tri (présélectionner ferme la page, refus muet), revenir à un seul tableau Kanban, ajouter la recherche et le filtre « mes offres » côté RH.
+
+**Prompt initial** : « Quand je fais "présélectionner" cela ferme la page alors que j'ai d'autre candidat à trier » · « Finalement remet tout sur un meme tableau Kanban. cela mutiplie les clics pour rien » · « Rajoute un filtre pour la RH pour qu'elle puisse filtrer sur ces offres à elle […] » · « Rajoute une barre de recherche pour qu'on puisse chercher le nom de l'offre »
+
+**Résultat brut** : file de tri qui se vide, motif inline, pastille de correspondance, tableau à 5 colonnes sans bascule de vue, recherche par intitulé, case « Mes offres à gérer », bouton « Annuler » rouge dans le formulaire d'offre ; décision D-197 ; 2 985 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 63 : Modèles de grille d'entretien, tri des présélectionnés, grille à côté de la fiche
+
+**Date, auteur et outil** : 02/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Offrir des grilles d'entretien modèles (par contrat, avec favori), trier aussi les présélectionnés, afficher la grille à côté de la fiche, colorer les exports Excel.
+
+**Prompt initial** : « Créer un truc avec plusieurs template de grille d'entretien avec des questions pré-faite et pré-enregistrer donc 1 question / 1 champs réponse pour plusieurs. Comme ça la RH peu choisir la grille qui lui plait et en créer des nouvelles. Ensuite elle choisit sa favorite qui est par défaut même si elle peut modifier sur le moment si c'est pas bon. […] » · « ajoute aussi des trucs logique genre si on fait un entretien pour un poste d'Alternance alors ça met la grille alternance par défaut meme si c'est pas la fav » · « je dois pouvoir faire le truc du tri sur les pré-séléctionner aussi. Avec "rejeté" ou "Planifier l'entretien" » · « les boutons rejeter et préselec doivent etre en haut et pas en bas. Enlève la bar latérale avec le nom des personnes […] » · « Par contre quand j'ouvre la grille d'entretien via le calendrier, cela cache le recap du profil. […] Cela devrait etre cote à cote » · « On peut designer ques les exports excel et CSV soit en tableau et en mode les en-tête c'est avec les couleurs du site ? »
+
+**Résultat brut** : migration 20261202000010 (table modeles_grille, 2 fonctions, grille questions/compétences), écran « Modèles de grille », choix automatique du modèle, tri des présélectionnés, boutons de décision en haut sans liste latérale, grille en colonne de droite de la fiche, classeur Excel à en-tête indigo ; décisions D-200 et D-201 ; 2 998 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 64 : Retirer un refus, événements du calendrier, questions personnalisées par offre
+
+**Date, auteur et outil** : 02/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Pouvoir retirer un refus en « commande spéciale », créer des événements dans le calendrier avec l'agenda sous les yeux en planifiant un entretien, ajouter des questions personnalisées aux offres.
+
+**Prompt initial** : « d'ailleurs je dois pouvoir retirer un refus si besoin. En mode "commande spéciale" mais on ne sait jamais » · « Je dois pouvoir créer des evenements dans le Calendrier. Quand je créer un entretien dans les offres, le calendrier doit s'ouvrir pour m'aider à voir mes dispo » · « je valide tout l'ami » · (rappel de la demande initiale) « Quand on créer une offre d'embauche, rajoute qu'on peut rajouter des questions (soit avec un choix de réponse, soit avec rédaction) »
+
+**Résultat brut** : fonction SQL de retrait du refus (RH, motif obligatoire, tracé) et bouton replié dans la fiche ; table d'événements personnels, bouton « Nouvel événement », agenda du jour dans le formulaire d'entretien avec avertissement de chevauchement ; tables de questions et de réponses, éditeur dans le formulaire d'offre, questions posées sur le site carrière et le formulaire interne, réponses dans la fiche ; décisions D-202, D-203, D-204 ; 3 014 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

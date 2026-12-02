@@ -10,7 +10,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionFormulaireInterne, actionPostuler } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, ChampFichier, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, ChampFichier, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { CONSIGNE_REPONSES, MAX_REPONSE } from "@/lib/recrutement/questions-offre";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { Icone } from "@/components/ui/Icone";
 import type { EtatBouton, FormulairePostuler } from "@/lib/recrutement/interne";
@@ -48,6 +49,9 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
   const [cv, setCv] = useState<File | null>(null);
   const [reperees, setReperees] = useState<string[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  // D-204 : réponses aux questions du recruteur et erreurs par question
+  const [rep, setRep] = useState<Record<string, string>>({});
+  const [erreursQ, setErreursQ] = useState<Record<string, string>>({});
   const [occupe, setOccupe] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -69,9 +73,14 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
       fd.set("message", message);
       fd.set("confirmeLigne", form.avertissement !== null ? "1" : "0");
       fd.set("cv", cv);
+      fd.set("reponses", JSON.stringify(rep));
+      setErreursQ({});
       const r = await actionPostuler(offreId, fd);
       if (r.statut === "ok") { setOuvert(false); setToast(`C'est envoyé ! Ta candidature à « ${intitule} » est reçue. Tu peux la suivre dans « Mes candidatures ».`); routeur.refresh(); }
-      else setErreur("message" in r && typeof r.message === "string" ? r.message : texteCode("INT_ENVOI"));
+      else {
+        if ("champs" in r && r.champs) setErreursQ(r.champs);
+        setErreur("message" in r && typeof r.message === "string" ? r.message : texteCode("INT_ENVOI"));
+      }
     } catch { setErreur(texteCode("INT_ENVOI")); } finally { setOccupe(false); }
   }
   /** D-185 : le texte du CV est lu DANS LE NAVIGATEUR (le fichier ne part qu'à l'envoi) ; les compétences repérées s'ajoutent à la liste, à corriger. */
@@ -150,6 +159,24 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
                   </div>
                   <p className="legende">Indique des compétences professionnelles uniquement : pas d&apos;information de santé, familiale ou syndicale.</p>
                 </section>
+                {form.questions.length > 0 && (
+                  <section className={s.postulerSection} aria-labelledby="int-questions">
+                    <h3 id="int-questions">Questions du recruteur</h3>
+                    <p className="legende">{CONSIGNE_REPONSES}</p>
+                    {form.questions.map((q) => {
+                      const k = String(q.rang);
+                      const libelle = `${q.libelle}${q.obligatoire ? "" : " (facultatif)"}`;
+                      return q.genre === "choix" ? (
+                        <Selecteur key={q.rang} id={`int-q-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} value={rep[k] ?? ""} onChange={(e) => setRep((x) => ({ ...x, [k]: e.target.value }))} erreur={erreursQ[`q${q.rang}`]}>
+                          <option value="">À choisir</option>
+                          {q.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        </Selecteur>
+                      ) : (
+                        <ZoneTexte key={q.rang} id={`int-q-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} value={rep[k] ?? ""} onChange={(e) => setRep((x) => ({ ...x, [k]: e.target.value }))} erreur={erreursQ[`q${q.rang}`]} aide={`${(rep[k] ?? "").length} / ${MAX_REPONSE} caractères`} />
+                      );
+                    })}
+                  </section>
+                )}
                 <section className={s.postulerSection} aria-labelledby="int-msg">
                   <h3 id="int-msg">Ton message</h3>
                   <ZoneTexte

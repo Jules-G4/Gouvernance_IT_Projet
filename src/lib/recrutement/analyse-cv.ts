@@ -10,7 +10,7 @@ import { admin, droitSurCarte, droitSurOffre, refuse, rpc, type CtxRec, type Ref
 const BUCKET = "cv-candidats";
 const PDF_MAX = 3 * 1024 * 1024;
 /** Analyses lancées au plus par chargement d'un tableau : le reste suit aux chargements suivants (temps de réponse maîtrisé). */
-export const ANALYSES_PAR_CHARGEMENT = 8;
+export const ANALYSES_PAR_CHARGEMENT = 40;
 
 /** Matching : les compétences repérées dans le CV priment ; à défaut (CV illisible, lien, pas encore analysé), les compétences déclarées. */
 export const competencesPourMatching = (declarees: string[] | null | undefined, cv: string[] | null | undefined): string[] =>
@@ -40,10 +40,9 @@ export async function analyserCvCarte(carteId: string, auteur: number | null, li
 export async function analyserCartesEnAttente(cartes: { id: string; colonne: string; cvType: string | null; analyse: boolean }[], auteur: number | null, libelle: string): Promise<Map<string, string[]>> {
   const res = new Map<string, string[]>();
   const attente = cartes.filter((x) => x.cvType === "pdf" && !x.analyse && ["Nouveau", "Présélectionné"].includes(x.colonne)).slice(0, ANALYSES_PAR_CHARGEMENT);
-  for (const x of attente) {
-    const r = await analyserCvCarte(x.id, auteur, libelle);
-    if (r) res.set(x.id, r);
-  }
+  // D-197 : en parallèle (plusieurs CV à la fois), pour que le tri s'ouvre vite
+  const resultats = await Promise.all(attente.map(async (x) => [x.id, await analyserCvCarte(x.id, auteur, libelle)] as const));
+  for (const [id, r] of resultats) if (r) res.set(id, r);
   return res;
 }
 
