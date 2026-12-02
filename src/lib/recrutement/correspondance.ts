@@ -31,3 +31,8 @@ export function correspondance(competencesOffre: string[], competencesCandidat: 
   const calculable = o.size > 0 && c.size > 0;
   return { pourcentage: calculable ? Math.round((couvertes.length / o.size) * 100) : null, couvertes, manquantes, enPlus, demandees: o.size };
 }
+
+/** D-182 : niveau de couleur du rond (demande d'Elsa PAYAN) : vert à partir de 70 %, jaune de 30 à 69 %, rouge sous 30 %. Le libellé est aussi écrit : la couleur n'est jamais seule. */
+export type NiveauCorrespondance = "eleve" | "moyen" | "faible";
+export const niveauCorrespondance = (pourcentage: number): NiveauCorrespondance => (pourcentage >= 70 ? "eleve" : pourcentage >= 30 ? "moyen" : "faible");
+export const LIBELLE_NIVEAU: Record<NiveauCorrespondance, string> = { eleve: "correspondance élevée", moyen: "correspondance moyenne", faible: "correspondance faible" };

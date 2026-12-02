@@ -11,6 +11,7 @@ import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/u
 import {
   cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
 } from "@/lib/carriere/messages-rh";
+import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
 import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
@@ -162,7 +163,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
             <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "le candidat n'a déclaré aucune compétence."}</p>
           ) : (
             <p className={s.correspondance}>
-              <strong className={s.pourcentage}>{fiche.correspondance.pourcentage} %</strong>
+              <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
+              <span className={s.niveauMatch} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{LIBELLE_NIVEAU[niveauCorrespondance(fiche.correspondance.pourcentage)]}</span>
               <span>{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""} par l&apos;offre</span>
             </p>
           )}

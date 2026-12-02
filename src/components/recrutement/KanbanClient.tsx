@@ -20,6 +20,7 @@ import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/r
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import GlisseTri from "./GlisseTri";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
@@ -287,7 +288,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
-                          <span className={s.rondMatch} style={{ "--p": c.correspondance } as React.CSSProperties} role="img" aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %. Une aide, qui ne décide de rien.`} title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien">
+                          <span className={s.rondMatch} data-niveau={niveauCorrespondance(c.correspondance)} style={{ "--p": c.correspondance } as React.CSSProperties} role="img" aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`} title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien">
                             <span>{c.correspondance}%</span>
                           </span>
                         )}

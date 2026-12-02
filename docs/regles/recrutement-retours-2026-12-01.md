@@ -132,3 +132,6 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 ## D-181 : rond de correspondance et tri par glisser (RG-REC-75, 76)
 - **RG-REC-75** : le pourcentage de correspondance (RG-REC-69) s'affiche sur les cartes « Nouveau » et « Présélectionné » dans un rond (anneau proportionnel, nombre au centre) ; pas de rond si non calculable ; l'ordre des cartes ne dépend pas du pourcentage.
 - **RG-REC-76** : en mode tri, glisser la poignée à droite présélectionne, à gauche ouvre le refus (motif obligatoire, RG-REC-13) ; flèches droite, gauche et bas au clavier (hors saisie de texte, hors dialogue ouvert) ; les boutons équivalents restent ; le serveur décide de toute façon.
+
+## D-182 : couleur du rond (RG-REC-77)
+- **RG-REC-77** : rond et pourcentage de la fiche en vert à partir de 70 %, en jaune de 30 à 69 %, en rouge sous 30 % ; couleurs du thème ; libellé écrit « correspondance élevée / moyenne / faible » ; aucune conséquence automatique.
