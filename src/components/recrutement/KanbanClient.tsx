@@ -357,15 +357,22 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               <div className={s.barreTri} role="group" aria-label="Tri des nouveaux">
                 <div className={s.barreTriHaut}>
                   <strong>{tri.pos + 1} sur {tri.ids.length}</strong>
-                  <Bouton variante="discret" compact disabled={occupe} onClick={triSuivant}>Passer</Bouton>
+                  <Bouton variante="secondaire" compact disabled={occupe} onClick={triSuivant}>Voir plus tard</Bouton>
+                  <span aria-hidden="true" />
                 </div>
                 <GlisseTri
                   desactive={occupe || !!refus} onDroite={pre} onGauche={() => setRefus(carte)}
-                  gauche={<Bouton variante="refus" disabled={occupe} onClick={() => setRefus(carte)}>← Refuser</Bouton>}
+                  gauche={<Bouton variante="danger" disabled={occupe} onClick={() => setRefus(carte)}>← Refuser</Bouton>}
                   droite={<Bouton disabled={occupe} onClick={pre}>Présélectionner →</Bouton>}
                 />
-                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour passer.</p>
+                <p className="legende">Glisse la poignée à droite pour présélectionner, à gauche pour refuser (motif demandé). Clavier : flèche droite, flèche gauche, flèche bas pour voir plus tard.</p>
               </div>
+            )}
+            pied={(
+              <>
+                <Bouton variante="danger" disabled={occupe} onClick={() => setRefus(carte)}>Refuser</Bouton>
+                <Bouton disabled={occupe} onClick={pre}>Présélectionner</Bouton>
+              </>
             )}
           />
         );

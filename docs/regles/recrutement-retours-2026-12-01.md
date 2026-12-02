@@ -138,3 +138,6 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ## D-183 : grande fenêtre centrée (RG-REC-78)
 - **RG-REC-78** : la fiche candidat et la grille d'entretien s'ouvrent dans une fenêtre centrée de grande taille ; en mode tri, les boutons « Refuser » et « Présélectionner » encadrent la poignée à glisser ; aucune règle de décision ne change (RG-REC-13, 72, 76).
+
+## D-184 : fiche candidat, ordre et couleurs (RG-REC-79)
+- **RG-REC-79** : ordre de la fiche : CV, correspondance, compétences déclarées, comparatif, coordonnées, candidature interne, conservation, vivier, demandes du candidat, entretiens, puis message et informations du candidat (repliés). Le tri propose « Voir plus tard » (la candidature reste « Nouveau ») et les boutons Refuser / Présélectionner en bas à droite.
