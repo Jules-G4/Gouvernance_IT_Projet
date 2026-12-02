@@ -172,6 +172,13 @@
 .correspondance { display: flex; align-items: baseline; gap: var(--jules-esp-3); flex-wrap: wrap; margin: 0; }
 .pourcentage { font-size: var(--jules-t-2xl, var(--jules-t-xl)); color: var(--jules-brun); line-height: 1; }
 .barreTri { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding: var(--jules-esp-3); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-champ); }
-.pastilleMatch { display: inline-block; align-self: flex-start; padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
 .barreRefus { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--jules-esp-3); padding: var(--jules-esp-2) 0; background: var(--jules-blanc); }
 .barreRefus > * { flex: 1 1 auto; }
+.rondMatch { --p: 0; display: inline-grid; place-items: center; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--jules-action) calc(var(--p) * 1%), var(--jules-bordure-douce) 0); }
+.rondMatch > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--jules-blanc); color: var(--jules-brun); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.glisse { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--jules-esp-2); width: 100%; padding: var(--jules-esp-2); border: 1px dashed var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-texte-2); font-size: var(--jules-t-md); touch-action: pan-y; user-select: none; }
+.glisseGauche { text-align: left; }
+.glisseDroite { text-align: right; }
+.glissePoignee { cursor: grab; padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: 999px; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); touch-action: none; }
+.glisse[data-sens="droite"] { border-color: var(--jules-action); }
+.glisse[data-sens="gauche"] { border-color: var(--jules-brun); }
