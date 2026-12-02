@@ -96,7 +96,6 @@ export default function SelecteurVue({
               <Icone nom={ICONES[v]} taille={18} /> <span>{VUE.noms[v]}</span>
             </span>
             {v === vue && <span className={s.vueActuelle}>{VUE.actuelle}</span>}
-            <span className={s.choixVueAide}>{VUE.explications[v]}</span>
           </button>
         </li>
       ))}

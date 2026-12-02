@@ -136,18 +136,20 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                         {c.alerteReserve && <Banniere statut="attention" icone="attention">{M.alerteReserve(c.alerteReserve.annee, c.alerteReserve.total)}</Banniere>}
                         {c.solde && <p className="sr-only">{c.solde.insuffisant ? ECRAN.soldeInsuffisantApres(c.solde.type, c.solde.actuel, c.solde.apres) : ECRAN.soldeActuelApres(c.solde.type, c.solde.actuel, c.solde.apres)}</p>}
                         {c.solde?.insuffisant && <Banniere statut="attention" icone="attention">{ECRAN.alerteInsuffisant(c.solde.actuel, c.duree)}</Banniere>}
-                        <p className={s.meta}>{ECRAN.detailCommentaire} : {c.commentaire ?? "—"}</p>
+                        {c.commentaire && <p className={s.commentaireDemande}><strong>{ECRAN.detailCommentaire} :</strong> {c.commentaire}</p>}
                       </>
                     )}
                     {/* D-146 (retour d'Elsa PAYAN : « cela pollue ») : plus de date d'envoi sur la carte ; le lien vers l'agenda reste */}
                     {/* D-147 : à la place du lien « Voir qui est absent ces jours-là », la réponse directe (même équipe, absences validées, jamais le type) */}
                     {!c.maladie && c.absentsMemesDates !== null && (
-                      <p className={s.absentsMemesDates}>
-                        <Icone nom="personne" taille={16} />{" "}
-                        {c.absentsMemesDates.length === 0
-                          ? "Aucun absent dans l'équipe sur ces dates"
-                          : `Déjà absent${c.absentsMemesDates.length > 1 ? "s" : ""} sur ces dates : ${c.absentsMemesDates.map((x) => `${x.prenom} ${x.nom}`).join(", ")}`}
-                      </p>
+                      c.absentsMemesDates.length === 0
+                        ? <p className={s.aucunAbsent}><Icone nom="personne" taille={16} /> Aucun absent dans l&apos;équipe sur ces dates</p>
+                        : (
+                          <p className={s.absentsMemesDates} role="status">
+                            <Icone nom="attention" taille={20} />
+                            <span><strong>Déjà absent{c.absentsMemesDates.length > 1 ? "s" : ""} sur ces dates :</strong> {c.absentsMemesDates.map((x) => `${x.prenom} ${x.nom}`).join(", ")}</span>
+                          </p>
+                        )
                     )}
                     {!c.maladie && c.absentsMemesDates === null && <p className={s.meta}><Link href={`/?agenda=${c.debut}`} className="lien-autonome">{ECRAN.voirQuiAbsent}</Link></p>}
                     {e && (
