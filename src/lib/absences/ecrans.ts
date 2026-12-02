@@ -197,6 +197,7 @@ export const ECRAN = {
   arretOuvrir: "Ouvrir l'arrêt",
   arretMarquerVerifie: "Marquer comme vérifié",
   arretFormats: "PDF, JPEG ou PNG, 5 Mo au maximum. Dépose le volet destiné à ton employeur, celui qui ne mentionne pas le motif médical.",
+  paterniteAnomalie: "Anomalie : ce congé de paternité n'est pas accolé au congé de naissance ou d'adoption. Vérifie les dates avec la personne ; la demande n'est pas refusée pour autant.",
   arretAnomalie: (jours: number) => `Anomalie : cet arrêt dure ${jours} jours continus, au-delà de 184 jours. Fais le point avec la personne ; la demande n'est pas refusée pour autant.`,
   autreMotifChoisir: "Choisir un autre motif",
   soldesInfo: "Soldes",
