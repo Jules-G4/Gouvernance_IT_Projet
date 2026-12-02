@@ -65,3 +65,8 @@
 .infobulle[data-cote="gauche"] { right: calc(100% + 6px); }
 .creneauEnveloppe:hover > .infobulle, .creneauEnveloppe:focus-within > .infobulle, .puceEnveloppe:hover > .infobulle, .puceEnveloppe:focus-within > .infobulle { display: flex; }
 .infobulle em { font-style: normal; color: var(--jules-texte-2); }
+
+/* D-203 : événements personnels (violet « information » pour les distinguer des entretiens) */
+.creneau[data-statut="evenement"] { background: var(--jules-information-fond); color: var(--jules-information-texte); border-left-color: var(--jules-information-texte); }
+.puce[data-statut="evenement"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.legende span[data-statut="evenement"]::before { background: var(--jules-information-fond); border-left-color: var(--jules-information-texte); }

@@ -172,3 +172,8 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 ## Retirer un refus (D-202)
 
 - **RG-REC-94** (amende RG-REC-11) : le service RH (vue RH) peut retirer le refus d'une candidature « Refusé » dont l'offre est encore **Publiée**. La candidature revient à « Nouveau », le motif, le commentaire et la date de refus sont effacés. Un motif de retrait (255 caractères au plus) est obligatoire ; il est tracé dans l'historique de la candidature (« refus_retire ») et dans le journal. Les entretiens annulés par le refus ne sont pas rétablis. Un refus automatique (offre pourvue ou annulée) ne se retire pas ; « Intégré » reste définitif.
+
+## Événements du calendrier (D-203)
+
+- **RG-REC-95** : le service RH (vue RH) et le manager (vue manager) peuvent créer des événements personnels dans le calendrier : titre (100 caractères au plus), date, heure (Paris), durée (15 min à 8 h), note facultative (255 caractères). 500 événements au plus par personne. Un événement n'est lu, modifié et supprimé que par son auteur ; il ne contient aucune donnée de candidat.
+- **RG-REC-96** : en planifiant un entretien, l'agenda du jour choisi est affiché (entretiens planifiés du périmètre de la personne et ses événements). Un créneau qui en chevauche un autre déclenche un avertissement non bloquant.

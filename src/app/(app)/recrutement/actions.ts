@@ -17,6 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre } from "@/lib/recrutement/analyse-cv";
 import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
@@ -188,4 +189,15 @@ export async function actionEnregistrerModele(id: string | null, brut: Record<st
 }
 export async function actionSupprimerModele(id: string) {
   return avecCtx((ctx) => supprimerModele(ctx, id));
+}
+
+/** D-203 : événements personnels du calendrier et agenda d'un jour (aide à la planification). */
+export async function actionEnregistrerEvenement(id: string | null, saisie: SaisieEvenement) {
+  return avecCtx((ctx) => enregistrerEvenement(ctx, id, typeof saisie === "object" && saisie ? saisie : { titre: "", date: "", heure: "", duree: 0, note: "" }));
+}
+export async function actionSupprimerEvenement(id: string) {
+  return avecCtx((ctx) => supprimerEvenement(ctx, id));
+}
+export async function actionAgendaJour(jour: string) {
+  return avecCtx((ctx) => agendaDuJour(ctx, jour));
 }
