@@ -29,3 +29,13 @@ describe("D-175 : vues du Kanban", () => {
     expect(l.join()).not.toContain("Passer en « Intégré »");
   });
 });
+
+describe("D-180 : glisser vers « Entretien planifié » sans entretien", () => {
+  it("le code source ouvre le formulaire de planification au lieu d'une erreur, puis déplace la carte", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8");
+    expect(src).toContain('r.code === "REC_ENTRETIEN_REQUIS" && vers === "Entretien planifié"');
+    expect(src).toContain("setDeplacerApres(true)");
+    expect(src).toContain('await envoyer(carte, "Entretien planifié")');
+  });
+});

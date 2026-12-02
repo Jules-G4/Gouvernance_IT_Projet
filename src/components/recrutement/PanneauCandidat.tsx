@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import {
@@ -152,7 +152,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
     <div id="panneau-candidature" role="tabpanel" aria-labelledby="onglet-candidature" className={s.pile}>
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {onRefuser && modifiable && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && (
-        <div className={s.actions}><Bouton variante="refus" compact onClick={onRefuser}>Refuser la candidature</Bouton></div>
+        <div className={s.barreRefus}><Bouton variante="refus" onClick={onRefuser}>Refuser la candidature</Bouton></div>
       )}
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
       {fiche.correspondance && (
@@ -280,6 +280,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {fiche.site?.peutEffacer && (
         <section aria-labelledby="h-droits" className={s.blocFiche}>
           <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>
+          <Repliable resume="Voir les actions (rectifier, supprimer)">
           <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
           <div className={s.demandes}>
             <Bouton variante="secondaire" compact disabled={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
@@ -317,6 +318,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               <p>C&apos;est définitif : {fiche.colonne === "Intégré" ? "le CV, le message et les notes de cette personne seront supprimés (le reste suit son dossier de salarié)." : "la fiche, le CV, le message, les notes et l'historique de cette personne seront supprimés. Il ne restera qu'une trace anonyme (offre, source, mois)."}</p>
             </FenetreConfirmation>
           )}
+          </Repliable>
         </section>
       )}
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}

@@ -3782,3 +3782,29 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 59 — Recette de la preview : bouton Refuser, matching visible, planification au glisser
+
+| Champ | Contenu |
+|---|---|
+| **Date, auteur & outil** | 02/12/2026 · Elsa PAYAN · Claude Code, session cloud (modèle : claude-sonnet-5-5) |
+| **Objectif** | Corriger les retours de la preview sur la fiche candidat et le Kanban. |
+
+**Prompt initial** (mot pour mot, tel qu'envoyé à l'IA) :
+
+> J'ai pu voir dans la preview les nouveautés, il faut que le bouton "Refuser la candidature" soit plus voyant.  (là on voit plus les supprimer qui prennent trop de place). Et je ne vois pas le système de matching
+
+> Quand je met de présélctionner à Entretien Planifier en glissant sur le tableau, s'il n'y a pas d'entretien cela doit ouvrir directement la page "Planifier un entretien"
+
+**Résultat brut** (résumé ou extrait de ce qui a été produit) :
+
+- Bouton « Refuser la candidature » large et collant, demandes du candidat repliées, pourcentage affiché sur les cartes du Kanban, formulaire d'entretien ouvert au glisser vers « Entretien planifié » (D-180).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
