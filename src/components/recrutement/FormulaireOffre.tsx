@@ -6,7 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
-import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, Choix, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import ChoixCompetences from "./ChoixCompetences";
@@ -112,7 +112,7 @@ export default function FormulaireOffre({ offre, managers, postes }: Props) {
       <div className={s.actions}>
         <Bouton type="submit" disabled={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
         {(!offre || offre.statut === "brouillon") && <Bouton variante="secondaire" disabled={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
-        <LienBouton href="/recrutement" variante="discret">Annuler</LienBouton>
+        <Bouton variante="danger" disabled={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
       </div>
     </form>
   );

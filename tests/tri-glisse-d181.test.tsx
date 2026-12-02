@@ -25,15 +25,14 @@ const kanban = (): KanbanVue => ({
 describe("RG-REC-75 : rond de correspondance", () => {
   it("un rond avec le pourcentage dedans sur la carte ; rien si non calculable ; jamais d'ordre par pourcentage", () => {
     const h = renderToString(<KanbanClient kanban={kanban()} />);
-    expect(h).toContain("--p:60");
-    expect(h).toContain(">60%<");
+    expect(h).toContain("notifMatch");
+    expect(h.replaceAll("<!-- -->", "")).toContain("60 %");
     expect(h).toContain("Correspondance des compétences avec l&#x27;offre : 60 %, correspondance moyenne. Une aide, qui ne décide de rien.");
     expect(h.match(/role="img"/g)?.length).toBe(1); // la carte « non calculable » n'a pas de rond
   });
   it("le bouton « Trier les nouveaux (2) » est dans la barre des vues, donc toujours visible", () => {
     const h = renderToString(<KanbanClient kanban={kanban()} />);
-    expect(h).toContain('aria-label="Vue du tableau"');
-    expect(h).toMatch(/Vue du tableau[\s\S]*Trier les nouveaux \(2\)/);
+    expect(h).toMatch(/vuesKanban[\s\S]*Trier les nouveaux \(2\)[\s\S]*Colonnes du tableau de candidatures/);
   });
 });
 

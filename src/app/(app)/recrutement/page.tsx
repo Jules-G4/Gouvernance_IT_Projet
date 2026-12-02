@@ -32,7 +32,7 @@ export default async function PageRecrutement() {
   return (
     <>
       {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} nouvelles={nbNouvelles} />}
-      <OffresClient offres={r.offres} rh={r.rh} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} />
+      <OffresClient offres={r.offres} rh={r.rh} moiId={g.ctx.moi.id} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} />
     </>
   );
 }

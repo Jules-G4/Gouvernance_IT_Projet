@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries("actionDeplacer actionRechercheKanban actionSaisirCandidat actionFiche actionNotes actionAjouterNote actionLienCv actionFichierCv actionInterlocuteurs actionAvertissementsEntretien actionPlanifierEntretien actionStatutEntretien actionAjouterVivier".split(" ").map((n) => [n, vi.fn()])));
 vi.mock("@/app/(app)/recrutement/actions-carriere", () => ({ actionEffacerCarriere: vi.fn(), actionSupprimerCvCarriere: vi.fn() }));
-import KanbanClient, { COLONNES_PAR_VUE } from "@/components/recrutement/KanbanClient";
+import KanbanClient, { COLONNES_KANBAN } from "@/components/recrutement/KanbanClient";
 import { mouvementsPossibles } from "@/lib/recrutement/regles";
 import type { KanbanVue } from "@/lib/recrutement/candidats";
 
@@ -14,13 +14,15 @@ const kanban = (colonne: string): KanbanVue => ({
   cartes: [{ id: "20000000-0000-4000-8000-000000000001", nom: "Martin", prenom: "Léa", dateCandidature: "2026-12-10", source: "Autre", colonne } as KanbanVue["cartes"][number]],
 });
 
-describe("D-175 : vues du Kanban", () => {
-  it("aucune vue ne porte « Intégré » ; « Refusé » est dans les deux", () => {
-    for (const v of ["tri", "suivi"] as const) { expect(COLONNES_PAR_VUE[v]).not.toContain("Intégré"); expect(COLONNES_PAR_VUE[v]).toContain("Refusé"); }
-    expect(COLONNES_PAR_VUE.tri).toEqual(["Nouveau", "Présélectionné", "Refusé"]);
+describe("D-197 : un seul tableau (fin des vues Tri / Suivi du D-175)", () => {
+  it("toutes les étapes sont des colonnes, sans « Intégré »", () => {
+    expect(COLONNES_KANBAN).toEqual(["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Refusé"]);
   });
-  it("carte « Offre envoyée » (autre vue) : signalée ; carte « Intégré » : ligne « Recrutement conclu »", () => {
-    expect(rendre(<KanbanClient kanban={kanban("Offre envoyée")} />).replaceAll("<!-- -->", "")).toContain("1 candidature à une autre étape : voir la vue « Suivi »");
+  it("une carte « Offre envoyée » est visible dans le tableau, sans bascule de vue ; carte « Intégré » : ligne « Recrutement conclu »", () => {
+    const h = rendre(<KanbanClient kanban={kanban("Offre envoyée")} />).replaceAll("<!-- -->", "");
+    expect(h).toContain("Martin");
+    expect(h).not.toContain("voir la vue");
+    expect(h).not.toContain('aria-label="Vue du tableau"');
     expect(rendre(<KanbanClient kanban={kanban("Intégré")} />).replaceAll("<!-- -->", "")).toContain("Recrutement conclu : Léa Martin");
   });
   it("le menu propose « Créer le profil collaborateur » (RH) et non plus « Passer en « Intégré » »", () => {
