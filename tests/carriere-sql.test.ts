@@ -76,7 +76,7 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     await db.exec(mig2);
     await db.exec(mig2);
     expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
-    expect(avant.map((x) => x.version)).toEqual([1, 2, 3]);
+    expect(avant.map((x) => x.version)).toEqual([1, 2, 3, 4]);
     expect(String(avant[0].texte)).toContain("CV en PDF (facultatif)");
     expect(String(avant[1].texte)).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
     await expect(db.query("update carriere_textes_information set texte='x' where version=2")).rejects.toThrow(/non modifiable/);
@@ -100,6 +100,19 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     // une carte peut porter la version 3, la version 2 reste liée aux cartes déjà là
     expect((await q(db, "select car_deposer($1,'TEST','Samir','v3.sql@example.org',null,null,'cle-v3','K7QM-4D9X-ZV3B','carriere/v3.pdf','CV de Samir TEST',3,$2) r", [refOffre, jour]))[0].r).toMatchObject({ ok: true });
     expect(await nb(db, "select count(*) n from candidatures where email='v3.sql@example.org' and info_version=3")).toBe(1);
+  });
+  it("CT-CAR-34 (D-179) : la version 4 existe, est immuable ; la migration 20261201000022 est rejouable sans effet ; les versions 1 à 3 restent inchangées et la 3 garde « pas de score »", async () => {
+    const mig4 = lireMigration("20261201000022_site_carriere_texte_version_4.sql");
+    const avant = await q(db, "select version, texte from carriere_textes_information order by version");
+    await db.exec(mig4);
+    await db.exec(mig4);
+    expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
+    expect(String(avant[2].texte)).toContain("pas de score, pas de tri automatique");
+    expect(String(avant[3].texte)).toContain("pourcentage de correspondance");
+    expect(String(avant[3].texte)).not.toContain("pas de score, pas de tri automatique");
+    await expect(db.query("update carriere_textes_information set texte='x' where version=4")).rejects.toThrow(/non modifiable/);
+    expect((await q(db, "select car_deposer($1,'TEST','Samir','v4.sql@example.org',null,null,'cle-v4','K7QM-4D9X-ZV4B','carriere/v4.pdf','CV de Samir TEST',4,$2) r", [refOffre, jour]))[0].r).toMatchObject({ ok: true });
+    expect(await nb(db, "select count(*) n from candidatures where email='v4.sql@example.org' and info_version=4")).toBe(1);
   });
   it("une carte « Site carrière » sans preuve d'information, ou l'inverse, est refusée par la base", async () => {
     await expect(db.query("insert into candidatures (offre_id, nom, prenom, email, source, date_candidature) values ($1,'A','B','sans.preuve@example.org','Site carrière','2026-12-16')", [offre])).rejects.toThrow();
