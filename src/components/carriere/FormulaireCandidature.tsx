@@ -87,7 +87,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
   const contactCv = estCvManquant(erreurs.cv) && !!emailRh;
   return (
     <form className={s.formulaire} onSubmit={envoyer} noValidate aria-busy={occupe}>
-      <LienBouton href={`/carrieres/${reference}`} variante="discret" icone="retour" className={s.retour}>Revenir à l&apos;offre</LienBouton>
+      <LienBouton href={`/carrieres/${reference}`} variante="secondaire" icone="retour" className={s.retour}>Revenir à l&apos;offre</LienBouton>
       <div className={s.titre}>
         <h1>Postuler : {intitule}</h1>
         <p className={s.meta}>{resume}</p>
@@ -158,7 +158,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       <p className="legende">{MSG_CAR.SOUS_BOUTON}</p>
       <div className={s.actionsForm}>
         <Bouton type="submit" disabled={occupe} aria-busy={occupe}>{occupe ? "Envoi en cours…" : "Envoyer ma candidature"}</Bouton>
-        <LienBouton href={`/carrieres/${reference}`} variante="discret">Annuler et revenir à l&apos;offre</LienBouton>
+        <LienBouton href={`/carrieres/${reference}`} variante="danger">Annuler et revenir à l&apos;offre</LienBouton>
       </div>
       <p className="sr-only" role="status" aria-live="polite">{occupe ? "Envoi en cours" : ""}</p>
     </form>
