@@ -141,3 +141,8 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ## D-184 : fiche candidat, ordre et couleurs (RG-REC-79)
 - **RG-REC-79** : ordre de la fiche : CV, correspondance, compétences déclarées, comparatif, coordonnées, candidature interne, conservation, vivier, demandes du candidat, entretiens, puis message et informations du candidat (repliés). Le tri propose « Voir plus tard » (la candidature reste « Nouveau ») et les boutons Refuser / Présélectionner en bas à droite.
+
+## D-185 : extraction du texte d'un CV (RG-REC-80, 81) — brique technique
+- **RG-REC-80** : le texte d'un CV en PDF est extrait sans bibliothèque externe, dans le navigateur ou sur le serveur ; sont couverts les PDF « texte » (flux simples ou Flate, polices avec table ToUnicode) ; ne sont pas couverts : PDF scannés (images), polices sans table, PDF chiffrés (texte vide : « CV non lisible automatiquement », rien n'est deviné). Le texte n'est ni enregistré ni journalisé.
+- **RG-REC-81** : les compétences « repérées » dans un CV sont celles du référentiel du projet (et des compétences de l'offre) dont le libellé apparaît dans le texte, mot entier, sans casse ni accents ; 40 au plus ; aucune inférence.
+- À brancher (D-185, suite) : matching calculé sur les compétences du CV (colonne `competences_cv`, migration 023), pré-remplissage des compétences du formulaire de candidature interne, « Motif à préciser ».

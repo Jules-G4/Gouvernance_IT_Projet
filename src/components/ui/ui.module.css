@@ -339,7 +339,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
   grid-row: 1 / span 3; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
   border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); box-shadow: var(--jules-ombre-carte);
 }
-.etatVide .titreEtatVide { margin: 0; font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-titre); line-height: 1.3; color: var(--jules-brun); }
+.etatVide .titreEtatVide { margin: 0; max-width: none; /* D-185 : le titre tient sur une ligne tant que la place le permet */ font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-titre); line-height: 1.3; color: var(--jules-brun); }
 .etatVide p { margin: 0; color: var(--jules-texte-2); max-width: 60ch; }
 .etatVide > :not(.iconeEtatVide):not(p) { grid-column: 2; justify-self: start; margin-top: var(--jules-esp-2); }
 .etatVideDiscret svg { color: var(--jules-action); }
