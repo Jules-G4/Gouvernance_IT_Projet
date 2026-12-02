@@ -52,11 +52,11 @@
 
 Le rendu sera régénéré à partir du journal source avant l'envoi du 10/01/2027, avec la même règle de tri.
 
-## Proposition de tri des entrées 26 à 66 (02/12/2026, NON VALIDÉE par l'équipe)
+## Tri des entrées 26 à 66 (VALIDÉ par l'équipe le 02/12/2026, D-192)
 
-> Proposition préparée par la session principale, d'après les titres et les « Résultat brut » des entrées. Même règle de tri que ci-dessus. **Rien n'est repris dans `journal-prompts-rendu.md` tant que l'équipe n'a pas validé** : elle peut changer n'importe quel verdict. Les entrées 26 et 27 n'ont toujours pas d'auteur (à préciser avant le rendu).
+> Proposition préparée par la session principale, d'après les titres et les « Résultat brut » des entrées, puis **validée telle quelle par l'équipe le 02/12/2026** (D-192). Même règle de tri que ci-dessus. Les entrées retenues sont reprises dans `journal-prompts-rendu.md` : source 26, 27, 28, 30, 31, 33, 36, 43, 53, 55, 59, 61, 62, 63, 64, 65 = rendu 19 à 34, dans cet ordre. Les entrées 26 et 27 n'ont toujours pas d'auteur (à préciser avant le rendu). Le journal sera encore complété : Marie-Lou SIMON va envoyer d'autres prompts de correction du GTA.
 
-| Source | Titre | Auteur | Verdict proposé | Raison |
+| Source | Titre | Auteur | Verdict | Raison |
 |---|---|---|---|---|
 | 26 | Passage aux skills, recette E2E et tri du jour | à préciser | Retenue | Changement de méthode important |
 | 27 | Workflow git : branch develop | à préciser | Retenue | Correction de méthode après un retour externe |
@@ -83,7 +83,7 @@ Le rendu sera régénéré à partir du journal source avant l'envoi du 10/01/20
 | 65 | Télétravail, réserve, paternité | Marie-Lou SIMON | Retenue | Décisions sur le télétravail et mise de côté des repos compensateurs |
 | 66 | Deux onglets, release, Supabase et Vercel | Marie-Lou SIMON | Écartée | Pilotage opérationnel (fusions, migrations), peu d'analyse |
 
-### Effet sur les exigences du §12 (si la proposition est validée)
+### Effet sur les exigences du §12 (rendu au 02/12/2026)
 
 | Exigence | Avant | Après |
 |---|---|---|
@@ -92,4 +92,4 @@ Le rendu sera régénéré à partir du journal source avant l'envoi du 10/01/20
 | ≥ 4 entrées par membre | Éloïse SCHMIT 9, Elsa PAYAN 9, Marie-Lou SIMON 0 | Éloïse SCHMIT 9, Elsa PAYAN 19, **Marie-Lou SIMON 4** (+ 2 entrées sans auteur) |
 | Erreurs suivies d'une correction gardées | entrées 09, 11 | + 30, 31, 53, 59 |
 
-Points à décider par l'équipe : verdict de 26 et 27 (et leur auteur), entrée 66 (opérationnelle, mais elle montre la connexion de Supabase et de Vercel), et **les quatre champs d'analyse à rédiger à la main** (« Problèmes identifiés », « Prompt affiné », « Résultat final », « Apprentissage ») : ils sont vides partout, et c'est eux que le jury note.
+Reste à faire par l'équipe : l'auteur des entrées 26 et 27, et **les quatre champs d'analyse à rédiger à la main** (« Problèmes identifiés », « Prompt affiné », « Résultat final », « Apprentissage ») : ils sont vides partout, et c'est eux que le jury note.
