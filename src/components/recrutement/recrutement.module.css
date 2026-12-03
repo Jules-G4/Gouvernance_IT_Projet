@@ -314,10 +314,11 @@
 .reponsesQuestions p { margin: var(--jules-esp-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* D-209 : barre de filtres des offres compacte : menus, recherche et compteur sur une seule ligne (plus de grands vides) */
-.barreFiltresOffres { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-2) var(--jules-esp-3); }
-.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 280px; max-width: 460px; }
+.barreFiltresOffres { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-self: start; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3); }
+.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 100%; max-width: 560px; min-width: 0; }
 .barreFiltresOffres > ul { flex-basis: 100%; }
-.compteOffres { margin: 0 0 0 auto; white-space: nowrap; }
+.piedFiltresOffres { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.compteOffres { margin: 0; white-space: nowrap; }
 
 /* D-209 : éditeur de modèle de grille en grande fenêtre : informations à gauche, questions à droite */
 .editeurModele { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); align-items: start; }

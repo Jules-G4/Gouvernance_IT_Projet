@@ -31,7 +31,8 @@ export default async function PageRecrutement() {
   if (r.statut !== "ok") return <AccesRefuse />;
   // Candidature interne : l'état du bouton est calculé par le serveur, seulement en vue Collaborateur (jamais l'état de la candidature, NC-4)
   const etatsPostuler = g.ctx.vue === "collaborateur" ? await etatsBoutons(g.ctx, r.offres.map((o) => o.id)).catch(() => ({})) : {};
-  const nbNouvelles = Object.values(nouvelles).reduce((a, b) => a + b, 0);
+  // D-214 : la pastille de l'onglet ne compte que les offres que je gère (RH) ; le détail par offre reste affiché sur chaque offre
+  const nbNouvelles = Object.entries(nouvelles).filter(([id]) => !g.ctx.estRh || r.offres.find((o) => o.id === id)?.mienne).reduce((a, [, n]) => a + n, 0);
   const avecOnglets = g.ctx.estRh || (g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager");
   return (
     <>
