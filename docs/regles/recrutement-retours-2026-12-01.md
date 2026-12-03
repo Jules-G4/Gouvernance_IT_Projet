@@ -189,3 +189,8 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 - **RG-REC-101** (amende RG-REC-05, RG-REC-06) : une offre est « à moi » pour la personne RH qui l'a créée. Seule cette personne peut la modifier, la publier, l'annuler, la rouvrir et en définir les questions. Les autres personnes du service RH la consultent (fiche, tableau) et peuvent la dupliquer ; la copie leur appartient.
 - **RG-REC-102** : dans la vue RH, la liste montre « Mes offres » puis « Toutes les offres » (les offres des autres) ; les filtres (statut, service, manager, contrat) et la recherche libre s'appliquent aux deux sections.
+
+## Lecture seule sur les offres des autres RH, étape atteinte au vivier (D-206)
+
+- **RG-REC-103** (précise RG-REC-101) : une personne RH ouvre le tableau et les fiches candidats de toutes les offres ; elle n'écrit (déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus, effacer) que sur les offres qu'elle a créées. Le refus est neutre et tracé côté serveur.
+- **RG-VIV-17** (amende RG-VIV-05) : la liste du vivier montre l'offre d'origine et l'étape la plus avancée atteinte par la candidature d'origine. Le motif du refus, les commentaires, les notes et le détail de l'historique ne sont toujours pas montrés. Le vivier est commun à tout le service RH.

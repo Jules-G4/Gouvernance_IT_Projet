@@ -1,6 +1,6 @@
 // D-205 : le RH ne modifie, ne publie, n'annule et ne rouvre que SES offres (créées par lui) ; il consulte les autres. Contrôlé côté serveur.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ctx, monde, brancher, OFFRE, type Monde } from "./aides-recrutement";
+import { ctx, monde, brancher, CARTE, OFFRE, type Monde } from "./aides-recrutement";
 
 let m: Monde;
 let o: typeof import("@/lib/recrutement/offres");
@@ -36,5 +36,30 @@ describe("D-205 : offres à moi, offres à consulter", () => {
     if (mine.statut !== "ok" || autre.statut !== "ok") throw new Error("liste");
     expect(mine.offres[0].mienne).toBe(true);
     expect(autre.offres[0].mienne).toBe(false);
+  });
+});
+
+describe("D-206 : offres des autres personnes du service RH en lecture seule, fiches candidats ouvertes", () => {
+  it("l'autre RH ouvre le tableau et la fiche (lecture) ; le tableau se dit « autrui » et n'est pas ouvert à l'écriture", async () => {
+    const c = await import("@/lib/recrutement/candidats");
+    const f = await import("@/lib/recrutement/fiche");
+    const k = await c.kanbanDe(AUTRE_RH, OFFRE);
+    if (k.statut !== "ok") throw new Error("kanban");
+    expect(k.kanban).toMatchObject({ autrui: true, ouverte: false, estRh: true });
+    expect((await f.ficheCandidat(AUTRE_RH, CARTE)).statut).toBe("ok");
+    const mien = await c.kanbanDe(MOI_RH, OFFRE);
+    if (mien.statut !== "ok") throw new Error("kanban");
+    expect(mien.kanban.ouverte).toBe(true);
+    expect(mien.kanban.autrui).toBeUndefined();
+  });
+  it("l'autre RH ne peut ni déplacer, ni refuser, ni saisir, ni noter, ni retirer un refus : refus neutre, base non appelée", async () => {
+    const c = await import("@/lib/recrutement/candidats");
+    const f = await import("@/lib/recrutement/fiche");
+    expect(await c.deplacerCarte(AUTRE_RH, CARTE, { depuis: "Nouveau", vers: "Présélectionné" })).toEqual({ statut: "refuse" });
+    expect(await c.deplacerCarte(AUTRE_RH, CARTE, { depuis: "Nouveau", vers: "Refusé", motif: "Autre" })).toEqual({ statut: "refuse" });
+    expect(await c.saisirCandidat(AUTRE_RH, OFFRE, { nom: "X", prenom: "Y", email: "x@example.org", source: "Autre" })).toEqual({ statut: "refuse" });
+    expect(await f.ajouterNote(AUTRE_RH, CARTE, "note", null)).toEqual({ statut: "refuse" });
+    expect(await f.retirerRefus(AUTRE_RH, CARTE, "motif")).toEqual({ statut: "refuse" });
+    expect(m.appels.filter((a) => /rec_(deplacer|creer_candidature|ajouter_note|annuler_refus)/.test(a.nom))).toEqual([]);
   });
 });

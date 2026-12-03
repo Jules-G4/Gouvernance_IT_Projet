@@ -4080,3 +4080,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 66 : Lecture seule sur les offres des autres RH, étape atteinte au vivier
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Rendre les offres des autres RH consultables sans écriture (fiches candidats ouvertes), garder un vivier commun, montrer l'offre et l'étape atteinte au vivier.
+
+**Prompt initial** : « oui en lecture seule aussi. Par contre ils peuvent ouvrir les pages candidats de tous et les RH partagent le même viver. D'ailleurs, dans le vivier on doit voir à quelle offre la personne avait postuler et l'étape à laquelle elle est allée. Après cela lance les documents complémentaires. N'hésite pas à me dire si une chose n'est pas claire »
+
+**Résultat brut** : droit d'écriture limité aux offres créées par la personne (serveur), bandeau et tableau en lecture, grille en lecture, colonne « Étape atteinte » au vivier ; décision D-206 ; 3 024 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
