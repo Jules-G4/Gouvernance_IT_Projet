@@ -200,7 +200,12 @@ describe("D-200 : modèles de grille d'entretien", () => {
     const r = await enregistrerModele(null, "Grille freelance", "Freelance", ["Votre TJM ?", "Vos références ?"]);
     expect(r.ok).toBe(true);
     expect(await enregistrerModele(null, "grille FREELANCE", null, ["Q"])).toMatchObject({ ok: false, code: "REC_MODELE_NOM" });
-    expect(await enregistrerModele(null, "Autre freelance", "Freelance", ["Q"])).toMatchObject({ ok: false, code: "REC_MODELE_CONTRAT" });
+    // D-209 : attribuer un type de contrat déjà pris le retire à l'autre modèle (rien n'est bloqué)
+    const prise = await enregistrerModele(null, "Autre freelance", "Freelance", ["Q"]);
+    expect(prise).toMatchObject({ ok: true, reaffecte: "Grille freelance" });
+    expect((await q("select type_contrat from modeles_grille where id=$1", [r.id]))[0].type_contrat).toBeNull();
+    expect((await q("select type_contrat from modeles_grille where id=$1", [prise.id]))[0].type_contrat).toBe("Freelance");
+    expect(await enregistrerModele(r.id as string, "Grille freelance", "Freelance", ["Votre TJM ?", "Vos références ?"])).toMatchObject({ ok: true, reaffecte: "Autre freelance" });
     expect(await enregistrerModele(r.id as string, "Grille freelance", "Freelance", ["Votre TJM ?", "Vos références ?", "Votre disponibilité ?"])).toMatchObject({ ok: true });
     expect((await q("select jsonb_array_length(questions)::int n from modeles_grille where id=$1", [r.id]))[0].n).toBe(3);
     expect(await enregistrerModele(r.id as string, "Grille freelance", "Freelance", ["Q"], true)).toMatchObject({ ok: true });

@@ -40,13 +40,13 @@ export function nettoyerModele(brut: unknown): { nom: string; typeContrat: strin
   return { nom, typeContrat, questions, favori: o.favori === true };
 }
 
-export async function enregistrerModele(ctx: CtxRec, id: unknown, brut: unknown): Promise<{ statut: "ok"; id: string } | Refus | Echec> {
+export async function enregistrerModele(ctx: CtxRec, id: unknown, brut: unknown): Promise<{ statut: "ok"; id: string; /** Nom du modèle qui avait ce type de contrat avant (D-209). */ reaffecte: string | null } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "modele_grille_ecriture", null, null); return refuse; }
   if (id !== null && !idOpaque(id)) return refuse;
   const m = nettoyerModele(brut);
   if (!m) return echec("REC_MODELE_VALEUR");
   const r = await rpc("rec_enregistrer_modele", { p_id: id, p_nom: m.nom, p_type_contrat: m.typeContrat, p_questions: m.questions, p_favori: m.favori, p_auteur: ctx.moi.id });
-  return r.ok ? { statut: "ok", id: String(r.id) } : echec(r.code);
+  return r.ok ? { statut: "ok", id: String(r.id), reaffecte: typeof r.reaffecte === "string" ? r.reaffecte : null } : echec(r.code);
 }
 
 export async function supprimerModele(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {

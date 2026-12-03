@@ -16,6 +16,7 @@ import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, act
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
+import { normaliser } from "@/lib/recherche";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import type { OffreVue } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
@@ -33,11 +34,12 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [erreurRelu, setErreurRelu] = useState(false);
   // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
   const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: ["publiee"] });
-  const mot = fr.recherche.trim().toLowerCase();
+  // la recherche ignore les accents et les majuscules (« eleonore » trouve « Éléonore »), comme toutes les barres de recherche de l'application
+  const mot = normaliser(fr.recherche.trim());
   const passe = (o: OffreVue) =>
     (fr.statuts.length === 0 || fr.statuts.includes(o.statut)) && (fr.services.length === 0 || fr.services.includes(o.codeService ?? "")) &&
     (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) &&
-    (!mot || [o.intitule, o.managerNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => (t ?? "").toLowerCase().includes(mot)));
+    (!mot || [o.intitule, o.managerNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => normaliser(t ?? "").includes(mot)));
   const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
   const autresOffres = rh ? offres.filter((o) => !o.mienne && passe(o)) : [];
   const uniques = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].sort((x, y) => x.localeCompare(y, "fr"));

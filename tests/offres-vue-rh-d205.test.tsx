@@ -35,12 +35,23 @@ describe("D-205 : vue RH des offres", () => {
     expect(toutes).toContain("Ouvrir le tableau");
   });
   it("barre de filtres au format commun : « Filtrer : », menus Statut, Service, Manager, Contrat, recherche libre ; Publiée choisie au départ", () => {
-    for (const t of ["Filtrer :", "Statut (1)", "Service", "Manager", "Contrat", "Nom de l&#x27;offre, manager, service, statut…", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
+    for (const t of ["Filtrer :", "Statut (1)", "Service", "Manager", "Contrat", "nom de l&#x27;offre, manager, service, statut…", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
   });
   it("une offre en brouillon est masquée au départ (filtre Publiée) mais comptée dans le total", () => {
     const k = html([offre("10000000-0000-4000-8000-000000000003", "Brouillon secret", true, { statut: "brouillon" })]);
     expect(k).not.toContain("Brouillon secret");
     expect(k).toContain("0 offre sur 1");
     expect(k).toContain("Aucune offre à toi avec ces filtres.");
+  });
+});
+
+describe("recherche sans accents ni majuscules (barres de recherche)", () => {
+  it("la recherche libre ignore accents et casse : « ELEONORE » trouve « Éléonore »", async () => {
+    const { normaliser } = await import("@/lib/recherche");
+    expect(normaliser("Éléonore").includes(normaliser("ELEONORE"))).toBe(true);
+    expect(normaliser("Chargé(e) de recrutement").includes(normaliser("charge"))).toBe(true);
+    const src = (await import("node:fs")).readFileSync("src/components/recrutement/OffresClient.tsx", "utf8");
+    expect(src).toContain("normaliser(fr.recherche.trim())");
+    expect(src).not.toContain(".toLowerCase().includes(mot)");
   });
 });
