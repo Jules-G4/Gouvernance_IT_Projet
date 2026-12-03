@@ -746,7 +746,7 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 
 | Action | RH (offres qu'elle gère) | Autre RH | MANAGER / COLLABORATEUR |
 |---|---|---|---|
-| Voir l'écran « Motifs à préciser » et ses lignes | Oui (ses offres) | Liste vide (offres des autres non listées) | Refus neutre |
+| Voir « Gérer les refus » d'une offre (D-219) et ses lignes | Oui (offre qu'elle gère) | Refus neutre (écriture réservée à la créatrice de l'offre) | Refus neutre |
 | Préciser un motif, seul ou en masse | Oui | Non (ignoré, tracé) | Non |
 | Planifier un entretien : personne RH ajoutée d'office | Oui | Non (écriture réservée à la créatrice de l'offre) | Manager de l'offre : sa propre planification, sans ajout d'office |
 

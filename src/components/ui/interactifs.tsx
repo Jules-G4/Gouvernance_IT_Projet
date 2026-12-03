@@ -91,7 +91,7 @@ export function Toast({
     >
       {avatar}
       <div className={s.toastTexte}>{children}</div>
-      <button type="button" className={s.boutonIcone} onClick={onFermer} aria-label={COMMUN.fermer}>
+      <button type="button" className={`${s.boutonIcone} ${s.boutonFermer}`} onClick={onFermer} aria-label={COMMUN.fermer}>
         <Icone nom="croix" />
       </button>
     </div>
@@ -200,7 +200,7 @@ export function FenetreConfirmation({
       <div ref={refFenetre} className={s.fenetre} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
         <div className={s.fenetreEntete}>
           <h2 id={idTitre}>{titre}</h2>
-          <button type="button" className={s.boutonIcone} onClick={onAnnuler} aria-label={libelleAnnuler}>
+          <button type="button" className={`${s.boutonIcone} ${s.boutonFermer}`} onClick={onAnnuler} aria-label={libelleAnnuler}>
             <Icone nom="croix" />
           </button>
         </div>
@@ -237,7 +237,7 @@ export function PanneauLateral({
           </div>
           <div className={s.fenetreActionsEntete}>
             {actionsEntete}
-            <button ref={refFermer} type="button" className={s.boutonIcone} onClick={onFermer} aria-label={libelleFermer}>
+            <button ref={refFermer} type="button" className={`${s.boutonIcone} ${s.boutonFermer}`} onClick={onFermer} aria-label={libelleFermer}>
               <Icone nom="croix" />
             </button>
           </div>

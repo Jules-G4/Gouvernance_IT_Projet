@@ -17,7 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
-import { listeMotifsAPreciser, preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
+import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
@@ -215,9 +215,6 @@ export async function actionAgendaJour(jour: string) {
 }
 
 /** D-210 : refus à motif « à préciser », précision en masse (RH, offres que la personne gère). */
-export async function actionListeMotifsAPreciser() {
-  return avecCtx((ctx) => listeMotifsAPreciser(ctx));
-}
 export async function actionPreciserEnMasse(ids: string[], motif: string, commentaire: string) {
   return avecCtx((ctx) => preciserEnMasse(ctx, ids, motif, commentaire));
 }

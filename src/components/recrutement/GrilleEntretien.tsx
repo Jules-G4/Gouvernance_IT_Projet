@@ -82,7 +82,6 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   return (
     <Enveloppe>
       <div className={s.pile}>
-        <p className="legende">Visible seulement du service RH et du manager de l&apos;offre. Note uniquement des éléments objectifs en lien avec le poste. Aucun score : la grille aide à préparer et à garder une trace, elle ne classe personne.</p>
         {message && <Banniere statut={message.statut} role={message.statut === "erreur" ? "alert" : "status"}><p>{message.texte}</p></Banniere>}
         {!g && !message && <p>Je prépare la grille…</p>}
         {g && (
