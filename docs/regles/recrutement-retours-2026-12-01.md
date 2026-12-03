@@ -192,5 +192,5 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 ## Lecture seule sur les offres des autres RH, étape atteinte au vivier (D-206)
 
-- **RG-REC-103** (précise RG-REC-101) : une personne RH ouvre le tableau et les fiches candidats de toutes les offres ; elle n'écrit (déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus, effacer) que sur les offres qu'elle a créées. Le refus est neutre et tracé côté serveur.
+- **RG-REC-103** (précise RG-REC-101) : une personne RH ouvre le tableau et les fiches candidats de toutes les offres ; elle n'écrit (déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus) que sur les offres qu'elle a créées. Le refus est neutre et tracé côté serveur. L'effacement et la rectification demandés par un candidat (RGPD) restent possibles pour tout le service RH.
 - **RG-VIV-17** (amende RG-VIV-05) : la liste du vivier montre l'offre d'origine et l'étape la plus avancée atteinte par la candidature d'origine. Le motif du refus, les commentaires, les notes et le détail de l'historique ne sont toujours pas montrés. Le vivier est commun à tout le service RH.

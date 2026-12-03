@@ -63,10 +63,11 @@ export interface LigneOffreDroit { id: string; id_manager: number | null; statut
 
 /**
  * D-206 : le RH consulte les offres des autres personnes du service RH (fiches candidats comprises) mais ne les gère pas : ces actions d'ÉCRITURE
- * (déplacer, refuser, saisir, noter, planifier, grille, CV, retrait de refus, effacement) ne sont permises que sur SES offres (créées par lui).
+ * (déplacer, refuser, saisir, noter, planifier, grille, CV, retrait de refus) ne sont permises que sur SES offres (créées par lui).
+ * Les droits RGPD du candidat (effacement, rectification, effacement du CV) restent ouverts à TOUT le service RH : ils ne dépendent pas de l'offre.
  */
 export const ACTIONS_ECRITURE_OFFRE: ReadonlySet<string> = new Set([
-  "candidat_saisie", "cv_ecriture", "cv_efface_carriere", "effacement_carriere", "entretien_ecriture", "kanban_mouvement", "motif_ecriture", "note_ecriture", "rectification_carriere", "refus_retrait",
+  "candidat_saisie", "cv_ecriture", "entretien_ecriture", "kanban_mouvement", "motif_ecriture", "note_ecriture", "refus_retrait",
 ]);
 
 /**

@@ -728,5 +728,6 @@ Donnée du candidat : conservée comme la candidature (2 ans après refus), jama
 | Action sur l'offre d'une autre personne du service RH | RH (vue RH) |
 |---|---|
 | Ouvrir le tableau, les fiches candidats, le CV, les notes, l'historique, la grille | Oui (lecture) |
-| Déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus, effacer | Non (refus neutre, tracé « action:autrui ») |
+| Déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus | Non (refus neutre, tracé « action:autrui ») |
+| Effacement, rectification, effacement du CV à la demande du candidat (RGPD) | Oui (tout le service RH) |
 | Vivier : voir offre d'origine et étape atteinte | Oui (vivier commun au service RH) |
