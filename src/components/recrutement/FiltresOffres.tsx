@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Champ } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
+import BoutonsFiltresDefaut from "@/components/ui/FiltresParDefaut";
 import f from "./filtres.module.css";
 import r from "./recrutement.module.css";
 import st from "../tableau-de-bord-rh/effectifs.module.css";
@@ -15,7 +16,8 @@ export interface EtatFiltresOffres { statuts: string[]; services: string[]; mana
 export type CleMenu = "statuts" | "services" | "managers" | "gestionnaires" | "contrats";
 export const FILTRES_OFFRES_VIDES: EtatFiltresOffres = { statuts: [], services: [], managers: [], gestionnaires: [], contrats: [], recherche: "" };
 
-export default function FiltresOffres({ etat, onChange, menus, compte }: {
+export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut }: {
+  /** D-212 : clé de mémoire des filtres par défaut (contient l'identifiant de la personne). */ cleDefaut?: string;
   etat: EtatFiltresOffres; onChange: (e: EtatFiltresOffres) => void;
   menus: { cle: CleMenu; titre: string; options: { code: string; libelle: string }[] }[];
   /** « n offres sur m » affiché sous la barre (lu par les lecteurs d'écran). */ compte: string;
@@ -69,6 +71,10 @@ export default function FiltresOffres({ etat, onChange, menus, compte }: {
         </ul>
       )}
       <p className={`legende ${r.compteOffres}`} role="status" aria-live="polite">{compte}</p>
+      {cleDefaut && (
+        <BoutonsFiltresDefaut cle={cleDefaut} courant={{ statuts: etat.statuts, services: etat.services, managers: etat.managers, gestionnaires: etat.gestionnaires, contrats: etat.contrats }}
+          onAppliquer={(d) => onChange({ ...FILTRES_OFFRES_VIDES, ...d, recherche: "" })} />
+      )}
     </form>
   );
 }

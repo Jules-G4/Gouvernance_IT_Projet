@@ -4180,3 +4180,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 71 : Exports détaillés, filtres par défaut, rapidité
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Détailler la feuille « Information » des exports, nommer les fichiers d'après leur contenu, enregistrer des filtres par défaut et accélérer le chargement des pages.
+
+**Prompt initial** : « fait les 3 derniers trucs + mon équipe valide ton point. Fait les 3 trucs avant de mettre en ligne »
+
+**Résultat brut** : feuille « Information » (exporté par, périmètre, filtres), noms de fichiers par rapport, bouton de filtres par défaut (navigateur) sur offres, statistiques, Kanban et vivier, lectures en parallèle (coquille, page Recrutement), texte d'information version 6 ; décision D-212 ; 3 062 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

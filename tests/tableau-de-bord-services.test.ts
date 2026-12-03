@@ -507,7 +507,7 @@ describe("RG-GTA-125 : export des deux tableaux", () => {
     expect(prep.colonnes.map((c) => c.cle)).toEqual(["nom", "prenom", "jours"]);
     expect(prep.lignes).toHaveLength(3);
     const r = await produireExport("jours-absence-mois", async () => prep, d, { tableau: "jours-absence-mois", colonnes: ["nom", "prenom", "jours"] }, new Date("2026-12-15T08:05:00Z"));
-    expect(r).toMatchObject({ statut: "ok", nbLignes: 3, nomFichier: "sirh_jours-absence-mois_2026-12-15_09h05.xlsx" });
+    expect(r).toMatchObject({ statut: "ok", nbLignes: 3, nomFichier: "Jours d'absence du mois - 2026-12-15 09h05.xlsx" });
     expect(traces[0]).toMatchObject({ resultat: "reussi", nbLignes: 3, vue: "manager", tableau: "jours-absence-mois" });
     expect(traces[0].filtres).toEqual({ perimetre: "equipes", du: "2026-12-01", au: "2026-12-31" }); // D-144 : période en dates
     expect(JSON.stringify(traces)).not.toMatch(/ROUSSEL|Jean/);

@@ -143,7 +143,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {rh && offres.length > 0 && (
-        <FiltresOffres etat={fr} onChange={setFr} menus={menusRh}
+        <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
           compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />
       )}
       {offres.length === 0 ? (

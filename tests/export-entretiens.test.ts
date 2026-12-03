@@ -52,7 +52,7 @@ async function exporter(c: CtxRec, id: unknown = campagne, demande: Record<strin
   return { r, traces };
 }
 const texte = (o: Uint8Array) => new TextDecoder().decode(o);
-const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n").filter(Boolean).map((l) => l.split(";"));
+const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n\r\n")[0].split("\r\n").filter(Boolean).map((l) => l.split(";"));
 const ok = <T extends { statut: string }>(r: T) => { if (r.statut !== "ok") throw new Error(JSON.stringify(r)); return r as T & { octets: Uint8Array; nomFichier: string; nbLignes: number }; };
 
 describe("RG-EXP-07 : périmètre", () => {
@@ -63,7 +63,7 @@ describe("RG-EXP-07 : périmètre", () => {
     expect(l[0]).toEqual(["Campagne", "Type de campagne", "Nom", "Prénom", "Service", "Évaluateur", "Statut", "Date de clôture de la campagne", "En retard"]);
     expect(l).toHaveLength(14);
     expect(l.slice(1).filter((x) => x[6] === "Signé")).toHaveLength(2);
-    expect(f.nomFichier).toBe("sirh_entretiens_2027-04-01_11h00.csv");
+    expect(f.nomFichier).toBe("Entretiens Campagne - 2027-04-01 11h00.csv");
     expect(traces[0]).toMatchObject({ tableau: "entretiens", vue: "rh", nbLignes: 13, resultat: "reussi", filtres: { campagne } });
   });
   it("RG-EXP-08 : au 01/04/2027, un entretien non Signé a « En retard : Oui » ; un Signé « Non » ; la ligne indique l'évaluateur (nom et prénom)", async () => {

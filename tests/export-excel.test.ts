@@ -72,9 +72,9 @@ describe("Fichier Excel : formules neutralisées et formats (RG-GTA-107)", () =>
 });
 
 describe("RG-GTA-108 : nom du fichier", () => {
-  it("sirh_collaborateurs_2026-12-15_14h30.xlsx (heure de Paris) ; sirh_absents-semaine_2026-12-14_09h05.xlsx", () => {
-    expect(nomFichier("collaborateurs", MAINTENANT)).toBe("sirh_collaborateurs_2026-12-15_14h30.xlsx");
-    expect(nomFichier("absents-semaine", new Date("2026-12-14T08:05:00Z"))).toBe("sirh_absents-semaine_2026-12-14_09h05.xlsx");
+  it("D-212 : « Liste des collaborateurs - 2026-12-15 14h30.xlsx » (heure de Paris) ; « Absents de la semaine - 2026-12-14 09h05.xlsx »", () => {
+    expect(nomFichier("collaborateurs", MAINTENANT)).toBe("Liste des collaborateurs - 2026-12-15 14h30.xlsx");
+    expect(nomFichier("absents-semaine", new Date("2026-12-14T08:05:00Z"))).toBe("Absents de la semaine - 2026-12-14 09h05.xlsx");
   });
 });
 
@@ -96,15 +96,16 @@ describe("Liste des collaborateurs exportée par le RH_ADMIN (RG-GTA-105, 106)",
     expect(contenu).not.toMatch(/salaire|naissance|Âge|Profil d'accès|5850|1981-11-24|24\/11\/1981/i);
     expect(lignes(r.octets)[0]).not.toContain("Salaire");
   });
-  it("RG-GTA-105 : la recherche « fon » filtre toutes les pages, et « fon » n'apparaît ni dans le fichier ni dans la trace", async () => {
+  it("RG-GTA-105, D-212 : la recherche « fon » filtre toutes les pages ; « fon » n'apparaît ni dans le tableau ni dans la trace (seulement dans la feuille « Informations »)", async () => {
     const { r, traces } = await exporter(1091, { filtres: { statut: "Actif" }, recherche: "fon" });
     if (r.statut !== "ok") throw new Error("refus");
     const l = lignes(r.octets).slice(1);
     expect(l.length).toBeGreaterThan(0);
     expect(l.length).toBeLessThan(73);
     expect(l.find((x) => x[0] === "1004")).toBeTruthy();
-    expect(tout(r.octets).toLowerCase()).not.toMatch(/\bfon\b(?!taine)/);
-    expect(feuille(r.octets, 2)).not.toContain("fon");
+    // D-212 : le texte de recherche est rappelé dans la feuille « Informations » (filtres exacts), jamais dans le tableau ni dans la trace
+    expect(feuille(r.octets, 1).toLowerCase()).not.toMatch(/\bfon\b(?!taine)/);
+    expect(feuille(r.octets, 2)).toContain("fon");
     expect(JSON.stringify(traces)).not.toContain("fon");
     expect(traces[0].filtres).toEqual({ statut: "Actif", recherche: true });
   });
@@ -120,7 +121,7 @@ describe("Liste des collaborateurs exportée par le RH_ADMIN (RG-GTA-105, 106)",
     const noms = lignes(r.octets).slice(1).map((x) => x[1]);
     expect(noms).toEqual([...noms].sort((a, b) => b.localeCompare(a, "fr", { sensitivity: "base" })));
   });
-  it("feuille « Informations » : tableau, date et heure, vue, nombre de lignes et mention ; ni auteur ni recherche", async () => {
+  it("feuille « Informations » (D-212) : rapport, auteur (profil), date et heure, vue, périmètre, filtres exacts, recherche, tri, colonnes, nombre de lignes et mention", async () => {
     const { r } = await exporter(1091, { filtres: { statut: "Actif" }, recherche: "fon" });
     if (r.statut !== "ok") throw new Error("refus");
     const info = lignes(r.octets, 2).flat().join(" | ");
@@ -128,7 +129,8 @@ describe("Liste des collaborateurs exportée par le RH_ADMIN (RG-GTA-105, 106)",
     expect(info).toContain("15/12/2026 14:30");
     expect(info).toContain("Vue RH");
     expect(info).toContain(MENTION);
-    expect(info).not.toMatch(/LEFEVRE|Isabelle|1091|fon/);
+    for (const t of ["Exporté par | RH", "Périmètre | Toute l'entreprise", "Filtre : Statut | Actif", "Recherche | fon", "Colonnes exportées |", "Format | Excel"]) expect(info, t).toContain(t);
+    expect(info).not.toMatch(/LEFEVRE|Isabelle|1091/); // sans nom d'auteur fourni par la source, jamais un identifiant
   });
 });
 

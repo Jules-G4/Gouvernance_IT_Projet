@@ -15,18 +15,22 @@ export const metadata: Metadata = { title: "Recrutement" };
 export default async function PageRecrutement() {
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
+  // D-212 (rapidité) : offres, nouveautés et doublons sont lus en parallèle (une panne des deux derniers n'efface pas la liste)
   let r;
+  let nouvelles: Record<string, number> = {};
+  let doublons: Record<string, number> = {};
   try {
-    r = await listeOffres(g.ctx);
+    [r, nouvelles, doublons] = await Promise.all([
+      listeOffres(g.ctx),
+      nouvellesParOffre(g.ctx).catch(() => ({}) as Record<string, number>),
+      doublonsEcartes(g.ctx).catch(() => ({}) as Record<string, number>),
+    ]);
   } catch {
     return pageErreurRec();
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   // Candidature interne : l'état du bouton est calculé par le serveur, seulement en vue Collaborateur (jamais l'état de la candidature, NC-4)
   const etatsPostuler = g.ctx.vue === "collaborateur" ? await etatsBoutons(g.ctx, r.offres.map((o) => o.id)).catch(() => ({})) : {};
-  // Site carrière (RG-CAR-14) : nombre de candidatures non consultées par CETTE personne, par offre ; doublons écartés pour le RH seulement. Une panne n'efface pas la liste.
-  const nouvelles = await nouvellesParOffre(g.ctx).catch(() => ({}) as Record<string, number>);
-  const doublons = await doublonsEcartes(g.ctx).catch(() => ({}) as Record<string, number>);
   const nbNouvelles = Object.values(nouvelles).reduce((a, b) => a + b, 0);
   const avecOnglets = g.ctx.estRh || (g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager");
   return (

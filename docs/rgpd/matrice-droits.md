@@ -749,3 +749,8 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Voir l'écran « Motifs à préciser » et ses lignes | Oui (ses offres) | Liste vide (offres des autres non listées) | Refus neutre |
 | Préciser un motif, seul ou en masse | Oui | Non (ignoré, tracé) | Non |
 | Planifier un entretien : personne RH ajoutée d'office | Oui | Non (écriture réservée à la créatrice de l'offre) | Manager de l'offre : sa propre planification, sans ajout d'office |
+
+| Action | RH | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Enregistrer des filtres par défaut (D-212) | Oui, mémoire du navigateur seulement (choix de filtres, jamais de texte libre), rien envoyé au serveur | Idem | Idem |
+| Feuille « Information » des exports : qui, périmètre, filtres en clair (D-212) | Oui, dans le fichier remis à la personne qui exporte ; trace d'audit inchangée | Idem (son périmètre) | Idem (son périmètre) |
