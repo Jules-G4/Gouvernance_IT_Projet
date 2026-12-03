@@ -233,7 +233,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           </>
         )}
       />
-      {!ouverte && <Banniere statut="info"><p>Cette offre est {offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.</p></Banniere>}
+      {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}

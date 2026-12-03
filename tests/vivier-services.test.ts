@@ -109,7 +109,7 @@ describe("RG-VIV-07 : liste et recherche (CT-VIV-13, 17, 18)", () => {
     expect(l.vivier.lignes.map((x) => x.nom)).toEqual(["BENALI", "MARCHAND"]);
     const txt = JSON.stringify(l);
     expect(txt).not.toMatch(/@|06 00|score|pertinence|pourcent/i);
-    expect(Object.keys(l.vivier.lignes[0]).sort()).toEqual(["bientot", "etat", "etiquettes", "expireLe", "id", "nom", "offreOrigine", "offreOrigineId", "prenom"]);
+    expect(Object.keys(l.vivier.lignes[0]).sort()).toEqual(["bientot", "etapeAtteinte", "etat", "etiquettes", "expireLe", "id", "nom", "offreOrigine", "offreOrigineId", "prenom"]); // D-206 : l étape atteinte s ajoute (jamais e-mail, téléphone, motif ni score)
     const filtre = async (f: Record<string, unknown>) => { const r = await listeVivier(RH, f); return r.statut === "ok" ? r.vivier.lignes.map((x) => x.nom) : null; };
     expect(await filtre({ etiquettes: ["COMPTA"] })).toEqual(["BENALI"]);
     expect(await filtre({ etiquettes: ["COMPTA", "TAM"] })).toEqual([]);

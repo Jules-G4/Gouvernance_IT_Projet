@@ -11,7 +11,7 @@ import { aUnCritere, controlerMots, recherchePermise } from "./filtre-candidatur
 import { TRIS_VIVIER } from "./filtre-codes";
 import { texteCode } from "./messages";
 import { correspond, positionCompetenceSensible } from "./mots";
-import { dateFr, estActive, type Colonne } from "./regles";
+import { COLONNES_ACTIVES, dateFr, estActive, type Colonne } from "./regles";
 import { comparerAlphabetique, controlerEtiquettes, estExpiree, estModeAccord, expireBientot } from "./vivier-regles";
 
 export const BUCKET_VIVIER = "cv-vivier";
@@ -39,7 +39,7 @@ async function garde(ctx: CtxRec, action: string): Promise<boolean> {
 export type EtatVivier = { genre: "disponible" } | { genre: "en_cours"; offre: string };
 
 export interface LigneVivier {
-  id: string; nom: string; prenom: string; etiquettes: string[]; offreOrigine: string; offreOrigineId: string; expireLe: string; bientot: boolean; etat: EtatVivier;
+  id: string; nom: string; prenom: string; etiquettes: string[]; offreOrigine: string; offreOrigineId: string; /** D-206 : étape la plus avancée atteinte pour cette offre. */ etapeAtteinte: string; expireLe: string; bientot: boolean; etat: EtatVivier;
 }
 export interface ListeVivier {
   lignes: LigneVivier[];
@@ -55,13 +55,13 @@ export interface ListeVivier {
 export interface FiltresVivier { mots?: unknown; etiquettes?: unknown; offres?: unknown; offreId?: unknown; tri?: unknown }
 
 interface LigneBase {
-  id: string; nom: string; prenom: string; etiquettes: string[]; offre_origine_id: string; expire_le: string; competences: string[]; date_entree: string;
+  carte_origine_id?: string; id: string; nom: string; prenom: string; etiquettes: string[]; offre_origine_id: string; expire_le: string; competences: string[]; date_entree: string;
 }
 
 /** Fiches visibles au jour de référence : filtre à la LECTURE (V-06), indépendant de la tâche de purge. Calcule aussi l'état. */
-async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat: EtatVivier })[]; offres: Map<string, string> }> {
+async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat: EtatVivier; etape: string })[]; offres: Map<string, string> }> {
   const a = admin();
-  const f = await a.from("vivier_fiches").select("id, nom, prenom, etiquettes, offre_origine_id, expire_le, competences, date_entree").limit(5000);
+  const f = await a.from("vivier_fiches").select("id, nom, prenom, etiquettes, offre_origine_id, expire_le, competences, date_entree, carte_origine_id").limit(5000);
   if (f.error) throw new Error("vivier");
   const brutes = ((f.data ?? []) as LigneBase[]).filter((x) => !estExpiree(x.expire_le, jour));
   const r = await a.from("vivier_reactivations").select("fiche_id, carte_id, offre_id, cree_le").limit(20000);
@@ -76,12 +76,24 @@ async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat
   const o = await a.from("offres_emploi").select("id, intitule").limit(5000);
   if (o.error) throw new Error("offres");
   const offres = new Map<string, string>(((o.data ?? []) as { id: string; intitule: string }[]).map((x) => [x.id, x.intitule]));
-  const base: (LigneBase & { etat: EtatVivier })[] = [];
+  // D-206 : étape la plus avancée atteinte par la candidature d'origine (Nouveau, Présélectionné, Entretien planifié, Offre envoyée) : lue dans l'historique, jamais le motif ni le détail
+  const etapes = new Map<string, string>();
+  const idsOrigine = brutes.map((x) => x.carte_origine_id).filter((x): x is string => !!x);
+  if (idsOrigine.length) {
+    const h = await a.from("historique_candidature").select("candidature_id, colonne_depart, colonne_arrivee").in("candidature_id", idsOrigine).limit(20000);
+    if (h.error) throw new Error("etapes");
+    const rang = (c: string | null) => (c ? COLONNES_ACTIVES.indexOf(c as Colonne) : -1);
+    for (const l of (h.data ?? []) as { candidature_id: string; colonne_depart: string | null; colonne_arrivee: string | null }[]) {
+      const actuel = etapes.get(l.candidature_id);
+      for (const c of [l.colonne_depart, l.colonne_arrivee]) if (rang(c) > rang(actuel ?? null)) etapes.set(l.candidature_id, c as string);
+    }
+  }
+  const base: (LigneBase & { etat: EtatVivier; etape: string })[] = [];
   for (const x of brutes) {
     const siennes = reacts.filter((y) => y.fiche_id === x.id).sort((p, q) => (p.cree_le < q.cree_le ? 1 : -1));
     if (siennes.some((y) => cartes.get(y.carte_id) === "Intégré")) continue; // devenue collaborateur : purgée (RG-VIV-08 point 6)
     const actif = siennes.find((y) => { const c = cartes.get(y.carte_id); return !!c && estActive(c as Colonne); });
-    base.push({ ...x, etat: actif ? { genre: "en_cours", offre: offres.get(actif.offre_id) ?? "" } : { genre: "disponible" } });
+    base.push({ ...x, etape: (x.carte_origine_id ? etapes.get(x.carte_origine_id) : undefined) ?? "Nouveau", etat: actif ? { genre: "en_cours", offre: offres.get(actif.offre_id) ?? "" } : { genre: "disponible" } });
   }
   return { base, offres };
 }
@@ -111,7 +123,7 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
     ? retenues.sort(comparerAlphabetique)
     : retenues.sort((p, q) => (p.date_entree === q.date_entree ? comparerAlphabetique(p, q) : (p.date_entree < q.date_entree ? -1 : 1) * (tri === "entree_asc" ? 1 : -1)));
   const lignes = ordonnees.map((x): LigneVivier => ({
-    id: x.id, nom: x.nom, prenom: x.prenom, etiquettes: x.etiquettes, offreOrigine: offres.get(x.offre_origine_id) ?? "", offreOrigineId: x.offre_origine_id,
+    id: x.id, nom: x.nom, prenom: x.prenom, etiquettes: x.etiquettes, offreOrigine: offres.get(x.offre_origine_id) ?? "", offreOrigineId: x.offre_origine_id, etapeAtteinte: x.etape,
     expireLe: x.expire_le, bientot: expireBientot(x.expire_le, ctx.dateRef), etat: x.etat,
   }));
   const origines = new Map<string, string>();
@@ -128,7 +140,7 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
 
 export interface FicheVivierVue {
   id: string; nom: string; prenom: string; email: string; telephone: string | null; competences: string[]; etiquettes: string[];
-  offreOrigine: string; reference: string; dateEntree: string; consentement: { le: string; mode: string; par: string };
+  offreOrigine: string; /** D-206 */ etapeAtteinte: string; reference: string; dateEntree: string; consentement: { le: string; mode: string; par: string };
   expireLe: string; bientot: boolean; etat: EtatVivier; cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
 }
 
@@ -150,7 +162,7 @@ export async function ficheVivier(ctx: CtxRec, ficheId: unknown): Promise<{ stat
     statut: "ok",
     fiche: {
       id: x.id, nom: x.nom, prenom: x.prenom, email: x.email, telephone: x.telephone, competences: x.competences ?? [], etiquettes: x.etiquettes,
-      offreOrigine: offres.get(x.offre_origine_id) ?? "", reference: x.offre_origine_id.slice(0, 8).toUpperCase(), dateEntree: x.date_entree,
+      offreOrigine: offres.get(x.offre_origine_id) ?? "", etapeAtteinte: base.find((b) => b.id === x.id)?.etape ?? "Nouveau", reference: x.offre_origine_id.slice(0, 8).toUpperCase(), dateEntree: x.date_entree,
       consentement: { le: x.consentement_le, mode: x.consentement_mode, par }, expireLe: x.expire_le, bientot: expireBientot(x.expire_le, ctx.dateRef), etat,
       cv: x.cv_type ? { type: x.cv_type, nom: x.cv_nom, lien: x.cv_type === "lien" ? x.cv_lien : null } : null,
     },
