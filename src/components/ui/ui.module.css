@@ -432,3 +432,9 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 .fenetreActionsEntete { display: flex; align-items: center; gap: var(--jules-esp-3); flex-shrink: 0; }
 .fenetreTitreLigne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--jules-esp-3); }
 .fenetreCentreLarge { width: min(1560px, 100%); }
+
+/* D-207 : retour visuel pendant le chargement d'un bouton (roue qui tourne, curseur d'attente) ; mouvement réduit : rotation lente */
+.boutonAttente { cursor: progress; }
+.rouet { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rouet 0.7s linear infinite; }
+@keyframes rouet { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rouet { animation-duration: 2.4s; } }

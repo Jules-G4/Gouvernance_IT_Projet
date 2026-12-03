@@ -26,7 +26,7 @@ export default function RelancerEvaluateurs({ id }: { id: string }) {
   return (
     <div className={s.pile}>
       <div className={s.actions}>
-        <Bouton variante="secondaire" onClick={relancer} disabled={occupe}>Relancer les évaluateurs</Bouton>
+        <Bouton variante="secondaire" onClick={relancer} enCours={occupe}>Relancer les évaluateurs</Bouton>
         <span className="legende">Une relance par évaluateur et par jour, dans l&apos;application (aucun courriel).</span>
       </div>
       <div aria-live="polite">{message && <Banniere statut={message.statut}><p>{message.texte}</p></Banniere>}</div>

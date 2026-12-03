@@ -308,7 +308,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               <Repliable resume="Voir les actions (rectifier, supprimer)">
               <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
               <div className={s.demandes}>
-                <Bouton variante="secondaire" compact disabled={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
+                <Bouton variante="secondaire" compact enCours={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
                 {/* SC-10b : visible seulement si la carte a un CV ; candidat Intégré : bouton gardé, atteignable au clavier, avec son explication TOUJOURS écrite (le serveur refuse de toute façon) */}
                 {fiche.cv && (fiche.colonne === "Intégré" ? (
                   <>
@@ -316,9 +316,9 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
                     <p id="cv-integre" ref={explicationIntegre} tabIndex={-1} className="legende">{MSG_RH.CV_INTEGRE}</p>
                   </>
                 ) : (
-                  <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
+                  <Bouton variante="danger" compact enCours={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
                 ))}
-                <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
+                <Bouton variante="danger" compact enCours={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
               </div>
               {messageCv && (
                 <Banniere statut={messageCv.statut} role={messageCv.statut === "erreur" ? "alert" : "status"}>

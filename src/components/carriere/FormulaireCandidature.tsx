@@ -180,7 +180,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       {demo && <Banniere statut="attention"><p>{MSG_CAR.BANDEAU_DEMO}</p></Banniere>}
       <p className="legende">{MSG_CAR.SOUS_BOUTON}</p>
       <div className={s.actionsForm}>
-        <Bouton type="submit" disabled={occupe} aria-busy={occupe}>{occupe ? "Envoi en cours…" : "Envoyer ma candidature"}</Bouton>
+        <Bouton type="submit" enCours={occupe} aria-busy={occupe}>{occupe ? "Envoi en cours…" : "Envoyer ma candidature"}</Bouton>
         <LienBouton href={`/carrieres/${reference}`} variante="danger">Annuler et revenir à l&apos;offre</LienBouton>
       </div>
       <p className="sr-only" role="status" aria-live="polite">{occupe ? "Envoi en cours" : ""}</p>

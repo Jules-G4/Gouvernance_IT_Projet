@@ -220,10 +220,10 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
             )}
 
             <div className={s.actions}>
-              {(e.droits.editerEvaluateur || e.droits.editerEvalue) && <Bouton variante="secondaire" disabled={occupe} onClick={enregistrer}>Enregistrer</Bouton>}
-              {e.droits.soumettre && <Bouton disabled={occupe} onClick={() => agir(() => actionSoumettre(id), "Entretien soumis : la personne évaluée est notifiée.", true)}>Soumettre</Bouton>}
-              {e.droits.vu && <Bouton disabled={occupe} onClick={() => agir(() => actionVu(id), "Prise de connaissance enregistrée.", true)}>Vu et pris connaissance</Bouton>}
-              {e.droits.finaliser && <Bouton disabled={occupe} onClick={() => agir(() => actionFinaliser(id), "Entretien finalisé et signé.")}>Finalisé</Bouton>}
+              {(e.droits.editerEvaluateur || e.droits.editerEvalue) && <Bouton variante="secondaire" enCours={occupe} onClick={enregistrer}>Enregistrer</Bouton>}
+              {e.droits.soumettre && <Bouton enCours={occupe} onClick={() => agir(() => actionSoumettre(id), "Entretien soumis : la personne évaluée est notifiée.", true)}>Soumettre</Bouton>}
+              {e.droits.vu && <Bouton enCours={occupe} onClick={() => agir(() => actionVu(id), "Prise de connaissance enregistrée.", true)}>Vu et pris connaissance</Bouton>}
+              {e.droits.finaliser && <Bouton enCours={occupe} onClick={() => agir(() => actionFinaliser(id), "Entretien finalisé et signé.")}>Finalisé</Bouton>}
               {e.droits.pdf && <a className={`${ui.bouton} ${ui.secondaire}`} href={`/entretiens/${id}/pdf`} download>Télécharger le PDF</a>}
             </div>
             {e.droits.pdf && <p className="legende">{FICTIF_BANDEAU}</p>}

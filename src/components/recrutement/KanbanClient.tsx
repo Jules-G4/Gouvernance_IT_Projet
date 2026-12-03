@@ -257,8 +257,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       )}
       {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau" || x.colonne === "Présélectionné") && (
         <div className={s.vuesKanban}>
-          {kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
-          {kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" disabled={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
+          {kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
+          {kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
         </div>
       )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
@@ -311,10 +311,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
                         {c.colonne === "Présélectionné" && ouverte && (
-                          <Bouton variante="secondaire" compact disabled={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
                         )}
                         {c.colonne === "Offre envoyée" && ouverte && estRh && (
-                          <Bouton variante="secondaire" compact disabled={occupe} onClick={() => demander(c, "Intégré")}>Créer le profil collaborateur</Bouton>
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Créer le profil collaborateur</Bouton>
                         )}
                         {mouvements.length > 0 && (
                           <>

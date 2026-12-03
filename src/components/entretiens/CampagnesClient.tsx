@@ -84,7 +84,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
             </Selecteur>
           )}
           <p className="legende">Les freelances, les stagiaires et les personnes inactives ne sont pas évalués.</p>
-          <div className={s.actions}><Bouton type="submit" disabled={occupe}>Créer la campagne</Bouton></div>
+          <div className={s.actions}><Bouton type="submit" enCours={occupe}>Créer la campagne</Bouton></div>
         </form>
       )}
       {campagnes.length === 0 ? <EtatVide titre="Aucune campagne pour l'instant." /> : (
@@ -108,8 +108,8 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                     </p>
                   ) : null}
                   <div className={s.actions}>
-                    {!k.lancee && <Bouton disabled={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
-                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact disabled={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
+                    {!k.lancee && <Bouton enCours={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
+                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
                     <LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
                   </div>
                 </>
