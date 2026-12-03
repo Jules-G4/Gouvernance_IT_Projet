@@ -184,3 +184,8 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 - **RG-REC-98** : les questions sont posées sur le site carrière et dans le formulaire interne. Les contrôles sont faits côté serveur avant toute écriture : réponses obligatoires présentes, choix dans la liste, 1 000 caractères au plus, mêmes filtres que le message du candidat (mots sensibles RG-FIL-16, lignes commençant par = + - @). La base revérifie à l'enregistrement.
 - **RG-REC-99** : les réponses sont enregistrées avec le libellé de la question telle qu'elle était posée, et affichées dans la fiche (RH et manager de l'offre). Elles ne participent ni à la correspondance ni à aucun classement (RG-REC-27).
 - **RG-REC-100** : les réponses suivent la candidature : supprimées avec elle (purge à 2 ans, effacement à la demande, retrait du dépôt), et effacées lors de l'effacement partiel d'un candidat intégré. Une offre dupliquée garde ses questions.
+
+## Offres du service RH (D-205)
+
+- **RG-REC-101** (amende RG-REC-05, RG-REC-06) : une offre est « à moi » pour la personne RH qui l'a créée. Seule cette personne peut la modifier, la publier, l'annuler, la rouvrir et en définir les questions. Les autres personnes du service RH la consultent (fiche, tableau) et peuvent la dupliquer ; la copie leur appartient.
+- **RG-REC-102** : dans la vue RH, la liste montre « Mes offres » puis « Toutes les offres » (les offres des autres) ; les filtres (statut, service, manager, contrat) et la recherche libre s'appliquent aux deux sections.
