@@ -1,6 +1,6 @@
 "use client";
 /** RB-11 : entretiens d'une candidature : planifier (avertissements non bloquants), marquer réalisé, annuler (RG-REC-23 à 25). */
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { actionAgendaJour, actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
@@ -12,6 +12,9 @@ import type { PersonneChoix } from "@/lib/recrutement/offres";
 import { DUREES, TYPES_ENTRETIEN } from "@/lib/recrutement/regles";
 import { chevauche } from "@/lib/recrutement/evenements-calendrier-regles";
 import s from "./recrutement.module.css";
+import f from "./filtres.module.css";
+import ListeSuggestions, { clavierSuggestions, proprietesCombobox } from "./ListeSuggestions";
+import { suggerer, type Suggestion } from "@/lib/recrutement/suggestions";
 
 const STATUT = { planifie: "Planifié", realise: "Réalisé", annule: "Annulé" } as const;
 
@@ -71,14 +74,20 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
   const [personnes, setPersonnes] = useState<PersonneChoix[]>([]);
   const [v, setV] = useState({ type: "", date: "", heure: "", duree: "45", visio: "" });
   const [choisis, setChoisis] = useState<number[]>([]);
-  const [ajout, setAjout] = useState("");
+  // D-210 : la personne RH qui planifie est ajoutée d'office (et ne se retire pas) ; sans saisie, seul le manager de l'offre est suggéré ; on trouve les autres en tapant
+  const [dOffice, setDOffice] = useState<number[]>([]);
+  const [suggeres, setSuggeres] = useState<number[]>([]);
+  const [texteInter, setTexteInter] = useState("");
+  const [actif, setActif] = useState(-1);
+  const [fermee, setFermee] = useState(false);
+  const idListeInter = useId();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
   const [avert, setAvert] = useState<string[]>([]);
   // D-203 : agenda du jour choisi (entretiens et événements), pour voir ses disponibilités en planifiant
   const [agenda, setAgenda] = useState<{ jour: string; lignes: { heure: string; dureeMinutes: number; libelle: string; genre: string }[] } | null>(null);
   const [occupe, setOccupe] = useState(false);
-  useEffect(() => { actionInterlocuteurs(carteId).then((r) => { if (r.statut === "ok") setPersonnes(r.personnes); }).catch(() => setGlobal("La liste des interlocuteurs n'a pas pu être chargée.")); }, [carteId]);
+  useEffect(() => { actionInterlocuteurs(carteId).then((r) => { if (r.statut === "ok") { setPersonnes(r.personnes); setDOffice(r.parDefaut); setSuggeres(r.suggeres); setChoisis((c) => (c.length ? c : r.parDefaut)); } }).catch(() => setGlobal("La liste des interlocuteurs n'a pas pu être chargée.")); }, [carteId]);
   useEffect(() => {
     if (!v.date) { setAgenda(null); return; }
     let actif = true;
@@ -124,15 +133,32 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
           {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
         </Selecteur>
         <div className={s.pile}>
-          <div className={s.actions}>
-            <Selecteur id="e-inter" libelle="Interlocuteurs (1 à 5)" largeur="plein" value={ajout} onChange={(e) => setAjout(e.target.value)} erreur={erreurs.interlocuteurs}>
-              <option value="">À choisir</option>
-              {personnes.filter((p) => !choisis.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.prenom} {p.nom} ({p.service})</option>)}
-            </Selecteur>
-            <Bouton variante="secondaire" disabled={!ajout || choisis.length >= 5} onClick={() => { setChoisis([...choisis, Number(ajout)]); setAjout(""); }}>Ajouter</Bouton>
-          </div>
+          {(() => {
+            const options: Suggestion[] = personnes.map((p) => ({ groupe: p.service || "Collaborateur", valeur: String(p.id), libelle: `${p.prenom} ${p.nom} (${p.service})` }));
+            const dejaCles = choisis.map((id) => { const p = personnes.find((x) => x.id === id); return `${p?.service || "Collaborateur"}:${id}`; });
+            const vide = texteInter.trim() === "";
+            const liste: Suggestion[] = fermee ? [] : vide
+              ? suggeres.filter((id) => !choisis.includes(id)).map((id) => ({ groupe: "Manager de l'offre", valeur: String(id), libelle: (options.find((o) => o.valeur === String(id))?.libelle ?? String(id)) }))
+              : suggerer(texteInter, options, dejaCles);
+            const choisir = (o: Suggestion) => { if (choisis.length < 5 && !choisis.includes(Number(o.valeur))) setChoisis([...choisis, Number(o.valeur)]); setTexteInter(""); setActif(-1); setFermee(false); };
+            return (
+              <div className={f.champBarre}>
+                <Champ
+                  id="e-inter" libelle="Interlocuteurs (1 à 5)" placeholder="Tape un prénom ou un nom pour ajouter quelqu'un" value={texteInter} maxLength={50} autoComplete="off" spellCheck={false}
+                  aide="La personne RH qui planifie est ajoutée d'office. Sans rien taper, seul le manager de l'offre est proposé."
+                  erreur={erreurs.interlocuteurs}
+                  onChange={(x) => { setTexteInter(x.target.value); setActif(-1); setFermee(false); }}
+                  onFocus={() => setFermee(false)}
+                  onBlur={() => setTimeout(() => setFermee(true), 150)}
+                  onKeyDown={(x) => { if (clavierSuggestions(x, liste.length, actif, setActif, (i) => choisir(liste[i]), () => setFermee(true))) return; if (x.key === "Enter") x.preventDefault(); }}
+                  {...proprietesCombobox(idListeInter, liste.length > 0, actif)}
+                />
+                <ListeSuggestions id={idListeInter} suggestions={liste} active={actif} onChoisir={choisir} titre={vide ? "Manager de l'offre" : "Personnes trouvées"} />
+              </div>
+            );
+          })()}
           <ul className={s.pastilles}>
-            {choisis.map((id) => <li key={id}><Badge statut="neutre">{nom(id)}</Badge><Bouton variante="discret" compact onClick={() => setChoisis(choisis.filter((x) => x !== id))} aria-label={`Retirer ${nom(id)}`}>×</Bouton></li>)}
+            {choisis.map((id) => <li key={id}><Badge statut="neutre">{nom(id)}{dOffice.includes(id) ? " (RH, d'office)" : ""}</Badge>{!dOffice.includes(id) && <Bouton variante="discret" compact onClick={() => setChoisis(choisis.filter((x) => x !== id))} aria-label={`Retirer ${nom(id)}`}>×</Bouton>}</li>)}
           </ul>
         </div>
         {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}

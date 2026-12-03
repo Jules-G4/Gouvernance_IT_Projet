@@ -45,6 +45,7 @@ export const MSG: Record<string, string> = {
   REC_GRILLE_VALEUR: "Une valeur de la grille n'est pas valide : vérifie les longueurs et les appréciations.",
   REC_PAS_REFUSEE: "Cette candidature n'est pas refusée : rien à retirer.",
   REC_MOTIF_RETRAIT: "Explique en quelques mots pourquoi tu retires le refus (255 caractères au plus).",
+  REC_MASSE_SELECTION: "Choisis de 1 à 200 candidatures dans la liste.",
   INT_DOC_INVALIDE: "Un document complémentaire n'est pas valide : un PDF par document, 2 Mo au plus.",
   REC_DOC_VALEUR: "Le document n'est pas valide.",
   REC_QUESTION_VALEUR: "Une question n'est pas valide : 5 questions au plus, 200 caractères chacune ; une question à choisir propose de 2 à 6 réponses de 80 caractères au plus.",

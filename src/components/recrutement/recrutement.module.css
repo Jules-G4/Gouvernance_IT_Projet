@@ -332,3 +332,13 @@
 .pastilles { min-width: 0; }
 .pastilles li { max-width: 100%; }
 .pastilles li > * { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* D-210 : écran « Motifs à préciser » : panneau d'application et lignes cochables */
+.panneauMasse { position: sticky; top: var(--jules-esp-2); z-index: 3; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.panneauMasse h2 { margin: 0; font-size: var(--jules-t-lg); }
+.tableMasse { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); overflow: hidden; }
+.tableMasse ul { list-style: none; margin: 0; padding: 0; }
+.ligneMasse { display: flex; align-items: center; gap: var(--jules-esp-4); padding: var(--jules-esp-3) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); cursor: pointer; flex-wrap: wrap; }
+.ligneMasse:hover { background: var(--jules-surface-2); }
+.ligneMasse input { width: 20px; height: 20px; accent-color: var(--jules-action); }
+.cellulePrincipale { display: flex; flex-direction: column; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
