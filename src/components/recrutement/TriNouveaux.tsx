@@ -52,19 +52,21 @@ export default function TriNouveaux(p: PropsTri) {
   return (
     <PanneauLateral titre={presel ? "Trier les présélectionnés" : "Trier les nouveaux"} sousTitre={<p className={s.meta}>{p.pos + 1} sur {p.cartes.length}</p>} libelleFermer="Fermer" onFermer={p.onFermer} centre>
       <div className={s.triBarre} role="group" aria-label="Décision">
-        <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
+        <div className={s.triRefus}>
+          <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
+          {!p.motifPlusTard && (
+            <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
+              <option value="">À choisir</option>
+              {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
+            </Selecteur>
+          )}
+          <label className={s.triCase}>
+            <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
+            <span>Je donnerai un motif plus tard</span>
+          </label>
+        </div>
         <Bouton disabled={p.occupe} onClick={p.onPresel}>{presel ? "Planifier l'entretien" : "Présélectionner"}</Bouton>
         <Bouton variante="secondaire" disabled={p.occupe} onClick={p.onPlusTard}>Voir plus tard</Bouton>
-        <label className={s.triCase}>
-          <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
-          <span>Je donnerai un motif plus tard</span>
-        </label>
-        {!p.motifPlusTard && (
-          <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
-            <option value="">À choisir</option>
-            {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
-          </Selecteur>
-        )}
       </div>
       {p.planifOuvert && presel && <FormulaireEntretien carteId={carte.id} onFermer={() => p.onPlanif?.(false)} onFait={async () => { p.onPlanif?.(false); p.onPlanifie?.(); }} />}
       <div className={s.tri3}>
