@@ -398,7 +398,6 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
   }
   return (
     <div id="panneau-notes" role="tabpanel" aria-labelledby="onglet-notes" className={s.pile}>
-      <p className="legende">Visible seulement du service RH et du manager de l'offre. Une note ne se modifie pas : pour corriger, ajoute une nouvelle note.</p>
       {notes === null ? <p>Je prépare les notes…</p> : notes.length === 0 ? <p className="vide">Aucune note pour le moment.</p> : (
         <ul className={s.chronologie}>
           {notes.map((n) => <li key={n.id}><span className={s.meta}>{dateHeure(n.quand)} — {n.auteur}{n.auteurInactif ? " (inactif)" : ""}</span><div className={s.note}>{n.texte}</div></li>)}

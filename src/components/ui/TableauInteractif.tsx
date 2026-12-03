@@ -12,6 +12,7 @@
  * personnelle, jamais en base : D-060 QF-08). Aucune donnée n'est demandée au serveur.
  * `masqueesParDefaut` et `filtresParDefaut` fixent l'affichage de départ (ex. statut « Actif ») ; « Rétablir » y revient.
  */
+import { normaliser } from "@/lib/recherche";
 import { trierAlphabetique } from "@/lib/tri-alphabetique";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import BoutonsFiltresDefaut from "./FiltresParDefaut";
@@ -269,13 +270,10 @@ export function TableauInteractif({
               <div key={c.cle} className={s.filtreTableau}>
                 <label htmlFor={`${idBase}-f-${c.cle}`} className={s.libelle}>{c.titre}</label>
                 {c.choix ? (
-                  <select
-                    id={`${idBase}-f-${c.cle}`} className={s.saisie} value={filtres[c.cle] ?? ""} aria-label={TABLEAU.filtrer(c.titre)}
-                    onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
-                  >
-                    <option value="">{TABLEAU.tous}</option>
-                    {trierAlphabetique(c.choix, (v) => v).map((v) => <option key={v} value={v}>{v}</option>)}
-                  </select>
+                  <ChoixListe
+                    id={`${idBase}-f-${c.cle}`} classe={s.saisie} titre={c.titre} choix={c.choix} valeur={filtres[c.cle] ?? ""}
+                    onChange={(v) => { setFiltres((f) => ({ ...f, [c.cle]: v })); reinitPagination(); }}
+                  />
                 ) : (
                   <input
                     id={`${idBase}-f-${c.cle}`} className={s.saisie} type="search" value={filtres[c.cle] ?? ""}
@@ -357,5 +355,21 @@ export function TableauInteractif({
         </div>
       ))}
     </div>
+  );
+}
+
+/** D-222 : liste de choix d'un filtre de colonne : rangée par ordre alphabétique, avec un champ « Rechercher » dès plus de 5 choix (la valeur choisie reste toujours dans la liste). */
+function ChoixListe({ id, classe, titre, choix, valeur, onChange }: { id: string; classe: string; titre: string; choix: readonly string[]; valeur: string; onChange: (v: string) => void }) {
+  const [mot, setMot] = useState("");
+  const cherche = normaliser(mot.trim());
+  const visibles = trierAlphabetique(choix, (v) => v).filter((v) => !cherche || v === valeur || normaliser(v).includes(cherche));
+  return (
+    <>
+      {choix.length > 5 && <input type="search" className={classe} value={mot} onChange={(e) => setMot(e.target.value)} placeholder="Rechercher" aria-label={`Rechercher dans « ${titre} »`} autoComplete="off" maxLength={60} />}
+      <select id={id} className={classe} value={valeur} aria-label={TABLEAU.filtrer(titre)} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{TABLEAU.tous}</option>
+        {visibles.map((v) => <option key={v} value={v}>{v}</option>)}
+      </select>
+    </>
   );
 }

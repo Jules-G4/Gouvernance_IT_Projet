@@ -145,10 +145,9 @@ export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: st
               <div className={f.champBarre}>
                 <Champ
                   id="e-inter" libelle="Interlocuteurs (1 à 5)" placeholder="Tape un prénom ou un nom pour ajouter quelqu'un" value={texteInter} maxLength={50} autoComplete="off" spellCheck={false}
-                  aide="La personne RH qui planifie est ajoutée d'office. Sans rien taper, seul le manager de l'offre est proposé."
                   erreur={erreurs.interlocuteurs}
                   onChange={(x) => { setTexteInter(x.target.value); setActif(-1); setFermee(false); }}
-                  onFocus={() => setFermee(false)}
+                  onFocus={() => setFermee(false)} onClick={() => setFermee(false)}
                   onBlur={() => setTimeout(() => setFermee(true), 150)}
                   onKeyDown={(x) => { if (clavierSuggestions(x, liste.length, actif, setActif, (i) => choisir(liste[i]), () => setFermee(true))) return; if (x.key === "Enter") x.preventDefault(); }}
                   {...proprietesCombobox(idListeInter, liste.length > 0, actif)}

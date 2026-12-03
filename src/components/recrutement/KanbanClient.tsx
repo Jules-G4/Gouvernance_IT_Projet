@@ -259,12 +259,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
-      {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau" || x.colonne === "Présélectionné") && (
-        <div className={s.vuesKanban}>
-          {kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
-          {kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
-        </div>
-      )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
         <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}. <Link href="/recrutement/onboarding">Voir l'onboarding</Link></p></Banniere>
       ))}
@@ -272,8 +266,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         {COLONNES_KANBAN.map((col) => {
           const cartes = parColonne(col);
           return (
+            <div key={col} className={s.colonneEtTri}>
+              {/* Boutons de tri au-dessus de leur colonne ; l'emplacement est réservé dans les autres pour garder les titres alignés */}
+              <div className={s.triColonne}>
+                {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
+                {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
+              </div>
             <section
-              key={col} aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
+              aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
               className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
               onDragOver={(e) => { if (ouverte) { e.preventDefault(); setSurvol(col); } }}
               onDragLeave={() => setSurvol(null)}
@@ -340,6 +340,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                 </ul>
               )}
             </section>
+            </div>
           );
         })}
       </div>

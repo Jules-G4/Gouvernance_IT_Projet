@@ -4260,3 +4260,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 75 : Boutons de tri, recherche des filtres, tâche d'arrêt à vérifier
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Corriger l'ordre des boutons du tri, placer les boutons de tri au-dessus de leurs colonnes, ajouter la recherche aux filtres de tableau et faire ouvrir la bonne demande par la tâche d'accueil.
+
+**Prompt initial** : « La disposition des boutons n'est pas logique. Il faut préséléctionner / programmer un entretien / voir plus tard / refuser / je donnerai le motif plus tard » · « Met les boutons de tri au dessus des colonnes concernéés » · « quand je clique sur "voir les demandes" ça m'emmène sur une demande vlidée donc ce n'est pas bon.. les taches doivent se cocher automatiquement quand c'est bon !! »
+
+**Résultat brut** : ordre des boutons du tri, boutons de tri au-dessus des colonnes Nouveau et Présélectionné, champ de recherche dans les listes déroulantes de filtres, tâche « arrêt à vérifier » qui ouvre directement la demande ; décisions D-224 et D-225 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
