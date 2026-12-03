@@ -1253,6 +1253,8 @@ export interface ResumeAccueil {
   designe: boolean;
   /** RG-GTA-166 : arrêts maladie à vérifier (48 h ou plus), pour le RH seulement ; null ailleurs. */
   arretsAVerifier: number | null;
+  /** D-225 : s'il n'y a qu'un seul arrêt à vérifier, son identifiant opaque (la tâche d'accueil ouvre directement cette demande) ; jamais un nom. */
+  arretAVerifierId?: string | null;
   /** D-168 : arrêts maladie continus de plus de 184 jours, en cours, pour le RH seulement ; null ailleurs. */
   arretsEnAnomalie: number | null;
   /** RG-GTA-175 : congés de paternité non accolés au congé de naissance, pour le RH seulement ; null ailleurs. */
@@ -1273,7 +1275,7 @@ export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Ref
       remplacements = r.remplacements;
     }
   }
-  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), arretsAVerifier: await nombreArretsAVerifier(c), arretsEnAnomalie: await nombreArretsEnAnomalie(c), paternitesNonAccolees: await nombrePaternitesNonAccolees(c) };
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), arretsAVerifier: await nombreArretsAVerifier(c), arretAVerifierId: await idArretUniqueAVerifier(c), arretsEnAnomalie: await nombreArretsEnAnomalie(c), paternitesNonAccolees: await nombrePaternitesNonAccolees(c) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1396,18 +1398,27 @@ export async function verifierArretMaladie(c: ContexteAbs, idDemande: unknown): 
 
 /** Nombre d'arrêts « à vérifier » (48 h ou plus, non vérifiés) pour ce RH : ceux dont il est le RH désigné ou le délégataire (RG-GTA-166). */
 export async function nombreArretsAVerifier(c: ContexteAbs): Promise<number | null> {
+  const ids = await idsArretsAVerifier(c);
+  return ids === null ? null : ids.length;
+}
+/** D-225 : l'identifiant de l'arrêt à vérifier quand il n'y en a qu'un seul, sinon null (la tâche d'accueil ouvre alors la liste). */
+export async function idArretUniqueAVerifier(c: ContexteAbs): Promise<string | null> {
+  const ids = await idsArretsAVerifier(c);
+  return ids && ids.length === 1 ? ids[0] : null;
+}
+async function idsArretsAVerifier(c: ContexteAbs): Promise<string[] | null> {
   if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") return null;
   const personnes = mapPersonnes(await c.depot.personnes());
   const maintenant = new Date(c.maintenant ?? Date.now());
-  let n = 0;
+  const ids: string[] = [];
   for (const a of await c.depot.arretsNonVerifies()) {
     if (!arretAVerifier({ envoyeeLe: a.envoyeeLe, verifieLe: null }, maintenant)) continue;
     const p = personnes.get(a.idCollaborateur);
     if (!p || a.idCollaborateur === c.moi.id) continue;
     const v = calculerValideur(p, "Maladie", personnes, c.dateRef);
-    if (v.ids.includes(c.moi.id)) n++;
+    if (v.ids.includes(c.moi.id)) ids.push(a.id);
   }
-  return n;
+  return ids;
 }
 
 // ---------------------------------------------------------------------------

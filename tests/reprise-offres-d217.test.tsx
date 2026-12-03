@@ -19,7 +19,8 @@ describe("D-217 : reprise d'offres d'un RH inactif", () => {
     expect(h).toContain("Reprendre cette offre");
     expect(h).toContain("gérée par une personne RH inactive");
     expect(h).toContain("RH inactif : à reprendre");
-    expect(h).toContain("(RH)<!-- --> · inactif");
+    expect(h).toContain(" · inactif");
+    expect(h).not.toContain("(RH)");
   });
   it("aucune proposition pour une offre d'un RH actif", () => {
     const h = renderToString(<OffresClient offres={[{ ...base, rhInactif: false, rhNom: "Claire HENRY" }]} rh moiId={1091} />);

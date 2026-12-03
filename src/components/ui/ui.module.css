@@ -204,6 +204,8 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
   display: inline-flex; align-items: center; justify-content: center;
 }
 .boutonIcone:hover { background: var(--jules-surface-2); }
+.boutonFermer:hover { background: var(--jules-danger); color: var(--jules-blanc); border-color: var(--jules-danger); }
+.boutonFermer:active { background: var(--jules-danger-survol); color: var(--jules-blanc); }
 .boutonIconeDiscret { border-color: transparent; background: transparent; color: var(--jules-action); }
 .boutonIconeDiscret:hover { background: var(--jules-action-doux); }
 /* Panneaux latéraux : plein écran jusqu'à 1023 px. Fenêtre de confirmation : plein écran sur téléphone seulement (≤ 767 px, maquette

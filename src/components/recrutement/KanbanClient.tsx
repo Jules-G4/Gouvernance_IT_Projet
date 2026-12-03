@@ -22,6 +22,8 @@ import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
+import PropositionsVivier from "./PropositionsVivier";
+import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
@@ -44,7 +46,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
 
-export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {} }: { kanban: KanbanVue; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [] }: { kanban: KanbanVue; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   const { offre, estRh, ouverte } = kanban;
   const [menu, setMenu] = useState<string | null>(null);
@@ -229,12 +231,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />
             {estRh && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
+            {estRh && !kanban.autrui && kanban.cartes.some((x) => x.colonne === "Refusé") && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire">Gérer les refus</LienBouton>}
             {ouverte && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>
         )}
       />
       {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
+      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (
@@ -255,12 +259,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
-      {ouverte && estRh && kanban.cartes.some((x) => x.colonne === "Nouveau" || x.colonne === "Présélectionné") && (
-        <div className={s.vuesKanban}>
-          {kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
-          {kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
-        </div>
-      )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
         <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}. <Link href="/recrutement/onboarding">Voir l'onboarding</Link></p></Banniere>
       ))}
@@ -268,8 +266,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         {COLONNES_KANBAN.map((col) => {
           const cartes = parColonne(col);
           return (
+            <div key={col} className={s.colonneEtTri}>
+              {/* Boutons de tri au-dessus de leur colonne ; l'emplacement est réservé dans les autres pour garder les titres alignés */}
+              <div className={s.triColonne}>
+                {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
+                {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
+              </div>
             <section
-              key={col} aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
+              aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
               className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
               onDragOver={(e) => { if (ouverte) { e.preventDefault(); setSurvol(col); } }}
               onDragLeave={() => setSurvol(null)}
@@ -336,6 +340,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                 </ul>
               )}
             </section>
+            </div>
           );
         })}
       </div>

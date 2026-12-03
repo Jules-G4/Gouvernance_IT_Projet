@@ -24,6 +24,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   const [occupe, setOccupe] = useState(false);
   const [lien, setLien] = useState("");
   const [modeleId, setModeleId] = useState<string>("");
+  const [choixGrille, setChoixGrille] = useState(false);
 
   useEffect(() => {
     actionGrille(entretienId).then((r) => {
@@ -82,7 +83,6 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   return (
     <Enveloppe>
       <div className={s.pile}>
-        <p className="legende">Visible seulement du service RH et du manager de l&apos;offre. Note uniquement des éléments objectifs en lien avec le poste. Aucun score : la grille aide à préparer et à garder une trace, elle ne classe personne.</p>
         {message && <Banniere statut={message.statut} role={message.statut === "erreur" ? "alert" : "status"}><p>{message.texte}</p></Banniere>}
         {!g && !message && <p>Je prépare la grille…</p>}
         {g && (
@@ -97,10 +97,12 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
               )}
             </section>
             {modifiable && g.modeles.length > 0 && !g.terminee && (
-              <Selecteur id="grille-modele" libelle="Modèle de grille" value={modeleId} onChange={(e) => changerModele(e.target.value)}>
-                {modeleId === "" && <option value="">Grille actuelle</option>}
-                {g.modeles.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.typeContrat ? ` (${m.typeContrat})` : ""}{m.favori ? " ★" : ""}</option>)}
-              </Selecteur>
+              choixGrille ? (
+                <Selecteur id="grille-modele" libelle="Changer de grille" value={modeleId} onChange={(e) => { changerModele(e.target.value); setChoixGrille(false); }}>
+                  <option value="">À choisir</option>
+                  {g.modeles.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.typeContrat ? ` (${m.typeContrat})` : ""}{m.favori ? " ★" : ""}</option>)}
+                </Selecteur>
+              ) : <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => setChoixGrille(true)}>Changer de grille</Bouton></div>
             )}
             {questions && <ZoneTexte id="grille-questions" libelle="Questions à poser (préparation)" value={questions} disabled={!modifiable} onChange={(e) => setQuestions(e.target.value)} aide={`${questions.length} / 2 000 caractères`} />}
             {criteres.map((c, i) => (

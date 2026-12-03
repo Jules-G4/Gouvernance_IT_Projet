@@ -1,25 +1,27 @@
 /**
- * D-210 : refus dont le motif est « à préciser » : liste et précision EN MASSE. Réservé au service RH (vue RH) et aux offres que la personne gère (celles qu'elle a créées) :
+ * D-210/D-219 : refus d'une offre (avec ou sans motif) et précision EN MASSE des motifs manquants. Réservé au service RH (vue RH) et aux offres que la personne gère (celles qu'elle a créées) :
  * c'est le droit d'écriture sur la candidature (RG-REC-101), vérifié carte par carte par le serveur ; le navigateur n'envoie que des identifiants, un motif de la liste fermée
  * (RG-REC-13) et un commentaire. Chaque précision passe par la même fonction que la précision à l'unité (une trace par candidature dans l'historique).
  */
-import { admin, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus, echec } from "./contexte";
+import { admin, droitSurOffre, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus, echec } from "./contexte";
 import { preciserMotif } from "./fiche";
 import { COLONNES_ACTIVES, MOTIFS_REFUS, MOTIF_A_PRECISER, type Colonne } from "./regles";
 
 export const MAX_EN_MASSE = 200;
-export interface LigneMotifAPreciser { id: string; nom: string; prenom: string; offreId: string; offre: string; etapeAtteinte: string; refuseLe: string | null; source: string }
+/** motif : null = refus enregistré avec « Je donnerai un motif plus tard » (à préciser). */
+export interface LigneRefus { id: string; nom: string; prenom: string; motif: string | null; etapeAtteinte: string; refuseLe: string | null; source: string }
 
-export async function listeMotifsAPreciser(ctx: CtxRec): Promise<{ statut: "ok"; lignes: LigneMotifAPreciser[]; motifs: readonly string[] } | Refus> {
+/** Refus d'UNE offre (celle que la personne gère : droit d'écriture relu en base). Avec ou sans motif, pour filtrer. */
+export async function refusDeLOffre(ctx: CtxRec, offreId: unknown): Promise<{ statut: "ok"; offre: { id: string; intitule: string }; lignes: LigneRefus[]; motifs: readonly string[] } | Refus> {
   if (!ctx.estRh) { await tracerRefus(ctx, "motifs_masse_page", null, null); return refuse; }
+  const d = await droitSurOffre(ctx, offreId, "motif_ecriture");
+  if (!d) return refuse;
   const a = admin();
-  const o = await a.from("offres_emploi").select("id, intitule").eq("cree_par", ctx.moi.id).limit(2000);
-  if (o.error) throw new Error("offres");
-  const offres = new Map((o.data ?? []).map((x) => [x.id as string, x.intitule as string]));
-  if (offres.size === 0) return { statut: "ok", lignes: [], motifs: MOTIFS_REFUS };
-  const c = await a.from("candidatures").select("id, nom, prenom, offre_id, source, refuse_le").in("offre_id", [...offres.keys()]).eq("colonne", "Refusé").eq("motif_refus", MOTIF_A_PRECISER).order("refuse_le", { ascending: true }).limit(2000);
+  const o = await a.from("offres_emploi").select("id, intitule").eq("id", d.offre.id).single();
+  if (o.error || !o.data) throw new Error("offre");
+  const c = await a.from("candidatures").select("id, nom, prenom, source, refuse_le, motif_refus").eq("offre_id", d.offre.id).eq("colonne", "Refusé").order("refuse_le", { ascending: true }).limit(2000);
   if (c.error) throw new Error("cartes");
-  const cartes = (c.data ?? []) as { id: string; nom: string; prenom: string; offre_id: string; source: string; refuse_le: string | null }[];
+  const cartes = (c.data ?? []) as { id: string; nom: string; prenom: string; source: string; refuse_le: string | null; motif_refus: string | null }[];
   // étape la plus avancée atteinte avant le refus (lue dans l'historique, jamais le motif ni le détail)
   const etapes = new Map<string, string>();
   if (cartes.length) {
@@ -31,8 +33,8 @@ export async function listeMotifsAPreciser(ctx: CtxRec): Promise<{ statut: "ok";
     }
   }
   return {
-    statut: "ok", motifs: MOTIFS_REFUS,
-    lignes: cartes.map((x) => ({ id: x.id, nom: x.nom, prenom: x.prenom, offreId: x.offre_id, offre: offres.get(x.offre_id) ?? "", etapeAtteinte: etapes.get(x.id) ?? "Nouveau", refuseLe: x.refuse_le, source: x.source })),
+    statut: "ok", motifs: MOTIFS_REFUS, offre: { id: o.data.id, intitule: o.data.intitule },
+    lignes: cartes.map((x) => ({ id: x.id, nom: x.nom, prenom: x.prenom, motif: !x.motif_refus || x.motif_refus === MOTIF_A_PRECISER ? null : x.motif_refus, etapeAtteinte: etapes.get(x.id) ?? "Nouveau", refuseLe: x.refuse_le, source: x.source })),
   };
 }
 

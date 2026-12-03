@@ -3,6 +3,7 @@
  * SC-03 : formulaire de candidature (RG-CAR-05 à 08, 11). Rien n'est conservé avant l'envoi (ni brouillon, ni stockage du navigateur) : les valeurs saisies
  * restent à l'écran en cas d'erreur. Le serveur refait TOUS les contrôles (l'écran ne protège rien). Les erreurs viennent de la liste unique de messages.
  */
+import ReponseChoixMultiple from "@/components/recrutement/ReponseChoixMultiple";
 import { useRef, useState } from "react";
 import { actionDeposer, type ReponseDepot } from "@/app/carrieres/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
@@ -144,7 +145,9 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
             const k = String(q.rang);
             const e = erreurs[`q${q.rang}`] ?? undefined;
             const libelle = `${q.libelle}${q.obligatoire ? "" : " (facultatif)"}`;
-            return q.genre === "choix" ? (
+            return q.genre === "choix_multiple" ? (
+              <ReponseChoixMultiple key={q.rang} id={`question-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} options={q.options} valeur={rep[k] ?? ""} onChange={(v) => setRep((x) => ({ ...x, [k]: v }))} erreur={e} />
+            ) : q.genre === "choix" ? (
               <Selecteur key={q.rang} id={`question-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} value={rep[k] ?? ""} onChange={(ev) => setRep((x) => ({ ...x, [k]: ev.target.value }))} erreur={e}>
                 <option value="">À choisir</option>
                 {q.options.map((o) => <option key={o} value={o}>{o}</option>)}

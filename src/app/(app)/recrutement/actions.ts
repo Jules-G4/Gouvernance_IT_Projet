@@ -9,7 +9,7 @@ import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { preciserMotif, retirerRefus, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
-import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
+import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, candidatsPlanifiables, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
 import {
@@ -17,7 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
-import { listeMotifsAPreciser, preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
+import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
@@ -101,6 +101,9 @@ export async function actionFichierCv(formData: FormData) {
 
 export async function actionInterlocuteurs(carteId: string) {
   return avecCtx((ctx) => interlocuteursPossibles(ctx, carteId));
+}
+export async function actionCandidatsPlanifiables(texte: string) {
+  return avecCtx((ctx) => candidatsPlanifiables(ctx, texte));
 }
 export async function actionAvertissementsEntretien(carteId: string, date: string, interlocuteurs: number[]) {
   return avecCtx((ctx) => avertissementsEntretien(ctx, carteId, date, interlocuteurs));
@@ -215,9 +218,6 @@ export async function actionAgendaJour(jour: string) {
 }
 
 /** D-210 : refus à motif « à préciser », précision en masse (RH, offres que la personne gère). */
-export async function actionListeMotifsAPreciser() {
-  return avecCtx((ctx) => listeMotifsAPreciser(ctx));
-}
 export async function actionPreciserEnMasse(ids: string[], motif: string, commentaire: string) {
   return avecCtx((ctx) => preciserEnMasse(ctx, ids, motif, commentaire));
 }

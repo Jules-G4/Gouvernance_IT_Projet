@@ -5,6 +5,7 @@
  * les relit (lireFiltreStats) et recalcule tout. Bouton « Afficher » : un seul calcul par validation.
  * D-159 : présentation alignée sur les autres filtres de l'application (menus déroulants à cases + pastilles retirables).
  */
+import ListeChoixCherchable from "@/components/ui/ListeChoixCherchable";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bouton, Champ } from "@/components/ui/base";
@@ -76,12 +77,14 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
               </button>
               {ouvert === m.cle && (
                 <div id={id} className={st.panneau} role="group" aria-label={m.titre}>
-                  {m.options.map((o) => (
-                    <label key={o.code} className={st.option}>
-                      <input type="checkbox" checked={(e[m.cle] as string[]).includes(o.code)} onChange={() => basculer(m.cle, o.code as never)} />
-                      {o.libelle}
-                    </label>
-                  ))}
+                  <ListeChoixCherchable options={m.options} titre={m.titre}>
+                    {(vis) => vis.map((o) => (
+                      <label key={o.code} className={st.option}>
+                        <input type="checkbox" checked={(e[m.cle] as string[]).includes(o.code)} onChange={() => basculer(m.cle, o.code as never)} />
+                        {o.libelle}
+                      </label>
+                    ))}
+                  </ListeChoixCherchable>
                 </div>
               )}
             </div>

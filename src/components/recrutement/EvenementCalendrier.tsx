@@ -4,11 +4,12 @@
  * Visibles et modifiables par leur seul auteur ; le serveur relit tout (le navigateur n'envoie que ses choix).
  */
 import { useRouter } from "next/navigation";
-import { useRef, useState, type CSSProperties } from "react";
-import { actionEnregistrerEvenement, actionSupprimerEvenement } from "@/app/(app)/recrutement/actions";
-import { Banniere, Bouton, Champ, ZoneTexte } from "@/components/ui/base";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { actionCandidatsPlanifiables, actionEnregistrerEvenement, actionSupprimerEvenement } from "@/app/(app)/recrutement/actions";
+import { Banniere, Bouton, Champ, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import type { EvenementVue } from "@/lib/recrutement/evenements-calendrier-regles";
+import { FormulaireEntretien } from "./PlanificationEntretien";
 import c from "./calendrier.module.css";
 
 interface Brouillon { id: string | null; titre: string; date: string; heure: string; fin: string; note: string }
@@ -16,8 +17,38 @@ const ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta
 const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const enHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
+/** D-226 : choisir le candidat d'un entretien directement depuis le calendrier ; la planification (interlocuteurs, grille, fiche) est celle de la fiche candidat. */
+function EntretienDepuisCalendrier({ initial, onFermer }: { initial: Brouillon; onFermer: () => void }) {
+  const routeur = useRouter();
+  const [texte, setTexte] = useState("");
+  const [liste, setListe] = useState<{ id: string; nom: string; prenom: string; poste: string }[] | null>(null);
+  const [choisi, setChoisi] = useState<string | null>(null);
+  const [erreur, setErreur] = useState(false);
+  useEffect(() => {
+    let actif = true;
+    const t = setTimeout(() => {
+      actionCandidatsPlanifiables(texte).then((r) => { if (!actif) return; if (r.statut === "ok") setListe(r.candidats); else setErreur(true); }).catch(() => { if (actif) setErreur(true); });
+    }, 250);
+    return () => { actif = false; clearTimeout(t); };
+  }, [texte]);
+  if (choisi) return <FormulaireEntretien carteId={choisi} initial={{ date: initial.date, heure: initial.heure }} onFermer={onFermer} onFait={async () => { routeur.refresh(); onFermer(); }} />;
+  return (
+    <FenetreConfirmation titre="Planifier un entretien" libelleConfirmer="Fermer" libelleAnnuler="Annuler" onAnnuler={onFermer} onConfirmer={onFermer}>
+      <div style={{ display: "grid", gap: "var(--jules-esp-3)" }}>
+        {erreur && <Banniere statut="erreur" role="alert"><p>La liste des candidats n&apos;a pas pu être chargée.</p></Banniere>}
+        <Champ id="evt-candidat" libelle="Candidat" placeholder="Tape un prénom ou un nom" value={texte} maxLength={50} autoComplete="off" onChange={(e) => setTexte(e.target.value)} />
+        {liste && liste.length === 0 && <p className="legende">Aucun candidat trouvé.</p>}
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--jules-esp-2)" }}>
+          {(liste ?? []).map((x) => <li key={x.id}><Bouton variante="secondaire" compact onClick={() => setChoisi(x.id)}>{x.prenom} {x.nom} · {x.poste}</Bouton></li>)}
+        </ul>
+      </div>
+    </FenetreConfirmation>
+  );
+}
+
 function FormulaireEvenement({ initial, onFermer }: { initial: Brouillon; onFermer: () => void }) {
   const routeur = useRouter();
+  const [genre, setGenre] = useState<"perso" | "entretien">("perso");
   const [b, setB] = useState(initial);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -43,10 +74,17 @@ function FormulaireEvenement({ initial, onFermer }: { initial: Brouillon; onFerm
     } catch { setErreur(ERREUR); }
     setOccupe(false);
   }
+  if (genre === "entretien") return <EntretienDepuisCalendrier initial={b} onFermer={onFermer} />;
   return (
     <FenetreConfirmation titre={b.id ? "Modifier l'événement" : "Nouvel événement"} libelleConfirmer="Enregistrer" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onFermer} onConfirmer={enregistrer}>
       <div style={{ display: "grid", gap: "var(--jules-esp-3)" }}>
         {erreur && <Banniere statut="erreur" role="alert"><p>{erreur}</p></Banniere>}
+        {!b.id && (
+          <Selecteur id="evt-genre" libelle="Type" value={genre} onChange={(e) => setGenre(e.target.value as "perso" | "entretien")}>
+            <option value="perso">Événement personnel</option>
+            <option value="entretien">Entretien avec un candidat</option>
+          </Selecteur>
+        )}
         <Champ id="evt-titre" libelle="Titre" obligatoire value={b.titre} maxLength={100} onChange={(e) => setB({ ...b, titre: e.target.value })} placeholder="Ex. : Point recrutement" />
         <Champ id="evt-date" libelle="Date" type="date" obligatoire value={b.date} onChange={(e) => setB({ ...b, date: e.target.value })} />
         <Champ id="evt-heure" libelle="De (heure de début)" type="time" obligatoire value={b.heure} onChange={(e) => setB({ ...b, heure: e.target.value })} />

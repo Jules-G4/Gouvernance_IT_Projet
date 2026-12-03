@@ -320,7 +320,7 @@ export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
 export interface PreRemplissage {
   intitule: string; codeService: string | null; niveau: string | null; typeContrat: string | null; competences: string[];
   description: string | null; profil: string | null; idManager: number | null;
-  questions: { libelle: string; genre: "choix" | "texte"; options: string[]; obligatoire: boolean }[];
+  questions: { libelle: string; genre: "choix" | "choix_multiple" | "texte"; options: string[]; obligatoire: boolean }[];
 }
 const plusFrequent = (v: (string | null | undefined)[]): string | null => {
   const n = new Map<string, number>();

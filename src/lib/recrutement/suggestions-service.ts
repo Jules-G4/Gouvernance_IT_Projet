@@ -22,7 +22,7 @@ export async function suggestionsCollaborateur(ctx: CtxRec): Promise<Suggestions
   const a = admin();
   const [fiche, offres, deja] = await Promise.all([
     a.from("collaborateurs").select("competences_cles, code_service").eq("id_collaborateur", ctx.moi.id).maybeSingle(),
-    a.from("offres_emploi").select("id, intitule, code_service, competences, id_manager, date_cloture").eq("statut", "publiee").limit(500),
+    a.from("offres_emploi").select("id, intitule, code_service, competences, id_manager, date_cloture, cree_par").eq("statut", "publiee").limit(500),
     a.from("candidatures").select("offre_id").eq("collaborateur_id", ctx.moi.id).limit(500),
   ]);
   const accord = true;
@@ -38,9 +38,9 @@ export async function suggestionsCollaborateur(ctx: CtxRec): Promise<Suggestions
     souhaits = [x?.souhait_mobilite, x?.souhait_evolution].filter((s): s is string => typeof s === "string" && s.trim() !== "");
   }
   const competences = String(fiche.data?.competences_cles ?? "").split("|").map((c) => c.trim()).filter(Boolean);
-  // D-173 : jamais une offre qu'il ne peut pas postuler (RG-INT-03) : il en est le manager recruteur, ou ce manager est dans sa ligne ; ni une offre clôturée.
+  // D-173, D-223 : jamais une offre qu'il ne peut pas postuler (RG-INT-03) : il la gère (personne RH qui l'a créée), il en est le manager recruteur, ou ce manager est dans sa ligne ; ni une offre clôturée.
   const ligne = (offres.data ?? []).some((o) => o.id_manager !== null && o.id_manager !== ctx.moi.id) ? ligneHierarchique(ctx.moi.id, await noeuds(), ctx.dateRef) : new Set<number>();
-  const postulables = (offres.data ?? []).filter((o) => o.id_manager !== ctx.moi.id && !(o.id_manager !== null && ligne.has(o.id_manager)) && !(o.date_cloture && ctx.dateRef > o.date_cloture));
+  const postulables = (offres.data ?? []).filter((o) => o.cree_par !== ctx.moi.id && o.id_manager !== ctx.moi.id && !(o.id_manager !== null && ligne.has(o.id_manager)) && !(o.date_cloture && ctx.dateRef > o.date_cloture));
   const liste: OffreSuggerable[] = postulables.map((o) => ({ id: o.id, intitule: o.intitule, codeService: o.code_service, competences: o.competences ?? [] }));
   return {
     accord, aDesSouhaits: souhaits.length > 0,
