@@ -36,7 +36,7 @@ async function exporter(c: CtxRec, offre: unknown = OFFRE, demande: Record<strin
   return { r, traces };
 }
 const texte = (o: Uint8Array) => new TextDecoder().decode(o);
-const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n").filter(Boolean).map((l) => l.split(";"));
+const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n\r\n")[0].split("\r\n").filter(Boolean).map((l) => l.split(";"));
 
 describe("RG-EXP-05 et 06 : périmètre et colonnes", () => {
   it("RG-EXP-05 : 1002 (manager rattaché) exporte « Chargé(e) de paie » : 1 en-tête + 3 lignes, colonnes exactement Offre, Nom, Prénom, Étape, Date de candidature, Source", async () => {
@@ -47,7 +47,7 @@ describe("RG-EXP-05 et 06 : périmètre et colonnes", () => {
     expect(l[0]).toEqual(["Offre", "Nom", "Prénom", "Étape", "Date de candidature", "Source"]);
     expect(l.slice(1).map((x) => x[1])).toEqual(["BENALI", "MARCHAND", "ROUSSEAU"]);
     expect(l[2]).toEqual(["Chargé(e) de paie", "MARCHAND", "Léa", "Nouveau", "15/12/2026", "LinkedIn"]);
-    expect(r.nomFichier).toBe("sirh_candidats_2026-12-16_09h05.csv");
+    expect(r.nomFichier).toBe("Candidats Recrutement - 2026-12-16 09h05.csv");
     expect(traces[0]).toMatchObject({ tableau: "candidats", vue: "manager", resultat: "reussi", nbLignes: 3, filtres: { offre: OFFRE } });
   });
   it("RG-EXP-05 : 1091 (RH) exporte la même offre ; filtre « Refusé » = 1 ligne", async () => {

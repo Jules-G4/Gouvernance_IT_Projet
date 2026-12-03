@@ -16,5 +16,6 @@ export async function preparerExportEffectifs(ctx: ContexteEffectifs, filtres: R
   if (r.tableau.effectif === null) return { ok: true, ...id, vue: "rh", colonnes: COLONNES_EFFECTIFS, lignes: [] }; // trop réduit : « Aucune ligne à exporter »
   const lignes = lignesExportEffectifs(r.tableau).map((l) => ({ valeurs: { ...l }, textes: { tuile: l.tuile, libelle: l.libelle, valeur: String(l.valeur) } }));
   const f = r.tableau.filtre;
-  return { ok: true, ...id, vue: "rh", colonnes: COLONNES_EFFECTIFS, lignes, trace: Object.fromEntries(Object.entries(f).filter(([, v]) => v.length).map(([k, v]) => [k, v.join(",")])) };
+  return { ok: true, ...id, vue: "rh", colonnes: COLONNES_EFFECTIFS, lignes, trace: Object.fromEntries(Object.entries(f).filter(([, v]) => v.length).map(([k, v]) => [k, v.join(",")])),
+    perimetre: "Effectifs de toute l'entreprise (groupes de moins de 5 personnes masqués)", infos: Object.entries(f).filter(([, v]) => v.length).map(([k, v]) => [`Filtre : ${k}`, v.join(", ")] as [string, string]) };
 }

@@ -44,5 +44,6 @@ export async function preparerExportEntretiens(ctx: CtxRec, campagneId: unknown)
       } as LigneExport;
     })
     .sort((p, q) => String(p.valeurs.nom).localeCompare(String(q.valeurs.nom), "fr") || String(p.valeurs.prenom).localeCompare(String(q.valeurs.prenom), "fr"));
-  return { ok: true, ...id, vue: ctx.estRh ? "rh" : "manager", colonnes: COLONNES_ENTRETIENS, lignes, trace: { campagne: c.data.id } };
+  return { ok: true, ...id, vue: ctx.estRh ? "rh" : "manager", colonnes: COLONNES_ENTRETIENS, lignes, trace: { campagne: c.data.id },
+    perimetre: ctx.estRh ? `Campagne « ${c.data.nom} » : tous les entretiens` : `Campagne « ${c.data.nom} » : ta ligne hiérarchique`, infos: [["Campagne", c.data.nom as string], ["Type", type], ["Clôture", dateComplete(cloture)]] };
 }

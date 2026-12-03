@@ -49,7 +49,7 @@ async function exporter(ctx: ContexteAbs, demande: Record<string, unknown> = {},
   return { r, traces };
 }
 const texte = (o: Uint8Array) => new TextDecoder().decode(o);
-const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n").filter(Boolean).map((l) => l.split(";"));
+const csv = (o: Uint8Array) => texte(o).replace(/^﻿/, "").split("\r\n\r\n")[0].split("\r\n").filter(Boolean).map((l) => l.split(";"));
 const tout = (o: Uint8Array) => Object.values(lireZip(o)).join("\n");
 
 describe("RG-EXP-03 : périmètre des lignes", () => {
@@ -185,11 +185,11 @@ describe("RG-EXP-02 et RG-EXP-12 : filtres, neutralisation, nom du fichier", () 
     if (x.r.statut !== "ok") throw new Error("refus");
     expect(lireZip(x.r.octets)["xl/worksheets/sheet1.xml"]).toMatch(/s="1"><is><t xml:space="preserve">=2\+2</);
   });
-  it("RG-EXP-12 : sirh_absences_2026-12-15_14h30.csv, sans nom ni filtre", async () => {
+  it("RG-EXP-12, D-212 : « Demandes d'absence - 2026-12-15 14h30.csv », sans nom ni filtre", async () => {
     const { depot } = monde();
     const { r } = await exporter(contexteAbs(depot, 1091, J));
     if (r.statut !== "ok") throw new Error("refus");
-    expect(r.nomFichier).toBe("sirh_absences_2026-12-15_14h30.csv");
+    expect(r.nomFichier).toBe("Demandes d'absence - 2026-12-15 14h30.csv");
   });
   it("RG-EXP-11 : 5 000 lignes acceptées, 5 001 refusées (« Trop de lignes »)", async () => {
     const { depot, etat } = monde();
