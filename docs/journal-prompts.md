@@ -4298,3 +4298,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 77 : Bouton « Gérer les refus » au-dessus de la colonne Refusé
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Déplacer le bouton « Gérer les refus » de l'en-tête de l'offre vers le haut de la colonne des refus.
+
+**Prompt initial** : « met "gerer les refus" au dessus de la colonne "rejeté" plutot »
+
+**Résultat brut** : bouton déplacé au-dessus de la colonne « Refusé » du Kanban ; décision D-227 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
