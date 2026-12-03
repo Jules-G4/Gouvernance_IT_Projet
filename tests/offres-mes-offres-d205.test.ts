@@ -63,3 +63,11 @@ describe("D-206 : offres des autres personnes du service RH en lecture seule, fi
     expect(m.appels.filter((a) => /rec_(deplacer|creer_candidature|ajouter_note|annuler_refus)/.test(a.nom))).toEqual([]);
   });
 });
+
+describe("D-206 : les droits RGPD du candidat ne dépendent pas de l'offre", () => {
+  it("effacement, rectification et effacement du CV ne sont pas des actions d'écriture réservées à la créatrice", async () => {
+    const { ACTIONS_ECRITURE_OFFRE } = await import("@/lib/recrutement/contexte");
+    for (const a of ["effacement_carriere", "rectification_carriere", "cv_efface_carriere"]) expect(ACTIONS_ECRITURE_OFFRE.has(a), a).toBe(false);
+    for (const a of ["kanban_mouvement", "note_ecriture", "entretien_ecriture", "candidat_saisie", "refus_retrait"]) expect(ACTIONS_ECRITURE_OFFRE.has(a), a).toBe(true);
+  });
+});
