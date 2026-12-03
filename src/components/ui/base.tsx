@@ -29,6 +29,11 @@ export function LienBouton({
   );
 }
 
+/** D-228 : bouton « Retour » unique de l'application (secondaire, flèche, aligné à gauche en haut de la page, au-dessus du titre). */
+export function LienRetour({ href, children }: { href: string; children: ReactNode }) {
+  return <LienBouton href={href} variante="secondaire" compact icone="retour" className={s.entetePageRetour}>{children}</LienBouton>;
+}
+
 /** Bouton carré de 44 px avec une icône seule : le nom accessible (aria-label) est obligatoire. */
 export function BoutonIcone({
   icone, libelle, discret, ...reste
@@ -331,10 +336,7 @@ export function EnTetePage({
   return (
     <header className={s.entetePage}>
       {retour && (
-        <Link href={retour.href} className={cx(s.entetePageRetour, retour.className ?? "lien-autonome")}>
-          <Icone nom="flecheRetour" taille={16} />
-          {retour.libelle}
-        </Link>
+        <LienRetour href={retour.href}>{retour.libelle}</LienRetour>
       )}
       <div className={s.entetePageLigne}>
         <div className={s.entetePageGauche}>
