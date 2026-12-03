@@ -16,7 +16,7 @@ import s from "./recrutement.module.css";
 export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }: { offre: { id: string; intitule: string }; lignes: LigneRefus[]; motifs: string[] }) {
   const routeur = useRouter();
   const [recherche, setRecherche] = useState("");
-  const [avec, setAvec] = useState("");
+  const [avec, setAvec] = useState("sans");
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [motif, setMotif] = useState("");
   const [commentaire, setCommentaire] = useState("");
@@ -48,7 +48,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
 
   return (
     <div className={s.pile}>
-      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Gérer les refus : ${offreEnCours.intitule}`} />
+      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus sans motif : ${offreEnCours.intitule}`} />
       {message && <Toast type={message.type} onFermer={() => setMessage(null)}>{message.texte}</Toast>}
       {lignes.length === 0 ? (
         <EtatVide titre="Aucun refus sur cette offre." ></EtatVide>
