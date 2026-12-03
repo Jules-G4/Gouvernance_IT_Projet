@@ -4334,3 +4334,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 79 : Bouton Retour trop large
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Donner au bouton « Retour » la taille et l'alignement de celui des modèles de grille.
+
+**Prompt initial** : « non mais le bouton retour est enorme..... il doit pas etre comme ça » · « cela doit etre comme celui la de bouton retour. lui c'est parfait »
+
+**Résultat brut** : `LienRetour` en bouton secondaire de taille normale, largeur du texte, aligné à gauche ; `LienBouton` applique le `className` reçu (le style n'était pas pris en compte) ; décision D-229 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
