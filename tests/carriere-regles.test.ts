@@ -14,7 +14,7 @@ import {
   ALPHABET_REFERENCE, controlerPdfPublic, genererReference, libelleCv, libelleService, ligneAvecFormule, lireSaisieDepot, messageCv, messageSensiblePublic,
   offreVisible, referenceOffreValide, validerDepot, type SaisieDepot,
 } from "@/lib/carriere/regles";
-import { GABARIT_V1, GABARIT_V2, GABARIT_V3, GABARIT_V4, GABARIT_V5, PARAGRAPHES_V2, PARAGRAPHES_V3, VERSION_TEXTE_COURANTE, informationComplete, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
+import { GABARIT_V1, GABARIT_V2, GABARIT_V3, GABARIT_V4, GABARIT_V5, GABARIT_V6, PARAGRAPHES_V2, PARAGRAPHES_V3, VERSION_TEXTE_COURANTE, informationComplete, paragraphesInformation, segmentsGras } from "@/lib/carriere/texte-information";
 
 const complete = {
   CARRIERE_DEPOT_ACTIF: "oui", CARRIERE_RESPONSABLE: "Organisation test", CARRIERE_EMAIL_RH: "rh@example.org", CARRIERE_SECRET: "s",
@@ -248,11 +248,12 @@ describe("RG-CAR-08 : texte d'information versionné", () => {
     // la version 1 reste la TRACE d'origine (immuable) : « CV facultatif », jamais proposée
     expect(GABARIT_V1).toContain("CV en PDF (facultatif)");
   });
-  it("CT-CAR-34 (D-124) : le gabarit v3 est identique, mot pour mot, à celui conservé en base par la NOUVELLE migration 20261128000003 ; la version courante est 5 (D-185)", () => {
+  it("CT-CAR-34 (D-124) : le gabarit v3 est identique, mot pour mot, à celui conservé en base par la NOUVELLE migration 20261128000003 ; la version courante est 6 (D-208)", () => {
     expect(lire("20261128000003_site_carriere_texte_version_3.sql")).toContain(GABARIT_V3.replaceAll("'", "''"));
-    expect(VERSION_TEXTE_COURANTE).toBe(5); // D-185 : la version 5 remplace la 4 (voir le test suivant)
+    expect(VERSION_TEXTE_COURANTE).toBe(6); // D-208 : la version 6 remplace la 5 (documents complémentaires)
     expect(lire("20261201000022_site_carriere_texte_version_4.sql")).toContain(GABARIT_V4.replaceAll("'", "''"));
     expect(lire("20261201000024_site_carriere_texte_version_5.sql")).toContain(GABARIT_V5.replaceAll("'", "''"));
+    expect(lire("20261202000016_site_carriere_texte_version_6.sql")).toContain(GABARIT_V6.replaceAll("'", "''"));
     expect(GABARIT_V3).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
     expect(GABARIT_V3).not.toContain("CV en PDF (facultatif)");
     expect(paragraphesInformation(configCarriere(complete)).join(" ")).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
@@ -270,6 +271,14 @@ describe("RG-CAR-08 : texte d'information versionné", () => {
     expect(GABARIT_V2).not.toContain("suppression de votre CV seul");
     // aucune voie de candidature alternative : jamais « envoyez votre CV par e-mail », « nous accepterons », « candidature sans CV acceptée »
     expect(GABARIT_V3).not.toMatch(/envoyez votre CV|par e-mail votre|nous accepterons|sans CV est acceptée|CV d'une page/i);
+  });
+  it("D-208 : la version 6 cite les documents complémentaires facultatifs et les réponses aux questions, précise qu'ils ne sont pas analysés ; la version 5 reste telle que publiée", () => {
+    expect(GABARIT_V6).toContain("une lettre de motivation et une lettre de recommandation en PDF (facultatives, 2 Mo au plus chacune)");
+    expect(GABARIT_V6).toContain("réponses aux questions éventuellement posées pour cette offre");
+    expect(GABARIT_V6).toContain("ne sont pas analysés par l'application");
+    expect(GABARIT_V5).not.toContain("lettre de motivation");
+    expect(GABARIT_V6).toContain("lit le texte de votre CV"); // le reste est inchangé
+    expect(GABARIT_V6.split("\n").filter((p, i) => p !== GABARIT_V5.split("\n")[i])).toHaveLength(1); // seul « Ce que nous recevons » change
   });
   it("il cite la durée « 2 ans », l'absence de décision automatique, ne cite aucun nom de manager et ne propose aucune case vivier", () => {
     const t = GABARIT_V5;

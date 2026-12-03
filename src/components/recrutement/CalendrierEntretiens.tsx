@@ -12,7 +12,7 @@ import type { CreneauVue, VueCalendrier } from "@/lib/recrutement/entretiens";
 import { dateFr, nomDuJour } from "@/lib/recrutement/regles";
 import type { EvenementVue } from "@/lib/recrutement/evenements-calendrier-regles";
 import CreneauCalendrier from "./CreneauCalendrier";
-import { BoutonNouvelEvenement, EvenementBloc } from "./EvenementCalendrier";
+import { BoutonNouvelEvenement, EvenementBloc, ZoneJour } from "./EvenementCalendrier";
 import c from "./calendrier.module.css";
 
 const HAUTEUR_HEURE = 56; // px
@@ -87,7 +87,7 @@ function Grille({ jours, creneaux, evenements, aujourdhui, lien }: { jours: stri
             ];
             const ici = voies(elements);
             return (
-              <section key={j} className={c.colonneJour} aria-label={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} rendez-vous`}>
+              <ZoneJour key={j} date={j} debutHeure={plage.debut} finHeure={plage.fin} className={c.colonneJour} libelle={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} rendez-vous (glisser pour créer un événement)`}>
                 {j === aujourdhui && <div className={c.maintenant} />}
                 {heures.slice(0, -1).map((h) => <div key={h} className={c.ligneHeure} style={{ top: (h - plage.debut) * HAUTEUR_HEURE }} />)}
                 {ici.map(({ creneau: el, voie, nbVoies }) => {
@@ -113,7 +113,7 @@ function Grille({ jours, creneaux, evenements, aujourdhui, lien }: { jours: stri
                     </CreneauCalendrier>
                   );
                 })}
-              </section>
+              </ZoneJour>
             );
           })}
         </div>

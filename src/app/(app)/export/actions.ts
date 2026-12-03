@@ -156,7 +156,8 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
       });
     };
 
-    const r = await produireExport(d.tableau, preparer, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format }, new Date(), { auteurId: moi.id, profil: moi.role, vue: "inconnue" });
+    const preparerAvecAuteur = async (t: TableauId): Promise<Preparation> => { const p = await preparer(t); return p.ok ? { ...p, auteurNom: `${moi.prenom} ${moi.nom}` } : p; }; // D-212 : l'auteur figure dans la feuille « Informations »
+    const r = await produireExport(d.tableau, preparerAvecAuteur, depot, { tableau: d.tableau, colonnes: d.colonnes, filtres: d.filtres, tri: d.tri, recherche: d.recherche, format: d.format }, new Date(), { auteurId: moi.id, profil: moi.role, vue: "inconnue" });
     if (r.statut === "refus") return { statut: "refus", motif: r.motif, message: r.message || MESSAGES_EXPORT.droits };
     return { statut: "ok", nomFichier: r.nomFichier, base64: Buffer.from(r.octets).toString("base64"), nbLignes: r.nbLignes };
   } catch {

@@ -30,7 +30,7 @@ describe("CSV : format du fichier", () => {
     expect(l[3]).toBe('"a;b";0,0;');
     expect(l[4]).toBe("'-5;3,0;");
   });
-  it("nom de fichier en .csv", () => expect(nomFichier("collaborateurs", MAINTENANT, "csv")).toBe("sirh_collaborateurs_2026-12-15_14h30.csv"));
+  it("nom de fichier en .csv", () => expect(nomFichier("collaborateurs", MAINTENANT, "csv")).toBe("Liste des collaborateurs - 2026-12-15 14h30.csv"));
 });
 
 describe("CSV : liste des collaborateurs (RG-GTA-105, 106)", () => {
@@ -41,8 +41,12 @@ describe("CSV : liste des collaborateurs (RG-GTA-105, 106)", () => {
     expect(r.nomFichier.endsWith(".csv")).toBe(true);
     const t = texte(r.octets);
     expect([...r.octets.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    expect(t.trim().split("\r\n")).toHaveLength(74);
-    expect(t).not.toMatch(/salaire|naissance|Âge|Profil d'accès|5850|1981-11-24|24\/11\/1981|Confidentialité|Informations/i);
+    // D-212 : le tableau (1 en-tête + 73 lignes), puis une ligne vide et le bloc « Informations »
+    const [tableauCsv, infos] = t.split("\r\n\r\n");
+    expect(tableauCsv.trim().split("\r\n")).toHaveLength(74);
+    expect(infos).toContain("Informations;Valeur");
+    for (const e of ["Rapport;Liste des collaborateurs", "Exporté par;", "Périmètre;", "Colonnes exportées;", "Nombre de lignes;73", "Confidentialité;"]) expect(infos, e).toContain(e);
+    expect(tableauCsv).not.toMatch(/salaire|naissance|Âge|Profil d'accès|5850|1981-11-24|24\/11\/1981|Confidentialité|Informations/i);
     expect(t.split("\r\n")[0].split(";").length).toBe(colonnes.length);
     expect(traces[0].format).toBe("csv");
     expect(traces[0].resultat).toBe("reussi");

@@ -5,7 +5,7 @@ import { construireXlsx, lireZip } from "@/lib/export/xlsx";
 describe("D-201 : mise en forme du classeur", () => {
   const f = lireZip(construireXlsx([{ nom: "Test", colonnes: [{ titre: "Nom" }, { titre: "Taux", format: "pourcentage" }], lignes: [["=cmd", 0.5], ["Léa", 0.25]] }]));
   it("l'en-tête porte la couleur d'action du site, texte blanc, et les cellules des filets", () => {
-    expect(f["xl/styles.xml"]).toContain('rgb="FF3F4C8C"');
+    expect(f["xl/styles.xml"]).toContain('rgb="FFB5472A"');
     expect(f["xl/styles.xml"]).toContain('rgb="FFFFFFFF"');
     expect(f["xl/styles.xml"]).toContain('style="thin"');
   });

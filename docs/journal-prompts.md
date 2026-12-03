@@ -4120,3 +4120,83 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 68 : Retours de recette (filtres, grilles, boutons, fiche lente, calendrier, vivier)
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Corriger les points relevés à la recette : vides dans les filtres des offres, attribution libre des grilles aux contrats, fenêtre des modèles trop petite, boutons sans retour visuel, fiche et grille lentes depuis le calendrier, débordement des compétences, période d'un événement, vivier incomplet, nom de la RH sur les offres, recherche sans accents.
+
+**Prompt initial** : « Plusieurs problème : dans le carré des filtres recrutements (au niveau des offres) il y a bcp de vide. Ensuite, dans les grilles d'examination, je ne peux pas mettre des condition […] Pour gerer les grilles, c'est trop petit […] Le problème des boutons qui ne chargent pas n'est pas résolu. Depuis le calendrier > ouvrir la fiche candidat et la grille. C'est très long à charger […] les compétences en + sortent du carré compétence […] Sur le calendrier de recrutement, je dois pouvoir selectionner la periode de l'evenement […] Dans le vivier il devrait y avoir toutes les candidatures que tu as ajouter […] » · « Sur les offres, je ne vois pas quel RH les gère. Le nom de la personne est censé apparaitre » · « les barres de recherche doivent faire abstractions des accents et majuscule »
+
+**Résultat brut** : voir décision D-209 ; 3 039 tests verts ; migration 20261202000015 appliquée ; 61 fiches ajoutées au vivier en base.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 69 : Interlocuteurs d'entretien et motifs de refus en masse
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Ajouter d'office la RH aux interlocuteurs et ne suggérer que le manager de l'offre ; construire la précision des motifs de refus en masse.
+
+**Prompt initial** : « Quand je planifie un entretien sur mon offre via un candidat, je peux ajouter des interlocuteurs. Le RH doit être dedans automatiquement, et cela ne doit proposer que le manager en charge de l'offre. S'il y a quelqu'un d'autre à mettre, il faut taper son prénom ou nom et le trouver. Mais dans la barre de suggestion, seulement le manager à qui apparatint l'offre » · « Ok pour tes suggestions, on garde les boutons comme ça et on construit les refus en masse comme ça »
+
+**Résultat brut** : interlocuteurs avec RH d'office et recherche par saisie ; écran « Motifs à préciser » avec sélection multiple et application d'un motif commun ; décision D-210 ; 3 049 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 70 : Poste de référence en tête du formulaire d'offre
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Mettre le poste de référence en premier et pré-remplir l'offre ; raccourcir la mention des questions supplémentaires.
+
+**Prompt initial** : « dans la creationd es offres et la modification, pour les questions supplémentaires à poser aux candidats il y a cette mention : […] Supprime la. Garde juste : Pose jusqu'à 5 questions supplémentaire » · « de plus, le poste de référence devrait être au début de l'offre car quand on choisit l'offre de référence, cela devrait tout pré-remplir, et on aurait juste à modifier quelque élèment »
+
+**Résultat brut** : poste de référence en tête avec pré-remplissage des champs vides ; mention des questions raccourcie ; décision D-211 ; 3 052 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 71 : Exports détaillés, filtres par défaut, rapidité
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Détailler la feuille « Information » des exports, nommer les fichiers d'après leur contenu, enregistrer des filtres par défaut et accélérer le chargement des pages.
+
+**Prompt initial** : « fait les 3 derniers trucs + mon équipe valide ton point. Fait les 3 trucs avant de mettre en ligne »
+
+**Résultat brut** : feuille « Information » (exporté par, périmètre, filtres), noms de fichiers par rapport, bouton de filtres par défaut (navigateur) sur offres, statistiques, Kanban et vivier, lectures en parallèle (coquille, page Recrutement), texte d'information version 6 ; décision D-212 ; 3 062 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

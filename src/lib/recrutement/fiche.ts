@@ -51,39 +51,37 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
   if (!d) return refuse;
   const a = admin();
-  const c = await a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus").eq("id", d.carte.id).single();
+  // D-209 : la fiche s'ouvre vite : toutes les lectures indépendantes partent ENSEMBLE (l'offre est déjà connue par le contrôle de droit) et plus aucune analyse de CV n'a lieu à l'ouverture
+  const [c, o, h, e, reponses, documents] = await Promise.all([
+    a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus").eq("id", d.carte.id).single(),
+    a.from("offres_emploi").select("competences").eq("id", d.carte.offre_id).single(),
+    a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500),
+    a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100),
+    reponsesDeCarte(d.carte.id),
+    documentsDeCarte(d.carte.id),
+  ]);
   if (c.error || !c.data) throw new Error("carte");
-  const o = await a.from("offres_emploi").select("poste_reference, competences").eq("id", c.data.offre_id).single();
   if (o.error) throw new Error("offre");
-  let comp: Comparatif | null = null;
-  if (o.data?.poste_reference) {
-    const t = await a.from("collaborateurs").select("competences_cles, date_embauche, date_fin_contrat").eq("intitule_poste", o.data.poste_reference).limit(500);
-    if (t.error) throw new Error("titulaires");
-    const actifs = (t.data ?? []).filter((x) => x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef));
-    if (actifs.length > 0) comp = comparatif(c.data.competences ?? [], actifs.map((x) => x.competences_cles ?? "").filter(Boolean));
-  }
-  const h = await a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500);
   if (h.error) throw new Error("historique");
-  const e = await a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100);
   if (e.error) throw new Error("entretiens");
+  const comp: Comparatif | null = null; // D-198 : le comparatif n'est plus affiché ni calculé (la correspondance fait foi)
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
   for (const x of e.data ?? []) for (const i of x.interlocuteurs as number[]) ids.add(i);
-  const pers = new Map<number, { nom: string; prenom: string; inactif: boolean }>();
-  if (ids.size) {
-    const p = await a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", [...ids]);
-    if (p.error) throw new Error("personnes");
-    for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
-  }
   const colonne = c.data.colonne as Colonne;
-  // D-185 : CV PDF pas encore analysé (candidature antérieure) : analysé maintenant, une seule fois
-  let competencesCv = (c.data.competences_cv as string[] | null) ?? [];
-  if (c.data.cv_type === "pdf" && c.data.cv_analyse_le === null) competencesCv = (await analyserCvCarte(d.carte.id, ctx.moi.id, ctx.libelle)) ?? [];
-  const maintenant = Date.now();
   const interne = c.data.source === "Interne";
-  const vivier = interne ? null : await etatVivierCarte(ctx, c.data.email, colonne); // RG-INT-14 : jamais de vivier pour une candidature interne
   const site = c.data.source === "Site carrière";
-  if (site) await marquerConsultee(ctx, d.carte.id); // chacun vide SON repère « Non consultée » en ouvrant la fiche
+  const [p, vivier] = await Promise.all([
+    ids.size ? a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", [...ids]) : Promise.resolve({ data: [] as { id_collaborateur: number; nom: string; prenom: string; date_embauche: string; date_fin_contrat: string | null }[], error: null }),
+    interne ? Promise.resolve(null) : etatVivierCarte(ctx, c.data.email, colonne), // RG-INT-14 : jamais de vivier pour une candidature interne
+    site ? marquerConsultee(ctx, d.carte.id) : Promise.resolve(), // chacun vide SON repère « Non consultée » en ouvrant la fiche
+  ]);
+  if (p.error) throw new Error("personnes");
+  const pers = new Map<number, { nom: string; prenom: string; inactif: boolean }>();
+  for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
+  // D-185 : compétences repérées dans le CV (analysées en arrière-plan à l'ouverture du tableau de l'offre et au dépôt du CV ; jamais pendant l'ouverture d'une fiche)
+  const competencesCv = (c.data.competences_cv as string[] | null) ?? [];
+  const maintenant = Date.now();
   return {
     statut: "ok",
     fiche: {
@@ -93,8 +91,8 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       comparatif: comp,
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
-      reponses: await reponsesDeCarte(d.carte.id),
-      documents: await documentsDeCarte(d.carte.id),
+      reponses,
+      documents,
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),

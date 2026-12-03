@@ -18,26 +18,26 @@ export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mo
   | "stats-tout" | "stats-offres" | "stats-delais" | "stats-conversion" | "stats-sources" | "stats-mois" | "tdb-effectifs";
 
 /** RG-GTA-104 / 108 et RG-EXP-01 : les 9 tableaux exportables et leur nom de fichier. */
-export const TABLEAUX: Record<TableauId, { slug: string; titre: string }> = {
-  collaborateurs: { slug: "collaborateurs", titre: "Liste des collaborateurs" },
-  "absents-semaine": { slug: "absents-semaine", titre: "Qui est absent cette semaine ?" },
-  "jours-absence-mois": { slug: "jours-absence-mois", titre: "Jours d'absence du mois" },
-  "import-avertissements": { slug: "import-avertissements", titre: "Avertissements du rapport d'import" },
-  "import-historique-rejets": { slug: "import-historique-rejets", titre: "Rejets, incohérences et corrections" },
-  "import-historique": { slug: "import-historique", titre: "Historique des imports" },
+export const TABLEAUX: Record<TableauId, { slug: string; titre: string; /** D-212 : nom du fichier = ce qui est exporté (sans accents interdits, jamais un nom de personne, d'offre ni de campagne). */ fichier: string }> = {
+  collaborateurs: { slug: "collaborateurs", titre: "Liste des collaborateurs", fichier: "Liste des collaborateurs" },
+  "absents-semaine": { slug: "absents-semaine", titre: "Qui est absent cette semaine ?", fichier: "Absents de la semaine" },
+  "jours-absence-mois": { slug: "jours-absence-mois", titre: "Jours d'absence du mois", fichier: "Jours d'absence du mois" },
+  "import-avertissements": { slug: "import-avertissements", titre: "Avertissements du rapport d'import", fichier: "Avertissements du rapport d'import" },
+  "import-historique-rejets": { slug: "import-historique-rejets", titre: "Rejets, incohérences et corrections", fichier: "Rejets incohérences et corrections des imports" },
+  "import-historique": { slug: "import-historique", titre: "Historique des imports", fichier: "Historique des imports" },
   // RG-EXP-01 : trois listes de plus (D-099) ; le nom du fichier ne porte jamais l'intitulé d'une offre ni le nom d'une campagne (RG-EXP-12)
-  absences: { slug: "absences", titre: "Demandes d'absence" },
-  candidats: { slug: "candidats", titre: "Candidats d'une offre" },
-  entretiens: { slug: "entretiens", titre: "Entretiens d'une campagne" },
+  absences: { slug: "absences", titre: "Demandes d'absence", fichier: "Demandes d'absence" },
+  candidats: { slug: "candidats", titre: "Candidats d'une offre", fichier: "Candidats Recrutement" },
+  entretiens: { slug: "entretiens", titre: "Entretiens d'une campagne", fichier: "Entretiens Campagne" },
   // D-140, RG-STA-06 : statistiques de recrutement, agrégats seulement (aucune donnée personnelle)
-  "stats-tout": { slug: "statistiques-recrutement", titre: "Statistiques de recrutement" },
-  "stats-offres": { slug: "stats-candidatures-par-offre", titre: "Candidatures reçues par offre" },
-  "stats-delais": { slug: "stats-delai-moyen", titre: "Délai moyen de recrutement" },
-  "stats-conversion": { slug: "stats-taux-conversion", titre: "Taux de conversion par étape" },
-  "stats-sources": { slug: "stats-sources", titre: "Répartition des sources" },
-  "stats-mois": { slug: "stats-recrutements-par-mois", titre: "Recrutements par mois" },
+  "stats-tout": { slug: "statistiques-recrutement", titre: "Statistiques de recrutement", fichier: "Statistique Global Recrutement" },
+  "stats-offres": { slug: "stats-candidatures-par-offre", titre: "Candidatures reçues par offre", fichier: "Statistique Candidatures reçues par offre Recrutement" },
+  "stats-delais": { slug: "stats-delai-moyen", titre: "Délai moyen de recrutement", fichier: "Statistique Délai moyen de recrutement" },
+  "stats-conversion": { slug: "stats-taux-conversion", titre: "Taux de conversion par étape", fichier: "Statistique Entonnoir de conversion Recrutement" },
+  "stats-sources": { slug: "stats-sources", titre: "Répartition des sources", fichier: "Statistique Répartition des sources Recrutement" },
+  "stats-mois": { slug: "stats-recrutements-par-mois", titre: "Recrutements par mois", fichier: "Statistique Recrutements par mois" },
   // D-142, RG-TBRH-21 : tableau de bord des effectifs de l'accueil RH (agrégats, seuil de 5)
-  "tdb-effectifs": { slug: "tableau-de-bord-effectifs", titre: "Tableau de bord des effectifs" },
+  "tdb-effectifs": { slug: "tableau-de-bord-effectifs", titre: "Tableau de bord des effectifs", fichier: "Tableau de bord Effectifs" },
 };
 /** D-140 : un export de statistiques ne contient que des agrégats. */
 export const estExportStats = (t: string) => t.startsWith("stats-") || t === "tdb-effectifs";
@@ -81,7 +81,10 @@ export interface LigneExport {
 
 /** Ce que la source a établi côté serveur : droits, vue, colonnes autorisées et lignes du périmètre. */
 export type Preparation =
-  | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; /** Codes (périmètre, semaine, mois) ajoutés à la trace : jamais un nom ni un contenu. */ trace?: Record<string, string>; filtrerRecherche?: (l: LigneExport, terme: string) => boolean }
+  | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; /** Codes (périmètre, semaine, mois) ajoutés à la trace : jamais un nom ni un contenu. */ trace?: Record<string, string>; filtrerRecherche?: (l: LigneExport, terme: string) => boolean;
+    /** D-212 : prénom et nom de la personne qui exporte (feuille « Informations » ; jamais dans la trace ni le nom du fichier). */ auteurNom?: string;
+    /** D-212 : périmètre lisible (« Toute l'entreprise »…), écrit dans la feuille « Informations » seulement. */ perimetre?: string;
+    /** D-212 : lignes d'information propres au rapport (offre, campagne, période…), dans la feuille « Informations » seulement. */ infos?: [string, string][] }
   | { ok: false; motif: "droits" | "vue" | "indisponible"; auteurId?: number; profil?: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue?: string; /** Identifiant interne de l'offre ou de la campagne visée (jamais un nom), écrit dans la trace du refus. */ trace?: Record<string, string> };
 
 export interface TraceExport {
@@ -118,13 +121,17 @@ export type ReponseExport =
   | { statut: "ok"; nomFichier: string; octets: Uint8Array; nbLignes: number }
   | { statut: "refus"; motif: MotifRefus; message: string };
 
-/** Nom du fichier : sirh_<tableau>_AAAA-MM-JJ_HHhMM.xlsx, heure de Paris, jamais un nom, un identifiant ni un filtre (RG-GTA-108). */
+/**
+ * D-212 : nom du fichier = le rapport exporté, suivi de la date et de l'heure (Paris) : « Statistique Entonnoir de conversion Recrutement - 2026-12-03 14h32.xlsx ».
+ * Jamais un nom de personne, d'offre ou de campagne, ni un filtre (RG-GTA-108, RG-EXP-12) ; les caractères interdits dans un nom de fichier sont retirés.
+ */
 export function nomFichier(tableau: TableauId, maintenant: Date, format: FormatExport = "xlsx"): string {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
       .formatToParts(maintenant).map((x) => [x.type, x.value]),
   );
-  return `sirh_${TABLEAUX[tableau].slug}_${p.year}-${p.month}-${p.day}_${p.hour}h${p.minute}.${format}`;
+  const base = TABLEAUX[tableau].fichier.replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+  return `${base} - ${p.year}-${p.month}-${p.day} ${p.hour}h${p.minute}.${format}`;
 }
 const dateHeureParis = (d: Date) => {
   const p = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
@@ -132,6 +139,10 @@ const dateHeureParis = (d: Date) => {
 };
 
 const NOMS_VUE = { rh: "Vue RH", manager: "Vue manager" } as const;
+const NOMS_PROFIL = { RH_ADMIN: "RH", MANAGER: "Manager", COLLABORATEUR: "Collaborateur" } as const;
+/** D-212 : périmètre lisible à défaut d'un texte plus précis fourni par la source. */
+const perimetreParDefaut = (vue: "rh" | "manager"): string => (vue === "rh" ? "Toute l'entreprise (droits de la vue RH)" : "Ta ligne hiérarchique : tes subordonnés directs et indirects (droits de la vue manager)");
+const SENS = { asc: "croissant", desc: "décroissant" } as const;
 
 export async function produireExport(
   tableauDemande: unknown,
@@ -214,25 +225,37 @@ export async function produireExport(
   const ecrite = await depot.tracer({ ...id, tableau, format, ...tracable, nbLignes: lignes.length, resultat: "reussi", motif: null }).catch(() => false);
   if (!ecrite) return { statut: "refus", motif: "journal", message: MESSAGES_EXPORT.technique };
 
-  // 6. fabrication en mémoire (RG-GTA-105 points 3 et 5)
+  // 6. feuille « Informations » (D-212) : qui exporte, quand, quoi, avec quels filtres exacts et sur quel périmètre
+  const filtresLignes: [string, string][] = Object.entries(filtres).map(([k, v]) => [`Filtre : ${autorisees.get(k)?.titre ?? k}`, v]);
+  const informations: [string, Cellule][] = [
+    ["Rapport", TABLEAUX[tableau].titre],
+    ["Exporté par", `${prep.auteurNom ? `${prep.auteurNom}, ` : ""}${NOMS_PROFIL[prep.profil]}`],
+    ["Date et heure (Paris)", dateHeureParis(maintenant)],
+    ["Vue", NOMS_VUE[prep.vue]],
+    ["Périmètre", prep.perimetre ?? perimetreParDefaut(prep.vue)],
+    ...(prep.infos ?? []),
+    ...(filtresLignes.length ? filtresLignes : ([["Filtres", "Aucun filtre"]] as [string, string][])),
+    ["Recherche", recherche || "Aucune"],
+    ["Tri", tri ? `${autorisees.get(tri.cle)?.titre ?? tri.cle} (${SENS[tri.sens]})` : "Ordre affiché à l'écran"],
+    ["Colonnes exportées", colonnes.map((c) => c.titre).join(", ")],
+    ["Format", format === "csv" ? "CSV" : "Excel"],
+    ["Nombre de lignes", lignes.length],
+    ["Confidentialité", estExportStats(tableau) ? MENTION_STATS : MENTION],
+    ...(tableau === "candidats" ? ([["Conservation", MENTION_CANDIDATS]] as [string, string][]) : []),
+  ];
   if (format === "csv") {
-    const octets = construireCsv(colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")));
+    // le CSV n'a qu'une feuille : le tableau d'abord, puis une ligne vide et le bloc « Informations » (mêmes lignes que dans l'Excel)
+    const tableauCsv = construireCsv(colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")));
+    const info = construireCsv([{ titre: "Informations" }, { titre: "Valeur" }], informations.map(([k, v]) => [k, v]));
+    const octets = new Uint8Array(tableauCsv.length + 2 + info.length - 3);
+    octets.set(tableauCsv, 0);
+    octets.set(new TextEncoder().encode("\r\n"), tableauCsv.length);
+    octets.set(info.slice(3), tableauCsv.length + 2); // sans le BOM de la seconde partie
     return { statut: "ok", nomFichier: nomFichier(tableau, maintenant, "csv"), octets, nbLignes: lignes.length };
   }
   const octets = construireXlsx([
     { nom: TABLEAUX[tableau].titre.replace(/[\\/?*[\]:]/g, " ").slice(0, 31), colonnes: colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes: lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")) },
-    {
-      nom: "Informations",
-      colonnes: [{ titre: "Information" }, { titre: "Valeur" }],
-      lignes: [
-        ["Tableau", TABLEAUX[tableau].titre],
-        ["Date et heure (Paris)", dateHeureParis(maintenant)],
-        ["Vue", NOMS_VUE[prep.vue]],
-        ["Nombre de lignes", lignes.length],
-        ["Confidentialité", estExportStats(tableau) ? MENTION_STATS : MENTION],
-        ...(tableau === "candidats" ? [["Conservation", MENTION_CANDIDATS]] : []),
-      ],
-    },
+    { nom: "Informations", colonnes: [{ titre: "Information" }, { titre: "Valeur" }], lignes: informations.map(([k, v]) => [k, v]) },
   ]);
   return { statut: "ok", nomFichier: nomFichier(tableau, maintenant), octets, nbLignes: lignes.length };
 }

@@ -6,12 +6,12 @@
  * Le MÊME texte s'affiche sur le formulaire et sur la page « Mentions légales et confidentialité ». Les crochets sont remplacés par la configuration.
  * Si une valeur manque, AUCUN texte n'est produit (jamais de crochet ni de « à renseigner » côté public, D-124) : le dépôt est alors fermé de toute façon.
  * Le gabarit est identique, mot pour mot, à la ligne de la table carriere_textes_information (version 1 : migration 20261128000001 ; version 2 :
- * 20261128000002 ; version 3 : 20261128000003 ; version 4 : 20261201000022 ; version 5 : 20261201000024) : un test le vérifie. Une modification crée une NOUVELLE version.
+ * 20261128000002 ; version 3 : 20261128000003 ; version 4 : 20261201000022 ; version 5 : 20261201000024 ; version 6 : 20261202000016) : un test le vérifie. Une modification crée une NOUVELLE version.
  */
 import type { ConfigCarriere } from "./config";
 
 /** Version proposée et enregistrée avec toute nouvelle candidature (D-124). */
-export const VERSION_TEXTE_COURANTE = 5;
+export const VERSION_TEXTE_COURANTE = 6;
 
 /** Version 1 : TRACE historique (CV facultatif), jamais affichée. */
 export const PARAGRAPHES_V1: readonly string[] = [
@@ -64,12 +64,23 @@ export const PARAGRAPHES_V5: readonly string[] = PARAGRAPHES_V4.map((p) => p.sta
   ? "**Qui les voit** : le service RH et le responsable du recrutement de cette offre, **eux seuls**. **Aucune décision n'est prise automatiquement** : une personne examine chaque candidature et décide. Pour l'aider à lire les candidatures, l'application **lit le texte de votre CV** pour y repérer des compétences professionnelles (le texte lu n'est pas conservé : seules les compétences repérées le sont), les compare avec celles de l'offre et affiche un **pourcentage de correspondance** ; ce pourcentage n'est qu'une aide, il ne décide de rien, n'écarte aucune candidature et n'entre pas dans un classement. Vous pouvez demander des précisions sur ce calcul à [adresse e-mail RH]."
   : p);
 
+/**
+ * Version 6 (D-208, 03/12/2026) : le dépôt accepte des documents complémentaires facultatifs (lettre de motivation, lettre de recommandation, PDF) et les réponses aux
+ * questions posées pour l'offre. Seul le paragraphe « Ce que nous recevons » change par rapport à la version 5 ; ces pièces ne sont pas analysées par l'application.
+ */
+export const PARAGRAPHES_V6: readonly string[] = PARAGRAPHES_V5.map((p) => p.startsWith("**Ce que nous recevons**")
+  ? p
+    .replace("**CV en PDF (obligatoire, 2 Mo au plus)**. Merci", "**CV en PDF (obligatoire, 2 Mo au plus)**, et, si vous le souhaitez, **une lettre de motivation et une lettre de recommandation en PDF (facultatives, 2 Mo au plus chacune)** ainsi que vos **réponses aux questions éventuellement posées pour cette offre**. Merci")
+    .replace(" **Le CV est obligatoire", " Les documents complémentaires et vos réponses ne sont pas analysés par l'application : ils sont lus par une personne. **Le CV est obligatoire")
+  : p);
+
 /** Gabarits complets tels que conservés en base (une ligne par paragraphe). */
 export const GABARIT_V1 = PARAGRAPHES_V1.join("\n");
 export const GABARIT_V2 = PARAGRAPHES_V2.join("\n");
 export const GABARIT_V3 = PARAGRAPHES_V3.join("\n");
 export const GABARIT_V4 = PARAGRAPHES_V4.join("\n");
 export const GABARIT_V5 = PARAGRAPHES_V5.join("\n");
+export const GABARIT_V6 = PARAGRAPHES_V6.join("\n");
 
 /** Vrai si toutes les informations légales sont renseignées : seulement alors le texte d'information (et le dépôt) existent. */
 export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsable && c.emailRh && c.hebergeurSite && c.hebergeurBase && c.region);
@@ -78,7 +89,7 @@ export const informationComplete = (c: ConfigCarriere): boolean => !!(c.responsa
 export function paragraphesInformation(c: ConfigCarriere): string[] {
   if (!c.responsable || !c.emailRh || !c.hebergeurSite || !c.hebergeurBase || !c.region) return [];
   const { responsable, emailRh, hebergeurSite, hebergeurBase, region } = c;
-  return PARAGRAPHES_V5.map((p) => p
+  return PARAGRAPHES_V6.map((p) => p
     .replaceAll("[raison sociale de l'organisation]", responsable)
     .replaceAll("[adresse e-mail RH]", emailRh)
     .replaceAll("[hébergeur du site]", hebergeurSite)

@@ -5,7 +5,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { actionEnregistrerOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -38,8 +38,26 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? "",
   });
   const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options.join("\n"), obligatoire: q.obligatoire })));
+  const [prerempli, setPrerempli] = useState<string | null>(null);
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
+
+  /** D-211 : reprend les informations du poste choisi dans les champs encore VIDES (rien n'est écrasé). */
+  async function preRemplir(poste: string) {
+    setPrerempli(null);
+    try {
+      const r = await actionPreRemplirOffre(poste);
+      if (!("statut" in r) || r.statut !== "ok" || !("modele" in r)) return;
+      const m = r.modele;
+      setV((x) => ({
+        ...x, intitule: x.intitule || m.intitule, codeService: x.codeService || m.codeService || "", niveau: x.niveau || m.niveau || "", typeContrat: x.typeContrat || m.typeContrat || "",
+        competences: x.competences || m.competences.join(", "), description: x.description || m.description || "", profil: x.profil || m.profil || "",
+      }));
+      setManager((x) => x || (m.idManager !== null && managers.some((g) => g.id === m.idManager) ? String(m.idManager) : ""));
+      setQs((x) => (x.length ? x : m.questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options.join("\n"), obligatoire: q.obligatoire }))));
+      setPrerempli(`L'offre est pré-remplie à partir de « ${poste} » : relis et modifie ce qui change.`);
+    } catch { /* aide seulement : en cas d'échec, la saisie reste libre */ }
+  }
 
   async function envoyer(publier: boolean) {
     // RG-CAR-03, QRC-15 : publier rend les textes publics ; la case « J'ai relu » est exigée (et revérifiée par le serveur)
@@ -83,6 +101,16 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       )}
       {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
       <p className="legende">Pour un brouillon, seul l'intitulé est obligatoire. Pour publier, tout le reste l'est aussi (sauf le poste de référence). La date de publication est inscrite par l'application à la publication.</p>
+      <section className={s.blocFiche} aria-labelledby="h-poste-ref">
+        <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
+        <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}
+          aide="Choisis un poste : le service, le niveau, les compétences, la description, le profil, le manager et les questions sont repris quand ils existent. Tu modifies ensuite ce qui change ; les champs déjà remplis ne sont pas écrasés.">
+          <option value="">Aucun (partir de zéro)</option>
+          {postes.map((p) => <option key={p} value={p}>{p}</option>)}
+          {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
+        </Selecteur>
+        {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}
+      </section>
       <Champ id="intitule" libelle="Intitulé du poste" obligatoire value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
       <div className={s.grille2}>
         <Selecteur id="service" libelle="Service" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
@@ -103,11 +131,6 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
       <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
-      <Selecteur id="poste" libelle="Poste de référence (facultatif)" value={v.posteReference} onChange={(e) => maj("posteReference", e.target.value)} erreur={erreurs.posteReference}>
-        <option value="">Aucun</option>
-        {postes.map((p) => <option key={p} value={p}>{p}</option>)}
-        {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
-      </Selecteur>
       <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} />
       {(!offre || offre.statut === "brouillon") && (
         <div>

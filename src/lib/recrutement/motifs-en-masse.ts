@@ -1,0 +1,52 @@
+/**
+ * D-210 : refus dont le motif est « à préciser » : liste et précision EN MASSE. Réservé au service RH (vue RH) et aux offres que la personne gère (celles qu'elle a créées) :
+ * c'est le droit d'écriture sur la candidature (RG-REC-101), vérifié carte par carte par le serveur ; le navigateur n'envoie que des identifiants, un motif de la liste fermée
+ * (RG-REC-13) et un commentaire. Chaque précision passe par la même fonction que la précision à l'unité (une trace par candidature dans l'historique).
+ */
+import { admin, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus, echec } from "./contexte";
+import { preciserMotif } from "./fiche";
+import { COLONNES_ACTIVES, MOTIFS_REFUS, MOTIF_A_PRECISER, type Colonne } from "./regles";
+
+export const MAX_EN_MASSE = 200;
+export interface LigneMotifAPreciser { id: string; nom: string; prenom: string; offreId: string; offre: string; etapeAtteinte: string; refuseLe: string | null; source: string }
+
+export async function listeMotifsAPreciser(ctx: CtxRec): Promise<{ statut: "ok"; lignes: LigneMotifAPreciser[]; motifs: readonly string[] } | Refus> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "motifs_masse_page", null, null); return refuse; }
+  const a = admin();
+  const o = await a.from("offres_emploi").select("id, intitule").eq("cree_par", ctx.moi.id).limit(2000);
+  if (o.error) throw new Error("offres");
+  const offres = new Map((o.data ?? []).map((x) => [x.id as string, x.intitule as string]));
+  if (offres.size === 0) return { statut: "ok", lignes: [], motifs: MOTIFS_REFUS };
+  const c = await a.from("candidatures").select("id, nom, prenom, offre_id, source, refuse_le").in("offre_id", [...offres.keys()]).eq("colonne", "Refusé").eq("motif_refus", MOTIF_A_PRECISER).order("refuse_le", { ascending: true }).limit(2000);
+  if (c.error) throw new Error("cartes");
+  const cartes = (c.data ?? []) as { id: string; nom: string; prenom: string; offre_id: string; source: string; refuse_le: string | null }[];
+  // étape la plus avancée atteinte avant le refus (lue dans l'historique, jamais le motif ni le détail)
+  const etapes = new Map<string, string>();
+  if (cartes.length) {
+    const h = await a.from("historique_candidature").select("candidature_id, colonne_depart, colonne_arrivee").in("candidature_id", cartes.map((x) => x.id)).limit(20000);
+    if (h.error) throw new Error("etapes");
+    const rang = (x: string | null) => (x ? COLONNES_ACTIVES.indexOf(x as Colonne) : -1);
+    for (const l of (h.data ?? []) as { candidature_id: string; colonne_depart: string | null; colonne_arrivee: string | null }[]) {
+      for (const x of [l.colonne_depart, l.colonne_arrivee]) if (rang(x) > rang(etapes.get(l.candidature_id) ?? null)) etapes.set(l.candidature_id, x as string);
+    }
+  }
+  return {
+    statut: "ok", motifs: MOTIFS_REFUS,
+    lignes: cartes.map((x) => ({ id: x.id, nom: x.nom, prenom: x.prenom, offreId: x.offre_id, offre: offres.get(x.offre_id) ?? "", etapeAtteinte: etapes.get(x.id) ?? "Nouveau", refuseLe: x.refuse_le, source: x.source })),
+  };
+}
+
+export async function preciserEnMasse(ctx: CtxRec, ids: unknown, motif: unknown, commentaire: unknown): Promise<{ statut: "ok"; faites: number; ignorees: number } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "motifs_masse_ecriture", null, null); return refuse; }
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAX_EN_MASSE || !ids.every(idOpaque) || new Set(ids).size !== ids.length) return echec("REC_MASSE_SELECTION");
+  if (typeof motif !== "string" || !(MOTIFS_REFUS as readonly string[]).includes(motif)) return echec("REC_MOTIF_REQUIS");
+  const com = typeof commentaire === "string" ? commentaire.trim() : "";
+  if (com.length > 255) return echec("REC_COMMENTAIRE_LONG");
+  let faites = 0;
+  let ignorees = 0;
+  for (let i = 0; i < ids.length; i += 10) {
+    const lot = await Promise.all((ids as string[]).slice(i, i + 10).map((id) => preciserMotif(ctx, id, motif, com).catch(() => ({ statut: "erreur" as const }))));
+    for (const r of lot) { if (r.statut === "ok") faites++; else ignorees++; }
+  }
+  return { statut: "ok", faites, ignorees };
+}

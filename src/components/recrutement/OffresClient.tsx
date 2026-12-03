@@ -16,6 +16,7 @@ import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, act
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
+import { normaliser } from "@/lib/recherche";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import type { OffreVue } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
@@ -33,11 +34,12 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [erreurRelu, setErreurRelu] = useState(false);
   // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
   const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: ["publiee"] });
-  const mot = fr.recherche.trim().toLowerCase();
+  // la recherche ignore les accents et les majuscules (« eleonore » trouve « Éléonore »), comme toutes les barres de recherche de l'application
+  const mot = normaliser(fr.recherche.trim());
   const passe = (o: OffreVue) =>
     (fr.statuts.length === 0 || fr.statuts.includes(o.statut)) && (fr.services.length === 0 || fr.services.includes(o.codeService ?? "")) &&
-    (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) &&
-    (!mot || [o.intitule, o.managerNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => (t ?? "").toLowerCase().includes(mot)));
+    (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) && (fr.gestionnaires.length === 0 || fr.gestionnaires.includes(o.rhNom ?? "")) &&
+    (!mot || [o.intitule, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => normaliser(t ?? "").includes(mot)));
   const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
   const autresOffres = rh ? offres.filter((o) => !o.mienne && passe(o)) : [];
   const uniques = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].sort((x, y) => x.localeCompare(y, "fr"));
@@ -45,6 +47,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     { cle: "statuts" as const, titre: "Statut", options: (Object.keys(LIBELLE_STATUT) as StatutOffre[]).map((k) => ({ code: k, libelle: LIBELLE_STATUT[k] })) },
     { cle: "services" as const, titre: "Service", options: uniques(offres.map((o) => o.codeService)).map((c) => ({ code: c, libelle: c })) },
     { cle: "managers" as const, titre: "Manager", options: uniques(offres.map((o) => o.managerNom)).map((c) => ({ code: c, libelle: c })) },
+    { cle: "gestionnaires" as const, titre: "Gérée par (RH)", options: uniques(offres.map((o) => o.rhNom ?? null)).map((c) => ({ code: c, libelle: c })) },
     { cle: "contrats" as const, titre: "Contrat", options: uniques(offres.map((o) => o.typeContrat)).map((c) => ({ code: c, libelle: c })) },
   ];
   const visibles = rh ? [] : offres.filter((o) => filtre === "tous" || o.statut === filtre);
@@ -104,6 +107,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
                   </p>
                   <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
+                  {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"} (RH){o.mienne ? " · c'est toi" : ""}</p>}
                   {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
                   {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
                   {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
@@ -139,7 +143,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {rh && offres.length > 0 && (
-        <FiltresOffres etat={fr} onChange={setFr} menus={menusRh}
+        <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
           compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />
       )}
       {offres.length === 0 ? (

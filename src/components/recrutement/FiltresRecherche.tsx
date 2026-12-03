@@ -15,6 +15,7 @@ import { decisionEntree, verdictAccepte } from "@/lib/recrutement/filtre-entree"
 import { texteCode } from "@/lib/recrutement/messages";
 import { lireMots } from "@/lib/recrutement/mots";
 import { suggerer, type Suggestion } from "@/lib/recrutement/suggestions";
+import BoutonsFiltresDefaut from "@/components/ui/FiltresParDefaut";
 import ListeSuggestions, { clavierSuggestions, proprietesCombobox } from "./ListeSuggestions";
 import s from "./filtres.module.css";
 
@@ -337,6 +338,12 @@ export default function FiltresRecherche(p: PropsFiltres) {
           {filtreActif && <Bouton variante="discret" compact onClick={toutEffacer}>{L.toutEffacer}</Bouton>}
         </div>
       )}
+      {/* D-212 : filtres par défaut (favoris) : seulement des choix (offres, étapes, sources, étiquettes, dates, tri), jamais les mots tapés ; appliqués à l'ouverture si l'adresse n'impose aucun filtre */}
+      <BoutonsFiltresDefaut
+        cle={`recherche-${cleSession}-${utilisateur}-${vue}`}
+        courant={{ offres: etat.offres, etapes: etat.etapes, sources: etat.sources, etiquettes: etat.etiquettes, du: etat.du, au: etat.au, tri: etat.tri }}
+        onAppliquer={(d) => setEtat((e) => (nbFiltresActifs(e, e.mots) === 0 ? { ...e, ...d } : e))}
+      />
 
       <p className={s.compteur} role="status" aria-live="polite" aria-atomic="true">{chargement ? L.enCours : compteur}</p>
       <p className="sr-only" role="status" aria-live="polite">{annonce}</p>
