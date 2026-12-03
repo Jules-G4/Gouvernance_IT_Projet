@@ -366,7 +366,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grille={grille} onGrille={onGrille} />
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
     </div>
   );
 }
