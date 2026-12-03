@@ -20,3 +20,12 @@ describe("D-214 : périmètre des tâches du RH", () => {
     expect(lire("src/app/(app)/recrutement/page.tsx")).toContain("?.mienne");
   });
 });
+
+describe("D-216 : signaux et barre de filtres", () => {
+  it("signaux du site carrière filtrés sur mes offres pour le RH", () => {
+    expect(lire("src/lib/carriere/signaux.ts")).toContain('.eq("cree_par", ctx.moi.id)');
+  });
+  it("la règle de ligne de la barre de filtres des offres l'emporte sur la colonne commune", () => {
+    expect(lire("src/components/recrutement/recrutement.module.css")).toContain("form.barreFiltresOffres { display: flex; flex-direction: row;");
+  });
+});
