@@ -714,3 +714,11 @@ Table `evenements_calendrier` : RLS activée, aucun accès direct, fonctions SQL
 | Voir les réponses d'un candidat | Oui | Oui (avec la fiche, ses offres) | Non |
 
 Donnée du candidat : conservée comme la candidature (2 ans après refus), jamais copiée dans un journal technique ; tables `offre_questions` et `reponses_candidature` : RLS activée, aucun accès direct.
+
+## Offres du service RH (D-205)
+
+| Action | RH créateur de l'offre | Autre RH (vue RH) | MANAGER / COLLABORATEUR |
+|---|---|---|---|
+| Voir l'offre et son tableau | Oui | Oui | Selon RG-REC-07 (inchangé) |
+| Modifier, publier, annuler, rouvrir, définir les questions | Oui | Non (refus neutre, tracé « offre_ecriture_autrui ») | Non |
+| Dupliquer | Oui | Oui (la copie lui appartient) | Non |
