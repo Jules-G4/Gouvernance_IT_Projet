@@ -731,3 +731,13 @@ Donnée du candidat : conservée comme la candidature (2 ans après refus), jama
 | Déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus | Non (refus neutre, tracé « action:autrui ») |
 | Effacement, rectification, effacement du CV à la demande du candidat (RGPD) | Oui (tout le service RH) |
 | Vivier : voir offre d'origine et étape atteinte | Oui (vivier commun au service RH) |
+
+## Documents complémentaires (D-208)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (offre rattachée) | COLLABORATEUR / visiteur |
+|---|---|---|---|
+| Joindre une lettre de motivation ou de recommandation | — | — | Oui, en candidatant (site carrière ou formulaire interne) |
+| Ouvrir ou télécharger les documents d'une candidature | Oui (toutes les offres, lecture) | Oui (ses offres) | Non (refus neutre) |
+| Effacement à la demande du candidat | Oui (documents compris) | Non | Non |
+
+Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidature` : RLS activée, aucun accès direct.

@@ -345,3 +345,26 @@ describe("D-204 : questions personnalisées et réponses", () => {
     }
   });
 });
+
+describe("D-208 : documents complémentaires", () => {
+  const definir = (c: string, genre: string, chemin = "carriere/a.pdf", nom = "lettre.pdf") => fn("select rec_definir_document($1,$2,$3,$4) as r", [c, genre, chemin, nom]);
+  it("rattache une lettre de motivation et une de recommandation ; un nouveau dépôt du même genre remplace l'ancien et rend son chemin (le serveur supprime l'ancien fichier)", async () => {
+    const o = await offrePubliee();
+    const c = await candidat(o);
+    expect(await definir(c, "lettre_motivation", "o/1.pdf")).toMatchObject({ ok: true, ancien_chemin: null });
+    expect(await definir(c, "lettre_recommandation", "o/2.pdf")).toMatchObject({ ok: true });
+    expect(await definir(c, "lettre_motivation", "o/3.pdf")).toMatchObject({ ok: true, ancien_chemin: "o/1.pdf" });
+    expect((await q("select genre, chemin from documents_candidature where candidature_id=$1 order by genre", [c])).map((x) => [x.genre, x.chemin])).toEqual([["lettre_motivation", "o/3.pdf"], ["lettre_recommandation", "o/2.pdf"]]);
+  });
+  it("valeurs refusées : genre inconnu, chemin vide, nom vide, candidature introuvable ; RLS active, aucun accès direct ; suppression en cascade avec la candidature", async () => {
+    const o = await offrePubliee();
+    const c = await candidat(o);
+    expect(await definir(c, "cv_bis")).toMatchObject({ code: "REC_DOC_VALEUR" });
+    expect(await definir(c, "lettre_motivation", "")).toMatchObject({ code: "REC_DOC_VALEUR" });
+    expect(await definir(c, "lettre_motivation", "o/x.pdf", " ")).toMatchObject({ code: "REC_DOC_VALEUR" });
+    expect(await definir("00000000-0000-4000-8000-0000000000ee", "lettre_motivation")).toMatchObject({ code: "REC_INTROUVABLE" });
+    expect((await q("select relrowsecurity r from pg_class where relname='documents_candidature'"))[0].r).toBe(true);
+    expect((await q("select has_table_privilege('anon','documents_candidature','select') a, has_table_privilege('authenticated','documents_candidature','insert') u"))[0]).toEqual({ a: false, u: false });
+    expect((await q("select confdeltype::text t from pg_constraint where conrelid = 'documents_candidature'::regclass and contype = 'f'"))[0].t).toBe("c");
+  });
+});

@@ -231,6 +231,23 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
+      {fiche.documents && fiche.documents.length > 0 && (
+        <section aria-labelledby="h-documents" className={s.blocFiche}>
+          <h3 id="h-documents">Documents complémentaires</h3>
+          <ul className={s.reponsesQuestions}>
+            {fiche.documents.map((d) => (
+              <li key={d.id}>
+                <strong>{d.libelle}</strong>
+                <p>
+                  <a className="lien-autonome" href={`/recrutement/documents/${d.id}`} target="_blank" rel="noopener noreferrer">Ouvrir (nouvel onglet)</a>
+                  {" · "}
+                  <a className="lien-autonome" href={`/recrutement/documents/${d.id}?telecharger=1`}>Télécharger</a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {fiche.reponses && fiche.reponses.length > 0 && (
         <section aria-labelledby="h-reponses" className={s.blocFiche}>
           <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
