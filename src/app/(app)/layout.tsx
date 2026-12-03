@@ -42,6 +42,19 @@ export default async function LayoutApplication({ children }: { children: React.
   let vue: Vue | null = null;
   let vues: Vue[] | null = null;
   let droitsChanges = false;
+  // D-212 (rapidité) : la pastille « à valider » est calculée en parallèle de la vue active, sans attendre
+  const extrasP = (async (): Promise<{ aValider: number | null; delegation: boolean }> => {
+    try {
+      const a = await contexteAbsences();
+      if (a.etat === "actif") {
+        const r = await resumeAccueil(a.ctx);
+        if (r.statut === "ok") return { aValider: r.aValider, delegation: r.designe };
+      }
+    } catch {
+      /* repli ci-dessous */
+    }
+    return { aValider: null, delegation: false };
+  })();
   try {
     const c = await contexteServeur();
     if (c.etat === "actif") {
@@ -56,17 +69,7 @@ export default async function LayoutApplication({ children }: { children: React.
   // La navigation et le compteur d'incohérences suivent la vue : hors vue RH, aucune rubrique d'administration (RG-GTA-98)
   const roleNav = vue ? profilDeVue(vue) : moi.role;
   const incoherences = moi.role === "RH_ADMIN" && (vue === null || vue === "rh") ? await compterIncoherences() : null;
-  // Pastille « à valider » et rubrique de délégation : calculées sur le serveur, jamais lues dans le navigateur
-  let extras: { aValider: number | null; delegation: boolean } = { aValider: null, delegation: false };
-  try {
-    const a = await contexteAbsences();
-    if (a.etat === "actif") {
-      const r = await resumeAccueil(a.ctx);
-      if (r.statut === "ok") extras = { aValider: r.aValider, delegation: r.designe };
-    }
-  } catch {
-    extras = { aValider: null, delegation: false };
-  }
+  const extras = await extrasP;
   // Tiroir de Jules (D-100) : les 3 premières questions de CETTE personne (rôle réel, vue relue côté serveur) ; aucune lecture de donnée
   const vueJules = vue ?? (moi.role === "RH_ADMIN" ? "rh" : moi.role === "MANAGER" ? "manager" : "collaborateur");
   const magasin = await cookies();

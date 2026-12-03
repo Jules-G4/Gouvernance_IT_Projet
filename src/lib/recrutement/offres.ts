@@ -81,13 +81,18 @@ export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
     if (o.statut === "publiee") return true;
     return ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && (o.statut === "pourvue" || o.statut === "annulee");
   });
-  const pers = await personnes([...new Set(visibles.flatMap((o) => [o.id_manager, ctx.estRh ? (o.cree_par ?? null) : null]).filter((x): x is number => x !== null))]);
-  let compte = new Map<string, number>();
-  if (ctx.estRh) {
-    const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id").limit(20000);
-    if (e2) throw new Error("compte");
-    for (const x of c ?? []) compte.set(x.offre_id, (compte.get(x.offre_id) ?? 0) + 1);
-  } else compte = new Map();
+  // D-212 (rapidité) : personnes et comptes de candidatures sont lus en parallèle
+  const [pers, compte] = await Promise.all([
+    personnes([...new Set(visibles.flatMap((o) => [o.id_manager, ctx.estRh ? (o.cree_par ?? null) : null]).filter((x): x is number => x !== null))]),
+    (async () => {
+      const m = new Map<string, number>();
+      if (!ctx.estRh) return m;
+      const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id").limit(20000);
+      if (e2) throw new Error("compte");
+      for (const x of c ?? []) m.set(x.offre_id, (m.get(x.offre_id) ?? 0) + 1);
+      return m;
+    })(),
+  ]);
   return { statut: "ok", rh: ctx.estRh, offres: visibles.map((o) => versVue(ctx, o, pers, compte)) };
 }
 

@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bouton, Champ } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
+import BoutonsFiltresDefaut from "@/components/ui/FiltresParDefaut";
 import { LIBELLE_STATUT } from "@/lib/recrutement/regles";
 import { STATUTS_STATS, versRecherche, type FiltreStats, type StatutStats } from "@/lib/recrutement/statistiques-regles";
 import { suggerer, type Suggestion } from "@/lib/recrutement/suggestions";
@@ -17,7 +18,8 @@ import f from "./filtres.module.css";
 import s from "./recrutement.module.css";
 import st from "../tableau-de-bord-rh/effectifs.module.css";
 
-export default function FiltresStatistiques({ filtre, offres, services, defaut }: {
+export default function FiltresStatistiques({ filtre, offres, services, defaut, cleDefaut }: {
+  /** D-212 : clé de mémoire des filtres par défaut (contient l'identifiant de la personne). */ cleDefaut?: string;
   filtre: FiltreStats;
   offres: { id: string; intitule: string; service: string }[];
   services: { code: string; libelle: string }[];
@@ -116,6 +118,10 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut }
       <div className={s.actions}>
         <Bouton type="submit">Afficher</Bouton>
         <Bouton type="button" variante="discret" onClick={() => { const v = { services: [], offres: [], statuts: [], ...defaut }; setE(v); setTexte(""); afficher(v); }}>Réinitialiser les filtres</Bouton>
+        {cleDefaut && (
+          <BoutonsFiltresDefaut cle={cleDefaut} courant={{ q: versRecherche(e) }}
+            onAppliquer={(d) => { if (typeof window !== "undefined" && window.location.search === "" && d.q) routeur.replace(`/recrutement/statistiques?${d.q}`); }} />
+        )}
       </div>
     </form>
   );
