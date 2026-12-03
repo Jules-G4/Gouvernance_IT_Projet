@@ -16,6 +16,7 @@ const MIGRATION_INTERNE = readFileSync(path.resolve(__dirname, "..", "supabase",
 const MIGRATION_023 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261201000023_motif_plus_tard_competences_cv.sql"), "utf8");
 const MIGRATION_011 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261202000011_retirer_refus.sql"), "utf8");
 const MIGRATION_013 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261202000013_questions_offre.sql"), "utf8");
+const MIGRATION_014 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261202000014_documents_complementaires.sql"), "utf8");
 const MIGRATION_020 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261201000020_offres_dupliquer_rouvrir.sql"), "utf8");
 const MIGRATION = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261126000001_vivier.sql"), "utf8");
 let db: PGlite;
@@ -56,6 +57,7 @@ describe("Migration 20261126000001 : double application et protections", () => {
     await db.exec(MIGRATION_023);
     await db.exec(MIGRATION_011);
     await db.exec(MIGRATION_013);
+    await db.exec(MIGRATION_014);
     expect(await empreinte()).toEqual(avant);
     expect({ f: await q(db, "select * from vivier_fiches"), j: await q(db, "select * from journal_vivier") }).toEqual(donnees);
     expect(avant.fonctions.length).toBeGreaterThanOrEqual(10);

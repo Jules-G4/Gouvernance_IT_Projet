@@ -60,8 +60,8 @@ export default function ModifierCampagne({ campagne: k, onFini }: { campagne: Ca
         </Selecteur>
       )}
       <div className={s.actions}>
-        <Bouton type="submit" disabled={occupe}>Enregistrer</Bouton>
-        <Bouton type="button" variante="secondaire" disabled={occupe} onClick={() => onFini(null)}>Annuler</Bouton>
+        <Bouton type="submit" enCours={occupe}>Enregistrer</Bouton>
+        <Bouton type="button" variante="secondaire" enCours={occupe} onClick={() => onFini(null)}>Annuler</Bouton>
       </div>
     </form>
   );

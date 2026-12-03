@@ -58,7 +58,7 @@ export default function CarteTbrh({ carte, initial }: { carte: CarteTbrh; initia
     corps = (
       <div className={st.erreurCarte} role="alert">
         <p className={st.detail}><Icone nom="attention" taille={18} />{TBRH.indisponible}</p>
-        <Bouton variante="discret" onClick={reessayer} disabled={attente} aria-label={`${TBRH.reessayer}, ${titre}`}>{TBRH.reessayer}</Bouton>
+        <Bouton variante="discret" onClick={reessayer} enCours={attente} aria-label={`${TBRH.reessayer}, ${titre}`}>{TBRH.reessayer}</Bouton>
       </div>
     );
   } else corps = <Corps carte={carte} rep={rep} />;

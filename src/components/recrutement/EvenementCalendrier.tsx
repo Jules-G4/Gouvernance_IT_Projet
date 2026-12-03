@@ -52,7 +52,7 @@ function FormulaireEvenement({ initial, onFermer }: { initial: Brouillon; onFerm
         </Selecteur>
         <ZoneTexte id="evt-note" libelle="Note (facultatif)" value={b.note} onChange={(e) => setB({ ...b, note: e.target.value })} aide={`${b.note.length} / 255 caractères`} />
         <p className="legende">Seul toi vois cet événement. N&apos;y écris aucune information sur une personne.</p>
-        {b.id && <div><Bouton variante="danger" compact disabled={occupe} onClick={supprimer}>Supprimer l&apos;événement</Bouton></div>}
+        {b.id && <div><Bouton variante="danger" compact enCours={occupe} onClick={supprimer}>Supprimer l&apos;événement</Bouton></div>}
       </div>
     </FenetreConfirmation>
   );

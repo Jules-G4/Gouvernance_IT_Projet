@@ -6,6 +6,8 @@ import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { reponsesDeCarte } from "./questions-offre-serveur";
+import { documentsDeCarte } from "./documents-serveur";
+import type { DocumentVue } from "./documents-regles";
 import type { ReponseVue } from "./questions-offre";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
@@ -29,6 +31,7 @@ export interface FicheVue {
   /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
   /** D-185 : compétences repérées dans le CV (vide : CV non lu automatiquement ou pas de CV PDF). */ competencesCv: string[];
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
+  /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
@@ -91,6 +94,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
       reponses: await reponsesDeCarte(d.carte.id),
+      documents: await documentsDeCarte(d.carte.id),
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
       ...(vivier ? { vivier } : {}),

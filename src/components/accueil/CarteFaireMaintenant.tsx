@@ -76,7 +76,7 @@ function Masquees({ n }: { n: number }) {
   return (
     <p className={st.tacheAutres}>
       {FAIRE.masquees(n)}{" "}
-      <Bouton variante="discret" compact disabled={enCours} onClick={() => demarrer(async () => { const r = await actionReafficherTaches(); if (r.statut === "ok") routeur.refresh(); })}>{FAIRE.reafficher}</Bouton>
+      <Bouton variante="discret" compact enCours={enCours} onClick={() => demarrer(async () => { const r = await actionReafficherTaches(); if (r.statut === "ok") routeur.refresh(); })}>{FAIRE.reafficher}</Bouton>
     </p>
   );
 }

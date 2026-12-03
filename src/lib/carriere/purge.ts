@@ -5,6 +5,7 @@
  * identifiants opaques et des codes (aucun nom, e-mail, téléphone ni message).
  */
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "@/lib/recrutement/contexte";
+import { supprimerFichiersDocuments } from "@/lib/recrutement/documents-serveur";
 import { SOURCE_SITE } from "./regles";
 import { BUCKET_CV } from "./service";
 
@@ -24,6 +25,14 @@ async function auVivier(carteId: string): Promise<boolean> {
   return (f.data ?? []).length > 0 || (r.data ?? []).length > 0;
 }
 
+/** CV puis documents complémentaires : les FICHIERS d'abord. 'oui' = tous supprimés, 'sans_cv' = aucun fichier, 'non' = au moins un échec (la carte reste, le passage suivant recommence). */
+async function supprimerFichiersCarte(carteId: string, cvChemin: string | null): Promise<"oui" | "non" | "sans_cv"> {
+  const docs = await supprimerFichiersDocuments(carteId);
+  const cvOk = cvChemin ? await supprimerFichier(cvChemin) : true;
+  if (!docs.ok || !cvOk) return "non";
+  return cvChemin || docs.present ? "oui" : "sans_cv";
+}
+
 export interface BilanPurge { purgees: number; partielles: number; echecs: number }
 
 /** Tâche planifiée quotidienne (et filet) : supprime les cartes échues au jour de référence. */
@@ -34,7 +43,7 @@ export async function purgerCarriere(jour: string): Promise<BilanPurge> {
   const bilan: BilanPurge = { purgees: 0, partielles: 0, echecs: 0 };
   for (const x of l.data as { id: string; cv_chemin: string | null; motif: "expiration" | "inactivite"; partiel: boolean }[]) {
     if (!x.partiel && (await auVivier(x.id))) continue; // reprise automatique quand la fiche du vivier aura expiré ou aura été retirée
-    const fichier = x.cv_chemin ? ((await supprimerFichier(x.cv_chemin)) ? "oui" : "non") : "sans_cv";
+    const fichier = await supprimerFichiersCarte(x.id, x.cv_chemin);
     const r = await rpc("car_supprimer", { p_carte: x.id, p_motif: x.motif, p_fichier: fichier, p_jour: jour, p_auteur: null, p_libelle: "Système (site carrière)" });
     if (r.ok) { if (r.partiel) bilan.partielles++; else bilan.purgees++; } else if (r.code === "CAR_FICHIER") bilan.echecs++;
   }
@@ -54,7 +63,7 @@ export async function effacerALaDemande(ctx: CtxRec, carteId: unknown): Promise<
   if (c.error) throw new Error("carte");
   if (!c.data || c.data.source !== SOURCE_SITE) { await tracerRefus(ctx, "effacement_carriere", d.offre.id, null); return refuse; }
   if (c.data.colonne !== "Intégré" && (await auVivier(d.carte.id))) return echec("CAR_VIVIER");
-  const fichier = c.data.cv_chemin ? ((await supprimerFichier(c.data.cv_chemin)) ? "oui" : "non") : "sans_cv";
+  const fichier = await supprimerFichiersCarte(d.carte.id, c.data.cv_chemin);
   const r = await rpc("car_supprimer", { p_carte: d.carte.id, p_motif: "effacement", p_fichier: fichier, p_jour: ctx.dateRef, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok) return r.code === "CAR_INTROUVABLE" ? refuse : echec(String(r.code));
   return { statut: "ok", partiel: r.partiel === true };

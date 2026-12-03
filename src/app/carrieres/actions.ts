@@ -7,6 +7,7 @@
 import { headers } from "next/headers";
 import { deposer, type ResultatDepot } from "@/lib/carriere/service";
 import { LIMITES } from "@/lib/carriere/regles";
+import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 
 /** Ce que le navigateur reçoit : jamais d'identifiant interne ni de cause technique. */
 export type ReponseDepot = ResultatDepot;
@@ -35,7 +36,13 @@ export async function actionDeposer(formData: FormData): Promise<ReponseDepot> {
       const octets = f.size > LIMITES.cvOctets ? new Uint8Array(0) : new Uint8Array(await f.arrayBuffer());
       fichier = { nom: f.name, type: f.type, octets, taille: f.size };
     }
-    return await deposer({ jeton: formData.get("jeton"), piege: formData.get("site_web"), saisie, fichier, ip: await adresseVisiteur() });
+    // D-208 : documents complémentaires facultatifs (lettre de motivation, de recommandation) ; un fichier trop gros n'est pas lu en entier
+    const documents = [];
+    for (const genre of GENRES_DOCUMENT) {
+      const d = formData.get(CHAMP_DOCUMENT[genre]);
+      if (d instanceof File && d.size > 0) documents.push({ genre, fichier: { nom: d.name, type: d.type, octets: d.size > LIMITES.cvOctets ? new Uint8Array(0) : new Uint8Array(await d.arrayBuffer()), taille: d.size } });
+    }
+    return await deposer({ jeton: formData.get("jeton"), piege: formData.get("site_web"), saisie, fichier, documents, ip: await adresseVisiteur() });
   } catch {
     return { statut: "probleme" };
   }

@@ -77,7 +77,7 @@ export default function ActionsCampagne({ id, nom, comptage, peutSupprimer, peut
             <Bouton type="submit" variante="danger" disabled={occupe || (mode === "annuler" && motif === "")}>
               {mode === "supprimer" ? "Oui, supprimer la campagne" : "Oui, annuler la campagne"}
             </Bouton>
-            <Bouton type="button" variante="secondaire" disabled={occupe} onClick={() => { setMode(null); setErreur(null); setChamps({}); }}>Non, garder la campagne</Bouton>
+            <Bouton type="button" variante="secondaire" enCours={occupe} onClick={() => { setMode(null); setErreur(null); setChamps({}); }}>Non, garder la campagne</Bouton>
           </div>
         </form>
       )}

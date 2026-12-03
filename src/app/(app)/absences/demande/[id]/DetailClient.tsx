@@ -105,8 +105,8 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
               )}
               {d.peutVerifierArret && (
                 <div className={s.actions}>
-                  {d.pieceJointe && <Bouton type="button" variante="secondaire" disabled={enCours} onClick={() => actionArret(() => actionAdresseArret(l.id) as never, "")}>{ECRAN.arretOuvrir}</Bouton>}
-                  {d.pieceJointe && !d.pieceJointe.verifieLe && <Bouton type="button" disabled={enCours} onClick={() => actionArret(() => actionVerifierArret(l.id) as never, M.arretVerifie)}>{ECRAN.arretMarquerVerifie}</Bouton>}
+                  {d.pieceJointe && <Bouton type="button" variante="secondaire" enCours={enCours} onClick={() => actionArret(() => actionAdresseArret(l.id) as never, "")}>{ECRAN.arretOuvrir}</Bouton>}
+                  {d.pieceJointe && !d.pieceJointe.verifieLe && <Bouton type="button" enCours={enCours} onClick={() => actionArret(() => actionVerifierArret(l.id) as never, M.arretVerifie)}>{ECRAN.arretMarquerVerifie}</Bouton>}
                 </div>
               )}
             </div>

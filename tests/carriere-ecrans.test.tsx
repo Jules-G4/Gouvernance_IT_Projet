@@ -199,7 +199,7 @@ describe("SC-03 : formulaire et interrupteur de sécurité (D-122)", () => {
     expect(h.match(/type="checkbox"/g)).toHaveLength(1);
     // RG-CAR-05 point 2 : seuls ces champs existent (aucune date de naissance, photo, nationalité, adresse, situation familiale) ; RG-CAR-08 point 3 : aucune case « vivier »
     const champs = [...h.matchAll(/<(?:input|textarea|select)[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).sort();
-    expect(champs).toEqual(["case", "cv", "email", "message", "nom", "prenom", "telephone"]);
+    expect(champs).toEqual(["case", "cv", "doc_motivation", "doc_recommandation", "email", "message", "nom", "prenom", "telephone"]); // D-208 : deux documents complémentaires facultatifs
     expect(h).not.toMatch(/vivier|autres offres|\bnaissance\b|nationalité/i);
     expect(h).toContain("supprimées 2 ans après la décision");
     expect(h).toContain("Organisation test");

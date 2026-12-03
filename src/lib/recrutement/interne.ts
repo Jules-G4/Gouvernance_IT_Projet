@@ -13,6 +13,8 @@ import { commenceParFormule, controlerFichierCv, finConservation, type Colonne }
 import { libelleSensible, positionCompetenceSensible } from "./mots";
 import { validerReponses, type QuestionOffre } from "./questions-offre";
 import { enregistrerReponses, questionsDeOffre } from "./questions-offre-serveur";
+import { enregistrerDocuments, type FichierDocument } from "./documents-serveur";
+import { GENRES_DOCUMENT } from "./documents-regles";
 import { texteCode } from "./messages";
 
 import { MESSAGE_INTERNE_MAX } from "./libelles-interne";
@@ -112,7 +114,7 @@ function codeRefus(e: Exclude<EtatBouton, { genre: "disponible" }>): string {
 }
 
 /** D-161 : le CV (PDF) est OBLIGATOIRE ; `cv` = octets lus par la couche d'appel, jamais un chemin envoyé par le navigateur. */
-export interface DemandePostuler { /** D-204 : réponses aux questions de l'offre ({ rang → texte }). */ reponses?: unknown; competences?: unknown; message?: unknown; confirmeLigne?: unknown; cv?: { nom: string; octets: Uint8Array } | null }
+export interface DemandePostuler { /** D-208 : documents complémentaires facultatifs (PDF). */ documents?: FichierDocument[]; /** D-204 : réponses aux questions de l'offre ({ rang → texte }). */ reponses?: unknown; competences?: unknown; message?: unknown; confirmeLigne?: unknown; cv?: { nom: string; octets: Uint8Array } | null }
 const BUCKET_CV = "cv-candidats";
 const nomAffichableCv = (nom: string) => nom.replace(/[\\/]/g, "_").replace(/[^\p{L}\p{N} ._()-]/gu, "_").slice(0, 100);
 /**
@@ -153,6 +155,13 @@ export async function postuler(ctx: CtxRec, offreId: unknown, demande: DemandePo
   if (!cv || typeof cv.nom !== "string" || !(cv.octets instanceof Uint8Array)) return echec("INT_CV_MANQUANT");
   const ctl = controlerFichierCv(cv.nom, cv.octets);
   if (ctl !== "ok") return echec({ extension: "REC_CV_EXTENSION", vide: "REC_CV_VIDE", taille: "REC_CV_TAILLE", contenu: "REC_CV_CONTENU" }[ctl]);
+  // D-208 : documents complémentaires (facultatifs, PDF) : mêmes contrôles que le CV, AVANT toute écriture
+  const docs = (Array.isArray(demande.documents) ? demande.documents : []).filter((d) => d && (GENRES_DOCUMENT as readonly string[]).includes(d.genre) && d.octets instanceof Uint8Array && typeof d.nom === "string");
+  if (docs.length > GENRES_DOCUMENT.length || new Set(docs.map((d) => d.genre)).size !== docs.length) return echec("INT_DOC_INVALIDE");
+  for (const d of docs) {
+    const v = controlerFichierCv(d.nom, d.octets);
+    if (v !== "ok") return echec("INT_DOC_INVALIDE", { message: { extension: "Un document complémentaire doit être un fichier PDF.", vide: "Un document complémentaire est vide : choisis un autre fichier.", taille: "Un document complémentaire fait plus de 2 Mo : choisis un fichier plus léger.", contenu: "Un document complémentaire n'est pas un vrai PDF : choisis un autre fichier." }[v] });
+  }
   const a = admin();
   const chemin = `${String(offreId)}/${crypto.randomUUID()}.pdf`;
   const up = await a.storage.from(BUCKET_CV).upload(chemin, cv.octets, { contentType: "application/pdf", upsert: false });
@@ -183,6 +192,15 @@ export async function postuler(ctx: CtxRec, offreId: unknown, demande: DemandePo
   if (!def || !def.ok) {
     await retirerFichier();
     return echec("INT_ENVOI");
+  }
+  // D-208 : documents complémentaires, après le CV ; en cas d'échec la candidature est retirée et les fichiers aussi
+  if (docs.length > 0) {
+    const ok = await enregistrerDocuments(a, String(r.id), String(offreId), docs).catch(() => false);
+    if (!ok) {
+      await rpc("rec_retirer_interne", { p_carte: r.id, p_collab: ctx.moi.id, p_libelle: ctx.libelle }).catch(() => null);
+      await retirerFichier();
+      return echec("INT_ENVOI");
+    }
   }
   return { statut: "ok", id: String(r.id) };
 }

@@ -31,7 +31,7 @@ export default function PreciserMotif({ carteId, onFait }: { carteId: string; on
         {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
       </Selecteur>
       <ZoneTexte id="comm-motif-plus-tard" libelle="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
-      <div><Bouton disabled={occupe} onClick={enregistrer}>Enregistrer le motif</Bouton></div>
+      <div><Bouton enCours={occupe} onClick={enregistrer}>Enregistrer le motif</Bouton></div>
     </section>
   );
 }
