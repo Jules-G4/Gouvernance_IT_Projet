@@ -129,8 +129,8 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
           </Selecteur>
           <ZoneTexte id="commentaire" libelle={COR.commentaire} maxLength={255} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={COR.rappelCommentaire} />
           <div className={s.ligneActions}>
-            <Bouton type="submit" disabled={enCours}>{COR.enregistrer}</Bouton>
-            {d.confirmable && <Bouton variante="secondaire" disabled={enCours} onClick={() => void envoyer("confirmer")}>{COR.confirmerSansModifier}</Bouton>}
+            <Bouton type="submit" enCours={enCours}>{COR.enregistrer}</Bouton>
+            {d.confirmable && <Bouton variante="secondaire" enCours={enCours} onClick={() => void envoyer("confirmer")}>{COR.confirmerSansModifier}</Bouton>}
           </div>
         </form>
       )}
