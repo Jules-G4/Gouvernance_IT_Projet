@@ -77,11 +77,18 @@ describe("RG-INT-01, 03 : qui peut postuler (état du bouton et envoi)", () => {
     const hors = await etatPourOffre(MOI(), autreOffre);
     expect(hors).toEqual({ genre: "disponible", avertissementLigne: false });
   });
-  it("RH_ADMIN (1091 et 1015 freelance) : jamais ; en vue RH ou Manager l'appel direct est refusé sans carte créée ; en vue Collaborateur : raison « rh »", async () => {
+  it("RH_ADMIN (D-223) : refusé sur l'offre qu'elle gère (raison « rh »), éligible aux offres des autres ; en vue RH ou Manager l'appel direct est refusé ; freelance (1015) : réservé aux salariés", async () => {
+    const origine = (await q(db, "select cree_par from offres_emploi where id=$1", [offre]))[0].cree_par;
+    await db.query("update offres_emploi set cree_par = 1091 where id=$1", [offre]);
     for (const vue of ["rh", "manager"] as const) expect(await poster(C(1091, vue), offre, {})).toEqual({ statut: "refuse" });
     expect(await etatPourOffre(C(1091), offre)).toEqual({ genre: "non_eligible", raison: "rh" });
-    expect(await poster(C(1015), offre, {})).toMatchObject({ statut: "echec", code: "INT_RH" });
+    expect(await poster(C(1091), offre, {})).toMatchObject({ statut: "echec", code: "INT_RH" });
+    expect(await etatPourOffre(C(1091), offre)).not.toEqual({ genre: "disponible", avertissementLigne: false });
+    expect(await poster(C(1015), offre, {})).toMatchObject({ statut: "echec", code: "INT_NON_ELIGIBLE" });
     expect(await cartes(offre)).toBe(0);
+    await db.query("update offres_emploi set cree_par = 1015 where id=$1", [offre]);
+    expect(await etatPourOffre(C(1091), offre)).not.toEqual({ genre: "non_eligible", raison: "rh" });
+    await db.query("update offres_emploi set cree_par = $2 where id=$1", [offre, origine]);
   });
   it("stagiaire (1011), freelance (1030) et inactif (1006) : « réservé aux salariés » ; aucune carte", async () => {
     for (const id of [1011, 1030, 1006]) {

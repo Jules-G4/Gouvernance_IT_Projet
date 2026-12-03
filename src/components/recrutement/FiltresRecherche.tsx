@@ -6,6 +6,7 @@
  * déconnexion et au changement de vue). Dans l'adresse : des codes seulement (offre, étape, source, dates, tri).
  * Le composant ne décide d'aucun droit ni d'aucun résultat : il envoie des critères au parent, qui interroge le serveur.
  */
+import ListeChoixCherchable from "@/components/ui/ListeChoixCherchable";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Banniere, Bouton, BoutonIcone, Champ, Choix, EtatVide, Selecteur } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -265,9 +266,11 @@ export default function FiltresRecherche(p: PropsFiltres) {
     <div className={s.choix}>
       {g.id === "etiquettes" && p.noteEtiquette && <p className="legende">{p.noteEtiquette}</p>}
       {g.options.length === 0 && <p className="legende">Aucun choix pour le moment.</p>}
-      {g.options.map((o) => (
-        <Choix key={o.valeur} checked={etat[g.id].includes(o.valeur)} onChange={() => bascule(g.id, o.valeur)}>{o.libelle}</Choix>
-      ))}
+      <ListeChoixCherchable options={g.options} titre={g.titre}>
+        {(vis) => vis.map((o) => (
+          <Choix key={o.valeur} checked={etat[g.id].includes(o.valeur)} onChange={() => bascule(g.id, o.valeur)}>{o.libelle}</Choix>
+        ))}
+      </ListeChoixCherchable>
     </div>
   );
   const champsDate = (

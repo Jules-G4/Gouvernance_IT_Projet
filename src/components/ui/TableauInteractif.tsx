@@ -12,6 +12,7 @@
  * personnelle, jamais en base : D-060 QF-08). Aucune donnée n'est demandée au serveur.
  * `masqueesParDefaut` et `filtresParDefaut` fixent l'affichage de départ (ex. statut « Actif ») ; « Rétablir » y revient.
  */
+import { trierAlphabetique } from "@/lib/tri-alphabetique";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import BoutonsFiltresDefaut from "./FiltresParDefaut";
 import { useEcranMobile } from "@/lib/ecran-mobile";
@@ -273,7 +274,7 @@ export function TableauInteractif({
                     onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
                   >
                     <option value="">{TABLEAU.tous}</option>
-                    {c.choix.map((v) => <option key={v} value={v}>{v}</option>)}
+                    {trierAlphabetique(c.choix, (v) => v).map((v) => <option key={v} value={v}>{v}</option>)}
                   </select>
                 ) : (
                   <input

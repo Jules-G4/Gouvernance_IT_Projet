@@ -7,6 +7,7 @@
  * Le navigateur n'envoie que des codes ; le serveur relit les filtres et recalcule (RG-TBRH-18 inchangée).
  * D-155 : plus de navigation de page : `onChange` demande au serveur le seul tableau (action), la case change tout de suite.
  */
+import ListeChoixCherchable from "@/components/ui/ListeChoixCherchable";
 import { useEffect, useRef, useState } from "react";
 import { Icone } from "@/components/ui/Icone";
 import { basculerFiltre, CLES_FILTRE, FILTRE_VIDE, type CleFiltre, type FiltreEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
@@ -38,12 +39,14 @@ export default function FiltresEffectifs({ filtre, groupes, onChange: aller, enC
               </button>
               {ouvert === g.cle && (
                 <div id={id} className={st.panneau} role="group" aria-label={g.titre}>
-                  {g.options.map((o) => (
-                    <label key={o.code} className={st.option}>
-                      <input type="checkbox" checked={filtre[g.cle].includes(o.code)} onChange={() => aller(basculerFiltre(filtre, g.cle, o.code))} />
-                      {o.libelle}
-                    </label>
-                  ))}
+                  <ListeChoixCherchable options={g.options} titre={g.titre}>
+                    {(vis) => vis.map((o) => (
+                      <label key={o.code} className={st.option}>
+                        <input type="checkbox" checked={filtre[g.cle].includes(o.code)} onChange={() => aller(basculerFiltre(filtre, g.cle, o.code))} />
+                        {o.libelle}
+                      </label>
+                    ))}
+                  </ListeChoixCherchable>
                   {n > 0 && <button type="button" className={st.lienDiscret} onClick={() => aller({ ...filtre, [g.cle]: [] })}>Effacer « {g.titre} »</button>}
                 </div>
               )}
