@@ -54,7 +54,7 @@ const sourceEntretiensRecrutement = (ordre: number) => proteger(async () => sour
 /** RG-GTA-152 : onboardings à clôturer (mêmes droits que la liste des onboardings). */
 const sourceOnboardings = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();
-  const r = await listeOnboardings(ctx);
+  const r = await listeOnboardings(ctx, true); // D-214 : mon périmètre
   if (r.statut !== "ok") return sourceOk();
   return sourceOk([ligneOnboardings(r.lignes.filter((o) => aCloturer(o, ctx.dateRef)).length, ordre)]);
 });

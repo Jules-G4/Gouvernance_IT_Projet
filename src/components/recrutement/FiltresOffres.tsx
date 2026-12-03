@@ -60,7 +60,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
         })}
       </div>
       <div className={f.champBarre}>
-        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher : nom de l'offre, manager, RH, service, statut…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
+        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher une offre, un manager, un RH…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
           onChange={(e) => onChange({ ...etat, recherche: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       </div>
       {pastilles.length > 0 && (
@@ -70,11 +70,13 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
           ))}
         </ul>
       )}
-      <p className={`legende ${r.compteOffres}`} role="status" aria-live="polite">{compte}</p>
-      {cleDefaut && (
-        <BoutonsFiltresDefaut cle={cleDefaut} courant={{ statuts: etat.statuts, services: etat.services, managers: etat.managers, gestionnaires: etat.gestionnaires, contrats: etat.contrats }}
-          onAppliquer={(d) => onChange({ ...FILTRES_OFFRES_VIDES, ...d, recherche: "" })} />
-      )}
+      <div className={r.piedFiltresOffres}>
+        <p className={`legende ${r.compteOffres}`} role="status" aria-live="polite">{compte}</p>
+        {cleDefaut && (
+          <BoutonsFiltresDefaut cle={cleDefaut} courant={{ statuts: etat.statuts, services: etat.services, managers: etat.managers, gestionnaires: etat.gestionnaires, contrats: etat.contrats }}
+            onAppliquer={(d) => onChange({ ...FILTRES_OFFRES_VIDES, ...d, recherche: "" })} />
+        )}
+      </div>
     </form>
   );
 }

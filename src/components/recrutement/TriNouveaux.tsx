@@ -14,7 +14,6 @@ import type { CarteVue } from "@/lib/recrutement/candidats";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import { MOTIFS_REFUS } from "@/lib/recrutement/regles";
-import GlisseTri from "./GlisseTri";
 import s from "./recrutement.module.css";
 
 export interface PropsTri {
@@ -52,19 +51,21 @@ export default function TriNouveaux(p: PropsTri) {
   return (
     <PanneauLateral titre={presel ? "Trier les présélectionnés" : "Trier les nouveaux"} sousTitre={<p className={s.meta}>{p.pos + 1} sur {p.cartes.length}</p>} libelleFermer="Fermer" onFermer={p.onFermer} centre>
       <div className={s.triBarre} role="group" aria-label="Décision">
-        <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
+        <div className={s.triRefus}>
+          <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
+          {!p.motifPlusTard && (
+            <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
+              <option value="">À choisir</option>
+              {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
+            </Selecteur>
+          )}
+          <label className={s.triCase}>
+            <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
+            <span>Je donnerai un motif plus tard</span>
+          </label>
+        </div>
         <Bouton disabled={p.occupe} onClick={p.onPresel}>{presel ? "Planifier l'entretien" : "Présélectionner"}</Bouton>
         <Bouton variante="secondaire" disabled={p.occupe} onClick={p.onPlusTard}>Voir plus tard</Bouton>
-        <label className={s.triCase}>
-          <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
-          <span>Je donnerai un motif plus tard</span>
-        </label>
-        {!p.motifPlusTard && (
-          <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
-            <option value="">À choisir</option>
-            {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
-          </Selecteur>
-        )}
       </div>
       {p.planifOuvert && presel && <FormulaireEntretien carteId={carte.id} onFermer={() => p.onPlanif?.(false)} onFait={async () => { p.onPlanif?.(false); p.onPlanifie?.(); }} />}
       <div className={s.tri3}>
@@ -110,8 +111,7 @@ export default function TriNouveaux(p: PropsTri) {
             </>
           )}
           <p className={s.triDecision}>La décision vous appartient.</p>
-          <GlisseTri desactive={p.occupe} onDroite={p.onPresel} onGauche={p.onRefuser} gauche="←" droite="→" />
-          <p className="legende">Glisse la poignée à droite ({presel ? "planifier l'entretien" : "présélectionner"}) ou à gauche (refuser). Clavier : flèches droite, gauche, bas.</p>
+          <p className="legende">Clavier : flèche droite ({presel ? "planifier l'entretien" : "présélectionner"}), flèche gauche (refuser), flèche bas (voir plus tard).</p>
         </aside>
       </div>
     </PanneauLateral>
