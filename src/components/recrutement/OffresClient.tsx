@@ -12,7 +12,7 @@ import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
+import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
@@ -30,6 +30,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [confirmer, setConfirmer] = useState<{ genre: "annuler" | "publier" | "rouvrir"; offre: OffreVue; cartes: number; liste: CandidatureAClore[] | null } | null>(null);
   const [occupe, setOccupe] = useState(false);
+  /** D-217 : reprise d'offres d'un RH inactif (une offre ou toutes celles qui sont visibles). */
+  const [reprise, setReprise] = useState<{ ids: string[]; titre: string } | null>(null);
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
   // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
@@ -70,6 +72,17 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     if (r && "statut" in r && r.statut === "ok") { routeur.push(`/recrutement/offres/${r.id}/modifier`); return; }
     setToast({ type: "erreur", texte: "Oups, la copie n'a pas été créée. Vérifie ta connexion, puis réessaie." });
   }
+  async function validerReprise() {
+    if (!reprise) return;
+    setOccupe(true);
+    const r = await actionReprendreOffres(reprise.ids).catch(() => null);
+    setOccupe(false);
+    setReprise(null);
+    if (r && "statut" in r && r.statut === "ok") {
+      setToast({ type: "succes", texte: r.reprises > 1 ? `${r.reprises} offres sont maintenant à toi.` : r.reprises === 1 ? "L'offre est maintenant à toi." : "Rien à reprendre : ces offres sont déjà gérées par une personne active." });
+      routeur.refresh();
+    } else setToast({ type: "erreur", texte: r && "message" in r && typeof r.message === "string" ? r.message : "Oups, la reprise n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie." });
+  }
   async function valider() {
     if (!confirmer) return;
     // RG-CAR-03, QRC-15 : les textes de l'offre deviennent publics ; la case « J'ai relu » est exigée (et revérifiée par le serveur)
@@ -107,7 +120,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
                   </p>
                   <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
-                  {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"} (RH){o.mienne ? " · c'est toi" : ""}</p>}
+                  {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"} (RH){o.mienne ? " · c'est toi" : ""}{o.rhInactif ? " · inactif" : ""}</p>}
+                  {rh && o.rhInactif && <div className={s.badges}><Badge statut="attention" icone="info">RH inactif : à reprendre</Badge></div>}
                   {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
                   {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
                   {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
@@ -118,6 +132,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
                     {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
                     {rh && o.mienne && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
+                    {rh && o.rhInactif && <Bouton compact onClick={() => setReprise({ ids: [o.id], titre: `Reprendre « ${o.intitule} » ?` })}>Reprendre cette offre</Bouton>}
                     {rh && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
                   </div>
                 </Carte>
@@ -150,6 +165,12 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
       ) : rh ? (
         <>
+          {offres.some((o) => o.rhInactif) && (
+            <Banniere statut="attention" titre={`${offres.filter((o) => o.rhInactif).length} offre${offres.filter((o) => o.rhInactif).length > 1 ? "s" : ""} gérée${offres.filter((o) => o.rhInactif).length > 1 ? "s" : ""} par une personne RH inactive`}>
+              <p>Personne ne peut les modifier tant qu'elles ne sont pas reprises.</p>
+              <Bouton compact onClick={() => { const ids = offres.filter((o) => o.rhInactif).map((o) => o.id); setReprise({ ids, titre: ids.length > 1 ? `Reprendre ces ${ids.length} offres ?` : "Reprendre cette offre ?" }); }}>Reprendre {offres.filter((o) => o.rhInactif).length > 1 ? "toutes ces offres" : "cette offre"}</Bouton>
+            </Banniere>
+          )}
           <section aria-labelledby="titre-mes-offres" className={s.pile}>
             <h2 id="titre-mes-offres">Mes offres ({mesOffres.length})</h2>
             <p className="legende">Les offres que tu as créées : tu peux les modifier, les publier, les annuler ou les rouvrir.</p>
@@ -167,6 +188,11 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         <ul className={s.cartesOffres}>
           {visibles.map((o) => rendreCarte(o))}
         </ul>
+      )}
+      {reprise && (
+        <FenetreConfirmation titre={reprise.titre} libelleConfirmer="Reprendre" libelleAnnuler="Pas maintenant" onConfirmer={validerReprise} onAnnuler={() => setReprise(null)} enCours={occupe}>
+          <p>{reprise.ids.length > 1 ? "Ces offres passent" : "Cette offre passe"} à toi : tu pourras {reprise.ids.length > 1 ? "les" : "la"} modifier, {reprise.ids.length > 1 ? "les" : "la"} publier ou {reprise.ids.length > 1 ? "les" : "la"} annuler. Les candidatures, les entretiens et les documents ne changent pas. L'action est tracée dans le journal.</p>
+        </FenetreConfirmation>
       )}
       {confirmer && (
         <FenetreConfirmation

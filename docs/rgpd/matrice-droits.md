@@ -754,3 +754,7 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 |---|---|---|---|
 | Enregistrer des filtres par défaut (D-212) | Oui, mémoire du navigateur seulement (choix de filtres, jamais de texte libre), rien envoyé au serveur | Idem | Idem |
 | Feuille « Information » des exports : qui, périmètre, filtres en clair (D-212) | Oui, dans le fichier remis à la personne qui exporte ; trace d'audit inchangée | Idem (son périmètre) | Idem (son périmètre) |
+
+| Action | RH actif | Autre RH | MANAGER / COLLABORATEUR |
+|---|---|---|---|
+| Reprendre une offre dont la personne RH qui la gère est inactive, seule ou en masse (D-217) | Oui (brouillon ou publiée ; tracé `offre_reprise`) | Non, une offre d'un RH actif ne se reprend jamais | Refus neutre |

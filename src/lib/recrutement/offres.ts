@@ -33,6 +33,7 @@ export interface OffreVue {
   /** Vrai si la personne peut ouvrir le Kanban de cette offre. */ kanban: boolean;
   /** D-205 : RH seulement : offre créée par la personne connectée (modifiable) ; sinon consultation seulement. */ mienne?: boolean;
   /** D-209 : RH seulement : nom de la personne RH qui gère l'offre (celle qui l'a créée). */ rhNom?: string | null;
+  /** D-217 : RH seulement : la personne RH qui gère l'offre est inactive (l'offre peut être reprise par une autre personne RH). */ rhInactif?: boolean;
 }
 
 type LigneOffre = {
@@ -111,6 +112,7 @@ function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof per
     kanban: ctx.estRh || manager,
     // D-205 : une offre est « à moi » (modifiable) si c'est moi, RH, qui l'ai créée ; les autres offres se consultent seulement
     mienne: ctx.estRh && o.cree_par === ctx.moi.id,
+    rhInactif: ctx.estRh && !!o.cree_par && o.cree_par !== ctx.moi.id && (o.statut === "brouillon" || o.statut === "publiee") && !!pers.get(o.cree_par) && !pers.get(o.cree_par)!.actif(ctx.dateRef),
     rhNom: ctx.estRh && o.cree_par ? (() => { const r = pers.get(o.cree_par); return r ? `${r.prenom} ${r.nom}` : null; })() : null,
   };
 }
@@ -241,6 +243,17 @@ export async function annulerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
   if (await refuserSiAutrui(ctx, id)) return refuse;
   const r = await rpc("rec_annuler_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return r.ok ? { statut: "ok", cartesClose: Number(r.cartes_closes ?? 0) } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
+}
+
+/**
+ * D-217 : reprise d'une ou plusieurs offres dont la personne RH qui les gère est inactive. RH_ADMIN actif en vue RH ; le serveur relit tout (statut actif de l'ancienne
+ * personne compris) : une offre d'un RH actif n'est jamais reprise. Le navigateur n'envoie que des identifiants.
+ */
+export async function reprendreOffres(ctx: CtxRec, ids: unknown): Promise<{ statut: "ok"; reprises: number } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 200 || !ids.every(idOpaque)) return echec("REC_REPRISE_VALEUR");
+  const r = await rpc("rec_reprendre_offres", { p_ids: ids, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok", reprises: Number(r.reprises ?? 0) } : echec(r.code);
 }
 
 /** D-176 : copie d'une offre (quel que soit son statut) en brouillon, RH_ADMIN en vue RH ; le serveur relit tout, le navigateur n'envoie que l'identifiant. */

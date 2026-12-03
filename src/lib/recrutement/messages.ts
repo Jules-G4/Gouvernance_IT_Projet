@@ -53,6 +53,8 @@ export const MSG: Record<string, string> = {
   REC_REPONSE_VALEUR: "Une réponse n'est pas valide : vérifie la longueur et les réponses proposées.",
   REC_EVT_VALEUR: "L'événement n'est pas valide : un titre (100 caractères au plus), une date, une heure, une durée de la liste.",
   REC_EVT_LIMITE: "Tu as atteint la limite de 500 événements : supprime les plus anciens.",
+  REC_REPRISE_VALEUR: "La reprise n'est pas possible : choisis de 1 à 200 offres.",
+  REC_REPRISE_DROIT: "Seule une personne du service RH active peut reprendre une offre.",
   REC_MODELE_VALEUR: "Le modèle n'est pas valide : un nom (80 caractères au plus), de 1 à 8 questions de 100 caractères au plus.",
   REC_MODELE_NOM: "Un modèle porte déjà ce nom : choisis un autre nom.",
   REC_MODELE_CONTRAT: "Un autre modèle est déjà lié à ce type de contrat : retire-le d'abord de l'autre modèle.",

@@ -4200,3 +4200,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 72 : Reprise des offres d'un RH inactif
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Permettre à une personne RH de reprendre les offres d'un RH devenu inactif, et corriger les compteurs hors périmètre.
+
+**Prompt initial** : « Ok pour les reco. Fait les reco et ensuite met en ligne »
+
+**Résultat brut** : fonction SQL `rec_reprendre_offres` (migration 017 appliquée en production), bouton « Reprendre cette offre », bannière et reprise en masse, trace `offre_reprise` ; décision D-217 ; 10 offres de démonstration redistribuées entre RH actifs.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
