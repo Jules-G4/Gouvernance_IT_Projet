@@ -26,8 +26,8 @@ describe("ANO-RG-02 : cibles des tableaux et des en-têtes à la souris (≥ 102
     expect(ui).toMatch(/\.boutonTri \{[^}]*min-height: var\(--jules-hauteur-bouton-dense\)/);
     expect(ui).toMatch(/\.poignee \{[^}]*width: var\(--jules-hauteur-bouton-dense\)/);
     expect(lire("src/app/theme.css")).toMatch(/\.lien-autonome \{[^}]*min-height: var\(--jules-hauteur-bouton-dense\)/);
-    // D-228 : tous les « Retour » passent par LienRetour, un bouton secondaire compact (hauteur dense)
-    expect(lire("src/components/ui/base.tsx")).toMatch(/export function LienRetour[\s\S]*variante="secondaire" compact icone="retour"/);
+    // D-228 : tous les « Retour » passent par LienRetour, un bouton secondaire de taille normale, à largeur de son texte
+    expect(lire("src/components/ui/base.tsx")).toMatch(/export function LienRetour[\s\S]*variante="secondaire" icone="retour"/);
   });
 });
 
