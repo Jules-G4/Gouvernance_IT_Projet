@@ -9,7 +9,7 @@ import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { preciserMotif, retirerRefus, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
-import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
+import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, candidatsPlanifiables, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
 import {
@@ -101,6 +101,9 @@ export async function actionFichierCv(formData: FormData) {
 
 export async function actionInterlocuteurs(carteId: string) {
   return avecCtx((ctx) => interlocuteursPossibles(ctx, carteId));
+}
+export async function actionCandidatsPlanifiables(texte: string) {
+  return avecCtx((ctx) => candidatsPlanifiables(ctx, texte));
 }
 export async function actionAvertissementsEntretien(carteId: string, date: string, interlocuteurs: number[]) {
   return avecCtx((ctx) => avertissementsEntretien(ctx, carteId, date, interlocuteurs));

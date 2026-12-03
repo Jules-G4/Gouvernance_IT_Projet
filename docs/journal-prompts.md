@@ -4280,3 +4280,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 76 : Calendrier de recrutement : entretien depuis le calendrier, infobulle, annulation, changer de grille, recherche collaborateurs
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Pouvoir ajouter un entretien avec un candidat depuis le calendrier, fiabiliser l'infobulle, annuler un événement, changer de grille et chercher un collaborateur dans la liste.
+
+**Prompt initial** : « dans collaborateur, il faut rajouter une barre de recherche pour chercher quelqu'un (comme celle de l'accueil) » · « dans le calendrier de recrutement je peux pas ajouter la personne avec qui je fais l'entretien ? Ni le candidat ni le manager ? Il faut que je puisse ajouter le candidat pour que cela me trouve la fiche candidat et la grille » · « La petite vue quand on survole l'info ne fonctionne pas toujours » · « (a c'est parce qu'elle est refusé en faite) » · « rajoute un bouton "annuler l'evenement" alors » · « il faut un bouton "changer de grille" aussi »
+
+**Résultat brut** : barre de recherche sur la liste des collaborateurs ; type « Entretien avec un candidat » dans « Nouvel événement » (recherche du candidat puis formulaire de planification) ; infobulle en position fixe ; bouton « Annuler l'événement » sur entretien planifié, y compris candidature refusée (migration 20261203000019) ; bouton « Changer de grille » ; décision D-226 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

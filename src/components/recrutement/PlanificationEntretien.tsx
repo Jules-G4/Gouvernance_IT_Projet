@@ -18,7 +18,7 @@ import { suggerer, type Suggestion } from "@/lib/recrutement/suggestions";
 
 const STATUT = { planifie: "Planifié", realise: "Réalisé", annule: "Annulé" } as const;
 
-export default function PlanificationEntretien({ fiche, modifiable, recharger, grille, onGrille }: { fiche: FicheVue; modifiable: boolean; recharger: () => Promise<void>; /** Entretien dont la grille est ouverte (la grille s'affiche à côté de la fiche, gérée par le panneau). */ grille: string | null; onGrille: (id: string | null) => void }) {
+export default function PlanificationEntretien({ fiche, modifiable, recharger, grille, onGrille, peutAnnuler }: { fiche: FicheVue; modifiable: boolean; /** D-226 : annuler un entretien planifié reste possible quand la candidature est refusée. */ peutAnnuler?: boolean; recharger: () => Promise<void>; /** Entretien dont la grille est ouverte (la grille s'affiche à côté de la fiche, gérée par le panneau). */ grille: string | null; onGrille: (id: string | null) => void }) {
   const [ouvert, setOuvert] = useState(false);
   const [annuler, setAnnuler] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -48,10 +48,10 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
               {e.lienVisio && lienVisioAffichage(e.lienVisio) && <p className={s.meta}><a className="lien-autonome" href={e.lienVisio} target="_blank" rel="noopener noreferrer">Rejoindre la visio ({lienVisioAffichage(e.lienVisio)})</a></p>}
               {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
               {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => onGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
-              {modifiable && e.statut === "planifie" && (
+              {(modifiable || peutAnnuler) && e.statut === "planifie" && (
                 <div className={s.actions}>
-                  <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>
-                  <Bouton variante="discret" compact onClick={() => setAnnuler(e.id)}>Annuler l'entretien</Bouton>
+                  {modifiable && <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>}
+                  <Bouton variante="discret" compact onClick={() => setAnnuler(e.id)}>Annuler l'événement</Bouton>
                 </div>
               )}
             </li>
@@ -62,7 +62,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
       {!modifiable && <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
       {annuler && (
-        <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
+        <FenetreConfirmation titre="Annuler cet événement ?" libelleConfirmer="Annuler l'événement" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
           <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
         </FenetreConfirmation>
       )}
@@ -70,9 +70,9 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
   );
 }
 
-export function FormulaireEntretien({ carteId, onFermer, onFait }: { carteId: string; onFermer: () => void; onFait: () => Promise<void> }) {
+export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { carteId: string; onFermer: () => void; onFait: () => Promise<void>; /** D-226 : date et heure choisies dans le calendrier. */ initial?: { date: string; heure: string } }) {
   const [personnes, setPersonnes] = useState<PersonneChoix[]>([]);
-  const [v, setV] = useState({ type: "", date: "", heure: "", duree: "45", visio: "" });
+  const [v, setV] = useState({ type: "", date: initial?.date ?? "", heure: initial?.heure ?? "", duree: "45", visio: "" });
   const [choisis, setChoisis] = useState<number[]>([]);
   // D-210 : la personne RH qui planifie est ajoutée d'office (et ne se retire pas) ; sans saisie, seul le manager de l'offre est suggéré ; on trouve les autres en tapant
   const [dOffice, setDOffice] = useState<number[]>([]);

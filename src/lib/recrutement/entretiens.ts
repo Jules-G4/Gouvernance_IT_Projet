@@ -309,3 +309,30 @@ export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | nul
   if (error) throw new Error("nouveaux");
   return count ?? 0;
 }
+
+/**
+ * D-226 : candidats auxquels on peut planifier un entretien depuis le calendrier (candidatures encore actives des offres que la personne gère :
+ * RH = offres qu'il a créées ; manager = ses offres). Le serveur re-contrôle les droits à la planification (`planifierEntretien`).
+ */
+export interface CandidatPlanifiable { id: string; nom: string; prenom: string; poste: string }
+export async function candidatsPlanifiables(ctx: CtxRec, texte: unknown): Promise<{ statut: "ok"; candidats: CandidatPlanifiable[] } | Refus> {
+  const peutManager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
+  if (!ctx.estRh && !peutManager) { await tracerRefus(ctx, "entretien_ecriture", null, null); return refuse; }
+  const a = admin();
+  let qo = a.from("offres_emploi").select("id, intitule").limit(5000);
+  qo = ctx.estRh ? qo.eq("cree_par", ctx.moi.id) : qo.eq("id_manager", ctx.moi.id).eq("statut", "publiee");
+  const { data: offres, error: eo } = await qo;
+  if (eo) throw new Error("offres");
+  const postes = new Map((offres ?? []).map((o) => [o.id as string, String(o.intitule ?? "")]));
+  if (postes.size === 0) return { statut: "ok", candidats: [] };
+  const { data, error } = await a.from("candidatures").select("id, nom, prenom, offre_id, colonne").in("offre_id", [...postes.keys()]).not("colonne", "in", '("Intégré","Refusé")').limit(5000);
+  if (error) throw new Error("candidatures");
+  const mot = (typeof texte === "string" ? texte : "").trim().toLowerCase().slice(0, 50);
+  const cle = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const candidats = (data ?? [])
+    .map((c) => ({ id: c.id as string, nom: c.nom as string, prenom: c.prenom as string, poste: postes.get(c.offre_id as string) ?? "" }))
+    .filter((c) => !mot || cle(`${c.prenom} ${c.nom} ${c.nom} ${c.prenom}`).includes(cle(mot)))
+    .sort((x, y) => x.nom.localeCompare(y.nom, "fr"))
+    .slice(0, 20);
+  return { statut: "ok", candidats };
+}

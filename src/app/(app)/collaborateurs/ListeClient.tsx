@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, BadgeInactif, Banniere, Bouton, Carte, EnTetePage, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
+import BarreRecherche from "./BarreRecherche";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { URL_IMPORTS } from "@/lib/liens";
 import { dateCourte, nombreFrancais } from "@/lib/format";
@@ -103,6 +104,8 @@ export default function ListeClient({ niveau, lignes, panneauInitial, filtre = {
         compteur={<Badge statut="neutre" icone={null}>{rh ? LISTE.actifs(actifs) : LISTE.collaborateursActifs(lignes.filter((l) => !l.toi).length)}</Badge>}
         actions={rh ? <LienBouton href={URL_IMPORTS} variante="secondaire" icone="envoi">{LISTE.versImports}</LienBouton> : undefined}
       />
+      {/* D-226 : même barre « Chercher un collaborateur » que l'accueil (périmètre calculé par le serveur) */}
+      <BarreRecherche avecInactifs={rh} lienQuestion={false} />
       {recherche && (
         <Banniere statut="info" action={<Bouton variante="secondaire" compact onClick={() => setRecherche(null)}>{LISTE.retirerRecherche}</Bouton>}>
           <p>{LISTE.rechercheAccueil(retenues.length)}</p>
