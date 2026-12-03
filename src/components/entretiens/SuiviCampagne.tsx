@@ -6,7 +6,7 @@
  * et les actions regroupées dans un menu « Actions ». L'état est toujours dit en mots et en icône, jamais par la couleur seule.
  */
 import Link from "next/link";
-import { Badge, Banniere, Carte, EtatVide } from "@/components/ui/base";
+import { Badge, Banniere, Carte, EtatVide, LienRetour } from "@/components/ui/base";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import TableauSuiviCampagne from "./TableauSuiviCampagne";
 import ActionsCampagne from "./ActionsCampagne";
@@ -47,7 +47,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
   const actions = suivi.peutSupprimer || suivi.peutAnnuler || relance;
   return (
     <div className={s.pile}>
-      <p><Link href="/entretiens?onglet=campagnes" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux campagnes</Link></p>
+      <LienRetour href="/entretiens?onglet=campagnes">Retour aux campagnes</LienRetour>
       <div className={s.enteteSuivi}>
         <div>
           <h1>{c.nom}</h1>
