@@ -13,7 +13,13 @@ export async function signauxNouvellesCandidatures(ctx: CtxRec): Promise<SignalO
   if (!peutVoir(ctx)) return [];
   const r = await admin().rpc("car_signaux", { p_personne: ctx.moi.id, p_rh: ctx.estRh });
   if (r.error || !Array.isArray(r.data)) throw new Error("signaux");
-  return (r.data as { offre_id: string; intitule: string; nombre: number }[]).map((x) => ({ offreId: x.offre_id, intitule: x.intitule, nombre: Number(x.nombre) }));
+  const tous = (r.data as { offre_id: string; intitule: string; nombre: number }[]).map((x) => ({ offreId: x.offre_id, intitule: x.intitule, nombre: Number(x.nombre) }));
+  if (!ctx.estRh) return tous;
+  // D-216 : le RH lit toutes les offres, mais ses signaux (bandeau d'accueil, pastilles) ne comptent que les offres qu'il gère
+  const mes = await admin().from("offres_emploi").select("id").eq("cree_par", ctx.moi.id).limit(5000);
+  if (mes.error) throw new Error("signaux");
+  const ids = new Set((mes.data ?? []).map((o) => o.id as string));
+  return tous.filter((x) => ids.has(x.offreId));
 }
 
 /** Nombre par offre (pour la liste des offres). */

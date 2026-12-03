@@ -176,12 +176,6 @@
 .barreRefus > * { flex: 1 1 auto; }
 .rondMatch { --p: 0; display: inline-grid; place-items: center; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--jules-action) calc(var(--p) * 1%), var(--jules-bordure-douce) 0); }
 .rondMatch > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--jules-blanc); color: var(--jules-brun); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
-.glisse { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--jules-esp-2); width: 100%; padding: var(--jules-esp-2); border: 1px dashed var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-texte-2); font-size: var(--jules-t-md); touch-action: pan-y; user-select: none; }
-.glisseGauche { text-align: left; }
-.glisseDroite { text-align: right; }
-.glissePoignee { cursor: grab; padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: 999px; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); touch-action: none; }
-.glisse[data-sens="droite"] { border-color: var(--jules-action); }
-.glisse[data-sens="gauche"] { border-color: var(--jules-brun); }
 .rondMatch[data-niveau="eleve"] { background: conic-gradient(var(--jules-succes-texte) calc(var(--p) * 1%), var(--jules-succes-fond) 0); }
 .rondMatch[data-niveau="moyen"] { background: conic-gradient(var(--jules-attention-texte) calc(var(--p) * 1%), var(--jules-attention-fond) 0); }
 .rondMatch[data-niveau="faible"] { background: conic-gradient(var(--jules-erreur-texte) calc(var(--p) * 1%), var(--jules-erreur-fond) 0); }
@@ -200,8 +194,6 @@
 }
 .barreTri { flex-direction: column; align-items: stretch; }
 .barreTriHaut { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); }
-.glisse { border-style: solid; }
-.glisseGauche > *, .glisseDroite > * { width: 100%; }
 .barreTriHaut { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .pieds { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 0; margin-top: var(--jules-esp-3); background: var(--jules-blanc); border-top: 1px solid var(--jules-bordure-douce); }
 /* D-184 : cartes de comparaison colorées (vert = en commun, rouge = manquantes, bleu = en plus) ; le titre dit déjà la même chose, la couleur n'est jamais seule */
@@ -249,9 +241,6 @@
 .notifGrande { font-size: var(--jules-t-xl); padding: 4px 16px 4px 12px; }
 .notifVide { display: inline-flex; padding: 2px 10px; border-radius: 999px; background: var(--jules-surface-2); color: var(--jules-texte-2); }
 /* D-197 : barre à glisser dans le volet étroit : trois colonnes qui ne débordent pas */
-.glisse { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); overflow: hidden; padding: var(--jules-esp-2) var(--jules-esp-3); }
-.glisseGauche, .glisseDroite { font-size: var(--jules-t-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.glissePoignee { min-width: 5.5rem; text-align: center; }
 
 /* D-199 : étiquette d'état style Notion (fond teinté, texte foncé, coins arrondis) ; la couleur ne porte jamais seule l'information (le texte est écrit) */
 .etiquette { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 6px; font-size: var(--jules-t-md); font-weight: 600; line-height: 1.3; white-space: nowrap; background: var(--jules-surface-2); color: var(--jules-texte); }
@@ -315,9 +304,9 @@
 .reponsesQuestions p { margin: var(--jules-esp-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* D-209 : barre de filtres des offres compacte : menus, recherche et compteur sur une seule ligne (plus de grands vides) */
-.barreFiltresOffres { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-self: start; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3); }
-.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 100%; max-width: 560px; min-width: 0; }
-.barreFiltresOffres > ul { flex-basis: 100%; }
+form.barreFiltresOffres { display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-self: start; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3); }
+form.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 100%; max-width: 560px; min-width: 0; }
+form.barreFiltresOffres > ul { flex-basis: 100%; }
 .piedFiltresOffres { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
 .compteOffres { margin: 0; white-space: nowrap; }
 

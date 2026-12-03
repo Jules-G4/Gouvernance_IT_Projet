@@ -14,7 +14,6 @@ import type { CarteVue } from "@/lib/recrutement/candidats";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import { MOTIFS_REFUS } from "@/lib/recrutement/regles";
-import GlisseTri from "./GlisseTri";
 import s from "./recrutement.module.css";
 
 export interface PropsTri {
@@ -112,8 +111,7 @@ export default function TriNouveaux(p: PropsTri) {
             </>
           )}
           <p className={s.triDecision}>La décision vous appartient.</p>
-          <GlisseTri desactive={p.occupe} onDroite={p.onPresel} onGauche={p.onRefuser} gauche="←" droite="→" />
-          <p className="legende">Glisse la poignée à droite ({presel ? "planifier l'entretien" : "présélectionner"}) ou à gauche (refuser). Clavier : flèches droite, gauche, bas.</p>
+          <p className="legende">Clavier : flèche droite ({presel ? "planifier l'entretien" : "présélectionner"}), flèche gauche (refuser), flèche bas (voir plus tard).</p>
         </aside>
       </div>
     </PanneauLateral>
