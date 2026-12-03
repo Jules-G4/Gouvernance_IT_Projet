@@ -1087,7 +1087,8 @@ with attendus(mig, genre, objet) as (
     ('20261202000014','rls','documents_candidature'),
     ('20261202000014','fonction','rec_definir_document'),
     ('20261202000015','fonction','rec_enregistrer_modele'),
-    ('20261202000016','table','carriere_textes_information')
+    ('20261202000016','table','carriere_textes_information'),
+    ('20261203000017','fonction','rec_reprendre_offres')
 
 ),
 migrations(mig, nom) as (
@@ -1141,7 +1142,8 @@ migrations(mig, nom) as (
     ('20261202000013', '20261202000013_questions_offre'),
     ('20261202000014', '20261202000014_documents_complementaires'),
     ('20261202000015', '20261202000015_modeles_grille_contrat_libre'),
-    ('20261202000016', '20261202000016_site_carriere_texte_version_6')
+    ('20261202000016', '20261202000016_site_carriere_texte_version_6'),
+    ('20261203000017', '20261203000017_reprendre_offres_rh_inactif')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

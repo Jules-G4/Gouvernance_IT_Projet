@@ -22,7 +22,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre } from "@/lib/recrutement/analyse-cv";
-import { preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
+import { preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -38,6 +38,9 @@ export async function actionAnnulerOffre(id: string) {
 }
 export async function actionDupliquerOffre(id: string) {
   return avecCtx((ctx) => dupliquerOffre(ctx, id));
+}
+export async function actionReprendreOffres(ids: string[]) {
+  return avecCtx((ctx) => reprendreOffres(ctx, ids));
 }
 export async function actionRouvrirOffre(id: string) {
   return avecCtx((ctx) => rouvrirOffre(ctx, id));
