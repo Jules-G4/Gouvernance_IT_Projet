@@ -231,7 +231,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />
             {estRh && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
-            {estRh && !kanban.autrui && kanban.cartes.some((x) => x.colonne === "Refusé") && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire">Gérer les refus</LienBouton>}
             {ouverte && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>
         )}
@@ -271,6 +270,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               <div className={s.triColonne}>
                 {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
                 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
+                {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé") && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact>Gérer les refus</LienBouton>}
               </div>
             <section
               aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
