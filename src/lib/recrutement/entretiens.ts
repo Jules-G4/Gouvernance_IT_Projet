@@ -130,12 +130,12 @@ export function nettoyerCriteres(brut: unknown): CritereGrille[] | null {
   return res;
 }
 
-async function carteDeLEntretien(ctx: CtxRec, entretienId: unknown) {
-  if (!idOpaque(entretienId)) { await tracerRefus(ctx, "entretien_ecriture", null, null); return null; }
+async function carteDeLEntretien(ctx: CtxRec, entretienId: unknown, action = "entretien_ecriture") {
+  if (!idOpaque(entretienId)) { await tracerRefus(ctx, action, null, null); return null; }
   const e = await admin().from("entretiens_recrutement").select("id, candidature_id, statut, lien_visio").eq("id", entretienId).maybeSingle();
   if (e.error) throw new Error("entretien");
-  if (!e.data) { await tracerRefus(ctx, "entretien_ecriture", null, null); return null; }
-  const d = await droitSurCarte(ctx, e.data.candidature_id, "entretien_ecriture");
+  if (!e.data) { await tracerRefus(ctx, action, null, null); return null; }
+  const d = await droitSurCarte(ctx, e.data.candidature_id, action);
   return d ? { d, e: e.data } : null;
 }
 
@@ -150,11 +150,13 @@ export async function definirLienVisio(ctx: CtxRec, entretienId: unknown, lien: 
 }
 
 export async function lireGrille(ctx: CtxRec, entretienId: unknown): Promise<{ statut: "ok"; grille: GrilleVue } | Refus> {
-  const c = await carteDeLEntretien(ctx, entretienId);
+  // D-206 : la grille d'un entretien d'une offre d'une autre personne du service RH se LIT (lecture seule) ; seule la créatrice de l'offre l'écrit
+  const c = await carteDeLEntretien(ctx, entretienId, "entretien_lecture");
   if (!c) return refuse;
+  const autrui = c.d.acces === "rh" && c.d.offre.cree_par !== ctx.moi.id;
   const g = await admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le").eq("entretien_id", c.e.id).maybeSingle();
   if (g.error) throw new Error("grille");
-  const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule";
+  const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule" || autrui;
   const modeles = await chargerModeles();
   const o = await admin().from("offres_emploi").select("competences, type_contrat").eq("id", c.d.carte.offre_id).maybeSingle();
   if (o.error) throw new Error("offre");

@@ -65,6 +65,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
     { cle: "direction", titre: "Direction" },
     { cle: "niveau", titre: "Niveau" },
     { cle: "offre", titre: "Offre d'origine" },
+    { cle: "etape", titre: "Étape atteinte" },
     { cle: "jusqua", titre: "Jusqu'au" },
     { cle: "etat", titre: "État", obligatoire: true },
   ];
@@ -80,11 +81,12 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
         direction: badges(directions),
         niveau: badges(niveaux),
         offre: l.offreOrigine,
+        etape: <Badge statut="neutre">{l.etapeAtteinte}</Badge>,
         jusqua: <span className={s.date}>{dateFr(l.expireLe)}</span>,
         etat: <span className={s.etiquettes}><BadgeEtat etat={l.etat} bientot={l.bientot} /></span>,
       },
       // Textes et valeurs de tri : le tri par flèches porte sur ce qui est affiché (dates au format ISO pour l'ordre chronologique)
-      textes: { nom: l.nom, direction: directions.map(libelleEtiquette).join(", "), niveau: niveaux.map(libelleEtiquette).join(", "), jusqua: dateFr(l.expireLe), etat: ETAT_TEXTE(l.etat) },
+      textes: { nom: l.nom, offre: l.offreOrigine, etape: l.etapeAtteinte, direction: directions.map(libelleEtiquette).join(", "), niveau: niveaux.map(libelleEtiquette).join(", "), jusqua: dateFr(l.expireLe), etat: ETAT_TEXTE(l.etat) },
       tris: { nom: `${l.nom} ${l.prenom}`, jusqua: l.expireLe },
     };
   });

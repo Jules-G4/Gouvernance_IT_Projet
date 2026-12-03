@@ -48,7 +48,7 @@ export default function FormulaireConnexion() {
       {/* Texte simple, sans lien (D-026 QR-04, D-027 Q-UX-08) */}
       <p className={s.oubli}>{CONNEXION.motDePasseOublie}</p>
       {etat.erreurGlobale && <Banniere statut="erreur">{etat.erreurGlobale}</Banniere>}
-      <Bouton type="submit" pleineLargeur disabled={enCours}>
+      <Bouton type="submit" pleineLargeur enCours={enCours}>
         {enCours ? CONNEXION.boutonEnCours : CONNEXION.bouton}
       </Bouton>
     </form>

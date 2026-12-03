@@ -209,7 +209,8 @@ export function FenetreConfirmation({
           <button ref={refAnnuler} type="button" className={cx(s.bouton, s.secondaire)} onClick={onAnnuler}>
             {libelleAnnuler}
           </button>
-          <button type="button" className={cx(s.bouton, danger ? s.danger : s.principal)} onClick={onConfirmer} disabled={enCours}>
+          <button type="button" className={cx(s.bouton, danger ? s.danger : s.principal, enCours && s.boutonAttente)} onClick={onConfirmer} disabled={enCours} aria-busy={enCours || undefined}>
+            {enCours && <span className={s.rouet} aria-hidden="true" />}
             {libelleConfirmer}
           </button>
         </div>

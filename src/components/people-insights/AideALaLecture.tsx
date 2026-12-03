@@ -43,7 +43,7 @@ function Corps({ nom, rep, reessayer, attente }: { nom: IndicateurPin; rep: Lect
       return (
         <div className={st.erreur} role="alert">
           <p className={st.vide}><Icone nom="attention" taille={18} /> {PIN.indisponible}</p>
-          <Bouton variante="discret" onClick={reessayer} disabled={attente} aria-label={`${PIN.reessayer}, ${TITRES[nom].titre}`}>{PIN.reessayer}</Bouton>
+          <Bouton variante="discret" onClick={reessayer} enCours={attente} aria-label={`${PIN.reessayer}, ${TITRES[nom].titre}`}>{PIN.reessayer}</Bouton>
         </div>
       );
   }

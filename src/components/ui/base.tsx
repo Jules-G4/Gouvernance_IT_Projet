@@ -8,33 +8,14 @@ import type { ReactNode } from "react";
 import { MARQUE, NIVEAUX } from "@/lib/libelles";
 import { Icone, type NomIcone } from "./Icone";
 import s from "./ui.module.css";
+import RouetLien from "./RouetLien";
+import { classeBouton, cx, type PropsCommunesBouton } from "./bouton-classes";
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 /* ---------- C-01 Bouton ---------- */
-/** D-161 : « refus » = bouton secondaire qui devient rouge au survol (Refuser une demande, une candidature…). */
-export type VarianteBouton = "principal" | "secondaire" | "discret" | "discretDanger" | "danger" | "refus";
-interface PropsCommunesBouton {
-  variante?: VarianteBouton;
-  compact?: boolean;
-  pleineLargeur?: boolean;
-  pleineLargeurMobile?: boolean;
-  icone?: NomIcone;
-  children: ReactNode;
-}
-const classeBouton = (p: PropsCommunesBouton) =>
-  cx(s.bouton, s[p.variante ?? "principal"], p.compact && s.compact, p.pleineLargeur && s.pleineLargeur, p.pleineLargeurMobile && s.pleineLargeurMobile);
-
-export function Bouton({
-  variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, ...reste
-}: PropsCommunesBouton & { ref?: React.Ref<HTMLButtonElement> } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
-  return (
-    <button type="button" {...reste} className={cx(classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children }), reste.className)}>
-      {icone && <Icone nom={icone} />}
-      {children}
-    </button>
-  );
-}
+// D-207 : « Bouton » est un composant client (roue d'attente pendant le chargement) ; les types et classes communes sont dans bouton-classes.ts
+export { Bouton } from "./Bouton";
+export type { VarianteBouton } from "./bouton-classes";
 
 export function LienBouton({
   href, variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, ...reste
@@ -43,6 +24,7 @@ export function LienBouton({
     <Link href={href} {...reste} className={classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children })}>
       {icone && <Icone nom={icone} />}
       {children}
+      <RouetLien />
     </Link>
   );
 }

@@ -722,3 +722,22 @@ Donnée du candidat : conservée comme la candidature (2 ans après refus), jama
 | Voir l'offre et son tableau | Oui | Oui | Selon RG-REC-07 (inchangé) |
 | Modifier, publier, annuler, rouvrir, définir les questions | Oui | Non (refus neutre, tracé « offre_ecriture_autrui ») | Non |
 | Dupliquer | Oui | Oui (la copie lui appartient) | Non |
+
+## Offres des autres RH en lecture seule, étape atteinte au vivier (D-206)
+
+| Action sur l'offre d'une autre personne du service RH | RH (vue RH) |
+|---|---|
+| Ouvrir le tableau, les fiches candidats, le CV, les notes, l'historique, la grille | Oui (lecture) |
+| Déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus | Non (refus neutre, tracé « action:autrui ») |
+| Effacement, rectification, effacement du CV à la demande du candidat (RGPD) | Oui (tout le service RH) |
+| Vivier : voir offre d'origine et étape atteinte | Oui (vivier commun au service RH) |
+
+## Documents complémentaires (D-208)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (offre rattachée) | COLLABORATEUR / visiteur |
+|---|---|---|---|
+| Joindre une lettre de motivation ou de recommandation | — | — | Oui, en candidatant (site carrière ou formulaire interne) |
+| Ouvrir ou télécharger les documents d'une candidature | Oui (toutes les offres, lecture) | Oui (ses offres) | Non (refus neutre) |
+| Effacement à la demande du candidat | Oui (documents compris) | Non | Non |
+
+Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidature` : RLS activée, aucun accès direct.

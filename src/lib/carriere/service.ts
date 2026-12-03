@@ -17,6 +17,8 @@ import {
   type ErreursDepot,
 } from "./regles";
 import { MSG_CAR } from "./messages";
+import { CHAMP_DOCUMENT, type GenreDocument } from "@/lib/recrutement/documents-regles";
+import { enregistrerDocuments, type FichierDocument } from "@/lib/recrutement/documents-serveur";
 import { validerReponses } from "@/lib/recrutement/questions-offre";
 import { enregistrerReponses, questionsParReference } from "@/lib/recrutement/questions-offre-serveur";
 import { VERSION_TEXTE_COURANTE } from "./texte-information";
@@ -66,7 +68,7 @@ export async function offrePublique(reference: unknown, jour: string = dateDuJou
 // ---------------------------------------------------------------------------
 /** `taille` : taille réelle du contenu reçu ; `octets` peut être vide si le fichier dépasse la limite (il n'est alors pas lu). */
 export interface FichierDepose { nom: string; type: string; octets: Uint8Array; taille?: number }
-export interface EntreeDepot { jeton: unknown; piege: unknown; saisie: Record<string, unknown>; fichier: FichierDepose | null; ip: string }
+export interface EntreeDepot { jeton: unknown; piege: unknown; saisie: Record<string, unknown>; fichier: FichierDepose | null; /** D-208 : documents complémentaires facultatifs. */ documents?: { genre: GenreDocument; fichier: FichierDepose }[]; ip: string }
 export type ResultatDepot =
   | { statut: "recu"; intitule: string; quand: { date: string; heure: string }; reference: string }
   | { statut: "champs"; erreurs: ErreursDepot & { cv?: string } & Record<string, string | undefined>; retireCv: boolean }
@@ -131,6 +133,14 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
       const v = controlerPdfPublic(fichier.nom, fichier.type, fichier.octets, fichier.taille);
       if (v !== "ok") { erreurs.cv = messageCv(v, fichier.taille ?? fichier.octets.length); retireCv = true; }
     }
+    // D-208 : documents complémentaires (facultatifs) : mêmes contrôles de forme que le CV, avant toute lecture de la base
+    const docsValides: FichierDocument[] = [];
+    for (const dd of e.documents ?? []) {
+      if ((dd.fichier.taille ?? dd.fichier.octets.length) === 0) continue; // champ vide : pas de document
+      const vd = controlerPdfPublic(dd.fichier.nom, dd.fichier.type, dd.fichier.octets, dd.fichier.taille);
+      if (vd !== "ok") erreurs[CHAMP_DOCUMENT[dd.genre]] = messageCv(vd, dd.fichier.taille ?? dd.fichier.octets.length).replace("votre CV", "ce document");
+      else docsValides.push({ genre: dd.genre, nom: dd.fichier.nom, octets: dd.fichier.octets });
+    }
     if (!fichier || Object.keys(erreurs).length) return { statut: "champs", erreurs, retireCv };
     // 5. Tout ou rien en base
     const jour = dateDuJourParis(new Date(maintenant));
@@ -163,6 +173,15 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
     {
       const up = await a.storage.from(BUCKET_CV).upload(chemin, fichier.octets, { contentType: "application/pdf", upsert: false });
       if (up.error) {
+        await a.rpc("car_annuler_depot", { p_carte: res.id });
+        return { statut: "probleme" };
+      }
+    }
+    // D-208 : documents complémentaires, après le CV ; en cas d'échec, tout est retiré (carte, CV, documents déjà déposés)
+    if (docsValides.length > 0 && res.id) {
+      const ok = await enregistrerDocuments(a as unknown as Parameters<typeof enregistrerDocuments>[0], String(res.id), "carriere", docsValides);
+      if (!ok) {
+        await a.storage.from(BUCKET_CV).remove([chemin]).catch(() => undefined);
         await a.rpc("car_annuler_depot", { p_carte: res.id });
         return { statut: "probleme" };
       }

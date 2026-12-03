@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { actionDeposer, type ReponseDepot } from "@/app/carrieres/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CONSIGNE_REPONSES, MAX_REPONSE, type QuestionOffre } from "@/lib/recrutement/questions-offre";
+import { CHAMP_DOCUMENT, CONSIGNE_DOCUMENTS, GENRES_DOCUMENT, LIBELLE_DOCUMENT, type GenreDocument } from "@/lib/recrutement/documents-regles";
 import { MSG_CAR } from "@/lib/carriere/messages";
 import { LIMITES, messageCv, resumeErreurs, type ErreursDepot } from "@/lib/carriere/regles";
 import AccuseReception from "./AccuseReception";
@@ -29,6 +30,7 @@ const taille = (o: number) => (o >= 1024 * 1024 ? `${(o / 1024 / 1024).toFixed(1
 
 export default function FormulaireCandidature({ jeton, intitule, reference, emailRh, demo, texteInformation, resume, questions = [] }: Props) {
   const [rep, setRep] = useState<Record<string, string>>({});
+  const [docs, setDocs] = useState<Partial<Record<GenreDocument, File>>>({});
   const [v, setV] = useState({ nom: "", prenom: "", email: "", telephone: "", message: "" });
   const [accepte, setAccepte] = useState(false);
   const [fichier, setFichier] = useState<File | null>(null);
@@ -58,6 +60,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
     const fd = new FormData();
     for (const [k, val] of Object.entries(v)) fd.set(k, val);
     for (const [k, val] of Object.entries(rep)) fd.set(`q${k}`, val);
+    for (const g of GENRES_DOCUMENT) { const f = docs[g]; if (f) fd.set(CHAMP_DOCUMENT[g], f); }
     if (accepte) fd.set("case", "on");
     if (fichier) fd.set("cv", fichier);
     fd.set("jeton", jeton);
@@ -86,7 +89,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       </div>
     );
   }
-  const liste = [...ORDRE.filter((o) => erreurs[o.cle]), ...questions.filter((q) => erreurs[`q${q.rang}`]).map((q) => ({ cle: `q${q.rang}`, libelle: `Question ${q.rang}`, champ: `question-${q.rang}` }))];
+  const liste = [...ORDRE.filter((o) => erreurs[o.cle]), ...GENRES_DOCUMENT.filter((g) => erreurs[CHAMP_DOCUMENT[g]]).map((g) => ({ cle: CHAMP_DOCUMENT[g], libelle: LIBELLE_DOCUMENT[g], champ: CHAMP_DOCUMENT[g] })), ...questions.filter((q) => erreurs[`q${q.rang}`]).map((q) => ({ cle: `q${q.rang}`, libelle: `Question ${q.rang}`, champ: `question-${q.rang}` }))];
   const err = (k: keyof Erreurs) => erreurs[k] ?? null;
   const contactCv = estCvManquant(erreurs.cv) && !!emailRh;
   return (
@@ -153,6 +156,23 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         </section>
       )}
       <section className={s.section}>
+        <h2>Documents complémentaires (facultatif)</h2>
+        <p className="legende">{CONSIGNE_DOCUMENTS}</p>
+        {GENRES_DOCUMENT.map((g) => {
+          const e = erreurs[CHAMP_DOCUMENT[g]];
+          const f = docs[g];
+          return (
+            <div key={g} className={s.fichierChoisi}>
+              <label htmlFor={CHAMP_DOCUMENT[g]} className="sous-titre">{LIBELLE_DOCUMENT[g]} (facultatif)</label>
+              <input id={CHAMP_DOCUMENT[g]} name={CHAMP_DOCUMENT[g]} type="file" accept="application/pdf" aria-invalid={e ? true : undefined} aria-describedby={e ? `${CHAMP_DOCUMENT[g]}-erreur` : undefined}
+                onChange={(ev) => { const x = ev.target.files?.[0]; setDocs((d) => { const n = { ...d }; if (x) n[g] = x; else delete n[g]; return n; }); }} key={f ? `avec-${g}` : `sans-${g}`} />
+              {f && <p className="legende">Fichier choisi : {f.name} ({taille(f.size)}). <Bouton variante="discret" compact onClick={() => setDocs((d) => { const n = { ...d }; delete n[g]; return n; })}>Retirer le fichier</Bouton></p>}
+              {e && <MessageErreurChamp id={`${CHAMP_DOCUMENT[g]}-erreur`}>{e}</MessageErreurChamp>}
+            </div>
+          );
+        })}
+      </section>
+      <section className={s.section}>
         <h2>3. Votre message (facultatif)</h2>
         <ZoneTexte id="message" libelle="Parlez de votre intérêt pour le poste. N'indiquez aucune information de santé, familiale, religieuse, politique ou syndicale." rows={6}
           value={v.message} onChange={(e) => maj("message", e.target.value)} erreur={err("message")} />
@@ -180,7 +200,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       {demo && <Banniere statut="attention"><p>{MSG_CAR.BANDEAU_DEMO}</p></Banniere>}
       <p className="legende">{MSG_CAR.SOUS_BOUTON}</p>
       <div className={s.actionsForm}>
-        <Bouton type="submit" disabled={occupe} aria-busy={occupe}>{occupe ? "Envoi en cours…" : "Envoyer ma candidature"}</Bouton>
+        <Bouton type="submit" enCours={occupe} aria-busy={occupe}>{occupe ? "Envoi en cours…" : "Envoyer ma candidature"}</Bouton>
         <LienBouton href={`/carrieres/${reference}`} variante="danger">Annuler et revenir à l&apos;offre</LienBouton>
       </div>
       <p className="sr-only" role="status" aria-live="polite">{occupe ? "Envoi en cours" : ""}</p>

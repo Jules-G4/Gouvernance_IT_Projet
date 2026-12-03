@@ -144,7 +144,7 @@ export function BlocJoursClient({ jours, perimetre, ligneHierarchique, semaine =
           />
           {jours.total > lignes.length && (
             <div className={s.pagination}>
-              <Bouton variante="secondaire" disabled={occupe} onClick={() => void plus()}>{TDB.afficherPlus}</Bouton>
+              <Bouton variante="secondaire" enCours={occupe} onClick={() => void plus()}>{TDB.afficherPlus}</Bouton>
               {occupe && <span role="status" className={s.chargement}>{TDB.chargementBloc}</span>}
               {erreur && <Banniere statut="erreur"><p>{TDB.erreurPerimetre}</p></Banniere>}
             </div>

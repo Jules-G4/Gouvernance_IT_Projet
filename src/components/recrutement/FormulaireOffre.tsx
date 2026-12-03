@@ -116,9 +116,9 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         </div>
       )}
       <div className={s.actions}>
-        <Bouton type="submit" disabled={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
-        {(!offre || offre.statut === "brouillon") && <Bouton variante="secondaire" disabled={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
-        <Bouton variante="danger" disabled={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
+        <Bouton type="submit" enCours={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
+        {(!offre || offre.statut === "brouillon") && <Bouton variante="secondaire" enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
+        <Bouton variante="danger" enCours={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
       </div>
     </form>
   );

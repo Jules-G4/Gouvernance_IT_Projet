@@ -17,6 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre } from "@/lib/recrutement/analyse-cv";
@@ -168,7 +169,12 @@ export async function actionPostuler(offreId: string, formData: FormData) {
   try { reponses = JSON.parse(String(formData.get("reponses") ?? "{}")); } catch { reponses = {}; }
   return avecCtx(async (ctx) => {
     const cv = f instanceof File && f.size > 0 ? { nom: f.name, octets: new Uint8Array(await f.arrayBuffer()) } : null;
-    const demande: DemandePostuler = { reponses, competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
+    const documents = [];
+    for (const genre of GENRES_DOCUMENT) {
+      const d = formData.get(CHAMP_DOCUMENT[genre]);
+      if (d instanceof File && d.size > 0) documents.push({ genre, nom: d.name, octets: new Uint8Array(await d.arrayBuffer()) });
+    }
+    const demande: DemandePostuler = { documents, reponses, competences, message: formData.get("message") ?? "", confirmeLigne: formData.get("confirmeLigne") === "1", cv };
     return postuler(ctx, offreId, demande);
   });
 }

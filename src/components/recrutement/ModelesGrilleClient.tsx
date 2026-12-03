@@ -63,7 +63,7 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setEdition(versBrouillon(m)); }}>Modifier</Bouton>
                   <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setEdition({ ...versBrouillon(m), id: null, nom: `${m.nom} (copie)`.slice(0, 80), typeContrat: "", favori: false }); }}>Dupliquer</Bouton>
-                  {!m.favori && <Bouton variante="secondaire" compact disabled={occupe} onClick={async () => { if (await envoyer({ ...versBrouillon(m), favori: true })) setToast({ type: "succes", texte: `« ${m.nom} » est maintenant le modèle favori.` }); else setToast({ type: "erreur", texte: ERREUR }); }}>Choisir comme favori</Bouton>}
+                  {!m.favori && <Bouton variante="secondaire" compact enCours={occupe} onClick={async () => { if (await envoyer({ ...versBrouillon(m), favori: true })) setToast({ type: "succes", texte: `« ${m.nom} » est maintenant le modèle favori.` }); else setToast({ type: "erreur", texte: ERREUR }); }}>Choisir comme favori</Bouton>}
                   {!m.favori && <Bouton variante="danger" compact onClick={() => { setErreur(null); setSuppression(m); }}>Supprimer</Bouton>}
                 </div>
               </Carte>

@@ -12,6 +12,7 @@ import { useState } from "react";
 import { actionFormulaireInterne, actionPostuler } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, ChampFichier, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CONSIGNE_REPONSES, MAX_REPONSE } from "@/lib/recrutement/questions-offre";
+import { CHAMP_DOCUMENT, CONSIGNE_DOCUMENTS, GENRES_DOCUMENT, LIBELLE_DOCUMENT, type GenreDocument } from "@/lib/recrutement/documents-regles";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { Icone } from "@/components/ui/Icone";
 import type { EtatBouton, FormulairePostuler } from "@/lib/recrutement/interne";
@@ -47,6 +48,7 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
   const [nouvelle, setNouvelle] = useState("");
   const [message, setMessage] = useState("");
   const [cv, setCv] = useState<File | null>(null);
+  const [docs, setDocs] = useState<Partial<Record<GenreDocument, File>>>({});
   const [reperees, setReperees] = useState<string[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   // D-204 : réponses aux questions du recruteur et erreurs par question
@@ -73,6 +75,7 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
       fd.set("message", message);
       fd.set("confirmeLigne", form.avertissement !== null ? "1" : "0");
       fd.set("cv", cv);
+      for (const g of GENRES_DOCUMENT) { const f = docs[g]; if (f) fd.set(CHAMP_DOCUMENT[g], f); }
       fd.set("reponses", JSON.stringify(rep));
       setErreursQ({});
       const r = await actionPostuler(offreId, fd);
@@ -141,6 +144,18 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
                       onChange={(e) => { const f = e.target.files?.[0] ?? null; setCv(f); setErreur(null); setReperees(null); if (f) void preremplir(f); }} />
                     <span aria-live="polite">{cv ? `${cv.name} (${cv.size >= 1024 * 1024 ? `${(cv.size / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(cv.size / 1024))} Ko`})` : "Aucun fichier choisi"}</span>
                   </div>
+                </section>
+                <section className={s.postulerSection} aria-labelledby="int-docs">
+                  <h3 id="int-docs">Documents complémentaires (facultatif)</h3>
+                  <p className="legende">{CONSIGNE_DOCUMENTS}</p>
+                  {GENRES_DOCUMENT.map((g) => (
+                    <div key={g} className={s.fichierCv}>
+                      <ChampFichier id={`int-${CHAMP_DOCUMENT[g]}`} libelle={docs[g] ? `Changer : ${LIBELLE_DOCUMENT[g]}` : `Ajouter une ${LIBELLE_DOCUMENT[g].toLowerCase()}`} accept="application/pdf"
+                        onChange={(e) => { const f = e.target.files?.[0]; setDocs((d) => { const n = { ...d }; if (f) n[g] = f; else delete n[g]; return n; }); setErreur(null); }} />
+                      <span aria-live="polite">{docs[g] ? docs[g]!.name : "Aucun fichier choisi"}</span>
+                      {docs[g] && <Bouton variante="discret" compact onClick={() => setDocs((d) => { const n = { ...d }; delete n[g]; return n; })}>Retirer</Bouton>}
+                    </div>
+                  ))}
                 </section>
                 <section className={s.postulerSection} aria-labelledby="int-comp">
                   <h3 id="int-comp">Tes compétences</h3>

@@ -189,3 +189,14 @@ Statut des règles ci-dessous : **Validée** (arbitrage explicite d'Elsa PAYAN l
 
 - **RG-REC-101** (amende RG-REC-05, RG-REC-06) : une offre est « à moi » pour la personne RH qui l'a créée. Seule cette personne peut la modifier, la publier, l'annuler, la rouvrir et en définir les questions. Les autres personnes du service RH la consultent (fiche, tableau) et peuvent la dupliquer ; la copie leur appartient.
 - **RG-REC-102** : dans la vue RH, la liste montre « Mes offres » puis « Toutes les offres » (les offres des autres) ; les filtres (statut, service, manager, contrat) et la recherche libre s'appliquent aux deux sections.
+
+## Lecture seule sur les offres des autres RH, étape atteinte au vivier (D-206)
+
+- **RG-REC-103** (précise RG-REC-101) : une personne RH ouvre le tableau et les fiches candidats de toutes les offres ; elle n'écrit (déplacer, refuser, saisir, noter, planifier, remplir la grille, déposer un CV, retirer un refus) que sur les offres qu'elle a créées. Le refus est neutre et tracé côté serveur. L'effacement et la rectification demandés par un candidat (RGPD) restent possibles pour tout le service RH.
+- **RG-VIV-17** (amende RG-VIV-05) : la liste du vivier montre l'offre d'origine et l'étape la plus avancée atteinte par la candidature d'origine. Le motif du refus, les commentaires, les notes et le détail de l'historique ne sont toujours pas montrés. Le vivier est commun à tout le service RH.
+
+## Documents complémentaires (D-208)
+
+- **RG-REC-104** : une candidature (site carrière ou interne) peut comporter, en plus du CV, une lettre de motivation et une lettre de recommandation, facultatives, au format PDF, 2 Mo au plus chacune, un fichier par emplacement. Les contrôles (extension, « %PDF- », non vide, taille ; pour le site carrière aussi PDF chiffré ou contenu actif) sont faits côté serveur avant toute écriture.
+- **RG-REC-105** : dépôt tout ou rien : si un document ne peut être enregistré, la candidature, le CV et les documents déjà déposés sont retirés et le candidat est invité à réessayer.
+- **RG-REC-106** : les documents sont lisibles par le service RH et le manager de l'offre (mêmes droits que le CV), par adresse temporaire de 60 secondes ; ils ne participent ni à la correspondance ni à aucun classement. Ils suivent la candidature : fichiers supprimés avant la ligne à la purge de 2 ans et à l'effacement à la demande, y compris l'effacement partiel d'un candidat intégré.

@@ -4080,3 +4080,43 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 66 : Lecture seule sur les offres des autres RH, étape atteinte au vivier
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Rendre les offres des autres RH consultables sans écriture (fiches candidats ouvertes), garder un vivier commun, montrer l'offre et l'étape atteinte au vivier.
+
+**Prompt initial** : « oui en lecture seule aussi. Par contre ils peuvent ouvrir les pages candidats de tous et les RH partagent le même viver. D'ailleurs, dans le vivier on doit voir à quelle offre la personne avait postuler et l'étape à laquelle elle est allée. Après cela lance les documents complémentaires. N'hésite pas à me dire si une chose n'est pas claire »
+
+**Résultat brut** : droit d'écriture limité aux offres créées par la personne (serveur), bandeau et tableau en lecture, grille en lecture, colonne « Étape atteinte » au vivier ; décision D-206 ; 3 024 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 67 : Retour visuel sur les boutons, documents complémentaires
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Éviter les clics multiples (roue d'attente sur les boutons qui chargent) et permettre de joindre une lettre de motivation et une lettre de recommandation (site carrière et formulaire interne).
+
+**Prompt initial** : « d'ailleurs quand on clique sur un bouton et que cela charge, il faudrait que le bouton soit plus claire, où qu'un truc tourne car là sur tous les boutons, on ne se rend pas compte et on clique plusieurs fois. C'est pas UX » · « Après cela lance les documents complémentaires. N'hésite pas à me dire si une chose n'est pas claire »
+
+**Résultat brut** : composant Bouton à roue d'attente automatique (promesse) ou explicite, même roue sur les fenêtres de confirmation et les liens-boutons ; deux documents facultatifs en PDF sur les deux formulaires, dépôt tout ou rien, affichage dans la fiche, suppression avec la candidature ; décisions D-207 et D-208 ; question ouverte Q-DOC-01 (texte d'information) ; 3 035 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

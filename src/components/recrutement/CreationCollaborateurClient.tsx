@@ -100,7 +100,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {champ("competences", "Compétences clés (facultatif, séparées par des virgules)")}
       {champ("niveauFormation", "Niveau de formation (facultatif)")}
       <div className={s.actions}>
-        <Bouton type="submit" disabled={occupe}>Créer le collaborateur</Bouton>
+        <Bouton type="submit" enCours={occupe}>Créer le collaborateur</Bouton>
         <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`} variante="discret">Retour au formulaire</LienBouton>
       </div>
       {confirmer && (

@@ -28,7 +28,7 @@ export default function RetirerRefus({ carteId, onFait }: { carteId: string; onF
         <p className="legende">La candidature revient dans « Nouveau » ; le motif du refus est effacé et ton explication reste dans l&apos;historique. Impossible si l&apos;offre est pourvue ou annulée.</p>
         {erreur && <Banniere statut="erreur" role="alert"><p>{erreur}</p></Banniere>}
         <ZoneTexte id="motif-retrait" libelle="Pourquoi retirer ce refus ?" obligatoire value={motif} maxLength={255} onChange={(e) => { setMotif(e.target.value); setErreur(null); }} aide={`${motif.length} / 255 caractères`} />
-        <div><Bouton variante="danger" disabled={occupe} onClick={retirer}>Retirer le refus</Bouton></div>
+        <div><Bouton variante="danger" enCours={occupe} onClick={retirer}>Retirer le refus</Bouton></div>
       </div>
     </Repliable>
   );

@@ -231,6 +231,23 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
+      {fiche.documents && fiche.documents.length > 0 && (
+        <section aria-labelledby="h-documents" className={s.blocFiche}>
+          <h3 id="h-documents">Documents complémentaires</h3>
+          <ul className={s.reponsesQuestions}>
+            {fiche.documents.map((d) => (
+              <li key={d.id}>
+                <strong>{d.libelle}</strong>
+                <p>
+                  <a className="lien-autonome" href={`/recrutement/documents/${d.id}`} target="_blank" rel="noopener noreferrer">Ouvrir (nouvel onglet)</a>
+                  {" · "}
+                  <a className="lien-autonome" href={`/recrutement/documents/${d.id}?telecharger=1`}>Télécharger</a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {fiche.reponses && fiche.reponses.length > 0 && (
         <section aria-labelledby="h-reponses" className={s.blocFiche}>
           <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
@@ -308,7 +325,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               <Repliable resume="Voir les actions (rectifier, supprimer)">
               <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
               <div className={s.demandes}>
-                <Bouton variante="secondaire" compact disabled={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
+                <Bouton variante="secondaire" compact enCours={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
                 {/* SC-10b : visible seulement si la carte a un CV ; candidat Intégré : bouton gardé, atteignable au clavier, avec son explication TOUJOURS écrite (le serveur refuse de toute façon) */}
                 {fiche.cv && (fiche.colonne === "Intégré" ? (
                   <>
@@ -316,9 +333,9 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
                     <p id="cv-integre" ref={explicationIntegre} tabIndex={-1} className="legende">{MSG_RH.CV_INTEGRE}</p>
                   </>
                 ) : (
-                  <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
+                  <Bouton variante="danger" compact enCours={occupe} onClick={() => { setMessageCv(null); setSuppressionCv(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CV}</Bouton>
                 ))}
-                <Bouton variante="danger" compact disabled={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
+                <Bouton variante="danger" compact enCours={occupe} onClick={() => { setMessageEffacement(null); setEffacement(true); }}>{MSG_RH.BOUTON_SUPPRIMER_CARTE}</Bouton>
               </div>
               {messageCv && (
                 <Banniere statut={messageCv.statut} role={messageCv.statut === "erreur" ? "alert" : "status"}>

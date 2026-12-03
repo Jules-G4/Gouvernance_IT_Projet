@@ -59,7 +59,16 @@ export async function tracerRefus(ctx: CtxRec, action: string, offre: string | n
   }
 }
 
-export interface LigneOffreDroit { id: string; id_manager: number | null; statut: StatutOffre }
+export interface LigneOffreDroit { id: string; id_manager: number | null; statut: StatutOffre; cree_par?: number | null }
+
+/**
+ * D-206 : le RH consulte les offres des autres personnes du service RH (fiches candidats comprises) mais ne les gère pas : ces actions d'ÉCRITURE
+ * (déplacer, refuser, saisir, noter, planifier, grille, CV, retrait de refus) ne sont permises que sur SES offres (créées par lui).
+ * Les droits RGPD du candidat (effacement, rectification, effacement du CV) restent ouverts à TOUT le service RH : ils ne dépendent pas de l'offre.
+ */
+export const ACTIONS_ECRITURE_OFFRE: ReadonlySet<string> = new Set([
+  "candidat_saisie", "cv_ecriture", "entretien_ecriture", "kanban_mouvement", "motif_ecriture", "note_ecriture", "refus_retrait",
+]);
 
 /**
  * Droit par offre, relu EN BASE depuis la ressource (jamais depuis une adresse ou un paramètre) :
@@ -67,10 +76,12 @@ export interface LigneOffreDroit { id: string; id_manager: number | null; statut
  */
 export async function droitSurOffre(ctx: CtxRec, offreId: unknown, action: string): Promise<{ acces: Exclude<AccesOffre, null>; offre: LigneOffreDroit } | null> {
   if (!idOpaque(offreId)) { await tracerRefus(ctx, action, null, null); return null; }
-  const { data, error } = await admin().from("offres_emploi").select("id, id_manager, statut").eq("id", offreId).maybeSingle();
+  const { data, error } = await admin().from("offres_emploi").select("id, id_manager, statut, cree_par").eq("id", offreId).maybeSingle();
   if (error) throw new Error("offre");
   const acces = data ? accesCandidats({ id: ctx.moi.id, profil: ctx.moi.profil }, ctx.vue, { idManager: data.id_manager, statut: data.statut }) : null;
   if (!data || !acces) { await tracerRefus(ctx, action, idOpaque(offreId) ? offreId : null, null); return null; }
+  // D-206 : lecture seule sur les offres des autres personnes du service RH
+  if (acces === "rh" && ACTIONS_ECRITURE_OFFRE.has(action) && data.cree_par !== ctx.moi.id) { await tracerRefus(ctx, `${action}:autrui`, offreId, null); return null; }
   return { acces, offre: data as LigneOffreDroit };
 }
 

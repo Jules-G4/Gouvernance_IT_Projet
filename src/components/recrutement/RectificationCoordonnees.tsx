@@ -74,7 +74,7 @@ export default function RectificationCoordonnees({ fiche, onRetour, onSucces, on
   const modifies = confirmation ? CHAMPS.filter((c) => normaliser(initiales)[c.cle] !== confirmation[c.cle]) : [];
   return (
     <form className={s.pile} onSubmit={controler} noValidate aria-busy={occupe}>
-      <div><Bouton variante="discret" compact onClick={onRetour} disabled={occupe}>{MSG_RH.RETOUR_FICHE}</Bouton></div>
+      <div><Bouton variante="discret" compact onClick={onRetour} enCours={occupe}>{MSG_RH.RETOUR_FICHE}</Bouton></div>
       <Banniere statut="info"><p>{MSG_RH.RECT_CONSIGNE}</p></Banniere>
       {fiche.colonne === "Intégré" && <Banniere statut="attention"><p>{MSG_RH.RECT_INTEGRE}</p></Banniere>}
       <div ref={resume} tabIndex={-1}>
@@ -98,8 +98,8 @@ export default function RectificationCoordonnees({ fiche, onRetour, onSucces, on
           aide={c.cle === "email" ? MSG_RH.AIDE_EMAIL : c.cle === "telephone" ? MSG_RH.AIDE_TELEPHONE : undefined} />
       ))}
       <div className={s.actionsPanneau}>
-        <Bouton type="submit" disabled={occupe} aria-busy={occupe}>{occupe ? MSG_RH.ENREGISTREMENT : MSG_RH.ENREGISTRER}</Bouton>
-        <Bouton variante="discret" onClick={onRetour} disabled={occupe}>{MSG_RH.ANNULER}</Bouton>
+        <Bouton type="submit" enCours={occupe} aria-busy={occupe}>{occupe ? MSG_RH.ENREGISTREMENT : MSG_RH.ENREGISTRER}</Bouton>
+        <Bouton variante="discret" onClick={onRetour} enCours={occupe}>{MSG_RH.ANNULER}</Bouton>
       </div>
       <p className="sr-only" role="status" aria-live="polite">{occupe ? "Enregistrement en cours" : ""}</p>
       {confirmation && (

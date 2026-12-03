@@ -21,8 +21,8 @@ const RACINE = path.resolve(__dirname, "..");
 const liste = (o: Partial<ListeVivier> = {}): ListeVivier => ({
   total: 2, expirentBientot: 1, purgees30: 3, offresOrigine: [{ id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé(e) de paie" }],
   lignes: [
-    { id: "30000000-0000-4000-8000-000000000001", nom: "BENALI", prenom: "Karim", etiquettes: ["COMPTA", "EMPLOYE"], offreOrigine: "Chargé(e) de paie", offreOrigineId: "10000000-0000-4000-8000-000000000001", expireLe: "2028-12-18", bientot: false, etat: { genre: "disponible" } },
-    { id: "30000000-0000-4000-8000-000000000002", nom: "MARCHAND", prenom: "Léa", etiquettes: ["RH"], offreOrigine: "Chargé(e) de paie", offreOrigineId: "10000000-0000-4000-8000-000000000001", expireLe: "2027-01-03", bientot: true, etat: { genre: "en_cours", offre: "Gestionnaire paie" } },
+    { id: "30000000-0000-4000-8000-000000000001", nom: "BENALI", prenom: "Karim", etiquettes: ["COMPTA", "EMPLOYE"], offreOrigine: "Chargé(e) de paie", offreOrigineId: "10000000-0000-4000-8000-000000000001", etapeAtteinte: "Entretien planifié", expireLe: "2028-12-18", bientot: false, etat: { genre: "disponible" } },
+    { id: "30000000-0000-4000-8000-000000000002", nom: "MARCHAND", prenom: "Léa", etiquettes: ["RH"], offreOrigine: "Chargé(e) de paie", offreOrigineId: "10000000-0000-4000-8000-000000000001", etapeAtteinte: "Entretien planifié", expireLe: "2027-01-03", bientot: true, etat: { genre: "en_cours", offre: "Gestionnaire paie" } },
   ],
   ...o,
 });
@@ -37,6 +37,16 @@ describe("RG-VIV-16 : un onglet « Vivier », pas de nouveau menu", () => {
   it("le menu principal et la barre latérale ne contiennent aucune entrée « vivier »", () => {
     const dossier = path.join(RACINE, "src", "components", "coquille");
     for (const f of readdirSync(dossier).filter((x) => /\.(tsx|ts)$/.test(x))) expect(readFileSync(path.join(dossier, f), "utf8").toLowerCase(), f).not.toContain("vivier");
+  });
+});
+
+describe("D-206 : le vivier montre l'offre et l'étape atteinte", () => {
+  const html = renderToString(<VivierClient initial={liste()} />);
+  it("colonnes « Offre d'origine » et « Étape atteinte » avec l'étape de chaque personne", () => {
+    expect(html).toContain("Offre d&#x27;origine");
+    expect(html).toContain("Étape atteinte");
+    expect(html).toContain("Entretien planifié");
+    expect(html).toContain("Chargé(e) de paie");
   });
 });
 

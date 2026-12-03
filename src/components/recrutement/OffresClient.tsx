@@ -114,7 +114,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
                     {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
                     {rh && o.mienne && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
-                    {rh && <Bouton variante="secondaire" compact disabled={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
+                    {rh && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
                   </div>
                 </Carte>
               </li>

@@ -24,6 +24,8 @@ export interface KanbanVue {
   estRh: boolean;
   /** Offre Publiée : saisie et mouvements possibles ; sinon lecture seule (RG-REC-02). */
   ouverte: boolean;
+  /** D-206 : offre d'une autre personne du service RH : lecture seule (fiches candidats ouvertes, aucune écriture). */
+  autrui?: boolean;
   cartes: CarteVue[];
 }
 
@@ -33,6 +35,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const d = await droitSurOffre(ctx, offreId, "kanban_page");
   if (!d) return refuse;
   const a = admin();
+  const autrui = d.acces === "rh" && d.offre.cree_par !== ctx.moi.id;
   const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences").eq("id", d.offre.id).single();
   if (o.error || !o.data) throw new Error("offre");
   const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le, motif_refus").eq("offre_id", d.offre.id).limit(2000);
@@ -46,7 +49,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
     statut: "ok",
     kanban: {
       offre: { id: o.data.id, intitule: o.data.intitule, statut: o.data.statut, clotureDepassee: clotureDepassee(o.data.statut, o.data.date_cloture, ctx.dateRef), datePublication: o.data.date_publication, dateCloture: o.data.date_cloture },
-      estRh: d.acces === "rh", ouverte: o.data.statut === "publiee", cartes,
+      estRh: d.acces === "rh", ouverte: o.data.statut === "publiee" && !autrui, ...(autrui ? { autrui: true } : {}), cartes,
     },
   };
 }

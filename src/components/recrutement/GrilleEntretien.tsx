@@ -92,7 +92,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
               {g.modifiable && (
                 <div className={s.actions}>
                   <Champ id="grille-visio" libelle="Lien de visio (https://)" value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://" />
-                  <Bouton variante="secondaire" compact disabled={occupe} onClick={enregistrerLien}>Enregistrer le lien</Bouton>
+                  <Bouton variante="secondaire" compact enCours={occupe} onClick={enregistrerLien}>Enregistrer le lien</Bouton>
                 </div>
               )}
             </section>
@@ -119,8 +119,8 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
             <ZoneTexte id="grille-synthese" libelle="Synthèse" value={synthese} disabled={!modifiable} onChange={(e) => setSynthese(e.target.value)} aide={`${synthese.length} / 2 000 caractères`} />
             {modifiable ? (
               <div className={s.actions}>
-                <Bouton variante="secondaire" disabled={occupe} onClick={() => enregistrer(false)}>Enregistrer</Bouton>
-                <Bouton disabled={occupe} onClick={() => enregistrer(true)}>Terminer la grille</Bouton>
+                <Bouton variante="secondaire" enCours={occupe} onClick={() => enregistrer(false)}>Enregistrer</Bouton>
+                <Bouton enCours={occupe} onClick={() => enregistrer(true)}>Terminer la grille</Bouton>
               </div>
             ) : <p className="legende">{g.terminee ? "Cette grille est terminée : elle ne se modifie plus." : "Cette candidature est fermée ou l'entretien annulé : la grille est en lecture seule."}</p>}
             {modifiable && <p className="legende">« Terminer la grille » exige une appréciation pour chaque compétence et marque l&apos;entretien comme réalisé.</p>}
