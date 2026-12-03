@@ -11,7 +11,7 @@ export interface Monde { tables: Record<string, Record<string, unknown>[]>; appe
 export function monde(): Monde {
   return {
     tables: {
-      offres_emploi: [{ id: OFFRE, intitule: "Chargé(e) de paie", code_service: "RH", type_contrat: "CDI", niveau_classification: "Employé N3", id_manager: 1002, statut: "publiee", date_publication: "2026-12-14", date_cloture: "2027-01-29" }],
+      offres_emploi: [{ id: OFFRE, intitule: "Chargé(e) de paie", code_service: "RH", type_contrat: "CDI", niveau_classification: "Employé N3", id_manager: 1002, statut: "publiee", date_publication: "2026-12-14", date_cloture: "2027-01-29", cree_par: 1091 }],
       notes_candidature: [{ id: "n1", candidature_id: CARTE, cree_le: "2027-01-07T14:10:00Z", auteur_id: 1002, auteur_libelle: "Adrien FRANCOIS", texte: "Bonne maîtrise de la paie", entretien_id: null }],
       historique_candidature: [], entretiens_recrutement: [], collaborateurs: [],
       onboardings: [{ id: ONBOARDING, candidature_id: CARTE, date_arrivee: "2027-01-04", integre_le: "2026-12-22T10:00:00Z", niveau_retenu: null, id_collaborateur: null, collaborateur_cree_le: null, collaborateur_cree_par_libelle: null }],

@@ -4060,3 +4060,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 65 : Vue RH des offres, « Mes offres » et « Toutes les offres »
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Séparer, dans la vue RH, les offres gérées par la personne (modifiables) de celles des autres (consultables), avec recherche et filtres au format habituel.
+
+**Prompt initial** : « dans la vue des offres par les RH, il faudrait un titre : Mes offres : la en dessous les offres gerer par la RH qu'elle peut modifier. Puis en dessous Toutes les offres : et en dessous toutes les offres de l'entreprise qu'elle ne peut que consulter du coup. N'oublie pas d'ajouter sur cet écran la barre de recherche pour chercher le nom d'une offre, le manager, qui gère l'offre, les statues etc... met le format des filtres que j'aime bien »
+
+**Résultat brut** : deux sections, droits d'écriture limités au créateur de l'offre côté serveur, barre de filtres commune (Statut, Service, Manager, Contrat) avec recherche libre ; décision D-205 ; 3 021 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

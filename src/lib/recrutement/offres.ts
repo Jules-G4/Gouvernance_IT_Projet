@@ -31,14 +31,15 @@ export interface OffreVue {
   /** RH seulement */ managerInactif: boolean;
   /** RH seulement : candidatures reçues (toutes colonnes) */ candidatures: number | null;
   /** Vrai si la personne peut ouvrir le Kanban de cette offre. */ kanban: boolean;
+  /** D-205 : RH seulement : offre créée par la personne connectée (modifiable) ; sinon consultation seulement. */ mienne?: boolean;
 }
 
 type LigneOffre = {
   id: string; intitule: string; code_service: string | null; type_contrat: string | null; niveau_classification: string | null;
   description: string | null; profil_recherche: string | null; competences: string[]; poste_reference: string | null; id_manager: number | null;
-  statut: StatutOffre; date_publication: string | null; date_cloture: string | null;
+  statut: StatutOffre; date_publication: string | null; date_cloture: string | null; cree_par?: number | null;
 };
-const COLONNES_OFFRE = "id, intitule, code_service, type_contrat, niveau_classification, description, profil_recherche, competences, poste_reference, id_manager, statut, date_publication, date_cloture";
+const COLONNES_OFFRE = "id, intitule, code_service, type_contrat, niveau_classification, description, profil_recherche, competences, poste_reference, id_manager, statut, date_publication, date_cloture, cree_par";
 
 async function personnes(ids: number[]): Promise<Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>> {
   const m = new Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>();
@@ -102,6 +103,8 @@ function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof per
     managerInactif: ctx.estRh && o.id_manager !== null && !!m && !m.actif(ctx.dateRef),
     candidatures: ctx.estRh ? compte.get(o.id) ?? 0 : null,
     kanban: ctx.estRh || manager,
+    // D-205 : une offre est « à moi » (modifiable) si c'est moi, RH, qui l'ai créée ; les autres offres se consultent seulement
+    mienne: ctx.estRh && o.cree_par === ctx.moi.id,
   };
 }
 
@@ -123,6 +126,18 @@ export async function ficheOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "o
 // ---------------------------------------------------------------------------
 // Écritures (RH_ADMIN actif, vue RH)
 // ---------------------------------------------------------------------------
+/** D-205 : le RH ne modifie, ne publie, n'annule et ne rouvre que SES offres (celles qu'il a créées) ; il consulte les autres. Contrôlé ici, jamais par le seul masquage de boutons. */
+async function offreDeMoi(ctx: CtxRec, id: string): Promise<boolean> {
+  const { data, error } = await admin().from("offres_emploi").select("cree_par").eq("id", id).maybeSingle();
+  if (error) throw new Error("offre");
+  return !!data && data.cree_par === ctx.moi.id;
+}
+async function refuserSiAutrui(ctx: CtxRec, id: string): Promise<boolean> {
+  if (await offreDeMoi(ctx, id)) return false;
+  await tracerRefus(ctx, "offre_ecriture_autrui", id, null);
+  return true;
+}
+
 const texteOuNull = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
 /** Lecture tolérante de la saisie du navigateur : rien n'est cru, tout est revalidé. */
@@ -143,6 +158,7 @@ export type ReponseOffre = { statut: "ok"; id: string; avertissements: string[] 
 export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<ReponseOffre> {
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
   if (id !== null && !idOpaque(id)) return refuse;
+  if (id !== null && (await refuserSiAutrui(ctx, id))) return refuse;
   const s = lireSaisieOffre(brut);
   const champs = validerOffre(s);
   // D-204 : questions personnalisées (facultatives) : forme vérifiée AVANT toute écriture
@@ -197,6 +213,7 @@ export async function enregistrerOffre(ctx: CtxRec, id: unknown, brut: Record<st
 export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
   if (!idOpaque(id)) return refuse;
+  if (await refuserSiAutrui(ctx, id)) return refuse;
   const { data, error } = await admin().from("offres_emploi").select(COLONNES_OFFRE).eq("id", id).maybeSingle();
   if (error) throw new Error("offre");
   if (!data) return refuse;
@@ -214,6 +231,7 @@ export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
 export async function annulerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; cartesClose: number } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
   if (!idOpaque(id)) return refuse;
+  if (await refuserSiAutrui(ctx, id)) return refuse;
   const r = await rpc("rec_annuler_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return r.ok ? { statut: "ok", cartesClose: Number(r.cartes_closes ?? 0) } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
 }
@@ -230,6 +248,7 @@ export async function dupliquerOffre(ctx: CtxRec, id: unknown): Promise<{ statut
 export async function rouvrirOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
   if (!idOpaque(id)) return refuse;
+  if (await refuserSiAutrui(ctx, id)) return refuse;
   const r = await rpc("rec_rouvrir_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return r.ok ? { statut: "ok" } : r.code === "REC_INTROUVABLE" ? refuse : echec(r.code);
 }
@@ -260,6 +279,7 @@ export async function offrePourEdition(ctx: CtxRec, id: unknown): Promise<{ stat
   if (!ctx.estRh) { await tracerRefus(ctx, "offre_page", null, null); return refuse; }
   const f = await ficheOffre(ctx, id);
   if (f.statut !== "ok") return f;
+  if (!f.offre.mienne) { await tracerRefus(ctx, "offre_ecriture_autrui", f.offre.id, null); return refuse; }
   return { statut: "ok", offre: f.offre, managers: await managersActifs(ctx) };
 }
 

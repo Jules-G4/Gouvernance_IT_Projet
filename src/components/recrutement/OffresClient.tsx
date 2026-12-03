@@ -4,6 +4,7 @@
  * RG-REC-52 (D-140) : côté RH, seules les offres Publiées s'affichent au départ ; brouillons et anciennes offres via le filtre de statut.
  * D-143 : même filtre pour le manager en vue manager (« Mes offres ») : Publiée par défaut, ses offres pourvues ou annulées via le filtre (jamais de brouillon).
  */
+import FiltresOffres, { FILTRES_OFFRES_VIDES, type EtatFiltresOffres } from "./FiltresOffres";
 import ListeAClore from "./ListeAClore";
 import PostulerClient from "./PostulerClient";
 import type { EtatBouton } from "@/lib/recrutement/interne";
@@ -30,19 +31,23 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
-  // D-197 : recherche par intitulé ; côté RH, filtre « Mes offres à gérer » (offres dont la personne est le manager rattaché) ; ses offres passent en tête, les autres restent consultables
-  const [recherche, setRecherche] = useState("");
-  const [seulementMiennes, setSeulementMiennes] = useState(false);
-  const miennes = (o: OffreVue) => rh && moiId !== null && o.idManager === moiId;
-  const nbMiennes = offres.filter(miennes).length;
-  const mot = recherche.trim().toLowerCase();
-  const visibles = offres
-    .filter((o) => filtre === "tous" || o.statut === filtre)
-    .filter((o) => !mot || o.intitule.toLowerCase().includes(mot))
-    .filter((o) => !seulementMiennes || miennes(o))
-    .map((o, i) => ({ o, i }))
-    .sort((a, b) => Number(miennes(b.o)) - Number(miennes(a.o)) || a.i - b.i)
-    .map((x) => x.o);
+  // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
+  const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: ["publiee"] });
+  const mot = fr.recherche.trim().toLowerCase();
+  const passe = (o: OffreVue) =>
+    (fr.statuts.length === 0 || fr.statuts.includes(o.statut)) && (fr.services.length === 0 || fr.services.includes(o.codeService ?? "")) &&
+    (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) &&
+    (!mot || [o.intitule, o.managerNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => (t ?? "").toLowerCase().includes(mot)));
+  const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
+  const autresOffres = rh ? offres.filter((o) => !o.mienne && passe(o)) : [];
+  const uniques = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].sort((x, y) => x.localeCompare(y, "fr"));
+  const menusRh = [
+    { cle: "statuts" as const, titre: "Statut", options: (Object.keys(LIBELLE_STATUT) as StatutOffre[]).map((k) => ({ code: k, libelle: LIBELLE_STATUT[k] })) },
+    { cle: "services" as const, titre: "Service", options: uniques(offres.map((o) => o.codeService)).map((c) => ({ code: c, libelle: c })) },
+    { cle: "managers" as const, titre: "Manager", options: uniques(offres.map((o) => o.managerNom)).map((c) => ({ code: c, libelle: c })) },
+    { cle: "contrats" as const, titre: "Contrat", options: uniques(offres.map((o) => o.typeContrat)).map((c) => ({ code: c, libelle: c })) },
+  ];
+  const visibles = rh ? [] : offres.filter((o) => filtre === "tous" || o.statut === filtre);
 
   async function demanderAnnulation(o: OffreVue) {
     let l: CandidatureAClore[] | null = null;
@@ -82,12 +87,44 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     } else setToast({ type: "erreur", texte: "message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie." });
   }
 
+  const rendreCarte = (o: OffreVue) => (
+    <li key={o.id}>
+                <Carte as="article" className={s.offre}>
+                  <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
+                  <div className={`${s.badges} ${vueCollaborateur ? s.alignDroite : ""}`}>
+                    <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
+                    {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
+                    {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
+                  </div>
+                  <p className={s.meta}>
+                    {[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter"}
+                  </p>
+                  <p className={s.meta}>
+                    {o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication"}
+                    {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
+                  </p>
+                  <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
+                  {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
+                  {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
+                  {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
+                  {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
+                  <div className={s.actions}>
+                    <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
+                    {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
+                    {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
+                    {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
+                    {rh && o.mienne && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
+                    {rh && <Bouton variante="secondaire" compact disabled={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
+                  </div>
+                </Carte>
+              </li>
+  );
   return (
     <div className={s.pile}>
       <div className={s.entete}>
         <h1>{rh ? "Recrutement" : vueCollaborateur ? NAVIGATION.offresOuvertes : "Offres d'emploi"}</h1>
         <div className={s.actions}>
-          {(rh || filtreManager) && (
+          {filtreManager && (
             <Selecteur id="filtre-statut-offre" libelle="Filtrer par statut" largeur="auto" value={filtre} onChange={(e) => setFiltre(e.target.value as "tous" | StatutOffre)}>
               <option value="tous">Tous les statuts</option>
               {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).filter((k) => rh || k !== "brouillon").map((k) => <option key={k} value={k}>{`${LIBELLE_STATUT[k]} (${offres.filter((o) => o.statut === k).length})`}</option>)}
@@ -101,52 +138,30 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
-      {offres.length > 0 && (
-        <div className={s.actions}>
-          <Champ id="recherche-offre" libelle="Rechercher une offre" type="search" placeholder="Nom de l'offre" value={recherche} onChange={(e) => setRecherche(e.target.value)} maxLength={80} autoComplete="off" />
-          {rh && moiId !== null && nbMiennes > 0 && (
-            <Choix checked={seulementMiennes} onChange={(e) => setSeulementMiennes(e.target.checked)}>{`Mes offres à gérer (${nbMiennes})`}</Choix>
-          )}
-        </div>
+      {rh && offres.length > 0 && (
+        <FiltresOffres etat={fr} onChange={setFr} menus={menusRh}
+          compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />
       )}
       {offres.length === 0 ? (
         <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
+      ) : rh ? (
+        <>
+          <section aria-labelledby="titre-mes-offres" className={s.pile}>
+            <h2 id="titre-mes-offres">Mes offres ({mesOffres.length})</h2>
+            <p className="legende">Les offres que tu as créées : tu peux les modifier, les publier, les annuler ou les rouvrir.</p>
+            {mesOffres.length === 0 ? <EtatVide discret titre="Aucune offre à toi avec ces filtres." /> : <ul className={s.cartesOffres}>{mesOffres.map((o) => rendreCarte(o))}</ul>}
+          </section>
+          <section aria-labelledby="titre-toutes-offres" className={s.pile}>
+            <h2 id="titre-toutes-offres">Toutes les offres ({autresOffres.length})</h2>
+            <p className="legende">Les offres des autres personnes du service RH : tu peux les consulter et les dupliquer, pas les modifier.</p>
+            {autresOffres.length === 0 ? <EtatVide discret titre="Aucune autre offre avec ces filtres." /> : <ul className={s.cartesOffres}>{autresOffres.map((o) => rendreCarte(o))}</ul>}
+          </section>
+        </>
       ) : visibles.length === 0 ? (
-        <EtatVide titre={mot ? "Aucune offre ne porte ce nom." : filtre === "publiee" ? "Aucune offre publiée pour le moment." : "Aucune offre ne correspond à ce filtre."} action={<Bouton variante="secondaire" compact onClick={() => { setFiltre("tous"); setRecherche(""); setSeulementMiennes(false); }}>Voir toutes les offres</Bouton>}>{filtre === "publiee" ? (rh ? "Les brouillons et les anciennes offres restent accessibles avec le filtre de statut." : "Tes offres pourvues ou annulées restent accessibles avec le filtre de statut.") : undefined}</EtatVide>
+        <EtatVide titre={filtre === "publiee" ? "Aucune offre publiée pour le moment." : "Aucune offre ne correspond à ce filtre."} action={<Bouton variante="secondaire" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton>}>{filtre === "publiee" ? (rh ? "Les brouillons et les anciennes offres restent accessibles avec le filtre de statut." : "Tes offres pourvues ou annulées restent accessibles avec le filtre de statut.") : undefined}</EtatVide>
       ) : (
         <ul className={s.cartesOffres}>
-          {visibles.map((o) => (
-            <li key={o.id}>
-              <Carte as="article" className={s.offre}>
-                <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
-                <div className={`${s.badges} ${vueCollaborateur ? s.alignDroite : ""}`}>
-                  <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
-                  {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
-                  {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
-                </div>
-                <p className={s.meta}>
-                  {[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter"}
-                </p>
-                <p className={s.meta}>
-                  {o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication"}
-                  {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
-                </p>
-                <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
-                {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
-                {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
-                {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
-                {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
-                <div className={s.actions}>
-                  <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
-                  {rh && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
-                  {rh && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
-                  {rh && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
-                  {rh && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
-                  {rh && <Bouton variante="secondaire" compact disabled={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
-                </div>
-              </Carte>
-            </li>
-          ))}
+          {visibles.map((o) => rendreCarte(o))}
         </ul>
       )}
       {confirmer && (
