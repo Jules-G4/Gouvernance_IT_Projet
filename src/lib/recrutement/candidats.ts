@@ -36,9 +36,12 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   if (!d) return refuse;
   const a = admin();
   const autrui = d.acces === "rh" && d.offre.cree_par !== ctx.moi.id;
-  const o = await a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences").eq("id", d.offre.id).single();
+  // D-212 (rapidité) : l'offre et ses cartes sont lues ensemble
+  const [o, c] = await Promise.all([
+    a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences").eq("id", d.offre.id).single(),
+    a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le, motif_refus").eq("offre_id", d.offre.id).limit(2000),
+  ]);
   if (o.error || !o.data) throw new Error("offre");
-  const c = await a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le, motif_refus").eq("offre_id", d.offre.id).limit(2000);
   if (c.error) throw new Error("cartes");
   // D-197 : plus d'analyse de CV pendant le chargement du tableau (page rapide) : elle se fait en arrière-plan (actionAnalyserOffre) ; en attendant, les compétences déjà repérées ou déclarées servent
   const nouvelles = new Map<string, string[]>();

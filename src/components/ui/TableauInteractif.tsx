@@ -12,7 +12,8 @@
  * personnelle, jamais en base : D-060 QF-08). Aucune donnée n'est demandée au serveur.
  * `masqueesParDefaut` et `filtresParDefaut` fixent l'affichage de départ (ex. statut « Actif ») ; « Rétablir » y revient.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import BoutonsFiltresDefaut from "./FiltresParDefaut";
 import { useEcranMobile } from "@/lib/ecran-mobile";
 import { TABLEAU } from "@/lib/libelles";
 import { basculerTri, correspondFiltre, pagePar, trierPar, type Tri } from "@/lib/tableau";
@@ -108,6 +109,14 @@ export function TableauInteractif({
   const visibles = colonnes.filter((c) => !masquees.includes(c.cle));
   const modifiables = colonnes.filter((c) => c.titre !== ""); // une colonne sans titre (actions) reste toujours affichée
   const filtrables = visibles.filter((c) => c.titre !== "");
+  // D-212 : filtres par défaut = seulement les listes de choix (statut, type…), jamais une saisie libre qui pourrait contenir un nom
+  const colonnesChoix = filtrables.filter((c) => c.choix !== undefined).map((c) => c.cle);
+  const choixCourants = Object.fromEntries(colonnesChoix.map((k) => [k, filtres[k] ?? ""]).filter(([, v]) => v !== ""));
+  const appliquerDefaut = useCallback((d: Record<string, string>) => {
+    const permis = new Set(colonnes.filter((c) => c.choix !== undefined).map((c) => c.cle));
+    setFiltres((f) => ({ ...f, ...Object.fromEntries(Object.entries(d).filter(([k, v]) => permis.has(k) && typeof v === "string")) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const filtresActifs = filtrables.filter((c) => (filtres[c.cle] ?? "").trim() !== "").length;
   const sansTri = (o: Record<string, string>) => JSON.stringify(Object.entries(o).filter(([, v]) => v.trim() !== "").sort());
   const modifie = JSON.stringify([...masquees].sort()) !== JSON.stringify([...masqueesParDefaut].sort()) || largeurs !== null || sansTri(filtres) !== sansTri(filtresParDefaut) || JSON.stringify(tri) !== JSON.stringify(triParDefaut);
@@ -220,6 +229,7 @@ export function TableauInteractif({
           {TABLEAU.filtres}{filtresActifs > 0 ? ` (${filtresActifs})` : ""}
         </Bouton>
         {modifie && <Bouton variante="discret" compact onClick={retablir}>{TABLEAU.retablir}</Bouton>}
+        {colonnes.some((c) => c.choix !== undefined) && <BoutonsFiltresDefaut cle={`tableau-${cleStockage ?? legende}`} courant={choixCourants} onAppliquer={appliquerDefaut} />}
         {exporter && exporter({
           colonnes: filtrables.map((c) => c.cle),
           filtres: Object.fromEntries(filtrables.map((c) => [c.cle, (filtres[c.cle] ?? "").trim()]).filter(([, v]) => v !== "")),

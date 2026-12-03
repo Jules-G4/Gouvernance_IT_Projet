@@ -110,7 +110,7 @@ describe("Suivi d'une campagne : page à part, lecture seule", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi} />);
     for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "À faire", "En cours", "Signés", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
     // Le tableau commun apporte ses boutons de lecture (colonnes, filtres, tri) : aucun bouton de modification des entretiens.
-    expect(h).not.toMatch(/Modifier|Supprimer|Enregistrer|Signer|Valider/);
+    expect(h.replace(/Enregistrer ces filtres par défaut/g, "")).not.toMatch(/Modifier|Supprimer|Enregistrer|Signer|Valider/);
     expect(h).not.toMatch(/potentiel|9-box/i);
   });
 });
