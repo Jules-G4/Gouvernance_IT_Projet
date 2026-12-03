@@ -1,9 +1,12 @@
 /**
  * D-204 : questions personnalisées d'une offre (calcul pur, utilisable par les écrans). Jusqu'à 5 questions ; chacune est « à choisir » (2 à 6 réponses
- * possibles) ou « à rédiger » (1 000 caractères au plus), obligatoire ou non. Les réponses ne servent jamais à classer ni à calculer (RG-REC-27) ;
+ * possibles, une seule ou plusieurs : D-218) ou « à rédiger » (1 000 caractères au plus), obligatoire ou non. Les réponses ne servent jamais à classer ni à calculer (RG-REC-27) ;
  * elles ne doivent contenir aucune information sensible (même consigne que les compétences, RG-FIL-16).
  */
-export type GenreQuestion = "choix" | "texte";
+export type GenreQuestion = "choix" | "choix_multiple" | "texte";
+/** D-218 : séparateur des réponses d'un choix multiple dans le texte enregistré (une option ne contient jamais de saut de ligne). */
+export const SEPARATEUR_CHOIX = "\n";
+export const estChoix = (g: GenreQuestion) => g === "choix" || g === "choix_multiple";
 export interface QuestionOffre { rang: number; libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean }
 export const MAX_QUESTIONS_OFFRE = 5;
 export const MAX_OPTIONS = 6;
@@ -21,12 +24,12 @@ export function nettoyerQuestions(brut: unknown): Omit<QuestionOffre, "rang">[] 
     const libelle = typeof o.libelle === "string" ? o.libelle.trim() : "";
     if (libelle === "") continue; // une ligne laissée vide est ignorée
     if (libelle.length > 200) return null;
-    const genre = o.genre === "choix" ? "choix" : o.genre === "texte" ? "texte" : null;
+    const genre = o.genre === "choix" ? "choix" : o.genre === "choix_multiple" ? "choix_multiple" : o.genre === "texte" ? "texte" : null;
     if (!genre) return null;
     let options: string[] = [];
-    if (genre === "choix") {
+    if (genre !== "texte") {
       options = (Array.isArray(o.options) ? o.options : []).map((v) => (typeof v === "string" ? v.trim() : "")).filter((v) => v !== "");
-      if (options.length < 2 || options.length > MAX_OPTIONS || options.some((v) => v.length > 80)) return null;
+      if (options.length < 2 || options.length > MAX_OPTIONS || options.some((v) => v.length > 80 || v.includes("\n")) || new Set(options).size !== options.length) return null;
     }
     res.push({ libelle, genre, options, obligatoire: o.obligatoire === true });
   }
@@ -43,6 +46,12 @@ export function validerReponses(questions: QuestionOffre[], saisie: Record<strin
     if (v === "") { if (q.obligatoire) erreurs[q.rang] = "Cette question est obligatoire."; continue; }
     if (v.length > MAX_REPONSE) { erreurs[q.rang] = `Ta réponse est trop longue (${MAX_REPONSE} caractères au plus).`; continue; }
     if (q.genre === "choix" && !q.options.includes(v)) { erreurs[q.rang] = "Choisis une des réponses proposées."; continue; }
+    if (q.genre === "choix_multiple") {
+      const choisies = v.split(SEPARATEUR_CHOIX).map((x) => x.trim());
+      if (choisies.some((x) => !q.options.includes(x)) || new Set(choisies).size !== choisies.length) { erreurs[q.rang] = "Choisis parmi les réponses proposées."; continue; }
+      reponses[String(q.rang)] = q.options.filter((o) => choisies.includes(o)).join(SEPARATEUR_CHOIX); // dans l'ordre de l'offre
+      continue;
+    }
     if (q.genre === "texte" && controleTexte) { const m = controleTexte(v); if (m) { erreurs[q.rang] = m; continue; } }
     reponses[String(q.rang)] = v;
   }

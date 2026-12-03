@@ -229,6 +229,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />
             {estRh && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
+            {estRh && !kanban.autrui && kanban.cartes.some((x) => x.colonne === "Refusé") && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire">Gérer les refus</LienBouton>}
             {ouverte && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>
         )}

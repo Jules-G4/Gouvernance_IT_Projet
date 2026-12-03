@@ -4,6 +4,7 @@
  * qui relit tout à l'envoi. Aucune case à cocher (information, pas consentement, art. 6.1.b). D-161 : CV en PDF OBLIGATOIRE, fenêtre aérée en sections. Dans « Offres ouvertes », l'état de la candidature n'est JAMAIS
  * affiché (NC-4) : seulement « Candidature envoyée ». Le manager actuel n'est pas prévenu : aucun envoi vers lui.
  */
+import ReponseChoixMultiple from "./ReponseChoixMultiple";
 import { detecterCompetences } from "@/lib/cv/competences-cv";
 import { extraireTextePdf } from "@/lib/cv/extraction-pdf";
 import Link from "next/link";
@@ -181,7 +182,9 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
                     {form.questions.map((q) => {
                       const k = String(q.rang);
                       const libelle = `${q.libelle}${q.obligatoire ? "" : " (facultatif)"}`;
-                      return q.genre === "choix" ? (
+                      return q.genre === "choix_multiple" ? (
+                        <ReponseChoixMultiple key={q.rang} id={`int-q-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} options={q.options} valeur={rep[k] ?? ""} onChange={(v) => setRep((x) => ({ ...x, [k]: v }))} erreur={erreursQ[`q${q.rang}`]} />
+                      ) : q.genre === "choix" ? (
                         <Selecteur key={q.rang} id={`int-q-${q.rang}`} libelle={libelle} obligatoire={q.obligatoire} value={rep[k] ?? ""} onChange={(e) => setRep((x) => ({ ...x, [k]: e.target.value }))} erreur={erreursQ[`q${q.rang}`]}>
                           <option value="">À choisir</option>
                           {q.options.map((o) => <option key={o} value={o}>{o}</option>)}

@@ -157,6 +157,8 @@ export function TableauInteractif({
     for (const c of visibles) m[c.cle] = borne(refsTh.current[c.cle]?.getBoundingClientRect().width ?? 120);
     return m;
   };
+  // D-220 : des largeurs mémorisées avant l'ajout d'une colonne ne couvrent pas toutes les colonnes : on complète par la largeur mesurée
+  const baseComplete = (): Record<string, number> => ({ ...mesurer(), ...(largeurs ?? {}) });
   const titreDe = (cle: string) => colonnes.find((c) => c.cle === cle)?.titre || TABLEAU.actions;
   const fixer = (cle: string, largeur: number, base: Record<string, number>) => {
     const l = borne(largeur);
@@ -164,15 +166,15 @@ export function TableauInteractif({
     setAnnonce(TABLEAU.largeur(titreDe(cle), l));
   };
   const debutGlisser = (cle: string, e: PointerEvent<HTMLButtonElement>) => {
-    const base = largeurs ?? mesurer();
+    const base = baseComplete();
     glissement.current = { cle, x: e.clientX, largeur: base[cle] };
-    if (!largeurs) setLargeurs(base);
+    setLargeurs(base);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const glisser = (e: PointerEvent<HTMLButtonElement>) => {
     const g = glissement.current;
     if (!g) return;
-    setLargeurs((prec) => ({ ...(prec ?? mesurer()), [g.cle]: borne(g.largeur + e.clientX - g.x) }));
+    setLargeurs((prec) => ({ ...mesurer(), ...(prec ?? {}), [g.cle]: borne(g.largeur + e.clientX - g.x) }));
   };
   const finGlisser = (e: PointerEvent<HTMLButtonElement>) => {
     const g = glissement.current;
@@ -185,7 +187,7 @@ export function TableauInteractif({
   const clavierPoignee = (cle: string, e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    const base = largeurs ?? mesurer();
+    const base = baseComplete();
     const pas = (e.shiftKey ? GRAND_PAS : PAS) * (e.key === "ArrowRight" ? 1 : -1);
     fixer(cle, base[cle] + pas, base);
   };
@@ -209,7 +211,7 @@ export function TableauInteractif({
   const idColonnes = `${idBase}-colonnes`;
   const idFiltres = `${idBase}-filtres`;
   const sommeLargeurs = largeurs ? visibles.reduce((t, c) => t + (largeurs[c.cle] ?? 0), 0) : 0;
-  const fixe = !mobile && largeurs !== null;
+  const fixe = !mobile && largeurs !== null && visibles.every((c) => typeof largeurs[c.cle] === "number");
 
   return (
     <div className={s.tableauInteractif}>

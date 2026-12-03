@@ -13,8 +13,11 @@ describe("D-211 : formulaire d'offre", () => {
     expect(h.indexOf("Poste de référence")).toBeLessThan(h.indexOf("Intitulé du poste"));
     expect(h).toContain("pré-remplit l&#x27;offre");
   });
-  it("la mention des questions se réduit à « Pose jusqu'à 5 questions supplémentaires. »", () => {
-    expect(h).toContain("Pose jusqu&#x27;à 5 questions supplémentaires.");
+  it("aucune petite mention sous le titre ; le bloc des questions a un vrai titre", () => {
+    expect(h).not.toContain("Pose jusqu");
+    expect(h).not.toContain("seul l&#x27;intitulé est obligatoire");
+    expect(h).toContain("<h2");
+    expect(h).toContain("Questions aux candidats (facultatif)");
     expect(h).not.toContain("ne servent jamais à classer");
     expect(h).not.toContain("information de santé");
   });

@@ -4220,3 +4220,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 73 : Questions de l'offre façon formulaire, gestion des refus, retouches
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Passer les questions à choix de l'offre en mode formulaire en ligne, déplacer la précision des motifs dans l'offre et retirer des textes d'aide.
+
+**Prompt initial** : « Pour les réponses par choix dans les questions de l'offre, il faut que ce soit mis en mode google form. Donc Un champ = une réponse possible. Ensuite je dois décider si c'est reponse unique ou multiple... ect. Est ce que je suis claire ? » · « Motif a préciser ne doit pas être ici (les onglets) donc supprime cette vue. Il faut dans l'offre un bouton "Gerer les refus" : la je peux selectionner plusieurs refus et donner un motif puis le peux faire "action en masse : tout cela c'est ça. Est ce que je suis claire ? Il faut pouvoir filtrer dessus pour filtrer ceux qui n'ont pas de raison et ceux qui ont une raison » · « Quand je vais sur les croix je veux que ça se mettent en rouge comme pour les boutons annuler » · « dans le tableau vivier, quand je bouge les tailles des colonnes ça ne fonctionne pas »
+
+**Résultat brut** : éditeur à un champ par réponse avec choix unique ou multiples (migration 018), page « Gérer les refus » avec filtre sans/avec motif, onglet supprimé, textes d'aide retirés, croix rouges au survol, correction du redimensionnement du vivier ; décisions D-218 à D-220 ; 3 079 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

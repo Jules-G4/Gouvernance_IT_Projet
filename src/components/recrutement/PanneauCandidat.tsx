@@ -252,7 +252,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <section aria-labelledby="h-reponses" className={s.blocFiche}>
           <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
           <ul className={s.reponsesQuestions}>
-            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong><p>{r.reponse}</p></li>)}
+            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong>{r.reponse.includes("\n") ? <ul>{r.reponse.split("\n").map((x) => <li key={x}>{x}</li>)}</ul> : <p>{r.reponse}</p>}</li>)}
           </ul>
         </section>
       )}

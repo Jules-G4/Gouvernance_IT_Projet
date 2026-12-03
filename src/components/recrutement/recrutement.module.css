@@ -333,3 +333,8 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .ligneMasse:hover { background: var(--jules-surface-2); }
 .ligneMasse input { width: 20px; height: 20px; accent-color: var(--jules-action); }
 .cellulePrincipale { display: flex; flex-direction: column; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+
+/* D-218 : une réponse possible par champ (éditeur de questions de l'offre) */
+.ligneOptionQuestion { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--jules-esp-3); align-items: end; }
+.choixMultiple { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 0; padding: 0; margin: 0; min-width: 0; }
+.choixMultiple legend { font-weight: var(--jules-poids-action); padding: 0; margin-bottom: var(--jules-esp-1); }
