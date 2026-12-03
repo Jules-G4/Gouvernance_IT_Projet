@@ -4120,3 +4120,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 68 : Retours de recette (filtres, grilles, boutons, fiche lente, calendrier, vivier)
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Corriger les points relevés à la recette : vides dans les filtres des offres, attribution libre des grilles aux contrats, fenêtre des modèles trop petite, boutons sans retour visuel, fiche et grille lentes depuis le calendrier, débordement des compétences, période d'un événement, vivier incomplet, nom de la RH sur les offres, recherche sans accents.
+
+**Prompt initial** : « Plusieurs problème : dans le carré des filtres recrutements (au niveau des offres) il y a bcp de vide. Ensuite, dans les grilles d'examination, je ne peux pas mettre des condition […] Pour gerer les grilles, c'est trop petit […] Le problème des boutons qui ne chargent pas n'est pas résolu. Depuis le calendrier > ouvrir la fiche candidat et la grille. C'est très long à charger […] les compétences en + sortent du carré compétence […] Sur le calendrier de recrutement, je dois pouvoir selectionner la periode de l'evenement […] Dans le vivier il devrait y avoir toutes les candidatures que tu as ajouter […] » · « Sur les offres, je ne vois pas quel RH les gère. Le nom de la personne est censé apparaitre » · « les barres de recherche doivent faire abstractions des accents et majuscule »
+
+**Résultat brut** : voir décision D-209 ; 3 039 tests verts ; migration 20261202000015 appliquée ; 61 fiches ajoutées au vivier en base.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

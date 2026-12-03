@@ -90,8 +90,8 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
       </div>
       )}
-      {grille !== null && !rectification && fiche && (
-        <aside className={s.grilleCol}><GrilleEntretien key={grille} integre entretienId={grille} candidat={`${fiche.prenom} ${fiche.nom}`} onFermer={() => setGrille(null)} onChange={charger} /></aside>
+      {grille !== null && !rectification && (
+        <aside className={s.grilleCol}><GrilleEntretien key={grille} integre entretienId={grille} candidat={fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`} onFermer={() => setGrille(null)} onChange={charger} /></aside>
       )}
       </div>
       {pied && <div className={s.pieds}>{pied}</div>}

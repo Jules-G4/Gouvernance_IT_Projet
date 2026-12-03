@@ -38,8 +38,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const mot = normaliser(fr.recherche.trim());
   const passe = (o: OffreVue) =>
     (fr.statuts.length === 0 || fr.statuts.includes(o.statut)) && (fr.services.length === 0 || fr.services.includes(o.codeService ?? "")) &&
-    (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) &&
-    (!mot || [o.intitule, o.managerNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => normaliser(t ?? "").includes(mot)));
+    (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) && (fr.gestionnaires.length === 0 || fr.gestionnaires.includes(o.rhNom ?? "")) &&
+    (!mot || [o.intitule, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => normaliser(t ?? "").includes(mot)));
   const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
   const autresOffres = rh ? offres.filter((o) => !o.mienne && passe(o)) : [];
   const uniques = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].sort((x, y) => x.localeCompare(y, "fr"));
@@ -47,6 +47,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     { cle: "statuts" as const, titre: "Statut", options: (Object.keys(LIBELLE_STATUT) as StatutOffre[]).map((k) => ({ code: k, libelle: LIBELLE_STATUT[k] })) },
     { cle: "services" as const, titre: "Service", options: uniques(offres.map((o) => o.codeService)).map((c) => ({ code: c, libelle: c })) },
     { cle: "managers" as const, titre: "Manager", options: uniques(offres.map((o) => o.managerNom)).map((c) => ({ code: c, libelle: c })) },
+    { cle: "gestionnaires" as const, titre: "Gérée par (RH)", options: uniques(offres.map((o) => o.rhNom ?? null)).map((c) => ({ code: c, libelle: c })) },
     { cle: "contrats" as const, titre: "Contrat", options: uniques(offres.map((o) => o.typeContrat)).map((c) => ({ code: c, libelle: c })) },
   ];
   const visibles = rh ? [] : offres.filter((o) => filtre === "tous" || o.statut === filtre);
@@ -106,6 +107,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
                   </p>
                   <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
+                  {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"} (RH){o.mienne ? " · c'est toi" : ""}</p>}
                   {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
                   {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
                   {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}

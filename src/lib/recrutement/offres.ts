@@ -32,6 +32,7 @@ export interface OffreVue {
   /** RH seulement : candidatures reçues (toutes colonnes) */ candidatures: number | null;
   /** Vrai si la personne peut ouvrir le Kanban de cette offre. */ kanban: boolean;
   /** D-205 : RH seulement : offre créée par la personne connectée (modifiable) ; sinon consultation seulement. */ mienne?: boolean;
+  /** D-209 : RH seulement : nom de la personne RH qui gère l'offre (celle qui l'a créée). */ rhNom?: string | null;
 }
 
 type LigneOffre = {
@@ -80,7 +81,7 @@ export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
     if (o.statut === "publiee") return true;
     return ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && (o.statut === "pourvue" || o.statut === "annulee");
   });
-  const pers = await personnes([...new Set(visibles.map((o) => o.id_manager).filter((x): x is number => x !== null))]);
+  const pers = await personnes([...new Set(visibles.flatMap((o) => [o.id_manager, ctx.estRh ? (o.cree_par ?? null) : null]).filter((x): x is number => x !== null))]);
   let compte = new Map<string, number>();
   if (ctx.estRh) {
     const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id").limit(20000);
@@ -105,6 +106,7 @@ function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof per
     kanban: ctx.estRh || manager,
     // D-205 : une offre est « à moi » (modifiable) si c'est moi, RH, qui l'ai créée ; les autres offres se consultent seulement
     mienne: ctx.estRh && o.cree_par === ctx.moi.id,
+    rhNom: ctx.estRh && o.cree_par ? (() => { const r = pers.get(o.cree_par); return r ? `${r.prenom} ${r.nom}` : null; })() : null,
   };
 }
 
@@ -119,7 +121,7 @@ export async function ficheOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "o
     await tracerRefus(ctx, "offre_page", idOpaque(id) ? id : null, null);
     return refuse;
   }
-  const pers = await personnes(o.id_manager !== null ? [o.id_manager] : []);
+  const pers = await personnes([o.id_manager, ctx.estRh ? (o.cree_par ?? null) : null].filter((x): x is number => x !== null));
   return { statut: "ok", offre: versVue(ctx, o, pers, new Map()) };
 }
 

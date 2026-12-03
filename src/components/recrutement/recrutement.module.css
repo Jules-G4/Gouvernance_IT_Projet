@@ -323,3 +323,12 @@
 .editeurModele { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); align-items: start; }
 @media (min-width: 900px) { .editeurModele { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
 .ligneQuestionModele { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--jules-esp-3); align-items: end; }
+
+/* D-209 : rien ne déborde des cadres de la fiche, même en demi-largeur (fiche et grille côte à côte) : les trois listes passent à la ligne selon la place, les pastilles se replient */
+@media (min-width: 720px) { .troisCartes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); } }
+.troisCartes > div { min-width: 0; overflow-wrap: anywhere; }
+.troisCartes ul { padding-left: var(--jules-esp-4); margin: 0; }
+.blocFiche { min-width: 0; overflow-wrap: anywhere; }
+.pastilles { min-width: 0; }
+.pastilles li { max-width: 100%; }
+.pastilles li > * { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -11,9 +11,9 @@ import f from "./filtres.module.css";
 import r from "./recrutement.module.css";
 import st from "../tableau-de-bord-rh/effectifs.module.css";
 
-export interface EtatFiltresOffres { statuts: string[]; services: string[]; managers: string[]; contrats: string[]; recherche: string }
-export type CleMenu = "statuts" | "services" | "managers" | "contrats";
-export const FILTRES_OFFRES_VIDES: EtatFiltresOffres = { statuts: [], services: [], managers: [], contrats: [], recherche: "" };
+export interface EtatFiltresOffres { statuts: string[]; services: string[]; managers: string[]; gestionnaires: string[]; contrats: string[]; recherche: string }
+export type CleMenu = "statuts" | "services" | "managers" | "gestionnaires" | "contrats";
+export const FILTRES_OFFRES_VIDES: EtatFiltresOffres = { statuts: [], services: [], managers: [], gestionnaires: [], contrats: [], recherche: "" };
 
 export default function FiltresOffres({ etat, onChange, menus, compte }: {
   etat: EtatFiltresOffres; onChange: (e: EtatFiltresOffres) => void;
@@ -58,7 +58,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte }: {
         })}
       </div>
       <div className={f.champBarre}>
-        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher : nom de l'offre, manager, service, statut…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
+        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher : nom de l'offre, manager, RH, service, statut…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
           onChange={(e) => onChange({ ...etat, recherche: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       </div>
       {pastilles.length > 0 && (

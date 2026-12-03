@@ -154,12 +154,15 @@ export async function lireGrille(ctx: CtxRec, entretienId: unknown): Promise<{ s
   const c = await carteDeLEntretien(ctx, entretienId, "entretien_lecture");
   if (!c) return refuse;
   const autrui = c.d.acces === "rh" && c.d.offre.cree_par !== ctx.moi.id;
-  const g = await admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le").eq("entretien_id", c.e.id).maybeSingle();
+  // D-209 : lectures indépendantes en parallèle (la grille s'ouvre sans attendre la fiche)
+  const [g, modeles, o] = await Promise.all([
+    admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le").eq("entretien_id", c.e.id).maybeSingle(),
+    chargerModeles(),
+    admin().from("offres_emploi").select("competences, type_contrat").eq("id", c.d.carte.offre_id).maybeSingle(),
+  ]);
   if (g.error) throw new Error("grille");
-  const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule" || autrui;
-  const modeles = await chargerModeles();
-  const o = await admin().from("offres_emploi").select("competences, type_contrat").eq("id", c.d.carte.offre_id).maybeSingle();
   if (o.error) throw new Error("offre");
+  const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule" || autrui;
   const propose = modelePropose(modeles, (o.data?.type_contrat as string | null) ?? null);
   if (g.data) {
     return { statut: "ok", grille: { modeles, modeleId: null, competencesOffre: (o.data?.competences as string[] | null) ?? [], lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: nettoyerCriteres(g.data.criteres) ?? [], questions: g.data.questions ?? "", synthese: g.data.synthese ?? "", terminee: g.data.terminee_le !== null, modifiable: g.data.terminee_le === null && !ferme } };
