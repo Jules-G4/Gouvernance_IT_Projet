@@ -4160,3 +4160,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 70 : Poste de référence en tête du formulaire d'offre
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Mettre le poste de référence en premier et pré-remplir l'offre ; raccourcir la mention des questions supplémentaires.
+
+**Prompt initial** : « dans la creationd es offres et la modification, pour les questions supplémentaires à poser aux candidats il y a cette mention : […] Supprime la. Garde juste : Pose jusqu'à 5 questions supplémentaire » · « de plus, le poste de référence devrait être au début de l'offre car quand on choisit l'offre de référence, cela devrait tout pré-remplir, et on aurait juste à modifier quelque élèment »
+
+**Résultat brut** : poste de référence en tête avec pré-remplissage des champs vides ; mention des questions raccourcie ; décision D-211 ; 3 052 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

@@ -4,7 +4,7 @@
  * obligatoires ou non. Facultatif : une offre sans question se dépose comme avant. Le serveur revérifie tout.
  */
 import { Bouton, Champ, Choix, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
-import { CONSIGNE_REPONSES, MAX_QUESTIONS_OFFRE, type GenreQuestion } from "@/lib/recrutement/questions-offre";
+import { MAX_QUESTIONS_OFFRE, type GenreQuestion } from "@/lib/recrutement/questions-offre";
 import s from "./recrutement.module.css";
 
 export interface QuestionBrouillon { libelle: string; genre: GenreQuestion; options: string; obligatoire: boolean }
@@ -14,7 +14,7 @@ export default function EditeurQuestions({ questions, onChange, erreur }: { ques
   return (
     <fieldset className={s.blocFiche}>
       <legend>Questions aux candidats (facultatif)</legend>
-      <p className="legende">Pose jusqu&apos;à {MAX_QUESTIONS_OFFRE} questions en plus du CV, sur le poste uniquement. Les réponses s&apos;affichent dans la fiche ; elles ne servent jamais à classer. {CONSIGNE_REPONSES}</p>
+      <p className="legende">Pose jusqu&apos;à {MAX_QUESTIONS_OFFRE} questions supplémentaires.</p>
       {erreur && <MessageErreurChamp id="questions-erreur">{erreur}</MessageErreurChamp>}
       {questions.map((q, i) => (
         <div key={i} className={s.pile}>

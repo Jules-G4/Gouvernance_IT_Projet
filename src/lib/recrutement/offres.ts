@@ -292,5 +292,48 @@ export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
   if (error) throw new Error("postes");
   const s = new Set<string>();
   for (const p of data ?? []) if (estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef)) s.add(p.intitule_poste);
+  // D-211 : les intitulés des offres déjà créées servent aussi de référence (on repart d'une offre existante)
+  const o = await admin().from("offres_emploi").select("intitule").limit(2000);
+  if (o.error) throw new Error("postes");
+  for (const x of o.data ?? []) if (typeof x.intitule === "string" && x.intitule) s.add(x.intitule);
   return [...s].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+export interface PreRemplissage {
+  intitule: string; codeService: string | null; niveau: string | null; typeContrat: string | null; competences: string[];
+  description: string | null; profil: string | null; idManager: number | null;
+  questions: { libelle: string; genre: "choix" | "texte"; options: string[]; obligatoire: boolean }[];
+}
+const plusFrequent = (v: (string | null | undefined)[]): string | null => {
+  const n = new Map<string, number>();
+  for (const x of v) if (x) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+};
+
+/**
+ * D-211 : pré-remplissage de l'offre à partir du poste de référence (RH, vue RH) : service, niveau et compétences des collaborateurs qui occupent ce poste ; description, profil,
+ * contrat, manager et questions de l'offre la plus récente du même intitulé. Aide à la saisie seulement : rien n'est enregistré, la personne modifie ce qui change.
+ */
+export async function preRemplirDepuisPoste(ctx: CtxRec, poste: unknown): Promise<{ statut: "ok"; modele: PreRemplissage } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  if (typeof poste !== "string" || poste.trim() === "" || poste.length > 120) return echec("REC_VALIDATION", { champs: { posteReference: "Choisis un poste de référence de la liste." } });
+  const a = admin();
+  const [c, o] = await Promise.all([
+    a.from("collaborateurs").select("code_service, niveau_classification, competences_cles, date_embauche, date_fin_contrat").eq("intitule_poste", poste).limit(500),
+    a.from("offres_emploi").select("id, intitule, code_service, type_contrat, niveau_classification, description, profil_recherche, competences, id_manager").eq("intitule", poste).order("modifie_le", { ascending: false }).limit(1),
+  ]);
+  if (c.error || o.error) throw new Error("preremplissage");
+  const titulaires = (c.data ?? []).filter((x) => estActifLe({ dateEmbauche: x.date_embauche, dateFin: x.date_fin_contrat }, ctx.dateRef));
+  const offre = (o.data ?? [])[0] as null | { id: string; code_service: string | null; type_contrat: string | null; niveau_classification: string | null; description: string | null; profil_recherche: string | null; competences: string[] | null; id_manager: number | null };
+  const competences = lireCompetences([...(offre?.competences ?? []), ...titulaires.map((x) => x.competences_cles ?? "")].join(","));
+  const { questionsDeOffre } = await import("./questions-offre-serveur");
+  const questions = offre ? (await questionsDeOffre(offre.id)).map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire })) : [];
+  return {
+    statut: "ok",
+    modele: {
+      intitule: poste, codeService: offre?.code_service ?? plusFrequent(titulaires.map((x) => x.code_service)), niveau: offre?.niveau_classification ?? plusFrequent(titulaires.map((x) => x.niveau_classification)),
+      typeContrat: offre?.type_contrat ?? null, competences: competences.slice(0, 20), description: offre?.description ?? null, profil: offre?.profil_recherche ?? null,
+      idManager: offre?.id_manager ?? null, questions,
+    },
+  };
 }
