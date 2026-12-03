@@ -12,7 +12,7 @@ import { urlSuivi } from "@/lib/liens";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Badge, BadgeNiveau, Banniere, Carte, Definitions, Repliable } from "@/components/ui/base";
+import { Badge, BadgeNiveau, Banniere, Carte, Definitions, LienRetour, Repliable } from "@/components/ui/base";
 import { COLONNES_SENSIBLES, LIBELLES_COLONNES, TOUTES_COLONNES, type NomColonne } from "@/lib/import/constantes";
 import { detailIncoherence, type FicheActuelle } from "@/lib/donnees-import";
 import { dateCourte, dateHeure, nombreFrancais } from "@/lib/format";
@@ -65,9 +65,9 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
   if (!d) {
     return (
       <>
+        <LienRetour href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</LienRetour>
         <h1>{INCOHERENCES.titre}</h1>
         <Banniere statut="info">{INCOHERENCES.introuvable}</Banniere>
-        <p><Link href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</Link></p>
       </>
     );
   }
@@ -105,6 +105,7 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
 
   return (
     <>
+      <LienRetour href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</LienRetour>
       <div className={s.entete}>
         <FilAriane etapes={[...INCOHERENCES.filAriane, INCOHERENCES.titreDetail(l.ligne)]} className={`${s.filAriane} ${s.masqueMobile}`} />
         <div className={s.entre}>
@@ -225,7 +226,6 @@ export default async function DetailIncoherence({ params }: { params: Promise<{ 
         </Carte>
       )}
 
-      <p><Link href={urlSuivi("incoherences")}>{INCOHERENCES.retourListe}</Link></p>
     </>
   );
 }

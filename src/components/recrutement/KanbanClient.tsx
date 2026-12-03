@@ -270,7 +270,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               <div className={s.triColonne}>
                 {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact icone="ajouter" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier les nouveaux ({kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})</Bouton>}
                 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier les présélectionnés ({kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})</Bouton>}
-                {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé") && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact>Gérer les refus</LienBouton>}
+                {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact>Gérer les refus sans motif ({kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})</LienBouton>}
               </div>
             <section
               aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}

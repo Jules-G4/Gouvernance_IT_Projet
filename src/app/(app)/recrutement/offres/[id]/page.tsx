@@ -5,7 +5,7 @@ import { Icone } from "@/components/ui/Icone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Badge, Carte } from "@/components/ui/base";
+import { Badge, Carte, LienRetour } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import { kanbanDe } from "@/lib/recrutement/candidats";
@@ -41,7 +41,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
     const infos = [o.codeService, o.typeContrat, o.niveau].filter(Boolean) as string[];
     return (
       <div className={s.offreSections}>
-        <p><Link href="/recrutement" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux offres</Link></p>
+        <LienRetour href="/recrutement">Retour aux offres</LienRetour>
         <Carte className={s.offreHero}>
           <div className={s.offreHeroTexte}>
             <div className={s.entete}><h1>{o.intitule}</h1><Badge statut={o.statut === "publiee" ? "succes" : "neutre"}>{LIBELLE_STATUT[o.statut]}</Badge></div>

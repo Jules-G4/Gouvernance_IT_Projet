@@ -4316,3 +4316,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 78 : Gérer les refus sans motif, boutons Retour uniformes
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Limiter « Gérer les refus » aux refus sans motif et uniformiser les boutons « Retour » de toutes les pages.
+
+**Prompt initial** : « je n'ai pas à gérer les refus avec motif... l'objectif c'est de gerer les motifs sans motif. ça n'a pas de sens » · « les boutons "retour" au niveau des pages doivent être tous pariel (sous forme de bouton) et au même endroit » · « sur toutes lespages/ tous les ecrans »
+
+**Résultat brut** : bouton affiché seulement s'il existe des refus sans motif, page filtrée sur « Sans motif » par défaut ; composant `LienRetour` (bouton secondaire compact, en haut de page) utilisé par les en-têtes de page et les écrans qui avaient un lien « Retour » ; décision D-228 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

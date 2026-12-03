@@ -7,7 +7,7 @@ import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Banniere } from "@/components/ui/base";
+import { Banniere, LienRetour } from "@/components/ui/base";
 import { depotCorrections } from "@/lib/import/corrections-adaptateur";
 import { avertissementToujoursVrai, CORRIGEABLES, jetonFiche, managersProposes, rapportCorrigeable } from "@/lib/import/corrections";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -26,7 +26,7 @@ export default async function PageCorriger({ params }: { params: Promise<{ id: s
   const admin = adminServeur();
   const mdp = motDePasseDemo();
   const retour = `/administration/import/rapports/${encodeURIComponent(id)}`;
-  const message = (m: string) => (<><h1>{COR.titrePage}</h1><Banniere statut="info">{m}</Banniere><p><Link href={retour}>{COR.retourRapport}</Link></p></>);
+  const message = (m: string) => (<><LienRetour href={retour}>{COR.retourRapport}</LienRetour><h1>{COR.titrePage}</h1><Banniere statut="info">{m}</Banniere></>);
   if (!admin || !mdp || !/^\d{1,12}$/.test(anomalieId)) return <AccesRefuse />;
   const dep = depotCorrections(admin, mdp, { id: moi.id, libelle: "" });
   const a = await dep.anomalie(Number(anomalieId));
