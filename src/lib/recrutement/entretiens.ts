@@ -209,8 +209,22 @@ async function offresVisibles(ctx: CtxRec): Promise<string[] | "toutes" | null> 
   return null;
 }
 
-async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie" | "realise")[]): Promise<CreneauVue[] | null> {
+/**
+ * D-214 : périmètre des COMPTEURS de l'accueil (tâches). Le RH lit toutes les offres, mais ses tâches ne comptent que les offres qu'il gère (celles qu'il a créées) ;
+ * le manager garde ses offres rattachées. Les écrans de lecture (calendrier, liste) gardent `offresVisibles`.
+ */
+async function offresDeMesTaches(ctx: CtxRec): Promise<string[] | null> {
+  if (ctx.estRh) {
+    const { data, error } = await admin().from("offres_emploi").select("id").eq("cree_par", ctx.moi.id).limit(5000);
+    if (error) throw new Error("offres");
+    return (data ?? []).map((o) => o.id as string);
+  }
   const vis = await offresVisibles(ctx);
+  return vis === "toutes" ? [] : vis;
+}
+
+async function creneaux(ctx: CtxRec, du: string, au: string, statuts: ("planifie" | "realise")[], seulementMesOffres = false): Promise<CreneauVue[] | null> {
+  const vis = seulementMesOffres ? await offresDeMesTaches(ctx) : await offresVisibles(ctx);
   if (vis === null) return null;
   if (vis !== "toutes" && vis.length === 0) return [];
   const a = admin();
@@ -280,17 +294,17 @@ export async function calendrierEntretiens(ctx: CtxRec, vueBrute: unknown, dateB
 
 /** Rappel : entretiens PLANIFIÉS d'aujourd'hui à aujourd'hui + 6 jours inclus. null : la personne n'est pas concernée (pas de bloc). */
 export async function rappelEntretiens(ctx: CtxRec): Promise<CreneauVue[] | null> {
-  const c = await creneaux(ctx, ctx.dateRef, ajouterJours(ctx.dateRef, 6), ["planifie"]);
+  const c = await creneaux(ctx, ctx.dateRef, ajouterJours(ctx.dateRef, 6), ["planifie"], true); // D-214 : rappel de l'accueil = mon périmètre
   return c === null ? null : c.filter((x) => dansLes7Jours(x.date, ctx.dateRef));
 }
 
 /** QMB-04 : nombre (seulement) de candidatures dans « Nouveau », pour le RH et le manager rattaché ; null = rien à montrer. */
 export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | null> {
-  const vis = await offresVisibles(ctx);
+  if (await offresVisibles(ctx) === null) return null;
+  const vis = await offresDeMesTaches(ctx); // D-214 : RH = les offres qu'il gère seulement
   if (vis === null) return null;
-  if (vis !== "toutes" && vis.length === 0) return 0;
-  let q = admin().from("candidatures").select("id", { count: "exact", head: true }).eq("colonne", "Nouveau");
-  if (vis !== "toutes") q = q.in("offre_id", vis);
+  if (vis.length === 0) return 0;
+  const q = admin().from("candidatures").select("id", { count: "exact", head: true }).eq("colonne", "Nouveau").in("offre_id", vis);
   const { count, error } = await q;
   if (error) throw new Error("nouveaux");
   return count ?? 0;

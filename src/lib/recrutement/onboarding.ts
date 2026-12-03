@@ -123,7 +123,7 @@ export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string
 };
 
 /** RH_ADMIN en vue RH : tous les onboardings ; manager en vue manager : ceux de ses offres (hors brouillon). Le droit est relu par offre, comme pour la fiche. Autres : refus tracé. */
-export async function listeOnboardings(ctx: CtxRec): Promise<{ statut: "ok"; lignes: LigneOnboarding[] } | Refus> {
+export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false): Promise<{ statut: "ok"; lignes: LigneOnboarding[] } | Refus> {
   const manager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
   if (!ctx.estRh && !manager) { await tracerRefus(ctx, "onboarding_liste", null, null); return refuse; }
   const a = admin();
@@ -135,7 +135,7 @@ export async function listeOnboardings(ctx: CtxRec): Promise<{ statut: "ok"; lig
   if (cs.error) throw new Error("candidatures");
   const offreIds = [...new Set((cs.data ?? []).map((c) => c.offre_id))];
   const [of, ts] = await Promise.all([
-    a.from("offres_emploi").select("id, intitule, type_contrat, niveau_classification, id_manager, statut").in("id", offreIds).limit(1000),
+    a.from("offres_emploi").select("id, intitule, type_contrat, niveau_classification, id_manager, statut, cree_par").in("id", offreIds).limit(1000),
     a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obs.map((x) => x.id)).limit(5000),
   ]);
   if (of.error || ts.error) throw new Error("liste onboarding");
@@ -145,6 +145,7 @@ export async function listeOnboardings(ctx: CtxRec): Promise<{ statut: "ok"; lig
     const o = c ? (of.data ?? []).find((y) => y.id === c.offre_id) : undefined;
     if (!c || !o) continue;
     if (!accesCandidats({ id: ctx.moi.id, profil: ctx.moi.profil }, ctx.vue, { idManager: o.id_manager, statut: o.statut })) continue; // même contrôle que la fiche
+    if (seulementMesOffres && ctx.estRh && o.cree_par !== ctx.moi.id) continue; // D-214 : compteur de l'accueil = les offres que je gère
     const essai = periodeEssai(x.date_arrivee, categorieDuNiveau(x.niveau_retenu ?? o.niveau_classification), o.type_contrat);
     const mes = (ts.data ?? []).filter((y) => y.onboarding_id === x.id).sort((p, q) => p.numero - q.numero);
     const av = avancement(TACHES.map((def) => !!mes.find((y) => y.numero === def.numero)?.cochee), essai.genre !== "date");
