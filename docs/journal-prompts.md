@@ -4240,3 +4240,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 74 : Propositions du vivier, filtres triés et cherchables, candidature interne RH
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Proposer des profils du vivier dans une offre, trier et rendre cherchables les choix des filtres, corriger l'éligibilité des personnes RH aux candidatures internes.
+
+**Prompt initial** : « j'aimerai que quand je suis dans une offre, Jules me fasse des propositions du Vivier s'il y a des correspondance entre 80% et 100% pour le poste concernée dans le vivier. Attention : cela ne doit pas proposer des profils qui ont déjà "été vu dans l'offre (en nouveau, rejete etc.. pour toutes les etapes) » · « Quand on filtre, il faudrait que les champs des filtres soient systématiquement rangé par ordre alphabétique (dans toutes les vues, sur tous les ecran) » · « Il faudrait que je puisse chercher qui je cherche en particulier dans les filtres aussi » · « Vue collab en tant que RH, je vois des offres auxquels je ne peux pas postuler car je les gère. je ne suis pas censé pouvoir y postuler donc elle ne devrait pas m'etre recommander.. par contre je dois pouvoir postuler aux offres que je ne gère pas, et donc elles devraient m'etre reco »
+
+**Résultat brut** : encart « Propositions du vivier » dans le tableau de l'offre, choix des filtres triés avec champ de recherche, mention « (RH) » retirée, éligibilité RH par offre ; décisions D-221 à D-223 ; 3 085 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

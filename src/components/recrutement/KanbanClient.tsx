@@ -22,6 +22,8 @@ import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
+import PropositionsVivier from "./PropositionsVivier";
+import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauCandidat from "./PanneauCandidat";
 import s from "./recrutement.module.css";
 
@@ -44,7 +46,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
 
-export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {} }: { kanban: KanbanVue; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [] }: { kanban: KanbanVue; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   const { offre, estRh, ouverte } = kanban;
   const [menu, setMenu] = useState<string | null>(null);
@@ -236,6 +238,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       />
       {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
+      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (

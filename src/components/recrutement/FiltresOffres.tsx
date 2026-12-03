@@ -4,6 +4,7 @@
  * avec une recherche libre (nom de l'offre, manager, service, contrat, statut). Filtrage immédiat dans le navigateur : aucune donnée en plus, le serveur
  * a déjà limité la liste aux offres que la personne peut lire.
  */
+import ListeChoixCherchable from "@/components/ui/ListeChoixCherchable";
 import { useEffect, useId, useRef, useState } from "react";
 import { Champ } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -47,12 +48,14 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
               </button>
               {ouvert === m.cle && (
                 <div id={id} className={st.panneau} role="group" aria-label={m.titre}>
-                  {m.options.map((o) => (
-                    <label key={o.code} className={st.option}>
-                      <input type="checkbox" checked={etat[m.cle].includes(o.code)} onChange={() => basculer(m.cle, o.code)} />
-                      {o.libelle}
-                    </label>
-                  ))}
+                  <ListeChoixCherchable options={m.options} titre={m.titre}>
+                    {(vis) => vis.map((o) => (
+                      <label key={o.code} className={st.option}>
+                        <input type="checkbox" checked={etat[m.cle].includes(o.code)} onChange={() => basculer(m.cle, o.code)} />
+                        {o.libelle}
+                      </label>
+                    ))}
+                  </ListeChoixCherchable>
                 </div>
               )}
             </div>
