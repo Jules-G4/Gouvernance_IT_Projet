@@ -8,11 +8,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Champ } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import f from "./filtres.module.css";
+import r from "./recrutement.module.css";
 import st from "../tableau-de-bord-rh/effectifs.module.css";
 
-export interface EtatFiltresOffres { statuts: string[]; services: string[]; managers: string[]; contrats: string[]; recherche: string }
-export type CleMenu = "statuts" | "services" | "managers" | "contrats";
-export const FILTRES_OFFRES_VIDES: EtatFiltresOffres = { statuts: [], services: [], managers: [], contrats: [], recherche: "" };
+export interface EtatFiltresOffres { statuts: string[]; services: string[]; managers: string[]; gestionnaires: string[]; contrats: string[]; recherche: string }
+export type CleMenu = "statuts" | "services" | "managers" | "gestionnaires" | "contrats";
+export const FILTRES_OFFRES_VIDES: EtatFiltresOffres = { statuts: [], services: [], managers: [], gestionnaires: [], contrats: [], recherche: "" };
 
 export default function FiltresOffres({ etat, onChange, menus, compte }: {
   etat: EtatFiltresOffres; onChange: (e: EtatFiltresOffres) => void;
@@ -31,7 +32,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte }: {
   const basculer = (cle: CleMenu, v: string) => onChange({ ...etat, [cle]: etat[cle].includes(v) ? etat[cle].filter((x) => x !== v) : [...etat[cle], v] });
   const pastilles = menus.flatMap((m) => etat[m.cle].map((v) => ({ cle: `${m.cle}-${v}`, libelle: m.options.find((o) => o.code === v)?.libelle ?? v, retirer: () => basculer(m.cle, v) })));
   return (
-    <form className={st.barreFiltres} ref={zone} aria-label="Filtres des offres" onSubmit={(e) => e.preventDefault()}>
+    <form className={`${st.barreFiltres} ${r.barreFiltresOffres}`} ref={zone} aria-label="Filtres des offres" onSubmit={(e) => e.preventDefault()}>
       <div className={st.menus} role="group" aria-label="Filtrer les offres">
         <span className={st.libelleFiltrer}><Icone nom="filtre" taille={16} /> Filtrer :</span>
         {menus.map((m) => {
@@ -57,7 +58,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte }: {
         })}
       </div>
       <div className={f.champBarre}>
-        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher" placeholder="Nom de l'offre, manager, service, statut…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
+        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher : nom de l'offre, manager, RH, service, statut…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
           onChange={(e) => onChange({ ...etat, recherche: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       </div>
       {pastilles.length > 0 && (
@@ -67,7 +68,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte }: {
           ))}
         </ul>
       )}
-      <p className="legende" role="status" aria-live="polite">{compte}</p>
+      <p className={`legende ${r.compteOffres}`} role="status" aria-live="polite">{compte}</p>
     </form>
   );
 }

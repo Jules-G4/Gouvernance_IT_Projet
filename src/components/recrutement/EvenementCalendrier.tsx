@@ -4,16 +4,17 @@
  * Visibles et modifiables par leur seul auteur ; le serveur relit tout (le navigateur n'envoie que ses choix).
  */
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { actionEnregistrerEvenement, actionSupprimerEvenement } from "@/app/(app)/recrutement/actions";
-import { Banniere, Bouton, Champ, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
-import { DUREES_EVENEMENT, type EvenementVue } from "@/lib/recrutement/evenements-calendrier-regles";
+import type { EvenementVue } from "@/lib/recrutement/evenements-calendrier-regles";
 import c from "./calendrier.module.css";
 
-interface Brouillon { id: string | null; titre: string; date: string; heure: string; duree: string; note: string }
+interface Brouillon { id: string | null; titre: string; date: string; heure: string; fin: string; note: string }
 const ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
-const libelleDuree = (m: number) => (m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} h` : `${Math.floor(m / 60)} h ${m % 60}`);
+const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const enHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 function FormulaireEvenement({ initial, onFermer }: { initial: Brouillon; onFermer: () => void }) {
   const routeur = useRouter();
@@ -23,7 +24,9 @@ function FormulaireEvenement({ initial, onFermer }: { initial: Brouillon; onFerm
   async function enregistrer() {
     setOccupe(true); setErreur(null);
     try {
-      const r = await actionEnregistrerEvenement(b.id, { titre: b.titre, date: b.date, heure: b.heure, duree: Number(b.duree), note: b.note });
+      const duree = /^\d{2}:\d{2}$/.test(b.heure) && /^\d{2}:\d{2}$/.test(b.fin) ? minutes(b.fin) - minutes(b.heure) : 0;
+      if (duree < 5) { setErreur("L'heure de fin doit être au moins 5 minutes après l'heure de début."); setOccupe(false); return; }
+      const r = await actionEnregistrerEvenement(b.id, { titre: b.titre, date: b.date, heure: b.heure, duree, note: b.note });
       if ("statut" in r && r.statut === "ok") { routeur.refresh(); onFermer(); return; }
       if ("statut" in r && r.statut === "session") { window.location.assign("/connexion"); return; }
       setErreur("message" in r && typeof r.message === "string" ? r.message : ERREUR);
@@ -46,10 +49,8 @@ function FormulaireEvenement({ initial, onFermer }: { initial: Brouillon; onFerm
         {erreur && <Banniere statut="erreur" role="alert"><p>{erreur}</p></Banniere>}
         <Champ id="evt-titre" libelle="Titre" obligatoire value={b.titre} maxLength={100} onChange={(e) => setB({ ...b, titre: e.target.value })} placeholder="Ex. : Point recrutement" />
         <Champ id="evt-date" libelle="Date" type="date" obligatoire value={b.date} onChange={(e) => setB({ ...b, date: e.target.value })} />
-        <Champ id="evt-heure" libelle="Heure" type="time" obligatoire value={b.heure} onChange={(e) => setB({ ...b, heure: e.target.value })} />
-        <Selecteur id="evt-duree" libelle="Durée" value={b.duree} onChange={(e) => setB({ ...b, duree: e.target.value })}>
-          {DUREES_EVENEMENT.map((d) => <option key={d} value={d}>{libelleDuree(d)}</option>)}
-        </Selecteur>
+        <Champ id="evt-heure" libelle="De (heure de début)" type="time" obligatoire value={b.heure} onChange={(e) => setB({ ...b, heure: e.target.value })} />
+        <Champ id="evt-fin" libelle="À (heure de fin)" type="time" obligatoire value={b.fin} onChange={(e) => setB({ ...b, fin: e.target.value })} />
         <ZoneTexte id="evt-note" libelle="Note (facultatif)" value={b.note} onChange={(e) => setB({ ...b, note: e.target.value })} aide={`${b.note.length} / 255 caractères`} />
         <p className="legende">Seul toi vois cet événement. N&apos;y écris aucune information sur une personne.</p>
         {b.id && <div><Bouton variante="danger" compact enCours={occupe} onClick={supprimer}>Supprimer l&apos;événement</Bouton></div>}
@@ -63,7 +64,7 @@ export function BoutonNouvelEvenement({ dateDefaut }: { dateDefaut: string }) {
   return (
     <>
       <Bouton icone="ajouter" onClick={() => setOuvert(true)}>Nouvel événement</Bouton>
-      {ouvert && <FormulaireEvenement initial={{ id: null, titre: "", date: dateDefaut, heure: "09:00", duree: "60", note: "" }} onFermer={() => setOuvert(false)} />}
+      {ouvert && <FormulaireEvenement initial={{ id: null, titre: "", date: dateDefaut, heure: "09:00", fin: "10:00", note: "" }} onFermer={() => setOuvert(false)} />}
     </>
   );
 }
@@ -79,7 +80,57 @@ export function EvenementBloc({ e, forme, style, children }: { e: EvenementVue; 
           {children}
         </button>
       </span>
-      {ouvert && <FormulaireEvenement initial={{ id: e.id, titre: e.titre, date: e.date, heure: e.heure, duree: String(e.dureeMinutes), note: e.note }} onFermer={() => setOuvert(false)} />}
+      {ouvert && <FormulaireEvenement initial={{ id: e.id, titre: e.titre, date: e.date, heure: e.heure, fin: enHeure(Math.min(1439, minutes(e.heure) + e.dureeMinutes)), note: e.note }} onFermer={() => setOuvert(false)} />}
     </>
+  );
+}
+
+/**
+ * D-209 : colonne d'un jour de la grille (vues Jour et Semaine) : on SÉLECTIONNE LA PÉRIODE directement dans le calendrier, en glissant du début à la fin
+ * (par pas de 15 minutes) ; un simple clic propose une heure d'une heure. Le formulaire s'ouvre avec la date, l'heure de début et l'heure de fin déjà remplies.
+ * Le bouton « Nouvel événement » reste disponible. Un glissement qui démarre sur un rendez-vous existant n'ouvre rien.
+ */
+export function ZoneJour({ date, debutHeure, finHeure, className, libelle, children }: { date: string; debutHeure: number; finHeure: number; className: string; libelle: string; children: React.ReactNode }) {
+  const [sel, setSel] = useState<{ a: number; b: number } | null>(null);
+  const [ouvert, setOuvert] = useState<Brouillon | null>(null);
+  const actif = useRef(false);
+  const total = (finHeure - debutHeure) * 60;
+  const minutesA = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const m = debutHeure * 60 + ((e.clientY - r.top) / r.height) * total;
+    return Math.max(debutHeure * 60, Math.min(finHeure * 60, Math.round(m / 15) * 15));
+  };
+  return (
+    <section
+      className={className} aria-label={libelle} style={{ position: "relative", cursor: "cell" }}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || (e.target as HTMLElement).closest("button, a")) return;
+        actif.current = true;
+        const m = minutesA(e);
+        setSel({ a: m, b: m });
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }}
+      onPointerMove={(e) => { if (actif.current) { const m = minutesA(e); setSel((x) => (x ? { ...x, b: m } : x)); } }}
+      onPointerUp={() => {
+        if (!actif.current || !sel) { actif.current = false; return; }
+        actif.current = false;
+        let debut = Math.min(sel.a, sel.b);
+        let fin = Math.max(sel.a, sel.b);
+        if (fin - debut < 15) fin = debut + 60; // simple clic : une heure
+        fin = Math.min(fin, 24 * 60 - 1);
+        if (fin - debut < 5) debut = Math.max(0, fin - 60);
+        setSel(null);
+        setOuvert({ id: null, titre: "", date, heure: enHeure(debut), fin: enHeure(fin), note: "" });
+      }}
+      onPointerCancel={() => { actif.current = false; setSel(null); }}
+    >
+      {children}
+      {sel && Math.abs(sel.b - sel.a) >= 15 && (
+        <div aria-hidden="true" className={c.selection} style={{ top: `${((Math.min(sel.a, sel.b) - debutHeure * 60) / total) * 100}%`, height: `${(Math.abs(sel.b - sel.a) / total) * 100}%` }}>
+          {enHeure(Math.min(sel.a, sel.b))} – {enHeure(Math.max(sel.a, sel.b))}
+        </div>
+      )}
+      {ouvert && <FormulaireEvenement initial={ouvert} onFermer={() => setOuvert(null)} />}
+    </section>
   );
 }

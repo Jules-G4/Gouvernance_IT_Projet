@@ -10,7 +10,6 @@ import { calendrierEntretiens, type CreneauVue } from "./entretiens";
 
 export { DUREES_EVENEMENT, chevauche, type EvenementVue } from "./evenements-calendrier-regles";
 import type { EvenementVue } from "./evenements-calendrier-regles";
-import { DUREES_EVENEMENT } from "./evenements-calendrier-regles";
 export interface SaisieEvenement { titre: unknown; date: unknown; heure: unknown; duree: unknown; note: unknown }
 
 const peutAgir = (ctx: CtxRec) => ctx.estRh || (ctx.moi.profil === "MANAGER" && ctx.vue === "manager");
@@ -35,7 +34,7 @@ function lireSaisie(brut: SaisieEvenement): { titre: string; debut: string; dure
   const note = typeof brut.note === "string" ? brut.note.trim() : "";
   if (titre.length < 1 || titre.length > 100 || note.length > 255) return null;
   if (!estDateIso(date) || date < DATE_MIN || date > DATE_MAX) return null;
-  if (!Number.isInteger(duree) || !(DUREES_EVENEMENT as readonly number[]).includes(duree)) return null;
+  if (!Number.isInteger(duree) || duree < 5 || duree > 1440) return null;
   const debut = parisVersUtc(date, heure);
   return debut ? { titre, debut, duree, note } : null;
 }

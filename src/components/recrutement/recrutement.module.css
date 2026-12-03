@@ -312,3 +312,23 @@
 /* D-204 : réponses du candidat aux questions du recruteur */
 .reponsesQuestions { display: grid; gap: var(--jules-esp-4); margin: 0; padding: 0; list-style: none; }
 .reponsesQuestions p { margin: var(--jules-esp-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* D-209 : barre de filtres des offres compacte : menus, recherche et compteur sur une seule ligne (plus de grands vides) */
+.barreFiltresOffres { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-2) var(--jules-esp-3); }
+.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 280px; max-width: 460px; }
+.barreFiltresOffres > ul { flex-basis: 100%; }
+.compteOffres { margin: 0 0 0 auto; white-space: nowrap; }
+
+/* D-209 : éditeur de modèle de grille en grande fenêtre : informations à gauche, questions à droite */
+.editeurModele { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); align-items: start; }
+@media (min-width: 900px) { .editeurModele { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.ligneQuestionModele { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--jules-esp-3); align-items: end; }
+
+/* D-209 : rien ne déborde des cadres de la fiche, même en demi-largeur (fiche et grille côte à côte) : les trois listes passent à la ligne selon la place, les pastilles se replient */
+@media (min-width: 720px) { .troisCartes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); } }
+.troisCartes > div { min-width: 0; overflow-wrap: anywhere; }
+.troisCartes ul { padding-left: var(--jules-esp-4); margin: 0; }
+.blocFiche { min-width: 0; overflow-wrap: anywhere; }
+.pastilles { min-width: 0; }
+.pastilles li { max-width: 100%; }
+.pastilles li > * { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
