@@ -61,26 +61,31 @@ interface LigneBase {
 /** Fiches visibles au jour de référence : filtre à la LECTURE (V-06), indépendant de la tâche de purge. Calcule aussi l'état. */
 async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat: EtatVivier; etape: string })[]; offres: Map<string, string> }> {
   const a = admin();
-  const f = await a.from("vivier_fiches").select("id, nom, prenom, etiquettes, offre_origine_id, expire_le, competences, date_entree, carte_origine_id").limit(5000);
+  // D-212 (rapidité) : les trois lectures indépendantes partent ensemble, puis les cartes et l'historique ensemble
+  const [f, r, o] = await Promise.all([
+    a.from("vivier_fiches").select("id, nom, prenom, etiquettes, offre_origine_id, expire_le, competences, date_entree, carte_origine_id").limit(5000),
+    a.from("vivier_reactivations").select("fiche_id, carte_id, offre_id, cree_le").limit(20000),
+    a.from("offres_emploi").select("id, intitule").limit(5000),
+  ]);
   if (f.error) throw new Error("vivier");
   const brutes = ((f.data ?? []) as LigneBase[]).filter((x) => !estExpiree(x.expire_le, jour));
-  const r = await a.from("vivier_reactivations").select("fiche_id, carte_id, offre_id, cree_le").limit(20000);
   if (r.error) throw new Error("reactivations");
+  if (o.error) throw new Error("offres");
   const reacts = (r.data ?? []) as { fiche_id: string; carte_id: string; offre_id: string; cree_le: string }[];
+  const offres = new Map<string, string>(((o.data ?? []) as { id: string; intitule: string }[]).map((x) => [x.id, x.intitule]));
   const cartes = new Map<string, string>();
-  if (reacts.length) {
-    const c = await a.from("candidatures").select("id, colonne").in("id", reacts.map((x) => x.carte_id));
+  const etapes = new Map<string, string>();
+  const idsOrigine = brutes.map((x) => x.carte_origine_id).filter((x): x is string => !!x);
+  const [c, h] = await Promise.all([
+    reacts.length ? a.from("candidatures").select("id, colonne").in("id", reacts.map((x) => x.carte_id)) : Promise.resolve(null),
+    idsOrigine.length ? a.from("historique_candidature").select("candidature_id, colonne_depart, colonne_arrivee").in("candidature_id", idsOrigine).limit(20000) : Promise.resolve(null),
+  ]);
+  if (c) {
     if (c.error) throw new Error("cartes");
     for (const x of (c.data ?? []) as { id: string; colonne: string }[]) cartes.set(x.id, x.colonne);
   }
-  const o = await a.from("offres_emploi").select("id, intitule").limit(5000);
-  if (o.error) throw new Error("offres");
-  const offres = new Map<string, string>(((o.data ?? []) as { id: string; intitule: string }[]).map((x) => [x.id, x.intitule]));
   // D-206 : étape la plus avancée atteinte par la candidature d'origine (Nouveau, Présélectionné, Entretien planifié, Offre envoyée) : lue dans l'historique, jamais le motif ni le détail
-  const etapes = new Map<string, string>();
-  const idsOrigine = brutes.map((x) => x.carte_origine_id).filter((x): x is string => !!x);
-  if (idsOrigine.length) {
-    const h = await a.from("historique_candidature").select("candidature_id, colonne_depart, colonne_arrivee").in("candidature_id", idsOrigine).limit(20000);
+  if (h) {
     if (h.error) throw new Error("etapes");
     const rang = (c: string | null) => (c ? COLONNES_ACTIVES.indexOf(c as Colonne) : -1);
     for (const l of (h.data ?? []) as { candidature_id: string; colonne_depart: string | null; colonne_arrivee: string | null }[]) {
@@ -113,9 +118,12 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
   if (etiq === null || offresDemandees === null || !(TRIS_VIVIER as readonly string[]).includes(tri)) return echec("FIL_CRITERE");
   const m = await controlerMots(ctx, f.mots, (code) => tracerRefusVivier(ctx, code));
   if ("statut" in m) return m;
-  await balayerVivier(ctx.dateRef).catch(() => undefined); // purge au passage (filet) ; la lecture filtre de toute façon
-  const { base, offres } = await fichesVisibles(ctx.dateRef);
-  // RG-FIL-19 (D-209) : compétences repérées dans le CV de la candidature d'origine (D-188) ; le texte du CV n'est jamais conservé ni cherché
+  // D-212 : la purge au passage (filet) et la lecture partent ensemble ; la lecture écarte de toute façon les fiches expirées
+  const [{ base, offres }, purgees30] = await Promise.all([
+    fichesVisibles(ctx.dateRef),
+    balayerVivier(ctx.dateRef).catch(() => undefined).then(() => compterPurgees(ctx.dateRef)),
+  ]);
+  // RG-FIL-19 (D-218) : compétences repérées dans le CV de la candidature d'origine (D-188) ; le texte du CV n'est jamais conservé ni cherché
   const cv = new Map<string, string[]>();
   const cartesOrigine = [...new Set(base.map((x) => x.carte_origine_id).filter((x): x is string => !!x))];
   for (let i = 0; i < cartesOrigine.length; i += 200) {
@@ -125,7 +133,7 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
   const retenues = base
     .filter((x) => etiq.every((e) => x.etiquettes.includes(e)))
     .filter((x) => offresDemandees.length === 0 || offresDemandees.includes(x.offre_origine_id))
-    .filter((x) => correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? []), ...(x.carte_origine_id ? cv.get(x.carte_origine_id) ?? [] : [])])); // RG-FIL-19 (D-209)
+    .filter((x) => correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? []), ...(x.carte_origine_id ? cv.get(x.carte_origine_id) ?? [] : [])])); // RG-FIL-19 (D-218)
   const ordonnees = tri === "nom"
     ? retenues.sort(comparerAlphabetique)
     : retenues.sort((p, q) => (p.date_entree === q.date_entree ? comparerAlphabetique(p, q) : (p.date_entree < q.date_entree ? -1 : 1) * (tri === "entree_asc" ? 1 : -1)));
@@ -139,7 +147,7 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
     statut: "ok",
     vivier: {
       lignes, total: base.length, expirentBientot: base.filter((x) => expireBientot(x.expire_le, ctx.dateRef)).length,
-      purgees30: await compterPurgees(ctx.dateRef),
+      purgees30,
       offresOrigine: [...origines].map(([id, intitule]) => ({ id, intitule })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
     },
   };

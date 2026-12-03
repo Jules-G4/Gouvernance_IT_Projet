@@ -13,7 +13,7 @@ import { nb, offrePubliee, q } from "./aides-vivier";
 const lireMigration = (f: string) => readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", f), "utf8");
 const MIGRATION = lireMigration("20261128000001_site_carriere.sql");
 // D-124 : les migrations 0003 et 0004 complètent la 0001 (contraintes de journal, fonction de purge) ; un rejeu se fait DANS L'ORDRE, de la 0001 à la 0004, puis la migration 20261201000020 qui étend la contrainte du journal (D-176).
-const CHAINE = ["20261128000001_site_carriere.sql", "20261128000002_site_carriere_cv_obligatoire.sql", "20261128000003_site_carriere_texte_version_3.sql", "20261128000004_site_carriere_demandes_candidat.sql", "20261201000020_offres_dupliquer_rouvrir.sql", "20261201000023_motif_plus_tard_competences_cv.sql", "20261201000024_site_carriere_texte_version_5.sql", "20261202000011_retirer_refus.sql", "20261202000013_questions_offre.sql", "20261202000014_documents_complementaires.sql"].map(lireMigration);
+const CHAINE = ["20261128000001_site_carriere.sql", "20261128000002_site_carriere_cv_obligatoire.sql", "20261128000003_site_carriere_texte_version_3.sql", "20261128000004_site_carriere_demandes_candidat.sql", "20261201000020_offres_dupliquer_rouvrir.sql", "20261201000023_motif_plus_tard_competences_cv.sql", "20261201000024_site_carriere_texte_version_5.sql", "20261202000011_retirer_refus.sql", "20261202000013_questions_offre.sql", "20261202000014_documents_complementaires.sql", "20261202000016_site_carriere_texte_version_6.sql", "20261203000017_reprendre_offres_rh_inactif.sql"].map(lireMigration);
 const TABLES = ["carriere_textes_information", "carriere_limites", "carriere_ecartes", "carriere_consultations", "carriere_traces_anonymes"];
 const REF = (n: number) => `K7QM-4D9X-ZT${n}B`;
 let db: PGlite;
@@ -76,7 +76,7 @@ describe("Migration 20261128000001 : rejeu, RLS et droits", () => {
     await db.exec(mig2);
     await db.exec(mig2);
     expect(await q(db, "select version, texte from carriere_textes_information order by version")).toEqual(avant);
-    expect(avant.map((x) => x.version)).toEqual([1, 2, 3, 4, 5]);
+    expect(avant.map((x) => x.version)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(String(avant[0].texte)).toContain("CV en PDF (facultatif)");
     expect(String(avant[1].texte)).toContain("CV en PDF (obligatoire, 2 Mo au plus)");
     await expect(db.query("update carriere_textes_information set texte='x' where version=2")).rejects.toThrow(/non modifiable/);

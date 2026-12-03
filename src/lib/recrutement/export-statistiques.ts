@@ -76,5 +76,13 @@ export async function preparerExportStats(ctx: CtxRec, t: TableauStats, filtres:
   return {
     ok: true, ...id, vue: "rh", colonnes: COLONNES_STATS[t], lignes,
     trace: { du: f.du, au: f.au, services: f.services.join(","), statuts: f.statuts.join(","), offres: String(f.offres.length) },
+    // D-212 : filtres exacts en clair, dans la feuille « Informations » seulement
+    perimetre: "Offres du recrutement (hors brouillons) selon les filtres ci-dessous",
+    infos: [
+      ["Période", `du ${f.du.split("-").reverse().join("/")} au ${f.au.split("-").reverse().join("/")}`],
+      ["Services", f.services.length ? f.services.join(", ") : "Tous les services"],
+      ["Statuts d'offre", f.statuts.length ? f.statuts.join(", ") : "Tous les statuts"],
+      ["Offres", f.offres.length ? f.offres.map((id) => r.stats.offres.find((o) => o.id === id)?.intitule ?? id).join(", ") : "Toutes les offres"],
+    ],
   };
 }

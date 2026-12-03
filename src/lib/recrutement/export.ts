@@ -27,5 +27,8 @@ export async function preparerExportCandidats(ctx: CtxRec, offreId: unknown): Pr
       textes: { offre: o.data.intitule, nom: x.nom, prenom: x.prenom, etape: x.colonne, candidature: dateComplete(x.date_candidature), source: x.source },
       tris: { candidature: x.date_candidature },
     }));
-  return { ok: true, ...id, vue: d.acces === "rh" ? "rh" : "manager", colonnes: COLONNES_CANDIDATS, lignes, trace: { offre: d.offre.id } };
+  return {
+    ok: true, ...id, vue: d.acces === "rh" ? "rh" : "manager", colonnes: COLONNES_CANDIDATS, lignes, trace: { offre: d.offre.id },
+    perimetre: `Toutes les candidatures de l'offre « ${o.data.intitule} »`, infos: [["Offre", o.data.intitule as string], ["Statut de l'offre", d.offre.statut]],
+  };
 }

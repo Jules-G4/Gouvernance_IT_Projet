@@ -52,7 +52,7 @@ export default async function PageStatistiques({ searchParams }: { searchParams:
         <h1>Statistiques de recrutement</h1>
         <div className={s.actions}>{exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}</div>
       </div>
-      <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} />
+      <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
       {st.message && <Banniere statut="attention" role="alert"><p>{st.message}</p></Banniere>}
       <p className="legende">Période {periode}. Calculées à l&apos;instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %.</p>
       {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible pour ces filtres." /> : (

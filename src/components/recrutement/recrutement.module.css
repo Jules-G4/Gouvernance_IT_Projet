@@ -176,12 +176,6 @@
 .barreRefus > * { flex: 1 1 auto; }
 .rondMatch { --p: 0; display: inline-grid; place-items: center; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--jules-action) calc(var(--p) * 1%), var(--jules-bordure-douce) 0); }
 .rondMatch > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--jules-blanc); color: var(--jules-brun); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
-.glisse { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--jules-esp-2); width: 100%; padding: var(--jules-esp-2); border: 1px dashed var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-texte-2); font-size: var(--jules-t-md); touch-action: pan-y; user-select: none; }
-.glisseGauche { text-align: left; }
-.glisseDroite { text-align: right; }
-.glissePoignee { cursor: grab; padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: 999px; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); touch-action: none; }
-.glisse[data-sens="droite"] { border-color: var(--jules-action); }
-.glisse[data-sens="gauche"] { border-color: var(--jules-brun); }
 .rondMatch[data-niveau="eleve"] { background: conic-gradient(var(--jules-succes-texte) calc(var(--p) * 1%), var(--jules-succes-fond) 0); }
 .rondMatch[data-niveau="moyen"] { background: conic-gradient(var(--jules-attention-texte) calc(var(--p) * 1%), var(--jules-attention-fond) 0); }
 .rondMatch[data-niveau="faible"] { background: conic-gradient(var(--jules-erreur-texte) calc(var(--p) * 1%), var(--jules-erreur-fond) 0); }
@@ -200,8 +194,6 @@
 }
 .barreTri { flex-direction: column; align-items: stretch; }
 .barreTriHaut { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); }
-.glisse { border-style: solid; }
-.glisseGauche > *, .glisseDroite > * { width: 100%; }
 .barreTriHaut { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .pieds { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 0; margin-top: var(--jules-esp-3); background: var(--jules-blanc); border-top: 1px solid var(--jules-bordure-douce); }
 /* D-184 : cartes de comparaison colorées (vert = en commun, rouge = manquantes, bleu = en plus) ; le titre dit déjà la même chose, la couleur n'est jamais seule */
@@ -249,9 +241,6 @@
 .notifGrande { font-size: var(--jules-t-xl); padding: 4px 16px 4px 12px; }
 .notifVide { display: inline-flex; padding: 2px 10px; border-radius: 999px; background: var(--jules-surface-2); color: var(--jules-texte-2); }
 /* D-197 : barre à glisser dans le volet étroit : trois colonnes qui ne débordent pas */
-.glisse { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); overflow: hidden; padding: var(--jules-esp-2) var(--jules-esp-3); }
-.glisseGauche, .glisseDroite { font-size: var(--jules-t-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.glissePoignee { min-width: 5.5rem; text-align: center; }
 
 /* D-199 : étiquette d'état style Notion (fond teinté, texte foncé, coins arrondis) ; la couleur ne porte jamais seule l'information (le texte est écrit) */
 .etiquette { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 6px; font-size: var(--jules-t-md); font-weight: 600; line-height: 1.3; white-space: nowrap; background: var(--jules-surface-2); color: var(--jules-texte); }
@@ -299,7 +288,8 @@
 .tri3 { grid-template-columns: 1fr; }
 @media (min-width: 1000px) { .tri3 { grid-template-columns: minmax(0, 1fr) 340px; } }
 .triBarre { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 var(--jules-esp-4); margin-bottom: var(--jules-esp-3); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
-.triBarre .triCase { align-self: center; }
+.triRefus { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.triBarre .triCase, .triRefus .triCase { align-self: flex-end; min-height: var(--jules-cible-tactile); }
 
 /* D-201 : la grille d'entretien s'ouvre à côté de la fiche (deux colonnes qui défilent séparément) */
 .ficheEtGrille { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); align-items: start; }
@@ -312,3 +302,34 @@
 /* D-204 : réponses du candidat aux questions du recruteur */
 .reponsesQuestions { display: grid; gap: var(--jules-esp-4); margin: 0; padding: 0; list-style: none; }
 .reponsesQuestions p { margin: var(--jules-esp-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* D-209 : barre de filtres des offres compacte : menus, recherche et compteur sur une seule ligne (plus de grands vides) */
+form.barreFiltresOffres { display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-self: start; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3); }
+form.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 100%; max-width: 560px; min-width: 0; }
+form.barreFiltresOffres > ul { flex-basis: 100%; }
+.piedFiltresOffres { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.compteOffres { margin: 0; white-space: nowrap; }
+
+/* D-209 : éditeur de modèle de grille en grande fenêtre : informations à gauche, questions à droite */
+.editeurModele { display: grid; grid-template-columns: 1fr; gap: var(--jules-esp-5); align-items: start; }
+@media (min-width: 900px) { .editeurModele { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.ligneQuestionModele { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--jules-esp-3); align-items: end; }
+
+/* D-209 : rien ne déborde des cadres de la fiche, même en demi-largeur (fiche et grille côte à côte) : les trois listes passent à la ligne selon la place, les pastilles se replient */
+@media (min-width: 720px) { .troisCartes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); } }
+.troisCartes > div { min-width: 0; overflow-wrap: anywhere; }
+.troisCartes ul { padding-left: var(--jules-esp-4); margin: 0; }
+.blocFiche { min-width: 0; overflow-wrap: anywhere; }
+.pastilles { min-width: 0; }
+.pastilles li { max-width: 100%; }
+.pastilles li > * { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* D-210 : écran « Motifs à préciser » : panneau d'application et lignes cochables */
+.panneauMasse { position: sticky; top: var(--jules-esp-2); z-index: 3; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.panneauMasse h2 { margin: 0; font-size: var(--jules-t-lg); }
+.tableMasse { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); overflow: hidden; }
+.tableMasse ul { list-style: none; margin: 0; padding: 0; }
+.ligneMasse { display: flex; align-items: center; gap: var(--jules-esp-4); padding: var(--jules-esp-3) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); cursor: pointer; flex-wrap: wrap; }
+.ligneMasse:hover { background: var(--jules-surface-2); }
+.ligneMasse input { width: 20px; height: 20px; accent-color: var(--jules-action); }
+.cellulePrincipale { display: flex; flex-direction: column; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }

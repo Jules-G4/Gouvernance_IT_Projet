@@ -3,14 +3,13 @@
 import { renderToString as rendre } from "react-dom/server";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries("actionDeplacer actionRechercheKanban actionSaisirCandidat actionFiche actionNotes actionAjouterNote actionLienCv actionFichierCv actionInterlocuteurs actionAvertissementsEntretien actionPlanifierEntretien actionStatutEntretien actionAjouterVivier actionLienVisio actionGrille actionEnregistrerGrille".split(" ").map((n) => [n, vi.fn()])));
 vi.mock("@/app/(app)/recrutement/actions-carriere", () => ({ actionEffacerCarriere: vi.fn(), actionSupprimerCvCarriere: vi.fn() }));
 import { niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import KanbanClient from "@/components/recrutement/KanbanClient";
-import GlisseTri from "@/components/recrutement/GlisseTri";
 import type { KanbanVue } from "@/lib/recrutement/candidats";
 
 const kanban = (): KanbanVue => ({
@@ -46,10 +45,8 @@ describe("D-182 : couleur du rond (vert, jaune, rouge)", () => {
 });
 
 describe("RG-REC-76 : glisser et clavier", () => {
-  it("la zone de glisser annonce les deux sens ; le code branche flèches clavier et geste sur les mêmes actions que les boutons", () => {
-    const h = renderToString(<GlisseTri onDroite={() => {}} onGauche={() => {}} />);
-    expect(h).toContain("← Refuser");
-    expect(h).toContain("Présélectionner →");
+  it("D-215 : plus de poignée à glisser ; le code branche les flèches clavier sur les mêmes actions que les boutons", () => {
+    expect(existsSync("src/components/recrutement/GlisseTri.tsx")).toBe(false);
     const src = readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8");
     for (const t of ['e.key === "ArrowRight"', 'e.key === "ArrowLeft"', 'e.key === "ArrowDown"', "onPresel={pre} onRefuser={refuser}"]) expect(src).toContain(t);
   });

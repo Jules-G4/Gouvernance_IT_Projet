@@ -70,3 +70,6 @@
 .creneau[data-statut="evenement"] { background: var(--jules-information-fond); color: var(--jules-information-texte); border-left-color: var(--jules-information-texte); }
 .puce[data-statut="evenement"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
 .legende span[data-statut="evenement"]::before { background: var(--jules-information-fond); border-left-color: var(--jules-information-texte); }
+
+/* D-209 : période choisie en glissant dans la colonne d'un jour */
+.selection { position: absolute; left: 2px; right: 2px; z-index: 4; display: flex; align-items: flex-start; padding: var(--jules-esp-1) var(--jules-esp-2); border-radius: var(--jules-radius-petit); border: 2px dashed var(--jules-action); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); font-weight: 600; pointer-events: none; }

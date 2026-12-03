@@ -17,11 +17,12 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { listeMotifsAPreciser, preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre } from "@/lib/recrutement/analyse-cv";
-import { annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, rouvrirOffre } from "@/lib/recrutement/offres";
+import { preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -37,6 +38,9 @@ export async function actionAnnulerOffre(id: string) {
 }
 export async function actionDupliquerOffre(id: string) {
   return avecCtx((ctx) => dupliquerOffre(ctx, id));
+}
+export async function actionReprendreOffres(ids: string[]) {
+  return avecCtx((ctx) => reprendreOffres(ctx, ids));
 }
 export async function actionRouvrirOffre(id: string) {
   return avecCtx((ctx) => rouvrirOffre(ctx, id));
@@ -208,4 +212,17 @@ export async function actionSupprimerEvenement(id: string) {
 }
 export async function actionAgendaJour(jour: string) {
   return avecCtx((ctx) => agendaDuJour(ctx, jour));
+}
+
+/** D-210 : refus à motif « à préciser », précision en masse (RH, offres que la personne gère). */
+export async function actionListeMotifsAPreciser() {
+  return avecCtx((ctx) => listeMotifsAPreciser(ctx));
+}
+export async function actionPreciserEnMasse(ids: string[], motif: string, commentaire: string) {
+  return avecCtx((ctx) => preciserEnMasse(ctx, ids, motif, commentaire));
+}
+
+/** D-211 : pré-remplissage de l'offre depuis le poste de référence (RH ; aide à la saisie, rien n'est enregistré). */
+export async function actionPreRemplirOffre(poste: string) {
+  return avecCtx((ctx) => preRemplirDepuisPoste(ctx, poste));
 }
