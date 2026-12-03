@@ -12,18 +12,21 @@ import { chargerModeles } from "./modeles-grille";
 import { critereDepuisModele, modelePropose, type ModeleGrille } from "./modeles-grille-regles";
 
 /** Collaborateurs ACTIFS, champs minimaux (QRB-02) : identifiant, nom, prénom, service. */
-export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; personnes: PersonneChoix[] } | Refus> {
+export async function interlocuteursPossibles(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; personnes: PersonneChoix[]; /** D-210 : interlocuteurs ajoutés d'office (la personne RH qui planifie). */ parDefaut: number[]; /** D-210 : seule suggestion proposée sans saisie : le manager de l'offre. */ suggeres: number[] } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "entretien_ecriture");
   if (!d) return refuse;
   const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, code_service, date_embauche, date_fin_contrat").limit(5000);
   if (error) throw new Error("interlocuteurs");
-  return {
-    statut: "ok",
-    personnes: (data ?? [])
-      .filter((p) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef))
-      .map((p) => ({ id: p.id_collaborateur, nom: p.nom, prenom: p.prenom, service: p.code_service }))
-      .sort((a, b) => a.nom.localeCompare(b.nom, "fr")),
-  };
+  const personnes = (data ?? [])
+    .filter((p) => estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, ctx.dateRef))
+    .map((p) => ({ id: p.id_collaborateur, nom: p.nom, prenom: p.prenom, service: p.code_service }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const actifs = new Set(personnes.map((p) => p.id));
+  // D-210 : la personne RH qui planifie est interlocutrice d'office ; sans saisie, on ne propose que le manager de l'offre ; les autres personnes se trouvent en tapant leur prénom ou leur nom
+  const parDefaut = ctx.estRh && actifs.has(ctx.moi.id) ? [ctx.moi.id] : [];
+  const manager = d.offre.id_manager;
+  const suggeres = manager !== null && actifs.has(manager) && !parDefaut.includes(manager) ? [manager] : [];
+  return { statut: "ok", personnes, parDefaut, suggeres };
 }
 
 /** Interlocuteurs absents ce jour-là (absence validée ou prise en compte, Maladie comprise) : NOMS seulement, jamais le type ni le statut. */
@@ -51,6 +54,7 @@ export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: Sa
   const duree = typeof brut.duree === "number" ? brut.duree : Number(brut.duree);
   if (!dureeValide(duree)) champs.duree = "Choisis une durée entre 15 et 240 minutes, par pas de 15.";
   const ids = Array.isArray(brut.interlocuteurs) ? brut.interlocuteurs.map(Number) : [];
+  if (ctx.estRh && !ids.includes(ctx.moi.id)) ids.unshift(ctx.moi.id); // D-210 : la personne RH qui planifie est toujours interlocutrice (le serveur l'ajoute si besoin)
   if (ids.length < 1 || ids.length > 5 || ids.some((i) => !Number.isInteger(i) || i <= 0) || new Set(ids).size !== ids.length) champs.interlocuteurs = "Choisis de 1 à 5 interlocuteurs.";
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
   const r = await rpc("rec_planifier_entretien", { p_carte: d.carte.id, p_type: brut.type, p_debut: instant, p_duree: duree, p_interlocuteurs: ids, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });

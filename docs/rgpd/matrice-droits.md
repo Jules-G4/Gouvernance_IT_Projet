@@ -741,3 +741,11 @@ Donnée du candidat : conservée comme la candidature (2 ans après refus), jama
 | Effacement à la demande du candidat | Oui (documents compris) | Non | Non |
 
 Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidature` : RLS activée, aucun accès direct.
+
+## Motifs à préciser en masse et interlocuteurs (D-210)
+
+| Action | RH (offres qu'elle gère) | Autre RH | MANAGER / COLLABORATEUR |
+|---|---|---|---|
+| Voir l'écran « Motifs à préciser » et ses lignes | Oui (ses offres) | Liste vide (offres des autres non listées) | Refus neutre |
+| Préciser un motif, seul ou en masse | Oui | Non (ignoré, tracé) | Non |
+| Planifier un entretien : personne RH ajoutée d'office | Oui | Non (écriture réservée à la créatrice de l'offre) | Manager de l'offre : sa propre planification, sans ajout d'office |

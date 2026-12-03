@@ -4140,3 +4140,23 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 69 : Interlocuteurs d'entretien et motifs de refus en masse
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Ajouter d'office la RH aux interlocuteurs et ne suggérer que le manager de l'offre ; construire la précision des motifs de refus en masse.
+
+**Prompt initial** : « Quand je planifie un entretien sur mon offre via un candidat, je peux ajouter des interlocuteurs. Le RH doit être dedans automatiquement, et cela ne doit proposer que le manager en charge de l'offre. S'il y a quelqu'un d'autre à mettre, il faut taper son prénom ou nom et le trouver. Mais dans la barre de suggestion, seulement le manager à qui apparatint l'offre » · « Ok pour tes suggestions, on garde les boutons comme ça et on construit les refus en masse comme ça »
+
+**Résultat brut** : interlocuteurs avec RH d'office et recherche par saisie ; écran « Motifs à préciser » avec sélection multiple et application d'un motif commun ; décision D-210 ; 3 049 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
