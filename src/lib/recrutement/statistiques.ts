@@ -40,15 +40,18 @@ function sourcesAvecTraces(sources: string[], traces: { source: string; nombre: 
 export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Promise<{ statut: "ok"; stats: StatistiquesVue } | Refus> {
   if (!ctx.estRh) { await tracerRefus(ctx, "statistiques_page", null, null); return refuse; }
   const a = admin();
-  const o = await a.from("offres_emploi").select("id, intitule, code_service, statut, date_publication").limit(2000);
+  // D-212 (rapidité) : les quatre lectures indépendantes partent ensemble
+  const [o, c, h, t] = await Promise.all([
+    a.from("offres_emploi").select("id, intitule, code_service, statut, date_publication").limit(2000),
+    a.from("candidatures").select("id, offre_id, source, colonne, integre_le, date_candidature").limit(20000),
+    a.from("historique_candidature").select("candidature_id, evenement, colonne_depart, colonne_arrivee").limit(100000),
+    // RG-CAR-20 point 3 : les candidatures purgées ou effacées restent comptées par leur trace anonyme (source, mois), sans donnée personnelle
+    a.from("carriere_traces_anonymes").select("offre_id, source, mois, nombre").limit(20000),
+  ]);
   if (o.error) throw new Error("offres");
   const offres = (o.data ?? []) as { id: string; intitule: string; code_service: string | null; statut: string; date_publication: string | null }[];
-  const c = await a.from("candidatures").select("id, offre_id, source, colonne, integre_le, date_candidature").limit(20000);
   if (c.error) throw new Error("cartes");
-  const h = await a.from("historique_candidature").select("candidature_id, evenement, colonne_depart, colonne_arrivee").limit(100000);
   if (h.error) throw new Error("historique");
-  // RG-CAR-20 point 3 : les candidatures purgées ou effacées restent comptées par leur trace anonyme (source, mois), sans donnée personnelle
-  const t = await a.from("carriere_traces_anonymes").select("offre_id, source, mois, nombre").limit(20000);
   if (t.error) throw new Error("traces");
 
   const horsBrouillon = offres.filter((x) => x.statut !== "brouillon");

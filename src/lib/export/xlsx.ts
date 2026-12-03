@@ -58,7 +58,7 @@ function xmlFeuille(f: Feuille): string {
 }
 
 /** D-201 : couleurs du site reprises dans les classeurs (indigo d'action pour l'en-tête, filets crème des cartes) ; le CSV, texte brut, ne porte aucune mise en forme. */
-const COULEUR_ENTETE = "FF3F4C8C";
+const COULEUR_ENTETE = "FFB5472A";
 const COULEUR_FILET = "FFE4DBCF";
 const BORD = `<border><left style="thin"><color rgb="${COULEUR_FILET}"/></left><right style="thin"><color rgb="${COULEUR_FILET}"/></right><top style="thin"><color rgb="${COULEUR_FILET}"/></top><bottom style="thin"><color rgb="${COULEUR_FILET}"/></bottom><diagonal/></border>`;
 const xf = (numFmt: number, extra = "") => `<xf numFmtId="${numFmt}" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"${numFmt ? ' applyNumberFormat="1"' : ""}${extra}><alignment vertical="center"/></xf>`;
