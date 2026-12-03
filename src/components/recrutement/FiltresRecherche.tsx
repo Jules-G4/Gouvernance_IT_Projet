@@ -10,17 +10,21 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExtern
 import { Banniere, Bouton, BoutonIcone, Champ, Choix, EtatVide, Selecteur } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { type DemandeFiltre, versParametres } from "@/lib/recrutement/filtre-codes";
-import { annonceEffacement, boutonVoir, LIBELLES_FILTRES as L, libellePeriode, libelleBoutonFiltre, retirerFiltre, texteCompteur, type Unite } from "@/lib/recrutement/filtre-libelles";
+import { annonceEffacement, boutonVoir, LIBELLES_FILTRES as L, libellePeriode, libelleBoutonFiltre, retirerFiltre, texteCompteur, UNITE_PERSONNE, type Unite } from "@/lib/recrutement/filtre-libelles";
+import { LIBELLES_CORRESPONDANCE as LC, texteNonCalculees } from "@/lib/libelles-correspondance";
+import { SEUILS_CORRESPONDANCE } from "@/lib/recrutement/correspondance";
 import { decisionEntree, verdictAccepte } from "@/lib/recrutement/filtre-entree";
 import { texteCode } from "@/lib/recrutement/messages";
 import { lireMots } from "@/lib/recrutement/mots";
 import s from "./filtres.module.css";
 
 export interface OptionFiltre { valeur: string; libelle: string }
-export interface EtatFiltres { mots: string[]; offres: string[]; etapes: string[]; sources: string[]; etiquettes: string[]; du: string; au: string; tri: string }
-export const AUCUN_FILTRE: EtatFiltres = { mots: [], offres: [], etapes: [], sources: [], etiquettes: [], du: "", au: "", tri: "nom" };
+/** `correspondance` : seuil RG-FIL-19 (25, 50, 75) ; `nonCalculees` : « Afficher » de M-ACV-04 ; `comparer` : offre du vivier (RG-FIL-22). D-140. */
+export interface EtatFiltres { mots: string[]; offres: string[]; etapes: string[]; sources: string[]; etiquettes: string[]; du: string; au: string; tri: string; correspondance: number | null; nonCalculees: boolean; comparer: string }
+export const AUCUN_FILTRE: EtatFiltres = { mots: [], offres: [], etapes: [], sources: [], etiquettes: [], du: "", au: "", tri: "nom", correspondance: null, nonCalculees: false, comparer: "" };
 
-export interface FiltresDisponibles { offre?: OptionFiltre[]; etape?: OptionFiltre[]; source?: OptionFiltre[]; etiquette?: OptionFiltre[]; date?: boolean }
+/** `correspondance` : filtre « Correspondance » proposé ; `comparer` : offres de « Comparer à l'offre » (vivier, RH_ADMIN). */
+export interface FiltresDisponibles { offre?: OptionFiltre[]; etape?: OptionFiltre[]; source?: OptionFiltre[]; etiquette?: OptionFiltre[]; date?: boolean; correspondance?: boolean; comparer?: OptionFiltre[] }
 
 /** Ce qui part au serveur (les listes vides sont omises). */
 export function demandeDe(e: EtatFiltres, motsSaisis: string[]): DemandeFiltre {
@@ -33,12 +37,15 @@ export function demandeDe(e: EtatFiltres, motsSaisis: string[]): DemandeFiltre {
   if (e.du) d.du = e.du;
   if (e.au) d.au = e.au;
   if (e.tri && e.tri !== "nom") d.tri = e.tri;
+  if (e.correspondance !== null) d.correspondance = e.correspondance;
+  if (e.correspondance !== null && e.nonCalculees) d.nonCalculees = true;
+  if (e.comparer) d.comparer = e.comparer;
   return d;
 }
 
 /** Les filtres qui restreignent la liste (le tri n'en est pas un). */
 export const nbFiltresActifs = (e: EtatFiltres, texte: string[]) =>
-  texte.length + e.offres.length + e.etapes.length + e.sources.length + e.etiquettes.length + (e.du || e.au ? 1 : 0);
+  texte.length + e.offres.length + e.etapes.length + e.sources.length + e.etiquettes.length + (e.du || e.au ? 1 : 0) + (e.correspondance !== null ? 1 : 0) + (e.comparer ? 1 : 0);
 
 const REQUETE_ETROIT = "(max-width: 639px)";
 function useEtroit(): boolean {
@@ -76,6 +83,11 @@ export interface PropsFiltres {
   libelleVide: string;
   /** Les étiquettes se combinent par ET (RG-VIV-07) : phrase à afficher dans le filtre. */
   noteEtiquette?: string;
+  /** RG-FIL-19 point 2 (M-ACV-04) : nombre de résultats écartés par le seuil seulement parce qu'ils ne sont pas calculés. */
+  nonCalculeesEcartees?: number;
+  /** Texte d'exemple de la barre (D-140 : « … ou un mot du CV »). */
+  placeholder?: string;
+  placeholderCourt?: string;
   /** Pas de mise à jour de l'adresse (tests). */
   sansAdresse?: boolean;
   /** Faux si la liste affichée n'a PAS été calculée avec les critères de l'adresse (le parent les enverra au premier passage). */
@@ -156,6 +168,9 @@ export default function FiltresRecherche(p: PropsFiltres) {
     ...etat.sources.map((x) => ({ cle: `s:${x}`, libelle: `Source : ${filtres.source?.find((o) => o.valeur === x)?.libelle ?? x}`, retirer: () => bascule("sources", x) })),
     ...etat.etiquettes.map((x) => ({ cle: `t:${x}`, libelle: `Étiquette : ${filtres.etiquette?.find((o) => o.valeur === x)?.libelle ?? x}`, retirer: () => bascule("etiquettes", x) })),
     ...(etat.du || etat.au ? [{ cle: "d", libelle: libellePeriode(etat.du, etat.au), retirer: () => maj({ du: "", au: "" }) }] : []),
+    ...(etat.comparer ? [{ cle: "cmp", libelle: LC.pastilleComparee(filtres.comparer?.find((o) => o.valeur === etat.comparer)?.libelle ?? "…"), retirer: () => maj({ comparer: "", correspondance: null, nonCalculees: false, ...(etat.tri === "correspondance" ? { tri: "nom" } : {}) }) }] : []),
+    ...(etat.correspondance !== null ? [{ cle: "c", libelle: LC.seuil(etat.correspondance), retirer: () => maj({ correspondance: null, nonCalculees: false }) }] : []),
+    ...(etat.correspondance !== null && etat.nonCalculees ? [{ cle: "nc", libelle: LC.pastilleNonCalculees, retirer: () => maj({ nonCalculees: false }) }] : []),
   ];
 
   function retirer(i: number) {
@@ -168,7 +183,8 @@ export default function FiltresRecherche(p: PropsFiltres) {
     });
   }
   function toutEffacer() {
-    setEtat((e) => ({ ...AUCUN_FILTRE, tri: e.tri }));
+    // le tri est gardé, sauf « correspondance » dans le vivier : il exige une offre choisie (M-ACV-10)
+    setEtat((e) => ({ ...AUCUN_FILTRE, tri: filtres.comparer && e.tri === "correspondance" ? "nom" : e.tri }));
     setTexte("");
     setOuvert(null);
     setAnnonce(annonceEffacement(m, unite));
@@ -233,6 +249,26 @@ export default function FiltresRecherche(p: PropsFiltres) {
       ))}
     </div>
   );
+  // RG-FIL-19, 22 (D-140) : seuil de correspondance ; dans le vivier, il exige d'avoir choisi une offre à comparer (M-ACV-10)
+  const seuilPossible = !filtres.comparer || etat.comparer !== "";
+  const choixSeuil = (
+    <div className={s.choix} role="radiogroup" aria-label={LC.filtre}>
+      {!seuilPossible && <p className="legende">{LC.choisirOffre}</p>}
+      {[null, ...SEUILS_CORRESPONDANCE].map((v) => (
+        <label key={String(v)} className={s.radio}>
+          <input type="radio" name={`${idBase}-seuil`} checked={etat.correspondance === v} disabled={!seuilPossible} onChange={() => maj({ correspondance: v, ...(v === null ? { nonCalculees: false } : {}) })} />
+          {v === null ? LC.toutes : LC.seuil(v)}
+        </label>
+      ))}
+    </div>
+  );
+  const selecteurComparer = filtres.comparer && (
+    <Selecteur id={`${idBase}-comparer`} libelle={LC.comparer} value={etat.comparer} largeur="auto"
+      onChange={(e) => maj({ comparer: e.target.value, ...(e.target.value === "" ? { correspondance: null, nonCalculees: false, ...(etat.tri === "correspondance" ? { tri: "nom" } : {}) } : {}) })}>
+      <option value="">{LC.aucuneOffre}</option>
+      {filtres.comparer.map((o) => <option key={o.valeur} value={o.valeur}>{o.libelle}</option>)}
+    </Selecteur>
+  );
   const champsDate = (
     <div className={s.dates}>
       <Champ id={`${idBase}-du`} type="date" libelle="Du" value={etat.du} max={etat.au || undefined} onChange={(e) => maj({ du: e.target.value })} />
@@ -245,7 +281,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
       <div className={s.barre}>
         <div className={s.champBarre}>
           <Champ
-            ref={champ} id={`${idBase}-mots`} type="text" inputMode="search" enterKeyHint="search" libelle={L.libelleBarre} placeholder={etroit ? L.placeholderCourt : L.placeholder} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
+            ref={champ} id={`${idBase}-mots`} type="text" inputMode="search" enterKeyHint="search" libelle={L.libelleBarre} placeholder={etroit ? (p.placeholderCourt ?? L.placeholderCourt) : (p.placeholder ?? L.placeholder)} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
             aide={p.aideSupplementaire ? `${L.aideBarre} ${p.aideSupplementaire}` : L.aideBarre}
             erreur={erreurLocale ?? message}
             onChange={(e) => setTexte(e.target.value)}
@@ -272,10 +308,16 @@ export default function FiltresRecherche(p: PropsFiltres) {
             {champsDate}
           </MenuFiltre>
         )}
+        {!etroit && selecteurComparer}
+        {!etroit && filtres.correspondance && (
+          <MenuFiltre id={`${idBase}-correspondance`} libelle={libelleBoutonFiltre(LC.filtre, etat.correspondance !== null ? 1 : 0)} titre={LC.filtre} ouvert={ouvert === "correspondance"} onBascule={(o) => setOuvert(o ? "correspondance" : null)}>
+            {choixSeuil}
+          </MenuFiltre>
+        )}
         {tris.length > 1 && (
           <div className={s.tri}>
             <Selecteur id={`${idBase}-tri`} libelle={L.ordre} value={etat.tri} onChange={(e) => maj({ tri: e.target.value })} largeur="auto">
-              {tris.map((t) => <option key={t.valeur} value={t.valeur}>{t.libelle}</option>)}
+              {tris.filter((t) => t.valeur !== "correspondance" || !filtres.comparer || etat.comparer).map((t) => <option key={t.valeur} value={t.valeur}>{t.libelle}</option>)}
             </Selecteur>
           </div>
         )}
@@ -297,6 +339,12 @@ export default function FiltresRecherche(p: PropsFiltres) {
       )}
 
       <p className={s.compteur} role="status" aria-live="polite" aria-atomic="true">{chargement ? L.enCours : compteur}</p>
+      {!chargement && etat.correspondance !== null && !etat.nonCalculees && (p.nonCalculeesEcartees ?? 0) > 0 && (
+        <p className="legende" data-non-calculees>
+          <Icone nom="info" taille={16} /> {texteNonCalculees(p.nonCalculeesEcartees ?? 0, unite === UNITE_PERSONNE ? "personne" : "candidature")}{" "}
+          <Bouton variante="discret" compact onClick={() => maj({ nonCalculees: true })}>{LC.afficherNonCalculees}</Bouton>
+        </p>
+      )}
       <p className="sr-only" role="status" aria-live="polite">{annonce}</p>
 
       {erreurServeur && (
@@ -320,6 +368,8 @@ export default function FiltresRecherche(p: PropsFiltres) {
             <fieldset key={g.id} className={s.section}><legend>{g.titre}</legend>{listeChoix(g)}</fieldset>
           ))}
           {filtres.date && <fieldset className={s.section}><legend>Date de candidature</legend>{champsDate}</fieldset>}
+          {selecteurComparer && <div className={s.section}>{selecteurComparer}</div>}
+          {filtres.correspondance && <fieldset className={s.section}><legend>{LC.filtre}</legend>{choixSeuil}</fieldset>}
         </Tiroir>
       )}
     </section>

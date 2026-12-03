@@ -7,7 +7,9 @@
  */
 import { ajouterJours } from "@/lib/absences/calendrier";
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
-import { aUnCritere, controlerMots, recherchePermise } from "./filtre-candidatures";
+import { aUnCritere, controlerMots, lireSeuil, recherchePermise } from "./filtre-candidatures";
+import { atteintSeuil, cvContientMots, extraitCv, resumer, trierParCorrespondance, type Correspondance, type EtatCv, type Morceau, type ResumeCorrespondance } from "./correspondance";
+import { correspondances, cvDesFiches, LECTURES_PAR_AFFICHAGE, motsClesOffre, texteCherchable } from "./correspondance-service";
 import { TRIS_VIVIER } from "./filtre-codes";
 import { texteCode } from "./messages";
 import { correspond, positionCompetenceSensible } from "./mots";
@@ -40,6 +42,10 @@ export type EtatVivier = { genre: "disponible" } | { genre: "en_cours"; offre: s
 
 export interface LigneVivier {
   id: string; nom: string; prenom: string; etiquettes: string[]; offreOrigine: string; offreOrigineId: string; expireLe: string; bientot: boolean; etat: EtatVivier;
+  /** RG-FIL-22 : correspondance avec l'offre choisie dans « Comparer à l'offre » (absente sans offre choisie). */
+  correspondance?: ResumeCorrespondance;
+  /** RG-FIL-21 : mot trouvé dans le CV seulement : extrait de 160 caractères au plus. */
+  extraitCv?: Morceau[];
 }
 export interface ListeVivier {
   lignes: LigneVivier[];
@@ -50,9 +56,16 @@ export interface ListeVivier {
   /** RG-VIV-11 : fiches purgées (expiration ou retrait) sur les 30 derniers jours, sans nom ni identifiant. */
   purgees30: number;
   offresOrigine: { id: string; intitule: string }[];
+  /** RG-FIL-22 : offres « Publiée » ou « Brouillon » proposées dans « Comparer à l'offre ». */
+  offresComparables: { id: string; intitule: string }[];
+  /** RG-FIL-19 point 2 : fiches écartées par le seuil seulement parce qu'elles ne sont pas calculées. */
+  nonCalculeesEcartees: number;
 }
-/** Critères du vivier (RG-FIL-12) : les mots voyagent dans le corps de la requête, jamais dans l'adresse ; `offreId` = ancienne forme d'une seule offre. */
-export interface FiltresVivier { mots?: unknown; etiquettes?: unknown; offres?: unknown; offreId?: unknown; tri?: unknown }
+/**
+ * Critères du vivier (RG-FIL-12, 19 à 22) : les mots voyagent dans le corps de la requête, jamais dans l'adresse ; `offreId` = ancienne forme d'une seule
+ * offre. `comparer` : offre (Publiée ou Brouillon) à laquelle comparer les fiches ; le seuil et le tri « correspondance » l'exigent.
+ */
+export interface FiltresVivier { mots?: unknown; etiquettes?: unknown; offres?: unknown; offreId?: unknown; tri?: unknown; correspondance?: unknown; nonCalculees?: unknown; comparer?: unknown }
 
 interface LigneBase {
   id: string; nom: string; prenom: string; etiquettes: string[]; offre_origine_id: string; expire_le: string; competences: string[]; date_entree: string;
@@ -88,7 +101,9 @@ async function fichesVisibles(jour: string): Promise<{ base: (LigneBase & { etat
 
 /**
  * RG-FIL-12, RG-VIV-07 : mots (nom, prénom, compétences ; mots entiers et débuts de mot), étiquettes, offre d'origine, combinés par ET ;
- * deux tris seulement (nom, date d'entrée), jamais de pertinence ; ni e-mail ni téléphone dans la réponse. Limite de 30 recherches par minute, refus compris.
+ * tris par nom et par date d'entrée ; ni e-mail ni téléphone dans la réponse. Limite de 30 recherches par minute, refus compris.
+ * D-140 : les mots sont aussi cherchés dans le texte des CV (extrait, RG-FIL-21) ; « Comparer à l'offre » donne un pourcentage, un seuil et un tri
+ * « correspondance » choisis par le RH (RG-FIL-22) ; aucune fiche n'est proposée automatiquement à une offre.
  */
 export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Promise<{ statut: "ok"; vivier: ListeVivier } | Refus | Echec> {
   const f: FiltresVivier = filtres && typeof filtres === "object" ? filtres : {};
@@ -99,20 +114,52 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
   const offresDemandees = Array.isArray(offresBrut) && offresBrut.length <= 30 && offresBrut.every(idOpaque) ? (offresBrut as string[]) : null;
   const tri = typeof f.tri === "string" && f.tri !== "" ? f.tri : "nom";
   if (etiq === null || offresDemandees === null || !(TRIS_VIVIER as readonly string[]).includes(tri)) return echec("FIL_CRITERE");
+  // RG-FIL-22 : offre à comparer (Publiée ou Brouillon) ; le seuil et le tri « correspondance » n'ont de sens qu'avec elle (M-ACV-10)
+  const seuil = lireSeuil({ correspondance: f.correspondance as number | undefined });
+  const comparer = f.comparer === undefined || f.comparer === null || f.comparer === "" ? null : idOpaque(f.comparer) ? f.comparer : false;
+  if (seuil === false || comparer === false || ((seuil !== null || tri === "correspondance") && !comparer)) return echec("FIL_CRITERE");
   const m = await controlerMots(ctx, f.mots, (code) => tracerRefusVivier(ctx, code));
   if ("statut" in m) return m;
   await balayerVivier(ctx.dateRef).catch(() => undefined); // purge au passage (filet) ; la lecture filtre de toute façon
   const { base, offres } = await fichesVisibles(ctx.dateRef);
+  const comparables = await offresComparables();
+  if (comparer && !comparables.some((o) => o.id === comparer)) return echec("FIL_CRITERE");
+  // CV des fiches (RG-FIL-21) et correspondance avec l'offre choisie (RG-FIL-22) ; analyse indisponible : recherche d'avant, sans pourcentage
+  let cvs = new Map<string, EtatCv>();
+  let corr = new Map<string, Correspondance>();
+  try {
+    cvs = await cvDesFiches(base.map((x) => x.id), LECTURES_PAR_AFFICHAGE);
+    if (comparer) corr = correspondances(cvs, await motsClesOffre(comparer, ctx.dateRef));
+  } catch { /* analyse indisponible */ }
+  const extraits = new Map<string, Morceau[]>();
+  let nonCalculeesEcartees = 0;
   const retenues = base
     .filter((x) => etiq.every((e) => x.etiquettes.includes(e)))
     .filter((x) => offresDemandees.length === 0 || offresDemandees.includes(x.offre_origine_id))
-    .filter((x) => correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? [])]));
-  const ordonnees = tri === "nom"
+    .filter((x) => {
+      if (correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? [])])) return true;
+      const texte = texteCherchable(cvs.get(x.id));
+      if (!texte || !cvContientMots(texte, m.mots)) return false;
+      const e = extraitCv(texte, m.mots);
+      if (e) extraits.set(x.id, e);
+      return true;
+    })
+    .filter((x) => {
+      if (!comparer || seuil === null) return true;
+      const c = corr.get(x.id) ?? ({ etat: "en_cours" } as Correspondance);
+      if (atteintSeuil(c, seuil)) return true;
+      if (c.etat !== "calcule") { if (f.nonCalculees === true) return true; nonCalculeesEcartees++; }
+      return false;
+    });
+  const parDate = tri === "nom" || tri === "correspondance"
     ? retenues.sort(comparerAlphabetique)
     : retenues.sort((p, q) => (p.date_entree === q.date_entree ? comparerAlphabetique(p, q) : (p.date_entree < q.date_entree ? -1 : 1) * (tri === "entree_asc" ? 1 : -1)));
+  const ordonnees = tri === "correspondance" ? trierParCorrespondance(parDate, (x) => corr.get(x.id) ?? { etat: "en_cours" }) : parDate;
   const lignes = ordonnees.map((x): LigneVivier => ({
     id: x.id, nom: x.nom, prenom: x.prenom, etiquettes: x.etiquettes, offreOrigine: offres.get(x.offre_origine_id) ?? "", offreOrigineId: x.offre_origine_id,
     expireLe: x.expire_le, bientot: expireBientot(x.expire_le, ctx.dateRef), etat: x.etat,
+    ...(comparer && corr.has(x.id) ? { correspondance: resumer(corr.get(x.id)!) } : {}),
+    ...(extraits.has(x.id) ? { extraitCv: extraits.get(x.id)! } : {}),
   }));
   const origines = new Map<string, string>();
   for (const x of base) origines.set(x.offre_origine_id, offres.get(x.offre_origine_id) ?? "");
@@ -122,8 +169,16 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
       lignes, total: base.length, expirentBientot: base.filter((x) => expireBientot(x.expire_le, ctx.dateRef)).length,
       purgees30: await compterPurgees(ctx.dateRef),
       offresOrigine: [...origines].map(([id, intitule]) => ({ id, intitule })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
+      offresComparables: comparables, nonCalculeesEcartees,
     },
   };
+}
+
+/** RG-FIL-22 : offres proposées dans « Comparer à l'offre » (Publiée ou Brouillon), RH_ADMIN seulement (contrôlé par l'appelant). */
+async function offresComparables(): Promise<{ id: string; intitule: string }[]> {
+  const o = await admin().from("offres_emploi").select("id, intitule, statut").in("statut", ["publiee", "brouillon"]).limit(5000);
+  if (o.error) throw new Error("offres");
+  return ((o.data ?? []) as { id: string; intitule: string }[]).map((x) => ({ id: x.id, intitule: x.intitule })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr"));
 }
 
 export interface FicheVivierVue {

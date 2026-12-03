@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/cron/vivier-purge", "schedule": "0 1 * * *" },
-    { "path": "/api/cron/carrieres-purge", "schedule": "10 1 * * *" }
+    { "path": "/api/cron/carrieres-purge", "schedule": "10 1 * * *" },
+    { "path": "/api/cron/cv-analyse", "schedule": "20 1 * * *" }
   ]
 }

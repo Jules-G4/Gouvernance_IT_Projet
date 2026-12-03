@@ -36,7 +36,7 @@ Ordre des contrôles d'un service (ex. `src/lib/absences/services.ts`) : 1. pers
 | `src/lib/libelles*.ts` | **Tous les textes de l'interface** (tutoiement, D-094). Un texte affiché vient d'ici, pas d'un composant. |
 | `src/app/(app)/…` | Pages connectées (coquille `layout.tsx`). Une page = garde serveur → service → composant. |
 | `src/app/connexion`, `src/app/deconnexion` | Seules pages publiques. |
-| `src/app/api/cron/vivier-purge` | Tâche planifiée Vercel (`vercel.json`), protégée par `CRON_SECRET`. |
+| `src/app/api/cron/*` | Tâches planifiées Vercel (`vercel.json`) : purge du vivier, purge du site carrière, lecture des CV en attente (`cv-analyse`, D-140). Protégées par `CRON_SECRET`. |
 | `src/components/<domaine>/` | Composants d'affichage. **Aucune règle métier** ici. |
 | `src/components/ui/` | Composants communs (`base.tsx` : `Bouton`, `Champ`, `Carte`… ; `TableauInteractif`). |
 | `supabase/migrations/` | Schéma, RLS, fonctions SQL, données de démo. Idempotentes, à appliquer dans l'ordre. |
@@ -53,7 +53,7 @@ Ordre des contrôles d'un service (ex. `src/lib/absences/services.ts`) : 1. pers
 | Collaborateurs | `collaborateurs/` (`acces.ts` = périmètre) | `collaborateurs`, `collaborateurs/[id]` | `docs/regles/gta.md` | `docs/rgpd/matrice-droits.md` |
 | Absences et congés | `absences/` (`calendrier.ts` = jours ouvrés et fériés, `valideur.ts`) | `absences/*` | `docs/regles/gta.md` | `docs/rgpd/absences.md` |
 | Tableau de bord manager | `tableau-de-bord/` | `tableau-de-bord` | `docs/regles/tableau-de-bord-manager.md` | `docs/rgpd/tableau-de-bord-manager.md` |
-| Recrutement (module B) | `recrutement/` (offres, candidats, onboarding, PDF, vivier, candidature interne) | `recrutement/*` | `docs/regles/module-b-recrutement.md` (RG-REC), `vivier.md`, `candidature-interne.md` | `docs/rgpd/module-b-recrutement.md` |
+| Recrutement (module B) | `recrutement/` (offres, candidats, onboarding, PDF, vivier, candidature interne ; analyse des CV : `correspondance.ts` = calcul pur, `cv-lecture.ts` = lecture du PDF, `cv-texte.ts` et `correspondance-service.ts` = données, D-140) | `recrutement/*` | `docs/regles/module-b-recrutement.md` (RG-REC), `vivier.md`, `candidature-interne.md` | `docs/rgpd/module-b-recrutement.md` |
 | Entretiens (module C) | `entretiens/` (campagnes, entretien, objectifs, signature, talents/9-box, PDF) | `entretiens/*` | `docs/regles/module-c-entretiens.md` (RG-ENT) | `docs/rgpd/module-c-et-assistant.md` |
 | Assistant Jules | `assistant/` (intentions par mots-clés, **sans IA générative**) | `assistant`, tiroir dans la coquille | `docs/regles/jules-contenu-process.md` | `docs/rgpd/module-c-et-assistant.md` |
 | Pilotage RH | `tableau-de-bord-rh/`, `people-insights/` | `tableau-de-bord-rh`, `people-insights` | `tableau-de-bord-rh.md`, `people-insights.md` | `people-insights.md` ; tableau de bord RH dans `matrice-droits.md` |

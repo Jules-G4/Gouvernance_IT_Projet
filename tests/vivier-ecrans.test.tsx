@@ -19,7 +19,7 @@ import type { ListeVivier } from "@/lib/recrutement/vivier";
 
 const RACINE = path.resolve(__dirname, "..");
 const liste = (o: Partial<ListeVivier> = {}): ListeVivier => ({
-  total: 2, expirentBientot: 1, purgees30: 3, offresOrigine: [{ id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé(e) de paie" }],
+  total: 2, expirentBientot: 1, purgees30: 3, offresComparables: [], nonCalculeesEcartees: 0, offresOrigine: [{ id: "10000000-0000-4000-8000-000000000001", intitule: "Chargé(e) de paie" }],
   lignes: [
     { id: "30000000-0000-4000-8000-000000000001", nom: "BENALI", prenom: "Karim", etiquettes: ["COMPTA", "EMPLOYE"], offreOrigine: "Chargé(e) de paie", offreOrigineId: "10000000-0000-4000-8000-000000000001", expireLe: "2028-12-18", bientot: false, etat: { genre: "disponible" } },
     { id: "30000000-0000-4000-8000-000000000002", nom: "MARCHAND", prenom: "Léa", etiquettes: ["RH"], offreOrigine: "Chargé(e) de paie", offreOrigineId: "10000000-0000-4000-8000-000000000001", expireLe: "2027-01-03", bientot: true, etat: { genre: "en_cours", offre: "Gestionnaire paie" } },
@@ -58,7 +58,7 @@ describe("VIV-01 : liste du vivier", () => {
   });
   it("RG-VIV-05 : aucun champ de texte libre ; le seul champ est la barre de recherche par mots (RG-FIL-12)", () => {
     expect(html).not.toContain("<textarea");
-    expect(html).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
+    expect(html).toContain("Cherche un nom, une étiquette ou un mot du CV"); // M-ACV-01 (D-140) : la barre cherche aussi dans les CV
     expect(html).toContain("Pour chercher par domaine, utilise le filtre Étiquette.");
   });
   it("M-VIV-01 : la bulle de Jules dit toujours la même phrase, sans nom ni nombre", () => {

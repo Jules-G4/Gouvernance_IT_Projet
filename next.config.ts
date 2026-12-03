@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // D-140 : bibliothèque de lecture des CV PDF, utilisée côté serveur seulement (src/lib/recrutement/cv-lecture.ts) : chargée depuis node_modules, pas empaquetée.
+  serverExternalPackages: ["pdfjs-dist"],
   // Import (1 Mo, RG-GTA-38) et CV de candidat (2 Mo, RG-REC-18) : marge pour que notre propre
   // message « Fichier trop volumineux » s'affiche plutôt qu'une erreur technique.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },

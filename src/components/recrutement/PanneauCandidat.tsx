@@ -20,6 +20,7 @@ import ModelesRefus from "./ModelesRefus";
 import PlanificationEntretien from "./PlanificationEntretien";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
+import { BlocCorrespondance } from "./Correspondance";
 
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
@@ -176,6 +177,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <h3 id="h-comp">Compétences déclarées</h3>
         {fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
+      {fiche.correspondance ? <BlocCorrespondance c={fiche.correspondance} /> : (
       <section aria-labelledby="h-cmp">
         <h3 id="h-cmp">Comparatif de compétences</h3>
         <p className="legende">Aide à la lecture : le comparatif ne note personne et ne décide de rien. C'est toi qui choisis.</p>
@@ -187,6 +189,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </div>
         )}
       </section>
+      )}
       <section aria-labelledby="h-cv">
         <h3 id="h-cv">CV</h3>
         {fiche.cv?.type === "pdf" && <p><a className="lien-autonome" href={`/recrutement/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a></p>}

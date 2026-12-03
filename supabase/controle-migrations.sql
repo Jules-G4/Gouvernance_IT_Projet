@@ -1024,7 +1024,31 @@ with attendus(mig, genre, objet) as (
     ('20261128000004','fonction','car_rectifier'),
     ('20261128000004','fonction','car_effacer_cv'),
     ('20261128000004','fonction','car_a_purger')
-
+,
+    ('20261130000001','table','cv_textes'),
+    ('20261130000001','colonne','cv_textes.candidature_id'),
+    ('20261130000001','colonne','cv_textes.cv_chemin'),
+    ('20261130000001','colonne','cv_textes.fiche_vivier_id'),
+    ('20261130000001','colonne','cv_textes.id'),
+    ('20261130000001','colonne','cv_textes.lisible'),
+    ('20261130000001','colonne','cv_textes.lu_le'),
+    ('20261130000001','colonne','cv_textes.texte'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_candidature_id_fkey'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_candidature_id_key'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_cv_chemin_check'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_fiche_vivier_id_fkey'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_fiche_vivier_id_key'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_illisible_vide_check'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_pkey'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_texte_check'),
+    ('20261130000001','contrainte','cv_textes.cv_textes_une_cible_check'),
+    ('20261130000001','index','cv_textes_candidature_id_key'),
+    ('20261130000001','index','cv_textes_fiche_vivier_id_key'),
+    ('20261130000001','declencheur','candidatures.candidatures_cv_texte_caduc'),
+    ('20261130000001','declencheur','vivier_fiches.vivier_fiches_cv_texte_caduc'),
+    ('20261130000001','fonction','cv_texte_caduc'),
+    ('20261130000001','fonction','cv_enregistrer_texte'),
+    ('20261130000001','rls','cv_textes')
 ),
 migrations(mig, nom) as (
   values
@@ -1052,7 +1076,8 @@ migrations(mig, nom) as (
     ('20261128000001', '20261128000001_site_carriere'),
     ('20261128000002', '20261128000002_site_carriere_cv_obligatoire'),
     ('20261128000003', '20261128000003_site_carriere_texte_version_3'),
-    ('20261128000004', '20261128000004_site_carriere_demandes_candidat')
+    ('20261128000004', '20261128000004_site_carriere_demandes_candidat'),
+    ('20261130000001', '20261130000001_analyse_cv')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
@@ -1161,7 +1186,13 @@ speciaux(mig, genre, objet, ok) as (
                 where n.nspname = 'public' and p.proname = 'rec_proteger_candidature' and p.prosrc like '%jules.rectification_carriere%')),
     ('20261128000004', 'contenu', 'car_a_purger : le dernier mouvement ignore les corrections de coordonnées et l''effacement du CV',
        exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                where n.nspname = 'public' and p.proname = 'car_a_purger' and p.prosrc like '%cv_efface%'))
+                where n.nspname = 'public' and p.proname = 'car_a_purger' and p.prosrc like '%cv_efface%')),
+    ('20261130000001', 'contenu', 'carriere_textes_information : texte d''information version 4 (analyse des CV) présent',
+       coalesce(case when to_regclass('public.carriere_textes_information') is null then false
+         else (xpath('/row/c/text()', query_to_xml('select count(*) as c from public.carriere_textes_information where version = 4', false, true, '')))[1]::text::int = 1 end, false)),
+    ('20261130000001', 'contenu', 'cv_enregistrer_texte : réservée à la clé de service',
+       coalesce((select bool_and(not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
+                   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'cv_enregistrer_texte'), false))
 ),
 manques as (
   select a.mig,

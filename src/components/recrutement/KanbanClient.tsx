@@ -20,6 +20,9 @@ import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cl
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import PanneauCandidat from "./PanneauCandidat";
+import { BadgeCorrespondance, ExtraitCv } from "./Correspondance";
+import { LIBELLES_CORRESPONDANCE as LC } from "@/lib/libelles-correspondance";
+import type { Morceau } from "@/lib/recrutement/correspondance";
 import s from "./recrutement.module.css";
 
 /** RG-FIL-16 point 9 : consigne sous le champ des compétences (candidature et vivier). */
@@ -27,7 +30,7 @@ export const CONSIGNE_COMPETENCES = "Indique des compétences professionnelles. 
 const ERREUR_RESEAU = "Je n'ai pas pu déplacer la candidature : elle est restée à sa place. Vérifie ta connexion, puis réessaie.";
 
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
-const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
+const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }, { valeur: "correspondance", libelle: LC.tri }];
 
 export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {} }: { kanban: KanbanVue; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
@@ -49,6 +52,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [messageFiltre, setMessageFiltre] = useState<string | null>(null);
   const [erreurFiltre, setErreurFiltre] = useState(false);
   const [chargementFiltre, setChargementFiltre] = useState(false);
+  // D-140 : extraits « Trouvé dans le CV » (RG-FIL-21), ordre du tri « correspondance » (RG-FIL-20), non calculées écartées (RG-FIL-19)
+  const [extraits, setExtraits] = useState<Record<string, Morceau[]>>({});
+  const [ordre, setOrdre] = useState<Map<string, number> | null>(null);
+  const [nonCalculees, setNonCalculees] = useState(0);
   const demandeFiltre = useRef<DemandeFiltre>({});
   const rangFiltre = useRef(0);
   const filtreActif = retenus !== null;
@@ -56,13 +63,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const chercher = useCallback(async (d: DemandeFiltre): Promise<Set<string> | null> => {
     demandeFiltre.current = d;
     const mon = ++rangFiltre.current;
-    if (Object.keys(d).length === 0) { setRetenus(null); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set()); return null; }
+    if (Object.keys(d).length === 0) { setRetenus(null); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set()); setExtraits({}); setOrdre(null); setNonCalculees(0); return null; }
     setChargementFiltre(true);
     try {
       const r = await actionRechercheKanban(offre.id, d);
       if (mon !== rangFiltre.current) return null;
       if (r.statut === "session") { window.location.assign("/connexion"); return null; }
-      if (r.statut === "ok") { const e = new Set(r.retenus); setRetenus(e); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set()); return e; }
+      if (r.statut === "ok") {
+        const e = new Set(r.retenus); setRetenus(e); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set());
+        setExtraits(r.extraits); setNonCalculees(r.nonCalculeesEcartees);
+        setOrdre(d.tri === "correspondance" ? new Map(r.retenus.map((id, i) => [id, i])) : null);
+        return e;
+      }
       if (r.statut === "echec") setMessageFiltre(r.message);
       else setErreurFiltre(true); // « refuse » ou panne : la liste n'est pas filtrée sur une réponse qu'on n'a pas
     } catch { if (mon === rangFiltre.current) setErreurFiltre(true); }
@@ -71,7 +83,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   }, [offre.id]);
 
   const visible = (x: CarteVue) => retenus === null || retenus.has(x.id) || epinglees.has(x.id);
-  const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
+  const parColonne = (c: Colonne) => {
+    const l = kanban.cartes.filter((x) => x.colonne === c && visible(x));
+    return ordre ? [...l].sort((a, b) => (ordre.get(a.id) ?? 1e9) - (ordre.get(b.id) ?? 1e9)) : l; // RG-FIL-20 : tri choisi, jamais par défaut
+  };
   const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
   const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
 
@@ -162,7 +177,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
           cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
-          filtres={{ source: SOURCES_FILTRE, date: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
+          filtres={{ source: SOURCES_FILTRE, date: true, correspondance: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
+          placeholder={LC.placeholder} placeholderCourt={LC.placeholderCourt} nonCalculeesEcartees={nonCalculees}
           n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
@@ -204,6 +220,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
                         <span className={s.meta}>Source : {c.source}</span>
+                        {c.correspondance && <span className={s.pastilleInterne}><BadgeCorrespondance c={c.correspondance} /></span>}
+                        {extraits[c.id] && <ExtraitCv morceaux={extraits[c.id]} />}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}

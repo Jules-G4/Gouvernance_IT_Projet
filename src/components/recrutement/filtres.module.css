@@ -9,6 +9,7 @@
 .menu { position: relative; }
 .panneau { position: absolute; z-index: 20; top: calc(100% + var(--jules-esp-1)); left: 0; min-width: 260px; max-width: min(360px, 90vw); max-height: 60vh; overflow: auto; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); padding: var(--jules-esp-3); }
 .choix { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.radio { display: flex; align-items: center; gap: var(--jules-esp-1); min-height: 44px; cursor: pointer; } /* D-140 : seuil de correspondance, cible tactile de 44 px */
 .dates { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
 .ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
 .pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }

@@ -130,3 +130,41 @@ describe("RG-FIL-21 : recherche dans le texte des CV", () => {
     expect(await rechercherCandidatures(RH, { mots: ["handicap"] })).toMatchObject({ statut: "echec", code: "FIL_MOT_SENSIBLE" });
   });
 });
+
+describe("RG-FIL-21 et 22 : vivier (RH_ADMIN seulement)", () => {
+  let fiche = "";
+  beforeAll(async () => {
+    const offreAncienne = await offrePubliee(db, { intitule: "Assistant RH", competences: ["Paie"] });
+    const r = (await q(db, "select rec_creer_candidature($1,'VIVIER','Inès','ines.vivier@example.org',null,'LinkedIn', public.date_du_jour_paris(), '{}',1091,'RH') as r", [offreAncienne]))[0].r as { id: string };
+    await db.query("select rec_deplacer($1,'Nouveau','Refusé',1091,'RH',true,'Autre',null,null)", [r.id]);
+    const v = (await q(db, "select viv_ajouter($1,'email','{RH}'::text[], public.date_du_jour_paris(), 1091, 'RH', 'pdf', 'vivier/ines.pdf', 'cv.pdf', null) as r", [r.id]))[0].r as { ok: boolean; id?: string; fiche?: string };
+    fiche = String((await q(db, "select id from vivier_fiches where email='ines.vivier@example.org'"))[0].id);
+    void v;
+    await db.query("select cv_enregistrer_texte(null, $1, 'vivier/ines.pdf', true, 'Chargée de mission GPEC et SIRH, entretiens professionnels.')", [fiche]);
+  });
+  it("recherche « gpec » : la fiche sort avec « Trouvé dans le CV »", async () => {
+    const { listeVivier } = await import("@/lib/recrutement/vivier");
+    const r = await listeVivier(RH, { mots: ["gpec"] });
+    expect(r.statut).toBe("ok");
+    if (r.statut !== "ok") return;
+    expect(r.vivier.lignes.map((x) => x.prenom)).toContain("Inès");
+    expect(r.vivier.lignes.find((x) => x.prenom === "Inès")?.extraitCv?.some((m) => m.fort && m.texte === "GPEC")).toBe(true);
+  });
+  it("« Comparer à l'offre : Gestionnaire paie » : 2 mots-clés sur 6 (SIRH, GPEC) → 33 % ; sans offre choisie : aucun pourcentage", async () => {
+    const { listeVivier } = await import("@/lib/recrutement/vivier");
+    const avec = await listeVivier(RH, { comparer: offre });
+    expect(avec.statut === "ok" && avec.vivier.lignes.find((x) => x.prenom === "Inès")?.correspondance).toEqual({ etat: "calcule", pourcentage: 33 });
+    const sans = await listeVivier(RH, {});
+    expect(sans.statut === "ok" && sans.vivier.lignes.find((x) => x.prenom === "Inès")?.correspondance).toBeUndefined();
+  });
+  it("M-ACV-10 : seuil ou tri « correspondance » sans offre choisie, ou offre inconnue : refus", async () => {
+    const { listeVivier } = await import("@/lib/recrutement/vivier");
+    expect((await listeVivier(RH, { correspondance: 50 })).statut).toBe("echec");
+    expect((await listeVivier(RH, { tri: "correspondance" })).statut).toBe("echec");
+    expect((await listeVivier(RH, { comparer: "00000000-0000-4000-8000-000000000000" })).statut).toBe("echec");
+  });
+  it("ACV-04, ACV-05 : un manager n'a jamais accès au vivier, même avec « Comparer à l'offre »", async () => {
+    const { listeVivier } = await import("@/lib/recrutement/vivier");
+    expect(await listeVivier(M1002, { comparer: offre, mots: ["gpec"] })).toEqual({ statut: "refuse" });
+  });
+});
