@@ -22,6 +22,10 @@
 
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
 .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: var(--jules-largeur-colonne-kanban); gap: var(--jules-esp-4); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+.colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
+.triColonne { min-height: var(--jules-hauteur-bouton-dense, 40px); display: flex; align-items: center; }
+.triColonne > * { width: 100%; }
+.colonneEtTri > .colonne { flex: 1; }
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-3); min-height: 180px; scroll-snap-align: start; }
 /* Survol de dépôt : bordure pleine de 2 px + fond doux (plus de pointillé) */
 .colonneSurvol { box-shadow: inset 0 0 0 2px var(--jules-action); background: var(--jules-action-doux); }
