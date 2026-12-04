@@ -3,6 +3,7 @@
  * RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur.
  * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
@@ -16,6 +17,8 @@ import s from "./recrutement.module.css";
 
 interface Props {
   offre: OffreVue | null;
+  /** D-251 : demande de recrutement d'origine (lien « Voir la demande »). */
+  demandeId?: string | null;
   managers: PersonneChoix[];
   postes: string[];
   /** D-204 : questions déjà définies (modification d'une offre). */
@@ -23,7 +26,7 @@ interface Props {
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [] }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -93,6 +96,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
       <h1>{offre ? "Modifier l'offre" : "Nouvelle offre"}</h1>
+      {demandeId && <p><Link href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande du manager</Link></p>}
       {global && (
         <Banniere ref={resume} tabIndex={-1} statut="erreur">
           <p>{global}</p>
