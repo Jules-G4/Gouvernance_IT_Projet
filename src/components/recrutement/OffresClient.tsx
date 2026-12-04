@@ -108,27 +108,29 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const rendreCarte = (o: OffreVue) => (
     <li key={o.id}>
                 <Carte as="article" className={s.offre}>
-                  <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
-                  <div className={`${s.badges} ${vueCollaborateur ? s.alignDroite : ""}`}>
-                    <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
-                    {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
-                    {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
+                  <div className={s.offreCorps}>
+                    <div className={s.offreTitre}>
+                      <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
+                      <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
+                      {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
+                      {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
+                      {rh && o.rhInactif && <Badge statut="attention" icone="info">RH inactif : à reprendre</Badge>}
+                      {(nouvelles[o.id] ?? 0) > 0 && <Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge>}
+                    </div>
+                    <p className={s.meta}>
+                      {[[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter", o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir",
+                        o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication", o.dateCloture ? `Clôture le ${dateFr(o.dateCloture)}` : ""].filter(Boolean).join(" · ")}
+                    </p>
+                    {(rh || o.candidatures !== null) && (
+                      <p className={s.meta}>
+                        {[rh ? `Gérée par : ${o.rhNom ?? "personne du service RH inconnue"}${o.mienne ? " · c'est toi" : ""}${o.rhInactif ? " · inactif" : ""}` : "",
+                          o.candidatures !== null ? `${o.candidatures} candidature${o.candidatures > 1 ? "s" : ""} reçue${o.candidatures > 1 ? "s" : ""}${resumeEtapes(o.etapes) ? ` : ${resumeEtapes(o.etapes)}` : ""}` : "",
+                          rh && (doublons[o.id] ?? 0) > 0 ? `${doublons[o.id]} envoi${doublons[o.id] > 1 ? "s" : ""} écarté${doublons[o.id] > 1 ? "s" : ""} comme doublon${doublons[o.id] > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
                   </div>
-                  <p className={s.meta}>
-                    {[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter"}
-                  </p>
-                  <p className={s.meta}>
-                    {o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication"}
-                    {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
-                  </p>
-                  <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
-                  {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"}{o.mienne ? " · c'est toi" : ""}{o.rhInactif ? " · inactif" : ""}</p>}
-                  {rh && o.rhInactif && <div className={s.badges}><Badge statut="attention" icone="info">RH inactif : à reprendre</Badge></div>}
-                  {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}{resumeEtapes(o.etapes) ? ` : ${resumeEtapes(o.etapes)}` : ""}</p>}
-                  {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
-                  {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
-                  {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
                   <div className={s.actions}>
+                    {vueCollaborateur && etatsPostuler[o.id] && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} />}
                     <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
                     {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
                     {rh && o.rhInactif && <Bouton compact onClick={() => setReprise({ ids: [o.id], titre: `Reprendre « ${o.intitule} » ?` })}>Reprendre cette offre</Bouton>}
