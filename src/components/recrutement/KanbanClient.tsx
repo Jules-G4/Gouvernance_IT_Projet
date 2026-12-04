@@ -284,9 +284,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           const cartes = parColonne(col);
           return (
             <div key={col} className={s.colonneEtTri}>
-              {/* Boutons de tri au-dessus de leur colonne ; l'emplacement est réservé dans les autres pour garder les titres alignés */}
-              <div className={s.triColonne}>
-              </div>
             <section
               aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
               className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
