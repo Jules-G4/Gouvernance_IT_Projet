@@ -69,3 +69,13 @@ describe("L-06 / RG-GTA-72 pt 8", () => {
     expect(ECRAN.ceSoldeNeBougePas("Adrien FRANCOIS (manager)")).toContain("Adrien FRANCOIS (manager)");
   });
 });
+
+describe("D-250 : onboarding dans la barre latérale", () => {
+  it("RH : entrée « Onboarding » dans la barre latérale ; manager et collaborateur : aucune ; jamais dans la barre du bas", async () => {
+    const { entreesLaterales, entreesBas } = await import("@/components/coquille/navigation");
+    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toContain("/recrutement/onboarding");
+    expect(entreesLaterales("MANAGER", null).map((e) => e.href)).not.toContain("/recrutement/onboarding");
+    expect(entreesLaterales("COLLABORATEUR", null).map((e) => e.href)).not.toContain("/recrutement/onboarding");
+    expect(entreesBas("RH_ADMIN", 0).map((e) => e.href)).not.toContain("/recrutement/onboarding");
+  });
+});

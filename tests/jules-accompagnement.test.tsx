@@ -15,7 +15,7 @@ import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { PERSONNES, contexteSansLecture, type Qui } from "./aides-assistant-fiches";
 
 const Q: [string, string][] = [["creer-offre", "Où créer une offre ?"], ["poser-conge", "Comment poser un congé ?"], ["valider", "Où valider les demandes de mon équipe ?"], ["onboarding", "Où retrouver l'onboarding d'une nouvelle arrivée ?"], ["importer", "Où importer le fichier des collaborateurs ?"]];
-const ATTENDU: Record<string, Qui[]> = { "creer-offre": ["rh"], "poser-conge": ["rhCollab", "managerCollab", "collab"], valider: ["rh", "manager"], onboarding: ["rh", "manager"], importer: ["rh"] };
+const ATTENDU: Record<string, Qui[]> = { "creer-offre": ["rh"], "poser-conge": ["rhCollab", "managerCollab", "collab"], valider: ["rh", "manager"], onboarding: ["rh"], importer: ["rh"] };
 /** Chemins ajoutés par le chantier D-099 (cibles « Y aller » des nouveaux sujets) : qui les reçoit, d'après les droits de leurs sujets et le menu réel. */
 const ATTENDU_D099: Record<string, Qui[]> = {
   "suivre-absences": ["rhCollab", "managerCollab", "collab"],
@@ -66,8 +66,8 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
   it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
     expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 2, 1, 2]);
-    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d$/.test(r))).toHaveLength(9); // D-099 : « importer » passe de 1 à 2 étapes
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 1, 1, 2]);
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d$/.test(r))).toHaveLength(8); // D-099 : « importer » passe de 1 à 2 étapes
     expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
