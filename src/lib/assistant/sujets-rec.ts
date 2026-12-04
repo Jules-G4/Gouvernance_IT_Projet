@@ -120,6 +120,63 @@ export const SUJETS_REC: Sujet[] = [
     plus: ["offres de mon équipe", "suivre les candidatures de mon poste", "offres rattachées à moi"],
     texte: "Ouvre Mes offres dans le menu : tu y vois uniquement les offres qui te sont rattachées, avec leurs candidats, notes et entretiens, parce que les candidatures sont des données personnelles. Ta ligne hiérarchique n'y donne aucun accès. Tu fais avancer les cartes jusqu'à Entretien planifié, mais pas Offre envoyée ni Intégré, réservés au service RH.",
   }),
+  // ---- D-270 : accompagner jusqu'au bout (demande de recrutement, onboarding, candidatures). Texte FIXE, aucun nom, aucun chiffre. ----
+  definir({
+    id: "J-REC-25", exemple: "Comment faire une demande de recrutement ?", droits: MANAGER_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["j'ai besoin d'un nouveau poste dans mon équipe", "demander un recrutement", "déposer une demande de poste", "ouvrir un besoin de recrutement"],
+    texte: "Ouvre Mes offres puis l'onglet Demandes, et clique sur la création d'une demande : indique le poste, le service, le contrat, le nombre de postes et explique ton besoin. C'est le service RH qui accepte ou refuse, et qui crée ensuite l'offre à partir de ta demande. Tu peux annuler ta demande tant qu'elle n'est pas traitée.",
+  }),
+  definir({
+    id: "J-REC-26", exemple: "Où en est ma demande de recrutement ?", droits: MANAGER_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["ma demande a-t-elle été acceptée", "statut de ma demande de poste", "demande de recrutement refusée pourquoi", "suivre ma demande de recrutement"],
+    texte: "Ouvre l'onglet Demandes de Mes offres : chaque demande y a son statut, En attente, Acceptée ou Refusée, et un refus affiche la raison donnée par le service RH. Une demande acceptée donne une offre que le service RH complète puis publie. Tant que l'offre n'est pas publiée, tu ne la vois pas encore dans Mes offres.",
+  }),
+  definir({
+    id: "J-REC-27", exemple: "Comment répondre au besoin de recrutement d'un manager ?", droits: RH_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["accepter le besoin de poste d'un manager", "donner suite au besoin de recrutement d'un manager", "décider d'un besoin de recrutement", "répondre au besoin de poste d'un manager"],
+    texte: "Ouvre l'onglet Demandes de Recrutement : tu y vois les demandes à traiter et celles que tu as déjà décidées. Accepter crée une offre en brouillon avec les informations du manager, que tu complètes ensuite ; refuser demande une raison, que le manager lira. Une demande décidée par une autre personne du service RH n'apparaît plus dans ta liste.",
+  }),
+  definir({
+    id: "J-REC-29", exemple: "Comment cocher les tâches de la checklist d'onboarding ?", droits: RH_SEUL, sources: ["RG-REC-31"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    plus: ["valider les tâches d'intégration", "cocher la remise du matériel", "décocher une tâche d'accueil", "qui coche accès informatiques"],
+    texte: "Dans la fiche d'onboarding, coche chaque tâche au fur et à mesure : accueil RH, remise du matériel, accès informatiques, présentation de l'équipe, formation d'intégration et fin de période d'essai. Seul le service RH y a accès : le manager ne voit pas l'onboarding. Chaque case garde la date, l'heure et l'auteur, et on peut la décocher.",
+  }),
+  definir({
+    id: "J-REC-30", exemple: "Comment est calculé l'avancement de l'onboarding ?", droits: RH_SEUL, sources: ["RG-REC-31", "RG-REC-32"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    plus: ["pourcentage d'avancement de l'intégration", "pourquoi l'avancement est sur cinq tâches", "tâche sans objet onboarding", "avancement de la fiche d'accueil"],
+    texte: "L'avancement est le nombre de tâches cochées divisé par le nombre de tâches applicables, arrondi à l'unité. La tâche de fin de période d'essai ne compte pas quand elle est sans objet, par exemple pour un stage ou un freelance : l'avancement se calcule alors sur une tâche de moins. Aucune échéance n'est imposée, sauf la fin de période d'essai.",
+  }),
+  definir({
+    id: "J-REC-31", exemple: "Comment est calculée la fin de période d'essai ?", droits: RH_SEUL, sources: ["RG-REC-32"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    plus: ["date de fin d'essai d'un nouvel arrivant", "durée de la période d'essai", "période d'essai d'un CDD", "pourquoi la fin d'essai n'est pas calculée"],
+    texte: "Pour un CDI, la fin est calculée depuis la date d'arrivée avec la durée maximale légale de la catégorie : deux mois pour un employé, trois pour un agent de maîtrise ou technicien, quatre pour un cadre. Pour un CDD ou une alternance elle dépend du contrat et n'est pas calculée, et pour un stage ou un freelance elle est sans objet. La durée réelle est celle du contrat et le renouvellement n'est pas géré.",
+  }),
+  definir({
+    id: "J-REC-32", exemple: "Comment corriger la date d'arrivée d'un nouvel arrivant ?", droits: RH_SEUL, sources: ["RG-REC-28", "RG-REC-32"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    plus: ["modifier la date d'arrivée", "le nouveau arrive plus tard", "changer la date d'embauche prévue", "décaler l'arrivée d'une personne intégrée"],
+    texte: "Ouvre la fiche d'onboarding de la personne et corrige la date d'arrivée : seul le service RH le peut. La fin de période d'essai est recalculée tout de suite à partir de la nouvelle date. Le changement est tracé dans l'historique de la fiche.",
+  }),
+  definir({
+    id: "J-REC-33", exemple: "Comment créer le collaborateur et envoyer son lien d'activation ?", droits: RH_SEUL, sources: ["RG-REC-34", "RG-REC-109", "RG-REC-110"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    plus: ["envoyer le lien d'activation au nouvel arrivant", "activer le compte du nouveau", "donner un accès au candidat intégré", "inviter le nouvel arrivant à se connecter"],
+    texte: "Dans la fiche d'onboarding, clique sur Créer le collaborateur, contrôle les champs préremplis et valide : la fiche et le compte sont créés ensemble. La personne reçoit dans sa boîte personnelle un lien à usage unique puis un code pour activer son compte, et ses accès normaux s'ouvrent le jour de son arrivée. Tant qu'aucun service d'envoi réel n'est configuré, les messages se lisent dans la boîte d'envoi de démonstration.",
+  }),
+  definir({
+    id: "J-REC-34", exemple: "Le nouvel arrivant n'a pas reçu son lien, que faire ?", droits: RH_SEUL, sources: ["RG-REC-110", "RG-REC-111"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    plus: ["renvoyer le lien d'activation", "lien d'activation expiré", "le nouveau ne peut pas activer son compte", "mon futur collaborateur ne reçoit pas le mail"],
+    texte: "Ouvre la fiche d'onboarding de la personne : le bloc du dossier d'arrivée indique où en est l'activation et permet de renvoyer le lien. Le lien ne sert qu'une fois et expire ; en démonstration, vérifie aussi la boîte d'envoi lisible par le service RH. Vérifie que l'adresse personnelle saisie est la bonne.",
+  }),
+  definir({
+    id: "J-REC-36", exemple: "Que dois-je faire après avoir envoyé l'offre à un candidat ?", droits: MANAGER_SEUL, sources: ["RG-REC-12", "RG-REC-28", "RG-REC-30"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["le candidat a accepté mon offre et après", "qui fait passer en intégré", "prochaine étape après offre envoyée", "après l'intégration d'un candidat que fait le manager"],
+    texte: "Préviens le service RH hors de l'application : lui seul fait passer la carte en Intégré, avec la date d'arrivée. Il prépare ensuite l'arrivée, crée le collaborateur et son compte, et suit la checklist d'accueil ; tu n'as rien d'autre à faire dans l'application. Tu retrouveras la personne dans ton équipe une fois son compte créé.",
+  }),
 ];
 
 /** Formulations supplémentaires des fiches D-091 qui couvrent J-REC-01, 03 et 12. */

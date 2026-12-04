@@ -1,6 +1,7 @@
 # Jules : accompagner le recrutement et l'onboarding jusqu'au bout (RH / Manager / Collab)
 
 > product-owner, 04/12/2026. Demande d'Elsa PAYAN : « Jules ne répond pas à assez de questions et n'accompagne pas encore assez. Il devrait aider vraiment jusqu'au bout des étapes », sur le recrutement et l'onboarding, du point de vue RH, Manager et Collab. **Proposition, aucun code.** Sans IA générative (D-100). L'équipe tranche.
+> **Correction du 04/12/2026 (D-270)** : cette note supposait que le manager coche des tâches d'onboarding ; D-248 le lui interdit (onboarding réservé au RH). Les lignes « Manager » de l'onboarding (inventaire, 3.1, 3.2) sont **caduques**.
 > Sources : `src/lib/assistant/sujets-rec.ts` (20 sujets J-REC), `fiches.ts` (FICHE_21), `accompagnement.ts` (chemins « Y aller »), RG-REC-30 à 34, D-264, D-265, D-266.
 
 ## 1. Inventaire : ce que Jules sait aujourd'hui
