@@ -10,11 +10,10 @@ test.describe("D-140 : Offres", () => {
   test("RG-REC-52 : le RH voit au départ le filtre « Publiée » ; « Tous les statuts » reste disponible", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/recrutement");
-    const filtre = page.getByLabel("Filtrer par statut");
-    await expect(filtre).toHaveValue("publiee");
-    await expect(filtre.locator("option", { hasText: /^Brouillon \(\d+\)$/ })).toHaveCount(1);
-    await filtre.selectOption("tous");
-    await expect(filtre).toHaveValue("tous");
+    // D-205, D-255 : les filtres sont dans le panneau « Filtres » ; au départ un filtre actif (« Publiée ») est affiché en pastille
+    await expect(page.getByRole("button", { name: /^Filtres \(1\)/ })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Filtres choisis" }).getByRole("button", { name: "Retirer le filtre Publiée" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Enregistrer ces filtres par défaut" })).toBeVisible();
   });
 });
 
@@ -28,8 +27,8 @@ test.describe("D-140 : Statistiques", () => {
     await expect(page.getByRole("group", { name: "Service" })).toBeVisible();
     await page.getByRole("button", { name: /^Statut de l'offre/ }).click();
     await expect(page.getByRole("group", { name: "Statut de l'offre" })).toBeVisible();
-    await expect(page.getByLabel("Du")).toHaveValue(/^\d{4}-01-01$/);
-    await expect(page.getByLabel("Au")).toHaveValue(/^\d{4}-12-31$/);
+    await expect(page.getByLabel("Du", { exact: true })).toHaveValue(/^\d{4}-01-01$/);
+    await expect(page.getByLabel("Au", { exact: true })).toHaveValue(/^\d{4}-12-31$/);
     await expect(page.getByText("Aucun export.")).toHaveCount(0);
   });
 
@@ -50,12 +49,13 @@ test.describe("D-140 : Statistiques", () => {
   test("RG-STA-06 : le bouton « Exporter » ouvre la fenêtre avec le choix Excel / CSV et la mention « chiffres agrégés »", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/recrutement/statistiques");
-    const bouton = page.getByRole("button", { name: /Exporter : Statistiques de recrutement/ });
+    const bouton = page.getByRole("button", { name: "Exporter", exact: true }).first();
     test.skip((await bouton.count()) === 0, "aucune statistique sur la période par défaut");
     await bouton.click();
+    await expect(page.getByRole("dialog")).toContainText("Statistiques de recrutement");
     await expect(page.getByRole("dialog")).toContainText("chiffres agrégés");
     await expect(page.getByLabel("CSV (.csv, séparateur point-virgule)")).toBeVisible();
-    await page.getByRole("button", { name: "Annuler" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Annuler" }).first().click();
   });
 
   for (const compte of ["manager", "collaborateur"] as const) {
