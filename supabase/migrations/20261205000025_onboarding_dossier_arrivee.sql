@@ -57,7 +57,7 @@ alter table public.journal_recrutement add constraint journal_recrutement_evenem
     'depot_annule','purge_carriere','purge_carriere_echec','effacement_carriere','rectification_carriere','cv_efface_carriere',
     'offre_rouverte','offre_dupliquee','grille_enregistree','grille_terminee','motif_precise','cv_analyse','refus_retire','offre_reprise',
     'demande_creee','demande_acceptee','demande_refusee','demande_annulee','echange_ajoute','offre_suivie',
-    'acces_arrivee_envoye','acces_arrivee_active','infos_arrivee_modifiees','dossier_arrivee_transmis','dossier_arrivee_rouvert','justificatif_depose','justificatif_supprime','dpae_effectuee'));
+    'acces_arrivee_envoye','acces_arrivee_active','infos_arrivee_modifiees','dossier_arrivee_transmis','dossier_arrivee_rouvert','justificatif_depose','justificatif_supprime','justificatif_lu','dpae_effectuee'));
 
 -- Une personne n'arrive jamais « transmise » sans ses pièces : la fonction de transmission relit tout en base.
 create or replace function public.rec_arrivee_contexte(p_onboarding uuid, out o_offre uuid, out o_carte uuid)

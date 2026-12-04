@@ -1,0 +1,13 @@
+/* « Mon arrivée » et activation : uniquement des jetons --jules-* (D-265). */
+.page { max-width: 760px; margin: 0 auto; padding: var(--jules-esp-6) var(--jules-esp-4) var(--jules-esp-10); display: grid; gap: var(--jules-esp-5); }
+.pageEtroite { max-width: 460px; margin: 0 auto; padding: var(--jules-esp-8) var(--jules-esp-4); display: grid; gap: var(--jules-esp-4); }
+.logo { font-size: 1.75rem; font-weight: 700; margin: 0; }
+.logo span { color: var(--jules-couleur-primaire, currentColor); }
+.entete { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-4); }
+.jules { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.carte { display: grid; gap: var(--jules-esp-3); }
+.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jules-esp-3); }
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.piece { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+@media (max-width: 720px) { .grille { grid-template-columns: 1fr; } }

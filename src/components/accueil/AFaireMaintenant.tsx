@@ -5,6 +5,7 @@
  * D-141 (retours du 01/12/2026) : seules les tâches du rôle (RG-GTA-151, 152) ; les tâches cochées « C'est fait » sont masquées
  * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
+import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
@@ -58,7 +59,14 @@ const sourceRecrutementRh = (ordre: number) => proteger(async () => {
   const r = await listeOffres(ctx);
   if (r.statut !== "ok") return sourceOk();
   const taches = tachesRecrutement(r.offres, ctx.dateRef, await nbDemandesEnAttente(ctx).catch(() => 0));
-  return sourceOk(taches.filter((t) => !t.cle.startsWith("tri-")).map((t) => ({ id: `rec-${t.cle}`, ordre, texte: t.texte, lien: { href: t.href, libelle: "Ouvrir" } })));
+  const lignes = taches.filter((t) => !t.cle.startsWith("tri-")).map((t) => ({ id: `rec-${t.cle}`, ordre, texte: t.texte, lien: { href: t.href, libelle: "Ouvrir" } }));
+  // D-265 (RG-REC-114) : la DPAE est une obligation légale : alerte tant qu'elle n'est pas enregistrée (nombres seuls)
+  const dpae = await alertesDpae(ctx).catch(() => []);
+  if (dpae.length) {
+    const retard = dpae.filter((x) => x.niveau === "bloquant").length;
+    lignes.push({ id: "rec-dpae", ordre, texte: `${dpae.length} DPAE à enregistrer${retard ? ` (dont ${retard} en retard : obligation légale)` : ""}`, lien: { href: "/recrutement/onboarding", libelle: "Ouvrir" } });
+  }
+  return sourceOk(lignes);
 });
 /** RG-GTA-151 : entretiens de recrutement des 7 prochains jours (RH : tous ; manager : ses offres). */
 const sourceEntretiensRecrutement = (ordre: number) => proteger(async () => sourceOk([ligneEntretiensRecrutement(await rappelEntretiens(await ctxRec()), ordre)]));
