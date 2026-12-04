@@ -22,6 +22,7 @@ import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
+import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import PropositionsVivier from "./PropositionsVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauCandidat from "./PanneauCandidat";
@@ -68,6 +69,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   // D-188 : « Je donnerai un motif plus tard » : coché une fois, il le reste (mémorisé sur cet appareil) ; décochable à tout moment
   const [motifPlusTard, setMotifPlusTardEtat] = useState(false);
   const [motifTri, setMotifTri] = useState("");
+  useMotifDefautInitial(motifTri, setMotifTri);
   const [erreurMotifTri, setErreurMotifTri] = useState<string | null>(null);
   useEffect(() => { try { setMotifPlusTardEtat(localStorage.getItem("jules-motif-plus-tard") === "1"); } catch { /* stockage indisponible : la case reste décochée */ } }, []);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
@@ -382,7 +384,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         actionsTri.current = { pre, ref: refuser, passer: () => triReporter(carte.id) };
         return (
           <TriNouveaux
-            cartes={cartesTri} pos={tri.pos} onPos={(n) => setTri({ ...tri, pos: n })} occupe={occupe}
+            offre={offre} cartes={cartesTri} pos={tri.pos} onPos={(n) => setTri({ ...tri, pos: n })} occupe={occupe}
             motifPlusTard={motifPlusTard} onMotifPlusTard={changerMotifPlusTard}
             onPresel={pre} onRefuser={refuser} onPlusTard={() => triReporter(carte.id)}
             motif={motifTri} onMotif={(m) => { setMotifTri(m); setErreurMotifTri(null); }} erreurMotif={erreurMotifTri}
@@ -399,6 +401,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 
 function DialogueRefus({ carte, occupe, onAnnuler, onConfirmer }: { carte: CarteVue; occupe: boolean; onAnnuler: () => void; onConfirmer: (motif: string, commentaire: string) => void }) {
   const [motif, setMotif] = useState("");
+  useMotifDefautInitial(motif, setMotif);
   const [commentaire, setCommentaire] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   return (
@@ -416,6 +419,7 @@ function DialogueRefus({ carte, occupe, onAnnuler, onConfirmer }: { carte: Carte
         <Selecteur id="motif" libelle="Motif de refus" obligatoire value={motif} onChange={(e) => { setMotif(e.target.value); setErreur(null); }}>
           <option value="">À choisir</option>{MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
         </Selecteur>
+        <MotifParDefaut motif={motif} />
         <ZoneTexte id="comm-refus" libelle="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
       </div>
     </FenetreConfirmation>

@@ -4370,3 +4370,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 81 : Tri : récapitulatif du poste et motif de refus par défaut
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Afficher le récapitulatif du poste pendant le tri et pouvoir enregistrer un motif de refus par défaut.
+
+**Prompt initial** : « et quand je tri pour le poste, sur le coté droit, j'aimerai bien un petit récap du poste pour que j'ai bien les attentes du poste en tête. » · « aussi, je dois pouvoir enregistrer un motif par défaut si besoin pout être plus rapide »
+
+**Résultat brut** : bloc « Le poste » en haut du volet de droite du tri ; bouton « Enregistrer comme motif par défaut » (tri, dialogue de refus, Gérer les refus sans motif), motif mémorisé dans le navigateur ; décision D-231 ; 3 087 tests verts (un test aléatoire de la carrière a échoué une fois puis est repassé).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
