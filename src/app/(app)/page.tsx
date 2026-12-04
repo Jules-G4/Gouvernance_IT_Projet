@@ -1,6 +1,6 @@
 /**
  * Accueil « copilote » des trois vues (D-094, D-095) : « Bonjour {prénom} » avec la phrase de Jules et l'état du jour, « Comment puis-je t'aider ? »,
- * puis la carte « À faire maintenant » (D-091), le bloc « Où en est l'entreprise ? » de la Vue RH (D-104) et les cartes de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
+ * puis la carte « À faire maintenant » (D-091), les cartes (D-267 : le bloc « Où en est l'entreprise ? » est dans « People analytics ») de contexte (l'agenda n'est plus affiché). Le manager garde son tableau de bord, replié sous la carte (CDC §5.4).
  * D-141 : plus de ligne « Où tu en es » (progression) ni de carte « Entretiens de recrutement » : ces informations sont des lignes de « Mes tâches ».
  * Mise en page : src/components/accueil/AccueilCopilote.tsx ; phrases : src/lib/accueil-phrases.ts.
  */
@@ -10,7 +10,6 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
 import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
-import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -145,7 +144,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       contexte={(
         <>
           {/* Sous « Mes tâches » : « Où en est l'entreprise ? » compact et filtrable (D-142), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue */}
-          {vueActive === "rh" && moi.role === "RH_ADMIN" && <BlocEffectifsRh filtres={params} />}
           {/* D-143 : tableau de bord du collaborateur (droits, offres suggérées), portail collaborateur seulement */}
           {portailCollaborateur && <TableauCollaborateur soldes={r?.soldes ?? null} contrat={r?.contrat ?? null} />}
           <BandeauCandidaturesSite />
