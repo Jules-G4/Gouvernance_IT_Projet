@@ -4748,3 +4748,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 102 : Mise en œuvre de la clarté du module Recrutement et onglets en classeur
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer les propositions de clarté du module Recrutement et rendre les onglets plus identifiables.
+
+**Prompt initial** : « Oui pour les 5 propositions, vas-y. Tu es sur que cela suffira ? » · « Tu peux mettre les onglets pour qu'ils soient plus identifiable aussi ? je trouve qu'ils font pas très onglet »
+
+**Résultat brut** : menu « ⋯ » commun ; liste des offres, fiche candidat et tableau allégés ; onglets réordonnés avec compteur sur Demandes ; filtre de statut sur les demandes ; style d'onglet en classeur ; tests ajoutés et mis à jour.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

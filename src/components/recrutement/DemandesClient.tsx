@@ -5,10 +5,10 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
-import { FenetreConfirmation } from "@/components/ui/interactifs";
+import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
 import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
 import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
 import { dateFr, CODES_SERVICE, TYPES_CONTRAT } from "@/lib/recrutement/regles";
@@ -26,6 +26,15 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
   const [occupe, setOccupe] = useState(false);
   const [refus, setRefus] = useState<DemandeVue | null>(null);
   const [motif, setMotif] = useState("");
+  // D-253 : filtre par statut ; le RH arrive sur « À traiter », le manager voit tout
+  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "refusee" | "toutes">(rh ? "en_attente" : "toutes");
+  // Arrivée par « Voir la demande » (adresse avec #demande-…) : on montre toutes les demandes et on se place sur la bonne
+  useEffect(() => {
+    const m = window.location.hash.match(/^#(demande-[0-9a-f-]+)$/);
+    if (!m) return;
+    setFiltre("toutes");
+    setTimeout(() => document.getElementById(m[1])?.scrollIntoView({ block: "center" }), 0);
+  }, []);
   const [relier, setRelier] = useState<DemandeVue | null>(null);
   const [offreChoisie, setOffreChoisie] = useState("");
   const maj = (k: keyof typeof VIDE, val: string) => setV((x) => ({ ...x, [k]: val }));
@@ -43,6 +52,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
     return false;
   }
 
+  const visibles = filtre === "toutes" ? demandes : demandes.filter((d) => d.statut === filtre);
   return (
     <div className={s.pile}>
       <h1>Demandes de recrutement</h1>
@@ -67,9 +77,18 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
       )}
       <Carte as="section" aria-labelledby="h-demandes" className={s.pile}>
         <h2 id="h-demandes">{rh ? "Demandes des managers" : "Mes demandes"} ({demandes.length})</h2>
-        {demandes.length === 0 ? <EtatVide titre={rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."} /> : (
+        <Puces
+          etiquette="Filtrer les demandes par statut" valeur={filtre} onChange={setFiltre}
+          options={[
+            { valeur: "en_attente", libelle: `À traiter (${demandes.filter((d) => d.statut === "en_attente").length})` },
+            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee").length})` },
+            { valeur: "refusee", libelle: `Refusées (${demandes.filter((d) => d.statut === "refusee").length})` },
+            { valeur: "toutes", libelle: `Toutes (${demandes.length})` },
+          ]}
+        />
+        {visibles.length === 0 ? <EtatVide titre={demandes.length > 0 ? "Aucune demande avec ce statut." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."} /> : (
           <ul className={s.listePropositions}>
-            {demandes.map((d) => (
+            {visibles.map((d) => (
               <li key={d.id} id={`demande-${d.id}`} className={s.ligneProposition}>
                 <span className={s.cellulePrincipale}>
                   <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>

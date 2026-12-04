@@ -285,9 +285,9 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .puce[aria-pressed="true"] { background: var(--jules-brun); color: var(--jules-blanc); border-color: var(--jules-brun); }
 .puce[aria-pressed="true"]:focus-visible { outline-color: var(--jules-action); }
 
-/* ---------- C-04 Onglets : une seule famille, soulignée (actif : encre + barre 3 px indigo) ---------- */
+/* ---------- C-04 Onglets : une seule famille, en forme de classeur (actif : blanc, relié au contenu, barre 3 px indigo en haut) ---------- */
 .onglets {
-  display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin;
+  display: flex; gap: var(--jules-esp-1); padding-top: var(--jules-esp-1); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin;
   /* Indication de défilement : une ombre apparaît sur le bord où d'autres onglets sont cachés (ANO mineure Palier 1) */
   background:
     linear-gradient(to right, var(--jules-papier) 30%, transparent) left center / 24px 100% no-repeat local,
@@ -295,17 +295,27 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
     radial-gradient(farthest-side at 0 50%, var(--jules-ombre-defilement), transparent) left center / 10px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--jules-ombre-defilement), transparent) right center / 10px 100% no-repeat scroll;
 }
-@media (max-width: 480px) { .onglets { gap: 0; } .onglet { padding: 0 var(--jules-esp-3); } }
+@media (max-width: 480px) { .onglets { gap: var(--jules-esp-1); } .onglet { padding: 0 var(--jules-esp-3); } }
+/* D-253 (retour d'Elsa PAYAN : « ils font pas très onglet ») : onglets en forme de classeur : chaque onglet est un volet encadré, l'actif est blanc, relié au contenu, avec une barre indigo en haut */
 .onglet {
   position: relative; min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap;
   gap: var(--jules-esp-2); padding: 0 var(--jules-esp-4); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action);
+  background: var(--jules-surface-2); border: 1px solid var(--jules-bordure); border-bottom: 0; border-radius: var(--jules-radius-champ) var(--jules-radius-champ) 0 0;
 }
-button.onglet { background: none; border: 0; font-family: inherit; cursor: pointer; }
-.onglet:hover { color: var(--jules-brun); background: var(--jules-surface-2); }
-.onglet[aria-current="page"], .onglet[aria-selected="true"] { color: var(--jules-brun); }
-.onglet[aria-current="page"]::after, .onglet[aria-selected="true"]::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: var(--jules-trait-etat); background: var(--jules-action);
+button.onglet { font-family: inherit; cursor: pointer; }
+.onglet:hover { color: var(--jules-brun); background: var(--jules-blanc); }
+.onglet[aria-current="page"], .onglet[aria-selected="true"] { color: var(--jules-brun); background: var(--jules-blanc); margin-bottom: -1px; padding-bottom: 1px; }
+.onglet[aria-current="page"]::before, .onglet[aria-selected="true"]::before {
+  content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: var(--jules-trait-etat); background: var(--jules-action); border-radius: var(--jules-radius-champ) var(--jules-radius-champ) 0 0;
 }
+
+/* ---------- D-253 Menu « ⋯ Plus d'actions » ---------- */
+.menuActions { position: relative; display: inline-block; }
+.menuActionsListe { position: absolute; z-index: 10; top: calc(100% + var(--jules-esp-1)); right: 0; min-width: 220px; margin: 0; padding: var(--jules-esp-2); list-style: none; display: flex; flex-direction: column; gap: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); }
+.menuActionsEntree { display: flex; align-items: center; width: 100%; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: none; border: 0; border-radius: var(--jules-radius-champ); color: var(--jules-brun); font: inherit; font-weight: var(--jules-poids-action); text-align: left; text-decoration: none; cursor: pointer; }
+.menuActionsEntree:hover:not(:disabled) { background: var(--jules-surface-2); }
+.menuActionsEntree:disabled { color: var(--jules-texte-2); cursor: not-allowed; }
+.menuActionsDanger { color: var(--jules-erreur-texte); }
 
 /* ---------- C-18 Indicateur d'étapes ---------- */
 .etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }

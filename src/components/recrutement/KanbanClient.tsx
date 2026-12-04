@@ -239,12 +239,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />
-            {demandeId && <LienBouton href={`/recrutement/demandes#demande-${demandeId}`} variante="secondaire">Voir la demande</LienBouton>}
             {estRh && !kanban.autrui && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
             {ouverte && estRh && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>
         )}
       />
+      {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
       {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
       {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}

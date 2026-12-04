@@ -8,6 +8,7 @@ import DemandesClient from "@/components/recrutement/DemandesClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import { listeDemandes, offresReliables } from "@/lib/recrutement/demandes";
 import { ouvrirRec, pageErreurRec } from "../garde";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 
 export const metadata: Metadata = { title: "Demandes de recrutement" };
 
@@ -23,9 +24,10 @@ export default async function PageDemandes() {
     return pageErreurRec();
   }
   if (r.statut !== "ok") return <AccesRefuse />;
+  const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   return (
     <>
-      <OngletsRecrutement actif="demandes" rh={g.ctx.estRh} candidats />
+      <OngletsRecrutement actif="demandes" rh={g.ctx.estRh} candidats demandes={nbDem} />
       <DemandesClient rh={r.rh} demandes={r.demandes} offresReliables={reliables} />
     </>
   );

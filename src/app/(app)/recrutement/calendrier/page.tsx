@@ -12,6 +12,7 @@ import { evenementsEntre } from "@/lib/recrutement/evenements-calendrier";
 import { dateFr } from "@/lib/recrutement/regles";
 import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { ouvrirRec, pageErreurRec } from "../garde";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 
 export const metadata: Metadata = { title: "Calendrier des entretiens" };
 
@@ -28,9 +29,10 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
     return pageErreurRec();
   }
   if (r.statut !== "ok") return <AccesRefuse />;
+  const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} />
+      <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} demandes={nbDem} />
       <div className={s.entete}><h1>Calendrier</h1></div>
       <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} evenements={evenements} />
       {r.creneaux.length === 0 && evenements.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}

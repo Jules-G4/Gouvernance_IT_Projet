@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
+import MenuActions from "@/components/ui/MenuActions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
@@ -129,12 +130,19 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                   {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
                   <div className={s.actions}>
                     <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
-                    {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
                     {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
-                    {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
-                    {rh && o.mienne && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
                     {rh && o.rhInactif && <Bouton compact onClick={() => setReprise({ ids: [o.id], titre: `Reprendre « ${o.intitule} » ?` })}>Reprendre cette offre</Bouton>}
-                    {rh && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
+                    {rh && (
+                      <MenuActions
+                        libelle={`Plus d'actions pour ${o.intitule}`}
+                        entrees={[
+                          ...(o.mienne && (o.statut === "brouillon" || o.statut === "publiee") ? [{ libelle: "Modifier", href: `/recrutement/offres/${o.id}/modifier` }] : []),
+                          { libelle: "Dupliquer", onSelect: () => dupliquer(o), disabled: occupe },
+                          ...(o.mienne && (o.statut === "pourvue" || o.statut === "annulee") ? [{ libelle: "Rouvrir l'offre", onSelect: () => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] }) }] : []),
+                          ...(o.mienne && (o.statut === "brouillon" || o.statut === "publiee") ? [{ libelle: "Annuler l'offre", danger: true, onSelect: () => demanderAnnulation(o) }] : []),
+                        ]}
+                      />
+                    )}
                   </div>
                 </Carte>
               </li>
@@ -151,9 +159,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
             </Selecteur>
           )}
           {rh && <Bouton onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
-          {rh && <Bouton variante="secondaire" onClick={() => routeur.push("/recrutement/modeles-grille")}>Modèles de grille</Bouton>}
-          {/* D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
-          {rh && <LienBouton href="/carrieres" variante="secondaire" target="_blank" rel="noopener">Voir le site carrière (public)</LienBouton>}
+          {/* D-253 : une seule action principale ; D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
+          {rh && <MenuActions entrees={[{ libelle: "Modèles de grille", href: "/recrutement/modeles-grille" }, { libelle: "Voir le site carrière (public)", href: "/carrieres", externe: true }]} />}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
         </div>
       </div>
