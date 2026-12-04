@@ -172,7 +172,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         <section aria-label="À faire" className={s.aFaire}>
           <strong>À faire</strong>
           <ul>{taches.slice(0, 4).map((t) => <li key={t.cle}><Link href={t.href}>{t.texte}</Link></li>)}</ul>
-          {taches.length > 4 && <span className={s.meta}>+ {taches.length - 4} autre{taches.length - 4 > 1 ? "s" : ""} sur l&apos;accueil</span>}
+          {taches.length > 4 && <Link href="/" className={s.meta}>+ {taches.length - 4} autre{taches.length - 4 > 1 ? "s" : ""} sur l&apos;accueil</Link>}
         </section>
       )}
       {rh && offres.length > 0 && (
