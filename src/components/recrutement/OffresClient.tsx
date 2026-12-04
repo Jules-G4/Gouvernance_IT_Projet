@@ -37,7 +37,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
   // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
-  const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: ["publiee"] });
+  const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: rh ? ["publiee"] : [] }); // le statut est préfiltré pour le RH seulement ; D-268 : recherche et filtres aussi en vue collaborateur
   // la recherche ignore les accents et les majuscules (« eleonore » trouve « Éléonore »), comme toutes les barres de recherche de l'application
   const mot = normaliser(fr.recherche.trim());
   const passe = (o: OffreVue) =>
@@ -54,7 +54,9 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     { cle: "gestionnaires" as const, titre: "Gérée par", options: uniques(offres.map((o) => o.rhNom ?? null)).map((c) => ({ code: c, libelle: c })) },
     { cle: "contrats" as const, titre: "Contrat", options: uniques(offres.map((o) => o.typeContrat)).map((c) => ({ code: c, libelle: c })) },
   ];
-  const visibles = rh ? [] : offres.filter((o) => filtre === "tous" || o.statut === filtre);
+  /** D-268 : en vue collaborateur, recherche libre et filtres Service, Manager, Contrat (les offres sont toutes publiées : pas de filtre de statut). */
+  const menusCollab = menusRh.filter((m) => m.cle === "services" || m.cle === "managers" || m.cle === "contrats");
+  const visibles = rh ? [] : offres.filter((o) => (filtre === "tous" || o.statut === filtre) && (!vueCollaborateur || passe(o)));
 
   async function demanderAnnulation(o: OffreVue) {
     let l: CandidatureAClore[] | null = null;
@@ -179,6 +181,10 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
           compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />
       )}
+      {vueCollaborateur && offres.length > 0 && (
+        <FiltresOffres etat={fr} onChange={setFr} menus={menusCollab} cleDefaut={moiId !== null ? `offres-collab-${moiId}` : undefined}
+          compte={`${visibles.length} offre${visibles.length > 1 ? "s" : ""} sur ${offres.length}`} />
+      )}
       {offres.length === 0 ? (
         <EtatVide icone="info" titre={rh ? "Aucune offre pour le moment." : "Aucune offre active pour le moment."}>{rh ? "Crée la première avec « Nouvelle offre »." : "Reviens plus tard : les nouvelles offres apparaîtront ici."}</EtatVide>
       ) : rh ? (
@@ -200,6 +206,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
             {autresOffres.length === 0 ? <EtatVide discret titre="Aucune autre offre avec ces filtres." /> : <ul className={s.cartesOffres}>{autresOffres.map((o) => rendreCarte(o))}</ul>}
           </section>
         </>
+      ) : visibles.length === 0 && vueCollaborateur ? (
+        <EtatVide titre="Aucune offre ne correspond à ta recherche." action={<Bouton variante="secondaire" compact onClick={() => setFr(FILTRES_OFFRES_VIDES)}>Effacer la recherche et les filtres</Bouton>} />
       ) : visibles.length === 0 ? (
         <EtatVide titre={filtre === "publiee" ? "Aucune offre publiée pour le moment." : "Aucune offre ne correspond à ce filtre."} action={<Bouton variante="secondaire" compact onClick={() => setFiltre("tous")}>Voir toutes les offres</Bouton>}>{filtre === "publiee" ? (rh ? "Les brouillons et les anciennes offres restent accessibles avec le filtre de statut." : "Tes offres pourvues ou annulées restent accessibles avec le filtre de statut.") : undefined}</EtatVide>
       ) : (
