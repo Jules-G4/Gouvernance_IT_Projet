@@ -64,4 +64,23 @@ describe("D-244 demande de recrutement", () => {
     const r = await db.query("select relrowsecurity from pg_class where relname = 'demandes_recrutement'");
     expect((r.rows[0] as { relrowsecurity: boolean }).relrowsecurity).toBe(true);
   });
+
+  it("D-252 : relier une demande acceptée sans offre à une offre existante ; une offre ne sert qu'une fois ; refus si déjà reliée ou non acceptée", async () => {
+    const id = await creer();
+    expect((await fn("select rec_demande_relier($1, gen_random_uuid(), 1091, 'RH') as r", [id])).code).toBe("REC_DEMANDE_DEJA_RELIEE"); // pas encore acceptée
+    await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id]);
+    // simule une demande acceptée avant D-249 : aucune offre reliée
+    const id2 = await creer();
+    await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id2]);
+    await db.query("update demandes_recrutement set offre_id = null where id = $1", [id2]);
+    const offre = (await db.query("insert into offres_emploi (intitule, code_service, type_contrat, id_manager, cree_par) values ('Offre manuelle','IT','CDI',1002,1091) returning id")).rows[0] as { id: string };
+    const ok = await fn("select rec_demande_relier($1, $2, 1091, 'RH') as r", [id2, offre.id]);
+    expect(ok.ok).toBe(true);
+    expect((await db.query("select offre_id from demandes_recrutement where id=$1", [id2])).rows[0]).toMatchObject({ offre_id: offre.id });
+    expect((await fn("select rec_demande_relier($1, $2, 1091, 'RH') as r", [id2, offre.id])).code).toBe("REC_DEMANDE_DEJA_RELIEE");
+    const id3 = await creer();
+    await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id3]);
+    await db.query("update demandes_recrutement set offre_id = null where id = $1", [id3]);
+    expect((await fn("select rec_demande_relier($1, $2, 1091, 'RH') as r", [id3, offre.id])).code).toBe("REC_OFFRE_NON_RELIABLE"); // offre déjà prise
+  });
 });

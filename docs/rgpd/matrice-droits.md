@@ -782,6 +782,7 @@ La justification du manager n'est jamais copiée dans le texte public de l'offre
 |---|---|---|---|
 | Lien « Voir la demande » depuis l'offre | Toute demande | La sienne seulement | Aucun lien |
 | Lien « Voir l'offre » depuis la demande | Toujours | Hors brouillon seulement | Sans objet |
+| Relier une demande acceptée à une offre existante (D-252) | Oui (offres Brouillon ou Publiée non reliées) | Refusé | Refusé |
 
 ### Échanges avec le candidat et suivi de l'offre (D-245)
 
