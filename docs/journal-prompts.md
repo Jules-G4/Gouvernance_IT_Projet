@@ -4586,3 +4586,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 93 : Demande de recrutement du manager (M5, écart au CDC validé)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Réaliser M5 (demande de recrutement par le manager, validation par le RH) avec migration de base.
+
+**Prompt initial** : « si fait tout, fais les migrations ect.. je veux qu'on finisse tout ça today. Quel ecart du CDC ? pour le M5 ? » · « Ah oui je veux ça !! très bonne idée. Je valide le M5 malgré l'ecart »
+
+**Résultat brut** : explication de l'écart (CDC §7.1 : offres créées par le RH) ; migration 20261204000020 (table `demandes_recrutement`, RLS fermée, 3 fonctions SQL) appliquée en production ; service, actions, page et onglet « Demandes », tâche « À faire » du RH ; décision D-244 ; matrice des droits ; tests SQL (PGlite) et de droits ; 3 127 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

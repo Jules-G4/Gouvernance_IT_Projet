@@ -764,3 +764,12 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
 |---|---|---|---|
 | Page et onglet « Candidats » : nom, offre, étape | Toutes les offres | Candidatures de **ses** offres seulement (périmètre serveur) | Refus habituel, sans donnée |
+
+### Demandes de recrutement (D-244, écart au CDC §7.1 validé le 04/12/2026)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Voir les demandes | Toutes | Les siennes seulement | Refus habituel, sans donnée |
+| Déposer une demande | Refusé | Oui | Refusé |
+| Annuler une demande | Refusé | La sienne, tant qu'elle est en attente | Refusé |
+| Accepter ou refuser (motif obligatoire) | Oui | Refusé | Refusé |

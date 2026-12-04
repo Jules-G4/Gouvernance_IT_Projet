@@ -1,0 +1,53 @@
+/**
+ * D-244 (M5) : demande de recrutement du manager : fonctions SQL jouées sur PGlite avec toutes les migrations.
+ * RG-REC-DEM-01 (décision unique), RG-REC-DEM-02 (motif de refus obligatoire), RG-REC-DEM-03 (seul le manager auteur annule).
+ */
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const DOSSIER = path.resolve(__dirname, "..", "supabase", "migrations");
+let db: PGlite;
+const fn = async (sql: string, p: unknown[] = []) => ((await db.query(sql, p)).rows[0] as { r: Record<string, unknown> }).r;
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role;
+    create schema auth; create table auth.users (id uuid primary key default gen_random_uuid());
+    create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
+  for (const f of readdirSync(DOSSIER).sort()) await db.exec(readFileSync(path.join(DOSSIER, f), "utf8"));
+  await db.query(`insert into collaborateurs (id_collaborateur,nom,prenom,email,date_naissance,date_embauche,type_contrat,code_service,intitule_poste,niveau_classification,categorie,salaire_brut_mensuel,taux_temps_travail,solde_cp,solde_rtt,id_manager,profil_acces)
+    values (1002,'N','P','1002@x.fr','1990-01-01','2020-01-01','CDI','IT','x','x','Cadre',3000,1,1,1,null,'MANAGER')`);
+}, 120000);
+afterAll(async () => { await db.close(); });
+
+const V = { intitule: "Développeur web", code_service: "IT", nb_postes: 2, type_contrat: "CDI", justification: "Charge accrue sur le projet de refonte." };
+const creer = async () => (await fn("select rec_demande_creer(1002, 'Manager', $1::jsonb) as r", [JSON.stringify(V)])).id as string;
+
+describe("D-244 demande de recrutement", () => {
+  it("RG-REC-DEM-01 : une demande acceptée ne peut plus être décidée", async () => {
+    const id = await creer();
+    expect((await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id])).ok).toBe(true);
+    expect((await fn("select rec_demande_decider($1, 'refusee', 'Budget', 1091, 'RH') as r", [id])).code).toBe("REC_DEMANDE_TRAITEE");
+  });
+  it("RG-REC-DEM-02 : le refus exige un motif", async () => {
+    const id = await creer();
+    expect((await fn("select rec_demande_decider($1, 'refusee', '', 1091, 'RH') as r", [id])).code).toBe("REC_MOTIF_DEMANDE");
+    expect((await fn("select rec_demande_decider($1, 'refusee', 'Pas de budget', 1091, 'RH') as r", [id])).ok).toBe(true);
+  });
+  it("RG-REC-DEM-03 : seul le manager auteur peut annuler, tant que la demande est en attente", async () => {
+    const id = await creer();
+    expect((await fn("select rec_demande_annuler($1, 9999, 'X') as r", [id])).code).toBe("REC_INTROUVABLE");
+    expect((await fn("select rec_demande_annuler($1, 1002, 'Manager') as r", [id])).ok).toBe(true);
+    expect((await fn("select rec_demande_annuler($1, 1002, 'Manager') as r", [id])).code).toBe("REC_DEMANDE_TRAITEE");
+  });
+  it("refuse une justification trop courte (contrainte de la base)", async () => {
+    await expect(fn("select rec_demande_creer(1002, 'M', $1::jsonb) as r", [JSON.stringify({ ...V, justification: "court" })])).rejects.toThrow();
+  });
+  it("RLS fermée sur la table", async () => {
+    const r = await db.query("select relrowsecurity from pg_class where relname = 'demandes_recrutement'");
+    expect((r.rows[0] as { relrowsecurity: boolean }).relrowsecurity).toBe(true);
+  });
+});
