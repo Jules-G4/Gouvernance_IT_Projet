@@ -138,6 +138,8 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 
 ## 3. Ordre des résultats
 
+**Amendement proposé (03/12/2026, D-267, non validé)** : les **compétences repérées dans le CV** (`competences_cv`, D-188, RG-REC-80 à 83) deviennent cherchables (RG-FIL-19). Le **texte** du CV, lui, reste jamais cherché : il n'est pas conservé (D-188, texte d'information v5).
+
 ### RG-FIL-05 — Jamais de score ni de pertinence ; deux tris seulement
 **Statut** : Proposée
 **Source** : RG-REC-27 ; RG-REC-09 point 3 ; RG-VIV-07 point 2 ; D-042 (QJ-12) ; RGPD art. 22
@@ -486,6 +488,23 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 - **Q-FIL-03 — Vue « toutes les candidatures ».** **A** : onglet « Candidatures » dans la page Recrutement, pour RH_ADMIN et MANAGER (recommandé : répond à « sur l'ensemble », sans nouvelle entrée de menu, périmètre déjà sécurisé). **B** : filtres uniquement dans le Kanban de chaque offre (moins de développement et de risque, mais pas de recherche transverse). **C** : vue transverse réservée au RH_ADMIN (le manager garde le Kanban de ses offres ; plus simple à sécuriser, moins utile aux managers à plusieurs offres).
 - **Q-FIL-04 — Faux positifs des mots sensibles (RG-FIL-16 point 4).** **A** : 6 expressions tolérées, liste fermée (recommandé : un RH peut vraiment avoir « arrêts maladie », « référent handicap » ou « relations syndicales » comme compétence ; risque faible, expressions complètes). **B** : aucune exception, tout libellé contenant un mot de la liste est refusé (le plus simple et le plus protecteur ; mais refuse de vraies compétences de paie ou de RH). **C** : refus remplacé par un simple avertissement (déconseillé : la donnée sensible serait stockée).
 - **Q-FIL-05 — Compétences déjà en base avec un mot de la liste (RG-FIL-16 point 11).** **A** : aucune suppression automatique, fiche non enregistrable tant que le libellé n'est pas reformulé, entrée au vivier refusée (recommandé : rien n'est perdu en silence et la donnée cesse de se propager). **B** : suppression automatique du libellé à la mise en production (supprime une donnée sans que personne ne l'ait décidé). **C** : on laisse tel quel et on ne contrôle que les nouvelles saisies (ne règle pas le stock). Le jeu fictif ne devrait contenir aucun cas.
+
+### RG-FIL-19 — Recherche dans les compétences repérées dans le CV
+**Statut** : Proposée
+**Validation** : non validée (D-267)
+**Source** : demande d'Elsa PAYAN du 30/11/2026 (« chercher dans le vivier et dans mes offres des mots-clés et que cela fasse sortir les CV ») ; D-188 (compétences repérées dans le CV, texte non conservé) ; RG-FIL-02, 03 (mots entiers et débuts de mot)
+**Règle** :
+1. La barre de recherche du **Kanban d'une offre** et de l'onglet **Vivier** cherche aussi dans les **compétences repérées dans le CV** (D-188), en plus du nom, du prénom et des compétences déclarées, avec les mêmes règles de saisie (RG-FIL-02, 03) et le même périmètre (RG-FIL-01 ; vivier : RH_ADMIN seul).
+2. Vivier : les compétences repérées sont celles de la **candidature d'origine** de la fiche, tant qu'elle existe.
+3. Le **texte** du CV n'est jamais cherché ni conservé (D-188, texte d'information v5) ; les mots sensibles restent refusés (RG-FIL-16).
+**Rôles concernés** : RH_ADMIN, MANAGER rattaché (Kanban de ses offres).
+**Cas limites** :
+- CV illisible, en lien ou pas encore analysé → aucune compétence repérée : la candidature n'est trouvée que par les zones habituelles.
+- Mot présent dans le CV mais qui n'est ni une compétence du référentiel ni une compétence de l'offre → non trouvé (seules les compétences repérées sont conservées).
+**Critères d'acceptation** :
+- **Étant donné** Samir TEST dont les compétences repérées dans le CV sont « SIRH, GPEC » et qui n'a déclaré aucune compétence, **quand** 1002 cherche « gpec » dans le Kanban de son offre, **alors** la carte de Samir est retenue.
+- **Étant donné** la même candidature sur une offre de 1094, **quand** 1002 cherche « gpec » dans le Kanban de sa propre offre, **alors** Samir n'apparaît pas.
+**Simplification assumée** : pas de recherche plein texte dans le CV (le texte n'est pas conservé, D-188).
 
 **À transmettre à rgpd-securite** : validation de la recherche interne (hors accueil) malgré QRB-12 et PB-05 ; mots en session et codes seuls dans l'adresse ; aucune journalisation des recherches ; contrôle de périmètre avant application des critères ; nouvelle ligne de la matrice des droits (vue transverse) ; tests CT : recherche sur e-mail, note, motif, CV = 0 résultat.
 **À transmettre à ux-ui** : barre unique et son texte d'aide (« 2 lettres au moins par mot, 5 mots au plus »), pastilles accessibles, « Tout effacer », compteur « N sur M » annoncé aux lecteurs d'écran, état vide avec aide, messages « Saisissez au moins 2 lettres par mot. », « 5 mots au plus. », « La date de début doit précéder la date de fin. », comportement d'une carte déplacée qui ne correspond plus au filtre, surlignage facultatif sur la fiche ; **D-112** : consigne de saisie des compétences, message « Ce libellé ne semble pas être une compétence professionnelle. » (avec « Vérifiez la compétence n° N. »), message « Trop de recherches, réessayez dans un instant. », texte sous la barre sur les captures (RG-FIL-16 à 18) ; **rgpd-securite** : CT-FIL-16 à 19 sont couverts par RG-FIL-16 et 17 ; relire le point 11 (stock existant) et la valeur de 30 recherches par minute (compteur propre).
