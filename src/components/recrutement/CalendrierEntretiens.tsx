@@ -16,7 +16,7 @@ import DefilerVersMaintenant from "./DefilerVersMaintenant";
 import { BoutonNouvelEvenement, EvenementBloc, ZoneJour } from "./EvenementCalendrier";
 import c from "./calendrier.module.css";
 
-const HAUTEUR_HEURE = 56; // px
+const HAUTEUR_HEURE = 64; // px
 const format = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { ...o, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 const statutDe = (x: CreneauVue) => (x.statut === "realise" ? "realise" : x.aRenseigner ? "a_renseigner" : "planifie");
 
