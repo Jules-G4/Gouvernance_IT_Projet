@@ -96,14 +96,16 @@ describe("Créer le collaborateur : droits AVANT la clé de service (CT-RB-53 à
     expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_EMAIL_PRIS" });
     expect(appelsAuth).toEqual([]);
   });
-  it("RG-REC-44 : création réussie, profil forcé à COLLABORATEUR même si le navigateur en envoie un autre ; compte désactivé jusqu'à l'arrivée", async () => {
+  it("RG-REC-44 : création réussie, profil forcé à COLLABORATEUR même si le navigateur en envoie un autre ; D-265 : compte NON bloqué avant l'arrivée, mot de passe aléatoire (jamais celui de démonstration)", async () => {
     m.reponses.rec_creer_collaborateur = { ok: true, id: 1101 };
     const r = await o.creerCollaborateur(rh, ONBOARDING, { ...valide, profil_acces: "RH_ADMIN", profilAcces: "RH_ADMIN", idManager: "1091" });
     expect(r).toMatchObject({ statut: "ok", id: 1101, actif: false });
     const rpc = m.appels.find((a) => a.nom === "rec_creer_collaborateur")!;
     expect(JSON.stringify(rpc.args)).not.toMatch(/RH_ADMIN/);
     expect(rpc.args.p_v).toMatchObject({ nom: "ROUSSEAU", email: "j.rousseau@entreprise.fr", id_manager: "1002", niveau_classification: "Employé N3" });
-    expect(appelsAuth[0]).toMatchObject({ nom: "createUser", args: { email: "j.rousseau@entreprise.fr", ban_duration: "876000h", email_confirm: true } });
+    expect(appelsAuth[0]).toMatchObject({ nom: "createUser", args: { email: "j.rousseau@entreprise.fr", email_confirm: true } });
+    expect(appelsAuth[0].args).not.toHaveProperty("ban_duration");
+    expect(String(appelsAuth[0].args.password).length).toBeGreaterThanOrEqual(24);
   });
   it("atomicité : si la fiche échoue, le compte créé est supprimé", async () => {
     m.reponses.rec_creer_collaborateur = { ok: false, code: "REC_EMAIL_PRIS" };

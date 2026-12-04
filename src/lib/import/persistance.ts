@@ -126,6 +126,12 @@ export async function synchroniserComptes(
     for (const f of data ?? []) fiches.set(f.id_collaborateur, f);
   }
   const comptes = await tousLesComptes(admin);
+  // D-265 : un futur collaborateur issu d'un onboarding n'est PAS bloqué avant l'arrivée : il active son accès (lien + code) et n'atteint que « Mon arrivée » (contrôle serveur de la session)
+  const enOnboarding = new Set<number>();
+  {
+    const { data } = await admin.from("onboardings").select("id_collaborateur").not("id_collaborateur", "is", null);
+    for (const x of data ?? []) enOnboarding.add(x.id_collaborateur as number);
+  }
   const tracer = async (id: number, nouvelle: string) => {
     await admin.from("journal_modifications").insert({
       auteur_id: auteur.id, auteur_libelle: auteur.libelle, id_collaborateur: id, champ: "compte", ancienne_valeur: null, nouvelle_valeur: nouvelle,
@@ -166,7 +172,7 @@ export async function synchroniserComptes(
           await tracer(id, "réactivé");
         }
       }
-    } else if (compte && !compte.banni) {
+    } else if (compte && !compte.banni && !(enOnboarding.has(id) && f.date_embauche > dateRef)) {
       // D-024 : compte des inactifs désactivé
       const { error } = await admin.auth.admin.updateUserById(compte.id, { ban_duration: "876000h" });
       if (error) throw erreurService(error, "désactivation compte");

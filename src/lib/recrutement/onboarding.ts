@@ -3,6 +3,7 @@
  * Création du collaborateur (D-071) : RH_ADMIN ACTIF en vue RH uniquement, revérifié en base AVANT d'utiliser la clé de service (D-049) ;
  * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
  */
+import { randomBytes } from "node:crypto";
 import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creation";
 import { estDateIso } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
@@ -27,7 +28,7 @@ export interface OnboardingVue {
   nomPdf: string; offreId: string;
 }
 
-type Ligne = {
+export type Ligne = {
   ob: { id: string; candidature_id: string; date_arrivee: string; integre_le: string; niveau_retenu: string | null; id_collaborateur: number | null; collaborateur_cree_le: string | null; collaborateur_cree_par_libelle: string | null };
   carte: { id: string; nom: string; prenom: string; offre_id: string; source: string; collaborateur_id: number | null };
   offre: { id: string; intitule: string; code_service: string; type_contrat: string; niveau_classification: string; id_manager: number | null };
@@ -35,7 +36,7 @@ type Ligne = {
 };
 
 /** Charge la fiche ET contrôle le droit, dans cet ordre. null = refus neutre (tracé). */
-async function charger(ctx: CtxRec, onboardingId: unknown, action: string): Promise<Ligne | null> {
+export async function charger(ctx: CtxRec, onboardingId: unknown, action: string): Promise<Ligne | null> {
   if (!idOpaque(onboardingId)) { await tracerRefus(ctx, action, null, null); return null; }
   const a = admin();
   const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur, collaborateur_cree_le, collaborateur_cree_par_libelle").eq("id", onboardingId).maybeSingle();
@@ -169,11 +170,11 @@ export async function cocherTache(ctx: CtxRec, onboardingId: unknown, numero: un
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
-/** Active ou désactive le compte de connexion selon la date d'arrivée (D-024 : un compte « Embauche à venir » est désactivé). */
-async function synchroniserCompte(authId: string, arrivee: string, ref: string) {
+/** D-265 : le compte d'un futur collaborateur n'est plus bloqué avant l'arrivée (l'accès est limité à « Mon arrivée » par le contrôle de session) ; on s'assure seulement qu'il n'est pas resté bloqué. */
+async function synchroniserCompte(authId: string, _arrivee: string, _ref: string) {
   const a = adminServeur();
   if (!a) throw new Error("Clé de service absente");
-  const { error } = await a.auth.admin.updateUserById(authId, { ban_duration: arrivee > ref ? "876000h" : "none" });
+  const { error } = await a.auth.admin.updateUserById(authId, { ban_duration: "none" });
   if (error) throw new Error("compte");
 }
 
@@ -275,9 +276,12 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   if ((dup.data ?? []).length) return echec("REC_EMAIL_PRIS", { champs: { email: "Cet e-mail est déjà utilisé par un collaborateur. Saisis une autre adresse." } });
   // 5. compte de connexion, puis fiche et lien en UNE opération ; si la fiche échoue, le compte est supprimé (atomicité)
   const a = adminServeur();
-  const mdp = motDePasseDemo();
+  // D-265 : arrivée à venir → mot de passe ALÉATOIRE inconnu (la personne choisit le sien via le lien et le code) et compte non bloqué ;
+  // arrivée atteinte → mot de passe de démonstration comme avant (accès normaux immédiats).
+  const futur = l.ob.date_arrivee > ctx.dateRef;
+  const mdp = futur ? `${randomBytes(24).toString("base64url")}Aa1!` : motDePasseDemo();
   if (!a || !mdp) return echec("REC_COMPTE");
-  const cree = await a.auth.admin.createUser({ email: v.email, password: mdp, email_confirm: true, ...(l.ob.date_arrivee > ctx.dateRef ? { ban_duration: "876000h" } : {}) });
+  const cree = await a.auth.admin.createUser({ email: v.email, password: mdp, email_confirm: true });
   if (cree.error || !cree.data.user) return echec("REC_COMPTE");
   const authId = cree.data.user.id;
   try {
