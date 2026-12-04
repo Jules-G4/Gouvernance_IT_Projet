@@ -1,5 +1,5 @@
 /**
- * Offre : Kanban pour le RH_ADMIN et le manager rattaché (étape suivante) ; fiche en lecture seule, sans candidats, pour les autres (RG-REC-07).
+ * Offre : Kanban pour le RH_ADMIN et le manager rattaché (étape suivante) ; fiche en lecture seule, sans candidats, pour qui agit en vue collaborateur et peut postuler (RG-REC-07, D-266) ; refus pour un manager non rattaché en vue manager.
  */
 import { Icone } from "@/components/ui/Icone";
 import type { Metadata } from "next";
