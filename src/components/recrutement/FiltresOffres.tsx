@@ -33,12 +33,15 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
     return () => document.removeEventListener("pointerdown", dehors);
   }, [ouvert]);
   const basculer = (cle: CleMenu, v: string) => onChange({ ...etat, [cle]: etat[cle].includes(v) ? etat[cle].filter((x) => x !== v) : [...etat[cle], v] });
+  const [deplie, setDeplie] = useState(false); // D-258 : les menus de filtre sont repliés ; la recherche, les filtres choisis et le compte restent visibles
   const pastilles = menus.flatMap((m) => etat[m.cle].map((v) => ({ cle: `${m.cle}-${v}`, libelle: m.options.find((o) => o.code === v)?.libelle ?? v, retirer: () => basculer(m.cle, v) })));
   return (
     <form className={`${st.barreFiltres} ${r.barreFiltresOffres}`} ref={zone} aria-label="Filtres des offres" onSubmit={(e) => e.preventDefault()}>
       <div className={st.menus} role="group" aria-label="Filtrer les offres">
-        <span className={st.libelleFiltrer}><Icone nom="filtre" taille={16} /> Filtrer :</span>
-        {menus.map((m) => {
+        <button type="button" className={st.boutonMenu} data-actif={pastilles.length ? "oui" : undefined} aria-expanded={deplie} onClick={() => { setDeplie(!deplie); setOuvert(null); }}>
+          <Icone nom="filtre" taille={16} /> Filtres{pastilles.length ? ` (${pastilles.length})` : ""} <Icone nom={deplie ? "chevronHaut" : "chevronBas"} taille={16} />
+        </button>
+        {deplie && menus.map((m) => {
           const n = etat[m.cle].length;
           const id = `${idBase}-${m.cle}`;
           return (
