@@ -81,6 +81,8 @@ export const MSG: Record<string, string> = {
   REC_INTERLOCUTEURS: "Choisis de 1 à 5 interlocuteurs actifs.",
   REC_DEMANDE_VALEUR: "Corrige les champs signalés.",
   REC_DEMANDE_TRAITEE: "Cette demande a déjà été traitée ou annulée : elle ne change plus.",
+  REC_DEMANDE_DEJA_RELIEE: "Cette demande est déjà reliée à une offre.",
+  REC_OFFRE_NON_RELIABLE: "Cette offre ne peut pas être reliée : elle est déjà liée à une autre demande, ou elle est pourvue ou annulée.",
   REC_MOTIF_DEMANDE: "Indique le motif du refus : le manager le lira.",
   REC_TRANSITION_ENTRETIEN: "Cet entretien ne peut plus changer de statut.",
   REC_PAS_COMMENCE: "L'entretien n'a pas encore commencé : tu pourras le marquer comme réalisé à partir de son heure de début.",

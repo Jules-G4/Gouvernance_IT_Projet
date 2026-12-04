@@ -23,7 +23,7 @@ describe("ANO-PG-02 : liens autonomes", () => {
     ["src/app/(app)/collaborateurs/BarreRecherche.tsx", "Pose ta question à Jules"],
     ["src/app/(app)/administration/import/rapports/[id]/AnomaliesClient.tsx", "RAPPORT.traiter"],
     ["src/components/recrutement/KanbanClient.tsx", "Retour aux offres"],
-    ["src/components/recrutement/PanneauCandidat.tsx", "Ouvrir le CV"],
+    ["src/components/recrutement/PanneauCandidat.tsx", "Ouvrir le CV ({new URL"],
     ["src/app/(app)/collaborateurs/ListeClient.tsx", "{l.nom}"],
   ])("%s porte la classe sur le lien « %s »", (fichier, texte) => {
     const src = readFileSync(fichier, "utf8");

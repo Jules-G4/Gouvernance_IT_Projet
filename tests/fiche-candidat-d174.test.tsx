@@ -26,7 +26,9 @@ describe("D-174 / D-230 : refuser depuis la fiche", () => {
     const src = readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8");
     const entete = src.slice(src.indexOf("actionsEntete={"), src.indexOf("      ) : undefined}"));
     expect(entete).toContain("Planifier un entretien");
-    expect(entete).toMatch(/onRefuser && fiche\.colonne !== "Refusé" && fiche\.colonne !== "Intégré" && <Bouton variante="refus" compact/);
+    // D-253 : « Refuser la candidature » est dans le menu « ⋯ » (danger), avec la même condition d'étape ; la confirmation et le motif restent côté fenêtre de refus
+    expect(entete).toContain("<MenuActions");
+    expect(entete).toMatch(/onRefuser && fiche\.colonne !== "Refusé" && fiche\.colonne !== "Intégré" \? \[\{ libelle: "Refuser la candidature", danger: true/);
     expect(entete).toContain("!fiche.lectureSeule");
   });
 });

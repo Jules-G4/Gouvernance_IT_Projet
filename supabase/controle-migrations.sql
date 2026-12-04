@@ -1095,6 +1095,9 @@ with attendus(mig, genre, objet) as (
     ('20261204000020','fonction','rec_demande_creer'),
     ('20261204000020','fonction','rec_demande_decider'),
     ('20261204000020','fonction','rec_demande_annuler'),
+    ('20261204000023','colonne','demandes_recrutement.offre_id'),
+    ('20261204000024','fonction','rec_demande_relier'),
+    ('20261204000024','index','demandes_recrutement_offre_unique'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),
@@ -1161,7 +1164,9 @@ migrations(mig, nom) as (
     ('20261203000019', '20261203000019_annuler_entretien_candidature_refusee'),
     ('20261204000020', '20261204000020_demandes_recrutement'),
     ('20261204000021', '20261204000021_echanges_et_suivi_offre'),
-    ('20261204000022', '20261204000022_entretien_deja_passe')
+    ('20261204000022', '20261204000022_entretien_deja_passe'),
+    ('20261204000023', '20261204000023_demande_acceptee_cree_offre'),
+    ('20261204000024', '20261204000024_demande_relier_offre')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

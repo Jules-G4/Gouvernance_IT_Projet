@@ -4641,9 +4641,133 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
----
+## Entrée 96 : Barre de recherche du module et onboarding réservé au RH
 
-## Entrée 96 : Analyse automatique des CV codée sur une branch, rattrapée par develop
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Remplacer l'onglet « Candidats » par une recherche présente sur tout le module ; retirer l'onboarding au manager.
+
+**Prompt initial** : « Oui pour la recherche et l'onboarding, vas-y. » · « pas contre le manager ne doit pas voir l'onboarding »
+
+**Résultat brut** : onglet « Candidats » supprimé ; barre `RechercheCandidatsBarre` dans un layout du module ; onboarding (liste, fiche, tâches, PDF) refusé au manager côté serveur, onglet et ligne « À faire » retirés ; tests mis à jour (3 140 verts) ; `next build` vérifié.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 97 : Demande de recrutement acceptée = offre créée, détails et notifications
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Voir les détails d'une demande de recrutement, créer l'offre à l'acceptation et notifier les personnes des décisions.
+
+**Prompt initial** : « Quand le manager fait une demande de recrutement, je ne peux pas voir les détails » · « en tant que RH » · « Quand j'accepte la demande de recrutement, cela doit créer l'offre avec les infos que le manager à rentrée. Et la RH doit juste venir completer » · « Si j'accepte la demande de recrutement, des congés etc... les personnes doivent recevior une notification "Felicitation a demande de recrutement a été accepté" "Votre demande d'absence a été accepté" pareil pour les refus »
+
+**Résultat brut** : migration 20261204000023 (offre brouillon créée par `rec_demande_decider`, colonne `offre_id`) ; fiche détaillée par demande et redirection vers la complétion de l'offre ; lignes de notification pour le manager et messages d'absence reformulés ; tests mis à jour.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 98 : Onboarding dans la barre latérale
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Réorganiser la navigation du module recrutement en sortant l'onboarding des onglets.
+
+**Prompt initial** : « Ils font qu'on réfléchisse à l'optimisation du module recrutement car il commence à y avoir bcp d'onglet... en plus j'aime pas trop cette disposition d'onglet 'Offre, calendrier, onboarding etc... j'aime ni l'ordre ni la disposition. J'hésite même à faire un onblet Onboarding dans la barre latéral, et calendrier aussi » · « sort seulement l'onboarding pour l'instant. »
+
+**Résultat brut** : proposition A/B de réorganisation présentée ; entrée « Onboarding » ajoutée au menu latéral du RH, onglet retiré, recherche globale et guide de Jules alignés ; tests mis à jour (3 146 verts).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 99 : Lien entre l'offre et la demande du manager
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Relier l'offre créée à la demande de recrutement d'origine, dans les deux sens.
+
+**Prompt initial** : « Il faut qu'on puisse relier l'offre créer à la demande des managers. Tu sais dans la demande je devrais pouvoir avoir un bouton "voir l'offre" et dans l'offre "voir la demande" »
+
+**Résultat brut** : bouton « Voir l'offre » sur les demandes acceptées ; lien « Voir la demande » sur le tableau de l'offre, sa fiche et le formulaire de modification ; contrôle serveur du périmètre (`demandeDeOffre`) ; tests.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 100 : Relier une demande à une offre
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Permettre de relier une demande de recrutement acceptée à une offre quand l'offre n'est pas créée ou pas reliée ; confirmer l'orientation de navigation.
+
+**Prompt initial** : « Donc le collab est censé avoir un accès sur son site même s'il n'est pas encore arrivé pour voir son onboarding et le remplir, on est dacc ? Pour les demandes, si l'offre n'est pas encore créer il faut un bouton "Relier à une offre" qui stipule qu'elle n'est soit pas créer soit pas relier et alros on peut la lier à l'offre » · « Du coup j'ai choisi orientation B »
+
+**Résultat brut** : migration 20261204000024 (`rec_demande_relier`, index unique) appliquée en production ; badge et bouton « Relier à une offre » avec choix de l'offre ; tests SQL ; orientation B consignée (déjà en place via D-250).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 101 : Clarifier le module Recrutement (maquettes)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Obtenir des maquettes qui améliorent la lisibilité du module Recrutement.
+
+**Prompt initial** : « Ok, plein de petite chose me perturbe sur le module Recrutement que je ne trouve pas du tout claire... Tu peux faire des tests et me proposer des maquettes qui améliore les visibilités ? J'ai l'impression qu'il y a trop de bouton, que les choses ne sont pas de claire dans les fonctionnalités jsp »
+
+**Résultat brut** : audit du code des écrans (nombre de boutons par écran, sans test en navigateur : mot de passe de recette indisponible) ; note produit 43/50 ; maquettes CLA-01 à CLA-06 ; 5 questions ouvertes ; aucun code modifié.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 102 : Mise en œuvre de la clarté du module Recrutement et onglets en classeur
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer les propositions de clarté du module Recrutement et rendre les onglets plus identifiables.
+
+**Prompt initial** : « Oui pour les 5 propositions, vas-y. Tu es sur que cela suffira ? » · « Tu peux mettre les onglets pour qu'ils soient plus identifiable aussi ? je trouve qu'ils font pas très onglet »
+
+**Résultat brut** : menu « ⋯ » commun ; liste des offres, fiche candidat et tableau allégés ; onglets réordonnés avec compteur sur Demandes ; filtre de statut sur les demandes ; style d'onglet en classeur ; tests ajoutés et mis à jour.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 103 : Analyse automatique des CV codée sur une branch, rattrapée par develop
 
 **Date, auteur et outil** : 30/11/2026 au 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5), skills product-owner, rh-metier, rgpd-securite, ux-ui
 
@@ -4661,9 +4785,7 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
----
-
-## Entrée 97 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
+## Entrée 104 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
 
 **Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5)
 
@@ -4671,7 +4793,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-248 consignée (D-209, D-218, D-230 puis D-240 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-261 consignée (D-209, D-218, D-230, D-240 puis D-248 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

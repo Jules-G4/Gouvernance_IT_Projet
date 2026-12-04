@@ -1,7 +1,7 @@
 /**
  * D-244 (M5) : demande de recrutement du manager (écart au CDC §7.1, validé par Elsa PAYAN le 04/12/2026). SERVEUR UNIQUEMENT.
  * RG-REC-DEM-01 à 04 : le manager (vue manager) dépose, voit et annule SES demandes ; le RH (vue RH) voit toutes les demandes, accepte ou refuse
- * (motif obligatoire au refus) ; l'offre est ensuite créée par le RH. Tout autre rôle ou vue reçoit le même refus neutre, tracé.
+ * (motif obligatoire au refus) ; à l'acceptation l'offre est créée en brouillon avec les infos du manager (D-249), le RH la complète. Tout autre rôle ou vue reçoit le même refus neutre, tracé.
  * Le navigateur n'envoie que ses choix : l'auteur, le statut et les dates viennent du serveur ; écriture = fonction SQL (statut + trace en une opération).
  */
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
@@ -13,6 +13,7 @@ export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes"
 export interface DemandeVue {
   id: string; intitule: string; codeService: string | null; nbPostes: number; typeContrat: string | null; justification: string;
   statut: StatutDemande; motifDecision: string | null; creeLe: string;
+  /** D-249 : offre (brouillon) créée à l'acceptation, à compléter par le RH. */ offreId: string | null; offreStatut: string | null;
   /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
 }
 export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
@@ -45,7 +46,7 @@ export async function creerDemande(ctx: CtxRec, brut: unknown): Promise<{ statut
 export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: boolean; demandes: DemandeVue[] } | Refus> {
   if (!ctx.estRh && !estManager(ctx)) { await tracerRefus(ctx, "demande_liste", null, null); return refuse; }
   const a = admin();
-  let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le").order("cree_le", { ascending: false }).limit(300);
+  let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le, offre_id").order("cree_le", { ascending: false }).limit(300);
   if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id); // le périmètre du manager vient de la session, jamais du navigateur
   const { data, error } = await q;
   if (error) throw new Error("demandes");
@@ -56,11 +57,18 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
     if (p.error) throw new Error("managers");
     for (const x of p.data ?? []) noms.set(x.id_collaborateur, `${x.prenom} ${x.nom}`);
   }
+  const offres = new Map<string, string>();
+  const ids = [...new Set(lignes.map((x) => x.offre_id as string | null).filter((x): x is string => !!x))];
+  if (ids.length) {
+    const o = await a.from("offres_emploi").select("id, statut").in("id", ids);
+    if (o.error) throw new Error("offres");
+    for (const x of o.data ?? []) offres.set(x.id, x.statut);
+  }
   return {
     statut: "ok", rh: ctx.estRh,
     demandes: lignes.map((x) => ({
       id: x.id, intitule: x.intitule, codeService: x.code_service, nbPostes: x.nb_postes, typeContrat: x.type_contrat, justification: x.justification,
-      statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
+      statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, offreId: x.offre_id ?? null, offreStatut: x.offre_id ? offres.get(x.offre_id) ?? null : null, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
     })),
   };
 }
@@ -73,17 +81,63 @@ export async function nbDemandesEnAttente(ctx: CtxRec): Promise<number> {
   return count ?? 0;
 }
 
-export async function deciderDemande(ctx: CtxRec, id: unknown, decision: unknown, motif: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+export async function deciderDemande(ctx: CtxRec, id: unknown, decision: unknown, motif: unknown): Promise<{ statut: "ok"; offreId: string | null } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "demande_decider:reserve_rh", null, null); return refuse; }
   if (!idOpaque(id) || (decision !== "acceptee" && decision !== "refusee")) return refuse;
   const m = typeof motif === "string" ? motif.trim().slice(0, 500) : "";
   const res = await rpc("rec_demande_decider", { p_id: id, p_decision: decision, p_motif: m, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  return res.ok ? { statut: "ok" } : echec(String(res.code));
+  return res.ok ? { statut: "ok", offreId: res.offre_id ? String(res.offre_id) : null } : echec(String(res.code));
 }
 
 export async function annulerDemande(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!estManager(ctx) || !idOpaque(id)) { await tracerRefus(ctx, "demande_annuler:reserve_manager", null, null); return refuse; }
   const res = await rpc("rec_demande_annuler", { p_id: id, p_manager: ctx.moi.id, p_libelle: ctx.libelle });
   if (!res.ok && res.code === "REC_INTROUVABLE") return refuse; // la demande d'un autre manager ressemble à une demande inconnue
+  return res.ok ? { statut: "ok" } : echec(String(res.code));
+}
+
+/** D-249 : décisions récentes (7 jours) sur MES demandes, pour la notification « À faire maintenant » du manager. Périmètre = session, jamais le navigateur. */
+export interface DecisionDemandeVue { id: string; intitule: string; statut: "acceptee" | "refusee"; motif: string | null }
+export async function decisionsRecentesDemandes(ctx: CtxRec, jours = 7): Promise<DecisionDemandeVue[]> {
+  if (!estManager(ctx)) return [];
+  const depuis = new Date(Date.now() - jours * 86_400_000).toISOString();
+  const { data, error } = await admin().from("demandes_recrutement").select("id, intitule, statut, motif_decision").eq("id_manager", ctx.moi.id).in("statut", ["acceptee", "refusee"]).gte("decide_le", depuis).order("decide_le", { ascending: false }).limit(20);
+  if (error) throw new Error("demandes");
+  return (data ?? []).map((x) => ({ id: x.id, intitule: x.intitule, statut: x.statut as "acceptee" | "refusee", motif: x.motif_decision }));
+}
+
+/**
+ * D-251 : « Voir la demande » depuis une offre. Renvoie l'identifiant de la demande d'origine, ou null.
+ * RH (vue RH) : toute demande ; manager (vue manager) : la sienne seulement ; autres : rien (pas de trace de refus, simple absence de lien).
+ */
+export async function demandeDeOffre(ctx: CtxRec, offreId: string): Promise<string | null> {
+  if (!idOpaque(offreId) || (!ctx.estRh && !estManager(ctx))) return null;
+  let q = admin().from("demandes_recrutement").select("id").eq("offre_id", offreId).limit(1);
+  if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id);
+  const { data, error } = await q;
+  if (error) throw new Error("demandes");
+  return data?.[0]?.id ?? null;
+}
+
+/** D-252 : offres que le RH peut relier à une demande (Brouillon ou Publiée, pas déjà reliées). RH seulement. */
+export interface OffreReliable { id: string; libelle: string }
+export async function offresReliables(ctx: CtxRec): Promise<OffreReliable[]> {
+  if (!ctx.estRh) return [];
+  const a = admin();
+  const [o, d] = await Promise.all([
+    a.from("offres_emploi").select("id, intitule, code_service, statut").in("statut", ["brouillon", "publiee"]).order("cree_le", { ascending: false }).limit(300),
+    a.from("demandes_recrutement").select("offre_id").not("offre_id", "is", null),
+  ]);
+  if (o.error || d.error) throw new Error("offres");
+  const prises = new Set((d.data ?? []).map((x) => x.offre_id as string));
+  return (o.data ?? []).filter((x) => !prises.has(x.id)).map((x) => ({ id: x.id, libelle: `${x.intitule}${x.code_service ? ` · ${x.code_service}` : ""} · ${x.statut === "brouillon" ? "Brouillon" : "Publiée"}` }));
+}
+
+/** D-252 : relie une demande acceptée à une offre existante (RH seulement ; le serveur relit statut, liaison et offre). */
+export async function relierDemande(ctx: CtxRec, id: unknown, offreId: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "demande_relier:reserve_rh", null, null); return refuse; }
+  if (!idOpaque(id) || !idOpaque(offreId)) return refuse;
+  const res = await rpc("rec_demande_relier", { p_id: id, p_offre: offreId, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!res.ok && res.code === "REC_INTROUVABLE") return refuse;
   return res.ok ? { statut: "ok" } : echec(String(res.code));
 }

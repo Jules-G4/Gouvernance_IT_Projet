@@ -39,7 +39,7 @@ vi.mock("@/lib/recrutement/contexte", () => ({
   },
 }));
 vi.mock("@/lib/recrutement/offres", () => ({ listeOffres: async () => ({ statut: "ok", rh: true, offres: [] }) }));
-vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0 }));
+vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0, decisionsRecentesDemandes: async () => [] }));
 vi.mock("@/lib/entretiens/tableaux", () => ({
   resumeAccueilEntretiens: async () => { etat.appels.push("entretiens"); if (etat.entretiens instanceof Error) throw etat.entretiens; return etat.entretiens; },
 }));
@@ -126,7 +126,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     ok(await decider(ctxDe(1002), { id: e.id, action: "refuser", motif: "Autre motif", commentaire: "Projet urgent confidentiel" }));
     connecter(1004, undefined, "2026-12-18");
     const h = await carte();
-    expect(lignes(h)).toEqual(["Adrien a répondu à ta demande du 04/01 au 05/01/2027 : elle est refusée. Voir le motif"]);
+    expect(lignes(h)).toEqual(["Ta demande d'absence du 04/01 au 05/01/2027 a été refusée (par Adrien). Voir le motif"]);
     expect(h).not.toMatch(/Autre motif|Projet urgent/);
   });
   it("Maladie en attente : formule neutre, aucun mot de santé dans la carte", async () => {
@@ -141,7 +141,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     m.etat.maintenant = "2026-12-15T10:41:00.000Z";
     ok(await decider(ctxDe(1002), { id: e.id, action: "valider" }));
     connecter(1004, undefined, "2026-12-22");
-    expect(lignes(await carte())).toEqual(["Bonne nouvelle : Adrien a validé ta demande du 21/12 au 23/12/2026. Voir ma demande"]);
+    expect(lignes(await carte())).toEqual(["Félicitations ! Ta demande d'absence du 21/12 au 23/12/2026 a été acceptée (par Adrien). Voir ma demande"]);
     connecter(1004, undefined, "2026-12-23");
     expect(await carte()).toContain("Tout est à jour.");
   });
@@ -154,7 +154,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^Ton entretien est prêt à lire\./);
     expect(l[1]).toMatch(/^Attention : Tu as 2 objectifs en retard\./);
-    expect(l[2]).toMatch(/elle est refusée\./);
+    expect(l[2]).toMatch(/a été refusée/);
     expect(l[3]).toMatch(/attend la réponse/); // information : après les actions de son onglet
   });
   it("objectifs en retard : singulier « 1 objectif », lien « Mettre à jour »", async () => {
@@ -269,20 +269,19 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.candidatures = null;
     expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
   });
-  it("D-141, RG-GTA-151 : ordre figé : demandes, entretiens à conduire, candidatures, entretiens de recrutement, onboardings ; plus ses propres entretien et objectifs", async () => {
+  it("D-141, RG-GTA-151, D-248 : ordre figé : demandes, entretiens à conduire, candidatures, entretiens de recrutement ; plus d'onboarding pour le manager ni ses propres entretien et objectifs", async () => {
     await envoyer(1004, "2026-12-21", "2026-12-23");
     etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
     etat.candidatures = 5;
     etat.aVenir = 2;
     etat.onboardings = [{ arrivee: "2026-12-10", faites: 2, total: 6, statut: "collaborateur_cree" }];
     const l = lignes(await carte(await demandesDuTableau(1002)));
-    expect(l).toHaveLength(5);
+    expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
     expect(l[2]).toMatch(/^5 candidatures/);
     expect(l[3]).toBe("2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier");
-    expect(l[4]).toBe("1 onboarding est à clôturer. Voir les onboardings");
-    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif/);
+    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif|onboarding/);
   });
   it("D-141 : son entretien à lire et ses objectifs en retard ne sont plus dans sa vue manager (ils restent dans sa vue collaborateur)", async () => {
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };

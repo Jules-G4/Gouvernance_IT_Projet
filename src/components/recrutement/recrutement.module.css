@@ -9,8 +9,13 @@
 @media (max-width: 639px) { .actions > a, .actions > button { flex: 1 1 10rem; } }
 
 .pile { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
-.cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); height: 100%; }
+.cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; gap: var(--jules-esp-3); }
+/* D-255 : une offre = une ligne (corps à gauche, actions à droite) ; en dessous de 720 px, les actions passent sous le corps */
+.offre { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.offreCorps { display: grid; gap: var(--jules-esp-1); min-width: 0; }
+.offreTitre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.offreTitre h2 { margin: 0; }
+@media (max-width: 720px) { .offre { grid-template-columns: 1fr; } }
 .offre h2, .offre h3 { margin: 0; }
 .meta { font-size: var(--jules-t-md); color: var(--jules-texte-2); margin: 0; }
 .badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
@@ -21,17 +26,15 @@
 @media (min-width: 720px) { .grille2 { grid-template-columns: 1fr 1fr; } }
 
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
-.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: var(--jules-largeur-colonne-kanban); gap: var(--jules-esp-4); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(216px, 1fr)) minmax(150px, 0.6fr); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
-.triColonne { min-height: var(--jules-hauteur-bouton-dense, 40px); display: flex; align-items: center; }
-.triColonne > * { width: 100%; }
 .colonneEtTri > .colonne { flex: 1; }
-.colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-3); min-height: 180px; scroll-snap-align: start; }
+.colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
 /* Survol de dépôt : bordure pleine de 2 px + fond doux (plus de pointillé) */
 .colonneSurvol { box-shadow: inset 0 0 0 2px var(--jules-action); background: var(--jules-action-doux); }
 .colonne h3 { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
 .cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.carte { position: relative; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.carte { position: relative; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .carte:hover { box-shadow: var(--jules-ombre-menu); }
 .carte[draggable="true"] { cursor: grab; }
 .carteHaut { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); }
@@ -238,14 +241,14 @@
 /* rond de correspondance : épaisseur d'anneau lisible pour « 100% » */
 .rondMatch { width: 52px; height: 52px; }
 .rondMatch > span { width: 40px; height: 40px; font-size: var(--jules-t-sm); letter-spacing: -0.03em; }
-.cvIntegre { width: 100%; height: 560px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); }
+.cvIntegre { width: 100%; height: 320px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); }
 /* D-197 : correspondance en pastille légère, façon notification, au coin de la carte (remplace le rond) */
 .notifMatch { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); line-height: 1.4; white-space: nowrap; background: var(--jules-surface-2); color: var(--jules-texte-2); }
 .notifMatch::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .notifMatch[data-niveau="eleve"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
 .notifMatch[data-niveau="moyen"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
 .notifMatch[data-niveau="faible"] { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
-.carte > .notifMatch { position: absolute; top: 8px; right: 62px; }
+.carte > .notifMatch { align-self: flex-start; }
 .notifGrande { font-size: var(--jules-t-xl); padding: 4px 16px 4px 12px; }
 .notifVide { display: inline-flex; padding: 2px 10px; border-radius: 999px; background: var(--jules-surface-2); color: var(--jules-texte-2); }
 /* D-197 : barre à glisser dans le volet étroit : trois colonnes qui ne débordent pas */
@@ -275,7 +278,7 @@
 .barresH { gap: var(--jules-esp-4); }
 
 /* D-199 : chiffres clés « Notion » : tuiles teintées, petit libellé, très grand chiffre, une phrase qui explique */
-.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--jules-esp-4); }
+.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: var(--jules-esp-4); }
 .kpi { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-5); border-radius: 16px; background: var(--jules-surface-2); color: var(--jules-texte); transition: transform 0.15s ease; }
 .kpi:hover { transform: translateY(-3px); }
 .kpi h2 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
@@ -368,3 +371,33 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .etoileFavori:hover:not(:disabled) { background: var(--jules-attention-fond); }
 .etoileFavori:disabled { cursor: default; }
 .etoileFavori:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* D-248 : barre de recherche de candidats du module */
+.rechercheBarre { position: relative; display: flex; flex-direction: column; gap: var(--jules-esp-1); margin-bottom: var(--jules-esp-4); max-width: 40rem; }
+.rechercheLibelle { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* libellé conservé pour les lecteurs d'écran, le texte d'aide du champ suffit à l'écran */
+.rechercheChamp { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); font: inherit; }
+.rechercheChamp:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.rechercheResultats { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin-top: var(--jules-esp-1); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-menu); }
+
+.detailDemande { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--jules-esp-2) var(--jules-esp-4); margin: var(--jules-esp-2) 0; }
+.detailDemande .largeur { grid-column: 1 / -1; }
+.detailDemande dt { color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.detailDemande dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.enteteColonne { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+
+/* D-256 : fiche candidat plus légère */
+.contactLigne { margin: 0; color: var(--jules-texte-2); font-size: var(--jules-t-md); overflow-wrap: anywhere; }
+.lignesMatch { display: grid; gap: var(--jules-esp-2); }
+.lignesMatch > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.lignesMatch > div > strong { min-width: 6.5rem; font-size: var(--jules-t-md); }
+.aFaire { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); }
+.aFaire ul { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-4); list-style: none; margin: 0; padding: 0; }
+.aFaire a { color: inherit; font-weight: var(--jules-poids-action); }
+
+/* D-259 : chaque demande est une carte séparée, avec une barre de couleur selon son statut */
+.listeDemandes { gap: var(--jules-esp-4); }
+.carteDemande { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-left: 5px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-4); }
+.carteDemande[data-statut="en_attente"] { border-left-color: var(--jules-attention-texte); }
+.carteDemande[data-statut="acceptee"] { border-left-color: var(--jules-succes-texte); }
+.carteDemande[data-statut="refusee"] { border-left-color: var(--jules-erreur-texte); }

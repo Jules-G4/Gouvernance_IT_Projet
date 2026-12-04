@@ -272,9 +272,7 @@ describe("RG-INT-13, 14, 16 : intégration sans recréation, pas de vivier, jour
     onboarding = r.onboarding;
     const rh = ok(await ficheOnboarding(C(1091, "rh"), onboarding)).fiche;
     expect(rh.collaborateur).toMatchObject({ cree: false, interne: true, id: 1005 });
-    const mg = ok(await ficheOnboarding(C(autreManager, "manager"), onboarding)).fiche;
-    expect(mg.collaborateur).toEqual({ cree: false, interne: true, id: null, inactif: false, aFaire: null });
-    expect(JSON.stringify(mg)).not.toMatch(/1005/);
+    expect(await ficheOnboarding(C(autreManager, "manager"), onboarding)).toEqual({ statut: "refuse" }); // D-248 : onboarding réservé au RH
     const avant = await nb(db, "select count(*) n from collaborateurs");
     expect(await creerCollaborateur(C(1091, "rh"), onboarding, {})).toMatchObject({ statut: "echec", code: "INT_DEJA_COLLABORATEUR" });
     expect(await nb(db, "select count(*) n from collaborateurs")).toBe(avant);

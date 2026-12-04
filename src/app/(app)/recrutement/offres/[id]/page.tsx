@@ -11,6 +11,7 @@ import KanbanClient from "@/components/recrutement/KanbanClient";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import PostulerClient from "@/components/recrutement/PostulerClient";
 import { etatPourOffre } from "@/lib/recrutement/interne";
+import { demandeDeOffre } from "@/lib/recrutement/demandes";
 import { ficheOffre } from "@/lib/recrutement/offres";
 import { propositionsVivier } from "@/lib/recrutement/vivier-propositions";
 import { dateFr, LIBELLE_STATUT } from "@/lib/recrutement/regles";
@@ -31,11 +32,13 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
       if (k.statut === "ok") {
         // D-221 : propositions du vivier (offre publiée que la personne RH gère) ; une panne de cette aide ne bloque jamais le tableau
         const p = k.kanban.ouverte && k.kanban.estRh ? await propositionsVivier(g.ctx, id).catch(() => null) : null;
-        return <KanbanClient kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />;
+        const demandeId = await demandeDeOffre(g.ctx, id).catch(() => null); // D-251
+        return <KanbanClient demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />;
       }
     }
     if (r.statut !== "ok") return <AccesRefuse />;
     const o = r.offre;
+    const demandeId = await demandeDeOffre(g.ctx, id).catch(() => null); // D-251
     const etatPostuler = g.ctx.vue === "collaborateur" ? await etatPourOffre(g.ctx, id).catch(() => null) : null;
     // D-165 (retour d'Elsa PAYAN : « tout est collé, ce n'est pas UX ») : en-tête avec le bouton « Postuler » bien visible, une carte par rubrique, compétences en petites cases
     const infos = [o.codeService, o.typeContrat, o.niveau].filter(Boolean) as string[];
@@ -50,6 +53,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
             {o.clotureDepassee && <div><Badge statut="attention">Clôture dépassée</Badge></div>}
             {o.managerNom && <p className={s.meta}>Manager de l&apos;offre : {o.managerNom}</p>}
           </div>
+          {demandeId && <div className={s.offreHeroAction}><Link href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande</Link></div>}
           {etatPostuler && <div className={s.offreHeroAction}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatPostuler} /></div>}
         </Carte>
         {o.description && <Carte className={s.offreSection}><h2>Description du poste</h2><p className={s.texteOffreInterne}>{o.description}</p></Carte>}

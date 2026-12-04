@@ -29,10 +29,10 @@ describe("RG-REC-75 : rond de correspondance", () => {
     expect(h).toContain("Correspondance des compétences avec l&#x27;offre : 60 %, correspondance moyenne. Une aide, qui ne décide de rien.");
     expect(h.match(/role="img"/g)?.length).toBe(1); // la carte « non calculable » n'a pas de rond
   });
-  it("le bouton « Trier les nouveaux (2) » est au-dessus de sa colonne « Nouveau » (D-225)", () => {
+  it("le bouton « Trier les nouveaux (2) » est dans l'en-tête de sa colonne « Nouveau », libellé court « Trier » (D-225, D-254)", () => {
     const h = renderToString(<KanbanClient kanban={kanban()} />);
     expect(h).not.toContain("vuesKanban");
-    expect(h).toMatch(/Colonnes du tableau de candidatures[\s\S]*triColonne[\s\S]*Trier les nouveaux \(2\)[\s\S]*<section[^>]*aria-label="Nouveau/);
+    expect(h).toMatch(/<section[^>]*aria-label="Nouveau[\s\S]*?<h3>[\s\S]*?aria-label="Trier les nouveaux \(2\)"[^>]*>Trier<\/button>/);
   });
 });
 

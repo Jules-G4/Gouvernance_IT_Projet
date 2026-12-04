@@ -14,13 +14,13 @@ import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { listeOffres } from "@/lib/recrutement/offres";
-import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
+import { decisionsRecentesDemandes, nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 import { phraseEtape } from "@/lib/accueil-phrases";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneOnboardings, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -71,6 +71,8 @@ const sourceOnboardings = (ordre: number) => proteger(async () => {
 });
 /** RH : lignes d'import à corriger (« intégration d'un profil à corriger »). D-141 : plus de ligne de rejets. */
 const sourceImport = (moiId: number) => proteger(async () => sourceOk(lignesImport(await donneesBannieres(moiId))));
+/** D-249 : décisions du RH sur mes demandes de recrutement (manager seulement, 7 jours). */
+const sourceDecisionsDemandes = () => proteger(async () => sourceOk((await decisionsRecentesDemandes(await ctxRec())).map(ligneDecisionDemande)));
 const sourceRappels = () => proteger(async () => {
   const c = await contexteAbsences();
   if (c.etat !== "actif") return sourcePanne;
@@ -101,7 +103,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceDecisionsDemandes()]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {
