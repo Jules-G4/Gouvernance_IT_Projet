@@ -269,20 +269,19 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.candidatures = null;
     expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
   });
-  it("D-141, RG-GTA-151 : ordre figé : demandes, entretiens à conduire, candidatures, entretiens de recrutement, onboardings ; plus ses propres entretien et objectifs", async () => {
+  it("D-141, RG-GTA-151, D-248 : ordre figé : demandes, entretiens à conduire, candidatures, entretiens de recrutement ; plus d'onboarding pour le manager ni ses propres entretien et objectifs", async () => {
     await envoyer(1004, "2026-12-21", "2026-12-23");
     etat.entretiens = { aLire: 1, aTraiter: 2, enRetard: 0, objectifsEnRetard: 1 };
     etat.candidatures = 5;
     etat.aVenir = 2;
     etat.onboardings = [{ arrivee: "2026-12-10", faites: 2, total: 6, statut: "collaborateur_cree" }];
     const l = lignes(await carte(await demandesDuTableau(1002)));
-    expect(l).toHaveLength(5);
+    expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
     expect(l[2]).toMatch(/^5 candidatures/);
     expect(l[3]).toBe("2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier");
-    expect(l[4]).toBe("1 onboarding est à clôturer. Voir les onboardings");
-    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif/);
+    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif|onboarding/);
   });
   it("D-141 : son entretien à lire et ses objectifs en retard ne sont plus dans sa vue manager (ils restent dans sa vue collaborateur)", async () => {
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };

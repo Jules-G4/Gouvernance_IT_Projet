@@ -124,8 +124,8 @@ export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string
 
 /** RH_ADMIN en vue RH : tous les onboardings ; manager en vue manager : ceux de ses offres (hors brouillon). Le droit est relu par offre, comme pour la fiche. Autres : refus tracé. */
 export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false): Promise<{ statut: "ok"; lignes: LigneOnboarding[] } | Refus> {
-  const manager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
-  if (!ctx.estRh && !manager) { await tracerRefus(ctx, "onboarding_liste", null, null); return refuse; }
+  // D-248 : l'onboarding est réservé au RH (RH_ADMIN en vue RH) ; le manager n'y a plus accès
+  if (!ctx.estRh) { await tracerRefus(ctx, "onboarding_liste", null, null); return refuse; }
   const a = admin();
   const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur").order("integre_le", { ascending: false }).limit(500);
   if (ob.error) throw new Error("onboardings");
