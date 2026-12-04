@@ -802,7 +802,7 @@ Les échanges suivent les notes : immuables, effacés avec la fiche (RGPD). Le j
 
 Cette ligne remplace les droits du manager rattaché des sections antérieures sur l'onboarding.
 
-## Onboarding de la personne recrutée : « futur collaborateur » et justificatifs de la DPAE (D-257, RG-REC-109 à 115) : proposé, non validé
+## Onboarding de la personne recrutée : « futur collaborateur » et justificatifs de la DPAE (D-257, RG-REC-109 à 115)  : validé le 04/12/2026 (D-265)
 
 Détail, risques R-ONB-01 à 07 et cas de contournement CT-ONB-01 à 15 : `docs/rgpd/module-b-recrutement.md` §19.
 
