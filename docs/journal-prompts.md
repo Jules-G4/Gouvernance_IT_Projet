@@ -4604,3 +4604,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 94 : Journal des échanges et suivi de l'offre envoyée (M7, M8)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Terminer le lot 8 du module Recrutement (échanges avec le candidat, suivi de l'offre envoyée) avec migration.
+
+**Prompt initial** : « je veux qu'on finisse tout ça today »
+
+**Résultat brut** : migration 20261204000021 (colonnes `nature/canal/sens` sur les notes, délai et réponse d'offre sur les candidatures, 2 fonctions SQL) appliquée en production ; services `ajouterEchange` et `suivreOffre` ; composants `EchangesCandidat` et `SuiviOffre` dans la fiche ; décision D-245 ; tests SQL (PGlite) et de droits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
