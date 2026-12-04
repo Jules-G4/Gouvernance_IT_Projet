@@ -4406,3 +4406,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 83 : Recette E2E du module recrutement (RH) et corrections 1 à 4
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Tester en RH les fonctionnalités du module recrutement sur l'URL publique, puis corriger les incohérences relevées.
+
+**Prompt initial** : « Testes toutes les fonctionnalités du module recrutement en tant que RH hein » · « En priorité, donc le calendrier, planifier un entretien, rejeter quelqu'un bouton de masse, ext... » · « vérifie bien les accès et tout » · « sans rien enregistrer, => tu peux enregistrer, c'est vraiment des faux comptes donc fait toi plaisir » · « corrige d'abord toutes les incohérences (1,2,3 et 4) puis test les choses non testé. Que penses tu du temps de chargement des pages ? C'est un peu lent non ? Que penses tu de la complexité du SIRH ? C'est assez difficile de s'y retrouver ? » · « Je veux que tu sois très exigeant et pointilleux »
+
+**Résultat brut** : recette Playwright (scripts hors dépôt) en RH, collaborateur et manager sur l'URL publique ; 8 points relevés ; écritures de test en production (un entretien, un refus, un événement créé puis supprimé) ; correctifs D-233 (bouton « Modifier l'offre », agenda et alerte de chevauchement, hauteur du champ interlocuteurs, avance à « Entretien planifié ») ; test D-233.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
