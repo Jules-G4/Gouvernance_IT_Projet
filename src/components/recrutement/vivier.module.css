@@ -14,7 +14,9 @@
 /* Une ligne entière s'ouvre : le bouton du nom étend sa zone cliquable à la ligne (ordinateur) ou à la carte (téléphone). */
 .tableau tr { position: relative; }
 .tableau tbody tr:hover { background: var(--jules-action-doux); }
-.nomBouton { all: unset; cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+.nomBouton { all: unset; cursor: pointer; white-space: nowrap; font-weight: var(--jules-poids-action); color: var(--jules-brun); }
+/* D-259 : nom et prénom se lisent comme des liens vers la fiche */
+.nomBouton:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--jules-action); }
 .nomBouton::after { content: ""; position: absolute; inset: 0; }
 .nomBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .nomBouton:focus-visible::after { outline: 2px solid var(--jules-action); outline-offset: -2px; border-radius: var(--jules-radius-champ); }
@@ -39,5 +41,6 @@
 .lienCv { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
 
 /* D-235 : « Disponible » ne se coupe plus à 13 pouces ; la date de fin de conservation proche se voit */
-.celluleEtat, .celluleEtat * { white-space: nowrap; }
+.celluleEtat, .celluleEtat.celluleEtat * { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .dateProche { font-weight: 700; color: var(--jules-attention-texte); }
+

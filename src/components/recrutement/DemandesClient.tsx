@@ -87,9 +87,9 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
           ]}
         />
         {visibles.length === 0 ? <EtatVide titre={demandes.length > 0 ? "Aucune demande avec ce statut." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."} /> : (
-          <ul className={s.listePropositions}>
+          <ul className={`${s.listePropositions} ${s.listeDemandes}`}>
             {visibles.map((d) => (
-              <li key={d.id} id={`demande-${d.id}`} className={s.ligneProposition}>
+              <li key={d.id} id={`demande-${d.id}`} className={`${s.ligneProposition} ${s.carteDemande}`} data-statut={d.statut}>
                 <span className={s.cellulePrincipale}>
                   <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>
                   <span className={s.meta}>Déposée le {dateFr(d.creeLe.slice(0, 10))}</span>

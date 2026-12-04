@@ -77,7 +77,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
       cle: l.id,
       cellules: {
         nom: <button type="button" className={s.nomBouton} onClick={() => setOuverte(l.id)} aria-label={`Ouvrir la fiche de ${l.prenom} ${l.nom}`}>{l.nom}</button>,
-        prenom: l.prenom,
+        prenom: <button type="button" className={s.nomBouton} onClick={() => setOuverte(l.id)} aria-label={`Ouvrir la fiche de ${l.prenom} ${l.nom}`}>{l.prenom}</button>,
         direction: badges(directions),
         niveau: badges(niveaux),
         offre: l.offreOrigine,

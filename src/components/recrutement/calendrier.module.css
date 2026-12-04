@@ -31,7 +31,7 @@
 .creneau[data-statut="realise"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-left-color: var(--jules-succes-texte); }
 .creneau[data-statut="a_renseigner"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-left-color: var(--jules-attention-texte); }
 .creneauHeure { font-weight: var(--jules-poids-action); }
-.creneauNom { display: block; font-weight: var(--jules-poids-action); }
+.creneauNom { display: block; font-weight: var(--jules-poids-action); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .creneauMeta { display: block; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Mois */
