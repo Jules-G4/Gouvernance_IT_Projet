@@ -5,13 +5,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
 import { Badge, Banniere, EtatVide, Tableau } from "@/components/ui/base";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
 import { arriveesAVerifier } from "@/lib/recrutement/onboarding-alertes";
-import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
@@ -29,7 +27,6 @@ export default async function PageListeOnboardings() {
   const arrivees = arriveesAVerifier(r.lignes, g.ctx.dateRef);
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="onboarding" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} />
       <h1>Onboarding</h1>
       {arrivees.length > 0 && (
         <Banniere statut="attention" role="status">

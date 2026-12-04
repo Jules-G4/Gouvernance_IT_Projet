@@ -264,15 +264,15 @@ const FICHE_06 = fiche({
   }),
 });
 
-/** Onboarding : onglet de Recrutement (RG-REC-30 : fiche générée à « Intégré »). Sensible : il découle d'une candidature. */
+/** Onboarding : entrée du menu du RH, D-250 (RG-REC-30 : fiche générée à « Intégré »). Sensible : il découle d'une candidature. */
 const FICHE_21 = fiche({
   numero: 21, code: "FICHE_21", sensible: true, chemin: "onboarding", exemple: "Où retrouver l'onboarding d'une nouvelle arrivée ?",
   questions: ["Où retrouver l'onboarding d'une nouvelle arrivée ?", "Où est l'onboarding ?", "Comment préparer l'onboarding ?"],
   groupes: [["onboarding", "retrouv"], ["onboarding", "ou", "est"], ["onboarding", "prepar"], ["onboarding", "trouv"]],
-  droits: RH_MANAGER, sources: ["RG-REC-30"],
+  droits: RH_SEUL, sources: ["RG-REC-30"],
   contenu: () => ({
-    texte: "Ouvre Recrutement (« Mes offres » pour un manager), puis l'onglet « Onboarding » : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
-    lien: lien("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement"),
+    texte: "Ouvre « Onboarding » dans le menu : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
+    lien: lien("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
   }),
 });
 

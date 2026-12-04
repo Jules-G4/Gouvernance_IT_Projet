@@ -1,8 +1,8 @@
-/** Onglets du module : Offres · Calendrier · Onboarding · Statistiques et Vivier (Statistiques et Vivier : RH seulement ; D-116 D : plus d'onglet « Candidatures »). Une seule entrée de menu « Recrutement » (M3). */
+/** Onglets du module : Offres · Calendrier · Demandes · Statistiques et Vivier (Statistiques et Vivier : RH seulement ; D-116 D : plus d'onglet « Candidatures »). Une seule entrée de menu « Recrutement » (M3). */
 import { Onglets } from "@/components/ui/base";
 
 /** `nouvelles` : candidatures du site carrière non consultées par la personne (nombre seul, RG-CAR-14) ; affiché sur l'onglet Offres seulement. */
-export default function OngletsRecrutement({ actif, rh, nouvelles = 0, candidats = rh }: { actif: "offres" | "calendrier" | "onboarding" | "demandes" | "statistiques" | "vivier"; rh: boolean; nouvelles?: number; /** D-248 : onglet « Demandes » (RH et manager) ; la recherche de candidats est dans la barre du module (plus d'onglet « Candidats »). */ candidats?: boolean }) {
+export default function OngletsRecrutement({ actif, rh, nouvelles = 0, candidats = rh }: { actif: "offres" | "calendrier" | "demandes" | "statistiques" | "vivier"; rh: boolean; nouvelles?: number; /** D-248 : onglet « Demandes » (RH et manager) ; la recherche de candidats est dans la barre du module (plus d'onglet « Candidats »). */ candidats?: boolean }) {
   return (
     <Onglets
       etiquette="Sections du recrutement"
@@ -10,7 +10,7 @@ export default function OngletsRecrutement({ actif, rh, nouvelles = 0, candidats
         { href: "/recrutement", libelle: "Offres", actif: actif === "offres", ...(nouvelles > 0 ? { compteur: nouvelles } : {}) },
         { href: "/recrutement/calendrier", libelle: "Calendrier", actif: actif === "calendrier" },
         ...(candidats ? [{ href: "/recrutement/demandes", libelle: "Demandes", actif: actif === "demandes" }] : []),
-        ...(rh ? [{ href: "/recrutement/onboarding", libelle: "Onboarding", actif: actif === "onboarding" }, { href: "/recrutement/statistiques", libelle: "Statistiques", actif: actif === "statistiques" }, { href: "/recrutement/vivier", libelle: "Vivier", actif: actif === "vivier" }] : []),
+        ...(rh ? [{ href: "/recrutement/statistiques", libelle: "Statistiques", actif: actif === "statistiques" }, { href: "/recrutement/vivier", libelle: "Vivier", actif: actif === "vivier" }] : []),
       ]}
     />
   );
