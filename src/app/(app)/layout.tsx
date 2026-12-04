@@ -11,6 +11,7 @@ import Coquille from "@/components/coquille/Coquille";
 import { JulesState } from "@/components/jules/Jules";
 import { ALT_JULES, ERREUR } from "@/lib/libelles";
 import { lireSession } from "@/lib/session";
+import { contexteFutur } from "@/lib/recrutement/arrivee";
 import { compterIncoherences } from "@/lib/donnees-import";
 import { profilDeVue, type Vue } from "@/lib/collaborateurs/acces";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
@@ -29,7 +30,11 @@ export const dynamic = "force-dynamic";
 export default async function LayoutApplication({ children }: { children: React.ReactNode }) {
   const session = await lireSession();
   if (session.etat === "anonyme") redirect("/connexion");
-  if (session.etat === "inactif") redirect("/deconnexion?motif=inactif");
+  if (session.etat === "inactif") {
+    // D-265 : une personne recrutée dont l'arrivée est à venir n'est pas « inactive » : elle n'a accès qu'à « Mon arrivée » (relu en base)
+    if ((await contexteFutur()).etat === "futur") redirect("/mon-arrivee");
+    redirect("/deconnexion?motif=inactif");
+  }
   if (session.etat === "erreur") {
     return (
       <main>

@@ -1098,6 +1098,22 @@ with attendus(mig, genre, objet) as (
     ('20261204000023','colonne','demandes_recrutement.offre_id'),
     ('20261204000024','fonction','rec_demande_relier'),
     ('20261204000024','index','demandes_recrutement_offre_unique'),
+    ('20261205000025','colonne','onboardings.dossier_statut'),
+    ('20261205000025','colonne','onboardings.transmis_le'),
+    ('20261205000025','colonne','onboardings.dpae_le'),
+    ('20261205000025','table','onboarding_justificatifs'),
+    ('20261205000025','rls','onboarding_justificatifs'),
+    ('20261205000025','table','onboarding_acces'),
+    ('20261205000025','rls','onboarding_acces'),
+    ('20261205000025','table','courriels_demo'),
+    ('20261205000025','rls','courriels_demo'),
+    ('20261205000025','fonction','rec_arrivee_modifier_infos'),
+    ('20261205000025','fonction','rec_arrivee_confirmer'),
+    ('20261205000025','fonction','rec_arrivee_deposer'),
+    ('20261205000025','fonction','rec_arrivee_retirer'),
+    ('20261205000025','fonction','rec_arrivee_transmettre'),
+    ('20261205000025','fonction','rec_arrivee_rouvrir'),
+    ('20261205000025','fonction','rec_arrivee_dpae'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),
@@ -1166,7 +1182,8 @@ migrations(mig, nom) as (
     ('20261204000021', '20261204000021_echanges_et_suivi_offre'),
     ('20261204000022', '20261204000022_entretien_deja_passe'),
     ('20261204000023', '20261204000023_demande_acceptee_cree_offre'),
-    ('20261204000024', '20261204000024_demande_relier_offre')
+    ('20261204000024', '20261204000024_demande_relier_offre'),
+    ('20261205000025', '20261205000025_onboarding_dossier_arrivee')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

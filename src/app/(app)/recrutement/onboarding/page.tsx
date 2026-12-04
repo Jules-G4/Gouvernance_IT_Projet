@@ -7,6 +7,8 @@ import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import s from "@/components/recrutement/recrutement.module.css";
 import { Badge, Banniere, EtatVide, Tableau } from "@/components/ui/base";
+import { alertesDpae } from "@/lib/recrutement/arrivee";
+import { DOSSIER_RH } from "@/lib/libelles-arrivee";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
 import { arriveesAVerifier } from "@/lib/recrutement/onboarding-alertes";
@@ -25,6 +27,7 @@ export default async function PageListeOnboardings() {
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   const arrivees = arriveesAVerifier(r.lignes, g.ctx.dateRef);
+  const dpae = await alertesDpae(g.ctx).catch(() => []);
   return (
     <div className={s.pile}>
       <h1>Onboarding</h1>
@@ -32,6 +35,12 @@ export default async function PageListeOnboardings() {
         <Banniere statut="attention" role="status">
           <p><strong>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</strong></p>
           <ul>{arrivees.map((l) => <li key={l.id}><Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>, le {dateFr(l.arrivee)} ({l.pourcent} %)</li>)}</ul>
+        </Banniere>
+      )}
+      {dpae.length > 0 && (
+        <Banniere statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"} role="status">
+          <p><strong>{DOSSIER_RH.alerte[dpae.some((x) => x.niveau === "bloquant") ? "bloquant" : dpae.some((x) => x.niveau === "urgent") ? "urgent" : "attention"]}</strong></p>
+          <ul>{dpae.map((x) => <li key={x.onboardingId}><Link href={`/recrutement/onboarding/${x.onboardingId}`}>{x.prenom} {x.nom}</Link> : {DOSSIER_RH.alerteFiche(x.jours)}</li>)}</ul>
         </Banniere>
       )}
       {r.lignes.length === 0 ? <EtatVide titre="Aucun candidat intégré pour l'instant." /> : (

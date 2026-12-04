@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  // Import (1 Mo, RG-GTA-38) et CV de candidat (2 Mo, RG-REC-18) : marge pour que notre propre
+  // Import (1 Mo, RG-GTA-38), CV de candidat (2 Mo, RG-REC-18) et justificatifs d'arrivée (5 Mo, RG-REC-112) : marge pour que notre propre
   // message « Fichier trop volumineux » s'affiche plutôt qu'une erreur technique.
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [
       {
@@ -18,6 +18,14 @@ const config: NextConfig = {
       },
       // D-174 : seul l'aperçu d'un CV peut être affiché dans une page de l'application (sur-couche) ; le reste reste en DENY
       { source: "/recrutement/cv/:id", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+      // D-265 : page d'activation de l'accès : le jeton est dans l'adresse, donc aucune adresse d'origine transmise, jamais intégrée, jamais gardée en mémoire
+      {
+        source: "/activer/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+        ],
+      },
       // Site carrière public (rgpd §6) : aucune adresse d'origine transmise, jamais intégré dans un autre site, jamais gardé en mémoire (accusé, erreurs).
       {
         source: "/carrieres/:path*",

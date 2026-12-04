@@ -18,9 +18,12 @@ const PUBLIQUES = ["/connexion", "/deconnexion"];
  */
 export const estPubliqueCarriere = (chemin: string) => chemin === "/carrieres" || chemin.startsWith("/carrieres/");
 
+/** D-265 : page d'activation de l'accès (lien reçu par e-mail) : PUBLIQUE, la personne n'a pas encore de session. Comparaison exacte du préfixe « /activer/ ». */
+export const estPubliqueActivation = (chemin: string) => chemin.startsWith("/activer/");
+
 export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
-  if (estPubliqueCarriere(chemin)) return NextResponse.next();
+  if (estPubliqueCarriere(chemin) || estPubliqueActivation(chemin)) return NextResponse.next();
   const publique = PUBLIQUES.includes(chemin);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const cle = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

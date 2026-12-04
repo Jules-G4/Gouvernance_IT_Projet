@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import OnboardingClient from "@/components/recrutement/OnboardingClient";
+import DossierArriveeRh from "@/components/recrutement/DossierArriveeRh";
+import { dossierRh } from "@/lib/recrutement/arrivee";
 import { ficheOnboarding } from "@/lib/recrutement/onboarding";
 import { ouvrirRec, pageErreurRec } from "../../garde";
 
@@ -12,7 +14,15 @@ export default async function PageOnboarding({ params }: { params: Promise<{ id:
   const { id } = await params;
   try {
     const r = await ficheOnboarding(g.ctx, id);
-    return r.statut === "ok" ? <OnboardingClient fiche={r.fiche} /> : <AccesRefuse />;
+    if (r.statut !== "ok") return <AccesRefuse />;
+    // D-265 : bloc « Dossier d'arrivée », RH_ADMIN seul et seulement une fois le collaborateur créé (le manager n'a aucun accès à l'onboarding, D-248)
+    const dossier = g.ctx.estRh && r.fiche.collaborateur.cree ? await dossierRh(g.ctx, id) : null;
+    return (
+      <>
+        <OnboardingClient fiche={r.fiche} />
+        {dossier && dossier.statut === "ok" && <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} />}
+      </>
+    );
   } catch {
     return pageErreurRec();
   }
