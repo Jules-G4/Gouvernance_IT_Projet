@@ -295,7 +295,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                 if (c && ouverte) demander(c, col);
               }}
             >
-              <h3><span>{col}</span><span className={s.entete}>
+              <h3><span>{col}</span><span className={s.enteteColonne}>
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
 {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})`} enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}

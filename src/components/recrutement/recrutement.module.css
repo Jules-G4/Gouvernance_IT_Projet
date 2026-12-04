@@ -9,8 +9,13 @@
 @media (max-width: 639px) { .actions > a, .actions > button { flex: 1 1 10rem; } }
 
 .pile { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
-.cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); height: 100%; }
+.cartesOffres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; gap: var(--jules-esp-3); }
+/* D-255 : une offre = une ligne (corps à gauche, actions à droite) ; en dessous de 720 px, les actions passent sous le corps */
+.offre { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.offreCorps { display: grid; gap: var(--jules-esp-1); min-width: 0; }
+.offreTitre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.offreTitre h2 { margin: 0; }
+@media (max-width: 720px) { .offre { grid-template-columns: 1fr; } }
 .offre h2, .offre h3 { margin: 0; }
 .meta { font-size: var(--jules-t-md); color: var(--jules-texte-2); margin: 0; }
 .badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
@@ -21,15 +26,15 @@
 @media (min-width: 720px) { .grille2 { grid-template-columns: 1fr 1fr; } }
 
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
-.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: var(--jules-largeur-colonne-kanban); gap: var(--jules-esp-4); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(216px, 1fr)) minmax(150px, 0.6fr); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
 .colonneEtTri > .colonne { flex: 1; }
-.colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-3); min-height: 180px; scroll-snap-align: start; }
+.colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
 /* Survol de dépôt : bordure pleine de 2 px + fond doux (plus de pointillé) */
 .colonneSurvol { box-shadow: inset 0 0 0 2px var(--jules-action); background: var(--jules-action-doux); }
 .colonne h3 { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
 .cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.carte { position: relative; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.carte { position: relative; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .carte:hover { box-shadow: var(--jules-ombre-menu); }
 .carte[draggable="true"] { cursor: grab; }
 .carteHaut { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); }
@@ -379,4 +384,4 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .detailDemande dt { color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
 .detailDemande dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 
-.entete { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.enteteColonne { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
