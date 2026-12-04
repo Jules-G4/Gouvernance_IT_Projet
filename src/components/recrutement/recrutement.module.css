@@ -351,3 +351,7 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .listePropositions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .ligneProposition { display: flex; align-items: center; gap: var(--jules-esp-3); flex-wrap: wrap; }
 .ligneProposition > .cellulePrincipale { flex: 1; min-width: 200px; }
+
+/* D-236 : sélection multiple dans le Kanban */
+.carteCase { flex: 0 0 auto; margin-top: var(--jules-esp-1); }
+.barreSelection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); }
