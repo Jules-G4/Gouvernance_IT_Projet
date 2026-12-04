@@ -47,7 +47,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
 
-export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [] }: { kanban: KanbanVue; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null }: { kanban: KanbanVue; demandeId?: string | null; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   const { offre, estRh, ouverte } = kanban;
   const [menu, setMenu] = useState<string | null>(null);
@@ -239,6 +239,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />
+            {demandeId && <LienBouton href={`/recrutement/demandes#demande-${demandeId}`} variante="secondaire">Voir la demande</LienBouton>}
             {estRh && !kanban.autrui && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
             {ouverte && estRh && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>

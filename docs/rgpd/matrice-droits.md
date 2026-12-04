@@ -778,6 +778,11 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 
 La justification du manager n'est jamais copiée dans le texte public de l'offre.
 
+| Action (D-251) | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Lien « Voir la demande » depuis l'offre | Toute demande | La sienne seulement | Aucun lien |
+| Lien « Voir l'offre » depuis la demande | Toujours | Hors brouillon seulement | Sans objet |
+
 ### Échanges avec le candidat et suivi de l'offre (D-245)
 
 | Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
