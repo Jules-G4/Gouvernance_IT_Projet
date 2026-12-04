@@ -3,11 +3,10 @@
  * RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur.
  * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
-import { Banniere, Bouton, Champ, Choix, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import ChoixCompetences from "./ChoixCompetences";
@@ -96,7 +95,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
       <h1>{offre ? "Modifier l'offre" : "Nouvelle offre"}</h1>
-      {demandeId && <p><Link href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande du manager</Link></p>}
+      {demandeId && <p><LienBouton compact variante="secondaire" href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande du manager</LienBouton></p>}
       {global && (
         <Banniere ref={resume} tabIndex={-1} statut="erreur">
           <p>{global}</p>
