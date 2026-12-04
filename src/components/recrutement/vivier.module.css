@@ -44,3 +44,5 @@
 .celluleEtat, .celluleEtat.celluleEtat * { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .dateProche { font-weight: 700; color: var(--jules-attention-texte); }
 
+/* D-261 : une étiquette (Direction, Niveau) ne se coupe qu'entre deux mots, jamais au milieu (« Employ / é ») */
+.etiquettes li, .etiquettes li * { overflow-wrap: normal; word-break: normal; hyphens: none; }
