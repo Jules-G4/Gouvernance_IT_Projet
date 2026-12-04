@@ -14,13 +14,13 @@ describe("Menu M3 (D-076)", () => {
     expect(entreesLaterales("MANAGER", 3).find((e) => e.href === "/collaborateurs")?.compteur).toBeUndefined();
   });
   it("Palier 1, Q4 : barre du bas du RH à 5 entrées sans « Imports » (ni dans le menu bureau, D-099) ; manager et collaborateur inchangés", () => {
-    expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Recrutement", "Entretiens", "Collaborateurs"]);
+    expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Recrutement", "Entretiens annuels", "Collaborateurs"]);
     expect(entreesBas("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(false);
     expect(entreesLaterales("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(false);
     // la page /imports reste valable et « Collaborateurs » reste allumée dessus
     expect(estActive("/collaborateurs", "/imports", ["/collaborateurs"])).toBe(true);
-    expect(entreesBas("MANAGER", null).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Mes offres", "Entretiens", "Équipe"]);
-    expect(entreesBas("COLLABORATEUR", null).map((e) => e.libelle)).toEqual(["Accueil", "Congés", "Offres ouvertes", "Entretiens"]);
+    expect(entreesBas("MANAGER", null).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Mes offres", "Entretiens annuels", "Équipe"]);
+    expect(entreesBas("COLLABORATEUR", null).map((e) => e.libelle)).toEqual(["Accueil", "Congés", "Offres ouvertes", "Entretiens annuels"]);
   });
   it("les anciens noms d'onglets mènent au bon onglet", () => {
     expect(ongletDepuis("incoherences")).toBe("a-traiter");

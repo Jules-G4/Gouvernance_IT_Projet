@@ -83,11 +83,11 @@ describe("Barre de recherche et pastilles (transférées de l'ancien onglet vers
     cleSession="x" utilisateur={1091} vue="rh" initial={initial} filtres={{ source: [{ valeur: "Autre", libelle: "Autre" }, { valeur: "Indeed", libelle: "Indeed" }], etape: [{ valeur: "Nouveau", libelle: "Nouveau" }], date: true }}
     tris={[]} unite={UNITE_CANDIDATURE} n={4} m={4} chargement={false} message={null} erreurServeur={false} onChange={() => undefined} onReessayer={() => undefined} libelleVide="Aucune candidature pour le moment." sansAdresse
   />);
-  it("barre unique : libellé visible « Rechercher », exemple, aide « 2 lettres au moins par mot, 5 mots au plus. », 50 caractères au plus (RG-FIL-02)", () => {
+  it("barre unique : libellé visible « Rechercher », exemple, sans consigne technique affichée, 50 caractères au plus (RG-FIL-02)", () => {
     const h = barre();
     expect(h).toContain(">Rechercher");
-    expect(h).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
-    expect(h).toContain("2 lettres au moins par mot, 5 mots au plus.");
+    expect(h).toContain("Rechercher un nom ou une compétence, par ex. : Excel paie");
+    expect(h).not.toContain("2 lettres au moins par mot, 5 mots au plus."); // D-235 : la consigne technique n'est plus affichée en permanence
     expect(h).toContain('maxLength="50"');
   });
   it("RG-FIL-18 : la consigne sur les captures est visible ; tutoiement partout", () => {

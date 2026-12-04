@@ -1,7 +1,19 @@
 {
+  "regions": [
+    "dub1"
+  ],
   "crons": [
-    { "path": "/api/cron/vivier-purge", "schedule": "0 1 * * *" },
-    { "path": "/api/cron/carrieres-purge", "schedule": "10 1 * * *" },
-    { "path": "/api/cron/arrets-purge", "schedule": "20 1 * * *" }
+    {
+      "path": "/api/cron/vivier-purge",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/carrieres-purge",
+      "schedule": "10 1 * * *"
+    },
+    {
+      "path": "/api/cron/arrets-purge",
+      "schedule": "20 1 * * *"
+    }
   ]
 }

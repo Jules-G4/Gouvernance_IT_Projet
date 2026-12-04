@@ -21,6 +21,8 @@ import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Statistiques de recrutement" };
 const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
+/** D-239 (R22) : sous ce nombre de candidatures, les pourcentages et délais ne sont pas significatifs. */
+const SEUIL_ECHANTILLON = 5;
 const AVERT = ["Le fichier reprend les filtres affichés (service, offre, statut, période)."];
 
 export default async function PageStatistiques({ searchParams }: { searchParams: Promise<{ services?: string; offres?: string; statuts?: string; du?: string; au?: string }> }) {
@@ -55,10 +57,11 @@ export default async function PageStatistiques({ searchParams }: { searchParams:
       <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
       {st.message && <Banniere statut="attention" role="alert"><p>{st.message}</p></Banniere>}
       <p className="legende">Période {periode}. Calculées à l&apos;instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %.</p>
+      {st.parOffre.length > 0 && st.cles.candidatures < SEUIL_ECHANTILLON && <Banniere statut="info"><p>Peu de données ({st.cles.candidatures} candidature{st.cles.candidatures > 1 ? "s" : ""} sur la période) : lis ces chiffres comme des ordres de grandeur, pas comme des tendances.</p></Banniere>}
       {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible pour ces filtres." /> : (
         <>
           <div className={s.grilleChiffres} aria-label="Chiffres clés">
-            <div className={s.kpi} data-ton="bleu"><h2>Offres actives</h2><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>Ouvertes en ce moment</p></div>
+            <div className={s.kpi} data-ton="bleu"><h2>Offres actives</h2><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>À ce jour, quelle que soit la période</p></div>
             <div className={s.kpi} data-ton="jaune"><h2>Candidatures reçues</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période choisie</p></div>
             <div className={s.kpi} data-ton="vert"><h2>Recrutements</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p></div>
             <div className={s.kpi} data-ton="rose"><h2>Délai moyen</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>De la publication à l&apos;intégration</p></div>

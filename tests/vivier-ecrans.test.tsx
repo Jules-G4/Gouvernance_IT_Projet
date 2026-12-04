@@ -44,8 +44,7 @@ describe("D-206 : le vivier montre l'offre et l'étape atteinte", () => {
   const html = renderToString(<VivierClient initial={liste()} />);
   it("colonnes « Offre d'origine » et « Étape atteinte » avec l'étape de chaque personne", () => {
     expect(html).toContain("Offre d&#x27;origine");
-    expect(html).toContain("Étape atteinte");
-    expect(html).toContain("Entretien planifié");
+    expect(html).not.toContain("Étape atteinte"); // D-235 : colonne masquée par défaut, activable par « Colonnes »
     expect(html).toContain("Chargé(e) de paie");
   });
 });
@@ -69,7 +68,7 @@ describe("VIV-01 : liste du vivier", () => {
   });
   it("RG-VIV-05 : aucun champ de texte libre ; le seul champ est la barre de recherche par mots (RG-FIL-12)", () => {
     expect(html).not.toContain("<textarea");
-    expect(html).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
+    expect(html).toContain("Rechercher un nom ou une compétence, par ex. : Excel paie");
     expect(html).not.toContain("Pour chercher par domaine"); // D-140 : aide en gris retirée
   });
   it("D-140 : plus de bulle de Jules ni de consigne en gris", () => {

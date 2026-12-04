@@ -123,7 +123,7 @@ export default function PostulerClient({ offreId, intitule, etat }: { offreId: s
         >
           <div className={s.postulerSections}>
             {chargement && <p role="status">Chargement…</p>}
-            {erreur && <Banniere statut="erreur"><p role="alert">{erreur}</p></Banniere>}
+            {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
             {form && (
               <>
                 <Banniere statut="info"><p>{texteCode("INT_AVERTISSEMENT_MANAGER_ACTUEL")}</p></Banniere>
