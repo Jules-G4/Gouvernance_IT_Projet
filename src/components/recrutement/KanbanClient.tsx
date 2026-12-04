@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAnalyserOffre, actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import BulleInterne from "./BulleInterne";
 import { FormulaireEntretien } from "./PlanificationEntretien";
@@ -66,6 +66,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   // D-236 (R7) : sélection multiple : refus groupé avec un motif commun (le serveur revérifie chaque déplacement)
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [refusGroupe, setRefusGroupe] = useState(false);
+  const [comparaison, setComparaison] = useState(false);
   const basculer = (id: string) => setSelection((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
   /** D-232 : `reportes` = candidatures reportées (« Reporter ») : elles ne reviennent pas dans la boucle, on les revoit à la demande à la fin du tri. */
@@ -272,6 +273,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {selection.size > 0 && (
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
           <span>{selection.size === 1 ? "1 candidature sélectionnée" : `${selection.size} candidatures sélectionnées`}</span>
+          {selection.size >= 2 && selection.size <= 3 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
           <Bouton variante="refus" compact onClick={() => setRefusGroupe(true)}>Refuser la sélection</Bouton>
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
@@ -363,6 +365,16 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         })}
       </div>
 
+      {comparaison && (
+        <PanneauLateral titre="Comparer les candidatures" libelleFermer="Fermer" onFermer={() => setComparaison(false)} centre>
+          <p className="legende">Aide à la lecture : le pourcentage de correspondance ne décide de rien.</p>
+          <Tableau
+            legende="Comparaison de candidatures"
+            colonnes={[{ cle: "nom", titre: "Candidat" }, { cle: "etape", titre: "Étape" }, { cle: "source", titre: "Source" }, { cle: "date", titre: "Candidature" }, { cle: "corr", titre: "Correspondance", nombre: true }]}
+            lignes={kanban.cartes.filter((x) => selection.has(x.id)).map((c) => ({ cle: c.id, cellules: { nom: `${c.prenom} ${c.nom}`, etape: c.colonne, source: c.source, date: dateFr(c.dateCandidature), corr: typeof c.correspondance === "number" ? `${c.correspondance} %` : "—" } }))}
+          />
+        </PanneauLateral>
+      )}
       {refusGroupe && (
         <DialogueRefus
           titre={`Refuser ${selection.size} candidature${selection.size > 1 ? "s" : ""} avec le même motif ?`} occupe={occupe} plusTard={motifPlusTard} onPlusTard={changerMotifPlusTard} onAnnuler={() => setRefusGroupe(false)}

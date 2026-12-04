@@ -8,7 +8,7 @@ const onglets = readFileSync("src/components/recrutement/OngletsRecrutement.tsx"
 
 describe("D-237 recherche transversale de candidats", () => {
   it("refuse tout accès hors RH en vue RH", () => {
-    expect(page).toContain("!g.ctx.estRh");
+    expect(page).toContain("!aDroit(g.ctx)");
     expect(page).toContain("AccesRefuse");
   });
   it("n'envoie les mots que par une action serveur, jamais dans l'adresse", () => {
