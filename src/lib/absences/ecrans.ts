@@ -399,9 +399,9 @@ export const ECRAN = {
   rappelsTitre: "Jules te rappelle",
   rappelsTousAJour: "Tout est à jour.",
   rappelAttente: (periode: string, valideur: string | null) => `Ta demande du ${periode} attend la réponse ${valideur ? deOuD(valideur) : "du service RH"}.`,
-  rappelValidee: (periode: string, prenom: string | null) => `Bonne nouvelle : ${prenom ?? "le service RH"} a validé ta demande du ${periode}.`,
+  rappelValidee: (periode: string, prenom: string | null) => `Félicitations ! Ta demande d'absence du ${periode} a été acceptée (par ${prenom ?? "le service RH"}).`,
   rappelPriseEnCompte: (periode: string) => `Le service RH a pris en compte ta demande du ${periode}.`,
-  rappelRefusee: (periode: string, prenom: string | null) => `${prenom ?? "Le service RH"} a répondu à ta demande du ${periode} : elle est refusée.`,
+  rappelRefusee: (periode: string, prenom: string | null) => `Ta demande d'absence du ${periode} a été refusée (par ${prenom ?? "le service RH"}).`,
   voirMaDemande: "Voir ma demande",
   voirLeMotif: "Voir le motif",
   // Erreurs
