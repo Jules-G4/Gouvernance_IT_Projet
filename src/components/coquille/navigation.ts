@@ -34,6 +34,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
   e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
   e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
+  if (role === "RH_ADMIN") e.push({ href: "/recrutement/onboarding", libelle: NAVIGATION.onboarding, icone: "envoi" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
   // D-099 : plus d'entrée « Imports » dans la barre latérale ; l'import s'ouvre depuis « Collaborateurs » (bouton « Importer »). Le compteur
   // d'incohérences à traiter suit : il est porté par « Collaborateurs » pour le RH.

@@ -4676,3 +4676,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 98 : Onboarding dans la barre latérale
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Réorganiser la navigation du module recrutement en sortant l'onboarding des onglets.
+
+**Prompt initial** : « Ils font qu'on réfléchisse à l'optimisation du module recrutement car il commence à y avoir bcp d'onglet... en plus j'aime pas trop cette disposition d'onglet 'Offre, calendrier, onboarding etc... j'aime ni l'ordre ni la disposition. J'hésite même à faire un onblet Onboarding dans la barre latéral, et calendrier aussi » · « sort seulement l'onboarding pour l'instant. »
+
+**Résultat brut** : proposition A/B de réorganisation présentée ; entrée « Onboarding » ajoutée au menu latéral du RH, onglet retiré, recherche globale et guide de Jules alignés ; tests mis à jour (3 146 verts).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

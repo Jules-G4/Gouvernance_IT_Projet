@@ -59,14 +59,14 @@ export const SUJETS_REC: Sujet[] = [
     texte: "Les colonnes Offre envoyée et Intégré engagent l'entreprise, donc seul le service RH les décide, ce qui évite qu'une offre parte sans contrôle. Intégré se fait seulement depuis Offre envoyée, avec la date d'arrivée, et il est définitif. Si tu es manager, préviens le service RH hors de l'application : c'est lui qui fait le dernier pas.",
   }),
   definir({
-    id: "J-REC-13", exemple: "Comment exporter l'onboarding en PDF ?", droits: RH_MANAGER, sources: ["RG-REC-33", "RG-REC-40"], sensible: true, chemin: "onboarding",
-    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement"),
+    id: "J-REC-13", exemple: "Comment exporter l'onboarding en PDF ?", droits: RH_SEUL, sources: ["RG-REC-33", "RG-REC-40"], sensible: true, chemin: "onboarding",
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
     plus: ["pdf d'intégration", "imprimer la checklist d'accueil", "télécharger la fiche d'onboarding", "exporter la fiche d'accueil"],
     texte: "Dans la fiche d'onboarding, clique sur Exporter en PDF : le fichier est généré par le serveur et se télécharge tout de suite, avec la mention « Document fictif ». Il reflète l'état au moment de l'export, sans e-mail, téléphone, CV ni notes, et chaque export est tracé. Comme il sort de l'application, partage-le seulement avec les personnes qui préparent l'arrivée.",
   }),
   definir({
     id: "J-REC-14", exemple: "Que se passe-t-il après l'intégration d'un candidat ?", droits: RH_SEUL, sources: ["RG-REC-34", "RG-REC-42", "RG-REC-43"], sensible: true, chemin: "onboarding",
-    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement"),
+    lien: lienMenu("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
     plus: ["créer le collaborateur après l'intégration", "le candidat a signé et après", "créer le salarié", "ajouter le nouveau dans la liste des collaborateurs"],
     texte: "Passer en Intégré ne crée pas le collaborateur : l'offre devient Pourvue et la fiche d'onboarding est créée. C'est ensuite le service RH, et lui seul, qui clique sur Créer le collaborateur dans cette fiche et valide le formulaire ; rien n'est automatique. Le fichier CSV reste la voie pour charger beaucoup de personnes d'un coup, et un candidat interne n'est jamais recréé.",
   }),

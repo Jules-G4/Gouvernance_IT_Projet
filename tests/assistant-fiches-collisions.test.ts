@@ -156,7 +156,7 @@ describe("Liste d'aide : ce que Jules sait faire, par rôle et par vue", () => {
   it("collaborateur : 2, 9, 11, 15, 17, 18, 19 ; RH : les 12 ; manager : 2, 4, 9, 11, 13, 15, 17, 18, 19 ; vues Collaborateur : comme un collaborateur", () => {
     expect(numeros("collab")).toEqual([2, 9, 11, 15, 17, 18, 19]);
     expect(numeros("rh")).toEqual([1, 2, 4, 6, 9, 11, 13, 15, 17, 18, 19, 21]);
-    expect(numeros("manager")).toEqual([2, 4, 9, 11, 13, 15, 17, 18, 19, 21]);
+    expect(numeros("manager")).toEqual([2, 4, 9, 11, 13, 15, 17, 18, 19]);
     expect(numeros("rhCollab")).toEqual(numeros("collab"));
     expect(numeros("managerCollab")).toEqual(numeros("collab"));
   });
