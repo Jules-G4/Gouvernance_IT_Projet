@@ -70,9 +70,9 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
   );
 }
 
-export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { carteId: string; onFermer: () => void; onFait: () => Promise<void>; /** D-226 : date et heure choisies dans le calendrier. */ initial?: { date: string; heure: string } }) {
+export function FormulaireEntretien({ carteId, onFermer, onFait, initial, dejaPasse = false }: { carteId: string; onFermer: () => void; onFait: (idEntretien?: string) => Promise<void>; /** D-246 : enregistre un entretien DÉJÀ passé pour en remplir la grille (date du jour proposée, grille ouverte ensuite). */ dejaPasse?: boolean; /** D-226 : date et heure choisies dans le calendrier. */ initial?: { date: string; heure: string } }) {
   const [personnes, setPersonnes] = useState<PersonneChoix[]>([]);
-  const [v, setV] = useState({ type: "", date: initial?.date ?? "", heure: initial?.heure ?? "", duree: "45", visio: "" });
+  const [v, setV] = useState({ type: "", date: initial?.date ?? (dejaPasse ? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }) : ""), heure: initial?.heure ?? "", duree: "45", visio: "" });
   const [choisis, setChoisis] = useState<number[]>([]);
   // D-210 : la personne RH qui planifie est ajoutée d'office (et ne se retire pas) ; sans saisie, seul le manager de l'offre est suggéré ; on trouve les autres en tapant
   const [dOffice, setDOffice] = useState<number[]>([]);
@@ -106,7 +106,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
   const nom = (id: number) => { const p = personnes.find((x) => x.id === id); return p ? `${p.prenom} ${p.nom}` : String(id); };
   return (
     <FenetreConfirmation
-      titre="Planifier un entretien" libelleConfirmer="Planifier" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onFermer}
+      titre={dejaPasse ? "Remplir la grille d'un entretien déjà passé" : "Planifier un entretien"} libelleConfirmer={dejaPasse ? "Enregistrer et ouvrir la grille" : "Planifier"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onFermer}
       onConfirmer={async () => {
         setOccupe(true); setErreurs({}); setGlobal(null);
         try {
@@ -114,7 +114,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
           if ("statut" in r && r.statut === "ok") {
             // D-178 : le lien de visio s'enregistre juste après la planification (il est facultatif ; en cas d'erreur, l'entretien est planifié et le lien se corrige ensuite)
             if (v.type === "Visio" && v.visio.trim()) await actionLienVisio(r.id, v.visio.trim()).catch(() => null);
-            await onFait(); return;
+            await onFait(r.id); return;
           }
           if ("statut" in r && r.statut === "echec") { setErreurs(r.champs ?? {}); setGlobal(r.message); }
           else setGlobal("Oups, ça n'a pas marché : rien n'a été planifié. Vérifie ta connexion, puis réessaie.");

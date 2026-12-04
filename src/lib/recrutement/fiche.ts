@@ -33,6 +33,7 @@ export interface FicheVue {
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
+  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null };
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
@@ -53,7 +54,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const a = admin();
   // D-209 : la fiche s'ouvre vite : toutes les lectures indépendantes partent ENSEMBLE (l'offre est déjà connue par le contrôle de droit) et plus aucune analyse de CV n'a lieu à l'ouverture
   const [c, o, h, e, reponses, documents] = await Promise.all([
-    a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus").eq("id", d.carte.id).single(),
+    a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
     a.from("offres_emploi").select("competences").eq("id", d.carte.offre_id).single(),
     a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100),
@@ -95,6 +96,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       documents,
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
+      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null } } : {}),
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
       ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),
@@ -115,11 +117,13 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
 // Notes (RG-REC-20) : table séparée, appel séparé, jamais copiées dans le journal
 // ---------------------------------------------------------------------------
 export interface NoteVue { id: string; quand: string; auteur: string; auteurInactif: boolean; texte: string; entretienId: string | null }
+/** D-245 (M8) : journal des échanges avec le candidat (même table, même droits et même effacement que les notes). */
+export interface EchangeVue { id: string; quand: string; auteur: string; auteurInactif: boolean; texte: string; canal: string; sens: string }
 
-export async function notesCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; notes: NoteVue[] } | Refus> {
+export async function notesCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; notes: NoteVue[]; echanges: EchangeVue[] } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "notes_lecture");
   if (!d) return refuse;
-  const n = await admin().from("notes_candidature").select("id, cree_le, auteur_id, auteur_libelle, texte, entretien_id").eq("candidature_id", d.carte.id).order("cree_le", { ascending: true }).limit(500);
+  const n = await admin().from("notes_candidature").select("id, cree_le, auteur_id, auteur_libelle, texte, entretien_id, nature, canal, sens").eq("candidature_id", d.carte.id).order("cree_le", { ascending: true }).limit(500);
   if (n.error) throw new Error("notes");
   const ids = [...new Set((n.data ?? []).map((x) => x.auteur_id).filter((x): x is number => !!x))];
   const inactifs = new Set<number>();
@@ -128,7 +132,36 @@ export async function notesCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
     if (p.error) throw new Error("auteurs");
     for (const x of p.data ?? []) if (!(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef))) inactifs.add(x.id_collaborateur);
   }
-  return { statut: "ok", notes: (n.data ?? []).map((x) => ({ id: x.id, quand: x.cree_le, auteur: x.auteur_libelle, auteurInactif: !!x.auteur_id && inactifs.has(x.auteur_id), texte: x.texte, entretienId: x.entretien_id })) };
+  const lignes = n.data ?? [];
+  const inactif = (id: number | null) => !!id && inactifs.has(id);
+  return {
+    statut: "ok",
+    notes: lignes.filter((x) => x.nature !== "echange").map((x) => ({ id: x.id, quand: x.cree_le, auteur: x.auteur_libelle, auteurInactif: inactif(x.auteur_id), texte: x.texte, entretienId: x.entretien_id })),
+    echanges: lignes.filter((x) => x.nature === "echange").map((x) => ({ id: x.id, quand: x.cree_le, auteur: x.auteur_libelle, auteurInactif: inactif(x.auteur_id), texte: x.texte, canal: x.canal as string, sens: x.sens as string })),
+  };
+}
+
+const CANAUX = ["telephone", "email", "message", "autre"] as const;
+
+export async function ajouterEchange(ctx: CtxRec, carteId: unknown, canal: unknown, sens: unknown, texte: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "note_ecriture");
+  if (!d) return refuse;
+  if (typeof canal !== "string" || !(CANAUX as readonly string[]).includes(canal) || (sens !== "sortant" && sens !== "entrant")) return echec("REC_ECHANGE_VALEUR");
+  if (typeof texte !== "string") return echec("REC_NOTE_VIDE");
+  if (texte.length > 500) return echec("REC_ECHANGE_LONG");
+  const r = await rpc("rec_ajouter_echange", { p_carte: d.carte.id, p_canal: canal, p_sens: sens, p_texte: texte, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+/** D-245 (M7) : délai de réponse et réponse du candidat à l'offre envoyée ; n'avance pas la carte (le déplacement reste un geste du Kanban). */
+export async function suivreOffre(ctx: CtxRec, carteId: unknown, delai: unknown, reponse: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "kanban_mouvement");
+  if (!d) return refuse;
+  const dl = delai === null || delai === "" || delai === undefined ? null : typeof delai === "string" && /^\d{4}-\d{2}-\d{2}$/.test(delai) ? delai : "invalide";
+  const rep = reponse === null || reponse === "" || reponse === undefined ? null : reponse;
+  if (dl === "invalide" || (rep !== null && rep !== "acceptee" && rep !== "refusee")) return echec("REC_OFFRE_VALEUR");
+  const r = await rpc("rec_suivre_offre", { p_carte: d.carte.id, p_delai: dl, p_reponse: rep, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
 export async function ajouterNote(ctx: CtxRec, carteId: unknown, texte: unknown, entretienId: unknown): Promise<{ statut: "ok" } | Refus | Echec> {

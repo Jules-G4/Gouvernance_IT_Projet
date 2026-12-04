@@ -12,6 +12,7 @@ import type { CreneauVue, VueCalendrier } from "@/lib/recrutement/entretiens";
 import { dateFr, nomDuJour } from "@/lib/recrutement/regles";
 import type { EvenementVue } from "@/lib/recrutement/evenements-calendrier-regles";
 import CreneauCalendrier from "./CreneauCalendrier";
+import DefilerVersMaintenant from "./DefilerVersMaintenant";
 import { BoutonNouvelEvenement, EvenementBloc, ZoneJour } from "./EvenementCalendrier";
 import c from "./calendrier.module.css";
 
@@ -41,6 +42,7 @@ export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhu
           {suiv <= DATE_MAX ? <LienBouton href={lien(vue, suiv)} variante="secondaire" compact aria-label="Période suivante"><Icone nom="suivant" /></LienBouton> : null}
           <h2 className={c.titrePeriode} aria-live="polite">{titre}</h2>
         </nav>
+        <LienBouton href={`/recrutement/calendrier/ics?vue=${vue}&date=${reference}`} variante="secondaire" compact download>Exporter vers mon agenda (.ics)</LienBouton>
         <BoutonNouvelEvenement dateDefaut={reference} />
         <div className={c.vues} role="group" aria-label="Choisir la vue">
           {(["jour", "semaine", "mois"] as const).map((v) => (
@@ -65,6 +67,7 @@ function Grille({ jours, creneaux, evenements, aujourdhui, lien }: { jours: stri
   const colonnes = `56px repeat(${jours.length}, minmax(0, 1fr))`;
   return (
     <div className={c.cadre}>
+      <DefilerVersMaintenant />
       <div className={c.grille} data-jours={jours.length}>
         <div className={c.entetes} style={{ gridTemplateColumns: colonnes }}>
           <div />
@@ -88,7 +91,7 @@ function Grille({ jours, creneaux, evenements, aujourdhui, lien }: { jours: stri
             const ici = voies(elements);
             return (
               <ZoneJour key={j} date={j} debutHeure={plage.debut} finHeure={plage.fin} className={c.colonneJour} libelle={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} rendez-vous (glisser pour créer un événement)`}>
-                {j === aujourdhui && <div className={c.maintenant} />}
+                {j === aujourdhui && <div className={c.maintenant} data-maintenant="" />}
                 {heures.slice(0, -1).map((h) => <div key={h} className={c.ligneHeure} style={{ top: (h - plage.debut) * HAUTEUR_HEURE }} />)}
                 {ici.map(({ creneau: el, voie, nbVoies }) => {
                   const p = positionVerticale(el, plage);

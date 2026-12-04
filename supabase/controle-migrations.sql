@@ -1090,7 +1090,18 @@ with attendus(mig, genre, objet) as (
     ('20261202000016','table','carriere_textes_information'),
     ('20261203000017','fonction','rec_reprendre_offres'),
     ('20261203000018','fonction','rec_definir_questions'),
-    ('20261203000019','fonction','rec_statut_entretien')
+    ('20261203000019','fonction','rec_statut_entretien'),
+    ('20261204000020','table','demandes_recrutement'),
+    ('20261204000020','fonction','rec_demande_creer'),
+    ('20261204000020','fonction','rec_demande_decider'),
+    ('20261204000020','fonction','rec_demande_annuler'),
+    ('20261204000021','fonction','rec_ajouter_echange'),
+    ('20261204000021','fonction','rec_suivre_offre'),
+    ('20261204000021','colonne','notes_candidature.nature'),
+    ('20261204000021','colonne','notes_candidature.canal'),
+    ('20261204000021','colonne','notes_candidature.sens'),
+    ('20261204000021','colonne','candidatures.offre_delai_reponse'),
+    ('20261204000021','colonne','candidatures.offre_reponse')
 
 ),
 migrations(mig, nom) as (
@@ -1147,7 +1158,10 @@ migrations(mig, nom) as (
     ('20261202000016', '20261202000016_site_carriere_texte_version_6'),
     ('20261203000017', '20261203000017_reprendre_offres_rh_inactif'),
     ('20261203000018', '20261203000018_questions_choix_multiple'),
-    ('20261203000019', '20261203000019_annuler_entretien_candidature_refusee')
+    ('20261203000019', '20261203000019_annuler_entretien_candidature_refusee'),
+    ('20261204000020', '20261204000020_demandes_recrutement'),
+    ('20261204000021', '20261204000021_echanges_et_suivi_offre'),
+    ('20261204000022', '20261204000022_entretien_deja_passe')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

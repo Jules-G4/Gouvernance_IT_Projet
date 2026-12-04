@@ -25,7 +25,7 @@ import s from "./recrutement.module.css";
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
 /** `nouvelles` : nombre de candidatures du site carrière non consultées par la personne, par offre (jamais de nom) ; `doublons` : envois écartés comme doublons (RH seulement, nombre seul). */
-export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {}, taches = [] }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number>; /** D-238 : « À faire » du RH (calculé par le serveur). */ taches?: TacheRecrutement[] }) {
+export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number>; /** D-238 : « À faire » du RH (calculé par le serveur). */ taches?: TacheRecrutement[] }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>(rh || filtreManager ? "publiee" : "tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -158,12 +158,6 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
-      {rh && taches.length > 0 && (
-        <Carte as="section" aria-labelledby="h-a-faire" className={s.pile}>
-          <h2 id="h-a-faire">À faire ({taches.length})</h2>
-          <ul className={s.listePropositions}>{taches.map((t) => <li key={t.cle}><Link href={t.href}>{t.texte}</Link></li>)}</ul>
-        </Carte>
-      )}
       {rh && offres.length > 0 && (
         <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
           compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />

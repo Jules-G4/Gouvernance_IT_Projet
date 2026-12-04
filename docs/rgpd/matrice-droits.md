@@ -758,3 +758,28 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Action | RH actif | Autre RH | MANAGER / COLLABORATEUR |
 |---|---|---|---|
 | Reprendre une offre dont la personne RH qui la gère est inactive, seule ou en masse (D-217) | Oui (brouillon ou publiée ; tracé `offre_reprise`) | Non, une offre d'un RH actif ne se reprend jamais | Refus neutre |
+
+### Recherche transversale de candidats (D-237, D-240)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Page et onglet « Candidats » : nom, offre, étape | Toutes les offres | Candidatures de **ses** offres seulement (périmètre serveur) | Refus habituel, sans donnée |
+
+### Demandes de recrutement (D-244, écart au CDC §7.1 validé le 04/12/2026)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Voir les demandes | Toutes | Les siennes seulement | Refus habituel, sans donnée |
+| Déposer une demande | Refusé | Oui | Refusé |
+| Annuler une demande | Refusé | La sienne, tant qu'elle est en attente | Refusé |
+| Accepter ou refuser (motif obligatoire) | Oui | Refusé | Refusé |
+
+### Échanges avec le candidat et suivi de l'offre (D-245)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Lire les échanges | Offres du service RH | Offres qui lui sont rattachées | Refus habituel, sans donnée |
+| Ajouter un échange | Ses offres seulement (D-206) | Offres rattachées | Refusé |
+| Enregistrer délai / réponse de l'offre | Ses offres seulement | Offres rattachées | Refusé |
+
+Les échanges suivent les notes : immuables, effacés avec la fiche (RGPD). Le journal ne garde que le canal et le sens, jamais le texte.

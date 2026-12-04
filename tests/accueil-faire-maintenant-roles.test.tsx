@@ -38,6 +38,8 @@ vi.mock("@/lib/recrutement/contexte", () => ({
     return { etat: "actif", ctx: { moi: c.moi, vue: c.vue, dateRef: c.dateRef, estRh: c.moi.profil === "RH_ADMIN" && c.vue === "rh" } };
   },
 }));
+vi.mock("@/lib/recrutement/offres", () => ({ listeOffres: async () => ({ statut: "ok", rh: true, offres: [] }) }));
+vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0 }));
 vi.mock("@/lib/entretiens/tableaux", () => ({
   resumeAccueilEntretiens: async () => { etat.appels.push("entretiens"); if (etat.entretiens instanceof Error) throw etat.entretiens; return etat.entretiens; },
 }));

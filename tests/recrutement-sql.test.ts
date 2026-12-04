@@ -292,7 +292,8 @@ describe("Notes, entretiens (RG-REC-20, 23, 25)", () => {
   });
   it("RG-REC-23 : instant passé, durée hors pas de 15, interlocuteur inactif ou trop nombreux refusés", async () => {
     const c = await candidat(await offrePubliee());
-    expect(await fn("select rec_planifier_entretien($1,'Visio', now() - interval '1 hour', 45, array[1004], 1002, 'M') as r", [c])).toMatchObject({ code: "REC_INSTANT_PASSE" });
+    expect(await fn("select rec_planifier_entretien($1,'Visio', now() - interval '1 hour', 45, array[1004], 1002, 'M') as r", [c])).toMatchObject({ ok: true }); // D-246 : entretien déjà passé permis
+    expect(await fn("select rec_planifier_entretien($1,'Visio', '2000-01-01T10:00:00Z', 45, array[1004], 1002, 'M') as r", [c])).toMatchObject({ code: "REC_INSTANT_PASSE" }); // avant la candidature
     expect(await fn("select rec_planifier_entretien($1,'Visio', now() + interval '2 day', 50, array[1004], 1002, 'M') as r", [c])).toMatchObject({ code: "REC_DUREE" });
     expect(await fn("select rec_planifier_entretien($1,'Visio', now() + interval '2 day', 45, array[1006], 1002, 'M') as r", [c])).toMatchObject({ code: "REC_INTERLOCUTEURS" });
     expect(await fn("select rec_planifier_entretien($1,'Visio', now() + interval '2 day', 45, '{}', 1002, 'M') as r", [c])).toMatchObject({ code: "REC_INTERLOCUTEURS" });

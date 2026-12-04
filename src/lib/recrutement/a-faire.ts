@@ -10,9 +10,11 @@ export interface TacheRecrutement { cle: string; texte: string; href: string }
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
-export function tachesRecrutement(offres: OffreVue[], dateRef: string): TacheRecrutement[] {
+export function tachesRecrutement(offres: OffreVue[], dateRef: string, demandesEnAttente = 0): TacheRecrutement[] {
   const limite = ajouterJours(dateRef, SEUIL_CLOTURE_JOURS);
   const taches: TacheRecrutement[] = [];
+  // D-244 : demandes de recrutement des managers à traiter (nombre seul)
+  if (demandesEnAttente > 0) taches.push({ cle: "demandes", texte: `${pluriel(demandesEnAttente, "demande de recrutement à traiter", "demandes de recrutement à traiter")}`, href: "/recrutement/demandes" });
   for (const o of offres) {
     if (!o.mienne || o.statut !== "publiee") continue;
     const nouveaux = o.etapes?.["Nouveau"] ?? 0;

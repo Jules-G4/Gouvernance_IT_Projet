@@ -7,9 +7,11 @@ import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
-import { Badge, EtatVide, Tableau } from "@/components/ui/base";
+import { Badge, Banniere, EtatVide, Tableau } from "@/components/ui/base";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
+import { arriveesAVerifier } from "@/lib/recrutement/onboarding-alertes";
+import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
@@ -24,10 +26,17 @@ export default async function PageListeOnboardings() {
     return pageErreurRec();
   }
   if (r.statut !== "ok") return <AccesRefuse />;
+  const arrivees = arriveesAVerifier(r.lignes, g.ctx.dateRef);
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="onboarding" rh={g.ctx.estRh} />
+      <OngletsRecrutement actif="onboarding" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} />
       <h1>Onboarding</h1>
+      {arrivees.length > 0 && (
+        <Banniere statut="attention" role="status">
+          <p><strong>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</strong></p>
+          <ul>{arrivees.map((l) => <li key={l.id}><Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>, le {dateFr(l.arrivee)} ({l.pourcent} %)</li>)}</ul>
+        </Banniere>
+      )}
       {r.lignes.length === 0 ? <EtatVide titre="Aucun candidat intégré pour l'instant." /> : (
         <Tableau
           legende="Candidats intégrés et avancement de leur checklist"
@@ -38,7 +47,7 @@ export default async function PageListeOnboardings() {
               nom: <Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>,
               poste: l.poste,
               arrivee: dateFr(l.arrivee),
-              avancement: `${l.faites}/${l.total} · ${l.pourcent} %`,
+              avancement: <span><progress value={l.faites} max={l.total} aria-label={`Checklist de ${l.prenom} ${l.nom}`} /> {l.faites}/{l.total} · {l.pourcent} %</span>,
               statut: <Badge statut={l.statut === "collaborateur_cree" ? "succes" : l.statut === "arrivee_a_venir" ? "neutre" : "attention"}>{l.statutLibelle}</Badge>,
             },
           }))}

@@ -4515,9 +4515,135 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
+## Entrée 89 : Onglet « Candidats » ouvert au manager
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Ouvrir la recherche de candidats au manager (périmètre de ses offres) et poursuivre les lots restants.
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : recette en ligne sur la release (RH : « À faire », onglet Candidats, 124 résultats pour « Excel », cases de sélection ; manager : pas de bouton « Ajouter un candidat », pas de cases ; collaborateur : refus sur « Candidats »), puis onglet ouvert au manager ; décision D-240 ; ligne ajoutée à la matrice des droits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 90 : Calendrier : défilement, export .ics, bouton « Nouvel événement perso »
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer la partie réalisable du lot 6 (calendrier, export .ics).
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : défilement vers « maintenant », route de téléchargement .ics (droits du calendrier), bouton renommé ; décision D-241 ; test D-241. Fenêtre de planification unique (R15) et invitation par e-mail non faites.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 91 : Onboarding : barre de progression et alerte d'arrivée proche
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer la partie réalisable du lot 7 (onboarding).
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : barre de progression par checklist, bandeau des arrivées sous 7 jours à checklist incomplète ; décision D-242 ; test D-242. Rappel de fin d'essai, cooptations, actions du vivier non faits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 92 : Comparateur de candidatures (version légère)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Ajouter le comparateur de candidatures du lot 8, sans migration de base.
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : bouton « Comparer » (2 à 3 sélections) et tableau côte à côte dans le Kanban ; décision D-243 ; test D-243. M5, M7, M8 et M11 non faits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 93 : Demande de recrutement du manager (M5, écart au CDC validé)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Réaliser M5 (demande de recrutement par le manager, validation par le RH) avec migration de base.
+
+**Prompt initial** : « si fait tout, fais les migrations ect.. je veux qu'on finisse tout ça today. Quel ecart du CDC ? pour le M5 ? » · « Ah oui je veux ça !! très bonne idée. Je valide le M5 malgré l'ecart »
+
+**Résultat brut** : explication de l'écart (CDC §7.1 : offres créées par le RH) ; migration 20261204000020 (table `demandes_recrutement`, RLS fermée, 3 fonctions SQL) appliquée en production ; service, actions, page et onglet « Demandes », tâche « À faire » du RH ; décision D-244 ; matrice des droits ; tests SQL (PGlite) et de droits ; 3 127 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 94 : Journal des échanges et suivi de l'offre envoyée (M7, M8)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Terminer le lot 8 du module Recrutement (échanges avec le candidat, suivi de l'offre envoyée) avec migration.
+
+**Prompt initial** : « je veux qu'on finisse tout ça today »
+
+**Résultat brut** : migration 20261204000021 (colonnes `nature/canal/sens` sur les notes, délai et réponse d'offre sur les candidatures, 2 fonctions SQL) appliquée en production ; services `ajouterEchange` et `suivreOffre` ; composants `EchangesCandidat` et `SuiviOffre` dans la fiche ; décision D-245 ; tests SQL (PGlite) et de droits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 95 : Retours de recette : tâches, étoile favori, grille d'un entretien passé, fermeture des menus
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Traiter les retours de recette (tâches du recrutement à l'accueil, favori en étoile, grille d'un entretien déjà passé, menus de filtres qui ne se ferment pas).
+
+**Prompt initial** : « Pour les grilles, le bouton "Choisir comme favori" et gros et pas utile. met plutot une etoile en haut à droite de chaque case pour qu'on la selectionne en "favori" grâce à l'étoile » · « Je ne peux pas remplir la grille d'entretien d'un entretien déjà passé. Je dois pouvoir... sinon je suis bloquée !! » · « Quand je veux remplir les grilles d'entretien, cela lance "planifier un entretien" c'est embettant. La fonction est donc inutilisable. repare le » · « Quand j'ouvre un filtre, pour enlever la liste déroulante je dois recliquer dessus. Je veux qu'elle parte quand je clique n'importe où sur la page »
+
+**Résultat brut** : migration 20261204000022 (planification d'un entretien passé) appliquée en production ; bouton « Remplir une grille » ; étoile favori ; fermeture des menus au clic extérieur ; tâches de recrutement déplacées dans « À faire maintenant » ; 3 138 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
 ---
 
-## Entrée 89 : Analyse automatique des CV codée sur une branch, rattrapée par develop
+## Entrée 96 : Analyse automatique des CV codée sur une branch, rattrapée par develop
 
 **Date, auteur et outil** : 30/11/2026 au 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5), skills product-owner, rh-metier, rgpd-securite, ux-ui
 
@@ -4537,7 +4663,7 @@ _À compléter par l'équipe_
 
 ---
 
-## Entrée 90 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
+## Entrée 97 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
 
 **Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5)
 
@@ -4545,7 +4671,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-240 consignée (D-209, D-218 puis D-230 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-248 consignée (D-209, D-218, D-230 puis D-240 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

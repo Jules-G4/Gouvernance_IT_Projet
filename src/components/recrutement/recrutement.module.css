@@ -355,3 +355,16 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-236 : sélection multiple dans le Kanban */
 .carteCase { flex: 0 0 auto; margin-top: var(--jules-esp-1); }
 .barreSelection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); }
+
+/* D-246 : étoile « favori » en haut à droite d'une case de modèle de grille */
+.caseEtoile { position: relative; }
+.etoileFavori {
+  position: absolute; top: var(--jules-esp-2); right: var(--jules-esp-2); z-index: 1;
+  min-width: var(--jules-cible-tactile); min-height: var(--jules-cible-tactile);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: var(--jules-radius-pilule);
+  color: var(--jules-attention-texte); font-size: var(--jules-t-2xl); line-height: 1; cursor: pointer;
+}
+.etoileFavori:hover:not(:disabled) { background: var(--jules-attention-fond); }
+.etoileFavori:disabled { cursor: default; }
+.etoileFavori:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
