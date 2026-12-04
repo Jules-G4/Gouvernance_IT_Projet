@@ -6,11 +6,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande } from "@/app/(app)/recrutement/actions";
+import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
-import type { DemandeVue } from "@/lib/recrutement/demandes";
+import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
 import { dateFr, CODES_SERVICE, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
@@ -18,7 +18,7 @@ const TON: Record<DemandeVue["statut"], Statut> = { en_attente: "attention", acc
 const VIDE = { intitule: "", codeService: "", nbPostes: "1", typeContrat: "", justification: "" };
 const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
 
-export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes: DemandeVue[] }) {
+export default function DemandesClient({ rh, demandes, offresReliables = [] }: { rh: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
   const routeur = useRouter();
   const [v, setV] = useState(VIDE);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
@@ -26,6 +26,8 @@ export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes
   const [occupe, setOccupe] = useState(false);
   const [refus, setRefus] = useState<DemandeVue | null>(null);
   const [motif, setMotif] = useState("");
+  const [relier, setRelier] = useState<DemandeVue | null>(null);
+  const [offreChoisie, setOffreChoisie] = useState("");
   const maj = (k: keyof typeof VIDE, val: string) => setV((x) => ({ ...x, [k]: val }));
 
   async function lancer(f: () => Promise<{ statut: string; message?: string; champs?: Record<string, string>; offreId?: string | null }>, ok: string, apres?: (r: { offreId?: string | null }) => void) {
@@ -82,6 +84,9 @@ export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes
                     {d.motifDecision && <div><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
                   </dl>
                   {d.statut === "acceptee" && d.offreId && (rh || d.offreStatut !== "brouillon") && <Link href={`/recrutement/offres/${d.offreId}`}>Voir l&apos;offre</Link>}
+                  {d.statut === "acceptee" && !d.offreId && <Badge statut="attention" icone={null}>Offre non créée ou non reliée</Badge>}
+                  {rh && d.statut === "acceptee" && !d.offreId && <Bouton compact variante="secondaire" onClick={() => { setOffreChoisie(""); setRelier(d); }}>Relier à une offre</Bouton>}
+                  {!rh && d.statut === "acceptee" && !d.offreId && <span className={s.meta}>Le service RH n&apos;a pas encore relié cette demande à une offre.</span>}
                   {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre en préparation par le service RH.</span>}
                   {rh && d.statut === "acceptee" && d.offreId && d.offreStatut === "brouillon" && <Link href={`/recrutement/offres/${d.offreId}/modifier`}>Compléter l&apos;offre</Link>}
                 </span>
@@ -98,6 +103,18 @@ export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes
           </ul>
         )}
       </Carte>
+      {relier && (
+        <FenetreConfirmation
+          titre={`Relier « ${relier.intitule} » à une offre`} libelleConfirmer="Relier" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setRelier(null)}
+          onConfirmer={async () => { if (!offreChoisie) { setMessage({ type: "erreur", texte: "Choisis l'offre à relier." }); return; } if (await lancer(() => actionRelierDemande(relier.id, offreChoisie), "La demande est reliée à l'offre.")) setRelier(null); }}
+        >
+          {offresReliables.length === 0
+            ? <p>Aucune offre disponible à relier : crée d&apos;abord l&apos;offre, puis reviens ici.</p>
+            : <Selecteur id="d-offre" libelle="Offre à relier" value={offreChoisie} onChange={(e) => setOffreChoisie(e.target.value)}>
+                <option value="">À choisir</option>{offresReliables.map((o) => <option key={o.id} value={o.id}>{o.libelle}</option>)}
+              </Selecteur>}
+        </FenetreConfirmation>
+      )}
       {refus && (
         <FenetreConfirmation
           titre={`Refuser la demande « ${refus.intitule} » ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" danger enCours={occupe} onAnnuler={() => setRefus(null)}

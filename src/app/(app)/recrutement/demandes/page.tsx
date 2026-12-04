@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import DemandesClient from "@/components/recrutement/DemandesClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
-import { listeDemandes } from "@/lib/recrutement/demandes";
+import { listeDemandes, offresReliables } from "@/lib/recrutement/demandes";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Demandes de recrutement" };
@@ -15,8 +15,10 @@ export default async function PageDemandes() {
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
   let r;
+  let reliables: Awaited<ReturnType<typeof offresReliables>> = [];
   try {
     r = await listeDemandes(g.ctx);
+    reliables = await offresReliables(g.ctx); // D-252 : RH seulement
   } catch {
     return pageErreurRec();
   }
@@ -24,7 +26,7 @@ export default async function PageDemandes() {
   return (
     <>
       <OngletsRecrutement actif="demandes" rh={g.ctx.estRh} candidats />
-      <DemandesClient rh={r.rh} demandes={r.demandes} />
+      <DemandesClient rh={r.rh} demandes={r.demandes} offresReliables={reliables} />
     </>
   );
 }

@@ -4712,3 +4712,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 100 : Relier une demande à une offre
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Permettre de relier une demande de recrutement acceptée à une offre quand l'offre n'est pas créée ou pas reliée ; confirmer l'orientation de navigation.
+
+**Prompt initial** : « Donc le collab est censé avoir un accès sur son site même s'il n'est pas encore arrivé pour voir son onboarding et le remplir, on est dacc ? Pour les demandes, si l'offre n'est pas encore créer il faut un bouton "Relier à une offre" qui stipule qu'elle n'est soit pas créer soit pas relier et alros on peut la lier à l'offre » · « Du coup j'ai choisi orientation B »
+
+**Résultat brut** : migration 20261204000024 (`rec_demande_relier`, index unique) appliquée en production ; badge et bouton « Relier à une offre » avec choix de l'offre ; tests SQL ; orientation B consignée (déjà en place via D-250).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

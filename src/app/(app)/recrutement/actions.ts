@@ -17,7 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
-import { annulerDemande, creerDemande, deciderDemande } from "@/lib/recrutement/demandes";
+import { annulerDemande, creerDemande, deciderDemande, relierDemande } from "@/lib/recrutement/demandes";
 import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
@@ -240,6 +240,9 @@ export async function actionCreerDemande(saisie: Record<string, unknown>) {
 }
 export async function actionDeciderDemande(id: string, decision: string, motif: string) {
   return avecCtx((ctx) => deciderDemande(ctx, id, decision, motif));
+}
+export async function actionRelierDemande(id: string, offreId: string) {
+  return avecCtx((ctx) => relierDemande(ctx, id, offreId));
 }
 export async function actionAnnulerDemande(id: string) {
   return avecCtx((ctx) => annulerDemande(ctx, id));

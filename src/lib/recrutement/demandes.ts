@@ -118,3 +118,26 @@ export async function demandeDeOffre(ctx: CtxRec, offreId: string): Promise<stri
   if (error) throw new Error("demandes");
   return data?.[0]?.id ?? null;
 }
+
+/** D-252 : offres que le RH peut relier à une demande (Brouillon ou Publiée, pas déjà reliées). RH seulement. */
+export interface OffreReliable { id: string; libelle: string }
+export async function offresReliables(ctx: CtxRec): Promise<OffreReliable[]> {
+  if (!ctx.estRh) return [];
+  const a = admin();
+  const [o, d] = await Promise.all([
+    a.from("offres_emploi").select("id, intitule, code_service, statut").in("statut", ["brouillon", "publiee"]).order("cree_le", { ascending: false }).limit(300),
+    a.from("demandes_recrutement").select("offre_id").not("offre_id", "is", null),
+  ]);
+  if (o.error || d.error) throw new Error("offres");
+  const prises = new Set((d.data ?? []).map((x) => x.offre_id as string));
+  return (o.data ?? []).filter((x) => !prises.has(x.id)).map((x) => ({ id: x.id, libelle: `${x.intitule}${x.code_service ? ` · ${x.code_service}` : ""} · ${x.statut === "brouillon" ? "Brouillon" : "Publiée"}` }));
+}
+
+/** D-252 : relie une demande acceptée à une offre existante (RH seulement ; le serveur relit statut, liaison et offre). */
+export async function relierDemande(ctx: CtxRec, id: unknown, offreId: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "demande_relier:reserve_rh", null, null); return refuse; }
+  if (!idOpaque(id) || !idOpaque(offreId)) return refuse;
+  const res = await rpc("rec_demande_relier", { p_id: id, p_offre: offreId, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!res.ok && res.code === "REC_INTROUVABLE") return refuse;
+  return res.ok ? { statut: "ok" } : echec(String(res.code));
+}
