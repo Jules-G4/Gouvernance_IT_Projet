@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { CONNEXION } from "@/lib/libelles";
 import { fabriquerActivite } from "@/lib/activite";
 import { COOKIE_ACTIVITE, COOKIE_JETON } from "@/lib/session-constantes";
+import { estFuturCollaborateur } from "@/lib/recrutement/arrivee";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 export interface EtatConnexion {
@@ -53,7 +54,7 @@ export async function seConnecter(_precedent: EtatConnexion, donnees: FormData):
     await supabase.auth.signOut();
     return { ...etat, erreurGlobale: CONNEXION.erreurTechnique };
   }
-  if (!fiche) {
+  if (!fiche && !(await estFuturCollaborateur(data.user.id))) {
     await supabase.auth.signOut();
     return { ...etat, erreurGlobale: CONNEXION.erreurInactif };
   }

@@ -12,6 +12,7 @@ import { preciserMotif, retirerRefus, ajouterNote, ajouterEchange, suivreOffre, 
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, candidatsPlanifiables, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
+import { enregistrerDpae, envoyerAcces, justificatifRh, rouvrirDossier } from "@/lib/recrutement/arrivee";
 import {
   ajouterAuVivier, ficheVivier, listeVivier, modifierEtiquettes, offresPubliees, reactiverVersOffre, renouvelerConsentement, retirerDuVivier,
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
@@ -127,6 +128,19 @@ export async function actionCocherTache(onboardingId: string, numero: number, co
 }
 export async function actionCorrigerArrivee(onboardingId: string, date: string) {
   return avecCtx((ctx) => corrigerArrivee(ctx, onboardingId, date));
+}
+// Dossier d'arrivée (D-265, RG-REC-110 à 115) : RH_ADMIN seul, relu en base ; le navigateur n'envoie que l'identifiant de la fiche et ses choix.
+export async function actionEnvoyerAcces(onboardingId: string) {
+  return avecCtx((ctx) => envoyerAcces(ctx, onboardingId));
+}
+export async function actionRouvrirDossier(onboardingId: string, motif: string) {
+  return avecCtx((ctx) => rouvrirDossier(ctx, onboardingId, motif));
+}
+export async function actionEnregistrerDpae(onboardingId: string) {
+  return avecCtx((ctx) => enregistrerDpae(ctx, onboardingId));
+}
+export async function actionLireJustificatifRh(onboardingId: string, type: string) {
+  return avecCtx((ctx) => justificatifRh(ctx, onboardingId, type));
 }
 export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
   return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));

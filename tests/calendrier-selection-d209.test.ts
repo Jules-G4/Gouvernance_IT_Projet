@@ -11,7 +11,7 @@ describe("D-209 : événements du calendrier", () => {
     expect(cal).toContain("<ZoneJour");
     expect(evt).toContain("Math.round(m / 15) * 15");
     expect(evt).toContain("fin = debut + 60");
-    expect(evt).toContain('e.target as HTMLElement).closest("button, a")'); // démarrer sur un rendez-vous n'ouvre rien
+    expect(evt).toContain('closest("button, a, [role=\'dialog\']'); // démarrer sur un rendez-vous n'ouvre rien
   });
   it("le formulaire demande l'heure de début ET l'heure de fin ; la fin doit suivre le début d'au moins 5 minutes", () => {
     expect(evt).toContain("De (heure de début)");

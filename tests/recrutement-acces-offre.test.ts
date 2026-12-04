@@ -97,3 +97,14 @@ describe("Mouvements et saisie : le droit est contrôlé avant toute écriture (
     expect(a!.args).toMatchObject({ p_auteur: 1091, p_offre: OFFRE });
   });
 });
+
+describe("Fiche d'une offre publiée : qui la lit (RG-REC-07, D-266)", () => {
+  it("D-266 : un manager non rattaché en vue manager (1094) est refusé et tracé ; en vue collaborateur il peut la lire pour postuler", async () => {
+    const off = await import("@/lib/recrutement/offres");
+    expect(await off.ficheOffre(ctx(1094, "MANAGER", "manager"), OFFRE)).toEqual({ statut: "refuse" });
+    expect(m.appels.find((a) => a.nom === "rec_tracer")?.args).toMatchObject({ p_evenement: "acces_refuse", p_auteur: 1094, p_detail: "offre_page" });
+    expect((await off.ficheOffre(ctx(1094, "MANAGER", "collaborateur"), OFFRE)).statut).toBe("ok");
+    expect((await off.ficheOffre(ctx(1004, "COLLABORATEUR", "collaborateur"), OFFRE)).statut).toBe("ok");
+    expect((await off.ficheOffre(ctx(1002, "MANAGER", "manager"), OFFRE)).statut).toBe("ok");
+  });
+});

@@ -134,7 +134,9 @@ export async function ficheOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "o
   if (error) throw new Error("offre");
   const o = data as LigneOffre | null;
   const manager = !!o && ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && o.statut !== "brouillon";
-  if (!o || !(ctx.estRh || o.statut === "publiee" || manager)) {
+  // D-266 : une offre publiée n'est lisible que du RH, du manager rattaché, ou d'une personne qui agit EN VUE COLLABORATEUR (pour postuler) ; un manager en vue manager non rattaché est refusé
+  const commeCollaborateur = !!o && o.statut === "publiee" && ctx.vue === "collaborateur";
+  if (!o || !(ctx.estRh || commeCollaborateur || manager)) {
     await tracerRefus(ctx, "offre_page", idOpaque(id) ? id : null, null);
     return refuse;
   }

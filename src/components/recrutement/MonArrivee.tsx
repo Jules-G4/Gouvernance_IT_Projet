@@ -1,0 +1,136 @@
+"use client";
+/**
+ * ONB-01 à ONB-04 : « Mon arrivée » (D-265, RG-REC-111 à 113). Le navigateur n'envoie que ses choix ; chaque action est revérifiée par le serveur.
+ */
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
+import s from "@/app/mon-arrivee/arrivee.module.css";
+import { JulesAvatar } from "@/components/jules/Jules";
+import { Badge, Banniere, Bouton, Carte, Champ, ChampFichier, Choix, Definitions } from "@/components/ui/base";
+import { FenetreConfirmation } from "@/components/ui/interactifs";
+import { ARRIVEE } from "@/lib/libelles-arrivee";
+import type { DossierPersonne } from "@/lib/recrutement/arrivee";
+import { dateFr } from "@/lib/recrutement/regles";
+
+type Retour = { statut: string; message?: string; champs?: Record<string, string>; manquants?: string[]; url?: string };
+
+export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: DossierPersonne; seDeconnecter: () => Promise<void> }) {
+  const routeur = useRouter();
+  const verrouille = d.statut !== "non_transmis";
+  const [nom, setNom] = useState(d.nom);
+  const [prenom, setPrenom] = useState(d.prenom);
+  const [naissance, setNaissance] = useState(d.naissance);
+  const [sejour, setSejour] = useState(d.sejour);
+  const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
+  const [erreurs, setErreurs] = useState<Record<string, string>>({});
+  const [occupe, setOccupe] = useState(false);
+  const [confirmer, setConfirmer] = useState(false);
+
+  async function appeler(f: () => Promise<unknown>, ok: string | null) {
+    setOccupe(true); setMessage(null); setErreurs({});
+    try {
+      const r = (await f()) as Retour;
+      if (r.statut === "ok") { if (ok) setMessage({ type: "succes", texte: ok }); routeur.refresh(); setOccupe(false); return r; }
+      if (r.statut === "session") { window.location.assign("/connexion"); return r; }
+      if (r.champs) setErreurs(r.champs);
+      const manque = r.manquants?.length ? ` ${ARRIVEE.transmettre.manque(r.manquants.join(", "))}` : "";
+      setMessage({ type: "erreur", texte: `${r.message ?? ARRIVEE.erreurReseau}${manque}` });
+      setOccupe(false);
+      return r;
+    } catch { setMessage({ type: "erreur", texte: ARRIVEE.erreurReseau }); setOccupe(false); }
+  }
+  const infosChangees = nom !== d.nom || prenom !== d.prenom || naissance !== d.naissance;
+  const toutPret = d.obligatoires.every((t) => d.pieces.find((p) => p.type === t)?.present) && d.infosConfirmees;
+
+  return (
+    <main className={s.page}>
+      <header className={s.entete}>
+        <p className={s.logo} aria-hidden="true">jules<span>.</span></p>
+        <form action={seDeconnecter}><Bouton type="submit" variante="secondaire" compact>{ARRIVEE.seDeconnecter}</Bouton></form>
+      </header>
+      <div className={s.jules}>
+        <JulesAvatar alt={ARRIVEE.altJules} taille={56} />
+        <p>{ARRIVEE.jules}</p>
+      </div>
+      <h1>{ARRIVEE.titre}</h1>
+      <p>{ARRIVEE.introDate(dateFr(d.entreprise.arrivee))}</p>
+      <Banniere statut="info">{ARRIVEE.bandeauFictif}</Banniere>
+      {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "erreur" ? "alert" : "status"}>{message.texte}</Banniere>}
+      {d.motifReouverture && !verrouille && <Banniere statut="attention">{ARRIVEE.transmettre.rouvert(d.motifReouverture)}</Banniere>}
+      {d.statut === "dpae_faite" && <Banniere statut="succes">{ARRIVEE.transmettre.dpaeFaite}</Banniere>}
+      {d.statut === "transmis" && <Banniere statut="succes">{ARRIVEE.transmettre.attente}</Banniere>}
+
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-infos">
+          <h2 id="t-infos">{ARRIVEE.infos.titre}</h2>
+          <p className="legende">{ARRIVEE.infos.aide}</p>
+          <div className={s.grille}>
+            <Champ id="a-nom" libelle={ARRIVEE.infos.nom} value={nom} maxLength={100} disabled={verrouille} erreur={erreurs.nom} onChange={(e) => setNom(e.target.value)} />
+            <Champ id="a-prenom" libelle={ARRIVEE.infos.prenom} value={prenom} maxLength={100} disabled={verrouille} erreur={erreurs.prenom} onChange={(e) => setPrenom(e.target.value)} />
+            <Champ id="a-naissance" libelle={ARRIVEE.infos.naissance} type="date" value={naissance} disabled={verrouille} erreur={erreurs.naissance} onChange={(e) => setNaissance(e.target.value)} />
+          </div>
+          {!verrouille && infosChangees && <div><Bouton enCours={occupe} onClick={() => appeler(() => actionModifierMesInfos({ nom, prenom, naissance }), ARRIVEE.infos.enregistre)}>{ARRIVEE.infos.enregistrer}</Bouton></div>}
+          <h3>{ARRIVEE.infos.entreprise}</h3>
+          <Definitions elements={[
+            { cle: "poste", terme: ARRIVEE.infos.poste, valeur: d.entreprise.poste },
+            { cle: "service", terme: ARRIVEE.infos.service, valeur: d.entreprise.service },
+            { cle: "contrat", terme: ARRIVEE.infos.contrat, valeur: d.entreprise.contrat },
+            { cle: "arrivee", terme: ARRIVEE.infos.arrivee, valeur: dateFr(d.entreprise.arrivee) },
+            { cle: "manager", terme: ARRIVEE.infos.manager, valeur: d.entreprise.manager ?? "—" },
+            { cle: "email", terme: ARRIVEE.infos.email, valeur: d.entreprise.email },
+          ]} />
+          {!verrouille && (
+            <Choix id="a-correct" checked={d.infosConfirmees} disabled={occupe || infosChangees}
+              onChange={(e) => { if (e.target.checked) void appeler(() => actionConfirmerMesInfos(sejour), null); }}>{ARRIVEE.infos.confirmer}</Choix>
+          )}
+        </section>
+      </Carte>
+
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-pieces">
+          <h2 id="t-pieces">{ARRIVEE.pieces.titre}</h2>
+          <p className="legende">{ARRIVEE.pieces.aide}</p>
+          {!verrouille && <Choix id="a-sejour" checked={sejour} disabled={occupe || d.infosConfirmees} onChange={(e) => setSejour(e.target.checked)}>{ARRIVEE.pieces.sejour}</Choix>}
+          <ul className={s.liste}>
+            {d.pieces.filter((p) => p.type !== "sejour" || sejour || p.present).map((p) => (
+              <li key={p.type} className={s.piece}>
+                <span><strong>{p.libelle}</strong> {d.obligatoires.includes(p.type) && <span className="legende">({ARRIVEE.pieces.obligatoire})</span>}</span>
+                <Badge statut={p.present ? "succes" : "attention"} icone={p.present ? "coche" : null}>{p.present ? ARRIVEE.pieces.present : ARRIVEE.pieces.manquant}</Badge>
+                <span className={s.actions}>
+                  {p.present && <Bouton variante="secondaire" compact onClick={async () => { const r = (await actionOuvrirMonJustificatif(p.type)) as Retour; if (r.url) window.open(r.url, "_blank", "noopener"); }}>{ARRIVEE.pieces.ouvrir}</Bouton>}
+                  {!verrouille && (
+                    <ChampFichier id={`f-${p.type}`} libelle={p.present ? ARRIVEE.pieces.remplacer : ARRIVEE.pieces.deposer} accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" disabled={occupe || d.infosConfirmees}
+                      onChange={(e) => {
+                        const fichier = e.target.files?.[0]; e.target.value = "";
+                        if (!fichier) return;
+                        const fd = new FormData(); fd.set("type", p.type); fd.set("fichier", fichier);
+                        void appeler(() => actionDeposerJustificatif(fd), ARRIVEE.pieces.depose);
+                      }} />
+                  )}
+                  {!verrouille && p.present && <Bouton variante="secondaire" compact disabled={occupe || d.infosConfirmees} onClick={() => appeler(() => actionRetirerJustificatif(p.type), ARRIVEE.pieces.retire)}>{ARRIVEE.pieces.retirer}</Bouton>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Carte>
+
+      {!verrouille && (
+        <Carte>
+          <section className={s.carte} aria-labelledby="t-transmettre">
+            <h2 id="t-transmettre">{ARRIVEE.transmettre.titre}</h2>
+            <p className="legende">{ARRIVEE.transmettre.aide}</p>
+            <div><Bouton disabled={!toutPret || occupe} onClick={() => setConfirmer(true)}>{ARRIVEE.transmettre.bouton}</Bouton></div>
+          </section>
+        </Carte>
+      )}
+      {confirmer && (
+        <FenetreConfirmation titre={ARRIVEE.transmettre.confirmationTitre} libelleConfirmer={ARRIVEE.transmettre.confirmer} libelleAnnuler={ARRIVEE.transmettre.revenir} enCours={occupe}
+          onAnnuler={() => setConfirmer(false)} onConfirmer={async () => { await appeler(() => actionTransmettreDossier(), ARRIVEE.transmettre.ok); setConfirmer(false); }}>
+          <p>{ARRIVEE.transmettre.confirmationTexte}</p>
+        </FenetreConfirmation>
+      )}
+    </main>
+  );
+}

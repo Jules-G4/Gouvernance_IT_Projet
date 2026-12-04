@@ -142,7 +142,8 @@ export function ZoneJour({ date, debutHeure, finHeure, className, libelle, child
     <section
       className={className} aria-label={libelle} style={{ position: "relative", cursor: "cell" }}
       onPointerDown={(e) => {
-        if (e.button !== 0 || (e.target as HTMLElement).closest("button, a")) return;
+        // D-262 : la fiche candidat et les formulaires sont des enfants React de la colonne : leurs clics remontent jusqu'ici (même hors du DOM de la colonne) et ouvraient « Nouvel événement »
+        if (e.button !== 0 || !e.currentTarget.contains(e.target as Node) || (e.target as HTMLElement).closest("button, a, [role='dialog'], [role='tooltip'], input, select, textarea, label")) return;
         actif.current = true;
         const m = minutesA(e);
         setSel({ a: m, b: m });
