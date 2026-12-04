@@ -665,15 +665,17 @@ Traitement d'**aide à la lecture** des candidatures : correspondance entre les 
 
 ## 19. Onboarding de la personne recrutée : « futur collaborateur » et justificatifs de la DPAE (D-257, RG-REC-109 à 115)
 
-> Avis de **rgpd-securite** du 04/12/2026, en **proposition** (non validé : décision humaine requise). Il complète les sections 17 (conversion) et l'amendement D-248 (manager exclu de l'onboarding). **Aucun code modifié.** Aucune donnée réelle : les pièces déposées sont **fictives** (CLAUDE.md §11.5).
+> Avis de **rgpd-securite** du 04/12/2026, **validé le 04/12/2026 par Elsa PAYAN (D-265)**. Il complète les sections 17 (conversion) et l'amendement D-248 (manager exclu de l'onboarding). **Aucun code modifié.** Aucune donnée réelle : les pièces déposées sont **fictives** (CLAUDE.md §11.5).
 
 ### 19.1 Données et base légale
 
 | Donnée | Qui la fournit | Base légale | Sensibilité | Conservation |
 |---|---|---|---|---|
 | Informations préremplies (nom, prénom, naissance, poste, service, contrat, arrivée, manager) | RH (déjà sur la fiche collaborateur) | Exécution du contrat (RGPD art. 6, 1, b) | Normale (date de naissance : identifiant indirect) | Durée de la fiche collaborateur |
-| Signalement d'erreur (texte libre, 200 caractères) | Personne | Intérêt légitime (exactitude des données, art. 5, 1, d) | Normale ; **risque de saisie hors besoin** | Jusqu'à traitement du signalement, puis supprimé avec le dossier |
-| **Pièce d'identité, justificatif de sécurité sociale, RIB, titre de séjour** | Personne | **Obligation légale** : DPAE (C. trav., art. L1221-10, R1221-1) ; art. 6, 1, c | **Élevée** : numéro de sécurité sociale (identifiant national, usage strictement encadré), coordonnées bancaires, nationalité implicite du titre de séjour | **Jusqu'à la DPAE** puis **suppression immédiate** (D-257 point 2) ; purge de secours 30 jours après l'arrivée (Q-ONB-06) |
+| Corrections par la personne (nom, prénom, date de naissance) | Personne | Exactitude des données (art. 5, 1, d) et droit de rectification (art. 16) | Normale (date de naissance : identifiant indirect) | Durée de la fiche collaborateur ; la trace garde l'ancienne et la nouvelle valeur du seul champ modifié |
+| Adresse personnelle de la personne (e-mail de la candidature) | Candidature | Mesures précontractuelles (art. 6, 1, b) | Normale | Comme la candidature ; utilisée pour envoyer l'accès, jamais affichée à un tiers |
+| Lien d'accès et code (hachés) ; courriels de la boîte d'envoi de démonstration | Système | Obligation de sécurité (art. 32) | Moyenne : le lien et le code donnent accès au dossier | Lien et code invalidés à l'usage ou à l'échéance (7 jours) ; courriels de démonstration supprimés avec le dossier |
+| **Pièce d'identité, justificatif de sécurité sociale, RIB, titre de séjour** | Personne | **Obligation légale** : DPAE (C. trav., art. L1221-10, R1221-1) ; art. 6, 1, c | **Élevée** : numéro de sécurité sociale (identifiant national, usage strictement encadré), coordonnées bancaires, nationalité implicite du titre de séjour | **Jusqu'à la DPAE** puis **suppression immédiate** (D-257 point 2) ; **pas de purge de secours** : la DPAE est obligatoire, des alertes la réclament (D-265) |
 | Trace de suppression et de dépôt | Système | Obligation de sécurité (art. 32) | Faible (jamais le contenu) | Comme la journalisation du module (RG-REC-40) |
 
 **Minimisation** : seuls les **fichiers** sont conservés ; **aucun numéro n'est extrait ni saisi** (ni sécurité sociale, ni IBAN, ni numéro de pièce). Le **salaire** et le **lieu de travail** ne sont jamais montrés à la personne (RG-REC-111). Un manager n'accède **à rien** (D-248).
@@ -707,7 +709,7 @@ Traitement d'**aide à la lecture** des candidatures : correspondance entre les 
 |---|---|---|---|
 | R-ONB-01 | Un futur collaborateur accède au socle GTA (oubli d'un contrôle) | **Majeure** | Contrôle central du statut + test sur **toutes** les routes ; refus par défaut |
 | R-ONB-02 | Pièce d'identité ou numéro de sécurité sociale lisible par le manager ou un autre collaborateur | **Majeure** | Espace privé, RLS, adresse de 60 s, test de contournement (CT-ONB-04 à 06) |
-| R-ONB-03 | Justificatifs conservés après la DPAE (échec de suppression, oubli) | **Majeure** | Suppression dans la **même opération** que la DPAE (tout ou rien) ; purge de secours ; test d'absence du fichier |
+| R-ONB-03 | Justificatifs conservés après la DPAE (échec de suppression, oubli) | **Majeure** | Suppression dans la **même opération** que la DPAE (tout ou rien) ; test d'absence du fichier ; **pas de purge de secours** (D-265) : les alertes J-7/J-3/J-1 réclament la DPAE ; limite documentée : un désistement laisse des fichiers jusqu'à action du RH (S-REC-27) |
 | R-ONB-04 | Lien d'accès intercepté ou réutilisé | Mineure | Usage unique, 7 jours, jamais journalisé en clair, pas d'e-mail |
 | R-ONB-05 | Donnée réelle déposée par erreur (vrai document) | Mineure | Bandeau « Dépose uniquement des documents fictifs » ; hors périmètre de la démonstration |
 | R-ONB-06 | Texte libre du signalement contenant des données sans rapport | Mineure | 200 caractères, rappel « informations de ton dossier seulement », visible du seul RH |
@@ -729,14 +731,14 @@ Traitement d'**aide à la lecture** des candidatures : correspondance entre les 
 | CT-ONB-10 | Manager ou futur collaborateur clique « DPAE effectuée » (appel direct) | Refus, rien supprimé |
 | CT-ONB-11 | « DPAE effectuée » par le RH puis ouverture de l'ancien justificatif | Fichier introuvable ; trace de suppression présente **sans** contenu |
 | CT-ONB-12 | Double clic sur « DPAE effectuée » | Une seule trace, seconde demande refusée |
-| CT-ONB-13 | Lien d'accès utilisé deux fois, ou après 7 jours | Refus à la seconde utilisation |
-| CT-ONB-14 | Le jour de l'arrivée, la personne se connecte | Application complète ; justificatifs toujours illisibles |
+| CT-ONB-13 | Lien d'accès utilisé deux fois, après 7 jours, ou 5 codes faux | Refus ; lien invalidé |
+| CT-ONB-14 | Le jour de l'arrivée, la personne se connecte | Accès normaux de collaborateur ; justificatifs toujours illisibles ; « Mon arrivée » n'est plus proposée |
 | CT-ONB-15 | Le PDF d'onboarding (RG-REC-33) d'un dossier avec justificatifs | Aucun justificatif, aucun numéro |
 
 ### 19.6 Questions pour l'équipe (à consigner dans `docs/decisions.md`)
 
 - **Q-RGPD-ONB-01 — Chiffrement et conservation côté plateforme** : le stockage est chiffré au repos par le fournisseur ; la suppression « réelle » dépend de lui (délai de purge de ses sauvegardes). **À citer comme limite** dans le rapport RGPD (L4). Recommandation : l'accepter et le documenter.
-- **Q-RGPD-ONB-02 — Pièces fictives uniquement** : confirmer qu'**aucun vrai document** n'est déposé, y compris pendant la soutenance (jeux de pièces fictives fournis par l'équipe). Recommandation : oui, avec le bandeau permanent.
+- **Q-RGPD-ONB-02 — Pièces fictives uniquement** : **confirmé par Elsa PAYAN le 04/12/2026** (D-265) : aucun vrai document, y compris pendant la soutenance ; bandeau permanent.
 - **Q-RGPD-ONB-03 — Sous-traitance** : en production réelle, l'hébergeur de stockage est sous-traitant (RGPD art. 28) ; contrat et localisation UE à vérifier. Recommandation : le citer dans la section RGPD du rapport.
 
 ### 19.7 À transmettre

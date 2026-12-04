@@ -1515,11 +1515,11 @@ Chaque message dit **ce qui se passe, pourquoi et quoi faire**. Les codes **M-RE
 
 ## 21. Onboarding de la personne recrutée : « Mon arrivée » et traitement par le RH (D-257, RG-REC-109 à 115, avis rgpd §19)
 
-> Maquette textuelle **proposée, non validée** : **nouveaux écrans** (ONB-01 à ONB-05) → validation humaine obligatoire avant tout code (CLAUDE.md §7, déclencheur 4). Ton **tutoiement** (messages-tutoiement.md), composants du design system (`Champ`, `Bouton`, `Banniere`, `Badge`, `Carte`, `FenetreConfirmation`), **sans Jules** dans les zones de travail (Jules peut apparaître dans la bulle d'accueil de ONB-01 seulement). Formats : **13 pouces** et **tablette** (une colonne, boutons ≥ 44 px). Aucune donnée réelle.
+> Maquette textuelle **validée le 04/12/2026 par Elsa PAYAN (D-265)** : nouveaux écrans ONB-01 à ONB-05. Ton **tutoiement** (messages-tutoiement.md), composants du design system (`Champ`, `Bouton`, `Banniere`, `Badge`, `Carte`, `FenetreConfirmation`), **sans Jules** dans les zones de travail (Jules peut apparaître dans la bulle d'accueil de ONB-01 seulement). Formats : **13 pouces** et **tablette** (une colonne, boutons ≥ 44 px). Aucune donnée réelle.
 
 ### 21.1 Parcours
 
-**FUTUR COLLABORATEUR** : lien reçu du RH (RG-REC-110) → choisit son mot de passe → **ONB-01 « Mon arrivée »** → vérifie ses informations (ONB-02) → dépose ses justificatifs (ONB-03) → **transmet** (ONB-04) → attend ; si le RH rouvre, il corrige puis retransmet ; après la DPAE, il voit le message de clôture (ONB-04, état final). Le jour de l'arrivée il passe à l'application normale ; « Mon arrivée » reste en lecture seule.
+**FUTUR COLLABORATEUR** : e-mail 1 (lien + identifiant) puis e-mail 2 (code), reçus dans sa boîte personnelle (RG-REC-110) → ouvre le lien, saisit le code, choisit son mot de passe, se connecte avec son adresse professionnelle → **ONB-01 « Mon arrivée »** → vérifie ses informations (ONB-02) → dépose ses justificatifs (ONB-03) → **transmet** (ONB-04) → attend ; si le RH rouvre, il corrige puis retransmet ; après la DPAE, il voit le message de clôture (ONB-04, état final). Le jour de l'arrivée il a ses accès normaux ; « Mon arrivée » n'est plus proposée.
 
 **RH_ADMIN** : fiche d'onboarding (existante) → **ONB-05** bloc « Dossier d'arrivée » : donne l'accès (lien), voit l'état, lit les pièces, traite les signalements, rouvre ou clique « DPAE effectuée ». L'accueil RH affiche « n dossier(s) d'arrivée à traiter » dans « À faire maintenant ».
 
@@ -1593,7 +1593,7 @@ Nouveau bloc, **sous** « Collaborateur » (RG-REC-34), visible du **RH_ADMIN se
 ```
 ┌─ Dossier d'arrivée ─────────────────── [Dossier transmis] ──┐
 │ Accès de la personne : Accès donné le 28/12/2026             │
-│ [Donner l'accès à la personne]  (lien à copier, 7 jours)     │
+│ [Envoyer l'accès à la personne]  (2 e-mails, lien valable 7 jours) │
 │ Informations : confirmées par la personne le 30/12/2026      │
 │ Signalement : « Prénom : j'écris Julie-Anne »   [Marquer traité]│
 │ Justificatifs : Pièce d'identité · Sécurité sociale · RIB    │
@@ -1602,7 +1602,7 @@ Nouveau bloc, **sous** « Collaborateur » (RG-REC-34), visible du **RH_ADMIN se
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- « **Donner l'accès à la personne** » : fenêtre qui affiche le lien **une seule fois** avec « Copier le lien », puis « Ce lien ne sera plus affiché. Transmets-le à la personne : il est valable 7 jours. » (M-ONB-50). Jamais d'e-mail envoyé : le texte le dit (« Le site n'envoie pas d'e-mail : transmets le lien toi-même. »).
+- « **Envoyer l'accès à la personne** » : fenêtre de confirmation « Deux e-mails vont partir vers l'adresse personnelle de la personne : un lien avec son identifiant, puis un code. Le lien est valable 7 jours. » ; succès « Accès envoyé le JJ/MM/AAAA. » (M-ONB-50). Ni lien ni code ne sont jamais affichés au RH. **Mode démonstration** (aucun service d'envoi configuré) : bandeau « Mode démonstration : aucun e-mail réel n'est envoyé » et lien « Voir la boîte d'envoi de démonstration » (RH_ADMIN seul), qui affiche les deux e-mails.
 - « **Redemander à la personne** » : fenêtre avec motif obligatoire (200 caractères) ; succès « La personne voit ta demande. » (M-ONB-51).
 - « **DPAE effectuée** » : **fenêtre de confirmation explicite** (action irréversible) : titre « Confirmer que la DPAE est faite ? » ; texte « Les justificatifs de <Prénom Nom> seront **supprimés définitivement** : pièce d'identité, justificatif de sécurité sociale, RIB. Fais la DPAE avant de confirmer. » ; boutons « Confirmer la DPAE » (principal) · « Pas encore » ; succès « DPAE enregistrée le 31/12/2026. 3 justificatifs supprimés. » (M-ONB-52) ; échec « Les justificatifs n'ont pas pu être supprimés : la DPAE n'est pas enregistrée. Réessaie. » (M-ONB-53).
 - Alerte : bandeau sur la fiche et ligne de l'accueil « DPAE à faire pour Julie ROUSSEAU (arrivée le 04/01/2027) » dans les 7 jours (M-ONB-54).
@@ -1623,6 +1623,6 @@ Titres : « Mon arrivée », « Mes informations », « Mes justificatifs », «
 
 ### 21.11 Questions pour l'équipe
 
-- **Q-UX-ONB-01** : sur « Mon arrivée », veux-tu la **bulle de Jules** (accueil chaleureux, une seule fois) ou **aucune** mascotte ? Recommandation : une bulle sobre en haut seulement.
+- **Q-UX-ONB-01** : **tranchée par Elsa PAYAN (« choisis toi »), 04/12/2026, D-265** : une **bulle sobre de Jules** en haut de « Mon arrivée » (une phrase chaleureuse, aucun conseil sur les pièces).
 - **Q-UX-ONB-02** : le RH doit-il pouvoir **imprimer** un récapitulatif du dossier (sans pièces) ? Recommandation : non (le PDF d'onboarding existe, RG-REC-33).
 - **Q-UX-ONB-03** : libellé de l'entrée de menu : « Mon arrivée » (recommandé) ou « Mon dossier d'arrivée ».
