@@ -4694,3 +4694,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 99 : Lien entre l'offre et la demande du manager
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Relier l'offre créée à la demande de recrutement d'origine, dans les deux sens.
+
+**Prompt initial** : « Il faut qu'on puisse relier l'offre créer à la demande des managers. Tu sais dans la demande je devrais pouvoir avoir un bouton "voir l'offre" et dans l'offre "voir la demande" »
+
+**Résultat brut** : bouton « Voir l'offre » sur les demandes acceptées ; lien « Voir la demande » sur le tableau de l'offre, sa fiche et le formulaire de modification ; contrôle serveur du périmètre (`demandeDeOffre`) ; tests.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

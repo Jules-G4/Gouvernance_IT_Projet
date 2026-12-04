@@ -13,7 +13,7 @@ export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes"
 export interface DemandeVue {
   id: string; intitule: string; codeService: string | null; nbPostes: number; typeContrat: string | null; justification: string;
   statut: StatutDemande; motifDecision: string | null; creeLe: string;
-  /** D-249 : offre (brouillon) créée à l'acceptation, à compléter par le RH. */ offreId: string | null;
+  /** D-249 : offre (brouillon) créée à l'acceptation, à compléter par le RH. */ offreId: string | null; offreStatut: string | null;
   /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
 }
 export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
@@ -57,11 +57,18 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
     if (p.error) throw new Error("managers");
     for (const x of p.data ?? []) noms.set(x.id_collaborateur, `${x.prenom} ${x.nom}`);
   }
+  const offres = new Map<string, string>();
+  const ids = [...new Set(lignes.map((x) => x.offre_id as string | null).filter((x): x is string => !!x))];
+  if (ids.length) {
+    const o = await a.from("offres_emploi").select("id, statut").in("id", ids);
+    if (o.error) throw new Error("offres");
+    for (const x of o.data ?? []) offres.set(x.id, x.statut);
+  }
   return {
     statut: "ok", rh: ctx.estRh,
     demandes: lignes.map((x) => ({
       id: x.id, intitule: x.intitule, codeService: x.code_service, nbPostes: x.nb_postes, typeContrat: x.type_contrat, justification: x.justification,
-      statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, offreId: x.offre_id ?? null, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
+      statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, offreId: x.offre_id ?? null, offreStatut: x.offre_id ? offres.get(x.offre_id) ?? null : null, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
     })),
   };
 }
@@ -97,4 +104,17 @@ export async function decisionsRecentesDemandes(ctx: CtxRec, jours = 7): Promise
   const { data, error } = await admin().from("demandes_recrutement").select("id, intitule, statut, motif_decision").eq("id_manager", ctx.moi.id).in("statut", ["acceptee", "refusee"]).gte("decide_le", depuis).order("decide_le", { ascending: false }).limit(20);
   if (error) throw new Error("demandes");
   return (data ?? []).map((x) => ({ id: x.id, intitule: x.intitule, statut: x.statut as "acceptee" | "refusee", motif: x.motif_decision }));
+}
+
+/**
+ * D-251 : « Voir la demande » depuis une offre. Renvoie l'identifiant de la demande d'origine, ou null.
+ * RH (vue RH) : toute demande ; manager (vue manager) : la sienne seulement ; autres : rien (pas de trace de refus, simple absence de lien).
+ */
+export async function demandeDeOffre(ctx: CtxRec, offreId: string): Promise<string | null> {
+  if (!idOpaque(offreId) || (!ctx.estRh && !estManager(ctx))) return null;
+  let q = admin().from("demandes_recrutement").select("id").eq("offre_id", offreId).limit(1);
+  if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id);
+  const { data, error } = await q;
+  if (error) throw new Error("demandes");
+  return data?.[0]?.id ?? null;
 }

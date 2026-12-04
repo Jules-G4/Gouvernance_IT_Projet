@@ -68,7 +68,7 @@ export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes
         {demandes.length === 0 ? <EtatVide titre={rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."} /> : (
           <ul className={s.listePropositions}>
             {demandes.map((d) => (
-              <li key={d.id} className={s.ligneProposition}>
+              <li key={d.id} id={`demande-${d.id}`} className={s.ligneProposition}>
                 <span className={s.cellulePrincipale}>
                   <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>
                   <span className={s.meta}>Déposée le {dateFr(d.creeLe.slice(0, 10))}</span>
@@ -81,7 +81,9 @@ export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes
                     <div><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
                     {d.motifDecision && <div><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
                   </dl>
-                  {rh && d.statut === "acceptee" && d.offreId && <Link href={`/recrutement/offres/${d.offreId}/modifier`}>Compléter l&apos;offre</Link>}
+                  {d.statut === "acceptee" && d.offreId && (rh || d.offreStatut !== "brouillon") && <Link href={`/recrutement/offres/${d.offreId}`}>Voir l&apos;offre</Link>}
+                  {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre en préparation par le service RH.</span>}
+                  {rh && d.statut === "acceptee" && d.offreId && d.offreStatut === "brouillon" && <Link href={`/recrutement/offres/${d.offreId}/modifier`}>Compléter l&apos;offre</Link>}
                 </span>
                 <Badge statut={TON[d.statut]} icone={null}>{LIBELLE_STATUT_DEMANDE[d.statut]}</Badge>
                 {rh && d.statut === "en_attente" && (
