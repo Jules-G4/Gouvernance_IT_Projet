@@ -278,7 +278,7 @@
 .barresH { gap: var(--jules-esp-4); }
 
 /* D-199 : chiffres clés « Notion » : tuiles teintées, petit libellé, très grand chiffre, une phrase qui explique */
-.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--jules-esp-4); }
+.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: var(--jules-esp-4); }
 .kpi { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-5); border-radius: 16px; background: var(--jules-surface-2); color: var(--jules-texte); transition: transform 0.15s ease; }
 .kpi:hover { transform: translateY(-3px); }
 .kpi h2 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
@@ -394,3 +394,10 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .aFaire { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); }
 .aFaire ul { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-4); list-style: none; margin: 0; padding: 0; }
 .aFaire a { color: inherit; font-weight: var(--jules-poids-action); }
+
+/* D-259 : chaque demande est une carte séparée, avec une barre de couleur selon son statut */
+.listeDemandes { gap: var(--jules-esp-4); }
+.carteDemande { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-left: 5px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-4); }
+.carteDemande[data-statut="en_attente"] { border-left-color: var(--jules-attention-texte); }
+.carteDemande[data-statut="acceptee"] { border-left-color: var(--jules-succes-texte); }
+.carteDemande[data-statut="refusee"] { border-left-color: var(--jules-erreur-texte); }
