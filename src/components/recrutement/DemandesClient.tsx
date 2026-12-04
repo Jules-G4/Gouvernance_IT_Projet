@@ -8,7 +8,8 @@ import { useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
-import { LIBELLE_STATUT_DEMANDE, type DemandeVue } from "@/lib/recrutement/demandes";
+import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
+import type { DemandeVue } from "@/lib/recrutement/demandes";
 import { dateFr, CODES_SERVICE, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
