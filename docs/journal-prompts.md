@@ -4496,3 +4496,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 88 : Statistiques guidées (échantillon faible, offres actives à ce jour)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer la première partie du lot 5 de la mission validée (statistiques guidées).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : bandeau « Peu de données » sous 5 candidatures, mention « À ce jour » sur « Offres actives » ; décision D-239 ; test D-239. R24 à R26 non faits à ce stade.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
