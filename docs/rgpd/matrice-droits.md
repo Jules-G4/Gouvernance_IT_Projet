@@ -801,3 +801,17 @@ Les échanges suivent les notes : immuables, effacés avec la fiche (RGPD). Le j
 | Liste, fiche, tâches, PDF d'onboarding | Oui (les offres qu'il gère pour l'écriture) | **Refusé** (refus neutre tracé) | Refusé |
 
 Cette ligne remplace les droits du manager rattaché des sections antérieures sur l'onboarding.
+
+## Onboarding de la personne recrutée : « futur collaborateur » et justificatifs de la DPAE (D-257, RG-REC-109 à 115) : proposé, non validé
+
+Détail, risques R-ONB-01 à 07 et cas de contournement CT-ONB-01 à 15 : `docs/rgpd/module-b-recrutement.md` §19.
+
+| Action | RH_ADMIN | MANAGER | COLLABORATEUR actif | FUTUR COLLABORATEUR |
+|---|---|---|---|---|
+| Ouvrir « Mon arrivée » | Tous les dossiers | **Refusé** (D-248) | Le sien, lecture seule | Le sien uniquement |
+| Toute autre page avant l'arrivée | — | — | — | **Refusé** (contrôle central serveur) |
+| Générer le lien d'accès | Oui | Refusé | Refusé | Refusé |
+| Déposer, remplacer, lire ses justificatifs | Lecture (adresse de 60 s, tracée) | **Refusé** | Refusé | Les siens, avant transmission |
+| Transmettre le dossier | — | Refusé | Refusé | Oui |
+| « DPAE effectuée » (suppression des pièces) | Oui | Refusé | Refusé | Refusé |
+

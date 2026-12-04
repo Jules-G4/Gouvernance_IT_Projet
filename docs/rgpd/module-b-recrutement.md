@@ -662,3 +662,85 @@ Cas de contournement à jouer (qa-e2e) : CT-STA-01 un MANAGER (1002) et un COLLA
 
 ## Amendement D-179 (01/12/2026) : pourcentage de correspondance
 Traitement d'**aide à la lecture** des candidatures : correspondance entre les compétences déclarées et celles de l'offre. Garde-fous : données limitées aux compétences (minimisation) ; calcul explicable et détail affiché ; aucune décision automatique (refus et présélection par un humain, motif obligatoire) ; aucun classement ; aucun enregistrement du pourcentage (recalculé à l'ouverture). Risques : art. 22 RGPD (décision individuelle automatisée : écartée par l'intervention humaine réelle) ; discrimination indirecte si les compétences sont mal renseignées (une offre sans compétences donne « non calculable »). **Fait le 02/12/2026** : texte d'information du site carrière en version 4 (paragraphe « Qui les voit »). **Reste avant production réelle** : mentionner ce traitement dans le registre des traitements. Données fictives uniquement en démonstration.
+
+## 19. Onboarding de la personne recrutée : « futur collaborateur » et justificatifs de la DPAE (D-257, RG-REC-109 à 115)
+
+> Avis de **rgpd-securite** du 04/12/2026, en **proposition** (non validé : décision humaine requise). Il complète les sections 17 (conversion) et l'amendement D-248 (manager exclu de l'onboarding). **Aucun code modifié.** Aucune donnée réelle : les pièces déposées sont **fictives** (CLAUDE.md §11.5).
+
+### 19.1 Données et base légale
+
+| Donnée | Qui la fournit | Base légale | Sensibilité | Conservation |
+|---|---|---|---|---|
+| Informations préremplies (nom, prénom, naissance, poste, service, contrat, arrivée, manager) | RH (déjà sur la fiche collaborateur) | Exécution du contrat (RGPD art. 6, 1, b) | Normale (date de naissance : identifiant indirect) | Durée de la fiche collaborateur |
+| Signalement d'erreur (texte libre, 200 caractères) | Personne | Intérêt légitime (exactitude des données, art. 5, 1, d) | Normale ; **risque de saisie hors besoin** | Jusqu'à traitement du signalement, puis supprimé avec le dossier |
+| **Pièce d'identité, justificatif de sécurité sociale, RIB, titre de séjour** | Personne | **Obligation légale** : DPAE (C. trav., art. L1221-10, R1221-1) ; art. 6, 1, c | **Élevée** : numéro de sécurité sociale (identifiant national, usage strictement encadré), coordonnées bancaires, nationalité implicite du titre de séjour | **Jusqu'à la DPAE** puis **suppression immédiate** (D-257 point 2) ; purge de secours 30 jours après l'arrivée (Q-ONB-06) |
+| Trace de suppression et de dépôt | Système | Obligation de sécurité (art. 32) | Faible (jamais le contenu) | Comme la journalisation du module (RG-REC-40) |
+
+**Minimisation** : seuls les **fichiers** sont conservés ; **aucun numéro n'est extrait ni saisi** (ni sécurité sociale, ni IBAN, ni numéro de pièce). Le **salaire** et le **lieu de travail** ne sont jamais montrés à la personne (RG-REC-111). Un manager n'accède **à rien** (D-248).
+
+### 19.2 Droits (complète la matrice des droits)
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR actif | FUTUR COLLABORATEUR | Contrôle serveur attendu | Règle |
+|---|---|---|---|---|---|---|
+| Ouvrir « Mon arrivée » | Tous les dossiers | **Refusé** | Le sien, lecture seule | **Le sien uniquement** | L'identité vient de la session ; l'identifiant du dossier n'est **jamais** pris dans la requête | RG-REC-109, 115 |
+| Accéder à toute autre page avant l'arrivée | — | — | — | **Refusé** | Contrôle central du statut à chaque requête serveur (pas seulement le masquage du menu) | RG-REC-109 |
+| Générer le lien d'accès | Oui | **Refusé** | Refusé | Refusé | RH_ADMIN **actif** relu en base | RG-REC-110 |
+| Confirmer ou signaler une information | — | Refusé | Refusé | **Le sien**, avant transmission | Dossier non transmis exigé | RG-REC-111 |
+| Déposer, remplacer, supprimer un justificatif | — | Refusé | Refusé | **Les siens**, avant transmission | Type, taille, signature du fichier revérifiés ; dossier non transmis | RG-REC-112 |
+| Lire un justificatif | Oui (adresse de 60 s, tracée) | **Refusé** | Refusé | **Les siens** | Adresse temporaire créée par le serveur après contrôle ; **jamais** d'adresse publique | RG-REC-112 |
+| Transmettre / rouvrir le dossier | Rouvrir | Refusé | Refusé | Transmettre | État du dossier relu en base | RG-REC-113 |
+| « DPAE effectuée » + suppression des pièces | Oui | **Refusé** | Refusé | Refusé | Dossier « transmis » exigé ; suppression **et** enregistrement en une seule opération (tout ou rien) | RG-REC-114 |
+
+### 19.3 Contrôles serveur attendus (points d'attention)
+
+1. **Statut « futur collaborateur » = un contrôle central**, appliqué à **chaque** requête (pages, actions serveur, appels directs), qui ne laisse passer que « Mon arrivée ». **Risque majeur** : un oubli sur une action existante donnerait à une personne **non encore arrivée** l'accès au socle GTA. À couvrir par un test qui parcourt **toutes** les routes avec un compte « futur collaborateur ».
+2. **Compte actuellement bloqué avant l'arrivée** (D-024, blocage de connexion jusqu'à la date d'arrivée) : le débloquer pour « Mon arrivée » **ne doit pas** débloquer l'application ; en cas d'échec de la bascule, la **valeur par défaut est le refus**.
+3. **Stockage** : espace **privé** distinct de celui des CV, **règles de base (RLS)** : aucune lecture ni écriture directe depuis le navigateur ; chemin **non devinable** (identifiant aléatoire, jamais le nom ni le numéro du collaborateur) ; nom de fichier d'origine **jamais** conservé ; contrôle du type par la **signature du contenu** ; **antivirus** hors périmètre (limite à citer).
+4. **Suppression réelle** : fichiers **et** références supprimés ; **aucune copie** (pas de corbeille, pas d'export, pas de sauvegarde applicative) ; la trace ne contient **ni nom de fichier ni contenu**.
+5. **Lien d'accès** : généré par le serveur avec la clé de service (jamais côté navigateur), **à usage unique**, expiration 7 jours **et** avant la date d'arrivée ; **jamais** stocké ni journalisé en clair ; affiché **une seule fois** au RH_ADMIN.
+6. **Traces** : chaque refus, dépôt, ouverture par le RH, transmission, DPAE et suppression est tracé (auteur, date, type, **jamais le contenu**), conformément à RG-REC-115.
+7. **Exclusions** : les justificatifs n'apparaissent **jamais** dans les exports, les statistiques, le PDF d'onboarding (RG-REC-33), l'assistant de l'application, les journaux d'erreur ni l'aperçu des liens.
+
+### 19.4 Risques
+
+| N° | Risque | Gravité | Mesure |
+|---|---|---|---|
+| R-ONB-01 | Un futur collaborateur accède au socle GTA (oubli d'un contrôle) | **Majeure** | Contrôle central du statut + test sur **toutes** les routes ; refus par défaut |
+| R-ONB-02 | Pièce d'identité ou numéro de sécurité sociale lisible par le manager ou un autre collaborateur | **Majeure** | Espace privé, RLS, adresse de 60 s, test de contournement (CT-ONB-04 à 06) |
+| R-ONB-03 | Justificatifs conservés après la DPAE (échec de suppression, oubli) | **Majeure** | Suppression dans la **même opération** que la DPAE (tout ou rien) ; purge de secours ; test d'absence du fichier |
+| R-ONB-04 | Lien d'accès intercepté ou réutilisé | Mineure | Usage unique, 7 jours, jamais journalisé en clair, pas d'e-mail |
+| R-ONB-05 | Donnée réelle déposée par erreur (vrai document) | Mineure | Bandeau « Dépose uniquement des documents fictifs » ; hors périmètre de la démonstration |
+| R-ONB-06 | Texte libre du signalement contenant des données sans rapport | Mineure | 200 caractères, rappel « informations de ton dossier seulement », visible du seul RH |
+| R-ONB-07 | Fichier piégé (extension trompeuse, très gros) | Mineure | Signature du contenu, 5 Mo, 4 fichiers au plus ; pas de prévisualisation exécutant du contenu |
+
+### 19.5 Cas de contournement à automatiser (qa-e2e)
+
+| N° | Rôle / action | Résultat attendu |
+|---|---|---|
+| CT-ONB-01 | Futur collaborateur ouvre `/absences`, `/collaborateurs`, `/recrutement`, `/entretiens`, `/` (adresses saisies) | Refus neutre sur **toutes**, aucune donnée |
+| CT-ONB-02 | Futur collaborateur appelle directement une action du socle (poser une absence) | Refus, rien enregistré, refus tracé |
+| CT-ONB-03 | Futur collaborateur change l'identifiant du dossier dans la requête (dossier d'un autre) | Refus neutre, tracé |
+| CT-ONB-04 | Manager ouvre « Mon arrivée » ou une adresse de justificatif | Refus neutre, tracé |
+| CT-ONB-05 | Collaborateur actif lit le justificatif d'une autre personne | Refus neutre, tracé |
+| CT-ONB-06 | Adresse temporaire rouverte après 60 s ou hors session | Refus |
+| CT-ONB-07 | Dépôt de 6 Mo, de `.exe` renommé `.pdf`, d'un 5ᵉ fichier | Refus, rien enregistré |
+| CT-ONB-08 | Transmission avec justificatif manquant (appel direct) | Refus |
+| CT-ONB-09 | Remplacement d'un justificatif **après** transmission (appel direct) | Refus |
+| CT-ONB-10 | Manager ou futur collaborateur clique « DPAE effectuée » (appel direct) | Refus, rien supprimé |
+| CT-ONB-11 | « DPAE effectuée » par le RH puis ouverture de l'ancien justificatif | Fichier introuvable ; trace de suppression présente **sans** contenu |
+| CT-ONB-12 | Double clic sur « DPAE effectuée » | Une seule trace, seconde demande refusée |
+| CT-ONB-13 | Lien d'accès utilisé deux fois, ou après 7 jours | Refus à la seconde utilisation |
+| CT-ONB-14 | Le jour de l'arrivée, la personne se connecte | Application complète ; justificatifs toujours illisibles |
+| CT-ONB-15 | Le PDF d'onboarding (RG-REC-33) d'un dossier avec justificatifs | Aucun justificatif, aucun numéro |
+
+### 19.6 Questions pour l'équipe (à consigner dans `docs/decisions.md`)
+
+- **Q-RGPD-ONB-01 — Chiffrement et conservation côté plateforme** : le stockage est chiffré au repos par le fournisseur ; la suppression « réelle » dépend de lui (délai de purge de ses sauvegardes). **À citer comme limite** dans le rapport RGPD (L4). Recommandation : l'accepter et le documenter.
+- **Q-RGPD-ONB-02 — Pièces fictives uniquement** : confirmer qu'**aucun vrai document** n'est déposé, y compris pendant la soutenance (jeux de pièces fictives fournis par l'équipe). Recommandation : oui, avec le bandeau permanent.
+- **Q-RGPD-ONB-03 — Sous-traitance** : en production réelle, l'hébergeur de stockage est sous-traitant (RGPD art. 28) ; contrat et localisation UE à vérifier. Recommandation : le citer dans la section RGPD du rapport.
+
+### 19.7 À transmettre
+
+- **ux-ui** : bandeau « documents fictifs », message de refus neutre, libellés des 4 justificatifs, état de dépôt, message après DPAE (« vos pièces ont été supprimées »), motif de réouverture.
+- **qa-e2e** : CT-ONB-01 à 15 (les écritures n'iront **jamais** sur la base de production, seulement avec `E2E_ECRITURE=1` sur une base de test).
+- **Rapport L4 (section RGPD)** : base légale DPAE, suppression immédiate des pièces, limites (antivirus, sauvegardes du fournisseur, DPAE simulée).
