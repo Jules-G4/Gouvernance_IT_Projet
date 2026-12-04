@@ -4388,3 +4388,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 82 : Tri sans boucle infinie, motif plus tard dans la fiche
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Éviter la boucle infinie du « Voir plus tard » dans le tri et permettre « Je donnerai un motif plus tard » au refus depuis la fiche.
+
+**Prompt initial** : « Quand je fais le tri des CV, si je mets "plus tard" quand j'ai fini la boucle, je me retrouve à les revoir, ainsi je fais des boucle infini. je devrai avoir une page "vous avez terminé le trié ou "vous n'avez plus rien a trier" avec un bouton "voir les "a plus tard" ? tu peux reformuler pour un language plus adapté » · « Quand je suis sur la fiche collab et que je veux rejeter je suis obligée de choisir le motif de refus, pareil met un "voir plus tard" qu'on peut cocher etc... »
+
+**Résultat brut** : candidatures « Voir plus tard » mises de côté (hors boucle), écran « Tri terminé » avec « Revoir les n candidatures mises de côté » ; case « Je donnerai un motif plus tard » dans le refus depuis la fiche ; décision D-232 ; test D-232 ; 3 089 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
