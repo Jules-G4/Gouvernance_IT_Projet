@@ -11,7 +11,7 @@ import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, Lien
 import BoutonExport from "@/components/ui/BoutonExport";
 import BulleInterne from "./BulleInterne";
 import { FormulaireEntretien } from "./PlanificationEntretien";
-import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
+import { FenetreConfirmation, PanneauLateral, Toast } from "@/components/ui/interactifs";
 import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
 import FiltresRecherche, { type OptionFiltre } from "./FiltresRecherche";
@@ -22,6 +22,7 @@ import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
 import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
+import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import PropositionsVivier from "./PropositionsVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauCandidat from "./PanneauCandidat";
@@ -63,11 +64,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
-  const [tri, setTri] = useState<{ ids: string[]; pos: number; etape: "Nouveau" | "Présélectionné" } | null>(null);
+  /** D-232 : `reportes` = candidatures mises de côté (« Voir plus tard ») : elles ne reviennent pas dans la boucle, on les revoit à la demande à la fin du tri. */
+  const [tri, setTri] = useState<{ ids: string[]; pos: number; etape: "Nouveau" | "Présélectionné"; reportes: string[] } | null>(null);
   const [triPlanif, setTriPlanif] = useState(false);
   // D-188 : « Je donnerai un motif plus tard » : coché une fois, il le reste (mémorisé sur cet appareil) ; décochable à tout moment
   const [motifPlusTard, setMotifPlusTardEtat] = useState(false);
   const [motifTri, setMotifTri] = useState("");
+  useMotifDefautInitial(motifTri, setMotifTri);
   const [erreurMotifTri, setErreurMotifTri] = useState<string | null>(null);
   useEffect(() => { try { setMotifPlusTardEtat(localStorage.getItem("jules-motif-plus-tard") === "1"); } catch { /* stockage indisponible : la case reste décochée */ } }, []);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
@@ -155,7 +158,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   /** D-188 : les CV pas encore lus sont analysés avant d'ouvrir le tri (au mieux : un échec n'empêche pas de trier). */
   async function entrerTri(ids: string[], etape: "Nouveau" | "Présélectionné" = "Nouveau") {
     setTriPlanif(false);
-    setTri({ ids, pos: 0, etape }); // ouverture immédiate : l'analyse des CV se fait en arrière-plan
+    setTri({ ids, pos: 0, etape, reportes: [] }); // ouverture immédiate : l'analyse des CV se fait en arrière-plan
   }
 
   // D-197 : analyse des CV pas encore lus, en arrière-plan à l'ouverture du tableau ; le tableau se rafraîchit seulement si quelque chose a été analysé
@@ -171,6 +174,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     setTri((t) => {
       if (!t) return null;
       const ids = t.ids.filter((x) => x !== id);
+      if (ids.length === 0 && t.reportes.length > 0) return { ...t, ids, pos: 0 }; // écran de fin : il reste des candidatures mises de côté
       if (ids.length === 0) {
         setToast({ type: "succes", texte: t.etape === "Présélectionné" ? "Tri terminé : toutes les candidatures présélectionnées ont été passées en revue." : "Tri terminé : toutes les nouvelles candidatures ont été passées en revue." });
         routeur.refresh();
@@ -180,12 +184,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     });
     setErreurMotifTri(null);
   }
-  /** « Voir plus tard » : la candidature passe en fin de file et reste « Nouveau ». */
+  /** « Voir plus tard » : la candidature est mise de côté (elle garde son étape) et ne revient pas dans la boucle ; on la revoit à la fin, sur demande. */
   function triReporter(id: string) {
     setTri((t) => {
       if (!t) return null;
-      const ids = [...t.ids.filter((x) => x !== id), id];
-      return { ...t, ids, pos: Math.min(t.pos, ids.length - 1) };
+      const ids = t.ids.filter((x) => x !== id);
+      return { ...t, ids, reportes: t.reportes.includes(id) ? t.reportes : [...t.reportes, id], pos: Math.max(0, Math.min(t.pos, ids.length - 1)) };
     });
     setErreurMotifTri(null);
   }
@@ -345,7 +349,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         })}
       </div>
 
-      {refus && <DialogueRefus carte={refus} occupe={occupe} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) { setRefus(null); if (tri) triSuivant(); } }} />}
+      {refus && <DialogueRefus carte={refus} occupe={occupe} plusTard={motifPlusTard} onPlusTard={changerMotifPlusTard} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) { setRefus(null); if (tri) triSuivant(); } }} />}
       {integre && <DialogueIntegre carte={integre} aClore={candidaturesAClore(kanban.cartes, integre.id)} occupe={occupe} onAnnuler={() => setIntegre(null)} onConfirmer={async (date) => { if (await envoyer(integre, "Intégré", { dateArrivee: date })) setIntegre(null); }} />}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
       {planification && (
@@ -369,7 +373,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {tri && !fiche && (() => {
         const cartesTri = tri.ids.map((id) => kanban.cartes.find((x) => x.id === id)).filter((x): x is CarteVue => !!x);
         const carte = cartesTri[tri.pos];
-        if (!carte) return null;
+        if (!carte) {
+          const misDeCote = tri.reportes.filter((id) => kanban.cartes.some((x) => x.id === id));
+          actionsTri.current = null;
+          if (misDeCote.length === 0) return null;
+          return <FinTri etape={tri.etape} nb={misDeCote.length} onRevoir={() => setTri({ ...tri, ids: misDeCote, reportes: [], pos: 0 })} onFermer={() => { setTri(null); routeur.refresh(); }} />;
+        }
         const presel = tri.etape === "Présélectionné";
         // étape « Nouveau » : Présélectionner ; étape « Présélectionné » : Planifier l'entretien (formulaire dans la fenêtre), puis la carte passe en « Entretien planifié »
         const pre = async () => { if (presel) { setTriPlanif(true); return; } if (await envoyer(carte, "Présélectionné")) triRetirer(carte.id); };
@@ -382,7 +391,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         actionsTri.current = { pre, ref: refuser, passer: () => triReporter(carte.id) };
         return (
           <TriNouveaux
-            cartes={cartesTri} pos={tri.pos} onPos={(n) => setTri({ ...tri, pos: n })} occupe={occupe}
+            offre={offre} cartes={cartesTri} pos={tri.pos} onPos={(n) => setTri({ ...tri, pos: n })} occupe={occupe}
             motifPlusTard={motifPlusTard} onMotifPlusTard={changerMotifPlusTard}
             onPresel={pre} onRefuser={refuser} onPlusTard={() => triReporter(carte.id)}
             motif={motifTri} onMotif={(m) => { setMotifTri(m); setErreurMotifTri(null); }} erreurMotif={erreurMotifTri}
@@ -397,15 +406,33 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   );
 }
 
-function DialogueRefus({ carte, occupe, onAnnuler, onConfirmer }: { carte: CarteVue; occupe: boolean; onAnnuler: () => void; onConfirmer: (motif: string, commentaire: string) => void }) {
+/** D-232 : fin du tri : plus rien à trier ; les candidatures mises de côté se revoient à la demande (jamais en boucle). */
+function FinTri({ etape, nb, onRevoir, onFermer }: { etape: "Nouveau" | "Présélectionné"; nb: number; onRevoir: () => void; onFermer: () => void }) {
+  return (
+    <PanneauLateral titre="Tri terminé" libelleFermer="Fermer" onFermer={onFermer} centre>
+      <div className={s.formulaire}>
+        <p>{etape === "Présélectionné" ? "Tu as passé en revue toutes les candidatures présélectionnées." : "Tu as passé en revue toutes les nouvelles candidatures."}</p>
+        <p>{nb === 1 ? "1 candidature est mise de côté pour plus tard." : `${nb} candidatures sont mises de côté pour plus tard.`}</p>
+        <div className={s.actions}>
+          <Bouton onClick={onRevoir}>{nb === 1 ? "Revoir la candidature mise de côté" : `Revoir les ${nb} candidatures mises de côté`}</Bouton>
+          <Bouton variante="secondaire" onClick={onFermer}>Fermer</Bouton>
+        </div>
+      </div>
+    </PanneauLateral>
+  );
+}
+
+function DialogueRefus({ carte, occupe, plusTard, onPlusTard, onAnnuler, onConfirmer }: { carte: CarteVue; occupe: boolean; /** D-232 : « Je donnerai un motif plus tard » (même case que dans le tri). */ plusTard: boolean; onPlusTard: (b: boolean) => void; onAnnuler: () => void; onConfirmer: (motif: string, commentaire: string) => void }) {
   const [motif, setMotif] = useState("");
+  useMotifDefautInitial(motif, setMotif);
   const [commentaire, setCommentaire] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   return (
     <FenetreConfirmation
       titre={`Refuser la candidature de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" danger enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => {
-        if (!motif) { setErreur("Choisis un motif de refus."); return; }
+        if (plusTard) { onConfirmer(MOTIF_A_PRECISER, commentaire); return; }
+        if (!motif) { setErreur("Choisis un motif de refus, ou coche « Je donnerai un motif plus tard »."); return; }
         if (commentaire.length > 255) { setErreur(`Ton commentaire dépasse 255 caractères. Raccourcis-le (il en compte ${commentaire.length}).`); return; }
         onConfirmer(motif, commentaire);
       }}
@@ -413,9 +440,18 @@ function DialogueRefus({ carte, occupe, onAnnuler, onConfirmer }: { carte: Carte
       <div className={s.formulaire}>
         <p className="legende">Indique uniquement des éléments objectifs en lien avec le poste. Seuls le service RH et le manager de l'offre liront le motif et le commentaire.</p>
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
-        <Selecteur id="motif" libelle="Motif de refus" obligatoire value={motif} onChange={(e) => { setMotif(e.target.value); setErreur(null); }}>
-          <option value="">À choisir</option>{MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
-        </Selecteur>
+        {!plusTard && (
+          <>
+            <Selecteur id="motif" libelle="Motif de refus" obligatoire value={motif} onChange={(e) => { setMotif(e.target.value); setErreur(null); }}>
+              <option value="">À choisir</option>{MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
+            </Selecteur>
+            <MotifParDefaut motif={motif} />
+          </>
+        )}
+        <label className={s.triCase}>
+          <input type="checkbox" checked={plusTard} onChange={(e) => { onPlusTard(e.target.checked); setErreur(null); }} />
+          <span>Je donnerai un motif plus tard</span>
+        </label>
         <ZoneTexte id="comm-refus" libelle="Commentaire (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
       </div>
     </FenetreConfirmation>

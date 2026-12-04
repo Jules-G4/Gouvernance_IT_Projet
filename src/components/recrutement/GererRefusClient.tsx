@@ -11,6 +11,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { normaliser } from "@/lib/recherche";
 import type { LigneRefus } from "@/lib/recrutement/motifs-en-masse";
 import { dateFr } from "@/lib/recrutement/regles";
+import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import s from "./recrutement.module.css";
 
 export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }: { offre: { id: string; intitule: string }; lignes: LigneRefus[]; motifs: string[] }) {
@@ -19,6 +20,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
   const [avec, setAvec] = useState("sans");
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [motif, setMotif] = useState("");
+  useMotifDefautInitial(motif, setMotif);
   const [commentaire, setCommentaire] = useState("");
   const [confirmer, setConfirmer] = useState(false);
   const [occupe, setOccupe] = useState(false);
@@ -71,6 +73,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
               </Selecteur>
               <Bouton disabled={selection.length === 0 || !motif} onClick={() => { setErreur(null); setConfirmer(true); }}>Appliquer à la sélection</Bouton>
             </div>
+            <MotifParDefaut motif={motif} />
             <ZoneTexte id="motifs-commentaire" libelle="Commentaire (facultatif, le même pour tous)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
           </Carte>
           {visibles.length === 0 ? <EtatVide discret titre="Aucune candidature avec ces filtres." /> : (

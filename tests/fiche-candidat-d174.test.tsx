@@ -2,6 +2,7 @@
 // D-174 : bouton « Refuser la candidature » dans la fiche, aperçu du CV en sur-couche (sans téléchargement), entretiens en cartes
 import { renderToString as rendre } from "react-dom/server";
 import type { ReactElement } from "react";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
@@ -19,13 +20,14 @@ const fiche = (o: Partial<FicheVue> = {}): FicheVue => ({
 } as FicheVue);
 const vue = (f: FicheVue, refuser = true) => renderToString(<OngletCandidature fiche={f} ouverte recharger={async () => {}} onRectifier={() => {}} onCvSupprime={async () => {}} onRefuser={refuser ? () => {} : undefined} />);
 
-describe("D-174 : refuser depuis la fiche", () => {
-  it("bouton présent sur une candidature en cours ; absent si Refusé, Intégré, lecture seule ou sans dialogue", () => {
-    expect(vue(fiche())).toContain("Refuser la candidature");
-    expect(vue(fiche({ colonne: "Refusé" }))).not.toContain("Refuser la candidature");
-    expect(vue(fiche({ colonne: "Intégré" }))).not.toContain("Refuser la candidature");
-    expect(vue(fiche({ lectureSeule: true }))).not.toContain("Refuser la candidature");
-    expect(vue(fiche(), false)).not.toContain("Refuser la candidature");
+describe("D-174 / D-230 : refuser depuis la fiche", () => {
+  it("le bouton est dans l'en-tête fixe de la fiche, à côté de « Planifier un entretien », de même taille ; plus dans le corps de la fiche", () => {
+    expect(vue(fiche())).not.toContain("Refuser la candidature");
+    const src = readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8");
+    const entete = src.slice(src.indexOf("actionsEntete={"), src.indexOf("      ) : undefined}"));
+    expect(entete).toContain("Planifier un entretien");
+    expect(entete).toMatch(/onRefuser && fiche\.colonne !== "Refusé" && fiche\.colonne !== "Intégré" && <Bouton variante="refus" compact/);
+    expect(entete).toContain("!fiche.lectureSeule");
   });
 });
 

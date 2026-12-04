@@ -4352,3 +4352,57 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 80 : Fiche candidat : boutons Refuser et Planifier côte à côte, fixes
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Aligner « Refuser » et « Planifier un entretien » (même taille) et les garder visibles quand on fait défiler la fiche.
+
+**Prompt initial** : « Dans la fiche collab => le bouton refuser est trop gros comparé à celui de planifier un entretien. De plus quand je déroule la fiche je devrais toujours pouvoir les voir. Tu peux les mettre côté à côté qui ne bouge pas ? »
+
+**Résultat brut** : « Refuser la candidature » déplacé dans l'en-tête de la fiche à côté de « Planifier un entretien », même taille ; en-tête des fenêtres fixe au défilement ; test D-174 adapté ; décision D-230 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 81 : Tri : récapitulatif du poste et motif de refus par défaut
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Afficher le récapitulatif du poste pendant le tri et pouvoir enregistrer un motif de refus par défaut.
+
+**Prompt initial** : « et quand je tri pour le poste, sur le coté droit, j'aimerai bien un petit récap du poste pour que j'ai bien les attentes du poste en tête. » · « aussi, je dois pouvoir enregistrer un motif par défaut si besoin pout être plus rapide »
+
+**Résultat brut** : bloc « Le poste » en haut du volet de droite du tri ; bouton « Enregistrer comme motif par défaut » (tri, dialogue de refus, Gérer les refus sans motif), motif mémorisé dans le navigateur ; décision D-231 ; 3 087 tests verts (un test aléatoire de la carrière a échoué une fois puis est repassé).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 82 : Tri sans boucle infinie, motif plus tard dans la fiche
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Éviter la boucle infinie du « Voir plus tard » dans le tri et permettre « Je donnerai un motif plus tard » au refus depuis la fiche.
+
+**Prompt initial** : « Quand je fais le tri des CV, si je mets "plus tard" quand j'ai fini la boucle, je me retrouve à les revoir, ainsi je fais des boucle infini. je devrai avoir une page "vous avez terminé le trié ou "vous n'avez plus rien a trier" avec un bouton "voir les "a plus tard" ? tu peux reformuler pour un language plus adapté » · « Quand je suis sur la fiche collab et que je veux rejeter je suis obligée de choisir le motif de refus, pareil met un "voir plus tard" qu'on peut cocher etc... »
+
+**Résultat brut** : candidatures « Voir plus tard » mises de côté (hors boucle), écran « Tri terminé » avec « Revoir les n candidatures mises de côté » ; case « Je donnerai un motif plus tard » dans le refus depuis la fiche ; décision D-232 ; test D-232 ; 3 089 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
