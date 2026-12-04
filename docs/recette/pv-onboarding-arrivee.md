@@ -16,3 +16,6 @@ Lien réutilisé / expiré, 5 codes erronés, dépôt de justificatif, DPAE, par
 
 ## Suite complète (constat, non lié à l'onboarding)
 80 verts, 12 échecs sur des specs antérieures : CT-CAR-10 (offre « Responsable paie » introuvable dans la liste), CT-CAR-37 (ANO-CAR-11, anomalie connue ouverte), D-140 (filtre « Publiée », statistiques : libellés/filtres changés depuis D-158/D-159), `socle-droits` tablette (fiche équipe / fiche RH). À trier par l'équipe : spec obsolète ou régression.
+
+## Triage de CT-CAR-10 (constat du 04/12/2026)
+Le manager 1094 (non rattaché) n'est **pas refusé** sur `/recrutement/offres/<id>` d'une offre publiée de 1002 : il voit la **fiche de l'offre** (titre, statut, contrat, description, profil, compétences, manager de l'offre), **sans Kanban, sans candidature, sans note** (le RH, lui, voit les colonnes). Aucune donnée de candidat n'est exposée, mais la règle écrite (RG-REC-07/08 : « le serveur refuse ») et la spec ne sont plus alignées sur le comportement. **Question pour l'équipe** : la lecture de la fiche d'une offre publiée par tout manager est-elle voulue (alors amender la règle et la spec) ou faut-il rétablir le refus (anomalie mineure) ?
