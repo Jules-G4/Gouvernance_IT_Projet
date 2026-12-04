@@ -210,6 +210,18 @@ export function TableauInteractif({
     }
   };
 
+  // D-246 : un clic n'importe où hors des panneaux « Colonnes » / « Filtres » (et de leurs boutons) les ferme
+  useEffect(() => {
+    if (!panneau) return;
+    const dehors = (ev: globalThis.PointerEvent) => {
+      const cible = ev.target;
+      if (!(cible instanceof Element)) return;
+      if (cible.closest(`.${s.panneauTableau}`) || cible.closest(`.${s.barreTableau} button`)) return;
+      setPanneau(null);
+    };
+    document.addEventListener("pointerdown", dehors);
+    return () => document.removeEventListener("pointerdown", dehors);
+  }, [panneau]);
   const idColonnes = `${idBase}-colonnes`;
   const idFiltres = `${idBase}-filtres`;
   const sommeLargeurs = largeurs ? visibles.reduce((t, c) => t + (largeurs[c.cle] ?? 0), 0) : 0;

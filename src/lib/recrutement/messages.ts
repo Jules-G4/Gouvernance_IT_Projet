@@ -76,7 +76,7 @@ export const MSG: Record<string, string> = {
   REC_OFFRE_VALEUR: "Cette date ou cette réponse n'est pas valide. Vérifie-la.",
   REC_OFFRE_NON_ENVOYEE: "Le suivi de l'offre n'est possible que lorsque l'offre est envoyée.",
   REC_NOTE_LONGUE: "Ta note dépasse 2 000 caractères. Raccourcis-la.",
-  REC_INSTANT_PASSE: "La date et l'heure sont déjà passées. Choisis un moment à venir.",
+  REC_INSTANT_PASSE: "Un entretien ne peut pas avoir lieu avant la date de candidature. Choisis une date plus tardive.",
   REC_DUREE: "Choisis une durée entre 15 et 240 minutes, par pas de 15.",
   REC_INTERLOCUTEURS: "Choisis de 1 à 5 interlocuteurs actifs.",
   REC_DEMANDE_VALEUR: "Corrige les champs signalés.",

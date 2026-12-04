@@ -28,7 +28,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
   const zone = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (!ouvert) return;
-    const dehors = (ev: PointerEvent) => { if (zone.current && !zone.current.contains(ev.target as Node)) setOuvert(null); };
+    const dehors = (ev: PointerEvent) => { if (!(ev.target instanceof Element) || !ev.target.closest(`.${st.menu}`)) setOuvert(null); /* D-246 : un clic n'importe où hors d'un menu (même dans la barre de filtres) le ferme */ };
     document.addEventListener("pointerdown", dehors);
     return () => document.removeEventListener("pointerdown", dehors);
   }, [ouvert]);

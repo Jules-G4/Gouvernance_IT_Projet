@@ -1160,7 +1160,8 @@ migrations(mig, nom) as (
     ('20261203000018', '20261203000018_questions_choix_multiple'),
     ('20261203000019', '20261203000019_annuler_entretien_candidature_refusee'),
     ('20261204000020', '20261204000020_demandes_recrutement'),
-    ('20261204000021', '20261204000021_echanges_et_suivi_offre')
+    ('20261204000021', '20261204000021_echanges_et_suivi_offre'),
+    ('20261204000022', '20261204000022_entretien_deja_passe')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
