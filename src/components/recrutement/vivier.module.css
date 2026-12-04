@@ -37,3 +37,7 @@
 .date { white-space: nowrap; }
 /* ANO-VIV-03 : le lien « Ouvrir le CV » a une cible de 44 px au moins, aussi à la souris */
 .lienCv { display: inline-flex; align-items: center; min-height: var(--jules-cible-tactile); }
+
+/* D-235 : « Disponible » ne se coupe plus à 13 pouces ; la date de fin de conservation proche se voit */
+.celluleEtat, .celluleEtat * { white-space: nowrap; }
+.dateProche { font-weight: 700; color: var(--jules-attention-texte); }

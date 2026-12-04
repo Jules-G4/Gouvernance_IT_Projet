@@ -1,14 +1,15 @@
 "use client";
 /**
- * D-188, D-201 : tri des candidatures dans une grande fenêtre centrée : barre d'actions en haut (Refuser, Présélectionner ou Planifier l'entretien, Voir plus tard,
+ * D-188, D-201 : tri des candidatures dans une grande fenêtre centrée : barre d'actions en haut (Refuser, Présélectionner ou Planifier un entretien, Reporter,
  * motif de refus), la fiche utile au centre (CV lu sur place, compétences), l'aide à la décision à droite (correspondance, forces et points à surveiller).
  * Plus de liste des personnes à gauche (place gagnée). Deux étapes se trient : « Nouveau » (Présélectionner ou Refuser) et « Présélectionné »
- * (Planifier l'entretien ou Refuser). La décision reste la personne ; aucune décision automatique, aucun classement (ordre du tableau).
+ * (Planifier un entretien ou Refuser). La décision reste la personne ; aucune décision automatique, aucun classement (ordre du tableau).
  */
 import { useEffect, useState } from "react";
 import { actionFiche } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Selecteur } from "@/components/ui/base";
 import { PanneauLateral } from "@/components/ui/interactifs";
+import MotifParDefaut from "./MotifParDefaut";
 import { FormulaireEntretien } from "./PlanificationEntretien";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
@@ -20,8 +21,9 @@ export interface PropsTri {
   cartes: CarteVue[]; pos: number; onPos: (n: number) => void; occupe: boolean;
   motifPlusTard: boolean; onMotifPlusTard: (b: boolean) => void;
   onPresel: () => void; onRefuser: () => void; onPlusTard: () => void; onFermer: () => void; onOuvrirFiche: () => void;
-  /** Étape triée : « Présélectionné » remplace « Présélectionner » par « Planifier l'entretien ». */ etape?: "Nouveau" | "Présélectionné";
+  /** Étape triée : « Présélectionné » remplace « Présélectionner » par « Planifier un entretien ». */ etape?: "Nouveau" | "Présélectionné";
   /** Formulaire d'entretien ouvert dans la fenêtre (étape « Présélectionné »), et ce qui suit une planification réussie. */ planifOuvert?: boolean; onPlanif?: (b: boolean) => void; onPlanifie?: () => void;
+  /** D-231 : récapitulatif du poste, à droite, pour garder les attentes en tête pendant le tri. */ offre?: { intitule: string; typeContrat?: string | null; niveau?: string | null; profil?: string | null; competences?: string[] };
   /** Motif de refus choisi dans le volet (obligatoire sans la case « motif plus tard »). */ motif: string; onMotif: (m: string) => void; erreurMotif: string | null;
 }
 
@@ -51,8 +53,8 @@ export default function TriNouveaux(p: PropsTri) {
   return (
     <PanneauLateral titre={presel ? "Trier les présélectionnés" : "Trier les nouveaux"} sousTitre={<p className={s.meta}>{p.pos + 1} sur {p.cartes.length}</p>} libelleFermer="Fermer" onFermer={p.onFermer} centre>
       <div className={s.triBarre} role="group" aria-label="Décision">
-        <Bouton disabled={p.occupe} onClick={p.onPresel}>{presel ? "Planifier l'entretien" : "Présélectionner"}</Bouton>
-        <Bouton variante="secondaire" disabled={p.occupe} onClick={p.onPlusTard}>Voir plus tard</Bouton>
+        <Bouton disabled={p.occupe} onClick={p.onPresel}>{presel ? "Planifier un entretien" : "Présélectionner"}</Bouton>
+        <Bouton variante="secondaire" disabled={p.occupe} onClick={p.onPlusTard}>Reporter</Bouton>
         <div className={s.triRefus}>
           <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
           {!p.motifPlusTard && (
@@ -61,9 +63,10 @@ export default function TriNouveaux(p: PropsTri) {
               {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
             </Selecteur>
           )}
+          {!p.motifPlusTard && <MotifParDefaut motif={p.motif} />}
           <label className={s.triCase}>
             <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
-            <span>Je donnerai un motif plus tard</span>
+            <span>Je préciserai le motif plus tard</span>
           </label>
         </div>
       </div>
@@ -94,6 +97,14 @@ export default function TriNouveaux(p: PropsTri) {
         </section>
 
         <aside className={s.triAide} aria-label="Aide à la décision">
+          {p.offre && (
+            <section className={s.triPoste} aria-label="Le poste">
+              <h4>Le poste : {p.offre.intitule}</h4>
+              {[p.offre.typeContrat, p.offre.niveau].filter(Boolean).length > 0 && <p className={s.meta}>{[p.offre.typeContrat, p.offre.niveau].filter(Boolean).join(" · ")}</p>}
+              {(p.offre.competences?.length ?? 0) > 0 && <ul className={s.pastilles}>{p.offre.competences?.map((x) => <li key={x}><Badge statut="info">{x}</Badge></li>)}</ul>}
+              {p.offre.profil && <p className={s.triProfil}>{p.offre.profil}</p>}
+            </section>
+          )}
           <div className={s.triAideEntete}>
             <Rond grande valeur={corr?.pourcentage ?? carte.correspondance} />
             <div>

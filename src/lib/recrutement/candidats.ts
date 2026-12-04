@@ -19,7 +19,7 @@ import {
 export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null }
 
 export interface KanbanVue {
-  offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null };
+  offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null; /** D-231 : récapitulatif du poste pour le tri. */ typeContrat?: string | null; niveau?: string | null; profil?: string | null; competences?: string[] };
   /** RH_ADMIN en vue RH : seul à pouvoir aller en « Offre envoyée » et « Intégré » (RG-REC-12). */
   estRh: boolean;
   /** Offre Publiée : saisie et mouvements possibles ; sinon lecture seule (RG-REC-02). */
@@ -38,7 +38,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const autrui = d.acces === "rh" && d.offre.cree_par !== ctx.moi.id;
   // D-212 (rapidité) : l'offre et ses cartes sont lues ensemble
   const [o, c] = await Promise.all([
-    a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences").eq("id", d.offre.id).single(),
+    a.from("offres_emploi").select("id, intitule, statut, date_publication, date_cloture, competences, type_contrat, niveau_classification, profil_recherche").eq("id", d.offre.id).single(),
     a.from("candidatures").select("id, nom, prenom, date_candidature, source, colonne, message_interne, competences, competences_cv, cv_type, cv_analyse_le, motif_refus").eq("offre_id", d.offre.id).limit(2000),
   ]);
   if (o.error || !o.data) throw new Error("offre");
@@ -51,7 +51,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   return {
     statut: "ok",
     kanban: {
-      offre: { id: o.data.id, intitule: o.data.intitule, statut: o.data.statut, clotureDepassee: clotureDepassee(o.data.statut, o.data.date_cloture, ctx.dateRef), datePublication: o.data.date_publication, dateCloture: o.data.date_cloture },
+      offre: { id: o.data.id, intitule: o.data.intitule, statut: o.data.statut, clotureDepassee: clotureDepassee(o.data.statut, o.data.date_cloture, ctx.dateRef), datePublication: o.data.date_publication, dateCloture: o.data.date_cloture, typeContrat: o.data.type_contrat ?? null, niveau: o.data.niveau_classification ?? null, profil: o.data.profil_recherche ?? null, competences: (o.data.competences as string[] | null) ?? [] },
       estRh: d.acces === "rh", ouverte: o.data.statut === "publiee" && !autrui, ...(autrui ? { autrui: true } : {}), cartes,
     },
   };

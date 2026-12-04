@@ -1,4 +1,4 @@
-// D-175 : deux vues du Kanban (Tri, Suivi), plus de colonne « Intégré », bouton « Créer le profil collaborateur » sur « Offre envoyée »
+// D-175 : deux vues du Kanban (Tri, Suivi), plus de colonne « Intégré », bouton « Créer le collaborateur » sur « Offre envoyée »
 import { renderToString as rendre } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
@@ -25,9 +25,9 @@ describe("D-197 : un seul tableau (fin des vues Tri / Suivi du D-175)", () => {
     expect(h).not.toContain('aria-label="Vue du tableau"');
     expect(rendre(<KanbanClient kanban={kanban("Intégré")} />).replaceAll("<!-- -->", "")).toContain("Recrutement conclu : Léa Martin");
   });
-  it("le menu propose « Créer le profil collaborateur » (RH) et non plus « Passer en « Intégré » »", () => {
+  it("le menu propose « Créer le collaborateur » (RH) et non plus « Passer en « Intégré » »", () => {
     const l = mouvementsPossibles("Offre envoyée", true).map((m) => m.libelle);
-    expect(l).toContain("Créer le profil collaborateur");
+    expect(l).toContain("Créer le collaborateur");
     expect(l.join()).not.toContain("Passer en « Intégré »");
   });
 });

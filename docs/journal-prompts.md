@@ -4353,9 +4353,171 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
+## Entrée 80 : Fiche candidat : boutons Refuser et Planifier côte à côte, fixes
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Aligner « Refuser » et « Planifier un entretien » (même taille) et les garder visibles quand on fait défiler la fiche.
+
+**Prompt initial** : « Dans la fiche collab => le bouton refuser est trop gros comparé à celui de planifier un entretien. De plus quand je déroule la fiche je devrais toujours pouvoir les voir. Tu peux les mettre côté à côté qui ne bouge pas ? »
+
+**Résultat brut** : « Refuser la candidature » déplacé dans l'en-tête de la fiche à côté de « Planifier un entretien », même taille ; en-tête des fenêtres fixe au défilement ; test D-174 adapté ; décision D-230 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 81 : Tri : récapitulatif du poste et motif de refus par défaut
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Afficher le récapitulatif du poste pendant le tri et pouvoir enregistrer un motif de refus par défaut.
+
+**Prompt initial** : « et quand je tri pour le poste, sur le coté droit, j'aimerai bien un petit récap du poste pour que j'ai bien les attentes du poste en tête. » · « aussi, je dois pouvoir enregistrer un motif par défaut si besoin pout être plus rapide »
+
+**Résultat brut** : bloc « Le poste » en haut du volet de droite du tri ; bouton « Enregistrer comme motif par défaut » (tri, dialogue de refus, Gérer les refus sans motif), motif mémorisé dans le navigateur ; décision D-231 ; 3 087 tests verts (un test aléatoire de la carrière a échoué une fois puis est repassé).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 82 : Tri sans boucle infinie, motif plus tard dans la fiche
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Éviter la boucle infinie du « Voir plus tard » dans le tri et permettre « Je donnerai un motif plus tard » au refus depuis la fiche.
+
+**Prompt initial** : « Quand je fais le tri des CV, si je mets "plus tard" quand j'ai fini la boucle, je me retrouve à les revoir, ainsi je fais des boucle infini. je devrai avoir une page "vous avez terminé le trié ou "vous n'avez plus rien a trier" avec un bouton "voir les "a plus tard" ? tu peux reformuler pour un language plus adapté » · « Quand je suis sur la fiche collab et que je veux rejeter je suis obligée de choisir le motif de refus, pareil met un "voir plus tard" qu'on peut cocher etc... »
+
+**Résultat brut** : candidatures « Voir plus tard » mises de côté (hors boucle), écran « Tri terminé » avec « Revoir les n candidatures mises de côté » ; case « Je donnerai un motif plus tard » dans le refus depuis la fiche ; décision D-232 ; test D-232 ; 3 089 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 83 : Recette E2E du module recrutement (RH) et corrections 1 à 4
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Tester en RH les fonctionnalités du module recrutement sur l'URL publique, puis corriger les incohérences relevées.
+
+**Prompt initial** : « Testes toutes les fonctionnalités du module recrutement en tant que RH hein » · « En priorité, donc le calendrier, planifier un entretien, rejeter quelqu'un bouton de masse, ext... » · « vérifie bien les accès et tout » · « sans rien enregistrer, => tu peux enregistrer, c'est vraiment des faux comptes donc fait toi plaisir » · « corrige d'abord toutes les incohérences (1,2,3 et 4) puis test les choses non testé. Que penses tu du temps de chargement des pages ? C'est un peu lent non ? Que penses tu de la complexité du SIRH ? C'est assez difficile de s'y retrouver ? » · « Je veux que tu sois très exigeant et pointilleux »
+
+**Résultat brut** : recette Playwright (scripts hors dépôt) en RH, collaborateur et manager sur l'URL publique ; 8 points relevés ; écritures de test en production (un entretien, un refus, un événement créé puis supprimé) ; correctifs D-233 (bouton « Modifier l'offre », agenda et alerte de chevauchement, hauteur du champ interlocuteurs, avance à « Entretien planifié ») ; test D-233.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 84 : Harmonisation du vocabulaire du module recrutement et correctifs de recette
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le glossaire validé, corriger les défauts concrets relevés en recette et interdire au manager d'ajouter un candidat.
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : lot 1 : libellés unifiés (Planifier un entretien, Reporter, Refus à préciser, Créer le collaborateur, Entretiens annuels), bouton et action « Ajouter un candidat » réservés au RH (serveur et interface), consigne de recherche retirée de l'affichage permanent, colonne « Étape atteinte » masquée par défaut dans le vivier, slogan limité à l'accueil ; décision D-235 ; tests adaptés ; 3 093 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 85 : Kanban : sélection multiple et propositions du vivier repliées
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le lot 2 de la mission validée (Kanban compact, sélection multiple).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : case de sélection par carte, barre d'actions avec refus groupé (motif commun, action serveur par candidature), propositions du vivier repliées par défaut ; décision D-236 ; test D-236 ; 3 095 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 86 : Recherche transversale de candidats et libellés de recherche unifiés
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le lot 3 de la mission validée (recherche de candidats toutes offres confondues, libellés de recherche unifiés).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : page et onglet « Candidats » (RH), recherche par action serveur sans mots dans l'adresse, placeholders « Rechercher … » harmonisés ; décision D-237 ; test D-237 ; 3 099 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 87 : « À faire » du recrutement et compteurs par étape
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le lot 4 de la mission validée (accueil « À faire », compteurs par étape sur les offres).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : carte « À faire » (tri, refus à préciser, clôtures) et résumé des étapes sur chaque offre du RH ; décision D-238 ; test D-238 ; 3 103 tests verts. Alertes de stagnation et indicateurs de qualité non faits à ce stade.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 88 : Statistiques guidées (échantillon faible, offres actives à ce jour)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer la première partie du lot 5 de la mission validée (statistiques guidées).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : bandeau « Peu de données » sous 5 candidatures, mention « À ce jour » sur « Offres actives » ; décision D-239 ; test D-239. R24 à R26 non faits à ce stade.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
 ---
 
-## Entrée 80 : Analyse automatique des CV codée sur une branch, rattrapée par develop
+## Entrée 89 : Analyse automatique des CV codée sur une branch, rattrapée par develop
 
 **Date, auteur et outil** : 30/11/2026 au 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5), skills product-owner, rh-metier, rgpd-securite, ux-ui
 
@@ -4375,7 +4537,7 @@ _À compléter par l'équipe_
 
 ---
 
-## Entrée 81 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
+## Entrée 90 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
 
 **Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5)
 
@@ -4383,7 +4545,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-230 consignée (D-209 puis D-218 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-240 consignée (D-209, D-218 puis D-230 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

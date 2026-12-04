@@ -11,6 +11,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { normaliser } from "@/lib/recherche";
 import type { LigneRefus } from "@/lib/recrutement/motifs-en-masse";
 import { dateFr } from "@/lib/recrutement/regles";
+import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import s from "./recrutement.module.css";
 
 export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }: { offre: { id: string; intitule: string }; lignes: LigneRefus[]; motifs: string[] }) {
@@ -19,6 +20,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
   const [avec, setAvec] = useState("sans");
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [motif, setMotif] = useState("");
+  useMotifDefautInitial(motif, setMotif);
   const [commentaire, setCommentaire] = useState("");
   const [confirmer, setConfirmer] = useState(false);
   const [occupe, setOccupe] = useState(false);
@@ -48,7 +50,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
 
   return (
     <div className={s.pile}>
-      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus sans motif : ${offreEnCours.intitule}`} />
+      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus à préciser : ${offreEnCours.intitule}`} />
       {message && <Toast type={message.type} onFermer={() => setMessage(null)}>{message.texte}</Toast>}
       {lignes.length === 0 ? (
         <EtatVide titre="Aucun refus sur cette offre." ></EtatVide>
@@ -58,7 +60,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
             <Champ id="motifs-recherche" libelle="Rechercher" libelleMasque type="search" placeholder="Rechercher : nom, motif, étape…" value={recherche} onChange={(e) => setRecherche(e.target.value)} maxLength={60} autoComplete="off" />
             <Selecteur id="motifs-avec" libelle="Motif" largeur="auto" value={avec} onChange={(e) => setAvec(e.target.value)}>
               <option value="">Tous les refus ({lignes.length})</option>
-              <option value="sans">{`Sans motif (${lignes.filter((l) => l.motif === null).length})`}</option>
+              <option value="sans">{`À préciser (${lignes.filter((l) => l.motif === null).length})`}</option>
               <option value="avec">{`Avec motif (${lignes.filter((l) => l.motif !== null).length})`}</option>
             </Selecteur>
           </div>
@@ -71,6 +73,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
               </Selecteur>
               <Bouton disabled={selection.length === 0 || !motif} onClick={() => { setErreur(null); setConfirmer(true); }}>Appliquer à la sélection</Bouton>
             </div>
+            <MotifParDefaut motif={motif} />
             <ZoneTexte id="motifs-commentaire" libelle="Commentaire (facultatif, le même pour tous)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
           </Carte>
           {visibles.length === 0 ? <EtatVide discret titre="Aucune candidature avec ces filtres." /> : (
@@ -84,7 +87,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
                   <li key={l.id}>
                     <label className={s.ligneMasse}>
                       <input type="checkbox" disabled={l.motif !== null} checked={coches.has(l.id)} onChange={() => basculer(l.id)} aria-label={`Choisir ${l.prenom} ${l.nom}`} />
-                      <span className={s.cellulePrincipale}><strong>{l.prenom} {l.nom}</strong><span className={s.meta}>{l.motif ?? "Sans motif"}</span></span>
+                      <span className={s.cellulePrincipale}><strong>{l.prenom} {l.nom}</strong><span className={s.meta}>{l.motif ?? "Motif à préciser"}</span></span>
                       <Badge statut="neutre">Étape atteinte : {l.etapeAtteinte}</Badge>
                       <span className={s.meta}>{l.refuseLe ? `Refusé le ${dateFr(l.refuseLe.slice(0, 10))}` : "Refusé"}</span>
                     </label>

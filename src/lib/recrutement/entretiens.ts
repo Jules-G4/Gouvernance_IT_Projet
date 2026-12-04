@@ -7,6 +7,7 @@ import { ajouterJours, estDateIso, DATE_MAX, DATE_MIN } from "@/lib/absences/cal
 import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { avertissementJour, dansLes7Jours, dureeValide, lienCvValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
+import { deplacerCarte } from "./candidats";
 import type { PersonneChoix } from "./offres";
 import { chargerModeles } from "./modeles-grille";
 import { critereDepuisModele, modelePropose, type ModeleGrille } from "./modeles-grille-regles";
@@ -59,6 +60,8 @@ export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: Sa
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
   const r = await rpc("rec_planifier_entretien", { p_carte: d.carte.id, p_type: brut.type, p_debut: instant, p_duree: duree, p_interlocuteurs: ids, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok) return echec(r.code, r.code === "REC_INTERLOCUTEURS" ? { champs: { interlocuteurs: "Choisis de 1 à 5 interlocuteurs actifs." } } : {});
+  // D-233 : planifier un entretien fait avancer la carte à « Entretien planifié » (depuis Nouveau ou Présélectionné) ; un échec ici ne remet pas en cause l'entretien, déjà enregistré
+  if (d.carte.colonne === "Nouveau" || d.carte.colonne === "Présélectionné") await deplacerCarte(ctx, d.carte.id, { depuis: d.carte.colonne, vers: "Entretien planifié" }).catch(() => null);
   const avertissements: string[] = [];
   const j = avertissementJour(date);
   if (j) avertissements.push(j);

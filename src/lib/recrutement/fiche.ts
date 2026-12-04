@@ -195,7 +195,7 @@ export async function adresseTemporaireCv(ctx: CtxRec, carteId: unknown, telecha
   return { statut: "ok", url: s.data.signedUrl };
 }
 
-/** D-188 : préciser le motif d'un refus enregistré sans motif (« Je donnerai un motif plus tard »). Mêmes droits que le refus, liste fermée de RG-REC-13. */
+/** D-188 : préciser le motif d'un refus enregistré sans motif (« Je préciserai le motif plus tard »). Mêmes droits que le refus, liste fermée de RG-REC-13. */
 export async function preciserMotif(ctx: CtxRec, carteId: unknown, motif: unknown, commentaire: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   const d = await droitSurCarte(ctx, carteId, "motif_ecriture");
   if (!d) return refuse;

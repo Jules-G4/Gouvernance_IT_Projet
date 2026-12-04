@@ -5,7 +5,7 @@ import GererRefusClient from "@/components/recrutement/GererRefusClient";
 import { refusDeLOffre } from "@/lib/recrutement/motifs-en-masse";
 import { ouvrirRec, pageErreurRec } from "../../../garde";
 
-export const metadata: Metadata = { title: "Gérer les refus" };
+export const metadata: Metadata = { title: "Refus à préciser" };
 
 export default async function PageRefus({ params }: { params: Promise<{ id: string }> }) {
   const g = await ouvrirRec();

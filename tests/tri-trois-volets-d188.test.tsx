@@ -1,5 +1,5 @@
 // @vitest-environment node
-// D-188, RG-REC-84 à 87 : tri en trois volets, « Je donnerai un motif plus tard », motif à préciser
+// D-188, RG-REC-84 à 87 : tri en trois volets, « Je préciserai le motif plus tard », motif à préciser
 import { renderToString as rendre } from "react-dom/server";
 import type { ReactElement } from "react";
 import { readFileSync } from "node:fs";
@@ -25,14 +25,14 @@ describe("RG-REC-84, D-201 : tri sur deux volets, décision en haut", () => {
     const h = renderToString(<TriNouveaux cartes={cartes} pos={0} onPos={noop} occupe={false} motifPlusTard={false} onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
     expect(h).not.toContain('aria-label="Candidatures à trier"'); // plus de liste des personnes à gauche (D-201)
     expect(h.indexOf('aria-label="Décision"')).toBeLessThan(h.indexOf('aria-label="Fiche de la personne"')); // boutons en haut
-    for (const t of ['aria-label="Fiche de la personne"', 'aria-label="Aide à la décision"', "La décision vous appartient.", "Je donnerai un motif plus tard", "Voir plus tard", "Présélectionner", "Refuser", "1 sur 2"]) expect(h, t).toContain(t);
+    for (const t of ['aria-label="Fiche de la personne"', 'aria-label="Aide à la décision"', "La décision vous appartient.", "Je préciserai le motif plus tard", "Reporter", "Présélectionner", "Refuser", "1 sur 2"]) expect(h, t).toContain(t);
         expect(h).toContain("notifMatch");
     expect(h.replaceAll("<!-- -->", "")).toContain("80 %");
   });
-  it("étape « Présélectionné » : « Planifier l'entretien » remplace « Présélectionner »", () => {
+  it("étape « Présélectionné » : « Planifier un entretien » remplace « Présélectionner »", () => {
     const h = renderToString(<TriNouveaux cartes={cartes} pos={0} onPos={noop} occupe={false} etape="Présélectionné" motifPlusTard={false} onMotifPlusTard={noop} motif="" onMotif={noop} erreurMotif={null} onPresel={noop} onRefuser={noop} onPlusTard={noop} onFermer={noop} onOuvrirFiche={noop} />);
     expect(h).toContain("Trier les présélectionnés");
-    expect(h).toContain("Planifier l&#x27;entretien");
+    expect(h).toContain("Planifier un entretien");
     expect(h).not.toContain(">Présélectionner<");
     expect(h).toContain(">Refuser<");
   });
