@@ -66,8 +66,8 @@ export interface LigneOffreDroit { id: string; id_manager: number | null; statut
  * (déplacer, refuser, saisir, noter, planifier, grille, CV, retrait de refus) ne sont permises que sur SES offres (créées par lui).
  * Les droits RGPD du candidat (effacement, rectification, effacement du CV) restent ouverts à TOUT le service RH : ils ne dépendent pas de l'offre.
  */
-/** D-235 : actions réservées au service RH : le manager rattaché les voit refusées (il suit et conduit les entretiens, il n'ajoute pas de candidat). */
-export const ACTIONS_RESERVEES_RH: ReadonlySet<string> = new Set(["candidat_saisie"]);
+/** D-248 : l'onboarding est réservé au RH (le manager ne le voit plus). D-235 : actions réservées au service RH : le manager rattaché les voit refusées (il suit et conduit les entretiens, il n'ajoute pas de candidat). */
+export const ACTIONS_RESERVEES_RH: ReadonlySet<string> = new Set(["candidat_saisie", "onboarding_page", "onboarding_ecriture"]);
 
 export const ACTIONS_ECRITURE_OFFRE: ReadonlySet<string> = new Set([
   "candidat_saisie", "cv_ecriture", "entretien_ecriture", "kanban_mouvement", "motif_ecriture", "note_ecriture", "refus_retrait",

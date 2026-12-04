@@ -61,25 +61,25 @@ describe("Rappels de l'accueil collaborateur", () => {
     expect(JSON.stringify(r)).not.toContain("1091");
   });
 
-  it("QD-09 : validée il y a moins de 7 jours : « Bonne nouvelle : Adrien a validé ta demande… », visible ; plus de 7 jours : plus de rappel", async () => {
+  it("QD-09 : validée il y a moins de 7 jours : « Félicitations ! Ta demande d'absence… a été acceptée », visible ; plus de 7 jours : plus de rappel", async () => {
     const m = monde();
     const e = ok(await envoyerDemande(m.ctx(1004), saisie({ debut: "2026-12-21", fin: "2026-12-23" }), "envoyer"));
     m.etat.maintenant = "2026-12-15T10:41:00.000Z";
     ok(await decider(m.ctx(1002), { id: e.id, action: "valider" }));
     const jour = (d: string) => rappelsCollaborateur(m.ctx(1004, d));
     // jour même, 7e jour : visibles ; 8e jour : disparu (rien n'est mémorisé : le même calcul donne un autre résultat)
-    expect(ok(await jour("2026-12-15")).rappels.map(texteRappel)).toEqual(["Bonne nouvelle : Adrien a validé ta demande du 21/12 au 23/12/2026."]);
+    expect(ok(await jour("2026-12-15")).rappels.map(texteRappel)).toEqual(["Félicitations ! Ta demande d'absence du 21/12 au 23/12/2026 a été acceptée (par Adrien)."]);
     expect(ok(await jour("2026-12-22")).rappels).toHaveLength(1);
     expect(ok(await jour("2026-12-23")).rappels).toHaveLength(0);
     expect(m.etat.demandes[0].statut).toBe("validee"); // aucune écriture liée au rappel
   });
 
-  it("QD-09, RJ-06 : refusée : « Adrien a répondu… elle est refusée », lien « Voir le motif », mais jamais le motif ni le commentaire dans le fil", async () => {
+  it("QD-09, RJ-06 : refusée : « Ta demande d'absence… a été refusée », lien « Voir le motif », mais jamais le motif ni le commentaire dans le fil", async () => {
     const m = monde();
     const e = ok(await envoyerDemande(m.ctx(1004), saisie(), "envoyer"));
     ok(await decider(m.ctx(1002), { id: e.id, action: "refuser", motif: "Autre motif", commentaire: "Projet urgent confidentiel" }));
     const r = await rappelsCollaborateur(m.ctx(1004, "2026-12-18"));
-    expect(ok(r).rappels.map(texteRappel)).toEqual(["Adrien a répondu à ta demande du 04/01 au 05/01/2027 : elle est refusée."]);
+    expect(ok(r).rappels.map(texteRappel)).toEqual(["Ta demande d'absence du 04/01 au 05/01/2027 a été refusée (par Adrien)."]);
     const h = html(r);
     expect(h).toContain("Voir le motif");
     expect(h + JSON.stringify(r)).not.toMatch(/Autre motif|Projet urgent|Nécessités/);

@@ -4640,3 +4640,39 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 96 : Barre de recherche du module et onboarding réservé au RH
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Remplacer l'onglet « Candidats » par une recherche présente sur tout le module ; retirer l'onboarding au manager.
+
+**Prompt initial** : « Oui pour la recherche et l'onboarding, vas-y. » · « pas contre le manager ne doit pas voir l'onboarding »
+
+**Résultat brut** : onglet « Candidats » supprimé ; barre `RechercheCandidatsBarre` dans un layout du module ; onboarding (liste, fiche, tâches, PDF) refusé au manager côté serveur, onglet et ligne « À faire » retirés ; tests mis à jour (3 140 verts) ; `next build` vérifié.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 97 : Demande de recrutement acceptée = offre créée, détails et notifications
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Voir les détails d'une demande de recrutement, créer l'offre à l'acceptation et notifier les personnes des décisions.
+
+**Prompt initial** : « Quand le manager fait une demande de recrutement, je ne peux pas voir les détails » · « en tant que RH » · « Quand j'accepte la demande de recrutement, cela doit créer l'offre avec les infos que le manager à rentrée. Et la RH doit juste venir completer » · « Si j'accepte la demande de recrutement, des congés etc... les personnes doivent recevior une notification "Felicitation a demande de recrutement a été accepté" "Votre demande d'absence a été accepté" pareil pour les refus »
+
+**Résultat brut** : migration 20261204000023 (offre brouillon créée par `rec_demande_decider`, colonne `offre_id`) ; fiche détaillée par demande et redirection vers la complétion de l'offre ; lignes de notification pour le manager et messages d'absence reformulés ; tests mis à jour.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

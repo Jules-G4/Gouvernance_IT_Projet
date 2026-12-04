@@ -773,6 +773,10 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Déposer une demande | Refusé | Oui | Refusé |
 | Annuler une demande | Refusé | La sienne, tant qu'elle est en attente | Refusé |
 | Accepter ou refuser (motif obligatoire) | Oui | Refusé | Refusé |
+| À l'acceptation : offre créée en brouillon (intitulé, service, contrat, manager repris de la demande ; `cree_par` = le RH qui accepte) | Oui, puis il la complète (D-206) | Refusé (lecture de l'offre selon ses droits habituels) | Refusé |
+| Notification de la décision (« À faire maintenant », 7 jours, motif repris au refus) | Non | Pour ses demandes seulement (périmètre = session) | Non |
+
+La justification du manager n'est jamais copiée dans le texte public de l'offre.
 
 ### Échanges avec le candidat et suivi de l'offre (D-245)
 
@@ -783,3 +787,11 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Enregistrer délai / réponse de l'offre | Ses offres seulement | Offres rattachées | Refusé |
 
 Les échanges suivent les notes : immuables, effacés avec la fiche (RGPD). Le journal ne garde que le canal et le sens, jamais le texte.
+
+### Onboarding : réservé au RH (D-248)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR |
+|---|---|---|---|
+| Liste, fiche, tâches, PDF d'onboarding | Oui (les offres qu'il gère pour l'écriture) | **Refusé** (refus neutre tracé) | Refusé |
+
+Cette ligne remplace les droits du manager rattaché des sections antérieures sur l'onboarding.

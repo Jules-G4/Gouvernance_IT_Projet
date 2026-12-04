@@ -368,3 +368,14 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .etoileFavori:hover:not(:disabled) { background: var(--jules-attention-fond); }
 .etoileFavori:disabled { cursor: default; }
 .etoileFavori:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* D-248 : barre de recherche de candidats du module */
+.rechercheBarre { position: relative; display: flex; flex-direction: column; gap: var(--jules-esp-1); margin-bottom: var(--jules-esp-4); max-width: 40rem; }
+.rechercheLibelle { font-weight: var(--jules-poids-action); }
+.rechercheChamp { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); font: inherit; }
+.rechercheChamp:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.rechercheResultats { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin-top: var(--jules-esp-1); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-menu); }
+
+.detailDemande { display: grid; gap: var(--jules-esp-2); margin: var(--jules-esp-2) 0 0; }
+.detailDemande dt { color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.detailDemande dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
