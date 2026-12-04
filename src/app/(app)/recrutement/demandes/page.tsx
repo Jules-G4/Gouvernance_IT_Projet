@@ -1,0 +1,30 @@
+/**
+ * D-244 (M5) : « Demandes de recrutement ». Manager (vue manager) : dépose et suit SES demandes ; RH (vue RH) : les traite. Tout autre rôle ou vue
+ * reçoit le refus habituel, sans donnée. La liste est calculée par le serveur (périmètre de la session).
+ */
+import type { Metadata } from "next";
+import AccesRefuse from "@/components/pages/AccesRefuse";
+import DemandesClient from "@/components/recrutement/DemandesClient";
+import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
+import { listeDemandes } from "@/lib/recrutement/demandes";
+import { ouvrirRec, pageErreurRec } from "../garde";
+
+export const metadata: Metadata = { title: "Demandes de recrutement" };
+
+export default async function PageDemandes() {
+  const g = await ouvrirRec();
+  if (!("ctx" in g)) return g.page;
+  let r;
+  try {
+    r = await listeDemandes(g.ctx);
+  } catch {
+    return pageErreurRec();
+  }
+  if (r.statut !== "ok") return <AccesRefuse />;
+  return (
+    <>
+      <OngletsRecrutement actif="demandes" rh={g.ctx.estRh} candidats />
+      <DemandesClient rh={r.rh} demandes={r.demandes} />
+    </>
+  );
+}
