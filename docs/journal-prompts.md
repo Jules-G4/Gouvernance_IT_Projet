@@ -4460,3 +4460,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 86 : Recherche transversale de candidats et libellés de recherche unifiés
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le lot 3 de la mission validée (recherche de candidats toutes offres confondues, libellés de recherche unifiés).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : page et onglet « Candidats » (RH), recherche par action serveur sans mots dans l'adresse, placeholders « Rechercher … » harmonisés ; décision D-237 ; test D-237 ; 3 099 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
