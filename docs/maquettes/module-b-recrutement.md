@@ -1512,3 +1512,117 @@ Chaque message dit **ce qui se passe, pourquoi et quoi faire**. Les codes **M-RE
 | Date | Modification | Auteur |
 |---|---|---|
 | 18/11/2026 | Création (étape 3, D-069 / Q-23 à Q-25, D-071) : écrans RB-01 à RB-18, parcours RH_ADMIN et MANAGER rattaché, catalogue M-REC-01 à 191, questions QMB-01 à 17, écarts E-1 à E-6. Statut « Proposée ». | agent ux-ui |
+
+## 21. Onboarding de la personne recrutée : « Mon arrivée » et traitement par le RH (D-257, RG-REC-109 à 115, avis rgpd §19)
+
+> Maquette textuelle **proposée, non validée** : **nouveaux écrans** (ONB-01 à ONB-05) → validation humaine obligatoire avant tout code (CLAUDE.md §7, déclencheur 4). Ton **tutoiement** (messages-tutoiement.md), composants du design system (`Champ`, `Bouton`, `Banniere`, `Badge`, `Carte`, `FenetreConfirmation`), **sans Jules** dans les zones de travail (Jules peut apparaître dans la bulle d'accueil de ONB-01 seulement). Formats : **13 pouces** et **tablette** (une colonne, boutons ≥ 44 px). Aucune donnée réelle.
+
+### 21.1 Parcours
+
+**FUTUR COLLABORATEUR** : lien reçu du RH (RG-REC-110) → choisit son mot de passe → **ONB-01 « Mon arrivée »** → vérifie ses informations (ONB-02) → dépose ses justificatifs (ONB-03) → **transmet** (ONB-04) → attend ; si le RH rouvre, il corrige puis retransmet ; après la DPAE, il voit le message de clôture (ONB-04, état final). Le jour de l'arrivée il passe à l'application normale ; « Mon arrivée » reste en lecture seule.
+
+**RH_ADMIN** : fiche d'onboarding (existante) → **ONB-05** bloc « Dossier d'arrivée » : donne l'accès (lien), voit l'état, lit les pièces, traite les signalements, rouvre ou clique « DPAE effectuée ». L'accueil RH affiche « n dossier(s) d'arrivée à traiter » dans « À faire maintenant ».
+
+**MANAGER** : aucun écran, aucune entrée de menu, aucune ligne de tâche (D-248).
+
+### 21.2 Menu et navigation du futur collaborateur
+
+Une **seule entrée** : « Mon arrivée ». Pas de barre d'onglets du module, pas de recherche de candidats, pas d'accueil GTA. Barre du bas (tablette, mobile) : 1 entrée. Statut affiché sous le nom, en pied de menu : badge « **Futur collaborateur** » (mot + icône, jamais la couleur seule). Toute autre adresse : écran de refus neutre (M-ONB-30).
+
+### 21.3 ONB-01 « Mon arrivée » (page unique, 4 cartes empilées)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Mon arrivée                         [Futur collaborateur]     │
+│ Bienvenue Julie ! Tu arrives le lundi 4 janvier 2027.         │
+│ Il reste 3 étapes pour préparer ton arrivée.                  │
+│ ● 1 Mes informations   ○ 2 Mes justificatifs   ○ 3 Transmettre│
+├──────────────────────────────────────────────────────────────┤
+│ [Carte 1] Mes informations              (ONB-02)              │
+│ [Carte 2] Mes justificatifs             (ONB-03)              │
+│ [Carte 3] Transmettre mon dossier       (ONB-04)              │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- Le suivi en 3 étapes est du **texte + icône** (fait / à faire), jamais la couleur seule. Chaque carte est repliée une fois faite (clic pour rouvrir).
+- Bandeau fixe (Banniere info) : « **Dépose uniquement des documents fictifs.** Ce site est une démonstration pédagogique. » (M-ONB-01)
+- État vide / chargement : « Chargement de ton dossier… » ; erreur réseau : « Oups, ton dossier n'a pas pu s'afficher. Vérifie ta connexion, puis recharge la page. » (M-ONB-02)
+
+### 21.4 ONB-02 Carte « Mes informations » (RG-REC-111)
+
+Liste en lecture seule, une ligne par information : **Nom · Prénom · Date de naissance · Poste · Service · Type de contrat · Date d'arrivée · Manager · Fin de période d'essai**. À droite de chaque ligne, un bouton tertiaire « **Signaler une erreur** » (ouvre un champ de 200 caractères avec compteur « 0 / 200 », bouton « Envoyer »). **Jamais** de salaire ni de lieu de travail.
+
+En bas : deux réponses exclusives, l'une obligatoire :
+- bouton principal « **Tout est correct** » ;
+- ou, si au moins une erreur est signalée, le texte « 1 erreur signalée au service RH » (la réponse est alors considérée donnée).
+
+Messages : succès « Merci, c'est noté. » (M-ONB-10) ; trop long « Ton message fait plus de 200 caractères. Raccourcis-le. » (M-ONB-11) ; caractère refusé « Ton message ne peut pas commencer par = + - ou @. » (M-ONB-12) ; après transmission, la carte est en lecture seule : « Ton dossier est transmis, tu ne peux plus le modifier. » (M-ONB-13).
+
+### 21.5 ONB-03 Carte « Mes justificatifs » (RG-REC-112)
+
+Quatre lignes :
+
+| Justificatif | Obligatoire | État | Actions |
+|---|---|---|---|
+| Pièce d'identité | oui | « À déposer » ou « Déposé le 29/12/2026 » | Choisir un fichier · Remplacer · Supprimer |
+| Justificatif de sécurité sociale | oui | idem | idem |
+| RIB | oui | idem | idem |
+| Titre de séjour | seulement si coché | case « **Je suis concerné(e) par un titre de séjour** » ; masqué sinon | idem |
+
+- Une zone d'aide unique au-dessus : « Formats acceptés : PDF, JPG ou PNG, 5 Mo au plus par fichier. Ces pièces servent à la déclaration préalable à l'embauche (DPAE) et seront **supprimées une fois la DPAE faite**. » (M-ONB-20)
+- Pendant le dépôt : bouton désactivé avec « Dépôt en cours… » (indicateur de chargement, annoncé aux lecteurs d'écran).
+- Erreurs (ce qui se passe, pourquoi, quoi faire) : fichier trop lourd « Ce fichier fait 6 Mo, la limite est de 5 Mo. Réduis-le ou choisis un autre fichier. » (M-ONB-21) ; mauvais format « Ce fichier n'est pas un PDF, un JPG ou un PNG. Choisis un autre fichier. » (M-ONB-22) ; échec « Oups, le dépôt n'a pas marché : rien n'a été enregistré. Vérifie ta connexion, puis réessaie. » (M-ONB-23) ; justificatif supprimé « Justificatif supprimé. » (M-ONB-24).
+- Décocher « titre de séjour » après un dépôt : fenêtre de confirmation « Supprimer ton titre de séjour déposé ? » · « Supprimer » (danger) · « Garder ».
+
+### 21.6 ONB-04 Carte « Transmettre mon dossier » : états
+
+| État | Ce que voit la personne | Bouton |
+|---|---|---|
+| **En cours** (incomplet) | « Il manque : <liste> » (ex. « RIB », « confirmation de tes informations ») | « Transmettre mon dossier au service RH » **désactivé**, raison écrite sous le bouton |
+| **En cours** (complet) | « Tout est prêt. » | Bouton principal actif |
+| **Transmis** | Badge « Dossier transmis le 30/12/2026 à 10:00 » ; « Le service RH vérifie ton dossier. » | aucun |
+| **Rouvert** | Banniere attention « Le service RH te redemande une correction : « RIB illisible ». Corrige-le puis retransmets ton dossier. » | bouton actif quand corrigé |
+| **DPAE faite** | Banniere succès « La DPAE a été faite le 31/12/2026. Tes pièces ont été supprimées. » ; justificatifs : « Supprimés » | aucun |
+
+Fenêtre de confirmation à la transmission : titre « Transmettre ton dossier ? » ; texte « Après la transmission, tu ne pourras plus le modifier. » ; « Transmettre » · « Revenir ». Succès : « Ton dossier est transmis au service RH. » (M-ONB-40). Échec : « Oups, ton dossier n'a pas été transmis. Rien n'a été modifié. Réessaie. » (M-ONB-41).
+
+### 21.7 ONB-05 Fiche d'onboarding du RH : bloc « Dossier d'arrivée » (ajout à RB-14)
+
+Nouveau bloc, **sous** « Collaborateur » (RG-REC-34), visible du **RH_ADMIN seul** :
+
+```
+┌─ Dossier d'arrivée ─────────────────── [Dossier transmis] ──┐
+│ Accès de la personne : Accès donné le 28/12/2026             │
+│ [Donner l'accès à la personne]  (lien à copier, 7 jours)     │
+│ Informations : confirmées par la personne le 30/12/2026      │
+│ Signalement : « Prénom : j'écris Julie-Anne »   [Marquer traité]│
+│ Justificatifs : Pièce d'identité · Sécurité sociale · RIB    │
+│    chacun : [Ouvrir]  (valable 60 s)                          │
+│ [Redemander à la personne]     [DPAE effectuée]               │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- « **Donner l'accès à la personne** » : fenêtre qui affiche le lien **une seule fois** avec « Copier le lien », puis « Ce lien ne sera plus affiché. Transmets-le à la personne : il est valable 7 jours. » (M-ONB-50). Jamais d'e-mail envoyé : le texte le dit (« Le site n'envoie pas d'e-mail : transmets le lien toi-même. »).
+- « **Redemander à la personne** » : fenêtre avec motif obligatoire (200 caractères) ; succès « La personne voit ta demande. » (M-ONB-51).
+- « **DPAE effectuée** » : **fenêtre de confirmation explicite** (action irréversible) : titre « Confirmer que la DPAE est faite ? » ; texte « Les justificatifs de <Prénom Nom> seront **supprimés définitivement** : pièce d'identité, justificatif de sécurité sociale, RIB. Fais la DPAE avant de confirmer. » ; boutons « Confirmer la DPAE » (principal) · « Pas encore » ; succès « DPAE enregistrée le 31/12/2026. 3 justificatifs supprimés. » (M-ONB-52) ; échec « Les justificatifs n'ont pas pu être supprimés : la DPAE n'est pas enregistrée. Réessaie. » (M-ONB-53).
+- Alerte : bandeau sur la fiche et ligne de l'accueil « DPAE à faire pour Julie ROUSSEAU (arrivée le 04/01/2027) » dans les 7 jours (M-ONB-54).
+- Dans la **liste** des onboardings : colonne « Dossier » avec un Badge texte : « Accès non donné » · « En cours » · « Dossier transmis » · « DPAE faite ».
+
+### 21.8 Refus et accès non autorisé (M-ONB-30)
+
+Écran neutre, sans révéler l'existence de la page : « Cette page n'existe pas ou n'est pas pour toi. » + bouton « Retour à Mon arrivée » (futur collaborateur) ou « Retour à l'accueil » (autres). Lien d'accès invalide : « Ce lien n'est plus valable. Demande-en un nouveau au service RH. » (M-ONB-31).
+
+### 21.9 Tablette et accessibilité
+
+- Une colonne ; cartes pleine largeur ; boutons de dépôt et de transmission **pleine largeur**, ≥ 44 px ; le suivi en 3 étapes devient une ligne de texte « Étape 2 sur 3 : Mes justificatifs ».
+- Chaque champ avec son libellé visible ; état des justificatifs en **texte** ; focus visible ; fenêtres de confirmation piégeant le focus ; erreurs annoncées (`role="alert"`).
+
+### 21.10 Sélecteurs stables pour qa-e2e
+
+Titres : « Mon arrivée », « Mes informations », « Mes justificatifs », « Transmettre mon dossier », « Dossier d'arrivée ». Boutons : « Tout est correct », « Signaler une erreur », « Transmettre mon dossier au service RH », « Donner l'accès à la personne », « Redemander à la personne », « DPAE effectuée », « Confirmer la DPAE ». Champs : « Pièce d'identité », « Justificatif de sécurité sociale », « RIB », « Titre de séjour » (fichiers) ; case « Je suis concerné(e) par un titre de séjour ». Badges : « Futur collaborateur », « Dossier transmis », « DPAE faite ».
+
+### 21.11 Questions pour l'équipe
+
+- **Q-UX-ONB-01** : sur « Mon arrivée », veux-tu la **bulle de Jules** (accueil chaleureux, une seule fois) ou **aucune** mascotte ? Recommandation : une bulle sobre en haut seulement.
+- **Q-UX-ONB-02** : le RH doit-il pouvoir **imprimer** un récapitulatif du dossier (sans pièces) ? Recommandation : non (le PDF d'onboarding existe, RG-REC-33).
+- **Q-UX-ONB-03** : libellé de l'entrée de menu : « Mon arrivée » (recommandé) ou « Mon dossier d'arrivée ».
