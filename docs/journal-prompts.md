@@ -4514,3 +4514,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 89 : Onglet « Candidats » ouvert au manager
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Ouvrir la recherche de candidats au manager (périmètre de ses offres) et poursuivre les lots restants.
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : recette en ligne sur la release (RH : « À faire », onglet Candidats, 124 résultats pour « Excel », cases de sélection ; manager : pas de bouton « Ajouter un candidat », pas de cases ; collaborateur : refus sur « Candidats »), puis onglet ouvert au manager ; décision D-240 ; ligne ajoutée à la matrice des droits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

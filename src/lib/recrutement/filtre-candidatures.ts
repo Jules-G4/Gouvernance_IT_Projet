@@ -85,7 +85,8 @@ async function offresDuPerimetre(ctx: CtxRec): Promise<OffrePerimetre[]> {
 }
 
 /** Avant tout : rôle et vue. Le collaborateur, un RH en vue manager ou collaborateur : refus identique, tracé en code. */
-const aDroit = (ctx: CtxRec) => ctx.estRh || (ctx.moi.profil === "MANAGER" && ctx.vue === "manager");
+/** D-240 : RH en vue RH, ou manager en vue manager (périmètre = ses offres) : la page « Candidats » et l'onglet leur sont ouverts. */
+export const aDroit = (ctx: CtxRec) => ctx.estRh || (ctx.moi.profil === "MANAGER" && ctx.vue === "manager");
 
 interface LigneBrute { id: string; offre_id: string; nom: string; prenom: string; date_candidature: string; source: string; colonne: Colonne; competences: string[] }
 

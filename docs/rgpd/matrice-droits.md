@@ -758,3 +758,9 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Action | RH actif | Autre RH | MANAGER / COLLABORATEUR |
 |---|---|---|---|
 | Reprendre une offre dont la personne RH qui la gère est inactive, seule ou en masse (D-217) | Oui (brouillon ou publiée ; tracé `offre_reprise`) | Non, une offre d'un RH actif ne se reprend jamais | Refus neutre |
+
+### Recherche transversale de candidats (D-237, D-240)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Page et onglet « Candidats » : nom, offre, étape | Toutes les offres | Candidatures de **ses** offres seulement (périmètre serveur) | Refus habituel, sans donnée |

@@ -10,6 +10,7 @@ import s from "@/components/recrutement/recrutement.module.css";
 import { Badge, EtatVide, Tableau } from "@/components/ui/base";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
+import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
@@ -26,7 +27,7 @@ export default async function PageListeOnboardings() {
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="onboarding" rh={g.ctx.estRh} />
+      <OngletsRecrutement actif="onboarding" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} />
       <h1>Onboarding</h1>
       {r.lignes.length === 0 ? <EtatVide titre="Aucun candidat intégré pour l'instant." /> : (
         <Tableau
