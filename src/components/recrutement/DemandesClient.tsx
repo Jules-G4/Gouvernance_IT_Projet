@@ -94,13 +94,12 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
                   <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>
                   <span className={s.meta}>Déposée le {dateFr(d.creeLe.slice(0, 10))}</span>
                   <dl className={s.detailDemande}>
-                    <div><dt>Poste</dt><dd>{d.intitule}</dd></div>
-                    <div><dt>Service</dt><dd>{d.codeService ?? "Non précisé"}</dd></div>
+                                        <div><dt>Service</dt><dd>{d.codeService ?? "Non précisé"}</dd></div>
                     <div><dt>Contrat</dt><dd>{d.typeContrat ?? "Non précisé"}</dd></div>
                     <div><dt>Nombre de postes</dt><dd>{d.nbPostes}</dd></div>
                     {rh && d.managerNom && <div><dt>Manager</dt><dd>{d.managerNom}</dd></div>}
-                    <div><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
-                    {d.motifDecision && <div><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
+                    <div className={s.largeur}><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
+                    {d.motifDecision && <div className={s.largeur}><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
                   </dl>
                   {d.statut === "acceptee" && d.offreId && (rh || d.offreStatut !== "brouillon") && <Link href={`/recrutement/offres/${d.offreId}`}>Voir l&apos;offre</Link>}
                   {d.statut === "acceptee" && !d.offreId && <Badge statut="attention" icone={null}>Offre non créée ou non reliée</Badge>}
