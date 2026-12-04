@@ -10,6 +10,7 @@ import s from "@/components/recrutement/recrutement.module.css";
 import { calendrierEntretiens } from "@/lib/recrutement/entretiens";
 import { evenementsEntre } from "@/lib/recrutement/evenements-calendrier";
 import { dateFr } from "@/lib/recrutement/regles";
+import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
 export const metadata: Metadata = { title: "Calendrier des entretiens" };
@@ -29,7 +30,7 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   if (r.statut !== "ok") return <AccesRefuse />;
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} />
+      <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} />
       <div className={s.entete}><h1>Calendrier</h1></div>
       <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} evenements={evenements} />
       {r.creneaux.length === 0 && evenements.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
