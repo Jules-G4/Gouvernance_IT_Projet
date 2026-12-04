@@ -252,7 +252,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         <section aria-labelledby="h-reponses" className={s.blocFiche}>
           <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
           <ul className={s.reponsesQuestions}>
-            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong><p>{r.reponse}</p></li>)}
+            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong>{r.reponse.includes("\n") ? <ul>{r.reponse.split("\n").map((x) => <li key={x}>{x}</li>)}</ul> : <p>{r.reponse}</p>}</li>)}
           </ul>
         </section>
       )}
@@ -366,7 +366,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} recharger={recharger} grille={grille} onGrille={onGrille} />
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
     </div>
   );
 }
@@ -398,7 +398,6 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
   }
   return (
     <div id="panneau-notes" role="tabpanel" aria-labelledby="onglet-notes" className={s.pile}>
-      <p className="legende">Visible seulement du service RH et du manager de l'offre. Une note ne se modifie pas : pour corriger, ajoute une nouvelle note.</p>
       {notes === null ? <p>Je prépare les notes…</p> : notes.length === 0 ? <p className="vide">Aucune note pour le moment.</p> : (
         <ul className={s.chronologie}>
           {notes.map((n) => <li key={n.id}><span className={s.meta}>{dateHeure(n.quand)} — {n.auteur}{n.auteurInactif ? " (inactif)" : ""}</span><div className={s.note}>{n.texte}</div></li>)}

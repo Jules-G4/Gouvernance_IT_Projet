@@ -7,7 +7,7 @@ import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Ech
 import { nettoyerQuestions, type QuestionOffre, type ReponseVue } from "./questions-offre";
 
 type Ligne = { rang: number; libelle: string; genre: string; options: unknown; obligatoire: boolean };
-const versQuestion = (l: Ligne): QuestionOffre => ({ rang: l.rang, libelle: l.libelle, genre: l.genre === "choix" ? "choix" : "texte", options: Array.isArray(l.options) ? l.options.filter((o): o is string => typeof o === "string") : [], obligatoire: l.obligatoire });
+const versQuestion = (l: Ligne): QuestionOffre => ({ rang: l.rang, libelle: l.libelle, genre: l.genre === "choix" ? "choix" : l.genre === "choix_multiple" ? "choix_multiple" : "texte", options: Array.isArray(l.options) ? l.options.filter((o): o is string => typeof o === "string") : [], obligatoire: l.obligatoire });
 
 /** Questions d'une offre, dans l'ordre. Le contrôle de droit est fait par l'appelant (édition RH, page publique d'une offre publiée, dépôt). */
 export async function questionsDeOffre(offreId: string, client: { from: ReturnType<typeof admin>["from"] } = admin()): Promise<QuestionOffre[]> {

@@ -4223,7 +4223,139 @@ _À compléter par l'équipe_
 
 ---
 
-## Entrée 73 : Analyse automatique des CV codée sur une branch, rattrapée par develop
+## Entrée 73 : Questions de l'offre façon formulaire, gestion des refus, retouches
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Passer les questions à choix de l'offre en mode formulaire en ligne, déplacer la précision des motifs dans l'offre et retirer des textes d'aide.
+
+**Prompt initial** : « Pour les réponses par choix dans les questions de l'offre, il faut que ce soit mis en mode google form. Donc Un champ = une réponse possible. Ensuite je dois décider si c'est reponse unique ou multiple... ect. Est ce que je suis claire ? » · « Motif a préciser ne doit pas être ici (les onglets) donc supprime cette vue. Il faut dans l'offre un bouton "Gerer les refus" : la je peux selectionner plusieurs refus et donner un motif puis le peux faire "action en masse : tout cela c'est ça. Est ce que je suis claire ? Il faut pouvoir filtrer dessus pour filtrer ceux qui n'ont pas de raison et ceux qui ont une raison » · « Quand je vais sur les croix je veux que ça se mettent en rouge comme pour les boutons annuler » · « dans le tableau vivier, quand je bouge les tailles des colonnes ça ne fonctionne pas »
+
+**Résultat brut** : éditeur à un champ par réponse avec choix unique ou multiples (migration 018), page « Gérer les refus » avec filtre sans/avec motif, onglet supprimé, textes d'aide retirés, croix rouges au survol, correction du redimensionnement du vivier ; décisions D-218 à D-220 ; 3 079 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 74 : Propositions du vivier, filtres triés et cherchables, candidature interne RH
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Proposer des profils du vivier dans une offre, trier et rendre cherchables les choix des filtres, corriger l'éligibilité des personnes RH aux candidatures internes.
+
+**Prompt initial** : « j'aimerai que quand je suis dans une offre, Jules me fasse des propositions du Vivier s'il y a des correspondance entre 80% et 100% pour le poste concernée dans le vivier. Attention : cela ne doit pas proposer des profils qui ont déjà "été vu dans l'offre (en nouveau, rejete etc.. pour toutes les etapes) » · « Quand on filtre, il faudrait que les champs des filtres soient systématiquement rangé par ordre alphabétique (dans toutes les vues, sur tous les ecran) » · « Il faudrait que je puisse chercher qui je cherche en particulier dans les filtres aussi » · « Vue collab en tant que RH, je vois des offres auxquels je ne peux pas postuler car je les gère. je ne suis pas censé pouvoir y postuler donc elle ne devrait pas m'etre recommander.. par contre je dois pouvoir postuler aux offres que je ne gère pas, et donc elles devraient m'etre reco »
+
+**Résultat brut** : encart « Propositions du vivier » dans le tableau de l'offre, choix des filtres triés avec champ de recherche, mention « (RH) » retirée, éligibilité RH par offre ; décisions D-221 à D-223 ; 3 085 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 75 : Boutons de tri, recherche des filtres, tâche d'arrêt à vérifier
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Corriger l'ordre des boutons du tri, placer les boutons de tri au-dessus de leurs colonnes, ajouter la recherche aux filtres de tableau et faire ouvrir la bonne demande par la tâche d'accueil.
+
+**Prompt initial** : « La disposition des boutons n'est pas logique. Il faut préséléctionner / programmer un entretien / voir plus tard / refuser / je donnerai le motif plus tard » · « Met les boutons de tri au dessus des colonnes concernéés » · « quand je clique sur "voir les demandes" ça m'emmène sur une demande vlidée donc ce n'est pas bon.. les taches doivent se cocher automatiquement quand c'est bon !! »
+
+**Résultat brut** : ordre des boutons du tri, boutons de tri au-dessus des colonnes Nouveau et Présélectionné, champ de recherche dans les listes déroulantes de filtres, tâche « arrêt à vérifier » qui ouvre directement la demande ; décisions D-224 et D-225 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 76 : Calendrier de recrutement : entretien depuis le calendrier, infobulle, annulation, changer de grille, recherche collaborateurs
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Pouvoir ajouter un entretien avec un candidat depuis le calendrier, fiabiliser l'infobulle, annuler un événement, changer de grille et chercher un collaborateur dans la liste.
+
+**Prompt initial** : « dans collaborateur, il faut rajouter une barre de recherche pour chercher quelqu'un (comme celle de l'accueil) » · « dans le calendrier de recrutement je peux pas ajouter la personne avec qui je fais l'entretien ? Ni le candidat ni le manager ? Il faut que je puisse ajouter le candidat pour que cela me trouve la fiche candidat et la grille » · « La petite vue quand on survole l'info ne fonctionne pas toujours » · « (a c'est parce qu'elle est refusé en faite) » · « rajoute un bouton "annuler l'evenement" alors » · « il faut un bouton "changer de grille" aussi »
+
+**Résultat brut** : barre de recherche sur la liste des collaborateurs ; type « Entretien avec un candidat » dans « Nouvel événement » (recherche du candidat puis formulaire de planification) ; infobulle en position fixe ; bouton « Annuler l'événement » sur entretien planifié, y compris candidature refusée (migration 20261203000019) ; bouton « Changer de grille » ; décision D-226 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 77 : Bouton « Gérer les refus » au-dessus de la colonne Refusé
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Déplacer le bouton « Gérer les refus » de l'en-tête de l'offre vers le haut de la colonne des refus.
+
+**Prompt initial** : « met "gerer les refus" au dessus de la colonne "rejeté" plutot »
+
+**Résultat brut** : bouton déplacé au-dessus de la colonne « Refusé » du Kanban ; décision D-227 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 78 : Gérer les refus sans motif, boutons Retour uniformes
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Limiter « Gérer les refus » aux refus sans motif et uniformiser les boutons « Retour » de toutes les pages.
+
+**Prompt initial** : « je n'ai pas à gérer les refus avec motif... l'objectif c'est de gerer les motifs sans motif. ça n'a pas de sens » · « les boutons "retour" au niveau des pages doivent être tous pariel (sous forme de bouton) et au même endroit » · « sur toutes lespages/ tous les ecrans »
+
+**Résultat brut** : bouton affiché seulement s'il existe des refus sans motif, page filtrée sur « Sans motif » par défaut ; composant `LienRetour` (bouton secondaire compact, en haut de page) utilisé par les en-têtes de page et les écrans qui avaient un lien « Retour » ; décision D-228 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 79 : Bouton Retour trop large
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Donner au bouton « Retour » la taille et l'alignement de celui des modèles de grille.
+
+**Prompt initial** : « non mais le bouton retour est enorme..... il doit pas etre comme ça » · « cela doit etre comme celui la de bouton retour. lui c'est parfait »
+
+**Résultat brut** : `LienRetour` en bouton secondaire de taille normale, largeur du texte, aligné à gauche ; `LienBouton` applique le `className` reçu (le style n'était pas pris en compte) ; décision D-229 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+---
+
+## Entrée 80 : Analyse automatique des CV codée sur une branch, rattrapée par develop
 
 **Date, auteur et outil** : 30/11/2026 au 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5), skills product-owner, rh-metier, rgpd-securite, ux-ui
 
@@ -4243,7 +4375,7 @@ _À compléter par l'équipe_
 
 ---
 
-## Entrée 74 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
+## Entrée 81 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
 
 **Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5)
 
@@ -4251,7 +4383,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-218 consignée (D-209 était pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-230 consignée (D-209 puis D-218 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

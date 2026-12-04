@@ -46,7 +46,7 @@ describe("RI-01 : les 5 états du bouton « Postuler » (jamais la couleur seule
   it("non éligible : phrase visible (pas une infobulle) pour chaque raison, sans bouton", () => {
     expect(rendu({ genre: "non_eligible", raison: "salaries" })).toContain("Les candidatures internes sont réservées aux salariés. Contacte le service RH.");
     expect(rendu({ genre: "non_eligible", raison: "vue_manager" })).toContain("Pour postuler, passe en vue Collaborateur.");
-    expect(rendu({ genre: "non_eligible", raison: "rh" })).toContain("Les candidatures internes ne sont pas ouvertes au service RH.");
+    expect(rendu({ genre: "non_eligible", raison: "rh" })).toContain("Tu gères cette offre : tu ne peux pas y postuler.");
     expect(rendu({ genre: "non_eligible", raison: "rh" })).not.toContain(">Postuler<");
   });
   it("conflit d'intérêts : message neutre, sans nommer la raison", () => {

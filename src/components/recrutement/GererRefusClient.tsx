@@ -1,22 +1,22 @@
 "use client";
 /**
- * D-210 : écran « Motifs à préciser » : les refus enregistrés avec « Je donnerai un motif plus tard », sur les offres que la personne gère. On filtre (offre, recherche sans accents
- * ni majuscules), on coche une ou plusieurs personnes, on choisit UN motif et on l'applique d'un coup, après confirmation. Le serveur revérifie droits et motif pour chaque candidature.
+ * D-210/D-219 : « Gérer les refus » d'une offre. On filtre (recherche sans accents ni majuscules ; refus avec ou sans motif), on coche une ou plusieurs personnes SANS motif,
+ * on choisit UN motif et on l'applique d'un coup, après confirmation. Le serveur revérifie droits et motif pour chaque candidature.
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionPreciserEnMasse } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, EnTetePage, EtatVide, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { normaliser } from "@/lib/recherche";
-import type { LigneMotifAPreciser } from "@/lib/recrutement/motifs-en-masse";
+import type { LigneRefus } from "@/lib/recrutement/motifs-en-masse";
 import { dateFr } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
-export default function MotifsAPreciserClient({ lignes, motifs }: { lignes: LigneMotifAPreciser[]; motifs: string[] }) {
+export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }: { offre: { id: string; intitule: string }; lignes: LigneRefus[]; motifs: string[] }) {
   const routeur = useRouter();
   const [recherche, setRecherche] = useState("");
-  const [offre, setOffre] = useState("");
+  const [avec, setAvec] = useState("sans");
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [motif, setMotif] = useState("");
   const [commentaire, setCommentaire] = useState("");
@@ -26,10 +26,10 @@ export default function MotifsAPreciserClient({ lignes, motifs }: { lignes: Lign
   const [erreur, setErreur] = useState<string | null>(null);
 
   const mot = normaliser(recherche.trim());
-  const visibles = lignes.filter((l) => (!offre || l.offreId === offre) && (!mot || [l.prenom, l.nom, l.offre, l.etapeAtteinte].some((t) => normaliser(t).includes(mot))));
-  const offres = [...new Map(lignes.map((l) => [l.offreId, l.offre])).entries()].sort((a, b) => a[1].localeCompare(b[1], "fr"));
-  const selection = visibles.filter((l) => coches.has(l.id));
-  const toutCoche = visibles.length > 0 && selection.length === visibles.length;
+  const visibles = lignes.filter((l) => (!avec || (avec === "sans" ? l.motif === null : l.motif !== null)) && (!mot || [l.prenom, l.nom, l.motif ?? "", l.etapeAtteinte].some((t) => normaliser(t).includes(mot))));
+  const sansMotif = visibles.filter((l) => l.motif === null);
+  const selection = sansMotif.filter((l) => coches.has(l.id));
+  const toutCoche = sansMotif.length > 0 && selection.length === sansMotif.length;
   const basculer = (id: string) => setCoches((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   async function appliquer() {
@@ -48,18 +48,18 @@ export default function MotifsAPreciserClient({ lignes, motifs }: { lignes: Lign
 
   return (
     <div className={s.pile}>
-      <div className={s.entete}><h1>Motifs à préciser</h1></div>
-      <p className="legende">Refus enregistrés avec « Je donnerai un motif plus tard », sur les offres que tu gères. Coche les personnes, choisis un motif, applique-le d&apos;un coup.</p>
+      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus sans motif : ${offreEnCours.intitule}`} />
       {message && <Toast type={message.type} onFermer={() => setMessage(null)}>{message.texte}</Toast>}
       {lignes.length === 0 ? (
-        <EtatVide titre="Aucun motif à préciser." >Tous tes refus ont un motif. Les refus enregistrés avec « Je donnerai un motif plus tard » apparaîtront ici.</EtatVide>
+        <EtatVide titre="Aucun refus sur cette offre." ></EtatVide>
       ) : (
         <>
           <div className={s.actions}>
-            <Champ id="motifs-recherche" libelle="Rechercher" libelleMasque type="search" placeholder="Rechercher : nom, offre, étape…" value={recherche} onChange={(e) => setRecherche(e.target.value)} maxLength={60} autoComplete="off" />
-            <Selecteur id="motifs-offre" libelle="Offre" largeur="auto" value={offre} onChange={(e) => setOffre(e.target.value)}>
-              <option value="">Toutes mes offres ({lignes.length})</option>
-              {offres.map(([id, intitule]) => <option key={id} value={id}>{`${intitule} (${lignes.filter((l) => l.offreId === id).length})`}</option>)}
+            <Champ id="motifs-recherche" libelle="Rechercher" libelleMasque type="search" placeholder="Rechercher : nom, motif, étape…" value={recherche} onChange={(e) => setRecherche(e.target.value)} maxLength={60} autoComplete="off" />
+            <Selecteur id="motifs-avec" libelle="Motif" largeur="auto" value={avec} onChange={(e) => setAvec(e.target.value)}>
+              <option value="">Tous les refus ({lignes.length})</option>
+              <option value="sans">{`Sans motif (${lignes.filter((l) => l.motif === null).length})`}</option>
+              <option value="avec">{`Avec motif (${lignes.filter((l) => l.motif !== null).length})`}</option>
             </Selecteur>
           </div>
           <Carte as="section" aria-labelledby="motifs-appliquer" className={s.panneauMasse}>
@@ -74,17 +74,17 @@ export default function MotifsAPreciserClient({ lignes, motifs }: { lignes: Lign
             <ZoneTexte id="motifs-commentaire" libelle="Commentaire (facultatif, le même pour tous)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} aide={`${commentaire.length} / 255 caractères`} />
           </Carte>
           {visibles.length === 0 ? <EtatVide discret titre="Aucune candidature avec ces filtres." /> : (
-            <div className={s.tableMasse} role="group" aria-label="Refus à motif à préciser">
+            <div className={s.tableMasse} role="group" aria-label="Refus de l'offre">
               <label className={s.ligneMasse}>
-                <input type="checkbox" checked={toutCoche} onChange={() => setCoches(toutCoche ? new Set() : new Set(visibles.map((l) => l.id)))} />
-                <strong>{toutCoche ? "Tout désélectionner" : `Tout sélectionner (${visibles.length})`}</strong>
+                <input type="checkbox" disabled={sansMotif.length === 0} checked={toutCoche} onChange={() => setCoches(toutCoche ? new Set() : new Set(sansMotif.map((l) => l.id)))} />
+                <strong>{toutCoche ? "Tout désélectionner" : `Tout sélectionner (${sansMotif.length})`}</strong>
               </label>
               <ul>
                 {visibles.map((l) => (
                   <li key={l.id}>
                     <label className={s.ligneMasse}>
-                      <input type="checkbox" checked={coches.has(l.id)} onChange={() => basculer(l.id)} aria-label={`Choisir ${l.prenom} ${l.nom}`} />
-                      <span className={s.cellulePrincipale}><strong>{l.prenom} {l.nom}</strong><span className={s.meta}>{l.offre}</span></span>
+                      <input type="checkbox" disabled={l.motif !== null} checked={coches.has(l.id)} onChange={() => basculer(l.id)} aria-label={`Choisir ${l.prenom} ${l.nom}`} />
+                      <span className={s.cellulePrincipale}><strong>{l.prenom} {l.nom}</strong><span className={s.meta}>{l.motif ?? "Sans motif"}</span></span>
                       <Badge statut="neutre">Étape atteinte : {l.etapeAtteinte}</Badge>
                       <span className={s.meta}>{l.refuseLe ? `Refusé le ${dateFr(l.refuseLe.slice(0, 10))}` : "Refusé"}</span>
                     </label>

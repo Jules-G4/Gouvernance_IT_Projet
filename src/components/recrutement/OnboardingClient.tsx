@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, LienBouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, LienBouton, LienRetour } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { OnboardingVue } from "@/lib/recrutement/onboarding";
@@ -62,7 +62,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
 
   return (
     <div className={s.pile}>
-      <p><Link href={`/recrutement/offres/${f.offreId}`} className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour au tableau de l'offre</Link></p>
+      <LienRetour href={`/recrutement/offres/${f.offreId}`}>Retour au tableau de l'offre</LienRetour>
       <div className={s.entete}>
         <h1>Onboarding : {f.prenom} {f.nom}</h1>
         <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>

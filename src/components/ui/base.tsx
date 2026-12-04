@@ -18,15 +18,20 @@ export { Bouton } from "./Bouton";
 export type { VarianteBouton } from "./bouton-classes";
 
 export function LienBouton({
-  href, variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, ...reste
+  href, variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, className, ...reste
 }: PropsCommunesBouton & { href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href">) {
   return (
-    <Link href={href} {...reste} className={classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children })}>
+    <Link href={href} {...reste} className={cx(classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children }), className)}>
       {icone && <Icone nom={icone} />}
       {children}
       <RouetLien />
     </Link>
   );
+}
+
+/** D-228 : bouton « Retour » unique de l'application (secondaire, flèche, aligné à gauche en haut de la page, au-dessus du titre). */
+export function LienRetour({ href, children }: { href: string; children: ReactNode }) {
+  return <LienBouton href={href} variante="secondaire" icone="retour" className={s.entetePageRetour}>{children}</LienBouton>;
 }
 
 /** Bouton carré de 44 px avec une icône seule : le nom accessible (aria-label) est obligatoire. */
@@ -331,10 +336,7 @@ export function EnTetePage({
   return (
     <header className={s.entetePage}>
       {retour && (
-        <Link href={retour.href} className={cx(s.entetePageRetour, retour.className ?? "lien-autonome")}>
-          <Icone nom="flecheRetour" taille={16} />
-          {retour.libelle}
-        </Link>
+        <LienRetour href={retour.href}>{retour.libelle}</LienRetour>
       )}
       <div className={s.entetePageLigne}>
         <div className={s.entetePageGauche}>

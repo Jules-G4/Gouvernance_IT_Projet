@@ -5,13 +5,14 @@ import { Icone } from "@/components/ui/Icone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Badge, Carte } from "@/components/ui/base";
+import { Badge, Carte, LienRetour } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import PostulerClient from "@/components/recrutement/PostulerClient";
 import { etatPourOffre } from "@/lib/recrutement/interne";
 import { ficheOffre } from "@/lib/recrutement/offres";
+import { propositionsVivier } from "@/lib/recrutement/vivier-propositions";
 import { dateFr, LIBELLE_STATUT } from "@/lib/recrutement/regles";
 import { ouvrirRec, pageErreurRec } from "../../garde";
 
@@ -27,7 +28,11 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
     // RH_ADMIN (vue RH) ou manager rattaché (vue manager) : Kanban ; le droit est relu en base depuis l'offre (rgpd §5.1)
     if (r.statut === "ok" && r.offre.kanban) {
       const k = await kanbanDe(g.ctx, id);
-      if (k.statut === "ok") return <KanbanClient kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} />;
+      if (k.statut === "ok") {
+        // D-221 : propositions du vivier (offre publiée que la personne RH gère) ; une panne de cette aide ne bloque jamais le tableau
+        const p = k.kanban.ouverte && k.kanban.estRh ? await propositionsVivier(g.ctx, id).catch(() => null) : null;
+        return <KanbanClient kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />;
+      }
     }
     if (r.statut !== "ok") return <AccesRefuse />;
     const o = r.offre;
@@ -36,7 +41,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
     const infos = [o.codeService, o.typeContrat, o.niveau].filter(Boolean) as string[];
     return (
       <div className={s.offreSections}>
-        <p><Link href="/recrutement" className="lien-autonome"><Icone nom="flecheRetour" taille={16} /> Retour aux offres</Link></p>
+        <LienRetour href="/recrutement">Retour aux offres</LienRetour>
         <Carte className={s.offreHero}>
           <div className={s.offreHeroTexte}>
             <div className={s.entete}><h1>{o.intitule}</h1><Badge statut={o.statut === "publiee" ? "succes" : "neutre"}>{LIBELLE_STATUT[o.statut]}</Badge></div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
-import { Banniere, Bouton, Carte, Champ, Choix, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Carte, Champ, Choix, LienRetour, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { dateCourte } from "@/lib/format";
 import { COR } from "@/lib/libelles";
@@ -71,6 +71,8 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
   };
 
   return (
+    <>
+    <LienRetour href={d.retour}>{COR.retourRapport}</LienRetour>
     <Carte>
       <p>{d.raison} · {d.idCollaborateur} · {d.typeContrat} · {d.service}</p>
       <section aria-label={COR.pourAider}>
@@ -134,7 +136,6 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
           </div>
         </form>
       )}
-      <p><Link href={d.retour} className="lien-autonome">{COR.retourRapport}</Link></p>
       {confirmation && (
         <FenetreConfirmation
           titre={COR.confirmerStatutTitre(d.idCollaborateur)} libelleAnnuler="Annuler" libelleConfirmer={COR.confirmerCorrection}
@@ -144,5 +145,6 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
         </FenetreConfirmation>
       )}
     </Carte>
+    </>
   );
 }

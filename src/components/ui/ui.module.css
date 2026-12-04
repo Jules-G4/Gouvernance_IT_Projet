@@ -204,6 +204,8 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
   display: inline-flex; align-items: center; justify-content: center;
 }
 .boutonIcone:hover { background: var(--jules-surface-2); }
+.boutonFermer:hover { background: var(--jules-danger); color: var(--jules-blanc); border-color: var(--jules-danger); }
+.boutonFermer:active { background: var(--jules-danger-survol); color: var(--jules-blanc); }
 .boutonIconeDiscret { border-color: transparent; background: transparent; color: var(--jules-action); }
 .boutonIconeDiscret:hover { background: var(--jules-action-doux); }
 /* Panneaux latéraux : plein écran jusqu'à 1023 px. Fenêtre de confirmation : plein écran sur téléphone seulement (≤ 767 px, maquette
@@ -348,7 +350,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 /* ---------- En-tête de page commun : retour, titre, compteur, sous-titre, actions ---------- */
 /* Touche de couleur (retour d'Elsa) : bandeau d'en-tête sur le fond doux d'action ; textes encre / texte-2 / action dessus mesurés ≥ 4,5:1 */
 .entetePage { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); }
-.entetePageRetour { display: inline-flex; align-items: center; gap: var(--jules-esp-1); font-size: var(--jules-t-md); align-self: flex-start; }
+.entetePageRetour { align-self: flex-start; width: fit-content; margin-right: auto; }
 .entetePageLigne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); }
 .entetePageGauche { display: flex; align-items: center; gap: var(--jules-esp-4); min-width: 0; flex: 1 1 320px; }
 .entetePageTextes { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }

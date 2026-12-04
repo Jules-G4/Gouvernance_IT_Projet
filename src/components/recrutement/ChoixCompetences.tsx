@@ -89,7 +89,7 @@ export default function ChoixCompetences({ id, valeur, onChange, erreur }: { id:
           ))}
         </ul>
       )}
-      <p className="legende">{choisies.length} / {MAX} compétences. Choisis dans la liste ; une compétence absente peut être ajoutée.</p>
+      <p className="legende">{choisies.length} / {MAX} compétences.</p>
     </div>
   );
 }

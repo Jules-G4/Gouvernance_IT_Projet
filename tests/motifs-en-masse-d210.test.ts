@@ -15,19 +15,26 @@ beforeEach(async () => {
   mm = await import("@/lib/recrutement/motifs-en-masse");
 });
 
-describe("D-210 : liste des refus à motif à préciser", () => {
-  it("la personne RH voit ceux de SES offres, avec l'offre et l'étape la plus avancée atteinte", async () => {
-    const r = await mm.listeMotifsAPreciser(MOI);
+describe("D-219 : refus d'une offre (avec ou sans motif)", () => {
+  it("la personne RH qui gère l'offre voit ses refus, sans motif (null) ou avec motif, et l'étape la plus avancée atteinte", async () => {
+    const r = await mm.refusDeLOffre(MOI, OFFRE);
     if (r.statut !== "ok") throw new Error("refus");
+    expect(r.offre).toEqual({ id: OFFRE, intitule: "Chargé(e) de paie" });
     expect(r.lignes).toHaveLength(1);
-    expect(r.lignes[0]).toMatchObject({ id: CARTE, offreId: OFFRE, offre: "Chargé(e) de paie", etapeAtteinte: "Présélectionné" });
+    expect(r.lignes[0]).toMatchObject({ id: CARTE, motif: null, etapeAtteinte: "Présélectionné" });
     expect(r.motifs).toContain("Autre candidat retenu");
     expect(r.motifs).not.toContain("Motif à préciser");
   });
-  it("une autre personne RH n'en voit aucun (offre qu'elle ne gère pas) ; un manager reçoit le refus neutre", async () => {
-    const r = await mm.listeMotifsAPreciser(AUTRE);
-    expect(r).toMatchObject({ statut: "ok", lignes: [] });
-    expect(await mm.listeMotifsAPreciser(ctx(1002, "MANAGER", "manager"))).toEqual({ statut: "refuse" });
+  it("un refus déjà motivé porte son motif", async () => {
+    m.tables.candidatures[0].motif_refus = "Autre candidat retenu";
+    const r = await mm.refusDeLOffre(MOI, OFFRE);
+    if (r.statut !== "ok") throw new Error("refus");
+    expect(r.lignes[0].motif).toBe("Autre candidat retenu");
+  });
+  it("une autre personne RH (offre qu'elle ne gère pas), un manager ou un identifiant mal formé reçoivent le refus neutre", async () => {
+    expect(await mm.refusDeLOffre(AUTRE, OFFRE)).toEqual({ statut: "refuse" });
+    expect(await mm.refusDeLOffre(ctx(1002, "MANAGER", "manager"), OFFRE)).toEqual({ statut: "refuse" });
+    expect(await mm.refusDeLOffre(MOI, "pas-un-id")).toEqual({ statut: "refuse" });
   });
 });
 

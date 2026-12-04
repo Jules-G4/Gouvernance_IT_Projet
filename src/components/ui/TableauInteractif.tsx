@@ -12,6 +12,8 @@
  * personnelle, jamais en base : D-060 QF-08). Aucune donnée n'est demandée au serveur.
  * `masqueesParDefaut` et `filtresParDefaut` fixent l'affichage de départ (ex. statut « Actif ») ; « Rétablir » y revient.
  */
+import { normaliser } from "@/lib/recherche";
+import { trierAlphabetique } from "@/lib/tri-alphabetique";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import BoutonsFiltresDefaut from "./FiltresParDefaut";
 import { useEcranMobile } from "@/lib/ecran-mobile";
@@ -157,6 +159,8 @@ export function TableauInteractif({
     for (const c of visibles) m[c.cle] = borne(refsTh.current[c.cle]?.getBoundingClientRect().width ?? 120);
     return m;
   };
+  // D-220 : des largeurs mémorisées avant l'ajout d'une colonne ne couvrent pas toutes les colonnes : on complète par la largeur mesurée
+  const baseComplete = (): Record<string, number> => ({ ...mesurer(), ...(largeurs ?? {}) });
   const titreDe = (cle: string) => colonnes.find((c) => c.cle === cle)?.titre || TABLEAU.actions;
   const fixer = (cle: string, largeur: number, base: Record<string, number>) => {
     const l = borne(largeur);
@@ -164,15 +168,15 @@ export function TableauInteractif({
     setAnnonce(TABLEAU.largeur(titreDe(cle), l));
   };
   const debutGlisser = (cle: string, e: PointerEvent<HTMLButtonElement>) => {
-    const base = largeurs ?? mesurer();
+    const base = baseComplete();
     glissement.current = { cle, x: e.clientX, largeur: base[cle] };
-    if (!largeurs) setLargeurs(base);
+    setLargeurs(base);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const glisser = (e: PointerEvent<HTMLButtonElement>) => {
     const g = glissement.current;
     if (!g) return;
-    setLargeurs((prec) => ({ ...(prec ?? mesurer()), [g.cle]: borne(g.largeur + e.clientX - g.x) }));
+    setLargeurs((prec) => ({ ...mesurer(), ...(prec ?? {}), [g.cle]: borne(g.largeur + e.clientX - g.x) }));
   };
   const finGlisser = (e: PointerEvent<HTMLButtonElement>) => {
     const g = glissement.current;
@@ -185,7 +189,7 @@ export function TableauInteractif({
   const clavierPoignee = (cle: string, e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    const base = largeurs ?? mesurer();
+    const base = baseComplete();
     const pas = (e.shiftKey ? GRAND_PAS : PAS) * (e.key === "ArrowRight" ? 1 : -1);
     fixer(cle, base[cle] + pas, base);
   };
@@ -209,7 +213,7 @@ export function TableauInteractif({
   const idColonnes = `${idBase}-colonnes`;
   const idFiltres = `${idBase}-filtres`;
   const sommeLargeurs = largeurs ? visibles.reduce((t, c) => t + (largeurs[c.cle] ?? 0), 0) : 0;
-  const fixe = !mobile && largeurs !== null;
+  const fixe = !mobile && largeurs !== null && visibles.every((c) => typeof largeurs[c.cle] === "number");
 
   return (
     <div className={s.tableauInteractif}>
@@ -266,13 +270,10 @@ export function TableauInteractif({
               <div key={c.cle} className={s.filtreTableau}>
                 <label htmlFor={`${idBase}-f-${c.cle}`} className={s.libelle}>{c.titre}</label>
                 {c.choix ? (
-                  <select
-                    id={`${idBase}-f-${c.cle}`} className={s.saisie} value={filtres[c.cle] ?? ""} aria-label={TABLEAU.filtrer(c.titre)}
-                    onChange={(e) => { setFiltres((f) => ({ ...f, [c.cle]: e.target.value })); reinitPagination(); }}
-                  >
-                    <option value="">{TABLEAU.tous}</option>
-                    {c.choix.map((v) => <option key={v} value={v}>{v}</option>)}
-                  </select>
+                  <ChoixListe
+                    id={`${idBase}-f-${c.cle}`} classe={s.saisie} titre={c.titre} choix={c.choix} valeur={filtres[c.cle] ?? ""}
+                    onChange={(v) => { setFiltres((f) => ({ ...f, [c.cle]: v })); reinitPagination(); }}
+                  />
                 ) : (
                   <input
                     id={`${idBase}-f-${c.cle}`} className={s.saisie} type="search" value={filtres[c.cle] ?? ""}
@@ -354,5 +355,21 @@ export function TableauInteractif({
         </div>
       ))}
     </div>
+  );
+}
+
+/** D-222 : liste de choix d'un filtre de colonne : rangée par ordre alphabétique, avec un champ « Rechercher » dès plus de 5 choix (la valeur choisie reste toujours dans la liste). */
+function ChoixListe({ id, classe, titre, choix, valeur, onChange }: { id: string; classe: string; titre: string; choix: readonly string[]; valeur: string; onChange: (v: string) => void }) {
+  const [mot, setMot] = useState("");
+  const cherche = normaliser(mot.trim());
+  const visibles = trierAlphabetique(choix, (v) => v).filter((v) => !cherche || v === valeur || normaliser(v).includes(cherche));
+  return (
+    <>
+      {choix.length > 5 && <input type="search" className={classe} value={mot} onChange={(e) => setMot(e.target.value)} placeholder="Rechercher" aria-label={`Rechercher dans « ${titre} »`} autoComplete="off" maxLength={60} />}
+      <select id={id} className={classe} value={valeur} aria-label={TABLEAU.filtrer(titre)} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{TABLEAU.tous}</option>
+        {visibles.map((v) => <option key={v} value={v}>{v}</option>)}
+      </select>
+    </>
   );
 }

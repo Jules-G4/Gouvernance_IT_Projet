@@ -63,11 +63,12 @@ export async function etatPourOffre(ctx: CtxRec, offreId: unknown): Promise<Etat
   if (ctx.vue !== "collaborateur" || !idOpaque(offreId)) return null;
   const moi = await fiche(ctx.moi.id, ctx.dateRef);
   if (!moi) return null;
-  if (moi.profil === "RH_ADMIN") return { genre: "non_eligible", raison: "rh" };
   if (!moi.actif || !["CDI", "CDD", "Alternance"].includes(moi.typeContrat)) return { genre: "non_eligible", raison: "salaries" };
-  const o = await admin().from("offres_emploi").select("id, statut, id_manager, date_cloture").eq("id", offreId).maybeSingle();
+  const o = await admin().from("offres_emploi").select("id, statut, id_manager, date_cloture, cree_par").eq("id", offreId).maybeSingle();
   if (o.error) throw new Error("offre");
   if (!o.data || o.data.statut !== "publiee") return null;
+  // D-223 : une personne RH ne postule pas à une offre qu'elle gère (elle l'a créée) ; elle peut postuler aux offres des autres
+  if (moi.profil === "RH_ADMIN" && o.data.cree_par === moi.id) return { genre: "non_eligible", raison: "rh" };
   const d1 = await admin().from("candidatures").select("id").eq("offre_id", offreId).eq("collaborateur_id", moi.id).limit(1);
   const d2 = await admin().from("candidatures").select("id").eq("offre_id", offreId).eq("email", moi.email.toLowerCase()).limit(1);
   if (d1.error || d2.error) throw new Error("doublon");
