@@ -4568,3 +4568,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 92 : Comparateur de candidatures (version légère)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Ajouter le comparateur de candidatures du lot 8, sans migration de base.
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : bouton « Comparer » (2 à 3 sélections) et tableau côte à côte dans le Kanban ; décision D-243 ; test D-243. M5, M7, M8 et M11 non faits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
