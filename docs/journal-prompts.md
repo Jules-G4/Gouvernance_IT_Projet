@@ -4622,3 +4622,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 95 : Retours de recette : tâches, étoile favori, grille d'un entretien passé, fermeture des menus
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Traiter les retours de recette (tâches du recrutement à l'accueil, favori en étoile, grille d'un entretien déjà passé, menus de filtres qui ne se ferment pas).
+
+**Prompt initial** : « Pour les grilles, le bouton "Choisir comme favori" et gros et pas utile. met plutot une etoile en haut à droite de chaque case pour qu'on la selectionne en "favori" grâce à l'étoile » · « Je ne peux pas remplir la grille d'entretien d'un entretien déjà passé. Je dois pouvoir... sinon je suis bloquée !! » · « Quand je veux remplir les grilles d'entretien, cela lance "planifier un entretien" c'est embettant. La fonction est donc inutilisable. repare le » · « Quand j'ouvre un filtre, pour enlever la liste déroulante je dois recliquer dessus. Je veux qu'elle parte quand je clique n'importe où sur la page »
+
+**Résultat brut** : migration 20261204000022 (planification d'un entretien passé) appliquée en production ; bouton « Remplir une grille » ; étoile favori ; fermeture des menus au clic extérieur ; tâches de recrutement déplacées dans « À faire maintenant » ; 3 138 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

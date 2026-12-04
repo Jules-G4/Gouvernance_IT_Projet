@@ -51,7 +51,7 @@ export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: Sa
   const heure = typeof brut.heure === "string" ? brut.heure : "";
   const instant = estDateIso(date) ? parisVersUtc(date, heure) : null;
   if (!instant) champs.date = "Choisis une date et une heure valides.";
-  else if (new Date(instant).getTime() <= Date.now()) champs.date = "La date et l'heure sont déjà passées. Choisis un moment à venir.";
+  // D-246 : une date passée est permise (entretien déjà eu lieu) ; la base refuse seulement une date antérieure à la candidature
   const duree = typeof brut.duree === "number" ? brut.duree : Number(brut.duree);
   if (!dureeValide(duree)) champs.duree = "Choisis une durée entre 15 et 240 minutes, par pas de 15.";
   const ids = Array.isArray(brut.interlocuteurs) ? brut.interlocuteurs.map(Number) : [];

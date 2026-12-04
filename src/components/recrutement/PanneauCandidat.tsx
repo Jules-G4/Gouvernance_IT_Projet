@@ -41,7 +41,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
   const [succes, setSucces] = useState<string | null>(null);
   const banniereSucces = useRef<HTMLDivElement>(null);
   // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
-  const [planifier, setPlanifier] = useState(false);
+  const [planifier, setPlanifier] = useState<false | "avenir" | "passe">(false);
   // D-201 : la grille d'entretien s'ouvre À CÔTÉ de la fiche (colonne de droite), pour mener l'entretien sans perdre le profil de vue
   const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
 
@@ -68,13 +68,15 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
         <>
-          <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton>
+          <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
+          {/* D-246 : entretien déjà passé : enregistré en une étape, puis la grille s'ouvre (plus besoin de « planifier » pour la remplir) */}
+          <Bouton variante="secondaire" compact onClick={() => setPlanifier("passe")}>Remplir une grille</Bouton>
           {/* D-230 : « Refuser » à côté de « Planifier un entretien », même taille, toujours visibles dans l'en-tête fixe */}
           {onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && <Bouton variante="refus" compact onClick={onRefuser}>Refuser la candidature</Bouton>}
         </>
       ) : undefined}
     >
-      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
+      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} dejaPasse={planifier === "passe"} onFermer={() => setPlanifier(false)} onFait={async (idEntretien) => { const passe = planifier === "passe"; setPlanifier(false); await charger(); if (passe && idEntretien) setGrille(idEntretien); }} />}
       <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />

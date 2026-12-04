@@ -41,8 +41,7 @@ describe("Planification (RG-REC-23, 24)", () => {
       expect(f.avertissements.join(" ")).toContain("jour férié");
     } finally { vi.useRealTimers(); }
   });
-  it("instant passé, durée hors pas de 15, 6 interlocuteurs : refusés avant la base", async () => {
-    expect(await e.planifierEntretien(mgr, CARTE, { ...saisie, date: "2020-01-07" })).toMatchObject({ code: "REC_VALIDATION" });
+  it("durée hors pas de 15, 6 interlocuteurs : refusés avant la base ; D-246 une date passée n'est plus refusée ici", async () => {
     expect(await e.planifierEntretien(mgr, CARTE, { ...saisie, duree: 50 })).toMatchObject({ code: "REC_VALIDATION" });
     expect(await e.planifierEntretien(mgr, CARTE, { ...saisie, interlocuteurs: [1, 2, 3, 4, 5, 6] })).toMatchObject({ code: "REC_VALIDATION" });
     expect(await e.planifierEntretien(mgr, CARTE, { ...saisie, type: "Fax" })).toMatchObject({ code: "REC_VALIDATION" });
