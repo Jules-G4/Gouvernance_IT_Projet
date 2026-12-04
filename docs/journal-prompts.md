@@ -4532,3 +4532,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 90 : Calendrier : défilement, export .ics, bouton « Nouvel événement perso »
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer la partie réalisable du lot 6 (calendrier, export .ics).
+
+**Prompt initial** : « pour ta question : oui pourquoi pas. Le mot de passe est toujours : [mot de passe de démo, non reproduit] Fait tous les lots »
+
+**Résultat brut** : défilement vers « maintenant », route de téléchargement .ics (droits du calendrier), bouton renommé ; décision D-241 ; test D-241. Fenêtre de planification unique (R15) et invitation par e-mail non faites.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

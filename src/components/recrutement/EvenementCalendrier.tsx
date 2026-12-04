@@ -101,7 +101,7 @@ export function BoutonNouvelEvenement({ dateDefaut }: { dateDefaut: string }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
-      <Bouton icone="ajouter" onClick={() => setOuvert(true)}>Nouvel événement</Bouton>
+      <Bouton icone="ajouter" onClick={() => setOuvert(true)}>Nouvel événement perso</Bouton>
       {ouvert && <FormulaireEvenement initial={{ id: null, titre: "", date: dateDefaut, heure: "09:00", fin: "10:00", note: "" }} onFermer={() => setOuvert(false)} />}
     </>
   );
