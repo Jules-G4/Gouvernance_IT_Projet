@@ -51,7 +51,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
               {(modifiable || peutAnnuler) && e.statut === "planifie" && (
                 <div className={s.actions}>
                   {modifiable && <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>}
-                  <Bouton variante="discret" compact onClick={() => setAnnuler(e.id)}>Annuler l'événement</Bouton>
+                  <Bouton variante="discret" compact onClick={() => setAnnuler(e.id)}>Annuler l'entretien</Bouton>
                 </div>
               )}
             </li>
@@ -62,7 +62,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
       {!modifiable && <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
       {annuler && (
-        <FenetreConfirmation titre="Annuler cet événement ?" libelleConfirmer="Annuler l'événement" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
+        <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
           <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
         </FenetreConfirmation>
       )}

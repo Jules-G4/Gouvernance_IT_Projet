@@ -44,8 +44,7 @@ describe("D-206 : le vivier montre l'offre et l'étape atteinte", () => {
   const html = renderToString(<VivierClient initial={liste()} />);
   it("colonnes « Offre d'origine » et « Étape atteinte » avec l'étape de chaque personne", () => {
     expect(html).toContain("Offre d&#x27;origine");
-    expect(html).toContain("Étape atteinte");
-    expect(html).toContain("Entretien planifié");
+    expect(html).not.toContain("Étape atteinte"); // D-235 : colonne masquée par défaut, activable par « Colonnes »
     expect(html).toContain("Chargé(e) de paie");
   });
 });

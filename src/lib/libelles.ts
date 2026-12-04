@@ -108,7 +108,7 @@ export const NAVIGATION = {
   mesOffres: "Mes offres", // D-117 : entrée du manager (offres rattachées à lui, RG-REC-08)
   /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
   offresOuvertes: "Offres ouvertes",
-  entretiens: "Entretiens",
+  entretiens: "Entretiens annuels", // D-235 : distinct des entretiens de recrutement
   conges: "Congés",
   /** D-083 point 6 : portail collaborateur = « Mes absences » ; vues RH et Manager = « Absences » (à traiter, décisions, délégations). */
   absencesCollaborateur: "Mes absences",

@@ -66,6 +66,9 @@ export interface LigneOffreDroit { id: string; id_manager: number | null; statut
  * (déplacer, refuser, saisir, noter, planifier, grille, CV, retrait de refus) ne sont permises que sur SES offres (créées par lui).
  * Les droits RGPD du candidat (effacement, rectification, effacement du CV) restent ouverts à TOUT le service RH : ils ne dépendent pas de l'offre.
  */
+/** D-235 : actions réservées au service RH : le manager rattaché les voit refusées (il suit et conduit les entretiens, il n'ajoute pas de candidat). */
+export const ACTIONS_RESERVEES_RH: ReadonlySet<string> = new Set(["candidat_saisie"]);
+
 export const ACTIONS_ECRITURE_OFFRE: ReadonlySet<string> = new Set([
   "candidat_saisie", "cv_ecriture", "entretien_ecriture", "kanban_mouvement", "motif_ecriture", "note_ecriture", "refus_retrait",
 ]);
@@ -80,6 +83,7 @@ export async function droitSurOffre(ctx: CtxRec, offreId: unknown, action: strin
   if (error) throw new Error("offre");
   const acces = data ? accesCandidats({ id: ctx.moi.id, profil: ctx.moi.profil }, ctx.vue, { idManager: data.id_manager, statut: data.statut }) : null;
   if (!data || !acces) { await tracerRefus(ctx, action, idOpaque(offreId) ? offreId : null, null); return null; }
+  if (acces !== "rh" && ACTIONS_RESERVEES_RH.has(action)) { await tracerRefus(ctx, `${action}:reserve_rh`, offreId, null); return null; }
   // D-206 : lecture seule sur les offres des autres personnes du service RH
   if (acces === "rh" && ACTIONS_ECRITURE_OFFRE.has(action) && data.cree_par !== ctx.moi.id) { await tracerRefus(ctx, `${action}:autrui`, offreId, null); return null; }
   return { acces, offre: data as LigneOffreDroit };

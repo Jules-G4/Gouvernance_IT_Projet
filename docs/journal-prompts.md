@@ -4424,3 +4424,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 84 : Harmonisation du vocabulaire du module recrutement et correctifs de recette
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le glossaire validé, corriger les défauts concrets relevés en recette et interdire au manager d'ajouter un candidat.
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : lot 1 : libellés unifiés (Planifier un entretien, Reporter, Refus à préciser, Créer le collaborateur, Entretiens annuels), bouton et action « Ajouter un candidat » réservés au RH (serveur et interface), consigne de recherche retirée de l'affichage permanent, colonne « Étape atteinte » masquée par défaut dans le vivier, slogan limité à l'accueil ; décision D-235 ; tests adaptés ; 3 093 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

@@ -1,5 +1,5 @@
 "use client";
-/** D-188 : préciser le motif d'un refus enregistré avec « Je donnerai un motif plus tard ». Liste fermée (RG-REC-13) ; le serveur relit les droits. */
+/** D-188 : préciser le motif d'un refus enregistré avec « Je préciserai le motif plus tard ». Liste fermée (RG-REC-13) ; le serveur relit les droits. */
 import { useState } from "react";
 import { actionPreciserMotif } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Selecteur, ZoneTexte } from "@/components/ui/base";
@@ -24,7 +24,7 @@ export default function PreciserMotif({ carteId, onFait }: { carteId: string; on
   return (
     <section className={`${s.blocFiche} ${s.motifAPreciser}`} aria-labelledby="h-motif">
       <h3 id="h-motif">Motif du refus à préciser</h3>
-      <p className="legende">Ce refus a été enregistré sans motif (« Je donnerai un motif plus tard »). Précise-le maintenant ; seuls le service RH et le manager de l&apos;offre le liront.</p>
+      <p className="legende">Ce refus a été enregistré sans motif (« Je préciserai le motif plus tard »). Précise-le maintenant ; seuls le service RH et le manager de l&apos;offre le liront.</p>
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
       <Selecteur id="motif-plus-tard" libelle="Motif de refus" obligatoire value={motif} onChange={(e) => { setMotif(e.target.value); setErreur(null); }}>
         <option value="">À choisir</option>

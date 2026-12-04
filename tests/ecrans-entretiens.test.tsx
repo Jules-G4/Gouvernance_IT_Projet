@@ -36,9 +36,9 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
     const h = renderToString(<OngletsEntretiens actif="talents" disponibles={["campagnes", "talents", "mes"]} />);
     for (const l of ["Campagnes", "Talents", "Mes entretiens"]) expect(h).toContain(l);
   });
-  it("menu : une seule entrée « Entretiens » pour les trois rôles, sur écran large et sur téléphone", () => {
+  it("menu : une seule entrée « Entretiens annuels » (D-235) pour les trois rôles, sur écran large et sur téléphone", () => {
     for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
-      expect(entreesLaterales(role, 0).filter((e) => e.libelle === "Entretiens")).toHaveLength(1);
+      expect(entreesLaterales(role, 0).filter((e) => e.libelle === "Entretiens annuels")).toHaveLength(1);
       expect(entreesBas(role, 0).filter((e) => e.href === "/entretiens")).toHaveLength(1);
     }
   });
