@@ -183,16 +183,44 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
       {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
-      {/* D-184 : le CV est en tête de fiche */}
+      {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
+      <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
+      {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
+      {fiche.correspondance && (
+        <section aria-labelledby="h-match" className={s.blocFiche}>
+          <h3 id="h-match">Correspondance avec l&apos;offre</h3>
+          {fiche.correspondance.pourcentage === null ? (
+            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "aucune compétence n'a été repérée dans le CV ni déclarée."}</p>
+          ) : (
+            <p className={s.correspondance}>
+              <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
+              <span className={s.niveauMatch} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{LIBELLE_NIVEAU[niveauCorrespondance(fiche.correspondance.pourcentage)]}</span>
+              <span>{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""} par l&apos;offre</span>
+            </p>
+          )}
+          {fiche.correspondance.pourcentage !== null && (
+            <div className={s.lignesMatch}>
+              <div data-ton="vert"><strong>Couvertes</strong>{pastilles(fiche.correspondance.couvertes, "succes")}</div>
+              <div data-ton="rouge"><strong>Manquantes</strong>{pastilles(fiche.correspondance.manquantes, "erreur")}</div>
+              <div data-ton="bleu"><strong>En plus</strong>{pastilles(fiche.correspondance.enPlus, "information")}</div>
+            </div>
+          )}
+          <p className="legende">Aide à la lecture : calculée sur le CV (à défaut, les compétences déclarées), elle ne décide de rien.</p>
+        </section>
+      )}
+      <section aria-labelledby="h-comp" className={s.blocFiche}>
+        <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
+        {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+      </section>
+      {/* D-256 : le CV vient après le résumé (contact, correspondance) et avant les entretiens */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
         {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
         {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
-        {fiche.cv?.type === "pdf" && <p><button type="button" className="lien-autonome" onClick={() => setApercuCv(true)}>Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</button></p>}
+        {fiche.cv?.type === "pdf" && <p><Bouton variante="secondaire" compact onClick={() => setApercuCv(true)}>Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</Bouton></p>}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
-        {fiche.site && fiche.cv?.type === "pdf" && <p className="legende">Fichier envoyé par le candidat : ne le télécharge que si besoin.</p>}
-        {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
+                {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
         {!fiche.cv && fiche.site && (
           <div className={s.pile}>
             <p className="vide"><strong>{MSG_RH.AUCUN_CV}</strong></p>
@@ -213,33 +241,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </Repliable>
         )}
         {message && <Banniere statut="info"><p>{message}</p></Banniere>}
-      </section>
-      {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
-      {fiche.correspondance && (
-        <section aria-labelledby="h-match" className={s.blocFiche}>
-          <h3 id="h-match">Correspondance avec l&apos;offre</h3>
-          {fiche.correspondance.pourcentage === null ? (
-            <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "aucune compétence n'a été repérée dans le CV ni déclarée."}</p>
-          ) : (
-            <p className={s.correspondance}>
-              <strong className={s.pourcentage} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{fiche.correspondance.pourcentage} %</strong>
-              <span className={s.niveauMatch} data-niveau={niveauCorrespondance(fiche.correspondance.pourcentage)}>{LIBELLE_NIVEAU[niveauCorrespondance(fiche.correspondance.pourcentage)]}</span>
-              <span>{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""} par l&apos;offre</span>
-            </p>
-          )}
-          {fiche.correspondance.pourcentage !== null && (
-            <div className={s.troisCartes}>
-              <div data-ton="vert"><h4>Couvertes</h4>{liste(fiche.correspondance.couvertes)}</div>
-              <div data-ton="rouge"><h4>Manquantes</h4>{liste(fiche.correspondance.manquantes)}</div>
-              <div data-ton="bleu"><h4>En plus</h4>{liste(fiche.correspondance.enPlus)}</div>
-            </div>
-          )}
-          <p className="legende">Calculée sur les compétences repérées dans le CV (à défaut, celles que le candidat a déclarées) ; rien d&apos;autre n&apos;entre dans le calcul. C&apos;est une aide : elle ne décide de rien, tu restes seul(e) à décider et à justifier un refus.</p>
-        </section>
-      )}
-      <section aria-labelledby="h-comp" className={s.blocFiche}>
-        <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
-        {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </section>
       {fiche.documents && fiche.documents.length > 0 && (
         <section aria-labelledby="h-documents" className={s.blocFiche}>
@@ -266,6 +267,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </ul>
         </section>
       )}
+      {/* D-256 : les entretiens (action suivante) passent avant « Autres informations » */}
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
         <div className={s.pile}>
@@ -376,11 +379,11 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
     </div>
   );
 }
 
+const pastilles = (l: string[], statut: "succes" | "erreur" | "information") => (l.length ? <ul className={s.pastilles}>{l.map((x) => <li key={x}><Badge statut={statut} icone={null}>{x}</Badge></li>)}</ul> : <span className="vide">Aucune</span>);
 const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="vide">Aucune.</p>);
 
 function OngletNotes({ fiche }: { fiche: FicheVue }) {

@@ -10,6 +10,7 @@ import { listeOffres } from "@/lib/recrutement/offres";
 import { doublonsEcartes, nouvellesParOffre } from "@/lib/carriere/signaux";
 import { ouvrirRec, pageErreurRec } from "./garde";
 import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
+import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 
 export const metadata: Metadata = { title: "Recrutement" };
 
@@ -39,7 +40,7 @@ export default async function PageRecrutement() {
   return (
     <>
       {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} nouvelles={nbNouvelles} candidats demandes={nbDem} />}
-      <OffresClient offres={r.offres} rh={r.rh} moiId={g.ctx.moi.id} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} />
+      <OffresClient offres={r.offres} rh={r.rh} moiId={g.ctx.moi.id} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} taches={g.ctx.estRh ? tachesRecrutement(r.offres, g.ctx.dateRef, nbDem) : []} />
     </>
   );
 }
