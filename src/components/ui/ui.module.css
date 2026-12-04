@@ -196,7 +196,8 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 /* D-183 : grande fenêtre centrée (fiche candidat, grille d'entretien) */
 .fenetreCentre { width: min(1120px, 100%); height: min(92vh, 100%); }
 .fenetreTitres { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
-.fenetreEntete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-4); }
+/* D-230 : l'en-tête (titre, actions, croix) reste visible quand on fait défiler la fenêtre */
+.fenetreEntete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-4); position: sticky; top: calc(-1 * var(--jules-esp-6)); z-index: 5; margin-top: calc(-1 * var(--jules-esp-6)); padding: var(--jules-esp-6) 0 var(--jules-esp-3); background: var(--jules-blanc); }
 .fenetreActions { display: flex; justify-content: flex-end; gap: var(--jules-esp-3); flex-wrap: wrap; }
 .boutonIcone {
   min-width: var(--jules-cible-tactile); min-height: var(--jules-cible-tactile); border-radius: var(--jules-radius-champ);
@@ -431,7 +432,7 @@ button.onglet { background: none; border: 0; font-family: inherit; cursor: point
 @media (min-width: 768px) { .grilleChamps { grid-template-columns: 1fr 1fr; } }
 
 /* D-199 : boutons d'action à gauche de la croix dans l'en-tête d'une fenêtre */
-.fenetreActionsEntete { display: flex; align-items: center; gap: var(--jules-esp-3); flex-shrink: 0; }
+.fenetreActionsEntete { display: flex; align-items: center; gap: var(--jules-esp-3); flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 .fenetreTitreLigne { display: flex; align-items: center; flex-wrap: wrap; gap: var(--jules-esp-3); }
 .fenetreCentreLarge { width: min(1560px, 100%); }
 

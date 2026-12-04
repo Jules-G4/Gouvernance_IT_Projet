@@ -64,7 +64,13 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
       libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre tresLarge={grille !== null && !rectification}
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
-      actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton> : undefined}
+      actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
+        <>
+          <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton>
+          {/* D-230 : « Refuser » à côté de « Planifier un entretien », même taille, toujours visibles dans l'en-tête fixe */}
+          {onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && <Bouton variante="refus" compact onClick={onRefuser}>Refuser la candidature</Bouton>}
+        </>
+      ) : undefined}
     >
       {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
       <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
@@ -168,9 +174,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
   return (
     <div id="panneau-candidature" role="tabpanel" aria-labelledby="onglet-candidature" className={`${s.pile} ${s.candidatureGrille}`}>
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
-      {onRefuser && modifiable && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && (
-        <div className={s.barreRefus}><Bouton variante="refus" onClick={onRefuser}>Refuser la candidature</Bouton></div>
-      )}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
       {/* D-184 : le CV est en tête de fiche */}
