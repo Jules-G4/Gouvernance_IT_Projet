@@ -1146,3 +1146,155 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Informations demandées aux candidats** : C. trav., art. L1221-6 (lien direct et nécessaire avec l'emploi proposé), L1221-8 (information préalable sur les méthodes de recrutement).
 - **Conservation des candidatures** : CNIL, référentiel relatif au recrutement (2 ans après le dernier contact avec la personne ; au-delà, accord de la personne), cité par le CDC annexe C.
 - **Décision automatisée** : RGPD, art. 22 (ici, aucune décision automatisée, RG-REC-27).
+
+## 12. Onboarding de la personne recrutée : accès « futur collaborateur », justificatifs de la DPAE (D-257, 04/12/2026)
+
+> Suite des deux points validés par Elsa PAYAN le 04/12/2026 (D-257). **Toutes les règles ci-dessous sont « Proposées »** : elles attendent la validation humaine (CLAUDE.md §7, déclencheur 1, 3 et 4). Elles **complètent** RG-REC-30 à 34 sans les modifier, **sauf** RG-REC-34 point 5 (« le nouvel arrivant n'a pas accès ») et D-024 (compte désactivé avant l'arrivée), que RG-REC-109 remplace **pour l'espace « Mon arrivée » seulement**. Questions : Q-ONB-01 à 06. Rappels : le manager ne voit **jamais** l'onboarding (D-248) ; **aucune donnée réelle** : les pièces déposées sont fictives (CLAUDE.md §11.5) ; pas d'e-mail réellement envoyé (D-116).
+
+### RG-REC-109 — Statut « futur collaborateur » et accès limité avant l'arrivée
+**Statut** : Proposée
+**Validation** : non validée (Q-ONB-01, Q-ONB-02) ; principe validé le 04/12/2026 (D-257 point 1)
+**Source** : D-257 ; D-024 (compte « Embauche à venir » désactivé, remplacé pour cet espace) ; D-006 ; RG-REC-34 ; RG-GTA-26
+**Règle** :
+1. Dès que le RH_ADMIN a créé le collaborateur (RG-REC-34) et **jusqu'à la veille de la date d'arrivée**, la personne peut **se connecter**. Son statut affiché est « **Futur collaborateur** » (et non « Embauche à venir, inactif »).
+2. Elle accède **uniquement** à une page « **Mon arrivée** » : **son propre** dossier d'onboarding (RG-REC-110 à 112). **Aucune autre page** : ni accueil du socle GTA, ni absences, ni liste ou fiche de collaborateurs, ni recrutement, ni entretiens, ni assistant. Toute autre adresse saisie à la main est **refusée côté serveur** (refus neutre, tracé).
+3. **Le jour de la date d'arrivée**, le statut passe **automatiquement** à « Collaborateur actif » (profil COLLABORATEUR, RG-GTA-26) : elle voit alors l'application normale ; la page « Mon arrivée » reste consultable en **lecture seule**.
+4. Si le RH_ADMIN **reporte** la date d'arrivée (RG-REC-28), la date de bascule suit ; si la date est avancée à aujourd'hui ou avant, le statut devient « Collaborateur actif » immédiatement.
+5. Un **collaborateur issu d'un import CSV** ou d'une candidature **interne** n'est **jamais** « futur collaborateur » : cet espace ne concerne que les personnes créées depuis un onboarding (RG-REC-34, RG-INT-13).
+**Rôles concernés** : FUTUR COLLABORATEUR (nouvel état, pas un nouveau profil d'accès), système.
+**Cas limites** :
+- Arrivée le 04/01/2027 : accès « Mon arrivée » du moment de la création jusqu'au 03/01/2027 inclus ; **04/01/2027** : application complète.
+- Contrat qui prend fin avant l'arrivée (désistement traité par import, RG-REC-48) : compte désactivé, plus aucun accès.
+- Création le jour même de l'arrivée : la personne est directement « Collaborateur actif ».
+**Critères d'acceptation** :
+- **Étant donné** Julie ROUSSEAU (collaborateur 1101 créé le 22/12/2026, arrivée le 04/01/2027), **quand** elle se connecte le 28/12/2026, **alors** elle voit la page « Mon arrivée » avec le statut « Futur collaborateur » **et** aucun menu GTA, recrutement ou entretien.
+- **Étant donné** la même personne le 28/12/2026, **quand** elle ouvre directement l'adresse des absences ou de la liste des collaborateurs, **alors** le serveur refuse **sans** révéler l'existence de la page.
+- **Étant donné** la même personne le 04/01/2027, **quand** elle se connecte, **alors** elle voit l'accueil collaborateur et son statut « Collaborateur actif ».
+**Simplification assumée** : pas de profil d'accès supplémentaire dans le CSV ; l'état « futur collaborateur » est **calculé** (collaborateur issu d'un onboarding, arrivée à venir). Voir S-REC-26.
+
+### RG-REC-110 — Remise de l'accès à la personne recrutée
+**Statut** : Proposée
+**Validation** : non validée (Q-ONB-01)
+**Source** : D-116 (e-mails réels hors périmètre) ; S-REC-25 (mot de passe de démonstration commun) ; D-026 ; RG-REC-109
+**Règle** :
+1. Après la création du collaborateur, le RH_ADMIN peut **générer un lien d'accès personnel** depuis la fiche d'onboarding (« Donner l'accès à la personne »).
+2. Le lien est **à usage unique**, valable **7 jours** au plus et **jamais après la date d'arrivée** ; un nouveau lien annule le précédent. Il permet de **choisir son mot de passe** à la première connexion.
+3. **Aucun e-mail n'est envoyé par l'application** : le RH_ADMIN copie le lien et le transmet lui-même (limite assumée). Le lien n'est **jamais** enregistré dans l'application ni dans la trace (la trace dit seulement « lien généré », date, auteur).
+4. L'identifiant de connexion est l'**adresse professionnelle** de la fiche collaborateur (RG-REC-42).
+**Rôles concernés** : RH_ADMIN (génération) ; FUTUR COLLABORATEUR (utilisation).
+**Cas limites** :
+- Lien utilisé deux fois ou après 7 jours : refusé, message « Ce lien n'est plus valable. Demande-en un nouveau au service RH. »
+- Aucun lien généré : la personne ne peut pas se connecter (le compte existe mais personne n'a son mot de passe) ; la fiche d'onboarding du RH affiche « Accès non donné ».
+**Critères d'acceptation** :
+- **Étant donné** Julie (1101) sans accès donné, **quand** 1091 clique sur « Donner l'accès à la personne » le 28/12/2026, **alors** un lien est affiché une seule fois à 1091, la trace contient « lien généré, 28/12/2026, 1091 » **et** aucun lien en clair.
+- **Étant donné** ce lien déjà utilisé, **quand** quelqu'un le rouvre, **alors** il est refusé.
+- **Étant donné** 1002 (manager de Julie), **quand** il appelle directement la génération du lien, **alors** le serveur refuse.
+**Simplification assumée** : lien copié à la main, pas d'e-mail ; en production réelle, un envoi par e-mail remplacerait la copie (S-REC-27).
+
+### RG-REC-111 — « Mon arrivée » : vérifier ses informations (sans salaire ni lieu de travail)
+**Statut** : Proposée
+**Validation** : non validée (Q-ONB-03)
+**Source** : D-257 ; C. trav., art. L1221-6 (informations utiles et nécessaires) ; RG-REC-42 ; RG-REC-17
+**Règle** :
+1. La page « Mon arrivée » affiche à la personne **ses informations préremplies** par le RH, en **lecture seule** : nom, prénom, date de naissance, intitulé du poste, service, type de contrat, date d'arrivée, nom du manager, fin de période d'essai (RG-REC-32).
+2. **Ne sont jamais affichés** : salaire, lieu de travail, notes d'entretien, motif de refus, données des autres candidats ou collaborateurs (limite : le lieu de travail n'existe pas dans le CSV, S-REC-28).
+3. Pour chaque information, la personne peut **« Signaler une erreur »** avec un commentaire libre de **200 caractères au plus** (sans lien, sans caractère de formule `=+-@`). Elle **ne modifie rien** : le RH_ADMIN corrige la fiche (RG-GTA) et marque le signalement « traité ».
+4. Elle clique « **Tout est correct** » ou signale au moins une erreur : l'une des deux réponses est **obligatoire** avant la transmission du dossier (RG-REC-113).
+**Rôles concernés** : FUTUR COLLABORATEUR (lecture, signalement) ; RH_ADMIN (correction).
+**Cas limites** :
+- Signalement sur la date d'arrivée : le RH_ADMIN la corrige par RG-REC-28 (la date de fin d'essai est recalculée).
+- Commentaire de plus de 200 caractères : refusé, compteur visible.
+**Critères d'acceptation** :
+- **Étant donné** Julie (1101) sur « Mon arrivée », **quand** elle ouvre la page, **alors** elle voit « Chargé(e) de paie », service RH, CDI, arrivée 04/01/2027, manager Adrien FRANCOIS **et** ni salaire ni lieu de travail.
+- **Étant donné** la même page, **quand** Julie signale « Prénom : j'écris Julie-Anne » (30 caractères), **alors** le RH_ADMIN voit le signalement « à traiter » **et** la fiche collaborateur n'a pas changé.
+- **Étant donné** un appel direct de Julie vers la fiche d'un autre futur collaborateur, **alors** le serveur refuse.
+**Simplification assumée** : la personne **signale**, elle ne corrige pas elle-même (la fiche collaborateur reste maîtrisée par le RH) ; aucun lieu de travail (S-REC-28).
+
+### RG-REC-112 — Justificatifs de la DPAE : types, formats, droits de lecture
+**Statut** : Proposée
+**Validation** : non validée (Q-ONB-04) ; principe validé le 04/12/2026 (D-257 point 2)
+**Source** : D-257 ; C. trav., art. L1221-10 et R1221-1 (DPAE, à revérifier sur Légifrance) ; RGPD art. 5, 1, c et e, art. 9 (données sensibles, numéro de sécurité sociale) ; CNIL (référentiel gestion du personnel) ; RG-REC-105, 106 (documents de candidature)
+**Règle** :
+1. La personne dépose, depuis « Mon arrivée », **jusqu'à 4 justificatifs**, **un par type** : (1) **pièce d'identité** ; (2) **justificatif de sécurité sociale** (attestation) ; (3) **RIB** ; (4) **titre de séjour**, seulement si la personne coche « Je suis concerné(e) » (sinon non demandé).
+2. Les 3 premiers sont **obligatoires** avant la transmission (RG-REC-113) ; le 4ᵉ l'est si la case est cochée.
+3. Formats **PDF, JPG ou PNG**, **5 Mo** au plus chacun, nom de fichier nettoyé ; le contenu est vérifié par sa signature (pas par l'extension seule). Un nouveau dépôt du même type **remplace** l'ancien (l'ancien est supprimé).
+4. Les fichiers sont dans un **espace privé** (jamais d'adresse publique) ; lecture par **adresse temporaire de 60 secondes**, générée par le serveur et tracée.
+5. **Qui lit** : la **personne** (les siens) et le **RH_ADMIN actif**. **Jamais** le manager (D-248), ni un autre collaborateur, ni l'assistant, ni les exports, ni les statistiques.
+6. Un bandeau rappelle : « **Dépose uniquement des documents fictifs** » (CLAUDE.md §11.5).
+7. Le numéro de sécurité sociale, l'IBAN et le numéro de pièce d'identité **ne sont jamais extraits ni saisis** : seuls les fichiers sont conservés.
+**Rôles concernés** : FUTUR COLLABORATEUR (dépôt, remplacement, lecture des siens) ; RH_ADMIN (lecture).
+**Cas limites** :
+- Fichier de 6 Mo, ou `.exe` renommé en `.pdf` : refusé avec un message clair.
+- Dépôt du même type deux fois : le second remplace le premier.
+- Case « titre de séjour » décochée après un dépôt : le fichier est supprimé.
+**Critères d'acceptation** :
+- **Étant donné** Julie (1101), **quand** elle dépose un RIB `rib.pdf` de 120 Ko, **alors** il apparaît « Déposé le 29/12/2026 » **et** 1091 peut l'ouvrir par une adresse valable 60 secondes.
+- **Étant donné** ce RIB, **quand** 1002 (manager) ou 1004 (autre collaborateur) tente de l'ouvrir par appel direct, **alors** le serveur refuse **et** le refus est tracé.
+- **Étant donné** un fichier de 6 Mo, **quand** Julie le dépose, **alors** il est refusé **et** rien n'est enregistré.
+**Simplification assumée** : 4 types fixes, pas de pièce supplémentaire, pas d'analyse du contenu (S-REC-29).
+
+### RG-REC-113 — Transmission du dossier au service RH
+**Statut** : Proposée
+**Validation** : non validée (Q-ONB-03)
+**Source** : D-257 ; RG-REC-111, 112
+**Règle** :
+1. Quand les informations sont confirmées ou signalées (RG-REC-111) **et** que les justificatifs obligatoires sont déposés (RG-REC-112), le bouton « **Transmettre mon dossier au service RH** » devient actif.
+2. À la transmission, le dossier passe à l'état « **Dossier transmis** » (date, heure) ; la personne **ne peut plus rien modifier**.
+3. Le RH_ADMIN est **notifié** : une ligne « Dossiers d'arrivée à traiter » apparaît dans « À faire maintenant » de son accueil (nombre seul, comme les autres tâches) **et** un badge sur la fiche d'onboarding. **Aucun e-mail.**
+4. Le RH_ADMIN peut **rouvrir** le dossier (« Redemander à la personne ») avec un motif de **200 caractères au plus** : la personne le voit, le dossier repasse à « En cours », les pièces déposées sont **conservées**.
+**Rôles concernés** : FUTUR COLLABORATEUR (transmission) ; RH_ADMIN (traitement, réouverture).
+**Cas limites** :
+- Tentative de transmission avec un justificatif manquant (appel direct) : refusée par le serveur.
+- Modification d'un justificatif après transmission (appel direct) : refusée.
+**Critères d'acceptation** :
+- **Étant donné** Julie avec ses 3 justificatifs déposés et « Tout est correct » coché, **quand** elle clique « Transmettre mon dossier au service RH » le 30/12/2026 à 10:00, **alors** l'état est « Dossier transmis le 30/12/2026 à 10:00 » **et** 1091 voit « 1 dossier d'arrivée à traiter » sur son accueil.
+- **Étant donné** ce dossier transmis, **quand** Julie tente (appel direct) de remplacer son RIB, **alors** le serveur refuse.
+- **Étant donné** 1091 qui rouvre le dossier avec le motif « RIB illisible », **quand** Julie se reconnecte, **alors** elle voit ce motif **et** peut remplacer son RIB.
+**Simplification assumée** : un seul aller-retour textuel ; pas de messagerie (S-REC-29).
+
+### RG-REC-114 — DPAE effectuée et suppression des justificatifs
+**Statut** : Proposée
+**Validation** : non validée (Q-ONB-05, Q-ONB-06) ; principe de suppression validé le 04/12/2026 (D-257 point 2)
+**Source** : D-257 ; C. trav., art. L1221-10 et R1221-1 (la DPAE est faite **avant l'embauche**, au plus tôt 8 jours avant — à revérifier sur Légifrance) ; RGPD art. 5, 1, e (limitation de la conservation) ; RG-REC-112
+**Règle** :
+1. Le RH_ADMIN consulte les pièces, effectue la DPAE **hors de l'application** (aucune télétransmission, simulation assumée) puis clique « **DPAE effectuée** » : date du jour, auteur ; possible seulement si le dossier est « Dossier transmis ».
+2. **Dans la même opération** que l'enregistrement de la DPAE, **tous les justificatifs sont supprimés** (fichiers et références). **Tout ou rien** : si une suppression échoue, la DPAE n'est **pas** enregistrée et un message demande de réessayer.
+3. Une **trace de suppression** est écrite : événement « justificatifs supprimés après DPAE », date, auteur, **types et nombre de fichiers** supprimés. **Jamais** le contenu, le nom de fichier ni un numéro.
+4. Après la DPAE : la personne voit « DPAE effectuée le JJ/MM/AAAA, vos pièces ont été supprimées » ; le RH_ADMIN voit la même ligne ; **aucun document** n'est plus lisible par personne.
+5. **Alerte** (même mécanisme que D-242) : arrivée dans les **7 jours** sans « DPAE effectuée » → bandeau RH « DPAE à faire pour X (arrivée le …) ».
+6. Si la DPAE n'est **jamais** enregistrée (désistement, oubli) : purge automatique des justificatifs **30 jours après la date d'arrivée**, avec la même trace (Q-ONB-06).
+**Rôles concernés** : RH_ADMIN (DPAE, suppression) ; système (purge) ; FUTUR COLLABORATEUR (lecture de l'état).
+**Cas limites** :
+- Clic sur « DPAE effectuée » alors que le dossier n'est pas transmis : bouton absent, appel direct refusé.
+- Double clic : la seconde demande est refusée (« DPAE déjà enregistrée »), une seule trace.
+- Suppression d'un fichier impossible (stockage indisponible) : DPAE non enregistrée, justificatifs intacts.
+- Réimport CSV après la DPAE : aucun effet sur l'état (les justificatifs ne reviennent pas).
+**Critères d'acceptation** :
+- **Étant donné** le dossier transmis de Julie avec 3 justificatifs, **quand** 1091 clique « DPAE effectuée » le 31/12/2026, **alors** les 3 fichiers n'existent plus, la trace dit « justificatifs supprimés après DPAE : 3 fichiers (identité, sécurité sociale, RIB), 31/12/2026, 1091 » **et** Julie voit « DPAE effectuée le 31/12/2026, vos pièces ont été supprimées ».
+- **Étant donné** ce dossier après la DPAE, **quand** 1091 tente d'ouvrir l'ancien RIB par son adresse, **alors** l'accès est refusé (fichier introuvable).
+- **Étant donné** un dossier sans DPAE dont l'arrivée était le 04/01/2027, **quand** le 03/02/2027 la purge passe, **alors** les justificatifs sont supprimés avec la même trace.
+- **Étant donné** 1002 (manager), **quand** il appelle directement « DPAE effectuée », **alors** le serveur refuse.
+**Simplification assumée** : DPAE **simulée** (pas de dépôt à l'URSSAF) ; durée de purge de secours fixée à 30 jours (S-REC-27).
+
+### RG-REC-115 — Droits et journalisation de l'espace « Mon arrivée »
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : D-248 ; D-257 ; RG-REC-40 ; CLAUDE.md §3 (droits côté serveur)
+**Règle** :
+1. **Droits** : FUTUR COLLABORATEUR = **son propre dossier uniquement** (lire, remplir, transmettre, rien d'autre) ; RH_ADMIN = tous les dossiers (lire, traiter, rouvrir, DPAE, lien d'accès) ; **MANAGER = aucun accès** (D-248) ; COLLABORATEUR actif = aucun accès aux dossiers des autres, lecture de **son propre** dossier clôturé.
+2. Tous les droits sont **contrôlés côté serveur** et par règle de base (RLS) ; un refus est **neutre** (« Cette page n'existe pas ou n'est pas pour toi ») et **tracé**.
+3. **Sont tracés** (date, heure, auteur, jamais le contenu) : lien d'accès généré ; informations confirmées ou signalées ; justificatif déposé, remplacé, supprimé ; justificatif ouvert par le RH ; dossier transmis, rouvert ; DPAE effectuée ; justificatifs supprimés (RG-REC-114) ; purge automatique ; tout refus d'accès.
+**Rôles concernés** : tous.
+**Critères d'acceptation** :
+- **Étant donné** Julie (1101) et Hugo LEROY (autre futur collaborateur), **quand** Julie appelle directement le dossier de Hugo, **alors** le serveur refuse neutre et trace le refus.
+- **Étant donné** le dossier de Julie, **quand** 1091 ouvre le RIB, **alors** la trace contient « justificatif ouvert, RIB, 1091 » **et** aucun contenu.
+**Simplification assumée** : aucune.
+
+### Questions ouvertes pour l'équipe (réponses par défaut recommandées)
+
+- **Q-ONB-01 — Comment la personne reçoit-elle son accès ?** (A) lien personnel à usage unique, **copié par le RH** et transmis à la main (recommandé : pas de mot de passe partagé, pas d'e-mail réel, D-116) ; (B) mot de passe de démonstration commun, comme à l'import (S-REC-25), plus simple mais le même mot de passe pour tous ; (C) e-mail d'activation réel (hors périmètre faute de compte d'envoi, D-116).
+- **Q-ONB-02 — Que voit la personne le jour de son arrivée ?** (A) application collaborateur complète, « Mon arrivée » en lecture seule (recommandé) ; (B) « Mon arrivée » seulement jusqu'à la clôture de l'onboarding.
+- **Q-ONB-03 — La personne peut-elle corriger ses informations elle-même ?** (A) elle **signale**, le RH corrige (recommandé : la fiche collaborateur reste maîtrisée par le RH) ; (B) elle corrige directement nom, prénom et date de naissance.
+- **Q-ONB-04 — Faut-il un justificatif « titre de séjour » ?** (A) case « Je suis concerné(e) » (recommandé, conforme au point validé « si besoin ») ; (B) toujours demandé.
+- **Q-ONB-05 — « DPAE effectuée » exige-t-il que le dossier soit transmis ?** (A) oui (recommandé) ; (B) non : le RH peut tout faire sans la personne.
+- **Q-ONB-06 — Purge de secours si la DPAE n'est jamais faite ?** (A) 30 jours après l'arrivée (recommandé) ; (B) 90 jours ; (C) aucune purge automatique (risque RGPD : pièces conservées sans limite).
