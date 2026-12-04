@@ -1,0 +1,89 @@
+/**
+ * D-244 (M5) : demande de recrutement du manager (écart au CDC §7.1, validé par Elsa PAYAN le 04/12/2026). SERVEUR UNIQUEMENT.
+ * RG-REC-DEM-01 à 04 : le manager (vue manager) dépose, voit et annule SES demandes ; le RH (vue RH) voit toutes les demandes, accepte ou refuse
+ * (motif obligatoire au refus) ; l'offre est ensuite créée par le RH. Tout autre rôle ou vue reçoit le même refus neutre, tracé.
+ * Le navigateur n'envoie que ses choix : l'auteur, le statut et les dates viennent du serveur ; écriture = fonction SQL (statut + trace en une opération).
+ */
+import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
+
+export type StatutDemande = "en_attente" | "acceptee" | "refusee" | "annulee";
+export const LIBELLE_STATUT_DEMANDE: Record<StatutDemande, string> = { en_attente: "En attente", acceptee: "Acceptée", refusee: "Refusée", annulee: "Annulée" };
+
+export interface DemandeVue {
+  id: string; intitule: string; codeService: string | null; nbPostes: number; typeContrat: string | null; justification: string;
+  statut: StatutDemande; motifDecision: string | null; creeLe: string;
+  /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
+}
+export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
+
+const estManager = (ctx: CtxRec) => ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
+
+/** Contrôles de saisie (RG-REC-DEM-02) : fonction pure, réutilisée par le test. */
+export function validerDemande(brut: Record<string, unknown>): { ok: true; v: { intitule: string; code_service: string; nb_postes: number; type_contrat: string; justification: string } } | { ok: false; champs: Record<string, string> } {
+  const t = (k: string) => (typeof brut[k] === "string" ? (brut[k] as string).trim() : "");
+  const champs: Record<string, string> = {};
+  const intitule = t("intitule"), justification = t("justification"), codeService = t("codeService"), typeContrat = t("typeContrat");
+  const nb = Number(t("nbPostes") || "1");
+  if (intitule.length < 3 || intitule.length > 100) champs.intitule = "Indique l'intitulé du poste (3 à 100 caractères).";
+  if (justification.length < 10 || justification.length > 1000) champs.justification = "Explique le besoin en 10 à 1 000 caractères.";
+  if (!Number.isInteger(nb) || nb < 1 || nb > 20) champs.nbPostes = "Indique un nombre de postes entre 1 et 20.";
+  if (codeService && !(CODES_SERVICE as readonly string[]).includes(codeService)) champs.codeService = "Choisis un service de la liste.";
+  if (typeContrat && !(TYPES_CONTRAT as readonly string[]).includes(typeContrat)) champs.typeContrat = "Choisis un type de contrat de la liste.";
+  if (Object.keys(champs).length) return { ok: false, champs };
+  return { ok: true, v: { intitule, code_service: codeService, nb_postes: nb, type_contrat: typeContrat, justification } };
+}
+
+export async function creerDemande(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; id: string } | Refus | Echec> {
+  if (!estManager(ctx)) { await tracerRefus(ctx, "demande_creer:reserve_manager", null, null); return refuse; }
+  const r = validerDemande(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
+  if (!r.ok) return echec("REC_DEMANDE_VALEUR", { champs: r.champs, message: "Corrige les champs signalés." });
+  const res = await rpc("rec_demande_creer", { p_manager: ctx.moi.id, p_libelle: ctx.libelle, p_v: r.v });
+  return res.ok ? { statut: "ok", id: String(res.id) } : echec(String(res.code));
+}
+
+export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: boolean; demandes: DemandeVue[] } | Refus> {
+  if (!ctx.estRh && !estManager(ctx)) { await tracerRefus(ctx, "demande_liste", null, null); return refuse; }
+  const a = admin();
+  let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le").order("cree_le", { ascending: false }).limit(300);
+  if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id); // le périmètre du manager vient de la session, jamais du navigateur
+  const { data, error } = await q;
+  if (error) throw new Error("demandes");
+  const lignes = data ?? [];
+  const noms = new Map<number, string>();
+  if (ctx.estRh && lignes.length) {
+    const p = await a.from("collaborateurs").select("id_collaborateur, nom, prenom").in("id_collaborateur", [...new Set(lignes.map((x) => x.id_manager as number))]);
+    if (p.error) throw new Error("managers");
+    for (const x of p.data ?? []) noms.set(x.id_collaborateur, `${x.prenom} ${x.nom}`);
+  }
+  return {
+    statut: "ok", rh: ctx.estRh,
+    demandes: lignes.map((x) => ({
+      id: x.id, intitule: x.intitule, codeService: x.code_service, nbPostes: x.nb_postes, typeContrat: x.type_contrat, justification: x.justification,
+      statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
+    })),
+  };
+}
+
+/** Nombre de demandes en attente (RH) : pour la carte « À faire ». Nombre seul. */
+export async function nbDemandesEnAttente(ctx: CtxRec): Promise<number> {
+  if (!ctx.estRh) return 0;
+  const { count, error } = await admin().from("demandes_recrutement").select("id", { count: "exact", head: true }).eq("statut", "en_attente");
+  if (error) throw new Error("demandes");
+  return count ?? 0;
+}
+
+export async function deciderDemande(ctx: CtxRec, id: unknown, decision: unknown, motif: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "demande_decider:reserve_rh", null, null); return refuse; }
+  if (!idOpaque(id) || (decision !== "acceptee" && decision !== "refusee")) return refuse;
+  const m = typeof motif === "string" ? motif.trim().slice(0, 500) : "";
+  const res = await rpc("rec_demande_decider", { p_id: id, p_decision: decision, p_motif: m, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return res.ok ? { statut: "ok" } : echec(String(res.code));
+}
+
+export async function annulerDemande(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!estManager(ctx) || !idOpaque(id)) { await tracerRefus(ctx, "demande_annuler:reserve_manager", null, null); return refuse; }
+  const res = await rpc("rec_demande_annuler", { p_id: id, p_manager: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!res.ok && res.code === "REC_INTROUVABLE") return refuse; // la demande d'un autre manager ressemble à une demande inconnue
+  return res.ok ? { statut: "ok" } : echec(String(res.code));
+}

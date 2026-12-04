@@ -13,6 +13,9 @@ import { contexteRec } from "@/lib/recrutement/contexte";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
+import { listeOffres } from "@/lib/recrutement/offres";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
+import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 import { phraseEtape } from "@/lib/accueil-phrases";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
@@ -49,6 +52,14 @@ const sourceEntretiensCollaborateur = () => proteger(async () => {
 const sourceEntretiensGestion = (ordre: number) => proteger(async () => sourceOk(lignesEntretiensGestion(await resumeAccueilEntretiens(await ctxRec()), ordre)));
 /** Candidatures « Nouveau » : le service ne répond que pour le RH et le manager rattaché à l'offre. */
 const sourceCandidatures = (ordre: number) => proteger(async () => sourceOk([ligneCandidatures(await nbNouvellesCandidatures(await ctxRec()), ordre)]));
+/** D-246 : tâches de recrutement du RH (candidatures à trier, refus à préciser, clôtures, demandes de managers), déplacées de la page Recrutement vers l'accueil. Nombres seuls, jamais de nom. */
+const sourceRecrutementRh = (ordre: number) => proteger(async () => {
+  const ctx = await ctxRec();
+  const r = await listeOffres(ctx);
+  if (r.statut !== "ok") return sourceOk();
+  const taches = tachesRecrutement(r.offres, ctx.dateRef, await nbDemandesEnAttente(ctx).catch(() => 0));
+  return sourceOk(taches.filter((t) => !t.cle.startsWith("tri-")).map((t) => ({ id: `rec-${t.cle}`, ordre, texte: t.texte, lien: { href: t.href, libelle: "Ouvrir" } })));
+});
 /** RG-GTA-151 : entretiens de recrutement des 7 prochains jours (RH : tous ; manager : ses offres). */
 const sourceEntretiensRecrutement = (ordre: number) => proteger(async () => sourceOk([ligneEntretiensRecrutement(await rappelEntretiens(await ctxRec()), ordre)]));
 /** RG-GTA-152 : onboardings à clôturer (mêmes droits que la liste des onboardings). */
@@ -98,7 +109,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
   }
   return { etat: "aucune" };
 }

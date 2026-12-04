@@ -4586,3 +4586,57 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 93 : Demande de recrutement du manager (M5, écart au CDC validé)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Réaliser M5 (demande de recrutement par le manager, validation par le RH) avec migration de base.
+
+**Prompt initial** : « si fait tout, fais les migrations ect.. je veux qu'on finisse tout ça today. Quel ecart du CDC ? pour le M5 ? » · « Ah oui je veux ça !! très bonne idée. Je valide le M5 malgré l'ecart »
+
+**Résultat brut** : explication de l'écart (CDC §7.1 : offres créées par le RH) ; migration 20261204000020 (table `demandes_recrutement`, RLS fermée, 3 fonctions SQL) appliquée en production ; service, actions, page et onglet « Demandes », tâche « À faire » du RH ; décision D-244 ; matrice des droits ; tests SQL (PGlite) et de droits ; 3 127 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 94 : Journal des échanges et suivi de l'offre envoyée (M7, M8)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Terminer le lot 8 du module Recrutement (échanges avec le candidat, suivi de l'offre envoyée) avec migration.
+
+**Prompt initial** : « je veux qu'on finisse tout ça today »
+
+**Résultat brut** : migration 20261204000021 (colonnes `nature/canal/sens` sur les notes, délai et réponse d'offre sur les candidatures, 2 fonctions SQL) appliquée en production ; services `ajouterEchange` et `suivreOffre` ; composants `EchangesCandidat` et `SuiviOffre` dans la fiche ; décision D-245 ; tests SQL (PGlite) et de droits.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 95 : Retours de recette : tâches, étoile favori, grille d'un entretien passé, fermeture des menus
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Traiter les retours de recette (tâches du recrutement à l'accueil, favori en étoile, grille d'un entretien déjà passé, menus de filtres qui ne se ferment pas).
+
+**Prompt initial** : « Pour les grilles, le bouton "Choisir comme favori" et gros et pas utile. met plutot une etoile en haut à droite de chaque case pour qu'on la selectionne en "favori" grâce à l'étoile » · « Je ne peux pas remplir la grille d'entretien d'un entretien déjà passé. Je dois pouvoir... sinon je suis bloquée !! » · « Quand je veux remplir les grilles d'entretien, cela lance "planifier un entretien" c'est embettant. La fonction est donc inutilisable. repare le » · « Quand j'ouvre un filtre, pour enlever la liste déroulante je dois recliquer dessus. Je veux qu'elle parte quand je clique n'importe où sur la page »
+
+**Résultat brut** : migration 20261204000022 (planification d'un entretien passé) appliquée en production ; bouton « Remplir une grille » ; étoile favori ; fermeture des menus au clic extérieur ; tâches de recrutement déplacées dans « À faire maintenant » ; 3 138 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

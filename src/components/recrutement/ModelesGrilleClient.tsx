@@ -51,18 +51,22 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
       {modeles.length === 0 ? <EtatVide titre="Aucun modèle pour le moment." /> : (
         <ul className={s.cartesOffres}>
           {modeles.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} className={s.caseEtoile}>
+              {/* D-246 : le favori se choisit avec l'étoile en haut à droite de la case (plus de gros bouton) ; un seul favori : l'étoile pleine est celle du modèle actuel */}
+              <button type="button" className={s.etoileFavori} aria-pressed={m.favori} disabled={occupe || m.favori}
+                aria-label={m.favori ? `« ${m.nom} » est le modèle favori` : `Choisir « ${m.nom} » comme modèle favori`} title={m.favori ? "Modèle favori" : "Choisir comme favori"}
+                onClick={async () => { if (await envoyer({ ...versBrouillon(m), favori: true })) setToast({ type: "succes", texte: `« ${m.nom} » est maintenant le modèle favori.` }); else setToast({ type: "erreur", texte: ERREUR }); }}>
+                <span aria-hidden="true">{m.favori ? "★" : "☆"}</span>
+              </button>
               <Carte as="article" className={s.offre}>
                 <h2>{m.nom}</h2>
                 <div className={s.badges}>
-                  {m.favori && <Badge statut="succes">Favori ★</Badge>}
-                  {m.typeContrat ? <Badge statut="information" icone="info">{`Par défaut pour : ${m.typeContrat}`}</Badge> : <Badge statut="neutre">Modèle libre</Badge>}
+                                    {m.typeContrat ? <Badge statut="information" icone="info">{`Par défaut pour : ${m.typeContrat}`}</Badge> : <Badge statut="neutre">Modèle libre</Badge>}
                 </div>
                 <ol className={s.meta}>{m.questions.map((q, i) => <li key={i}>{q}</li>)}</ol>
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setEdition(versBrouillon(m)); }}>Modifier</Bouton>
                   <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setEdition({ ...versBrouillon(m), id: null, nom: `${m.nom} (copie)`.slice(0, 80), typeContrat: "", favori: false }); }}>Dupliquer</Bouton>
-                  {!m.favori && <Bouton variante="secondaire" compact enCours={occupe} onClick={async () => { if (await envoyer({ ...versBrouillon(m), favori: true })) setToast({ type: "succes", texte: `« ${m.nom} » est maintenant le modèle favori.` }); else setToast({ type: "erreur", texte: ERREUR }); }}>Choisir comme favori</Bouton>}
                   {!m.favori && <Bouton variante="danger" compact onClick={() => { setErreur(null); setSuppression(m); }}>Supprimer</Bouton>}
                 </div>
               </Carte>

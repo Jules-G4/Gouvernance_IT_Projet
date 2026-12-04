@@ -13,7 +13,9 @@ import {
 } from "@/lib/carriere/messages-rh";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
-import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
+import type { EchangeVue, FicheVue, NoteVue } from "@/lib/recrutement/fiche";
+import EchangesCandidat from "./EchangesCandidat";
+import SuiviOffre from "./SuiviOffre";
 import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
@@ -39,7 +41,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
   const [succes, setSucces] = useState<string | null>(null);
   const banniereSucces = useRef<HTMLDivElement>(null);
   // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
-  const [planifier, setPlanifier] = useState(false);
+  const [planifier, setPlanifier] = useState<false | "avenir" | "passe">(false);
   // D-201 : la grille d'entretien s'ouvre À CÔTÉ de la fiche (colonne de droite), pour mener l'entretien sans perdre le profil de vue
   const [grille, setGrille] = useState<string | null>(grilleInitiale ?? null);
 
@@ -66,13 +68,15 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
         <>
-          <Bouton variante="secondaire" compact onClick={() => setPlanifier(true)}>Planifier un entretien</Bouton>
+          <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
+          {/* D-246 : entretien déjà passé : enregistré en une étape, puis la grille s'ouvre (plus besoin de « planifier » pour la remplir) */}
+          <Bouton variante="secondaire" compact onClick={() => setPlanifier("passe")}>Remplir une grille</Bouton>
           {/* D-230 : « Refuser » à côté de « Planifier un entretien », même taille, toujours visibles dans l'en-tête fixe */}
           {onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && <Bouton variante="refus" compact onClick={onRefuser}>Refuser la candidature</Bouton>}
         </>
       ) : undefined}
     >
-      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} onFermer={() => setPlanifier(false)} onFait={async () => { setPlanifier(false); await charger(); }} />}
+      {planifier && fiche && <FormulaireEntretien carteId={fiche.id} dejaPasse={planifier === "passe"} onFermer={() => setPlanifier(false)} onFait={async (idEntretien) => { const passe = planifier === "passe"; setPlanifier(false); await charger(); if (passe && idEntretien) setGrille(idEntretien); }} />}
       <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
       {rectification && fiche ? (
         <RectificationCoordonnees fiche={fiche} onRetour={() => setMode("fiche")} onSucces={apresDemande} onFermer={onFermer} />
@@ -176,6 +180,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
+      {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
       {/* D-184 : le CV est en tête de fiche */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
@@ -378,6 +383,7 @@ const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) =>
 
 function OngletNotes({ fiche }: { fiche: FicheVue }) {
   const [notes, setNotes] = useState<NoteVue[] | null>(null);
+  const [echanges, setEchanges] = useState<EchangeVue[]>([]);
   const [texte, setTexte] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -386,6 +392,7 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
     try {
       const r = await actionNotes(fiche.id);
       setNotes(r.statut === "ok" ? r.notes : []);
+      setEchanges(r.statut === "ok" ? r.echanges : []);
       if (r.statut !== "ok") setMessage("Oups, les notes n'ont pas pu être ouvertes.");
     } catch { setMessage("Oups, les notes n'ont pas pu être ouvertes."); setNotes([]); }
   }, [fiche.id]);
@@ -413,6 +420,7 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
         </div>
       ) : <p className="legende">Cette candidature est « {fiche.colonne} » : tu ne peux plus ajouter de note.</p>}
       {message && <Banniere statut="info"><p>{message}</p></Banniere>}
+      <EchangesCandidat carteId={fiche.id} echanges={echanges} modifiable={modifiable} apres={charger} />
     </div>
   );
 }

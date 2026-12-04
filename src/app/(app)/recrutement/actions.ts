@@ -8,7 +8,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
-import { preciserMotif, retirerRefus, ajouterNote, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
+import { preciserMotif, retirerRefus, ajouterNote, ajouterEchange, suivreOffre, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, candidatsPlanifiables, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
@@ -17,6 +17,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { annulerDemande, creerDemande, deciderDemande } from "@/lib/recrutement/demandes";
 import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
@@ -86,6 +87,12 @@ export async function actionNotes(carteId: string) {
 }
 export async function actionAjouterNote(carteId: string, texte: string, entretienId: string | null) {
   return avecCtx((ctx) => ajouterNote(ctx, carteId, texte, entretienId));
+}
+export async function actionAjouterEchange(carteId: string, canal: string, sens: string, texte: string) {
+  return avecCtx((ctx) => ajouterEchange(ctx, carteId, canal, sens, texte));
+}
+export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
+  return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));
 }
 export async function actionLienCv(carteId: string, lien: string) {
   return avecCtx((ctx) => definirCvLien(ctx, carteId, lien));
@@ -225,4 +232,15 @@ export async function actionPreciserEnMasse(ids: string[], motif: string, commen
 /** D-211 : pré-remplissage de l'offre depuis le poste de référence (RH ; aide à la saisie, rien n'est enregistré). */
 export async function actionPreRemplirOffre(poste: string) {
   return avecCtx((ctx) => preRemplirDepuisPoste(ctx, poste));
+}
+
+/** D-244 (M5) : demandes de recrutement. Le rôle, l'auteur et le statut sont relus sur le serveur ; le navigateur n'envoie que ses choix. */
+export async function actionCreerDemande(saisie: Record<string, unknown>) {
+  return avecCtx((ctx) => creerDemande(ctx, saisie));
+}
+export async function actionDeciderDemande(id: string, decision: string, motif: string) {
+  return avecCtx((ctx) => deciderDemande(ctx, id, decision, motif));
+}
+export async function actionAnnulerDemande(id: string) {
+  return avecCtx((ctx) => annulerDemande(ctx, id));
 }

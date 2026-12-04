@@ -1,0 +1,99 @@
+"use client";
+/**
+ * D-244 (M5) : demandes de recrutement. Manager : formulaire de dépôt + suivi, annulation tant que la demande est en attente. RH : acceptation ou refus
+ * (motif obligatoire). Le navigateur n'envoie que ses choix ; le serveur contrôle rôle, périmètre et statut.
+ */
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande } from "@/app/(app)/recrutement/actions";
+import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
+import { FenetreConfirmation } from "@/components/ui/interactifs";
+import { LIBELLE_STATUT_DEMANDE, type DemandeVue } from "@/lib/recrutement/demandes";
+import { dateFr, CODES_SERVICE, TYPES_CONTRAT } from "@/lib/recrutement/regles";
+import s from "./recrutement.module.css";
+
+const TON: Record<DemandeVue["statut"], Statut> = { en_attente: "attention", acceptee: "succes", refusee: "erreur", annulee: "neutre" };
+const VIDE = { intitule: "", codeService: "", nbPostes: "1", typeContrat: "", justification: "" };
+const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
+
+export default function DemandesClient({ rh, demandes }: { rh: boolean; demandes: DemandeVue[] }) {
+  const routeur = useRouter();
+  const [v, setV] = useState(VIDE);
+  const [erreurs, setErreurs] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  const [refus, setRefus] = useState<DemandeVue | null>(null);
+  const [motif, setMotif] = useState("");
+  const maj = (k: keyof typeof VIDE, val: string) => setV((x) => ({ ...x, [k]: val }));
+
+  async function lancer(f: () => Promise<{ statut: string; message?: string; champs?: Record<string, string> }>, ok: string) {
+    setOccupe(true); setMessage(null); setErreurs({});
+    try {
+      const r = await f();
+      if (r.statut === "session") { window.location.assign("/connexion"); return false; }
+      if (r.statut === "ok") { setMessage({ type: "succes", texte: ok }); routeur.refresh(); return true; }
+      if (r.statut === "echec") { setErreurs(r.champs ?? {}); setMessage({ type: "erreur", texte: r.message ?? ERREUR_RESEAU }); return false; }
+      setMessage({ type: "erreur", texte: r.statut === "refuse" ? "Oups, cette action n'est pas pour toi." : ERREUR_RESEAU });
+    } catch { setMessage({ type: "erreur", texte: ERREUR_RESEAU }); }
+    finally { setOccupe(false); }
+    return false;
+  }
+
+  return (
+    <div className={s.pile}>
+      <h1>Demandes de recrutement</h1>
+      {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
+      {!rh && (
+        <Carte as="section" aria-labelledby="h-nouvelle-demande" className={s.pile}>
+          <h2 id="h-nouvelle-demande">Déposer une demande</h2>
+          <p className="legende">Décris ton besoin : le service RH l&apos;étudie, puis crée l&apos;offre s&apos;il l&apos;accepte.</p>
+          <form className={s.formulaire} onSubmit={async (e) => { e.preventDefault(); if (await lancer(() => actionCreerDemande(v), "Ta demande est envoyée au service RH.")) setV(VIDE); }}>
+            <Champ id="d-intitule" libelle="Poste recherché" obligatoire value={v.intitule} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
+            <Selecteur id="d-service" libelle="Service (facultatif)" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
+              <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Selecteur>
+            <Champ id="d-nb" type="number" libelle="Nombre de postes" obligatoire value={v.nbPostes} onChange={(e) => maj("nbPostes", e.target.value)} erreur={erreurs.nbPostes} />
+            <Selecteur id="d-contrat" libelle="Type de contrat (facultatif)" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
+              <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Selecteur>
+            <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />
+            <div className={s.actions}><Bouton type="submit" enCours={occupe}>Envoyer la demande</Bouton></div>
+          </form>
+        </Carte>
+      )}
+      <Carte as="section" aria-labelledby="h-demandes" className={s.pile}>
+        <h2 id="h-demandes">{rh ? "Demandes des managers" : "Mes demandes"} ({demandes.length})</h2>
+        {demandes.length === 0 ? <EtatVide titre={rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."} /> : (
+          <ul className={s.listePropositions}>
+            {demandes.map((d) => (
+              <li key={d.id} className={s.ligneProposition}>
+                <span className={s.cellulePrincipale}>
+                  <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>
+                  <span className={s.meta}>{rh && d.managerNom ? `${d.managerNom} · ` : ""}{[d.codeService, d.typeContrat].filter(Boolean).join(" · ")}{d.codeService || d.typeContrat ? " · " : ""}déposée le {dateFr(d.creeLe.slice(0, 10))}</span>
+                  <span className={s.meta}>{d.justification}</span>
+                  {d.motifDecision && <span className={s.meta}>Motif : {d.motifDecision}</span>}
+                </span>
+                <Badge statut={TON[d.statut]} icone={null}>{LIBELLE_STATUT_DEMANDE[d.statut]}</Badge>
+                {rh && d.statut === "en_attente" && (
+                  <>
+                    <Bouton compact enCours={occupe} onClick={() => lancer(() => actionDeciderDemande(d.id, "acceptee", ""), "La demande est acceptée : tu peux créer l'offre.")}>Accepter</Bouton>
+                    <Bouton compact variante="refus" onClick={() => { setMotif(""); setRefus(d); }}>Refuser</Bouton>
+                  </>
+                )}
+                {!rh && d.statut === "en_attente" && <Bouton compact variante="secondaire" enCours={occupe} onClick={() => lancer(() => actionAnnulerDemande(d.id), "Ta demande est annulée.")}>Annuler la demande</Bouton>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Carte>
+      {refus && (
+        <FenetreConfirmation
+          titre={`Refuser la demande « ${refus.intitule} » ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" danger enCours={occupe} onAnnuler={() => setRefus(null)}
+          onConfirmer={async () => { if (await lancer(() => actionDeciderDemande(refus.id, "refusee", motif), "La demande est refusée. Le manager verra ton motif.")) setRefus(null); }}
+        >
+          <ZoneTexte id="d-motif" libelle="Motif du refus" obligatoire value={motif} onChange={(e) => setMotif(e.target.value)} aide="Le manager lira ce motif." />
+        </FenetreConfirmation>
+      )}
+    </div>
+  );
+}
