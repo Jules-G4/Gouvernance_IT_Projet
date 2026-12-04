@@ -32,6 +32,20 @@ describe("D-244 demande de recrutement", () => {
     expect((await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id])).ok).toBe(true);
     expect((await fn("select rec_demande_decider($1, 'refusee', 'Budget', 1091, 'RH') as r", [id])).code).toBe("REC_DEMANDE_TRAITEE");
   });
+  it("D-249 : accepter crée l'offre en brouillon avec les infos du manager, créée par le RH, sans recopier la justification", async () => {
+    const id = await creer();
+    const r = await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id]);
+    expect(r.ok).toBe(true);
+    const o = (await db.query("select intitule, code_service, type_contrat, id_manager, statut, cree_par, description, profil_recherche from offres_emploi where id=$1", [r.offre_id])).rows[0];
+    expect(o).toMatchObject({ intitule: "Développeur web", code_service: "IT", type_contrat: "CDI", id_manager: 1002, statut: "brouillon", cree_par: 1091, description: null, profil_recherche: null });
+    expect(((await db.query("select offre_id from demandes_recrutement where id=$1", [id])).rows[0] as { offre_id: string }).offre_id).toBe(r.offre_id);
+  });
+  it("D-249 : un refus ne crée aucune offre", async () => {
+    const id = await creer();
+    const avant = Number(((await db.query("select count(*) n from offres_emploi")).rows[0] as { n: string }).n);
+    expect((await fn("select rec_demande_decider($1, 'refusee', 'Pas de budget', 1091, 'RH') as r", [id])).ok).toBe(true);
+    expect(Number(((await db.query("select count(*) n from offres_emploi")).rows[0] as { n: string }).n)).toBe(avant);
+  });
   it("RG-REC-DEM-02 : le refus exige un motif", async () => {
     const id = await creer();
     expect((await fn("select rec_demande_decider($1, 'refusee', '', 1091, 'RH') as r", [id])).code).toBe("REC_MOTIF_DEMANDE");

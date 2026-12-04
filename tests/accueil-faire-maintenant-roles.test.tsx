@@ -39,7 +39,7 @@ vi.mock("@/lib/recrutement/contexte", () => ({
   },
 }));
 vi.mock("@/lib/recrutement/offres", () => ({ listeOffres: async () => ({ statut: "ok", rh: true, offres: [] }) }));
-vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0 }));
+vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0, decisionsRecentesDemandes: async () => [] }));
 vi.mock("@/lib/entretiens/tableaux", () => ({
   resumeAccueilEntretiens: async () => { etat.appels.push("entretiens"); if (etat.entretiens instanceof Error) throw etat.entretiens; return etat.entretiens; },
 }));
@@ -126,7 +126,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     ok(await decider(ctxDe(1002), { id: e.id, action: "refuser", motif: "Autre motif", commentaire: "Projet urgent confidentiel" }));
     connecter(1004, undefined, "2026-12-18");
     const h = await carte();
-    expect(lignes(h)).toEqual(["Adrien a répondu à ta demande du 04/01 au 05/01/2027 : elle est refusée. Voir le motif"]);
+    expect(lignes(h)).toEqual(["Ta demande d'absence du 04/01 au 05/01/2027 a été refusée (par Adrien). Voir le motif"]);
     expect(h).not.toMatch(/Autre motif|Projet urgent/);
   });
   it("Maladie en attente : formule neutre, aucun mot de santé dans la carte", async () => {
@@ -141,7 +141,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     m.etat.maintenant = "2026-12-15T10:41:00.000Z";
     ok(await decider(ctxDe(1002), { id: e.id, action: "valider" }));
     connecter(1004, undefined, "2026-12-22");
-    expect(lignes(await carte())).toEqual(["Bonne nouvelle : Adrien a validé ta demande du 21/12 au 23/12/2026. Voir ma demande"]);
+    expect(lignes(await carte())).toEqual(["Félicitations ! Ta demande d'absence du 21/12 au 23/12/2026 a été acceptée (par Adrien). Voir ma demande"]);
     connecter(1004, undefined, "2026-12-23");
     expect(await carte()).toContain("Tout est à jour.");
   });
@@ -154,7 +154,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
     expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^Ton entretien est prêt à lire\./);
     expect(l[1]).toMatch(/^Attention : Tu as 2 objectifs en retard\./);
-    expect(l[2]).toMatch(/elle est refusée\./);
+    expect(l[2]).toMatch(/a été refusée/);
     expect(l[3]).toMatch(/attend la réponse/); // information : après les actions de son onglet
   });
   it("objectifs en retard : singulier « 1 objectif », lien « Mettre à jour »", async () => {
