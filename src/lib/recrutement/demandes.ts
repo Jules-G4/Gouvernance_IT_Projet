@@ -7,8 +7,8 @@
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
 
-export type StatutDemande = "en_attente" | "acceptee" | "refusee" | "annulee";
-export const LIBELLE_STATUT_DEMANDE: Record<StatutDemande, string> = { en_attente: "En attente", acceptee: "Acceptée", refusee: "Refusée", annulee: "Annulée" };
+import type { StatutDemande } from "./libelles-demandes";
+export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes";
 
 export interface DemandeVue {
   id: string; intitule: string; codeService: string | null; nbPostes: number; typeContrat: string | null; justification: string;
