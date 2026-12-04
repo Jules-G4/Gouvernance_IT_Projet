@@ -18,6 +18,7 @@ import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regl
 import { statistiques } from "@/lib/recrutement/statistiques";
 import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
 import { ouvrirRec, pageErreurRec } from "../garde";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 
 export const metadata: Metadata = { title: "Statistiques de recrutement" };
 const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
@@ -47,9 +48,10 @@ export default async function PageStatistiques({ searchParams }: { searchParams:
     />
   );
   const periode = `du ${dateFr(f.du)} au ${dateFr(f.au)}`;
+  const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="statistiques" rh />
+      <OngletsRecrutement actif="statistiques" rh demandes={nbDem} />
       <div className={s.entete}>
         <h1>Statistiques de recrutement</h1>
         <div className={s.actions}>{exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}</div>

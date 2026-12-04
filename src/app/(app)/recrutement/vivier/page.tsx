@@ -9,6 +9,7 @@ import VivierClient from "@/components/recrutement/VivierClient";
 import { depuisParametres } from "@/lib/recrutement/filtre-codes";
 import { listeVivier, tracerRefusVivier } from "@/lib/recrutement/vivier";
 import { ouvrirRec } from "../garde";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 
 export const metadata: Metadata = { title: "Vivier" };
 
@@ -27,9 +28,10 @@ export default async function PageVivier({ searchParams }: { searchParams: Promi
   } catch {
     initial = null; // « momentanément indisponible » (M-VIV-03) : aucune donnée ancienne affichée
   }
+  const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   return (
     <>
-      <OngletsRecrutement actif="vivier" rh />
+      <OngletsRecrutement actif="vivier" rh demandes={nbDem} />
       <VivierClient initial={initial} filtresInitiaux={demande} moi={g.ctx.moi.id} vue={g.ctx.vue} />
     </>
   );

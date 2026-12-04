@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
+import MenuActions from "@/components/ui/MenuActions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
@@ -25,7 +26,7 @@ import s from "./recrutement.module.css";
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
 /** `nouvelles` : nombre de candidatures du site carrière non consultées par la personne, par offre (jamais de nom) ; `doublons` : envois écartés comme doublons (RH seulement, nombre seul). */
-export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number>; /** D-238 : « À faire » du RH (calculé par le serveur). */ taches?: TacheRecrutement[] }) {
+export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {}, taches = [] }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number>; /** D-238 : « À faire » du RH (calculé par le serveur). */ taches?: TacheRecrutement[] }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>(rh || filtreManager ? "publiee" : "tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -107,34 +108,43 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const rendreCarte = (o: OffreVue) => (
     <li key={o.id}>
                 <Carte as="article" className={s.offre}>
-                  <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
-                  <div className={`${s.badges} ${vueCollaborateur ? s.alignDroite : ""}`}>
-                    <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
-                    {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
-                    {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
+                  <div className={s.offreCorps}>
+                    <div className={s.offreTitre}>
+                      <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
+                      <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
+                      {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
+                      {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
+                      {rh && o.rhInactif && <Badge statut="attention" icone="info">RH inactif : à reprendre</Badge>}
+                      {(nouvelles[o.id] ?? 0) > 0 && <Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge>}
+                    </div>
+                    <p className={s.meta}>
+                      {[[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter", o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir",
+                        o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication", o.dateCloture ? `Clôture le ${dateFr(o.dateCloture)}` : ""].filter(Boolean).join(" · ")}
+                    </p>
+                    {(rh || o.candidatures !== null) && (
+                      <p className={s.meta}>
+                        {[rh ? `Gérée par : ${o.rhNom ?? "personne du service RH inconnue"}${o.mienne ? " · c'est toi" : ""}${o.rhInactif ? " · inactif" : ""}` : "",
+                          o.candidatures !== null ? `${o.candidatures} candidature${o.candidatures > 1 ? "s" : ""} reçue${o.candidatures > 1 ? "s" : ""}${resumeEtapes(o.etapes) ? ` : ${resumeEtapes(o.etapes)}` : ""}` : "",
+                          rh && (doublons[o.id] ?? 0) > 0 ? `${doublons[o.id]} envoi${doublons[o.id] > 1 ? "s" : ""} écarté${doublons[o.id] > 1 ? "s" : ""} comme doublon${doublons[o.id] > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
                   </div>
-                  <p className={s.meta}>
-                    {[o.codeService, o.typeContrat, o.niveau].filter(Boolean).join(" · ") || "À compléter"}
-                  </p>
-                  <p className={s.meta}>
-                    {o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : "Date renseignée à la publication"}
-                    {o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}
-                  </p>
-                  <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
-                  {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"}{o.mienne ? " · c'est toi" : ""}{o.rhInactif ? " · inactif" : ""}</p>}
-                  {rh && o.rhInactif && <div className={s.badges}><Badge statut="attention" icone="info">RH inactif : à reprendre</Badge></div>}
-                  {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}{resumeEtapes(o.etapes) ? ` : ${resumeEtapes(o.etapes)}` : ""}</p>}
-                  {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
-                  {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
-                  {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
                   <div className={s.actions}>
+                    {vueCollaborateur && etatsPostuler[o.id] && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} />}
                     <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
-                    {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <LienBouton href={`/recrutement/offres/${o.id}/modifier`} variante="secondaire" compact>Modifier</LienBouton>}
                     {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}
-                    {rh && o.mienne && (o.statut === "brouillon" || o.statut === "publiee") && <Bouton variante="danger" compact onClick={() => demanderAnnulation(o)}>Annuler l'offre</Bouton>}
-                    {rh && o.mienne && (o.statut === "pourvue" || o.statut === "annulee") && <Bouton variante="secondaire" compact onClick={() => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] })}>Rouvrir l'offre</Bouton>}
                     {rh && o.rhInactif && <Bouton compact onClick={() => setReprise({ ids: [o.id], titre: `Reprendre « ${o.intitule} » ?` })}>Reprendre cette offre</Bouton>}
-                    {rh && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => dupliquer(o)}>Dupliquer</Bouton>}
+                    {rh && (
+                      <MenuActions
+                        libelle={`Plus d'actions pour ${o.intitule}`}
+                        entrees={[
+                          ...(o.mienne && (o.statut === "brouillon" || o.statut === "publiee") ? [{ libelle: "Modifier", href: `/recrutement/offres/${o.id}/modifier` }] : []),
+                          { libelle: "Dupliquer", onSelect: () => dupliquer(o), disabled: occupe },
+                          ...(o.mienne && (o.statut === "pourvue" || o.statut === "annulee") ? [{ libelle: "Rouvrir l'offre", onSelect: () => setConfirmer({ genre: "rouvrir", offre: o, cartes: 0, liste: [] }) }] : []),
+                          ...(o.mienne && (o.statut === "brouillon" || o.statut === "publiee") ? [{ libelle: "Annuler l'offre", danger: true, onSelect: () => demanderAnnulation(o) }] : []),
+                        ]}
+                      />
+                    )}
                   </div>
                 </Carte>
               </li>
@@ -151,13 +161,20 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
             </Selecteur>
           )}
           {rh && <Bouton onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
-          {rh && <Bouton variante="secondaire" onClick={() => routeur.push("/recrutement/modeles-grille")}>Modèles de grille</Bouton>}
-          {/* D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
-          {rh && <LienBouton href="/carrieres" variante="secondaire" target="_blank" rel="noopener">Voir le site carrière (public)</LienBouton>}
+          {/* D-253 : une seule action principale ; D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
+          {rh && <MenuActions entrees={[{ libelle: "Modèles de grille", href: "/recrutement/modeles-grille" }, { libelle: "Voir le site carrière (public)", href: "/carrieres", externe: true }]} />}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+      {/* D-256 : « À faire » en tête du module (nombres seuls, calculés par le serveur) */}
+      {rh && taches.length > 0 && (
+        <section aria-label="À faire" className={s.aFaire}>
+          <strong>À faire</strong>
+          <ul>{taches.slice(0, 4).map((t) => <li key={t.cle}><Link href={t.href}>{t.texte}</Link></li>)}</ul>
+          {taches.length > 4 && <span className={s.meta}>+ {taches.length - 4} autre{taches.length - 4 > 1 ? "s" : ""} sur l&apos;accueil</span>}
+        </section>
+      )}
       {rh && offres.length > 0 && (
         <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
           compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />

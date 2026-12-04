@@ -25,6 +25,7 @@ const CHEMINS = {
   chevronHaut: ["m18 15-6-6-6 6"],
   tri: ["m7 15 5 5 5-5", "m7 9 5-5 5 5"],
   ajouter: ["M12 5v14", "M5 12h14"],
+  pointsHorizontaux: ["M5 12h.01", "M12 12h.01", "M19 12h.01"],
   filtre: ["M22 3H2l8 9.46V19l4 2v-8.46z"],
   colonnes: ["M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"],
   telecharger: ["M12 3v12", "m7 10 5 5 5-5", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"],

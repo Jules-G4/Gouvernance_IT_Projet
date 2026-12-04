@@ -57,9 +57,9 @@ describe("RG-FIL-10 : compteur « N sur M » (singulier à 0 et à 1)", () => {
 });
 
 describe("D-116 D : plus d'onglet « Candidatures » ; la recherche vit dans le Kanban d'une offre et dans le vivier", () => {
-  it("ordre des onglets du RH : Offres, Calendrier, Statistiques, Vivier (D-250 : Onboarding est dans la barre latérale) ; aucun lien vers /recrutement/candidatures", () => {
+  it("ordre des onglets du RH : Demandes, Offres, Vivier, Statistiques, Calendrier (D-253 ; D-250 : Onboarding est dans la barre latérale) ; aucun lien vers /recrutement/candidatures", () => {
     const h = renderToString(<OngletsRecrutement actif="offres" rh={true} />);
-    const ordre = ["Offres", "Calendrier", "Statistiques", "Vivier"].map((t) => h.indexOf(`>${t}<`));
+    const ordre = ["Demandes", "Offres", "Vivier", "Statistiques", "Calendrier"].map((t) => h.indexOf(`>${t}<`));
     expect(ordre.every((i) => i >= 0)).toBe(true);
     expect([...ordre].sort((x, y) => x - y)).toEqual(ordre);
     expect(h).not.toContain("Candidatures");

@@ -4730,3 +4730,39 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 101 : Clarifier le module Recrutement (maquettes)
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Obtenir des maquettes qui améliorent la lisibilité du module Recrutement.
+
+**Prompt initial** : « Ok, plein de petite chose me perturbe sur le module Recrutement que je ne trouve pas du tout claire... Tu peux faire des tests et me proposer des maquettes qui améliore les visibilités ? J'ai l'impression qu'il y a trop de bouton, que les choses ne sont pas de claire dans les fonctionnalités jsp »
+
+**Résultat brut** : audit du code des écrans (nombre de boutons par écran, sans test en navigateur : mot de passe de recette indisponible) ; note produit 43/50 ; maquettes CLA-01 à CLA-06 ; 5 questions ouvertes ; aucun code modifié.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 102 : Mise en œuvre de la clarté du module Recrutement et onglets en classeur
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer les propositions de clarté du module Recrutement et rendre les onglets plus identifiables.
+
+**Prompt initial** : « Oui pour les 5 propositions, vas-y. Tu es sur que cela suffira ? » · « Tu peux mettre les onglets pour qu'ils soient plus identifiable aussi ? je trouve qu'ils font pas très onglet »
+
+**Résultat brut** : menu « ⋯ » commun ; liste des offres, fiche candidat et tableau allégés ; onglets réordonnés avec compteur sur Demandes ; filtre de statut sur les demandes ; style d'onglet en classeur ; tests ajoutés et mis à jour.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

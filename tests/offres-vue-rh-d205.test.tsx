@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // D-205 : vue RH des offres : « Mes offres » (modifiables) puis « Toutes les offres » (consultation) ; filtres au format commun
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -27,15 +28,18 @@ describe("D-205 : vue RH des offres", () => {
   it("Modifier et Annuler l'offre seulement sur mes offres ; Dupliquer et la consultation partout", () => {
     const mes = h.slice(h.indexOf("Mes offres (1)"), h.indexOf("Toutes les offres (1)"));
     const toutes = h.slice(h.indexOf("Toutes les offres (1)"));
-    expect(mes).toContain("Modifier");
-    expect(mes).toContain("Annuler l&#x27;offre");
-    expect(toutes).not.toContain("Modifier");
-    expect(toutes).not.toContain("Annuler l&#x27;offre");
-    expect(toutes).toContain("Dupliquer");
+    // D-253 : Modifier, Dupliquer, Rouvrir et Annuler sont dans le menu « ⋯ » de chaque offre (fermé au départ) : le contrôle « mes offres » se lit dans le code, le serveur le revérifie
+    expect(mes).toContain("Plus d&#x27;actions pour");
+    expect(toutes).toContain("Plus d&#x27;actions pour");
+    const src = readFileSync("src/components/recrutement/OffresClient.tsx", "utf8");
+    expect(src).toMatch(/\.\.\.\(o\.mienne && \(o\.statut === "brouillon" \|\| o\.statut === "publiee"\) \? \[\{ libelle: "Modifier"/);
+    expect(src).toMatch(/\.\.\.\(o\.mienne && \(o\.statut === "brouillon" \|\| o\.statut === "publiee"\) \? \[\{ libelle: "Annuler l'offre", danger: true/);
+    expect(src).toContain('{ libelle: "Dupliquer"');
     expect(toutes).toContain("Ouvrir le tableau");
   });
-  it("barre de filtres au format commun : « Filtrer : », menus Statut, Service, Manager, Contrat, recherche libre ; Publiée choisie au départ", () => {
-    for (const t of ["Filtrer :", "Statut (1)", "Service", "Manager", "Contrat", "Rechercher une offre, un manager ou un RH, par ex. : Pa", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
+  it("barre de filtres (D-258) : bouton « Filtres (1) » replié, menus non affichés au départ, recherche libre ; Publiée choisie au départ", () => {
+    for (const t of ["Filtres (1)", "Rechercher une offre, un manager ou un RH, par ex. : Pa", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
+    for (const t of ["Statut (1)", "Contrat"]) expect(h, t).not.toContain(t);
   });
   it("une offre en brouillon est masquée au départ (filtre Publiée) mais comptée dans le total", () => {
     const k = html([offre("10000000-0000-4000-8000-000000000003", "Brouillon secret", true, { statut: "brouillon" })]);

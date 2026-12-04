@@ -12,6 +12,6 @@ describe("Palier 1 : mineures corrigées (étape 0)", () => {
   it("les onglets défilent, avec une ombre d'indication et des marges réduites à 390 px", () => {
     const css = readFileSync("src/components/ui/ui.module.css", "utf8");
     expect(css).toMatch(/\.onglets \{[^}]*overflow-x: auto[^}]*local[^}]*scroll/s);
-    expect(css).toMatch(/@media \(max-width: 480px\) \{ \.onglets \{ gap: 0; \} \.onglet \{ padding: 0 var\(--jules-esp-3\); \} \}/);
+    expect(css).toMatch(/@media \(max-width: 480px\) \{ \.onglets \{ gap: var\(--jules-esp-1\); \} \.onglet \{ padding: 0 var\(--jules-esp-3\); \} \}/);
   });
 });

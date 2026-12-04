@@ -9,6 +9,8 @@ import { etatsBoutons } from "@/lib/recrutement/interne";
 import { listeOffres } from "@/lib/recrutement/offres";
 import { doublonsEcartes, nouvellesParOffre } from "@/lib/carriere/signaux";
 import { ouvrirRec, pageErreurRec } from "./garde";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
+import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 
 export const metadata: Metadata = { title: "Recrutement" };
 
@@ -33,11 +35,12 @@ export default async function PageRecrutement() {
   const etatsPostuler = g.ctx.vue === "collaborateur" ? await etatsBoutons(g.ctx, r.offres.map((o) => o.id)).catch(() => ({})) : {};
   // D-214 : la pastille de l'onglet ne compte que les offres que je gère (RH) ; le détail par offre reste affiché sur chaque offre
   const nbNouvelles = Object.entries(nouvelles).filter(([id]) => !g.ctx.estRh || r.offres.find((o) => o.id === id)?.mienne).reduce((a, [, n]) => a + n, 0);
+  const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   const avecOnglets = g.ctx.estRh || (g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager");
   return (
     <>
-      {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} nouvelles={nbNouvelles} candidats />}
-      <OffresClient offres={r.offres} rh={r.rh} moiId={g.ctx.moi.id} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} />
+      {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} nouvelles={nbNouvelles} candidats demandes={nbDem} />}
+      <OffresClient offres={r.offres} rh={r.rh} moiId={g.ctx.moi.id} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} taches={g.ctx.estRh ? tachesRecrutement(r.offres, g.ctx.dateRef, nbDem) : []} />
     </>
   );
 }
