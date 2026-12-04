@@ -4352,3 +4352,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 80 : Fiche candidat : boutons Refuser et Planifier côte à côte, fixes
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Aligner « Refuser » et « Planifier un entretien » (même taille) et les garder visibles quand on fait défiler la fiche.
+
+**Prompt initial** : « Dans la fiche collab => le bouton refuser est trop gros comparé à celui de planifier un entretien. De plus quand je déroule la fiche je devrais toujours pouvoir les voir. Tu peux les mettre côté à côté qui ne bouge pas ? »
+
+**Résultat brut** : « Refuser la candidature » déplacé dans l'en-tête de la fiche à côté de « Planifier un entretien », même taille ; en-tête des fenêtres fixe au défilement ; test D-174 adapté ; décision D-230 ; 3 087 tests verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
