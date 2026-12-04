@@ -7,7 +7,7 @@ import { estActifLe } from "@/lib/absences/valideur";
 import { conflitReaffectation } from "./interne";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { candidaturesAClore, type CandidatureAClore } from "./cloture";
-import { clotureDepassee, champsManquantsPublication, lireCompetences, validerOffre, type Colonne, type SaisieOffre, type StatutOffre } from "./regles";
+import { clotureDepassee, champsManquantsPublication, MOTIF_A_PRECISER, lireCompetences, validerOffre, type Colonne, type SaisieOffre, type StatutOffre } from "./regles";
 
 export interface PersonneChoix { id: number; nom: string; prenom: string; service: string }
 
@@ -30,6 +30,7 @@ export interface OffreVue {
   /** RH seulement */ idManager: number | null;
   /** RH seulement */ managerInactif: boolean;
   /** RH seulement : candidatures reçues (toutes colonnes) */ candidatures: number | null;
+  /** D-238 (R1) : RH seulement : candidatures par étape (nombres seuls, jamais de nom) et refus au motif à préciser. */ etapes?: Record<string, number> | null; aPreciser?: number;
   /** Vrai si la personne peut ouvrir le Kanban de cette offre. */ kanban: boolean;
   /** D-205 : RH seulement : offre créée par la personne connectée (modifiable) ; sinon consultation seulement. */ mienne?: boolean;
   /** D-209 : RH seulement : nom de la personne RH qui gère l'offre (celle qui l'a créée). */ rhNom?: string | null;
@@ -87,17 +88,25 @@ export async function listeOffres(ctx: CtxRec): Promise<ReponseListe> {
     personnes([...new Set(visibles.flatMap((o) => [o.id_manager, ctx.estRh ? (o.cree_par ?? null) : null]).filter((x): x is number => x !== null))]),
     (async () => {
       const m = new Map<string, number>();
-      if (!ctx.estRh) return m;
-      const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id").limit(20000);
+      const e = new Map<string, Record<string, number>>();
+      const ap = new Map<string, number>();
+      if (!ctx.estRh) return { m, e, ap };
+      const { data: c, error: e2 } = await admin().from("candidatures").select("offre_id, colonne, motif_refus").limit(20000);
       if (e2) throw new Error("compte");
-      for (const x of c ?? []) m.set(x.offre_id, (m.get(x.offre_id) ?? 0) + 1);
-      return m;
+      for (const x of c ?? []) {
+        m.set(x.offre_id, (m.get(x.offre_id) ?? 0) + 1);
+        const par = e.get(x.offre_id) ?? {};
+        par[x.colonne] = (par[x.colonne] ?? 0) + 1;
+        e.set(x.offre_id, par);
+        if (x.colonne === "Refusé" && x.motif_refus === MOTIF_A_PRECISER) ap.set(x.offre_id, (ap.get(x.offre_id) ?? 0) + 1);
+      }
+      return { m, e, ap };
     })(),
   ]);
-  return { statut: "ok", rh: ctx.estRh, offres: visibles.map((o) => versVue(ctx, o, pers, compte)) };
+  return { statut: "ok", rh: ctx.estRh, offres: visibles.map((o) => versVue(ctx, o, pers, compte.m, compte.e.get(o.id) ?? {}, compte.ap.get(o.id) ?? 0)) };
 }
 
-function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof personnes>>, compte: Map<string, number>): OffreVue {
+function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof personnes>>, compte: Map<string, number>, etapes: Record<string, number> = {}, aPreciser = 0): OffreVue {
   const m = o.id_manager !== null ? pers.get(o.id_manager) : undefined;
   const manager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && o.statut !== "brouillon";
   return {
@@ -109,6 +118,7 @@ function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof per
     idManager: ctx.estRh ? o.id_manager : null,
     managerInactif: ctx.estRh && o.id_manager !== null && !!m && !m.actif(ctx.dateRef),
     candidatures: ctx.estRh ? compte.get(o.id) ?? 0 : null,
+    etapes: ctx.estRh ? etapes : null, aPreciser: ctx.estRh ? aPreciser : 0,
     kanban: ctx.estRh || manager,
     // D-205 : une offre est « à moi » (modifiable) si c'est moi, RH, qui l'ai créée ; les autres offres se consultent seulement
     mienne: ctx.estRh && o.cree_par === ctx.moi.id,

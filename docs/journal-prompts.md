@@ -4478,3 +4478,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 87 : « À faire » du recrutement et compteurs par étape
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Appliquer le lot 4 de la mission validée (accueil « À faire », compteurs par étape sur les offres).
+
+**Prompt initial** : « Je valide tout ce que tu as dis. Je veux que tu appliques tout : les recommandations, correction des défaut concrets, ajout de ce qui manque. Fais dans la priorité que tu veux, lance tout un après l'autre sans que j'ai besoin de relancer et enfin met en ligne. Le manager ne doit pas pouvoir ajouter un candidat »
+
+**Résultat brut** : carte « À faire » (tri, refus à préciser, clôtures) et résumé des étapes sur chaque offre du RH ; décision D-238 ; test D-238 ; 3 103 tests verts. Alertes de stagnation et indicateurs de qualité non faits à ce stade.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

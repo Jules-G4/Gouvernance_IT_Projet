@@ -4,6 +4,7 @@
  * RG-REC-52 (D-140) : côté RH, seules les offres Publiées s'affichent au départ ; brouillons et anciennes offres via le filtre de statut.
  * D-143 : même filtre pour le manager en vue manager (« Mes offres ») : Publiée par défaut, ses offres pourvues ou annulées via le filtre (jamais de brouillon).
  */
+import { resumeEtapes, type TacheRecrutement } from "@/lib/recrutement/a-faire";
 import FiltresOffres, { FILTRES_OFFRES_VIDES, type EtatFiltresOffres } from "./FiltresOffres";
 import ListeAClore from "./ListeAClore";
 import PostulerClient from "./PostulerClient";
@@ -24,7 +25,7 @@ import s from "./recrutement.module.css";
 const STATUT: Record<StatutOffre, Statut> = { brouillon: "neutre", publiee: "succes", pourvue: "info", annulee: "erreur" };
 
 /** `nouvelles` : nombre de candidatures du site carrière non consultées par la personne, par offre (jamais de nom) ; `doublons` : envois écartés comme doublons (RH seulement, nombre seul). */
-export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {} }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number> }) {
+export default function OffresClient({ offres, rh, moiId = null, filtreManager = false, vueCollaborateur = false, etatsPostuler = {}, nouvelles = {}, doublons = {}, taches = [] }: { offres: OffreVue[]; rh: boolean; moiId?: number | null; filtreManager?: boolean; vueCollaborateur?: boolean; etatsPostuler?: Record<string, EtatBouton>; nouvelles?: Record<string, number>; doublons?: Record<string, number>; /** D-238 : « À faire » du RH (calculé par le serveur). */ taches?: TacheRecrutement[] }) {
   const routeur = useRouter();
   const [filtre, setFiltre] = useState<"tous" | StatutOffre>(rh || filtreManager ? "publiee" : "tous");
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -122,7 +123,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                   <p className={s.meta}>{o.managerNom ? `Manager : ${o.managerNom}` : "Manager à choisir"}</p>
                   {rh && <p className={s.meta}>Gérée par : {o.rhNom ?? "personne du service RH inconnue"}{o.mienne ? " · c'est toi" : ""}{o.rhInactif ? " · inactif" : ""}</p>}
                   {rh && o.rhInactif && <div className={s.badges}><Badge statut="attention" icone="info">RH inactif : à reprendre</Badge></div>}
-                  {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}</p>}
+                  {o.candidatures !== null && <p className={s.meta}>{o.candidatures} candidature{o.candidatures > 1 ? "s" : ""} reçue{o.candidatures > 1 ? "s" : ""}{resumeEtapes(o.etapes) ? ` : ${resumeEtapes(o.etapes)}` : ""}</p>}
                   {(nouvelles[o.id] ?? 0) > 0 && <div className={s.badges}><Badge statut="information" icone="info">{nouvelles[o.id]} nouvelle{nouvelles[o.id] > 1 ? "s" : ""} candidature{nouvelles[o.id] > 1 ? "s" : ""}</Badge></div>}
                   {rh && (doublons[o.id] ?? 0) > 0 && <p className={s.meta}>{doublons[o.id]} envoi{doublons[o.id] > 1 ? "s" : ""} écarté{doublons[o.id] > 1 ? "s" : ""} comme doublon{doublons[o.id] > 1 ? "s" : ""}</p>}
                   {vueCollaborateur && etatsPostuler[o.id] && <div className={s.alignDroite}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} /></div>}
@@ -157,6 +158,12 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+      {rh && taches.length > 0 && (
+        <Carte as="section" aria-labelledby="h-a-faire" className={s.pile}>
+          <h2 id="h-a-faire">À faire ({taches.length})</h2>
+          <ul className={s.listePropositions}>{taches.map((t) => <li key={t.cle}><Link href={t.href}>{t.texte}</Link></li>)}</ul>
+        </Carte>
+      )}
       {rh && offres.length > 0 && (
         <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
           compte={`${mesOffres.length + autresOffres.length} offre${mesOffres.length + autresOffres.length > 1 ? "s" : ""} sur ${offres.length}`} />
