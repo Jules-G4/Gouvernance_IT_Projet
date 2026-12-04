@@ -34,7 +34,9 @@ export default function PropositionsVivier({ offreId, propositions }: { offreId:
 
   return (
     <Carte as="section" aria-labelledby="h-propositions-vivier" className={s.pile}>
-      <h2 id="h-propositions-vivier">Propositions du vivier ({propositions.length})</h2>
+      {/* D-236 (R6) : repliées par défaut : un simple indicateur ; le tableau reste visible dès l'ouverture */}
+      <details>
+      <summary><h2 id="h-propositions-vivier" style={{ display: "inline" }}>Propositions du vivier ({propositions.length})</h2></summary>
       <ul className={s.listePropositions}>
         {propositions.map((p) => (
           <li key={p.id} className={s.ligneProposition}>
@@ -44,6 +46,7 @@ export default function PropositionsVivier({ offreId, propositions }: { offreId:
           </li>
         ))}
       </ul>
+      </details>
       {choisie && (
         <FenetreConfirmation titre={`Ajouter ${choisie.prenom} ${choisie.nom} à cette offre ?`} libelleConfirmer="Créer la candidature" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setChoisie(null)} onConfirmer={ajouter}>
           {erreur && <Banniere statut="erreur" role="alert"><p>{erreur}</p></Banniere>}

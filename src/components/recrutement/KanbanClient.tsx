@@ -63,6 +63,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [deplacerApres, setDeplacerApres] = useState(false);
   const [fiche, setFiche] = useState<{ carte: CarteVue; onglet?: "candidature" | "notes" | "historique" } | null>(null);
   const [occupe, setOccupe] = useState(false);
+  // D-236 (R7) : sélection multiple : refus groupé avec un motif commun (le serveur revérifie chaque déplacement)
+  const [selection, setSelection] = useState<Set<string>>(new Set());
+  const [refusGroupe, setRefusGroupe] = useState(false);
+  const basculer = (id: string) => setSelection((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
   /** D-232 : `reportes` = candidatures reportées (« Reporter ») : elles ne reviennent pas dans la boucle, on les revoit à la demande à la fin du tri. */
   const [tri, setTri] = useState<{ ids: string[]; pos: number; etape: "Nouveau" | "Présélectionné"; reportes: string[] } | null>(null);
@@ -265,6 +269,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
         <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}. <Link href="/recrutement/onboarding">Voir l'onboarding</Link></p></Banniere>
       ))}
+      {selection.size > 0 && (
+        <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
+          <span>{selection.size === 1 ? "1 candidature sélectionnée" : `${selection.size} candidatures sélectionnées`}</span>
+          <Bouton variante="refus" compact onClick={() => setRefusGroupe(true)}>Refuser la sélection</Bouton>
+          <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
+        </div>
+      )}
       <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
         {COLONNES_KANBAN.map((col) => {
           const cartes = parColonne(col);
@@ -298,6 +309,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         onKeyDown={(e) => { if (e.key === "Escape" && menu === c.id) { setMenu(null); e.currentTarget.querySelector<HTMLElement>("[data-deplacer]")?.focus(); } }}
                       >
                         <div className={s.carteHaut}>
+                          {ouverte && estRh && !kanban.autrui && mouvements.some((m) => m.vers === "Refusé") && (
+                            <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
+                          )}
                           <Bouton variante="discret" compact className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
                           {mouvements.length > 0 && (
                             <BoutonIcone
@@ -349,6 +363,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         })}
       </div>
 
+      {refusGroupe && (
+        <DialogueRefus
+          titre={`Refuser ${selection.size} candidature${selection.size > 1 ? "s" : ""} avec le même motif ?`} occupe={occupe} plusTard={motifPlusTard} onPlusTard={changerMotifPlusTard} onAnnuler={() => setRefusGroupe(false)}
+          onConfirmer={async (motif, commentaire) => {
+            const cibles = kanban.cartes.filter((x) => selection.has(x.id));
+            let ok = 0;
+            for (const c of cibles) if (await envoyer(c, "Refusé", { motif, commentaire })) ok += 1;
+            setRefusGroupe(false); setSelection(new Set());
+            setToast(ok === cibles.length ? { type: "succes", texte: ok === 1 ? "1 candidature est refusée." : `${ok} candidatures sont refusées.` } : { type: "erreur", texte: `${ok} candidature(s) refusée(s) sur ${cibles.length} : les autres n'ont pas pu l'être, vérifie leur étape.` });
+          }}
+        />
+      )}
       {refus && <DialogueRefus carte={refus} occupe={occupe} plusTard={motifPlusTard} onPlusTard={changerMotifPlusTard} onAnnuler={() => setRefus(null)} onConfirmer={async (motif, commentaire) => { if (await envoyer(refus, "Refusé", { motif, commentaire })) { setRefus(null); if (tri) triSuivant(); } }} />}
       {integre && <DialogueIntegre carte={integre} aClore={candidaturesAClore(kanban.cartes, integre.id)} occupe={occupe} onAnnuler={() => setIntegre(null)} onConfirmer={async (date) => { if (await envoyer(integre, "Intégré", { dateArrivee: date })) setIntegre(null); }} />}
       {saisie && <DialogueSaisie offreId={offre.id} onFermer={() => setSaisie(false)} onAjoute={(nom, avert) => { setSaisie(false); setToast({ type: "succes", texte: `C'est ajouté ! La candidature de ${nom} est dans « Nouveau ».${avert.length ? " " + avert.join(" ") : ""}` }); routeur.refresh(); }} />}
@@ -422,14 +448,14 @@ function FinTri({ etape, nb, onRevoir, onFermer }: { etape: "Nouveau" | "Présé
   );
 }
 
-function DialogueRefus({ carte, occupe, plusTard, onPlusTard, onAnnuler, onConfirmer }: { carte: CarteVue; occupe: boolean; /** D-232 : « Je préciserai le motif plus tard » (même case que dans le tri). */ plusTard: boolean; onPlusTard: (b: boolean) => void; onAnnuler: () => void; onConfirmer: (motif: string, commentaire: string) => void }) {
+function DialogueRefus({ carte, titre, occupe, plusTard, onPlusTard, onAnnuler, onConfirmer }: { carte?: CarteVue; titre?: string; occupe: boolean; /** D-232 : « Je préciserai le motif plus tard » (même case que dans le tri). */ plusTard: boolean; onPlusTard: (b: boolean) => void; onAnnuler: () => void; onConfirmer: (motif: string, commentaire: string) => void }) {
   const [motif, setMotif] = useState("");
   useMotifDefautInitial(motif, setMotif);
   const [commentaire, setCommentaire] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   return (
     <FenetreConfirmation
-      titre={`Refuser la candidature de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" danger enCours={occupe} onAnnuler={onAnnuler}
+      titre={titre ?? `Refuser la candidature de ${carte?.prenom} ${carte?.nom} ?`} libelleConfirmer="Refuser" libelleAnnuler="Ne pas refuser" danger enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => {
         if (plusTard) { onConfirmer(MOTIF_A_PRECISER, commentaire); return; }
         if (!motif) { setErreur("Choisis un motif de refus, ou coche « Je préciserai le motif plus tard »."); return; }
