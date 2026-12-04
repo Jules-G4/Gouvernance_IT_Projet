@@ -165,7 +165,7 @@ Chaque changement de statut est **horodaté** avec son auteur.
 ### RG-REC-07 — Liste des offres et visibilité par rôle
 **Statut** : Proposée
 **Source** : CDC §7.1 (« Liste des offres actives visible par tous les rôles ») ; process-par-module.md (étape 2)
-**Règle** : une offre est « **active** » quand son statut est **Publiée**. La liste des offres actives est visible de **tous les rôles** (RH_ADMIN, MANAGER, COLLABORATEUR). Pour un COLLABORATEUR ou un MANAGER non rattaché, la fiche d'une offre affiche son contenu (champs de RG-REC-01) mais **ni le nombre de candidatures, ni aucun nom de candidat**. Le Brouillon n'est visible que du RH_ADMIN ; Pourvue et Annulée sont visibles du RH_ADMIN et du manager rattaché.
+**Règle** : une offre est « **active** » quand son statut est **Publiée**. La liste des offres actives est visible de **tous les rôles** (RH_ADMIN, MANAGER, COLLABORATEUR). Pour une personne en **vue collaborateur** (un COLLABORATEUR, ou un MANAGER qui bascule en vue collaborateur pour postuler, D-266), la fiche d'une offre affiche son contenu (champs de RG-REC-01) mais **ni le nombre de candidatures, ni aucun nom de candidat**. Un **MANAGER non rattaché en vue manager** est **refusé** sur l'adresse de l'offre (message neutre). Le Brouillon n'est visible que du RH_ADMIN ; Pourvue et Annulée sont visibles du RH_ADMIN et du manager rattaché.
 **Rôles concernés** : tous.
 **Cas limites** :
 - Offre en « Clôture dépassée » → toujours listée comme active, avec son badge.
