@@ -28,10 +28,10 @@ const liste = (o: Partial<ListeVivier> = {}): ListeVivier => ({
 });
 
 describe("RG-VIV-16 : un onglet « Vivier », pas de nouveau menu", () => {
-  it("l'onglet existe pour le RH seulement, en dernière position", () => {
+  it("l'onglet existe pour le RH seulement, après « Offres » et avant « Statistiques » (D-253)", () => {
     const rh = renderToString(<OngletsRecrutement actif="offres" rh={true} />);
     expect(rh).toContain('href="/recrutement/vivier"');
-    expect(rh.indexOf("Statistiques")).toBeLessThan(rh.indexOf("Vivier"));
+    expect(rh.indexOf("Vivier")).toBeLessThan(rh.indexOf("Statistiques"));
     expect(renderToString(<OngletsRecrutement actif="offres" rh={false} />)).not.toMatch(/vivier/i);
   });
   it("le menu principal et la barre latérale ne contiennent aucune entrée « vivier »", () => {

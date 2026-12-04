@@ -1,6 +1,6 @@
 # Maquettes — Clarifier le module Recrutement (moins de boutons, une action évidente par écran)
 
-> **Auteur** : session principale (skills product-owner puis ux-ui) — **Création** : 04/12/2026 — **Statut** : **Proposée**. Rien n'est validé avant l'accord de l'équipe (déclencheur n°4 : changement de parcours déjà validé).
+> **Auteur** : session principale (skills product-owner puis ux-ui) — **Création** : 04/12/2026 — **Statut** : **Validée le 04/12/2026 (D-253), mise en œuvre partielle** : voir D-253 pour ce qui reste. Rien n'est validé avant l'accord de l'équipe (déclencheur n°4 : changement de parcours déjà validé).
 > **Origine** : retour d'Elsa PAYAN (04/12/2026) : « trop de boutons, les fonctionnalités ne sont pas claires ».
 > **Méthode** : audit du code des écrans (nombre d'éléments cliquables par écran, libellés réels). **Aucun test en navigateur** : la recette en ligne demande `E2E_MOT_DE_PASSE` (non disponible dans cette session). À rejouer avec les captures dès que possible.
 > **Identifiants** : écrans **CLA-01 à CLA-06**.

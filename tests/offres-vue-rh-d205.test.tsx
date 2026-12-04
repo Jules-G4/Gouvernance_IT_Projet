@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // D-205 : vue RH des offres : « Mes offres » (modifiables) puis « Toutes les offres » (consultation) ; filtres au format commun
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -27,11 +28,13 @@ describe("D-205 : vue RH des offres", () => {
   it("Modifier et Annuler l'offre seulement sur mes offres ; Dupliquer et la consultation partout", () => {
     const mes = h.slice(h.indexOf("Mes offres (1)"), h.indexOf("Toutes les offres (1)"));
     const toutes = h.slice(h.indexOf("Toutes les offres (1)"));
-    expect(mes).toContain("Modifier");
-    expect(mes).toContain("Annuler l&#x27;offre");
-    expect(toutes).not.toContain("Modifier");
-    expect(toutes).not.toContain("Annuler l&#x27;offre");
-    expect(toutes).toContain("Dupliquer");
+    // D-253 : Modifier, Dupliquer, Rouvrir et Annuler sont dans le menu « ⋯ » de chaque offre (fermé au départ) : le contrôle « mes offres » se lit dans le code, le serveur le revérifie
+    expect(mes).toContain("Plus d&#x27;actions pour");
+    expect(toutes).toContain("Plus d&#x27;actions pour");
+    const src = readFileSync("src/components/recrutement/OffresClient.tsx", "utf8");
+    expect(src).toMatch(/\.\.\.\(o\.mienne && \(o\.statut === "brouillon" \|\| o\.statut === "publiee"\) \? \[\{ libelle: "Modifier"/);
+    expect(src).toMatch(/\.\.\.\(o\.mienne && \(o\.statut === "brouillon" \|\| o\.statut === "publiee"\) \? \[\{ libelle: "Annuler l'offre", danger: true/);
+    expect(src).toContain('{ libelle: "Dupliquer"');
     expect(toutes).toContain("Ouvrir le tableau");
   });
   it("barre de filtres au format commun : « Filtrer : », menus Statut, Service, Manager, Contrat, recherche libre ; Publiée choisie au départ", () => {

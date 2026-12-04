@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
+import MenuActions from "@/components/ui/MenuActions";
 import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
 import {
   cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
@@ -68,11 +69,12 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
         <>
+          {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
           <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
-          {/* D-246 : entretien déjà passé : enregistré en une étape, puis la grille s'ouvre (plus besoin de « planifier » pour la remplir) */}
-          <Bouton variante="secondaire" compact onClick={() => setPlanifier("passe")}>Remplir une grille</Bouton>
-          {/* D-230 : « Refuser » à côté de « Planifier un entretien », même taille, toujours visibles dans l'en-tête fixe */}
-          {onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" && <Bouton variante="refus" compact onClick={onRefuser}>Refuser la candidature</Bouton>}
+          <MenuActions entrees={[
+            { libelle: "Remplir une grille (entretien déjà passé)", onSelect: () => setPlanifier("passe") },
+            ...(onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" ? [{ libelle: "Refuser la candidature", danger: true, onSelect: onRefuser }] : []),
+          ]} />
         </>
       ) : undefined}
     >
@@ -91,7 +93,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
         )}
         <OngletsEtat
           etiquette="Sections de la fiche" actif={onglet} onChoisir={setOnglet}
-          onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes" }, { id: "historique", libelle: "Historique" }]}
+          onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes et échanges" }, { id: "historique", libelle: "Historique" }]}
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p>Je prépare la fiche…</p>}
