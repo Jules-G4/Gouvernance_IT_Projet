@@ -13,7 +13,9 @@ import {
 } from "@/lib/carriere/messages-rh";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
-import type { FicheVue, NoteVue } from "@/lib/recrutement/fiche";
+import type { EchangeVue, FicheVue, NoteVue } from "@/lib/recrutement/fiche";
+import EchangesCandidat from "./EchangesCandidat";
+import SuiviOffre from "./SuiviOffre";
 import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
@@ -176,6 +178,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
+      {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
       {/* D-184 : le CV est en tête de fiche */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
@@ -378,6 +381,7 @@ const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) =>
 
 function OngletNotes({ fiche }: { fiche: FicheVue }) {
   const [notes, setNotes] = useState<NoteVue[] | null>(null);
+  const [echanges, setEchanges] = useState<EchangeVue[]>([]);
   const [texte, setTexte] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -386,6 +390,7 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
     try {
       const r = await actionNotes(fiche.id);
       setNotes(r.statut === "ok" ? r.notes : []);
+      setEchanges(r.statut === "ok" ? r.echanges : []);
       if (r.statut !== "ok") setMessage("Oups, les notes n'ont pas pu être ouvertes.");
     } catch { setMessage("Oups, les notes n'ont pas pu être ouvertes."); setNotes([]); }
   }, [fiche.id]);
@@ -413,6 +418,7 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
         </div>
       ) : <p className="legende">Cette candidature est « {fiche.colonne} » : tu ne peux plus ajouter de note.</p>}
       {message && <Banniere statut="info"><p>{message}</p></Banniere>}
+      <EchangesCandidat carteId={fiche.id} echanges={echanges} modifiable={modifiable} apres={charger} />
     </div>
   );
 }

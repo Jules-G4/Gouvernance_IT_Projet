@@ -773,3 +773,13 @@ Espace privé « cv-candidats » ; noms aléatoires ; table `documents_candidatu
 | Déposer une demande | Refusé | Oui | Refusé |
 | Annuler une demande | Refusé | La sienne, tant qu'elle est en attente | Refusé |
 | Accepter ou refuser (motif obligatoire) | Oui | Refusé | Refusé |
+
+### Échanges avec le candidat et suivi de l'offre (D-245)
+
+| Action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR |
+|---|---|---|---|
+| Lire les échanges | Offres du service RH | Offres qui lui sont rattachées | Refus habituel, sans donnée |
+| Ajouter un échange | Ses offres seulement (D-206) | Offres rattachées | Refusé |
+| Enregistrer délai / réponse de l'offre | Ses offres seulement | Offres rattachées | Refusé |
+
+Les échanges suivent les notes : immuables, effacés avec la fiche (RGPD). Le journal ne garde que le canal et le sens, jamais le texte.
