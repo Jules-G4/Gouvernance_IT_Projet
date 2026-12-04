@@ -1,6 +1,6 @@
 "use client";
 /** RB-11 : entretiens d'une candidature : planifier (avertissements non bloquants), marquer réalisé, annuler (RG-REC-23 à 25). */
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { actionAgendaJour, actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
@@ -83,6 +83,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
   const idListeInter = useId();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
+  const refErreur = useRef<HTMLDivElement>(null);
   const [avert, setAvert] = useState<string[]>([]);
   // D-203 : agenda du jour choisi (entretiens et événements), pour voir ses disponibilités en planifiant
   const [agenda, setAgenda] = useState<{ jour: string; lignes: { heure: string; dureeMinutes: number; libelle: string; genre: string }[] } | null>(null);
@@ -100,6 +101,8 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
     actionAvertissementsEntretien(carteId, v.date, choisis).then((r) => { if (actif && r.statut === "ok") setAvert(r.avertissements); }).catch(() => {});
     return () => { actif = false; };
   }, [carteId, v.date, choisis]);
+  // D-233 : le message d'échec reste visible même si la fenêtre a défilé
+  useEffect(() => { if (global) refErreur.current?.scrollIntoView({ block: "nearest" }); }, [global]);
   const nom = (id: number) => { const p = personnes.find((x) => x.id === id); return p ? `${p.prenom} ${p.nom}` : String(id); };
   return (
     <FenetreConfirmation
@@ -120,7 +123,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
       }}
     >
       <div className={s.formulaire}>
-        {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
+        {global && <Banniere statut="erreur" ref={refErreur} tabIndex={-1}><p>{global}</p></Banniere>}
         <Selecteur id="e-type" libelle="Type d'entretien" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value })} erreur={erreurs.type}>
           <option value="">À choisir</option>{TYPES_ENTRETIEN.map((t) => <option key={t}>{t}</option>)}
         </Selecteur>
@@ -132,6 +135,20 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
         <Selecteur id="e-duree" libelle="Durée" value={v.duree} onChange={(e) => setV({ ...v, duree: e.target.value })} erreur={erreurs.duree}>
           {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
         </Selecteur>
+        {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
+        {agenda && (
+          <section className={s.blocFiche} aria-label="Mon agenda du jour">
+            <h4>Mon agenda du {dateFr(agenda.jour)}</h4>
+            {agenda.lignes.length === 0 ? <p className="legende">Rien de prévu ce jour-là : tu es disponible.</p> : (
+              <ul>
+                {agenda.lignes.map((l, i) => {
+                  const conflit = v.heure !== "" && chevauche(v.heure, Number(v.duree) || 45, l);
+                  return <li key={i}>{l.heure} ({l.dureeMinutes} min) · {l.libelle}{conflit && <strong> : chevauche le créneau choisi</strong>}</li>;
+                })}
+              </ul>
+            )}
+          </section>
+        )}
         <div className={s.pile}>
           {(() => {
             const options: Suggestion[] = personnes.map((p) => ({ groupe: p.service || "Collaborateur", valeur: String(p.id), libelle: `${p.prenom} ${p.nom} (${p.service})` }));
@@ -142,7 +159,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
               : suggerer(texteInter, options, dejaCles);
             const choisir = (o: Suggestion) => { if (choisis.length < 5 && !choisis.includes(Number(o.valeur))) setChoisis([...choisis, Number(o.valeur)]); setTexteInter(""); setActif(-1); setFermee(false); };
             return (
-              <div className={f.champBarre}>
+              <div className={f.champBarreForm}>
                 <Champ
                   id="e-inter" libelle="Interlocuteurs (1 à 5)" placeholder="Tape un prénom ou un nom pour ajouter quelqu'un" value={texteInter} maxLength={50} autoComplete="off" spellCheck={false}
                   erreur={erreurs.interlocuteurs}
@@ -160,20 +177,6 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial }: { ca
             {choisis.map((id) => <li key={id}><Badge statut="neutre">{nom(id)}{dOffice.includes(id) ? " (RH, d'office)" : ""}</Badge>{!dOffice.includes(id) && <Bouton variante="discret" compact onClick={() => setChoisis(choisis.filter((x) => x !== id))} aria-label={`Retirer ${nom(id)}`}>×</Bouton>}</li>)}
           </ul>
         </div>
-        {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
-        {agenda && (
-          <section className={s.blocFiche} aria-label="Mon agenda du jour">
-            <h4>Mon agenda du {dateFr(agenda.jour)}</h4>
-            {agenda.lignes.length === 0 ? <p className="legende">Rien de prévu ce jour-là : tu es disponible.</p> : (
-              <ul>
-                {agenda.lignes.map((l, i) => {
-                  const conflit = v.heure !== "" && chevauche(v.heure, Number(v.duree) || 45, l);
-                  return <li key={i}>{l.heure} ({l.dureeMinutes} min) · {l.libelle}{conflit && <strong> : chevauche le créneau choisi</strong>}</li>;
-                })}
-              </ul>
-            )}
-          </section>
-        )}
       </div>
     </FenetreConfirmation>
   );

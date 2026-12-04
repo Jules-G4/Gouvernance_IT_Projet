@@ -1,6 +1,7 @@
 /* Recherche et filtres (FIL-01 à FIL-04, RG-FIL-09, 10) : palette A et jetons de la refonte ; aucune couleur écrite en dur. */
 .zone { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .barre { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--jules-esp-3); }
+.champBarreForm { position: relative; flex: 0 0 auto; min-width: 0; }
 .champBarre { position: relative; flex: 1 1 320px; min-width: 0; max-width: 640px; }
 .effacerTexte { position: absolute; right: 0; top: 24px; }
 .consigne { margin: 0; max-width: 760px; }
