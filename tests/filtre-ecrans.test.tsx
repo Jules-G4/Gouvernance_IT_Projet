@@ -86,7 +86,7 @@ describe("Barre de recherche et pastilles (transférées de l'ancien onglet vers
   it("barre unique : libellé visible « Rechercher », exemple, sans consigne technique affichée, 50 caractères au plus (RG-FIL-02)", () => {
     const h = barre();
     expect(h).toContain(">Rechercher");
-    expect(h).toContain("Cherche un nom ou une compétence, par ex. : Excel paie");
+    expect(h).toContain("Rechercher un nom ou une compétence, par ex. : Excel paie");
     expect(h).not.toContain("2 lettres au moins par mot, 5 mots au plus."); // D-235 : la consigne technique n'est plus affichée en permanence
     expect(h).toContain('maxLength="50"');
   });

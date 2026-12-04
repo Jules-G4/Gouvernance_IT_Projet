@@ -63,7 +63,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
         })}
       </div>
       <div className={f.champBarre}>
-        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher une offre, un manager, un RH…" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
+        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher une offre, un manager ou un RH, par ex. : Pa" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
           onChange={(e) => onChange({ ...etat, recherche: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       </div>
       {pastilles.length > 0 && (
