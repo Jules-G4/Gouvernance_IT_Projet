@@ -27,7 +27,8 @@ describe("Écrans du module B", () => {
   it("onglets : Statistiques pour le RH seulement", () => {
     expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).toContain("Statistiques");
     expect(renderToString(<OngletsRecrutement actif="offres" rh={false} />)).not.toContain("Statistiques");
-    expect(renderToString(<OngletsRecrutement actif="onboarding" rh={false} />)).toContain("/recrutement/onboarding"); // retour de recette du 19/11/2026 : liste des onboardings depuis Recrutement
+    expect(renderToString(<OngletsRecrutement actif="onboarding" rh={true} />)).toContain("/recrutement/onboarding"); // retour de recette du 19/11/2026 : liste des onboardings depuis Recrutement
+    expect(renderToString(<OngletsRecrutement actif="offres" rh={false} />)).not.toContain("/recrutement/onboarding"); // D-248 : le manager ne voit pas l'onboarding
   });
   it("RB-02 : le RH voit l'offre et son intitulé ; une offre publiée s'affiche", () => {
     const html = renderToString(<OffresClient offres={[offre()]} rh={true} />);

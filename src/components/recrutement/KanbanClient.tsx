@@ -123,7 +123,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       if (r.statut === "ok") {
         const nom = `${carte.prenom} ${carte.nom}`;
         if (vers === "Refusé") setToast({ type: "succes", texte: extra.motif === MOTIF_A_PRECISER ? `La candidature de ${nom} est refusée. Le motif est à préciser plus tard (voir « Motif à préciser » dans la colonne Refusé).` : `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
-        else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue et sa fiche d'onboarding est prête.`, lien: r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
+        else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue${estRh ? " et sa fiche d'onboarding est prête" : ""}.`, lien: estRh && r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
         else {
           const recul = COLONNES.indexOf(vers) < COLONNES.indexOf(carte.colonne);
           setToast({ type: "succes", texte: recul ? `La candidature de ${nom} est revenue en « ${vers} ».` : `La candidature de ${nom} est passée en « ${vers} ».` });
@@ -268,7 +268,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         />
       )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
-        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}. <Link href="/recrutement/onboarding">Voir l'onboarding</Link></p></Banniere>
+        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}.{estRh && <> <Link href="/recrutement/onboarding">Voir l&apos;onboarding</Link></>}</p></Banniere>
       ))}
       {selection.size > 0 && (
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">

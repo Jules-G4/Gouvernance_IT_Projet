@@ -65,10 +65,11 @@ describe("D-116 D : plus d'onglet « Candidatures » ; la recherche vit dans le 
     expect(h).not.toContain("Candidatures");
     expect(h).not.toContain("/recrutement/candidatures");
   });
-  it("le manager n'a ni Statistiques ni Vivier : Offres, Calendrier, Onboarding", () => {
+  it("le manager n'a ni Statistiques, ni Vivier, ni Onboarding (D-248) : Offres, Calendrier", () => {
     const h = renderToString(<OngletsRecrutement actif="offres" rh={false} />);
     expect(h).not.toMatch(/Statistiques|Vivier|Candidatures/);
-    expect(h).toContain(">Onboarding<");
+    expect(h).not.toContain(">Onboarding<");
+    expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).toContain(">Onboarding<");
   });
   it("la page et le tableau de l'ancien onglet n'existent plus (aucun écran n'appelle plus l'action de liste globale)", () => {
     for (const f of [["src", "app", "(app)", "recrutement", "candidatures", "page.tsx"], ["src", "components", "recrutement", "CandidaturesClient.tsx"]]) {

@@ -4640,3 +4640,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 96 : Barre de recherche du module et onboarding réservé au RH
+
+**Date, auteur et outil** : 04/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5)
+
+**Objectif** : Remplacer l'onglet « Candidats » par une recherche présente sur tout le module ; retirer l'onboarding au manager.
+
+**Prompt initial** : « Oui pour la recherche et l'onboarding, vas-y. » · « pas contre le manager ne doit pas voir l'onboarding »
+
+**Résultat brut** : onglet « Candidats » supprimé ; barre `RechercheCandidatsBarre` dans un layout du module ; onboarding (liste, fiche, tâches, PDF) refusé au manager côté serveur, onglet et ligne « À faire » retirés ; tests mis à jour (3 140 verts) ; `next build` vérifié.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

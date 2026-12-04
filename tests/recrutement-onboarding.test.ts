@@ -23,14 +23,16 @@ const mgr = { ...ctx(1002, "MANAGER", "manager"), dateRef: "2027-01-04" };
 const valide = { nom: "rousseau", prenom: "Julie", email: "j.rousseau@entreprise.fr", dateNaissance: "1990-05-14", salaire: "2100,00", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: "Employé N3", intitule: "Chargé(e) de paie", confirmation: true };
 
 describe("Fiche d'onboarding : lecture (RG-REC-30)", () => {
-  it("le manager rattaché voit les 6 tâches, 17 %, la fin d'essai du 03/03/2027, sans e-mail, sans identifiant de collaborateur", async () => {
-    const r = await o.ficheOnboarding(mgr, ONBOARDING);
+  it("D-248 : le manager rattaché n'a plus accès à l'onboarding (refus neutre), même par l'adresse", async () => {
+    expect(await o.ficheOnboarding(mgr, ONBOARDING)).toEqual({ statut: "refuse" });
+  });
+  it("le RH voit les 6 tâches, 17 %, la fin d'essai du 03/03/2027, sans e-mail", async () => {
+    const r = await o.ficheOnboarding(rh, ONBOARDING);
     if (r.statut !== "ok") throw new Error();
     expect(r.fiche.taches).toHaveLength(6);
     expect(r.fiche.avancement).toEqual({ faites: 1, total: 6, pourcent: 17 });
     expect(r.fiche.essai).toEqual({ genre: "date", fin: "2027-03-03", mois: 2 });
     expect(JSON.stringify(r)).not.toMatch(/example\.org|@|06 39/);
-    expect(r.fiche.collaborateur).toEqual({ cree: false, peutCreer: false });
     expect(r.fiche.nomPdf).toBe("onboarding_ROUSSEAU_Julie_2027-01-04.pdf");
   });
   it("RG-REC-30 : 1094, 1004 et un RH en vue manager n'y accèdent pas, même par l'adresse", async () => {
@@ -50,10 +52,9 @@ describe("Fiche d'onboarding : lecture (RG-REC-30)", () => {
 });
 
 describe("Cochage et correction (RG-REC-28, 31)", () => {
-  it("RG-REC-31 : le manager ne coche pas « Accueil RH » : la base refuse, le serveur ne se fie pas au navigateur", async () => {
-    m.reponses.rec_cocher_tache = { ok: false, code: "REC_TACHE_RESERVEE_RH" };
-    expect(await o.cocherTache(mgr, ONBOARDING, 1, true)).toMatchObject({ statut: "echec", code: "REC_TACHE_RESERVEE_RH" });
-    expect(m.appels.find((a) => a.nom === "rec_cocher_tache")?.args).toMatchObject({ p_est_rh: false, p_auteur: 1002 });
+  it("RG-REC-31, D-248 : le manager ne coche aucune tâche : refus avant la base", async () => {
+    expect(await o.cocherTache(mgr, ONBOARDING, 1, true)).toEqual({ statut: "refuse" });
+    expect(m.appels.some((a) => a.nom === "rec_cocher_tache")).toBe(false);
   });
   it("la tâche 6 d'un CDD est sans objet ; un numéro hors 1 à 6 est refusé avant la base", async () => {
     m.tables.offres_emploi[0].type_contrat = "CDD";
@@ -216,11 +217,12 @@ describe("PDF d'onboarding (RG-REC-33)", () => {
     const xref = Number(/startxref\n(\d+)/.exec(t)![1]);
     expect(t.slice(xref, xref + 4)).toBe("xref");
   });
-  it("le PDF d'un manager rattaché est produit avec le même contenu et l'export est tracé sans donnée de candidat", async () => {
-    const d = await o.donneesPdf(mgr, ONBOARDING);
+  it("D-248 : le PDF est refusé au manager ; celui du RH est tracé sans donnée de candidat", async () => {
+    expect(await o.donneesPdf(mgr, ONBOARDING)).toEqual({ statut: "refuse" });
+    const d = await o.donneesPdf(rh, ONBOARDING);
     expect(d.statut).toBe("ok");
     const t = m.appels.find((a) => a.nom === "rec_tracer" && (a.args as { p_evenement: string }).p_evenement === "export_pdf");
-    expect(t?.args).toMatchObject({ p_auteur: 1002, p_detail: "MANAGER" });
+    expect(t?.args).toMatchObject({ p_auteur: 1091, p_detail: "RH_ADMIN" });
     expect(JSON.stringify(t)).not.toMatch(/ROUSSEAU|Julie/);
     void CARTE;
   });
@@ -240,8 +242,8 @@ describe("PDF : champs longs coupés (PV M, mineure 10)", () => {
 });
 
 describe("Liste des onboardings : mêmes droits que la fiche (retour de recette du 19/11/2026)", () => {
-  it("le RH voit le candidat intégré avec « 1/6 · 17 % » et son statut ; le manager rattaché aussi", async () => {
-    for (const c of [rh, mgr]) {
+  it("le RH voit le candidat intégré avec « 1/6 · 17 % » et son statut", async () => {
+    for (const c of [rh]) {
       const r = await o.listeOnboardings(c);
       if (r.statut !== "ok") throw new Error();
       expect(r.lignes).toHaveLength(1);
@@ -249,12 +251,11 @@ describe("Liste des onboardings : mêmes droits que la fiche (retour de recette 
     }
     const avenir = await o.listeOnboardings(rh); // arrivée le 04/01/2027, date de référence 22/12/2026
     expect(avenir.statut === "ok" && avenir.lignes[0].statutLibelle).toBe("Arrivée à venir");
-    const encours = await o.listeOnboardings(mgr); // date de référence 04/01/2027 : arrivée atteinte
+    const encours = await o.listeOnboardings({ ...rh, dateRef: "2027-01-04" }); // arrivée atteinte
     expect(encours.statut === "ok" && encours.lignes[0].statutLibelle).toBe("En cours");
   });
-  it("un manager non rattaché ne voit rien ; un collaborateur et un RH en vue manager sont refusés (contrôle serveur)", async () => {
-    expect(await o.listeOnboardings(ctx(1094, "MANAGER", "manager"))).toEqual({ statut: "ok", lignes: [] });
-    for (const c of [ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager"), ctx(1091, "RH_ADMIN", "collaborateur")]) {
+  it("D-248 : tout manager (rattaché ou non), un collaborateur et un RH en vue manager sont refusés (contrôle serveur)", async () => {
+    for (const c of [mgr, ctx(1094, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager"), ctx(1091, "RH_ADMIN", "collaborateur")]) {
       expect(await o.listeOnboardings(c)).toEqual({ statut: "refuse" });
     }
   });
