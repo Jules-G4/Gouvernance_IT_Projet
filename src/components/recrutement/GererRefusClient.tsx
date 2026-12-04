@@ -50,7 +50,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
 
   return (
     <div className={s.pile}>
-      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus sans motif : ${offreEnCours.intitule}`} />
+      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus à préciser : ${offreEnCours.intitule}`} />
       {message && <Toast type={message.type} onFermer={() => setMessage(null)}>{message.texte}</Toast>}
       {lignes.length === 0 ? (
         <EtatVide titre="Aucun refus sur cette offre." ></EtatVide>
@@ -60,7 +60,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
             <Champ id="motifs-recherche" libelle="Rechercher" libelleMasque type="search" placeholder="Rechercher : nom, motif, étape…" value={recherche} onChange={(e) => setRecherche(e.target.value)} maxLength={60} autoComplete="off" />
             <Selecteur id="motifs-avec" libelle="Motif" largeur="auto" value={avec} onChange={(e) => setAvec(e.target.value)}>
               <option value="">Tous les refus ({lignes.length})</option>
-              <option value="sans">{`Sans motif (${lignes.filter((l) => l.motif === null).length})`}</option>
+              <option value="sans">{`À préciser (${lignes.filter((l) => l.motif === null).length})`}</option>
               <option value="avec">{`Avec motif (${lignes.filter((l) => l.motif !== null).length})`}</option>
             </Selecteur>
           </div>
@@ -87,7 +87,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
                   <li key={l.id}>
                     <label className={s.ligneMasse}>
                       <input type="checkbox" disabled={l.motif !== null} checked={coches.has(l.id)} onChange={() => basculer(l.id)} aria-label={`Choisir ${l.prenom} ${l.nom}`} />
-                      <span className={s.cellulePrincipale}><strong>{l.prenom} {l.nom}</strong><span className={s.meta}>{l.motif ?? "Sans motif"}</span></span>
+                      <span className={s.cellulePrincipale}><strong>{l.prenom} {l.nom}</strong><span className={s.meta}>{l.motif ?? "Motif à préciser"}</span></span>
                       <Badge statut="neutre">Étape atteinte : {l.etapeAtteinte}</Badge>
                       <span className={s.meta}>{l.refuseLe ? `Refusé le ${dateFr(l.refuseLe.slice(0, 10))}` : "Refusé"}</span>
                     </label>

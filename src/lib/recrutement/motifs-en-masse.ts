@@ -8,7 +8,7 @@ import { preciserMotif } from "./fiche";
 import { COLONNES_ACTIVES, MOTIFS_REFUS, MOTIF_A_PRECISER, type Colonne } from "./regles";
 
 export const MAX_EN_MASSE = 200;
-/** motif : null = refus enregistré avec « Je donnerai un motif plus tard » (à préciser). */
+/** motif : null = refus enregistré avec « Je préciserai le motif plus tard » (à préciser). */
 export interface LigneRefus { id: string; nom: string; prenom: string; motif: string | null; etapeAtteinte: string; refuseLe: string | null; source: string }
 
 /** Refus d'UNE offre (celle que la personne gère : droit d'écriture relu en base). Avec ou sans motif, pour filtrer. */

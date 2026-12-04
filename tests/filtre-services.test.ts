@@ -257,9 +257,9 @@ describe("RG-FIL-16 : mots sensibles refusés à la saisie des compétences d'un
     expect(r1).toMatchObject({ statut: "echec", code: "FIL_MOT_SENSIBLE", message: "Ce libellé ne semble pas être une compétence professionnelle." });
     expect((await saisirCandidat(RH, offreGestion, saisie("Enceinte"))).statut).toBe("echec");
   });
-  it("le manager rattaché (1002) reçoit le même refus avec « HANDICAPÉ » ; rien n'est créé", async () => {
+  it("D-235 : le manager rattaché (1002) ne saisit plus de candidat : refus neutre, rien n'est créé", async () => {
     const avant = await nb(db, "select count(*) n from candidatures");
-    expect(await saisirCandidat(M1002, offrePaie, saisie("HANDICAPÉ"))).toMatchObject({ statut: "echec", code: "FIL_MOT_SENSIBLE" });
+    expect(await saisirCandidat(M1002, offrePaie, saisie("HANDICAPÉ"))).toEqual({ statut: "refuse" });
     expect(await nb(db, "select count(*) n from candidatures")).toBe(avant);
   });
   it("le journal ne reçoit que le code « mot_exclu:saisie » (jamais le libellé)", async () => {

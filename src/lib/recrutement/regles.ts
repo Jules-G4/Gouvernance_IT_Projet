@@ -18,7 +18,7 @@ export const estActive = (c: Colonne) => COLONNES_ACTIVES.includes(c);
 export const SOURCES_SAISIE = ["LinkedIn", "Indeed", "Candidature spontanée", "Cooptation", "Autre"] as const;
 /** Liste fermée complète (RG-REC-10, Q-VIV-01) : « Vivier » n'est jamais saisi à la main, seule la réactivation d'une fiche vivier le pose (RG-VIV-08) ; « Interne » non plus : seul le collaborateur qui postule lui-même le pose (RG-INT-06, D-114). */
 export const SOURCES = [...SOURCES_SAISIE, "Vivier", "Interne", "Site carrière"] as const;
-/** D-188 : motif provisoire d'un refus enregistré avec « Je donnerai un motif plus tard » ; à préciser ensuite (rec_preciser_motif). Jamais proposé dans la liste des motifs. */
+/** D-188 : motif provisoire d'un refus enregistré avec « Je préciserai le motif plus tard » ; à préciser ensuite (rec_preciser_motif). Jamais proposé dans la liste des motifs. */
 export const MOTIF_A_PRECISER = "Motif à préciser";
 export const MOTIFS_REFUS = [
   "Profil ne correspondant pas au poste", "Compétences insuffisantes", "Autre candidat retenu",
@@ -164,7 +164,7 @@ export function mouvementsPossibles(colonne: Colonne, estRh: boolean, offreOuver
     const vers = COLONNES_ACTIVES[k];
     res.push({ vers, libelle: `Passer en « ${vers} »`, autorise: estRh || !reserve(vers), ...(!estRh && reserve(vers) ? { raison: RAISON_RESERVE_RH } : {}) });
   }
-  res.push({ vers: "Intégré", libelle: "Créer le profil collaborateur", autorise: estRh, ...(!estRh ? { raison: RAISON_RESERVE_RH } : {}) });
+  res.push({ vers: "Intégré", libelle: "Créer le collaborateur", autorise: estRh, ...(!estRh ? { raison: RAISON_RESERVE_RH } : {}) });
   res.push({ vers: "Refusé", libelle: "Refuser la candidature", autorise: true });
   return res;
 }

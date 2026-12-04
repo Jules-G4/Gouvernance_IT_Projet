@@ -206,7 +206,8 @@ export default function Coquille({
           <NotificationVue />
           {droitsChanges && vue && <EncadreDroitsChanges vue={vue} />}
           {children}
-          <PiedDePage />
+          {/* D-235 : le slogan ne reste que sur l'accueil (D-094 modifiée) : plus de bruit sur les écrans de travail */}
+          <PiedDePage avecSlogan={chemin === "/"} />
         </main>
       </div>
 

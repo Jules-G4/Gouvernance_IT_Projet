@@ -87,11 +87,13 @@ describe("Mouvements et saisie : le droit est contrôlé avant toute écriture (
     expect(m.appels.some((a) => a.nom === "rec_tracer" && (a.args as { p_detail: string }).p_detail === "kanban_reserve_rh")).toBe(true);
   });
   it("RG-REC-17 : la saisie ne reprend que les champs autorisés et valide la forme avant la base", async () => {
-    const mgr = ctx(1002, "MANAGER", "manager");
+    // D-235 : le manager n'ajoute plus de candidat (refus neutre) ; la saisie reste celle du RH qui gère l'offre
+    expect(await svc.saisirCandidat(ctx(1002, "MANAGER", "manager"), OFFRE, { nom: "A", prenom: "B", email: "a@example.org", source: "LinkedIn" })).toEqual({ statut: "refuse" });
+    const mgr = ctx(1091, "RH_ADMIN", "rh");
     expect(await svc.saisirCandidat(mgr, OFFRE, { nom: "A", prenom: "B", email: "a", source: "LinkedIn" })).toMatchObject({ code: "REC_VALIDATION" });
     await svc.saisirCandidat(mgr, OFFRE, { nom: "LEROY", prenom: "Zoé", email: "zoe@example.org", source: "Indeed", dateNaissance: "1990-01-01", nationalite: "x" });
     const a = m.appels.find((x) => x.nom === "rec_creer_candidature");
     expect(Object.keys(a!.args).sort()).toEqual(["p_auteur", "p_competences", "p_date", "p_email", "p_libelle", "p_nom", "p_offre", "p_prenom", "p_source", "p_tel"]);
-    expect(a!.args).toMatchObject({ p_auteur: 1002, p_offre: OFFRE });
+    expect(a!.args).toMatchObject({ p_auteur: 1091, p_offre: OFFRE });
   });
 });

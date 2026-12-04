@@ -23,7 +23,7 @@ import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
 
-export const metadata: Metadata = { title: "Entretiens" };
+export const metadata: Metadata = { title: "Entretiens annuels" };
 
 export default async function PageEntretiens({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const g = await ouvrirRec();
