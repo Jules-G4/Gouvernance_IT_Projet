@@ -278,7 +278,7 @@
 .barresH { gap: var(--jules-esp-4); }
 
 /* D-199 : chiffres clés « Notion » : tuiles teintées, petit libellé, très grand chiffre, une phrase qui explique */
-.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: var(--jules-esp-4); }
+.grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--jules-esp-4); }
 .kpi { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-5); border-radius: 16px; background: var(--jules-surface-2); color: var(--jules-texte); transition: transform 0.15s ease; }
 .kpi:hover { transform: translateY(-3px); }
 .kpi h2 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
