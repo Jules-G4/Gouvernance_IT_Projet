@@ -42,7 +42,7 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
     try { await navigator.clipboard.writeText(texte); setCopie(id); } catch { setCopie(null); setEchec(true); }
   }
   return (
-    <section aria-labelledby="h-modeles-messages">
+    <section aria-labelledby="h-modeles-messages" className={s.blocFiche}>
       <h3 id="h-modeles-messages">Message au candidat</h3>
       <p><strong>{MENTION_RELIRE}</strong> <span className="legende">Complète les éléments entre crochets [ ] ; ta signature est ajoutée à l&apos;envoi.</span></p>
       <div className={s.pile}>

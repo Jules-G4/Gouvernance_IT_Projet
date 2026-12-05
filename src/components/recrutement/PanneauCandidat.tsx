@@ -104,8 +104,10 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
         <>
           {boutonsNavigation}
           {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
-          <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
+          {/* Action principale selon l'étape : planifier n'a plus de sens une fois l'offre envoyée (reste dans « ⋯ ») */}
+          {fiche.colonne !== "Offre envoyée" && <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>}
           <MenuActions entrees={[
+            ...(fiche.colonne === "Offre envoyée" ? [{ libelle: "Planifier un entretien", onSelect: () => setPlanifier("avenir") }] : []),
             { libelle: "Remplir une grille (entretien déjà passé)", onSelect: () => setPlanifier("passe") },
             ...(onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" ? [{ libelle: "Refuser la candidature", danger: true, onSelect: onRefuser }] : []),
           ]} />
@@ -310,6 +312,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       )}
       {/* D-256 : les entretiens (action suivante) passent avant « Autres informations » */}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
+      {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
+      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
         <div className={s.pile}>
@@ -420,8 +424,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      {/* RG-REC-120 (D-282) : messages au candidat selon l'étape, pour le RH gestionnaire (fiche modifiable) */}
-      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
     </div>
   );
 }

@@ -354,7 +354,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
                         )}
                         {c.colonne === "Offre envoyée" && ouverte && estRh && (
-                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Créer le collaborateur</Bouton>
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>{c.source === "Interne" ? "Intégrer" : "Créer le collaborateur"}</Bouton>
                         )}
                         {mouvements.length > 0 && (
                           <>
@@ -519,9 +519,11 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
   const [date, setDate] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const avert = date ? avertissementJour(date) : null;
+  // RG-INT-13 : un candidat interne est déjà collaborateur, aucune création
+  const interne = carte.source === "Interne";
   return (
     <FenetreConfirmation
-      titre={`Créer le collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Créer le collaborateur" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
+      titre={interne ? `Intégrer ${carte.prenom} ${carte.nom} ?` : `Créer le collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer={interne ? "Intégrer" : "Créer le collaborateur"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => { if (!date) { setErreur("Indique la date d'arrivée."); return; } onConfirmer(date); }}
     >
       <div className={s.formulaire}>
@@ -529,7 +531,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
         <ul className={s.liste}>
           <li>L'offre passera en « Pourvue ».</li>
           <li>{aClore.length ? "Les autres candidatures en cours passeront en « Refusé » (liste ci-dessous)." : "Aucune autre candidature en cours."}</li>
-          <li>La candidature passe en « Intégré » et la fiche d'onboarding est créée ; le profil collaborateur se crée depuis cette fiche.</li>
+          <li>{interne ? "La candidature passe en « Intégré » et la fiche d'onboarding est créée ; la fiche collaborateur existe déjà (mise à jour du poste par le fichier d'import)." : "La candidature passe en « Intégré » et la fiche d'onboarding est créée ; le profil collaborateur se crée depuis cette fiche."}</li>
         </ul>
         <ListeAClore lignes={aClore} />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
