@@ -106,6 +106,11 @@ export function ligneDecisionDemande(d: { id: string; intitule: string; statut: 
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 
+/** D-303 (RG-REC-131) : salaires proposés à approuver par le manager de l'offre. */
+export function ligneApprobations(n: number): LigneFaire | null {
+  return n > 0 ? { id: "approbations-offre", ordre: 2, nombre: n, texte: n > 1 ? `${n} salaires proposés attendent ton approbation avant l'envoi de l'offre.` : "1 salaire proposé attend ton approbation avant l'envoi de l'offre.", lien: { href: "/recrutement", libelle: "Voir les offres" } } : null;
+}
+
 /** D-303 (RG-ONB-PAR-02) : tâches de parrain à faire (échéance atteinte ou dans 7 jours). */
 export function ligneParrainage(n: number): LigneFaire | null {
   return n > 0 ? { id: "parrainage", ordre: 3, nombre: n, texte: n > 1 ? `Parrainage : ${n} moments à prévoir avec ta nouvelle recrue.` : "Parrainage : 1 moment à prévoir avec ta nouvelle recrue.", lien: { href: "/parrainage", libelle: "Voir" } } : null;

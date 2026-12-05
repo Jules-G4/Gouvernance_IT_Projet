@@ -3,6 +3,8 @@
  * RH_ADMIN en vue RH ou manager rattaché en vue manager, jamais la ligne hiérarchique) AVANT de lire ou d'écrire une ligne.
  * Le Kanban n'envoie que : identifiant opaque, nom, prénom, date de candidature, source, colonne (liste blanche, RG-REC-09).
  */
+import { statutApprobation } from "./approbation";
+import { envoiOffrePermis } from "./approbation-regles";
 import { competencesPourMatching } from "./analyse-cv";
 import { correspondance } from "./correspondance";
 import { estDateIso } from "@/lib/absences/calendrier";
@@ -135,6 +137,11 @@ export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: Dema
     if (typeof demande.dateArrivee !== "string" || demande.dateArrivee === "") return echec("REC_ARRIVEE_MANQUANTE");
     if (!estDateIso(demande.dateArrivee)) return echec("REC_ARRIVEE_MANQUANTE");
     arrivee = demande.dateArrivee;
+  }
+  // D-303 (RG-REC-131) : « Offre envoyée » seulement avec un salaire approuvé (sans blocage tant que la migration 31 n'est pas appliquée)
+  if (d.acces === "rh" && demande.vers === "Offre envoyée" && demande.depuis !== "Offre envoyée") {
+    const st = await statutApprobation(d.carte.id);
+    if (st !== undefined && !envoiOffrePermis(st)) return echec("REC_APPROBATION_REQUISE");
   }
   const r = await rpc("rec_deplacer", {
     p_carte: d.carte.id, p_depuis: demande.depuis, p_vers: demande.vers, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,

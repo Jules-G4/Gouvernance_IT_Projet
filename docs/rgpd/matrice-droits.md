@@ -831,3 +831,5 @@ Détail, risques R-ONB-01 à 07 et cas de contournement CT-ONB-01 à 15 : `docs/
 | Choisir le parrain d'une recrue | ✅ (tracé) | ❌ | ❌ | ❌ |
 | Voir et cocher ses tâches de parrain (nom, poste, arrivée de la recrue) | si parrain | si parrain | si parrain | ❌ |
 | « Ma première semaine » : manager, parrain, collègues (prénom, nom, poste) | — | — | — | ✅ à partir de J-7 |
+| Proposer un salaire à approuver | ✅ ses offres (tracé) | ❌ | ❌ | ❌ |
+| Approuver ou refuser le salaire proposé | en secours seulement | ✅ manager de l'offre (tracé) | ❌ | ❌ |

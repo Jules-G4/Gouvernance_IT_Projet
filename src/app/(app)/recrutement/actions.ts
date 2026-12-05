@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
@@ -273,6 +274,15 @@ export async function actionAnnulerDemande(id: string) {
 }
 
 // D-291 (RG-REC-124) : suivi d'intégration 30-60-90
+export async function actionDemanderApprobation(carteId: string, salaire: string) {
+  return avecCtx((ctx) => demanderApprobation(ctx, carteId, salaire));
+}
+export async function actionDeciderApprobation(carteId: string, approuve: boolean, motif: string) {
+  return avecCtx((ctx) => deciderApprobation(ctx, carteId, approuve, motif));
+}
+export async function actionLireApprobation(carteId: string) {
+  return avecCtx(async (ctx) => ({ statut: "ok" as const, approbation: await lireApprobation(ctx, carteId) }));
+}
 export async function actionChoisirParrain(onboardingId: string, parrainId: number | null) {
   return avecCtx((ctx) => choisirParrain(ctx, onboardingId, parrainId));
 }

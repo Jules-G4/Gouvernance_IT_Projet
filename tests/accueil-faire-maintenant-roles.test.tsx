@@ -42,6 +42,7 @@ vi.mock("@/lib/recrutement/contexte", () => ({
 const questionnaire = { statut: "aucun" as string };
 vi.mock("@/lib/recrutement/suivi-integration", () => ({ monQuestionnaire: async () => questionnaire }));
 vi.mock("@/lib/recrutement/parrain", () => ({ mesFilleuls: async () => [] })); // D-303
+vi.mock("@/lib/recrutement/approbation", () => ({ approbationsAValider: async () => 0 })); // D-303
 vi.mock("@/lib/recrutement/offres", () => ({ listeOffres: async () => ({ statut: "ok", rh: true, offres: [] }) }));
 vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0, decisionsRecentesDemandes: async () => [] }));
 vi.mock("@/lib/entretiens/tableaux", () => ({
