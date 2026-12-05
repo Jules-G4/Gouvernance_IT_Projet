@@ -1370,3 +1370,14 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Critères d'acceptation** :
 - **Étant donné** deux grilles terminées (1 « Très satisfaisant », 2 « Satisfaisant », 1 « À approfondir ») et une en cours, **quand** le RH ouvre la fiche, **alors** le bloc affiche « 2 grilles terminées · 1 en cours » et les trois comptes.
 **Simplification assumée** : aucune pondération des critères.
+### RG-REC-119 — Offre de contrat de travail en PDF
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-281, accord général d'Elsa PAYAN sur les propositions d'amélioration du recrutement)
+**Source** : CDC §7 (offre envoyée, onboarding) ; Cass. soc., 21/09/2017, n° 16-20.103 et 16-20.104 (offre de contrat : emploi, rémunération, date d'entrée en fonction) ; C. trav. art. L1221-19 (durées maximales de la période d'essai) ; D-281
+**Règle** : (1) Le RH gestionnaire de l'offre (vue RH, D-206) télécharge l'offre de contrat d'une carte en « Offre envoyée » ou « Intégré », depuis le bloc « Suivi de l'offre ». (2) Stage et freelance n'ont pas d'offre de contrat (pas de contrat de travail). (3) Le PDF reprend l'emploi, le service, le contrat, la classification et la période d'essai (CDI : durée maximale légale selon la catégorie, 2 / 3 / 4 mois ; CDD et alternance : « selon le contrat » ; sinon « sans objet »), la date de réponse saisie dans le suivi, et laisse à compléter la rémunération, la date d'entrée et le lieu de travail. (4) Mention « Document fictif », deux zones de signature, nom de fichier sans le nom de la personne. (5) Ni e-mail, ni téléphone, ni CV, ni note d'entretien. (6) Chaque export est tracé (export_pdf, détail offre_contrat), sans donnée du candidat.
+**Rôles concernés** : RH_ADMIN (vue RH, ses offres)
+**Cas limites** : délai de réponse non saisi → ligne vide, aucune date inventée ; classification non reconnue en CDI → « Sans objet » ; offre d'un autre RH → refus neutre tracé.
+**Critères d'acceptation** :
+- **Étant donné** une carte « Offre envoyée » d'un CDI Employé, **quand** le RH gestionnaire télécharge l'offre de contrat, **alors** le PDF affiche « 2 mois au plus », la date de réponse saisie et les zones rémunération / date d'entrée / lieu à compléter.
+- **Étant donné** un manager, un collaborateur, un RH en vue manager ou un autre RH, **quand** il appelle l'adresse du PDF, **alors** refus neutre, tracé.
+**Simplification assumée** : S-REC-30.
