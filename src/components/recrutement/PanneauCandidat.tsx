@@ -421,7 +421,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
       {/* RG-REC-120 (D-282) : messages au candidat selon l'étape, pour le RH gestionnaire (fiche modifiable) */}
-      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} />}
+      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
     </div>
   );
 }
