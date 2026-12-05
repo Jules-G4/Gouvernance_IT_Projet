@@ -293,10 +293,14 @@ export const SCENARIO_DEMO: readonly EtapeDemo[] = [
   { temps: "1:15 à 1:30", qui: "tous", fiche: 19 },
 ];
 
-/** Questions proposées sur la page /assistant : d'abord celles du scénario de démonstration (dans l'ordre), puis le reste de ce que Jules sait faire. */
+/** D-285 : en vue RH, les questions du cœur de métier (recrutement, onboarding) passent en tête : créer une offre, avancer un candidat, onboarding, entretien. */
+export const PRIORITE_VUE_RH: readonly number[] = [1, 13, 21, 2];
+
+/** Questions proposées (accueil, tiroir de Jules, page /assistant) : en vue RH, d'abord le cœur de métier (D-285) ; puis le scénario de démonstration (dans l'ordre), puis le reste de ce que Jules sait faire. */
 export function suggestionsPour(profil: ProfilAssistant, vue: VueAssistant, fiches: readonly Fiche[] = FICHES): string[] {
   const connues = exemplesAide(profil, vue, fiches);
-  const demo = [...new Set(SCENARIO_DEMO.map((e) => e.fiche))]
+  const tete = vue === "rh" ? PRIORITE_VUE_RH : [];
+  const demo = [...new Set([...tete, ...SCENARIO_DEMO.map((e) => e.fiche)])]
     .map((n) => fiches.find((f) => f.numero === n))
     .filter((f): f is Fiche => !!f && connues.includes(f.exemple))
     .map((f) => f.exemple);

@@ -8,6 +8,7 @@ import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creatio
 import { estDateIso } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
+import { echeanceTache, etatEcheance, PHASE_TACHE, tachesEnRetard, type EtatEcheance, type PhaseOnboarding } from "./onboarding-echeances";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { controlerCreation, lireSaisieCreation } from "./creation";
 import {
@@ -16,7 +17,8 @@ import {
 
 export const ID_FREELANCE_RH = 1015;
 
-export interface TacheVue { numero: number; libelle: string; cochee: boolean; quand: string | null; par: string | null; responsable: string; etat: "normal" | "a_venir" | "sans_objet"; peutBasculer: boolean }
+export interface TacheVue { numero: number; libelle: string; cochee: boolean; quand: string | null; par: string | null; responsable: string; etat: "normal" | "a_venir" | "sans_objet"; peutBasculer: boolean;
+  /** RG-REC-121 (D-283) : phase et échéance calculées depuis l'arrivée. */ phase: PhaseOnboarding; echeance: string | null; etatEcheance: EtatEcheance }
 export interface OnboardingVue {
   id: string; nom: string; prenom: string; poste: string; service: string; contrat: string; niveau: string; categorie: string | null;
   manager: string | null; arrivee: string; integreLe: string;
@@ -84,6 +86,8 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
       responsable: def.rh ? "Service RH" : "Manager",
       etat: sansObjet ? "sans_objet" : aVenir ? "a_venir" : "normal",
       peutBasculer: !sansObjet && !aVenir && (rh || !def.rh),
+      phase: PHASE_TACHE[def.numero], echeance: sansObjet ? null : echeanceTache(def.numero, l.ob.date_arrivee, essai),
+      etatEcheance: sansObjet ? "sans_echeance" : etatEcheance(echeanceTache(def.numero, l.ob.date_arrivee, essai), !!x?.cochee, ctx.dateRef),
     };
   });
   const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date");
@@ -118,6 +122,8 @@ export interface LigneOnboarding {
   id: string; prenom: string; nom: string; poste: string; arrivee: string;
   faites: number; total: number; pourcent: number;
   statut: "collaborateur_cree" | "arrivee_a_venir" | "en_cours"; statutLibelle: string;
+  /** RG-REC-121 (D-283) : tâches en retard et prochaine tâche à faire (la plus proche échéance non cochée). */
+  enRetard: number; prochaine: { libelle: string; echeance: string } | null;
 }
 export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string> = {
   collaborateur_cree: "Collaborateur créé", arrivee_a_venir: "Arrivée à venir", en_cours: "En cours",
@@ -151,7 +157,16 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
     const mes = (ts.data ?? []).filter((y) => y.onboarding_id === x.id).sort((p, q) => p.numero - q.numero);
     const av = avancement(TACHES.map((def) => !!mes.find((y) => y.numero === def.numero)?.cochee), essai.genre !== "date");
     const statut = x.id_collaborateur !== null ? "collaborateur_cree" : x.date_arrivee > ctx.dateRef ? "arrivee_a_venir" : "en_cours";
-    lignes.push({ id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut] });
+    const echeances = TACHES.map((def) => ({
+      libelle: def.libelle, cochee: !!mes.find((y) => y.numero === def.numero)?.cochee,
+      etat: def.numero === 6 && !tacheSixApplicable(essai) ? "sans_objet" : "normal", echeance: echeanceTache(def.numero, x.date_arrivee, essai),
+    }));
+    const prochaine = echeances.filter((t) => !t.cochee && t.etat !== "sans_objet" && t.echeance).sort((p, q) => p.echeance!.localeCompare(q.echeance!))[0];
+    lignes.push({
+      id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut],
+      enRetard: statut === "collaborateur_cree" && av.pourcent === 100 ? 0 : tachesEnRetard(echeances, ctx.dateRef),
+      prochaine: prochaine ? { libelle: prochaine.libelle, echeance: prochaine.echeance! } : null,
+    });
   }
   return { statut: "ok", lignes };
 }
