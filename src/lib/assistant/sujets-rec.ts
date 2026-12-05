@@ -96,9 +96,9 @@ export const SUJETS_REC: Sujet[] = [
   }),
   definir({
     id: "J-REC-20", exemple: "Où voir les statistiques de recrutement ?", droits: RH_SEUL, sources: ["RG-REC-35", "RG-REC-36", "RG-REC-37", "RG-REC-38"], chemin: "statistiques-recrutement",
-    lien: lienMenu("/recrutement/statistiques", "Ouvrir « Statistiques »", "/recrutement"),
+    lien: lienMenu("/people-analytics?onglet=recrutement", "Ouvrir « People analytics »", "/people-analytics"),
     plus: ["délai moyen de recrutement", "taux de conversion", "combien de candidats par source", "bilan du recrutement", "statistiques des offres"],
-    texte: "Ouvre Recrutement, puis l'onglet Statistiques : le délai de recrutement, la conversion d'étape en étape, les sources et les recrutements par mois. Elles sont réservées au service RH et calculées à la demande, avec seulement des totaux et aucun nom : on regarde le processus, pas des personnes.",
+    texte: "Ouvre « People analytics » dans le menu, puis l'onglet Recrutement : le délai de recrutement, la conversion d'étape en étape, les sources et les recrutements par mois. Elles sont réservées au service RH et calculées à la demande, avec seulement des totaux et aucun nom : on regarde le processus, pas des personnes.",
   }),
   definir({
     id: "J-REC-21", exemple: "Pourquoi je ne vois pas une offre ?", droits: T6, sources: ["RG-REC-06", "RG-REC-07", "RG-REC-08"], chemin: "recrutement", lien: LIEN_REC,

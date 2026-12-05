@@ -43,7 +43,7 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
     setTexte("");
     setActive(-1);
   }
-  const afficher = (cible: FiltreStats) => routeur.push(`/recrutement/statistiques?${versRecherche(cible)}`);
+  const afficher = (cible: FiltreStats) => routeur.push(`/people-analytics?onglet=recrutement&${versRecherche(cible)}`);
 
   // D-159 : même barre que le tableau de bord des effectifs (menus déroulants à cases, pastilles retirables) ; « Afficher » : un calcul par validation
   const [ouvert, setOuvert] = useState<"services" | "statuts" | null>(null);
@@ -123,7 +123,7 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
         <Bouton type="button" variante="discret" onClick={() => { const v = { services: [], offres: [], statuts: [], ...defaut }; setE(v); setTexte(""); afficher(v); }}>Réinitialiser les filtres</Bouton>
         {cleDefaut && (
           <BoutonsFiltresDefaut cle={cleDefaut} courant={{ q: versRecherche(e) }}
-            onAppliquer={(d) => { if (typeof window !== "undefined" && window.location.search === "" && d.q) routeur.replace(`/recrutement/statistiques?${d.q}`); }} />
+            onAppliquer={(d) => { if (typeof window !== "undefined" && window.location.search === "?onglet=recrutement" && d.q) routeur.replace(`/people-analytics?onglet=recrutement&${d.q}`); }} />
         )}
       </div>
     </form>
