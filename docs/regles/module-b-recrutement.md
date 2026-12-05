@@ -1320,3 +1320,21 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Critères d'acceptation** :
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
+
+### RG-REC-116 — Ancienneté dans l'étape sur les cartes du Kanban
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-275, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (délai par étape affiché sur la carte : Ashby, Greenhouse, Teamtailor) ; CDC §7.2 (colonnes) et §7.6 (délais)
+**Règle** :
+1. Sur chaque carte d'une **étape active** (Nouveau, Présélectionné, Entretien planifié, Offre envoyée), le Kanban affiche « Depuis N j » : jours calendaires écoulés depuis l'**entrée dans l'étape actuelle**, calculés par le serveur.
+2. Date d'entrée = date du **dernier événement de l'historique** (`historique_candidature`) dont l'étape d'arrivée est l'étape actuelle ; à défaut, **date de candidature**.
+3. **Seuils indicatifs** (jours calendaires) au-delà desquels la mention passe en style « attention » : Nouveau **7**, Présélectionné **7**, Entretien planifié **14**, Offre envoyée **7**. Ce n'est jamais un blocage ni un classement de la personne : c'est un rappel pour le RH ou le manager.
+4. Étapes finales (Intégré, Refusé) : aucune mention.
+5. Mêmes droits que le Kanban : rien de plus n'est lu ou montré.
+**Rôles concernés** : RH_ADMIN, MANAGER (offres rattachées)
+**Cas limites** : retour en arrière vers « Présélectionné » → le compteur repart de la date du retour ; date d'entrée future ou illisible → 0 j ; aucune ligne d'historique → date de candidature.
+**Critères d'acceptation** :
+- **Étant donné** une candidature entrée en « Nouveau » il y a 8 jours, **quand** le RH ouvre le Kanban, **alors** la carte affiche « Depuis 8 j » en style attention.
+- **Étant donné** une candidature passée en « Entretien planifié » il y a 10 jours, **alors** la carte affiche « Depuis 10 j » sans style attention.
+- **Étant donné** une candidature « Refusé », **alors** aucune mention.
+**Simplification assumée** : jours calendaires (pas de jours ouvrés), seuils identiques pour tous les postes.
