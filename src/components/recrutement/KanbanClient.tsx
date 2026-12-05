@@ -226,6 +226,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   return (
     <div className={s.pile}>
       <EnTetePage
+        compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
         titre={offre.intitule}
         compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
@@ -247,7 +248,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
       {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
-      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte && estRh ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (
@@ -258,7 +258,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
-      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
@@ -365,6 +364,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           );
         })}
       </div>
+      {/* D-277 : aides secondaires sous le tableau, pour que les colonnes soient visibles dès l'ouverture */}
+      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
+      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
 
       {comparaison && (
         <PanneauLateral titre="Comparer les candidatures" libelleFermer="Fermer" onFermer={() => setComparaison(false)} centre>
