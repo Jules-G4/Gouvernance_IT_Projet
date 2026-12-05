@@ -1320,3 +1320,15 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Critères d'acceptation** :
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
+
+### RG-REC-120 — Messages au candidat selon l'étape
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-282, accord général d'Elsa PAYAN sur les propositions d'amélioration du recrutement)
+**Source** : CDC §7 (suivi des candidatures) ; D-090 (modèles de refus à copier) ; D-282
+**Règle** : (1) Le prochain entretien est l'entretien planifié à venir le plus proche (jamais un entretien annulé ou passé). (2) Dans la fiche, le RH (vue RH, fiche modifiable) dispose de modèles à copier ou à ouvrir dans sa messagerie : « Nouveau » : accusé de réception ; « Présélectionné » : proposition d'entretien (créneaux à compléter) et accusé de réception ; « Entretien planifié » : confirmation (date et heure de Paris, type, lien de visio du prochain entretien) et proposition ; « Offre envoyée » : envoi de l'offre (offre de contrat en pièce jointe, RG-REC-119) et relance, avec la date de réponse saisie. « Refusé » garde les modèles de refus (D-090) ; « Intégré » n'a pas de modèle (dossier d'arrivée, RG-REC-110). (3) Seuls le prénom, le nom, le poste, la date, le type et le lien de l'entretien et la date de réponse sont insérés ; jamais une note, une appréciation, un motif, un commentaire RH ni une compétence. (4) Aucun envoi par l'application (S-REC-31).
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : aucun entretien à venir → « [date et heure] » ; date de réponse non saisie → « [date] » ; entretien en présentiel → « [adresse à compléter] ».
+**Critères d'acceptation** :
+- **Étant donné** une carte « Entretien planifié » avec une visio le 12/01/2027 à 10:30, **quand** le RH ouvre « Confirmation d'entretien », **alors** le texte contient la date, l'heure et le lien.
+- **Étant donné** un manager rattaché, **quand** il ouvre la fiche, **alors** aucun modèle de message n'est affiché.
+**Simplification assumée** : S-REC-31.
