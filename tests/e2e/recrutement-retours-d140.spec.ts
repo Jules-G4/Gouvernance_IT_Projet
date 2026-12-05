@@ -20,8 +20,8 @@ test.describe("D-140 : Offres", () => {
 test.describe("D-140 : Statistiques", () => {
   test("RG-STA-01, 02, 05 : filtres, période par défaut et chiffres clés", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/statistiques");
-    await expect(page.getByRole("heading", { level: 1, name: "Statistiques de recrutement" })).toBeVisible();
+    await page.goto("/people-analytics?onglet=recrutement");
+    await expect(page.getByRole("heading", { name: "Statistiques de recrutement" })).toBeVisible();
     // D-159 : filtres en menus déroulants à cases (comme le tableau de bord des effectifs)
     await page.getByRole("button", { name: /^Service/ }).click();
     await expect(page.getByRole("group", { name: "Service" })).toBeVisible();
@@ -34,7 +34,7 @@ test.describe("D-140 : Statistiques", () => {
 
   test("RG-STA-03 : la recherche d'offre propose des offres dès les premières lettres", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/statistiques");
+    await page.goto("/people-analytics?onglet=recrutement");
     const champ = page.getByRole("combobox", { name: "Rechercher une offre" });
     await champ.fill("Pa");
     await expect(page.getByRole("listbox", { name: "Offres" }).getByRole("option").first()).toBeVisible();
@@ -42,13 +42,13 @@ test.describe("D-140 : Statistiques", () => {
 
   test("RG-STA-02 : dates inversées → message et période par défaut", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/statistiques?du=2026-12-31&au=2026-01-01");
+    await page.goto("/people-analytics?onglet=recrutement&du=2026-12-31&au=2026-01-01");
     await expect(page.getByRole("alert").filter({ hasText: "La date de début doit précéder la date de fin" })).toBeVisible();
   });
 
   test("RG-STA-06 : le bouton « Exporter » ouvre la fenêtre avec le choix Excel / CSV et la mention « chiffres agrégés »", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/statistiques");
+    await page.goto("/people-analytics?onglet=recrutement");
     const bouton = page.getByRole("button", { name: "Exporter", exact: true }).first();
     test.skip((await bouton.count()) === 0, "aucune statistique sur la période par défaut");
     await bouton.click();
@@ -61,7 +61,7 @@ test.describe("D-140 : Statistiques", () => {
   for (const compte of ["manager", "collaborateur"] as const) {
     test(`CT-STA-01 : ${compte} → « Accès refusé » sur l'adresse des statistiques`, async ({ page }) => {
       await seConnecter(page, compte);
-      await page.goto("/recrutement/statistiques");
+      await page.goto("/people-analytics?onglet=recrutement");
       await attendreAccesRefuse(page);
     });
   }
