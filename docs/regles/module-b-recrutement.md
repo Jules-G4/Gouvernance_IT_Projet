@@ -1321,6 +1321,66 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
 
+### RG-REC-116 — Ancienneté dans l'étape sur les cartes du Kanban
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-275, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (délai par étape affiché sur la carte : Ashby, Greenhouse, Teamtailor) ; CDC §7.2 (colonnes) et §7.6 (délais)
+**Règle** :
+1. Sur chaque carte d'une **étape active** (Nouveau, Présélectionné, Entretien planifié, Offre envoyée), le Kanban affiche « Depuis N j » : jours calendaires écoulés depuis l'**entrée dans l'étape actuelle**, calculés par le serveur.
+2. Date d'entrée = date du **dernier événement de l'historique** (`historique_candidature`) dont l'étape d'arrivée est l'étape actuelle ; à défaut, **date de candidature**.
+3. **Seuils indicatifs** (jours calendaires) au-delà desquels la mention passe en style « attention » : Nouveau **7**, Présélectionné **7**, Entretien planifié **14**, Offre envoyée **7**. Ce n'est jamais un blocage ni un classement de la personne : c'est un rappel pour le RH ou le manager.
+4. Étapes finales (Intégré, Refusé) : aucune mention.
+5. Mêmes droits que le Kanban : rien de plus n'est lu ou montré.
+**Rôles concernés** : RH_ADMIN, MANAGER (offres rattachées)
+**Cas limites** : retour en arrière vers « Présélectionné » → le compteur repart de la date du retour ; date d'entrée future ou illisible → 0 j ; aucune ligne d'historique → date de candidature.
+**Critères d'acceptation** :
+- **Étant donné** une candidature entrée en « Nouveau » il y a 8 jours, **quand** le RH ouvre le Kanban, **alors** la carte affiche « Depuis 8 j » en style attention.
+- **Étant donné** une candidature passée en « Entretien planifié » il y a 10 jours, **alors** la carte affiche « Depuis 10 j » sans style attention.
+- **Étant donné** une candidature « Refusé », **alors** aucune mention.
+**Simplification assumée** : jours calendaires (pas de jours ouvrés), seuils identiques pour tous les postes.
+
+### RG-REC-117 — « Mon pipeline » : candidatures à traiter, tous postes confondus
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-278, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (vue de travail transverse : Ashby, Lever) ; RG-REC-116
+**Règle** :
+1. Le RH_ADMIN en vue RH voit, sur une page « Mon pipeline », toutes les candidatures en **étape active** des offres **publiées qu'il gère** (créateur de l'offre), tous postes confondus.
+2. **Prochaine action** : Nouveau → « À trier » ; Présélectionné → « Entretien à planifier » ; Entretien planifié → « À débriefer » si le dernier entretien non annulé est passé, « Entretien à venir » s'il est aujourd'hui ou plus tard, « Entretien à planifier » s'il n'y en a pas ; Offre envoyée → « À relancer » au-delà du seuil RG-REC-116 (7 j), sinon « Réponse attendue ».
+3. **Ordre** : À débriefer, À trier, Entretien à planifier, À relancer, puis Entretien à venir et Réponse attendue ; à action égale, la plus ancienne dans l'étape d'abord, puis le nom.
+4. Un clic sur le nom ouvre la fiche du candidat dans le tableau de son offre.
+5. Aucun autre profil ni vue n'y accède (refus neutre tracé) ; aucune donnée de contact.
+**Rôles concernés** : RH_ADMIN
+**Cas limites** : aucune offre publiée gérée → état vide ; entretien annulé → ignoré ; offre gérée par un autre RH → absente.
+**Critères d'acceptation** :
+- **Étant donné** un entretien passé hier pour une candidature « Entretien planifié », **quand** le RH ouvre « Mon pipeline », **alors** la ligne affiche « À débriefer » en tête de liste.
+- **Étant donné** un manager, **quand** il ouvre `/recrutement/pipeline`, **alors** il reçoit « Accès refusé » et le refus est tracé.
+**Simplification assumée** : la date de l'entretien est comparée à la date du jour (pas à l'heure).
+### RG-REC-118 — Avis des entretiens en tête de la fiche candidat
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-280, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (synthèse des scorecards avant décision : Greenhouse, Ashby) ; grilles d'entretien D-200, D-201
+**Règle** :
+1. Quand au moins une grille d'entretien existe pour la candidature, la fiche affiche en tête de l'onglet Candidature un bloc « Avis des entretiens ».
+2. Le bloc compte, sur les grilles **terminées** seulement, les appréciations « Très satisfaisant », « Satisfaisant », « À approfondir » ; les grilles en cours sont seulement comptées.
+3. Pour chaque grille terminée (ordre chronologique) : date de l'entretien, extrait de la synthèse (200 caractères), bouton « Ouvrir la grille ».
+4. **Jamais** de note globale, de moyenne ni de classement entre candidats : la décision reste humaine (phrase affichée).
+5. Mêmes droits que la fiche (RH en vue RH, manager rattaché à l'offre) ; aucune donnée nouvelle.
+**Rôles concernés** : RH_ADMIN, MANAGER (offres rattachées)
+**Cas limites** : grilles toutes en cours → « n grilles en cours, pas encore terminées » ; critère sans appréciation → non compté ; panne de lecture des grilles → bloc absent, fiche ouverte.
+**Critères d'acceptation** :
+- **Étant donné** deux grilles terminées (1 « Très satisfaisant », 2 « Satisfaisant », 1 « À approfondir ») et une en cours, **quand** le RH ouvre la fiche, **alors** le bloc affiche « 2 grilles terminées · 1 en cours » et les trois comptes.
+**Simplification assumée** : aucune pondération des critères.
+### RG-REC-119 — Offre de contrat de travail en PDF
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-281, accord général d'Elsa PAYAN sur les propositions d'amélioration du recrutement)
+**Source** : CDC §7 (offre envoyée, onboarding) ; Cass. soc., 21/09/2017, n° 16-20.103 et 16-20.104 (offre de contrat : emploi, rémunération, date d'entrée en fonction) ; C. trav. art. L1221-19 (durées maximales de la période d'essai) ; D-281
+**Règle** : (1) Le RH gestionnaire de l'offre (vue RH, D-206) télécharge l'offre de contrat d'une carte en « Offre envoyée » ou « Intégré », depuis le bloc « Suivi de l'offre ». (2) Stage et freelance n'ont pas d'offre de contrat (pas de contrat de travail). (3) Le PDF reprend l'emploi, le service, le contrat, la classification et la période d'essai (CDI : durée maximale légale selon la catégorie, 2 / 3 / 4 mois ; CDD et alternance : « selon le contrat » ; sinon « sans objet »), la date de réponse saisie dans le suivi, et laisse à compléter la rémunération, la date d'entrée et le lieu de travail. (4) Mention « Document fictif », deux zones de signature, nom de fichier sans le nom de la personne. (5) Ni e-mail, ni téléphone, ni CV, ni note d'entretien. (6) Chaque export est tracé (export_pdf, détail offre_contrat), sans donnée du candidat.
+**Rôles concernés** : RH_ADMIN (vue RH, ses offres)
+**Cas limites** : délai de réponse non saisi → ligne vide, aucune date inventée ; classification non reconnue en CDI → « Sans objet » ; offre d'un autre RH → refus neutre tracé.
+**Critères d'acceptation** :
+- **Étant donné** une carte « Offre envoyée » d'un CDI Employé, **quand** le RH gestionnaire télécharge l'offre de contrat, **alors** le PDF affiche « 2 mois au plus », la date de réponse saisie et les zones rémunération / date d'entrée / lieu à compléter.
+- **Étant donné** un manager, un collaborateur, un RH en vue manager ou un autre RH, **quand** il appelle l'adresse du PDF, **alors** refus neutre, tracé.
+**Simplification assumée** : S-REC-30.
 ### RG-REC-121 — Onboarding : phases et échéances des tâches
 **Statut** : Validée
 **Validation** : 05/12/2026 (D-283, accord général d'Elsa PAYAN sur les propositions d'amélioration de l'onboarding)

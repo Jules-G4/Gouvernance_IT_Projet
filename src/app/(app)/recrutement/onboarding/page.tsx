@@ -1,13 +1,13 @@
 /**
- * Liste des onboardings : une ligne par candidat intégré, avancement de la checklist et statut. Mêmes droits que la fiche d'onboarding
- * (RH_ADMIN en vue RH ; manager en vue manager pour ses offres) ; le serveur relit le droit pour chaque offre. Autres : page « refusée ».
+ * Liste des onboardings : une ligne par candidat intégré, avancement de la checklist et statut. Mêmes droits que la fiche d'onboarding :
+ * RH_ADMIN en vue RH seulement (D-248, relu par le serveur). Autres : page « refusée ».
  * RG-REC-121 (D-283) : tâches en retard et prochaine tâche (échéances calculées depuis l'arrivée).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import s from "@/components/recrutement/recrutement.module.css";
-import { Badge, Banniere, EtatVide, Tableau } from "@/components/ui/base";
+import { Badge, Banniere, EnTetePage, EtatVide, Tableau } from "@/components/ui/base";
 import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { DOSSIER_RH } from "@/lib/libelles-arrivee";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
@@ -31,7 +31,7 @@ export default async function PageListeOnboardings() {
   const dpae = await alertesDpae(g.ctx).catch(() => []);
   return (
     <div className={s.pile}>
-      <h1>Onboarding</h1>
+      <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." />
       {arrivees.length > 0 && (
         <Banniere statut="attention" role="status">
           <p><strong>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</strong></p>

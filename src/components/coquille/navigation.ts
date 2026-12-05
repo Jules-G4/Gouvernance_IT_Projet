@@ -7,7 +7,7 @@ import { URL_IMPORTS } from "@/lib/liens";
 import { NAVIGATION } from "@/lib/libelles";
 
 export type Role = "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
-export type IconeNav = "maison" | "reglages" | "personne" | "envoi" | "question" | "historique" | "croix" | "calendrier" | "fichier" | "graphique";
+export type IconeNav = "maison" | "reglages" | "personne" | "envoi" | "question" | "historique" | "croix" | "calendrier" | "fichier" | "graphique" | "mallette" | "personneAjout";
 
 export interface EntreeNav {
   href: string;
@@ -30,13 +30,23 @@ const AUCUN_EXTRA: ExtrasNav = { aValider: null, delegation: false };
 
 const texteAValider = (n: number) => `${n} ${n > 1 ? "demandes d'absence" : "demande d'absence"} à valider`;
 
+/**
+ * D-274 : pour le RH, les 3 spécialités du SIRH viennent en tête (Recrutement · Onboarding · People analytics), puis le socle
+ * (Absences, Entretiens, Collaborateurs). Manager et collaborateur gardent leur ordre (leur usage quotidien reste les absences).
+ */
 export function entreesLaterales(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
-  e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
-  e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
-  if (role === "RH_ADMIN") e.push({ href: "/recrutement/onboarding", libelle: NAVIGATION.onboarding, icone: "envoi" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
-  e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
-  if (role === "RH_ADMIN") e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique" }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
+  const absences: EntreeNav = { href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) };
+  const recrutement: EntreeNav = { href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "mallette" }; // module B : une seule entrée (M3, D-080)
+  const entretiens: EntreeNav = { href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }; // module C : une seule entrée, onglets selon le rôle (D-084)
+  if (role === "RH_ADMIN") {
+    e.push(recrutement);
+    e.push({ href: "/recrutement/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
+    e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique" }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
+    e.push(absences, entretiens);
+  } else {
+    e.push(absences, recrutement, entretiens);
+  }
   // D-099 : plus d'entrée « Imports » dans la barre latérale ; l'import s'ouvre depuis « Collaborateurs » (bouton « Importer »). Le compteur
   // d'incohérences à traiter suit : il est porté par « Collaborateurs » pour le RH.
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne", ...(role === "RH_ADMIN" ? { compteur: incoherences ?? 0 } : {}) });
@@ -45,8 +55,9 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
 
 export function entreesBas(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
-  e.push({ href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.conges : NAVIGATION.absencesCourt, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) });
-  e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "calendrier" });
+  const absences: EntreeNav = { href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.conges : NAVIGATION.absencesCourt, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) };
+  const recrutement: EntreeNav = { href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "mallette" };
+  if (role === "RH_ADMIN") e.push(recrutement, absences); else e.push(absences, recrutement); // D-274
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
   // Palier 1, Q4 (D-090) : 5 entrées au plus ; l'import s'ouvre depuis la liste des collaborateurs (bouton « Importer », D-099).

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, LienBouton, LienRetour } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { OnboardingVue } from "@/lib/recrutement/onboarding";
@@ -64,11 +64,15 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
 
   return (
     <div className={s.pile}>
-      <LienRetour href={`/recrutement/offres/${f.offreId}`}>Retour au tableau de l'offre</LienRetour>
-      <div className={s.entete}>
-        <h1>Onboarding : {f.prenom} {f.nom}</h1>
-        <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
-      </div>
+      {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
+      <EnTetePage
+        retour={{ href: "/recrutement/onboarding", libelle: "Retour aux onboardings" }}
+        titre={<>Onboarding : {f.prenom} {f.nom}</>}
+        actions={<>
+          <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
+          <LienBouton href={`/recrutement/offres/${f.offreId}`} variante="secondaire">Voir l&apos;offre</LienBouton>
+        </>}
+      />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       <Carte>
         <Definitions elements={[
