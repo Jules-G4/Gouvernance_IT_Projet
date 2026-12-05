@@ -418,6 +418,7 @@ Abréviations : **Ligne** = ligne hiérarchique (D-006, actifs seulement, D-032)
 | **RB-32. Lecture ou écriture directe** des tables et du stockage du module | Aucune écriture directe | Lecture limitée à sa propre offre si QRB-01 B ; aucune écriture | Non | Non | **Base** : RLS sur **toutes** les tables (P-05) ; stockage sans règle publique ; temps réel désactivé | P-05 ; PB-07 | CT-RB-43 à 45 | **Bloquante** | Proposée (QRB-01) |
 | **RB-33. Freelances 1015 (RH_ADMIN) et 1096 (MANAGER)** | Mêmes droits (D-033) ; actions tracées ; création de collaborateur : QRB-13 | Idem si rattaché | — | — | Aucune restriction nouvelle sans décision | D-033 | CT-RB-50, 69 | Majeure (risque à signaler) | Proposée (QRB-08, QRB-13) |
 | **RB-34. Décision automatisée** | — | — | — | — | Aucun score, tri ni appel à une IA avec une donnée de candidat | RG-REC-27 | CT-RB-51 | Majeure | Proposée |
+| **RB-35. Offre de contrat en PDF** | Oui, ses offres (D-206), carte « Offre envoyée » ou « Intégré », contrat de travail | Non | Non | Non | **API** : droit relu depuis la carte ; refus neutre tracé ; export tracé sans donnée du candidat ; ni e-mail, ni téléphone, ni CV, ni notes ; fichier non conservé | RG-REC-119 | tests/offre-contrat-d281.test.ts | Majeure | Validée (D-281) |
 
 ### 7.3 Cas particuliers
 

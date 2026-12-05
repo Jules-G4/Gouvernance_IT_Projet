@@ -3,7 +3,7 @@
  * une page A4, noir et blanc. Écrit à la main (aucune dépendance) : un PDF est un fichier texte structuré, suffisant ici.
  * Jamais d'e-mail, de téléphone, de CV, de note d'entretien, de motif de refus, de salaire ni de date de naissance.
  */
-import { dateFr, FICTIF_BANDEAU, TACHES } from "./regles";
+import { dateFr, DUREE_ESSAI_MOIS, FICTIF_BANDEAU, TACHES } from "./regles";
 import type { OnboardingVue } from "./onboarding";
 import { dateHeure } from "@/lib/format";
 
@@ -136,3 +136,76 @@ function assembler(contenu: Uint8Array): Uint8Array {
   ecrire(`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   return octets(...parts);
 }
+
+// ---------------------------------------------------------------------------
+// RG-REC-119 (D-281) : offre de contrat de travail (« promesse d'embauche ») en PDF, une page A4, noir et blanc.
+// Mentions de l'offre de contrat (Cass. soc., 21 septembre 2017, n° 16-20.103 et 16-20.104) : emploi, rémunération, date d'entrée en fonction.
+// La rémunération et la date d'entrée ne sont pas connues du SIRH : zones à compléter à la main avant envoi (simplification S-REC-30).
+// Jamais d'e-mail, de téléphone, de CV, de note d'entretien ni d'adresse.
+
+export interface DonneesOffreContrat {
+  nom: string; prenom: string; intitule: string; service: string | null; contrat: string | null; niveau: string | null;
+  /** Durée maximale légale de la période d'essai (CDI), ou mention « selon le contrat » / « sans objet ». */ essai: string;
+  /** Délai de réponse saisi dans le suivi de l'offre (AAAA-MM-JJ), sinon null : zone à compléter. */ delaiReponse: string | null;
+}
+
+/** RG-REC-119 point 3 : période d'essai affichée (aucune date : l'arrivée n'est pas encore fixée). */
+export function essaiOffre(contrat: string | null, categorie: string | null): string {
+  if (contrat === "CDD" || contrat === "Alternance") return "Selon le contrat (art. L1242-10 pour le CDD ; art. L6222-16 pour l'apprentissage)";
+  if (contrat !== "CDI" || !categorie || !(categorie in DUREE_ESSAI_MOIS)) return "Sans objet";
+  const mois = DUREE_ESSAI_MOIS[categorie as keyof typeof DUREE_ESSAI_MOIS];
+  return `${mois} mois au plus (durée maximale légale, art. L1221-19 ; la durée réelle est celle du contrat)`;
+}
+
+export function genererPdfOffreContrat(d: DonneesOffreContrat, edite: Date, entreprise = "Entreprise fictive (projet SIRH M2)"): Uint8Array {
+  const p = new Page();
+  let y = 800;
+  p.texte(40, y, entreprise, 11, true);
+  p.texte(40, (y -= 22), "Offre de contrat de travail", 18, true);
+  p.texte(40, (y -= 18), FICTIF_BANDEAU, 10, true);
+  p.texte(40, (y -= 14), `Éditée le ${dateHeure(edite.toISOString())}`, 9);
+  p.ligne(40, (y -= 10), 555, y, 1);
+  p.texte(40, (y -= 22), `À l'attention de ${d.prenom} ${d.nom}`, 11, true);
+  const intro = couper(`Suite à nos échanges, nous avons le plaisir de vous proposer de rejoindre notre entreprise aux conditions suivantes. Cette offre précise l'emploi, la rémunération et la date d'entrée en fonction ; son acceptation dans le délai indiqué vaut accord sur ces conditions, le contrat de travail écrit en reprendra les termes.`, 92);
+  y -= 8;
+  for (const l of intro) p.texte(40, (y -= 13), l, 10);
+  y -= 10;
+  const champs: [string, string][] = [
+    ["Emploi", d.intitule], ["Service", d.service ?? "Non renseigné"], ["Type de contrat", d.contrat ?? "Non renseigné"],
+    ["Classification", d.niveau ?? "Non renseignée"], ["Période d'essai", d.essai],
+  ];
+  for (const [k, v] of champs) {
+    const lignes = couper(v, 70);
+    p.texte(40, (y -= 16), `${k} :`, 10, true); p.texte(190, y, lignes[0], 10);
+    for (const l of lignes.slice(1)) p.texte(190, (y -= 12), l, 10);
+  }
+  // Zones à compléter (S-REC-30) : le SIRH ne connaît ni la rémunération ni la date d'entrée
+  for (const k of ["Rémunération annuelle brute", "Date d'entrée en fonction", "Lieu de travail"]) {
+    p.texte(40, (y -= 20), `${k} :`, 10, true); p.ligne(190, y - 2, 555, y - 2, 0.5);
+  }
+  p.texte(40, (y -= 20), "Réponse attendue avant le :", 10, true);
+  if (d.delaiReponse) p.texte(190, y, dateFr(d.delaiReponse), 10); else p.ligne(190, y - 2, 360, y - 2, 0.5);
+  y -= 26;
+  const fin = couper("Sans réponse de votre part à cette date, cette offre sera considérée comme caduque. Vous pouvez l'accepter en nous retournant ce document daté et signé.", 92);
+  for (const l of fin) p.texte(40, (y -= 13), l, 10);
+  y -= 50;
+  for (const [i, nom] of ["Pour l'entreprise (service RH)", `${d.prenom} ${d.nom}, « Bon pour accord »`].entries()) {
+    const x = 40 + i * 262;
+    p.rect(x, y - 50, 252, 70, 0.6);
+    p.texte(x + 6, y + 8, nom, 9, true);
+    p.texte(x + 6, y - 46, "Date et signature", 7);
+  }
+  p.texte(270, 30, "Page 1 / 1", 9);
+  return assembler(p.flux());
+}
+
+/**
+ * RG-REC-119 point 1 : l'offre de contrat se prépare quand la carte est en « Offre envoyée » (ou déjà « Intégré », pour la retrouver).
+ * Point 2 : stage (convention tripartite) et freelance (contrat de prestation) ne sont pas des contrats de travail : pas d'offre de contrat.
+ */
+export const COLONNES_OFFRE_CONTRAT: readonly string[] = ["Offre envoyée", "Intégré"];
+export const offreContratPossible = (colonne: string, contrat: string | null) =>
+  COLONNES_OFFRE_CONTRAT.includes(colonne) && contrat !== "Stage" && contrat !== "Freelance";
+
+/** Nom du fichier : jamais le nom de la personne (D-212). */
+export const NOM_PDF_OFFRE_CONTRAT = "offre-de-contrat.pdf";

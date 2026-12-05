@@ -12,6 +12,7 @@ import type { ReponseVue } from "./questions-offre";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
+import { offreContratPossible } from "./pdf";
 import { MOTIF_A_PRECISER, MOTIFS_REFUS, comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
@@ -33,7 +34,7 @@ export interface FicheVue {
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
-  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null };
+  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null; /** RG-REC-119 : offre de contrat PDF proposée (RH gestionnaire, contrat de travail). */ offreContrat: boolean };
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
@@ -55,7 +56,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   // D-209 : la fiche s'ouvre vite : toutes les lectures indépendantes partent ENSEMBLE (l'offre est déjà connue par le contrôle de droit) et plus aucune analyse de CV n'a lieu à l'ouverture
   const [c, o, h, e, reponses, documents] = await Promise.all([
     a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
-    a.from("offres_emploi").select("competences").eq("id", d.carte.offre_id).single(),
+    a.from("offres_emploi").select("competences, type_contrat").eq("id", d.carte.offre_id).single(),
     a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100),
     reponsesDeCarte(d.carte.id),
@@ -96,7 +97,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       documents,
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
-      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null } } : {}),
+      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null, offreContrat: d.acces === "rh" && d.offre.cree_par === ctx.moi.id && offreContratPossible(colonne, (o.data?.type_contrat as string | null) ?? null) } } : {}),
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
       ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),
