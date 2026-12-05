@@ -1484,3 +1484,8 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 
 Critères : Étant donné 3 recrues « Site carrière » à 10, 20 et 30 jours, Quand le RH ouvre People analytics, Alors le délai affiché pour cette source est 20 jours. Étant donné une source avec 1 recrue, Alors elle n'apparaît pas et « 1 source non affichée » est indiqué. Étant donné deux offres à 1 000 € et 500 € avec une recrue chacune, Alors le coût moyen est 750 €.
 
+
+- **RG-ONB-SEM-01** « Ma première semaine » (dans « Mon arrivée ») : visible à partir de J-7 ; date du premier jour et moments du premier jour (tâches « Premier jour » de la checklist, RG-REC-121) ; manager (prénom, nom, poste).
+- **RG-ONB-SEM-02** Équipe : collègues actifs du même manager, prénom, nom et poste seulement, sans la personne elle-même. Rien avant J-7 (minimisation RGPD).
+
+Critères : Étant donné une arrivée le 01/02/2027, Quand la personne se connecte le 24/01, Alors la section n'apparaît pas ; le 25/01, Alors elle apparaît avec son manager et ses collègues actifs (sans adresse ni téléphone).
