@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
@@ -271,6 +272,9 @@ export async function actionAnnulerDemande(id: string) {
 }
 
 // D-291 (RG-REC-124) : suivi d'intégration 30-60-90
+export async function actionEnregistrerCoutOffre(offreId: string, cout: string) {
+  return avecCtx((ctx) => enregistrerCoutOffre(ctx, offreId, cout));
+}
 export async function actionMarquerPointIntegration(onboardingId: string, jalon: string, fait: boolean) {
   return avecCtx((ctx) => marquerPointIntegration(ctx, onboardingId, jalon, fait));
 }

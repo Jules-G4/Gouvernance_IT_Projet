@@ -139,6 +139,26 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
 
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai moyen de recrutement", lignesStats("stats-delais", st).length)} />
 
+          {/* D-303 : délai par source (RG-REC-129) et coût par recrutement (RG-REC-130), agrégats seulement */}
+          <Carte as="section" aria-labelledby="t-delai-cout">
+            <div className={s.enteteCarte}><h2 id="t-delai-cout">Délai et coût par recrutement</h2></div>
+            <div className={s.grilleChiffres}>
+              <div className={s.kpi} data-ton="bleu">
+                <h3>Coût moyen par recrutement</h3>
+                <p className={s.kpiValeur}>{st.cout.moyen === null ? "—" : `${st.cout.moyen.toLocaleString("fr-FR")} €`}</p>
+                <p className={s.kpiNote}>{st.cout.moyen === null ? "Saisis le coût de diffusion sur la page d'une offre pourvue." : `Sur ${st.cout.offresComptees} offre${st.cout.offresComptees > 1 ? "s" : ""}${st.cout.offresSansCout ? `, ${st.cout.offresSansCout} sans coût saisi` : ""}.`}</p>
+              </div>
+            </div>
+            {st.delaiSources.lignes.length > 0 ? (
+              <Tableau
+                legende="Délai moyen de la candidature à l'intégration, par source"
+                colonnes={[{ cle: "source", titre: "Source" }, { cle: "delai", titre: "Délai moyen (jours)", nombre: true }, { cle: "recrues", titre: "Recrutements", nombre: true }]}
+                lignes={st.delaiSources.lignes.map((l) => ({ cle: l.source, cellules: { source: l.source, delai: l.moyenne, recrues: l.recrues } }))}
+              />
+            ) : <p className="vide">Pas encore assez de recrutements par source (3 au moins) pour un délai.</p>}
+            {st.delaiSources.insuffisantes > 0 && <p className="legende">{st.delaiSources.insuffisantes} source{st.delaiSources.insuffisantes > 1 ? "s" : ""} non affichée{st.delaiSources.insuffisantes > 1 ? "s" : ""} : moins de 3 recrutements.</p>}
+          </Carte>
+
           <Carte as="section" aria-labelledby="t-recues">
             <div className={s.enteteCarte}><h2 id="t-recues">Candidatures reçues par offre</h2>{exporter("stats-offres", "Candidatures reçues par offre", st.parOffre.length)}</div>
             <Tableau

@@ -438,3 +438,6 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .ongletsEtRecherche > nav > div { border-bottom: none; }
 .ongletsEtRecherche .rechercheBarre { flex: 0 1 22rem; margin: 0 0 var(--jules-esp-1); }
 @media (max-width: 1023px) { .ongletsEtRecherche { border-bottom: none; } .ongletsEtRecherche > nav > div { border-bottom: 1px solid var(--jules-bordure); } .ongletsEtRecherche .rechercheBarre { flex-basis: 100%; } }
+/* D-303 : saisie du coût de diffusion, champ et bouton alignés en bas */
+.coutOffre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.coutOffre > :first-child { flex: 0 1 20rem; }
