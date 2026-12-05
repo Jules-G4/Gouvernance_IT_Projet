@@ -1392,3 +1392,14 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une carte « Entretien planifié » avec une visio le 12/01/2027 à 10:30, **quand** le RH ouvre « Confirmation d'entretien », **alors** le texte contient la date, l'heure et le lien.
 - **Étant donné** un manager rattaché, **quand** il ouvre la fiche, **alors** aucun modèle de message n'est affiché.
 **Simplification assumée** : S-REC-31.
+### RG-REC-121 — Onboarding : phases et échéances des tâches
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-283, accord général d'Elsa PAYAN sur les propositions d'amélioration de l'onboarding)
+**Source** : CDC §7.5 (checklist d'intégration) ; RG-REC-30 (6 tâches fixes) ; D-283
+**Règle** : (1) Les 6 tâches sont rangées en 4 phases : « Avant l'arrivée » (accès informatiques), « Premier jour » (accueil RH, remise du matériel, présentation de l'équipe), « Premier mois » (formation d'intégration), « Période d'essai » (fin de période d'essai). (2) Échéances calculées, jamais saisies : accès informatiques = jour ouvré précédant l'arrivée (week-end et fériés exclus) ; tâches du premier jour = date d'arrivée ; formation = arrivée + 30 jours ; fin d'essai = fin de période d'essai (RG-REC-31), aucune échéance sinon. Elles suivent toute correction de la date d'arrivée. (3) Une tâche non cochée dont l'échéance est passée est « En retard » ; le jour même, « Aujourd'hui ». Une tâche sans objet n'est jamais en retard. (4) La liste des onboardings affiche le nombre de tâches en retard et la prochaine tâche (échéance la plus proche non cochée). (5) Les échéances n'empêchent rien : elles n'ajoutent aucun contrôle au cochage (RG-REC-32 inchangée).
+**Rôles concernés** : RH_ADMIN (vue RH, D-248)
+**Cas limites** : arrivée le lundi 04/01/2027 → accès informatiques le jeudi 31/12/2026 (01/01 férié) ; contrat CDD → tâche 6 sans objet, sans échéance.
+**Critères d'acceptation** :
+- **Étant donné** une arrivée le 04/01/2027, **quand** le RH ouvre la fiche le 06/01/2027, **alors** les tâches du premier jour non cochées sont « En retard » et la formation est « Pour le 03/02/2027 ».
+- **Étant donné** la liste des onboardings le 22/12/2026, **quand** le RH l'ouvre, **alors** la prochaine tâche de Julie ROUSSEAU est « Accès informatiques, pour le 31/12/2026 ».
+**Simplification assumée** : S-REC-32.

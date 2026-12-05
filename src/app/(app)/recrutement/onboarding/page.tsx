@@ -1,6 +1,7 @@
 /**
  * Liste des onboardings : une ligne par candidat intégré, avancement de la checklist et statut. Mêmes droits que la fiche d'onboarding :
  * RH_ADMIN en vue RH seulement (D-248, relu par le serveur). Autres : page « refusée ».
+ * RG-REC-121 (D-283) : tâches en retard et prochaine tâche (échéances calculées depuis l'arrivée).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -46,14 +47,15 @@ export default async function PageListeOnboardings() {
       {r.lignes.length === 0 ? <EtatVide titre="Aucun candidat intégré pour l'instant." /> : (
         <Tableau
           legende="Candidats intégrés et avancement de leur checklist"
-          colonnes={[{ cle: "nom", titre: "Candidat intégré" }, { cle: "poste", titre: "Poste" }, { cle: "arrivee", titre: "Arrivée" }, { cle: "avancement", titre: "Checklist" }, { cle: "statut", titre: "Statut" }]}
+          colonnes={[{ cle: "nom", titre: "Candidat intégré" }, { cle: "poste", titre: "Poste" }, { cle: "arrivee", titre: "Arrivée" }, { cle: "avancement", titre: "Checklist" }, { cle: "prochaine", titre: "Prochaine tâche" }, { cle: "statut", titre: "Statut" }]}
           lignes={r.lignes.map((l) => ({
             cle: l.id,
             cellules: {
               nom: <Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>,
               poste: l.poste,
               arrivee: dateFr(l.arrivee),
-              avancement: <span><progress value={l.faites} max={l.total} aria-label={`Checklist de ${l.prenom} ${l.nom}`} /> {l.faites}/{l.total} · {l.pourcent} %</span>,
+              avancement: <span><progress value={l.faites} max={l.total} aria-label={`Checklist de ${l.prenom} ${l.nom}`} /> {l.faites}/{l.total} · {l.pourcent} %{l.enRetard > 0 && <> <Badge statut="erreur">{l.enRetard} en retard</Badge></>}</span>,
+              prochaine: l.prochaine ? <span>{l.prochaine.libelle}<br /><span className={s.meta}>pour le {dateFr(l.prochaine.echeance)}</span></span> : <span className="vide">Aucune</span>,
               statut: <Badge statut={l.statut === "collaborateur_cree" ? "succes" : l.statut === "arrivee_a_venir" ? "neutre" : "attention"}>{l.statutLibelle}</Badge>,
             },
           }))}

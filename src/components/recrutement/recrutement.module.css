@@ -72,6 +72,8 @@
 .taches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .tache { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); min-height: 56px; }
 .tache label { display: inline-flex; gap: var(--jules-esp-3); align-items: center; min-height: 44px; font-weight: 600; }
+.phaseOnboarding { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin-top: var(--jules-esp-3); }
+.phaseOnboarding h3 { margin: 0; font-size: var(--jules-t-md); color: var(--jules-texte-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .grandChiffre { font-size: var(--jules-t-chiffre); margin: 0; }
 .grilleChiffres { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .colonne, .carte { transition: none; } }
