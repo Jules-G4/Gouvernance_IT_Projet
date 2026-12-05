@@ -821,3 +821,13 @@ Détail, risques R-ONB-01 à 07 et cas de contournement CT-ONB-01 à 15 : `docs/
 | « DPAE effectuée » (suppression des pièces) | Oui | Refusé | Refusé | Refusé |
 | 04/12/2026 | D-267 : page « People analytics » (`/people-analytics`, onglets Effectifs, Recrutement, People Insights) : RH_ADMIN en vue RH seulement, refus serveur (page « Accès refusé ») pour manager, collaborateur et RH hors vue RH ; mêmes contrôles et seuils qu'avant dans chaque onglet. Cas de contournement : manager et collaborateur ouvrent `/people-analytics`, `/people-analytics?onglet=recrutement`, `/people-analytics?onglet=insights` et l'ancienne `/recrutement/statistiques`. | session principale |
 | 05/12/2026 | D-278 : page « Mon pipeline » (`/recrutement/pipeline`, RG-REC-117) : RH_ADMIN en vue RH seulement ; candidatures actives des offres publiées **qu'il gère** (`cree_par`) ; liste blanche nom, prénom, offre, étape, jours dans l'étape, date du dernier entretien ; jamais e-mail, téléphone, compétences ni CV. Refus neutre tracé (`pipeline`) pour manager, collaborateur et RH hors vue RH. `?fiche=<id>` sur le tableau d'une offre n'ouvre que les cartes déjà renvoyées par le serveur. Cas de contournement : manager et collaborateur ouvrent `/recrutement/pipeline` ; un RH ouvre `?fiche=` avec l'identifiant d'une candidature d'une autre offre (aucune fiche ouverte). | session principale |
+
+## Lot D (D-303)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR | Futur collaborateur |
+|---|---|---|---|---|
+| Saisir le coût de diffusion d'une offre | ✅ (tracé) | ❌ | ❌ | ❌ |
+| Voir délai par source et coût par recrutement (agrégats, seuil 3) | ✅ | ❌ | ❌ | ❌ |
+| Choisir le parrain d'une recrue | ✅ (tracé) | ❌ | ❌ | ❌ |
+| Voir et cocher ses tâches de parrain (nom, poste, arrivée de la recrue) | si parrain | si parrain | si parrain | ❌ |
+| « Ma première semaine » : manager, parrain, collègues (prénom, nom, poste) | — | — | — | ✅ à partir de J-7 |

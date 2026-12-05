@@ -1489,3 +1489,7 @@ Critères : Étant donné 3 recrues « Site carrière » à 10, 20 et 30 jours, 
 - **RG-ONB-SEM-02** Équipe : collègues actifs du même manager, prénom, nom et poste seulement, sans la personne elle-même. Rien avant J-7 (minimisation RGPD).
 
 Critères : Étant donné une arrivée le 01/02/2027, Quand la personne se connecte le 24/01, Alors la section n'apparaît pas ; le 25/01, Alors elle apparaît avec son manager et ses collègues actifs (sans adresse ni téléphone).
+
+- **RG-ONB-PAR-01** Parrain d'intégration choisi par le RH sur le dossier d'onboarding : collaborateur en poste, du même service que l'offre, ni le manager de l'offre ni la recrue (revérifié en SQL). Simplification : choix par le RH seulement (le manager n'a pas accès à l'onboarding, D-248).
+- **RG-ONB-PAR-02** 3 tâches du parrain : présenter l'équipe le J1, déjeuner la première semaine (J+4), point à J+30. Ligne « Parrainage » dans « Mes tâches » quand une tâche non faite arrive à échéance dans 7 jours ; page « Mes parrainages » pour cocher. Parrainage en cours de J-7 à J+40.
+- **RG-ONB-PAR-03** Le parrain voit seulement nom, poste, date d'arrivée de la recrue et ses 3 tâches. Le parrain apparaît aussi dans « Ma première semaine » de la recrue.

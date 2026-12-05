@@ -68,6 +68,7 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
             <h2 id="t-semaine">Ma première semaine</h2>
             <p>Le {dateFr(d.entreprise.arrivee)}, ton premier jour : {d.semaine.programme.join(", ").toLowerCase()}.</p>
             {d.semaine.manager && <p><strong>Ton manager :</strong> {d.semaine.manager.prenom} {d.semaine.manager.nom}{d.semaine.manager.poste ? `, ${d.semaine.manager.poste}` : ""}</p>}
+            {d.semaine.parrain && <p><strong>Ton parrain :</strong> {d.semaine.parrain.prenom} {d.semaine.parrain.nom}{d.semaine.parrain.poste ? `, ${d.semaine.parrain.poste}` : ""}. Il t&apos;accompagne pendant ton premier mois.</p>}
             {d.semaine.equipe.length > 0 && (
               <>
                 <h3>Ton équipe ({d.semaine.equipe.length})</h3>

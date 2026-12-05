@@ -4,6 +4,8 @@ import OnboardingClient from "@/components/recrutement/OnboardingClient";
 import DossierArriveeRh from "@/components/recrutement/DossierArriveeRh";
 import { dossierRh } from "@/lib/recrutement/arrivee";
 import { ficheOnboarding } from "@/lib/recrutement/onboarding";
+import ParrainDossier from "@/components/recrutement/ParrainDossier";
+import { parrainDuDossier } from "@/lib/recrutement/parrain";
 import { ouvrirRec, pageErreurRec } from "../../garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
@@ -17,9 +19,11 @@ export default async function PageOnboarding({ params }: { params: Promise<{ id:
     if (r.statut !== "ok") return <AccesRefuse />;
     // D-265 : bloc « Dossier d'arrivée », RH_ADMIN seul et seulement une fois le collaborateur créé (le manager n'a aucun accès à l'onboarding, D-248)
     const dossier = g.ctx.estRh && r.fiche.collaborateur.cree ? await dossierRh(g.ctx, id) : null;
+    const parrain = await parrainDuDossier(g.ctx, id).catch(() => null); // D-303 (RG-ONB-PAR-01) : RH seulement (null sinon)
     return (
       <>
         <OnboardingClient fiche={r.fiche} />
+        {parrain && <ParrainDossier onboardingId={r.fiche.id} actuel={parrain.actuel} options={parrain.options} taches={parrain.taches} />}
         {dossier && dossier.statut === "ok" && <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} />}
       </>
     );

@@ -1126,6 +1126,11 @@ with attendus(mig, genre, objet) as (
     ('20261205000028','colonne','courriels_demo.piece_jointe'),
     ('20261205000029','colonne','offres_emploi.cout_diffusion'),
     ('20261205000029','fonction','rec_enregistrer_cout_offre'),
+    ('20261205000030','colonne','onboardings.parrain_id'),
+    ('20261205000030','table','onboarding_parrain_taches'),
+    ('20261205000030','rls','onboarding_parrain_taches'),
+    ('20261205000030','fonction','rec_choisir_parrain'),
+    ('20261205000030','fonction','rec_cocher_tache_parrain'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),
@@ -1199,7 +1204,8 @@ migrations(mig, nom) as (
     ('20261205000026', '20261205000026_grille_recommandation'),
     ('20261205000027', '20261205000027_onboarding_suivi_30_60_90'),
     ('20261205000028', '20261205000028_courriels_candidat'),
-    ('20261205000029', '20261205000029_cout_offre')
+    ('20261205000029', '20261205000029_cout_offre'),
+    ('20261205000030', '20261205000030_parrain')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
