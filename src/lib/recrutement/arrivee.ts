@@ -70,7 +70,7 @@ export interface DossierPersonne {
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
   pieces: PieceVue[]; obligatoires: TypeJustificatif[];
   /** D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 ; null avant. */
-  semaine: { programme: string[]; manager: Collegue | null; equipe: Collegue[] } | null;
+  semaine: { programme: string[]; manager: Collegue | null; parrain: Collegue | null; equipe: Collegue[] } | null;
 }
 
 async function lignesDossier(onboardingId: string) {
@@ -109,7 +109,15 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
       collegues = equipe(((e.data ?? []) as { id_collaborateur: number; prenom: string; nom: string; intitule_poste: string | null; date_embauche: string | null; date_fin_contrat: string | null }[])
         .map((x) => ({ id: x.id_collaborateur, prenom: x.prenom, nom: x.nom, poste: x.intitule_poste, embauche: x.date_embauche, fin: x.date_fin_contrat })), f.idCollaborateur, f.dateRef);
     }
-    semaine = { programme: programmePremierJour(), manager: chef, equipe: collegues };
+    // D-303 (RG-ONB-PAR-01) : parrain, s'il est choisi (lecture tolérante tant que la migration 30 n'est pas appliquée)
+    let parrain: Collegue | null = null;
+    const po = await a.from("onboardings").select("parrain_id").eq("id", f.onboardingId).maybeSingle();
+    const pid = !po.error && po.data ? (po.data as { parrain_id: number | null }).parrain_id : null;
+    if (pid) {
+      const pp = await a.from("collaborateurs").select("prenom, nom, intitule_poste").eq("id_collaborateur", pid).maybeSingle();
+      if (pp.data) parrain = { prenom: pp.data.prenom, nom: pp.data.nom, poste: pp.data.intitule_poste ?? "" };
+    }
+    semaine = { programme: programmePremierJour(), manager: chef, parrain, equipe: collegues };
   }
   return {
     semaine,
