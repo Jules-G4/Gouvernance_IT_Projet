@@ -49,6 +49,7 @@ describe("RG-STA-06 : export des agrégats", () => {
       parOffre: [{ id: "a", intitule: "Chargé(e) de paie", service: "RH", statut: "pourvue", candidatures: 3 }],
       delais: { parPoste: [{ cle: "Chargé(e) de paie", moyenne: 8, offres: 1 }], parService: [{ cle: "RH", moyenne: 8, offres: 1 }], global: { moyenne: 8, offres: 1 }, exclues: [] },
       taux: [{ de: "Nouveau", vers: "Présélectionné", depart: 3, arrivee: 3, pourcent: 100 }],
+      goulots: { lignes: [], principal: null },
       sources: { total: 3, lignes: [{ source: "LinkedIn", nombre: 3, pourcent: 100 }] },
       mois: { valeurs: [{ mois: "2026-12", libelle: "déc.", valeur: 1 }], total: 1 },
       filtre: { services: [], offres: [], statuts: [], du: "2026-01-01", au: "2026-12-31" }, message: null, offres: [], services: [],

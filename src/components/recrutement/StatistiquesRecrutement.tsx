@@ -2,6 +2,7 @@
  * Onglet « Recrutement » de People analytics (D-267) : statistiques de recrutement (CDC §7.6), RH_ADMIN en vue RH seulement. Calculées par le serveur à la demande.
  * D-140 (retours de recette du 01/12/2026) : présentation en tableau de bord (chiffres clés + graphiques, RG-STA-05), filtres par service,
  * offre (recherche avec suggestions), statut et période (RG-STA-01 à 04), export Excel / CSV des agrégats, global ou par tableau (RG-STA-06).
+ * RG-REC-122 (D-284) : carte « Goulots du recrutement ».
  */
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import CarteDelai from "@/components/recrutement/CarteDelai";
@@ -15,6 +16,7 @@ import { COLONNES_STATS, lignesStats, lignesStatsTout, type TableauStats } from 
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
 import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
+import { SEUIL_GOULOT } from "@/lib/recrutement/goulots-regles";
 import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
@@ -79,6 +81,27 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
               <BarresSources sources={st.sources} />
             </Carte>
           </div>
+
+          {/* RG-REC-122 (D-284) : où les candidatures attendent le plus longtemps */}
+          <Carte as="section" aria-labelledby="t-goulots">
+            <div className={s.enteteCarte}><h2 id="t-goulots">Goulots du recrutement</h2></div>
+            {st.goulots.principal ? (
+              <p><strong>Étape la plus longue : {st.goulots.principal.etape}</strong>, {fr1(st.goulots.principal.dureeMoyenne!)} jours en moyenne avant une décision
+                {st.goulots.principal.enCours > 0 ? <> ; {st.goulots.principal.enCours} candidature{st.goulots.principal.enCours > 1 ? "s y attendent" : " y attend"} encore.</> : "."}</p>
+            ) : <p className="legende">Pas assez de candidatures sorties d&apos;une étape ({SEUIL_GOULOT} au moins) pour désigner un goulot.</p>}
+            <Tableau
+              legende="Temps passé dans chaque étape du recrutement"
+              colonnes={[
+                { cle: "etape", titre: "Étape" }, { cle: "duree", titre: "Durée moyenne (jours)", nombre: true }, { cle: "sorties", titre: "Candidatures sorties", nombre: true },
+                { cle: "encours", titre: "Encore dans l'étape", nombre: true }, { cle: "anciennete", titre: "Attente moyenne actuelle (jours)", nombre: true }, { cle: "taux", titre: "Passage à l'étape suivante", nombre: true },
+              ]}
+              lignes={st.goulots.lignes.map((l) => ({ cle: l.etape, cellules: {
+                etape: l.etape, duree: l.dureeMoyenne === null ? "—" : fr1(l.dureeMoyenne), sorties: l.sorties, encours: l.enCours,
+                anciennete: l.ancienneteMoyenne === null ? "—" : fr1(l.ancienneteMoyenne), taux: l.tauxSuivante === null ? "—" : `${fr1(l.tauxSuivante)} %`,
+              } }))}
+            />
+            <p className="legende">Durée moyenne : de l&apos;entrée dans l&apos;étape à la sortie (étape suivante, retour, refus ou intégration), pour les candidatures de la période. Attente actuelle : candidatures encore dans l&apos;étape aujourd&apos;hui.</p>
+          </Carte>
 
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai moyen de recrutement", lignesStats("stats-delais", st).length)} />
 

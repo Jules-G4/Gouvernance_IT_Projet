@@ -2,6 +2,7 @@
  * Fiche candidat en panneau (RG-REC-17 à 22), notes (appel SÉPARÉ, RG-REC-20) et CV (RG-REC-18, espace privé).
  * Les données de la fiche ne sont envoyées qu'à l'ouverture explicite d'une carte ; les notes qu'à l'ouverture de leur onglet.
  */
+import { syntheseAvis, type SyntheseAvis } from "./avis-regles";
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -12,6 +13,7 @@ import type { ReponseVue } from "./questions-offre";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
+import { offreContratPossible } from "./pdf";
 import { MOTIF_A_PRECISER, MOTIFS_REFUS, comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
@@ -33,10 +35,12 @@ export interface FicheVue {
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
-  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null };
+  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null; /** RG-REC-119 : offre de contrat PDF proposée (RH gestionnaire, contrat de travail). */ offreContrat: boolean };
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
+  /** RG-REC-118 (D-280) : synthèse des grilles d'entretien (comptes d'appréciations, extraits de synthèse) ; absente sans grille. Mêmes droits que la fiche. */
+  avis?: SyntheseAvis;
   /** RH en vue RH seulement, carte Refusée seulement (RG-VIV-01) : jamais renvoyé à un manager ni à un collaborateur (CT-VIV-06). */
   vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
   /** Candidature interne (RG-INT-05, 08) : message du candidat ; l'identifiant du collaborateur n'est renvoyé qu'au RH_ADMIN en vue RH (NC-2). Jamais d'autre donnée de la fiche. */
@@ -55,7 +59,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   // D-209 : la fiche s'ouvre vite : toutes les lectures indépendantes partent ENSEMBLE (l'offre est déjà connue par le contrôle de droit) et plus aucune analyse de CV n'a lieu à l'ouverture
   const [c, o, h, e, reponses, documents] = await Promise.all([
     a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
-    a.from("offres_emploi").select("competences").eq("id", d.carte.offre_id).single(),
+    a.from("offres_emploi").select("competences, type_contrat").eq("id", d.carte.offre_id).single(),
     a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100),
     reponsesDeCarte(d.carte.id),
@@ -65,6 +69,13 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   if (o.error) throw new Error("offre");
   if (h.error) throw new Error("historique");
   if (e.error) throw new Error("entretiens");
+  // RG-REC-118 : grilles des entretiens de CETTE candidature (droit déjà vérifié) ; une panne n'empêche pas la fiche de s'ouvrir
+  const idsEntretiens = (e.data ?? []).map((x) => x.id as string);
+  const gr = idsEntretiens.length ? await a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le").in("entretien_id", idsEntretiens).limit(100) : { data: [], error: null };
+  const debutDe = new Map((e.data ?? []).map((x) => [x.id as string, x.debut as string]));
+  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null }[]).map((g) => ({
+    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese,
+  })));
   const comp: Comparatif | null = null; // D-198 : le comparatif n'est plus affiché ni calculé (la correspondance fait foi)
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
@@ -96,7 +107,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
       documents,
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
-      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null } } : {}),
+      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null, offreContrat: d.acces === "rh" && d.offre.cree_par === ctx.moi.id && offreContratPossible(colonne, (o.data?.type_contrat as string | null) ?? null) } } : {}),
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
       ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),
@@ -104,6 +115,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
         quand: l.cree_le, evenement: l.evenement, de: l.colonne_depart, vers: l.colonne_arrivee,
         auteur: l.auteur_libelle, auteurInactif: l.auteur_id ? pers.get(l.auteur_id)?.inactif ?? false : false, motif: l.motif, commentaire: l.commentaire,
       })),
+      ...(avis ? { avis } : {}),
       entretiens: (e.data ?? []).map((x) => ({
         id: x.id, type: x.type_entretien, debut: x.debut, dureeMinutes: x.duree_minutes, statut: x.statut,
         interlocuteurs: (x.interlocuteurs as number[]).map((i) => ({ id: i, nom: pers.get(i)?.nom ?? "", prenom: pers.get(i)?.prenom ?? "", inactif: pers.get(i)?.inactif ?? false })),
