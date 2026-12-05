@@ -26,6 +26,7 @@ import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import PropositionsVivier from "./PropositionsVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauCandidat from "./PanneauCandidat";
+import { prechargerFiche } from "./prechargement-fiche";
 import s from "./recrutement.module.css";
 
 /** RG-FIL-16 point 9 : consigne sous le champ des compétences (candidature et vivier). */
@@ -124,7 +125,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     const i = ordre.findIndex((x) => x.id === id);
     if (i < 0) return undefined;
     const aller = (j: number) => { const c = ordre[j]; if (c) setFiche({ carte: c }); };
-    return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null };
+    return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null, voisins: [ordre[i - 1]?.id, ordre[i + 1]?.id].filter((x): x is string => !!x) };
   };
   const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
   const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
@@ -327,7 +328,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           {ouverte && estRh && !kanban.autrui && mouvements.some((m) => m.vers === "Refusé") && (
                             <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
                           )}
-                          <Bouton variante="discret" compact className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
+                          <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
                           {mouvements.length > 0 && (
                             <BoutonIcone
                               icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}

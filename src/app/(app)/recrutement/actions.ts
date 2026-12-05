@@ -62,7 +62,7 @@ export async function actionLienVisio(entretienId: string, lien: string) {
 export async function actionGrille(entretienId: string) {
   return avecCtx((ctx) => lireGrille(ctx, entretienId));
 }
-export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: boolean) {
+export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown; recommandation?: unknown }, terminer: boolean) {
   return avecCtx((ctx) => enregistrerGrille(ctx, entretienId, saisie, terminer));
 }
 export async function actionCartesActives(id: string) {
@@ -80,8 +80,8 @@ export async function actionDeplacer(carteId: string, demande: DemandeMouvement)
   return avecCtx((ctx) => deplacerCarte(ctx, carteId, typeof demande === "object" && demande ? demande : { depuis: null, vers: null }));
 }
 
-export async function actionFiche(carteId: string) {
-  return avecCtx((ctx) => ficheCandidat(ctx, carteId));
+export async function actionFiche(carteId: string, apercu = false) {
+  return avecCtx((ctx) => ficheCandidat(ctx, carteId, apercu === true)); // D-288 : apercu = préchargement, sans effet de bord
 }
 export async function actionNotes(carteId: string) {
   return avecCtx((ctx) => notesCandidat(ctx, carteId));

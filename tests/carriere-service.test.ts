@@ -394,6 +394,10 @@ describe("RG-CAR-14, 18 ; CT-CAR-09 à 11 : signaux, repère, effacement, droits
     expect(parRh.fiche.historique).toMatchObject([{ evenement: "creation", auteur: "Système (site carrière)", vers: "Nouveau" }]);
     expect((await cartesNonConsultees(rh(), [{ id, source: "Site carrière" }])).has(id)).toBe(false);
     expect((await cartesNonConsultees(mgr, [{ id, source: "Site carrière" }])).has(id)).toBe(true);
+    // D-288 : le préchargement (aperçu) lit la fiche sans vider le repère ; les droits restent contrôlés
+    expect((await ficheCandidat(mgr, id, true)).statut).toBe("ok");
+    expect((await cartesNonConsultees(mgr, [{ id, source: "Site carrière" }])).has(id)).toBe(true);
+    expect(await ficheCandidat(collab, id, true)).toEqual({ statut: "refuse" });
     const parManager = await ficheCandidat(mgr, id);
     expect(parManager.statut).toBe("ok");
     if (parManager.statut === "ok") {
