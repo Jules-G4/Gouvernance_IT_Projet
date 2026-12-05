@@ -133,7 +133,7 @@ describe("RI-05 onboarding d'un candidat interne : aucun « Créer le collaborat
   const fiche = (collaborateur: unknown) => ({
     id: "30000000-0000-4000-8000-000000000001", nom: "FONTAINE", prenom: "Christophe", poste: "Chargé(e) de paie", service: "RH", contrat: "CDI", niveau: "Employé N3", categorie: null,
     manager: "Adrien FRANCOIS", arrivee: "2027-01-04", integreLe: "2026-12-22T10:00:00Z", essai: { genre: "sans_objet" },
-    taches: [], avancement: { faites: 0, total: 6, pourcent: 0 }, collaborateur, peutCorrigerArrivee: false, nomPdf: "x.pdf", offreId: "10000000-0000-4000-8000-000000000001",
+    taches: [], avancement: { faites: 0, total: 6, pourcent: 0 }, collaborateur, peutCorrigerArrivee: false, nomPdf: "x.pdf", offreId: "10000000-0000-4000-8000-000000000001", suivi: { jalons: [], reponses: null },
   });
   it("RH : « Collaborateur interne : fiche existante, identifiant 1004 », lien vers la fiche, période d'essai non applicable, rappel du fichier d'import, pas de création", () => {
     const h = renderToString(<OnboardingClient fiche={fiche({ cree: false, interne: true, id: 1004, inactif: false, aFaire: { intitule: "Chargé(e) de paie", service: "RH", contrat: "CDI", niveau: "Employé N3", manager: "Adrien FRANCOIS" } }) as never} />);
