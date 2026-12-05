@@ -331,7 +331,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
               <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
               {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
-              {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+              {fiche.interne.identifiant !== undefined && <p className="legende">Candidat interne : sa fiche existe déjà, le poste se met à jour par l&apos;import.</p>}
             </section>
           )}
           {fiche.site && (

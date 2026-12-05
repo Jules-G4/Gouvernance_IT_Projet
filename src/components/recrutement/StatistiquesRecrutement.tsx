@@ -103,7 +103,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 anciennete: l.ancienneteMoyenne === null ? "—" : fr1(l.ancienneteMoyenne), taux: l.tauxSuivante === null ? "—" : `${fr1(l.tauxSuivante)} %`,
               } }))}
             />
-            <p className="legende">Durée moyenne : de l&apos;entrée dans l&apos;étape à la sortie (étape suivante, retour, refus ou intégration), pour les candidatures de la période. Attente actuelle : candidatures encore dans l&apos;étape aujourd&apos;hui.</p>
+            <p className="legende">Durée moyenne passée dans chaque étape sur la période ; attente actuelle : candidatures encore dans l&apos;étape.</p>
           </Carte>
 
           <Carte as="section" aria-labelledby="t-qualite">
@@ -134,7 +134,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 lignes={st.qualite.parSource.map((l) => ({ cle: l.source, cellules: { source: l.source, recrues: l.recrues, restes: l.eligibles90 === 0 ? "—" : `${l.restes90} sur ${l.eligibles90}` } }))}
               />
             )}
-            <p className="legende">Recrutements de la période (filtres compris). Rétention : recrues arrivées depuis au moins 90 jours, encore sous contrat 90 jours après leur arrivée. Agrégats seulement.</p>
+            <p className="legende">Rétention : recrues encore sous contrat 90 jours après leur arrivée. Agrégats seulement.</p>
           </Carte>
 
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai moyen de recrutement", lignesStats("stats-delais", st).length)} />

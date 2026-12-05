@@ -64,7 +64,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); setConfirmer(true); }} noValidate>
       <h1>Créer le collaborateur</h1>
-      <p className="legende">Rien n'est créé tant que tu n'as pas validé. Les champs grisés viennent de l'offre : ils ne se modifient pas ici. Cette action crée la fiche ET le compte de connexion.</p>
+      <p className="legende">Rien n'est créé avant ta validation. Les champs grisés viennent de l'offre.</p>
       {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
       {smic && !erreurs.salaire && <Banniere statut="attention"><p>{smic}</p></Banniere>}
       <div className={s.grille2}>
