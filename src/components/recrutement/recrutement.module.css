@@ -287,7 +287,7 @@
 .grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--jules-esp-4); }
 .kpi { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-5); border-radius: 16px; background: var(--jules-surface-2); color: var(--jules-texte); transition: transform 0.15s ease; }
 .kpi:hover { transform: translateY(-3px); }
-.kpi h2 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
+.kpi h2, .kpi h3 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
 .kpiValeur { margin: 0; font-size: 3rem; line-height: 1.05; color: inherit; }
 .kpiNote { margin: 0; font-size: var(--jules-t-sm); color: inherit; opacity: 0.85; }
 .kpi[data-ton="bleu"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
@@ -421,3 +421,7 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .avisListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .avisListe li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-2); }
 .avisListe q { font-style: italic; color: var(--jules-texte); flex: 1 1 240px; }
+/* D-289 : questions suggérées du kit d'entretien */
+.kitQuestions { font-size: 0.875rem; }
+.kitQuestions summary { cursor: pointer; color: var(--jules-texte-secondaire, inherit); }
+.kitQuestions ul { margin: var(--jules-esp-2) 0 0; padding-left: 1.25rem; display: grid; gap: var(--jules-esp-1, 4px); }

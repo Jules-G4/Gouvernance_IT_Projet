@@ -1,10 +1,13 @@
 /**
  * D-241 (M6) : export .ics (RFC 5545) des entretiens visibles par la personne : calcul PUR, sans accès aux données.
  * Heures « flottantes » (sans fuseau, heure locale de Paris comme dans l'application). Aucun lien de visio ni e-mail n'est écrit.
+ * RG-REC-126 (D-293) : invitation d'UN entretien jointe au courriel de confirmation envoyé au candidat (seule exception : le lien de visio,
+ * déjà présent dans le texte du courriel, est repris en LOCATION). Jamais un interlocuteur, une note ni une appréciation.
  */
 import type { CreneauVue } from "./entretiens";
+import { utcVersParis } from "./regles";
 
-const echapper = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const echapper = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 /** RFC 5545 : lignes de 75 octets au plus ; suite = CRLF + espace. */
 function plier(ligne: string): string {
   const out: string[] = [];
@@ -25,6 +28,21 @@ const dateHeure = (date: string, heure: string, plusMinutes = 0) => {
   const z = (n: number) => String(n).padStart(2, "0");
   return `${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}T${z(d.getUTCHours())}${z(d.getUTCMinutes())}00`;
 };
+
+export interface InvitationEntretien { id: string; debut: string; dureeMinutes: number; type: string; poste: string; lienVisio: string | null }
+
+/** RG-REC-126 : fichier .ics d'un seul entretien, pour le candidat (titre = poste, lieu = lien de visio s'il y en a un). */
+export function icsInvitation(e: InvitationEntretien, horodatage: string): string {
+  const { date, heure } = utcVersParis(e.debut);
+  const lignes = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jules SIRH//Recrutement//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT", `UID:${e.id}@jules-sirh`, `DTSTAMP:${horodatage}`, `DTSTART:${dateHeure(date, heure)}`, `DTEND:${dateHeure(date, heure, e.dureeMinutes)}`,
+    `SUMMARY:${echapper(`Entretien pour le poste de ${e.poste}`)}`, `DESCRIPTION:${echapper(`Entretien ${e.type.toLowerCase()}`)}`,
+    ...(e.type === "Visio" && e.lienVisio ? [`LOCATION:${echapper(e.lienVisio)}`] : []),
+    "END:VEVENT", "END:VCALENDAR",
+  ];
+  return `${lignes.map(plier).join("\r\n")}\r\n`;
+}
 
 export function construireIcs(creneaux: CreneauVue[], horodatage: string): string {
   const lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jules SIRH//Recrutement//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];

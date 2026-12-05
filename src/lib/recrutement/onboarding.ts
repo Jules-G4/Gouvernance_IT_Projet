@@ -3,6 +3,7 @@
  * Création du collaborateur (D-071) : RH_ADMIN ACTIF en vue RH uniquement, revérifié en base AVANT d'utiliser la clé de service (D-049) ;
  * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
  */
+import { lireSuiviIntegration, type SuiviIntegrationVue } from "./suivi-integration";
 import { randomBytes } from "node:crypto";
 import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creation";
 import { estDateIso } from "@/lib/absences/calendrier";
@@ -28,6 +29,7 @@ export interface OnboardingVue {
     | { cree: false; interne: true; id: number | null; inactif: boolean; aFaire: { intitule: string; service: string; contrat: string; niveau: string; manager: string | null } | null };
   /** RH seulement, et seulement tant que c'est possible (RG-REC-28 pt 4). */ peutCorrigerArrivee: boolean;
   nomPdf: string; offreId: string;
+  /** D-291 (RG-REC-124) : suivi 30-60-90 (jalons, réponses au questionnaire) ; RH seulement (D-248). */ suivi: SuiviIntegrationVue;
 }
 
 export type Ligne = {
@@ -64,9 +66,10 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   if (!l) return refuse;
   const a = admin();
   // Tâches et manager lus ensemble (indépendants l'un de l'autre)
-  const [t, m] = await Promise.all([
+  const [t, m, suivi] = await Promise.all([
     a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true }),
     l.offre.id_manager !== null ? a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle() : Promise.resolve(null),
+    lireSuiviIntegration(l.ob.id, l.ob.date_arrivee, ctx.dateRef),
   ]);
   if (t.error) throw new Error("taches");
   const cat = categorieDuNiveau(niveauEffectif(l));
@@ -110,7 +113,7 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
         ? { cree: true, id: rh ? l.ob.id_collaborateur : null, le: l.ob.collaborateur_cree_le ?? "", par: rh ? l.ob.collaborateur_cree_par_libelle : null }
         : { cree: false, peutCreer: rh && ctx.moi.id !== ID_FREELANCE_RH },
       peutCorrigerArrivee: rh && (!cree || !aujourdhuiAtteint(l.ob.date_arrivee, ctx.dateRef)) && l.ob.date_arrivee >= ctx.dateRef,
-      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id,
+      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id, suivi,
     },
   };
 }
