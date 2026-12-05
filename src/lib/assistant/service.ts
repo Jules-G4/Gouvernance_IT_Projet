@@ -87,10 +87,11 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       if (!S.resteAFaireRecrutement) return reponse("ok", MESSAGES.pasEncore);
       const l = await S.resteAFaireRecrutement();
       if (!l) return neutre();
-      const lien = { href: c.vue === "manager" ? "/recrutement" : "/", libelle: c.vue === "manager" ? "Ouvrir « Mes offres »" : "Ouvrir l'accueil" };
+      // D-270 : « Y aller » vers l'accueil du recrutement (RH en vue RH comme manager en vue manager) ; lignes : nombres et intitulés d'offre, jamais de nom
+      const lien = { href: "/recrutement", libelle: "Ouvrir le recrutement" };
       if (l.length === 0) return reponse("ok", "Rien à faire en recrutement pour le moment : tout est à jour.", [], lien);
-      const plus = l.length > MAX_A_FAIRE ? ` (les ${MAX_A_FAIRE} premiers)` : "";
-      return reponse("ok", `À faire en recrutement : ${l.length}${plus}.`, l.slice(0, MAX_A_FAIRE).map((x) => x.texte), lien);
+      const plus = l.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichées)` : "";
+      return reponse("ok", `À faire en recrutement : ${l.length}${plus}.`, l.map((x) => x.texte), lien, MAX_A_FAIRE);
     }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();

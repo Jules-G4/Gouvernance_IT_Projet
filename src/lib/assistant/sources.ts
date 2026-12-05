@@ -106,8 +106,13 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
       }
       return lignes;
     },
-    /** D-270 : RH en vue RH = les tâches de l'accueil du recrutement ; manager (ou RH en vue Manager) = candidatures à trier et présélectionnés de SES offres. Nombres seuls. */
+    /**
+     * D-270 : RH en vue RH = les tâches de l'accueil du recrutement (tachesRecrutement + demandes en attente) ; manager en vue Manager = candidatures « Nouveau »
+     * et « Présélectionné » des offres qui lui sont rattachées (kanbanDe refuse les autres). Nombres et intitulés d'offre seuls, jamais de nom de candidat.
+     * Le RH en vue Manager et toute vue Collaborateur sont arrêtés avant (intention RH_MANAGER) ; ce garde-fou refuse aussi ici (défense en profondeur).
+     */
     async resteAFaireRecrutement() {
+      if (!rec.estRh && !(rec.moi.profil === "MANAGER" && rec.vue === "manager")) return null;
       const r = await listeOffres(rec);
       if (r.statut !== "ok") return null;
       const pluriel = (n: number, un: string, plus: string) => `${n} ${n > 1 ? plus : un}`;
