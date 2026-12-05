@@ -52,7 +52,8 @@ export interface FicheVue {
   site?: { message: string | null; infoAcceptee: { quand: string; version: number }; reference?: string; peutEffacer: boolean };
 }
 
-export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
+/** D-288 : apercu = préchargement (survol, voisins) : même contrôle de droit, mais le repère « Non consultée » n'est vidé qu'à l'ouverture réelle. */
+export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = false): Promise<{ statut: "ok"; fiche: FicheVue } | Refus> {
   const d = await droitSurCarte(ctx, carteId, "fiche_candidat");
   if (!d) return refuse;
   const a = admin();
@@ -71,11 +72,6 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   if (e.error) throw new Error("entretiens");
   // RG-REC-118 : grilles des entretiens de CETTE candidature (droit déjà vérifié) ; une panne n'empêche pas la fiche de s'ouvrir
   const idsEntretiens = (e.data ?? []).map((x) => x.id as string);
-  const gr = idsEntretiens.length ? await a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le").in("entretien_id", idsEntretiens).limit(100) : { data: [], error: null };
-  const debutDe = new Map((e.data ?? []).map((x) => [x.id as string, x.debut as string]));
-  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null }[]).map((g) => ({
-    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese,
-  })));
   const comp: Comparatif | null = null; // D-198 : le comparatif n'est plus affiché ni calculé (la correspondance fait foi)
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
@@ -83,12 +79,18 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   const colonne = c.data.colonne as Colonne;
   const interne = c.data.source === "Interne";
   const site = c.data.source === "Site carrière";
-  const [p, vivier] = await Promise.all([
+  // D-288 : les grilles partent avec la deuxième vague (un aller-retour de moins à l'ouverture)
+  const [p, vivier, , gr] = await Promise.all([
     ids.size ? a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", [...ids]) : Promise.resolve({ data: [] as { id_collaborateur: number; nom: string; prenom: string; date_embauche: string; date_fin_contrat: string | null }[], error: null }),
     interne ? Promise.resolve(null) : etatVivierCarte(ctx, c.data.email, colonne), // RG-INT-14 : jamais de vivier pour une candidature interne
-    site ? marquerConsultee(ctx, d.carte.id) : Promise.resolve(), // chacun vide SON repère « Non consultée » en ouvrant la fiche
+    site && !apercu ? marquerConsultee(ctx, d.carte.id) : Promise.resolve(), // chacun vide SON repère « Non consultée » en ouvrant la fiche
+    idsEntretiens.length ? a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le").in("entretien_id", idsEntretiens).limit(100) : Promise.resolve({ data: [], error: null }),
   ]);
   if (p.error) throw new Error("personnes");
+  const debutDe = new Map((e.data ?? []).map((x) => [x.id as string, x.debut as string]));
+  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null }[]).map((g) => ({
+    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese,
+  })));
   const pers = new Map<number, { nom: string; prenom: string; inactif: boolean }>();
   for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
   // D-185 : compétences repérées dans le CV (analysées en arrière-plan à l'ouverture du tableau de l'offre et au dépôt du CV ; jamais pendant l'ouverture d'une fiche)
