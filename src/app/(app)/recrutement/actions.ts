@@ -5,6 +5,7 @@
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
+import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
@@ -92,6 +93,10 @@ export async function actionAjouterNote(carteId: string, texte: string, entretie
 }
 export async function actionAjouterEchange(carteId: string, canal: string, sens: string, texte: string) {
   return avecCtx((ctx) => ajouterEchange(ctx, carteId, canal, sens, texte));
+}
+/** RG-REC-126 (D-293) : envoi d'un message au candidat (et invitation .ics pour la confirmation d'entretien). */
+export async function actionEnvoyerMessageCandidat(carteId: string, modeleId: string, texte: string) {
+  return avecCtx((ctx) => envoyerMessageCandidat(ctx, carteId, modeleId, texte));
 }
 export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
   return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));

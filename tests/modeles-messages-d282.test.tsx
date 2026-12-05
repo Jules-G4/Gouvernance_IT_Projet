@@ -62,15 +62,15 @@ describe("RG-REC-120 : modèles par étape", () => {
 
 describe("RG-REC-120 : affichage et droits", () => {
   const fiche = { id: "x", prenom: "Karim", nom: "BENALI", email: "k.benali@example.org", colonne: "Nouveau", entretiens: [], lectureSeule: false } as unknown as FicheVue;
-  it("mention « Relis avant d'envoyer », bouton Copier nommé, lien messagerie, zone en lecture seule", () => {
+  it("mention « Relis avant d'envoyer », bouton Copier nommé, lien messagerie, envoi depuis la fiche (RG-REC-126)", () => {
     const h = renderToString(<ModelesMessages fiche={fiche} poste="Chargé(e) de paie" />);
     expect(h).toContain("Message au candidat");
     expect(h).toContain("Copier le message « Accusé de réception »");
     expect(h).toContain("Ouvrir dans ma messagerie");
-    expect(h).toContain("readOnly");
+    expect(h).toContain("Envoyer le message « Accusé de réception » au candidat");
   });
   it("rien pour une colonne sans modèle ; réservé au RH sur une fiche modifiable (PanneauCandidat)", () => {
     expect(renderToString(<ModelesMessages fiche={{ ...fiche, colonne: "Refusé" } as FicheVue} poste="P" />)).toBe("");
-    expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && <ModelesMessages fiche=\{fiche\} poste=\{poste\} \/>\}/);
+    expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && <ModelesMessages fiche=\{fiche\} poste=\{poste\} onEnvoye=\{recharger\} \/>\}/);
   });
 });

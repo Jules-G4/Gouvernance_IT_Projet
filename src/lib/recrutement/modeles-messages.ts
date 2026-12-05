@@ -3,6 +3,7 @@
  * envoi et relance de l'offre). Même principe que les modèles de refus (D-090) : texte pur, AUCUN envoi par l'application ;
  * seuls le prénom, le nom, le poste, la date de l'entretien planifié (type, lien de visio) et la date de réponse attendue sont insérés.
  * JAMAIS une note, une appréciation de grille, un motif, un commentaire RH ni une compétence. Le refus garde ses propres modèles (modeles-refus.ts).
+ * RG-REC-126 (D-293) : le texte relu peut désormais être ENVOYÉ par l'application (messages-candidat.ts) ; contrôles purs ci-dessous.
  */
 import { dateCourte, dateHeure } from "@/lib/format";
 
@@ -17,6 +18,16 @@ export interface DonneesMessage {
 
 const nettoyer = (v: string) => v.replace(/\s+/g, " ").trim();
 const SIGNATURE = "Cordialement,\n[Ton prénom et ton nom]\n[Ton service]";
+/** RG-REC-126 point 3 : à l'envoi, la signature laissée telle quelle est remplacée par le nom de la personne connectée. */
+export const signer = (texte: string, signataire: string) =>
+  texte.replace("[Ton prénom et ton nom]", signataire).replace("[Ton service]", "Service des ressources humaines");
+/** RG-REC-126 point 2 : un crochet restant (créneau, adresse, date…) bloque l'envoi ; 5 000 caractères au plus. */
+export const LONGUEUR_MAX_MESSAGE = 5000;
+export function controleMessage(texte: unknown): "REC_MESSAGE_VIDE" | "REC_MESSAGE_LONG" | "REC_MESSAGE_A_COMPLETER" | null {
+  if (typeof texte !== "string" || !texte.trim()) return "REC_MESSAGE_VIDE";
+  if (texte.length > LONGUEUR_MAX_MESSAGE) return "REC_MESSAGE_LONG";
+  return /\[[^\]\n]{1,80}\]/.test(texte) ? "REC_MESSAGE_A_COMPLETER" : null;
+}
 
 /** RG-REC-120 point 1 : prochain entretien planifié à partir de maintenant (le plus proche), jamais un entretien annulé ou passé. */
 export function prochainEntretien<T extends { debut: string; statut: string }>(liste: T[], maintenant: Date): T | null {
