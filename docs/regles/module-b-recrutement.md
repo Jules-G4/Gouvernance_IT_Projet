@@ -1355,3 +1355,18 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** un entretien passé hier pour une candidature « Entretien planifié », **quand** le RH ouvre « Mon pipeline », **alors** la ligne affiche « À débriefer » en tête de liste.
 - **Étant donné** un manager, **quand** il ouvre `/recrutement/pipeline`, **alors** il reçoit « Accès refusé » et le refus est tracé.
 **Simplification assumée** : la date de l'entretien est comparée à la date du jour (pas à l'heure).
+### RG-REC-118 — Avis des entretiens en tête de la fiche candidat
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-280, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (synthèse des scorecards avant décision : Greenhouse, Ashby) ; grilles d'entretien D-200, D-201
+**Règle** :
+1. Quand au moins une grille d'entretien existe pour la candidature, la fiche affiche en tête de l'onglet Candidature un bloc « Avis des entretiens ».
+2. Le bloc compte, sur les grilles **terminées** seulement, les appréciations « Très satisfaisant », « Satisfaisant », « À approfondir » ; les grilles en cours sont seulement comptées.
+3. Pour chaque grille terminée (ordre chronologique) : date de l'entretien, extrait de la synthèse (200 caractères), bouton « Ouvrir la grille ».
+4. **Jamais** de note globale, de moyenne ni de classement entre candidats : la décision reste humaine (phrase affichée).
+5. Mêmes droits que la fiche (RH en vue RH, manager rattaché à l'offre) ; aucune donnée nouvelle.
+**Rôles concernés** : RH_ADMIN, MANAGER (offres rattachées)
+**Cas limites** : grilles toutes en cours → « n grilles en cours, pas encore terminées » ; critère sans appréciation → non compté ; panne de lecture des grilles → bloc absent, fiche ouverte.
+**Critères d'acceptation** :
+- **Étant donné** deux grilles terminées (1 « Très satisfaisant », 2 « Satisfaisant », 1 « À approfondir ») et une en cours, **quand** le RH ouvre la fiche, **alors** le bloc affiche « 2 grilles terminées · 1 en cours » et les trois comptes.
+**Simplification assumée** : aucune pondération des critères.

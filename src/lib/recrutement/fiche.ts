@@ -2,6 +2,7 @@
  * Fiche candidat en panneau (RG-REC-17 à 22), notes (appel SÉPARÉ, RG-REC-20) et CV (RG-REC-18, espace privé).
  * Les données de la fiche ne sont envoyées qu'à l'ouverture explicite d'une carte ; les notes qu'à l'ouverture de leur onglet.
  */
+import { syntheseAvis, type SyntheseAvis } from "./avis-regles";
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -37,6 +38,8 @@ export interface FicheVue {
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
+  /** RG-REC-118 (D-280) : synthèse des grilles d'entretien (comptes d'appréciations, extraits de synthèse) ; absente sans grille. Mêmes droits que la fiche. */
+  avis?: SyntheseAvis;
   /** RH en vue RH seulement, carte Refusée seulement (RG-VIV-01) : jamais renvoyé à un manager ni à un collaborateur (CT-VIV-06). */
   vivier?: { genre: "possible" } | { genre: "dedans"; jusqua: string };
   /** Candidature interne (RG-INT-05, 08) : message du candidat ; l'identifiant du collaborateur n'est renvoyé qu'au RH_ADMIN en vue RH (NC-2). Jamais d'autre donnée de la fiche. */
@@ -65,6 +68,13 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   if (o.error) throw new Error("offre");
   if (h.error) throw new Error("historique");
   if (e.error) throw new Error("entretiens");
+  // RG-REC-118 : grilles des entretiens de CETTE candidature (droit déjà vérifié) ; une panne n'empêche pas la fiche de s'ouvrir
+  const idsEntretiens = (e.data ?? []).map((x) => x.id as string);
+  const gr = idsEntretiens.length ? await a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le").in("entretien_id", idsEntretiens).limit(100) : { data: [], error: null };
+  const debutDe = new Map((e.data ?? []).map((x) => [x.id as string, x.debut as string]));
+  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null }[]).map((g) => ({
+    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese,
+  })));
   const comp: Comparatif | null = null; // D-198 : le comparatif n'est plus affiché ni calculé (la correspondance fait foi)
   const ids = new Set<number>();
   for (const l of h.data ?? []) if (l.auteur_id) ids.add(l.auteur_id);
@@ -104,6 +114,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
         quand: l.cree_le, evenement: l.evenement, de: l.colonne_depart, vers: l.colonne_arrivee,
         auteur: l.auteur_libelle, auteurInactif: l.auteur_id ? pers.get(l.auteur_id)?.inactif ?? false : false, motif: l.motif, commentaire: l.commentaire,
       })),
+      ...(avis ? { avis } : {}),
       entretiens: (e.data ?? []).map((x) => ({
         id: x.id, type: x.type_entretien, debut: x.debut, dureeMinutes: x.duree_minutes, statut: x.statut,
         interlocuteurs: (x.interlocuteurs as number[]).map((i) => ({ id: i, nom: pers.get(i)?.nom ?? "", prenom: pers.get(i)?.prenom ?? "", inactif: pers.get(i)?.inactif ?? false })),

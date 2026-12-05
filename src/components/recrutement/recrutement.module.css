@@ -414,3 +414,8 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .squeletteFiche { display: grid; grid-template-columns: 1fr 1fr; gap: var(--jules-esp-3); }
 .squeletteFiche > span:not(.sr-only) { display: block; height: 96px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
 .squeletteFiche > span:nth-child(3) { grid-column: 1 / -1; height: 160px; }
+/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche */
+.avisResume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin: 0; }
+.avisListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.avisListe li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-2); }
+.avisListe q { font-style: italic; color: var(--jules-texte); flex: 1 1 240px; }
