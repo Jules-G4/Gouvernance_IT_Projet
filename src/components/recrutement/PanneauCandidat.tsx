@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
+import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import MenuActions from "@/components/ui/MenuActions";
 import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
@@ -33,7 +33,7 @@ import s from "./recrutement.module.css";
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { motif_precise: "Motif précisé", creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied }: { /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied, navigation }: { /** D-279 : candidat précédent / suivant du tableau (ordre des colonnes), touches ← et → ; absent = pas de navigation. */ navigation?: { position: number; total: number; precedent: (() => void) | null; suivant: (() => void) | null }; /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -61,6 +61,26 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     setTimeout(() => banniereSucces.current?.focus(), 0);
   }, [charger]);
   const rectification = mode === "rectifier" && fiche?.site?.peutEffacer === true;
+  // D-279 : ← et → passent au candidat précédent ou suivant, sauf pendant une saisie ou une fenêtre ouverte au-dessus de la fiche
+  useEffect(() => {
+    if (!navigation) return;
+    const touche = (e: KeyboardEvent) => {
+      const cible = e.target as HTMLElement | null;
+      if (e.altKey || e.ctrlKey || e.metaKey || planifier || grille !== null || rectification) return;
+      if (cible && (cible.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName))) return;
+      if (e.key === "ArrowLeft" && navigation.precedent) { e.preventDefault(); navigation.precedent(); }
+      if (e.key === "ArrowRight" && navigation.suivant) { e.preventDefault(); navigation.suivant(); }
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [navigation, planifier, grille, rectification]);
+  const boutonsNavigation = navigation && navigation.total > 1 ? (
+    <span className={s.navFiche}>
+      <BoutonIcone icone="flecheRetour" libelle="Candidat précédent (touche ←)" discret disabled={!navigation.precedent} onClick={() => navigation.precedent?.()} />
+      <span className={s.navFicheTexte} aria-live="polite">{navigation.position} / {navigation.total}</span>
+      <BoutonIcone icone="suivant" libelle="Candidat suivant (touche →)" discret disabled={!navigation.suivant} onClick={() => navigation.suivant?.()} />
+    </span>
+  ) : null;
 
   return (
     <PanneauLateral
@@ -69,6 +89,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
         <>
+          {boutonsNavigation}
           {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
           <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
           <MenuActions entrees={[
@@ -76,7 +97,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
             ...(onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" ? [{ libelle: "Refuser la candidature", danger: true, onSelect: onRefuser }] : []),
           ]} />
         </>
-      ) : undefined}
+      ) : boutonsNavigation ?? undefined}
     >
       {planifier && fiche && <FormulaireEntretien carteId={fiche.id} dejaPasse={planifier === "passe"} onFermer={() => setPlanifier(false)} onFait={async (idEntretien) => { const passe = planifier === "passe"; setPlanifier(false); await charger(); if (passe && idEntretien) setGrille(idEntretien); }} />}
       <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
@@ -96,7 +117,12 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
           onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes et échanges" }, { id: "historique", libelle: "Historique" }]}
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
-        {!fiche && !erreur && <p>Je prépare la fiche…</p>}
+        {/* D-279 : squelette de chargement au lieu d'une phrase seule (la fiche garde sa forme pendant la lecture) */}
+        {!fiche && !erreur && (
+          <div className={s.squeletteFiche} aria-busy="true" aria-label="Chargement de la fiche">
+            <span /><span /><span /><span className="sr-only">Chargement de la fiche</span>
+          </div>
+        )}
         {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}

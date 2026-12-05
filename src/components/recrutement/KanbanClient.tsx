@@ -111,6 +111,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 
   const visible = (x: CarteVue) => retenus === null || retenus.has(x.id) || epinglees.has(x.id);
   const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
+  /** D-279 : précédent / suivant dans l'ordre visuel du tableau (colonnes de gauche à droite, cartes de haut en bas), filtres compris. */
+  const navigationFiche = (id: string) => {
+    const ordre = COLONNES_KANBAN.flatMap((c) => parColonne(c));
+    const i = ordre.findIndex((x) => x.id === id);
+    if (i < 0) return undefined;
+    const aller = (j: number) => { const c = ordre[j]; if (c) setFiche({ carte: c }); };
+    return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null };
+  };
   const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
   const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
 
@@ -438,7 +446,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           />
         );
       })()}
-      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
+      {fiche && <PanneauCandidat key={fiche.carte.id} navigation={navigationFiche(fiche.carte.id)} carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );
 }
