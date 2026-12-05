@@ -48,6 +48,8 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
   const a = admin();
   let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le, offre_id").order("cree_le", { ascending: false }).limit(300);
   if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id); // le périmètre du manager vient de la session, jamais du navigateur
+  // D-269 : le RH voit les demandes à traiter et celles qu'il a lui-même décidées ; celles décidées par une autre personne RH n'apparaissent pas.
+  else q = q.or(`statut.eq.en_attente,decide_par.eq.${Number(ctx.moi.id)}`);
   const { data, error } = await q;
   if (error) throw new Error("demandes");
   const lignes = data ?? [];
