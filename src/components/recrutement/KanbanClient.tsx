@@ -139,6 +139,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       if (r.statut === "ok") {
         const nom = `${carte.prenom} ${carte.nom}`;
         if (vers === "Refusé") setToast({ type: "succes", texte: extra.motif === MOTIF_A_PRECISER ? `La candidature de ${nom} est refusée. Le motif est à préciser plus tard (voir « Motif à préciser » dans la colonne Refusé).` : `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
+        // D-299 : candidat externe (RH) → enchaînement direct sur la création de la fiche et du compte, sans chercher le bouton
+        else if (vers === "Intégré" && estRh && r.onboarding && carte.source !== "Interne") routeur.push(`/recrutement/onboarding/${r.onboarding}/creer`);
         else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue${estRh ? " et sa fiche d'onboarding est prête" : ""}.`, lien: estRh && r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
         else {
           const recul = COLONNES.indexOf(vers) < COLONNES.indexOf(carte.colonne);
@@ -354,7 +356,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
                         )}
                         {c.colonne === "Offre envoyée" && ouverte && estRh && (
-                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>{c.source === "Interne" ? "Intégrer" : "Créer le collaborateur"}</Bouton>
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}
                         {mouvements.length > 0 && (
                           <>
@@ -523,7 +525,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
   const interne = carte.source === "Interne";
   return (
     <FenetreConfirmation
-      titre={interne ? `Intégrer ${carte.prenom} ${carte.nom} ?` : `Créer le collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer={interne ? "Intégrer" : "Créer le collaborateur"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
+      titre={interne ? `Intégrer ${carte.prenom} ${carte.nom} ?` : `Créer le collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer={interne ? "Intégrer" : "Intégrer et créer le profil"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => { if (!date) { setErreur("Indique la date d'arrivée."); return; } onConfirmer(date); }}
     >
       <div className={s.formulaire}>
@@ -531,7 +533,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
         <ul className={s.liste}>
           <li>L'offre passera en « Pourvue ».</li>
           <li>{aClore.length ? "Les autres candidatures en cours passeront en « Refusé » (liste ci-dessous)." : "Aucune autre candidature en cours."}</li>
-          <li>{interne ? "La candidature passe en « Intégré » et la fiche d'onboarding est créée ; la fiche collaborateur existe déjà (mise à jour du poste par le fichier d'import)." : "La candidature passe en « Intégré » et la fiche d'onboarding est créée ; le profil collaborateur se crée depuis cette fiche."}</li>
+          <li>{interne ? "La candidature passe en « Intégré » et la fiche d'onboarding est créée ; la fiche collaborateur existe déjà (mise à jour du poste par le fichier d'import)." : "La candidature passe en « Intégré », puis tu complètes le profil (naissance, salaire…) : la fiche, le compte et l'envoi des accès suivent dans la foulée."}</li>
         </ul>
         <ListeAClore lignes={aClore} />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}

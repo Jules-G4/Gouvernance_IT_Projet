@@ -6,6 +6,7 @@
  */
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
+import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
@@ -149,7 +150,8 @@ export async function actionLireJustificatifRh(onboardingId: string, type: strin
   return avecCtx((ctx) => justificatifRh(ctx, onboardingId, type));
 }
 export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
-  return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
+  // D-299 : création puis envoi automatique des accès (arrivée à venir)
+  return avecCtx((ctx) => creerEtEnvoyerAcces(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
 }
 
 // Vivier (RG-VIV-01 à 16) : chaque action relit session, rôle et vue ; seul le RH_ADMIN en vue RH passe, les autres reçoivent « refuse » sans donnée.
