@@ -1,0 +1,44 @@
+/**
+ * People analytics (D-267) : un seul espace d'analyse pour la RH, en trois onglets : Effectifs (ex-bloc de l'accueil RH, D-104, D-142),
+ * Recrutement (statistiques du CDC §7.6, D-140) et People Insights (aide à la lecture, D-107). RH_ADMIN en vue RH seulement :
+ * tout autre profil ou vue reçoit « Accès refusé » (contrôle serveur, comme chaque sous-composant qui relit aussi les droits).
+ * Aucun calcul ici : chaque onglet réutilise son composant et ses contrôles.
+ */
+import type { Metadata } from "next";
+import AccesRefuse from "@/components/pages/AccesRefuse";
+import AideALaLecture from "@/components/people-insights/AideALaLecture";
+import StatistiquesRecrutement from "@/components/recrutement/StatistiquesRecrutement";
+import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
+import { Onglets } from "@/components/ui/base";
+import { ouvrirRec } from "../recrutement/garde";
+
+export const metadata: Metadata = { title: "People analytics" };
+type Params = Record<string, string | string[] | undefined>;
+const ONGLETS = ["effectifs", "recrutement", "insights"] as const;
+type Onglet = (typeof ONGLETS)[number];
+
+export default async function PagePeopleAnalytics({ searchParams }: { searchParams: Promise<Params> }) {
+  const g = await ouvrirRec();
+  if (!("ctx" in g)) return g.page;
+  if (!g.ctx.estRh) return <AccesRefuse />;
+  const q = await searchParams;
+  const o = typeof q.onglet === "string" && (ONGLETS as readonly string[]).includes(q.onglet) ? (q.onglet as Onglet) : "effectifs";
+  const lien = (x: Onglet) => (x === "effectifs" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--jules-esp-4)" }}>
+      <h1>People analytics</h1>
+      <Onglets
+        etiquette="Sections de People analytics"
+        onglets={[
+          { href: lien("effectifs"), libelle: "Effectifs", actif: o === "effectifs" },
+          { href: lien("recrutement"), libelle: "Recrutement", actif: o === "recrutement" },
+          { href: lien("insights"), libelle: "People Insights", actif: o === "insights" },
+        ]}
+      />
+      {o === "effectifs" && <BlocEffectifsRh filtres={q} />}
+      {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
+      {o === "insights" && <AideALaLecture />}
+    </div>
+  );
+}
+const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
