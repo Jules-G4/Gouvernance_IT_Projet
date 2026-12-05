@@ -96,6 +96,7 @@ export const MSG: Record<string, string> = {
   REC_TACHE_RESERVEE_RH: "Cette tâche est réservée au service RH.",
   REC_QUESTIONNAIRE_A_VENIR: "Ton questionnaire d'intégration s'ouvre 30 jours après ton arrivée.",
   REC_QUESTIONNAIRE_DEJA: "Tu as déjà répondu à ce questionnaire : merci !",
+  REC_COUT_VALEUR: "Saisis un montant en euros, par exemple 1200 ou 1200,50 (1 000 000 € au plus).",
   REC_QUESTIONNAIRE_VALEUR: "Choisis une réponse pour chacune des 5 phrases (commentaire : 1 000 caractères au plus).",
   REC_POINT_A_VENIR: "Ce point se marque une fois la personne arrivée.",
   REC_TACHE_A_VENIR: "Cette tâche est « À venir » : tu pourras la cocher à partir de la fin de la période d'essai.",

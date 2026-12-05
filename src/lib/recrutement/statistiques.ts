@@ -6,6 +6,7 @@
  * RG-REC-122 (D-284) : goulots du tunnel (durée moyenne par étape, candidatures en cours, goulot principal).
  * Filtres (RG-STA-01 à 04) : services, offres, statuts, période du … au … ; choix du navigateur relus par `lireFiltreStats`.
  */
+import { coutParRecrutement, delaiParSource, type DelaiSource } from "./delai-cout-regles";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { admin, refuse, tracerRefus, type CtxRec, type Refus } from "./contexte";
 import {
@@ -29,6 +30,7 @@ export interface StatistiquesVue {
   taux: ReturnType<typeof tauxConversion>;
   /** RG-REC-122 (D-284) : goulots du tunnel (agrégats). */ goulots: ReturnType<typeof goulots>;
   /** RG-REC-125 (D-292) : qualité du recrutement (agrégats). */ qualite: QualiteVue;
+  /** D-303 : délai par source (RG-REC-129) et coût par recrutement (RG-REC-130). */ delaiSources: { lignes: DelaiSource[]; insuffisantes: number }; cout: { moyen: number | null; offresComptees: number; offresSansCout: number };
   sources: { total: number; lignes: ReturnType<typeof repartitionSources> };
   mois: { valeurs: { mois: string; libelle: string; valeur: number }[]; total: number };
   filtre: FiltreStats;
@@ -58,6 +60,8 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
     a.from("onboarding_questionnaires").select("onboarding_id, reponses").limit(5000),
     a.from("collaborateurs").select("id_collaborateur, date_fin_contrat").limit(5000),
   ]);
+  // D-303 (RG-REC-130) : coût saisi par offre ; lecture tolérante (colonne absente tant que la migration 29 n'est pas appliquée)
+  const couts = await a.from("offres_emploi").select("id, cout_diffusion").limit(2000).then((x) => (x.error ? [] : (x.data ?? []) as { id: string; cout_diffusion: number | string | null }[]), () => []);
   if (o.error) throw new Error("offres");
   const offres = (o.data ?? []) as { id: string; intitule: string; code_service: string | null; statut: string; date_publication: string | null }[];
   if (c.error) throw new Error("cartes");
@@ -107,6 +111,13 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
       return [{ source: x.source, arrivee: o2.date_arrivee, finContrat: idc === null ? null : finParCollab.get(idc) ?? null, reponses: repParOb.get(o2.id) ?? null }];
     });
   const qualite = qualiteRecrutement(recrues, ctx.dateRef);
+  // D-303 (RG-REC-129) : mêmes recrutements que le chiffre clé ; (RG-REC-130) recrues par offre ÷ coût saisi
+  const integresPeriode = cartesBrutes.filter((x) => idsRetenus.has(x.offre_id) && x.colonne === "Intégré" && x.integre_le && dansPeriode(dateDuJourParis(new Date(x.integre_le)), filtre));
+  const delaiSources = delaiParSource(integresPeriode.map((x) => ({ source: x.source, dateCandidature: x.date_candidature, dateIntegre: dateDuJourParis(new Date(x.integre_le!)) })));
+  const recruesParOffre = new Map<string, number>();
+  for (const x of integresPeriode) recruesParOffre.set(x.offre_id, (recruesParOffre.get(x.offre_id) ?? 0) + 1);
+  const coutParOffre = new Map(couts.map((x) => [x.id, x.cout_diffusion === null ? null : Number(x.cout_diffusion)]));
+  const cout = coutParRecrutement([...recruesParOffre].map(([id, n]) => ({ recrues: n, cout: coutParOffre.get(id) ?? null })));
   const sources = sourcesAvecTraces(cartes.map((x) => x.source), traces);
   const nouveaux = taux[0]?.depart ?? 0;
   const integres = taux[taux.length - 1]?.arrivee ?? 0;
@@ -127,6 +138,8 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
       taux,
       goulots: goulotsVue,
       qualite,
+      delaiSources,
+      cout,
       sources,
       mois: { valeurs: mois, total: mois.reduce((p, q) => p + q.valeur, 0) },
       filtre,

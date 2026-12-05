@@ -1476,3 +1476,11 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Cas limites** : candidature sans CV → pas de bouton « Afficher le CV », la fiche complète reste masquée jusqu'au décochage ; stockage du navigateur indisponible → mode normal.
 **Critères d'acceptation** :
 - **Étant donné** la case cochée, **quand** le RH passe à la candidature suivante, **alors** le nom est remplacé par « Candidature 2 » et le CV est replié.
+
+## Lot D : délai, coût par recrutement (D-303, validées par Elsa PAYAN le 05/12/2026)
+
+- **RG-REC-129** Délai par source : moyenne en jours calendaires de la date de candidature à l'intégration, par source, pour les recrutements de la période (mêmes filtres que le chiffre clé). Source affichée à partir de 3 recrutements ; en dessous, comptée dans « sources non affichées ».
+- **RG-REC-130** Coût par recrutement : somme des coûts de diffusion saisis (facultatif, HT, 0 à 1 000 000 €, saisi par le RH sur la page de l'offre) ÷ recrutements des mêmes offres. Offre sans coût : exclue et comptée. Saisie tracée (ancien et nouveau montant).
+
+Critères : Étant donné 3 recrues « Site carrière » à 10, 20 et 30 jours, Quand le RH ouvre People analytics, Alors le délai affiché pour cette source est 20 jours. Étant donné une source avec 1 recrue, Alors elle n'apparaît pas et « 1 source non affichée » est indiqué. Étant donné deux offres à 1 000 € et 500 € avec une recrue chacune, Alors le coût moyen est 750 €.
+

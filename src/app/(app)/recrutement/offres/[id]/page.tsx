@@ -8,6 +8,8 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Badge, Carte, LienRetour } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import KanbanClient from "@/components/recrutement/KanbanClient";
+import CoutOffre from "@/components/recrutement/CoutOffre";
+import { lireCoutOffre } from "@/lib/recrutement/cout-offre";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import PostulerClient from "@/components/recrutement/PostulerClient";
 import { etatPourOffre } from "@/lib/recrutement/interne";
@@ -33,7 +35,13 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
         // D-221 : propositions du vivier (offre publiée que la personne RH gère) ; une panne de cette aide ne bloque jamais le tableau
         const p = k.kanban.ouverte && k.kanban.estRh ? await propositionsVivier(g.ctx, id).catch(() => null) : null;
         const demandeId = await demandeDeOffre(g.ctx, id).catch(() => null); // D-251
-        return <KanbanClient demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />;
+        const cout = k.kanban.estRh ? await lireCoutOffre(id).catch(() => null) : null; // D-303 (RG-REC-130)
+        return (
+          <>
+            <KanbanClient demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />
+            {k.kanban.estRh && <CoutOffre offreId={id} cout={cout} />}
+          </>
+        );
       }
     }
     if (r.statut !== "ok") return <AccesRefuse />;
