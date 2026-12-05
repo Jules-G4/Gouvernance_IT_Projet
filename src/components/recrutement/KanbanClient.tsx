@@ -339,10 +339,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           )}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
-                        <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
+                        {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
+                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && c.source !== "Site carrière" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
                         {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
-                        {c.source !== "Interne" && c.source !== "Site carrière" && <span className={s.meta}>Source : {c.source}</span>}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (

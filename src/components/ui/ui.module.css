@@ -3,7 +3,7 @@
 /* ---------- C-01 Bouton (design system §3 : rayon 10, 44 px ; la pilule est réservée aux badges, puces et avatars) ---------- */
 .bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--jules-esp-2);
-  min-height: var(--jules-hauteur-bouton); height: var(--jules-hauteur-bouton); padding: 0 var(--jules-esp-5);
+  min-height: var(--jules-hauteur-bouton); height: auto; max-width: 100%; padding: var(--jules-esp-2) var(--jules-esp-5); /* D-300 : le texte ne sort jamais du bouton */
   border-radius: var(--jules-radius-champ); border: 1px solid transparent;
   font-family: var(--jules-font-texte); font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); line-height: 1.2;
   text-decoration: none; cursor: pointer; white-space: normal; text-align: center;
@@ -34,11 +34,11 @@
   background: var(--jules-surface-2); color: var(--jules-texte-2); border-color: var(--jules-surface-2); cursor: not-allowed; text-decoration: none;
 }
 @media (max-width: 1023px) {
-  .pleineLargeurMobile { width: 100%; height: 48px; }
+  .pleineLargeurMobile { width: 100%; min-height: 48px; }
 }
 /* 36 px à la souris, dans un tableau seulement ; 44 px au tactile */
 @media (pointer: fine) and (min-width: 1024px) {
-  .tableau .bouton { min-height: var(--jules-hauteur-bouton-dense); height: var(--jules-hauteur-bouton-dense); }
+  .tableau .bouton { min-height: var(--jules-hauteur-bouton-dense); padding-block: var(--jules-esp-1); }
 }
 
 /* ---------- C-02 Champ (bordure 3:1, libellé toujours au-dessus) ---------- */
@@ -246,7 +246,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .tableau th.nombre, .tableau td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .tableau th.nombre .boutonTri { flex-direction: row-reverse; }
 .tableau td.premiere { font-weight: var(--jules-poids-action); }
-.tableau td { padding: var(--jules-esp-2) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; height: var(--jules-hauteur-ligne-tableau); overflow-wrap: anywhere; }
+.tableau td { padding: var(--jules-esp-2) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; height: var(--jules-hauteur-ligne-tableau); overflow-wrap: break-word; } /* D-300 : ne coupe plus une date ou un nombre au milieu */
 .tableau tbody tr:last-child td { border-bottom: none; }
 .tableau tbody tr:hover { background: var(--jules-surface-2); }
 .tableau tbody tr:focus-within { background: var(--jules-action-doux); }
@@ -412,7 +412,7 @@ button.onglet { font-family: inherit; cursor: pointer; }
 .panneauTableau ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-5); }
 .filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
 .paginationTableau { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
-.paginationTableau .bouton { min-height: var(--jules-cible-tactile); height: var(--jules-cible-tactile); }
+.paginationTableau .bouton { min-height: var(--jules-cible-tactile); }
 .actionsTableau { display: flex; gap: var(--jules-esp-3); align-items: center; }
 
 /* Colonnes redimensionnables : ordinateur seulement ; défilement horizontal si le tableau devient plus large que la page */

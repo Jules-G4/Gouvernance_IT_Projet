@@ -17,7 +17,7 @@ describe("D-277 : Kanban visible dès l'ouverture", () => {
     expect(kanban.indexOf("<PropositionsVivier")).toBeGreaterThan(tableau);
     expect(kanban.indexOf("<BulleInterne")).toBeGreaterThan(tableau);
   });
-  it("5 colonnes tiennent en 13 pouces : largeur minimale totale sous 920 px (4 × 180 + 140 + 4 espaces)", () => {
-    expect(css).toContain("grid-template-columns: repeat(4, minmax(180px, 1fr)) minmax(140px, 0.6fr)");
+  it("5 colonnes tiennent en 13 pouces : largeur minimale totale sous 960 px (5 × 176 + 4 espaces, D-300)", () => {
+    expect(css).toContain("grid-template-columns: repeat(5, minmax(176px, 1fr))");
   });
 });
