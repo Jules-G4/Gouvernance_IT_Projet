@@ -5,6 +5,7 @@
  * - Lien et code : générés ici, stockés HACHÉS, jamais écrits dans la trace ni affichés au RH.
  * - Pièces : espace privé « justificatifs-dpae », nom aléatoire, type vérifié par le contenu, adresse temporaire de 60 s.
  */
+import { equipe, premiereSemaineVisible, programmePremierJour, type Collegue } from "./premiere-semaine-regles";
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { ajouterJours } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -68,6 +69,8 @@ export interface DossierPersonne {
   entreprise: { poste: string; service: string; contrat: string; arrivee: string; manager: string | null; email: string };
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
   pieces: PieceVue[]; obligatoires: TypeJustificatif[];
+  /** D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 ; null avant. */
+  semaine: { programme: string[]; manager: Collegue | null; equipe: Collegue[] } | null;
 }
 
 async function lignesDossier(onboardingId: string) {
@@ -92,7 +95,24 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
     const m = await a.from("collaborateurs").select("prenom, nom").eq("id_collaborateur", c.data.id_manager).maybeSingle();
     if (m.data) manager = `${m.data.prenom} ${m.data.nom}`;
   }
+  // D-303 (RG-ONB-SEM-01, 02) : à partir de J-7 seulement ; collègues du même manager (prénom, nom, poste), rien d'autre
+  let semaine: DossierPersonne["semaine"] = null;
+  if (premiereSemaineVisible(f.dateRef, ob.date_arrivee)) {
+    let chef: Collegue | null = null;
+    let collegues: Collegue[] = [];
+    if (c.data.id_manager) {
+      const [m, e] = await Promise.all([
+        a.from("collaborateurs").select("prenom, nom, intitule_poste").eq("id_collaborateur", c.data.id_manager).maybeSingle(),
+        a.from("collaborateurs").select("id_collaborateur, prenom, nom, intitule_poste, date_embauche, date_fin_contrat").eq("id_manager", c.data.id_manager).limit(200),
+      ]);
+      if (m.data) chef = { prenom: m.data.prenom, nom: m.data.nom, poste: m.data.intitule_poste ?? "" };
+      collegues = equipe(((e.data ?? []) as { id_collaborateur: number; prenom: string; nom: string; intitule_poste: string | null; date_embauche: string | null; date_fin_contrat: string | null }[])
+        .map((x) => ({ id: x.id_collaborateur, prenom: x.prenom, nom: x.nom, poste: x.intitule_poste, embauche: x.date_embauche, fin: x.date_fin_contrat })), f.idCollaborateur, f.dateRef);
+    }
+    semaine = { programme: programmePremierJour(), manager: chef, equipe: collegues };
+  }
   return {
+    semaine,
     prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance,
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,
