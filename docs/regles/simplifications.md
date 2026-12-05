@@ -252,3 +252,4 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-28 | Pas de **lieu de travail** dans le CSV : non affiché à la personne (ni salaire). | D-257 | RG-REC-111 |
 | S-REC-29 | Justificatifs : 4 types fixes, 5 Mo, sans extraction ni analyse ; un seul aller-retour textuel avec le RH, sans messagerie. | D-257 | RG-REC-112, 113 |
 | S-REC-30 | Offre de contrat : le SIRH ne connaît ni la rémunération proposée, ni la date d'entrée, ni le lieu de travail : zones à compléter à la main avant envoi ; aucune signature électronique (impression, signature, retour). | D-281 | RG-REC-119 |
+| S-REC-31 | Messages au candidat : modèles à copier ou à ouvrir dans la messagerie du RH (lien mailto) ; aucun envoi ni historique d'envoi par l'application (comme les modèles de refus, D-090). | D-282 | RG-REC-120 |
