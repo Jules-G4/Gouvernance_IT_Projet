@@ -10,6 +10,8 @@ const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 
 export const PIN = {
   titre: "Aide à la lecture",
+  /** D-273 : titre dans l'onglet de People analytics (même nom que l'onglet). */
+  titreOnglet: "People Insights",
   sousTitre: "Ancienneté, absentéisme par service, rotation sur 12 mois",
   phraseGras: "Aide à la lecture, pas une décision.",
   phraseSuite: "Ces chiffres décrivent des groupes, jamais une personne.",

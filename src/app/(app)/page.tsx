@@ -143,7 +143,6 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       )}
       contexte={(
         <>
-          {/* Sous « Mes tâches » : « Où en est l'entreprise ? » compact et filtrable (D-142), Vue RH d'un RH_ADMIN seulement ; le serveur relit la vue */}
           {/* D-143 : tableau de bord du collaborateur (droits, offres suggérées), portail collaborateur seulement */}
           {portailCollaborateur && <TableauCollaborateur soldes={r?.soldes ?? null} contrat={r?.contrat ?? null} />}
           <BandeauCandidaturesSite />
