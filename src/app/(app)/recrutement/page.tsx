@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import OffresClient from "@/components/recrutement/OffresClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
+import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { etatsBoutons } from "@/lib/recrutement/interne";
 import { listeOffres } from "@/lib/recrutement/offres";
 import { doublonsEcartes, nouvellesParOffre } from "@/lib/carriere/signaux";
@@ -39,7 +40,7 @@ export default async function PageRecrutement() {
   const avecOnglets = g.ctx.estRh || (g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager");
   return (
     <>
-      {avecOnglets && <OngletsRecrutement actif="offres" rh={g.ctx.estRh} nouvelles={nbNouvelles} candidats demandes={nbDem} />}
+      {avecOnglets && <OngletsRecrutement actif="offres" recherche={aDroit(g.ctx)} rh={g.ctx.estRh} nouvelles={nbNouvelles} candidats demandes={nbDem} />}
       <OffresClient offres={r.offres} rh={r.rh} moiId={g.ctx.moi.id} filtreManager={g.ctx.moi.profil === "MANAGER" && g.ctx.vue === "manager"} vueCollaborateur={g.ctx.vue === "collaborateur"} etatsPostuler={etatsPostuler} nouvelles={nouvelles} doublons={doublons} taches={g.ctx.estRh ? tachesRecrutement(r.offres, g.ctx.dateRef, nbDem) : []} />
     </>
   );
