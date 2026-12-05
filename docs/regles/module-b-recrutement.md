@@ -1338,3 +1338,20 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une candidature passée en « Entretien planifié » il y a 10 jours, **alors** la carte affiche « Depuis 10 j » sans style attention.
 - **Étant donné** une candidature « Refusé », **alors** aucune mention.
 **Simplification assumée** : jours calendaires (pas de jours ouvrés), seuils identiques pour tous les postes.
+
+### RG-REC-117 — « Mon pipeline » : candidatures à traiter, tous postes confondus
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-278, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (vue de travail transverse : Ashby, Lever) ; RG-REC-116
+**Règle** :
+1. Le RH_ADMIN en vue RH voit, sur une page « Mon pipeline », toutes les candidatures en **étape active** des offres **publiées qu'il gère** (créateur de l'offre), tous postes confondus.
+2. **Prochaine action** : Nouveau → « À trier » ; Présélectionné → « Entretien à planifier » ; Entretien planifié → « À débriefer » si le dernier entretien non annulé est passé, « Entretien à venir » s'il est aujourd'hui ou plus tard, « Entretien à planifier » s'il n'y en a pas ; Offre envoyée → « À relancer » au-delà du seuil RG-REC-116 (7 j), sinon « Réponse attendue ».
+3. **Ordre** : À débriefer, À trier, Entretien à planifier, À relancer, puis Entretien à venir et Réponse attendue ; à action égale, la plus ancienne dans l'étape d'abord, puis le nom.
+4. Un clic sur le nom ouvre la fiche du candidat dans le tableau de son offre.
+5. Aucun autre profil ni vue n'y accède (refus neutre tracé) ; aucune donnée de contact.
+**Rôles concernés** : RH_ADMIN
+**Cas limites** : aucune offre publiée gérée → état vide ; entretien annulé → ignoré ; offre gérée par un autre RH → absente.
+**Critères d'acceptation** :
+- **Étant donné** un entretien passé hier pour une candidature « Entretien planifié », **quand** le RH ouvre « Mon pipeline », **alors** la ligne affiche « À débriefer » en tête de liste.
+- **Étant donné** un manager, **quand** il ouvre `/recrutement/pipeline`, **alors** il reçoit « Accès refusé » et le refus est tracé.
+**Simplification assumée** : la date de l'entretien est comparée à la date du jour (pas à l'heure).
