@@ -174,3 +174,16 @@ describe("RG-PIN-11, CT-PIN-22 : aucun mot interdit dans les libellés ; infobul
     for (const f of ["AideALaLecture.tsx", "corps.tsx", "Definition.tsx"]) expect(readFileSync(`src/components/people-insights/${f}`, "utf8")).not.toMatch(/style=\{\{(?!\s*"--part")/);
   });
 });
+
+describe("D-273 : onglet People Insights de People analytics : chiffres demandés d'emblée, titre = nom de l'onglet", () => {
+  it("intégré : titre « People Insights » sans bascule ; phrase RG-PIN-11 conservée", () => {
+    const h = renderToString(<AideALaLecture integre />);
+    expect(texte(h)).toContain("People Insights");
+    expect(h).toMatch(/<h2 id="[^"]+">People Insights<\/h2>/); // titre simple, pas de bouton de bascule
+    expect(h).toContain("<h3"); // les 3 indicateurs sont affichés (en chargement) sans clic
+    expect(texte(h)).toContain("Aide à la lecture, pas une décision.");
+  });
+  it("hors de l'onglet, le bloc reste fermé par défaut (RG-PIN-03)", () => {
+    expect(renderToString(<AideALaLecture />)).toContain('aria-expanded="false"');
+  });
+});

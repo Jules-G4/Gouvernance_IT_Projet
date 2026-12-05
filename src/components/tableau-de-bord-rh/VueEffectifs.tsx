@@ -53,7 +53,8 @@ function Tuile({ titre, d, forme = "barres", lien }: { titre: string; d: Decoupa
   );
 }
 
-export default function VueEffectifs({ t: initial, activite }: { t: TableauEffectifs; activite: IndicateurActivite[] }) {
+/** `titre` (D-273) : dans People analytics, le bloc prend le nom de son onglet (« Effectifs »). */
+export default function VueEffectifs({ t: initial, activite, titre = "Où en est l'entreprise ?" }: { t: TableauEffectifs; activite: IndicateurActivite[]; titre?: string }) {
   const [t, setT] = useState(initial);
   const [filtreAffiche, setFiltreAffiche] = useState(initial.filtre);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -105,7 +106,7 @@ export default function VueEffectifs({ t: initial, activite }: { t: TableauEffec
   return (
     <section id="tdb-rh" className={st.tableau} aria-labelledby="tdb-rh-titre">
       <div className={st.bandeau}>
-        <h2 id="tdb-rh-titre">Où en est l&apos;entreprise ?</h2>
+        <h2 id="tdb-rh-titre">{titre}</h2>
         <span className={st.bandeauActions}><BoutonExport
           e={{ tableau: "tdb-effectifs", titre: "Tableau de bord des effectifs", avertissements: ["Chiffres agrégés, filtres compris ; un groupe de moins de 5 personnes n'est jamais détaillé."], effectifs: filtresExport, phrase: "simple", messagePret: "nombre", libelleAccessible: "Exporter le tableau de bord des effectifs" }}
           colonnes={["tuile", "libelle", "valeur"]} filtres={{}} tri={null} nbLignes={t.effectif === null ? 0 : 1}

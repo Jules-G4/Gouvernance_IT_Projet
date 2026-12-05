@@ -4784,3 +4784,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 106 : Audit best of breed des pages Recrutement, Onboarding, People analytics et Accueil, puis mise en œuvre
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Auditer les pages Recrutement, Onboarding, People analytics et Accueil (cohérence, UX, fonctionnalités, clarté et esthétique) par rapport aux meilleurs outils du marché, puis réaliser les propositions.
+
+**Prompt initial** : « Une fois que c'est en ligne : je veux qu'on analyse toutes les pages que je t'ai dis : Recrutement / Onboarding / People Analytics / Accueil et qu'on améliore la cohérence / l'utilisation des pages pour qu'elle soit facile (UX) / les fonctionnalités / Si tout est claire et jolie » · « Pour info, je veux des modules sur-performant sur ces fonctionnalités. Mon SIRH doit pere un best of bread. Ca doit être un super ATS ! » · « super, il doit donc être spécialisé en recrutement, onboarding et people analytics hein ! sur les 3 sujets ! » · « j'aimerai une mise en ligne rapide pour lancer l'audit des pages » · « Tu peux lancer tes propositions, dans l'ordre qui te semble le plus efficace » · « Pour info, je veux une solution vraiment parfaite, donc n'hésite pas à continuer de te renseigner sur le marché pour sans cesse proposé des améliorations sur les fonctionnalités »
+
+**Résultat brut** : audit en lecture seule du code de develop (la preview Vercel est protégée par la connexion Vercel : aucune passe visuelle) et benchmark (Greenhouse, Lever, Workable, Leapsome, Factorial, Workhuman, Visier) ; Claude Doc de 16 branches priorisées. Branch 1 `chore/unify_page_headers_on_core_modules` (D-273) : en-têtes communs, retour de la fiche d'onboarding, vocabulaire de People analytics, People Insights ouvert dans son onglet ; un test ajouté échouait au premier passage (assertion « aucun aria-expanded » fausse : les boutons de définition en ont un), corrigée. Numéro D-272 déjà pris par la PR #129 : renuméroté D-273. Branches suivantes : voir D-274 et au-delà.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
