@@ -141,6 +141,14 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       {/* D-291 (RG-REC-124) : suivi 30-60-90, après la checklist : questionnaire J+30 (réponses visibles du RH seulement), points J+60 et J+90 */}
       <Carte aria-labelledby="titre-suivi">
         <h2 id="titre-suivi">Suivi des 90 premiers jours</h2>
+        {/* RG-REC-127 (D-294) : vigilance explicable, sans score, RH seulement */}
+        {f.suivi.vigilance.length > 0 && (
+          <Banniere statut="attention">
+            <p><strong>À surveiller : risque de départ pendant la période d&apos;essai</strong></p>
+            <ul>{f.suivi.vigilance.map((v) => <li key={v}>{v}</li>)}</ul>
+            <p className="legende">Propose un échange à la personne, puis à son manager si besoin. Ces signaux viennent du seul suivi d&apos;intégration ; ce n&apos;est pas une évaluation.</p>
+          </Banniere>
+        )}
         <ul className={s.taches}>
           {f.suivi.jalons.map((j) => {
             const interne = j.id === "j30" && "interne" in f.collaborateur;

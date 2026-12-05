@@ -1457,3 +1457,13 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une « Proposition d'entretien » dont les créneaux n'ont pas été complétés, **quand** le RH clique sur « Envoyer au candidat », **alors** l'envoi est refusé avec le message des crochets à compléter.
 - **Étant donné** un manager rattaché ou un RH non gestionnaire de l'offre, **quand** il appelle directement l'action d'envoi, **alors** la demande est refusée et tracée, aucun courriel ne part.
 **Simplification assumée** : S-REC-31 (levée partielle).
+### RG-REC-127 — Vigilance d'intégration (risque de départ en période d'essai)
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN, lot « différenciation : alerte de risque de départ en période d'essai » ; D-294)
+**Source** : CDC §7.5 (onboarding, période d'essai) ; RG-REC-124 (suivi 30-60-90) ; benchmark onboarding (alertes de désengagement des nouveaux arrivants)
+**Règle** : (1) Fenêtre : de la date d'arrivée à J+90, ou à la fin de la période d'essai si elle est plus tardive. (2) Signaux, chacun affiché avec sa raison en clair, **sans score ni note** : chaque réponse « Pas du tout d'accord » au questionnaire J+30, citée avec sa phrase ; au moins 3 réponses défavorables (« Pas du tout » ou « Plutôt pas d'accord ») sur 5 ; questionnaire toujours sans réponse à J+45 (sauf candidat interne, sans questionnaire) ; point à mi-parcours non fait après J+60. (3) Équité : aucun autre critère, jamais l'âge, le sexe, l'origine, la santé, la situation familiale ni une donnée de la fiche collaborateur. (4) Affichage : bandeau et badge « À surveiller » dans la liste des onboardings, bandeau avec toutes les raisons dans « Suivi des 90 premiers jours ». C'est une invitation à un échange, jamais une évaluation ni une décision. (5) RH_ADMIN en vue RH seulement (D-248) ; jamais montré au manager ni à la personne.
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : CDD ou alternance (période d'essai selon contrat) → fenêtre J+90 ; questionnaire répondu avec 2 réponses défavorables et aucune « Pas du tout » → aucun signal.
+**Critères d'acceptation** :
+- **Étant donné** une recrue arrivée le 01/09/2026 sans réponse au questionnaire, **quand** le RH ouvre la liste des onboardings le 17/10/2026, **alors** elle est « À surveiller » avec la raison « Questionnaire J+30 toujours sans réponse, 15 jours après son ouverture ».
+- **Étant donné** la même recrue le 01/12/2026, sans période d'essai datée, **quand** le RH ouvre la liste, **alors** aucun signal (fenêtre close).
