@@ -4,6 +4,8 @@
  * motif de refus), la fiche utile au centre (CV lu sur place, compétences), l'aide à la décision à droite (correspondance, forces et points à surveiller).
  * Plus de liste des personnes à gauche (place gagnée). Deux étapes se trient : « Nouveau » (Présélectionner ou Refuser) et « Présélectionné »
  * (Planifier un entretien ou Refuser). La décision reste la personne ; aucune décision automatique, aucun classement (ordre du tableau).
+ * RG-REC-128 (D-296) : « Tri à l'aveugle » (choix mémorisé sur le poste) : nom masqué et CV replié jusqu'à « Afficher le CV », pour juger
+ * d'abord sur les compétences (aide contre les biais, pas un contrôle d'accès : la fiche complète reste disponible).
  */
 import { useEffect, useState } from "react";
 import { actionFiche } from "@/app/(app)/recrutement/actions";
@@ -35,13 +37,19 @@ function Rond({ valeur, grande }: { valeur: number | null | undefined; grande?: 
   );
 }
 
+const CLE_AVEUGLE = "jules.tri.aveugle";
+
 export default function TriNouveaux(p: PropsTri) {
   const carte = p.cartes[p.pos];
   const presel = p.etape === "Présélectionné";
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState(false);
+  const [aveugle, setAveugle] = useState(false);
+  const [revele, setRevele] = useState(false);
+  useEffect(() => { try { setAveugle(localStorage.getItem(CLE_AVEUGLE) === "1"); } catch { /* stockage indisponible : mode normal */ } }, []);
+  const changerAveugle = (v: boolean) => { setAveugle(v); setRevele(false); try { localStorage.setItem(CLE_AVEUGLE, v ? "1" : "0"); } catch { /* sans effet */ } };
   useEffect(() => {
-    setFiche(null); setErreur(false);
+    setFiche(null); setErreur(false); setRevele(false);
     if (!carte) return;
     let actif = true;
     actionFiche(carte.id).then((r) => { if (!actif) return; if (r.statut === "ok") setFiche(r.fiche); else setErreur(true); }).catch(() => { if (actif) setErreur(true); });
@@ -50,6 +58,8 @@ export default function TriNouveaux(p: PropsTri) {
   if (!carte) return null;
   const corr = fiche?.correspondance;
   const competences = fiche ? (fiche.competencesCv?.length ? fiche.competencesCv : fiche.competences) : [];
+  const masque = aveugle && !revele;
+  const nom = masque ? `Candidature ${p.pos + 1}` : `${carte.prenom} ${carte.nom}`;
   return (
     <PanneauLateral titre={presel ? "Trier les présélectionnés" : "Trier les nouveaux"} sousTitre={<p className={s.meta}>{p.pos + 1} sur {p.cartes.length}</p>} libelleFermer="Fermer" onFermer={p.onFermer} centre>
       <div className={s.triBarre} role="group" aria-label="Décision">
@@ -73,16 +83,23 @@ export default function TriNouveaux(p: PropsTri) {
       {p.planifOuvert && presel && <FormulaireEntretien carteId={carte.id} onFermer={() => p.onPlanif?.(false)} onFait={async () => { p.onPlanif?.(false); p.onPlanifie?.(); }} />}
       <div className={s.tri3}>
         <section className={s.triFiche} aria-label="Fiche de la personne">
-          <h3>{carte.prenom} {carte.nom}</h3>
+          <div className={s.triEnteteFiche}>
+            <h3>{nom}</h3>
+            <label className={s.triCase}>
+              <input type="checkbox" checked={aveugle} onChange={(e) => changerAveugle(e.target.checked)} />
+              <span>Tri à l&apos;aveugle</span>
+            </label>
+          </div>
+          {masque && <p className="legende">Nom et CV masqués : juge d&apos;abord les compétences, puis affiche le CV si besoin.</p>}
           {erreur && <Banniere statut="erreur"><p>Oups, cette fiche n&apos;a pas pu être ouverte.</p></Banniere>}
           {!fiche && !erreur && <p>Je prépare la fiche…</p>}
           {fiche && (
             <>
               <div className={s.blocFiche}>
                 <h4>CV</h4>
-                {fiche.cv?.type === "pdf" ? (
+                {masque && fiche.cv ? <Bouton variante="secondaire" compact onClick={() => setRevele(true)}>Afficher le CV (montre l&apos;identité)</Bouton> : fiche.cv?.type === "pdf" ? (
                   <>
-                    <iframe className={s.triCv} title={`CV de ${carte.prenom} ${carte.nom}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />
+                    <iframe className={s.triCv} title={`CV de ${nom}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />
                     <a className="lien-autonome" href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</a>
                   </>
                 ) : fiche.cv?.type === "lien" && fiche.cv.lien ? <a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV (lien externe)</a> : <p className="vide">Aucun CV.</p>}
@@ -91,7 +108,7 @@ export default function TriNouveaux(p: PropsTri) {
                 <h4>{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h4>
                 {competences.length ? <ul className={s.pastilles}>{competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence.</p>}
               </div>
-              <Bouton variante="secondaire" compact onClick={p.onOuvrirFiche}>Ouvrir la fiche complète</Bouton>
+              {!masque && <Bouton variante="secondaire" compact onClick={p.onOuvrirFiche}>Ouvrir la fiche complète</Bouton>}
             </>
           )}
         </section>

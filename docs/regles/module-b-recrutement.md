@@ -1467,3 +1467,12 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Critères d'acceptation** :
 - **Étant donné** une recrue arrivée le 01/09/2026 sans réponse au questionnaire, **quand** le RH ouvre la liste des onboardings le 17/10/2026, **alors** elle est « À surveiller » avec la raison « Questionnaire J+30 toujours sans réponse, 15 jours après son ouverture ».
 - **Étant donné** la même recrue le 01/12/2026, sans période d'essai datée, **quand** le RH ouvre la liste, **alors** aucun signal (fenêtre close).
+### RG-REC-128 — Tri à l'aveugle
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN, lot « différenciation : explicabilité et équité » ; D-296)
+**Source** : CDC §7 (tri des candidatures) ; RG-REC-84 à 87 (tri) ; D-179 (correspondance explicable) ; bonnes pratiques de recrutement sans discrimination (tri sur les compétences, blind screening)
+**Règle** : (1) Dans la fenêtre de tri (« Nouveau » et « Présélectionné »), une case « Tri à l'aveugle » masque le nom (remplacé par « Candidature n ») et replie le CV derrière « Afficher le CV (montre l'identité) » ; « Ouvrir la fiche complète » n'apparaît qu'après. (2) Les compétences, la correspondance et le récapitulatif du poste restent affichés. (3) Chaque nouvelle candidature repart masquée ; le choix de la case est mémorisé sur le poste de la personne. (4) C'est une aide contre les biais, pas un contrôle d'accès : les droits de la fiche sont inchangés, aucune donnée n'est supprimée ni journalisée.
+**Rôles concernés** : RH_ADMIN, MANAGER (selon leurs droits de tri inchangés)
+**Cas limites** : candidature sans CV → pas de bouton « Afficher le CV », la fiche complète reste masquée jusqu'au décochage ; stockage du navigateur indisponible → mode normal.
+**Critères d'acceptation** :
+- **Étant donné** la case cochée, **quand** le RH passe à la candidature suivante, **alors** le nom est remplacé par « Candidature 2 » et le CV est replié.
