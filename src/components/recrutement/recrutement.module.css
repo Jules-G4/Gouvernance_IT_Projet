@@ -19,6 +19,7 @@
 .offre h2, .offre h3 { margin: 0; }
 .meta { font-size: var(--jules-t-md); color: var(--jules-texte-2); margin: 0; }
 /* RG-REC-116 : « Depuis N j » au-delà du seuil indicatif (jetons du thème, aucune couleur en dur) */
+.compteursPipeline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
 .etapeAttention { font-size: var(--jules-t-md); margin: 0; color: var(--jules-attention-texte); background: var(--jules-attention-fond); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-2); width: fit-content; font-weight: 600; }
 .badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
 

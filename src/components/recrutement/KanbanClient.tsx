@@ -78,6 +78,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   useMotifDefautInitial(motifTri, setMotifTri);
   const [erreurMotifTri, setErreurMotifTri] = useState<string | null>(null);
   useEffect(() => { try { setMotifPlusTardEtat(localStorage.getItem("jules-motif-plus-tard") === "1"); } catch { /* stockage indisponible : la case reste décochée */ } }, []);
+  // D-278 : « ?fiche=<id> » (lien de « Mon pipeline ») ouvre la fiche de cette candidature si elle est dans ce tableau (le serveur a déjà filtré les cartes)
+  useEffect(() => {
+    const id = typeof adresse.fiche === "string" ? adresse.fiche : null;
+    const c = id ? kanban.cartes.find((x) => x.id === id) : undefined;
+    if (c) setFiche({ carte: c });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const fermerToast = useCallback(() => setToast(null), []);
