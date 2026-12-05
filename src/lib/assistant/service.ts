@@ -17,6 +17,8 @@ import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireRep
 
 export const LIMITE_PAR_MINUTE = 60;
 export const MAX_LIGNES = 10;
+/** D-270 : « ce qui reste à faire » est plafonné à cinq lignes (une action, pas un tableau de bord). */
+export const MAX_A_FAIRE = 5;
 /** La liste d'aide ne contient que des questions types (aucune donnée personnelle) : elle peut dépasser les 10 lignes des listes de personnes. */
 export const MAX_LIGNES_AIDE = 25;
 /** Relance proposée avec « Y aller » (D-099) : seulement quand la personne a le droit d'y aller. */
@@ -80,6 +82,16 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const o = await S.offresEnCours();
       if (!o) return neutre();
       return liste("Offres en cours", o.map((x) => (x.candidatures === null ? x.intitule : `${x.intitule} (${x.candidatures} candidature${x.candidatures > 1 ? "s" : ""})`)), { href: "/recrutement", libelle: "Ouvrir le recrutement" });
+    }
+    case "RECRUTEMENT_A_FAIRE": {
+      if (!S.resteAFaireRecrutement) return reponse("ok", MESSAGES.pasEncore);
+      const l = await S.resteAFaireRecrutement();
+      if (!l) return neutre();
+      // D-270 : « Y aller » vers l'accueil du recrutement (RH en vue RH comme manager en vue manager) ; lignes : nombres et intitulés d'offre, jamais de nom
+      const lien = { href: "/recrutement", libelle: "Ouvrir le recrutement" };
+      if (l.length === 0) return reponse("ok", "Rien à faire en recrutement pour le moment : tout est à jour.", [], lien);
+      const plus = l.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichées)` : "";
+      return reponse("ok", `À faire en recrutement : ${l.length}${plus}.`, l.map((x) => x.texte), lien, MAX_A_FAIRE);
     }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();
@@ -216,7 +228,8 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
     r = neutre();
   }
   await noter(c, i.code, r.statut);
-  return memoireIntention(r, i);
+  // D-270 : « Y aller » vers l'écran de l'étape, seulement si la réponse est « ok » avec lien
+  return { ...memoireIntention(r, i), ...(i.code === "RECRUTEMENT_A_FAIRE" && r.statut === "ok" && r.lien ? { chemin: "recrutement" as CodeChemin } : {}) };
 }
 
 /** Point d'entrée. Ne lève jamais d'erreur vers l'appelant : une panne d'un service donne la réponse neutre. */
