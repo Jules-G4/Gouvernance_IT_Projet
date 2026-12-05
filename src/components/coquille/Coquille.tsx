@@ -5,9 +5,10 @@
  * Le rôle et le compteur d'incohérences sont calculés sur le serveur et transmis ici ;
  * le compteur n'existe que pour un RH_ADMIN actif (INC-01).
  */
+import RetourIntelligent, { SuiviNavigation } from "@/components/ui/RetourIntelligent";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, Bouton, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -172,14 +173,15 @@ export default function Coquille({
           aria-valuemin={0} aria-valuemax={LARGEURS_BARRE.ouvert} aria-valuenow={LARGEURS_BARRE[barre]} onKeyDown={clavierPoignee} onPointerDown={tirer}
         />
       )}
+      <Suspense fallback={null}><SuiviNavigation /></Suspense>
       <div className={s.principal}>
         <div className={jt.barreHaute}><BoutonJules variante="bureau" /></div>
         <header className={s.enTete}>
           {enTete ? (
             <>
-              <Link href={enTete.retour} className={s.retour}>
+              <RetourIntelligent href={enTete.retour} className={s.retour}>
                 <Icone nom="retour" /> {NAVIGATION.retour}
-              </Link>
+              </RetourIntelligent>
               {enTete.titre && <p className={s.titreEnTete}>{enTete.titre}</p>}
             </>
           ) : (
