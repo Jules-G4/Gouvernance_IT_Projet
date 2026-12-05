@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const page = readFileSync("src/app/(app)/recrutement/statistiques/page.tsx", "utf8");
+const page = readFileSync("src/components/recrutement/StatistiquesRecrutement.tsx", "utf8");
 
 describe("D-239 statistiques guidées", () => {
   it("avertit quand l'échantillon est inférieur à 5 candidatures", () => {

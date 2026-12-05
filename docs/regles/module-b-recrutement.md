@@ -1308,3 +1308,15 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Q-ONB-06** : **pas de purge** : « la DPAE doit être faite, sinon on est en illégalité » : alertes à J-7, J-3, J-1 (RG-REC-114 points 5 et 6).
 - **Q-RGPD-ONB-02** : uniquement des documents **fictifs** : oui.
 - **Q-UX-ONB-01** (Jules) : « choisis toi » → **bulle sobre de Jules** en haut de « Mon arrivée » (ton chaleureux, une phrase, sans conseil sur les pièces).
+
+
+### RG-REC-DEM-01 — Demandes de recrutement : qui dépose, qui voit, qui décide
+**Statut** : Validée
+**Validation** : 04/12/2026 (D-244, D-269)
+**Source** : écart au CDC §7.1 (D-244) ; D-269
+**Règle** : (1) Le manager (vue manager) dépose, voit et annule **ses** demandes. (2) Le RH (vue RH) voit les demandes **à traiter** et celles qu'**il a lui-même décidées** ; une demande décidée par une autre personne RH n'apparaît pas dans sa liste. (3) Accepter crée une offre en brouillon avec les informations du manager ; refuser exige une raison. (4) Tout autre profil ou vue reçoit le refus neutre, tracé.
+**Rôles concernés** : MANAGER (dépôt), RH_ADMIN (décision)
+**Cas limites** : demande acceptée par 1091 → absente de la liste de tout autre RH ; demande en attente → visible de tous les RH.
+**Critères d'acceptation** :
+- **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
+**Simplification assumée** : aucune.

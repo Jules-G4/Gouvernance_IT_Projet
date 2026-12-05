@@ -53,9 +53,12 @@ describe("RG-TBRH-01 : le bloc n'existe que pour un RH_ADMIN en Vue RH", () => {
       expect(await BlocTableauRh()).toBeNull();
     }
   });
-  it("la page n'appelle le bloc qu'en vue RH d'un RH_ADMIN, sous la carte « Mes tâches » ; D-141 : plus de carte séparée de rappel d'entretiens", () => {
+  it("D-267 : le bloc a quitté l'accueil ; la page People analytics l'appelle et refuse tout autre profil que RH_ADMIN en vue RH ; D-141 : plus de carte séparée de rappel d'entretiens", () => {
     const page = readFileSync("src/app/(app)/page.tsx", "utf8");
-    expect(page).toMatch(/vueActive === "rh" && moi\.role === "RH_ADMIN" && <BlocEffectifsRh filtres=\{params\} \/>/); // D-142 : tableau compact et filtrable
+    expect(page).not.toContain("<BlocEffectifsRh");
+    const pa = readFileSync("src/app/(app)/people-analytics/page.tsx", "utf8");
+    expect(pa).toContain("<BlocEffectifsRh filtres={q} />");
+    expect(pa).toContain("if (!g.ctx.estRh) return <AccesRefuse />");
     expect(page).not.toContain("<RappelEntretiens");
     const accueil = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");
     expect(accueil.indexOf("<CarteFaireMaintenant")).toBeLessThan(accueil.indexOf("{p.contexte"));

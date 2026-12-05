@@ -28,10 +28,11 @@ describe("D-253 menu « ⋯ Plus d'actions »", () => {
 });
 
 describe("D-253 onglets du recrutement", () => {
-  it("RH : Demandes, Offres, Vivier, Statistiques, Calendrier ; manager : Demandes, Offres, Calendrier", () => {
+  it("RH : Demandes, Offres, Vivier, Calendrier (D-267 : plus d'onglet Statistiques) ; manager : Demandes, Offres, Calendrier", () => {
     const ordre = (h: string, ts: string[]) => ts.map((t) => h.indexOf(`>${t}<`));
     const rh = renderToString(<OngletsRecrutement actif="offres" rh />);
-    const o = ordre(rh, ["Demandes", "Offres", "Vivier", "Statistiques", "Calendrier"]);
+    const o = ordre(rh, ["Demandes", "Offres", "Vivier", "Calendrier"]);
+    expect(rh).not.toContain(">Statistiques<");
     expect(o.every((i) => i >= 0) && [...o].sort((a, b) => a - b).join() === o.join()).toBe(true);
     const mgr = renderToString(<OngletsRecrutement actif="offres" rh={false} candidats />);
     expect(mgr).not.toMatch(/Vivier|Statistiques|Onboarding/);

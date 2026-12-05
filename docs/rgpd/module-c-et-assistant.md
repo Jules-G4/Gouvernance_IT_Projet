@@ -216,3 +216,45 @@ Aucune autre non-conformité relevée sur le document : l'absence de table en ba
 - Durée « 30 jours » : choix de proportionnalité de l'équipe, pas une durée imposée par un texte à ma connaissance.
 - Le code du tiroir n'existe pas encore : tous les contrôles ci-dessus sont des exigences, rien n'a été audité sur du code livré (seulement `src/` pour l'absence d'insertion HTML et le circuit de déconnexion).
 - Question pour l'équipe : liste des fiches « sensibles » (rh-metier) ; maintien des 30 jours ou repli sessionStorage seul ; à consigner dans `docs/decisions.md` avec l'amendement de CT-AST-12 et du principe 9.
+
+## Audit du 05/12/2026 : réponses de données de Jules, intention « Qu'est-ce qui reste à faire en recrutement ? » (D-270, phase 2)
+
+> rgpd-securite, audit après code. **Code relu** : `src/lib/assistant/{types,intentions,sources,service,moteur}.ts`, `src/lib/recrutement/{a-faire,demandes,offres,candidats,contexte}.ts`, `src/lib/carriere/signaux.ts`. Aucun code modifié pendant l'audit.
+
+**Verdict : conforme, aucune faille bloquante ni majeure.** Trois points mineurs.
+
+### Ce qui est vérifié
+
+| # | Contrôle | Constat |
+|---|---|---|
+| 1 | Identité, rôle et vue relus côté serveur | `moi`, `vue` et `CtxRec` viennent de la session ; le texte tapé ne sert qu'à choisir l'intention et n'est transmis à aucun service. |
+| 2 | Droit contrôlé **avant** toute lecture | `estAutorisee` (RH en vue RH, manager en vue Manager) est appelé avant la source. RH en vue Manager, toute vue Collaborateur : réponse neutre sans lecture (ANO-CF-04). La source refuse aussi d'elle-même hors de ces deux cas (défense en profondeur). |
+| 3 | Périmètre calculé par les services existants | RH : `listeOffres` puis `tachesRecrutement` (seulement les offres qu'il gère, `mienne`) + `nbDemandesEnAttente` (nombre seul, RH en vue RH seulement). Manager : `kanbanDe` passe par `droitSurOffre` : une offre non rattachée est refusée et le refus est tracé. |
+| 4 | Minimisation | La réponse ne contient que des **nombres** et des **intitulés d'offre** : aucun nom, e-mail, téléphone, CV, note ni motif. Plafond de **5 lignes**. |
+| 5 | Pas de déduction possible | Un manager non rattaché reçoit « Rien à faire… », exactement comme un manager sans tâche : la réponse ne révèle pas l'existence d'une offre d'un autre manager. |
+| 6 | Conservation | `RECRUTEMENT_A_FAIRE` n'est pas dans `MEMORISABLES` : aucune mémoire navigateur, `rejouerParCode` répond neutre. |
+| 7 | Journal | Code, rôle, vue, résultat ; jamais le texte tapé ni la réponse. |
+| 8 | « Y aller » | Chemin `recrutement`, déjà permis au RH en vue RH et au manager en vue Manager (`cheminsAutorises`) : aucun droit de plus. |
+| 9 | Aucune écriture | `kanbanDe` lit les repères « non consulté » (`cartesNonConsultees`) mais n'en vide aucun : poser la question ne marque aucune candidature comme vue. |
+
+### Points mineurs
+
+| # | Constat | Gravité | Correction attendue |
+|---|---|---|---|
+| R1 | Côté manager, `kanbanDe` lit en mémoire serveur les cartes complètes (nom, compétences) pour n'en garder que des comptes. Rien ne sort, mais la lecture est plus large que le besoin. | Mineure | Plus tard : un compte par colonne (`etapes`) quand `listeOffres` le fournit au manager. Non bloquant. |
+| R2 | `nbDemandesEnAttente` en panne donne 0 sans le dire : le RH peut croire qu'il n'a aucune demande. | Mineure | Accepté (même comportement que la carte « À faire » de l'accueil). |
+| R3 | Un manager avec beaucoup d'offres déclenche une lecture par offre ; la limite de 60 questions par minute borne l'abus. | Mineure | Aucune action. |
+
+### Écart avec le texte de D-270 (à consigner)
+
+D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager ». Le 05/12, Elsa PAYAN demande la **réponse neutre**, comme pour toutes les autres intentions de données (ANO-CF-04). C'est la position la plus sûre : la vue Manager d'un RH ne lui ouvre aucune offre en propre. Précision ajoutée à D-270 dans `docs/decisions.md`.
+
+### Cas de contournement pour qa-e2e (CT-AST-30 à 33)
+
+| N° | Rôle / action | Résultat attendu |
+|---|---|---|
+| CT-AST-30 | COLLABORATEUR pose « Qu'est-ce qui reste à faire en recrutement ? » dans le tiroir | Réponse neutre, aucun « Y aller », aucun intitulé d'offre |
+| CT-AST-31 | MANAGER non rattaché à l'offre de démo pose la question | Aucun intitulé de l'offre d'un autre manager, aucun nom de candidat |
+| CT-AST-32 | RH_ADMIN en vue Manager pose la question | Réponse neutre |
+| CT-AST-33 | Appel direct de l'action serveur du tiroir avec le code `RECRUTEMENT_A_FAIRE` (rejeu) | Réponse neutre, rien de conservé |
+
