@@ -12,7 +12,7 @@ import s from "./recrutement.module.css";
 
 export default function CreationCollaborateurClient({ f }: { f: FormulaireCreation }) {
   const [v, setV] = useState({
-    nom: f.nom, prenom: f.prenom, email: f.email, dateNaissance: "", salaire: "", modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
+    nom: f.nom, prenom: f.prenom, email: "" /* jamais l'adresse personnelle du candidat : adresse pro automatique (D-190, D-299) */, dateNaissance: "", salaire: "", modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
     intitule: f.intitule, competences: f.competences.replaceAll("|", ", "), niveauFormation: "", dateFinContrat: "", idManager: "", sansManager: false,
   });
   const [confirmer, setConfirmer] = useState(false);
