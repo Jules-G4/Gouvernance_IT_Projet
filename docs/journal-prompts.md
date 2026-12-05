@@ -4766,3 +4766,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 103 : Jules phase 2, « Qu'est-ce qui reste à faire en recrutement ? »
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Ajouter à Jules la réponse de données « Qu'est-ce qui reste à faire en recrutement ? » (RH en vue RH, manager en vue Manager), l'auditer côté droits et RGPD et écrire les tests de contournement.
+
+**Prompt initial** : « Reprise du projet SIRH Jules (repo Jules-G4/Gouvernance_IT_Projet). Applique CLAUDE.md. Je suis Elsa PAYAN. Le dernier jour travaillé est le 05/12/2026. […] A FAIRE 1. Jules phase 2. Elle n'est pas poussée : repartir de la branch feature/improve_jules_recruitment_onboarding_answers (PR 215) si le code local a disparu. - Ajouter l'intention de données RECRUTEMENT_A_FAIRE, « Qu'est-ce qui reste à faire en recrutement ? », réservée au RH en vue RH et au manager en vue manager. Le RH en vue Manager reçoit la réponse neutre, comme les autres intentions (ANO-CF-04). - La réponse est calculée côté serveur, plafonnée à 5 lignes, sans nom, jamais conservée, avec un « Y aller » vers /recrutement. - Fichiers : src/lib/assistant/{types,intentions,sources,service}.ts. RH : tachesRecrutement + nbDemandesEnAttente. Manager : kanbanDe, comptes « Nouveau » et « Présélectionné ». - Attention : les groupes de radicaux de l'intention ne doivent pas capter « Comment faire une demande de recrutement ? » (J-REC-25), ni « Quelles sont les candidatures ? » (CT-AST-05, neutre pour le collaborateur). - Ajouter les tests, puis npm run lint et npm test. 2. Audit rgpd-securite des réponses de données, tests E2E de contournement (manager non rattaché, collaborateur), puis PR. […] Règles : une branch = un sujet, PR vers develop, merge fait par un membre de l'équipe, release vers main seulement si je dis « release ». Style : technique et synthétique, en français, termes techniques en anglais. Il faut toujours avoir en tête le CDC » (extrait mot pour mot ; les passages […] portent sur le contexte Vercel, les PR ouvertes et les tâches 3 à 9, hors de cette entrée)
+
+**Résultat brut** : un commit WIP de la phase 2 existait déjà sur le remote (`feature/add_jules_recruitment_next_steps_answer`, « tests non validés »), alors que le prompt dit la phase 2 « non poussée » ; repris et corrigé : lien « Y aller » du RH pointait vers l'accueil (/) au lieu de /recrutement, commentaire de la source qui donnait au RH en vue Manager la réponse du manager, garde-fou ajouté dans la source. Écart constaté entre le texte de D-270 du 04/12 (« le RH en vue Manager reçoit la réponse du manager ») et la consigne du jour (réponse neutre) : précision ajoutée à D-270. 15 tests Vitest (un test sur le chemin « recrutement » échouait au premier passage : le collaborateur y a droit via J-REC-17, assertion corrigée) ; npm test 3 235 verts, lint vert. Audit rgpd-securite conforme (3 points mineurs), matrice JUL-06, spec E2E lecture seule CT-AST-30 et 31 (non jouée : production non déployée), PV. PR #216 vers develop, à merger après #215.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

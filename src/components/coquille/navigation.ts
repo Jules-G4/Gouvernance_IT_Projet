@@ -7,7 +7,7 @@ import { URL_IMPORTS } from "@/lib/liens";
 import { NAVIGATION } from "@/lib/libelles";
 
 export type Role = "RH_ADMIN" | "MANAGER" | "COLLABORATEUR";
-export type IconeNav = "maison" | "reglages" | "personne" | "envoi" | "question" | "historique" | "croix" | "calendrier" | "fichier";
+export type IconeNav = "maison" | "reglages" | "personne" | "envoi" | "question" | "historique" | "croix" | "calendrier" | "fichier" | "graphique";
 
 export interface EntreeNav {
   href: string;
@@ -36,6 +36,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   e.push({ href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "calendrier" }); // module B : une seule entrée (M3, D-080)
   if (role === "RH_ADMIN") e.push({ href: "/recrutement/onboarding", libelle: NAVIGATION.onboarding, icone: "envoi" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
   e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }); // module C : une seule entrée, onglets selon le rôle (D-084)
+  if (role === "RH_ADMIN") e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique" }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
   // D-099 : plus d'entrée « Imports » dans la barre latérale ; l'import s'ouvre depuis « Collaborateurs » (bouton « Importer »). Le compteur
   // d'incohérences à traiter suit : il est porté par « Collaborateurs » pour le RH.
   if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne", ...(role === "RH_ADMIN" ? { compteur: incoherences ?? 0 } : {}) });
