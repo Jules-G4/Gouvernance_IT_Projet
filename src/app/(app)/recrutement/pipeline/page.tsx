@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
+import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { Badge, EnTetePage, Tableau } from "@/components/ui/base";
 import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 import { monPipeline } from "@/lib/recrutement/pipeline";
@@ -32,7 +33,7 @@ export default async function PagePipeline() {
   const aFaire = r.lignes.filter((l) => actionAFaire(l.action)).length;
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="pipeline" rh demandes={nbDem} candidats />
+      <OngletsRecrutement actif="pipeline" recherche={aDroit(g.ctx)} rh demandes={nbDem} candidats />
       <EnTetePage
         titre="Mon pipeline"
         sousTitre={r.lignes.length === 0 ? "Aucune candidature en cours sur tes offres publiées." : `${aFaire} candidature${aFaire > 1 ? "s" : ""} attend${aFaire > 1 ? "ent" : ""} une action de ta part, sur ${r.lignes.length} en cours dans tes offres.`}

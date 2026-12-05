@@ -206,6 +206,7 @@
   .candidatureGrille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .candidatureGrille > * { min-width: 0; }
   .candidatureGrille > .barreRefus, .candidatureGrille > [aria-labelledby="h-cmp"], .candidatureGrille > [aria-labelledby="h-ent"], .candidatureGrille > [aria-labelledby="h-droits"], .candidatureGrille > [aria-labelledby="h-cons"], .candidatureGrille > [aria-labelledby="h-interne"], .candidatureGrille > [aria-labelledby="h-site"], .candidatureGrille > [aria-labelledby="h-cv"] { grid-column: 1 / -1; }
+  .candidatureGrille > .contactLigne { grid-column: 1 / -1; } /* D-301 : le contact sur toute la largeur, correspondance et compétences côte à côte */
 }
 .barreTri { flex-direction: column; align-items: stretch; }
 .barreTriHaut { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); }
@@ -430,3 +431,10 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .kitQuestions { font-size: 0.875rem; }
 .kitQuestions summary { cursor: pointer; color: var(--jules-texte-secondaire, inherit); }
 .kitQuestions ul { margin: var(--jules-esp-2) 0 0; padding-left: 1.25rem; display: grid; gap: var(--jules-esp-1, 4px); }
+
+/* D-301 : onglets à gauche, recherche de candidats à droite sur la même ligne (ordinateur) ; empilés sous 1024 px */
+.ongletsEtRecherche { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-2) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure); }
+.ongletsEtRecherche > nav { flex: 1 1 auto; min-width: 0; }
+.ongletsEtRecherche > nav > div { border-bottom: none; }
+.ongletsEtRecherche .rechercheBarre { flex: 0 1 22rem; margin: 0 0 var(--jules-esp-1); }
+@media (max-width: 1023px) { .ongletsEtRecherche { border-bottom: none; } .ongletsEtRecherche > nav > div { border-bottom: 1px solid var(--jules-bordure); } .ongletsEtRecherche .rechercheBarre { flex-basis: 100%; } }

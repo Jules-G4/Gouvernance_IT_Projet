@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import DemandesClient from "@/components/recrutement/DemandesClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
+import { aDroit } from "@/lib/recrutement/filtre-candidatures";
 import { listeDemandes, offresReliables } from "@/lib/recrutement/demandes";
 import { ouvrirRec, pageErreurRec } from "../garde";
 import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
@@ -27,7 +28,7 @@ export default async function PageDemandes() {
   const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   return (
     <>
-      <OngletsRecrutement actif="demandes" rh={g.ctx.estRh} candidats demandes={nbDem} />
+      <OngletsRecrutement actif="demandes" recherche={aDroit(g.ctx)} rh={g.ctx.estRh} candidats demandes={nbDem} />
       <DemandesClient rh={r.rh} demandes={r.demandes} offresReliables={reliables} />
     </>
   );
