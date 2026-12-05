@@ -14,7 +14,7 @@ describe("Menu M3 (D-076)", () => {
     expect(entreesLaterales("MANAGER", 3).find((e) => e.href === "/collaborateurs")?.compteur).toBeUndefined();
   });
   it("Palier 1, Q4 : barre du bas du RH à 5 entrées sans « Imports » (ni dans le menu bureau, D-099) ; manager et collaborateur inchangés", () => {
-    expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Recrutement", "Entretiens annuels", "Collaborateurs"]);
+    expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).toEqual(["Accueil", "Recrutement", "Absences", "Entretiens annuels", "Collaborateurs"]); // D-274
     expect(entreesBas("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(false);
     expect(entreesLaterales("RH_ADMIN", 3).some((e) => e.href === "/imports")).toBe(false);
     // la page /imports reste valable et « Collaborateurs » reste allumée dessus

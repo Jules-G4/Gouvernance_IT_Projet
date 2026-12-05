@@ -436,3 +436,27 @@ export function etiquetteCandidat(colonne: string, entretiens: { statut: string;
   if (actifs.length > 0) return { texte: "Entretien passé", ton: "passe" };
   return colonne === "Nouveau" ? { texte: "Nouveau", ton: "nouveau" } : { texte: colonne, ton: "presel" };
 }
+
+/** RG-REC-116 : seuils indicatifs (jours calendaires) au-delà desquels « Depuis N j » passe en style attention ; étapes actives seulement. */
+export const SEUILS_ETAPE: Partial<Record<Colonne, number>> = { "Nouveau": 7, "Présélectionné": 7, "Entretien planifié": 14, "Offre envoyée": 7 };
+
+/** RG-REC-116 : jours calendaires entre l'entrée dans l'étape (AAAA-MM-JJ ou horodatage ISO) et la date de référence ; 0 si futur ou illisible. */
+export function joursDansEtape(entree: string, dateRef: string): number {
+  const a = Date.parse(`${entree.slice(0, 10)}T00:00:00Z`), b = Date.parse(`${dateRef.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(a) || Number.isNaN(b) || b < a) return 0;
+  return Math.round((b - a) / 86_400_000);
+}
+
+/** RG-REC-116 : mention de la carte ; null pour une étape finale. */
+export function mentionEtape(colonne: Colonne, jours: number): { texte: string; attention: boolean } | null {
+  const seuil = SEUILS_ETAPE[colonne];
+  if (seuil === undefined) return null;
+  return { texte: `Depuis ${jours} j`, attention: jours > seuil };
+}
+
+/** RG-REC-116 point 2 : date d'entrée dans l'étape actuelle = dernier événement arrivé dans cette étape, sinon date de candidature. */
+export function entreeDansEtape(colonne: Colonne, dateCandidature: string, evenements: readonly { colonne_arrivee: string; cree_le: string }[]): string {
+  let derniere: string | null = null;
+  for (const e of evenements) if (e.colonne_arrivee === colonne && (derniere === null || e.cree_le > derniere)) derniere = e.cree_le;
+  return derniere ?? dateCandidature;
+}
