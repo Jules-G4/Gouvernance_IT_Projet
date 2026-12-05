@@ -404,3 +404,8 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .carteDemande[data-statut="en_attente"] { border-left-color: var(--jules-attention-texte); }
 .carteDemande[data-statut="acceptee"] { border-left-color: var(--jules-succes-texte); }
 .carteDemande[data-statut="refusee"] { border-left-color: var(--jules-erreur-texte); }
+/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche */
+.avisResume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin: 0; }
+.avisListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.avisListe li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-2); }
+.avisListe q { font-style: italic; color: var(--jules-texte); flex: 1 1 240px; }

@@ -26,7 +26,8 @@ import PreciserMotif from "./PreciserMotif";
 import RetirerRefus from "./RetirerRefus";
 import { etiquetteCandidat } from "@/lib/recrutement/regles";
 import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntretien";
-import GrilleEntretien from "./GrilleEntretien";
+import GrilleEntretien, { APPRECIATION_LIBELLE } from "./GrilleEntretien";
+import type { Appreciation, SyntheseAvis } from "@/lib/recrutement/avis-regles";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
@@ -183,6 +184,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
       {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
+      {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
+      {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
       {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
       <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
@@ -454,5 +457,36 @@ export function OngletHistorique({ fiche }: { fiche: FicheVue }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+/** RG-REC-118 (D-280) : bloc « Avis des entretiens ». Présentation seule : les comptes arrivent calculés par le serveur. */
+export function AvisEntretiens({ avis, onGrille }: { avis: SyntheseAvis; onGrille: (id: string | null) => void }) {
+  const ordre: Appreciation[] = ["tres_satisfaisant", "satisfaisant", "a_approfondir"];
+  const ton: Record<Appreciation, "succes" | "neutre" | "attention"> = { tres_satisfaisant: "succes", satisfaisant: "neutre", a_approfondir: "attention" };
+  return (
+    <section aria-labelledby="h-avis" className={s.blocFiche}>
+      <h3 id="h-avis">Avis des entretiens</h3>
+      {avis.grillesTerminees === 0 ? (
+        <p className="vide">{avis.grillesEnCours === 1 ? "1 grille en cours, pas encore terminée." : `${avis.grillesEnCours} grilles en cours, pas encore terminées.`}</p>
+      ) : (
+        <>
+          <p className={s.avisResume}>
+            <span>{avis.grillesTerminees === 1 ? "1 grille terminée" : `${avis.grillesTerminees} grilles terminées`}{avis.grillesEnCours > 0 ? ` · ${avis.grillesEnCours} en cours` : ""}</span>
+            {ordre.filter((a) => avis.comptes[a] > 0).map((a) => <Badge key={a} statut={ton[a]} icone={null}>{APPRECIATION_LIBELLE[a]} · {avis.comptes[a]}</Badge>)}
+          </p>
+          <ul className={s.avisListe}>
+            {avis.avis.map((x) => (
+              <li key={x.entretienId}>
+                <span className={s.meta}>Entretien du {dateFr(x.debut.slice(0, 10))}</span>
+                {x.synthese ? <q>{x.synthese}</q> : <span className="vide">Pas de synthèse écrite.</span>}
+                <Bouton variante="discret" compact onClick={() => onGrille(x.entretienId)}>Ouvrir la grille</Bouton>
+              </li>
+            ))}
+          </ul>
+          <p className="legende">Les appréciations aident à préparer la décision ; elles ne la prennent pas.</p>
+        </>
+      )}
+    </section>
   );
 }
