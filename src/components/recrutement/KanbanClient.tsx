@@ -19,7 +19,7 @@ import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } fro
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
 import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
@@ -322,6 +322,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
+                        {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
                         {c.source !== "Interne" && c.source !== "Site carrière" && <span className={s.meta}>Source : {c.source}</span>}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}

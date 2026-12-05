@@ -5,7 +5,7 @@
  * (une action serveur par indicateur, qui ne reçoit QUE le nom de l'indicateur). La phrase « Aide à la lecture, pas une décision. »
  * est dans l'en-tête, donc visible bloc fermé. Aucun calcul dans le navigateur.
  */
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { actionIndicateurPin, type ReponseActionPin } from "@/app/(app)/people-insights/actions";
 import BulleJules from "@/components/jules/BulleJules";
 import { Bouton } from "@/components/ui/base";
@@ -56,8 +56,8 @@ export type LecturesPin = Record<IndicateurPin, Lecture>;
 
 /** Présentation du bloc (aucun accès au serveur) : utilisée par AideALaLecture et par les pages d'exemple de la passe visuelle. */
 export function VueAideALaLecture({
-  ouvert, lues, enCours, onBasculer, onReessayer,
-}: { ouvert: boolean; lues: LecturesPin; enCours: IndicateurPin | null; onBasculer: () => void; onReessayer: (n: IndicateurPin) => void }) {
+  ouvert, lues, enCours, onBasculer, onReessayer, integre = false,
+}: { ouvert: boolean; lues: LecturesPin; enCours: IndicateurPin | null; onBasculer: () => void; onReessayer: (n: IndicateurPin) => void; /** D-273 : onglet « People Insights » de People analytics : titre simple (pas de bascule), chiffres affichés d'emblée. */ integre?: boolean }) {
   const idCorps = useId();
   const idTitre = useId();
   const phrase = ouvert ? phraseJulesPin(lues) : null;
@@ -85,6 +85,16 @@ export function VueAideALaLecture({
     );
   }
 
+  if (integre) {
+    return (
+      <section className={st.bloc} aria-labelledby={idTitre}>
+        <h2 id={idTitre}>{PIN.titreOnglet}</h2>
+        <p className={st.sousTitre}>{PIN.sousTitre}</p>
+        <p className={st.phrase}><strong>{PIN.phraseGras}</strong> {PIN.phraseSuite}</p>
+        {corps}
+      </section>
+    );
+  }
   return (
     <section className={st.bloc} aria-labelledby={idTitre}>
       <h2 id={idTitre} className={st.titre}>
@@ -100,8 +110,9 @@ export function VueAideALaLecture({
   );
 }
 
-export default function AideALaLecture() {
-  const [ouvert, setOuvert] = useState(false);
+/** `integre` (D-273) : onglet de People analytics : les 3 indicateurs sont demandés dès l'affichage, sans clic (RG-PIN-03 reste vrai hors de l'onglet). */
+export default function AideALaLecture({ integre = false }: { integre?: boolean } = {}) {
+  const [ouvert, setOuvert] = useState(integre);
   const [lues, setLues] = useState<LecturesPin>({ anciennete: ATTENTE, absenteisme: ATTENTE, rotation: ATTENTE });
   const [enCours, setEnCours] = useState<IndicateurPin | null>(null);
   const demande = useRef(false);
@@ -133,5 +144,13 @@ export default function AideALaLecture() {
     setEnCours(null);
   }
 
-  return <VueAideALaLecture ouvert={ouvert} lues={lues} enCours={enCours} onBasculer={basculer} onReessayer={(n) => void reessayer(n)} />;
+  useEffect(() => {
+    if (integre && !demande.current) {
+      demande.current = true;
+      ORDRE.forEach((n) => void lire(n));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [integre]);
+
+  return <VueAideALaLecture integre={integre} ouvert={ouvert} lues={lues} enCours={enCours} onBasculer={basculer} onReessayer={(n) => void reessayer(n)} />;
 }
