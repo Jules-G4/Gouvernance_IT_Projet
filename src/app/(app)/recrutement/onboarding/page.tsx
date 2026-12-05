@@ -1,6 +1,6 @@
 /**
- * Liste des onboardings : une ligne par candidat intégré, avancement de la checklist et statut. Mêmes droits que la fiche d'onboarding
- * (RH_ADMIN en vue RH ; manager en vue manager pour ses offres) ; le serveur relit le droit pour chaque offre. Autres : page « refusée ».
+ * Liste des onboardings : une ligne par candidat intégré, avancement de la checklist et statut. Mêmes droits que la fiche d'onboarding :
+ * RH_ADMIN en vue RH seulement (D-248, relu par le serveur). Autres : page « refusée ».
  */
 import type { Metadata } from "next";
 import Link from "next/link";
