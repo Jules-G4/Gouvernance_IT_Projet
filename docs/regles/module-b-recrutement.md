@@ -1425,3 +1425,13 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une personne arrivée il y a 30 jours, **quand** elle ouvre son accueil, **alors** la ligne « Ton questionnaire d'intégration est prêt » mène à la page du questionnaire ; après envoi, la ligne disparaît.
 - **Étant donné** une personne arrivée il y a 29 jours, **quand** elle tente de répondre (appel direct), **alors** la base refuse (REC_QUESTIONNAIRE_A_VENIR).
 - **Étant donné** un questionnaire rempli, **quand** le manager de l'offre tente d'ouvrir l'onboarding, **alors** l'accès est refusé (D-248).
+
+### RG-REC-125 — Qualité du recrutement
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-292)
+**Source** : CDC §7.6 (statistiques) ; RG-STA-01 à 05 (filtres) ; RG-REC-124 (questionnaire) ; benchmark people analytics (quality of hire : rétention à 90 jours, satisfaction des nouveaux arrivants)
+**Règle** : (1) Population : les recrutements comptés par le chiffre clé « Recrutements » (offres retenues par les filtres, intégration dans la période) qui ont une fiche d'onboarding. (2) Rétention à 90 jours : parmi les recrues arrivées depuis au moins 90 jours, part encore sous contrat à J+90 (pas de fin de contrat, ou fin de contrat à J+90 ou après), arrondie à 0,1 % ; « — » si aucune recrue éligible. (3) Satisfaction d'intégration : part des réponses « Plutôt d'accord » et « Tout à fait d'accord » au questionnaire J+30, globale et par phrase, affichée seulement à partir de 5 questionnaires (anonymat). (4) Par source : nombre de recrutements et « n sur m » encore en poste à 90 jours. (5) Agrégats seulement ; RH_ADMIN en vue RH.
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : candidat interne → fin de contrat lue sur sa fiche existante ; 4 questionnaires → « résultat affiché à partir de 5 ».
+**Critères d'acceptation** :
+- **Étant donné** 2 recrues LinkedIn arrivées il y a plus de 90 jours dont une partie avant J+90, **quand** le RH ouvre l'onglet Recrutement, **alors** « Encore en poste à 90 jours » affiche 50,0 % et « 1 sur 2 » pour LinkedIn.
