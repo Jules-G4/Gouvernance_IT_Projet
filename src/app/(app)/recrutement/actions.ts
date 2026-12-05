@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
 import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
@@ -274,6 +275,18 @@ export async function actionAnnulerDemande(id: string) {
 }
 
 // D-291 (RG-REC-124) : suivi d'intégration 30-60-90
+export async function actionSuggestionsCreneaux(carteId: string, duree: number) {
+  return avecCtx((ctx) => suggestionsCreneaux(ctx, carteId, duree));
+}
+export async function actionCreerLienCreneaux(carteId: string, creneaux: string[], type: string, duree: number) {
+  return avecCtx((ctx) => creerLienCreneaux(ctx, carteId, { creneaux, type, duree }));
+}
+export async function actionRevoquerLienCreneaux(carteId: string) {
+  return avecCtx((ctx) => revoquerLienCreneaux(ctx, carteId));
+}
+export async function actionLienDeCarte(carteId: string) {
+  return avecCtx((ctx) => lienDeCarte(ctx, carteId));
+}
 export async function actionDemanderApprobation(carteId: string, salaire: string) {
   return avecCtx((ctx) => demanderApprobation(ctx, carteId, salaire));
 }

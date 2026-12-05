@@ -6,6 +6,7 @@
  * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
 import { approbationsAValider } from "@/lib/recrutement/approbation";
+import { liensExpiresRh } from "@/lib/recrutement/liens-creneaux";
 import { mesFilleuls } from "@/lib/recrutement/parrain";
 import { tachesParrainAFaire } from "@/lib/recrutement/parrain-regles";
 import { contexteRec } from "@/lib/recrutement/contexte";
@@ -25,7 +26,7 @@ import { phraseEtape } from "@/lib/accueil-phrases";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -115,6 +116,13 @@ const sourceApprobations = () => proteger(async () => {
   return sourceOk([ligneApprobations(await approbationsAValider(c.ctx))]);
 });
 
+/** D-303 (RG-REC-137) : liens de créneaux expirés que j'ai envoyés (vue RH). */
+const sourceLiensExpires = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneLiensExpires(await liensExpiresRh(c.ctx))]);
+});
+
 type Lecture = { etat: "carte"; sources: SourceFaire[]; moiId: number; vue: VueTaches } | { etat: "aucune" } | { etat: "panne" };
 
 /** Sources de la carte pour la personne connectée et sa vue active (relues ici). `demandes` : déjà calculée par la page, sinon relue. */
@@ -146,7 +154,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceLiensExpires()]) };
   }
   return { etat: "aucune" };
 }

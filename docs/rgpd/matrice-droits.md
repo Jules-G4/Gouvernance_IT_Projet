@@ -833,3 +833,5 @@ Détail, risques R-ONB-01 à 07 et cas de contournement CT-ONB-01 à 15 : `docs/
 | « Ma première semaine » : manager, parrain, collègues (prénom, nom, poste) | — | — | — | ✅ à partir de J-7 |
 | Proposer un salaire à approuver | ✅ ses offres (tracé) | ❌ | ❌ | ❌ |
 | Approuver ou refuser le salaire proposé | en secours seulement | ✅ manager de l'offre (tracé) | ❌ | ❌ |
+| Envoyer ou révoquer un lien de créneaux (RG-REC-134) | ✅ ses offres (tracé) | ❌ | ❌ | ❌ |
+| Choisir un créneau (page publique, jeton valable 7 jours, usage unique) | — | — | — | candidat sans compte : intitulé de l'offre et créneaux seulement |
