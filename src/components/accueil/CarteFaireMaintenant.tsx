@@ -101,6 +101,8 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
       {carte.etat === "a_jour" && etat?.genre !== "a_jour" && <p>{FAIRE.aJour}</p>}
       {carte.etat === "panne" && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
       {carte.etat === "lignes" && carte.panne && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurPartielle} />}
+      {/* D-302 : la case « C'est fait » expliquée une fois, en une ligne */}
+      {carte.etat === "lignes" && lignes.length > 0 && <p className="legende">{FAIRE.aideCase}</p>}
       {/* Les onglets apparaissent dans l'ordre de leur tâche la plus prioritaire (les lignes arrivent déjà ordonnées, RG-GTA-141) */}
       {carte.etat === "lignes" && [...THEMES].sort((a, b) => rang(a) - rang(b)).map((t) => {
         const l = lignes.filter((x) => themeDe(x.lien.href) === t);

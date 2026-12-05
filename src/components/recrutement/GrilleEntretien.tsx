@@ -138,7 +138,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                 <Bouton enCours={occupe} onClick={() => enregistrer(true)}>Terminer la grille</Bouton>
               </div>
             ) : <p className="legende">{g.terminee ? "Cette grille est terminée : elle ne se modifie plus." : "Cette candidature est fermée ou l'entretien annulé : la grille est en lecture seule."}</p>}
-            {modifiable && <p className="legende">« Terminer la grille » exige une appréciation pour chaque compétence et ton avis (Oui ou Non), puis marque l&apos;entretien comme réalisé.</p>}
+            {modifiable && <p className="legende">Pour terminer : une appréciation par compétence et ton avis (Oui ou Non).</p>}
           </>
         )}
       </div>

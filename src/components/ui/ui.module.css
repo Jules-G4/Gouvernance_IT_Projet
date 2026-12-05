@@ -272,6 +272,13 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
   .tableau td[data-libelle=""] { grid-template-columns: 1fr; }
   .tableau td[data-libelle=""]::before { display: none; }
 }
+/* D-302 : en tablette, fiche compacte : le nom en titre sur toute la largeur, les autres champs sur 2 colonnes (libellé au-dessus de la valeur) */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .tableau tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--jules-esp-5); }
+  .tableau td { grid-template-columns: 1fr; gap: 2px; }
+  .tableau td:first-child { grid-column: 1 / -1; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); padding-bottom: var(--jules-esp-2); }
+  .tableau td:first-child::before { display: none; }
+}
 
 /* ---------- C-03 Puces de filtre ---------- */
 .puces { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
