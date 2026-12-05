@@ -1,6 +1,6 @@
 # Lot D : différenciation (idées 1, 2, 6, 7, 8), spec courte
 
-Validation du périmètre : Elsa PAYAN, 05/12/2026 (carte de décision). Les règles ci-dessous sont **proposées** (RG-REC-129 à 137) : elles demandent une validation explicite (CLAUDE.md §7, déclencheur 1). Les choix par défaut sont marqués ★.
+Validation du périmètre : Elsa PAYAN, 05/12/2026 (carte de décision). Règles **validées** par Elsa PAYAN le 05/12/2026 à 21:08 (D-303), choix par défaut ★ compris. Les choix par défaut sont marqués ★.
 
 Skills appliqués : product-owner (moins d'écrans : tout se greffe sur des écrans existants), rh-metier, rgpd-securite, ux-ui.
 
