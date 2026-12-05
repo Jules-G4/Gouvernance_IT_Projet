@@ -19,7 +19,7 @@ import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } fro
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
 import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
@@ -78,6 +78,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   useMotifDefautInitial(motifTri, setMotifTri);
   const [erreurMotifTri, setErreurMotifTri] = useState<string | null>(null);
   useEffect(() => { try { setMotifPlusTardEtat(localStorage.getItem("jules-motif-plus-tard") === "1"); } catch { /* stockage indisponible : la case reste décochée */ } }, []);
+  // D-278 : « ?fiche=<id> » (lien de « Mon pipeline ») ouvre la fiche de cette candidature si elle est dans ce tableau (le serveur a déjà filtré les cartes)
+  useEffect(() => {
+    const id = typeof adresse.fiche === "string" ? adresse.fiche : null;
+    const c = id ? kanban.cartes.find((x) => x.id === id) : undefined;
+    if (c) setFiche({ carte: c });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const fermerToast = useCallback(() => setToast(null), []);
@@ -234,6 +241,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   return (
     <div className={s.pile}>
       <EnTetePage
+        compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
         titre={offre.intitule}
         compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
@@ -255,7 +263,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
       {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
-      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte && estRh ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (
@@ -266,7 +273,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
-      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
@@ -331,6 +337,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
+                        {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
                         {c.source !== "Interne" && c.source !== "Site carrière" && <span className={s.meta}>Source : {c.source}</span>}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
@@ -371,6 +379,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           );
         })}
       </div>
+      {/* D-277 : aides secondaires sous le tableau, pour que les colonnes soient visibles dès l'ouverture */}
+      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
+      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
 
       {comparaison && (
         <PanneauLateral titre="Comparer les candidatures" libelleFermer="Fermer" onFermer={() => setComparaison(false)} centre>
