@@ -236,9 +236,11 @@ describe("Scénario de démonstration de 90 secondes (sans nouvel écran, sans c
       "Comment poser un congé ?", "Comment sont comptés les jours d'absence ?", "Que peut faire un manager ?", "Qui voit mes absences ?",
     ]);
     expect(suggestionsPour("COLLABORATEUR", "collaborateur")).not.toContain("Où créer une offre ?");
-    expect(suggestionsPour("RH_ADMIN", "rh").slice(0, 6)).toEqual([
-      "Comment poser un congé ?", "Comment sont comptés les jours d'absence ?", "Où créer une offre ?", "Comment avancer un candidat ?", "Que peut faire un manager ?", "Qui voit mes absences ?",
+    // D-285 : en vue RH, le cœur de métier (recrutement, onboarding) d'abord, puis le scénario de démonstration
+    expect(suggestionsPour("RH_ADMIN", "rh").slice(0, 4)).toEqual([
+      "Où créer une offre ?", "Comment avancer un candidat ?", "Où retrouver l'onboarding d'une nouvelle arrivée ?", "Où retrouver un entretien ?",
     ]);
+    expect(suggestionsPour("RH_ADMIN", "rh").slice(4, 6)).toEqual(["Comment poser un congé ?", "Comment sont comptés les jours d'absence ?"]);
     expect(suggestionsPour("RH_ADMIN", "collaborateur")).not.toContain("Comment avancer un candidat ?");
     for (const [p, v] of [["RH_ADMIN", "rh"], ["MANAGER", "manager"], ["COLLABORATEUR", "collaborateur"], ["RH_ADMIN", "collaborateur"]] as const) {
       expect(new Set(suggestionsPour(p, v)).size).toBe(suggestionsPour(p, v).length);
