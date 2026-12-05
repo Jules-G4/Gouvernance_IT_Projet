@@ -80,8 +80,8 @@ export async function actionDeplacer(carteId: string, demande: DemandeMouvement)
   return avecCtx((ctx) => deplacerCarte(ctx, carteId, typeof demande === "object" && demande ? demande : { depuis: null, vers: null }));
 }
 
-export async function actionFiche(carteId: string) {
-  return avecCtx((ctx) => ficheCandidat(ctx, carteId));
+export async function actionFiche(carteId: string, apercu = false) {
+  return avecCtx((ctx) => ficheCandidat(ctx, carteId, apercu === true)); // D-288 : apercu = préchargement, sans effet de bord
 }
 export async function actionNotes(carteId: string) {
   return avecCtx((ctx) => notesCandidat(ctx, carteId));
