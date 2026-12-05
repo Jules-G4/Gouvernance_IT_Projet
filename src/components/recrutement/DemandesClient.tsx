@@ -6,7 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
 import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
 import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
@@ -54,7 +54,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
   const visibles = filtre === "toutes" ? demandes : demandes.filter((d) => d.statut === filtre);
   return (
     <div className={s.pile}>
-      <h1>Demandes de recrutement</h1>
+      <EnTetePage titre="Demandes de recrutement" sousTitre={rh ? "Les besoins des managers à étudier : accepte pour créer l'offre, ou refuse avec un motif." : "Décris un besoin de recrutement ; le service RH l'étudie et crée l'offre."} />
       {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
       {!rh && (
         <Carte as="section" aria-labelledby="h-nouvelle-demande" className={s.pile}>
