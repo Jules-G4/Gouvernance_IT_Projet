@@ -4,7 +4,7 @@ import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
+import { actionCocherTache, actionCorrigerArrivee, actionMarquerPointIntegration } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
@@ -12,6 +12,7 @@ import type { OnboardingVue } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
 import { libelleEssai } from "@/lib/recrutement/pdf";
 import { PHASES_ONBOARDING } from "@/lib/recrutement/onboarding-echeances";
+import { ECHELLE_INTEGRATION, QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import s from "./recrutement.module.css";
 
 export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue }) {
@@ -51,6 +52,16 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       setSurcharge((x) => { const y = { ...x }; delete y[numero]; return y; });
       setToast({ type: "erreur", texte: message });
     }
+  }
+  // D-291 : J+60 / J+90 marqués par le RH (le questionnaire J+30 est rempli par la personne elle-même)
+  async function marquerPoint(jalon: string, fait: boolean) {
+    setOccupe(true);
+    try {
+      const r = await actionMarquerPointIntegration(f.id, jalon, fait);
+      if ("statut" in r && r.statut === "ok") routeur.refresh();
+      else setToast({ type: "erreur", texte: "message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché : rien n'a été modifié." });
+    } catch { setToast({ type: "erreur", texte: "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie." }); }
+    setOccupe(false);
   }
   async function corriger() {
     setOccupe(true);
@@ -126,6 +137,39 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
             </section>
           );
         })}
+      </Carte>
+      {/* D-291 (RG-REC-124) : suivi 30-60-90, après la checklist : questionnaire J+30 (réponses visibles du RH seulement), points J+60 et J+90 */}
+      <Carte aria-labelledby="titre-suivi">
+        <h2 id="titre-suivi">Suivi des 90 premiers jours</h2>
+        <ul className={s.taches}>
+          {f.suivi.jalons.map((j) => {
+            const interne = j.id === "j30" && "interne" in f.collaborateur;
+            return (
+              <li key={j.id} className={s.tache}>
+                {j.id === "j30"
+                  ? <span>{j.libelle}</span>
+                  : <Choix checked={j.etat === "faite"} disabled={occupe} onChange={(e) => marquerPoint(j.id, e.target.checked)}>{j.libelle}</Choix>}
+                {interne ? <Badge statut="neutre">Sans objet</Badge> : <>
+                  {j.etat !== "faite" && <span className={s.meta}>{j.id === "j30" ? "S'ouvre le" : "Pour le"} {dateFr(j.echeance)}</span>}
+                  {j.etat === "en_retard" && <Badge statut="erreur">{j.id === "j30" ? "Pas encore de réponse" : "En retard"}</Badge>}
+                  {j.etat === "aujourdhui" && <Badge statut="attention">Aujourd&apos;hui</Badge>}
+                  {j.etat === "faite" && j.faitLe && <span className={s.meta}>{j.id === "j30" ? `Répondu le ${dateHeure(j.faitLe)}` : `${dateHeure(j.faitLe)} — ${j.par}`}</span>}
+                </>}
+              </li>
+            );
+          })}
+        </ul>
+        {f.suivi.reponses ? (
+          <section aria-labelledby="titre-reponses" className={s.phaseOnboarding}>
+            <h3 id="titre-reponses">Réponses au questionnaire d&apos;intégration</h3>
+            <Definitions elements={QUESTIONS_INTEGRATION.map((q, i) => {
+              const v = f.suivi.reponses!.valeurs[i] as 1 | 2 | 3 | 4;
+              return { cle: `q${i}`, terme: q, valeur: <Badge statut={v >= 3 ? "succes" : "attention"} icone={null}>{ECHELLE_INTEGRATION[v] ?? "—"}</Badge> };
+            })} />
+            {f.suivi.reponses.commentaire && <p><q>{f.suivi.reponses.commentaire}</q></p>}
+            <p className="legende">Ces réponses aident à réussir l&apos;intégration ; elles n&apos;évaluent pas la personne et ne sont pas visibles du manager.</p>
+          </section>
+        ) : !("interne" in f.collaborateur) && <p className="legende">La personne reçoit le questionnaire sur son accueil 30 jours après son arrivée.</p>}
       </Carte>
       <Carte aria-labelledby="titre-collab">
         <h2 id="titre-collab">Collaborateur</h2>

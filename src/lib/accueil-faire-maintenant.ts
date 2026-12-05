@@ -106,6 +106,11 @@ export function ligneDecisionDemande(d: { id: string; intitule: string; statut: 
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 
+/** D-291 (RG-REC-124) : questionnaire d'intégration ouvert (J+30) et pas encore rempli : une action pour la personne recrutée. */
+export function ligneQuestionnaireIntegration(ouvert: boolean): LigneFaire | null {
+  return ouvert ? { id: "questionnaire-integration", ordre: 3, texte: "Ton questionnaire d'intégration est prêt : 2 minutes pour nous dire comment se passe ton arrivée.", lien: { href: "/integration", libelle: "Répondre" } } : null;
+}
+
 export function ligneRappel(r: RappelCollab): LigneFaire {
   const href = `/absences/demande/${r.idDemande}`;
   if (r.genre === "refusee") return { id: `rappel-${r.idDemande}`, ordre: 2, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirLeMotif } };

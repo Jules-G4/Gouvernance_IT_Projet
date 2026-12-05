@@ -1413,3 +1413,15 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Critères d'acceptation** :
 - **Étant donné** 3 candidatures sorties de « Présélectionné » après 10, 20 et 30 jours et 3 sorties de « Nouveau » après 2, 4 et 6 jours, **quand** le RH ouvre l'onglet Recrutement de People analytics, **alors** l'étape la plus longue est « Présélectionné », 20,0 jours en moyenne.
 **Simplification assumée** : S-REC-33.
+
+### RG-REC-124 — Suivi d'intégration 30-60-90 et questionnaire à J+30
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-291)
+**Source** : CDC §7.5 (onboarding) ; RG-REC-121 (phases et échéances) ; benchmark onboarding (plans 30-60-90, enquêtes d'intégration : BambooHR, Workday, Eloomi)
+**Règle** : (1) La fiche d'onboarding montre « Suivi des 90 premiers jours » : J+30 questionnaire d'intégration, J+60 point à mi-parcours avec le manager, J+90 bilan d'intégration ; échéances déduites de la date d'arrivée (calendaires), états Fait / Aujourd'hui / En retard / À venir comme RG-REC-121. (2) Questionnaire : 5 phrases (poste conforme à la présentation, matériel et accès dès l'arrivée, accompagnement du manager, intégration dans l'équipe, recommandation de l'entreprise), échelle d'accord en 4 points sans position neutre, commentaire facultatif de 1 000 caractères. (3) Seule la personne recrutée répond, depuis son accueil (ligne « À faire maintenant ») ou la page « Mon questionnaire d'intégration », une seule fois, à partir de J+30 ; l'onboarding est retrouvé par son identifiant de session. (4) Le RH (vue RH) lit les réponses sur la fiche d'onboarding ; le manager ne les voit jamais (D-248). Les réponses ne servent pas à évaluer la personne. (5) J+60 et J+90 sont marqués ou retirés par le RH une fois la personne arrivée. (6) Candidat interne (pas de compte créé par l'onboarding) : J+30 « Sans objet ».
+**Rôles concernés** : RH_ADMIN (vue RH), personne recrutée (profil COLLABORATEUR)
+**Cas limites** : arrivée corrigée → échéances recalculées ; réponse déjà donnée → « Merci pour tes réponses ! » ; personne non recrutée par le module → « Aucun questionnaire pour toi ».
+**Critères d'acceptation** :
+- **Étant donné** une personne arrivée il y a 30 jours, **quand** elle ouvre son accueil, **alors** la ligne « Ton questionnaire d'intégration est prêt » mène à la page du questionnaire ; après envoi, la ligne disparaît.
+- **Étant donné** une personne arrivée il y a 29 jours, **quand** elle tente de répondre (appel direct), **alors** la base refuse (REC_QUESTIONNAIRE_A_VENIR).
+- **Étant donné** un questionnaire rempli, **quand** le manager de l'offre tente d'ouvrir l'onboarding, **alors** l'accès est refusé (D-248).
