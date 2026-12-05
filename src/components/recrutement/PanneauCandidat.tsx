@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
+import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import MenuActions from "@/components/ui/MenuActions";
 import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
@@ -27,14 +27,15 @@ import PreciserMotif from "./PreciserMotif";
 import RetirerRefus from "./RetirerRefus";
 import { etiquetteCandidat } from "@/lib/recrutement/regles";
 import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntretien";
-import GrilleEntretien from "./GrilleEntretien";
+import GrilleEntretien, { APPRECIATION_LIBELLE } from "./GrilleEntretien";
+import type { Appreciation, SyntheseAvis } from "@/lib/recrutement/avis-regles";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { motif_precise: "Motif précisé", creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied }: { /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied, navigation }: { /** D-279 : candidat précédent / suivant du tableau (ordre des colonnes), touches ← et → ; absent = pas de navigation. */ navigation?: { position: number; total: number; precedent: (() => void) | null; suivant: (() => void) | null }; /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -62,6 +63,26 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     setTimeout(() => banniereSucces.current?.focus(), 0);
   }, [charger]);
   const rectification = mode === "rectifier" && fiche?.site?.peutEffacer === true;
+  // D-279 : ← et → passent au candidat précédent ou suivant, sauf pendant une saisie ou une fenêtre ouverte au-dessus de la fiche
+  useEffect(() => {
+    if (!navigation) return;
+    const touche = (e: KeyboardEvent) => {
+      const cible = e.target as HTMLElement | null;
+      if (e.altKey || e.ctrlKey || e.metaKey || planifier || grille !== null || rectification) return;
+      if (cible && (cible.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName))) return;
+      if (e.key === "ArrowLeft" && navigation.precedent) { e.preventDefault(); navigation.precedent(); }
+      if (e.key === "ArrowRight" && navigation.suivant) { e.preventDefault(); navigation.suivant(); }
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [navigation, planifier, grille, rectification]);
+  const boutonsNavigation = navigation && navigation.total > 1 ? (
+    <span className={s.navFiche}>
+      <BoutonIcone icone="flecheRetour" libelle="Candidat précédent (touche ←)" discret disabled={!navigation.precedent} onClick={() => navigation.precedent?.()} />
+      <span className={s.navFicheTexte} aria-live="polite">{navigation.position} / {navigation.total}</span>
+      <BoutonIcone icone="suivant" libelle="Candidat suivant (touche →)" discret disabled={!navigation.suivant} onClick={() => navigation.suivant?.()} />
+    </span>
+  ) : null;
 
   return (
     <PanneauLateral
@@ -70,6 +91,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
         <>
+          {boutonsNavigation}
           {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
           <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
           <MenuActions entrees={[
@@ -77,7 +99,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
             ...(onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" ? [{ libelle: "Refuser la candidature", danger: true, onSelect: onRefuser }] : []),
           ]} />
         </>
-      ) : undefined}
+      ) : boutonsNavigation ?? undefined}
     >
       {planifier && fiche && <FormulaireEntretien carteId={fiche.id} dejaPasse={planifier === "passe"} onFermer={() => setPlanifier(false)} onFait={async (idEntretien) => { const passe = planifier === "passe"; setPlanifier(false); await charger(); if (passe && idEntretien) setGrille(idEntretien); }} />}
       <div className={grille !== null && !rectification ? s.ficheEtGrille : undefined}>
@@ -97,7 +119,12 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
           onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes et échanges" }, { id: "historique", libelle: "Historique" }]}
         />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
-        {!fiche && !erreur && <p>Je prépare la fiche…</p>}
+        {/* D-279 : squelette de chargement au lieu d'une phrase seule (la fiche garde sa forme pendant la lecture) */}
+        {!fiche && !erreur && (
+          <div className={s.squeletteFiche} aria-busy="true" aria-label="Chargement de la fiche">
+            <span /><span /><span /><span className="sr-only">Chargement de la fiche</span>
+          </div>
+        )}
         {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
         {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
         {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
@@ -184,6 +211,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
       {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
+      {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
+      {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
       {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
       <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
@@ -457,5 +486,36 @@ export function OngletHistorique({ fiche }: { fiche: FicheVue }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+/** RG-REC-118 (D-280) : bloc « Avis des entretiens ». Présentation seule : les comptes arrivent calculés par le serveur. */
+export function AvisEntretiens({ avis, onGrille }: { avis: SyntheseAvis; onGrille: (id: string | null) => void }) {
+  const ordre: Appreciation[] = ["tres_satisfaisant", "satisfaisant", "a_approfondir"];
+  const ton: Record<Appreciation, "succes" | "neutre" | "attention"> = { tres_satisfaisant: "succes", satisfaisant: "neutre", a_approfondir: "attention" };
+  return (
+    <section aria-labelledby="h-avis" className={s.blocFiche}>
+      <h3 id="h-avis">Avis des entretiens</h3>
+      {avis.grillesTerminees === 0 ? (
+        <p className="vide">{avis.grillesEnCours === 1 ? "1 grille en cours, pas encore terminée." : `${avis.grillesEnCours} grilles en cours, pas encore terminées.`}</p>
+      ) : (
+        <>
+          <p className={s.avisResume}>
+            <span>{avis.grillesTerminees === 1 ? "1 grille terminée" : `${avis.grillesTerminees} grilles terminées`}{avis.grillesEnCours > 0 ? ` · ${avis.grillesEnCours} en cours` : ""}</span>
+            {ordre.filter((a) => avis.comptes[a] > 0).map((a) => <Badge key={a} statut={ton[a]} icone={null}>{APPRECIATION_LIBELLE[a]} · {avis.comptes[a]}</Badge>)}
+          </p>
+          <ul className={s.avisListe}>
+            {avis.avis.map((x) => (
+              <li key={x.entretienId}>
+                <span className={s.meta}>Entretien du {dateFr(x.debut.slice(0, 10))}</span>
+                {x.synthese ? <q>{x.synthese}</q> : <span className="vide">Pas de synthèse écrite.</span>}
+                <Bouton variante="discret" compact onClick={() => onGrille(x.entretienId)}>Ouvrir la grille</Bouton>
+              </li>
+            ))}
+          </ul>
+          <p className="legende">Les appréciations aident à préparer la décision ; elles ne la prennent pas.</p>
+        </>
+      )}
+    </section>
   );
 }
