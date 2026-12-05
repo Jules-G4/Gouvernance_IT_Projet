@@ -14,6 +14,8 @@ import { syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
 import { listeOffres } from "@/lib/recrutement/offres";
+import { tachesRecrutement } from "@/lib/recrutement/a-faire";
+import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 import { calculerValideur, delegationEnCours, estActifLe, JAMAIS_DELEGATAIRE, type PersonneAbs } from "@/lib/absences/valideur";
 import { MAX_CONTACTS_RH, type PersonneIdentite, type SourcesIdentite } from "./identite";
 import type { LigneListe, Sources } from "./types";
@@ -101,6 +103,30 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
         const k = await kanbanDe(rec, offre.id);
         if (k.statut !== "ok") continue;
         for (const c of k.kanban.cartes) if (c.colonne === "Présélectionné") lignes.push({ nom: `${c.prenom} ${c.nom}`, offre: offre.intitule });
+      }
+      return lignes;
+    },
+    /**
+     * D-270 : RH en vue RH = les tâches de l'accueil du recrutement (tachesRecrutement + demandes en attente) ; manager en vue Manager = candidatures « Nouveau »
+     * et « Présélectionné » des offres qui lui sont rattachées (kanbanDe refuse les autres). Nombres et intitulés d'offre seuls, jamais de nom de candidat.
+     * Le RH en vue Manager et toute vue Collaborateur sont arrêtés avant (intention RH_MANAGER) ; ce garde-fou refuse aussi ici (défense en profondeur).
+     */
+    async resteAFaireRecrutement() {
+      if (!rec.estRh && !(rec.moi.profil === "MANAGER" && rec.vue === "manager")) return null;
+      const r = await listeOffres(rec);
+      if (r.statut !== "ok") return null;
+      const pluriel = (n: number, un: string, plus: string) => `${n} ${n > 1 ? plus : un}`;
+      if (rec.estRh) {
+        const nb = await nbDemandesEnAttente(rec).catch(() => 0);
+        return tachesRecrutement(r.offres, rec.dateRef, nb).map((x) => ({ texte: x.texte, href: x.href }));
+      }
+      const lignes: { texte: string; href: string }[] = [];
+      for (const o of r.offres.filter((x) => x.statut === "publiee" && x.kanban)) {
+        const k = await kanbanDe(rec, o.id);
+        if (k.statut !== "ok") continue;
+        const n = (col: string) => k.kanban.cartes.filter((c) => c.colonne === col).length;
+        if (n("Nouveau")) lignes.push({ texte: `${o.intitule} : ${pluriel(n("Nouveau"), "candidature à trier", "candidatures à trier")}`, href: `/recrutement/offres/${o.id}` });
+        if (n("Présélectionné")) lignes.push({ texte: `${o.intitule} : ${pluriel(n("Présélectionné"), "candidat présélectionné, entretien à planifier", "candidats présélectionnés, entretiens à planifier")}`, href: `/recrutement/offres/${o.id}` });
       }
       return lignes;
     },
