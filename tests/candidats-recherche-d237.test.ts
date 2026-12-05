@@ -27,3 +27,16 @@ describe("D-248 barre de recherche de candidats", () => {
     expect(onglets).not.toContain("\"Candidats\"");
   });
 });
+
+import { rechercheUtileSur } from "@/components/recrutement/RechercheCandidatsSelonPage";
+describe("D-276 : une seule barre de recherche par page", () => {
+  it("affichée sur les listes du module", () => {
+    for (const c of ["/recrutement", "/recrutement/demandes", "/recrutement/vivier", "/recrutement/calendrier"]) expect(rechercheUtileSur(c)).toBe(true);
+  });
+  it("retirée de l'Onboarding, du tableau d'une offre (recherche propre) et des formulaires", () => {
+    for (const c of ["/recrutement/onboarding", "/recrutement/onboarding/abc", "/recrutement/offres/abc", "/recrutement/offres/nouvelle", "/recrutement/offres/abc/modifier", "/recrutement/mes-candidatures", "/recrutement/modeles-grille"]) expect(rechercheUtileSur(c)).toBe(false);
+  });
+  it("le droit d'afficher reste décidé par le serveur dans le layout", () => {
+    expect(layout).toContain("{afficher && <RechercheCandidatsSelonPage />}");
+  });
+});
