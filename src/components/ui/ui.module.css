@@ -361,6 +361,7 @@ button.onglet { font-family: inherit; cursor: pointer; }
 /* ---------- En-tête de page commun : retour, titre, compteur, sous-titre, actions ---------- */
 /* Touche de couleur (retour d'Elsa) : bandeau d'en-tête sur le fond doux d'action ; textes encre / texte-2 / action dessus mesurés ≥ 4,5:1 */
 .entetePage { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); }
+.entetePageCompact { padding: var(--jules-esp-2) var(--jules-esp-4); gap: var(--jules-esp-1); }
 .entetePageRetour { align-self: flex-start; width: fit-content; margin-right: auto; }
 .entetePageLigne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); }
 .entetePageGauche { display: flex; align-items: center; gap: var(--jules-esp-4); min-width: 0; flex: 1 1 320px; }
