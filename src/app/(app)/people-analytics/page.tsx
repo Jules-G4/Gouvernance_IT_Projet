@@ -3,13 +3,15 @@
  * Recrutement (statistiques du CDC §7.6, D-140) et People Insights (aide à la lecture, D-107). RH_ADMIN en vue RH seulement :
  * tout autre profil ou vue reçoit « Accès refusé » (contrôle serveur, comme chaque sous-composant qui relit aussi les droits).
  * Aucun calcul ici : chaque onglet réutilise son composant et ses contrôles.
+ * D-273 : en-tête commun (EnTetePage), titres des blocs = nom de l'onglet, People Insights ouvert d'emblée dans son onglet.
  */
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import AideALaLecture from "@/components/people-insights/AideALaLecture";
 import StatistiquesRecrutement from "@/components/recrutement/StatistiquesRecrutement";
 import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
-import { Onglets } from "@/components/ui/base";
+import { EnTetePage, Onglets } from "@/components/ui/base";
+import s from "@/components/recrutement/recrutement.module.css";
 import { ouvrirRec } from "../recrutement/garde";
 
 export const metadata: Metadata = { title: "People analytics" };
@@ -25,8 +27,8 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
   const o = typeof q.onglet === "string" && (ONGLETS as readonly string[]).includes(q.onglet) ? (q.onglet as Onglet) : "effectifs";
   const lien = (x: Onglet) => (x === "effectifs" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--jules-esp-4)" }}>
-      <h1>People analytics</h1>
+    <div className={s.pile}>
+      <EnTetePage titre="People analytics" sousTitre="Effectifs, recrutement et indicateurs RH de l'entreprise." />
       <Onglets
         etiquette="Sections de People analytics"
         onglets={[
@@ -35,9 +37,9 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
           { href: lien("insights"), libelle: "People Insights", actif: o === "insights" },
         ]}
       />
-      {o === "effectifs" && <BlocEffectifsRh filtres={q} />}
+      {o === "effectifs" && <BlocEffectifsRh filtres={q} titre="Effectifs" />}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
-      {o === "insights" && <AideALaLecture />}
+      {o === "insights" && <AideALaLecture integre />}
     </div>
   );
 }
