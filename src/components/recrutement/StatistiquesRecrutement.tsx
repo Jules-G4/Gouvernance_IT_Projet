@@ -3,6 +3,7 @@
  * D-140 (retours de recette du 01/12/2026) : présentation en tableau de bord (chiffres clés + graphiques, RG-STA-05), filtres par service,
  * offre (recherche avec suggestions), statut et période (RG-STA-01 à 04), export Excel / CSV des agrégats, global ou par tableau (RG-STA-06).
  * RG-REC-122 (D-284) : carte « Goulots du recrutement ».
+ * RG-REC-125 (D-292) : carte « Qualité du recrutement » (rétention à 90 jours, satisfaction d'intégration, par source).
  */
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import CarteDelai from "@/components/recrutement/CarteDelai";
@@ -17,6 +18,8 @@ import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regl
 import { statistiques } from "@/lib/recrutement/statistiques";
 import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
 import { SEUIL_GOULOT } from "@/lib/recrutement/goulots-regles";
+import { SEUIL_QUESTIONNAIRES } from "@/lib/recrutement/qualite-regles";
+import { QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
@@ -101,6 +104,37 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
               } }))}
             />
             <p className="legende">Durée moyenne : de l&apos;entrée dans l&apos;étape à la sortie (étape suivante, retour, refus ou intégration), pour les candidatures de la période. Attente actuelle : candidatures encore dans l&apos;étape aujourd&apos;hui.</p>
+          </Carte>
+
+          <Carte as="section" aria-labelledby="t-qualite">
+            <div className={s.enteteCarte}><h2 id="t-qualite">Qualité du recrutement</h2></div>
+            <div className={s.grilleChiffres}>
+              <div className={s.kpi} data-ton="vert">
+                <h3>Encore en poste à 90 jours</h3>
+                <p className={s.kpiValeur}>{st.qualite.taux90 === null ? "—" : `${fr1(st.qualite.taux90)} %`}</p>
+                <p className={s.kpiNote}>{st.qualite.eligibles90 === 0 ? "Aucune recrue arrivée depuis 90 jours." : `${st.qualite.restes90} sur ${st.qualite.eligibles90} recrue${st.qualite.eligibles90 > 1 ? "s" : ""} arrivée${st.qualite.eligibles90 > 1 ? "s" : ""} depuis 90 jours.`}</p>
+              </div>
+              <div className={s.kpi} data-ton="bleu">
+                <h3>Satisfaction d&apos;intégration</h3>
+                <p className={s.kpiValeur}>{st.qualite.satisfaction === null ? "—" : `${fr1(st.qualite.satisfaction)} %`}</p>
+                <p className={s.kpiNote}>{st.qualite.satisfaction === null ? `${st.qualite.questionnaires} questionnaire${st.qualite.questionnaires > 1 ? "s" : ""} reçu${st.qualite.questionnaires > 1 ? "s" : ""} : résultat affiché à partir de ${SEUIL_QUESTIONNAIRES}.` : `Réponses « d'accord » sur ${st.qualite.questionnaires} questionnaires à 30 jours.`}</p>
+              </div>
+            </div>
+            {st.qualite.satisfaction !== null && (
+              <Tableau
+                legende="Satisfaction d'intégration par question (part des réponses « d'accord »)"
+                colonnes={[{ cle: "q", titre: "Phrase du questionnaire" }, { cle: "p", titre: "D'accord", nombre: true }]}
+                lignes={QUESTIONS_INTEGRATION.map((q, i) => ({ cle: `q${i}`, cellules: { q, p: st.qualite.parQuestion[i] === null ? "—" : `${fr1(st.qualite.parQuestion[i]!)} %` } }))}
+              />
+            )}
+            {st.qualite.parSource.length > 0 && (
+              <Tableau
+                legende="Recrutements et rétention à 90 jours par source"
+                colonnes={[{ cle: "source", titre: "Source" }, { cle: "recrues", titre: "Recrutements", nombre: true }, { cle: "restes", titre: "En poste à 90 jours", nombre: true }]}
+                lignes={st.qualite.parSource.map((l) => ({ cle: l.source, cellules: { source: l.source, recrues: l.recrues, restes: l.eligibles90 === 0 ? "—" : `${l.restes90} sur ${l.eligibles90}` } }))}
+              />
+            )}
+            <p className="legende">Recrutements de la période (filtres compris). Rétention : recrues arrivées depuis au moins 90 jours, encore sous contrat 90 jours après leur arrivée. Agrégats seulement.</p>
           </Carte>
 
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai moyen de recrutement", lignesStats("stats-delais", st).length)} />
