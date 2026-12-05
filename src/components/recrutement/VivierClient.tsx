@@ -9,7 +9,7 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { actionListeVivier } from "@/app/(app)/recrutement/actions";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Badge, Banniere, Bouton, EtatVide, LienBouton, type ColonneTableau } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, EnTetePage, EtatVide, LienBouton, type ColonneTableau } from "@/components/ui/base";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { Toast } from "@/components/ui/interactifs";
 import { dateFr } from "@/lib/recrutement/regles";
@@ -93,7 +93,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
 
   return (
     <div className={s.pile}>
-      <div className={s.entete}><h1>Vivier</h1></div>
+      <EnTetePage titre="Vivier" sousTitre="Les profils à garder en tête pour de prochaines offres." />
 
       {indispo && (
         <div className={s.indispo}>
