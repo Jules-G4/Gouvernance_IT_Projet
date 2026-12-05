@@ -21,6 +21,7 @@ import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
+import ModelesMessages from "./ModelesMessages";
 import ApercuCv from "./ApercuCv";
 import PreciserMotif from "./PreciserMotif";
 import RetirerRefus from "./RetirerRefus";
@@ -408,6 +409,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
+      {/* RG-REC-120 (D-282) : messages au candidat selon l'étape, pour le RH gestionnaire (fiche modifiable) */}
+      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} />}
     </div>
   );
 }
