@@ -1414,6 +1414,16 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** 3 candidatures sorties de « Présélectionné » après 10, 20 et 30 jours et 3 sorties de « Nouveau » après 2, 4 et 6 jours, **quand** le RH ouvre l'onglet Recrutement de People analytics, **alors** l'étape la plus longue est « Présélectionné », 20,0 jours en moyenne.
 **Simplification assumée** : S-REC-33.
 
+### RG-REC-123 — Kit d'entretien : questions par compétence et avis Oui / Non
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-289)
+**Source** : CDC §7.4 (entretiens) ; RG-REC-63 à 66 (grille) ; RG-REC-27 (aucun score) ; RG-REC-118 ; benchmark ATS (interview kits et scorecards : Greenhouse, Ashby)
+**Règle** : (1) Chaque critère « compétence » de la grille propose deux questions : une question comportementale (situation, action, résultat) qui cite la compétence, et une question propre à la famille de la compétence (management, relation client, communication, projet, analyse de données, expertise réglementaire), sinon une question générique sur une difficulté surmontée. Questions affichées comme aide, jamais enregistrées ni notées. (2) Chaque compétence accepte une note d'observation facultative (1 000 caractères). (3) L'évaluateur donne son avis sur le candidat : « Oui, je recommande » ou « Non, je ne recommande pas » ; l'avis est obligatoire pour terminer la grille (contrôlé par le serveur et par la base). (4) La fiche candidat compte les avis Oui et Non des grilles terminées et rappelle l'avis de chaque entretien ; aucune agrégation en décision, aucun score : la décision reste humaine. (5) Mêmes droits que la grille (RG-REC-63 à 66, D-206).
+**Rôles concernés** : RH_ADMIN (offres qu'il a créées), MANAGER rattaché à l'offre
+**Cas limites** : grille enregistrée avant D-289 sans avis → lisible, comptée sans avis ; grille terminée → avis figé.
+**Critères d'acceptation** :
+- **Étant donné** une grille dont toutes les compétences sont appréciées mais sans avis, **quand** l'évaluateur clique « Terminer la grille », **alors** le message « Pour terminer la grille, donne ton avis : recommandes-tu ce candidat (Oui ou Non) ? » s'affiche et l'entretien reste « planifié ».
+- **Étant donné** deux grilles terminées avec Oui et une avec Non, **quand** le RH ouvre la fiche, **alors** le bloc « Avis des entretiens » affiche « Oui · 2 » et « Non · 1 », sans note globale.
 ### RG-REC-124 — Suivi d'intégration 30-60-90 et questionnaire à J+30
 **Statut** : Validée
 **Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-291)

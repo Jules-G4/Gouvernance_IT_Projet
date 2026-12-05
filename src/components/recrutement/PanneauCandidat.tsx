@@ -23,6 +23,7 @@ import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ModelesMessages from "./ModelesMessages";
 import ApercuCv from "./ApercuCv";
+import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
 import PreciserMotif from "./PreciserMotif";
 import RetirerRefus from "./RetirerRefus";
 import { etiquetteCandidat } from "@/lib/recrutement/regles";
@@ -35,7 +36,7 @@ import s from "./recrutement.module.css";
 type Onglet = "candidature" | "notes" | "historique";
 const LIBELLE_EVENEMENT: Record<string, string> = { motif_precise: "Motif précisé", creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
-export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied, navigation }: { /** D-279 : candidat précédent / suivant du tableau (ordre des colonnes), touches ← et → ; absent = pas de navigation. */ navigation?: { position: number; total: number; precedent: (() => void) | null; suivant: (() => void) | null }; /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
+export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied, navigation }: { /** D-279 : candidat précédent / suivant du tableau (ordre des colonnes), touches ← et → ; absent = pas de navigation. */ navigation?: { position: number; total: number; precedent: (() => void) | null; suivant: (() => void) | null; /** D-288 : ids des fiches voisines, préchargées. */ voisins?: string[] }; /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
   const [fiche, setFiche] = useState<FicheVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("candidature");
@@ -55,7 +56,17 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
       else setErreur("Oups, cette fiche n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie.");
     } catch { setErreur("Oups, cette fiche n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie."); }
   }, [carte.id]);
-  useEffect(() => { charger(); }, [charger]);
+  // D-288 : affichage immédiat si la fiche a été préchargée (survol, voisine), puis relecture complète en arrière-plan (repère « Non consultée », fraîcheur)
+  useEffect(() => {
+    let actif = true;
+    const pre = prendreFichePrechargee(carte.id);
+    if (pre) pre.then((r) => { if (actif && r.statut === "ok") setFiche((f) => f ?? r.fiche); }).catch(() => {});
+    charger();
+    return () => { actif = false; };
+  }, [carte.id, charger]);
+  // D-288 : les fiches précédente et suivante sont préchargées pour que ← et → soient instantanés
+  const voisins = navigation?.voisins?.join("|") ?? "";
+  useEffect(() => { if (fiche) for (const id of voisins.split("|")) if (id) prechargerFiche(id); }, [fiche, voisins]);
   /** Retour à la fiche après une demande traitée : fiche relue, bannière Succès persistante, focus sur la bannière. */
   const apresDemande = useCallback(async (message: string) => {
     await charger();
@@ -504,10 +515,18 @@ export function AvisEntretiens({ avis, onGrille }: { avis: SyntheseAvis; onGrill
             <span>{avis.grillesTerminees === 1 ? "1 grille terminée" : `${avis.grillesTerminees} grilles terminées`}{avis.grillesEnCours > 0 ? ` · ${avis.grillesEnCours} en cours` : ""}</span>
             {ordre.filter((a) => avis.comptes[a] > 0).map((a) => <Badge key={a} statut={ton[a]} icone={null}>{APPRECIATION_LIBELLE[a]} · {avis.comptes[a]}</Badge>)}
           </p>
+          {/* D-289 : avis Oui / Non des évaluateurs, comptés et jamais transformés en décision */}
+          {(avis.recommandations.oui > 0 || avis.recommandations.non > 0) && (
+            <p className={s.avisResume}>
+              <span>Recommandations</span>
+              {avis.recommandations.oui > 0 && <Badge statut="succes" icone={null}>Oui · {avis.recommandations.oui}</Badge>}
+              {avis.recommandations.non > 0 && <Badge statut="attention" icone={null}>Non · {avis.recommandations.non}</Badge>}
+            </p>
+          )}
           <ul className={s.avisListe}>
             {avis.avis.map((x) => (
               <li key={x.entretienId}>
-                <span className={s.meta}>Entretien du {dateFr(x.debut.slice(0, 10))}</span>
+                <span className={s.meta}>Entretien du {dateFr(x.debut.slice(0, 10))}{x.recommandation ? ` · ${x.recommandation === "oui" ? "Recommande" : "Ne recommande pas"}` : ""}</span>
                 {x.synthese ? <q>{x.synthese}</q> : <span className="vide">Pas de synthèse écrite.</span>}
                 <Bouton variante="discret" compact onClick={() => onGrille(x.entretienId)}>Ouvrir la grille</Bouton>
               </li>
