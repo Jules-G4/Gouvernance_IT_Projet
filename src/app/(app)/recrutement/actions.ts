@@ -62,7 +62,7 @@ export async function actionLienVisio(entretienId: string, lien: string) {
 export async function actionGrille(entretienId: string) {
   return avecCtx((ctx) => lireGrille(ctx, entretienId));
 }
-export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: boolean) {
+export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown; recommandation?: unknown }, terminer: boolean) {
   return avecCtx((ctx) => enregistrerGrille(ctx, entretienId, saisie, terminer));
 }
 export async function actionCartesActives(id: string) {

@@ -42,6 +42,7 @@ export const MSG: Record<string, string> = {
   REC_COMPETENCES: "Les compétences repérées ne sont pas valides.",
   REC_GRILLE_TERMINEE: "Cette grille est terminée : elle ne se modifie plus.",
   REC_GRILLE_INCOMPLETE: "Pour terminer la grille, choisis une appréciation pour chaque critère.",
+  REC_GRILLE_AVIS: "Pour terminer la grille, donne ton avis : recommandes-tu ce candidat (Oui ou Non) ?",
   REC_GRILLE_VALEUR: "Une valeur de la grille n'est pas valide : vérifie les longueurs et les appréciations.",
   REC_PAS_REFUSEE: "Cette candidature n'est pas refusée : rien à retirer.",
   REC_MOTIF_RETRAIT: "Explique en quelques mots pourquoi tu retires le refus (255 caractères au plus).",

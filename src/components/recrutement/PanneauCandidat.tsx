@@ -504,10 +504,18 @@ export function AvisEntretiens({ avis, onGrille }: { avis: SyntheseAvis; onGrill
             <span>{avis.grillesTerminees === 1 ? "1 grille terminée" : `${avis.grillesTerminees} grilles terminées`}{avis.grillesEnCours > 0 ? ` · ${avis.grillesEnCours} en cours` : ""}</span>
             {ordre.filter((a) => avis.comptes[a] > 0).map((a) => <Badge key={a} statut={ton[a]} icone={null}>{APPRECIATION_LIBELLE[a]} · {avis.comptes[a]}</Badge>)}
           </p>
+          {/* D-289 : avis Oui / Non des évaluateurs, comptés et jamais transformés en décision */}
+          {(avis.recommandations.oui > 0 || avis.recommandations.non > 0) && (
+            <p className={s.avisResume}>
+              <span>Recommandations</span>
+              {avis.recommandations.oui > 0 && <Badge statut="succes" icone={null}>Oui · {avis.recommandations.oui}</Badge>}
+              {avis.recommandations.non > 0 && <Badge statut="attention" icone={null}>Non · {avis.recommandations.non}</Badge>}
+            </p>
+          )}
           <ul className={s.avisListe}>
             {avis.avis.map((x) => (
               <li key={x.entretienId}>
-                <span className={s.meta}>Entretien du {dateFr(x.debut.slice(0, 10))}</span>
+                <span className={s.meta}>Entretien du {dateFr(x.debut.slice(0, 10))}{x.recommandation ? ` · ${x.recommandation === "oui" ? "Recommande" : "Ne recommande pas"}` : ""}</span>
                 {x.synthese ? <q>{x.synthese}</q> : <span className="vide">Pas de synthèse écrite.</span>}
                 <Bouton variante="discret" compact onClick={() => onGrille(x.entretienId)}>Ouvrir la grille</Bouton>
               </li>

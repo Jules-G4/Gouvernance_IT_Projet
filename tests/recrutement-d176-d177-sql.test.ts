@@ -125,8 +125,8 @@ describe("D-177 : grille d'entretien", () => {
     await db.query("update entretiens_recrutement set debut = now() - interval '1 hour' where id=$1", [p.id]);
     return { c, e: p.id as string };
   };
-  const enregistrer = (e: string, crit: unknown, terminer: boolean, q1 = "Q", s1 = "S") =>
-    fn("select rec_enregistrer_grille($1,$2::jsonb,$3,$4,$5,1091,'RH') as r", [e, JSON.stringify(crit), q1, s1, terminer]);
+  const enregistrer = (e: string, crit: unknown, terminer: boolean, q1 = "Q", s1 = "S", avis: string | null = "oui") =>
+    fn("select rec_enregistrer_grille($1,$2::jsonb,$3,$4,$5,1091,'RH',$6) as r", [e, JSON.stringify(crit), q1, s1, terminer, avis]);
 
   it("enregistrer sans terminer : l'entretien reste « planifié » ; reprise possible", async () => {
     const { e } = await entretienPasse();
@@ -141,7 +141,11 @@ describe("D-177 : grille d'entretien", () => {
     expect(await enregistrer(e, [], true)).toMatchObject({ ok: false, code: "REC_GRILLE_INCOMPLETE" });
     expect((await q("select statut from entretiens_recrutement where id=$1", [e]))[0].statut).toBe("planifie");
     const ok = grilleOk.map((x) => ({ ...x, appreciation: "satisfaisant" }));
+    // RG-REC-123 (D-289) : sans avis Oui / Non, la grille ne se termine pas ; un avis hors liste est refusé
+    expect(await enregistrer(e, ok, true, "Q", "S", null)).toMatchObject({ ok: false, code: "REC_GRILLE_AVIS" });
+    expect(await enregistrer(e, ok, false, "Q", "S", "peut-etre")).toMatchObject({ ok: false, code: "REC_GRILLE_VALEUR" });
     expect(await enregistrer(e, ok, true)).toMatchObject({ ok: true, terminee: true });
+    expect((await q("select recommandation from grilles_entretien where entretien_id=$1", [e]))[0].recommandation).toBe("oui");
     expect((await q("select statut from entretiens_recrutement where id=$1", [e]))[0].statut).toBe("realise");
     expect((await q("select evenement from journal_recrutement where evenement in ('grille_terminee','entretien_realise') and detail is not distinct from detail order by evenement")).map((r) => r.evenement)).toEqual(expect.arrayContaining(["grille_terminee", "entretien_realise"]));
     expect(await enregistrer(e, ok, false)).toMatchObject({ ok: false, code: "REC_GRILLE_TERMINEE" });
@@ -234,7 +238,7 @@ describe("D-200 : modèles de grille d'entretien", () => {
     const p = await planifier(c);
     await db.query("update entretiens_recrutement set debut = now() - interval '1 hour' where id=$1", [p.id]);
     const e = p.id as string;
-    const enr = (crit: unknown, terminer: boolean) => fn("select rec_enregistrer_grille($1,$2::jsonb,'','S',$3,1091,'RH') as r", [e, JSON.stringify(crit), terminer]);
+    const enr = (crit: unknown, terminer: boolean) => fn("select rec_enregistrer_grille($1,$2::jsonb,'','S',$3,1091,'RH','non') as r", [e, JSON.stringify(crit), terminer]);
     const question = { libelle: "Votre parcours ?", type: "question", appreciation: "", note: "Longue réponse" };
     expect(await enr([question, { libelle: "Compétence : SIRH", type: "competence", appreciation: "", note: "" }], true)).toMatchObject({ code: "REC_GRILLE_INCOMPLETE" });
     expect(await enr([{ ...question, type: "autre" }], false)).toMatchObject({ code: "REC_GRILLE_VALEUR" });

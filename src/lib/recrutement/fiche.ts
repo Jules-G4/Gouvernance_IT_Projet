@@ -71,10 +71,10 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown): Promise<{ st
   if (e.error) throw new Error("entretiens");
   // RG-REC-118 : grilles des entretiens de CETTE candidature (droit déjà vérifié) ; une panne n'empêche pas la fiche de s'ouvrir
   const idsEntretiens = (e.data ?? []).map((x) => x.id as string);
-  const gr = idsEntretiens.length ? await a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le").in("entretien_id", idsEntretiens).limit(100) : { data: [], error: null };
+  const gr = idsEntretiens.length ? await a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le, recommandation").in("entretien_id", idsEntretiens).limit(100) : { data: [], error: null };
   const debutDe = new Map((e.data ?? []).map((x) => [x.id as string, x.debut as string]));
-  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null }[]).map((g) => ({
-    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese,
+  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null; recommandation: string | null }[]).map((g) => ({
+    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese, recommandation: g.recommandation,
   })));
   const comp: Comparatif | null = null; // D-198 : le comparatif n'est plus affiché ni calculé (la correspondance fait foi)
   const ids = new Set<number>();
