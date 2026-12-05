@@ -7,7 +7,7 @@ import { contientRadical, mots } from "./normalisation";
 import type { ProfilAssistant, VueAssistant } from "./types";
 
 export type CodeIntention =
-  | "CONGES_SOLDE" | "RECRUTEMENTS_EN_COURS" | "CANDIDATS_ATTENTE_ENTRETIEN"
+  | "CONGES_SOLDE" | "RECRUTEMENTS_EN_COURS" | "CANDIDATS_ATTENTE_ENTRETIEN" | "RECRUTEMENT_A_FAIRE"
   | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "AIDE";
 
 export interface Intention {
@@ -36,6 +36,9 @@ export const INTENTIONS: Intention[] = [
     groupes: [["recrutement"], ["offre", "emploi"], ["offre", "cours"], ["offre"], ["poste", "ouvert"]] },
   { code: "CANDIDATS_ATTENTE_ENTRETIEN", exemple: "Quels candidats sont en attente d'entretien ?", droits: RH_MANAGER,
     groupes: [["candidat", "entretien"], ["candidat", "attente"], ["candidat"], ["candidature"]] },
+  // D-270 : « ce qui reste à faire » ; comme les autres données de recrutement : RH en vue RH et manager en vue manager (le RH en vue Manager reçoit la réponse neutre, ANO-CF-04)
+  { code: "RECRUTEMENT_A_FAIRE", exemple: "Qu'est-ce qui reste à faire en recrutement ?", droits: RH_MANAGER,
+    groupes: [["reste", "faire", "recrutement"], ["prochaine", "etape", "recrutement"], ["recrutement", "urgent"], ["faire", "aujourd", "recrutement"]] },
   { code: "ENTRETIENS_A_REALISER", exemple: "Quels collaborateurs ont un entretien à réaliser ?", droits: RH_MANAGER,
     groupes: [["entretien", "realiser"], ["entretien", "faire"], ["entretien", "mener"], ["entretien", "conduire"], ["entretien", "collaborateur"]] },
   { code: "OBJECTIFS_EN_RETARD", exemple: "Quels objectifs sont en retard ?", droits: TOUS, // collaborateur : ses propres objectifs seulement (RGPD B)
