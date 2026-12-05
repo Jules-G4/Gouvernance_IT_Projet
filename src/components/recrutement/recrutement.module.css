@@ -18,6 +18,9 @@
 @media (max-width: 720px) { .offre { grid-template-columns: 1fr; } }
 .offre h2, .offre h3 { margin: 0; }
 .meta { font-size: var(--jules-t-md); color: var(--jules-texte-2); margin: 0; }
+/* RG-REC-116 : « Depuis N j » au-delà du seuil indicatif (jetons du thème, aucune couleur en dur) */
+.compteursPipeline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.etapeAttention { font-size: var(--jules-t-md); margin: 0; color: var(--jules-attention-texte); background: var(--jules-attention-fond); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-2); width: fit-content; font-weight: 600; }
 .badges { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
 
 /* Formulaires */
@@ -26,7 +29,8 @@
 @media (min-width: 720px) { .grille2 { grid-template-columns: 1fr 1fr; } }
 
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
-.kanban { display: grid; grid-template-columns: repeat(4, minmax(216px, 1fr)) minmax(150px, 0.6fr); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+/* D-277 : 5 colonnes visibles en 13 pouces (1366 px avec la barre latérale) */
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)) minmax(140px, 0.6fr); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
 .colonneEtTri > .colonne { flex: 1; }
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
@@ -404,6 +408,12 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .carteDemande[data-statut="en_attente"] { border-left-color: var(--jules-attention-texte); }
 .carteDemande[data-statut="acceptee"] { border-left-color: var(--jules-succes-texte); }
 .carteDemande[data-statut="refusee"] { border-left-color: var(--jules-erreur-texte); }
+/* D-279 : navigation précédent / suivant de la fiche candidat et squelette de chargement */
+.navFiche { display: inline-flex; align-items: center; gap: var(--jules-esp-1); }
+.navFicheTexte { font-size: var(--jules-t-md); color: var(--jules-texte-2); min-width: 3.5em; text-align: center; }
+.squeletteFiche { display: grid; grid-template-columns: 1fr 1fr; gap: var(--jules-esp-3); }
+.squeletteFiche > span:not(.sr-only) { display: block; height: 96px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+.squeletteFiche > span:nth-child(3) { grid-column: 1 / -1; height: 160px; }
 /* RG-REC-118 (D-280) : avis des entretiens en tête de fiche */
 .avisResume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin: 0; }
 .avisListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }

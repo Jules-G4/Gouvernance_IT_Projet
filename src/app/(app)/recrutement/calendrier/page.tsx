@@ -2,7 +2,7 @@
  * RB-12 : calendrier des entretiens de recrutement, jour, semaine ou mois (RG-REC-26, D-159). RH : tous ; manager rattaché : ses offres ; autres : refus.
  */
 import type { Metadata } from "next";
-import { EtatVide } from "@/components/ui/base";
+import { EnTetePage, EtatVide } from "@/components/ui/base";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import CalendrierEntretiens from "@/components/recrutement/CalendrierEntretiens";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
@@ -33,7 +33,7 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   return (
     <div className={s.pile}>
       <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} demandes={nbDem} />
-      <div className={s.entete}><h1>Calendrier</h1></div>
+      <EnTetePage titre="Calendrier" sousTitre="Les entretiens de recrutement et tes événements, par jour, semaine ou mois." />
       <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} evenements={evenements} />
       {r.creneaux.length === 0 && evenements.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
     </div>
