@@ -1403,3 +1403,13 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une arrivée le 04/01/2027, **quand** le RH ouvre la fiche le 06/01/2027, **alors** les tâches du premier jour non cochées sont « En retard » et la formation est « Pour le 03/02/2027 ».
 - **Étant donné** la liste des onboardings le 22/12/2026, **quand** le RH l'ouvre, **alors** la prochaine tâche de Julie ROUSSEAU est « Accès informatiques, pour le 31/12/2026 ».
 **Simplification assumée** : S-REC-32.
+### RG-REC-122 — Goulots du tunnel de recrutement
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-284, accord général d'Elsa PAYAN sur les propositions d'amélioration de People analytics)
+**Source** : CDC §7.6 (statistiques) ; RG-REC-35 (taux de conversion) ; RG-STA-01 à 05 (filtres) ; D-284
+**Règle** : (1) Pour chaque candidature retenue par les filtres, l'historique donne ses passages : temps passé dans chaque étape, de l'entrée (date de candidature pour « Nouveau », sinon jour du mouvement, heure de Paris) à la sortie (étape suivante, retour, refus ou intégration) ; une candidature encore active est « en cours » dans son étape depuis son dernier mouvement. (2) Par étape active (Nouveau, Présélectionné, Entretien planifié, Offre envoyée) : durée moyenne des sorties (0,1 jour), nombre de sorties, nombre en cours et attente moyenne actuelle, taux de passage à l'étape suivante (RG-REC-35). (3) Goulot principal : étape à la durée moyenne la plus longue, sur au moins 3 sorties ; sinon aucun goulot désigné. (4) Agrégats seulement (aucun nom, aucune note, aucun motif) ; RH_ADMIN en vue RH (comme RG-STA). (5) Les corrections de coordonnées et effacements de CV ne sont pas des mouvements (D-124).
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : une seule sortie d'une étape de 90 jours → affichée, jamais désignée comme goulot ; candidature sans mouvement → en cours dans « Nouveau ».
+**Critères d'acceptation** :
+- **Étant donné** 3 candidatures sorties de « Présélectionné » après 10, 20 et 30 jours et 3 sorties de « Nouveau » après 2, 4 et 6 jours, **quand** le RH ouvre l'onglet Recrutement de People analytics, **alors** l'étape la plus longue est « Présélectionné », 20,0 jours en moyenne.
+**Simplification assumée** : S-REC-33.
