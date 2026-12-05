@@ -4767,7 +4767,25 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
-## Entrée 103 : Analyse automatique des CV codée sur une branch, rattrapée par develop
+## Entrée 103 : Jules phase 2, « Qu'est-ce qui reste à faire en recrutement ? »
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Ajouter à Jules la réponse de données « Qu'est-ce qui reste à faire en recrutement ? » (RH en vue RH, manager en vue Manager), l'auditer côté droits et RGPD et écrire les tests de contournement.
+
+**Prompt initial** : « Reprise du projet SIRH Jules (repo Jules-G4/Gouvernance_IT_Projet). Applique CLAUDE.md. Je suis Elsa PAYAN. Le dernier jour travaillé est le 05/12/2026. […] A FAIRE 1. Jules phase 2. Elle n'est pas poussée : repartir de la branch feature/improve_jules_recruitment_onboarding_answers (PR 215) si le code local a disparu. - Ajouter l'intention de données RECRUTEMENT_A_FAIRE, « Qu'est-ce qui reste à faire en recrutement ? », réservée au RH en vue RH et au manager en vue manager. Le RH en vue Manager reçoit la réponse neutre, comme les autres intentions (ANO-CF-04). - La réponse est calculée côté serveur, plafonnée à 5 lignes, sans nom, jamais conservée, avec un « Y aller » vers /recrutement. - Fichiers : src/lib/assistant/{types,intentions,sources,service}.ts. RH : tachesRecrutement + nbDemandesEnAttente. Manager : kanbanDe, comptes « Nouveau » et « Présélectionné ». - Attention : les groupes de radicaux de l'intention ne doivent pas capter « Comment faire une demande de recrutement ? » (J-REC-25), ni « Quelles sont les candidatures ? » (CT-AST-05, neutre pour le collaborateur). - Ajouter les tests, puis npm run lint et npm test. 2. Audit rgpd-securite des réponses de données, tests E2E de contournement (manager non rattaché, collaborateur), puis PR. […] Règles : une branch = un sujet, PR vers develop, merge fait par un membre de l'équipe, release vers main seulement si je dis « release ». Style : technique et synthétique, en français, termes techniques en anglais. Il faut toujours avoir en tête le CDC » (extrait mot pour mot ; les passages […] portent sur le contexte Vercel, les PR ouvertes et les tâches 3 à 9, hors de cette entrée)
+
+**Résultat brut** : un commit WIP de la phase 2 existait déjà sur le remote (`feature/add_jules_recruitment_next_steps_answer`, « tests non validés »), alors que le prompt dit la phase 2 « non poussée » ; repris et corrigé : lien « Y aller » du RH pointait vers l'accueil (/) au lieu de /recrutement, commentaire de la source qui donnait au RH en vue Manager la réponse du manager, garde-fou ajouté dans la source. Écart constaté entre le texte de D-270 du 04/12 (« le RH en vue Manager reçoit la réponse du manager ») et la consigne du jour (réponse neutre) : précision ajoutée à D-270. 15 tests Vitest (un test sur le chemin « recrutement » échouait au premier passage : le collaborateur y a droit via J-REC-17, assertion corrigée) ; npm test 3 235 verts, lint vert. Audit rgpd-securite conforme (3 points mineurs), matrice JUL-06, spec E2E lecture seule CT-AST-30 et 31 (non jouée : production non déployée), PV. PR #216 vers develop, à merger après #215.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 104 : Analyse automatique des CV codée sur une branch, rattrapée par develop
 
 **Date, auteur et outil** : 30/11/2026 au 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5), skills product-owner, rh-metier, rgpd-securite, ux-ui
 
@@ -4785,7 +4803,7 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
-## Entrée 104 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
+## Entrée 105 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
 
 **Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5)
 
@@ -4793,7 +4811,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-267 consignée (D-209, D-218, D-230, D-240, D-248, D-261 puis D-262 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-272 consignée (D-209, D-218, D-230, D-240, D-248, D-261, D-262 puis D-267 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

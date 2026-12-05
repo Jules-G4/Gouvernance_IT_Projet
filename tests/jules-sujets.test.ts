@@ -49,13 +49,13 @@ describe("Chaque sujet retrouve sa fiche avec chacune de ses formulations (casse
 });
 
 describe("Couverture : les sujets GTA, REC et ENT du document (moins les deux « SANS RÈGLE »)", () => {
-  it("72 sujets GTA, REC et ENT codés ; J-GTA-25 et J-REC-18 ignorés ; J-ID-03 retiré", () => {
+  it("82 sujets GTA, REC et ENT codés (D-270 : 10 sujets J-REC-25 à 36 sauf 28 et 35) ; J-GTA-25 et J-REC-18 ignorés ; J-ID-03 retiré", () => {
     const gta = IDENTIFIANTS_COUVERTS.filter((x) => x.startsWith("J-GTA")).length;
     const rec = IDENTIFIANTS_COUVERTS.filter((x) => x.startsWith("J-REC")).length;
     const ent = IDENTIFIANTS_COUVERTS.filter((x) => x.startsWith("J-ENT")).length;
-    expect([gta, rec, ent]).toEqual([25, 23, 24]);
-    expect(IDENTIFIANTS_COUVERTS).toHaveLength(72);
-    expect(new Set(IDENTIFIANTS_COUVERTS).size).toBe(72);
+    expect([gta, rec, ent]).toEqual([25, 33, 24]);
+    expect(IDENTIFIANTS_COUVERTS).toHaveLength(82);
+    expect(new Set(IDENTIFIANTS_COUVERTS).size).toBe(82);
     for (const x of SUJETS_IGNORES) expect(IDENTIFIANTS_COUVERTS).not.toContain(x);
     expect(SUJETS_IDENTITE.map((s) => s.code)).toEqual(["J-ID-01", "J-ID-02", "J-ID-04", "J-ID-05", "J-ID-06", "J-ID-07", "J-ID-08"]);
     for (const code of Object.values(SUJETS_PORTES_PAR_ANCIENNES)) expect(FICHES.map((f) => f.code)).toContain(code);

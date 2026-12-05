@@ -3,11 +3,10 @@
  * D-244 (M5) : demandes de recrutement. Manager : formulaire de dépôt + suivi, annulation tant que la demande est en attente. RH : acceptation ou refus
  * (motif obligatoire). Le navigateur n'envoie que ses choix ; le serveur contrôle rôle, périmètre et statut.
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
 import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
 import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
@@ -101,12 +100,12 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
                     <div className={s.largeur}><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
                     {d.motifDecision && <div className={s.largeur}><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
                   </dl>
-                  {d.statut === "acceptee" && d.offreId && (rh || d.offreStatut !== "brouillon") && <Link href={`/recrutement/offres/${d.offreId}`}>Voir l&apos;offre</Link>}
+                  {d.statut === "acceptee" && d.offreId && (rh || d.offreStatut !== "brouillon") && <LienBouton compact variante="secondaire" href={`/recrutement/offres/${d.offreId}`}>Voir l&apos;offre</LienBouton>}
                   {d.statut === "acceptee" && !d.offreId && <Badge statut="attention" icone={null}>Offre non créée ou non reliée</Badge>}
                   {rh && d.statut === "acceptee" && !d.offreId && <Bouton compact variante="secondaire" onClick={() => { setOffreChoisie(""); setRelier(d); }}>Relier à une offre</Bouton>}
                   {!rh && d.statut === "acceptee" && !d.offreId && <span className={s.meta}>Le service RH n&apos;a pas encore relié cette demande à une offre.</span>}
                   {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre en préparation par le service RH.</span>}
-                  {rh && d.statut === "acceptee" && d.offreId && d.offreStatut === "brouillon" && <Link href={`/recrutement/offres/${d.offreId}/modifier`}>Compléter l&apos;offre</Link>}
+                  {rh && d.statut === "acceptee" && d.offreId && d.offreStatut === "brouillon" && <LienBouton compact variante="principal" href={`/recrutement/offres/${d.offreId}/modifier`}>Compléter l&apos;offre</LienBouton>}
                 </span>
                 <Badge statut={TON[d.statut]} icone={null}>{LIBELLE_STATUT_DEMANDE[d.statut]}</Badge>
                 {rh && d.statut === "en_attente" && (

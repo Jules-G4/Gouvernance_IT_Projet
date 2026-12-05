@@ -43,6 +43,8 @@ export interface Sources {
   soldes(): Promise<{ cp: number | null; rtt: number | null } | null>;
   offresEnCours(): Promise<{ intitule: string; candidatures: number | null }[] | null>;
   candidatsEnAttenteEntretien(): Promise<{ nom: string; offre: string }[] | null>;
+  /** D-270 : ce qui reste à faire en recrutement pour la personne (nombres seuls, jamais de nom) ; absent = « pas encore disponible ». */
+  resteAFaireRecrutement?(): Promise<{ texte: string; href: string }[] | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
   moduleC?: {
     entretiensARealiser(): Promise<LigneListe[] | null>;

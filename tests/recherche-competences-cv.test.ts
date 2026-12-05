@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * RG-FIL-19 (D-267) : la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV (D-188), sur la vraie base PGlite.
+ * RG-FIL-19 (D-272) : la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV (D-188), sur la vraie base PGlite.
  * Jeu fictif : Samir TEST (offre de 1002, aucune compétence déclarée, compétences repérées « SIRH, GPEC ») ; Nadia TEST (offre de 1094,
  * compétences repérées « Paie »). Le texte du CV n'est jamais conservé ni cherché.
  */
