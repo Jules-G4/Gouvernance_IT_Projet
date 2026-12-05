@@ -4,12 +4,17 @@
  * (onboarding retrouvé par son identifiant, relu côté serveur). Le manager n'a aucun accès aux réponses.
  */
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { vigilanceIntegration } from "./vigilance-regles";
 import { jalonsIntegration, lireReponsesIntegration, MAX_COMMENTAIRE_INTEGRATION, ouvertureQuestionnaire, questionnaireOuvert, type JalonVue } from "./suivi-integration-regles";
 
-export interface SuiviIntegrationVue { jalons: JalonVue[]; reponses: { valeurs: number[]; commentaire: string | null } | null }
+export interface SuiviIntegrationVue {
+  jalons: JalonVue[]; reponses: { valeurs: number[]; commentaire: string | null } | null;
+  /** RG-REC-127 (D-294) : raisons de vigilance (risque de départ en période d'essai) ; vide = rien à signaler. */
+  vigilance: string[];
+}
 
 /** Lecture pour la fiche d'onboarding (droit déjà vérifié par l'appelant). */
-export async function lireSuiviIntegration(onboardingId: string, arrivee: string, dateRef: string): Promise<SuiviIntegrationVue> {
+export async function lireSuiviIntegration(onboardingId: string, arrivee: string, dateRef: string, contexte: { finEssai: string | null; interne: boolean } = { finEssai: null, interne: false }): Promise<SuiviIntegrationVue> {
   const a = admin();
   const [q, p] = await Promise.all([
     a.from("onboarding_questionnaires").select("reponses, commentaire, repondu_le").eq("onboarding_id", onboardingId).maybeSingle(),
@@ -18,9 +23,11 @@ export async function lireSuiviIntegration(onboardingId: string, arrivee: string
   if (q.error) throw new Error("questionnaire");
   if (p.error) throw new Error("points");
   const points = (p.data ?? []).map((x) => ({ jalon: x.jalon as string, faitLe: x.fait_le as string, par: x.fait_par_libelle as string }));
+  const valeurs = q.data ? ((q.data.reponses as number[]) ?? []) : null;
   return {
     jalons: jalonsIntegration(arrivee, dateRef, q.data ? { reponduLe: q.data.repondu_le as string } : null, points),
-    reponses: q.data ? { valeurs: (q.data.reponses as number[]) ?? [], commentaire: (q.data.commentaire as string | null) ?? null } : null,
+    reponses: q.data ? { valeurs: valeurs ?? [], commentaire: (q.data.commentaire as string | null) ?? null } : null,
+    vigilance: vigilanceIntegration({ arrivee, dateRef, ...contexte, reponses: valeurs, j60Fait: points.some((x) => x.jalon === "j60") }),
   };
 }
 

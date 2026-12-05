@@ -4,6 +4,7 @@
  * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
  */
 import { lireSuiviIntegration, type SuiviIntegrationVue } from "./suivi-integration";
+import { vigilanceIntegration } from "./vigilance-regles";
 import { randomBytes } from "node:crypto";
 import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creation";
 import { estDateIso } from "@/lib/absences/calendrier";
@@ -65,15 +66,15 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   const l = await charger(ctx, onboardingId, "onboarding_page");
   if (!l) return refuse;
   const a = admin();
+  const cat = categorieDuNiveau(niveauEffectif(l));
+  const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
   // Tâches et manager lus ensemble (indépendants l'un de l'autre)
   const [t, m, suivi] = await Promise.all([
     a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true }),
     l.offre.id_manager !== null ? a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle() : Promise.resolve(null),
-    lireSuiviIntegration(l.ob.id, l.ob.date_arrivee, ctx.dateRef),
+    lireSuiviIntegration(l.ob.id, l.ob.date_arrivee, ctx.dateRef, { finEssai: essai.genre === "date" ? essai.fin : null, interne: l.carte.source === "Interne" }),
   ]);
   if (t.error) throw new Error("taches");
-  const cat = categorieDuNiveau(niveauEffectif(l));
-  const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
   let manager: string | null = null;
   if (m) {
     if (m.error) throw new Error("manager");
@@ -127,6 +128,8 @@ export interface LigneOnboarding {
   statut: "collaborateur_cree" | "arrivee_a_venir" | "en_cours"; statutLibelle: string;
   /** RG-REC-121 (D-283) : tâches en retard et prochaine tâche à faire (la plus proche échéance non cochée). */
   enRetard: number; prochaine: { libelle: string; echeance: string } | null;
+  /** RG-REC-127 (D-294) : raisons de vigilance d'intégration ; vide = rien à signaler. */
+  vigilance: string[];
 }
 export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string> = {
   collaborateur_cree: "Collaborateur créé", arrivee_a_venir: "Arrivée à venir", en_cours: "En cours",
@@ -141,14 +144,17 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
   if (ob.error) throw new Error("onboardings");
   const obs = ob.data ?? [];
   if (obs.length === 0) return { statut: "ok", lignes: [] };
-  const cs = await a.from("candidatures").select("id, nom, prenom, offre_id").in("id", obs.map((x) => x.candidature_id)).limit(1000);
+  const cs = await a.from("candidatures").select("id, nom, prenom, offre_id, source").in("id", obs.map((x) => x.candidature_id)).limit(1000);
   if (cs.error) throw new Error("candidatures");
   const offreIds = [...new Set((cs.data ?? []).map((c) => c.offre_id))];
-  const [of, ts] = await Promise.all([
+  const obIds = obs.map((x) => x.id);
+  const [of, ts, qs, ps] = await Promise.all([
     a.from("offres_emploi").select("id, intitule, type_contrat, niveau_classification, id_manager, statut, cree_par").in("id", offreIds).limit(1000),
-    a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obs.map((x) => x.id)).limit(5000),
+    a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obIds).limit(5000),
+    a.from("onboarding_questionnaires").select("onboarding_id, reponses").in("onboarding_id", obIds).limit(1000),
+    a.from("onboarding_points").select("onboarding_id, jalon").eq("jalon", "j60").in("onboarding_id", obIds).limit(1000),
   ]);
-  if (of.error || ts.error) throw new Error("liste onboarding");
+  if (of.error || ts.error || qs.error || ps.error) throw new Error("liste onboarding");
   const lignes: LigneOnboarding[] = [];
   for (const x of obs) {
     const c = (cs.data ?? []).find((y) => y.id === x.candidature_id);
@@ -169,6 +175,10 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
       id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut],
       enRetard: statut === "collaborateur_cree" && av.pourcent === 100 ? 0 : tachesEnRetard(echeances, ctx.dateRef),
       prochaine: prochaine ? { libelle: prochaine.libelle, echeance: prochaine.echeance! } : null,
+      vigilance: vigilanceIntegration({
+        arrivee: x.date_arrivee, dateRef: ctx.dateRef, finEssai: essai.genre === "date" ? essai.fin : null, interne: c.source === "Interne",
+        reponses: ((qs.data ?? []).find((q) => q.onboarding_id === x.id)?.reponses as number[] | undefined) ?? null, j60Fait: (ps.data ?? []).some((p) => p.onboarding_id === x.id),
+      }),
     });
   }
   return { statut: "ok", lignes };
