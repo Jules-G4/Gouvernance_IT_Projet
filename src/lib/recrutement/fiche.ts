@@ -84,12 +84,12 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
     ids.size ? a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").in("id_collaborateur", [...ids]) : Promise.resolve({ data: [] as { id_collaborateur: number; nom: string; prenom: string; date_embauche: string; date_fin_contrat: string | null }[], error: null }),
     interne ? Promise.resolve(null) : etatVivierCarte(ctx, c.data.email, colonne), // RG-INT-14 : jamais de vivier pour une candidature interne
     site && !apercu ? marquerConsultee(ctx, d.carte.id) : Promise.resolve(), // chacun vide SON repère « Non consultée » en ouvrant la fiche
-    idsEntretiens.length ? a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le").in("entretien_id", idsEntretiens).limit(100) : Promise.resolve({ data: [], error: null }),
+    idsEntretiens.length ? a.from("grilles_entretien").select("entretien_id, criteres, synthese, terminee_le, recommandation").in("entretien_id", idsEntretiens).limit(100) : Promise.resolve({ data: [], error: null }),
   ]);
   if (p.error) throw new Error("personnes");
   const debutDe = new Map((e.data ?? []).map((x) => [x.id as string, x.debut as string]));
-  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null }[]).map((g) => ({
-    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese,
+  const avis = gr.error ? null : syntheseAvis(((gr.data ?? []) as { entretien_id: string; criteres: unknown; synthese: string | null; terminee_le: string | null; recommandation: string | null }[]).map((g) => ({
+    entretienId: g.entretien_id, debut: debutDe.get(g.entretien_id) ?? "", terminee: g.terminee_le !== null, criteres: Array.isArray(g.criteres) ? (g.criteres as { appreciation?: string }[]) : [], synthese: g.synthese, recommandation: g.recommandation,
   })));
   const pers = new Map<number, { nom: string; prenom: string; inactif: boolean }>();
   for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
