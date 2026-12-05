@@ -27,6 +27,7 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
     p.push({ href: "/collaborateurs", libelle: vue === "rh" ? "Collaborateurs" : "Équipe", motsCles: "liste fiches personnes" });
   }
   p.push({ href: "/recrutement", libelle: vue === "collaborateur" ? "Offres ouvertes" : vue === "manager" ? "Mes offres" : "Recrutement", motsCles: "offres ouvertes candidats entretiens" });
+  if (vue === "rh") p.push({ href: "/people-analytics", libelle: "People analytics", motsCles: "people analytics effectifs statistiques recrutement people insights rapports delai conversion sources" }); // D-267
   if (vue === "rh") p.push({ href: "/recrutement/onboarding", libelle: "Onboarding", motsCles: "onboarding arrivees nouveaux embauche dpae checklist" }); // D-250
   if (vue === "collaborateur") p.push({ href: "/recrutement/mes-candidatures", libelle: "Mes candidatures", motsCles: "candidatures postuler offres mobilite interne retrait" });
   p.push({ href: "/entretiens", libelle: "Entretiens", motsCles: "entretiens annuels campagnes objectifs evaluation signature" });

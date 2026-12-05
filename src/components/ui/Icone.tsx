@@ -3,6 +3,7 @@
  * l'information est toujours portée aussi par un mot (charte §2.3).
  */
 const CHEMINS = {
+  graphique: ["M3 3v18h18", "M18 17V9", "M13 17V5", "M8 17v-3"],
   envoi: ["M12 15V3", "m7 8 5-5 5 5", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"],
   coche: ["M20 6 9 17l-5-5"],
   croix: ["M18 6 6 18", "m6 6 12 12"],

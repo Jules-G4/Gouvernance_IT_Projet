@@ -73,8 +73,8 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "vivier-2", cible: "/recrutement/vivier", zone: "page", nom: "Vivier", consigne: "Clique sur l'onglet « Vivier »." },
   ],
   "statistiques-recrutement": [
-    { repere: "statistiques-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
-    { repere: "statistiques-recrutement-2", cible: "/recrutement/statistiques", zone: "page", nom: "Statistiques", consigne: "Clique sur l'onglet « Statistiques »." },
+    { repere: "statistiques-recrutement-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
+    { repere: "statistiques-recrutement-2", cible: "/people-analytics?onglet=recrutement", zone: "page", nom: "Recrutement", consigne: "Clique sur l'onglet « Recrutement »." },
   ],
   entretiens: [
     { repere: "entretiens-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens », puis choisis l'onglet indiqué." },
