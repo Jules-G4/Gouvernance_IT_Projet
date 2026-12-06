@@ -81,7 +81,7 @@ const sourceOnboardings = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();
   const r = await listeOnboardings(ctx, true); // D-214 : mon périmètre
   if (r.statut !== "ok") return sourceOk();
-  return sourceOk([ligneOnboardings(r.lignes.filter((o) => aCloturer(o, ctx.dateRef)).length, ordre), ligneVigilance(r.lignes.filter((o) => o.vigilance.length > 0).length)]); // D-309
+  return sourceOk([ligneOnboardings(r.lignes.filter((o) => aCloturer(o, ctx.dateRef)).length, ordre), ligneVigilance(r.lignes.filter((o) => (o.vigilance?.length ?? 0) > 0).length)]); // D-309
 });
 /** RH : lignes d'import à corriger (« intégration d'un profil à corriger »). D-141 : plus de ligne de rejets. */
 const sourceImport = (moiId: number) => proteger(async () => sourceOk(lignesImport(await donneesBannieres(moiId))));
