@@ -5,6 +5,7 @@
  */
 import { admin, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Refus } from "@/lib/recrutement/contexte";
 import { JULES_DEMANDE_RH as T } from "@/lib/libelles-jules";
+import { composerRecap, type LigneRecap } from "./recap";
 import { lireSaisieDemandeRh, validerDemandeRh, type CategorieDemandeRh, type StatutDemandeRh } from "./demandes-rh-regles";
 
 export type EchecDemande = { statut: "echec"; message: string; champs?: Record<string, string> };
@@ -67,4 +68,12 @@ export async function traiterDemandeRh(ctx: CtxRec, id: unknown, statut: unknown
   } catch {
     return echec(T.erreur);
   }
+}
+
+/** D-343 : récap des questions posées à Jules sur 7 jours (RH en vue RH) : comptes par code, seuil 5, jamais de texte ni de nom. */
+export async function recapJules(ctx: CtxRec): Promise<{ statut: "ok"; lignes: LigneRecap[] } | Refus> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "jules_recap", null, null); return refuse; }
+  const r = await admin().rpc("jules_recap", { p_jours: 7 });
+  if (r.error || !Array.isArray(r.data)) return { statut: "ok", lignes: [] }; // migration 41 pas encore appliquée
+  return { statut: "ok", lignes: composerRecap((r.data as { code: string; nb: number | string }[]).map((x) => ({ code: x.code, nb: Number(x.nb) }))) };
 }

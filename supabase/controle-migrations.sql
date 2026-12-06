@@ -1161,6 +1161,10 @@ with attendus(mig, genre, objet) as (
     ('20261206000040','rls','jules_demandes_rh'),
     ('20261206000040','fonction','jules_demander_rh'),
     ('20261206000040','fonction','jules_traiter_demande_rh'),
+    ('20261206000041','table','jules_journal'),
+    ('20261206000041','rls','jules_journal'),
+    ('20261206000041','fonction','jules_noter'),
+    ('20261206000041','fonction','jules_recap'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),
@@ -1241,7 +1245,8 @@ migrations(mig, nom) as (
     ('20261206000033', '20261206000033_report_taches'),
     ('20261206000034', '20261206000034_lot_e'),
     ('20261206000035', '20261206000035_cdd_motif'),
-    ('20261206000040', '20261206000040_jules_demandes_rh')
+    ('20261206000040', '20261206000040_jules_demandes_rh'),
+    ('20261206000041', '20261206000041_jules_journal')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
