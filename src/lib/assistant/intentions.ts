@@ -8,7 +8,7 @@ import type { ProfilAssistant, VueAssistant } from "./types";
 
 export type CodeIntention =
   | "CONGES_SOLDE" | "RECRUTEMENTS_EN_COURS" | "CANDIDATS_ATTENTE_ENTRETIEN" | "RECRUTEMENT_A_FAIRE"
-  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "AIDE";
+  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "ABSENCES_A_VALIDER" | "AIDE";
 
 export interface Intention {
   code: CodeIntention;
@@ -51,6 +51,9 @@ export const INTENTIONS: Intention[] = [
   // D-340 (J1, cadrage Jules agentique) : « Y a-t-il un problème ? », calculé sur la carte « À faire maintenant » de la personne (son rôle, sa vue)
   { code: "PROBLEMES", exemple: "Y a-t-il un problème ?", droits: TOUS,
     groupes: [["probleme"], ["bloqu"], ["souci"], ["alerte"], ["retard"], ["regler"]] },
+  // D-342 (J4) : demandes d'absence à valider ; validation possible depuis le tiroir après « Confirmer » (action serveur de l'écran)
+  { code: "ABSENCES_A_VALIDER", exemple: "Quelles demandes d'absence dois-je valider ?", droits: RH_MANAGER,
+    groupes: [["combien", "demande", "valider"], ["quel", "demande", "valider"], ["dois", "valider"], ["demande", "attente", "equipe"], ["demande", "valider"], ["absence", "valider"], ["conge", "valider"]] },
   { code: "AIDE", exemple: "Que sais-tu faire ?", droits: [...TOUS, { profil: "RH_ADMIN", vue: "manager" }], // ANO-CF-04 : l'aide répond pour toute vue, y compris RH en vue manager
     groupes: [["aide"], ["sais", "faire"], ["peux", "faire"], ["questions"], ["quoi", "demander"]] },
 ];

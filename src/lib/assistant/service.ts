@@ -103,6 +103,20 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const n = p.length > 1 ? `${p.length} points à régler` : "1 point à régler";
       return reponse("ok", `J'ai repéré ${n}${plus}. Commence par le premier :`, p.map((x) => x.texte), { href: p[0].href, libelle: p[0].libelle }, MAX_A_FAIRE);
     }
+    case "ABSENCES_A_VALIDER": {
+      // D-342 (J4) : 5 demandes au plus ; « Valider » proposé pour les cas simples, exécuté seulement après « Confirmer » dans le tiroir
+      if (!S.absencesAValider) return reponse("ok", MESSAGES.pasEncore);
+      const l = await S.absencesAValider();
+      if (!l) return neutre();
+      const lien = { href: "/absences/a-valider", libelle: "Ouvrir les demandes à valider" };
+      if (l.length === 0) return reponse("ok", "Aucune demande d'absence à valider : tout est à jour.", [], lien);
+      const vues = l.slice(0, MAX_A_FAIRE);
+      const plus = l.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichées)` : "";
+      const actions = vues.filter((x) => x.confirmable).map((x) => ({ type: "valider-absence" as const, id: x.id, libelle: "Valider", recap: x.texte }));
+      const ecran = vues.filter((x) => !x.confirmable).map((x) => x.texte);
+      const note = ecran.length ? (actions.length ? " Celles-ci se traitent à l'écran (solde, télétravail, réserve ou arrêt) :" : " Elles se traitent à l'écran :") : "";
+      return { ...reponse("ok", `Demandes à valider : ${l.length}${plus}.${note}`, ecran, lien, MAX_A_FAIRE), ...(actions.length ? { actions } : {}) };
+    }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();
       if (!k) return neutre();
@@ -239,7 +253,9 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   }
   await noter(c, i.code, r.statut);
   // D-270 : « Y aller » vers l'écran de l'étape, seulement si la réponse est « ok » avec lien
-  return { ...memoireIntention(r, i), ...(i.code === "RECRUTEMENT_A_FAIRE" && r.statut === "ok" && r.lien ? { chemin: "recrutement" as CodeChemin } : {}) };
+  const CHEMINS: Partial<Record<CodeIntention, CodeChemin>> = { RECRUTEMENT_A_FAIRE: "recrutement", ABSENCES_A_VALIDER: "valider" };
+  const chemin = CHEMINS[i.code];
+  return { ...memoireIntention(r, i), ...(chemin && r.statut === "ok" && r.lien ? { chemin } : {}) };
 }
 
 /** Point d'entrée. Ne lève jamais d'erreur vers l'appelant : une panne d'un service donne la réponse neutre. */

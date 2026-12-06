@@ -1,0 +1,47 @@
+"use client";
+/**
+ * D-342 (Jules J4, niveau N2 du cadrage D-340) : actions proposées par Jules dans une réponse. Rien n'est fait sans « Confirmer » :
+ * un clic sur l'action affiche le récapitulatif, « Confirmer » appelle l'action serveur de l'écran (actionDecider), qui relit identité, rôle,
+ * vue et droits de valideur ; Jules n'a aucun droit propre. Une demande déjà traitée est refusée par le serveur.
+ */
+import { useState } from "react";
+import { actionDecider } from "@/app/(app)/absences/actions";
+import { Bouton } from "@/components/ui/base";
+import type { ActionJules } from "@/lib/assistant/types";
+import { JULES_ACTIONS as T } from "@/lib/libelles-jules";
+import s from "./tiroir.module.css";
+
+type Etat = "repos" | "confirmation" | "en_cours" | "fait" | "echec";
+
+function UneAction({ a }: { a: ActionJules }) {
+  const [etat, setEtat] = useState<Etat>("repos");
+  const [message, setMessage] = useState<string | null>(null);
+  const confirmer = async () => {
+    setEtat("en_cours");
+    const r = await actionDecider(a.id, "valider").catch(() => ({ statut: "erreur" as const }));
+    if (r.statut === "ok") { setEtat("fait"); setMessage(T.fait); return; }
+    setEtat("echec");
+    setMessage(r.statut === "session" ? T.session : r.statut === "echec" ? r.message : T.echec);
+  };
+  if (etat === "fait" || etat === "echec") return <li><p role="status">{a.recap} : {message}</p></li>;
+  if (etat === "repos") return <li><span>{a.recap}</span> <Bouton compact variante="secondaire" onClick={() => setEtat("confirmation")}>{a.libelle}</Bouton></li>;
+  return (
+    <li>
+      <p>{T.aConfirmer} {a.recap}</p>
+      <div className={s.actions}>
+        <Bouton compact enCours={etat === "en_cours"} onClick={() => void confirmer()}>{T.confirmer}</Bouton>
+        <Bouton compact variante="secondaire" disabled={etat === "en_cours"} onClick={() => setEtat("repos")}>{T.annuler}</Bouton>
+      </div>
+    </li>
+  );
+}
+
+export default function ActionsJules({ actions }: { actions: ActionJules[] }) {
+  if (actions.length === 0) return null;
+  return (
+    <div>
+      <p className={s.mention}>{T.mention}</p>
+      <ul className={s.lignes}>{actions.map((a) => <UneAction key={a.id} a={a} />)}</ul>
+    </div>
+  );
+}
