@@ -18,6 +18,7 @@ import {
   type FiltreStats, type FiltreStatsBrut,
 } from "./statistiques-regles";
 import { goulots, passagesCarte } from "./goulots-regles";
+import { equiteParSource } from "./equite-regles";
 import { qualiteRecrutement, type QualiteVue } from "./qualite-regles";
 
 export interface StatistiquesVue {
@@ -32,6 +33,7 @@ export interface StatistiquesVue {
   taux: ReturnType<typeof tauxConversion>;
   /** RG-REC-122 (D-284) : goulots du tunnel (agrégats). */ goulots: ReturnType<typeof goulots>;
   /** RG-REC-125 (D-292) : qualité du recrutement (agrégats). */ qualite: QualiteVue;
+  /** D-318 (RG-STA-09) : taux de passage par source (agrégats, 5 candidatures au moins). */ equite?: ReturnType<typeof equiteParSource>;
   /** D-303 : délai par source (RG-REC-129) et coût par recrutement (RG-REC-130). */ delaiSources: { lignes: DelaiSource[]; insuffisantes: number }; cout: { moyen: number | null; offresComptees: number; offresSansCout: number };
   sources: { total: number; lignes: ReturnType<typeof repartitionSources> };
   mois: { valeurs: { mois: string; libelle: string; valeur: number }[]; total: number };
@@ -167,6 +169,7 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
       taux,
       goulots: goulotsVue,
       qualite,
+      equite: equiteParSource(cartes.map((x) => ({ source: x.source, atteintes: colonnesAtteintes(parCarte.get(x.id) ?? []) }))),
       delaiSources,
       cout,
       sources,
