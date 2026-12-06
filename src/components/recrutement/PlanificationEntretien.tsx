@@ -32,6 +32,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
     } catch { setMessage("Oups, ça n'a pas marché : rien n'a été modifié."); }
   }
 
+  const grillesTerminees = new Set((fiche.avis?.avis ?? []).map((x) => x.entretienId));
   return (
     <section aria-labelledby="h-ent" className={s.blocFiche}>
       <h3 id="h-ent">Entretiens</h3>
@@ -47,7 +48,11 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
               <p className={s.meta}>Avec {e.interlocuteurs.map((i) => `${i.prenom} ${i.nom}${i.inactif ? " (inactif)" : ""}`).join(", ")}</p>
               {e.lienVisio && lienVisioAffichage(e.lienVisio) && <p className={s.meta}><a className="lien-autonome" href={e.lienVisio} target="_blank" rel="noopener noreferrer">Rejoindre la visio ({lienVisioAffichage(e.lienVisio)})</a></p>}
               {e.aRenseigner && <Banniere statut="attention"><p>À renseigner : l'entretien a-t-il eu lieu ? Marque-le comme réalisé ou annule-le.</p></Banniere>}
-              {e.statut !== "annule" && <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => onGrille(e.id)}>{e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>}
+              {/* D-309 (lot C, point 18) : entretien passé sans grille terminée : « Remplir la grille » devient l'action principale */}
+              {e.statut !== "annule" && (() => {
+                const aRemplir = Date.parse(e.debut) < Date.now() && !grillesTerminees.has(e.id);
+                return <div className={s.actions}><Bouton variante={aRemplir ? "principal" : "secondaire"} compact onClick={() => onGrille(e.id)}>{aRemplir ? "Remplir la grille" : e.statut === "realise" ? "Voir la grille" : "Grille d'entretien"}</Bouton></div>;
+              })()}
               {(modifiable || peutAnnuler) && e.statut === "planifie" && (
                 <div className={s.actions}>
                   {modifiable && <Bouton variante="secondaire" compact onClick={() => statut(e.id, "realise")}>Marquer comme réalisé</Bouton>}

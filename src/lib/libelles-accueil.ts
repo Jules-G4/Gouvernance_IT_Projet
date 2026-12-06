@@ -111,15 +111,15 @@ export const VISITE = {
   textes: {
     collaborateur: [
       "Je te montre ce qui t'attend : ta demande, ton entretien.",
-      "Tes absences, ton entretien : tout part de l'accueil.",
+      "Tes absences, ton entretien : tout part de l'accueil. Astuce : touche / pour chercher.",
     ],
     manager: [
       "Je te montre les demandes et les entretiens qui attendent ta décision.",
-      "Ton équipe, les demandes, le recrutement : tout part de l'accueil.",
+      "Ton équipe, les demandes, le recrutement : tout part de l'accueil. Astuce : touche / ou Ctrl+K, depuis n'importe quelle page.",
     ],
     rh: [
       "Je te montre les imports, les demandes et la campagne en un coup d'oeil.",
-      "Collaborateurs, import, recrutement, entretiens : le menu te mène partout.",
+      "Collaborateurs, import, recrutement, entretiens : le menu te mène partout. Astuce : touche / ou Ctrl+K pour chercher ou agir en 2 touches.",
     ],
   },
   exemples: {

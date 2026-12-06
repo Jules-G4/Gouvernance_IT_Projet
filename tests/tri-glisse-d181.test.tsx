@@ -32,7 +32,7 @@ describe("RG-REC-75 : rond de correspondance", () => {
   it("le bouton « Trier les nouveaux (2) » est dans l'en-tête de sa colonne « Nouveau », libellé court « Trier » (D-225, D-254)", () => {
     const h = renderToString(<KanbanClient kanban={kanban()} />);
     expect(h).not.toContain("vuesKanban");
-    expect(h).toMatch(/<section[^>]*aria-label="Nouveau[\s\S]*?<h3>[\s\S]*?aria-label="Trier les nouveaux \(2\)"[^>]*>Trier<\/button>/);
+    expect(h).toMatch(/<section[^>]*aria-label="Nouveau[\s\S]*?<h3>[\s\S]*?aria-label="Trier les nouveaux \(2\), tri à l&#x27;aveugle possible"[^>]*>Trier<\/button>/);
   });
 });
 
