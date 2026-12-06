@@ -253,7 +253,7 @@ export function assemblerPages(contenus: Uint8Array[]): Uint8Array {
 }
 
 export interface DonneesPreuve {
-  intitule: string; prenomCandidat: string; nomSaisi: string; decision: "signee" | "refusee"; decideLe: string; demandeLe: string; empreinteDocument: string;
+  intitule: string; prenomCandidat: string; nomSaisi: string; decision: "signee" | "refusee"; decideLe: string; demandeLe: string; empreinteDocument: string; /** D-337 : le code par courriel était-il exigé pour cette demande ? */ codeRequis: boolean;
   audit: { libelle: string; aLe: string; visiteur: string | null }[];
 }
 
@@ -269,6 +269,7 @@ export function pagePreuve(d: DonneesPreuve, numero: number, total: number): Uin
   champ("Candidat", d.prenomCandidat);
   champ("Décision", d.decision === "signee" ? "Offre acceptée" : "Offre refusée");
   champ("Nom saisi", d.nomSaisi || "sans objet");
+  champ("Confirmation", d.codeRequis ? "Code à usage unique reçu par courriel" : "Nom saisi et case cochée (aucun code demandé pour cette offre)");
   champ("Date et heure", `${dateHeure(d.decideLe)} (heure de Paris)`);
   champ("Demande envoyée", `${dateHeure(d.demandeLe)} (heure de Paris)`);
   p.texte(40, y, "Empreinte SHA-256 du document signé :", 10, true); y -= 14;
@@ -276,7 +277,7 @@ export function pagePreuve(d: DonneesPreuve, numero: number, total: number): Uin
   p.texte(40, y, "Journal d'audit horodaté", 11, true); y -= 8; p.ligne(40, y, 555, y, 0.4); y -= 16;
   for (const a of d.audit.slice(0, 22)) { p.texte(40, y, dateHeure(a.aLe), 9); p.texte(160, y, a.libelle, 9); if (a.visiteur) p.texte(420, y, `visiteur ${a.visiteur.slice(0, 8)}`, 8); y -= 14; }
   y -= 10;
-  for (const l of couper("Signature électronique de niveau simple (règlement eIDAS n° 910/2014, article 3, point 10) : le candidat a confirmé son identité par un code à usage unique reçu à l'adresse de sa candidature. L'empreinte permet de vérifier que le document n'a pas été modifié après signature. Ce n'est pas une signature qualifiée.", 92)) p.texte(40, (y -= 12), l, 9);
+  for (const l of couper("Signature électronique de niveau simple (règlement eIDAS n° 910/2014, article 3, point 10) : "+(d.codeRequis ? "le candidat a confirmé son accès à l'adresse de sa candidature par un code à usage unique." : "le candidat a saisi son nom et coché la case de confirmation.")+" L'empreinte permet de vérifier que le document n'a pas été modifié après signature. Ce n'est pas une signature qualifiée.", 92)) p.texte(40, (y -= 12), l, 9);
   p.texte(250, 30, `Annexe de preuve, page ${numero} / ${total}`, 9);
   return p.flux();
 }
