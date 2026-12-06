@@ -63,10 +63,10 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
         <>
           <div className={s.grilleChiffres} aria-label="Chiffres clés">
             <div className={s.kpi} data-ton="bleu"><h2>Offres actives</h2><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>À ce jour, quelle que soit la période</p></div>
-            <div className={s.kpi} data-ton="jaune"><h2>Candidatures reçues</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période choisie</p></div>
-            <div className={s.kpi} data-ton="vert"><h2>Recrutements</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p></div>
-            <div className={s.kpi} data-ton="rose"><h2>Délai moyen</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>De la publication à l&apos;intégration</p></div>
-            <div className={s.kpi} data-ton="violet"><h2>Taux de conversion</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>De « Nouveau » à « Intégré ».</p></div>
+            <div className={s.kpi} data-ton="jaune"><h2>Candidatures reçues</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période choisie</p><Tendance v={st.precedent?.variations.candidatures} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="vert"><h2>Recrutements</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p><Tendance v={st.precedent?.variations.recrutements} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="rose"><h2>Délai moyen</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>De la publication à l&apos;intégration</p><Tendance v={st.precedent?.variations.delaiMoyen} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="violet"><h2>Taux de conversion</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>De « Nouveau » à « Intégré ».</p><Tendance v={st.precedent?.variations.tauxGlobal} p={st.precedent} /></div>
           </div>
 
           <div className={s.grilleGraphiques}>
@@ -170,5 +170,18 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
         </>
       )}
     </div>
+  );
+}
+
+/** D-313 (idée 18) : tendance par rapport à la période précédente de même durée (flèche + mot + pourcentage, jamais la couleur seule). */
+function Tendance({ v, p }: { v: number | null | undefined; p: { du: string; au: string } | undefined }) {
+  if (!p) return null;
+  const periode = `du ${p.du.split("-").reverse().join("/")} au ${p.au.split("-").reverse().join("/")}`;
+  if (v === null || v === undefined) return <p className={s.tendance} title={`Période précédente : ${periode}`}>Pas de comparaison possible</p>;
+  const sens = v === 0 ? "stable" : v > 0 ? "hausse" : "baisse";
+  return (
+    <p className={s.tendance} title={`Période précédente : ${periode}`}>
+      <span aria-hidden="true">{v > 0 ? "▲" : v < 0 ? "▼" : "▬"}</span> <span className="sr-only">En {sens} : </span>{v > 0 ? "+" : ""}{String(v).replace(".", ",")} % <span className={s.tendanceLibelle}>vs période précédente</span>
+    </p>
   );
 }
