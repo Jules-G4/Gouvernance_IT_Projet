@@ -165,7 +165,7 @@ describe("RG-REC-147 et 148 : vérification du code et audit (SQL)", () => {
 });
 
 describe("RG-REC-149 : page de preuve dans le PDF", () => {
-  const preuve = { intitule: "Chargé de paie", prenomCandidat: "Léa", nomSaisi: "Léa Dupont", decision: "signee" as const, decideLe: "2026-12-07T09:30:00Z", demandeLe: "2026-12-06T10:00:00Z", empreinteDocument: "ab".repeat(32),
+  const preuve = { intitule: "Chargé de paie", prenomCandidat: "Léa", nomSaisi: "Léa Dupont", decision: "signee" as const, decideLe: "2026-12-07T09:30:00Z", demandeLe: "2026-12-06T10:00:00Z", empreinteDocument: "ab".repeat(32), codeRequis: true,
     audit: [{ libelle: "Code envoyé par courriel", aLe: "2026-12-07T09:25:00Z", visiteur: "0123456789abcdef" }, { libelle: "Offre acceptée", aLe: "2026-12-07T09:30:00Z", visiteur: "0123456789abcdef" }] };
   it("PDF valide à 2 pages : offre + preuve (nom, date, empreinte, journal) ; l'empreinte reste celle de l'offre seule", () => {
     const t = texte(genererPdfOffreSigne(d, edite, preuve));
@@ -175,5 +175,32 @@ describe("RG-REC-149 : page de preuve dans le PDF", () => {
     const xref = Number(/startxref\n(\d+)/.exec(t)![1]);
     expect(t.slice(xref, xref + 4)).toBe("xref");
     expect(empreinteDocument(genererPdfOffreContrat(d, edite))).toBe(empreinteDocument(genererPdfOffreContrat(d, edite)));
+  });
+});
+
+describe("RG-REC-150 : code de confirmation optionnel (D-337)", () => {
+  it("par défaut la demande exige le code ; sans code exigé, on accepte directement et l'audit garde la décision", async () => {
+    const db = new PGlite();
+    await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key default gen_random_uuid());
+      create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
+    const dossier = join(__dirname, "..", "supabase", "migrations");
+    for (const f of readdirSync(dossier).sort()) await db.exec(readFileSync(join(dossier, f), "utf8"));
+    const o = await db.query("insert into offres_emploi (intitule, code_service, type_contrat, niveau_classification, statut) values ('Chargé de paie','RH','CDI','TAM N1','publiee') returning id");
+    const c = await db.query("insert into candidatures (offre_id, nom, prenom, email, source, date_candidature, colonne) values ($1,'DUPONT','Léa','l@x.fr','Autre','2026-12-01','Offre envoyée') returning id", [(o.rows[0] as { id: string }).id]);
+    const carte = (c.rows[0] as { id: string }).id;
+    const fn = async (sql: string, p: unknown[] = []) => ((await db.query(sql, p)).rows[0] as { r: Record<string, unknown> }).r;
+    const s = nouveauSecretSignature(), lien = empreinteLienSignature(s);
+    await fn("select rec_signature_demander($1, $2, $3, now(), now() + interval '14 days', '{}'::jsonb, 1091, 'RH') as r", [carte, lien, "a".repeat(64)]);
+    expect((await db.query("select code_requis from signatures_offre where empreinte_lien=$1", [lien])).rows[0]).toEqual({ code_requis: true });
+    expect((await fn("select rec_signature_decider($1, 'signee', 'Léa Dupont', $2, 'v') as r", [lien, "a".repeat(64)])).code).toBe("REC_CODE_REQUIS");
+    await db.query("update signatures_offre set code_requis = false where empreinte_lien=$1", [lien]);
+    expect((await fn("select rec_signature_decider($1, 'signee', 'Léa Dupont', $2, 'v') as r", [lien, "a".repeat(64)])).ok).toBe(true);
+    expect(((await db.query("select evenement from signatures_audit order by id")).rows as { evenement: string }[]).map((x) => x.evenement)).toEqual(["signee"]);
+    await db.close();
+  }, 120000);
+  it("la page de preuve dit si un code était demandé", () => {
+    const base = { intitule: "X", prenomCandidat: "Léa", nomSaisi: "Léa Dupont", decision: "signee" as const, decideLe: "2026-12-07T09:30:00Z", demandeLe: "2026-12-06T10:00:00Z", empreinteDocument: "ab".repeat(32), audit: [] };
+    expect(texte(genererPdfOffreSigne(d, edite, { ...base, codeRequis: false }))).toContain("aucun code demand");
+    expect(texte(genererPdfOffreSigne(d, edite, { ...base, codeRequis: true }))).toContain("Code");
   });
 });

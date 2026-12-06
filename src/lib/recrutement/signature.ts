@@ -27,7 +27,7 @@ export async function signatureDeCarte(carteId: string): Promise<SignatureVue | 
   return { statut: expiree ? "annulee" : (x.statut as SignatureVue["statut"]), demandeLe: x.demande_le as string, expireLe: x.expire_le as string, decideLe: (x.decide_le as string | null) ?? null, nom: (x.nom_saisi as string | null) ?? null };
 }
 
-export async function demanderSignature(ctx: CtxRec, carteId: unknown, conditionsBrutes: unknown): Promise<{ statut: "ok"; lien: string; expireLe: string } | Refus | Echec> {
+export async function demanderSignature(ctx: CtxRec, carteId: unknown, conditionsBrutes: unknown, codeDemande: unknown = false): Promise<{ statut: "ok"; lien: string; expireLe: string; codeRequis: boolean } | Refus | Echec> {
   const d = await droitSurCarte(ctx, carteId, ACTION);
   if (!d) return refuse;
   const x = await chargerOffreContrat(d.carte.id, d.offre.id);
@@ -45,7 +45,13 @@ export async function demanderSignature(ctx: CtxRec, carteId: unknown, condition
     p_edite: edite.toISOString(), p_expire: expire.toISOString(), p_conditions: cond.v, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
   });
   if (!r.ok) return r.code === "REC_INTROUVABLE" ? refuse : echec(String(r.code));
-  return { statut: "ok", lien: lienSignature(baseSite(), secret), expireLe: expire.toISOString() };
+  // D-337 (RG-REC-150) : option « code de confirmation par courriel », décidée par le RH à chaque demande. Sans la migration 39, la colonne manque : le code reste exigé (défaut sûr).
+  let codeRequis = true;
+  if (codeDemande !== true) {
+    const u = await admin().from("signatures_offre").update({ code_requis: false }).eq("empreinte_lien", empreinteLienSignature(secret));
+    codeRequis = !!u.error;
+  }
+  return { statut: "ok", lien: lienSignature(baseSite(), secret), expireLe: expire.toISOString(), codeRequis };
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +73,13 @@ async function ligneDuLien(secret: unknown): Promise<{ ligne: Ligne; donnees: Do
   return { ligne: s.data as Ligne, donnees, edite: new Date(s.data.edite_le as string) };
 }
 
-export type VueSignaturePublique = { etat: "introuvable" } | { etat: "a_decider" | "signee" | "refusee" | "expiree"; poste: string; prenom: string; contrat: string | null; expireLe: string; modifiee: boolean };
+export type VueSignaturePublique = { etat: "introuvable" } | { etat: "a_decider" | "signee" | "refusee" | "expiree"; poste: string; prenom: string; contrat: string | null; expireLe: string; modifiee: boolean; codeRequis: boolean };
+
+/** Option du code (D-337) ; lecture tolérante : colonne absente ou erreur = code exigé. */
+async function codeEstRequis(signatureId: string): Promise<boolean> {
+  const r = await admin().from("signatures_offre").select("code_requis").eq("id", signatureId).single();
+  return r.error || !r.data ? true : r.data.code_requis !== false;
+}
 
 export async function lireSignaturePublique(secret: unknown): Promise<VueSignaturePublique> {
   const k = await ligneDuLien(secret);
@@ -75,7 +87,7 @@ export async function lireSignaturePublique(secret: unknown): Promise<VueSignatu
   const expiree = k.ligne.statut === "en_attente" && Date.parse(k.ligne.expire_le) < Date.now();
   const modifiee = empreinteDocument(genererPdfOffreContrat(k.donnees, k.edite)) !== k.ligne.empreinte_document;
   const etat = k.ligne.statut === "signee" ? "signee" : k.ligne.statut === "refusee" ? "refusee" : expiree || modifiee ? "expiree" : "a_decider";
-  return { etat, poste: k.donnees.intitule, prenom: k.donnees.prenom, contrat: k.donnees.contrat, expireLe: k.ligne.expire_le, modifiee };
+  return { etat, poste: k.donnees.intitule, prenom: k.donnees.prenom, contrat: k.donnees.contrat, expireLe: k.ligne.expire_le, modifiee, codeRequis: await codeEstRequis(k.ligne.id) };
 }
 
 /** Offre signée ou refusée + page de preuve (D-336, RG-REC-149) ; sinon l'offre seule. */
@@ -84,7 +96,7 @@ async function pdfDeLigne(k: { ligne: Ligne; donnees: DonneesOffreContrat; edite
   const au = await admin().from("signatures_audit").select("evenement, a_le, visiteur").eq("signature_id", k.ligne.id).order("a_le", { ascending: true }).order("id", { ascending: true }).limit(40);
   const audit = (au.error ? [] : au.data ?? []).map((x) => ({ libelle: LIBELLE_AUDIT[x.evenement as EvenementAudit] ?? String(x.evenement), aLe: x.a_le as string, visiteur: (x.visiteur as string | null) ?? null }));
   return genererPdfOffreSigne(k.donnees, k.edite, {
-    intitule: k.donnees.intitule, prenomCandidat: k.donnees.prenom, nomSaisi: k.ligne.nom_saisi ?? "", decision: k.ligne.statut as "signee" | "refusee",
+    intitule: k.donnees.intitule, prenomCandidat: k.donnees.prenom, nomSaisi: k.ligne.nom_saisi ?? "", decision: k.ligne.statut as "signee" | "refusee", codeRequis: await codeEstRequis(k.ligne.id),
     decideLe: k.ligne.decide_le ?? k.ligne.demande_le, demandeLe: k.ligne.demande_le, empreinteDocument: k.ligne.empreinte_document, audit,
   });
 }
@@ -119,7 +131,7 @@ export async function envoyerCodeSignature(secret: unknown, adresse: string): Pr
   const debit = await a.rpc("consommer_debit", { p_cle: `signature-code:${empreinteLienSignature(secret).slice(0, 16)}`, p_max: 5 });
   if (debit.data !== true) return { statut: "echec", code: "REC_TROP_DE_DEMANDES" };
   const k = await ligneDuLien(secret);
-  if (!k || k.ligne.statut !== "en_attente") return { statut: "echec", code: "REC_INTROUVABLE" };
+  if (!k || k.ligne.statut !== "en_attente" || !(await codeEstRequis(k.ligne.id))) return { statut: "echec", code: "REC_INTROUVABLE" };
   const mel = await a.from("candidatures").select("email").eq("id", k.ligne.candidature_id).single();
   if (mel.error || !mel.data?.email) return { statut: "echec", code: "REC_ERREUR" };
   const code = nouveauCode();
@@ -142,7 +154,7 @@ export async function deciderSignature(secret: unknown, brut: { decision?: unkno
   const k = await ligneDuLien(secret);
   if (!k) return { statut: "echec", code: "REC_INTROUVABLE" };
   // D-336 (RG-REC-147) : accepter exige le code reçu par courriel (vérifié par la base : 5 essais, 10 minutes)
-  if (v.decision === "signee") {
+  if (v.decision === "signee" && (await codeEstRequis(k.ligne.id))) {
     if (!codeValide(brut.code)) return { statut: "echec", code: "REC_VALIDATION", champs: { code: "Saisis le code à 6 chiffres reçu par courriel." } };
     const c = await rpc("rec_signature_code_verifier", { p_empreinte_lien: empreinteLienSignature(secret), p_code_empreinte: empreinteCode(secret, nettoyerCode(brut.code as string)), p_visiteur: visiteur });
     if (!c.ok) return { statut: "echec", code: String(c.code) };

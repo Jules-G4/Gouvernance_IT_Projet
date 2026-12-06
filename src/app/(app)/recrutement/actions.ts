@@ -353,6 +353,6 @@ export async function actionCloreDepart(id: number, statut: string) {
 }
 
 // D-334 (RG-REC-141) : demande de signature électronique simple de l'offre de contrat (RH gestionnaire de l'offre)
-export async function actionDemanderSignature(carteId: string, conditions: Record<string, unknown>) {
-  return avecCtx((ctx) => demanderSignature(ctx, carteId, conditions));
+export async function actionDemanderSignature(carteId: string, conditions: Record<string, unknown>, avecCode = false) {
+  return avecCtx((ctx) => demanderSignature(ctx, carteId, conditions, avecCode === true));
 }

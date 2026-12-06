@@ -12,7 +12,7 @@ const MSG: Record<string, string> = {
   REC_TROP_DE_DEMANDES: "Trop d'essais : réessaie dans quelques minutes.", REC_INTROUVABLE: "Ce lien n'est pas valable.",
 };
 
-export default function SignatureOffre({ secret }: { secret: string }) {
+export default function SignatureOffre({ secret, codeRequis = true }: { secret: string; codeRequis?: boolean }) {
   const routeur = useRouter();
   const [nom, setNom] = useState("");
   const [lu, setLu] = useState(false);
@@ -43,10 +43,10 @@ export default function SignatureOffre({ secret }: { secret: string }) {
     <form style={{ display: "grid", gap: "var(--jules-esp-3)" }} onSubmit={(e) => { e.preventDefault(); envoyer("signee"); }} noValidate>
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
       <Champ id="sig-nom" libelle="Ton prénom et ton nom" obligatoire value={nom} onChange={(e) => setNom(e.target.value)} erreur={erreurs.nom} autoComplete="name" />
-      <div style={{ display: "flex", gap: "var(--jules-esp-3)", flexWrap: "wrap", alignItems: "end" }}>
+      {codeRequis && <div style={{ display: "flex", gap: "var(--jules-esp-3)", flexWrap: "wrap", alignItems: "end" }}>
         <Champ id="sig-code" libelle="Code reçu par courriel (6 chiffres)" value={code} onChange={(e) => setCode(e.target.value)} erreur={erreurs.code} inputMode="numeric" autoComplete="one-time-code" maxLength={7} />
         <Bouton type="button" variante="secondaire" enCours={occupe} onClick={demanderCode}>{envoye ? "Renvoyer un code" : "Recevoir mon code"}</Bouton>
-      </div>
+      </div>}
       <Choix id="sig-lu" checked={lu} onChange={(e) => setLu(e.target.checked)}>J&apos;ai lu l&apos;offre et je l&apos;accepte. Je comprends que ma réponse, avec mon nom, la date et l&apos;heure, est enregistrée.</Choix>
       {erreurs.lu && <p role="alert">{erreurs.lu}</p>}
       <div style={{ display: "flex", gap: "var(--jules-esp-3)", flexWrap: "wrap" }}>
