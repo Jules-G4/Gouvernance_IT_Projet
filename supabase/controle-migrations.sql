@@ -1150,6 +1150,8 @@ with attendus(mig, genre, objet) as (
     ('20261206000034','rls','rec_cooptations'),
     ('20261206000034','fonction','rec_coopter'),
     ('20261206000034','fonction','rec_traiter_cooptation'),
+    ('20261206000034','table','rec_relances_pieces'),
+    ('20261206000034','rls','rec_relances_pieces'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),
