@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import OffreIntrouvable, { metadataIntrouvable } from "@/components/carriere/OffreIntrouvable";
 import { Badge, Banniere, Carte, LienBouton } from "@/components/ui/base";
+import { baseSite, jsonLdOffre, jsonPourScript } from "@/lib/carriere/diffusion";
 import { configCarriere, secretCarriere } from "@/lib/carriere/config";
 import { lireOffre } from "@/lib/carriere/lecture-page";
 import { titrePage } from "@/lib/carriere/titre";
@@ -39,6 +40,8 @@ export default async function PageOffre({ params }: Props) {
     : <p className={s.depotFerme}>{MSG_CAR.INDISPONIBLE}</p>);
   return (
     <>
+      {/* D-328 : données structurées Google for Jobs (mêmes champs que la page) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonPourScript(jsonLdOffre(o, baseSite())) }} />
       <LienBouton href="/carrieres" variante="secondaire" icone="retour" className={s.retour}>Toutes les offres</LienBouton>
       <div className={s.titre}>
         <h1>{o.intitule}</h1>

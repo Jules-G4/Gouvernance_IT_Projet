@@ -1152,6 +1152,22 @@ with attendus(mig, genre, objet) as (
     ('20261206000034','fonction','rec_traiter_cooptation'),
     ('20261206000034','table','rec_relances_pieces'),
     ('20261206000034','rls','rec_relances_pieces'),
+    ('20261206000036','table','agenda_jetons'),
+    ('20261206000036','rls','agenda_jetons'),
+    ('20261206000036','table','references_externes'),
+    ('20261206000036','rls','references_externes'),
+    ('20261206000036','table','materiel_taches'),
+    ('20261206000036','table','departs'),
+    ('20261206000036','rls','departs'),
+    ('20261206000036','table','departs_taches'),
+    ('20261206000036','fonction','rec_materiel_cocher'),
+    ('20261206000036','fonction','rec_depart_ouvrir'),
+    ('20261206000036','fonction','rec_depart_cocher'),
+    ('20261206000036','fonction','rec_depart_clore'),
+    ('20261206000036','table','signatures_offre'),
+    ('20261206000036','rls','signatures_offre'),
+    ('20261206000036','fonction','rec_signature_demander'),
+    ('20261206000036','fonction','rec_signature_decider'),
     ('20261206000035','table','cdd_informations'),
     ('20261206000035','rls','cdd_informations'),
     ('20261206000035','fonction','rec_demande_creer_cdd'),
@@ -1246,7 +1262,8 @@ migrations(mig, nom) as (
     ('20261206000034', '20261206000034_lot_e'),
     ('20261206000035', '20261206000035_cdd_motif'),
     ('20261206000040', '20261206000040_jules_demandes_rh'),
-    ('20261206000041', '20261206000041_jules_journal')
+    ('20261206000041', '20261206000041_jules_journal'),
+    ('20261206000036', '20261206000036_ecarts_best_of_breed')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

@@ -190,6 +190,11 @@ export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "alertes-pa", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} points d'attention dans People analytics > Recrutement.` : "1 point d'attention dans People analytics > Recrutement.", lien: { href: "/people-analytics?onglet=recrutement", libelle: "Voir les alertes" } } : null;
 }
 
+/** D-332 (RG-ONB-MAT-03) : arrivées des 14 jours dont du matériel ou un accès IT obligatoire est en retard (un nombre, jamais un nom). */
+export function ligneMaterielEnRetard(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "materiel-retard", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} arrivées avec du matériel ou des accès IT en retard.` : "1 arrivée avec du matériel ou des accès IT en retard.", lien: { href: "/recrutement/onboarding", libelle: "Voir les arrivées" } } : null;
+}
+
 /** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
 export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: number): LigneFaire[] {
   return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));

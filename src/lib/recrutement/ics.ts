@@ -44,8 +44,12 @@ export function icsInvitation(e: InvitationEntretien, horodatage: string): strin
   return `${lignes.map(plier).join("\r\n")}\r\n`;
 }
 
-export function construireIcs(creneaux: CreneauVue[], horodatage: string): string {
-  const lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jules SIRH//Recrutement//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+/**
+ * `anonyme` (D-329, flux d'agenda abonnable lu par un service tiers : Google, Outlook) : le titre est « Entretien · poste » ; ni nom de candidat, ni interlocuteur.
+ * Le nom reste visible dans l'application, au clic.
+ */
+export function construireIcs(creneaux: CreneauVue[], horodatage: string, options: { anonyme?: boolean; nom?: string } = {}): string {
+  const lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jules SIRH//Recrutement//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...(options.nom ? [`X-WR-CALNAME:${echapper(options.nom)}`, "REFRESH-INTERVAL;VALUE=DURATION:PT1H"] : [])];
   for (const x of creneaux) {
     lignes.push(
       "BEGIN:VEVENT",
@@ -53,8 +57,8 @@ export function construireIcs(creneaux: CreneauVue[], horodatage: string): strin
       `DTSTAMP:${horodatage}`,
       `DTSTART:${dateHeure(x.date, x.heure)}`,
       `DTEND:${dateHeure(x.date, x.heure, x.dureeMinutes)}`,
-      `SUMMARY:${echapper(`Entretien ${x.candidat}`)}`,
-      `DESCRIPTION:${echapper(`${x.type} · ${x.poste}`)}`,
+      `SUMMARY:${echapper(options.anonyme ? `Entretien · ${x.poste}` : `Entretien ${x.candidat}`)}`,
+      `DESCRIPTION:${echapper(options.anonyme ? x.type : `${x.type} · ${x.poste}`)}`,
       "END:VEVENT",
     );
   }

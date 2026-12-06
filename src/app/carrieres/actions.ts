@@ -5,6 +5,7 @@
  * contrôlée par Next.js pour les actions serveur (même site seulement). Aucune adresse n'est écrite dans un journal : elle sert à un compteur HACHÉ.
  */
 import { headers } from "next/headers";
+import { deciderSignature } from "@/lib/recrutement/signature";
 import { deposer, type ResultatDepot } from "@/lib/carriere/service";
 import { LIMITES } from "@/lib/carriere/regles";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
@@ -46,4 +47,9 @@ export async function actionDeposer(formData: FormData): Promise<ReponseDepot> {
   } catch {
     return { statut: "probleme" };
   }
+}
+
+/** D-334 (RG-REC-143) : décision du candidat sur son offre de contrat (lien secret, sans session). Le serveur relit le document et son empreinte ; l'adresse ne sert qu'à un compteur HACHÉ. */
+export async function actionDecisionSignature(secret: string, saisie: { decision: string; nom: string; lu: boolean }) {
+  try { return await deciderSignature(secret, saisie, await adresseVisiteur()); } catch { return { statut: "echec" as const, code: "REC_ERREUR" }; }
 }

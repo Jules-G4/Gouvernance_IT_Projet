@@ -201,7 +201,9 @@ describe("Aucune interprétation HTML, aucune IA externe, aucune migration (D-10
   it("aucun dangerouslySetInnerHTML ni innerHTML dans src/ (contrôle 7 de l'avis RGPD)", () => {
     for (const f of lister("src").filter((x) => /\.(ts|tsx)$/.test(x))) {
       const t = readFileSync(f, "utf8");
-      expect(t.includes("dangerouslySetInnerHTML"), f).toBe(false);
+      // D-328 : seule exception, le bloc JSON-LD (JSON échappé par jsonPourScript, aucune donnée saisie interprétée comme HTML)
+      if (f.endsWith("carrieres/[reference]/page.tsx")) expect(t.includes("jsonPourScript("), f).toBe(true);
+      else expect(t.includes("dangerouslySetInnerHTML"), f).toBe(false);
       expect(/\binnerHTML\b/.test(t), f).toBe(false);
     }
   });

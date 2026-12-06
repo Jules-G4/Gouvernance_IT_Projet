@@ -97,6 +97,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Exclut les fichiers statiques, les images optimisées et la mascotte, ainsi que la tâche planifiée (api/cron/, protégée par un secret).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|jules/|api/cron/).*)"],
+  // Exclut les fichiers statiques, les images optimisées et la mascotte, ainsi que la tâche planifiée (api/cron/, protégée par un secret) et le flux d'agenda abonnable (api/agenda/, protégé par un secret aléatoire, D-329).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|jules/|api/cron/|api/agenda/).*)"],
 };
