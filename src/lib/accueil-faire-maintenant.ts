@@ -174,6 +174,11 @@ export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
+/** D-322 : recommandations de collaborateurs à traiter (RH) : un nombre, jamais un nom. */
+export function ligneCooptations(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "cooptations", ordre, nombre: n, texte: n > 1 ? `${n} recommandations de collaborateurs à contacter.` : "1 recommandation de collaborateur à contacter.", lien: { href: "/recrutement/cooptations", libelle: "Voir les recommandations" } } : null;
+}
+
 /** D-317 (RG-STA-08) : alertes People analytics > Recrutement remontées à l'accueil du RH (un nombre, jamais un nom). */
 export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "alertes-pa", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} points d'attention dans People analytics > Recrutement.` : "1 point d'attention dans People analytics > Recrutement.", lien: { href: "/people-analytics?onglet=recrutement", libelle: "Voir les alertes" } } : null;
