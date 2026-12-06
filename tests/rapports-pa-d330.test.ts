@@ -61,3 +61,12 @@ describe("RG-PA-RAP-03 : comparaison avec des références saisies", () => {
     expect(validerReference({ indicateur: "turnover", valeur: 5, source: "=SOMME(A1)", annee: 2025 }).ok).toBe(false);
   });
 });
+
+describe("D-335 : référence du délai d'embauche", () => {
+  it("RG-PA-RAP-04 : l'indicateur existe et se compare à la valeur sourcée (39 jours, Tellent 2025)", () => {
+    const c = comparer({ delai_embauche: 42.9 }, [{ indicateur: "delai_embauche", valeur: 39, source: "Tellent 2025", annee: 2025 }]);
+    const l = c.find((x) => x.code === "delai_embauche")!;
+    expect(l.unite).toBe("jours");
+    expect(l.ecartPct).toBe(10);
+  });
+});

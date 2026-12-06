@@ -1263,7 +1263,8 @@ migrations(mig, nom) as (
     ('20261206000035', '20261206000035_cdd_motif'),
     ('20261206000040', '20261206000040_jules_demandes_rh'),
     ('20261206000041', '20261206000041_jules_journal'),
-    ('20261206000036', '20261206000036_ecarts_best_of_breed')
+    ('20261206000036', '20261206000036_ecarts_best_of_breed'),
+    ('20261206000037', '20261206000037_reference_delai_embauche')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
