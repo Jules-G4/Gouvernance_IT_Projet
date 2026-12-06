@@ -1,0 +1,114 @@
+/**
+ * D-332, D-333 : checklist matériel / accès IT (arrivée) et offboarding (départ). SERVEUR UNIQUEMENT.
+ * RH_ADMIN en vue RH seulement (le manager n'a aucun accès à l'onboarding, D-248, ni au motif d'un départ, donnée sensible) : refus neutre tracé.
+ * Écritures par fonctions SQL (tâche + trace en une opération). Lecture tolérante tant que la migration 36 n'est pas appliquée.
+ */
+import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import {
+  avancement, MOTIFS_DEPART, obligatoiresDepart, TACHES_DEPART, TACHES_MATERIEL, validerDepart, vueCycle, type TacheVueCycle,
+} from "./cycle-regles";
+
+// ---------------------------------------------------------------------------
+// Matériel et accès IT d'une arrivée
+// ---------------------------------------------------------------------------
+export async function materielDuDossier(ctx: CtxRec, onboardingId: string): Promise<{ taches: TacheVueCycle[]; arrivee: string } | null> {
+  if (!ctx.estRh || !idOpaque(onboardingId)) return null;
+  const a = admin();
+  const ob = await a.from("onboardings").select("date_arrivee").eq("id", onboardingId).maybeSingle();
+  if (ob.error || !ob.data) return null;
+  const t = await a.from("materiel_taches").select("code").eq("onboarding_id", onboardingId);
+  const faites = t.error ? [] : (t.data ?? []).map((x) => x.code as string);
+  return { arrivee: ob.data.date_arrivee as string, taches: vueCycle(TACHES_MATERIEL, ob.data.date_arrivee as string, faites, ctx.dateRef) };
+}
+
+export async function cocherMateriel(ctx: CtxRec, onboardingId: unknown, code: unknown, fait: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "materiel_ecriture", null, null); return refuse; }
+  if (!idOpaque(onboardingId) || typeof code !== "string" || !TACHES_MATERIEL.some((t) => t.code === code) || typeof fait !== "boolean") return echec("REC_ERREUR");
+  const r = await rpc("rec_materiel_cocher", { p_onboarding: onboardingId, p_code: code, p_fait: fait, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok && r.code === "REC_INTROUVABLE") return refuse;
+  return r.ok ? { statut: "ok" } : echec(String(r.code));
+}
+
+/** Nombre d'arrivées à venir (14 jours) dont des tâches OBLIGATOIRES de matériel sont en retard : pour la carte « À faire » du RH. */
+export async function arriveesMaterielEnRetard(ctx: CtxRec): Promise<number> {
+  if (!ctx.estRh) return 0;
+  const a = admin();
+  const fin = new Date(Date.parse(`${ctx.dateRef}T00:00:00Z`) + 14 * 86400000).toISOString().slice(0, 10);
+  const ob = await a.from("onboardings").select("id, date_arrivee").gte("date_arrivee", ctx.dateRef).lte("date_arrivee", fin).limit(200);
+  if (ob.error || !ob.data?.length) return 0;
+  const t = await a.from("materiel_taches").select("onboarding_id, code").in("onboarding_id", ob.data.map((x) => x.id as string));
+  const faites = new Map<string, string[]>();
+  for (const x of t.error ? [] : t.data ?? []) faites.set(x.onboarding_id as string, [...(faites.get(x.onboarding_id as string) ?? []), x.code as string]);
+  return ob.data.filter((x) => avancement(vueCycle(TACHES_MATERIEL, x.date_arrivee as string, faites.get(x.id as string) ?? [], ctx.dateRef)).enRetard > 0).length;
+}
+
+// ---------------------------------------------------------------------------
+// Départs (offboarding)
+// ---------------------------------------------------------------------------
+export interface DepartLigne { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: "en_cours" | "termine" | "annule"; faites: number; total: number; enRetard: number }
+export interface PersonneDepart { id: number; libelle: string }
+
+export async function listeDeparts(ctx: CtxRec): Promise<{ statut: "ok"; departs: DepartLigne[]; personnes: PersonneDepart[] } | Refus> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "depart_liste", null, null); return refuse; }
+  const a = admin();
+  const d = await a.from("departs").select("id_collaborateur, date_depart, motif, statut").order("date_depart", { ascending: true }).limit(500);
+  const lignes = d.error ? [] : d.data ?? []; // migration 36 non appliquée : liste vide
+  const col = await a.from("collaborateurs").select("id_collaborateur, prenom, nom, intitule_poste, date_embauche, date_fin_contrat").limit(5000);
+  if (col.error) throw new Error("collaborateurs");
+  const parId = new Map((col.data ?? []).map((x) => [x.id_collaborateur as number, x]));
+  const t = lignes.length ? await a.from("departs_taches").select("id_collaborateur, code").in("id_collaborateur", lignes.map((x) => x.id_collaborateur as number)) : { data: [], error: null };
+  const faites = new Map<number, string[]>();
+  for (const x of t.data ?? []) faites.set(x.id_collaborateur as number, [...(faites.get(x.id_collaborateur as number) ?? []), x.code as string]);
+  const enCours = new Set(lignes.filter((x) => x.statut === "en_cours").map((x) => x.id_collaborateur as number));
+  const departs = lignes.flatMap((x) => {
+    const p = parId.get(x.id_collaborateur as number);
+    if (!p) return [];
+    const av = avancement(vueCycle(TACHES_DEPART, x.date_depart as string, faites.get(x.id_collaborateur as number) ?? [], ctx.dateRef));
+    return [{ id: p.id_collaborateur as number, nom: `${p.prenom} ${p.nom}`, poste: (p.intitule_poste as string | null) ?? null, dateDepart: x.date_depart as string, motif: x.motif as string, statut: x.statut as DepartLigne["statut"], faites: av.faites, total: av.total, enRetard: x.statut === "en_cours" ? av.enRetard : 0 }];
+  });
+  const personnes = (col.data ?? [])
+    .filter((p) => (p.date_embauche as string) <= ctx.dateRef && (!p.date_fin_contrat || (p.date_fin_contrat as string) >= ctx.dateRef) && !enCours.has(p.id_collaborateur as number))
+    .map((p) => ({ id: p.id_collaborateur as number, libelle: `${p.nom} ${p.prenom}${p.intitule_poste ? `, ${p.intitule_poste}` : ""}` })).sort((x, y) => x.libelle.localeCompare(y.libelle, "fr"));
+  return { statut: "ok", departs, personnes };
+}
+
+export interface DepartDossier { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: DepartLigne["statut"]; taches: TacheVueCycle[] }
+export async function dossierDepart(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; depart: DepartDossier } | Refus> {
+  if (!ctx.estRh || typeof id !== "string" || !/^\d{1,6}$/.test(id)) { await tracerRefus(ctx, "depart_dossier", null, null); return refuse; }
+  const a = admin();
+  const [d, p, t] = await Promise.all([
+    a.from("departs").select("date_depart, motif, statut").eq("id_collaborateur", Number(id)).maybeSingle(),
+    a.from("collaborateurs").select("prenom, nom, intitule_poste").eq("id_collaborateur", Number(id)).maybeSingle(),
+    a.from("departs_taches").select("code").eq("id_collaborateur", Number(id)),
+  ]);
+  if (d.error || !d.data || !p.data) return refuse;
+  const faites = t.error ? [] : (t.data ?? []).map((x) => x.code as string);
+  return { statut: "ok", depart: { id: Number(id), nom: `${p.data.prenom} ${p.data.nom}`, poste: (p.data.intitule_poste as string | null) ?? null, dateDepart: d.data.date_depart as string, motif: d.data.motif as string, statut: d.data.statut as DepartDossier["statut"], taches: vueCycle(TACHES_DEPART, d.data.date_depart as string, faites, ctx.dateRef) } };
+}
+
+export async function ouvrirDepart(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; id: number } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "depart_ouvrir", null, null); return refuse; }
+  const v = validerDepart(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
+  if (!v.ok) return echec("REC_VALIDATION", { champs: v.champs, message: "Corrige les champs signalés." });
+  const r = await rpc("rec_depart_ouvrir", { p_collaborateur: v.v.id, p_date: v.v.date, p_motif: v.v.motif, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok && r.code === "REC_INTROUVABLE") return refuse;
+  return r.ok ? { statut: "ok", id: v.v.id } : echec(String(r.code));
+}
+
+export async function cocherDepart(ctx: CtxRec, id: unknown, code: unknown, fait: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "depart_ecriture", null, null); return refuse; }
+  if (!Number.isInteger(id) || (id as number) <= 0 || typeof code !== "string" || !TACHES_DEPART.some((t) => t.code === code) || typeof fait !== "boolean") return echec("REC_ERREUR");
+  const r = await rpc("rec_depart_cocher", { p_collaborateur: id, p_code: code, p_fait: fait, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok && r.code === "REC_INTROUVABLE") return refuse;
+  return r.ok ? { statut: "ok" } : echec(String(r.code));
+}
+
+export async function clore(ctx: CtxRec, id: unknown, statut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "depart_ecriture", null, null); return refuse; }
+  if (!Number.isInteger(id) || (id as number) <= 0 || (statut !== "termine" && statut !== "annule")) return echec("REC_ERREUR");
+  const r = await rpc("rec_depart_clore", { p_collaborateur: id, p_statut: statut, p_obligatoires: obligatoiresDepart(), p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (!r.ok && r.code === "REC_INTROUVABLE") return refuse;
+  return r.ok ? { statut: "ok" } : echec(String(r.code));
+}
+
+export { MOTIFS_DEPART };

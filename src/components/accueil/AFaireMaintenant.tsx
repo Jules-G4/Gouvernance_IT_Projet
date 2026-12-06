@@ -5,6 +5,7 @@
  * D-141 (retours du 01/12/2026) : seules les tâches du rôle (RG-GTA-151, 152) ; les tâches cochées « C'est fait » sont masquées
  * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
+import { arriveesMaterielEnRetard } from "@/lib/recrutement/cycle";
 import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
 import { nbCooptations } from "@/lib/recrutement/cooptation";
@@ -34,7 +35,7 @@ import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -115,6 +116,12 @@ const sourceAlertesPa = () => proteger(async () => {
   const r = await statistiques(c.ctx, {});
   return sourceOk(r.statut === "ok" ? [ligneAlertesPa(alertesPeopleAnalytics(r.stats).length, 6)] : []);
 });
+/** D-332 : matériel et accès IT en retard (RH en vue RH seulement). */
+const sourceMateriel = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif" || !c.ctx.estRh) return sourceOk();
+  return sourceOk([ligneMaterielEnRetard(await arriveesMaterielEnRetard(c.ctx).catch(() => 0), 6)]);
+});
 /** RH : lignes d'import à corriger (« intégration d'un profil à corriger »). D-141 : plus de ligne de rejets. */
 const sourceImport = (moiId: number) => proteger(async () => sourceOk(lignesImport(await donneesBannieres(moiId))));
 /** D-249 : décisions du RH sur mes demandes de recrutement (manager seulement, 7 jours). */
@@ -194,7 +201,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard()]) };
   }
   return { etat: "aucune" };
 }

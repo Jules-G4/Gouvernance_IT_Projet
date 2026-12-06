@@ -10,6 +10,8 @@ import AccesRefuse from "@/components/pages/AccesRefuse";
 import AideALaLecture from "@/components/people-insights/AideALaLecture";
 import StatistiquesRecrutement from "@/components/recrutement/StatistiquesRecrutement";
 import VigilanceRetention from "@/components/tableau-de-bord-rh/VigilanceRetention";
+import RapportsPa from "@/components/tableau-de-bord-rh/RapportsPa";
+import { comparaisonMarche } from "@/lib/tableau-de-bord-rh/rapports";
 import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { EnTetePage, Onglets } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
@@ -17,7 +19,7 @@ import { ouvrirRec } from "../recrutement/garde";
 
 export const metadata: Metadata = { title: "People analytics" };
 type Params = Record<string, string | string[] | undefined>;
-const ONGLETS = ["effectifs", "recrutement", "insights"] as const;
+const ONGLETS = ["effectifs", "recrutement", "rapports", "insights"] as const;
 type Onglet = (typeof ONGLETS)[number];
 
 export default async function PagePeopleAnalytics({ searchParams }: { searchParams: Promise<Params> }) {
@@ -35,13 +37,20 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
         onglets={[
           { href: lien("effectifs"), libelle: "Effectifs", actif: o === "effectifs" },
           { href: lien("recrutement"), libelle: "Recrutement", actif: o === "recrutement" },
+          { href: lien("rapports"), libelle: "Rapports", actif: o === "rapports" },
           { href: lien("insights"), libelle: "People Insights", actif: o === "insights" },
         ]}
       />
       {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
+      {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} />}
       {o === "insights" && <AideALaLecture integre />}
     </div>
   );
 }
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+
+/** D-331 : comparaison avec les références saisies ; en cas d'erreur de lecture, la page reste utilisable (tableau vide, indicateurs « n.d. »). */
+async function comparaison(ctx: Parameters<typeof comparaisonMarche>[0]) {
+  try { const r = await comparaisonMarche(ctx); return r.statut === "ok" ? r.lignes : []; } catch { return []; }
+}

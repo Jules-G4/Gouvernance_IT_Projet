@@ -4,6 +4,8 @@
 import type { Metadata } from "next";
 import { EnTetePage, EtatVide } from "@/components/ui/base";
 import AccesRefuse from "@/components/pages/AccesRefuse";
+import AbonnementAgenda from "@/components/recrutement/AbonnementAgenda";
+import { agendaActif } from "@/lib/recrutement/agenda";
 import CalendrierEntretiens from "@/components/recrutement/CalendrierEntretiens";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import s from "@/components/recrutement/recrutement.module.css";
@@ -30,11 +32,13 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   }
   if (r.statut !== "ok") return <AccesRefuse />;
   const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
+  const abonnable = await agendaActif(g.ctx).catch(() => null); // D-329
   return (
     <div className={s.pile}>
       <OngletsRecrutement actif="calendrier" recherche={aDroit(g.ctx)} rh={g.ctx.estRh} candidats={aDroit(g.ctx)} demandes={nbDem} />
       <EnTetePage titre="Calendrier" sousTitre="Les entretiens de recrutement et tes événements, par jour, semaine ou mois." />
       <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} evenements={evenements} />
+      {abonnable !== null && <AbonnementAgenda actif={abonnable} />}
       {r.creneaux.length === 0 && evenements.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}
     </div>
   );

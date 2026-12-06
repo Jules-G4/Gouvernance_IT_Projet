@@ -305,6 +305,11 @@ export async function rappelEntretiens(ctx: CtxRec): Promise<CreneauVue[] | null
   return c === null ? null : c.filter((x) => dansLes7Jours(x.date, ctx.dateRef));
 }
 
+/** D-329 : entretiens PLANIFIÉS de mon périmètre de tâches, d'il y a 7 jours à + 120 jours (flux d'agenda abonnable). */
+export async function entretiensPourAgenda(ctx: CtxRec): Promise<CreneauVue[]> {
+  return (await creneaux(ctx, ajouterJours(ctx.dateRef, -7), ajouterJours(ctx.dateRef, 120), ["planifie"], true)) ?? [];
+}
+
 /** QMB-04 : nombre (seulement) de candidatures dans « Nouveau », pour le RH et le manager rattaché ; null = rien à montrer. */
 export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | null> {
   if (await offresVisibles(ctx) === null) return null;
