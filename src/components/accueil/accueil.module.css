@@ -160,3 +160,6 @@
 .storyEtat { display: inline-block; margin-top: -10px; padding: 0 var(--jules-esp-2); border-radius: var(--jules-radius-petit); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); line-height: 1.5; position: relative; }
 .storyEtat[data-etat="en_cours"] { background: var(--jules-action); color: var(--jules-blanc); }
 .storyEtat[data-etat="a_venir"] { background: var(--jules-surface-2); color: var(--jules-brun); border: 1px solid var(--jules-bordure-champ); }
+/* D-305 (idée 4) : chiffres du jour de l'accueil RH, 4 cartes compteur (2 en tablette) */
+.chiffresDuJour { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--jules-esp-3); }
+@media (max-width: 1023px) { .chiffresDuJour { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
