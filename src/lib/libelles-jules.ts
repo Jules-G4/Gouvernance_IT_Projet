@@ -83,3 +83,14 @@ export const JULES_DEMANDE_RH = {
   tache: (n: number) => (n > 1 ? `${n} demandes de collaborateurs envoyées depuis Jules à traiter.` : "1 demande de collaborateur envoyée depuis Jules à traiter."),
   tacheLien: "Voir les demandes",
 } as const;
+
+/** D-342 (Jules J4) : actions confirmées depuis le tiroir. Jules ne fait rien sans « Confirmer ». */
+export const JULES_ACTIONS = {
+  aConfirmer: "Je vais valider cette demande :",
+  confirmer: "Confirmer",
+  annuler: "Annuler",
+  fait: "C'est validé. Le collaborateur est prévenu comme d'habitude.",
+  echec: "Je n'ai pas pu valider cette demande. Ouvre-la à l'écran pour voir pourquoi.",
+  session: "Ta session a expiré. Reconnecte-toi.",
+  mention: "Proposé par Jules, à relire avant de confirmer.",
+} as const;

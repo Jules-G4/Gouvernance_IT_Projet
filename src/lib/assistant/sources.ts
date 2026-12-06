@@ -5,7 +5,9 @@
  *  - Module C : services de src/lib/entretiens/ (listeEntretiens, syntheseObjectifs, grille9box, listeCampagnes + suiviCampagne), jamais de requête propre.
  *    Chaque service relit le rôle et la vue de `rec` et refuse (null ici) hors périmètre ; ni potentiel, ni case 9-box, ni texte libre ne sont renvoyés.
  */
-import { mesAbsences, type ContexteAbs } from "@/lib/absences/services";
+import { demandesAValider, mesAbsences, type ContexteAbs } from "@/lib/absences/services";
+import { libelleType } from "@/lib/absences/ecrans";
+import { dateFr as dateAbs, nombreJours } from "@/lib/absences/messages";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import type { CtxRec } from "@/lib/recrutement/contexte";
 import { listeCampagnes, suiviCampagne } from "@/lib/entretiens/campagnes";
@@ -129,6 +131,19 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
         if (n("Présélectionné")) lignes.push({ texte: `${o.intitule} : ${pluriel(n("Présélectionné"), "candidat présélectionné, entretien à planifier", "candidats présélectionnés, entretiens à planifier")}`, href: `/recrutement/offres/${o.id}` });
       }
       return lignes;
+    },
+    /**
+     * D-342 (J4) : demandes que la personne peut traiter (demandesAValider : valideur, délégataire, RH désigné ; jamais les siennes, jamais une Maladie
+     * pour un manager). Confirmable depuis Jules seulement le cas simple : pas de Maladie, solde suffisant, pas de télétravail, pas d'alerte de réserve.
+     */
+    async absencesAValider() {
+      const r = await demandesAValider(abs);
+      if (r.statut !== "ok") return null;
+      return r.cartes.map((c) => ({
+        id: c.id,
+        texte: `${c.demandeur.prenom} ${c.demandeur.nom} : ${libelleType(c.type)} du ${dateAbs(c.debut)} au ${dateAbs(c.fin)} (${nombreJours(c.duree)} j)`,
+        confirmable: !c.maladie && !c.solde?.insuffisant && c.etapeTeletravail === null && !c.alerteReserve,
+      }));
     },
     moduleC: {
       /** Entretiens non signés dont la personne est l'évaluateur (onglet « À réaliser »). */
