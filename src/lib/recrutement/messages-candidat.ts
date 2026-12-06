@@ -9,6 +9,7 @@ import { envoyerCourriels, modeEnvoi, type ModeEnvoi, type PieceJointe } from ".
 import { donneesOffreContrat } from "./offre-contrat";
 import { genererPdfOffreContrat, NOM_PDF_OFFRE_CONTRAT, offreContratPossible } from "./pdf";
 import { icsInvitation } from "./ics";
+import { lienSuivi } from "@/lib/carriere/suivi";
 import { controleMessage, modelesEtape, prochainEntretien, signer } from "./modeles-messages";
 
 export async function envoyerMessageCandidat(ctx: CtxRec, carteId: unknown, modeleId: unknown, texte: unknown): Promise<{ statut: "ok"; mode: ModeEnvoi; invitation: boolean; pdf: boolean } | Refus | Echec> {
@@ -43,7 +44,10 @@ export async function envoyerMessageCandidat(ctx: CtxRec, carteId: unknown, mode
     const oc = await donneesOffreContrat(ctx, d.carte.id).catch(() => null);
     if (oc && oc.statut === "ok") pdf = { nom: NOM_PDF_OFFRE_CONTRAT, type: "application/pdf", contenu: Buffer.from(genererPdfOffreContrat(oc.donnees, new Date())).toString("base64"), base64: true };
   }
-  const ok = await envoyerCourriels({ candidatureId: d.carte.id }, [{ destinataire: c.data.email, objet: modele.objet, corps: corps as string, pieceJointe: pieceJointe ?? pdf }]);
+  // D-321 : lien de suivi signé ajouté à la fin du message (si le site a son secret)
+  const lien = lienSuivi(d.carte.id);
+  const corpsFinal = lien ? `${corps as string}\n\nPour suivre l'avancement de votre candidature : ${lien}` : (corps as string);
+  const ok = await envoyerCourriels({ candidatureId: d.carte.id }, [{ destinataire: c.data.email, objet: modele.objet, corps: corpsFinal, pieceJointe: pieceJointe ?? pdf }]);
   if (!ok) return echec("REC_MESSAGE_ENVOI");
   const mode = modeEnvoi();
   const resume = `Courriel envoyé : ${modele.libelle}${invitation ? " (invitation .ics jointe)" : ""}${pdf ? " (offre de contrat PDF jointe)" : ""}${mode === "demo" ? " (mode démonstration)" : ""}`;
