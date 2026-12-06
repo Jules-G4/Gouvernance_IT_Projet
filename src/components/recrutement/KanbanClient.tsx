@@ -19,13 +19,14 @@ import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } fro
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
 import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import PropositionsVivier from "./PropositionsVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauCandidat from "./PanneauCandidat";
+import { prechargerFiche } from "./prechargement-fiche";
 import s from "./recrutement.module.css";
 
 /** RG-FIL-16 point 9 : consigne sous le champ des compétences (candidature et vivier). */
@@ -78,6 +79,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   useMotifDefautInitial(motifTri, setMotifTri);
   const [erreurMotifTri, setErreurMotifTri] = useState<string | null>(null);
   useEffect(() => { try { setMotifPlusTardEtat(localStorage.getItem("jules-motif-plus-tard") === "1"); } catch { /* stockage indisponible : la case reste décochée */ } }, []);
+  // D-278 : « ?fiche=<id> » (lien de « Mon pipeline ») ouvre la fiche de cette candidature si elle est dans ce tableau (le serveur a déjà filtré les cartes)
+  useEffect(() => {
+    const id = typeof adresse.fiche === "string" ? adresse.fiche : null;
+    const c = id ? kanban.cartes.find((x) => x.id === id) : undefined;
+    if (c) setFiche({ carte: c });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const fermerToast = useCallback(() => setToast(null), []);
@@ -111,6 +119,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 
   const visible = (x: CarteVue) => retenus === null || retenus.has(x.id) || epinglees.has(x.id);
   const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
+  /** D-279 : précédent / suivant dans l'ordre visuel du tableau (colonnes de gauche à droite, cartes de haut en bas), filtres compris. */
+  const navigationFiche = (id: string) => {
+    const ordre = COLONNES_KANBAN.flatMap((c) => parColonne(c));
+    const i = ordre.findIndex((x) => x.id === id);
+    if (i < 0) return undefined;
+    const aller = (j: number) => { const c = ordre[j]; if (c) setFiche({ carte: c }); };
+    return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null, voisins: [ordre[i - 1]?.id, ordre[i + 1]?.id].filter((x): x is string => !!x) };
+  };
   const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
   const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
 
@@ -123,6 +139,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       if (r.statut === "ok") {
         const nom = `${carte.prenom} ${carte.nom}`;
         if (vers === "Refusé") setToast({ type: "succes", texte: extra.motif === MOTIF_A_PRECISER ? `La candidature de ${nom} est refusée. Le motif est à préciser plus tard (voir « Motif à préciser » dans la colonne Refusé).` : `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
+        // D-299 : candidat externe (RH) → enchaînement direct sur la création de la fiche et du compte, sans chercher le bouton
+        else if (vers === "Intégré" && estRh && r.onboarding && carte.source !== "Interne") routeur.push(`/recrutement/onboarding/${r.onboarding}/creer`);
         else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue${estRh ? " et sa fiche d'onboarding est prête" : ""}.`, lien: estRh && r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
         else {
           const recul = COLONNES.indexOf(vers) < COLONNES.indexOf(carte.colonne);
@@ -226,6 +244,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   return (
     <div className={s.pile}>
       <EnTetePage
+        compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
         titre={offre.intitule}
         compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
@@ -247,7 +266,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
       {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
-      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte && estRh ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
       {toast && (
@@ -258,7 +276,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {toast.planifier && <Bouton variante="secondaire" compact onClick={() => { const c = toast.planifier!; setToast(null); setFiche({ carte: c }); }}>Ouvrir la fiche (entretiens)</Bouton>}
         </Toast>
       )}
-      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
@@ -313,7 +330,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           {ouverte && estRh && !kanban.autrui && mouvements.some((m) => m.vers === "Refusé") && (
                             <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
                           )}
-                          <Bouton variante="discret" compact className={s.carteNom} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
+                          <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
                           {mouvements.length > 0 && (
                             <BoutonIcone
                               icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
@@ -322,8 +339,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           )}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
-                        <span className={s.meta}>Candidature du {dateFr(c.dateCandidature)}</span>
-                        {c.source !== "Interne" && c.source !== "Site carrière" && <span className={s.meta}>Source : {c.source}</span>}
+                        {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
+                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && c.source !== "Site carrière" && <> · {c.source}</>}</span>
+                        {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
@@ -337,7 +356,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
                         )}
                         {c.colonne === "Offre envoyée" && ouverte && estRh && (
-                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Créer le collaborateur</Bouton>
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}
                         {mouvements.length > 0 && (
                           <>
@@ -363,6 +382,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           );
         })}
       </div>
+      {/* D-277 : aides secondaires sous le tableau, pour que les colonnes soient visibles dès l'ouverture */}
+      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
+      <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
 
       {comparaison && (
         <PanneauLateral titre="Comparer les candidatures" libelleFermer="Fermer" onFermer={() => setComparaison(false)} centre>
@@ -438,7 +460,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           />
         );
       })()}
-      {fiche && <PanneauCandidat carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
+      {fiche && <PanneauCandidat key={fiche.carte.id} navigation={navigationFiche(fiche.carte.id)} carte={fiche.carte} estRh={estRh} ouverte={ouverte} poste={offre.intitule} onRefuser={() => { const c = fiche.carte; setFiche(null); setRefus(c); }} onFermer={() => { setFiche(null); routeur.refresh(); }} />}
     </div>
   );
 }
@@ -499,9 +521,11 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
   const [date, setDate] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const avert = date ? avertissementJour(date) : null;
+  // RG-INT-13 : un candidat interne est déjà collaborateur, aucune création
+  const interne = carte.source === "Interne";
   return (
     <FenetreConfirmation
-      titre={`Créer le collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer="Créer le collaborateur" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
+      titre={interne ? `Intégrer ${carte.prenom} ${carte.nom} ?` : `Créer le collaborateur de ${carte.prenom} ${carte.nom} ?`} libelleConfirmer={interne ? "Intégrer" : "Intégrer et créer le profil"} libelleAnnuler="Annuler" enCours={occupe} onAnnuler={onAnnuler}
       onConfirmer={() => { if (!date) { setErreur("Indique la date d'arrivée."); return; } onConfirmer(date); }}
     >
       <div className={s.formulaire}>
@@ -509,7 +533,7 @@ function DialogueIntegre({ carte, aClore, occupe, onAnnuler, onConfirmer }: { ca
         <ul className={s.liste}>
           <li>L'offre passera en « Pourvue ».</li>
           <li>{aClore.length ? "Les autres candidatures en cours passeront en « Refusé » (liste ci-dessous)." : "Aucune autre candidature en cours."}</li>
-          <li>La candidature passe en « Intégré » et la fiche d'onboarding est créée ; le profil collaborateur se crée depuis cette fiche.</li>
+          <li>{interne ? "La candidature passe en « Intégré » et la fiche d'onboarding est créée ; la fiche collaborateur existe déjà (mise à jour du poste par le fichier d'import)." : "La candidature passe en « Intégré », puis tu complètes le profil (naissance, salaire…) : la fiche, le compte et l'envoi des accès suivent dans la foulée."}</li>
         </ul>
         <ListeAClore lignes={aClore} />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}

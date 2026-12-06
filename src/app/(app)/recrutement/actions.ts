@@ -4,6 +4,13 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
+import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
+import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
+import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
+import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
+import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
+import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
@@ -62,7 +69,7 @@ export async function actionLienVisio(entretienId: string, lien: string) {
 export async function actionGrille(entretienId: string) {
   return avecCtx((ctx) => lireGrille(ctx, entretienId));
 }
-export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: boolean) {
+export async function actionEnregistrerGrille(entretienId: string, saisie: { criteres: unknown; questions: unknown; synthese: unknown; recommandation?: unknown }, terminer: boolean) {
   return avecCtx((ctx) => enregistrerGrille(ctx, entretienId, saisie, terminer));
 }
 export async function actionCartesActives(id: string) {
@@ -80,8 +87,8 @@ export async function actionDeplacer(carteId: string, demande: DemandeMouvement)
   return avecCtx((ctx) => deplacerCarte(ctx, carteId, typeof demande === "object" && demande ? demande : { depuis: null, vers: null }));
 }
 
-export async function actionFiche(carteId: string) {
-  return avecCtx((ctx) => ficheCandidat(ctx, carteId));
+export async function actionFiche(carteId: string, apercu = false) {
+  return avecCtx((ctx) => ficheCandidat(ctx, carteId, apercu === true)); // D-288 : apercu = préchargement, sans effet de bord
 }
 export async function actionNotes(carteId: string) {
   return avecCtx((ctx) => notesCandidat(ctx, carteId));
@@ -91,6 +98,10 @@ export async function actionAjouterNote(carteId: string, texte: string, entretie
 }
 export async function actionAjouterEchange(carteId: string, canal: string, sens: string, texte: string) {
   return avecCtx((ctx) => ajouterEchange(ctx, carteId, canal, sens, texte));
+}
+/** RG-REC-126 (D-293) : envoi d'un message au candidat (et invitation .ics pour la confirmation d'entretien). */
+export async function actionEnvoyerMessageCandidat(carteId: string, modeleId: string, texte: string) {
+  return avecCtx((ctx) => envoyerMessageCandidat(ctx, carteId, modeleId, texte));
 }
 export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
   return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));
@@ -143,7 +154,8 @@ export async function actionLireJustificatifRh(onboardingId: string, type: strin
   return avecCtx((ctx) => justificatifRh(ctx, onboardingId, type));
 }
 export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
-  return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
+  // D-299 : création puis envoi automatique des accès (arrivée à venir)
+  return avecCtx((ctx) => creerEtEnvoyerAcces(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
 }
 
 // Vivier (RG-VIV-01 à 16) : chaque action relit session, rôle et vue ; seul le RH_ADMIN en vue RH passe, les autres reçoivent « refuse » sans donnée.
@@ -260,4 +272,42 @@ export async function actionRelierDemande(id: string, offreId: string) {
 }
 export async function actionAnnulerDemande(id: string) {
   return avecCtx((ctx) => annulerDemande(ctx, id));
+}
+
+// D-291 (RG-REC-124) : suivi d'intégration 30-60-90
+export async function actionSuggestionsCreneaux(carteId: string, duree: number) {
+  return avecCtx((ctx) => suggestionsCreneaux(ctx, carteId, duree));
+}
+export async function actionCreerLienCreneaux(carteId: string, creneaux: string[], type: string, duree: number) {
+  return avecCtx((ctx) => creerLienCreneaux(ctx, carteId, { creneaux, type, duree }));
+}
+export async function actionRevoquerLienCreneaux(carteId: string) {
+  return avecCtx((ctx) => revoquerLienCreneaux(ctx, carteId));
+}
+export async function actionLienDeCarte(carteId: string) {
+  return avecCtx((ctx) => lienDeCarte(ctx, carteId));
+}
+export async function actionDemanderApprobation(carteId: string, salaire: string) {
+  return avecCtx((ctx) => demanderApprobation(ctx, carteId, salaire));
+}
+export async function actionDeciderApprobation(carteId: string, approuve: boolean, motif: string) {
+  return avecCtx((ctx) => deciderApprobation(ctx, carteId, approuve, motif));
+}
+export async function actionLireApprobation(carteId: string) {
+  return avecCtx(async (ctx) => ({ statut: "ok" as const, approbation: await lireApprobation(ctx, carteId) }));
+}
+export async function actionChoisirParrain(onboardingId: string, parrainId: number | null) {
+  return avecCtx((ctx) => choisirParrain(ctx, onboardingId, parrainId));
+}
+export async function actionCocherTacheParrain(onboardingId: string, numero: number, fait: boolean) {
+  return avecCtx((ctx) => cocherTacheParrain(ctx, onboardingId, numero, fait));
+}
+export async function actionEnregistrerCoutOffre(offreId: string, cout: string) {
+  return avecCtx((ctx) => enregistrerCoutOffre(ctx, offreId, cout));
+}
+export async function actionMarquerPointIntegration(onboardingId: string, jalon: string, fait: boolean) {
+  return avecCtx((ctx) => marquerPointIntegration(ctx, onboardingId, jalon, fait));
+}
+export async function actionRepondreQuestionnaire(reponses: number[], commentaire: string) {
+  return avecCtx((ctx) => repondreQuestionnaire(ctx, reponses, commentaire));
 }

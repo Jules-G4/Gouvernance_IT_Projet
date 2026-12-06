@@ -3,11 +3,14 @@
  * Création du collaborateur (D-071) : RH_ADMIN ACTIF en vue RH uniquement, revérifié en base AVANT d'utiliser la clé de service (D-049) ;
  * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
  */
+import { lireSuiviIntegration, type SuiviIntegrationVue } from "./suivi-integration";
+import { vigilanceIntegration } from "./vigilance-regles";
 import { randomBytes } from "node:crypto";
 import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creation";
 import { estDateIso } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
+import { echeanceTache, etatEcheance, PHASE_TACHE, tachesEnRetard, type EtatEcheance, type PhaseOnboarding } from "./onboarding-echeances";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { controlerCreation, lireSaisieCreation } from "./creation";
 import {
@@ -16,7 +19,8 @@ import {
 
 export const ID_FREELANCE_RH = 1015;
 
-export interface TacheVue { numero: number; libelle: string; cochee: boolean; quand: string | null; par: string | null; responsable: string; etat: "normal" | "a_venir" | "sans_objet"; peutBasculer: boolean }
+export interface TacheVue { numero: number; libelle: string; cochee: boolean; quand: string | null; par: string | null; responsable: string; etat: "normal" | "a_venir" | "sans_objet"; peutBasculer: boolean;
+  /** RG-REC-121 (D-283) : phase et échéance calculées depuis l'arrivée. */ phase: PhaseOnboarding; echeance: string | null; etatEcheance: EtatEcheance }
 export interface OnboardingVue {
   id: string; nom: string; prenom: string; poste: string; service: string; contrat: string; niveau: string; categorie: string | null;
   manager: string | null; arrivee: string; integreLe: string;
@@ -26,6 +30,7 @@ export interface OnboardingVue {
     | { cree: false; interne: true; id: number | null; inactif: boolean; aFaire: { intitule: string; service: string; contrat: string; niveau: string; manager: string | null } | null };
   /** RH seulement, et seulement tant que c'est possible (RG-REC-28 pt 4). */ peutCorrigerArrivee: boolean;
   nomPdf: string; offreId: string;
+  /** D-291 (RG-REC-124) : suivi 30-60-90 (jalons, réponses au questionnaire) ; RH seulement (D-248). */ suivi: SuiviIntegrationVue;
 }
 
 export type Ligne = {
@@ -61,14 +66,15 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   const l = await charger(ctx, onboardingId, "onboarding_page");
   if (!l) return refuse;
   const a = admin();
-  // Tâches et manager lus ensemble (indépendants l'un de l'autre)
-  const [t, m] = await Promise.all([
-    a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true }),
-    l.offre.id_manager !== null ? a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle() : Promise.resolve(null),
-  ]);
-  if (t.error) throw new Error("taches");
   const cat = categorieDuNiveau(niveauEffectif(l));
   const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
+  // Tâches et manager lus ensemble (indépendants l'un de l'autre)
+  const [t, m, suivi] = await Promise.all([
+    a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true }),
+    l.offre.id_manager !== null ? a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle() : Promise.resolve(null),
+    lireSuiviIntegration(l.ob.id, l.ob.date_arrivee, ctx.dateRef, { finEssai: essai.genre === "date" ? essai.fin : null, interne: l.carte.source === "Interne" }),
+  ]);
+  if (t.error) throw new Error("taches");
   let manager: string | null = null;
   if (m) {
     if (m.error) throw new Error("manager");
@@ -84,6 +90,8 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
       responsable: def.rh ? "Service RH" : "Manager",
       etat: sansObjet ? "sans_objet" : aVenir ? "a_venir" : "normal",
       peutBasculer: !sansObjet && !aVenir && (rh || !def.rh),
+      phase: PHASE_TACHE[def.numero], echeance: sansObjet ? null : echeanceTache(def.numero, l.ob.date_arrivee, essai),
+      etatEcheance: sansObjet ? "sans_echeance" : etatEcheance(echeanceTache(def.numero, l.ob.date_arrivee, essai), !!x?.cochee, ctx.dateRef),
     };
   });
   const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date");
@@ -106,7 +114,7 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
         ? { cree: true, id: rh ? l.ob.id_collaborateur : null, le: l.ob.collaborateur_cree_le ?? "", par: rh ? l.ob.collaborateur_cree_par_libelle : null }
         : { cree: false, peutCreer: rh && ctx.moi.id !== ID_FREELANCE_RH },
       peutCorrigerArrivee: rh && (!cree || !aujourdhuiAtteint(l.ob.date_arrivee, ctx.dateRef)) && l.ob.date_arrivee >= ctx.dateRef,
-      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id,
+      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id, suivi,
     },
   };
 }
@@ -118,6 +126,10 @@ export interface LigneOnboarding {
   id: string; prenom: string; nom: string; poste: string; arrivee: string;
   faites: number; total: number; pourcent: number;
   statut: "collaborateur_cree" | "arrivee_a_venir" | "en_cours"; statutLibelle: string;
+  /** RG-REC-121 (D-283) : tâches en retard et prochaine tâche à faire (la plus proche échéance non cochée). */
+  enRetard: number; prochaine: { libelle: string; echeance: string } | null;
+  /** RG-REC-127 (D-294) : raisons de vigilance d'intégration ; vide = rien à signaler. */
+  vigilance: string[];
 }
 export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string> = {
   collaborateur_cree: "Collaborateur créé", arrivee_a_venir: "Arrivée à venir", en_cours: "En cours",
@@ -132,14 +144,17 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
   if (ob.error) throw new Error("onboardings");
   const obs = ob.data ?? [];
   if (obs.length === 0) return { statut: "ok", lignes: [] };
-  const cs = await a.from("candidatures").select("id, nom, prenom, offre_id").in("id", obs.map((x) => x.candidature_id)).limit(1000);
+  const cs = await a.from("candidatures").select("id, nom, prenom, offre_id, source").in("id", obs.map((x) => x.candidature_id)).limit(1000);
   if (cs.error) throw new Error("candidatures");
   const offreIds = [...new Set((cs.data ?? []).map((c) => c.offre_id))];
-  const [of, ts] = await Promise.all([
+  const obIds = obs.map((x) => x.id);
+  const [of, ts, qs, ps] = await Promise.all([
     a.from("offres_emploi").select("id, intitule, type_contrat, niveau_classification, id_manager, statut, cree_par").in("id", offreIds).limit(1000),
-    a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obs.map((x) => x.id)).limit(5000),
+    a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obIds).limit(5000),
+    a.from("onboarding_questionnaires").select("onboarding_id, reponses").in("onboarding_id", obIds).limit(1000),
+    a.from("onboarding_points").select("onboarding_id, jalon").eq("jalon", "j60").in("onboarding_id", obIds).limit(1000),
   ]);
-  if (of.error || ts.error) throw new Error("liste onboarding");
+  if (of.error || ts.error || qs.error || ps.error) throw new Error("liste onboarding");
   const lignes: LigneOnboarding[] = [];
   for (const x of obs) {
     const c = (cs.data ?? []).find((y) => y.id === x.candidature_id);
@@ -151,7 +166,20 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
     const mes = (ts.data ?? []).filter((y) => y.onboarding_id === x.id).sort((p, q) => p.numero - q.numero);
     const av = avancement(TACHES.map((def) => !!mes.find((y) => y.numero === def.numero)?.cochee), essai.genre !== "date");
     const statut = x.id_collaborateur !== null ? "collaborateur_cree" : x.date_arrivee > ctx.dateRef ? "arrivee_a_venir" : "en_cours";
-    lignes.push({ id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut] });
+    const echeances = TACHES.map((def) => ({
+      libelle: def.libelle, cochee: !!mes.find((y) => y.numero === def.numero)?.cochee,
+      etat: def.numero === 6 && !tacheSixApplicable(essai) ? "sans_objet" : "normal", echeance: echeanceTache(def.numero, x.date_arrivee, essai),
+    }));
+    const prochaine = echeances.filter((t) => !t.cochee && t.etat !== "sans_objet" && t.echeance).sort((p, q) => p.echeance!.localeCompare(q.echeance!))[0];
+    lignes.push({
+      id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut],
+      enRetard: statut === "collaborateur_cree" && av.pourcent === 100 ? 0 : tachesEnRetard(echeances, ctx.dateRef),
+      prochaine: prochaine ? { libelle: prochaine.libelle, echeance: prochaine.echeance! } : null,
+      vigilance: vigilanceIntegration({
+        arrivee: x.date_arrivee, dateRef: ctx.dateRef, finEssai: essai.genre === "date" ? essai.fin : null, interne: c.source === "Interne",
+        reponses: ((qs.data ?? []).find((q) => q.onboarding_id === x.id)?.reponses as number[] | undefined) ?? null, j60Fait: (ps.data ?? []).some((p) => p.onboarding_id === x.id),
+      }),
+    });
   }
   return { statut: "ok", lignes };
 }

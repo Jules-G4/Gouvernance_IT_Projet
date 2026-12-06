@@ -88,7 +88,7 @@ async function offresDuPerimetre(ctx: CtxRec): Promise<OffrePerimetre[]> {
 /** D-240 : RH en vue RH, ou manager en vue manager (périmètre = ses offres) : la page « Candidats » et l'onglet leur sont ouverts. */
 export const aDroit = (ctx: CtxRec) => ctx.estRh || (ctx.moi.profil === "MANAGER" && ctx.vue === "manager");
 
-/** `competences_cv` : compétences repérées dans le CV (D-188) ; cherchées par RG-FIL-19 (D-272), jamais renvoyées dans la liste. */
+/** `competences_cv` : compétences repérées dans le CV (D-188) ; cherchées par RG-FIL-19 (D-304), jamais renvoyées dans la liste. */
 interface LigneBrute { id: string; offre_id: string; nom: string; prenom: string; date_candidature: string; source: string; colonne: Colonne; competences: string[]; competences_cv: string[] | null }
 
 async function candidaturesDe(ids: string[]): Promise<LigneBrute[]> {
@@ -147,7 +147,7 @@ function lireCriteres(d: DemandeFiltre, kanban: boolean): Omit<CriteresCandidatu
 const retient = (l: LigneBrute, c: CriteresCandidatures) =>
   (c.etapes.length === 0 || c.etapes.includes(l.colonne)) && (c.sources.length === 0 || c.sources.includes(l.source))
   && (!c.du || l.date_candidature >= c.du) && (!c.au || l.date_candidature <= c.au)
-  && correspond(c.mots, [l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])]); // RG-FIL-19 (D-272) : compétences repérées dans le CV
+  && correspond(c.mots, [l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])]); // RG-FIL-19 (D-304) : compétences repérées dans le CV
 
 /** Garde commune : limite, droit, périmètre. Renvoie le périmètre ou la réponse de refus à rendre telle quelle. */
 async function ouvrirPerimetre(ctx: CtxRec, demande: unknown): Promise<{ perimetre: OffrePerimetre[]; d: DemandeFiltre } | Refus | Echec> {

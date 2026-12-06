@@ -1,5 +1,5 @@
 /**
- * Bloc « Où en est l'entreprise ? » de l'accueil de la Vue RH, format compact (D-142 ; remplace le tableau replié de D-099). COMPOSANT SERVEUR.
+ * Bloc des effectifs (onglet « Effectifs » de People analytics depuis D-267 ; titre « Effectifs » D-273), format compact (D-142 ; remplace le tableau replié de D-099). COMPOSANT SERVEUR.
  * Hors RH_ADMIN en Vue RH (relus par le serveur), le bloc n'existe pas. Le navigateur ne donne que des codes de filtre (adresse) :
  * lireTableauEffectifs les relit, applique le seuil de 5 et calcule tout. Les chiffres d'activité viennent des cartes existantes
  * (lireCarte : mêmes contrôles qu'avant) ; une carte en panne affiche « — », jamais un faux chiffre.
@@ -38,7 +38,7 @@ async function activite(): Promise<IndicateurActivite[]> {
   }
 }
 
-export default async function BlocEffectifsRh({ filtres }: { filtres: Record<string, string | string[] | undefined> }) {
+export default async function BlocEffectifsRh({ filtres, titre }: { filtres: Record<string, string | string[] | undefined>; titre?: string }) {
   const c = await contexteEffectifs();
   if (c.etat !== "actif" || c.ctx.moi.profil !== "RH_ADMIN" || c.ctx.vue !== "rh") return null;
   let r;
@@ -49,5 +49,5 @@ export default async function BlocEffectifsRh({ filtres }: { filtres: Record<str
   }
   if (r.statut === "limite") return <BlocErreur message="Trop de lectures en peu de temps : réessaie dans une minute." />;
   if (r.statut !== "ok") return null;
-  return <VueEffectifs t={r.tableau} activite={await activite()} />;
+  return <VueEffectifs t={r.tableau} activite={await activite()} {...(titre ? { titre } : {})} />;
 }

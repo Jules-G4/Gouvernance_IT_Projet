@@ -1320,3 +1320,187 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Critères d'acceptation** :
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
+
+### RG-REC-116 — Ancienneté dans l'étape sur les cartes du Kanban
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-275, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (délai par étape affiché sur la carte : Ashby, Greenhouse, Teamtailor) ; CDC §7.2 (colonnes) et §7.6 (délais)
+**Règle** :
+1. Sur chaque carte d'une **étape active** (Nouveau, Présélectionné, Entretien planifié, Offre envoyée), le Kanban affiche « Depuis N j » : jours calendaires écoulés depuis l'**entrée dans l'étape actuelle**, calculés par le serveur.
+2. Date d'entrée = date du **dernier événement de l'historique** (`historique_candidature`) dont l'étape d'arrivée est l'étape actuelle ; à défaut, **date de candidature**.
+3. **Seuils indicatifs** (jours calendaires) au-delà desquels la mention passe en style « attention » : Nouveau **7**, Présélectionné **7**, Entretien planifié **14**, Offre envoyée **7**. Ce n'est jamais un blocage ni un classement de la personne : c'est un rappel pour le RH ou le manager.
+4. Étapes finales (Intégré, Refusé) : aucune mention.
+5. Mêmes droits que le Kanban : rien de plus n'est lu ou montré.
+**Rôles concernés** : RH_ADMIN, MANAGER (offres rattachées)
+**Cas limites** : retour en arrière vers « Présélectionné » → le compteur repart de la date du retour ; date d'entrée future ou illisible → 0 j ; aucune ligne d'historique → date de candidature.
+**Critères d'acceptation** :
+- **Étant donné** une candidature entrée en « Nouveau » il y a 8 jours, **quand** le RH ouvre le Kanban, **alors** la carte affiche « Depuis 8 j » en style attention.
+- **Étant donné** une candidature passée en « Entretien planifié » il y a 10 jours, **alors** la carte affiche « Depuis 10 j » sans style attention.
+- **Étant donné** une candidature « Refusé », **alors** aucune mention.
+**Simplification assumée** : jours calendaires (pas de jours ouvrés), seuils identiques pour tous les postes.
+
+### RG-REC-117 — « Mon pipeline » : candidatures à traiter, tous postes confondus
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-278, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (vue de travail transverse : Ashby, Lever) ; RG-REC-116
+**Règle** :
+1. Le RH_ADMIN en vue RH voit, sur une page « Mon pipeline », toutes les candidatures en **étape active** des offres **publiées qu'il gère** (créateur de l'offre), tous postes confondus.
+2. **Prochaine action** : Nouveau → « À trier » ; Présélectionné → « Entretien à planifier » ; Entretien planifié → « À débriefer » si le dernier entretien non annulé est passé, « Entretien à venir » s'il est aujourd'hui ou plus tard, « Entretien à planifier » s'il n'y en a pas ; Offre envoyée → « À relancer » au-delà du seuil RG-REC-116 (7 j), sinon « Réponse attendue ».
+3. **Ordre** : À débriefer, À trier, Entretien à planifier, À relancer, puis Entretien à venir et Réponse attendue ; à action égale, la plus ancienne dans l'étape d'abord, puis le nom.
+4. Un clic sur le nom ouvre la fiche du candidat dans le tableau de son offre.
+5. Aucun autre profil ni vue n'y accède (refus neutre tracé) ; aucune donnée de contact.
+**Rôles concernés** : RH_ADMIN
+**Cas limites** : aucune offre publiée gérée → état vide ; entretien annulé → ignoré ; offre gérée par un autre RH → absente.
+**Critères d'acceptation** :
+- **Étant donné** un entretien passé hier pour une candidature « Entretien planifié », **quand** le RH ouvre « Mon pipeline », **alors** la ligne affiche « À débriefer » en tête de liste.
+- **Étant donné** un manager, **quand** il ouvre `/recrutement/pipeline`, **alors** il reçoit « Accès refusé » et le refus est tracé.
+**Simplification assumée** : la date de l'entretien est comparée à la date du jour (pas à l'heure).
+### RG-REC-118 — Avis des entretiens en tête de la fiche candidat
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-280, plan de l'audit validé par Elsa PAYAN, D-273)
+**Source** : benchmark ATS (synthèse des scorecards avant décision : Greenhouse, Ashby) ; grilles d'entretien D-200, D-201
+**Règle** :
+1. Quand au moins une grille d'entretien existe pour la candidature, la fiche affiche en tête de l'onglet Candidature un bloc « Avis des entretiens ».
+2. Le bloc compte, sur les grilles **terminées** seulement, les appréciations « Très satisfaisant », « Satisfaisant », « À approfondir » ; les grilles en cours sont seulement comptées.
+3. Pour chaque grille terminée (ordre chronologique) : date de l'entretien, extrait de la synthèse (200 caractères), bouton « Ouvrir la grille ».
+4. **Jamais** de note globale, de moyenne ni de classement entre candidats : la décision reste humaine (phrase affichée).
+5. Mêmes droits que la fiche (RH en vue RH, manager rattaché à l'offre) ; aucune donnée nouvelle.
+**Rôles concernés** : RH_ADMIN, MANAGER (offres rattachées)
+**Cas limites** : grilles toutes en cours → « n grilles en cours, pas encore terminées » ; critère sans appréciation → non compté ; panne de lecture des grilles → bloc absent, fiche ouverte.
+**Critères d'acceptation** :
+- **Étant donné** deux grilles terminées (1 « Très satisfaisant », 2 « Satisfaisant », 1 « À approfondir ») et une en cours, **quand** le RH ouvre la fiche, **alors** le bloc affiche « 2 grilles terminées · 1 en cours » et les trois comptes.
+**Simplification assumée** : aucune pondération des critères.
+### RG-REC-119 — Offre de contrat de travail en PDF
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-281, accord général d'Elsa PAYAN sur les propositions d'amélioration du recrutement)
+**Source** : CDC §7 (offre envoyée, onboarding) ; Cass. soc., 21/09/2017, n° 16-20.103 et 16-20.104 (offre de contrat : emploi, rémunération, date d'entrée en fonction) ; C. trav. art. L1221-19 (durées maximales de la période d'essai) ; D-281
+**Règle** : (1) Le RH gestionnaire de l'offre (vue RH, D-206) télécharge l'offre de contrat d'une carte en « Offre envoyée » ou « Intégré », depuis le bloc « Suivi de l'offre ». (2) Stage et freelance n'ont pas d'offre de contrat (pas de contrat de travail). (3) Le PDF reprend l'emploi, le service, le contrat, la classification et la période d'essai (CDI : durée maximale légale selon la catégorie, 2 / 3 / 4 mois ; CDD et alternance : « selon le contrat » ; sinon « sans objet »), la date de réponse saisie dans le suivi, et laisse à compléter la rémunération, la date d'entrée et le lieu de travail. (4) Mention « Document fictif », deux zones de signature, nom de fichier sans le nom de la personne. (5) Ni e-mail, ni téléphone, ni CV, ni note d'entretien. (6) Chaque export est tracé (export_pdf, détail offre_contrat), sans donnée du candidat.
+**Rôles concernés** : RH_ADMIN (vue RH, ses offres)
+**Cas limites** : délai de réponse non saisi → ligne vide, aucune date inventée ; classification non reconnue en CDI → « Sans objet » ; offre d'un autre RH → refus neutre tracé.
+**Critères d'acceptation** :
+- **Étant donné** une carte « Offre envoyée » d'un CDI Employé, **quand** le RH gestionnaire télécharge l'offre de contrat, **alors** le PDF affiche « 2 mois au plus », la date de réponse saisie et les zones rémunération / date d'entrée / lieu à compléter.
+- **Étant donné** un manager, un collaborateur, un RH en vue manager ou un autre RH, **quand** il appelle l'adresse du PDF, **alors** refus neutre, tracé.
+**Simplification assumée** : S-REC-30.
+### RG-REC-120 — Messages au candidat selon l'étape
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-282, accord général d'Elsa PAYAN sur les propositions d'amélioration du recrutement)
+**Source** : CDC §7 (suivi des candidatures) ; D-090 (modèles de refus à copier) ; D-282
+**Règle** : (1) Le prochain entretien est l'entretien planifié à venir le plus proche (jamais un entretien annulé ou passé). (2) Dans la fiche, le RH (vue RH, fiche modifiable) dispose de modèles à copier ou à ouvrir dans sa messagerie : « Nouveau » : accusé de réception ; « Présélectionné » : proposition d'entretien (créneaux à compléter) et accusé de réception ; « Entretien planifié » : confirmation (date et heure de Paris, type, lien de visio du prochain entretien) et proposition ; « Offre envoyée » : envoi de l'offre (offre de contrat en pièce jointe, RG-REC-119) et relance, avec la date de réponse saisie. « Refusé » garde les modèles de refus (D-090) ; « Intégré » n'a pas de modèle (dossier d'arrivée, RG-REC-110). (3) Seuls le prénom, le nom, le poste, la date, le type et le lien de l'entretien et la date de réponse sont insérés ; jamais une note, une appréciation, un motif, un commentaire RH ni une compétence. (4) Aucun envoi par l'application (S-REC-31) ; **modifié par RG-REC-126** (envoi depuis la fiche, D-293).
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : aucun entretien à venir → « [date et heure] » ; date de réponse non saisie → « [date] » ; entretien en présentiel → « [adresse à compléter] ».
+**Critères d'acceptation** :
+- **Étant donné** une carte « Entretien planifié » avec une visio le 12/01/2027 à 10:30, **quand** le RH ouvre « Confirmation d'entretien », **alors** le texte contient la date, l'heure et le lien.
+- **Étant donné** un manager rattaché, **quand** il ouvre la fiche, **alors** aucun modèle de message n'est affiché.
+**Simplification assumée** : S-REC-31.
+### RG-REC-121 — Onboarding : phases et échéances des tâches
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-283, accord général d'Elsa PAYAN sur les propositions d'amélioration de l'onboarding)
+**Source** : CDC §7.5 (checklist d'intégration) ; RG-REC-30 (6 tâches fixes) ; D-283
+**Règle** : (1) Les 6 tâches sont rangées en 4 phases : « Avant l'arrivée » (accès informatiques), « Premier jour » (accueil RH, remise du matériel, présentation de l'équipe), « Premier mois » (formation d'intégration), « Période d'essai » (fin de période d'essai). (2) Échéances calculées, jamais saisies : accès informatiques = jour ouvré précédant l'arrivée (week-end et fériés exclus) ; tâches du premier jour = date d'arrivée ; formation = arrivée + 30 jours ; fin d'essai = fin de période d'essai (RG-REC-31), aucune échéance sinon. Elles suivent toute correction de la date d'arrivée. (3) Une tâche non cochée dont l'échéance est passée est « En retard » ; le jour même, « Aujourd'hui ». Une tâche sans objet n'est jamais en retard. (4) La liste des onboardings affiche le nombre de tâches en retard et la prochaine tâche (échéance la plus proche non cochée). (5) Les échéances n'empêchent rien : elles n'ajoutent aucun contrôle au cochage (RG-REC-32 inchangée).
+**Rôles concernés** : RH_ADMIN (vue RH, D-248)
+**Cas limites** : arrivée le lundi 04/01/2027 → accès informatiques le jeudi 31/12/2026 (01/01 férié) ; contrat CDD → tâche 6 sans objet, sans échéance.
+**Critères d'acceptation** :
+- **Étant donné** une arrivée le 04/01/2027, **quand** le RH ouvre la fiche le 06/01/2027, **alors** les tâches du premier jour non cochées sont « En retard » et la formation est « Pour le 03/02/2027 ».
+- **Étant donné** la liste des onboardings le 22/12/2026, **quand** le RH l'ouvre, **alors** la prochaine tâche de Julie ROUSSEAU est « Accès informatiques, pour le 31/12/2026 ».
+**Simplification assumée** : S-REC-32.
+### RG-REC-122 — Goulots du tunnel de recrutement
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-284, accord général d'Elsa PAYAN sur les propositions d'amélioration de People analytics)
+**Source** : CDC §7.6 (statistiques) ; RG-REC-35 (taux de conversion) ; RG-STA-01 à 05 (filtres) ; D-284
+**Règle** : (1) Pour chaque candidature retenue par les filtres, l'historique donne ses passages : temps passé dans chaque étape, de l'entrée (date de candidature pour « Nouveau », sinon jour du mouvement, heure de Paris) à la sortie (étape suivante, retour, refus ou intégration) ; une candidature encore active est « en cours » dans son étape depuis son dernier mouvement. (2) Par étape active (Nouveau, Présélectionné, Entretien planifié, Offre envoyée) : durée moyenne des sorties (0,1 jour), nombre de sorties, nombre en cours et attente moyenne actuelle, taux de passage à l'étape suivante (RG-REC-35). (3) Goulot principal : étape à la durée moyenne la plus longue, sur au moins 3 sorties ; sinon aucun goulot désigné. (4) Agrégats seulement (aucun nom, aucune note, aucun motif) ; RH_ADMIN en vue RH (comme RG-STA). (5) Les corrections de coordonnées et effacements de CV ne sont pas des mouvements (D-124).
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : une seule sortie d'une étape de 90 jours → affichée, jamais désignée comme goulot ; candidature sans mouvement → en cours dans « Nouveau ».
+**Critères d'acceptation** :
+- **Étant donné** 3 candidatures sorties de « Présélectionné » après 10, 20 et 30 jours et 3 sorties de « Nouveau » après 2, 4 et 6 jours, **quand** le RH ouvre l'onglet Recrutement de People analytics, **alors** l'étape la plus longue est « Présélectionné », 20,0 jours en moyenne.
+**Simplification assumée** : S-REC-33.
+
+### RG-REC-123 — Kit d'entretien : questions par compétence et avis Oui / Non
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-289)
+**Source** : CDC §7.4 (entretiens) ; RG-REC-63 à 66 (grille) ; RG-REC-27 (aucun score) ; RG-REC-118 ; benchmark ATS (interview kits et scorecards : Greenhouse, Ashby)
+**Règle** : (1) Chaque critère « compétence » de la grille propose deux questions : une question comportementale (situation, action, résultat) qui cite la compétence, et une question propre à la famille de la compétence (management, relation client, communication, projet, analyse de données, expertise réglementaire), sinon une question générique sur une difficulté surmontée. Questions affichées comme aide, jamais enregistrées ni notées. (2) Chaque compétence accepte une note d'observation facultative (1 000 caractères). (3) L'évaluateur donne son avis sur le candidat : « Oui, je recommande » ou « Non, je ne recommande pas » ; l'avis est obligatoire pour terminer la grille (contrôlé par le serveur et par la base). (4) La fiche candidat compte les avis Oui et Non des grilles terminées et rappelle l'avis de chaque entretien ; aucune agrégation en décision, aucun score : la décision reste humaine. (5) Mêmes droits que la grille (RG-REC-63 à 66, D-206).
+**Rôles concernés** : RH_ADMIN (offres qu'il a créées), MANAGER rattaché à l'offre
+**Cas limites** : grille enregistrée avant D-289 sans avis → lisible, comptée sans avis ; grille terminée → avis figé.
+**Critères d'acceptation** :
+- **Étant donné** une grille dont toutes les compétences sont appréciées mais sans avis, **quand** l'évaluateur clique « Terminer la grille », **alors** le message « Pour terminer la grille, donne ton avis : recommandes-tu ce candidat (Oui ou Non) ? » s'affiche et l'entretien reste « planifié ».
+- **Étant donné** deux grilles terminées avec Oui et une avec Non, **quand** le RH ouvre la fiche, **alors** le bloc « Avis des entretiens » affiche « Oui · 2 » et « Non · 1 », sans note globale.
+### RG-REC-124 — Suivi d'intégration 30-60-90 et questionnaire à J+30
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-291)
+**Source** : CDC §7.5 (onboarding) ; RG-REC-121 (phases et échéances) ; benchmark onboarding (plans 30-60-90, enquêtes d'intégration : BambooHR, Workday, Eloomi)
+**Règle** : (1) La fiche d'onboarding montre « Suivi des 90 premiers jours » : J+30 questionnaire d'intégration, J+60 point à mi-parcours avec le manager, J+90 bilan d'intégration ; échéances déduites de la date d'arrivée (calendaires), états Fait / Aujourd'hui / En retard / À venir comme RG-REC-121. (2) Questionnaire : 5 phrases (poste conforme à la présentation, matériel et accès dès l'arrivée, accompagnement du manager, intégration dans l'équipe, recommandation de l'entreprise), échelle d'accord en 4 points sans position neutre, commentaire facultatif de 1 000 caractères. (3) Seule la personne recrutée répond, depuis son accueil (ligne « À faire maintenant ») ou la page « Mon questionnaire d'intégration », une seule fois, à partir de J+30 ; l'onboarding est retrouvé par son identifiant de session. (4) Le RH (vue RH) lit les réponses sur la fiche d'onboarding ; le manager ne les voit jamais (D-248). Les réponses ne servent pas à évaluer la personne. (5) J+60 et J+90 sont marqués ou retirés par le RH une fois la personne arrivée. (6) Candidat interne (pas de compte créé par l'onboarding) : J+30 « Sans objet ».
+**Rôles concernés** : RH_ADMIN (vue RH), personne recrutée (profil COLLABORATEUR)
+**Cas limites** : arrivée corrigée → échéances recalculées ; réponse déjà donnée → « Merci pour tes réponses ! » ; personne non recrutée par le module → « Aucun questionnaire pour toi ».
+**Critères d'acceptation** :
+- **Étant donné** une personne arrivée il y a 30 jours, **quand** elle ouvre son accueil, **alors** la ligne « Ton questionnaire d'intégration est prêt » mène à la page du questionnaire ; après envoi, la ligne disparaît.
+- **Étant donné** une personne arrivée il y a 29 jours, **quand** elle tente de répondre (appel direct), **alors** la base refuse (REC_QUESTIONNAIRE_A_VENIR).
+- **Étant donné** un questionnaire rempli, **quand** le manager de l'offre tente d'ouvrir l'onboarding, **alors** l'accès est refusé (D-248).
+
+### RG-REC-125 — Qualité du recrutement
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN ; D-292)
+**Source** : CDC §7.6 (statistiques) ; RG-STA-01 à 05 (filtres) ; RG-REC-124 (questionnaire) ; benchmark people analytics (quality of hire : rétention à 90 jours, satisfaction des nouveaux arrivants)
+**Règle** : (1) Population : les recrutements comptés par le chiffre clé « Recrutements » (offres retenues par les filtres, intégration dans la période) qui ont une fiche d'onboarding. (2) Rétention à 90 jours : parmi les recrues arrivées depuis au moins 90 jours, part encore sous contrat à J+90 (pas de fin de contrat, ou fin de contrat à J+90 ou après), arrondie à 0,1 % ; « — » si aucune recrue éligible. (3) Satisfaction d'intégration : part des réponses « Plutôt d'accord » et « Tout à fait d'accord » au questionnaire J+30, globale et par phrase, affichée seulement à partir de 5 questionnaires (anonymat). (4) Par source : nombre de recrutements et « n sur m » encore en poste à 90 jours. (5) Agrégats seulement ; RH_ADMIN en vue RH.
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : candidat interne → fin de contrat lue sur sa fiche existante ; 4 questionnaires → « résultat affiché à partir de 5 ».
+**Critères d'acceptation** :
+- **Étant donné** 2 recrues LinkedIn arrivées il y a plus de 90 jours dont une partie avant J+90, **quand** le RH ouvre l'onglet Recrutement, **alors** « Encore en poste à 90 jours » affiche 50,0 % et « 1 sur 2 » pour LinkedIn.
+### RG-REC-126 — Envoi des messages au candidat et invitation d'entretien (.ics)
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN, lot « envoi réel des courriels et invitations .ics » ; D-293)
+**Source** : CDC §7 (suivi des candidatures, entretiens) ; RG-REC-120 ; RG-REC-114 (échanges) ; D-265 (service d'envoi) ; benchmark ATS (envoi depuis la fiche, invitation calendrier)
+**Règle** : (1) Dans la fiche, le RH gestionnaire de l'offre (vue RH, fiche modifiable, D-206) peut modifier le texte d'un modèle RG-REC-120 puis l'**envoyer au candidat** ; destinataire (e-mail de la fiche), objet, étape et entretien sont relus par le serveur, le navigateur n'envoie que la carte, le modèle et le texte. (2) Un élément entre crochets restant (créneau, adresse, date…) bloque l'envoi ; texte de 1 à 5 000 caractères ; adresse e-mail valide obligatoire. (3) Signature laissée telle quelle remplacée par le prénom et le nom de la personne connectée et « Service des ressources humaines ». (4) « Confirmation d'entretien » avec un entretien planifié à venir : l'invitation au calendrier (.ics, heure de Paris, titre = poste, lien de visio en lieu) est jointe ; jamais un interlocuteur, une note ni une appréciation. (5) Chaque envoi ajoute un échange « e-mail sortant » au fil (« Courriel envoyé : <modèle> », mention de l'invitation et du mode démonstration), sans le texte. (6) Sans service d'envoi configuré, mode démonstration : le courriel est conservé en base, rien ne part (S-REC-31). (7) Les modèles de refus (D-090) restent à copier.
+**Rôles concernés** : RH_ADMIN (vue RH, gestionnaire de l'offre)
+**Cas limites** : modèle qui ne correspond plus à l'étape (carte déplacée entre-temps) → refus « rouvre la fiche » ; carte Refusé ou Intégré → aucun modèle ; échec du service → rien n'est tracé, message « réessaie ».
+**Critères d'acceptation** :
+- **Étant donné** une carte « Entretien planifié » avec une visio à venir, **quand** le RH envoie « Confirmation d'entretien », **alors** le courriel part avec `entretien.ics` et le fil affiche « Courriel envoyé : Confirmation d'entretien (invitation .ics jointe) ».
+- **Étant donné** une « Proposition d'entretien » dont les créneaux n'ont pas été complétés, **quand** le RH clique sur « Envoyer au candidat », **alors** l'envoi est refusé avec le message des crochets à compléter.
+- **Étant donné** un manager rattaché ou un RH non gestionnaire de l'offre, **quand** il appelle directement l'action d'envoi, **alors** la demande est refusée et tracée, aucun courriel ne part.
+**Simplification assumée** : S-REC-31 (levée partielle).
+### RG-REC-127 — Vigilance d'intégration (risque de départ en période d'essai)
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN, lot « différenciation : alerte de risque de départ en période d'essai » ; D-294)
+**Source** : CDC §7.5 (onboarding, période d'essai) ; RG-REC-124 (suivi 30-60-90) ; benchmark onboarding (alertes de désengagement des nouveaux arrivants)
+**Règle** : (1) Fenêtre : de la date d'arrivée à J+90, ou à la fin de la période d'essai si elle est plus tardive. (2) Signaux, chacun affiché avec sa raison en clair, **sans score ni note** : chaque réponse « Pas du tout d'accord » au questionnaire J+30, citée avec sa phrase ; au moins 3 réponses défavorables (« Pas du tout » ou « Plutôt pas d'accord ») sur 5 ; questionnaire toujours sans réponse à J+45 (sauf candidat interne, sans questionnaire) ; point à mi-parcours non fait après J+60. (3) Équité : aucun autre critère, jamais l'âge, le sexe, l'origine, la santé, la situation familiale ni une donnée de la fiche collaborateur. (4) Affichage : bandeau et badge « À surveiller » dans la liste des onboardings, bandeau avec toutes les raisons dans « Suivi des 90 premiers jours ». C'est une invitation à un échange, jamais une évaluation ni une décision. (5) RH_ADMIN en vue RH seulement (D-248) ; jamais montré au manager ni à la personne.
+**Rôles concernés** : RH_ADMIN (vue RH)
+**Cas limites** : CDD ou alternance (période d'essai selon contrat) → fenêtre J+90 ; questionnaire répondu avec 2 réponses défavorables et aucune « Pas du tout » → aucun signal.
+**Critères d'acceptation** :
+- **Étant donné** une recrue arrivée le 01/09/2026 sans réponse au questionnaire, **quand** le RH ouvre la liste des onboardings le 17/10/2026, **alors** elle est « À surveiller » avec la raison « Questionnaire J+30 toujours sans réponse, 15 jours après son ouverture ».
+- **Étant donné** la même recrue le 01/12/2026, sans période d'essai datée, **quand** le RH ouvre la liste, **alors** aucun signal (fenêtre close).
+### RG-REC-128 — Tri à l'aveugle
+**Statut** : Validée
+**Validation** : 05/12/2026 (D-287 : plan de la deuxième vague validé par Elsa PAYAN, lot « différenciation : explicabilité et équité » ; D-296)
+**Source** : CDC §7 (tri des candidatures) ; RG-REC-84 à 87 (tri) ; D-179 (correspondance explicable) ; bonnes pratiques de recrutement sans discrimination (tri sur les compétences, blind screening)
+**Règle** : (1) Dans la fenêtre de tri (« Nouveau » et « Présélectionné »), une case « Tri à l'aveugle » masque le nom (remplacé par « Candidature n ») et replie le CV derrière « Afficher le CV (montre l'identité) » ; « Ouvrir la fiche complète » n'apparaît qu'après. (2) Les compétences, la correspondance et le récapitulatif du poste restent affichés. (3) Chaque nouvelle candidature repart masquée ; le choix de la case est mémorisé sur le poste de la personne. (4) C'est une aide contre les biais, pas un contrôle d'accès : les droits de la fiche sont inchangés, aucune donnée n'est supprimée ni journalisée.
+**Rôles concernés** : RH_ADMIN, MANAGER (selon leurs droits de tri inchangés)
+**Cas limites** : candidature sans CV → pas de bouton « Afficher le CV », la fiche complète reste masquée jusqu'au décochage ; stockage du navigateur indisponible → mode normal.
+**Critères d'acceptation** :
+- **Étant donné** la case cochée, **quand** le RH passe à la candidature suivante, **alors** le nom est remplacé par « Candidature 2 » et le CV est replié.
+
+## Lot D : délai, coût par recrutement (D-303, validées par Elsa PAYAN le 05/12/2026)
+
+- **RG-REC-129** Délai par source : moyenne en jours calendaires de la date de candidature à l'intégration, par source, pour les recrutements de la période (mêmes filtres que le chiffre clé). Source affichée à partir de 3 recrutements ; en dessous, comptée dans « sources non affichées ».
+- **RG-REC-130** Coût par recrutement : somme des coûts de diffusion saisis (facultatif, HT, 0 à 1 000 000 €, saisi par le RH sur la page de l'offre) ÷ recrutements des mêmes offres. Offre sans coût : exclue et comptée. Saisie tracée (ancien et nouveau montant).
+
+Critères : Étant donné 3 recrues « Site carrière » à 10, 20 et 30 jours, Quand le RH ouvre People analytics, Alors le délai affiché pour cette source est 20 jours. Étant donné une source avec 1 recrue, Alors elle n'apparaît pas et « 1 source non affichée » est indiqué. Étant donné deux offres à 1 000 € et 500 € avec une recrue chacune, Alors le coût moyen est 750 €.
+
+
+- **RG-ONB-SEM-01** « Ma première semaine » (dans « Mon arrivée ») : visible à partir de J-7 ; date du premier jour et moments du premier jour (tâches « Premier jour » de la checklist, RG-REC-121) ; manager (prénom, nom, poste).
+- **RG-ONB-SEM-02** Équipe : collègues actifs du même manager, prénom, nom et poste seulement, sans la personne elle-même. Rien avant J-7 (minimisation RGPD).
+
+Critères : Étant donné une arrivée le 01/02/2027, Quand la personne se connecte le 24/01, Alors la section n'apparaît pas ; le 25/01, Alors elle apparaît avec son manager et ses collègues actifs (sans adresse ni téléphone).
+
+- **RG-ONB-PAR-01** Parrain d'intégration choisi par le RH sur le dossier d'onboarding : collaborateur en poste, du même service que l'offre, ni le manager de l'offre ni la recrue (revérifié en SQL). Simplification : choix par le RH seulement (le manager n'a pas accès à l'onboarding, D-248).
+- **RG-ONB-PAR-02** 3 tâches du parrain : présenter l'équipe le J1, déjeuner la première semaine (J+4), point à J+30. Ligne « Parrainage » dans « Mes tâches » quand une tâche non faite arrive à échéance dans 7 jours ; page « Mes parrainages » pour cocher. Parrainage en cours de J-7 à J+40.
+- **RG-ONB-PAR-03** Le parrain voit seulement nom, poste, date d'arrivée de la recrue et ses 3 tâches. Le parrain apparaît aussi dans « Ma première semaine » de la recrue.
+
+- **RG-REC-131** Approbation de l'offre : le RH gestionnaire propose un salaire brut mensuel (étapes « Présélectionné » ou « Entretien planifié ») ; le manager de l'offre approuve ou refuse avec un motif (ligne dans « Mes tâches »). Le RH décide seulement en secours : offre sans manager, ou manager en absence validée ce jour. « Offre envoyée » est refusé (côté serveur) sans approbation « approuvée ».
+- **RG-REC-132** Contrôles montrés : SMIC (contrats au SMIC, temps plein, date du jour) ; médiane des salaires du même poste ramenés au temps plein, affichée à partir de 3 personnes, avec l'écart en %. Aucun salaire individuel n'est montré.
+- **RG-REC-133** Un nouveau salaire remet l'approbation en attente. Journal : demande et décision (qui, quand), jamais le salaire ni le motif.
+
+- **RG-REC-134** Auto-planification (D-303) : à l'étape « Présélectionné », le RH gestionnaire de l'offre envoie au candidat un lien de 3 à 8 créneaux (type et durée choisis). Jeton aléatoire, seule son empreinte SHA-256 est en base, valable 7 jours, un seul usage. Un nouveau lien révoque le précédent. Candidat sans adresse valable : refus, planification manuelle.
+- **RG-REC-135** Créneaux suggérés : 10 jours ouvrés à partir du lendemain (ni week-end ni férié), à 10 h, 14 h et 16 h (Paris), hors jours d'absence validée du jury (RH qui envoie + manager de l'offre) et hors chevauchement avec leurs entretiens planifiés ; 8 au plus. Le RH décoche ceux qu'il ne veut pas.
+- **RG-REC-136** Page publique sans compte : intitulé de l'offre, type, durée et créneaux encore futurs, aucun nom du jury. Choix = entretien planifié par la même fonction que la planification manuelle (au nom du RH qui a envoyé le lien), carte en « Entretien planifié », lien invalidé, confirmation au candidat avec invitation .ics.
+- **RG-REC-137** Lien expiré sans choix sur une carte encore « Présélectionné » : ligne dans « Mes tâches » du RH qui l'a envoyé (renvoyer un lien ou planifier soi-même). Lien révocable à tout moment depuis la fiche. Journal : création, révocation, choix (jamais le jeton).
+
+Critères : Étant donné une carte « Présélectionné » et 4 créneaux cochés, Quand le RH envoie le lien, Alors le candidat reçoit un courriel avec le lien ; Quand le candidat choisit le 2e créneau, Alors un entretien est planifié à cette heure, la carte passe en « Entretien planifié » et le lien ouvert à nouveau affiche « Ce lien n'est plus valable ». Étant donné 2 créneaux cochés, Alors l'envoi est refusé. Étant donné un manager ou un collaborateur, Quand il appelle l'action d'envoi, Alors refus côté serveur.

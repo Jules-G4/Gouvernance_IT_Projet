@@ -5,12 +5,17 @@
  * D-141 (retours du 01/12/2026) : seules les tâches du rôle (RG-GTA-151, 152) ; les tâches cochées « C'est fait » sont masquées
  * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
+import { approbationsAValider } from "@/lib/recrutement/approbation";
+import { liensExpiresRh } from "@/lib/recrutement/liens-creneaux";
+import { mesFilleuls } from "@/lib/recrutement/parrain";
+import { tachesParrainAFaire } from "@/lib/recrutement/parrain-regles";
+import { contexteRec } from "@/lib/recrutement/contexte";
+import { monQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
-import { contexteRec } from "@/lib/recrutement/contexte";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
@@ -21,7 +26,7 @@ import { phraseEtape } from "@/lib/accueil-phrases";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -88,6 +93,36 @@ const sourceRappels = () => proteger(async () => {
   return r.statut === "ok" ? sourceOk(r.rappels.map(ligneRappel)) : sourcePanne;
 });
 
+/** D-291 : questionnaire d'intégration de la personne connectée (vue collaborateur). */
+const sourceQuestionnaire = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  const q = await monQuestionnaire(c.ctx);
+  return sourceOk([ligneQuestionnaireIntegration(q.statut === "ouvert")]);
+});
+
+/** D-303 (RG-ONB-PAR-02) : tâches de parrain de la personne connectée (toutes vues : un parrain peut être collaborateur, manager ou RH). */
+const sourceParrainage = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  const f = await mesFilleuls(c.ctx);
+  return sourceOk([ligneParrainage(f.reduce((n, x) => n + tachesParrainAFaire(x.arrivee, x.taches.filter((t) => t.faite).map((t) => t.numero), c.ctx.dateRef), 0))]);
+});
+
+/** D-303 (RG-REC-131) : approbations de salaire en attente sur les offres du manager. */
+const sourceApprobations = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneApprobations(await approbationsAValider(c.ctx))]);
+});
+
+/** D-303 (RG-REC-137) : liens de créneaux expirés que j'ai envoyés (vue RH). */
+const sourceLiensExpires = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneLiensExpires(await liensExpiresRh(c.ctx))]);
+});
+
 type Lecture = { etat: "carte"; sources: SourceFaire[]; moiId: number; vue: VueTaches } | { etat: "aucune" } | { etat: "panne" };
 
 /** Sources de la carte pour la personne connectée et sa vue active (relues ici). `demandes` : déjà calculée par la page, sinon relue. */
@@ -103,7 +138,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
   const { vue } = c.ctx;
   const { profil, id: moiId } = c.ctx.moi;
   if (vue === "collaborateur") {
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels(), sourceQuestionnaire(), sourceParrainage()]) };
   }
   if (vue === "manager" && profil !== "COLLABORATEUR") {
     const d = demandes ?? await proteger(async () => {
@@ -111,7 +146,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceDecisionsDemandes()]) }; // D-248 : plus de ligne d'onboarding pour le manager
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceDecisionsDemandes(), sourceParrainage(), sourceApprobations()]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {
@@ -119,7 +154,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5)]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceLiensExpires()]) };
   }
   return { etat: "aucune" };
 }

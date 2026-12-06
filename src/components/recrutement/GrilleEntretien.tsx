@@ -1,5 +1,6 @@
 "use client";
 /**
+ * D-289 (RG-REC-123) : kit d'entretien : questions suggérées par compétence, notes d'observation, avis Oui / Non obligatoire pour terminer.
  * D-177, RG-REC-63 à 66 : grille d'entretien en panneau (préparer, noter, apprécier). Aucun score, aucun total, aucun classement (RG-REC-27) :
  * trois appréciations qualitatives par critère. « Terminer la grille » marque l'entretien « réalisé » (serveur). Texte brut uniquement.
  */
@@ -10,6 +11,7 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import type { CritereGrille, GrilleVue } from "@/lib/recrutement/entretiens";
 import { lienVisioAffichage } from "@/lib/recrutement/visio";
 import { critereDepuisModele } from "@/lib/recrutement/modeles-grille-regles";
+import { AVIS_LIBELLE, questionsKit } from "@/lib/recrutement/kit-entretien";
 import s from "./recrutement.module.css";
 
 export const APPRECIATION_LIBELLE: Record<string, string> = { "": "À choisir", a_approfondir: "À approfondir", satisfaisant: "Satisfaisant", tres_satisfaisant: "Très satisfaisant" };
@@ -20,6 +22,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   const [criteres, setCriteres] = useState<CritereGrille[]>([]);
   const [questions, setQuestions] = useState("");
   const [synthese, setSynthese] = useState("");
+  const [avis, setAvis] = useState<GrilleVue["recommandation"]>("");
   const [message, setMessage] = useState<{ statut: "info" | "erreur" | "succes"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [lien, setLien] = useState("");
@@ -28,7 +31,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
 
   useEffect(() => {
     actionGrille(entretienId).then((r) => {
-      if ("statut" in r && r.statut === "ok") { setG(r.grille); setLien(r.grille.lienVisio ?? ""); setCriteres(r.grille.criteres); setModeleId(r.grille.modeleId ?? ""); setQuestions(r.grille.questions); setSynthese(r.grille.synthese); }
+      if ("statut" in r && r.statut === "ok") { setG(r.grille); setLien(r.grille.lienVisio ?? ""); setCriteres(r.grille.criteres); setModeleId(r.grille.modeleId ?? ""); setQuestions(r.grille.questions); setSynthese(r.grille.synthese); setAvis(r.grille.recommandation); }
       else setMessage({ statut: "erreur", texte: "Oups, la grille n'a pas pu être ouverte." });
     }).catch(() => setMessage({ statut: "erreur", texte: "Oups, la grille n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie." }));
   }, [entretienId]);
@@ -57,7 +60,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   async function enregistrer(terminer: boolean) {
     setOccupe(true); setMessage(null);
     try {
-      const r = await actionEnregistrerGrille(entretienId, { criteres, questions, synthese }, terminer);
+      const r = await actionEnregistrerGrille(entretienId, { criteres, questions, synthese, recommandation: avis }, terminer);
       if ("statut" in r && r.statut === "ok") {
         await onChange();
         if (terminer) { setG((x) => (x ? { ...x, terminee: true, modifiable: false } : x)); setMessage({ statut: "succes", texte: "La grille est terminée : l'entretien est marqué comme réalisé." }); }
@@ -114,10 +117,20 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                   <Selecteur id={`grille-app-${i}`} libelle="Appréciation" value={c.appreciation} disabled={!modifiable} onChange={(e) => maj(i, { appreciation: e.target.value as CritereGrille["appreciation"] })}>
                     {Object.entries(APPRECIATION_LIBELLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </Selecteur>
+                  {c.type === "competence" && modifiable && (
+                    <details className={s.kitQuestions}>
+                      <summary>Questions suggérées</summary>
+                      <ul>{questionsKit(c.libelle).map((q) => <li key={q}>{q}</li>)}</ul>
+                    </details>
+                  )}
                   {c.type === undefined && <ZoneTexte id={`grille-note-${i}`} libelle="Notes" value={c.note} disabled={!modifiable} onChange={(e) => maj(i, { note: e.target.value })} aide={`${c.note.length} / 1 000 caractères`} />}
+                  {c.type === "competence" && (modifiable || c.note) && <ZoneTexte id={`grille-note-${i}`} libelle="Ce que j'ai observé (facultatif)" value={c.note} disabled={!modifiable} onChange={(e) => maj(i, { note: e.target.value })} aide={`${c.note.length} / 1 000 caractères`} />}
                 </section>
               )
             ))}
+            <Selecteur id="grille-avis" libelle="Mon avis sur ce candidat" value={avis} disabled={!modifiable} onChange={(e) => setAvis(e.target.value as GrilleVue["recommandation"])} aide="Ton avis compte pour un : la décision se prend ensemble, après les entretiens.">
+              {Object.entries(AVIS_LIBELLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </Selecteur>
             <ZoneTexte id="grille-synthese" libelle="Synthèse" value={synthese} disabled={!modifiable} onChange={(e) => setSynthese(e.target.value)} aide={`${synthese.length} / 2 000 caractères`} />
             {modifiable ? (
               <div className={s.actions}>
@@ -125,7 +138,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                 <Bouton enCours={occupe} onClick={() => enregistrer(true)}>Terminer la grille</Bouton>
               </div>
             ) : <p className="legende">{g.terminee ? "Cette grille est terminée : elle ne se modifie plus." : "Cette candidature est fermée ou l'entretien annulé : la grille est en lecture seule."}</p>}
-            {modifiable && <p className="legende">« Terminer la grille » exige une appréciation pour chaque compétence et marque l&apos;entretien comme réalisé.</p>}
+            {modifiable && <p className="legende">Pour terminer : une appréciation par compétence et ton avis (Oui ou Non).</p>}
           </>
         )}
       </div>

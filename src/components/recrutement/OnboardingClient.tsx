@@ -1,16 +1,18 @@
 "use client";
-/** RB-14 : fiche d'onboarding (CDC §7.5). Les cases sont modifiables selon le rôle ; le serveur revérifie chaque cochage. */
+/** RB-14 : fiche d'onboarding (CDC §7.5). Les cases sont modifiables selon le rôle ; le serveur revérifie chaque cochage. RG-REC-121 (D-283) : phases et échéances. */
 import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { actionCocherTache, actionCorrigerArrivee } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, LienBouton, LienRetour } from "@/components/ui/base";
+import { actionCocherTache, actionCorrigerArrivee, actionMarquerPointIntegration } from "@/app/(app)/recrutement/actions";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { OnboardingVue } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
 import { libelleEssai } from "@/lib/recrutement/pdf";
+import { PHASES_ONBOARDING } from "@/lib/recrutement/onboarding-echeances";
+import { ECHELLE_INTEGRATION, QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import s from "./recrutement.module.css";
 
 export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue }) {
@@ -30,6 +32,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
   const ecart = f.taches.reduce((d, t) => (cochee(t.numero, t.cochee) === t.cochee ? d : d + (cochee(t.numero, t.cochee) ? 1 : -1)), 0);
   const faites = f.avancement.faites + ecart;
   const pourcent = f.avancement.total === 0 ? 0 : Math.round((faites / f.avancement.total) * 100);
+  const enRetard = f.taches.filter((t) => t.etatEcheance === "en_retard" && !cochee(t.numero, t.cochee)).length;
 
   async function basculer(numero: number, valeur: boolean) {
     if (attente.includes(numero)) return; // un seul enregistrement à la fois par case, sans griser la case
@@ -50,6 +53,16 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       setToast({ type: "erreur", texte: message });
     }
   }
+  // D-291 : J+60 / J+90 marqués par le RH (le questionnaire J+30 est rempli par la personne elle-même)
+  async function marquerPoint(jalon: string, fait: boolean) {
+    setOccupe(true);
+    try {
+      const r = await actionMarquerPointIntegration(f.id, jalon, fait);
+      if ("statut" in r && r.statut === "ok") routeur.refresh();
+      else setToast({ type: "erreur", texte: "message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché : rien n'a été modifié." });
+    } catch { setToast({ type: "erreur", texte: "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie." }); }
+    setOccupe(false);
+  }
   async function corriger() {
     setOccupe(true);
     try {
@@ -62,11 +75,15 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
 
   return (
     <div className={s.pile}>
-      <LienRetour href={`/recrutement/offres/${f.offreId}`}>Retour au tableau de l'offre</LienRetour>
-      <div className={s.entete}>
-        <h1>Onboarding : {f.prenom} {f.nom}</h1>
-        <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
-      </div>
+      {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
+      <EnTetePage
+        retour={{ href: "/recrutement/onboarding", libelle: "Retour aux onboardings" }}
+        titre={<>Onboarding : {f.prenom} {f.nom}</>}
+        actions={<>
+          <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
+          <LienBouton href={`/recrutement/offres/${f.offreId}`} variante="secondaire">Voir l&apos;offre</LienBouton>
+        </>}
+      />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       <Carte>
         <Definitions elements={[
@@ -89,19 +106,78 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       <Carte aria-labelledby="titre-checklist">
         <h2 id="titre-checklist">Checklist d'intégration</h2>
         <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
+        {enRetard > 0 && <p><Badge statut="erreur">{enRetard === 1 ? "1 tâche en retard" : `${enRetard} tâches en retard`}</Badge></p>}
+        {/* RG-REC-121 (D-283) : tâches rangées par phase, chacune avec son échéance calculée depuis l'arrivée */}
+        {PHASES_ONBOARDING.map((ph) => {
+          const liste = f.taches.filter((t) => t.phase === ph.id);
+          if (!liste.length) return null;
+          return (
+            <section key={ph.id} aria-labelledby={`phase-${ph.id}`} className={s.phaseOnboarding}>
+              <h3 id={`phase-${ph.id}`}>{ph.libelle}</h3>
+              <ul className={s.taches}>
+                {liste.map((t) => {
+                  const coche = cochee(t.numero, t.cochee);
+                  const etat = coche ? "faite" : t.etatEcheance === "faite" ? "a_venir" : t.etatEcheance;
+                  return (
+                    <li key={t.numero} className={s.tache}>
+                      <Choix checked={coche} disabled={!t.peutBasculer} aria-busy={attente.includes(t.numero) || undefined} onChange={(e) => basculer(t.numero, e.target.checked)}>{t.libelle}</Choix>
+                      {attente.includes(t.numero) && <span className={s.meta} role="status">Enregistrement…</span>}
+                      {t.echeance && !coche && <span className={s.meta}>Pour le {dateFr(t.echeance)}</span>}
+                      {etat === "en_retard" && <Badge statut="erreur">En retard</Badge>}
+                      {etat === "aujourdhui" && <Badge statut="attention">Aujourd&apos;hui</Badge>}
+                      <span className={s.meta}>Responsable : {t.responsable}</span>
+                      {t.etat === "a_venir" && <Badge statut="neutre">À venir</Badge>}
+                      {t.etat === "sans_objet" && <Badge statut="neutre">Sans objet</Badge>}
+                      {coche && t.cochee && t.quand && <span className={s.meta}>{dateHeure(t.quand)} — {t.par}</span>}
+                      {!t.peutBasculer && t.etat === "normal" && <span className="legende">Cette tâche est réservée au service RH.</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </Carte>
+      {/* D-291 (RG-REC-124) : suivi 30-60-90, après la checklist : questionnaire J+30 (réponses visibles du RH seulement), points J+60 et J+90 */}
+      <Carte aria-labelledby="titre-suivi">
+        <h2 id="titre-suivi">Suivi des 90 premiers jours</h2>
+        {/* RG-REC-127 (D-294) : vigilance explicable, sans score, RH seulement */}
+        {f.suivi.vigilance.length > 0 && (
+          <Banniere statut="attention">
+            <p><strong>À surveiller : risque de départ pendant la période d&apos;essai</strong></p>
+            <ul>{f.suivi.vigilance.map((v) => <li key={v}>{v}</li>)}</ul>
+            <p className="legende">Propose un échange à la personne, puis à son manager si besoin. Ces signaux viennent du seul suivi d&apos;intégration ; ce n&apos;est pas une évaluation.</p>
+          </Banniere>
+        )}
         <ul className={s.taches}>
-          {f.taches.map((t) => (
-            <li key={t.numero} className={s.tache}>
-              <Choix checked={cochee(t.numero, t.cochee)} disabled={!t.peutBasculer} aria-busy={attente.includes(t.numero) || undefined} onChange={(e) => basculer(t.numero, e.target.checked)}>{t.libelle}</Choix>
-              {attente.includes(t.numero) && <span className={s.meta} role="status">Enregistrement…</span>}
-              <span className={s.meta}>Responsable : {t.responsable}</span>
-              {t.etat === "a_venir" && <Badge statut="neutre">À venir</Badge>}
-              {t.etat === "sans_objet" && <Badge statut="neutre">Sans objet</Badge>}
-              {cochee(t.numero, t.cochee) && t.cochee && t.quand && <span className={s.meta}>{dateHeure(t.quand)} — {t.par}</span>}
-              {!t.peutBasculer && t.etat === "normal" && <span className="legende">Cette tâche est réservée au service RH.</span>}
-            </li>
-          ))}
+          {f.suivi.jalons.map((j) => {
+            const interne = j.id === "j30" && "interne" in f.collaborateur;
+            return (
+              <li key={j.id} className={s.tache}>
+                {j.id === "j30"
+                  ? <span>{j.libelle}</span>
+                  : <Choix checked={j.etat === "faite"} disabled={occupe} onChange={(e) => marquerPoint(j.id, e.target.checked)}>{j.libelle}</Choix>}
+                {interne ? <Badge statut="neutre">Sans objet</Badge> : <>
+                  {j.etat !== "faite" && <span className={s.meta}>{j.id === "j30" ? "S'ouvre le" : "Pour le"} {dateFr(j.echeance)}</span>}
+                  {j.etat === "en_retard" && <Badge statut="erreur">{j.id === "j30" ? "Pas encore de réponse" : "En retard"}</Badge>}
+                  {j.etat === "aujourdhui" && <Badge statut="attention">Aujourd&apos;hui</Badge>}
+                  {j.etat === "faite" && j.faitLe && <span className={s.meta}>{j.id === "j30" ? `Répondu le ${dateHeure(j.faitLe)}` : `${dateHeure(j.faitLe)} — ${j.par}`}</span>}
+                </>}
+              </li>
+            );
+          })}
         </ul>
+        {f.suivi.reponses ? (
+          <section aria-labelledby="titre-reponses" className={s.phaseOnboarding}>
+            <h3 id="titre-reponses">Réponses au questionnaire d&apos;intégration</h3>
+            <Definitions elements={QUESTIONS_INTEGRATION.map((q, i) => {
+              const v = f.suivi.reponses!.valeurs[i] as 1 | 2 | 3 | 4;
+              return { cle: `q${i}`, terme: q, valeur: <Badge statut={v >= 3 ? "succes" : "attention"} icone={null}>{ECHELLE_INTEGRATION[v] ?? "—"}</Badge> };
+            })} />
+            {f.suivi.reponses.commentaire && <p><q>{f.suivi.reponses.commentaire}</q></p>}
+            <p className="legende">Ces réponses aident à réussir l&apos;intégration ; elles n&apos;évaluent pas la personne et ne sont pas visibles du manager.</p>
+          </section>
+        ) : !("interne" in f.collaborateur) && <p className="legende">La personne reçoit le questionnaire sur son accueil 30 jours après son arrivée.</p>}
       </Carte>
       <Carte aria-labelledby="titre-collab">
         <h2 id="titre-collab">Collaborateur</h2>

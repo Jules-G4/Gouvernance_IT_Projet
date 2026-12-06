@@ -106,6 +106,26 @@ export function ligneDecisionDemande(d: { id: string; intitule: string; statut: 
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 
+/** D-303 (RG-REC-131) : salaires proposés à approuver par le manager de l'offre. */
+export function ligneApprobations(n: number): LigneFaire | null {
+  return n > 0 ? { id: "approbations-offre", ordre: 2, nombre: n, texte: n > 1 ? `${n} salaires proposés attendent ton approbation avant l'envoi de l'offre.` : "1 salaire proposé attend ton approbation avant l'envoi de l'offre.", lien: { href: "/recrutement", libelle: "Voir les offres" } } : null;
+}
+
+/** D-303 (RG-REC-137) : liens de créneaux expirés sans choix du candidat (cartes encore en « Présélectionné »). */
+export function ligneLiensExpires(n: number): LigneFaire | null {
+  return n > 0 ? { id: "liens-creneaux-expires", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} candidats n'ont pas choisi leur créneau à temps : renvoie un lien ou planifie toi-même.` : "1 candidat n'a pas choisi son créneau à temps : renvoie un lien ou planifie toi-même.", lien: { href: "/recrutement/pipeline", libelle: "Voir mon pipeline" } } : null;
+}
+
+/** D-303 (RG-ONB-PAR-02) : tâches de parrain à faire (échéance atteinte ou dans 7 jours). */
+export function ligneParrainage(n: number): LigneFaire | null {
+  return n > 0 ? { id: "parrainage", ordre: 3, nombre: n, texte: n > 1 ? `Parrainage : ${n} moments à prévoir avec ta nouvelle recrue.` : "Parrainage : 1 moment à prévoir avec ta nouvelle recrue.", lien: { href: "/parrainage", libelle: "Voir" } } : null;
+}
+
+/** D-291 (RG-REC-124) : questionnaire d'intégration ouvert (J+30) et pas encore rempli : une action pour la personne recrutée. */
+export function ligneQuestionnaireIntegration(ouvert: boolean): LigneFaire | null {
+  return ouvert ? { id: "questionnaire-integration", ordre: 3, texte: "Ton questionnaire d'intégration est prêt : 2 minutes pour nous dire comment se passe ton arrivée.", lien: { href: "/integration", libelle: "Répondre" } } : null;
+}
+
 export function ligneRappel(r: RappelCollab): LigneFaire {
   const href = `/absences/demande/${r.idDemande}`;
   if (r.genre === "refusee") return { id: `rappel-${r.idDemande}`, ordre: 2, texte: texteRappel(r), lien: { href, libelle: FAIRE.voirLeMotif } };

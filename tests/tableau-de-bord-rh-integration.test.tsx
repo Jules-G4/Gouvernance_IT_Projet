@@ -57,7 +57,7 @@ describe("RG-TBRH-01 : le bloc n'existe que pour un RH_ADMIN en Vue RH", () => {
     const page = readFileSync("src/app/(app)/page.tsx", "utf8");
     expect(page).not.toContain("<BlocEffectifsRh");
     const pa = readFileSync("src/app/(app)/people-analytics/page.tsx", "utf8");
-    expect(pa).toContain("<BlocEffectifsRh filtres={q} />");
+    expect(pa).toContain("<BlocEffectifsRh filtres={q} titre=\"Effectifs\" />"); // D-273
     expect(pa).toContain("if (!g.ctx.estRh) return <AccesRefuse />");
     expect(page).not.toContain("<RappelEntretiens");
     const accueil = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");

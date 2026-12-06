@@ -123,7 +123,7 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
     fichesVisibles(ctx.dateRef),
     balayerVivier(ctx.dateRef).catch(() => undefined).then(() => compterPurgees(ctx.dateRef)),
   ]);
-  // RG-FIL-19 (D-272) : compétences repérées dans le CV de la candidature d'origine (D-188) ; le texte du CV n'est jamais conservé ni cherché
+  // RG-FIL-19 (D-304) : compétences repérées dans le CV de la candidature d'origine (D-188) ; le texte du CV n'est jamais conservé ni cherché
   const cv = new Map<string, string[]>();
   const cartesOrigine = [...new Set(base.map((x) => x.carte_origine_id).filter((x): x is string => !!x))];
   for (let i = 0; i < cartesOrigine.length; i += 200) {
@@ -133,7 +133,7 @@ export async function listeVivier(ctx: CtxRec, filtres: FiltresVivier = {}): Pro
   const retenues = base
     .filter((x) => etiq.every((e) => x.etiquettes.includes(e)))
     .filter((x) => offresDemandees.length === 0 || offresDemandees.includes(x.offre_origine_id))
-    .filter((x) => correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? []), ...(x.carte_origine_id ? cv.get(x.carte_origine_id) ?? [] : [])])); // RG-FIL-19 (D-272)
+    .filter((x) => correspond(m.mots, [x.nom, x.prenom, ...(x.competences ?? []), ...(x.carte_origine_id ? cv.get(x.carte_origine_id) ?? [] : [])])); // RG-FIL-19 (D-304)
   const ordonnees = tri === "nom"
     ? retenues.sort(comparerAlphabetique)
     : retenues.sort((p, q) => (p.date_entree === q.date_entree ? comparerAlphabetique(p, q) : (p.date_entree < q.date_entree ? -1 : 1) * (tri === "entree_asc" ? 1 : -1)));

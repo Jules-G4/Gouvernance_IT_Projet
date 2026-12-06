@@ -32,3 +32,8 @@
 .squelette { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .squeletteBarre { height: 20px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
 .squeletteChiffre { height: 36px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+
+/* D-290 : style commun des 3 onglets de People analytics (référence : onglet Recrutement, D-199) : cartes arrondies à 16 px, même respiration. */
+.bloc { border-radius: 16px; padding: var(--jules-esp-5); }
+.indicateur { border-radius: 16px; padding: var(--jules-esp-5); }
+.entete h3 { font-size: var(--jules-t-md); font-weight: 600; }

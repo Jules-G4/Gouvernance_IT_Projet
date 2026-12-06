@@ -61,6 +61,24 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
       {d.statut === "dpae_faite" && <Banniere statut="succes">{ARRIVEE.transmettre.dpaeFaite}</Banniere>}
       {d.statut === "transmis" && <Banniere statut="succes">{ARRIVEE.transmettre.attente}</Banniere>}
 
+      {/* D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 */}
+      {d.semaine && (
+        <Carte>
+          <section className={s.carte} aria-labelledby="t-semaine">
+            <h2 id="t-semaine">Ma première semaine</h2>
+            <p>Le {dateFr(d.entreprise.arrivee)}, ton premier jour : {d.semaine.programme.join(", ").toLowerCase()}.</p>
+            {d.semaine.manager && <p><strong>Ton manager :</strong> {d.semaine.manager.prenom} {d.semaine.manager.nom}{d.semaine.manager.poste ? `, ${d.semaine.manager.poste}` : ""}</p>}
+            {d.semaine.parrain && <p><strong>Ton parrain :</strong> {d.semaine.parrain.prenom} {d.semaine.parrain.nom}{d.semaine.parrain.poste ? `, ${d.semaine.parrain.poste}` : ""}. Il t&apos;accompagne pendant ton premier mois.</p>}
+            {d.semaine.equipe.length > 0 && (
+              <>
+                <h3>Ton équipe ({d.semaine.equipe.length})</h3>
+                <ul className={s.equipeArrivee}>{d.semaine.equipe.map((x) => <li key={`${x.nom}-${x.prenom}-${x.poste}`}><span className={s.initiales} aria-hidden="true">{x.prenom[0]}{x.nom[0]}</span><span><strong>{x.prenom} {x.nom}</strong><br /><span className="legende">{x.poste}</span></span></li>)}</ul>
+              </>
+            )}
+          </section>
+        </Carte>
+      )}
+
       <Carte>
         <section className={s.carte} aria-labelledby="t-infos">
           <h2 id="t-infos">{ARRIVEE.infos.titre}</h2>

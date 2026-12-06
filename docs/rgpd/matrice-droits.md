@@ -418,6 +418,10 @@ Abréviations : **Ligne** = ligne hiérarchique (D-006, actifs seulement, D-032)
 | **RB-32. Lecture ou écriture directe** des tables et du stockage du module | Aucune écriture directe | Lecture limitée à sa propre offre si QRB-01 B ; aucune écriture | Non | Non | **Base** : RLS sur **toutes** les tables (P-05) ; stockage sans règle publique ; temps réel désactivé | P-05 ; PB-07 | CT-RB-43 à 45 | **Bloquante** | Proposée (QRB-01) |
 | **RB-33. Freelances 1015 (RH_ADMIN) et 1096 (MANAGER)** | Mêmes droits (D-033) ; actions tracées ; création de collaborateur : QRB-13 | Idem si rattaché | — | — | Aucune restriction nouvelle sans décision | D-033 | CT-RB-50, 69 | Majeure (risque à signaler) | Proposée (QRB-08, QRB-13) |
 | **RB-34. Décision automatisée** | — | — | — | — | Aucun score, tri ni appel à une IA avec une donnée de candidat | RG-REC-27 | CT-RB-51 | Majeure | Proposée |
+| **RB-35. Offre de contrat en PDF** | Oui, ses offres (D-206), carte « Offre envoyée » ou « Intégré », contrat de travail | Non | Non | Non | **API** : droit relu depuis la carte ; refus neutre tracé ; export tracé sans donnée du candidat ; ni e-mail, ni téléphone, ni CV, ni notes ; fichier non conservé | RG-REC-119 | tests/offre-contrat-d281.test.ts | Majeure | Validée (D-281) |
+| **RB-36. Messages au candidat selon l'étape** | Oui (vue RH, fiche modifiable) | Non | Non | Non | **Écran** : texte calculé dans le navigateur à partir de la fiche déjà autorisée ; ni note, ni appréciation, ni motif ; aucun envoi par l'application | RG-REC-120 | tests/modeles-messages-d282.test.tsx | Mineure | Validée (D-282) |
+| **RB-37. Suivi d'intégration 30-60-90 (D-291)** | Oui (vue RH) : jalons, réponses et commentaire du questionnaire ; marque J+60 / J+90 | Non (D-248) | La personne recrutée : **répond à SON questionnaire**, une fois, à partir de J+30 (onboarding retrouvé par l'identifiant de session) ; ne revoit pas ses réponses | Non | Réponses = avis personnel : RH seulement, **jamais le manager** ; journal `questionnaire_integration` sans réponses ni commentaire (RG-REC-40) ; tables à RLS fermée, écriture par fonctions SQL | RG-REC-124, RG-REC-127 (vigilance « À surveiller », RH seulement, sans score, D-294) | tests/suivi-integration-droits, onboarding-suivi-90j-sql, vigilance-integration-d294 | Majeure | Proposée |
+| **RB-38. Envoi d'un message au candidat (D-293)** | Oui (vue RH, gestionnaire de l'offre, D-206) : modèles RG-REC-120 modifiables, envoi, invitation .ics | Non | Non | Non | Destinataire et contenu relus par le serveur ; e-mail du candidat = donnée personnelle utilisée pour la finalité du recrutement ; échange tracé sans le texte (RG-REC-114) ; boîte de démonstration à RLS fermée ; aucune clé dans le dépôt | RG-REC-126 | tests/messages-candidat-d293 | Majeure | Proposée |
 
 ### 7.3 Cas particuliers
 
@@ -816,3 +820,18 @@ Détail, risques R-ONB-01 à 07 et cas de contournement CT-ONB-01 à 15 : `docs/
 | Transmettre le dossier | — | Refusé | Refusé | Oui |
 | « DPAE effectuée » (suppression des pièces) | Oui | Refusé | Refusé | Refusé |
 | 04/12/2026 | D-267 : page « People analytics » (`/people-analytics`, onglets Effectifs, Recrutement, People Insights) : RH_ADMIN en vue RH seulement, refus serveur (page « Accès refusé ») pour manager, collaborateur et RH hors vue RH ; mêmes contrôles et seuils qu'avant dans chaque onglet. Cas de contournement : manager et collaborateur ouvrent `/people-analytics`, `/people-analytics?onglet=recrutement`, `/people-analytics?onglet=insights` et l'ancienne `/recrutement/statistiques`. | session principale |
+| 05/12/2026 | D-278 : page « Mon pipeline » (`/recrutement/pipeline`, RG-REC-117) : RH_ADMIN en vue RH seulement ; candidatures actives des offres publiées **qu'il gère** (`cree_par`) ; liste blanche nom, prénom, offre, étape, jours dans l'étape, date du dernier entretien ; jamais e-mail, téléphone, compétences ni CV. Refus neutre tracé (`pipeline`) pour manager, collaborateur et RH hors vue RH. `?fiche=<id>` sur le tableau d'une offre n'ouvre que les cartes déjà renvoyées par le serveur. Cas de contournement : manager et collaborateur ouvrent `/recrutement/pipeline` ; un RH ouvre `?fiche=` avec l'identifiant d'une candidature d'une autre offre (aucune fiche ouverte). | session principale |
+
+## Lot D (D-303)
+
+| Action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR | Futur collaborateur |
+|---|---|---|---|---|
+| Saisir le coût de diffusion d'une offre | ✅ (tracé) | ❌ | ❌ | ❌ |
+| Voir délai par source et coût par recrutement (agrégats, seuil 3) | ✅ | ❌ | ❌ | ❌ |
+| Choisir le parrain d'une recrue | ✅ (tracé) | ❌ | ❌ | ❌ |
+| Voir et cocher ses tâches de parrain (nom, poste, arrivée de la recrue) | si parrain | si parrain | si parrain | ❌ |
+| « Ma première semaine » : manager, parrain, collègues (prénom, nom, poste) | — | — | — | ✅ à partir de J-7 |
+| Proposer un salaire à approuver | ✅ ses offres (tracé) | ❌ | ❌ | ❌ |
+| Approuver ou refuser le salaire proposé | en secours seulement | ✅ manager de l'offre (tracé) | ❌ | ❌ |
+| Envoyer ou révoquer un lien de créneaux (RG-REC-134) | ✅ ses offres (tracé) | ❌ | ❌ | ❌ |
+| Choisir un créneau (page publique, jeton valable 7 jours, usage unique) | — | — | — | candidat sans compte : intitulé de l'offre et créneaux seulement |

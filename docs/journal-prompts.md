@@ -4811,7 +4811,79 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-272 consignée (D-209, D-218, D-230, D-240, D-248, D-261, D-262 puis D-267 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-304 consignée (D-209, D-218, D-230, D-240, D-248, D-261, D-262, D-267 puis D-272 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 106 : Audit best of breed des pages Recrutement, Onboarding, People analytics et Accueil, puis mise en œuvre
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Auditer les pages Recrutement, Onboarding, People analytics et Accueil (cohérence, UX, fonctionnalités, clarté et esthétique) par rapport aux meilleurs outils du marché, puis réaliser les propositions.
+
+**Prompt initial** : « Une fois que c'est en ligne : je veux qu'on analyse toutes les pages que je t'ai dis : Recrutement / Onboarding / People Analytics / Accueil et qu'on améliore la cohérence / l'utilisation des pages pour qu'elle soit facile (UX) / les fonctionnalités / Si tout est claire et jolie » · « Pour info, je veux des modules sur-performant sur ces fonctionnalités. Mon SIRH doit pere un best of bread. Ca doit être un super ATS ! » · « super, il doit donc être spécialisé en recrutement, onboarding et people analytics hein ! sur les 3 sujets ! » · « j'aimerai une mise en ligne rapide pour lancer l'audit des pages » · « Tu peux lancer tes propositions, dans l'ordre qui te semble le plus efficace » · « Pour info, je veux une solution vraiment parfaite, donc n'hésite pas à continuer de te renseigner sur le marché pour sans cesse proposé des améliorations sur les fonctionnalités »
+
+**Résultat brut** : audit en lecture seule du code de develop (la preview Vercel est protégée par la connexion Vercel : aucune passe visuelle) et benchmark (Greenhouse, Lever, Workable, Leapsome, Factorial, Workhuman, Visier) ; Claude Doc de 16 branches priorisées. Branch 1 `chore/unify_page_headers_on_core_modules` (D-273) : en-têtes communs, retour de la fiche d'onboarding, vocabulaire de People analytics, People Insights ouvert dans son onglet ; un test ajouté échouait au premier passage (assertion « aucun aria-expanded » fausse : les boutons de définition en ont un), corrigée. Numéro D-272 déjà pris par la PR #129 : renuméroté D-273. Branches suivantes : voir D-274 et au-delà.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 107 : Passe visuelle en ligne de l'audit (compte RH, lecture seule)
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude, navigateur intégré de l'app Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Parcourir le site en ligne pour compléter l'audit avec ce qui se voit à l'écran.
+
+**Prompt initial** : « J'aimerai vraiment que tu puisses te balader sur le site pour pouvoir voir ce qui est créer car c'est difficile d'auditer sans cela. Voici le lien du site : https://gouvernance-it-projet.vercel.app » _(suite du message retirée du journal : mot de passe de démo, adresses e-mail et identifiants des comptes ; règle « aucun secret dans le dépôt »)_ · « C'est bon non ? Je me sus co »
+
+**Résultat brut** : Claude a refusé de saisir le mot de passe sur le site de production (règle de sécurité) ; Elsa s'est connectée elle-même avec le compte RH dans le navigateur intégré. Parcours en lecture seule (aucune donnée créée ni modifiée) des pages Accueil, Recrutement, Kanban, fiche candidat, Onboarding et People analytics en 1366 × 768. Constats ajoutés à l'audit (partie 9, V1 à V10) : Kanban commençant à ~700 px avec la colonne Refusé coupée, deux barres de recherche, onglets au-dessus du titre, fiche candidat lente sans précédent / suivant, onboarding sans échéances, trois styles différents dans People analytics, accueil RH avec l'exemple « Comment poser un congé ? ». Erreur de Claude : le candidat « Samir TEST » et les dates 2027 ont d'abord été signalés comme des données à supprimer, puis reconnus comme le jeu de démo voulu (D-111) ; l'audit a été corrigé, rien n'a été supprimé.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 108 : Recentrer les améliorations sur la RH et approfondir l'UX
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Prioriser les fonctionnalités RH plutôt que les vues Manager et Collaborateur, et obtenir de nouvelles propositions UX et fonctionnelles.
+
+**Prompt initial** : « Je suis connectée avec le manager, mais d'abord fait en sorte d'améliorer les fonctionnalités de la RH ! C'est le + important. J'ai peur qu'on se disperse là. Tu as vu des choses supplémentaire qui empecher le module d'être best of bread ? » · « Super, fait aussi des propositions sur l'UX et si le site est facile d'usage. Propose encore des améliroation pour qu'on soit spéciste et très forte dans ces domaines. Je suis certaine qu'on peut encore mieux faire »
+
+**Résultat brut** : passes Manager et Collaborateur abandonnées ; 5 freins « best of breed » côté RH listés (pas de vue transverse, Kanban non immédiat, fiche bloquante, pas de contact candidat, onboarding sans échéances) et ordre des branches revu. Audit complété : partie 9 (UX, V1 à V10) et partie 10 (13 propositions avancées N1 à N13 avec sources de veille 2026).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 109 : Accord général et réalisation des branches RH (PR #221 à #232)
+
+**Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Laisser Claude enchaîner les améliorations RH proposées par l'audit.
+
+**Prompt initial** : « je donne mon accord pour ce que tu veux faire »
+
+**Résultat brut** : 12 PR vers develop, une branch par sujet, lint et tests Vitest verts avant chaque PR, E2E non joués (aperçu Vercel protégé) : #221 navigation (D-274), #222 jours dans l'étape (RG-REC-116, D-275), #223 recherche (D-276), #224 Kanban visible (D-277), #225 Mon pipeline (RG-REC-117, D-278), #226 fiche précédent / suivant (D-279), #227 synthèse des grilles (RG-REC-118, D-280), #228 offre de contrat PDF (RG-REC-119, D-281), #229 messages au candidat (RG-REC-120, D-282), #230 onboarding par phases et échéances (RG-REC-121, D-283), #231 goulots du tunnel (RG-REC-122, D-284), #232 questions RH de l'accueil (D-285). Erreurs relevées en cours de route et corrigées : tests mal écrits (expression régulière qui attrapait les dates, liste de clés d'un test RG-REC-09 à compléter), variable inexistante dans fiche.ts détectée par le typage, mise à jour CSS sur une branch qui n'avait pas la classe. Les décisions sont prises sur l'accord général d'Elsa, sans validation écran par écran : à relire par l'équipe dans chaque PR.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

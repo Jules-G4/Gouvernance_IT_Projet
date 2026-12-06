@@ -1,6 +1,7 @@
 /**
  * Entretiens de recrutement (RG-REC-23 à 26). Planifier et changer le statut : RH_ADMIN (vue RH) et manager rattaché (vue manager).
  * Calendrier et rappel : RH (tous) et manager rattaché (SES offres seulement). Le collaborateur interlocuteur n'y a aucun accès (RG-REC-24).
+ * D-289 (RG-REC-123) : la grille porte l'avis Oui / Non de l'évaluateur, obligatoire pour la terminer.
  * L'avertissement d'absence ne dit JAMAIS le type d'absence (RG-GTA-85) et n'est calculé que pour les interlocuteurs choisis.
  */
 import { ajouterJours, estDateIso, DATE_MAX, DATE_MIN } from "@/lib/absences/calendrier";
@@ -10,6 +11,7 @@ import { avertissementJour, dansLes7Jours, dureeValide, lienCvValide, parisVersU
 import { deplacerCarte } from "./candidats";
 import type { PersonneChoix } from "./offres";
 import { chargerModeles } from "./modeles-grille";
+import { estAvis, type AvisEvaluateur } from "./kit-entretien";
 import { critereDepuisModele, modelePropose, type ModeleGrille } from "./modeles-grille-regles";
 
 /** Collaborateurs ACTIFS, champs minimaux (QRB-02) : identifiant, nom, prénom, service. */
@@ -110,7 +112,7 @@ export async function changerStatutEntretien(ctx: CtxRec, entretienId: unknown, 
 export const APPRECIATIONS = ["a_approfondir", "satisfaisant", "tres_satisfaisant"] as const;
 /** `type` : « question » (réponse libre), « compétence » (appréciation seule) ; absent = grille d'avant D-200 (appréciation et notes). */
 export interface CritereGrille { libelle: string; type?: "question" | "competence"; appreciation: (typeof APPRECIATIONS)[number] | ""; note: string }
-export interface GrilleVue { /** Modèles à proposer (RH et manager) et modèle retenu d'office pour cet entretien. */ modeles: ModeleGrille[]; modeleId: string | null; /** Compétences de l'offre (pour recomposer la grille quand on change de modèle). */ competencesOffre: string[]; lienVisio: string | null; entretienId: string; criteres: CritereGrille[]; questions: string; synthese: string; terminee: boolean; modifiable: boolean }
+export interface GrilleVue { /** Modèles à proposer (RH et manager) et modèle retenu d'office pour cet entretien. */ modeles: ModeleGrille[]; modeleId: string | null; /** Compétences de l'offre (pour recomposer la grille quand on change de modèle). */ competencesOffre: string[]; lienVisio: string | null; entretienId: string; criteres: CritereGrille[]; questions: string; synthese: string; /** D-289 : avis Oui / Non de l'évaluateur ('' = pas encore donné). */ recommandation: "" | AvisEvaluateur; terminee: boolean; modifiable: boolean }
 const CRITERES_FIXES = ["Motivation pour le poste", "Expérience en lien avec le poste", "Savoir-être et travail en équipe"];
 
 /** Critères proposés à la première ouverture : 3 critères fixes + les compétences de l'offre (6 au plus), jamais enregistrés tant que la grille n'est pas sauvegardée. */
@@ -163,7 +165,7 @@ export async function lireGrille(ctx: CtxRec, entretienId: unknown): Promise<{ s
   const autrui = c.d.acces === "rh" && c.d.offre.cree_par !== ctx.moi.id;
   // D-209 : lectures indépendantes en parallèle (la grille s'ouvre sans attendre la fiche)
   const [g, modeles, o] = await Promise.all([
-    admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le").eq("entretien_id", c.e.id).maybeSingle(),
+    admin().from("grilles_entretien").select("criteres, questions, synthese, terminee_le, recommandation").eq("entretien_id", c.e.id).maybeSingle(),
     chargerModeles(),
     admin().from("offres_emploi").select("competences, type_contrat").eq("id", c.d.carte.offre_id).maybeSingle(),
   ]);
@@ -172,22 +174,24 @@ export async function lireGrille(ctx: CtxRec, entretienId: unknown): Promise<{ s
   const ferme = ["Intégré", "Refusé"].includes(c.d.carte.colonne) || c.e.statut === "annule" || autrui;
   const propose = modelePropose(modeles, (o.data?.type_contrat as string | null) ?? null);
   if (g.data) {
-    return { statut: "ok", grille: { modeles, modeleId: null, competencesOffre: (o.data?.competences as string[] | null) ?? [], lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: nettoyerCriteres(g.data.criteres) ?? [], questions: g.data.questions ?? "", synthese: g.data.synthese ?? "", terminee: g.data.terminee_le !== null, modifiable: g.data.terminee_le === null && !ferme } };
+    return { statut: "ok", grille: { modeles, modeleId: null, competencesOffre: (o.data?.competences as string[] | null) ?? [], lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres: nettoyerCriteres(g.data.criteres) ?? [], questions: g.data.questions ?? "", synthese: g.data.synthese ?? "", recommandation: estAvis(g.data.recommandation) ? g.data.recommandation : "", terminee: g.data.terminee_le !== null, modifiable: g.data.terminee_le === null && !ferme } };
   }
   // première ouverture : modèle du contrat de l'offre (sinon favori), jamais enregistré tant que la grille n'est pas sauvegardée
   const competences = (o.data?.competences as string[] | null) ?? [];
   const criteres = propose ? critereDepuisModele(propose.questions, competences) : criteresParDefaut(competences);
-  return { statut: "ok", grille: { modeles, modeleId: propose?.id ?? null, competencesOffre: competences, lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres, questions: "", synthese: "", terminee: false, modifiable: !ferme } };
+  return { statut: "ok", grille: { modeles, modeleId: propose?.id ?? null, competencesOffre: competences, lienVisio: c.e.lien_visio ?? null, entretienId: c.e.id, criteres, questions: "", synthese: "", recommandation: "", terminee: false, modifiable: !ferme } };
 }
 
-export async function enregistrerGrille(ctx: CtxRec, entretienId: unknown, saisie: { criteres: unknown; questions: unknown; synthese: unknown }, terminer: unknown): Promise<{ statut: "ok"; terminee: boolean } | Refus | Echec> {
+export async function enregistrerGrille(ctx: CtxRec, entretienId: unknown, saisie: { criteres: unknown; questions: unknown; synthese: unknown; recommandation?: unknown }, terminer: unknown): Promise<{ statut: "ok"; terminee: boolean } | Refus | Echec> {
   const c = await carteDeLEntretien(ctx, entretienId);
   if (!c) return refuse;
   const criteres = nettoyerCriteres(saisie.criteres);
   const questions = typeof saisie.questions === "string" ? saisie.questions : "";
   const synthese = typeof saisie.synthese === "string" ? saisie.synthese : "";
-  if (!criteres || questions.length > 2000 || synthese.length > 2000) return echec("REC_GRILLE_VALEUR");
-  const r = await rpc("rec_enregistrer_grille", { p_entretien: c.e.id, p_criteres: criteres, p_questions: questions, p_synthese: synthese, p_terminer: terminer === true, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  const avis = saisie.recommandation === undefined || saisie.recommandation === "" ? "" : saisie.recommandation;
+  if (!criteres || questions.length > 2000 || synthese.length > 2000 || (avis !== "" && !estAvis(avis))) return echec("REC_GRILLE_VALEUR");
+  if (terminer === true && avis === "") return echec("REC_GRILLE_AVIS"); // RG-REC-123 : la base revérifie
+  const r = await rpc("rec_enregistrer_grille", { p_entretien: c.e.id, p_criteres: criteres, p_questions: questions, p_synthese: synthese, p_terminer: terminer === true, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_recommandation: avis });
   return r.ok ? { statut: "ok", terminee: terminer === true } : echec(r.code);
 }
 

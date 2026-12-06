@@ -3,6 +3,8 @@
  * RH_ADMIN en vue RH ou manager rattaché en vue manager, jamais la ligne hiérarchique) AVANT de lire ou d'écrire une ligne.
  * Le Kanban n'envoie que : identifiant opaque, nom, prénom, date de candidature, source, colonne (liste blanche, RG-REC-09).
  */
+import { statutApprobation } from "./approbation";
+import { envoiOffrePermis } from "./approbation-regles";
 import { competencesPourMatching } from "./analyse-cv";
 import { correspondance } from "./correspondance";
 import { estDateIso } from "@/lib/absences/calendrier";
@@ -12,11 +14,11 @@ import { texteCode } from "./messages";
 import { positionCompetenceSensible } from "./mots";
 import { admin, droitSurCarte, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  avertissementJour, clotureDepassee, COLONNES, estColonne, estEmailFictif, lireCompetences, MOTIFS_REFUS, MOTIF_A_PRECISER, trierCartes, validerCandidat,
+  avertissementJour, clotureDepassee, COLONNES, entreeDansEtape, estActive, estColonne, estEmailFictif, joursDansEtape, lireCompetences, MOTIFS_REFUS, MOTIF_A_PRECISER, trierCartes, validerCandidat,
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null }
+export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null; /** RG-REC-116 : jours depuis l'entrée dans l'étape active (calcul serveur) ; absent pour Intégré et Refusé. */ joursEtape?: number }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null; /** D-231 : récapitulatif du poste pour le tri. */ typeContrat?: string | null; niveau?: string | null; profil?: string | null; competences?: string[] };
@@ -45,8 +47,21 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   if (c.error) throw new Error("cartes");
   // D-197 : plus d'analyse de CV pendant le chargement du tableau (page rapide) : elle se fait en arrière-plan (actionAnalyserOffre) ; en attendant, les compétences déjà repérées ou déclarées servent
   const nouvelles = new Map<string, string[]>();
-  const nonConsultees = await cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string })));
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.motif_refus === MOTIF_A_PRECISER ? { motifAPreciser: true } : {}), correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}) }))
+  // RG-REC-116 : l'historique des candidatures en étape active donne la date d'entrée dans l'étape (lu avec les non consultées)
+  const actives = (c.data ?? []).filter((x) => estColonne(x.colonne) && estActive(x.colonne)).map((x) => x.id as string);
+  const [nonConsultees, hist] = await Promise.all([
+    cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string }))),
+    actives.length ? a.from("historique_candidature").select("candidature_id, colonne_arrivee, cree_le").in("candidature_id", actives).limit(20000) : Promise.resolve({ data: [], error: null }),
+  ]);
+  const evenements = new Map<string, { colonne_arrivee: string; cree_le: string }[]>();
+  // Historique en panne : la date de candidature sert (la page ne tombe pas pour une mention indicative)
+  for (const h of (hist.error ? [] : hist.data ?? []) as { candidature_id: string; colonne_arrivee: string; cree_le: string }[]) {
+    const l = evenements.get(h.candidature_id) ?? [];
+    l.push(h);
+    evenements.set(h.candidature_id, l);
+  }
+  const joursEtape = (id: string, colonne: Colonne, date: string) => (estActive(colonne) ? { joursEtape: joursDansEtape(entreeDansEtape(colonne, date, evenements.get(id) ?? []), ctx.dateRef) } : {});
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.motif_refus === MOTIF_A_PRECISER ? { motifAPreciser: true } : {}), correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}), ...joursEtape(x.id as string, x.colonne as Colonne, x.date_candidature as string) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",
@@ -122,6 +137,11 @@ export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: Dema
     if (typeof demande.dateArrivee !== "string" || demande.dateArrivee === "") return echec("REC_ARRIVEE_MANQUANTE");
     if (!estDateIso(demande.dateArrivee)) return echec("REC_ARRIVEE_MANQUANTE");
     arrivee = demande.dateArrivee;
+  }
+  // D-303 (RG-REC-131) : « Offre envoyée » seulement avec un salaire approuvé (sans blocage tant que la migration 31 n'est pas appliquée)
+  if (d.acces === "rh" && demande.vers === "Offre envoyée" && demande.depuis !== "Offre envoyée") {
+    const st = await statutApprobation(d.carte.id);
+    if (st !== undefined && !envoiOffrePermis(st)) return echec("REC_APPROBATION_REQUISE");
   }
   const r = await rpc("rec_deplacer", {
     p_carte: d.carte.id, p_depuis: demande.depuis, p_vers: demande.vers, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
