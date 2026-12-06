@@ -444,3 +444,7 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-303 : saisie du coût de diffusion, champ et bouton alignés en bas */
 .coutOffre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
 .coutOffre > :first-child { flex: 0 1 20rem; }
+
+/* D-313 (idée 18) : tendance sous un chiffre clé */
+.tendance { margin: 0; font-size: var(--jules-t-sm); font-weight: 600; }
+.tendanceLibelle { font-weight: 400; opacity: 0.85; }
