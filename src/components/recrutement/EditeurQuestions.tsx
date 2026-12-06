@@ -8,7 +8,7 @@ import { Bouton, Champ, Choix, MessageErreurChamp, Selecteur } from "@/component
 import { estChoix, MAX_OPTIONS, MAX_QUESTIONS_OFFRE, type GenreQuestion } from "@/lib/recrutement/questions-offre";
 import s from "./recrutement.module.css";
 
-export interface QuestionBrouillon { libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean }
+export interface QuestionBrouillon { libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean; attendue?: string }
 
 export default function EditeurQuestions({ questions, onChange, erreur }: { questions: QuestionBrouillon[]; onChange: (q: QuestionBrouillon[]) => void; erreur?: string }) {
   const maj = (i: number, p: Partial<QuestionBrouillon>) => onChange(questions.map((q, k) => (k === i ? { ...q, ...p } : q)));
@@ -40,6 +40,12 @@ export default function EditeurQuestions({ questions, onChange, erreur }: { ques
               ))}
               {q.options.length < MAX_OPTIONS && <div><Bouton variante="secondaire" compact icone="ajouter" onClick={() => maj(i, { options: [...q.options, ""] })}>Ajouter une réponse</Bouton></div>}
             </div>
+          )}
+          {q.genre === "choix" && q.options.filter((o) => o.trim() !== "").length >= 2 && (
+            <Selecteur id={`question-attendue-${i}`} libelle="Réponse indispensable (aide au tri)" value={q.attendue ?? ""} onChange={(e) => maj(i, { attendue: e.target.value })}>
+              <option value="">Aucune</option>
+              {q.options.filter((o) => o.trim() !== "").map((o) => <option key={o} value={o}>{o}</option>)}
+            </Selecteur>
           )}
           <Choix checked={q.obligatoire} onChange={(e) => maj(i, { obligatoire: e.target.checked })}>Réponse obligatoire</Choix>
           <div><Bouton variante="danger" compact onClick={() => onChange(questions.filter((_, k) => k !== i))}>Retirer cette question</Bouton></div>

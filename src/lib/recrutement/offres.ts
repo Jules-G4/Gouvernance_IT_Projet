@@ -332,7 +332,7 @@ export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
 export interface PreRemplissage {
   intitule: string; codeService: string | null; niveau: string | null; typeContrat: string | null; competences: string[];
   description: string | null; profil: string | null; idManager: number | null;
-  questions: { libelle: string; genre: "choix" | "choix_multiple" | "texte"; options: string[]; obligatoire: boolean }[];
+  questions: { libelle: string; genre: "choix" | "choix_multiple" | "texte"; options: string[]; obligatoire: boolean; attendue?: string | null }[];
 }
 const plusFrequent = (v: (string | null | undefined)[]): string | null => {
   const n = new Map<string, number>();
@@ -357,7 +357,7 @@ export async function preRemplirDepuisPoste(ctx: CtxRec, poste: unknown): Promis
   const offre = (o.data ?? [])[0] as null | { id: string; code_service: string | null; type_contrat: string | null; niveau_classification: string | null; description: string | null; profil_recherche: string | null; competences: string[] | null; id_manager: number | null };
   const competences = lireCompetences([...(offre?.competences ?? []), ...titulaires.map((x) => x.competences_cles ?? "")].join(","));
   const { questionsDeOffre } = await import("./questions-offre-serveur");
-  const questions = offre ? (await questionsDeOffre(offre.id)).map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire })) : [];
+  const questions = offre ? (await questionsDeOffre(offre.id)).map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire, attendue: q.attendue ?? null })) : [];
   return {
     statut: "ok",
     modele: {

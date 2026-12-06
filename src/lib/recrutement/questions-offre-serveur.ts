@@ -6,12 +6,15 @@ import { adminServeur } from "@/lib/supabase/admin";
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { nettoyerQuestions, type QuestionOffre, type ReponseVue } from "./questions-offre";
 
-type Ligne = { rang: number; libelle: string; genre: string; options: unknown; obligatoire: boolean };
-const versQuestion = (l: Ligne): QuestionOffre => ({ rang: l.rang, libelle: l.libelle, genre: l.genre === "choix" ? "choix" : l.genre === "choix_multiple" ? "choix_multiple" : "texte", options: Array.isArray(l.options) ? l.options.filter((o): o is string => typeof o === "string") : [], obligatoire: l.obligatoire });
+type Ligne = { rang: number; libelle: string; genre: string; options: unknown; obligatoire: boolean; reponse_attendue?: string | null };
+const versQuestion = (l: Ligne): QuestionOffre => ({ rang: l.rang, libelle: l.libelle, genre: l.genre === "choix" ? "choix" : l.genre === "choix_multiple" ? "choix_multiple" : "texte", options: Array.isArray(l.options) ? l.options.filter((o): o is string => typeof o === "string") : [], obligatoire: l.obligatoire, attendue: l.reponse_attendue ?? null });
 
 /** Questions d'une offre, dans l'ordre. Le contrôle de droit est fait par l'appelant (édition RH, page publique d'une offre publiée, dépôt). */
 export async function questionsDeOffre(offreId: string, client: { from: ReturnType<typeof admin>["from"] } = admin()): Promise<QuestionOffre[]> {
-  const { data, error } = await client.from("offre_questions").select("rang, libelle, genre, options, obligatoire").eq("offre_id", offreId).order("rang").limit(5);
+  // D-320 : colonne de la migration 34 ; lecture tolérante tant qu'elle n'est pas appliquée
+  let r: { data: unknown[] | null; error: unknown } = await client.from("offre_questions").select("rang, libelle, genre, options, obligatoire, reponse_attendue").eq("offre_id", offreId).order("rang").limit(5);
+  if (r.error) r = await client.from("offre_questions").select("rang, libelle, genre, options, obligatoire").eq("offre_id", offreId).order("rang").limit(5);
+  const { data, error } = r;
   if (error) throw new Error("questions");
   return (data ?? []).map((l) => versQuestion(l as Ligne));
 }
@@ -32,7 +35,11 @@ export async function definirQuestions(ctx: CtxRec, offreId: unknown, brut: unkn
   const q = nettoyerQuestions(brut);
   if (!q) return echec("REC_QUESTION_VALEUR");
   const r = await rpc("rec_definir_questions", { p_offre: offreId, p_questions: q, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  return r.ok ? { statut: "ok" } : echec(r.code);
+  if (!r.ok) return echec(r.code);
+  // D-320 : réponses indispensables (après l'enregistrement des questions, qui recrée les lignes) ; sans la migration 34, les questions restent enregistrées
+  const att = Object.fromEntries(q.map((x, i) => [String(i + 1), x.attendue ?? null]).filter(([, v]) => v !== null));
+  if (Object.keys(att).length > 0) await rpc("rec_definir_attendues", { p_offre: offreId, p_attendues: att, p_auteur: ctx.moi.id, p_libelle: ctx.libelle }).catch(() => null);
+  return { statut: "ok" };
 }
 
 /** Enregistre les réponses d'une candidature (la base revérifie contre les questions). Retourne le code d'échec éventuel. */

@@ -6,7 +6,8 @@ import { syntheseAvis, type SyntheseAvis } from "./avis-regles";
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
-import { reponsesDeCarte } from "./questions-offre-serveur";
+import { questionsDeOffre, reponsesDeCarte } from "./questions-offre-serveur";
+import { criteresNonRemplis, type CritereNonRempli } from "./questions-offre";
 import { documentsDeCarte } from "./documents-serveur";
 import type { DocumentVue } from "./documents-regles";
 import type { ReponseVue } from "./questions-offre";
@@ -35,6 +36,7 @@ export interface FicheVue {
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
+  /** D-320 : critères indispensables non remplis (aide au tri, jamais un refus automatique). */ criteres?: CritereNonRempli[];
   /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null; /** RG-REC-119 : offre de contrat PDF proposée (RH gestionnaire, contrat de travail). */ offreContrat: boolean };
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
@@ -106,6 +108,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
       reponses,
+      criteres: criteresNonRemplis(await questionsDeOffre(d.carte.offre_id).catch(() => []), reponses),
       documents,
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },

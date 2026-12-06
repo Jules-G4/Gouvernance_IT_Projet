@@ -44,3 +44,25 @@ begin
 end $$;
 revoke all on function public.rec_accuser_lecture(uuid, text, integer, text) from public, anon, authenticated;
 grant execute on function public.rec_accuser_lecture(uuid, text, integer, text) to service_role;
+
+-- D-320 (RG-REC-27 bis) : réponse indispensable d'une question à choix unique (aide au tri : alerte sur la fiche, jamais de refus automatique).
+alter table public.offre_questions add column if not exists reponse_attendue text check (reponse_attendue is null or char_length(reponse_attendue) between 1 and 80);
+
+-- p_attendues : objet { "rang": "réponse attendue" } ; la réponse doit être l'une des options d'une question « choix » de l'offre.
+create or replace function public.rec_definir_attendues(p_offre uuid, p_attendues jsonb, p_auteur integer, p_libelle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare k text; v text; q public.offre_questions;
+begin
+  if p_attendues is null or jsonb_typeof(p_attendues) <> 'object' then return jsonb_build_object('ok', false, 'code', 'REC_QUESTION_VALEUR'); end if;
+  for k, v in select key, value #>> '{}' from jsonb_each(p_attendues) loop
+    select * into q from public.offre_questions where offre_id = p_offre and rang = k::smallint;
+    if not found or q.genre <> 'choix' or not exists (select 1 from jsonb_array_elements_text(q.options) o where o = v) then
+      return jsonb_build_object('ok', false, 'code', 'REC_QUESTION_VALEUR');
+    end if;
+    update public.offre_questions set reponse_attendue = v where id = q.id;
+  end loop;
+  perform public.rec_journaliser('offre_modifiee', p_auteur, p_libelle, p_offre, null, null, null, 'questions_indispensables');
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.rec_definir_attendues(uuid, jsonb, integer, text) from public, anon, authenticated;
+grant execute on function public.rec_definir_attendues(uuid, jsonb, integer, text) to service_role;
