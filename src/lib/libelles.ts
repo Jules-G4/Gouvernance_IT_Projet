@@ -1041,6 +1041,8 @@ export const FAIRE = {
   aideCase: "Coche une tâche faite pour la masquer : elle revient dès qu'il y a du nouveau.",
   masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
   reafficher: "Tout réafficher",
+  reporter: (texte: string) => `Reporter à demain : « ${texte} »`,
+  erreurReporter: "Oups, la tâche n'a pas pu être reportée. Réessaie dans un instant.",
   erreurMasquer: "Oups, la tâche n'a pas pu être masquée. Réessaie dans un instant.",
   voirLeMotif: "Voir le motif",
   voirMaDemande: "Voir ma demande",
