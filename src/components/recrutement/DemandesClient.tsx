@@ -8,13 +8,15 @@ import { useEffect, useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
+import ChampsCdd, { CDD_VIDE } from "./ChampsCdd";
+import { motifCdd } from "@/lib/recrutement/cdd-regles";
 import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
 import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
 import { dateFr, CODES_SERVICE, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
 const TON: Record<DemandeVue["statut"], Statut> = { en_attente: "attention", acceptee: "succes", refusee: "erreur", annulee: "neutre" };
-const VIDE = { intitule: "", codeService: "", nbPostes: "1", typeContrat: "", justification: "" };
+const VIDE = { intitule: "", codeService: "", nbPostes: "1", typeContrat: "", justification: "", ...CDD_VIDE };
 const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
 
 export default function DemandesClient({ rh, demandes, offresReliables = [] }: { rh: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
@@ -69,6 +71,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
             <Selecteur id="d-contrat" libelle="Type de contrat (facultatif)" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
               <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
             </Selecteur>
+            {v.typeContrat === "CDD" && <ChampsCdd v={v} onChange={(k, val) => maj(k, val)} erreurs={erreurs} prefixe="d-cdd" />}
             <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />
             <div className={s.actions}><Bouton type="submit" enCours={occupe}>Envoyer la demande</Bouton></div>
           </form>
@@ -96,6 +99,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
                                         <div><dt>Service</dt><dd>{d.codeService ?? "Non précisé"}</dd></div>
                     <div><dt>Contrat</dt><dd>{d.typeContrat ?? "Non précisé"}</dd></div>
                     <div><dt>Nombre de postes</dt><dd>{d.nbPostes}</dd></div>
+                    {d.cdd && <div className={s.largeur}><dt>Motif du CDD</dt><dd>{motifCdd(d.cdd.motif)?.libelle ?? d.cdd.motif} · du {dateFr(d.cdd.dateDebut)}{d.cdd.dateFin ? ` au ${dateFr(d.cdd.dateFin)}` : " (fin non précisée)"}{d.cdd.precision ? ` · ${d.cdd.precision}` : ""}</dd></div>}
                     {rh && d.managerNom && <div><dt>Manager</dt><dd>{d.managerNom}</dd></div>}
                     <div className={s.largeur}><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
                     {d.motifDecision && <div className={s.largeur}><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
