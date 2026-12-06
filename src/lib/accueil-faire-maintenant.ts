@@ -174,6 +174,11 @@ export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
+/** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
+export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: number): LigneFaire[] {
+  return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));
+}
+
 /** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */
 export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
   return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: ENTRETIENS, libelle: FAIRE.lienEntretiens } } : null;
