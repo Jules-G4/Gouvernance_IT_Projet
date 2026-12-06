@@ -23,6 +23,14 @@ const config: NextConfig = {
       { source: "/jules/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // D-174 : seul l'aperçu d'un CV peut être affiché dans une page de l'application (sur-couche) ; le reste reste en DENY
       { source: "/recrutement/cv/:id", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+      // D-303 (RG-REC-136) : lien de créneaux : même protection que l'activation (jeton dans l'adresse)
+      {
+        source: "/creneaux/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+        ],
+      },
       // D-265 : page d'activation de l'accès : le jeton est dans l'adresse, donc aucune adresse d'origine transmise, jamais intégrée, jamais gardée en mémoire
       {
         source: "/activer/:path*",

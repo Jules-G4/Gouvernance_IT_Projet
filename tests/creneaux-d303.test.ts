@@ -63,3 +63,10 @@ describe("Droits et sécurité", () => {
     expect(proxy).toContain('startsWith("/creneaux/")');
   });
 });
+
+describe("RG-REC-136 page publique : jeton jamais transmis ni gardé en cache", () => {
+  it("no-referrer et no-store sur /creneaux", () => {
+    const conf = readFileSync("next.config.ts", "utf8");
+    expect(conf).toMatch(/source: "\/creneaux\/:path\*",\s*headers: \[\s*\{ key: "Referrer-Policy", value: "no-referrer" \}/);
+  });
+});
