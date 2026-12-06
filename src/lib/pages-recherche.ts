@@ -38,6 +38,18 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
     p.push({ href: urlImports("a-traiter"), libelle: "Imports : incohérences à traiter", motsCles: "imports anomalies" });
     p.push({ href: urlImports("historique"), libelle: "Imports : historique et rejets", motsCles: "imports rejets rapports" });
   }
+  // D-309 (idée 10) : actions courantes dans la même liste (touche / ou Ctrl+K depuis n'importe quelle page) : toute action en 2 touches
+  if (vue === "rh") {
+    p.push({ href: "/recrutement/offres/nouvelle", libelle: "Créer une offre", motsCles: "nouvelle offre publier annonce poste" });
+    p.push({ href: "/recrutement/vivier", libelle: "Vivier de talents", motsCles: "vivier talents anciens candidats" });
+    p.push({ href: "/recrutement/modeles-grille", libelle: "Modèles de grille d'entretien", motsCles: "grille criteres kit entretien modele" });
+    p.push({ href: "/administration/import", libelle: "Importer un fichier CSV", motsCles: "import csv charger fichier collaborateurs" });
+  }
+  if (vue !== "collaborateur") {
+    p.push({ href: "/recrutement/calendrier", libelle: "Calendrier des entretiens de recrutement", motsCles: "calendrier agenda entretiens recrutement grille" });
+    p.push({ href: "/recrutement/demandes", libelle: vue === "manager" ? "Demander un recrutement" : "Demandes de recrutement", motsCles: "demande besoin recrutement poste ouvrir" });
+  }
+  p.push({ href: "/parrainage", libelle: "Mes parrainages", motsCles: "parrain parrainage recrue accueil" }); // D-303 : la page dit s'il n'y a rien
   p.push({ href: "/moi", libelle: "Mon profil", motsCles: "moi fiche compte" });
   return p;
 }

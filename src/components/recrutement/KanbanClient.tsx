@@ -247,7 +247,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
         titre={offre.intitule}
-        compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
+        compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
+          <>
+            {offre.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
+            {/* D-309 (lot C, point 22) : les propositions du vivier visibles dès l'en-tête, lien vers la section en bas du tableau */}
+            {ouverte && estRh && propositions.length > 0 && <a href="#h-propositions-vivier" className="lien-autonome"><Badge statut="information">{propositions.length > 1 ? `${propositions.length} profils du vivier` : "1 profil du vivier"}</Badge></a>}
+          </>
+        ) : undefined}
         actions={(
           <>
             <BoutonExport
@@ -314,7 +320,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             >
               <h3><span>{col}</span><span className={s.enteteColonne}>
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
-{ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})`} enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
+{ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length}), tri à l'aveugle possible`} title="Un candidat à la fois ; « Tri à l'aveugle » masque le nom (D-309)" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}
 <span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></span></h3>
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (

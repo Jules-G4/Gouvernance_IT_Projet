@@ -111,6 +111,11 @@ export function ligneApprobations(n: number): LigneFaire | null {
   return n > 0 ? { id: "approbations-offre", ordre: 2, nombre: n, texte: n > 1 ? `${n} salaires proposés attendent ton approbation avant l'envoi de l'offre.` : "1 salaire proposé attend ton approbation avant l'envoi de l'offre.", lien: { href: "/recrutement", libelle: "Voir les offres" } } : null;
 }
 
+/** D-309 (lot C, point 21 ; RG-REC-127) : recrues à surveiller en période d'essai (RH seulement : la liste ne calcule la vigilance que pour le RH). */
+export function ligneVigilance(n: number): LigneFaire | null {
+  return n > 0 ? { id: "vigilance-integration", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} recrues à surveiller en période d'essai (suivi d'intégration).` : "1 recrue à surveiller en période d'essai (suivi d'intégration).", lien: { href: "/recrutement/onboarding", libelle: "Voir l'onboarding" } } : null;
+}
+
 /** D-308 (RG-REC-138) : grilles d'entretien non terminées plus de 48 h après l'entretien (interlocuteur seulement). */
 export function ligneGrillesEnRetard(n: number): LigneFaire | null {
   return n > 0 ? { id: "grilles-en-retard", ordre: 2, attention: true, nombre: n, texte: n > 1 ? `${n} grilles d'entretien à finaliser : l'entretien date de plus de 48 h.` : "1 grille d'entretien à finaliser : l'entretien date de plus de 48 h.", lien: { href: "/recrutement/calendrier", libelle: "Ouvrir le calendrier" } } : null;
