@@ -6,6 +6,7 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import type { CtxRec } from "@/lib/recrutement/contexte";
 import { adminServeur } from "@/lib/supabase/admin";
 import { sourcesDepuisServices, type LecteursIdentite } from "./sources";
+import { problemesDe } from "./problemes";
 import type { ContexteAssistant, JournalAssistant } from "./types";
 
 const limiteur = {
@@ -36,6 +37,13 @@ const journal: JournalAssistant = {
   },
 };
 
+/** D-340 (J1) : problèmes lus sur la carte « À faire maintenant » (session, rôle et vue relus par la carte elle-même, services déjà contrôlés). */
+async function problemes() {
+  const { lignesVisiblesDeLaCarte } = await import("@/components/accueil/AFaireMaintenant");
+  const l = await lignesVisiblesDeLaCarte();
+  return l ? problemesDe(l) : null;
+}
+
 export type EtatAssistant = { etat: "actif"; ctx: ContexteAssistant } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" };
 
 export async function contexteAssistant(): Promise<EtatAssistant> {
@@ -43,5 +51,5 @@ export async function contexteAssistant(): Promise<EtatAssistant> {
   if (c.etat !== "actif") return c;
   const { moi, vue, dateRef } = c.ctx;
   const rec: CtxRec = { moi: { id: moi.id, profil: moi.profil, prenom: moi.prenom, nom: moi.nom }, vue, dateRef, libelle: `${moi.prenom} ${moi.nom}`, estRh: moi.profil === "RH_ADMIN" && vue === "rh" };
-  return { etat: "actif", ctx: { moi: { id: moi.id, profil: moi.profil }, vue, limiteur, journal, sources: sourcesDepuisServices(c.ctx, rec, lecteurs) } };
+  return { etat: "actif", ctx: { moi: { id: moi.id, profil: moi.profil }, vue, limiteur, journal, sources: { ...sourcesDepuisServices(c.ctx, rec, lecteurs), problemes } } };
 }

@@ -4856,3 +4856,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 110 : Cadrage de Jules agentique puis lancement du jalon J1
+
+**Date, auteur et outil** : 06/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Cadrer Jules comme assistant agentique, puis développer le premier jalon sans LLM.
+
+**Prompt initial** : « Je veux bien qu'on lance une tread de cadrage! » · « Oublie pas, on avait dit que Jules devait aider à resoudre les problèmes dans l'outil comme Shortways fait » · « Insctinct c'est une IA que j'ai découverte, qui se met dans tes messages, elle est très bonne en scrapping, et peut communiquer avec d'autres interlocuteur pour envoyer des messages. Exemple applicatif à Jules. Le collaborateur parle avec Jules, il a des questions nananan, puis il veut demander à la RH. Jules demande lui même à la RH directement ! Ainsi, c'est dans les taches de la RH et elle peut aller vers le collab. JSP si c'est vraiment utile et si on risque pas de perdre le cote humain. D'ailleurs il faudrait aussi que grâce à Jules on puisse voir où sont les grosses demandes des collab pour créer + de doc pour eux / des formations etc. Genre Jules ferait des récap : "Beaucoup de demande sur ...." » · « Jules peut agir parès un confirmer, j'aimerai faire au mieu sans LLM mais j'ai l'impression que cela sera compliqué ? » · « Je valide tout, tu peux lancer le chantier. »
+
+**Résultat brut** : Claude Doc de cadrage (https://claude.ai/artifact/F7QiTHupFJfnBsqEgT4xCq) : cas d'usage par profil, niveaux d'autonomie, actions autorisées et interdites, droits et RGPD, benchmark (Oracle, Workday, SAP Joule, Cegid, Factorial), architecture, jalons, risques ; complété avec le cas Shortways (section 0 bis), le compromis « Jules prépare, le collaborateur confirme, la RH répond » et les récaps (0 ter), et l'analyse « sans LLM » (section 12). Puis branch `feature/add_jules_problem_detection` : intention PROBLEMES (`src/lib/assistant/problemes.ts`, `intentions.ts`, `service.ts`, `adaptateurs.ts`, `AFaireMaintenant.tsx`), tests `tests/assistant-problemes.test.ts` ; 3 tests existants de la liste d'aide mis à jour (nouvelle question) ; D-340.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
