@@ -4,9 +4,11 @@
  * réduites à des catégories (jamais de nom, d'e-mail ni d'identifiant) avant l'agrégation PURE de rapports-regles.
  */
 import { estActifLe } from "@/lib/absences/valideur";
+import type { DateIso } from "@/lib/absences/calendrier";
+import { delaiMoyen } from "./calculs";
 import { admin, echec, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "@/lib/recrutement/contexte";
 import {
-  agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, turnover12Mois, validerReference,
+  agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, SEUIL_RAPPORT, turnover12Mois, validerReference,
   type ComparaisonMarche, type LigneEffectif, type LigneRecrutement, type Rapport,
 } from "./rapports-regles";
 
@@ -61,9 +63,16 @@ export async function comparaisonMarche(ctx: CtxRec): Promise<{ statut: "ok"; li
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_marche", null, null); return refuse; }
   const [{ actifs, departs }, rec, r] = await Promise.all([lignesEffectifs(ctx.dateRef), lignesRecrutement(), admin().from("references_externes").select("indicateur, valeur, source, annee")]);
   const refs: RefExterne[] = r.error ? [] : (r.data ?? []).map((x) => ({ indicateur: x.indicateur, valeur: Number(x.valeur), source: x.source, annee: x.annee }));
+  // D-335 : délai moyen publication → « Intégré » (RG-TBRH-09), mêmes offres pourvues que la carte Recrutement ; null sous 5 offres
+  const [of, ca] = await Promise.all([admin().from("offres_emploi").select("id, statut, date_publication").eq("statut", "pourvue").limit(2000), admin().from("candidatures").select("offre_id, integre_le").eq("colonne", "Intégré").limit(5000)]);
+  const integre = new Map<string, string>();
+  for (const x of ca.data ?? []) if (x.integre_le) integre.set(x.offre_id as string, String(x.integre_le).slice(0, 10));
+  const pourvues = (of.data ?? []).filter((o) => o.date_publication && integre.has(o.id as string)).map((o) => ({ datePublication: String(o.date_publication).slice(0, 10) as DateIso, dateIntegre: integre.get(o.id as string) as DateIso }));
+  const delai = of.error || ca.error ? null : delaiMoyen(pourvues);
   const m = (code: string) => MESURES_EFFECTIFS.find((x) => x.code === code)!.calcul(actifs);
   const nous = {
     anciennete_moyenne: actifs.length >= 5 ? m("anciennete_moyenne") : null, salaire_moyen: actifs.length >= 5 ? m("salaire_moyen") : null, turnover: turnover12Mois(actifs.length, departs),
+    delai_embauche: delai && delai.offres >= SEUIL_RAPPORT ? delai.jours : null,
     taux_integration: rec.length >= 5 ? MESURES_RECRUTEMENT.find((x) => x.code === "taux_integration")!.calcul(rec) : null,
   };
   return { statut: "ok", lignes: comparer(nous, refs), saisies: refs.length > 0 };

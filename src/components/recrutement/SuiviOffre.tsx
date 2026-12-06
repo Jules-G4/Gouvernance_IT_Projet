@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import { actionDemanderSignature, actionSuivreOffre } from "@/app/(app)/recrutement/actions";
-import { Bouton, Champ, LienBouton, Selecteur } from "@/components/ui/base";
+import { Bouton, Champ, Choix, LienBouton, Selecteur } from "@/components/ui/base";
 import { LIBELLE_REPONSE_OFFRE } from "@/lib/recrutement/libelles-echanges";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import { dateFr } from "@/lib/recrutement/regles";
@@ -21,12 +21,13 @@ export default function SuiviOffre({ fiche, modifiable, apres }: { fiche: FicheV
   const [cond, setCond] = useState({ remuneration: "", dateEntree: "", lieu: "" });
   const [erreursSig, setErreursSig] = useState<Record<string, string>>({});
   const [lienSig, setLienSig] = useState<string | null>(null);
+  const [avecCode, setAvecCode] = useState(false);
   if (!suivi) return null;
   async function demanderSignature() {
     setOccupe(true); setMessage(null); setErreursSig({}); setLienSig(null);
     try {
-      const r = await actionDemanderSignature(fiche.id, cond);
-      if (r.statut === "ok") { setLienSig(r.lien); await apres(); }
+      const r = await actionDemanderSignature(fiche.id, cond, avecCode);
+      if (r.statut === "ok") { setLienSig(r.lien); if (!avecCode && r.codeRequis) setMessage("L'option n'a pas pu être enregistrée : le code de confirmation reste exigé."); await apres(); }
       else if (r.statut === "echec") { setErreursSig(r.champs ?? {}); setMessage(r.message ?? "La demande n'a pas pu être créée."); }
       else setMessage("Oups, cette action n'est pas pour toi.");
     } catch { setMessage("Oups, ça n'a pas marché : rien n'a été envoyé."); }
@@ -65,12 +66,14 @@ export default function SuiviOffre({ fiche, modifiable, apres }: { fiche: FicheV
         <div className={s.pile}>
           <h4>Signature de l&apos;offre</h4>
           {suivi.signature && <p role="status">{suivi.signature.statut === "signee" ? `Signée par ${suivi.signature.nom ?? "le candidat"} le ${dateFr((suivi.signature.decideLe ?? "").slice(0, 10))}.` : suivi.signature.statut === "refusee" ? `Refusée par le candidat le ${dateFr((suivi.signature.decideLe ?? "").slice(0, 10))}.` : suivi.signature.statut === "en_attente" ? `En attente de réponse (lien valable jusqu'au ${dateFr(suivi.signature.expireLe.slice(0, 10))}).` : "Dernier lien expiré ou annulé."}</p>}
+          {suivi.signature && (suivi.signature.statut === "signee" || suivi.signature.statut === "refusee") && <div className={s.actions}><LienBouton href={`/recrutement/offre-contrat/${fiche.id}/signe`} variante="secondaire">Offre signée avec preuve (PDF)</LienBouton></div>}
           {(!suivi.signature || suivi.signature.statut !== "signee") && (
             <>
               <p className={s.legende}>Le candidat reçoit un lien pour lire l&apos;offre puis l&apos;accepter ou la refuser en saisissant son nom (signature électronique simple). Ces conditions figurent dans le document.</p>
               <Champ id="sig-remu" libelle="Rémunération brute" obligatoire value={cond.remuneration} onChange={(e) => setCond((x) => ({ ...x, remuneration: e.target.value }))} erreur={erreursSig.remuneration} />
               <Champ id="sig-date" type="date" libelle="Date d'entrée en fonction" obligatoire value={cond.dateEntree} onChange={(e) => setCond((x) => ({ ...x, dateEntree: e.target.value }))} erreur={erreursSig.dateEntree} />
               <Champ id="sig-lieu" libelle="Lieu de travail" obligatoire value={cond.lieu} onChange={(e) => setCond((x) => ({ ...x, lieu: e.target.value }))} erreur={erreursSig.lieu} />
+              <Choix id="sig-code-option" checked={avecCode} onChange={(e) => setAvecCode(e.target.checked)}>Demander aussi un code de confirmation par courriel au candidat</Choix>
               <div className={s.actions}><Bouton compact variante="secondaire" disabled={occupe} onClick={demanderSignature}>{suivi.signature?.statut === "en_attente" ? "Créer un nouveau lien" : "Envoyer pour signature"}</Bouton></div>
             </>
           )}

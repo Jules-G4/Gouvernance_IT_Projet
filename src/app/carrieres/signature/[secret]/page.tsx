@@ -25,7 +25,7 @@ export default async function PageSignature({ params }: { params: Promise<{ secr
           <div><LienBouton href={`/carrieres/signature/${secret}/pdf`} variante="secondaire" target="_blank" rel="noopener noreferrer">Lire l&apos;offre (PDF)</LienBouton></div>
         </section>
       </Carte>
-      {v.etat === "a_decider" && <Carte><SignatureOffre secret={secret} /><p className="legende">Ce lien est valable jusqu&apos;au {dateFr(v.expireLe.slice(0, 10))}. Il est personnel : ne le partage pas.</p></Carte>}
+      {v.etat === "a_decider" && <Carte><SignatureOffre secret={secret} codeRequis={v.codeRequis} /><p className="legende">Ce lien est valable jusqu&apos;au {dateFr(v.expireLe.slice(0, 10))}. Il est personnel : ne le partage pas.</p></Carte>}
       {v.etat === "signee" && <Banniere statut="succes"><p>Merci, ta réponse est enregistrée : tu as accepté l&apos;offre. Le service RH te contacte pour la suite.</p></Banniere>}
       {v.etat === "refusee" && <Banniere statut="info"><p>Ta réponse est enregistrée : tu as refusé l&apos;offre. Merci pour ton temps.</p></Banniere>}
       {v.etat === "expiree" && <Banniere statut="attention"><p>{v.modifiee ? "L'offre a été modifiée depuis l'envoi de ce lien." : "Ce lien n'est plus valable."} Demande un nouveau lien au service RH.</p></Banniere>}
