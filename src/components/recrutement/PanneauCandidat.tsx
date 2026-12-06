@@ -14,6 +14,7 @@ import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/u
 import {
   cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
 } from "@/lib/carriere/messages-rh";
+import { lectureRapide } from "@/lib/recrutement/lecture-rapide-regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { EchangeVue, FicheVue, NoteVue } from "@/lib/recrutement/fiche";
@@ -252,6 +253,18 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
       {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
       <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
+      {/* D-323 : lecture rapide assemblée à partir de la fiche (aucune IA générative), chaque phrase se vérifie plus bas */}
+      {fiche.colonne !== "Refusé" && (
+        <section aria-labelledby="h-lecture" className={s.blocFiche}>
+          <h3 id="h-lecture">Lecture rapide</h3>
+          <ul>{lectureRapide({
+            source: fiche.source, dateCandidature: fiche.dateCandidature.slice(0, 10), jour: new Date().toISOString().slice(0, 10), correspondance: fiche.correspondance ?? null,
+            nbCriteresNonRemplis: fiche.criteres?.length ?? 0, nbEntretiensRealises: fiche.entretiens.filter((x) => x.statut === "realise").length,
+            nbDocuments: fiche.documents?.length ?? 0, cvPresent: fiche.cv !== null,
+          }).map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="legende">Résumé assemblé à partir des informations de la fiche, sans IA générative : à vérifier plus bas. Aide à la lecture, jamais une décision.</p>
+        </section>
+      )}
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
       {fiche.correspondance && (
         <section aria-labelledby="h-match" className={s.blocFiche}>
