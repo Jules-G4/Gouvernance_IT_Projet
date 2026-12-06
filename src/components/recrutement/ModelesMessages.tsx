@@ -6,10 +6,9 @@
  */
 import { useState, useTransition } from "react";
 import { Banniere, Bouton, Repliable, ZoneTexte } from "@/components/ui/base";
-import { classeBouton } from "@/components/ui/bouton-classes";
 import { MENTION_RELIRE } from "@/lib/recrutement/modeles-refus";
 import { actionEnvoyerMessageCandidat } from "@/app/(app)/recrutement/actions";
-import { lienMessagerie, modelesEtape, prochainEntretien } from "@/lib/recrutement/modeles-messages";
+import { modelesEtape, prochainEntretien } from "@/lib/recrutement/modeles-messages";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import s from "./recrutement.module.css";
 
@@ -56,7 +55,6 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
               <div className={s.actions}>
                 {fiche.email && <Bouton compact disabled={envoi} onClick={() => envoyer(m.id, textes[m.id] ?? m.texte)} aria-label={`Envoyer le message « ${m.libelle} » au candidat`}>{envoi ? "Envoi…" : "Envoyer au candidat"}</Bouton>}
                 <Bouton variante="secondaire" compact onClick={() => copier(m.id, textes[m.id] ?? m.texte)} aria-label={`Copier le message « ${m.libelle} »`}>{copie === m.id ? "Copié" : "Copier"}</Bouton>
-                {fiche.email && <a className={classeBouton({ variante: "secondaire", compact: true, children: null })} href={lienMessagerie(fiche.email, { ...m, texte: textes[m.id] ?? m.texte })}>Ouvrir dans ma messagerie</a>}
               </div>
             </div>
           </Repliable>
