@@ -8,6 +8,7 @@ import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import { DOSSIER_RH } from "@/lib/libelles-arrivee";
 import type { DossierRhVue } from "@/lib/recrutement/arrivee";
+import { resumeAccuses } from "@/lib/recrutement/arrivee-regles";
 import { LIBELLE_ETAT_DOSSIER } from "@/lib/recrutement/arrivee-regles";
 import { dateFr } from "@/lib/recrutement/regles";
 
@@ -49,6 +50,7 @@ export default function DossierArriveeRh({ onboardingId, dossier: d }: { onboard
         {d.statut === "non_transmis" && <div><Bouton variante={d.accesEnvoyeLe ? "secondaire" : undefined} onClick={() => setFenetre("envoyer")}>{d.accesEnvoyeLe ? DOSSIER_RH.renvoyer : DOSSIER_RH.envoyer}</Bouton></div>}
         <p>{d.infosConfirmees ? DOSSIER_RH.infosConfirmees : DOSSIER_RH.infosNonConfirmees}{d.infosModifiees ? ` ${DOSSIER_RH.infosModifiees(d.infosModifiees)}` : ""}</p>
         {d.motifReouverture && d.statut === "non_transmis" && <p className="legende">« {d.motifReouverture} »</p>}
+        <p>Documents d&apos;accueil lus : {resumeAccuses(d.accuses)}{d.accuses.some((x) => x.luLe) ? ` (${d.accuses.filter((x) => x.luLe).map((x) => x.libelle).join(", ")})` : ""}</p>
         <h3>{DOSSIER_RH.pieces}</h3>
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--jules-esp-2)" }}>
           {d.pieces.map((p) => (

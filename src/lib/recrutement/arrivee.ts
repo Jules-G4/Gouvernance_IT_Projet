@@ -14,7 +14,7 @@ import { clientServeur } from "@/lib/supabase/serveur";
 import { charger } from "./onboarding";
 import { admin, echec, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  alerteDpae, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
+  alerteDpae, accuses, estDocumentAccueil, type AccuseVue, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
   VALIDITE_LIEN_JOURS, type NiveauAlerteDpae, type StatutDossier, type TypeJustificatif,
 } from "./arrivee-regles";
 import { courrielCode, courrielLien } from "./arrivee-courriels";
@@ -70,7 +70,20 @@ export interface DossierPersonne {
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
   pieces: PieceVue[]; obligatoires: TypeJustificatif[];
   /** D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 ; null avant. */
+  /** D-316 : accusés de lecture des documents d'accueil. */ accuses: AccuseVue[];
   semaine: { programme: string[]; manager: Collegue | null; parrain: Collegue | null; equipe: Collegue[] } | null;
+}
+
+/** Lecture tolérante : sans la migration 34, aucun accusé n'est enregistré. */
+async function lireAccuses(onboardingId: string): Promise<AccuseVue[]> {
+  const r = await admin().from("rec_accuses_lecture").select("document, lu_le").eq("onboarding_id", onboardingId).limit(10);
+  return accuses(r.error ? [] : ((r.data ?? []) as { document: string; lu_le: string }[]));
+}
+
+export async function accuserLecture(f: FuturCtx, document: unknown): Promise<{ statut: "ok" } | Echec> {
+  if (!estDocumentAccueil(document)) return echec("REC_ERREUR");
+  const r = await rpc("rec_accuser_lecture", { p_onboarding: f.onboardingId, p_document: document, p_auteur: f.idCollaborateur, p_libelle: f.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
 async function lignesDossier(onboardingId: string) {
@@ -119,8 +132,9 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
     }
     semaine = { programme: programmePremierJour(), manager: chef, parrain, equipe: collegues };
   }
+  const lus = await lireAccuses(f.onboardingId);
   return {
-    semaine,
+    semaine, accuses: lus,
     prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance,
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,
@@ -224,6 +238,7 @@ export interface DossierRhVue {
   collaborateurCree: boolean; arriveeFuture: boolean; etat: ReturnType<typeof etatDossier>; statut: StatutDossier; accesEnvoyeLe: string | null;
   infosConfirmees: boolean; infosModifiees: string | null; pieces: PieceVue[]; motifReouverture: string | null; transmisLe: string | null; dpaeLe: string | null;
   alerte: { niveau: NiveauAlerteDpae; jours: number } | null; mode: ModeEnvoi;
+  /** D-316 : accusés de lecture (RH). */ accuses: AccuseVue[];
   courriels: { id: string; destinataire: string; objet: string; corps: string; creeLe: string }[];
 }
 
@@ -252,7 +267,7 @@ export async function dossierRh(ctx: CtxRec, onboardingId: unknown): Promise<{ s
     dossier: {
       collaborateurCree: cree, arriveeFuture: ob.date_arrivee > ctx.dateRef, etat: etatDossier({ accesEnvoye: ob.acces_envoye_le !== null, statut }), statut, accesEnvoyeLe: ob.acces_envoye_le,
       infosConfirmees: ob.infos_confirmees_le !== null, infosModifiees: ob.infos_modifiees, pieces: pieces(ob.sejour_concerne, presents), motifReouverture: ob.rouvert_motif,
-      transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels,
+      transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels, accuses: await lireAccuses(l.ob.id),
     },
   };
 }

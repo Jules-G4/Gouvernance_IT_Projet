@@ -1141,6 +1141,9 @@ with attendus(mig, genre, objet) as (
     ('20261205000032','fonction','rec_revoquer_lien_creneaux'),
     ('20261205000032','fonction','rec_choisir_creneau'),
     ('20261206000033','colonne','taches_masquees.jusqu_au'),
+    ('20261206000034','table','rec_accuses_lecture'),
+    ('20261206000034','rls','rec_accuses_lecture'),
+    ('20261206000034','fonction','rec_accuser_lecture'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),
@@ -1218,7 +1221,8 @@ migrations(mig, nom) as (
     ('20261205000030', '20261205000030_parrain'),
     ('20261205000031', '20261205000031_approbation_offre'),
     ('20261205000032', '20261205000032_liens_creneaux'),
-    ('20261206000033', '20261206000033_report_taches')
+    ('20261206000033', '20261206000033_report_taches'),
+    ('20261206000034', '20261206000034_lot_e')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (

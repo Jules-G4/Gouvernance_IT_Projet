@@ -4,7 +4,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
+import { actionAccuserLecture, actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
 import s from "@/app/mon-arrivee/arrivee.module.css";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Badge, Banniere, Bouton, Carte, Champ, ChampFichier, Choix, Definitions } from "@/components/ui/base";
@@ -78,6 +78,21 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
           </section>
         </Carte>
       )}
+
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-docs">
+          <h2 id="t-docs">Documents à lire</h2>
+          <p className="legende">Lis chaque document, puis confirme. Ta confirmation est datée et gardée comme preuve de remise.</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--jules-esp-2)" }}>
+            {d.accuses.map((x) => (
+              <li key={x.id} style={{ display: "flex", gap: "var(--jules-esp-3)", alignItems: "center", flexWrap: "wrap" }}>
+                <span>{x.libelle}</span>
+                {x.luLe ? <Badge statut="succes" icone="coche">Lu le {dateFr(x.luLe.slice(0, 10))}</Badge> : <Bouton variante="secondaire" compact enCours={occupe} onClick={() => appeler(() => actionAccuserLecture(x.id), null)}>J&apos;ai lu ce document</Bouton>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Carte>
 
       <Carte>
         <section className={s.carte} aria-labelledby="t-infos">
