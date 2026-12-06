@@ -16,7 +16,7 @@ alter table public.journal_recrutement add constraint journal_recrutement_evenem
     'acces_arrivee_envoye','acces_arrivee_active','infos_arrivee_modifiees','dossier_arrivee_transmis','dossier_arrivee_rouvert','justificatif_depose','justificatif_supprime','justificatif_lu','dpae_effectuee',
     'questionnaire_integration','point_integration_fait','point_integration_retire','cout_offre_saisi','parrain_choisi','tache_parrain','approbation_demandee','approbation_decidee','lien_creneaux_cree','lien_creneaux_revoque','creneau_choisi',
     -- lot E
-    'accuse_lecture','cooptation_recue','cooptation_traitee'));
+    'accuse_lecture','cooptation_recue','cooptation_traitee','relance_pieces'));
 
 -- D-316 (RG-ONB-DOC-01, 02) : accusé de lecture des documents d'accueil par la personne recrutée (preuve de remise : document, date).
 create table if not exists public.rec_accuses_lecture (
@@ -115,3 +115,12 @@ begin
 end $$;
 revoke all on function public.rec_traiter_cooptation(uuid, text, integer, text) from public, anon, authenticated;
 grant execute on function public.rec_traiter_cooptation(uuid, text, integer, text) to service_role;
+
+-- D-325 (RG-ONB-REL-01 à 03) : une relance par jalon (J-10, J-5) et par onboarding au plus.
+create table if not exists public.rec_relances_pieces (
+  onboarding_id uuid not null references public.onboardings(id) on delete cascade,
+  jalon smallint not null check (jalon in (10, 5)),
+  envoye_le timestamptz not null default now(),
+  primary key (onboarding_id, jalon)
+);
+alter table public.rec_relances_pieces enable row level security;
