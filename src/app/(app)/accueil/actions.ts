@@ -4,7 +4,7 @@
  * Session, statut actif et vue active relus ici ; la tâche doit exister DANS la carte recalculée pour cette personne et cette vue
  * (on ne peut pas masquer une tâche qu'on ne voit pas), et le nombre enregistré est celui du serveur, jamais celui du navigateur.
  */
-import { lignesDeLaCarte } from "@/components/accueil/AFaireMaintenant";
+import { chargerCarte, lignesDeLaCarte } from "@/components/accueil/AFaireMaintenant";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { effacerMasques, estIdTache, masquer } from "@/lib/accueil-taches-masquees";
 import { ajouterJours } from "@/lib/absences/calendrier";
@@ -51,3 +51,18 @@ export async function actionReafficherTaches(): Promise<ReponseTache> {
   }
 }
 
+
+/** D-324 (idée 26) : lignes de la cloche, relues dans la carte « À faire maintenant » de la personne connectée (mêmes droits, mêmes masques). */
+export type LigneCloche = { id: string; texte: string; href: string; libelle: string; attention: boolean; information: boolean };
+export async function actionNotifications(): Promise<{ statut: "ok"; lignes: LigneCloche[] } | { statut: "refus" } | { statut: "erreur" }> {
+  try {
+    const c = await contexteAbsences();
+    if (c.etat !== "actif") return { statut: "refus" };
+    const carte = await chargerCarte();
+    if (!carte || carte.etat === "panne") return { statut: "erreur" };
+    if (carte.etat === "a_jour") return { statut: "ok", lignes: [] };
+    return { statut: "ok", lignes: carte.lignes.slice(0, 12).map((l) => ({ id: l.id, texte: l.texte, href: l.lien.href, libelle: l.lien.libelle, attention: !!l.attention, information: !!l.information })) };
+  } catch {
+    return { statut: "erreur" };
+  }
+}
