@@ -24,6 +24,12 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ModelesMessages from "./ModelesMessages";
+
+/** D-307 : message attendu par étape (modèles RG-REC-120). */
+const ENVOI_ETAPE: Partial<Record<string, { id: string; libelle: string }>> = {
+  "Entretien planifié": { id: "confirmation", libelle: "Envoyer la confirmation" },
+  "Offre envoyée": { id: "offre", libelle: "Envoyer l'offre" },
+};
 import ApercuCv from "./ApercuCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
 import PreciserMotif from "./PreciserMotif";
@@ -97,6 +103,17 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     </span>
   ) : null;
 
+  const envoiEtape = fiche && estRh && fiche.email && poste ? ENVOI_ETAPE[fiche.colonne] ?? null : null;
+  function ouvrirMessage(id: string) {
+    setOnglet("candidature");
+    requestAnimationFrame(() => {
+      const d = document.getElementById(`message-candidat-${id}`) as HTMLDetailsElement | null;
+      if (!d) return;
+      d.open = true;
+      d.scrollIntoView({ behavior: "smooth", block: "start" });
+      d.querySelector("textarea")?.focus({ preventScroll: true });
+    });
+  }
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
@@ -107,6 +124,8 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
           {boutonsNavigation}
           {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
           {/* Action principale selon l'étape : planifier n'a plus de sens une fois l'offre envoyée (reste dans « ⋯ ») */}
+          {/* D-307 (lot B, point 19) : l'envoi attendu à cette étape en action d'en-tête ; il ouvre le message prêt dans la fiche (relu avant envoi) */}
+          {envoiEtape && <Bouton compact onClick={() => ouvrirMessage(envoiEtape.id)}>{envoiEtape.libelle}</Bouton>}
           {fiche.colonne !== "Offre envoyée" && <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>}
           <MenuActions entrees={[
             ...(fiche.colonne === "Offre envoyée" ? [{ libelle: "Planifier un entretien", onSelect: () => setPlanifier("avenir") }] : []),
