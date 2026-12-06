@@ -51,6 +51,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
     />
   );
   const alertes = alertesPeopleAnalytics(st);
+  const eq = st.equite ?? { lignes: [], masquees: 0, ecartPresel: null };
   const periode = `du ${dateFr(f.du)} au ${dateFr(f.au)}`;
   return (
     <div className={s.pile}>
@@ -171,6 +172,20 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
               />
             ) : <p className="vide">Pas encore assez de recrutements par source (3 au moins) pour un délai.</p>}
             {st.delaiSources.insuffisantes > 0 && <p className="legende">{st.delaiSources.insuffisantes} source{st.delaiSources.insuffisantes > 1 ? "s" : ""} non affichée{st.delaiSources.insuffisantes > 1 ? "s" : ""} : moins de 3 recrutements.</p>}
+          </Carte>
+
+          {/* D-318 (RG-STA-09) : équité du processus, taux de passage par source (5 candidatures au moins) */}
+          <Carte as="section" aria-labelledby="t-equite">
+            <div className={s.enteteCarte}><h2 id="t-equite">Équité du processus : passage par source</h2></div>
+            {eq.lignes.length > 0 ? (
+              <Tableau
+                legende="Part des candidatures qui atteignent chaque étape, par source"
+                colonnes={[{ cle: "source", titre: "Source" }, { cle: "nb", titre: "Candidatures", nombre: true }, { cle: "presel", titre: "Présélection (%)", nombre: true }, { cle: "entretien", titre: "Entretien (%)", nombre: true }, { cle: "integre", titre: "Intégration (%)", nombre: true }]}
+                lignes={eq.lignes.map((l) => ({ cle: l.source, cellules: { source: l.source, nb: l.candidatures, presel: l.presel ?? "—", entretien: l.entretien ?? "—", integre: l.integre ?? "—" } }))}
+              />
+            ) : <p className="vide">Pas encore assez de candidatures par source (5 au moins) pour comparer.</p>}
+            {eq.ecartPresel !== null && eq.ecartPresel >= 20 && <p className="legende">Écart de présélection de {fr1(eq.ecartPresel)} points entre sources : à relire avec les critères de tri, sans conclure seul (le canal ou le poste peuvent l&apos;expliquer).</p>}
+            {eq.masquees > 0 && <p className="legende">{eq.masquees} source{eq.masquees > 1 ? "s" : ""} non affichée{eq.masquees > 1 ? "s" : ""} : moins de 5 candidatures. Agrégats seulement, aucun nom.</p>}
           </Carte>
 
           <Carte as="section" aria-labelledby="t-recues">
