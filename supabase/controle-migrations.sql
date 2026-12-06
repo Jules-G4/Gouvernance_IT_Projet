@@ -1144,6 +1144,8 @@ with attendus(mig, genre, objet) as (
     ('20261206000034','table','rec_accuses_lecture'),
     ('20261206000034','rls','rec_accuses_lecture'),
     ('20261206000034','fonction','rec_accuser_lecture'),
+    ('20261206000034','colonne','offre_questions.reponse_attendue'),
+    ('20261206000034','fonction','rec_definir_attendues'),
     ('20261204000021','fonction','rec_ajouter_echange'),
     ('20261204000021','fonction','rec_suivre_offre'),
     ('20261204000021','colonne','notes_candidature.nature'),

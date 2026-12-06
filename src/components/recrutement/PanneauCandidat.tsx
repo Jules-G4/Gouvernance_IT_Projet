@@ -326,6 +326,14 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </ul>
         </section>
       )}
+      {fiche.criteres && fiche.criteres.length > 0 && (
+        <Banniere statut="attention" role="status">
+          <div>
+            <p><strong>Critère indispensable non rempli</strong> (aide au tri : la décision reste la tienne, aucun refus n&apos;est automatique)</p>
+            <ul>{fiche.criteres.map((c) => <li key={c.question}>{c.question} : attendu « {c.attendue} », réponse « {c.reponse} »</li>)}</ul>
+          </div>
+        </Banniere>
+      )}
       {fiche.reponses && fiche.reponses.length > 0 && (
         <section aria-labelledby="h-reponses" className={s.blocFiche}>
           <h3 id="h-reponses">Réponses aux questions du recruteur</h3>

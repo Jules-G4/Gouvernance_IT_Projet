@@ -39,7 +39,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     description: offre?.description ?? "", profil: offre?.profil ?? "", competences: (offre?.competences ?? []).join(", "),
     posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? "",
   });
-  const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire })));
+  const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" })));
   const [prerempli, setPrerempli] = useState<string | null>(null);
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
@@ -56,7 +56,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         competences: x.competences || m.competences.join(", "), description: x.description || m.description || "", profil: x.profil || m.profil || "",
       }));
       setManager((x) => x || (m.idManager !== null && managers.some((g) => g.id === m.idManager) ? String(m.idManager) : ""));
-      setQs((x) => (x.length ? x : m.questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire }))));
+      setQs((x) => (x.length ? x : m.questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" }))));
       setPrerempli(`L'offre est pré-remplie à partir de « ${poste} » : relis et modifie ce qui change.`);
     } catch { /* aide seulement : en cas d'échec, la saisie reste libre */ }
   }
@@ -67,7 +67,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     setOccupe(true);
     setGlobal(null);
     setErreurs({});
-    const r = await actionEnregistrerOffre(offre?.id ?? null, { ...v, idManager: manager, questions: qs.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire })) });
+    const r = await actionEnregistrerOffre(offre?.id ?? null, { ...v, idManager: manager, questions: qs.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire, attendue: q.attendue || null })) });
     if (!("statut" in r) || r.statut === "session") { setOccupe(false); window.location.assign("/connexion"); return; }
     if (r.statut === "erreur" || r.statut === "refuse") { setOccupe(false); setGlobal("Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie."); return; }
     if (r.statut === "echec") {
