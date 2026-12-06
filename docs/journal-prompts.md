@@ -4874,3 +4874,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 111 : Combler les écarts restants avec le best of breed
+
+**Date, auteur et outil** : 06/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Développer ce qui peut l'être sans compte externe parmi les écarts restants (diffusion, agenda, signature, rapports, matériel IT, offboarding), puis mettre en ligne.
+
+**Prompt initial** : « Il faut absolument qu'on comble les écarts restants » · « release »
+
+**Résultat brut** : PR #294 vers develop (D-328 à D-334, RG-CAR-34 à 36, RG-REC-140 à 145, RG-PA-RAP-01 à 05, RG-ONB-MAT-01 à 03, RG-OFF-01 à 05, migration 36), 3554 tests Vitest verts, lint vert, E2E non joués. Intégrations externes (LinkedIn/Indeed, OAuth Google/Microsoft, prestataire de signature, valeurs de marché, provisioning IT) listées comme dépendances à fournir. Migrations 35, 36, 40 et 41 vérifiées en base avant la release vers main.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
