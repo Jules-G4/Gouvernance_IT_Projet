@@ -93,6 +93,16 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const plus = l.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichées)` : "";
       return reponse("ok", `À faire en recrutement : ${l.length}${plus}.`, l.map((x) => x.texte), lien, MAX_A_FAIRE);
     }
+    case "PROBLEMES": {
+      // D-340 (J1) : lignes de blocage de la carte « À faire maintenant » ; 5 au plus, jamais conservées ; « Y aller » vers le premier problème
+      if (!S.problemes) return reponse("ok", MESSAGES.pasEncore);
+      const p = await S.problemes();
+      if (!p) return neutre();
+      if (p.length === 0) return reponse("ok", "Aucun problème repéré : tout est en ordre de ton côté.");
+      const plus = p.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichés)` : "";
+      const n = p.length > 1 ? `${p.length} points à régler` : "1 point à régler";
+      return reponse("ok", `J'ai repéré ${n}${plus}. Commence par le premier :`, p.map((x) => x.texte), { href: p[0].href, libelle: p[0].libelle }, MAX_A_FAIRE);
+    }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();
       if (!k) return neutre();

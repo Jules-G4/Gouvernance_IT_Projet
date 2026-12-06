@@ -198,6 +198,15 @@ export async function lignesDeLaCarte(): Promise<LigneFaire[] | null> {
   return l.etat === "carte" ? l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])) : null;
 }
 
+/** D-340 (Jules J1) : lignes non masquées (« C'est fait » respecté) de la carte de la personne connectée, sans plafond ni écriture ; null hors carte ou en panne totale. */
+export async function lignesVisiblesDeLaCarte(): Promise<LigneFaire[] | null> {
+  const l = await lireSources();
+  if (l.etat !== "carte") return null;
+  const lignes = l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : []));
+  if (lignes.length === 0 && l.sources.some((s) => s.statut === "panne")) return null;
+  return appliquerMasques(lignes, await lireMasques(l.moiId, l.vue), dateDuJourParis()).visibles;
+}
+
 /**
  * Retourne la carte composée (tâches cochées masquées), ou null (statut inactif, vue sans carte).
  * L'accueil copilote (D-094) l'appelle UNE fois et en tire l'état du jour et la phrase de Jules : aucune lecture en double.

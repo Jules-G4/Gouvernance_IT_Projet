@@ -45,6 +45,8 @@ export interface Sources {
   candidatsEnAttenteEntretien(): Promise<{ nom: string; offre: string }[] | null>;
   /** D-270 : ce qui reste à faire en recrutement pour la personne (nombres seuls, jamais de nom) ; absent = « pas encore disponible ». */
   resteAFaireRecrutement?(): Promise<{ texte: string; href: string }[] | null>;
+  /** D-340 (J1) : problèmes repérés sur la carte « À faire maintenant » de la personne (rôle et vue relus côté serveur). Absent = « pas encore disponible ». */
+  problemes?(): Promise<{ texte: string; href: string; libelle: string }[] | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
   moduleC?: {
     entretiensARealiser(): Promise<LigneListe[] | null>;
