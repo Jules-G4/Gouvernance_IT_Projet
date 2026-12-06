@@ -9,7 +9,7 @@
  */
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { actionMasquerTache, actionReafficherTaches } from "@/app/(app)/accueil/actions";
+import { actionMasquerTache, actionReafficherTaches, actionReporterTache } from "@/app/(app)/accueil/actions";
 import { Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
@@ -44,6 +44,22 @@ function CaseFait({ l }: { l: LigneFaire }) {
   );
 }
 
+/** D-311 : « Demain » reporte la tâche au lendemain sans la perdre. */
+function BoutonReport({ l }: { l: LigneFaire }) {
+  const routeur = useRouter();
+  const [enCours, demarrer] = useTransition();
+  const [erreur, setErreur] = useState(false);
+  return (
+    <>
+      <button type="button" className={st.reportTache} disabled={enCours} aria-label={FAIRE.reporter(l.texte)} title="Reporter à demain"
+        onClick={() => { setErreur(false); demarrer(async () => { const r = await actionReporterTache(l.id); if (r.statut === "ok") routeur.refresh(); else setErreur(true); }); }}>
+        Demain
+      </button>
+      {erreur && <span role="alert" className={st.tacheErreur}>{FAIRE.erreurReporter}</span>}
+    </>
+  );
+}
+
 function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
   return (
     <li className={st.tacheLigne}>
@@ -55,6 +71,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
       <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>
+      <BoutonReport l={l} />
     </li>
   );
 }

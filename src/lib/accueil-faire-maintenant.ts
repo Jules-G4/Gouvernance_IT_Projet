@@ -52,9 +52,9 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
     .map((x) => x.l);
 }
 
-export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = []): CarteFaire {
+export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = [], aujourdhui?: string): CarteFaire {
   const toutes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
-  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques);
+  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques, aujourdhui);
   const m = masquees ? { masquees } : {};
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
@@ -182,23 +182,27 @@ export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
 // ---------------------------------------------------------------------------
 // D-141, RG-GTA-150 : tâches cochées « C'est fait », masquées jusqu'à du nouveau
 // ---------------------------------------------------------------------------
-export interface MasqueTache { tache: string; nombre: number | null }
+/** `jusquAu` (D-311) : masque « Reporter à demain » : tâche cachée jusqu'à ce jour (AAAA-MM-JJ, Paris) ; null = masque « C'est fait ». */
+export interface MasqueTache { tache: string; nombre: number | null; jusquAu?: string | null }
 
 /**
  * Une ligne est masquée si la personne l'a cochée ET que son nombre n'a pas augmenté depuis (une ligne sans nombre reste masquée tant
  * qu'elle existe). `perimes` : masques dont la tâche n'existe plus, à effacer pour qu'une réapparition soit toujours montrée.
  */
-export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[]): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
-  const parTache = new Map(masques.map((m) => [m.tache, m]));
+export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[], aujourdhui: string = new Date().toISOString().slice(0, 10)): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
+  // D-311 : un report échu est ignoré (la tâche revient) et son masque est périmé
+  const echus = masques.filter((m) => m.jusquAu && m.jusquAu <= aujourdhui).map((m) => m.tache);
+  const actifs = masques.filter((m) => !(m.jusquAu && m.jusquAu <= aujourdhui));
+  const parTache = new Map(actifs.map((m) => [m.tache, m]));
   const visibles: LigneFaire[] = [];
   let masquees = 0;
   for (const l of lignes) {
     const m = parTache.get(l.id);
-    if (m && (l.nombre ?? 0) <= (m.nombre ?? 0)) masquees++;
+    if (m && (m.jusquAu || (l.nombre ?? 0) <= (m.nombre ?? 0))) masquees++;
     else visibles.push(l);
   }
   const presentes = new Set(lignes.map((l) => l.id));
-  return { visibles, masquees, perimes: masques.filter((m) => !presentes.has(m.tache)).map((m) => m.tache) };
+  return { visibles, masquees, perimes: [...new Set([...echus, ...actifs.filter((m) => !presentes.has(m.tache)).map((m) => m.tache)])] };
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */

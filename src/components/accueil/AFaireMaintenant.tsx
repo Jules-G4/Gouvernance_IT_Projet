@@ -25,6 +25,7 @@ import { decisionsRecentesDemandes, nbDemandesEnAttente } from "@/lib/recrutemen
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 import { phraseEtape } from "@/lib/accueil-phrases";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
+import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
   aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
@@ -182,12 +183,13 @@ export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire |
   if (l.etat === "aucune") return null;
   if (l.etat === "panne") return { etat: "panne" };
   const masques = await lireMasques(l.moiId, l.vue);
+  const aujourdhui = dateDuJourParis(); // D-311 : les reports « à demain » s'échoient au jour de Paris
   // Une tâche disparue oublie son masque : si elle réapparaît, elle est de nouveau montrée (« jusqu'à du nouveau »). Seulement si toutes les sources ont répondu.
   if (masques.length && l.sources.every((s) => s.statut === "ok")) {
-    const { perimes } = appliquerMasques(l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])), masques);
+    const { perimes } = appliquerMasques(l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])), masques, aujourdhui);
     if (perimes.length) await effacerMasques(l.moiId, l.vue, perimes).catch(() => false);
   }
-  return composerCarte(l.sources, masques);
+  return composerCarte(l.sources, masques, aujourdhui);
 }
 
 export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {
