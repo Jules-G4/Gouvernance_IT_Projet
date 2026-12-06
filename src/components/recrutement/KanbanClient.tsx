@@ -6,7 +6,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionAnalyserOffre, actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { actionAnalyserOffre, actionDeplacer, actionEnvoyerMessageCandidat, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { modelesEtape } from "@/lib/recrutement/modeles-messages";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import BulleInterne from "./BulleInterne";
@@ -68,6 +69,30 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [refusGroupe, setRefusGroupe] = useState(false);
   const [comparaison, setComparaison] = useState(false);
+  const nouveauxSel = kanban.cartes.filter((x) => selection.has(x.id) && x.colonne === "Nouveau");
+  /** D-312 : « Présélectionner » la sélection ; ok = nombre de cartes passées. */
+  async function presélectionnerSelection() {
+    let ok = 0;
+    for (const c of nouveauxSel) if (await envoyer(c, "Présélectionné")) ok += 1;
+    setSelection(new Set());
+    setToast(ok === nouveauxSel.length ? { type: "succes", texte: ok === 1 ? "1 candidature est présélectionnée." : `${ok} candidatures sont présélectionnées.` } : { type: "erreur", texte: `${ok} candidature(s) présélectionnée(s) sur ${nouveauxSel.length} : vérifie les autres.` });
+  }
+  /** D-312 : accusé de réception (modèle RG-REC-120, texte inchangé, signé à l'envoi) à chaque candidat de « Nouveau » de la sélection. */
+  async function accuserSelection() {
+    setOccupe(true);
+    let ok = 0; let sansAdresse = 0;
+    for (const c of nouveauxSel) {
+      const m = modelesEtape("Nouveau", { prenom: c.prenom, nom: c.nom, poste: offre.intitule, entretien: null, delaiReponse: null }).find((x) => x.id === "accuse");
+      if (!m) continue;
+      try {
+        const r = await actionEnvoyerMessageCandidat(c.id, "accuse", m.texte);
+        if ("statut" in r && r.statut === "ok") ok += 1; else sansAdresse += 1;
+      } catch { sansAdresse += 1; }
+    }
+    setOccupe(false); setSelection(new Set());
+    setToast(sansAdresse === 0 ? { type: "succes", texte: ok === 1 ? "1 accusé de réception est envoyé." : `${ok} accusés de réception sont envoyés.` } : { type: "erreur", texte: `${ok} accusé(s) envoyé(s) sur ${nouveauxSel.length} : les autres candidats n'ont pas d'adresse valable ou l'envoi a échoué.` });
+    routeur.refresh();
+  }
   const basculer = (id: string) => setSelection((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
   /** D-232 : `reportes` = candidatures reportées (« Reporter ») : elles ne reviennent pas dans la boucle, on les revoit à la demande à la fin du tri. */
@@ -298,6 +323,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
           <span>{selection.size === 1 ? "1 candidature sélectionnée" : `${selection.size} candidatures sélectionnées`}</span>
           {selection.size >= 2 && selection.size <= 3 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
+          {/* D-312 (idée 7) : actions groupées sur les candidatures de « Nouveau » de la sélection (le serveur revérifie chaque carte) */}
+          {ouverte && nouveauxSel.length > 0 && <Bouton compact enCours={occupe} onClick={() => void presélectionnerSelection()}>{nouveauxSel.length === 1 ? "Présélectionner (1)" : `Présélectionner (${nouveauxSel.length})`}</Bouton>}
+          {ouverte && estRh && nouveauxSel.length > 0 && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => void accuserSelection()}>{nouveauxSel.length === 1 ? "Envoyer l'accusé (1)" : `Envoyer l'accusé (${nouveauxSel.length})`}</Bouton>}
           <Bouton variante="refus" compact onClick={() => setRefusGroupe(true)}>Refuser la sélection</Bouton>
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
