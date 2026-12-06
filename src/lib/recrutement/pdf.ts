@@ -147,6 +147,8 @@ export interface DonneesOffreContrat {
   nom: string; prenom: string; intitule: string; service: string | null; contrat: string | null; niveau: string | null;
   /** Durée maximale légale de la période d'essai (CDI), ou mention « selon le contrat » / « sans objet ». */ essai: string;
   /** Délai de réponse saisi dans le suivi de l'offre (AAAA-MM-JJ), sinon null : zone à compléter. */ delaiReponse: string | null;
+  /** D-334 : conditions saisies avant l'envoi pour signature (rémunération, date d'entrée, lieu) ; absentes = zones à compléter à la main (S-REC-30). */ conditions?: { remuneration: string; dateEntree: string; lieu: string } | null;
+  /** D-327 : motif légal, dates et précision du CDD (déjà mis en phrases), sinon null. Absent pour un autre contrat. */ cdd?: { motif: string; dates: string; precision: string | null } | null;
 }
 
 /** RG-REC-119 point 3 : période d'essai affichée (aucune date : l'arrivée n'est pas encore fixée). */
@@ -174,14 +176,21 @@ export function genererPdfOffreContrat(d: DonneesOffreContrat, edite: Date, entr
     ["Emploi", d.intitule], ["Service", d.service ?? "Non renseigné"], ["Type de contrat", d.contrat ?? "Non renseigné"],
     ["Classification", d.niveau ?? "Non renseignée"], ["Période d'essai", d.essai],
   ];
+  // D-327 (art. L1242-12) : le contrat à durée déterminée mentionne le motif précis du recours
+  if (d.contrat === "CDD") {
+    champs.push(["Motif du CDD", d.cdd ? d.cdd.motif : "À compléter par le service RH"]);
+    if (d.cdd) { champs.push(["Dates prévues", d.cdd.dates]); if (d.cdd.precision) champs.push(["Précision", d.cdd.precision]); }
+  }
   for (const [k, v] of champs) {
     const lignes = couper(v, 70);
     p.texte(40, (y -= 16), `${k} :`, 10, true); p.texte(190, y, lignes[0], 10);
     for (const l of lignes.slice(1)) p.texte(190, (y -= 12), l, 10);
   }
   // Zones à compléter (S-REC-30) : le SIRH ne connaît ni la rémunération ni la date d'entrée
-  for (const k of ["Rémunération annuelle brute", "Date d'entrée en fonction", "Lieu de travail"]) {
-    p.texte(40, (y -= 20), `${k} :`, 10, true); p.ligne(190, y - 2, 555, y - 2, 0.5);
+  const saisies = d.conditions ? [d.conditions.remuneration, dateFr(d.conditions.dateEntree), d.conditions.lieu] : [null, null, null];
+  for (const [i, k] of ["Rémunération annuelle brute", "Date d'entrée en fonction", "Lieu de travail"].entries()) {
+    p.texte(40, (y -= 20), `${k} :`, 10, true);
+    if (saisies[i]) p.texte(190, y, saisies[i] as string, 10); else p.ligne(190, y - 2, 555, y - 2, 0.5);
   }
   p.texte(40, (y -= 20), "Réponse attendue avant le :", 10, true);
   if (d.delaiReponse) p.texte(190, y, dateFr(d.delaiReponse), 10); else p.ligne(190, y - 2, 360, y - 2, 0.5);

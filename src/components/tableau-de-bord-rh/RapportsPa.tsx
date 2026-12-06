@@ -1,0 +1,128 @@
+"use client";
+/**
+ * D-330, D-331 : constructeur de rapports (jeu, regroupement, mesure) + comparaison avec des références externes SAISIES par le RH.
+ * Les calculs et la confidentialité (groupes de moins de 5 réunis ou masqués) sont côté serveur ; ici : choix, tableau, barres, export CSV.
+ */
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { actionEnregistrerReference, actionExecuterRapport } from "@/app/(app)/people-analytics/actions";
+import { Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
+import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, rapportCsv, type ComparaisonMarche, type Rapport } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import s from "@/components/recrutement/recrutement.module.css";
+
+const JEUX = {
+  effectifs: { libelle: "Effectifs (personnes actives aujourd'hui)", dims: DIMENSIONS_EFFECTIFS, mesures: MESURES_EFFECTIFS },
+  recrutement: { libelle: "Recrutement (candidatures)", dims: DIMENSIONS_RECRUTEMENT, mesures: MESURES_RECRUTEMENT },
+} as const;
+type Jeu = keyof typeof JEUX;
+const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${String(v).replace(".", ",")} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
+
+export default function RapportsPa({ comparaison }: { comparaison: ComparaisonMarche[] }) {
+  const routeur = useRouter();
+  const [jeu, setJeu] = useState<Jeu>("effectifs");
+  const [dim, setDim] = useState<string>(JEUX.effectifs.dims[0].code);
+  const [mesure, setMesure] = useState<string>(JEUX.effectifs.mesures[0].code);
+  const [rapport, setRapport] = useState<Rapport | null>(null);
+  const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  const [ref, setRef] = useState({ indicateur: "turnover", valeur: "", source: "", annee: String(new Date().getFullYear()) });
+  const [erreurs, setErreurs] = useState<Record<string, string>>({});
+  const def = JEUX[jeu];
+
+  function changerJeu(j: Jeu) { setJeu(j); setDim(JEUX[j].dims[0].code); setMesure(JEUX[j].mesures[0].code); setRapport(null); }
+  async function lancer() {
+    setOccupe(true); setMessage(null);
+    try {
+      const r = await actionExecuterRapport(jeu, dim, mesure);
+      if (r.statut === "session") { window.location.assign("/connexion"); return; }
+      if (r.statut === "ok") { setRapport(r.rapport); return; }
+      setMessage({ type: "erreur", texte: r.statut === "echec" ? r.message ?? "Rapport impossible." : "Oups, cette action n'est pas pour toi." });
+    } catch { setMessage({ type: "erreur", texte: "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie." }); }
+    finally { setOccupe(false); }
+  }
+  function telecharger() {
+    if (!rapport) return;
+    const url = URL.createObjectURL(new Blob([rapportCsv(rapport)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `rapport-${jeu}-${dim}-${mesure}.csv`; a.click(); URL.revokeObjectURL(url);
+  }
+  async function sauverRef() {
+    setOccupe(true); setMessage(null); setErreurs({});
+    try {
+      const r = await actionEnregistrerReference(ref);
+      if (r.statut === "ok") { setMessage({ type: "succes", texte: "Référence enregistrée." }); setRef((x) => ({ ...x, valeur: "", source: "" })); routeur.refresh(); }
+      else if (r.statut === "echec") { setErreurs(r.champs ?? {}); setMessage({ type: "erreur", texte: r.message ?? "Référence non enregistrée." }); }
+      else setMessage({ type: "erreur", texte: "Oups, cette action n'est pas pour toi." });
+    } catch { setMessage({ type: "erreur", texte: "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie." }); }
+    finally { setOccupe(false); }
+  }
+  const max = rapport ? Math.max(1, ...rapport.lignes.map((l) => l.valeur ?? 0)) : 1;
+
+  return (
+    <div className={s.pile}>
+      <Carte as="section" aria-labelledby="h-rapport" className={s.pile}>
+        <h2 id="h-rapport">Construire un rapport</h2>
+        <p className="legende">Choisis ce que tu veux compter et comment le regrouper. Les groupes de moins de 5 personnes ne sont jamais montrés seuls.</p>
+        <div className={s.formulaire}>
+          <Selecteur id="r-jeu" libelle="Données" value={jeu} onChange={(e) => changerJeu(e.target.value as Jeu)}>
+            {(Object.keys(JEUX) as Jeu[]).map((j) => <option key={j} value={j}>{JEUX[j].libelle}</option>)}
+          </Selecteur>
+          <Selecteur id="r-dim" libelle="Regrouper par" value={dim} onChange={(e) => { setDim(e.target.value); setRapport(null); }}>
+            {def.dims.map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
+          </Selecteur>
+          <Selecteur id="r-mesure" libelle="Calculer" value={mesure} onChange={(e) => { setMesure(e.target.value); setRapport(null); }}>
+            {def.mesures.map((m) => <option key={m.code} value={m.code}>{m.libelle}</option>)}
+          </Selecteur>
+          <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={lancer}>Afficher le rapport</Bouton></div>
+        </div>
+        {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
+        {rapport && (
+          <div className={s.pile}>
+            <table className={s.tableauRapport}>
+              <caption>{rapport.libelleMesure} par {rapport.libelleDimension.toLowerCase()}</caption>
+              <thead><tr><th scope="col">{rapport.libelleDimension}</th><th scope="col">{rapport.libelleMesure}</th><th scope="col">Personnes</th></tr></thead>
+              <tbody>
+                {rapport.lignes.map((l) => (
+                  <tr key={l.libelle}>
+                    <th scope="row">{l.libelle}</th>
+                    <td><span className={s.valeurBarre}>{fmt(l.valeur, rapport.unite)}</span>{l.valeur !== null && <span className={s.barreRapport} style={{ width: `${Math.round((l.valeur / max) * 100)}%` }} aria-hidden="true" />}</td>
+                    <td>{l.effectif}</td>
+                  </tr>
+                ))}
+                <tr><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
+              </tbody>
+            </table>
+            {rapport.masques > 0 && <p className="legende">{rapport.masques} personne{rapport.masques > 1 ? "s" : ""} dans des groupes trop petits ne {rapport.masques > 1 ? "sont" : "est"} pas montrée{rapport.masques > 1 ? "s" : ""} (protection des personnes).</p>}
+            <div className={s.actions}><Bouton type="button" variante="secondaire" onClick={telecharger}>Télécharger en CSV</Bouton></div>
+          </div>
+        )}
+      </Carte>
+
+      <Carte as="section" aria-labelledby="h-marche" className={s.pile}>
+        <h2 id="h-marche">Nous et le marché</h2>
+        <p className="legende">Compare tes chiffres à des références externes (études Apec, DARES, baromètres de branche…). Jules ne fournit aucun chiffre de marché : saisis celui de ta source, avec son nom et son année.</p>
+        <table className={s.tableauRapport}>
+          <thead><tr><th scope="col">Indicateur</th><th scope="col">Nous</th><th scope="col">Référence</th><th scope="col">Écart</th></tr></thead>
+          <tbody>
+            {comparaison.map((c) => (
+              <tr key={c.code}>
+                <th scope="row">{c.libelle}</th>
+                <td>{fmt(c.nous, c.unite)}</td>
+                <td>{c.reference === null ? "À saisir" : `${fmt(c.reference, c.unite)} (${c.source}, ${c.annee})`}</td>
+                <td>{c.ecartPct === null ? "n.d." : `${c.ecartPct > 0 ? "+" : ""}${String(c.ecartPct).replace(".", ",")} %`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className={s.formulaire}>
+          <Selecteur id="ref-ind" libelle="Indicateur" value={ref.indicateur} onChange={(e) => setRef((x) => ({ ...x, indicateur: e.target.value }))} erreur={erreurs.indicateur}>
+            {INDICATEURS_REFERENCE.map((i) => <option key={i.code} value={i.code}>{i.libelle} ({i.unite})</option>)}
+          </Selecteur>
+          <Champ id="ref-val" libelle="Valeur de référence" obligatoire value={ref.valeur} onChange={(e) => setRef((x) => ({ ...x, valeur: e.target.value }))} erreur={erreurs.valeur} />
+          <Champ id="ref-src" libelle="Source (étude, organisme)" obligatoire value={ref.source} onChange={(e) => setRef((x) => ({ ...x, source: e.target.value }))} erreur={erreurs.source} />
+          <Champ id="ref-an" type="number" libelle="Année du chiffre" obligatoire value={ref.annee} onChange={(e) => setRef((x) => ({ ...x, annee: e.target.value }))} erreur={erreurs.annee} />
+          <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={sauverRef}>Enregistrer la référence</Bouton></div>
+        </div>
+      </Carte>
+    </div>
+  );
+}

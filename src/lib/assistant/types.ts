@@ -13,9 +13,14 @@ export interface ReponseAssistant {
   texte: string;
   lignes: string[];
   lien: LienReponse | null;
+  /** D-342 (Jules J4) : actions que la personne peut faire depuis le tiroir APRÈS « Confirmer » ; elles appellent l'action serveur de l'écran (mêmes contrôles). */
+  actions?: ActionJules[];
   /** Phrase de relance (« Tu veux que je te montre ? ») : seulement quand un « Y aller » est proposé (tiroir). */
   relance?: string;
 }
+
+/** D-342 : action confirmable (liste fermée) ; `id` = identifiant opaque de la demande, `recap` = ce qui sera fait, relu avant « Confirmer ». */
+export interface ActionJules { type: "valider-absence"; id: string; libelle: string; recap: string }
 
 /**
  * Ce que le SERVEUR autorise le navigateur à garder (D-101) : le code de la question (liste fermée), la question écrite par le serveur, et si c'est une
@@ -45,6 +50,10 @@ export interface Sources {
   candidatsEnAttenteEntretien(): Promise<{ nom: string; offre: string }[] | null>;
   /** D-270 : ce qui reste à faire en recrutement pour la personne (nombres seuls, jamais de nom) ; absent = « pas encore disponible ». */
   resteAFaireRecrutement?(): Promise<{ texte: string; href: string }[] | null>;
+  /** D-340 (J1) : problèmes repérés sur la carte « À faire maintenant » de la personne (rôle et vue relus côté serveur). Absent = « pas encore disponible ». */
+  problemes?(): Promise<{ texte: string; href: string; libelle: string }[] | null>;
+  /** D-342 (J4) : demandes d'absence à valider (service demandesAValider, valideur ou délégataire) ; `confirmable` faux = à traiter à l'écran. */
+  absencesAValider?(): Promise<{ id: string; texte: string; confirmable: boolean }[] | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
   moduleC?: {
     entretiensARealiser(): Promise<LigneListe[] | null>;

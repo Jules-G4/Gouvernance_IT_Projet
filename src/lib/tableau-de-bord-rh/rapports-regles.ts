@@ -1,0 +1,111 @@
+/**
+ * D-330 (RG-PA-RAP-01 à 05) : constructeur de rapports de People analytics. Calcul PUR (aucune base, aucun navigateur).
+ * Le RH choisit un jeu de données, une dimension (« par quoi regrouper ») et une mesure (« quoi calculer ») parmi des listes FERMÉES : aucune requête libre,
+ * aucune colonne nominative. Confidentialité (RGPD, minimisation) : un groupe de moins de 5 personnes n'est jamais montré seul ; les petits groupes sont
+ * réunis dans « Autres (moins de 5) », et ce regroupement est masqué s'il reste lui-même sous 5. Un salaire moyen n'est jamais calculé sous 5 personnes.
+ */
+export const SEUIL_RAPPORT = 5;
+
+export type JeuRapport = "effectifs" | "recrutement";
+export interface LigneEffectif { service: string; contrat: string; categorie: string; ancienneteAns: number; tempsPartiel: boolean; salaire: number }
+export interface LigneRecrutement { source: string; etape: string; mois: string; service: string; integre: boolean }
+
+export interface DimensionDef<T> { code: string; libelle: string; cle: (l: T) => string; ordre?: readonly string[] }
+export interface MesureDef<T> { code: string; libelle: string; unite: string; calcul: (g: T[]) => number | null }
+
+const TRANCHES = ["Moins d'1 an", "1 à 3 ans", "3 à 5 ans", "5 à 10 ans", "10 ans et plus"] as const;
+export const tranche = (ans: number): string => (ans < 1 ? TRANCHES[0] : ans < 3 ? TRANCHES[1] : ans < 5 ? TRANCHES[2] : ans < 10 ? TRANCHES[3] : TRANCHES[4]);
+const moy = (v: number[]) => (v.length ? Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : null);
+
+export const DIMENSIONS_EFFECTIFS: DimensionDef<LigneEffectif>[] = [
+  { code: "service", libelle: "Service", cle: (l) => l.service || "Non renseigné" },
+  { code: "contrat", libelle: "Type de contrat", cle: (l) => l.contrat || "Non renseigné" },
+  { code: "categorie", libelle: "Catégorie", cle: (l) => l.categorie || "Non déterminée" },
+  { code: "anciennete", libelle: "Ancienneté", cle: (l) => tranche(l.ancienneteAns), ordre: TRANCHES },
+  { code: "temps", libelle: "Temps de travail", cle: (l) => (l.tempsPartiel ? "Temps partiel" : "Temps plein") },
+];
+export const MESURES_EFFECTIFS: MesureDef<LigneEffectif>[] = [
+  { code: "effectif", libelle: "Effectif", unite: "personnes", calcul: (g) => g.length },
+  { code: "anciennete_moyenne", libelle: "Ancienneté moyenne", unite: "ans", calcul: (g) => moy(g.map((l) => l.ancienneteAns)) },
+  { code: "salaire_moyen", libelle: "Salaire brut mensuel moyen", unite: "€", calcul: (g) => moy(g.map((l) => l.salaire)) },
+];
+export const DIMENSIONS_RECRUTEMENT: DimensionDef<LigneRecrutement>[] = [
+  { code: "source", libelle: "Source", cle: (l) => l.source || "Non renseignée" },
+  { code: "etape", libelle: "Étape", cle: (l) => l.etape },
+  { code: "mois", libelle: "Mois de candidature", cle: (l) => l.mois },
+  { code: "service", libelle: "Service de l'offre", cle: (l) => l.service || "Non renseigné" },
+];
+export const MESURES_RECRUTEMENT: MesureDef<LigneRecrutement>[] = [
+  { code: "candidatures", libelle: "Candidatures", unite: "candidatures", calcul: (g) => g.length },
+  { code: "taux_integration", libelle: "Taux d'intégration", unite: "%", calcul: (g) => (g.length ? Math.round((g.filter((l) => l.integre).length / g.length) * 1000) / 10 : null) },
+];
+
+export interface LigneRapport { libelle: string; valeur: number | null; effectif: number }
+export interface Rapport { lignes: LigneRapport[]; total: LigneRapport; masques: number; unite: string; libelleMesure: string; libelleDimension: string }
+
+/** Mesures dont la valeur est une MOYENNE ou un taux : non affichée pour un groupe de moins de 5 (comptage = déjà agrégé, mais le groupe < 5 est quand même réuni). */
+export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<T>, seuil = SEUIL_RAPPORT): Rapport {
+  const groupes = new Map<string, T[]>();
+  for (const l of lignes) { const k = dim.cle(l); (groupes.get(k) ?? groupes.set(k, []).get(k)!).push(l); }
+  const grands: [string, T[]][] = [], petits: T[] = [];
+  let nbPetits = 0;
+  for (const [k, g] of groupes) { if (g.length >= seuil) grands.push([k, g]); else { petits.push(...g); nbPetits += 1; } }
+  const ordre = dim.ordre;
+  grands.sort((a, b) => (ordre ? ordre.indexOf(a[0]) - ordre.indexOf(b[0]) : dim.code === "mois" ? a[0].localeCompare(b[0]) : b[1].length - a[1].length || a[0].localeCompare(b[0], "fr")));
+  const sorties: LigneRapport[] = grands.map(([k, g]) => ({ libelle: k, valeur: mesure.calcul(g), effectif: g.length }));
+  let masques = 0;
+  if (petits.length >= seuil) sorties.push({ libelle: `Autres (moins de ${seuil})`, valeur: mesure.calcul(petits), effectif: petits.length });
+  else masques = petits.length;
+  const total = { libelle: "Total", valeur: lignes.length >= seuil ? mesure.calcul(lignes) : null, effectif: lignes.length };
+  void nbPetits;
+  return { lignes: sorties, total, masques, unite: mesure.unite, libelleMesure: mesure.libelle, libelleDimension: dim.libelle };
+}
+
+/** CSV (point-virgule, UTF-8 avec BOM) : les libellés viennent de listes fermées, mais toute cellule qui commencerait par une formule est neutralisée. */
+export function rapportCsv(r: Rapport): string {
+  const cell = (t: string) => { const s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const fmt = (v: number | null) => (v === null ? "n.d." : String(v).replace(".", ","));
+  const l = [[r.libelleDimension, `${r.libelleMesure} (${r.unite})`, "Nombre de personnes"].map(cell).join(";")];
+  for (const x of [...r.lignes, r.total]) l.push([cell(x.libelle), fmt(x.valeur), String(x.effectif)].join(";"));
+  return `﻿${l.join("\r\n")}\r\n`;
+}
+
+/** Références externes saisies (D-331) : indicateurs comparables à un chiffre du marché. */
+export const INDICATEURS_REFERENCE = [
+  { code: "anciennete_moyenne", libelle: "Ancienneté moyenne", unite: "ans" },
+  { code: "salaire_moyen", libelle: "Salaire brut mensuel moyen", unite: "€" },
+  { code: "turnover", libelle: "Turnover sur 12 mois", unite: "%" },
+  { code: "taux_integration", libelle: "Taux d'intégration des candidatures", unite: "%" },
+] as const;
+export type CodeIndicateur = (typeof INDICATEURS_REFERENCE)[number]["code"];
+
+/** Turnover : départs (fin de contrat) des 12 derniers mois / effectif actif moyen simplifié (actifs aujourd'hui + départs). Null sous 5 personnes. */
+export function turnover12Mois(actifs: number, departs12m: number): number | null {
+  const base = actifs + departs12m;
+  return base < SEUIL_RAPPORT ? null : Math.round((departs12m / base) * 1000) / 10;
+}
+
+export interface ComparaisonMarche { code: string; libelle: string; unite: string; nous: number | null; reference: number | null; source: string | null; annee: number | null; ecartPct: number | null }
+export function comparer(nous: Record<string, number | null>, refs: { indicateur: string; valeur: number; source: string; annee: number }[]): ComparaisonMarche[] {
+  return INDICATEURS_REFERENCE.map((i) => {
+    const r = refs.find((x) => x.indicateur === i.code);
+    const n = nous[i.code] ?? null;
+    return { code: i.code, libelle: i.libelle, unite: i.unite, nous: n, reference: r?.valeur ?? null, source: r?.source ?? null, annee: r?.annee ?? null,
+      ecartPct: n !== null && r && r.valeur !== 0 ? Math.round(((n - r.valeur) / r.valeur) * 1000) / 10 : null };
+  });
+}
+
+/** Contrôle des références saisies par le RH (D-331). */
+export function validerReference(brut: Record<string, unknown>): { ok: true; v: { indicateur: string; valeur: number; source: string; annee: number } } | { ok: false; champs: Record<string, string> } {
+  const champs: Record<string, string> = {};
+  const indicateur = typeof brut.indicateur === "string" ? brut.indicateur : "";
+  const valeur = typeof brut.valeur === "string" || typeof brut.valeur === "number" ? Number(String(brut.valeur).replace(",", ".")) : NaN;
+  const source = typeof brut.source === "string" ? brut.source.trim() : "";
+  const annee = Number(brut.annee);
+  if (!INDICATEURS_REFERENCE.some((i) => i.code === indicateur)) champs.indicateur = "Choisis un indicateur de la liste.";
+  if (!Number.isFinite(valeur) || valeur < 0 || valeur > 1_000_000) champs.valeur = "Saisis un nombre positif.";
+  if (source.length < 3 || source.length > 200) champs.source = "Indique la source du chiffre (3 à 200 caractères), par exemple le nom de l'étude et sa date.";
+  else if (/^[=+\-@]/.test(source)) champs.source = "Ce texte ne peut pas commencer par =, +, - ou @. Retire ce caractère.";
+  if (!Number.isInteger(annee) || annee < 2000 || annee > 2100) champs.annee = "Indique l'année du chiffre (entre 2000 et 2100).";
+  return Object.keys(champs).length ? { ok: false, champs } : { ok: true, v: { indicateur, valeur: Math.round(valeur * 10) / 10, source, annee } };
+}

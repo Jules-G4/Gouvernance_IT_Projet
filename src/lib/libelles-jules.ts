@@ -47,3 +47,58 @@ export const JULES_TIROIR = {
   barre: { reduire: "Réduire le menu", agrandir: "Agrandir le menu", masquer: "Masquer le menu", afficher: "Afficher le menu" }, // M-JUL-34
   poignee: "Largeur du menu : utilise les flèches gauche et droite", // M-JUL-35
 } as const;
+
+/** D-341 (Jules J2) : « Demander à la RH ». Jules prépare, la personne relit et envoie, la RH répond elle-même. */
+export const JULES_DEMANDE_RH = {
+  bouton: "Demander à la RH",
+  titre: "Demander à la RH",
+  intro: "Je prépare ta demande, tu la relis et tu l'envoies. La RH la reçoit dans ses tâches et te répond elle-même.",
+  categorie: "Sujet",
+  choisir: "Choisis un sujet",
+  categories: { absences: "Absences et congés", entretiens: "Entretiens et objectifs", recrutement: "Recrutement et arrivée", donnees: "Mes informations (fiche, coordonnées)", outil: "Un problème dans l'outil", autre: "Autre" },
+  message: "Ton message",
+  aide: "N'écris pas d'information de santé ni de motif médical : la RH t'en parlera directement si besoin.",
+  envoyer: "Envoyer à la RH",
+  annuler: "Annuler",
+  envoye: "C'est envoyé. La RH a ta demande dans ses tâches et reviendra vers toi.",
+  mesDemandes: "Mes demandes à la RH",
+  statuts: { envoyee: "Envoyée", prise_en_charge: "Prise en charge", traitee: "Traitée" },
+  aCorriger: "Vérifie ta demande avant de l'envoyer.",
+  limite: "Tu as déjà 5 demandes en cours. Attends une réponse de la RH avant d'en envoyer une autre.",
+  introuvable: "Cette demande n'existe plus.",
+  soi: "Tu ne peux pas traiter ta propre demande.",
+  etat: "Cette demande a déjà été traitée.",
+  erreur: "La demande n'a pas pu être enregistrée. Réessaie dans un instant.",
+  session: "Ta session a expiré. Reconnecte-toi.",
+  // Page RH
+  pageTitre: "Demandes des collaborateurs",
+  pageIntro: "Demandes envoyées depuis Jules. Réponds toi-même à la personne (e-mail, appel, rendez-vous), puis marque la demande comme traitée. Les demandes sont supprimées au bout de 12 mois.",
+  vide: "Aucune demande pour le moment",
+  videTexte: "Quand un collaborateur écrit à la RH depuis Jules, sa demande arrive ici.",
+  prendre: "Je m'en occupe",
+  traiter: "Marquer traitée",
+  repondre: "Répondre par e-mail",
+  depuis: "Écrit depuis",
+  par: "par",
+  tache: (n: number) => (n > 1 ? `${n} demandes de collaborateurs envoyées depuis Jules à traiter.` : "1 demande de collaborateur envoyée depuis Jules à traiter."),
+  tacheLien: "Voir les demandes",
+} as const;
+
+/** D-342 (Jules J4) : actions confirmées depuis le tiroir. Jules ne fait rien sans « Confirmer ». */
+export const JULES_ACTIONS = {
+  aConfirmer: "Je vais valider cette demande :",
+  confirmer: "Confirmer",
+  annuler: "Annuler",
+  fait: "C'est validé. Le collaborateur est prévenu comme d'habitude.",
+  echec: "Je n'ai pas pu valider cette demande. Ouvre-la à l'écran pour voir pourquoi.",
+  session: "Ta session a expiré. Reconnecte-toi.",
+  mention: "Proposé par Jules, à relire avant de confirmer.",
+} as const;
+
+/** D-343 : récap des questions posées à Jules (RH). */
+export const JULES_RECAP = {
+  titre: "Ce que les collaborateurs demandent à Jules (7 derniers jours)",
+  vide: "Pas encore assez de questions pour dégager une tendance.",
+  ligne: (n: number, libelle: string) => `${n} fois : « ${libelle} ».`,
+  note: "Comptes anonymes : un sujet n'apparaît qu'à partir de 5 questions. Jules ne garde ni le texte tapé ni le nom des personnes.",
+} as const;

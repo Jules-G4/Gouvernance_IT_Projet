@@ -448,3 +448,11 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-313 (idée 18) : tendance sous un chiffre clé */
 .tendance { margin: 0; font-size: var(--jules-t-sm); font-weight: 600; }
 .tendanceLibelle { font-weight: 400; opacity: 0.85; }
+
+/* D-330 : tableau du constructeur de rapports (jetons existants uniquement) */
+.tableauRapport { width: 100%; border-collapse: collapse; font-size: var(--jules-t-md); }
+.tableauRapport caption { text-align: left; font-weight: var(--jules-poids-action); padding-bottom: var(--jules-esp-2); }
+.tableauRapport th, .tableauRapport td { text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; }
+.tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
+.valeurBarre { display: block; }
+.barreRapport { display: block; height: 6px; margin-top: var(--jules-esp-1); border-radius: var(--jules-radius-champ); background: var(--jules-action); }

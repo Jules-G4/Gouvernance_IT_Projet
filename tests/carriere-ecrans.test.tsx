@@ -125,7 +125,9 @@ describe("SC-01, SC-02 : liste et détail sans connexion, aucune donnée interne
   it("CT-CAR-27 : aucune ressource ni lien vers un autre domaine ; aucun cookie ni script de suivi dans les pages", async () => {
     complete();
     for (const h of [await page(PageOffres({ searchParams: Promise.resolve({}) })), await page(PageOffre(params(ref))), await page(PagePostuler(params(ref)))]) {
-      expect(h).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
+      // D-328 : le bloc JSON-LD (données structurées, non exécuté) porte des URL absolues de ce site ; il n'est pas une ressource chargée
+      const sansLd = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+      expect(sansLd).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
       expect(h).not.toMatch(/googletagmanager|analytics|facebook|linkedin|twitter|gravatar/i);
     }
   });

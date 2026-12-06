@@ -1,0 +1,99 @@
+/**
+ * D-334 (RG-REC-141 à 145) : signature électronique simple de l'offre de contrat. SERVEUR UNIQUEMENT.
+ * RH (vue RH, SES offres) : demande la signature et suit son état. Candidat : lien secret PUBLIC, sans session ; un lien inconnu, expiré ou annulé donne la même réponse.
+ * Le document est régénéré à l'identique à partir de la base (même date d'édition) : sa signature ne vaut que pour CE document (empreinte vérifiée par la base).
+ */
+import { genererPdfOffreContrat, offreContratPossible, type DonneesOffreContrat } from "./pdf";
+import { chargerOffreContrat } from "./offre-contrat";
+import { admin, droitSurCarte, echec, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { baseSite } from "@/lib/carriere/diffusion";
+import { secretCarriere } from "@/lib/carriere/config";
+import {
+  empreinteDocument, empreinteLienSignature, validerConditions, type ConditionsOffre, empreinteVisiteur, expirationLien, lienSignature, nouveauSecretSignature, secretSignatureValide, validerDecision,
+} from "./signature-regles";
+
+const ACTION = "signature_demander";
+const arrondi = (d: Date) => new Date(Math.floor(d.getTime() / 1000) * 1000);
+
+export interface SignatureVue { statut: "en_attente" | "signee" | "refusee" | "annulee"; demandeLe: string; expireLe: string; decideLe: string | null; nom: string | null }
+
+/** État de la dernière demande de signature d'une candidature, pour la fiche du RH gestionnaire (lecture tolérante sans la migration 36). */
+export async function signatureDeCarte(carteId: string): Promise<SignatureVue | null> {
+  const { data, error } = await admin().from("signatures_offre").select("statut, demande_le, expire_le, decide_le, nom_saisi").eq("candidature_id", carteId).order("demande_le", { ascending: false }).limit(1);
+  if (error || !data?.length) return null;
+  const x = data[0];
+  const expiree = x.statut === "en_attente" && Date.parse(x.expire_le as string) < Date.now();
+  return { statut: expiree ? "annulee" : (x.statut as SignatureVue["statut"]), demandeLe: x.demande_le as string, expireLe: x.expire_le as string, decideLe: (x.decide_le as string | null) ?? null, nom: (x.nom_saisi as string | null) ?? null };
+}
+
+export async function demanderSignature(ctx: CtxRec, carteId: unknown, conditionsBrutes: unknown): Promise<{ statut: "ok"; lien: string; expireLe: string } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, ACTION);
+  if (!d) return refuse;
+  const x = await chargerOffreContrat(d.carte.id, d.offre.id);
+  if (!x) throw new Error("signature");
+  if (d.acces !== "rh" || d.offre.cree_par !== ctx.moi.id || !offreContratPossible(d.carte.colonne, x.contrat)) { await tracerRefus(ctx, ACTION, d.offre.id, d.carte.id); return refuse; }
+  const cond = validerConditions(conditionsBrutes && typeof conditionsBrutes === "object" ? (conditionsBrutes as Record<string, unknown>) : {}, ctx.dateRef);
+  if (!cond.ok) return echec("REC_VALIDATION", { champs: cond.champs, message: "Corrige les champs signalés." });
+  const edite = arrondi(new Date());
+  const { colonne: _c, ...base } = x; void _c;
+  const donnees: DonneesOffreContrat = { ...base, conditions: cond.v };
+  const secret = nouveauSecretSignature();
+  const expire = expirationLien(edite);
+  const r = await rpc("rec_signature_demander", {
+    p_carte: d.carte.id, p_empreinte_lien: empreinteLienSignature(secret), p_empreinte_doc: empreinteDocument(genererPdfOffreContrat(donnees, edite)),
+    p_edite: edite.toISOString(), p_expire: expire.toISOString(), p_conditions: cond.v, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
+  });
+  if (!r.ok) return r.code === "REC_INTROUVABLE" ? refuse : echec(String(r.code));
+  return { statut: "ok", lien: lienSignature(baseSite(), secret), expireLe: expire.toISOString() };
+}
+
+// ---------------------------------------------------------------------------
+// Côté candidat (public)
+// ---------------------------------------------------------------------------
+type Ligne = { id: string; candidature_id: string; empreinte_document: string; edite_le: string; expire_le: string; statut: string; decide_le: string | null; conditions: ConditionsOffre | Record<string, never> };
+async function ligneDuLien(secret: unknown): Promise<{ ligne: Ligne; donnees: DonneesOffreContrat; edite: Date } | null> {
+  if (!secretSignatureValide(secret)) return null;
+  const a = admin();
+  const s = await a.from("signatures_offre").select("id, candidature_id, empreinte_document, edite_le, expire_le, statut, decide_le, conditions").eq("empreinte_lien", empreinteLienSignature(secret)).maybeSingle();
+  if (s.error || !s.data) return null;
+  const c = await a.from("candidatures").select("offre_id").eq("id", s.data.candidature_id).maybeSingle();
+  if (c.error || !c.data) return null;
+  const x = await chargerOffreContrat(s.data.candidature_id as string, c.data.offre_id as string);
+  if (!x) return null;
+  const { colonne: _c, ...base } = x; void _c;
+  const cond = (s.data as Ligne).conditions as Partial<ConditionsOffre>;
+  const donnees: DonneesOffreContrat = { ...base, conditions: cond?.remuneration && cond.dateEntree && cond.lieu ? { remuneration: cond.remuneration, dateEntree: cond.dateEntree, lieu: cond.lieu } : null };
+  return { ligne: s.data as Ligne, donnees, edite: new Date(s.data.edite_le as string) };
+}
+
+export type VueSignaturePublique = { etat: "introuvable" } | { etat: "a_decider" | "signee" | "refusee" | "expiree"; poste: string; prenom: string; contrat: string | null; expireLe: string; modifiee: boolean };
+
+export async function lireSignaturePublique(secret: unknown): Promise<VueSignaturePublique> {
+  const k = await ligneDuLien(secret);
+  if (!k || k.ligne.statut === "annulee") return { etat: "introuvable" };
+  const expiree = k.ligne.statut === "en_attente" && Date.parse(k.ligne.expire_le) < Date.now();
+  const modifiee = empreinteDocument(genererPdfOffreContrat(k.donnees, k.edite)) !== k.ligne.empreinte_document;
+  const etat = k.ligne.statut === "signee" ? "signee" : k.ligne.statut === "refusee" ? "refusee" : expiree || modifiee ? "expiree" : "a_decider";
+  return { etat, poste: k.donnees.intitule, prenom: k.donnees.prenom, contrat: k.donnees.contrat, expireLe: k.ligne.expire_le, modifiee };
+}
+
+/** PDF tel qu'il a été demandé (même date d'édition) ; null si le lien est inconnu ou annulé. */
+export async function pdfSignature(secret: unknown): Promise<Uint8Array | null> {
+  const k = await ligneDuLien(secret);
+  return !k || k.ligne.statut === "annulee" ? null : genererPdfOffreContrat(k.donnees, k.edite);
+}
+
+export async function deciderSignature(secret: unknown, brut: { decision?: unknown; nom?: unknown; lu?: unknown }, adresse: string): Promise<{ statut: "ok" } | { statut: "echec"; code: string; champs?: Record<string, string> }> {
+  const cle = secretCarriere();
+  if (!cle || !secretSignatureValide(secret)) return { statut: "echec", code: "REC_INTROUVABLE" };
+  const v = validerDecision(brut);
+  if (!v.ok) return { statut: "echec", code: "REC_VALIDATION", champs: v.champs };
+  const a = admin();
+  const visiteur = empreinteVisiteur(cle, adresse);
+  const debit = await a.rpc("consommer_debit", { p_cle: `signature:${visiteur.slice(0, 16)}`, p_max: 20 });
+  if (debit.data !== true) return { statut: "echec", code: "REC_TROP_DE_DEMANDES" };
+  const k = await ligneDuLien(secret);
+  if (!k) return { statut: "echec", code: "REC_INTROUVABLE" };
+  const r = await rpc("rec_signature_decider", { p_empreinte_lien: empreinteLienSignature(secret), p_decision: v.decision, p_nom: v.nom, p_empreinte_doc: empreinteDocument(genererPdfOffreContrat(k.donnees, k.edite)), p_visiteur: visiteur });
+  return r.ok ? { statut: "ok" } : { statut: "echec", code: String(r.code) };
+}

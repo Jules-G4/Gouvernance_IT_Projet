@@ -12,6 +12,8 @@ import { Banniere, Bouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { useJules, type Echange } from "./ContexteJules";
+import DemandeRh from "./DemandeRh";
+import ActionsJules from "./ActionsJules";
 import s from "./tiroir.module.css";
 
 const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -58,6 +60,7 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
         <BulleJules taille={24}>
           <p>{e.reponse?.texte}</p>
           {e.reponse && e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+          {e.reponse?.actions && <ActionsJules actions={e.reponse.actions} />}
           {e.reponse?.lien && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
           {e.chemin && e.reponse?.relance && <p>{e.reponse.relance}</p>}
           {e.chemin && (
@@ -199,6 +202,7 @@ export default function TiroirJules() {
               <Bouton type="submit" disabled={limite || attente || !texte.trim()}>{T.demander}</Bouton>
             </div>
           </form>
+          {config.vue !== "rh" && <DemandeRh derniereQuestion={fil.length ? fil[fil.length - 1].question : null} />}
         </footer>
       </aside>
     </>

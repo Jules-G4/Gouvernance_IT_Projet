@@ -6,6 +6,7 @@
  */
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
+import { lireSaisieCdd, validerCdd, type ValeursCdd } from "./cdd-regles";
 
 import type { StatutDemande } from "./libelles-demandes";
 export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes";
@@ -13,15 +14,17 @@ export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes"
 export interface DemandeVue {
   id: string; intitule: string; codeService: string | null; nbPostes: number; typeContrat: string | null; justification: string;
   statut: StatutDemande; motifDecision: string | null; creeLe: string;
+  /** D-327 : motif légal, dates et précision du CDD (manager auteur et RH seulement), sinon absent. */ cdd?: CddVue | null;
   /** D-249 : offre (brouillon) créée à l'acceptation, à compléter par le RH. */ offreId: string | null; offreStatut: string | null;
   /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
 }
+export interface CddVue { motif: string; dateDebut: string; dateFin: string | null; precision: string | null }
 export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
 
 const estManager = (ctx: CtxRec) => ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
 
 /** Contrôles de saisie (RG-REC-DEM-02) : fonction pure, réutilisée par le test. */
-export function validerDemande(brut: Record<string, unknown>): { ok: true; v: { intitule: string; code_service: string; nb_postes: number; type_contrat: string; justification: string } } | { ok: false; champs: Record<string, string> } {
+export function validerDemande(brut: Record<string, unknown>): { ok: true; v: { intitule: string; code_service: string; nb_postes: number; type_contrat: string; justification: string }; cdd: ValeursCdd | null } | { ok: false; champs: Record<string, string> } {
   const t = (k: string) => (typeof brut[k] === "string" ? (brut[k] as string).trim() : "");
   const champs: Record<string, string> = {};
   const intitule = t("intitule"), justification = t("justification"), codeService = t("codeService"), typeContrat = t("typeContrat");
@@ -31,15 +34,20 @@ export function validerDemande(brut: Record<string, unknown>): { ok: true; v: { 
   if (!Number.isInteger(nb) || nb < 1 || nb > 20) champs.nbPostes = "Indique un nombre de postes entre 1 et 20.";
   if (codeService && !(CODES_SERVICE as readonly string[]).includes(codeService)) champs.codeService = "Choisis un service de la liste.";
   if (typeContrat && !(TYPES_CONTRAT as readonly string[]).includes(typeContrat)) champs.typeContrat = "Choisis un type de contrat de la liste.";
+  // D-327 : pour un CDD, motif légal et dates sont obligatoires (ils sont repris dans l'offre puis le contrat)
+  let cdd: ValeursCdd | null = null;
+  if (typeContrat === "CDD") { const c = validerCdd(lireSaisieCdd(brut)); if (c.valeurs) cdd = c.valeurs; else Object.assign(champs, c.erreurs); }
   if (Object.keys(champs).length) return { ok: false, champs };
-  return { ok: true, v: { intitule, code_service: codeService, nb_postes: nb, type_contrat: typeContrat, justification } };
+  return { ok: true, v: { intitule, code_service: codeService, nb_postes: nb, type_contrat: typeContrat, justification }, cdd };
 }
 
 export async function creerDemande(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; id: string } | Refus | Echec> {
   if (!estManager(ctx)) { await tracerRefus(ctx, "demande_creer:reserve_manager", null, null); return refuse; }
   const r = validerDemande(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
   if (!r.ok) return echec("REC_DEMANDE_VALEUR", { champs: r.champs, message: "Corrige les champs signalés." });
-  const res = await rpc("rec_demande_creer", { p_manager: ctx.moi.id, p_libelle: ctx.libelle, p_v: r.v });
+  const res = r.cdd
+    ? await rpc("rec_demande_creer_cdd", { p_manager: ctx.moi.id, p_libelle: ctx.libelle, p_v: r.v, p_cdd: r.cdd })
+    : await rpc("rec_demande_creer", { p_manager: ctx.moi.id, p_libelle: ctx.libelle, p_v: r.v });
   return res.ok ? { statut: "ok", id: String(res.id) } : echec(String(res.code));
 }
 
@@ -66,9 +74,16 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
     if (o.error) throw new Error("offres");
     for (const x of o.data ?? []) offres.set(x.id, x.statut);
   }
+  // D-327 : lecture tolérante (la table n'existe qu'après la migration 35) ; le périmètre est déjà celui des demandes lues ci-dessus
+  const cdds = new Map<string, CddVue>();
+  if (lignes.length) {
+    const c = await a.from("cdd_informations").select("demande_id, motif, date_debut, date_fin, precision").in("demande_id", lignes.map((x) => x.id as string));
+    if (!c.error) for (const x of c.data ?? []) cdds.set(x.demande_id as string, { motif: x.motif, dateDebut: x.date_debut, dateFin: x.date_fin ?? null, precision: x.precision ?? null });
+  }
   return {
     statut: "ok", rh: ctx.estRh,
     demandes: lignes.map((x) => ({
+      cdd: cdds.get(x.id as string) ?? null,
       id: x.id, intitule: x.intitule, codeService: x.code_service, nbPostes: x.nb_postes, typeContrat: x.type_contrat, justification: x.justification,
       statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, offreId: x.offre_id ?? null, offreStatut: x.offre_id ? offres.get(x.offre_id) ?? null : null, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
     })),

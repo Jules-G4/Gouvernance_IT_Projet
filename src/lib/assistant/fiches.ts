@@ -127,6 +127,8 @@ const FICHE_04 = fiche({
   numero: 4, code: "FICHE_04", chemin: "valider", exemple: "Où valider les demandes de mon équipe ?",
   questions: ["Où valider les demandes de mon équipe ?", "Comment valider une demande d'absence ?", "Où traiter les demandes de congé ?"],
   groupes: [["valider", "demande"], ["valider", "absence"], ["valider", "conge"], ["traiter", "demande"], ["approuver", "demande"], ["refuser", "demande"]],
+  // D-342 : « Quelles demandes dois-je valider ? », « Combien… » demandent la LISTE (intention ABSENCES_A_VALIDER), pas le chemin
+  sauf: ["quel", "combien", "dois"],
   droits: RH_MANAGER, sources: ["RG-GTA-86"],
   contenu: () => ({
     texte: "Ouvre Absences, puis l'onglet « À traiter » (page « Demandes à valider »).",

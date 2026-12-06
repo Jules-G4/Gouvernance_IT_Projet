@@ -14,6 +14,7 @@
  * une tâche peut être cochée « C'est fait » et reste masquée jusqu'à du nouveau (`appliquerMasques`).
  */
 import { FAIRE, TDB } from "@/lib/libelles";
+import { JULES_DEMANDE_RH } from "@/lib/libelles-jules";
 import { urlSuivi } from "@/lib/liens";
 import { adresseAvecRepere } from "@/lib/assistant/accompagnement";
 import { texteRappel } from "@/lib/absences/rappels";
@@ -179,9 +180,19 @@ export function ligneCooptations(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "cooptations", ordre, nombre: n, texte: n > 1 ? `${n} recommandations de collaborateurs à contacter.` : "1 recommandation de collaborateur à contacter.", lien: { href: "/recrutement/cooptations", libelle: "Voir les recommandations" } } : null;
 }
 
+/** D-341 (Jules J2) : demandes envoyées à la RH depuis Jules, pas encore prises en charge (un nombre, jamais un nom ni un message). */
+export function ligneDemandesJules(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "demandes-jules", ordre, nombre: n, texte: JULES_DEMANDE_RH.tache(n), lien: { href: "/assistant/demandes", libelle: JULES_DEMANDE_RH.tacheLien } } : null;
+}
+
 /** D-317 (RG-STA-08) : alertes People analytics > Recrutement remontées à l'accueil du RH (un nombre, jamais un nom). */
 export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "alertes-pa", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} points d'attention dans People analytics > Recrutement.` : "1 point d'attention dans People analytics > Recrutement.", lien: { href: "/people-analytics?onglet=recrutement", libelle: "Voir les alertes" } } : null;
+}
+
+/** D-332 (RG-ONB-MAT-03) : arrivées des 14 jours dont du matériel ou un accès IT obligatoire est en retard (un nombre, jamais un nom). */
+export function ligneMaterielEnRetard(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "materiel-retard", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} arrivées avec du matériel ou des accès IT en retard.` : "1 arrivée avec du matériel ou des accès IT en retard.", lien: { href: "/recrutement/onboarding", libelle: "Voir les arrivées" } } : null;
 }
 
 /** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
