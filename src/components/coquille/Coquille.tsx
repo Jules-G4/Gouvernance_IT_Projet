@@ -40,6 +40,8 @@ export interface ProfilCoquille {
 /** Titre et retour de l'en-tête mobile selon la page. */
 function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (chemin === "/") return null;
+  // Point 2 de l'état des lieux UX (05/12) : ces pages ont déjà leur propre « Retour aux offres » ; pas de second retour dans l'en-tête
+  if (/^\/recrutement\/(offres\/(?!nouvelle$)[^/]+|modeles-grille)$/.test(chemin)) return null;
   if (chemin === "/moi") return { titre: NAVIGATION.moi, retour: "/" };
   if (chemin === "/collaborateurs") return { titre: "", retour: "/" };
   if (/^\/collaborateurs\/[^/]+$/.test(chemin)) return { titre: "", retour: "/collaborateurs" };

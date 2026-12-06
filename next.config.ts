@@ -4,6 +4,9 @@ const config: NextConfig = {
   // Import (1 Mo, RG-GTA-38), CV de candidat (2 Mo, RG-REC-18) et justificatifs d'arrivée (5 Mo, RG-REC-112) : marge pour que notre propre
   // message « Fichier trop volumineux » s'affiche plutôt qu'une erreur technique.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Point 16 (état des lieux UX) : avatars de Jules vides en prod. Les images sont déjà en WebP (≈ 55 Ko) : servies telles quelles,
+  // sans passer par l'optimiseur d'images de Vercel (quota du plan gratuit).
+  images: { unoptimized: true },
   async headers() {
     return [
       {
@@ -16,6 +19,8 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "same-origin" },
         ],
       },
+      // Point 16 : illustrations publiques de Jules (aucune donnée personnelle) gardées en cache, contrairement aux pages
+      { source: "/jules/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // D-174 : seul l'aperçu d'un CV peut être affiché dans une page de l'application (sur-couche) ; le reste reste en DENY
       { source: "/recrutement/cv/:id", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       // D-265 : page d'activation de l'accès : le jeton est dans l'adresse, donc aucune adresse d'origine transmise, jamais intégrée, jamais gardée en mémoire
