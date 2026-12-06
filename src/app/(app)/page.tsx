@@ -8,6 +8,7 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
+import ChiffresDuJourRh from "@/components/accueil/ChiffresDuJourRh";
 import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
 import { heureParis } from "@/lib/accueil-phrases";
@@ -139,6 +140,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       avant={(
         <>
           {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
+          {/* D-305 (idée 4) : chiffres du jour, vue RH seulement (relu côté serveur dans le composant) */}
+          {vueActive === "rh" && <ChiffresDuJourRh />}
         </>
       )}
       contexte={(
