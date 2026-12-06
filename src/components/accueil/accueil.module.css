@@ -165,6 +165,6 @@
 @media (max-width: 1023px) { .chiffresDuJour { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* D-311 : « Demain » (report d'une tâche) : discret, même hauteur tactile que la case « C'est fait » */
-.reportTache { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: none; border: 0; color: var(--jules-texte-doux, inherit); font: inherit; font-size: 0.875rem; text-decoration: underline; cursor: pointer; flex: 0 0 auto; }
-.reportTache:hover { color: var(--jules-action); }
-.reportTache:disabled { opacity: 0.6; cursor: default; }
+.boutonDemain { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: none; border: 0; color: var(--jules-texte-doux, inherit); font: inherit; font-size: 0.875rem; text-decoration: underline; cursor: pointer; flex: 0 0 auto; }
+.boutonDemain:hover { color: var(--jules-action); }
+.boutonDemain:disabled { opacity: 0.6; cursor: default; }

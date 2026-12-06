@@ -51,7 +51,7 @@ function BoutonReport({ l }: { l: LigneFaire }) {
   const [erreur, setErreur] = useState(false);
   return (
     <>
-      <button type="button" className={st.reportTache} disabled={enCours} aria-label={FAIRE.reporter(l.texte)} title="Reporter à demain"
+      <button type="button" className={st.boutonDemain} disabled={enCours} aria-label={FAIRE.reporter(l.texte)} title="Reporter à demain"
         onClick={() => { setErreur(false); demarrer(async () => { const r = await actionReporterTache(l.id); if (r.statut === "ok") routeur.refresh(); else setErreur(true); }); }}>
         Demain
       </button>
