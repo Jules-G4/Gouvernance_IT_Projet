@@ -30,13 +30,15 @@
 
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
 /* D-277 : 5 colonnes visibles en 13 pouces (1366 px avec la barre latérale) */
-.kanban { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)) minmax(140px, 0.6fr); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+/* D-300 : 5 colonnes de même largeur, plus de colonne « Refusé » écrasée */
+.kanban { display: grid; grid-template-columns: repeat(5, minmax(176px, 1fr)); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
 .colonneEtTri > .colonne { flex: 1; }
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
 /* Survol de dépôt : bordure pleine de 2 px + fond doux (plus de pointillé) */
 .colonneSurvol { box-shadow: inset 0 0 0 2px var(--jules-action); background: var(--jules-action-doux); }
-.colonne h3 { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
+.colonne h3 { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); flex-wrap: wrap; }
+@media (pointer: fine) { .carteDeplacer { width: 32px; height: 32px; min-width: 32px; min-height: 32px; } }
 .cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .carte { position: relative; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .carte:hover { box-shadow: var(--jules-ombre-menu); }
@@ -203,7 +205,11 @@
 @media (min-width: 900px) {
   .candidatureGrille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .candidatureGrille > * { min-width: 0; }
-  .candidatureGrille > .barreRefus, .candidatureGrille > [aria-labelledby="h-cmp"], .candidatureGrille > [aria-labelledby="h-ent"], .candidatureGrille > [aria-labelledby="h-droits"], .candidatureGrille > [aria-labelledby="h-cons"], .candidatureGrille > [aria-labelledby="h-interne"], .candidatureGrille > [aria-labelledby="h-site"], .candidatureGrille > [aria-labelledby="h-cv"] { grid-column: 1 / -1; }
+  .candidatureGrille > .barreRefus, .candidatureGrille > [aria-labelledby="h-cmp"], .candidatureGrille > [aria-labelledby="h-ent"], .candidatureGrille > [aria-labelledby="h-droits"], .candidatureGrille > [aria-labelledby="h-cons"], .candidatureGrille > [aria-labelledby="h-interne"], .candidatureGrille > [aria-labelledby="h-site"], .candidatureGrille > [aria-labelledby="h-cv"], .candidatureGrille > [aria-labelledby="h-approbation"] { grid-column: 1 / -1; }
+  .candidatureGrille > .contactLigne { grid-column: 1 / -1; } /* D-301 : le contact sur toute la largeur, correspondance et compétences côte à côte */
+  /* Point 9 (état des lieux UX) : suivi de l'offre, motif à préciser, avis, lien de créneaux, retrait du refus sur toute la largeur (plus de demi-colonne vide) */
+  .candidatureGrille > [aria-labelledby="titre-suivi-offre"], .candidatureGrille > [aria-labelledby="h-motif"], .candidatureGrille > [aria-labelledby="h-avis"], .candidatureGrille > [aria-labelledby^="h-creneaux-"], .candidatureGrille > details { grid-column: 1 / -1; }
+  .candidatureGrille:not(:has(> [aria-labelledby="h-match"])) > [aria-labelledby="h-comp"] { grid-column: 1 / -1; }
 }
 .barreTri { flex-direction: column; align-items: stretch; }
 .barreTriHaut { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); }
@@ -411,6 +417,8 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .carteDemande[data-statut="en_attente"] { border-left-color: var(--jules-attention-texte); }
 .carteDemande[data-statut="acceptee"] { border-left-color: var(--jules-succes-texte); }
 .carteDemande[data-statut="refusee"] { border-left-color: var(--jules-erreur-texte); }
+.actionsDemande { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin-top: var(--jules-esp-2); }
+.actionsDemande:empty { display: none; }
 /* D-279 : navigation précédent / suivant de la fiche candidat et squelette de chargement */
 .navFiche { display: inline-flex; align-items: center; gap: var(--jules-esp-1); }
 .navFicheTexte { font-size: var(--jules-t-md); color: var(--jules-texte-2); min-width: 3.5em; text-align: center; }
@@ -426,3 +434,17 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .kitQuestions { font-size: 0.875rem; }
 .kitQuestions summary { cursor: pointer; color: var(--jules-texte-secondaire, inherit); }
 .kitQuestions ul { margin: var(--jules-esp-2) 0 0; padding-left: 1.25rem; display: grid; gap: var(--jules-esp-1, 4px); }
+
+/* D-301 : onglets à gauche, recherche de candidats à droite sur la même ligne (ordinateur) ; empilés sous 1024 px */
+.ongletsEtRecherche { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-2) var(--jules-esp-4); border-bottom: 1px solid var(--jules-bordure); }
+.ongletsEtRecherche > nav { flex: 1 1 auto; min-width: 0; }
+.ongletsEtRecherche > nav > div { border-bottom: none; }
+.ongletsEtRecherche .rechercheBarre { flex: 0 1 22rem; margin: 0 0 var(--jules-esp-1); }
+@media (max-width: 1023px) { .ongletsEtRecherche { border-bottom: none; } .ongletsEtRecherche > nav > div { border-bottom: 1px solid var(--jules-bordure); } .ongletsEtRecherche .rechercheBarre { flex-basis: 100%; } }
+/* D-303 : saisie du coût de diffusion, champ et bouton alignés en bas */
+.coutOffre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.coutOffre > :first-child { flex: 0 1 20rem; }
+
+/* D-313 (idée 18) : tendance sous un chiffre clé */
+.tendance { margin: 0; font-size: var(--jules-t-sm); font-weight: 600; }
+.tendanceLibelle { font-weight: 400; opacity: 0.85; }

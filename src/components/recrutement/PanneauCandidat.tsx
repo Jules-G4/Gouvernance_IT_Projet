@@ -3,6 +3,8 @@
  * RB-10 : fiche candidat en panneau superposé (CDC §7.3). Les données arrivent à l'OUVERTURE ; les notes à l'ouverture de leur onglet.
  * Aucun score, aucun pourcentage, aucun classement (RG-REC-27). Textes affichés comme du texte (aucun HTML interprété).
  */
+import ApprobationOffre from "./ApprobationOffre";
+import LienCreneaux from "./LienCreneaux";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
@@ -12,6 +14,7 @@ import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/u
 import {
   cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
 } from "@/lib/carriere/messages-rh";
+import { lectureRapide } from "@/lib/recrutement/lecture-rapide-regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { EchangeVue, FicheVue, NoteVue } from "@/lib/recrutement/fiche";
@@ -22,6 +25,12 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import ModelesRefus from "./ModelesRefus";
 import ModelesMessages from "./ModelesMessages";
+
+/** D-307 : message attendu par étape (modèles RG-REC-120). */
+const ENVOI_ETAPE: Partial<Record<string, { id: string; libelle: string }>> = {
+  "Entretien planifié": { id: "confirmation", libelle: "Envoyer la confirmation" },
+  "Offre envoyée": { id: "offre", libelle: "Envoyer l'offre" },
+};
 import ApercuCv from "./ApercuCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
 import PreciserMotif from "./PreciserMotif";
@@ -95,6 +104,17 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     </span>
   ) : null;
 
+  const envoiEtape = fiche && estRh && fiche.email && poste ? ENVOI_ETAPE[fiche.colonne] ?? null : null;
+  function ouvrirMessage(id: string) {
+    setOnglet("candidature");
+    requestAnimationFrame(() => {
+      const d = document.getElementById(`message-candidat-${id}`) as HTMLDetailsElement | null;
+      if (!d) return;
+      d.open = true;
+      d.scrollIntoView({ behavior: "smooth", block: "start" });
+      d.querySelector("textarea")?.focus({ preventScroll: true });
+    });
+  }
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
@@ -104,8 +124,12 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
         <>
           {boutonsNavigation}
           {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
-          <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>
+          {/* Action principale selon l'étape : planifier n'a plus de sens une fois l'offre envoyée (reste dans « ⋯ ») */}
+          {/* D-307 (lot B, point 19) : l'envoi attendu à cette étape en action d'en-tête ; il ouvre le message prêt dans la fiche (relu avant envoi) */}
+          {envoiEtape && <Bouton compact onClick={() => ouvrirMessage(envoiEtape.id)}>{envoiEtape.libelle}</Bouton>}
+          {fiche.colonne !== "Offre envoyée" && <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>}
           <MenuActions entrees={[
+            ...(fiche.colonne === "Offre envoyée" ? [{ libelle: "Planifier un entretien", onSelect: () => setPlanifier("avenir") }] : []),
             { libelle: "Remplir une grille (entretien déjà passé)", onSelect: () => setPlanifier("passe") },
             ...(onRefuser && fiche.colonne !== "Refusé" && fiche.colonne !== "Intégré" ? [{ libelle: "Refuser la candidature", danger: true, onSelect: onRefuser }] : []),
           ]} />
@@ -222,10 +246,25 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
       {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
+      {/* D-303 (RG-REC-131) : approbation du salaire avant « Offre envoyée » (le bloc se masque s'il n'y a rien à montrer) */}
+      {rh && ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
+      {["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && <ApprobationOffre key={`${fiche.id}-${fiche.colonne}`} carteId={fiche.id} />}
       {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
       {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
       {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
       <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
+      {/* D-323 : lecture rapide assemblée à partir de la fiche (aucune IA générative), chaque phrase se vérifie plus bas */}
+      {fiche.colonne !== "Refusé" && (
+        <section aria-labelledby="h-lecture" className={s.blocFiche}>
+          <h3 id="h-lecture">Lecture rapide</h3>
+          <ul>{lectureRapide({
+            source: fiche.source, dateCandidature: fiche.dateCandidature.slice(0, 10), jour: new Date().toISOString().slice(0, 10), correspondance: fiche.correspondance ?? null,
+            nbCriteresNonRemplis: fiche.criteres?.length ?? 0, nbEntretiensRealises: fiche.entretiens.filter((x) => x.statut === "realise").length,
+            nbDocuments: fiche.documents?.length ?? 0, cvPresent: fiche.cv !== null,
+          }).map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="legende">Résumé assemblé à partir des informations de la fiche, sans IA générative : à vérifier plus bas. Aide à la lecture, jamais une décision.</p>
+        </section>
+      )}
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
       {fiche.correspondance && (
         <section aria-labelledby="h-match" className={s.blocFiche}>
@@ -300,6 +339,14 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </ul>
         </section>
       )}
+      {fiche.criteres && fiche.criteres.length > 0 && (
+        <Banniere statut="attention" role="status">
+          <div>
+            <p><strong>Critère indispensable non rempli</strong> (aide au tri : la décision reste la tienne, aucun refus n&apos;est automatique)</p>
+            <ul>{fiche.criteres.map((c) => <li key={c.question}>{c.question} : attendu « {c.attendue} », réponse « {c.reponse} »</li>)}</ul>
+          </div>
+        </Banniere>
+      )}
       {fiche.reponses && fiche.reponses.length > 0 && (
         <section aria-labelledby="h-reponses" className={s.blocFiche}>
           <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
@@ -310,6 +357,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       )}
       {/* D-256 : les entretiens (action suivante) passent avant « Autres informations » */}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
+      {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
+      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
         <div className={s.pile}>
@@ -327,7 +376,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               {/* Aucune donnée de la fiche collaborateur (salaire, absences, évaluations, poste actuel) : identité, e-mail, compétences et message seulement */}
               <p>{fiche.interne.message ? <>Message du candidat : « {fiche.interne.message} »</> : "Aucun message."}</p>
               {fiche.interne.identifiant !== undefined && <p className="legende">Identifiant du collaborateur (visible du service RH seulement) : {fiche.interne.identifiant}.</p>}
-              {fiche.interne.identifiant !== undefined && <p className="legende">À la décision d&apos;embauche : pas de « Créer le collaborateur », la fiche existe déjà ; la mise à jour du poste se fait par le fichier d&apos;import.</p>}
+              {fiche.interne.identifiant !== undefined && <p className="legende">Candidat interne : sa fiche existe déjà, le poste se met à jour par l&apos;import.</p>}
             </section>
           )}
           {fiche.site && (
@@ -420,8 +469,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
-      {/* RG-REC-120 (D-282) : messages au candidat selon l'étape, pour le RH gestionnaire (fiche modifiable) */}
-      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
     </div>
   );
 }

@@ -4,8 +4,13 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
+import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
+import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
+import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
+import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
@@ -20,6 +25,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { recommander, traiter as traiterCooptation } from "@/lib/recrutement/cooptation";
 import { annulerDemande, creerDemande, deciderDemande, relierDemande } from "@/lib/recrutement/demandes";
 import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
@@ -149,7 +155,8 @@ export async function actionLireJustificatifRh(onboardingId: string, type: strin
   return avecCtx((ctx) => justificatifRh(ctx, onboardingId, type));
 }
 export async function actionCreerCollaborateur(onboardingId: string, brut: Record<string, unknown>) {
-  return avecCtx((ctx) => creerCollaborateur(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
+  // D-299 : création puis envoi automatique des accès (arrivée à venir)
+  return avecCtx((ctx) => creerEtEnvoyerAcces(ctx, onboardingId, typeof brut === "object" && brut ? brut : {}));
 }
 
 // Vivier (RG-VIV-01 à 16) : chaque action relit session, rôle et vue ; seul le RH_ADMIN en vue RH passe, les autres reçoivent « refuse » sans donnée.
@@ -269,9 +276,47 @@ export async function actionAnnulerDemande(id: string) {
 }
 
 // D-291 (RG-REC-124) : suivi d'intégration 30-60-90
+export async function actionSuggestionsCreneaux(carteId: string, duree: number) {
+  return avecCtx((ctx) => suggestionsCreneaux(ctx, carteId, duree));
+}
+export async function actionCreerLienCreneaux(carteId: string, creneaux: string[], type: string, duree: number) {
+  return avecCtx((ctx) => creerLienCreneaux(ctx, carteId, { creneaux, type, duree }));
+}
+export async function actionRevoquerLienCreneaux(carteId: string) {
+  return avecCtx((ctx) => revoquerLienCreneaux(ctx, carteId));
+}
+export async function actionLienDeCarte(carteId: string) {
+  return avecCtx((ctx) => lienDeCarte(ctx, carteId));
+}
+export async function actionDemanderApprobation(carteId: string, salaire: string) {
+  return avecCtx((ctx) => demanderApprobation(ctx, carteId, salaire));
+}
+export async function actionDeciderApprobation(carteId: string, approuve: boolean, motif: string) {
+  return avecCtx((ctx) => deciderApprobation(ctx, carteId, approuve, motif));
+}
+export async function actionLireApprobation(carteId: string) {
+  return avecCtx(async (ctx) => ({ statut: "ok" as const, approbation: await lireApprobation(ctx, carteId) }));
+}
+export async function actionChoisirParrain(onboardingId: string, parrainId: number | null) {
+  return avecCtx((ctx) => choisirParrain(ctx, onboardingId, parrainId));
+}
+export async function actionCocherTacheParrain(onboardingId: string, numero: number, fait: boolean) {
+  return avecCtx((ctx) => cocherTacheParrain(ctx, onboardingId, numero, fait));
+}
+export async function actionEnregistrerCoutOffre(offreId: string, cout: string) {
+  return avecCtx((ctx) => enregistrerCoutOffre(ctx, offreId, cout));
+}
 export async function actionMarquerPointIntegration(onboardingId: string, jalon: string, fait: boolean) {
   return avecCtx((ctx) => marquerPointIntegration(ctx, onboardingId, jalon, fait));
 }
 export async function actionRepondreQuestionnaire(reponses: number[], commentaire: string) {
   return avecCtx((ctx) => repondreQuestionnaire(ctx, reponses, commentaire));
+}
+
+/** D-322 : cooptation (collaborateur) et traitement (RH). Le navigateur n'envoie que l'offre, la personne recommandée et son choix. */
+export async function actionRecommander(offreId: string, brut: Record<string, unknown>) {
+  return avecCtx((ctx) => recommander(ctx, offreId, brut));
+}
+export async function actionTraiterCooptation(id: string, issue: string) {
+  return avecCtx((ctx) => traiterCooptation(ctx, id, issue));
 }

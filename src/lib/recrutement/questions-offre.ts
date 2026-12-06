@@ -7,7 +7,7 @@ export type GenreQuestion = "choix" | "choix_multiple" | "texte";
 /** D-218 : séparateur des réponses d'un choix multiple dans le texte enregistré (une option ne contient jamais de saut de ligne). */
 export const SEPARATEUR_CHOIX = "\n";
 export const estChoix = (g: GenreQuestion) => g === "choix" || g === "choix_multiple";
-export interface QuestionOffre { rang: number; libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean }
+export interface QuestionOffre { rang: number; libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean; /** D-320 (RG-REC-27 bis) : réponse indispensable d'une question à choix unique ; null = aucune. */ attendue?: string | null }
 export const MAX_QUESTIONS_OFFRE = 5;
 export const MAX_OPTIONS = 6;
 export const MAX_REPONSE = 1000;
@@ -31,7 +31,8 @@ export function nettoyerQuestions(brut: unknown): Omit<QuestionOffre, "rang">[] 
       options = (Array.isArray(o.options) ? o.options : []).map((v) => (typeof v === "string" ? v.trim() : "")).filter((v) => v !== "");
       if (options.length < 2 || options.length > MAX_OPTIONS || options.some((v) => v.length > 80 || v.includes("\n")) || new Set(options).size !== options.length) return null;
     }
-    res.push({ libelle, genre, options, obligatoire: o.obligatoire === true });
+    const attendue = genre === "choix" && typeof o.attendue === "string" && options.includes(o.attendue.trim()) ? o.attendue.trim() : null;
+    res.push({ libelle, genre, options, obligatoire: o.obligatoire === true, ...(attendue ? { attendue } : {}) });
   }
   return res;
 }
@@ -60,3 +61,18 @@ export function validerReponses(questions: QuestionOffre[], saisie: Record<strin
 
 /** Réponse d'un candidat telle qu'affichée dans la fiche (le libellé de la question est recopié à l'envoi). */
 export interface ReponseVue { rang: number; question: string; reponse: string }
+
+/**
+ * D-320 (RG-REC-27 bis) : critères indispensables non remplis. AIDE AU TRI seulement : le résultat s'affiche sur la fiche, jamais de refus ni de classement automatique
+ * (décision humaine, RGPD art. 22). Une question sans réponse n'est pas comptée comme non remplie (elle peut être facultative).
+ */
+export interface CritereNonRempli { question: string; attendue: string; reponse: string }
+export function criteresNonRemplis(questions: Pick<QuestionOffre, "rang" | "libelle" | "attendue">[], reponses: Pick<ReponseVue, "rang" | "reponse">[]): CritereNonRempli[] {
+  const res: CritereNonRempli[] = [];
+  for (const q of questions) {
+    if (!q.attendue) continue;
+    const r = reponses.find((x) => x.rang === q.rang);
+    if (r && r.reponse !== q.attendue) res.push({ question: q.libelle, attendue: q.attendue, reponse: r.reponse });
+  }
+  return res;
+}

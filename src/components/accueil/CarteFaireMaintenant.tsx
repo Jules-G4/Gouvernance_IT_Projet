@@ -9,7 +9,7 @@
  */
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { actionMasquerTache, actionReafficherTaches } from "@/app/(app)/accueil/actions";
+import { actionMasquerTache, actionReafficherTaches, actionReporterTache } from "@/app/(app)/accueil/actions";
 import { Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
@@ -44,6 +44,22 @@ function CaseFait({ l }: { l: LigneFaire }) {
   );
 }
 
+/** D-311 : « Demain » reporte la tâche au lendemain sans la perdre. */
+function BoutonReport({ l }: { l: LigneFaire }) {
+  const routeur = useRouter();
+  const [enCours, demarrer] = useTransition();
+  const [erreur, setErreur] = useState(false);
+  return (
+    <>
+      <button type="button" className={st.boutonDemain} disabled={enCours} aria-label={FAIRE.reporter(l.texte)} title="Reporter à demain"
+        onClick={() => { setErreur(false); demarrer(async () => { const r = await actionReporterTache(l.id); if (r.statut === "ok") routeur.refresh(); else setErreur(true); }); }}>
+        Demain
+      </button>
+      {erreur && <span role="alert" className={st.tacheErreur}>{FAIRE.erreurReporter}</span>}
+    </>
+  );
+}
+
 function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
   return (
     <li className={st.tacheLigne}>
@@ -55,6 +71,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
       <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>
+      <BoutonReport l={l} />
     </li>
   );
 }
@@ -101,6 +118,8 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
       {carte.etat === "a_jour" && etat?.genre !== "a_jour" && <p>{FAIRE.aJour}</p>}
       {carte.etat === "panne" && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurCarte} />}
       {carte.etat === "lignes" && carte.panne && etat?.genre !== "panne" && <BlocErreur message={FAIRE.erreurPartielle} />}
+      {/* D-302 : la case « C'est fait » expliquée une fois, en une ligne */}
+      {carte.etat === "lignes" && lignes.length > 0 && <p className="legende">{FAIRE.aideCase}</p>}
       {/* Les onglets apparaissent dans l'ordre de leur tâche la plus prioritaire (les lignes arrivent déjà ordonnées, RG-GTA-141) */}
       {carte.etat === "lignes" && [...THEMES].sort((a, b) => rang(a) - rang(b)).map((t) => {
         const l = lignes.filter((x) => themeDe(x.lien.href) === t);

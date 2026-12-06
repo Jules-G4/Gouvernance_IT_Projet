@@ -8,8 +8,10 @@ const onglets = readFileSync("src/components/recrutement/OngletsRecrutement.tsx"
 
 describe("D-248 barre de recherche de candidats", () => {
   it("n'est affichée qu'à qui y a droit (relu en base) ; la sécurité reste dans l'action serveur", () => {
-    expect(layout).toContain("aDroit(c.ctx)");
-    expect(layout).toContain("contexteRec");
+    // D-301 : le droit est relu par chaque page serveur (ouvrirRec + aDroit) et transmis aux onglets
+    for (const f of ["page", "demandes/page", "vivier/page", "pipeline/page", "calendrier/page"]) {
+      expect(readFileSync(`src/app/(app)/recrutement/${f}.tsx`, "utf8")).toContain("recherche={aDroit(g.ctx)}");
+    }
   });
   it("n'envoie les mots que par une action serveur, jamais dans l'adresse (RG-FIL-12)", () => {
     expect(barre).toContain("actionRechercheCandidatures");
@@ -36,7 +38,8 @@ describe("D-276 : une seule barre de recherche par page", () => {
   it("retirée de l'Onboarding, du tableau d'une offre (recherche propre) et des formulaires", () => {
     for (const c of ["/recrutement/onboarding", "/recrutement/onboarding/abc", "/recrutement/offres/abc", "/recrutement/offres/nouvelle", "/recrutement/offres/abc/modifier", "/recrutement/mes-candidatures", "/recrutement/modeles-grille"]) expect(rechercheUtileSur(c)).toBe(false);
   });
-  it("le droit d'afficher reste décidé par le serveur dans le layout", () => {
-    expect(layout).toContain("{afficher && <RechercheCandidatsSelonPage />}");
+  it("D-301 : la barre est sur la ligne des onglets, plus au-dessus (le layout ne la rend plus)", () => {
+    expect(layout).not.toContain("<RechercheCandidatsSelonPage");
+    expect(onglets).toContain("if (!recherche) return onglets;");
   });
 });

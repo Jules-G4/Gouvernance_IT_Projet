@@ -34,7 +34,7 @@ const octets = (...parties: (string | Uint8Array)[]) => {
   return r;
 };
 
-class Page {
+export class Page {
   private c: Uint8Array[] = [];
   texte(x: number, y: number, t: string, taille = 10, gras = false) {
     this.c.push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
@@ -49,7 +49,7 @@ class Page {
 }
 
 /** Coupe un texte en lignes d'environ `max` caractères (Helvetica ≈ 0,5 × la taille de police par caractère). */
-function couper(t: string, max: number): string[] {
+export function couper(t: string, max: number): string[] {
   const mots = t.split(/\s+/);
   const l: string[] = [];
   let cur = "";
@@ -117,7 +117,7 @@ export function genererPdfOnboarding(f: OnboardingVue, identifiant: number | nul
   return assembler(p.flux());
 }
 
-function assembler(contenu: Uint8Array): Uint8Array {
+export function assembler(contenu: Uint8Array): Uint8Array {
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];
   let pos = 0;

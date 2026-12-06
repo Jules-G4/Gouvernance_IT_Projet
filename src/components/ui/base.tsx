@@ -9,6 +9,7 @@ import { MARQUE, NIVEAUX } from "@/lib/libelles";
 import { Icone, type NomIcone } from "./Icone";
 import s from "./ui.module.css";
 import RouetLien from "./RouetLien";
+import RetourIntelligent from "./RetourIntelligent";
 import { classeBouton, cx, type PropsCommunesBouton } from "./bouton-classes";
 
 
@@ -31,7 +32,8 @@ export function LienBouton({
 
 /** D-228 : bouton « Retour » unique de l'application (secondaire, flèche, aligné à gauche en haut de la page, au-dessus du titre). */
 export function LienRetour({ href, children }: { href: string; children: ReactNode }) {
-  return <LienBouton href={href} variante="secondaire" icone="retour" className={s.entetePageRetour}>{children}</LienBouton>;
+  // D-298 : revient à l'écran précédent de l'application (filtres, onglet, défilement), sinon suit le lien parent
+  return <RetourIntelligent href={href} className={cx(classeBouton({ variante: "secondaire", children }), s.entetePageRetour)}><Icone nom="retour" />{children}</RetourIntelligent>;
 }
 
 /** Bouton carré de 44 px avec une icône seule : le nom accessible (aria-label) est obligatoire. */

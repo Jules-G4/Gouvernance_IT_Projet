@@ -1476,3 +1476,35 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Cas limites** : candidature sans CV → pas de bouton « Afficher le CV », la fiche complète reste masquée jusqu'au décochage ; stockage du navigateur indisponible → mode normal.
 **Critères d'acceptation** :
 - **Étant donné** la case cochée, **quand** le RH passe à la candidature suivante, **alors** le nom est remplacé par « Candidature 2 » et le CV est replié.
+
+## Lot D : délai, coût par recrutement (D-303, validées par Elsa PAYAN le 05/12/2026)
+
+- **RG-REC-129** Délai par source : moyenne en jours calendaires de la date de candidature à l'intégration, par source, pour les recrutements de la période (mêmes filtres que le chiffre clé). Source affichée à partir de 3 recrutements ; en dessous, comptée dans « sources non affichées ».
+- **RG-REC-130** Coût par recrutement : somme des coûts de diffusion saisis (facultatif, HT, 0 à 1 000 000 €, saisi par le RH sur la page de l'offre) ÷ recrutements des mêmes offres. Offre sans coût : exclue et comptée. Saisie tracée (ancien et nouveau montant).
+
+Critères : Étant donné 3 recrues « Site carrière » à 10, 20 et 30 jours, Quand le RH ouvre People analytics, Alors le délai affiché pour cette source est 20 jours. Étant donné une source avec 1 recrue, Alors elle n'apparaît pas et « 1 source non affichée » est indiqué. Étant donné deux offres à 1 000 € et 500 € avec une recrue chacune, Alors le coût moyen est 750 €.
+
+
+- **RG-ONB-SEM-01** « Ma première semaine » (dans « Mon arrivée ») : visible à partir de J-7 ; date du premier jour et moments du premier jour (tâches « Premier jour » de la checklist, RG-REC-121) ; manager (prénom, nom, poste).
+- **RG-ONB-SEM-02** Équipe : collègues actifs du même manager, prénom, nom et poste seulement, sans la personne elle-même. Rien avant J-7 (minimisation RGPD).
+
+Critères : Étant donné une arrivée le 01/02/2027, Quand la personne se connecte le 24/01, Alors la section n'apparaît pas ; le 25/01, Alors elle apparaît avec son manager et ses collègues actifs (sans adresse ni téléphone).
+
+- **RG-ONB-PAR-01** Parrain d'intégration choisi par le RH sur le dossier d'onboarding : collaborateur en poste, du même service que l'offre, ni le manager de l'offre ni la recrue (revérifié en SQL). Simplification : choix par le RH seulement (le manager n'a pas accès à l'onboarding, D-248).
+- **RG-ONB-PAR-02** 3 tâches du parrain : présenter l'équipe le J1, déjeuner la première semaine (J+4), point à J+30. Ligne « Parrainage » dans « Mes tâches » quand une tâche non faite arrive à échéance dans 7 jours ; page « Mes parrainages » pour cocher. Parrainage en cours de J-7 à J+40.
+- **RG-ONB-PAR-03** Le parrain voit seulement nom, poste, date d'arrivée de la recrue et ses 3 tâches. Le parrain apparaît aussi dans « Ma première semaine » de la recrue.
+
+- **RG-REC-131** Approbation de l'offre : le RH gestionnaire propose un salaire brut mensuel (étapes « Présélectionné » ou « Entretien planifié ») ; le manager de l'offre approuve ou refuse avec un motif (ligne dans « Mes tâches »). Le RH décide seulement en secours : offre sans manager, ou manager en absence validée ce jour. « Offre envoyée » est refusé (côté serveur) sans approbation « approuvée ».
+- **RG-REC-132** Contrôles montrés : SMIC (contrats au SMIC, temps plein, date du jour) ; médiane des salaires du même poste ramenés au temps plein, affichée à partir de 3 personnes, avec l'écart en %. Aucun salaire individuel n'est montré.
+- **RG-REC-133** Un nouveau salaire remet l'approbation en attente. Journal : demande et décision (qui, quand), jamais le salaire ni le motif.
+
+- **RG-REC-134** Auto-planification (D-303) : à l'étape « Présélectionné », le RH gestionnaire de l'offre envoie au candidat un lien de 3 à 8 créneaux (type et durée choisis). Jeton aléatoire, seule son empreinte SHA-256 est en base, valable 7 jours, un seul usage. Un nouveau lien révoque le précédent. Candidat sans adresse valable : refus, planification manuelle.
+- **RG-REC-135** Créneaux suggérés : 10 jours ouvrés à partir du lendemain (ni week-end ni férié), à 10 h, 14 h et 16 h (Paris), hors jours d'absence validée du jury (RH qui envoie + manager de l'offre) et hors chevauchement avec leurs entretiens planifiés ; 8 au plus. Le RH décoche ceux qu'il ne veut pas.
+- **RG-REC-136** Page publique sans compte : intitulé de l'offre, type, durée et créneaux encore futurs, aucun nom du jury. Choix = entretien planifié par la même fonction que la planification manuelle (au nom du RH qui a envoyé le lien), carte en « Entretien planifié », lien invalidé, confirmation au candidat avec invitation .ics.
+- **RG-REC-137** Lien expiré sans choix sur une carte encore « Présélectionné » : ligne dans « Mes tâches » du RH qui l'a envoyé (renvoyer un lien ou planifier soi-même). Lien révocable à tout moment depuis la fiche. Journal : création, révocation, choix (jamais le jeton).
+
+Critères : Étant donné une carte « Présélectionné » et 4 créneaux cochés, Quand le RH envoie le lien, Alors le candidat reçoit un courriel avec le lien ; Quand le candidat choisit le 2e créneau, Alors un entretien est planifié à cette heure, la carte passe en « Entretien planifié » et le lien ouvert à nouveau affiche « Ce lien n'est plus valable ». Étant donné 2 créneaux cochés, Alors l'envoi est refusé. Étant donné un manager ou un collaborateur, Quand il appelle l'action d'envoi, Alors refus côté serveur.
+
+- **RG-REC-138** Relance des grilles d'entretien (D-308, idée 3 du plan) : un entretien de recrutement non annulé, terminé depuis plus de 48 h (début + durée), dont la grille est absente ou non terminée, sur une candidature encore active, donne une ligne « grilles d'entretien à finaliser » dans « Mes tâches » de chacun de ses interlocuteurs (manager ou RH), avec un nombre et sans nom de candidat. La ligne disparaît dès que la grille est terminée ou la candidature close.
+
+Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille terminée, Quand l'interlocuteur se connecte le 10/12 à 12 h, Alors il voit « 1 grille d'entretien à finaliser » ; un autre manager ne voit rien ; Quand la grille est terminée, Alors la ligne disparaît.

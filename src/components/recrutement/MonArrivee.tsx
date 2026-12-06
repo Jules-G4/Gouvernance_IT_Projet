@@ -4,7 +4,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
+import { actionAccuserLecture, actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
 import s from "@/app/mon-arrivee/arrivee.module.css";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Badge, Banniere, Bouton, Carte, Champ, ChampFichier, Choix, Definitions } from "@/components/ui/base";
@@ -60,6 +60,39 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
       {d.motifReouverture && !verrouille && <Banniere statut="attention">{ARRIVEE.transmettre.rouvert(d.motifReouverture)}</Banniere>}
       {d.statut === "dpae_faite" && <Banniere statut="succes">{ARRIVEE.transmettre.dpaeFaite}</Banniere>}
       {d.statut === "transmis" && <Banniere statut="succes">{ARRIVEE.transmettre.attente}</Banniere>}
+
+      {/* D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 */}
+      {d.semaine && (
+        <Carte>
+          <section className={s.carte} aria-labelledby="t-semaine">
+            <h2 id="t-semaine">Ma première semaine</h2>
+            <p>Le {dateFr(d.entreprise.arrivee)}, ton premier jour : {d.semaine.programme.join(", ").toLowerCase()}.</p>
+            {d.semaine.manager && <p><strong>Ton manager :</strong> {d.semaine.manager.prenom} {d.semaine.manager.nom}{d.semaine.manager.poste ? `, ${d.semaine.manager.poste}` : ""}</p>}
+            {d.semaine.parrain && <p><strong>Ton parrain :</strong> {d.semaine.parrain.prenom} {d.semaine.parrain.nom}{d.semaine.parrain.poste ? `, ${d.semaine.parrain.poste}` : ""}. Il t&apos;accompagne pendant ton premier mois.</p>}
+            {d.semaine.equipe.length > 0 && (
+              <>
+                <h3>Ton équipe ({d.semaine.equipe.length})</h3>
+                <ul className={s.equipeArrivee}>{d.semaine.equipe.map((x) => <li key={`${x.nom}-${x.prenom}-${x.poste}`}><span className={s.initiales} aria-hidden="true">{x.prenom[0]}{x.nom[0]}</span><span><strong>{x.prenom} {x.nom}</strong><br /><span className="legende">{x.poste}</span></span></li>)}</ul>
+              </>
+            )}
+          </section>
+        </Carte>
+      )}
+
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-docs">
+          <h2 id="t-docs">Documents à lire</h2>
+          <p className="legende">Lis chaque document, puis confirme. Ta confirmation est datée et gardée comme preuve de remise.</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--jules-esp-2)" }}>
+            {d.accuses.map((x) => (
+              <li key={x.id} style={{ display: "flex", gap: "var(--jules-esp-3)", alignItems: "center", flexWrap: "wrap" }}>
+                <span>{x.libelle}</span>
+                {x.luLe ? <Badge statut="succes" icone="coche">Lu le {dateFr(x.luLe.slice(0, 10))}</Badge> : <Bouton variante="secondaire" compact enCours={occupe} onClick={() => appeler(() => actionAccuserLecture(x.id), null)}>J&apos;ai lu ce document</Bouton>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Carte>
 
       <Carte>
         <section className={s.carte} aria-labelledby="t-infos">

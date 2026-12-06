@@ -1037,8 +1037,12 @@ export const FAIRE = {
   onboardings: (n: number) => (n > 1 ? `${n} onboardings sont à clôturer.` : "1 onboarding est à clôturer."),
   lienOnboarding: "Voir les onboardings",
   cocher: (texte: string) => `C'est fait : masquer « ${texte} »`,
+  /** D-302 : ce que fait la case, dit une fois en tête de liste */
+  aideCase: "Coche une tâche faite pour la masquer : elle revient dès qu'il y a du nouveau.",
   masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
   reafficher: "Tout réafficher",
+  reporter: (texte: string) => `Reporter à demain : « ${texte} »`,
+  erreurReporter: "Oups, la tâche n'a pas pu être reportée. Réessaie dans un instant.",
   erreurMasquer: "Oups, la tâche n'a pas pu être masquée. Réessaie dans un instant.",
   voirLeMotif: "Voir le motif",
   voirMaDemande: "Voir ma demande",

@@ -99,3 +99,20 @@ export function versRecherche(f: FiltreStats): string {
   q.set("au", f.au);
   return q.toString();
 }
+
+/**
+ * D-313 (idée 18) : période précédente = même nombre de jours, juste avant `du` (ex. 01/01 au 31/03 de 90 jours : les 90 jours d'avant).
+ * Calcul pur ; les dates sont des jours AAAA-MM-JJ valides (déjà contrôlées par lireFiltreStats).
+ */
+export function periodePrecedente(du: string, au: string): { du: string; au: string } {
+  const jours = Math.round((Date.parse(`${au}T00:00:00Z`) - Date.parse(`${du}T00:00:00Z`)) / 86400000) + 1;
+  const fin = new Date(Date.parse(`${du}T00:00:00Z`) - 86400000);
+  const debut = new Date(fin.getTime() - (jours - 1) * 86400000);
+  return { du: debut.toISOString().slice(0, 10), au: fin.toISOString().slice(0, 10) };
+}
+
+/** D-313 : variation en % d'un indicateur ; null si la période précédente n'a rien à comparer (valeur absente ou nulle). */
+export function variationPourcent(actuel: number | null, precedent: number | null): number | null {
+  if (actuel === null || precedent === null || precedent === 0) return null;
+  return Math.round(((actuel - precedent) / precedent) * 1000) / 10;
+}

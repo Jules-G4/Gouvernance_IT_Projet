@@ -5,9 +5,10 @@
  * Le rôle et le compteur d'incohérences sont calculés sur le serveur et transmis ici ;
  * le compteur n'existe que pour un RH_ADMIN actif (INC-01).
  */
+import RetourIntelligent, { SuiviNavigation } from "@/components/ui/RetourIntelligent";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, Bouton, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -20,6 +21,7 @@ import TiroirJules from "@/components/jules/TiroirJules";
 import { JULES_TIROIR } from "@/lib/libelles-jules";
 import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
+import Cloche from "./Cloche";
 import RaccourciRecherche from "./RaccourciRecherche";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
@@ -39,6 +41,8 @@ export interface ProfilCoquille {
 /** Titre et retour de l'en-tête mobile selon la page. */
 function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (chemin === "/") return null;
+  // Point 2 de l'état des lieux UX (05/12) : ces pages ont déjà leur propre « Retour aux offres » ; pas de second retour dans l'en-tête
+  if (/^\/recrutement\/(offres\/(?!nouvelle$)[^/]+|modeles-grille)$/.test(chemin)) return null;
   if (chemin === "/moi") return { titre: NAVIGATION.moi, retour: "/" };
   if (chemin === "/collaborateurs") return { titre: "", retour: "/" };
   if (/^\/collaborateurs\/[^/]+$/.test(chemin)) return { titre: "", retour: "/collaborateurs" };
@@ -172,14 +176,15 @@ export default function Coquille({
           aria-valuemin={0} aria-valuemax={LARGEURS_BARRE.ouvert} aria-valuenow={LARGEURS_BARRE[barre]} onKeyDown={clavierPoignee} onPointerDown={tirer}
         />
       )}
+      <Suspense fallback={null}><SuiviNavigation /></Suspense>
       <div className={s.principal}>
-        <div className={jt.barreHaute}><BoutonJules variante="bureau" /></div>
+        <div className={jt.barreHaute}><Cloche /><BoutonJules variante="bureau" /></div>
         <header className={s.enTete}>
           {enTete ? (
             <>
-              <Link href={enTete.retour} className={s.retour}>
+              <RetourIntelligent href={enTete.retour} className={s.retour}>
                 <Icone nom="retour" /> {NAVIGATION.retour}
-              </Link>
+              </RetourIntelligent>
               {enTete.titre && <p className={s.titreEnTete}>{enTete.titre}</p>}
             </>
           ) : (
@@ -191,6 +196,7 @@ export default function Coquille({
               </span>
             </>
           )}
+          <Cloche />
           <BoutonJules variante="mobile" />
           {/* D-052 : le bloc nom + rôle est le point d'accès au profil et à la déconnexion (page /moi), aussi sur téléphone */}
           <Link href="/moi" className={s.profilEnTete} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>

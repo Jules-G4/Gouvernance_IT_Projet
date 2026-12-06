@@ -11,3 +11,7 @@
 .piece { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
 @media (max-width: 720px) { .grille { grid-template-columns: 1fr; } }
+/* D-303 : équipe de la première semaine, initiales en pastille, 2 colonnes dès la tablette */
+.equipeArrivee { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.equipeArrivee li { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.initiales { flex: none; width: 40px; height: 40px; border-radius: var(--jules-radius-pilule); background: var(--jules-poudre); color: var(--jules-brun); display: inline-flex; align-items: center; justify-content: center; font-weight: var(--jules-poids-action); }

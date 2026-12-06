@@ -12,13 +12,13 @@ import s from "./recrutement.module.css";
 
 export default function CreationCollaborateurClient({ f }: { f: FormulaireCreation }) {
   const [v, setV] = useState({
-    nom: f.nom, prenom: f.prenom, email: f.email, dateNaissance: "", salaire: "", modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
+    nom: f.nom, prenom: f.prenom, email: "" /* jamais l'adresse personnelle du candidat : adresse pro automatique (D-190, D-299) */, dateNaissance: "", salaire: "", modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
     intitule: f.intitule, competences: f.competences.replaceAll("|", ", "), niveauFormation: "", dateFinContrat: "", idManager: "", sansManager: false,
   });
   const [confirmer, setConfirmer] = useState(false);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
-  const [fait, setFait] = useState<{ id: number; actif: boolean; arrivee: string; avertissements: string[] } | null>(null);
+  const [fait, setFait] = useState<{ id: number; actif: boolean; arrivee: string; avertissements: string[]; acces: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
   // RG-REC-51 : conversion affichée avant validation ; RG-REC-50 : message du plancher dès la saisie (le serveur recontrôle tout)
@@ -35,7 +35,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
     setOccupe(true); setErreurs({}); setGlobal(null);
     try {
       const r = await actionCreerCollaborateur(f.onboardingId, { ...v, confirmeSansManager: v.sansManager, confirmation: true });
-      if ("statut" in r && r.statut === "ok") { setFait({ id: r.id, actif: r.actif, arrivee: r.arrivee, avertissements: r.avertissements }); setConfirmer(false); return; }
+      if ("statut" in r && r.statut === "ok") { setFait({ id: r.id, actif: r.actif, arrivee: r.arrivee, avertissements: r.avertissements, acces: r.acces }); setConfirmer(false); return; }
       setConfirmer(false);
       if ("statut" in r && r.statut === "echec") { setErreurs(r.champs ?? {}); setGlobal(r.message); }
       else setGlobal("Oups, ça n'a pas marché : rien n'a été créé. Vérifie ta connexion, puis réessaie. Ce que tu as saisi est conservé.");
@@ -46,10 +46,13 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   if (fait) {
     return (
       <div className={s.pile}>
+        {fait.acces === "echec" && <Banniere statut="attention"><p>Les accès n&apos;ont pas pu être envoyés. Renvoie-les depuis le dossier d&apos;arrivée de la fiche d&apos;onboarding.</p></Banniere>}
         <Banniere statut="succes" titre="C'est créé !">
-          <p>La fiche {fait.id} de {f.prenom} {f.nom} existe.{fait.actif ? " Son compte est actif." : ` Statut : Inactif — Embauche à venir le ${dateFr(fait.arrivee)}. Elle deviendra active toute seule le jour de son arrivée.`}</p>
+          <p>La fiche {fait.id} de {f.prenom} {f.nom} existe.{fait.actif ? " Son compte est actif." : ` Son compte est actif, limité à « Mon arrivée » (dépôt des documents) jusqu'au ${dateFr(fait.arrivee)} ; accès complet le jour de son arrivée.`}</p>
           {fait.avertissements.map((a) => <p key={a}>{a}</p>)}
-          <p>Le mot de passe de démonstration commun est indiqué dans le README.</p>
+          {fait.acces === "reel" && <p>Le lien d&apos;activation et le code sont partis à son adresse personnelle.</p>}
+          {fait.acces === "demo" && <p>Mode démonstration : le lien d&apos;activation et le code sont dans la boîte d&apos;envoi de démonstration du dossier d&apos;arrivée (aucun envoi réel).</p>}
+          {fait.acces === "sans_objet" && <p>Le mot de passe de démonstration commun est indiqué dans le README.</p>}
         </Banniere>
         <div className={s.actions}>
           <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`}>Retour à la fiche d'onboarding</LienBouton>
@@ -61,7 +64,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   return (
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); setConfirmer(true); }} noValidate>
       <h1>Créer le collaborateur</h1>
-      <p className="legende">Rien n'est créé tant que tu n'as pas validé. Les champs grisés viennent de l'offre : ils ne se modifient pas ici. Cette action crée la fiche ET le compte de connexion.</p>
+      <p className="legende">Rien n'est créé avant ta validation. Les champs grisés viennent de l'offre.</p>
       {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
       {smic && !erreurs.salaire && <Banniere statut="attention"><p>{smic}</p></Banniere>}
       <div className={s.grille2}>
@@ -101,14 +104,15 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {champ("niveauFormation", "Niveau de formation (facultatif)")}
       <div className={s.actions}>
         <Bouton type="submit" enCours={occupe}>Créer le collaborateur</Bouton>
-        <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`} variante="discret">Retour au formulaire</LienBouton>
+        <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`} variante="discret">Compléter plus tard</LienBouton>
       </div>
       {confirmer && (
         <FenetreConfirmation titre={`Créer la fiche et le compte de ${v.prenom} ${v.nom} ?`} libelleConfirmer="Créer" libelleAnnuler="Retour au formulaire" enCours={occupe} onAnnuler={() => setConfirmer(false)} onConfirmer={creer}>
           <ul className={s.liste}>
             <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email || "créé automatiquement : initiale du prénom + nom@entreprise.fr"}) seront créés ensemble.</li>
-            <li>Le mot de passe de démonstration commun s'applique (voir le README).</li>
-            <li>{f.arrivee > dateDuJourParis() ? `Embauche à venir le ${dateFr(f.arrivee)} : la personne sera inactive et invisible des managers jusqu'à son arrivée.` : "La date d'arrivée est atteinte : la personne sera active tout de suite."}</li>
+            <li>{f.arrivee > dateDuJourParis()
+              ? `Le lien d'activation et le code partent tout de suite à son adresse personnelle. Compte actif, limité à « Mon arrivée » (dépôt des documents) jusqu'au ${dateFr(f.arrivee)} ; invisible des managers et accès complet le jour de son arrivée.`
+              : "La date d'arrivée est atteinte : compte actif tout de suite, mot de passe de démonstration commun (voir le README)."}</li>
             <li>Un collaborateur ne se supprime pas dans l'application.</li>
           </ul>
         </FenetreConfirmation>

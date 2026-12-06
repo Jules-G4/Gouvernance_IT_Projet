@@ -5,6 +5,7 @@
  * - Lien et code : générés ici, stockés HACHÉS, jamais écrits dans la trace ni affichés au RH.
  * - Pièces : espace privé « justificatifs-dpae », nom aléatoire, type vérifié par le contenu, adresse temporaire de 60 s.
  */
+import { equipe, premiereSemaineVisible, programmePremierJour, type Collegue } from "./premiere-semaine-regles";
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { ajouterJours } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -13,7 +14,7 @@ import { clientServeur } from "@/lib/supabase/serveur";
 import { charger } from "./onboarding";
 import { admin, echec, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  alerteDpae, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
+  alerteDpae, accuses, estDocumentAccueil, type AccuseVue, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
   VALIDITE_LIEN_JOURS, type NiveauAlerteDpae, type StatutDossier, type TypeJustificatif,
 } from "./arrivee-regles";
 import { courrielCode, courrielLien } from "./arrivee-courriels";
@@ -68,6 +69,21 @@ export interface DossierPersonne {
   entreprise: { poste: string; service: string; contrat: string; arrivee: string; manager: string | null; email: string };
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
   pieces: PieceVue[]; obligatoires: TypeJustificatif[];
+  /** D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 ; null avant. */
+  /** D-316 : accusés de lecture des documents d'accueil. */ accuses: AccuseVue[];
+  semaine: { programme: string[]; manager: Collegue | null; parrain: Collegue | null; equipe: Collegue[] } | null;
+}
+
+/** Lecture tolérante : sans la migration 34, aucun accusé n'est enregistré. */
+async function lireAccuses(onboardingId: string): Promise<AccuseVue[]> {
+  const r = await admin().from("rec_accuses_lecture").select("document, lu_le").eq("onboarding_id", onboardingId).limit(10);
+  return accuses(r.error ? [] : ((r.data ?? []) as { document: string; lu_le: string }[]));
+}
+
+export async function accuserLecture(f: FuturCtx, document: unknown): Promise<{ statut: "ok" } | Echec> {
+  if (!estDocumentAccueil(document)) return echec("REC_ERREUR");
+  const r = await rpc("rec_accuser_lecture", { p_onboarding: f.onboardingId, p_document: document, p_auteur: f.idCollaborateur, p_libelle: f.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
 async function lignesDossier(onboardingId: string) {
@@ -92,7 +108,33 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
     const m = await a.from("collaborateurs").select("prenom, nom").eq("id_collaborateur", c.data.id_manager).maybeSingle();
     if (m.data) manager = `${m.data.prenom} ${m.data.nom}`;
   }
+  // D-303 (RG-ONB-SEM-01, 02) : à partir de J-7 seulement ; collègues du même manager (prénom, nom, poste), rien d'autre
+  let semaine: DossierPersonne["semaine"] = null;
+  if (premiereSemaineVisible(f.dateRef, ob.date_arrivee)) {
+    let chef: Collegue | null = null;
+    let collegues: Collegue[] = [];
+    if (c.data.id_manager) {
+      const [m, e] = await Promise.all([
+        a.from("collaborateurs").select("prenom, nom, intitule_poste").eq("id_collaborateur", c.data.id_manager).maybeSingle(),
+        a.from("collaborateurs").select("id_collaborateur, prenom, nom, intitule_poste, date_embauche, date_fin_contrat").eq("id_manager", c.data.id_manager).limit(200),
+      ]);
+      if (m.data) chef = { prenom: m.data.prenom, nom: m.data.nom, poste: m.data.intitule_poste ?? "" };
+      collegues = equipe(((e.data ?? []) as { id_collaborateur: number; prenom: string; nom: string; intitule_poste: string | null; date_embauche: string | null; date_fin_contrat: string | null }[])
+        .map((x) => ({ id: x.id_collaborateur, prenom: x.prenom, nom: x.nom, poste: x.intitule_poste, embauche: x.date_embauche, fin: x.date_fin_contrat })), f.idCollaborateur, f.dateRef);
+    }
+    // D-303 (RG-ONB-PAR-01) : parrain, s'il est choisi (lecture tolérante tant que la migration 30 n'est pas appliquée)
+    let parrain: Collegue | null = null;
+    const po = await a.from("onboardings").select("parrain_id").eq("id", f.onboardingId).maybeSingle();
+    const pid = !po.error && po.data ? (po.data as { parrain_id: number | null }).parrain_id : null;
+    if (pid) {
+      const pp = await a.from("collaborateurs").select("prenom, nom, intitule_poste").eq("id_collaborateur", pid).maybeSingle();
+      if (pp.data) parrain = { prenom: pp.data.prenom, nom: pp.data.nom, poste: pp.data.intitule_poste ?? "" };
+    }
+    semaine = { programme: programmePremierJour(), manager: chef, parrain, equipe: collegues };
+  }
+  const lus = await lireAccuses(f.onboardingId);
   return {
+    semaine, accuses: lus,
     prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance,
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,
@@ -196,6 +238,7 @@ export interface DossierRhVue {
   collaborateurCree: boolean; arriveeFuture: boolean; etat: ReturnType<typeof etatDossier>; statut: StatutDossier; accesEnvoyeLe: string | null;
   infosConfirmees: boolean; infosModifiees: string | null; pieces: PieceVue[]; motifReouverture: string | null; transmisLe: string | null; dpaeLe: string | null;
   alerte: { niveau: NiveauAlerteDpae; jours: number } | null; mode: ModeEnvoi;
+  /** D-316 : accusés de lecture (RH). */ accuses: AccuseVue[];
   courriels: { id: string; destinataire: string; objet: string; corps: string; creeLe: string }[];
 }
 
@@ -224,7 +267,7 @@ export async function dossierRh(ctx: CtxRec, onboardingId: unknown): Promise<{ s
     dossier: {
       collaborateurCree: cree, arriveeFuture: ob.date_arrivee > ctx.dateRef, etat: etatDossier({ accesEnvoye: ob.acces_envoye_le !== null, statut }), statut, accesEnvoyeLe: ob.acces_envoye_le,
       infosConfirmees: ob.infos_confirmees_le !== null, infosModifiees: ob.infos_modifiees, pieces: pieces(ob.sejour_concerne, presents), motifReouverture: ob.rouvert_motif,
-      transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels,
+      transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels, accuses: await lireAccuses(l.ob.id),
     },
   };
 }

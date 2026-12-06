@@ -32,7 +32,7 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   const nbDem = await nbDemandesEnAttente(g.ctx).catch(() => 0); // D-253 : compteur de l'onglet « Demandes » (RH)
   return (
     <div className={s.pile}>
-      <OngletsRecrutement actif="calendrier" rh={g.ctx.estRh} candidats={aDroit(g.ctx)} demandes={nbDem} />
+      <OngletsRecrutement actif="calendrier" recherche={aDroit(g.ctx)} rh={g.ctx.estRh} candidats={aDroit(g.ctx)} demandes={nbDem} />
       <EnTetePage titre="Calendrier" sousTitre="Les entretiens de recrutement et tes événements, par jour, semaine ou mois." />
       <CalendrierEntretiens vue={r.vue} du={r.du} au={r.au} reference={r.reference} aujourdhui={g.ctx.dateRef} creneaux={r.creneaux} evenements={evenements} />
       {r.creneaux.length === 0 && evenements.length === 0 && <EtatVide titre={`Aucun entretien du ${dateFr(r.du)} au ${dateFr(r.au)}.`} />}

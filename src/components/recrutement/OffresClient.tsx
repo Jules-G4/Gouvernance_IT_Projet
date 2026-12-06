@@ -7,6 +7,7 @@
 import { resumeEtapes, type TacheRecrutement } from "@/lib/recrutement/a-faire";
 import FiltresOffres, { FILTRES_OFFRES_VIDES, type EtatFiltresOffres } from "./FiltresOffres";
 import ListeAClore from "./ListeAClore";
+import CooptationClient from "./CooptationClient";
 import PostulerClient from "./PostulerClient";
 import type { EtatBouton } from "@/lib/recrutement/interne";
 import type { CandidatureAClore } from "@/lib/recrutement/cloture";
@@ -132,6 +133,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     )}
                   </div>
                   <div className={s.actions}>
+                    {vueCollaborateur && o.statut === "publiee" && <CooptationClient offreId={o.id} intitule={o.intitule} />}
                     {vueCollaborateur && etatsPostuler[o.id] && <PostulerClient offreId={o.id} intitule={o.intitule} etat={etatsPostuler[o.id]} />}
                     <LienBouton href={`/recrutement/offres/${o.id}`} variante="secondaire" compact>{o.kanban ? "Ouvrir le tableau" : "Voir l'offre"}</LienBouton>
                     {rh && o.mienne && o.statut === "brouillon" && <Bouton compact onClick={() => setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] })}>Publier</Bouton>}

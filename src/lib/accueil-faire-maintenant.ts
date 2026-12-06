@@ -52,9 +52,9 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
     .map((x) => x.l);
 }
 
-export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = []): CarteFaire {
+export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = [], aujourdhui?: string): CarteFaire {
   const toutes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
-  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques);
+  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques, aujourdhui);
   const m = masquees ? { masquees } : {};
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
@@ -106,6 +106,31 @@ export function ligneDecisionDemande(d: { id: string; intitule: string; statut: 
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 
+/** D-303 (RG-REC-131) : salaires proposés à approuver par le manager de l'offre. */
+export function ligneApprobations(n: number): LigneFaire | null {
+  return n > 0 ? { id: "approbations-offre", ordre: 2, nombre: n, texte: n > 1 ? `${n} salaires proposés attendent ton approbation avant l'envoi de l'offre.` : "1 salaire proposé attend ton approbation avant l'envoi de l'offre.", lien: { href: "/recrutement", libelle: "Voir les offres" } } : null;
+}
+
+/** D-309 (lot C, point 21 ; RG-REC-127) : recrues à surveiller en période d'essai (RH seulement : la liste ne calcule la vigilance que pour le RH). */
+export function ligneVigilance(n: number): LigneFaire | null {
+  return n > 0 ? { id: "vigilance-integration", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} recrues à surveiller en période d'essai (suivi d'intégration).` : "1 recrue à surveiller en période d'essai (suivi d'intégration).", lien: { href: "/recrutement/onboarding", libelle: "Voir l'onboarding" } } : null;
+}
+
+/** D-308 (RG-REC-138) : grilles d'entretien non terminées plus de 48 h après l'entretien (interlocuteur seulement). */
+export function ligneGrillesEnRetard(n: number): LigneFaire | null {
+  return n > 0 ? { id: "grilles-en-retard", ordre: 2, attention: true, nombre: n, texte: n > 1 ? `${n} grilles d'entretien à finaliser : l'entretien date de plus de 48 h.` : "1 grille d'entretien à finaliser : l'entretien date de plus de 48 h.", lien: { href: "/recrutement/calendrier", libelle: "Ouvrir le calendrier" } } : null;
+}
+
+/** D-303 (RG-REC-137) : liens de créneaux expirés sans choix du candidat (cartes encore en « Présélectionné »). */
+export function ligneLiensExpires(n: number): LigneFaire | null {
+  return n > 0 ? { id: "liens-creneaux-expires", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} candidats n'ont pas choisi leur créneau à temps : renvoie un lien ou planifie toi-même.` : "1 candidat n'a pas choisi son créneau à temps : renvoie un lien ou planifie toi-même.", lien: { href: "/recrutement/pipeline", libelle: "Voir mon pipeline" } } : null;
+}
+
+/** D-303 (RG-ONB-PAR-02) : tâches de parrain à faire (échéance atteinte ou dans 7 jours). */
+export function ligneParrainage(n: number): LigneFaire | null {
+  return n > 0 ? { id: "parrainage", ordre: 3, nombre: n, texte: n > 1 ? `Parrainage : ${n} moments à prévoir avec ta nouvelle recrue.` : "Parrainage : 1 moment à prévoir avec ta nouvelle recrue.", lien: { href: "/parrainage", libelle: "Voir" } } : null;
+}
+
 /** D-291 (RG-REC-124) : questionnaire d'intégration ouvert (J+30) et pas encore rempli : une action pour la personne recrutée. */
 export function ligneQuestionnaireIntegration(ouvert: boolean): LigneFaire | null {
   return ouvert ? { id: "questionnaire-integration", ordre: 3, texte: "Ton questionnaire d'intégration est prêt : 2 minutes pour nous dire comment se passe ton arrivée.", lien: { href: "/integration", libelle: "Répondre" } } : null;
@@ -149,6 +174,21 @@ export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
+/** D-322 : recommandations de collaborateurs à traiter (RH) : un nombre, jamais un nom. */
+export function ligneCooptations(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "cooptations", ordre, nombre: n, texte: n > 1 ? `${n} recommandations de collaborateurs à contacter.` : "1 recommandation de collaborateur à contacter.", lien: { href: "/recrutement/cooptations", libelle: "Voir les recommandations" } } : null;
+}
+
+/** D-317 (RG-STA-08) : alertes People analytics > Recrutement remontées à l'accueil du RH (un nombre, jamais un nom). */
+export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "alertes-pa", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} points d'attention dans People analytics > Recrutement.` : "1 point d'attention dans People analytics > Recrutement.", lien: { href: "/people-analytics?onglet=recrutement", libelle: "Voir les alertes" } } : null;
+}
+
+/** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
+export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: number): LigneFaire[] {
+  return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));
+}
+
 /** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */
 export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
   return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: ENTRETIENS, libelle: FAIRE.lienEntretiens } } : null;
@@ -157,23 +197,27 @@ export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
 // ---------------------------------------------------------------------------
 // D-141, RG-GTA-150 : tâches cochées « C'est fait », masquées jusqu'à du nouveau
 // ---------------------------------------------------------------------------
-export interface MasqueTache { tache: string; nombre: number | null }
+/** `jusquAu` (D-311) : masque « Reporter à demain » : tâche cachée jusqu'à ce jour (AAAA-MM-JJ, Paris) ; null = masque « C'est fait ». */
+export interface MasqueTache { tache: string; nombre: number | null; jusquAu?: string | null }
 
 /**
  * Une ligne est masquée si la personne l'a cochée ET que son nombre n'a pas augmenté depuis (une ligne sans nombre reste masquée tant
  * qu'elle existe). `perimes` : masques dont la tâche n'existe plus, à effacer pour qu'une réapparition soit toujours montrée.
  */
-export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[]): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
-  const parTache = new Map(masques.map((m) => [m.tache, m]));
+export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[], aujourdhui: string = new Date().toISOString().slice(0, 10)): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
+  // D-311 : un report échu est ignoré (la tâche revient) et son masque est périmé
+  const echus = masques.filter((m) => m.jusquAu && m.jusquAu <= aujourdhui).map((m) => m.tache);
+  const actifs = masques.filter((m) => !(m.jusquAu && m.jusquAu <= aujourdhui));
+  const parTache = new Map(actifs.map((m) => [m.tache, m]));
   const visibles: LigneFaire[] = [];
   let masquees = 0;
   for (const l of lignes) {
     const m = parTache.get(l.id);
-    if (m && (l.nombre ?? 0) <= (m.nombre ?? 0)) masquees++;
+    if (m && (m.jusquAu || (l.nombre ?? 0) <= (m.nombre ?? 0))) masquees++;
     else visibles.push(l);
   }
   const presentes = new Set(lignes.map((l) => l.id));
-  return { visibles, masquees, perimes: masques.filter((m) => !presentes.has(m.tache)).map((m) => m.tache) };
+  return { visibles, masquees, perimes: [...new Set([...echus, ...actifs.filter((m) => !presentes.has(m.tache)).map((m) => m.tache)])] };
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */
