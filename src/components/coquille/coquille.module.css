@@ -176,11 +176,11 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
 
 /* D-324 : cloche de notifications (jetons --jules-* uniquement) */
 .cloche { position: relative; display: inline-flex; }
-.clocheBouton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-rayon-m, 12px); background: var(--jules-blanc); color: inherit; cursor: pointer; }
-.clocheBouton:hover { background: var(--jules-fond-doux, var(--jules-bordure-douce)); }
-.clochePastille { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--jules-couleur-primaire, currentColor); color: var(--jules-blanc); font-size: var(--jules-t-xs, 0.75rem); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-.clocheListe { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(360px, 90vw); max-height: 60vh; overflow: auto; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-rayon-m, 12px); padding: var(--jules-esp-3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); display: grid; gap: var(--jules-esp-2); }
+.clocheBouton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: inherit; cursor: pointer; }
+.clocheBouton:hover { background: var(--jules-surface-2); }
+.clochePastille { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); font-size: var(--jules-t-xs); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.clocheListe { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(360px, 90vw); max-height: 60vh; overflow: auto; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); box-shadow: var(--jules-ombre-menu); display: grid; gap: var(--jules-esp-2); }
 .clocheListe ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
-.clocheListe a { display: block; padding: var(--jules-esp-2); border-radius: var(--jules-rayon-s, 8px); color: inherit; text-decoration: none; }
-.clocheListe a:hover, .clocheListe a:focus-visible { background: var(--jules-bordure-douce); }
-.clocheTitre { margin: 0; font-weight: 700; font-size: var(--jules-t-sm, 0.875rem); }
+.clocheListe a { display: block; padding: var(--jules-esp-2); border-radius: var(--jules-radius-petit); color: inherit; text-decoration: none; }
+.clocheListe a:hover, .clocheListe a:focus-visible { background: var(--jules-surface-2); }
+.clocheTitre { margin: 0; font-weight: 700; font-size: var(--jules-t-sm); }
