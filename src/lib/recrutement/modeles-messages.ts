@@ -78,7 +78,3 @@ export function modelesEtape(colonne: string, d: DonneesMessage): ModeleMessage[
     default: return [];
   }
 }
-
-/** Lien « Ouvrir dans ma messagerie » : ouvert par le poste de la personne, aucun envoi par l'application. */
-export const lienMessagerie = (email: string, m: ModeleMessage) =>
-  `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(m.objet)}&body=${encodeURIComponent(m.texte)}`;
