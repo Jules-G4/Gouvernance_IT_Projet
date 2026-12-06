@@ -1168,6 +1168,10 @@ with attendus(mig, genre, objet) as (
     ('20261206000036','rls','signatures_offre'),
     ('20261206000036','fonction','rec_signature_demander'),
     ('20261206000036','fonction','rec_signature_decider'),
+    ('20261206000038','table','signatures_audit'),
+    ('20261206000038','rls','signatures_audit'),
+    ('20261206000038','fonction','rec_signature_code_emettre'),
+    ('20261206000038','fonction','rec_signature_code_verifier'),
     ('20261206000035','table','cdd_informations'),
     ('20261206000035','rls','cdd_informations'),
     ('20261206000035','fonction','rec_demande_creer_cdd'),
@@ -1264,7 +1268,8 @@ migrations(mig, nom) as (
     ('20261206000040', '20261206000040_jules_demandes_rh'),
     ('20261206000041', '20261206000041_jules_journal'),
     ('20261206000036', '20261206000036_ecarts_best_of_breed'),
-    ('20261206000037', '20261206000037_reference_delai_embauche')
+    ('20261206000037', '20261206000037_reference_delai_embauche'),
+    ('20261206000038', '20261206000038_signature_preuve')
 ),
 -- Ce qui existe réellement dans la base (catalogues PostgreSQL, schéma public)
 presents(genre, objet) as (
