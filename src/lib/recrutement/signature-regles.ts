@@ -3,7 +3,7 @@
  * Preuve : empreinte SHA-256 du document, instant de la décision, nom saisi, empreinte hachée de l'adresse du visiteur. Le lien contient un secret aléatoire de 32 octets ;
  * la base ne garde que son empreinte. Le lien expire au bout de 14 jours. Régénérer un lien annule le précédent.
  */
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 
 export const VALIDITE_LIEN_SIGNATURE_JOURS = 14;
 export const nouveauSecretSignature = (): string => randomBytes(32).toString("base64url");
@@ -42,3 +42,30 @@ export function validerConditions(brut: Record<string, unknown>, aujourdhui: str
   else if (formule(lieu)) champs.lieu = "Ce texte ne peut pas commencer par =, +, - ou @. Retire ce caractère.";
   return Object.keys(champs).length ? { ok: false, champs } : { ok: true, v: { remuneration, dateEntree, lieu } };
 }
+
+// ---------------------------------------------------------------------------
+// D-336 (RG-REC-146 à 149) : code à usage unique reçu par courriel, journal d'audit, page de preuve
+// ---------------------------------------------------------------------------
+export const VALIDITE_CODE_MINUTES = 10;
+export const ESSAIS_CODE_MAX = 5;
+/** Code à 6 chiffres tiré avec un générateur cryptographique. */
+export const nouveauCode = (): string => String(randomInt(0, 1_000_000)).padStart(6, "0");
+/** Seule l'empreinte du code est conservée, liée au lien : le même code sur un autre lien ne donne pas la même empreinte. */
+export const empreinteCode = (secret: string, code: string): string => createHash("sha256").update(`code:${secret}:${code}`).digest("hex");
+export const codeValide = (v: unknown): v is string => typeof v === "string" && /^\d{6}$/.test(v.replace(/\s/g, ""));
+export const nettoyerCode = (v: string): string => v.replace(/\s/g, "");
+export const expirationCode = (maintenant: Date): Date => new Date(maintenant.getTime() + VALIDITE_CODE_MINUTES * 60_000);
+
+/** Courriel du code : jamais le lien ni le contenu de l'offre, seulement le code et sa durée. */
+export function courrielCode(prenom: string, code: string): { objet: string; corps: string } {
+  return {
+    objet: "Ton code pour signer ton offre",
+    corps: `Bonjour ${prenom},\n\nTon code de confirmation : ${code}\n\nIl est valable ${VALIDITE_CODE_MINUTES} minutes et ne s'utilise qu'une fois. Saisis-le sur la page de signature de ton offre.\nSi tu n'as rien demandé, ignore ce message : rien ne sera signé sans ce code.`,
+  };
+}
+
+export type EvenementAudit = "code_envoye" | "code_faux" | "code_valide" | "code_bloque" | "signee" | "refusee";
+export const LIBELLE_AUDIT: Record<EvenementAudit, string> = {
+  code_envoye: "Code envoyé par courriel", code_faux: "Code erroné saisi", code_valide: "Code confirmé", code_bloque: "Essais épuisés, code bloqué", signee: "Offre acceptée", refusee: "Offre refusée",
+};
+export interface LigneAudit { evenement: EvenementAudit; aLe: string; visiteur: string | null }

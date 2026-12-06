@@ -65,6 +65,7 @@ export default function SuiviOffre({ fiche, modifiable, apres }: { fiche: FicheV
         <div className={s.pile}>
           <h4>Signature de l&apos;offre</h4>
           {suivi.signature && <p role="status">{suivi.signature.statut === "signee" ? `Signée par ${suivi.signature.nom ?? "le candidat"} le ${dateFr((suivi.signature.decideLe ?? "").slice(0, 10))}.` : suivi.signature.statut === "refusee" ? `Refusée par le candidat le ${dateFr((suivi.signature.decideLe ?? "").slice(0, 10))}.` : suivi.signature.statut === "en_attente" ? `En attente de réponse (lien valable jusqu'au ${dateFr(suivi.signature.expireLe.slice(0, 10))}).` : "Dernier lien expiré ou annulé."}</p>}
+          {suivi.signature && (suivi.signature.statut === "signee" || suivi.signature.statut === "refusee") && <div className={s.actions}><LienBouton href={`/recrutement/offre-contrat/${fiche.id}/signe`} variante="secondaire">Offre signée avec preuve (PDF)</LienBouton></div>}
           {(!suivi.signature || suivi.signature.statut !== "signee") && (
             <>
               <p className={s.legende}>Le candidat reçoit un lien pour lire l&apos;offre puis l&apos;accepter ou la refuser en saisissant son nom (signature électronique simple). Ces conditions figurent dans le document.</p>

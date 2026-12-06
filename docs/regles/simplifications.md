@@ -261,3 +261,4 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 | S-REC-37 | Signature simple : pas de certificat, pas d'horodatage qualifié, pas de vérification d'identité ; valeur de preuve limitée à un faisceau d'indices. Un prestataire qualifié serait nécessaire pour un contrat. | D-334 | RG-REC-141 à 145 |
 | S-PA-04 | Références du marché : saisies à la main par le RH avec leur source ; aucune donnée externe importée ni inventée. | D-331 | RG-PA-RAP-04 |
 | S-ONB-05 | Matériel et départs : listes fixes et cochées à la main ; aucun lien avec un outil de provisioning ni d'annuaire (création et coupure de comptes manuelles). | D-332, D-333 | RG-ONB-MAT-01, RG-OFF-05 |
+| S-REC-38 | Le code de confirmation prouve l'accès à l'adresse déclarée dans la candidature, pas l'identité civile ; sans service de courriel configuré (COURRIEL_API_CLE), le code reste dans la boîte d'envoi de démonstration du RH. | D-336 | RG-REC-146 à 149 |
