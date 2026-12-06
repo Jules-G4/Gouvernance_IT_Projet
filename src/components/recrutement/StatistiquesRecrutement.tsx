@@ -12,6 +12,7 @@ import { BarresSources, Entonnoir, Histogramme } from "@/components/recrutement/
 import s from "@/components/recrutement/recrutement.module.css";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Banniere, Carte, EtatVide, Tableau } from "@/components/ui/base";
+import { classeBouton } from "@/components/ui/bouton-classes";
 import { dateHeure } from "@/lib/format";
 import { COLONNES_STATS, lignesStats, lignesStatsTout, type TableauStats } from "@/lib/recrutement/export-statistiques";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
@@ -53,7 +54,10 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
     <div className={s.pile}>
       <div className={s.entete}>
         <h2>Statistiques de recrutement</h2>
-        <div className={s.actions}>{exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}</div>
+        <div className={s.actions}>
+          <a href={`/people-analytics/codir?${new URLSearchParams({ services: f.services.join(","), offres: f.offres.join(","), statuts: f.statuts.join(","), du: f.du, au: f.au }).toString()}`} className={classeBouton({ variante: "secondaire", compact: true, children: "x" })} download>Synthèse CODIR (PDF)</a>
+          {exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}
+        </div>
       </div>
       <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
       {st.message && <Banniere statut="attention" role="alert"><p>{st.message}</p></Banniere>}
