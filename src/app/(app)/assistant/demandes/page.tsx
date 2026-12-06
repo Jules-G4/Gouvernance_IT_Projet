@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { EnTetePage } from "@/components/ui/base";
 import DemandesRhClient from "@/components/jules/DemandesRhClient";
-import { listeDemandesRh } from "@/lib/assistant/demandes-rh";
+import { listeDemandesRh, recapJules } from "@/lib/assistant/demandes-rh";
+import RecapJules from "@/components/jules/RecapJules";
 import { contexteRec } from "@/lib/recrutement/contexte";
 import { JULES_DEMANDE_RH as T } from "@/lib/libelles-jules";
 
@@ -17,9 +18,11 @@ export default async function PageDemandesRh() {
   if (c.etat !== "actif") return <AccesRefuse />;
   const r = await listeDemandesRh(c.ctx).catch(() => null);
   if (!r || r.statut !== "ok") return <AccesRefuse />;
+  const recap = await recapJules(c.ctx).catch(() => null);
   return (
     <>
       <EnTetePage titre={T.pageTitre} sousTitre={T.pageIntro} />
+      {recap?.statut === "ok" && <RecapJules lignes={recap.lignes} />}
       <DemandesRhClient lignes={r.lignes} />
     </>
   );

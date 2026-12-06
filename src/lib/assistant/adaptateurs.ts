@@ -30,10 +30,12 @@ const lecteurs: LecteursIdentite = {
   },
 };
 
-/** Journal minimal vers les journaux du serveur (code, rôle, vue, résultat). Persistance en base : après les migrations. */
+/** Journal minimal (code, rôle, vue, résultat) : journaux du serveur et table jules_journal (D-343). Jamais le texte, un nom ni la réponse. */
 const journal: JournalAssistant = {
   async noter(e) {
     console.info(JSON.stringify({ evenement: "assistant", ...e, date: new Date().toISOString() }));
+    // D-343 : même ligne en base (code, rôle, vue, résultat) pour les récaps RH ; sans la migration 41, rien n'est écrit et rien ne casse
+    await adminServeur()?.rpc("jules_noter", { p_code: e.code.slice(0, 40), p_role: e.role, p_vue: e.vue, p_resultat: e.resultat });
   },
 };
 

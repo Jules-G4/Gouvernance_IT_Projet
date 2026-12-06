@@ -94,3 +94,11 @@ export const JULES_ACTIONS = {
   session: "Ta session a expiré. Reconnecte-toi.",
   mention: "Proposé par Jules, à relire avant de confirmer.",
 } as const;
+
+/** D-343 : récap des questions posées à Jules (RH). */
+export const JULES_RECAP = {
+  titre: "Ce que les collaborateurs demandent à Jules (7 derniers jours)",
+  vide: "Pas encore assez de questions pour dégager une tendance.",
+  ligne: (n: number, libelle: string) => `${n} fois : « ${libelle} ».`,
+  note: "Comptes anonymes : un sujet n'apparaît qu'à partir de 5 questions. Jules ne garde ni le texte tapé ni le nom des personnes.",
+} as const;
