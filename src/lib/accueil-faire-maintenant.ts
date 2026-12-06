@@ -14,6 +14,7 @@
  * une tâche peut être cochée « C'est fait » et reste masquée jusqu'à du nouveau (`appliquerMasques`).
  */
 import { FAIRE, TDB } from "@/lib/libelles";
+import { JULES_DEMANDE_RH } from "@/lib/libelles-jules";
 import { urlSuivi } from "@/lib/liens";
 import { adresseAvecRepere } from "@/lib/assistant/accompagnement";
 import { texteRappel } from "@/lib/absences/rappels";
@@ -177,6 +178,11 @@ export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
 /** D-322 : recommandations de collaborateurs à traiter (RH) : un nombre, jamais un nom. */
 export function ligneCooptations(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "cooptations", ordre, nombre: n, texte: n > 1 ? `${n} recommandations de collaborateurs à contacter.` : "1 recommandation de collaborateur à contacter.", lien: { href: "/recrutement/cooptations", libelle: "Voir les recommandations" } } : null;
+}
+
+/** D-341 (Jules J2) : demandes envoyées à la RH depuis Jules, pas encore prises en charge (un nombre, jamais un nom ni un message). */
+export function ligneDemandesJules(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "demandes-jules", ordre, nombre: n, texte: JULES_DEMANDE_RH.tache(n), lien: { href: "/assistant/demandes", libelle: JULES_DEMANDE_RH.tacheLien } } : null;
 }
 
 /** D-317 (RG-STA-08) : alertes People analytics > Recrutement remontées à l'accueil du RH (un nombre, jamais un nom). */
