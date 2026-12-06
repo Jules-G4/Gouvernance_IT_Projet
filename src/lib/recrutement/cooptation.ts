@@ -1,0 +1,53 @@
+/**
+ * D-322 (RG-REC-COO-01 à 04) : cooptation, accès base (SERVEUR). Recommander : tout collaborateur actif en vue Collaborateur, pour une offre publiée.
+ * Lister et traiter : RH_ADMIN en vue RH. Données d'un tiers : 60 jours au plus, supprimées au traitement. Lecture tolérante sans la migration 34.
+ */
+import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { libelleSensible } from "./mots";
+import { lireSaisieCooptation, validerCooptation } from "./cooptation-regles";
+import { saisirCandidat } from "./candidats";
+
+export async function recommander(ctx: CtxRec, offreId: unknown, brut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (ctx.vue !== "collaborateur" || !idOpaque(offreId)) { await tracerRefus(ctx, "cooptation_envoi", null, null); return refuse; }
+  const s = lireSaisieCooptation(brut);
+  const champs = validerCooptation(s);
+  if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
+  if (libelleSensible(s.message)) { await tracerRefus(ctx, "mot_exclu:cooptation", null, null); return echec("INT_MESSAGE_SENSIBLE"); }
+  const r = await rpc("rec_coopter", { p_offre: offreId, p_prenom: s.prenom, p_nom: s.nom, p_email: s.email, p_message: s.message, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
+}
+
+export interface CooptationVue { id: string; offreId: string; offre: string; coopteur: string; prenom: string; nom: string; email: string; message: string | null; le: string }
+
+async function lignes(): Promise<CooptationVue[]> {
+  const c = await admin().from("rec_cooptations").select("id, offre_id, coopteur_libelle, prenom, nom, email, message, cree_le").order("cree_le", { ascending: true }).limit(200);
+  if (c.error) return []; // migration 34 pas encore appliquée : rien à traiter
+  const ids = [...new Set((c.data ?? []).map((x) => x.offre_id as string))];
+  const o = ids.length ? await admin().from("offres_emploi").select("id, intitule").in("id", ids).limit(200) : { data: [], error: null };
+  const nom = new Map((o.data ?? []).map((x) => [x.id as string, x.intitule as string]));
+  return (c.data ?? []).map((x) => ({ id: x.id as string, offreId: x.offre_id as string, offre: nom.get(x.offre_id as string) ?? "Offre", coopteur: x.coopteur_libelle as string, prenom: x.prenom as string, nom: x.nom as string, email: x.email as string, message: (x.message as string | null) ?? null, le: x.cree_le as string }));
+}
+
+export async function listeCooptations(ctx: CtxRec): Promise<{ statut: "ok"; lignes: CooptationVue[] } | Refus> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "cooptation_liste", null, null); return refuse; }
+  return { statut: "ok", lignes: await lignes() };
+}
+export async function nbCooptations(ctx: CtxRec): Promise<number> {
+  if (!ctx.estRh) return 0;
+  const c = await admin().from("rec_cooptations").select("id", { count: "exact", head: true });
+  return c.error ? 0 : (c.count ?? 0);
+}
+
+/** Issue « candidature » : crée la candidature (source Cooptation, mêmes contrôles que la saisie du RH) ; « sans_suite » : classe sans suite. Dans les deux cas, les données du tiers sont supprimées. */
+export async function traiter(ctx: CtxRec, id: unknown, issue: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh || !idOpaque(id) || (issue !== "candidature" && issue !== "sans_suite")) { await tracerRefus(ctx, "cooptation_traitement", null, null); return refuse; }
+  const x = (await lignes()).find((l) => l.id === id);
+  if (!x) return echec("REC_INTROUVABLE");
+  if (!(await droitSurOffre(ctx, x.offreId, "cooptation_traitement"))) return refuse;
+  if (issue === "candidature") {
+    const r = await saisirCandidat(ctx, x.offreId, { nom: x.nom, prenom: x.prenom, email: x.email, source: "Cooptation", competences: "" });
+    if (r.statut !== "ok") return r;
+  }
+  const t = await rpc("rec_traiter_cooptation", { p_id: id, p_issue: issue, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return t.ok ? { statut: "ok" } : echec(t.code);
+}

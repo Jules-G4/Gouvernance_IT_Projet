@@ -7,6 +7,7 @@
  */
 import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
+import { nbCooptations } from "@/lib/recrutement/cooptation";
 import { mesArriveesAPreparer } from "@/lib/recrutement/arrivees-manager";
 import { texteArrivee } from "@/lib/recrutement/arrivees-manager-regles";
 import { approbationsAValider } from "@/lib/recrutement/approbation";
@@ -32,7 +33,7 @@ import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneCooptations, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -93,6 +94,12 @@ const sourceArrivees = (ordre: number) => proteger(async () => {
   const c = await contexteRec();
   if (c.etat !== "actif") return sourcePanne;
   return sourceOk(lignesArrivees((await mesArriveesAPreparer(c.ctx)).map((a) => ({ offreId: a.offreId, texte: texteArrivee(a) })), ordre));
+});
+/** D-322 : recommandations à contacter (RH en vue RH). */
+const sourceCooptations = (ordre: number) => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneCooptations(await nbCooptations(c.ctx).catch(() => 0), ordre)]);
 });
 /** D-317 : alertes People analytics (RH en vue RH) ; la lecture est refusée pour tout autre profil par statistiques(). */
 const sourceAlertesPa = () => proteger(async () => {
@@ -180,7 +187,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceLiensExpires(), sourceGrillesEnRetard()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceCooptations(5), sourceLiensExpires(), sourceGrillesEnRetard()]) };
   }
   return { etat: "aucune" };
 }

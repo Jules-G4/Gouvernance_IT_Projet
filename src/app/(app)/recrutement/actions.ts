@@ -25,6 +25,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { recommander, traiter as traiterCooptation } from "@/lib/recrutement/cooptation";
 import { annulerDemande, creerDemande, deciderDemande, relierDemande } from "@/lib/recrutement/demandes";
 import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
@@ -310,4 +311,12 @@ export async function actionMarquerPointIntegration(onboardingId: string, jalon:
 }
 export async function actionRepondreQuestionnaire(reponses: number[], commentaire: string) {
   return avecCtx((ctx) => repondreQuestionnaire(ctx, reponses, commentaire));
+}
+
+/** D-322 : cooptation (collaborateur) et traitement (RH). Le navigateur n'envoie que l'offre, la personne recommandée et son choix. */
+export async function actionRecommander(offreId: string, brut: Record<string, unknown>) {
+  return avecCtx((ctx) => recommander(ctx, offreId, brut));
+}
+export async function actionTraiterCooptation(id: string, issue: string) {
+  return avecCtx((ctx) => traiterCooptation(ctx, id, issue));
 }
