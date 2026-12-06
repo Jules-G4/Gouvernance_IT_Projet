@@ -3,7 +3,7 @@
  * Actions de « Mon arrivée » (D-265, RG-REC-111 à 113, 115). L'identité et le dossier viennent de la SESSION (contexteFutur) : le navigateur n'envoie
  * que ses choix (champs, type de pièce, fichier). Toute autre personne que le futur collaborateur reçoit « session ».
  */
-import { contexteFutur, confirmerMesInfos, deposerJustificatif, modifierMesInfos, monJustificatif, retirerJustificatif, transmettreMonDossier, type FuturCtx } from "@/lib/recrutement/arrivee";
+import { accuserLecture, contexteFutur, confirmerMesInfos, deposerJustificatif, modifierMesInfos, monJustificatif, retirerJustificatif, transmettreMonDossier, type FuturCtx } from "@/lib/recrutement/arrivee";
 
 type Rep<T> = T | { statut: "session" } | { statut: "erreur" };
 async function avecFutur<T>(f: (c: FuturCtx) => Promise<T>): Promise<Rep<T>> {
@@ -33,4 +33,7 @@ export async function actionTransmettreDossier() {
 }
 export async function actionOuvrirMonJustificatif(type: string) {
   return avecFutur((f) => monJustificatif(f, type));
+}
+export async function actionAccuserLecture(document: string) {
+  return avecFutur((f) => accuserLecture(f, document));
 }
