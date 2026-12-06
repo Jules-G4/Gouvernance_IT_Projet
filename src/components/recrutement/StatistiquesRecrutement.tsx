@@ -12,6 +12,7 @@ import { BarresSources, Entonnoir, Histogramme } from "@/components/recrutement/
 import s from "@/components/recrutement/recrutement.module.css";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Banniere, Carte, EtatVide, Tableau } from "@/components/ui/base";
+import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { classeBouton } from "@/components/ui/bouton-classes";
 import { dateHeure } from "@/lib/format";
 import { COLONNES_STATS, lignesStats, lignesStatsTout, type TableauStats } from "@/lib/recrutement/export-statistiques";
@@ -49,6 +50,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
       colonnes={COLONNES_STATS[t].map((c) => c.cle)} filtres={{}} tri={null} nbLignes={nb}
     />
   );
+  const alertes = alertesPeopleAnalytics(st);
   const periode = `du ${dateFr(f.du)} au ${dateFr(f.au)}`;
   return (
     <div className={s.pile}>
@@ -60,6 +62,14 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
         </div>
       </div>
       <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
+      {alertes.length > 0 && (
+        <Banniere statut="attention" role="status">
+          <div>
+            <p><strong>{alertes.length > 1 ? `${alertes.length} points d'attention` : "1 point d'attention"}</strong></p>
+            <ul>{alertes.map((x) => <li key={x.id}><strong>{x.titre}.</strong> {x.explication}</li>)}</ul>
+          </div>
+        </Banniere>
+      )}
       {st.message && <Banniere statut="attention" role="alert"><p>{st.message}</p></Banniere>}
       <p className="legende">Période {periode}. Calculées à l&apos;instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %.</p>
       {st.parOffre.length > 0 && st.cles.candidatures < SEUIL_ECHANTILLON && <Banniere statut="info"><p>Peu de données ({st.cles.candidatures} candidature{st.cles.candidatures > 1 ? "s" : ""} sur la période) : lis ces chiffres comme des ordres de grandeur, pas comme des tendances.</p></Banniere>}

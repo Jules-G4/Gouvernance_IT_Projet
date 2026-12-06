@@ -174,6 +174,11 @@ export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
+/** D-317 (RG-STA-08) : alertes People analytics > Recrutement remontées à l'accueil du RH (un nombre, jamais un nom). */
+export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "alertes-pa", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} points d'attention dans People analytics > Recrutement.` : "1 point d'attention dans People analytics > Recrutement.", lien: { href: "/people-analytics?onglet=recrutement", libelle: "Voir les alertes" } } : null;
+}
+
 /** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
 export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: number): LigneFaire[] {
   return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));

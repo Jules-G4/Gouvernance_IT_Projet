@@ -46,6 +46,7 @@ vi.mock("@/lib/recrutement/approbation", () => ({ approbationsAValider: async ()
 vi.mock("@/lib/recrutement/liens-creneaux", () => ({ liensExpiresRh: async () => 0 })); // D-303
 vi.mock("@/lib/recrutement/grilles-en-retard", () => ({ nbGrillesEnRetard: async () => 0 })); // D-308
 vi.mock("@/lib/recrutement/arrivees-manager", () => ({ mesArriveesAPreparer: async () => [] })); // D-315
+vi.mock("@/lib/recrutement/statistiques", () => ({ statistiques: async () => ({ statut: "refus" }) })); // D-317
 vi.mock("@/lib/recrutement/offres", () => ({ listeOffres: async () => ({ statut: "ok", rh: true, offres: [] }) }));
 vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0, decisionsRecentesDemandes: async () => [] }));
 vi.mock("@/lib/entretiens/tableaux", () => ({
