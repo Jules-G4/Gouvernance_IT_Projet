@@ -31,7 +31,7 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
     demarrer(async () => {
       const r = await actionEnvoyerMessageCandidat(fiche.id, id, texte);
       if ("statut" in r && r.statut === "ok" && "mode" in r) {
-        const pj = r.invitation ? " avec l'invitation au calendrier (.ics)" : "";
+        const pj = r.invitation ? " avec l'invitation au calendrier (.ics)" : "pdf" in r && r.pdf ? " avec l'offre de contrat (PDF)" : "";
         setRetour({ statut: "succes", texte: r.mode === "demo" ? `Mode démonstration : le courriel${pj} est enregistré, aucun envoi réel (service d'envoi non configuré).` : `Courriel envoyé à ${fiche.email}${pj}.` });
         await onEnvoye?.();
       } else setRetour({ statut: "erreur", texte: "message" in r && typeof r.message === "string" ? r.message : "Envoi impossible." });
@@ -52,6 +52,7 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
               <p className="legende">Objet : {m.objet}</p>
               <ZoneTexte id={`message-${m.id}`} libelle={`Texte du message « ${m.libelle} »`} libelleMasque rows={10} value={textes[m.id] ?? m.texte} onChange={(ev) => setTextes((t) => ({ ...t, [m.id]: ev.target.value }))} />
               {m.id === "confirmation" && e && <p className="legende">L&apos;invitation au calendrier (.ics) de l&apos;entretien est jointe au courriel.</p>}
+              {m.id === "offre" && <p className="legende">L&apos;offre de contrat (PDF) est jointe automatiquement quand le contrat le permet (CDI, CDD…).</p>}
               <div className={s.actions}>
                 {fiche.email && <Bouton compact disabled={envoi} onClick={() => envoyer(m.id, textes[m.id] ?? m.texte)} aria-label={`Envoyer le message « ${m.libelle} » au candidat`}>{envoi ? "Envoi…" : "Envoyer au candidat"}</Bouton>}
                 <Bouton variante="secondaire" compact onClick={() => copier(m.id, textes[m.id] ?? m.texte)} aria-label={`Copier le message « ${m.libelle} »`}>{copie === m.id ? "Copié" : "Copier"}</Bouton>

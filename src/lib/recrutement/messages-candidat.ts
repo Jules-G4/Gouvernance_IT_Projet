@@ -5,11 +5,13 @@
  * Réservé au RH gestionnaire de l'offre (action « candidat_message », D-206). Trace : un échange « email sortant » (RG-REC-114) sans le texte.
  */
 import { admin, droitSurCarte, echec, refuse, rpc, type CtxRec, type Echec, type Refus } from "./contexte";
-import { envoyerCourriels, modeEnvoi, type ModeEnvoi } from "./courriel";
+import { envoyerCourriels, modeEnvoi, type ModeEnvoi, type PieceJointe } from "./courriel";
+import { donneesOffreContrat } from "./offre-contrat";
+import { genererPdfOffreContrat, NOM_PDF_OFFRE_CONTRAT, offreContratPossible } from "./pdf";
 import { icsInvitation } from "./ics";
 import { controleMessage, modelesEtape, prochainEntretien, signer } from "./modeles-messages";
 
-export async function envoyerMessageCandidat(ctx: CtxRec, carteId: unknown, modeleId: unknown, texte: unknown): Promise<{ statut: "ok"; mode: ModeEnvoi; invitation: boolean } | Refus | Echec> {
+export async function envoyerMessageCandidat(ctx: CtxRec, carteId: unknown, modeleId: unknown, texte: unknown): Promise<{ statut: "ok"; mode: ModeEnvoi; invitation: boolean; pdf: boolean } | Refus | Echec> {
   const d = await droitSurCarte(ctx, carteId, "candidat_message");
   if (!d) return refuse;
   if (typeof modeleId !== "string") return echec("REC_MESSAGE_MODELE");
@@ -19,7 +21,7 @@ export async function envoyerMessageCandidat(ctx: CtxRec, carteId: unknown, mode
   const a = admin();
   const [c, o, e] = await Promise.all([
     a.from("candidatures").select("prenom, nom, email, colonne, offre_delai_reponse").eq("id", d.carte.id).single(),
-    a.from("offres_emploi").select("intitule").eq("id", d.offre.id).single(),
+    a.from("offres_emploi").select("intitule, type_contrat").eq("id", d.offre.id).single(),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, statut, lien_visio").eq("candidature_id", d.carte.id).limit(100),
   ]);
   if (c.error || o.error || e.error || !c.data || !o.data) throw new Error("message");
@@ -35,10 +37,16 @@ export async function envoyerMessageCandidat(ctx: CtxRec, carteId: unknown, mode
   const pieceJointe = invitation && entretien
     ? { nom: "entretien.ics", type: "text/calendar", contenu: icsInvitation({ ...entretien, poste: o.data.intitule }, maintenant) }
     : undefined;
-  const ok = await envoyerCourriels({ candidatureId: d.carte.id }, [{ destinataire: c.data.email, objet: modele.objet, corps: corps as string, pieceJointe }]);
+  // D-306 (lot B) : l'« Envoi de l'offre » joint l'offre de contrat PDF (RG-REC-119) quand elle est possible ; l'export reste tracé par donneesOffreContrat
+  let pdf: PieceJointe | undefined;
+  if (modele.id === "offre" && d.acces === "rh" && offreContratPossible(c.data.colonne, (o.data.type_contrat as string | null) ?? null)) {
+    const oc = await donneesOffreContrat(ctx, d.carte.id).catch(() => null);
+    if (oc && oc.statut === "ok") pdf = { nom: NOM_PDF_OFFRE_CONTRAT, type: "application/pdf", contenu: Buffer.from(genererPdfOffreContrat(oc.donnees, new Date())).toString("base64"), base64: true };
+  }
+  const ok = await envoyerCourriels({ candidatureId: d.carte.id }, [{ destinataire: c.data.email, objet: modele.objet, corps: corps as string, pieceJointe: pieceJointe ?? pdf }]);
   if (!ok) return echec("REC_MESSAGE_ENVOI");
   const mode = modeEnvoi();
-  const resume = `Courriel envoyé : ${modele.libelle}${invitation ? " (invitation .ics jointe)" : ""}${mode === "demo" ? " (mode démonstration)" : ""}`;
+  const resume = `Courriel envoyé : ${modele.libelle}${invitation ? " (invitation .ics jointe)" : ""}${pdf ? " (offre de contrat PDF jointe)" : ""}${mode === "demo" ? " (mode démonstration)" : ""}`;
   await rpc("rec_ajouter_echange", { p_carte: d.carte.id, p_canal: "email", p_sens: "sortant", p_texte: resume, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  return { statut: "ok", mode, invitation };
+  return { statut: "ok", mode, invitation, pdf: pdf !== undefined };
 }
