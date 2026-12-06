@@ -47,7 +47,7 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
       <p><strong>{MENTION_RELIRE}</strong> <span className="legende">Complète les éléments entre crochets [ ] ; ta signature est ajoutée à l&apos;envoi.</span></p>
       <div className={s.pile}>
         {modeles.map((m) => (
-          <Repliable key={m.id} resume={m.libelle}>
+          <Repliable key={m.id} resume={m.libelle} id={`message-candidat-${m.id}`}>
             <div className={s.pile}>
               <p className="legende">Objet : {m.objet}</p>
               <ZoneTexte id={`message-${m.id}`} libelle={`Texte du message « ${m.libelle} »`} libelleMasque rows={10} value={textes[m.id] ?? m.texte} onChange={(ev) => setTextes((t) => ({ ...t, [m.id]: ev.target.value }))} />
