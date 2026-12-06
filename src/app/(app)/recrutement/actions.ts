@@ -8,6 +8,7 @@ import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCrenea
 import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
+import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
@@ -319,4 +320,9 @@ export async function actionRecommander(offreId: string, brut: Record<string, un
 }
 export async function actionTraiterCooptation(id: string, issue: string) {
   return avecCtx((ctx) => traiterCooptation(ctx, id, issue));
+}
+
+// D-327 (RG-REC-139) : motif légal, dates et précision du CDD sur l'offre (RH, ses offres)
+export async function actionEnregistrerCddOffre(offreId: string, saisie: Record<string, unknown>) {
+  return avecCtx((ctx) => enregistrerCddOffre(ctx, offreId, saisie));
 }
