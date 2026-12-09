@@ -31,12 +31,12 @@ async function lignesEffectifs(jour: string) {
 async function lignesRecrutement(): Promise<LigneRecrutement[]> {
   const a = admin();
   const [c, o] = await Promise.all([
-    a.from("candidatures").select("source, colonne, date_candidature, offre_id").limit(5000),
+    a.from("candidatures").select("source, colonne, date_candidature, offre_id, offre_reponse").limit(5000),
     a.from("offres_emploi").select("id, code_service").limit(2000),
   ]);
   if (c.error || o.error) throw new Error("recrutement");
   const svc = new Map((o.data ?? []).map((x) => [x.id as string, (x.code_service as string | null) ?? ""]));
-  return (c.data ?? []).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré" }));
+  return (c.data ?? []).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré", reponse: (x.offre_reponse as "acceptee" | "refusee" | null) ?? null }));
 }
 
 export type ReponseRapport = { statut: "ok"; rapport: Rapport } | Refus | Echec;

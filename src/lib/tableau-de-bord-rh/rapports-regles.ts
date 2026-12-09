@@ -8,7 +8,7 @@ export const SEUIL_RAPPORT = 5;
 
 export type JeuRapport = "effectifs" | "recrutement";
 export interface LigneEffectif { service: string; contrat: string; categorie: string; ancienneteAns: number; tempsPartiel: boolean; salaire: number; /** D-338 : âge en années révolues, absent si la date de naissance est inconnue. */ ageAns?: number }
-export interface LigneRecrutement { source: string; etape: string; mois: string; service: string; integre: boolean }
+export interface LigneRecrutement { source: string; etape: string; mois: string; service: string; integre: boolean; /** D-339 : réponse du candidat à l'offre envoyée, si elle est connue. */ reponse?: "acceptee" | "refusee" | null }
 
 export interface DimensionDef<T> { code: string; libelle: string; cle: (l: T) => string; ordre?: readonly string[] }
 export interface MesureDef<T> { code: string; libelle: string; unite: string; calcul: (g: T[]) => number | null }
@@ -43,7 +43,14 @@ export const DIMENSIONS_RECRUTEMENT: DimensionDef<LigneRecrutement>[] = [
 export const MESURES_RECRUTEMENT: MesureDef<LigneRecrutement>[] = [
   { code: "candidatures", libelle: "Candidatures", unite: "candidatures", calcul: (g) => g.length },
   { code: "taux_integration", libelle: "Taux d'intégration", unite: "%", calcul: (g) => (g.length ? Math.round((g.filter((l) => l.integre).length / g.length) * 1000) / 10 : null) },
+  { code: "taux_acceptation", libelle: "Taux d'acceptation des offres", unite: "%", calcul: (g) => tauxAcceptation(g) },
 ];
+
+/** D-339 (RG-PA-RAP-07) : acceptées ÷ (acceptées + refusées) parmi les offres dont la réponse est connue ; null sous 5 réponses connues (seuil de RG-PA-RAP-02). */
+export function tauxAcceptation(g: { reponse?: "acceptee" | "refusee" | null }[]): number | null {
+  const a = g.filter((l) => l.reponse === "acceptee").length, r = g.filter((l) => l.reponse === "refusee").length;
+  return a + r < SEUIL_RAPPORT ? null : Math.round((a / (a + r)) * 1000) / 10;
+}
 
 export interface LigneRapport { libelle: string; valeur: number | null; effectif: number }
 export interface Rapport { lignes: LigneRapport[]; total: LigneRapport; masques: number; unite: string; libelleMesure: string; libelleDimension: string }
