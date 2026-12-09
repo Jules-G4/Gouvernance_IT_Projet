@@ -3,6 +3,7 @@
  * RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur.
  * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
  */
+import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -114,7 +115,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
         <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
           <option value="">Aucun (partir de zéro)</option>
-          {[...new Set(postes.map((p) => p.replace(/\s*\(copie\)\s*$/i, "")))].map((p) => <option key={p} value={p}>{p}</option>)}
+          {dedoublonnerPostes(postes).map((p) => <option key={p} value={p}>{p}</option>)}
           {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
         </Selecteur>
         {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}

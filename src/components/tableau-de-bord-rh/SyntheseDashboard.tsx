@@ -13,6 +13,7 @@ import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { DIRECTIONS, tableauEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
 import { evolutionEffectifs } from "@/lib/tableau-de-bord-rh/evolution-effectifs";
 import { debutFenetre, lireFiltreSynthese, PERIODES, variationPct, toutMasque } from "@/lib/tableau-de-bord-rh/synthese-pa";
+import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
 import type { CtxRec } from "@/lib/recrutement/contexte";
 import type { Decoupage } from "@/lib/tableau-de-bord-rh/calculs";
@@ -46,8 +47,10 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   const evo = evolutionEffectifs(perimetre, jour);
   const tab = tableauEffectifs(perimetre, {}, jour);
   const tabToutes = tableauEffectifs(toutes, {}, jour);
-  const du = debutFenetre(jour, f.periode);
-  const stats = await statistiques(ctx, { services: f.service ?? undefined, du, au: jour }).then((r) => (r.statut === "ok" ? r.stats : null), () => null);
+  const annee = periodeParDefaut(jour);
+  const du = f.periode === 12 ? annee.du : debutFenetre(jour, f.periode); // D-373 : « 12 mois » = année civile, comme l'onglet Recrutement (mêmes chiffres)
+  const au = f.periode === 12 ? annee.au : jour;
+  const stats = await statistiques(ctx, { services: f.service ?? undefined, du, au }).then((r) => (r.statut === "ok" ? r.stats : null), () => null);
   const nomService = f.service ? DIRECTIONS.find((d) => d.code === f.service)?.libelle ?? f.service : "Toute l'entreprise";
   const fenetre = evo.statut === "ok" ? evo.mois.slice(-f.periode) : [];
   const premier = fenetre[0];
@@ -69,7 +72,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         </label>
         <label>Période
           <select name="periode" defaultValue={String(f.periode)}>
-            {PERIODES.map((p) => <option key={p} value={p}>{p} derniers mois</option>)}
+            {PERIODES.map((p) => <option key={p} value={p}>{p === 12 ? "Année en cours" : `${p} derniers mois`}</option>)}
           </select>
         </label>
         <span className={st.filtresActions}>
@@ -77,7 +80,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           {(f.service || f.periode !== 12) && <Link href="/people-analytics?onglet=synthese">Réinitialiser</Link>}
         </span>
       </form>
-      <p className="legende">{nomService} · du {du.slice(8)}/{du.slice(5, 7)}/{du.slice(0, 4)} à aujourd&apos;hui. Chiffres agrégés : un groupe de moins de 5 personnes n&apos;est jamais détaillé.</p>
+      <p className="legende">{nomService} · du {du.slice(8)}/{du.slice(5, 7)}/{du.slice(0, 4)} au {au.slice(8)}/{au.slice(5, 7)}/{au.slice(0, 4)}. Chiffres agrégés : un groupe de moins de 5 personnes n&apos;est jamais détaillé.</p>
 
       <ul className={st.tuiles} aria-label="Chiffres clés">
         <li className={st.tuile}>
@@ -152,6 +155,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <Carte as="section" aria-labelledby="g-service" className={st.carte}>
             <h3 id="g-service">Effectifs par service</h3>
             {barresDecoupage(tabToutes.directions, "Effectifs par service")}
+            <p className="legende">Seuil de 5 personnes. L'absentéisme par service (People Insights) en exige 10.</p>
           </Carte>
         )}
         {f.service && (

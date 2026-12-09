@@ -37,3 +37,16 @@ describe("D-371 liste Onboarding triée", () => {
     expect(r.map((x) => x.arrivee)).toEqual(["2026-12-01", "2026-12-10", "2026-01-01"]);
   });
 });
+
+import { clePoste, dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
+import { introJules } from "@/lib/accueil-phrases";
+describe("D-373 postes de référence et salutation", () => {
+  it("quasi-doublons fusionnés, forme épicène gardée", () => {
+    const r = dedoublonnerPostes(["Chargé de recrutement", "Chargé(e) de recrutement", "Assistante de direction", "Assistant(e) de direction", "Ingénieur commercial", "Ingénieur commercial", "Data RH (copie)"]);
+    expect(r).toEqual(["Assistant(e) de direction", "Chargé(e) de recrutement", "Data RH", "Ingénieur commercial"]);
+    expect(clePoste("Responsable commerciale")).toBe(clePoste("Responsable commercial"));
+  });
+  it("le soir n'est pas « après-midi »", () => {
+    for (let j = 1; j <= 12; j++) expect(introJules(`2026-12-${String(j).padStart(2, "0")}`, 20, false)).not.toMatch(/après-midi/i);
+  });
+});
