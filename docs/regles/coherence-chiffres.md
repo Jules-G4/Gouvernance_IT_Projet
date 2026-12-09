@@ -1,0 +1,21 @@
+# Cohérence des chiffres entre écrans (D-371, 09/12/2026)
+
+Contrôle demandé par Elsa : un même mot = un même périmètre, écrit sur la tuile. Base de démo au 09/12 : 310 candidatures (126 Nouveau, 93 Présélectionné, 2 Entretien planifié, 86 Refusé, 3 Intégré) sur 12 offres publiées (302), 3 pourvues (8), 4 brouillons (0).
+
+| Indicateur (écran) | Source | Périmètre | Libellé affiché | Valeur démo |
+|---|---|---|---|---|
+| Accueil RH · Candidatures à trier | `chiffresDuJourRh` | colonne Nouveau, MES offres publiées ; « n au total » en note | « sur mes offres · n au total » | 2 offres : voir pipeline ; 126 au total |
+| Accueil RH · Mes entretiens aujourd'hui | idem | planifiés aujourd'hui, créés par moi ou où je suis interlocuteur ; « n au total » | idem | selon RH |
+| Accueil RH · Arrivées sous 7 jours | idem | toute l'entreprise (même périmètre que la liste Onboarding) | — | global |
+| Accueil RH · Absents aujourd'hui | idem | absences validées du jour, toute l'entreprise | — | global |
+| Offres par candidature (page cible) | `monPipeline` | candidatures actives de MES offres publiées | « n attendent une action, sur m en cours dans tes offres » | = tuile accueil (hors Nouveau) |
+| PA · Effectifs · Candidatures en cours | `lireCarte("recrutement")` | Nouveau + Présélectionné + Entretien planifié + Offre envoyée, toutes offres | « toutes offres, hors refusées et intégrées » | 221 (126+93+2) |
+| PA · Recrutement · Candidatures reçues | `statistiques` | reçues sur la période choisie, toutes offres, refusées comprises | « Reçues sur la période, toutes offres confondues (y compris refusées) » | 309 à 310 |
+| PA · Tableau de bord · tuiles | mêmes services | filtre Service + Période dans l'adresse | période écrite sous les filtres | — |
+| Ancienneté moyenne · People Insights | `ancienneteBloc` | actifs hors freelances, mois révolus | « Les freelances ne sont pas comptés » | 8,5 ans |
+| Ancienneté moyenne · Rapports | `lignesEffectifs` | actifs, freelances compris | « Population : … freelances compris » | 8,1 ans |
+| Effectifs actifs | `tableauEffectifs` | actifs au jour, seuil de 5 | — | 93 (86 hors freelances : 7 freelances) |
+| Délai d'embauche | `statistiques` / rapports | offres pourvues, ≥ 5 offres pour la moyenne (D-335) | « n.d. » sous le seuil | n.d. (3 pourvues) |
+
+Écarts expliqués (aucun n'est une erreur de calcul) : 126 / 221 / 309 = trois périmètres différents (Nouveau seulement / actives / toutes reçues) ; 8,1 / 8,5 ans = freelances inclus ou non ; 93 / 86 = freelances ; salaire moyen arrondi à l'euro.
+Tests : `tests/coherence-chiffres-d371.test.ts` (libellés de périmètre présents, mêmes colonnes actives, mêmes règles de population).

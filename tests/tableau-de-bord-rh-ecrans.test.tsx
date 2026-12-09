@@ -131,7 +131,7 @@ describe("M-TBRH-40 : carte « Recrutement » (RG-TBRH-09)", () => {
     const h = await carte("recrutement", m.ctx(1091, "2026-12-20"));
     const t = texte(h);
     expect(t).toContain("offres ouvertes");
-    expect(t).toContain("2 candidats en cours");
+    expect(t).toContain("2 candidatures en cours");
     expect(t).toContain("Délai moyen : —");
     expect(t).toContain("Candidats par étape : Nouveau 1, Présélectionné 0, Entretien planifié 1, Offre envoyée 0.");
     expect(h).toContain('href="/recrutement"');
