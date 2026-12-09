@@ -15,4 +15,15 @@ describe("D-305 droits", () => {
     expect(svc).not.toMatch(/select\("[^"]*(nom|prenom)/);
     expect(svc).toContain('{ count: "exact", head: true }');
   });
+  // D-367 : chiffres personnels, alignés sur la page cible
+  it("D-367 : candidatures à trier = offres publiées de la personne (même périmètre que Mon pipeline)", () => {
+    const svc = readFileSync("src/lib/recrutement/chiffres-du-jour.ts", "utf8");
+    expect(svc).toContain('.eq("cree_par", ctx.moi.id).eq("statut", "publiee")');
+    expect(svc).toContain('.in("offre_id", ids)');
+    expect(svc).toContain("interlocuteurs.cs.");
+  });
+  it("D-367 : le lien des entretiens ouvre le jour, pas la semaine", () => {
+    const cmp = readFileSync("src/components/accueil/ChiffresDuJourRh.tsx", "utf8");
+    expect(cmp).toContain("/recrutement/calendrier?vue=jour&date=${c.ctx.dateRef}");
+  });
 });
