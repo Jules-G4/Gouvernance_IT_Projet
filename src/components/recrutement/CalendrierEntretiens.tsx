@@ -46,7 +46,7 @@ export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhu
         <BoutonNouvelEvenement dateDefaut={reference} />
         <div className={c.vues} role="group" aria-label="Choisir la vue">
           {(["jour", "semaine", "mois"] as const).map((v) => (
-            <Link key={v} href={lien(v, reference)} className={c.vue} aria-current={vue === v ? "page" : undefined}>{v === "jour" ? "Jour" : v === "semaine" ? "Semaine" : "Mois"}</Link>
+            <Link key={v} href={lien(v, reference)} prefetch={false} className={c.vue} aria-current={vue === v ? "page" : undefined}>{v === "jour" ? "Jour" : v === "semaine" ? "Semaine" : "Mois"}</Link>
           ))}
         </div>
       </div>
@@ -72,7 +72,7 @@ function Grille({ jours, creneaux, evenements, aujourdhui, lien }: { jours: stri
         <div className={c.entetes} style={{ gridTemplateColumns: colonnes }}>
           <div />
           {jours.map((j) => (
-            <Link key={j} href={lien("jour", j)} className={`${c.enteteJour} ${j === aujourdhui ? c.aujourdhui : ""}`} aria-label={`${nomDuJour(j)} ${dateFr(j)}`}>
+            <Link key={j} href={lien("jour", j)} prefetch={false} className={`${c.enteteJour} ${j === aujourdhui ? c.aujourdhui : ""}`} aria-label={`${nomDuJour(j)} ${dateFr(j)}`}>
               <span className={c.nomJour}>{nomDuJour(j).slice(0, 3)}.</span>
               <span className={c.numJour}>{Number(j.slice(8))}</span>
             </Link>
@@ -136,10 +136,10 @@ function Mois({ jours, du, creneaux, evenements, aujourdhui, lien }: { jours: st
           const ici = creneaux.filter((x) => x.date === j).sort((a, b) => a.heure.localeCompare(b.heure));
           return (
             <section key={j} className={`${c.celluleMois} ${j === aujourdhui ? c.aujourdhui : ""}`} aria-label={`${nomDuJour(j)} ${dateFr(j)} : ${ici.length} entretien${ici.length > 1 ? "s" : ""}`}>
-              <Link href={lien("jour", j)} className={c.numMois} aria-label={`Ouvrir ${nomDuJour(j)} ${dateFr(j)}`}>{Number(j.slice(8))}</Link>
+              <Link href={lien("jour", j)} prefetch={false} className={c.numMois} aria-label={`Ouvrir ${nomDuJour(j)} ${dateFr(j)}`}>{Number(j.slice(8))}</Link>
               {evenements.filter((e) => e.date === j).slice(0, 2).map((e) => <EvenementBloc key={e.id} e={e} forme="puce">{e.heure} {e.titre}</EvenementBloc>)}
               {ici.slice(0, 3).map((x) => <CreneauCalendrier key={x.id} x={x} statut={statutDe(x)} forme="puce" cote={jours.indexOf(j) % 7 >= 4 ? "gauche" : "droite"}>{x.heure} {x.candidat}</CreneauCalendrier>)}
-              {ici.length > 3 && <Link href={lien("jour", j)} className={c.plus}>+ {ici.length - 3} autre{ici.length - 3 > 1 ? "s" : ""}</Link>}
+              {ici.length > 3 && <Link href={lien("jour", j)} prefetch={false} className={c.plus}>+ {ici.length - 3} autre{ici.length - 3 > 1 ? "s" : ""}</Link>}
             </section>
           );
         })}
