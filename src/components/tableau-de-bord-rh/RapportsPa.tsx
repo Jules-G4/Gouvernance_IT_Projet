@@ -15,7 +15,8 @@ const JEUX = {
   recrutement: { libelle: "Recrutement (candidatures)", dims: DIMENSIONS_RECRUTEMENT, mesures: MESURES_RECRUTEMENT },
 } as const;
 type Jeu = keyof typeof JEUX;
-const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${String(v).replace(".", ",")} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
+/** D-370 : séparateur français, euros arrondis à l'unité (3 001 €), autres valeurs à 1 décimale au plus. */
+export const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${v.toLocaleString("fr-FR", { maximumFractionDigits: u === "€" ? 0 : 1 })} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
 
 /** D-356 : choix du rapport lus dans l'adresse (?jeu=&dim=&mesure=) ; valeurs inconnues = défauts. */
 function lireChoix(c?: { jeu?: string; dim?: string; mesure?: string }): { jeu: Jeu; dim: string; mesure: string; auto: boolean } {

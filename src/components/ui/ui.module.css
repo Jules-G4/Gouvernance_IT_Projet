@@ -294,7 +294,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 
 /* ---------- C-04 Onglets : une seule famille, en forme de classeur (actif : blanc, relié au contenu, barre 3 px indigo en haut) ---------- */
 .onglets {
-  display: flex; gap: var(--jules-esp-1); padding-top: var(--jules-esp-1); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin;
+  display: flex; gap: var(--jules-esp-1); padding-top: var(--jules-esp-1); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
   /* Indication de défilement : une ombre apparaît sur le bord où d'autres onglets sont cachés (ANO mineure Palier 1) */
   background:
     linear-gradient(to right, var(--jules-papier) 30%, transparent) left center / 24px 100% no-repeat local,
