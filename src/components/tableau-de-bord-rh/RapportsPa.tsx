@@ -137,6 +137,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
                 <tr><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
               </tbody>
             </table></div>
+            {jeu === "effectifs" && <p className="legende">Population : collaborateurs actifs à ce jour, freelances compris. People Insights ne compte pas les freelances : une moyenne peut donc différer d'un écran à l'autre.</p>}
             {rapport.masques > 0 && <p className="legende">{rapport.masques} personne{rapport.masques > 1 ? "s" : ""} dans des groupes trop petits ne {rapport.masques > 1 ? "sont" : "est"} pas montrée{rapport.masques > 1 ? "s" : ""} (protection des personnes).</p>}
             <div className={s.actions}><Bouton type="button" variante="secondaire" onClick={telecharger}>Télécharger en CSV</Bouton></div>
             <div className={s.formulaire}>

@@ -59,7 +59,7 @@ export const TBRH = {
   recrutement: {
     legende: (n: number) => pluriel(n, "offre ouverte", "offres ouvertes"),
     aucune: "Aucune offre ouverte.",
-    enCours: (n: number) => `${n} ${pluriel(n, "candidat en cours", "candidats en cours")}`,
+    enCours: (n: number) => `${n} ${pluriel(n, "candidature en cours", "candidatures en cours")} (toutes offres, hors refusées et intégrées)`,
     delai: (jours: number, offres: number) => `Délai moyen : ${nombreFr(jours)} jours${offres === 1 ? " (1 offre)" : ""}`,
     delaiAucun: "Délai moyen : —",
     resume: (etapes: { libelle: string; nombre: number }[]) => `Candidats par étape : ${etapes.map((e) => `${e.libelle} ${e.nombre}`).join(", ")}.`,

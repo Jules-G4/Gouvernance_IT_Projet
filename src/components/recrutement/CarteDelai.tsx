@@ -10,7 +10,7 @@ import s from "./recrutement.module.css";
 
 const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
 type Delais = StatistiquesVue["delais"];
-export const TEXTE_INCOHERENT = "Donnée incohérente, non comptée";
+export const TEXTE_INCOHERENT = "Dates incohérentes (intégré avant la publication), non comptée : à corriger dans l'offre";
 
 function Groupe({ titre, lignes, exclues, max }: { titre: string; lignes: Delais["parPoste"]; exclues: string[]; max: number }) {
   if (lignes.length === 0 && exclues.length === 0) return null;

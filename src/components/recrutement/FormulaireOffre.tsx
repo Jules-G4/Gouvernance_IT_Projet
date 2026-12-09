@@ -3,6 +3,7 @@
  * RB-04 : créer ou modifier une offre (RG-REC-01, 05, 06). Les valeurs saisies sont conservées après une erreur.
  * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
  */
+import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
@@ -113,7 +114,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
         <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
           <option value="">Aucun (partir de zéro)</option>
-          {postes.map((p) => <option key={p} value={p}>{p}</option>)}
+          {[...new Set(postes.map((p) => p.replace(/\s*\(copie\)\s*$/i, "")))].map((p) => <option key={p} value={p}>{p}</option>)}
           {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
         </Selecteur>
         {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}
@@ -121,7 +122,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       <Champ id="intitule" libelle="Intitulé du poste" obligatoire value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
       <div className={s.grille2}>
         <Selecteur id="service" libelle="Service" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
-          <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
+          <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{DOMAINES.find((d) => d.code === c)?.libelle ? `${DOMAINES.find((d) => d.code === c)!.libelle} (${c})` : c}</option>)}
         </Selecteur>
         <Selecteur id="contrat" libelle="Type de contrat" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
           <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
