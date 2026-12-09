@@ -15,7 +15,7 @@ const AUTRES: Record<"rh" | "manager" | "collaborateur", [string, string][]> = {
 };
 
 async function prise(page: Page, nom: string) {
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(700);
   await page.screenshot({ path: `captures/${nom}.jpg`, fullPage: true, type: "jpeg", quality: 78 });
 }
@@ -44,7 +44,7 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
             const offres = page.locator('a[href^="/recrutement/offres/"]:not([href*="nouvelle"]):not([href*="modifier"])');
             await offres.first().click({ timeout: 8000 });
             await page.waitForURL(/\/recrutement\/offres\//);
-            await page.waitForLoadState("networkidle").catch(() => {});
+            await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
             await page.locator('button[class*="carteNom"]').first().click({ timeout: 8000 });
             await page.waitForTimeout(1500);
             await prise(page, `${compte}-${largeur}-fiche-candidat-ouverte`);
