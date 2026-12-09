@@ -14,7 +14,7 @@ import { brancherClient, nb, offrePubliee, q } from "./aides-vivier";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 const H = vi.hoisted(() => ({ session: "anonyme" as "anonyme" | "rh" | "manager" | "collab" }));
 vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unknown as { __client: unknown }).__client, motDePasseDemo: () => null }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/recrutement" }));
 vi.mock("@/lib/recrutement/contexte", async (original) => ({
   ...(await original<typeof import("@/lib/recrutement/contexte")>()),
   contexteRec: async () => {

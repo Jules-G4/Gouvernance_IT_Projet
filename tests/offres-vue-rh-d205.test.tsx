@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 // D-205 : vue RH des offres : « Mes offres » (modifiables) puis « Toutes les offres » (consultation) ; filtres au format commun
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/recrutement" }));
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries("actionAnnulerOffre actionCandidaturesAClore actionDupliquerOffre actionPublierOffre actionRouvrirOffre".split(" ").map((n) => [n, vi.fn()])));
 import OffresClient from "@/components/recrutement/OffresClient";
 import type { OffreVue } from "@/lib/recrutement/offres";

@@ -12,8 +12,9 @@ import PostulerClient from "./PostulerClient";
 import type { EtatBouton } from "@/lib/recrutement/interne";
 import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { depuisParametresOffres, versParametresOffres } from "@/lib/recrutement/filtres-offres-url";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
 import MenuActions from "@/components/ui/MenuActions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
@@ -38,7 +39,16 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
   // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
-  const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: rh ? ["publiee"] : [] }); // le statut est préfiltré pour le RH seulement ; D-268 : recherche et filtres aussi en vue collaborateur
+  // D-347 : les filtres sont aussi dans l'adresse (rechargement, lien partagé, Retour)
+  const defautFiltres: EtatFiltresOffres = { ...FILTRES_OFFRES_VIDES, statuts: rh ? ["publiee"] : [] };
+  const paramsUrl = useSearchParams();
+  const [fr, setFr] = useState<EtatFiltresOffres>(() => depuisParametresOffres(new URLSearchParams(paramsUrl.toString()), defautFiltres));
+  useEffect(() => {
+    const q = versParametresOffres(fr, defautFiltres).toString();
+    const cible = `${window.location.pathname}${q ? `?${q}` : ""}`;
+    if (cible !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", cible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fr]); // le statut est préfiltré pour le RH seulement ; D-268 : recherche et filtres aussi en vue collaborateur
   // la recherche ignore les accents et les majuscules (« eleonore » trouve « Éléonore »), comme toutes les barres de recherche de l'application
   const mot = normaliser(fr.recherche.trim());
   const passe = (o: OffreVue) =>
