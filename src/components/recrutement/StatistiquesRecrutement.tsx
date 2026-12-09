@@ -78,7 +78,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
         </Banniere>
       )}
       {st.message && <Banniere statut="attention" role="alert"><p>{st.message}</p></Banniere>}
-      <p className="legende">Période {periode}. Calculées à l&apos;instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %.</p>
+      <p className={`legende ${s.noteBasCarte}`}>Période {periode}. Calculées à l&apos;instant : {dateHeure(st.calculeesLe)}. Les pourcentages sont arrondis : leur total peut valoir 99,9 %.</p>
       {st.parOffre.length > 0 && st.cles.candidatures < SEUIL_ECHANTILLON && <Banniere statut="info"><p>Peu de données ({st.cles.candidatures} candidature{st.cles.candidatures > 1 ? "s" : ""} sur la période) : lis ces chiffres comme des ordres de grandeur, pas comme des tendances.</p></Banniere>}
       {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible pour ces filtres." /> : (
         <>
@@ -93,7 +93,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
           <div className={s.grilleGraphiques}>
             <Carte as="section" aria-labelledby="t-mois" className={s.carteLarge}>
               <div className={s.enteteCarte}><h2 id="t-mois">Recrutements par mois</h2>{exporter("stats-mois", "Recrutements par mois", st.mois.valeurs.length)}</div>
-              <p className="legende">Un recrutement est compté dans le mois de la décision (passage en « Intégré »). Total : {st.mois.total}.</p>
+              <p className={`legende ${s.noteBasCarte}`}>Un recrutement est compté dans le mois de la décision (passage en « Intégré »). Total : {st.mois.total}.</p>
               <Histogramme valeurs={st.mois.valeurs} />
             </Carte>
             <Carte as="section" aria-labelledby="t-taux">
@@ -112,7 +112,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
             {st.goulots.principal ? (
               <p><strong>Étape la plus longue : {st.goulots.principal.etape}</strong>, {fr1(st.goulots.principal.dureeMoyenne!)} jours en moyenne avant une décision
                 {st.goulots.principal.enCours > 0 ? <> ; {st.goulots.principal.enCours} candidature{st.goulots.principal.enCours > 1 ? "s y attendent" : " y attend"} encore.</> : "."}</p>
-            ) : <p className="legende">Pas assez de candidatures sorties d&apos;une étape ({SEUIL_GOULOT} au moins) pour désigner un goulot.</p>}
+            ) : <p className={`legende ${s.noteBasCarte}`}>Pas assez de candidatures sorties d&apos;une étape ({SEUIL_GOULOT} au moins) pour désigner un goulot.</p>}
             <Tableau
               legende="Temps passé dans chaque étape du recrutement"
               colonnes={[
@@ -124,7 +124,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 anciennete: l.ancienneteMoyenne === null ? "—" : fr1(l.ancienneteMoyenne), taux: l.tauxSuivante === null ? "—" : `${fr1(l.tauxSuivante)} %`,
               } }))}
             />
-            <p className="legende">Durée moyenne passée dans chaque étape sur la période ; attente actuelle : candidatures encore dans l&apos;étape.</p>
+            <p className={`legende ${s.noteBasCarte}`}>Durée moyenne passée dans chaque étape sur la période ; attente actuelle : candidatures encore dans l&apos;étape.</p>
           </Carte>
 
           <Carte as="section" aria-labelledby="t-qualite">
@@ -155,7 +155,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 lignes={st.qualite.parSource.map((l) => ({ cle: l.source, cellules: { source: l.source, recrues: l.recrues, restes: l.eligibles90 === 0 ? "—" : `${l.restes90} sur ${l.eligibles90}` } }))}
               />
             )}
-            <p className="legende">Rétention : recrues encore sous contrat 90 jours après leur arrivée. Agrégats seulement.</p>
+            <p className={`legende ${s.noteBasCarte}`}>Rétention : recrues encore sous contrat 90 jours après leur arrivée. Agrégats seulement.</p>
           </Carte>
 
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai moyen de recrutement", lignesStats("stats-delais", st).length)} />
@@ -177,7 +177,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 lignes={st.delaiSources.lignes.map((l) => ({ cle: l.source, cellules: { source: l.source, delai: l.moyenne, recrues: l.recrues } }))}
               />
             ) : <p className="vide">Pas encore assez de recrutements par source (3 au moins) pour un délai.</p>}
-            {st.delaiSources.insuffisantes > 0 && <p className="legende">{st.delaiSources.insuffisantes} source{st.delaiSources.insuffisantes > 1 ? "s" : ""} non affichée{st.delaiSources.insuffisantes > 1 ? "s" : ""} : moins de 3 recrutements.</p>}
+            {st.delaiSources.insuffisantes > 0 && <p className={`legende ${s.noteBasCarte}`}>{st.delaiSources.insuffisantes} source{st.delaiSources.insuffisantes > 1 ? "s" : ""} non affichée{st.delaiSources.insuffisantes > 1 ? "s" : ""} : moins de 3 recrutements.</p>}
           </Carte>
 
           {/* D-318 (RG-STA-09) : équité du processus, taux de passage par source (5 candidatures au moins) */}
@@ -190,8 +190,8 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 lignes={eq.lignes.map((l) => ({ cle: l.source, cellules: { source: l.source, nb: l.candidatures, presel: l.presel ?? "—", entretien: l.entretien ?? "—", integre: l.integre ?? "—" } }))}
               />
             ) : <p className="vide">Pas encore assez de candidatures par source (5 au moins) pour comparer.</p>}
-            {eq.ecartPresel !== null && eq.ecartPresel >= 20 && <p className="legende">Écart de présélection de {fr1(eq.ecartPresel)} points entre sources : à relire avec les critères de tri, sans conclure seul (le canal ou le poste peuvent l&apos;expliquer).</p>}
-            {eq.masquees > 0 && <p className="legende">{eq.masquees} source{eq.masquees > 1 ? "s" : ""} non affichée{eq.masquees > 1 ? "s" : ""} : moins de 5 candidatures. Agrégats seulement, aucun nom.</p>}
+            {eq.ecartPresel !== null && eq.ecartPresel >= 20 && <p className={`legende ${s.noteBasCarte}`}>Écart de présélection de {fr1(eq.ecartPresel)} points entre sources : à relire avec les critères de tri, sans conclure seul (le canal ou le poste peuvent l&apos;expliquer).</p>}
+            {eq.masquees > 0 && <p className={`legende ${s.noteBasCarte}`}>{eq.masquees} source{eq.masquees > 1 ? "s" : ""} non affichée{eq.masquees > 1 ? "s" : ""} : moins de 5 candidatures. Agrégats seulement, aucun nom.</p>}
           </Carte>
 
           <Carte as="section" aria-labelledby="t-recues">
