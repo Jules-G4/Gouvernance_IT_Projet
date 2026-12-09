@@ -50,3 +50,8 @@ export function pointsCourbe(valeurs: readonly number[], w: number, h: number, m
     y: max === min ? h / 2 : Math.round((h - marge - ((v - min) / (max - min)) * (h - 2 * marge)) * 10) / 10,
   }));
 }
+
+/** Vrai si aucune entrée ni sortie n'est détaillable (tous les mois sous le seuil de 5) : le graphique serait vide, on le dit. */
+export function toutMasque(mois: readonly { entrees: { exact: number } | { petit: true }; sorties: { exact: number } | { petit: true } }[]): boolean {
+  return mois.every((m) => ("petit" in m.entrees || m.entrees.exact === 0) && ("petit" in m.sorties || m.sorties.exact === 0));
+}
