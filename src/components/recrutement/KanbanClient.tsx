@@ -296,6 +296,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <EnTetePage
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
+        ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement", libelle: "Offres" }, { libelle: offre.intitule }]}
         titre={offre.intitule}
         compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
           <>

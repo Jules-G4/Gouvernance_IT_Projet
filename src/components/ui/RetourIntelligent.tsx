@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 const CLE = "jules.navigation";
 const MAX = 30;
@@ -37,11 +37,33 @@ export function SuiviNavigation() {
 /** Vrai si l'écran précédent de cet onglet est un écran de l'application. */
 export const peutRevenir = () => lire().length >= 2;
 
-export default function RetourIntelligent({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+/** D-348 : libellé du retour d'après l'écran précédent (pur) ; null si l'écran n'est pas connu (on garde le libellé de la page). */
+export function libelleRetourVers(url: string | undefined): string | null {
+  if (!url) return null;
+  const chemin = url.split("?")[0].replace(/\/$/, "") || "/";
+  const table: [RegExp, string][] = [
+    [/^\/$/, "Retour à l'accueil"],
+    [/^\/recrutement$/, "Retour aux offres"],
+    [/^\/recrutement\/pipeline$/, "Retour à Mon pipeline"],
+    [/^\/recrutement\/demandes$/, "Retour aux demandes"],
+    [/^\/recrutement\/vivier$/, "Retour au vivier"],
+    [/^\/recrutement\/calendrier$/, "Retour au calendrier"],
+    [/^\/recrutement\/offres\/[^/]+$/, "Retour à l'offre"],
+    [/^\/recrutement\/onboarding$/, "Retour aux onboardings"],
+    [/^\/recrutement\/onboarding\/departs$/, "Retour aux départs"],
+    [/^\/recrutement\/onboarding\/[^/]+$/, "Retour à l'onboarding"],
+  ];
+  return table.find(([re]) => re.test(chemin))?.[1] ?? null;
+}
+
+export default function RetourIntelligent({ href, className, children, avant }: { href: string; className?: string; children: ReactNode; avant?: ReactNode }) {
+  // D-348 : après le montage seulement (pas d'écart serveur/navigateur), le libellé annonce l'écran où le clic ramène vraiment
+  const [libelle, setLibelle] = useState<string | null>(null);
+  useEffect(() => { const pile = lire(); setLibelle(pile.length >= 2 ? libelleRetourVers(pile[pile.length - 2]) : null); }, []);
   return (
     <Link href={href} className={className} onClick={(e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // ouverture dans un nouvel onglet : lien normal
       if (peutRevenir()) { e.preventDefault(); window.history.back(); }
-    }}>{children}</Link>
+    }}>{avant}{libelle ?? children}</Link>
   );
 }

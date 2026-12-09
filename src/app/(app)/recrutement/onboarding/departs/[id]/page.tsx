@@ -18,7 +18,7 @@ export default async function PageDepart({ params }: { params: Promise<{ id: str
     if (r.statut !== "ok") return <AccesRefuse />;
     return (
       <div className={s.pile}>
-        <EnTetePage retour={{ href: "/recrutement/onboarding/departs", libelle: "Départs" }} titre="Dossier de départ" />
+        <EnTetePage retour={{ href: "/recrutement/onboarding/departs", libelle: "Retour aux départs" }} ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { href: "/recrutement/onboarding/departs", libelle: "Départs" }, { libelle: "Dossier de départ" }]} titre="Dossier de départ" />
         <DepartDossier depart={r.depart} />
       </div>
     );

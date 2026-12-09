@@ -50,7 +50,7 @@ export default function GererRefusClient({ offre: offreEnCours, lignes, motifs }
 
   return (
     <div className={s.pile}>
-      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} titre={`Refus à préciser : ${offreEnCours.intitule}`} />
+      <EnTetePage retour={{ href: `/recrutement/offres/${offreEnCours.id}`, className: "lien-autonome", libelle: "Retour à l'offre" }} ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: `/recrutement/offres/${offreEnCours.id}`, libelle: offreEnCours.intitule }, { libelle: "Refus à préciser" }]} titre={`Refus à préciser : ${offreEnCours.intitule}`} />
       {message && <Toast type={message.type} onFermer={() => setMessage(null)}>{message.texte}</Toast>}
       {lignes.length === 0 ? (
         <EtatVide titre="Aucun refus sur cette offre." ></EtatVide>
