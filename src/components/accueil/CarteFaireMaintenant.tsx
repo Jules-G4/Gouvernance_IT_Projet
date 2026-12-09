@@ -7,6 +7,7 @@
  * D-141, RG-GTA-150 : case « C'est fait » sur chaque ligne : l'action serveur relit la session et la carte, la page est recalculée ;
  * la tâche revient dès qu'il y a du nouveau. « Tout réafficher » efface les masques de la vue.
  */
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { actionMasquerTache, actionReafficherTaches, actionReporterTache } from "@/app/(app)/accueil/actions";
@@ -81,7 +82,7 @@ function Groupe({ id, titre, lignes, vide, enCours, autres }: { id: string; titr
     <section aria-labelledby={id} className={lignes.length === 0 && !autres ? `${st.tacheGroupe} ${st.tacheGroupeVide}` : st.tacheGroupe}>
       <h3 id={id} className={st.titreGroupe}>{titre} ({lignes.length + (autres ?? 0)})</h3>
       {lignes.length === 0 ? <p className={st.tacheVide}>{vide}</p> : <ul className={st.faireListe}>{lignes.map((l) => <Ligne key={l.id} l={l} enCours={enCours} />)}</ul>}
-      {autres ? <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p> : null}
+      {autres ? <p className={st.tacheAutres}><Link href="/?tout=1#titre-faire-maintenant">{FAIRE.autres(autres)}</Link></p> : null}
     </section>
   );
 }
@@ -131,7 +132,8 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
           </section>
         );
       })}
-      {autres > 0 && <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p>}
+      {autres > 0 && <p className={st.tacheAutres}><Link href="/?tout=1#titre-faire-maintenant">{FAIRE.autres(autres)} : tout voir</Link></p>}
+      {carte.etat === "lignes" && carte.toutAffiche && <p className={st.tacheAutres}><Link href="/#titre-faire-maintenant">Réduire la liste</Link></p>}
       {carte.etat !== "panne" && carte.masquees ? <Masquees n={carte.masquees} /> : null}
     </Carte>
   );

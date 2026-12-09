@@ -5,9 +5,9 @@
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { actionEnregistrerReference, actionExecuterRapport } from "@/app/(app)/people-analytics/actions";
+import { actionEnregistrerReference, actionEnregistrerRapport, actionExecuterRapport, actionSupprimerRapport } from "@/app/(app)/people-analytics/actions";
 import { Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
-import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, rapportCsv, type ComparaisonMarche, type Rapport } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, rapportCsv, type ComparaisonMarche, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
 import s from "@/components/recrutement/recrutement.module.css";
 
 const JEUX = {
@@ -25,7 +25,7 @@ function lireChoix(c?: { jeu?: string; dim?: string; mesure?: string }): { jeu: 
   return { jeu, dim: dim ?? JEUX[jeu].dims[0].code, mesure: mesure ?? JEUX[jeu].mesures[0].code, auto: !!(dim && mesure) };
 }
 
-export default function RapportsPa({ comparaison, choix }: { comparaison: ComparaisonMarche[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
+export default function RapportsPa({ comparaison, choix, enregistres = [] }: { comparaison: ComparaisonMarche[]; enregistres?: RapportEnregistre[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
   const init = lireChoix(choix);
   const routeur = useRouter();
   const [jeu, setJeu] = useState<Jeu>(init.jeu);
@@ -35,6 +35,7 @@ export default function RapportsPa({ comparaison, choix }: { comparaison: Compar
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [ref, setRef] = useState({ indicateur: "turnover", valeur: "", source: "", annee: String(new Date().getFullYear()) });
+  const [nomRapport, setNomRapport] = useState("");
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const def = JEUX[jeu];
 
@@ -58,6 +59,22 @@ export default function RapportsPa({ comparaison, choix }: { comparaison: Compar
     if (!rapport) return;
     const url = URL.createObjectURL(new Blob([rapportCsv(rapport)], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a"); a.href = url; a.download = `rapport-${jeu}-${dim}-${mesure}.csv`; a.click(); URL.revokeObjectURL(url);
+  }
+  async function sauverRapport() {
+    setOccupe(true); setMessage(null);
+    try {
+      const r = await actionEnregistrerRapport({ nom: nomRapport, jeu, dimension: dim, mesure });
+      if (r.statut === "ok") { setMessage({ type: "succes", texte: "Rapport enregistré : il apparaît dans « Rapports enregistrés »." }); setNomRapport(""); routeur.refresh(); }
+      else if (r.statut === "echec") setMessage({ type: "erreur", texte: r.champs?.nom ?? r.message ?? "Rapport non enregistré." });
+      else setMessage({ type: "erreur", texte: "Oups, cette action n'est pas pour toi." });
+    } catch { setMessage({ type: "erreur", texte: "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie." }); }
+    finally { setOccupe(false); }
+  }
+  async function retirerRapport(id: string) {
+    setOccupe(true); setMessage(null);
+    try { const r = await actionSupprimerRapport(id); if (r.statut === "ok") routeur.refresh(); else setMessage({ type: "erreur", texte: "Le rapport n'a pas pu être retiré." }); }
+    catch { setMessage({ type: "erreur", texte: "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie." }); }
+    finally { setOccupe(false); }
   }
   async function sauverRef() {
     setOccupe(true); setMessage(null); setErreurs({});
@@ -89,6 +106,20 @@ export default function RapportsPa({ comparaison, choix }: { comparaison: Compar
           <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={lancer}>Afficher le rapport</Bouton></div>
         </div>
         {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
+        {/* D-359 : rapports enregistrés (choix seulement, partagés entre les personnes du service RH) */}
+        {enregistres.length > 0 && (
+          <section aria-labelledby="h-enregistres">
+            <h3 id="h-enregistres">Rapports enregistrés</h3>
+            <ul>
+              {enregistres.map((x) => (
+                <li key={x.id}>
+                  <a href={`/people-analytics?onglet=rapports&jeu=${x.jeu}&dim=${encodeURIComponent(x.dimension)}&mesure=${encodeURIComponent(x.mesure)}`}>{x.nom}</a>{" "}
+                  <Bouton type="button" variante="discret" compact disabled={occupe} aria-label={`Retirer le rapport ${x.nom}`} onClick={() => retirerRapport(x.id)}>Retirer</Bouton>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {rapport && (
           <div className={s.pile}>
             <table className={s.tableauRapport}>
@@ -107,6 +138,10 @@ export default function RapportsPa({ comparaison, choix }: { comparaison: Compar
             </table>
             {rapport.masques > 0 && <p className="legende">{rapport.masques} personne{rapport.masques > 1 ? "s" : ""} dans des groupes trop petits ne {rapport.masques > 1 ? "sont" : "est"} pas montrée{rapport.masques > 1 ? "s" : ""} (protection des personnes).</p>}
             <div className={s.actions}><Bouton type="button" variante="secondaire" onClick={telecharger}>Télécharger en CSV</Bouton></div>
+            <div className={s.formulaire}>
+              <Champ id="r-nom" libelle="Nom pour enregistrer ce rapport" value={nomRapport} onChange={(e) => setNomRapport(e.target.value)} />
+              <div className={s.actions}><Bouton type="button" variante="secondaire" enCours={occupe} disabled={nomRapport.trim().length < 3} onClick={sauverRapport}>Enregistrer ce rapport</Bouton></div>
+            </div>
           </div>
         )}
       </Carte>

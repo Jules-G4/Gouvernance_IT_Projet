@@ -9,7 +9,6 @@ import { resumeAccueil, type ResumeAccueil } from "@/lib/absences/services";
 import { ECRAN } from "@/lib/absences/ecrans";
 import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
 import ChiffresDuJourRh from "@/components/accueil/ChiffresDuJourRh";
-import BandeauCandidaturesSite from "@/components/accueil/BandeauCandidaturesSite";
 import AccueilCopilote from "@/components/accueil/AccueilCopilote";
 import { heureParis } from "@/lib/accueil-phrases";
 import { suggestionsPour } from "@/lib/assistant/fiches";
@@ -87,7 +86,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
   if (r && r.statut !== "ok") return <AccesRefuse />; // même page, même texte que toute autre adresse refusée (TB-13)
   // D-091 : la carte « À faire maintenant » reçoit les demandes déjà calculées par le tableau de bord (aucune lecture de plus).
   // Tableau en panne : source en panne pour la carte (jamais un faux « Tout est à jour »), les autres blocs s'affichent.
-  const carte = await chargerCarte(r ? sourceDemandesManager(r) : sourcePanne);
+  const carte = await chargerCarte(r ? sourceDemandesManager(r) : sourcePanne, params.tout === "1");
   return (
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
@@ -96,7 +95,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
-          <BandeauCandidaturesSite />
+          {/* D-358 : la bannière des candidatures du site doublait la tâche « nouvelles candidatures » de « À faire maintenant » : retirée de l'accueil */}
           {r ? (
             // D-142 : le tableau de bord du manager est TOUJOURS visible (plus replié)
             <section id="tableau-equipe" aria-label={PROGRESSION.tableauManager}>
@@ -128,7 +127,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   const pages = pagesRecherche(vueActive, { delegation: moi.role === "RH_ADMIN" && vueActive === "rh" && estDesigne(moi.id) });
   // D-094, D-095 : accueil copilote. La carte est chargée UNE fois ; l'état du jour et la phrase de Jules en sont tirés.
   // Le serveur relit la vue : portail collaborateur (y compris un manager ou le RH en vue collaborateur) ou vue RH.
-  const carte = await chargerCarte(sourceDemandesRh(r));
+  const carte = await chargerCarte(sourceDemandesRh(r), params.tout === "1");
   return (
     <AccueilCopilote
       vue={vueActive} prenom={moi.prenom} dateIso={dateDuJourParis()} heure={heureParis(new Date())} carte={carte}
@@ -148,7 +147,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
         <>
           {/* D-143 : tableau de bord du collaborateur (droits, offres suggérées), portail collaborateur seulement */}
           {portailCollaborateur && <TableauCollaborateur soldes={r?.soldes ?? null} contrat={r?.contrat ?? null} />}
-          <BandeauCandidaturesSite />
+          {/* D-358 : la bannière des candidatures du site doublait la tâche « nouvelles candidatures » de « À faire maintenant » : retirée de l'accueil */}
         </>
       )}
     />
