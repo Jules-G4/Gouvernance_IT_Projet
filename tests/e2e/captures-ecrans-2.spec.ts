@@ -42,7 +42,7 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
           try {
             await page.goto("/recrutement");
             const offres = page.locator('a[href^="/recrutement/offres/"]:not([href*="nouvelle"]):not([href*="modifier"])');
-            await offres.first().click({ timeout: 8000 });
+            await offres.filter({ hasText: /Contrôleur/ }).first().click({ timeout: 8000 });
             await page.waitForURL(/\/recrutement\/offres\//);
             await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
             await page.locator('button[class*="carteNom"]').first().click({ timeout: 8000 });
