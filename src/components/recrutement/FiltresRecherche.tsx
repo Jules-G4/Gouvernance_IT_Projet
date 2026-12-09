@@ -137,7 +137,11 @@ export default function FiltresRecherche(p: PropsFiltres) {
   // Adresse : des codes seulement.
   useEffect(() => {
     if (p.sansAdresse) return;
-    const q = versParametres(demandeDe({ ...etat, mots: [] }, [])).toString();
+    const params = versParametres(demandeDe({ ...etat, mots: [] }, []));
+    // D-346 : la fiche ouverte (?fiche=) reste dans l'adresse quand les filtres changent
+    const fiche = new URLSearchParams(window.location.search).get("fiche");
+    if (fiche) params.set("fiche", fiche);
+    const q = params.toString();
     const cible = `${window.location.pathname}${q ? `?${q}` : ""}`;
     if (cible !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", cible);
   }, [etat, p.sansAdresse]);

@@ -5,7 +5,7 @@ import { renderToString as rendre } from "react-dom/server";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import ModelesMessages from "@/components/recrutement/ModelesMessages";
-import { lienMessagerie, modelesEtape, prochainEntretien } from "@/lib/recrutement/modeles-messages";
+import { modelesEtape, prochainEntretien } from "@/lib/recrutement/modeles-messages";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
@@ -52,21 +52,15 @@ describe("RG-REC-120 : modèles par étape", () => {
     expect(prochainEntretien(l, new Date("2027-01-05T00:00:00Z"))?.id).toBe("c");
     expect(prochainEntretien(l, new Date("2027-02-01T00:00:00Z"))).toBeNull();
   });
-  it("lien de messagerie : adresse, objet et texte encodés ; ouvert par le poste, aucun envoi par l'application", () => {
-    const m = modelesEtape("Nouveau", D)[0];
-    const l = lienMessagerie("k.benali@example.org", m);
-    expect(l.startsWith("mailto:k.benali%40example.org?subject=")).toBe(true);
-    expect(decodeURIComponent(l.split("&body=")[1])).toBe(m.texte);
-  });
 });
 
 describe("RG-REC-120 : affichage et droits", () => {
   const fiche = { id: "x", prenom: "Karim", nom: "BENALI", email: "k.benali@example.org", colonne: "Nouveau", entretiens: [], lectureSeule: false } as unknown as FicheVue;
-  it("mention « Relis avant d'envoyer », bouton Copier nommé, lien messagerie, envoi depuis la fiche (RG-REC-126)", () => {
+  it("mention « Relis avant d'envoyer », bouton Copier nommé, plus de lien messagerie (D-310), envoi depuis la fiche (RG-REC-126)", () => {
     const h = renderToString(<ModelesMessages fiche={fiche} poste="Chargé(e) de paie" />);
     expect(h).toContain("Message au candidat");
     expect(h).toContain("Copier le message « Accusé de réception »");
-    expect(h).toContain("Ouvrir dans ma messagerie");
+    expect(h).not.toContain("Ouvrir dans ma messagerie");
     expect(h).toContain("Envoyer le message « Accusé de réception » au candidat");
   });
   it("rien pour une colonne sans modèle ; réservé au RH sur une fiche modifiable (PanneauCandidat)", () => {

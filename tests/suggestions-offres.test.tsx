@@ -1,7 +1,7 @@
 // D-143, RG-SUG-01 à 05 : offres internes suggérées (raisons visibles, accord pour l'entretien) ; filtre « Mes offres » du manager
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/" }));
 vi.mock("@/app/(app)/recrutement/actions", () => ({ actionAnnulerOffre: vi.fn(), actionCandidaturesAClore: vi.fn(), actionPublierOffre: vi.fn() }));
 vi.mock("@/app/(app)/recrutement/actions-interne", () => ({}));
 import { motsUtiles, raisonsPour, suggerer, texteRaison, type OffreSuggerable } from "@/lib/recrutement/suggestions-offres";

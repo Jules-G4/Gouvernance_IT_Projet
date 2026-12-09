@@ -21,6 +21,7 @@ import TiroirJules from "@/components/jules/TiroirJules";
 import { JULES_TIROIR } from "@/lib/libelles-jules";
 import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
+import Cloche from "./Cloche";
 import RaccourciRecherche from "./RaccourciRecherche";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
@@ -40,6 +41,8 @@ export interface ProfilCoquille {
 /** Titre et retour de l'en-tête mobile selon la page. */
 function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (chemin === "/") return null;
+  // Point 2 de l'état des lieux UX (05/12) : ces pages ont déjà leur propre « Retour aux offres » ; pas de second retour dans l'en-tête
+  if (/^\/recrutement\/(offres\/(?!nouvelle$)[^/]+|modeles-grille)$/.test(chemin)) return null;
   if (chemin === "/moi") return { titre: NAVIGATION.moi, retour: "/" };
   if (chemin === "/collaborateurs") return { titre: "", retour: "/" };
   if (/^\/collaborateurs\/[^/]+$/.test(chemin)) return { titre: "", retour: "/collaborateurs" };
@@ -175,7 +178,7 @@ export default function Coquille({
       )}
       <Suspense fallback={null}><SuiviNavigation /></Suspense>
       <div className={s.principal}>
-        <div className={jt.barreHaute}><BoutonJules variante="bureau" /></div>
+        <div className={jt.barreHaute}><Cloche /><BoutonJules variante="bureau" /></div>
         <header className={s.enTete}>
           {enTete ? (
             <>
@@ -193,6 +196,7 @@ export default function Coquille({
               </span>
             </>
           )}
+          <Cloche />
           <BoutonJules variante="mobile" />
           {/* D-052 : le bloc nom + rôle est le point d'accès au profil et à la déconnexion (page /moi), aussi sur téléphone */}
           <Link href="/moi" className={s.profilEnTete} aria-current={chemin === "/moi" ? "page" : undefined} aria-label={NAVIGATION.profilLien(profil.prenom, profil.nom, ROLES[profil.role])}>

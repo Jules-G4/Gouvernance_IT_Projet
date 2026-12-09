@@ -44,6 +44,10 @@ vi.mock("@/lib/recrutement/suivi-integration", () => ({ monQuestionnaire: async 
 vi.mock("@/lib/recrutement/parrain", () => ({ mesFilleuls: async () => [] })); // D-303
 vi.mock("@/lib/recrutement/approbation", () => ({ approbationsAValider: async () => 0 })); // D-303
 vi.mock("@/lib/recrutement/liens-creneaux", () => ({ liensExpiresRh: async () => 0 })); // D-303
+vi.mock("@/lib/recrutement/grilles-en-retard", () => ({ nbGrillesEnRetard: async () => 0 })); // D-308
+vi.mock("@/lib/recrutement/arrivees-manager", () => ({ mesArriveesAPreparer: async () => [] })); // D-315
+vi.mock("@/lib/recrutement/cooptation", () => ({ nbCooptations: async () => 0 })); // D-322
+vi.mock("@/lib/recrutement/statistiques", () => ({ statistiques: async () => ({ statut: "refus" }) })); // D-317
 vi.mock("@/lib/recrutement/offres", () => ({ listeOffres: async () => ({ statut: "ok", rh: true, offres: [] }) }));
 vi.mock("@/lib/recrutement/demandes", () => ({ nbDemandesEnAttente: async () => 0, decisionsRecentesDemandes: async () => [] }));
 vi.mock("@/lib/entretiens/tableaux", () => ({
@@ -95,7 +99,7 @@ const carte = async (demandes?: SourceFaire): Promise<string> => {
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 /** Les lignes de la carte : texte de chaque <li>, sans balises. */
-const lignes = (h: string) => h.split("<li").slice(1).map((x) => "<li" + x.split("</li>")[0]).map((x) => x.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim());
+const lignes = (h: string) => h.replace(/<button[^>]*>[^<]*<\/button>/g, "").split("<li").slice(1).map((x) => "<li" + x.split("</li>")[0]).map((x) => x.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim());
 
 beforeEach(() => {
   m = fabriquerDepotAbs();

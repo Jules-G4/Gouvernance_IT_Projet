@@ -81,3 +81,18 @@ export function etatDossier(o: { accesEnvoye: boolean; statut: StatutDossier }):
   return o.accesEnvoye ? "en_cours" : "acces_non_donne";
 }
 export const LIBELLE_ETAT_DOSSIER = { acces_non_donne: "Accès non donné", en_cours: "En cours", transmis: "Dossier transmis", dpae_faite: "DPAE faite" } as const;
+
+/** D-316 (RG-ONB-DOC-01) : documents d'accueil à lire par la personne recrutée (accusé de lecture : case et date). */
+export const DOCUMENTS_ACCUEIL = [
+  { id: "reglement_interieur", libelle: "Règlement intérieur" },
+  { id: "charte_informatique", libelle: "Charte informatique" },
+  { id: "livret_accueil", libelle: "Livret d'accueil" },
+] as const;
+export type DocumentAccueil = (typeof DOCUMENTS_ACCUEIL)[number]["id"];
+export const estDocumentAccueil = (v: unknown): v is DocumentAccueil => DOCUMENTS_ACCUEIL.some((d) => d.id === v);
+export interface AccuseVue { id: DocumentAccueil; libelle: string; luLe: string | null }
+/** RG-ONB-DOC-02 : un accusé par document, jamais retiré ; le résumé donne « n / total ». */
+export function accuses(lus: { document: string; lu_le: string }[]): AccuseVue[] {
+  return DOCUMENTS_ACCUEIL.map((d) => ({ id: d.id, libelle: d.libelle, luLe: lus.find((l) => l.document === d.id)?.lu_le ?? null }));
+}
+export const resumeAccuses = (a: AccuseVue[]) => `${a.filter((x) => x.luLe).length} / ${a.length}`;

@@ -14,10 +14,11 @@ import {
   type Moyenne,
 } from "./regles";
 import {
-  dansPeriode, lireFiltreStats, moisDansPeriode, offreRetenue, recrutementsParMoisPeriode, SERVICES_STATS,
+  dansPeriode, lireFiltreStats, moisDansPeriode, offreRetenue, periodePrecedente, recrutementsParMoisPeriode, SERVICES_STATS, variationPourcent,
   type FiltreStats, type FiltreStatsBrut,
 } from "./statistiques-regles";
 import { goulots, passagesCarte } from "./goulots-regles";
+import { equiteParSource } from "./equite-regles";
 import { qualiteRecrutement, type QualiteVue } from "./qualite-regles";
 
 export interface StatistiquesVue {
@@ -25,11 +26,14 @@ export interface StatistiquesVue {
   offresActives: number;
   /** RG-STA-05 : chiffres clés du tableau de bord. */
   cles: { candidatures: number; recrutements: number; delaiMoyen: number | null; tauxGlobal: number | null };
+  /** D-313 (idée 18) : mêmes chiffres clés sur la période précédente de même durée, et variation en % (null = rien à comparer). */
+  precedent?: { du: string; au: string; cles: { candidatures: number; recrutements: number; delaiMoyen: number | null; tauxGlobal: number | null }; variations: { candidatures: number | null; recrutements: number | null; delaiMoyen: number | null; tauxGlobal: number | null } };
   parOffre: { id: string; intitule: string; service: string; statut: string; candidatures: number }[];
   delais: { parPoste: Moyenne[]; parService: Moyenne[]; global: { moyenne: number; offres: number } | null; exclues: { intitule: string; codeService: string }[] };
   taux: ReturnType<typeof tauxConversion>;
   /** RG-REC-122 (D-284) : goulots du tunnel (agrégats). */ goulots: ReturnType<typeof goulots>;
   /** RG-REC-125 (D-292) : qualité du recrutement (agrégats). */ qualite: QualiteVue;
+  /** D-318 (RG-STA-09) : taux de passage par source (agrégats, 5 candidatures au moins). */ equite?: ReturnType<typeof equiteParSource>;
   /** D-303 : délai par source (RG-REC-129) et coût par recrutement (RG-REC-130). */ delaiSources: { lignes: DelaiSource[]; insuffisantes: number }; cout: { moyen: number | null; offresComptees: number; offresSansCout: number };
   sources: { total: number; lignes: ReturnType<typeof repartitionSources> };
   mois: { valeurs: { mois: string; libelle: string; valeur: number }[]; total: number };
@@ -118,6 +122,26 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
   for (const x of integresPeriode) recruesParOffre.set(x.offre_id, (recruesParOffre.get(x.offre_id) ?? 0) + 1);
   const coutParOffre = new Map(couts.map((x) => [x.id, x.cout_diffusion === null ? null : Number(x.cout_diffusion)]));
   const cout = coutParRecrutement([...recruesParOffre].map(([id, n]) => ({ recrues: n, cout: coutParOffre.get(id) ?? null })));
+  // D-313 (idée 18) : mêmes calculs sur la période précédente (même filtre, même durée), pour lire la tendance
+  const pp = periodePrecedente(filtre.du, filtre.au);
+  const cartesP = cartesBrutes.filter((x) => idsRetenus.has(x.offre_id) && dansPeriode(x.date_candidature, pp));
+  const tracesP = ((t.data ?? []) as { offre_id: string; source: string; mois: string; nombre: number }[]).filter((x) => idsRetenus.has(x.offre_id) && moisDansPeriode(x.mois, pp));
+  const integreP = cartesBrutes
+    .filter((x) => idsRetenus.has(x.offre_id) && x.colonne === "Intégré" && x.integre_le)
+    .map((x) => ({ offre: x.offre_id, jour: dateDuJourParis(new Date(x.integre_le!)) }))
+    .filter((x) => dansPeriode(x.jour, pp));
+  const integreParOffreP = new Map<string, string>();
+  for (const x of integreP) integreParOffreP.set(x.offre, x.jour);
+  const delaisP = delaisMoyens(retenues.filter((x) => x.statut === "pourvue" && x.date_publication && integreParOffreP.has(x.id))
+    .map((x) => ({ intitule: x.intitule, codeService: x.code_service ?? "", datePublication: x.date_publication!, dateIntegre: integreParOffreP.get(x.id)! })));
+  const tauxP = tauxConversion(cartesP.map((x) => colonnesAtteintes(parCarte.get(x.id) ?? [])));
+  const nouveauxP = tauxP[0]?.depart ?? 0;
+  const clesP = {
+    candidatures: sourcesAvecTraces(cartesP.map((x) => x.source), tracesP).total,
+    recrutements: integreP.length,
+    delaiMoyen: delaisP.global?.moyenne ?? null,
+    tauxGlobal: nouveauxP === 0 ? null : Math.round(((tauxP[tauxP.length - 1]?.arrivee ?? 0) / nouveauxP) * 1000) / 10,
+  };
   const sources = sourcesAvecTraces(cartes.map((x) => x.source), traces);
   const nouveaux = taux[0]?.depart ?? 0;
   const integres = taux[taux.length - 1]?.arrivee ?? 0;
@@ -133,11 +157,19 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
         // RG-STA-05 : taux global = candidatures arrivées en « Intégré » ÷ candidatures entrées en « Nouveau », arrondi à 0,1 %
         tauxGlobal: nouveaux === 0 ? null : Math.round((integres / nouveaux) * 1000) / 10,
       },
+      precedent: {
+        ...pp, cles: clesP,
+        variations: {
+          candidatures: variationPourcent(sources.total, clesP.candidatures), recrutements: variationPourcent(integreParCarte.length, clesP.recrutements),
+          delaiMoyen: variationPourcent(delais.global?.moyenne ?? null, clesP.delaiMoyen), tauxGlobal: variationPourcent(nouveaux === 0 ? null : Math.round((integres / nouveaux) * 1000) / 10, clesP.tauxGlobal),
+        },
+      },
       parOffre: retenues.map((x) => ({ id: x.id, intitule: x.intitule, service: x.code_service ?? "", statut: x.statut, candidatures: compte.get(x.id) ?? 0 })).sort((p, q) => p.intitule.localeCompare(q.intitule, "fr")),
       delais,
       taux,
       goulots: goulotsVue,
       qualite,
+      equite: equiteParSource(cartes.map((x) => ({ source: x.source, atteintes: colonnesAtteintes(parCarte.get(x.id) ?? []) }))),
       delaiSources,
       cout,
       sources,

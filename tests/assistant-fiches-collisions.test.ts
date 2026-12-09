@@ -169,7 +169,7 @@ describe("Liste d'aide : ce que Jules sait faire, par rôle et par vue", () => {
     expect(col.lignes).not.toContain("Comment avancer un candidat ?");
     expect(col.lignes).not.toContain("Où valider les demandes de mon équipe ?");
     expect(col.lignes).toEqual([
-      "Combien de jours de congés me reste-t-il ?", "Quels objectifs sont en retard ?", "Que sais-tu faire ?",
+      "Combien de jours de congés me reste-t-il ?", "Quels objectifs sont en retard ?", "Y a-t-il un problème ?", "Que sais-tu faire ?",
       "Où retrouver un entretien ?", "Comment poser un congé ?", "Comment sont comptés les jours d'absence ?", "Que signifie « Vu et pris connaissance » ?",
       "À quoi sert la vue Collaborateur ?", "Que peut faire un manager ?", "Qui voit mes absences ?",
     ]);

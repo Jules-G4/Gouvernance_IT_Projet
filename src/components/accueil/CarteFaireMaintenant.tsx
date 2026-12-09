@@ -7,9 +7,10 @@
  * D-141, RG-GTA-150 : case « C'est fait » sur chaque ligne : l'action serveur relit la session et la carte, la page est recalculée ;
  * la tâche revient dès qu'il y a du nouveau. « Tout réafficher » efface les masques de la vue.
  */
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { actionMasquerTache, actionReafficherTaches } from "@/app/(app)/accueil/actions";
+import { actionMasquerTache, actionReafficherTaches, actionReporterTache } from "@/app/(app)/accueil/actions";
 import { Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
@@ -44,6 +45,22 @@ function CaseFait({ l }: { l: LigneFaire }) {
   );
 }
 
+/** D-311 : « Demain » reporte la tâche au lendemain sans la perdre. */
+function BoutonReport({ l }: { l: LigneFaire }) {
+  const routeur = useRouter();
+  const [enCours, demarrer] = useTransition();
+  const [erreur, setErreur] = useState(false);
+  return (
+    <>
+      <button type="button" className={st.boutonDemain} disabled={enCours} aria-label={FAIRE.reporter(l.texte)} title="Reporter à demain"
+        onClick={() => { setErreur(false); demarrer(async () => { const r = await actionReporterTache(l.id); if (r.statut === "ok") routeur.refresh(); else setErreur(true); }); }}>
+        Demain
+      </button>
+      {erreur && <span role="alert" className={st.tacheErreur}>{FAIRE.erreurReporter}</span>}
+    </>
+  );
+}
+
 function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
   return (
     <li className={st.tacheLigne}>
@@ -55,6 +72,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
       <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>
+      <BoutonReport l={l} />
     </li>
   );
 }
@@ -64,7 +82,7 @@ function Groupe({ id, titre, lignes, vide, enCours, autres }: { id: string; titr
     <section aria-labelledby={id} className={lignes.length === 0 && !autres ? `${st.tacheGroupe} ${st.tacheGroupeVide}` : st.tacheGroupe}>
       <h3 id={id} className={st.titreGroupe}>{titre} ({lignes.length + (autres ?? 0)})</h3>
       {lignes.length === 0 ? <p className={st.tacheVide}>{vide}</p> : <ul className={st.faireListe}>{lignes.map((l) => <Ligne key={l.id} l={l} enCours={enCours} />)}</ul>}
-      {autres ? <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p> : null}
+      {autres ? <p className={st.tacheAutres}><Link href="/?tout=1#titre-faire-maintenant">{FAIRE.autres(autres)}</Link></p> : null}
     </section>
   );
 }
@@ -114,7 +132,8 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
           </section>
         );
       })}
-      {autres > 0 && <p className={st.tacheAutres}>{FAIRE.autres(autres)}</p>}
+      {autres > 0 && <p className={st.tacheAutres}><Link href="/?tout=1#titre-faire-maintenant">{FAIRE.autres(autres)} : tout voir</Link></p>}
+      {carte.etat === "lignes" && carte.toutAffiche && <p className={st.tacheAutres}><Link href="/#titre-faire-maintenant">Réduire la liste</Link></p>}
       {carte.etat !== "panne" && carte.masquees ? <Masquees n={carte.masquees} /> : null}
     </Carte>
   );

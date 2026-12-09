@@ -7,7 +7,8 @@
  */
 import { admin } from "./contexte";
 
-export interface PieceJointe { nom: string; type: string; contenu: string }
+/** `contenu` : texte (.ics), ou fichier binaire déjà encodé en base64 si `base64` est vrai (PDF de l'offre, D-306). */
+export interface PieceJointe { nom: string; type: string; contenu: string; base64?: boolean }
 export interface Courriel { destinataire: string; objet: string; corps: string; pieceJointe?: PieceJointe }
 /** Rattachement du courriel en mode démonstration : dossier d'arrivée (D-265) ou candidature (RG-REC-126). */
 export type CibleCourriel = string | { candidatureId: string };
@@ -24,7 +25,7 @@ export async function envoyerCourriels(cible: CibleCourriel, liste: Courriel[]):
           headers: { Authorization: `Bearer ${process.env.COURRIEL_API_CLE}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             from: process.env.COURRIEL_EXPEDITEUR, to: [c.destinataire], subject: c.objet, text: c.corps,
-            ...(c.pieceJointe ? { attachments: [{ filename: c.pieceJointe.nom, content: Buffer.from(c.pieceJointe.contenu).toString("base64"), content_type: c.pieceJointe.type }] } : {}),
+            ...(c.pieceJointe ? { attachments: [{ filename: c.pieceJointe.nom, content: c.pieceJointe.base64 ? c.pieceJointe.contenu : Buffer.from(c.pieceJointe.contenu).toString("base64"), content_type: c.pieceJointe.type }] } : {}),
           }),
         });
         if (!r.ok) return false;

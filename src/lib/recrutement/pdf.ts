@@ -34,7 +34,7 @@ const octets = (...parties: (string | Uint8Array)[]) => {
   return r;
 };
 
-class Page {
+export class Page {
   private c: Uint8Array[] = [];
   texte(x: number, y: number, t: string, taille = 10, gras = false) {
     this.c.push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
@@ -49,7 +49,7 @@ class Page {
 }
 
 /** Coupe un texte en lignes d'environ `max` caractères (Helvetica ≈ 0,5 × la taille de police par caractère). */
-function couper(t: string, max: number): string[] {
+export function couper(t: string, max: number): string[] {
   const mots = t.split(/\s+/);
   const l: string[] = [];
   let cur = "";
@@ -117,7 +117,7 @@ export function genererPdfOnboarding(f: OnboardingVue, identifiant: number | nul
   return assembler(p.flux());
 }
 
-function assembler(contenu: Uint8Array): Uint8Array {
+export function assembler(contenu: Uint8Array): Uint8Array {
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];
   let pos = 0;
@@ -147,6 +147,8 @@ export interface DonneesOffreContrat {
   nom: string; prenom: string; intitule: string; service: string | null; contrat: string | null; niveau: string | null;
   /** Durée maximale légale de la période d'essai (CDI), ou mention « selon le contrat » / « sans objet ». */ essai: string;
   /** Délai de réponse saisi dans le suivi de l'offre (AAAA-MM-JJ), sinon null : zone à compléter. */ delaiReponse: string | null;
+  /** D-334 : conditions saisies avant l'envoi pour signature (rémunération, date d'entrée, lieu) ; absentes = zones à compléter à la main (S-REC-30). */ conditions?: { remuneration: string; dateEntree: string; lieu: string } | null;
+  /** D-327 : motif légal, dates et précision du CDD (déjà mis en phrases), sinon null. Absent pour un autre contrat. */ cdd?: { motif: string; dates: string; precision: string | null } | null;
 }
 
 /** RG-REC-119 point 3 : période d'essai affichée (aucune date : l'arrivée n'est pas encore fixée). */
@@ -158,6 +160,11 @@ export function essaiOffre(contrat: string | null, categorie: string | null): st
 }
 
 export function genererPdfOffreContrat(d: DonneesOffreContrat, edite: Date, entreprise = "Entreprise fictive (projet SIRH M2)"): Uint8Array {
+  return assembler(fluxOffreContrat(d, edite, entreprise, "Page 1 / 1"));
+}
+
+/** Contenu de la page de l'offre ; `pied` : « Page 1 / 1 » pour l'offre seule, « Page 1 / 2 » quand la page de preuve est annexée. */
+function fluxOffreContrat(d: DonneesOffreContrat, edite: Date, entreprise: string, pied: string): Uint8Array {
   const p = new Page();
   let y = 800;
   p.texte(40, y, entreprise, 11, true);
@@ -174,14 +181,21 @@ export function genererPdfOffreContrat(d: DonneesOffreContrat, edite: Date, entr
     ["Emploi", d.intitule], ["Service", d.service ?? "Non renseigné"], ["Type de contrat", d.contrat ?? "Non renseigné"],
     ["Classification", d.niveau ?? "Non renseignée"], ["Période d'essai", d.essai],
   ];
+  // D-327 (art. L1242-12) : le contrat à durée déterminée mentionne le motif précis du recours
+  if (d.contrat === "CDD") {
+    champs.push(["Motif du CDD", d.cdd ? d.cdd.motif : "À compléter par le service RH"]);
+    if (d.cdd) { champs.push(["Dates prévues", d.cdd.dates]); if (d.cdd.precision) champs.push(["Précision", d.cdd.precision]); }
+  }
   for (const [k, v] of champs) {
     const lignes = couper(v, 70);
     p.texte(40, (y -= 16), `${k} :`, 10, true); p.texte(190, y, lignes[0], 10);
     for (const l of lignes.slice(1)) p.texte(190, (y -= 12), l, 10);
   }
   // Zones à compléter (S-REC-30) : le SIRH ne connaît ni la rémunération ni la date d'entrée
-  for (const k of ["Rémunération annuelle brute", "Date d'entrée en fonction", "Lieu de travail"]) {
-    p.texte(40, (y -= 20), `${k} :`, 10, true); p.ligne(190, y - 2, 555, y - 2, 0.5);
+  const saisies = d.conditions ? [d.conditions.remuneration, dateFr(d.conditions.dateEntree), d.conditions.lieu] : [null, null, null];
+  for (const [i, k] of ["Rémunération annuelle brute", "Date d'entrée en fonction", "Lieu de travail"].entries()) {
+    p.texte(40, (y -= 20), `${k} :`, 10, true);
+    if (saisies[i]) p.texte(190, y, saisies[i] as string, 10); else p.ligne(190, y - 2, 555, y - 2, 0.5);
   }
   p.texte(40, (y -= 20), "Réponse attendue avant le :", 10, true);
   if (d.delaiReponse) p.texte(190, y, dateFr(d.delaiReponse), 10); else p.ligne(190, y - 2, 360, y - 2, 0.5);
@@ -195,8 +209,8 @@ export function genererPdfOffreContrat(d: DonneesOffreContrat, edite: Date, entr
     p.texte(x + 6, y + 8, nom, 9, true);
     p.texte(x + 6, y - 46, "Date et signature", 7);
   }
-  p.texte(270, 30, "Page 1 / 1", 9);
-  return assembler(p.flux());
+  p.texte(270, 30, pied, 9);
+  return p.flux();
 }
 
 /**
@@ -209,3 +223,67 @@ export const offreContratPossible = (colonne: string, contrat: string | null) =>
 
 /** Nom du fichier : jamais le nom de la personne (D-212). */
 export const NOM_PDF_OFFRE_CONTRAT = "offre-de-contrat.pdf";
+
+
+// ---------------------------------------------------------------------------
+// D-336 (RG-REC-149) : PDF à plusieurs pages (offre + page de preuve de signature)
+// ---------------------------------------------------------------------------
+export function assemblerPages(contenus: Uint8Array[]): Uint8Array {
+  const parts: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let pos = 0;
+  const ecrire = (...x: (string | Uint8Array)[]) => { const b = octets(...x); parts.push(b); pos += b.length; };
+  ecrire("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const objet = (n: number, ...corps: (string | Uint8Array)[]) => { offsets[n] = pos; ecrire(`${n} 0 obj\n`, ...corps, "\nendobj\n"); };
+  const nb = contenus.length;
+  objet(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  objet(2, `<< /Type /Pages /Kids [${contenus.map((_, i) => `${5 + i * 2} 0 R`).join(" ")}] /Count ${nb} >>`);
+  objet(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objet(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  contenus.forEach((c, i) => {
+    objet(5 + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`);
+    objet(6 + i * 2, `<< /Length ${c.length} >>\nstream\n`, c, "\nendstream");
+  });
+  const total = 5 + nb * 2;
+  const xref = pos;
+  ecrire(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let n = 1; n < total; n++) ecrire(`${String(offsets[n]).padStart(10, "0")} 00000 n \n`);
+  ecrire(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return octets(...parts);
+}
+
+export interface DonneesPreuve {
+  intitule: string; prenomCandidat: string; nomSaisi: string; decision: "signee" | "refusee"; decideLe: string; demandeLe: string; empreinteDocument: string; /** D-337 : le code par courriel était-il exigé pour cette demande ? */ codeRequis: boolean;
+  audit: { libelle: string; aLe: string; visiteur: string | null }[];
+}
+
+/** Page de preuve annexée à l'offre signée : qui, quand, sur quel document (empreinte), journal horodaté. Jamais d'adresse ni de lien. */
+export function pagePreuve(d: DonneesPreuve, numero: number, total: number): Uint8Array {
+  const p = new Page();
+  p.texte(40, 800, "Certificat de signature électronique", 16, true);
+  p.texte(40, 783, FICTIF_BANDEAU, 8);
+  p.ligne(40, 776, 555, 776);
+  let y = 750;
+  const champ = (k: string, v: string) => { p.texte(40, y, `${k} :`, 10, true); const l = couper(v, 70); p.texte(190, y, l[0], 10); for (const x of l.slice(1)) p.texte(190, (y -= 12), x, 10); y -= 20; };
+  champ("Document", `Offre de contrat de travail, ${d.intitule}`);
+  champ("Candidat", d.prenomCandidat);
+  champ("Décision", d.decision === "signee" ? "Offre acceptée" : "Offre refusée");
+  champ("Nom saisi", d.nomSaisi || "sans objet");
+  champ("Confirmation", d.codeRequis ? "Code à usage unique reçu par courriel" : "Nom saisi et case cochée (aucun code demandé pour cette offre)");
+  champ("Date et heure", `${dateHeure(d.decideLe)} (heure de Paris)`);
+  champ("Demande envoyée", `${dateHeure(d.demandeLe)} (heure de Paris)`);
+  p.texte(40, y, "Empreinte SHA-256 du document signé :", 10, true); y -= 14;
+  p.texte(40, y, d.empreinteDocument.slice(0, 32), 10); y -= 13; p.texte(40, y, d.empreinteDocument.slice(32), 10); y -= 28;
+  p.texte(40, y, "Journal d'audit horodaté", 11, true); y -= 8; p.ligne(40, y, 555, y, 0.4); y -= 16;
+  for (const a of d.audit.slice(0, 22)) { p.texte(40, y, dateHeure(a.aLe), 9); p.texte(160, y, a.libelle, 9); if (a.visiteur) p.texte(420, y, `visiteur ${a.visiteur.slice(0, 8)}`, 8); y -= 14; }
+  y -= 10;
+  for (const l of couper("Signature électronique de niveau simple (règlement eIDAS n° 910/2014, article 3, point 10) : "+(d.codeRequis ? "le candidat a confirmé son accès à l'adresse de sa candidature par un code à usage unique." : "le candidat a saisi son nom et coché la case de confirmation.")+" L'empreinte permet de vérifier que le document n'a pas été modifié après signature. Ce n'est pas une signature qualifiée.", 92)) p.texte(40, (y -= 12), l, 9);
+  p.texte(250, 30, `Annexe de preuve, page ${numero} / ${total}`, 9);
+  return p.flux();
+}
+
+/** Offre (page 1) suivie de la page de preuve ; l'empreinte reste celle de l'offre seule. */
+export function genererPdfOffreSigne(donnees: DonneesOffreContrat, edite: Date, preuve: DonneesPreuve): Uint8Array {
+  const un = fluxOffreContrat(donnees, edite, "Entreprise fictive (projet SIRH M2)", "Page 1 / 2");
+  return assemblerPages([un, pagePreuve(preuve, 2, 2)]);
+}

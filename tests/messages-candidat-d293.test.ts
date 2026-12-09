@@ -1,4 +1,5 @@
 // RG-REC-126 (D-293) : envoi des messages au candidat et invitation .ics (contrôles purs et droits côté serveur).
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { icsInvitation } from "@/lib/recrutement/ics";
 import { controleMessage, signer } from "@/lib/recrutement/modeles-messages";
@@ -59,5 +60,17 @@ describe("RG-REC-126 : droits", () => {
     expect(await envoyerMessageCandidat(ctx, ID, "proposition", "- [créneau 1]")).toMatchObject({ code: "REC_MESSAGE_A_COMPLETER" });
     expect(await envoyerMessageCandidat(ctx, ID, 3, "Bonjour")).toMatchObject({ code: "REC_MESSAGE_MODELE" });
     expect(appels).toEqual([]);
+  });
+});
+
+describe("D-306 offre de contrat PDF jointe à l'« Envoi de l'offre »", () => {
+  const src = readFileSync("src/lib/recrutement/messages-candidat.ts", "utf8");
+  const cr = readFileSync("src/lib/recrutement/courriel.ts", "utf8");
+  it("seulement pour le modèle « offre », RH, contrat qui le permet ; export tracé par donneesOffreContrat", () => {
+    expect(src).toContain('modele.id === "offre" && d.acces === "rh" && offreContratPossible(');
+    expect(src).toContain("await donneesOffreContrat(ctx, d.carte.id)");
+  });
+  it("PDF binaire envoyé en base64 sans double encodage", () => {
+    expect(cr).toContain("c.pieceJointe.base64 ? c.pieceJointe.contenu : Buffer.from(c.pieceJointe.contenu)");
   });
 });

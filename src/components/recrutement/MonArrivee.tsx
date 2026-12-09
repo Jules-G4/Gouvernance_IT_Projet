@@ -4,7 +4,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
+import { actionAccuserLecture, actionConfirmerMesInfos, actionDeposerJustificatif, actionModifierMesInfos, actionOuvrirMonJustificatif, actionRetirerJustificatif, actionTransmettreDossier } from "@/app/mon-arrivee/actions";
 import s from "@/app/mon-arrivee/arrivee.module.css";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Badge, Banniere, Bouton, Carte, Champ, ChampFichier, Choix, Definitions } from "@/components/ui/base";
@@ -41,6 +41,10 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
     } catch { setMessage({ type: "erreur", texte: ARRIVEE.erreurReseau }); setOccupe(false); }
   }
   const infosChangees = nom !== d.nom || prenom !== d.prenom || naissance !== d.naissance;
+  // D-355 : progression et reste à faire (calculés sur l'état déjà relu par le serveur, rien de nouveau côté données)
+  const manquantsDossier = [...(d.infosConfirmees ? [] : ["Confirmer mes informations"]), ...d.obligatoires.filter((t) => !d.pieces.find((p) => p.type === t)?.present).map((t) => d.pieces.find((p) => p.type === t)?.libelle ?? String(t))];
+  const etapesTotal = d.obligatoires.length + 1;
+  const etapesFaites = etapesTotal - manquantsDossier.length;
   const toutPret = d.obligatoires.every((t) => d.pieces.find((p) => p.type === t)?.present) && d.infosConfirmees;
 
   return (
@@ -55,6 +59,12 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
       </div>
       <h1>{ARRIVEE.titre}</h1>
       <p>{ARRIVEE.introDate(dateFr(d.entreprise.arrivee))}</p>
+      {!verrouille && (
+        <p role="status" className="legende">
+          <progress value={etapesFaites} max={etapesTotal} aria-label="Avancement de mon dossier" /> {etapesFaites} étape{etapesFaites > 1 ? "s" : ""} sur {etapesTotal}
+          {manquantsDossier.length > 0 ? <> · il reste : {manquantsDossier.join(", ")}.</> : <> · tout est prêt, tu peux transmettre ton dossier.</>}
+        </p>
+      )}
       <Banniere statut="info">{ARRIVEE.bandeauFictif}</Banniere>
       {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "erreur" ? "alert" : "status"}>{message.texte}</Banniere>}
       {d.motifReouverture && !verrouille && <Banniere statut="attention">{ARRIVEE.transmettre.rouvert(d.motifReouverture)}</Banniere>}
@@ -78,6 +88,21 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
           </section>
         </Carte>
       )}
+
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-docs">
+          <h2 id="t-docs">Documents à lire</h2>
+          <p className="legende">Lis chaque document, puis confirme. Ta confirmation est datée et gardée comme preuve de remise.</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--jules-esp-2)" }}>
+            {d.accuses.map((x) => (
+              <li key={x.id} style={{ display: "flex", gap: "var(--jules-esp-3)", alignItems: "center", flexWrap: "wrap" }}>
+                <span>{x.libelle}</span>
+                {x.luLe ? <Badge statut="succes" icone="coche">Lu le {dateFr(x.luLe.slice(0, 10))}</Badge> : <Bouton variante="secondaire" compact enCours={occupe} onClick={() => appeler(() => actionAccuserLecture(x.id), null)}>J&apos;ai lu ce document</Bouton>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Carte>
 
       <Carte>
         <section className={s.carte} aria-labelledby="t-infos">

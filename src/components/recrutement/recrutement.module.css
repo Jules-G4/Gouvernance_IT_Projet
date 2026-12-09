@@ -207,6 +207,9 @@
   .candidatureGrille > * { min-width: 0; }
   .candidatureGrille > .barreRefus, .candidatureGrille > [aria-labelledby="h-cmp"], .candidatureGrille > [aria-labelledby="h-ent"], .candidatureGrille > [aria-labelledby="h-droits"], .candidatureGrille > [aria-labelledby="h-cons"], .candidatureGrille > [aria-labelledby="h-interne"], .candidatureGrille > [aria-labelledby="h-site"], .candidatureGrille > [aria-labelledby="h-cv"], .candidatureGrille > [aria-labelledby="h-approbation"] { grid-column: 1 / -1; }
   .candidatureGrille > .contactLigne { grid-column: 1 / -1; } /* D-301 : le contact sur toute la largeur, correspondance et compétences côte à côte */
+  /* Point 9 (état des lieux UX) : suivi de l'offre, motif à préciser, avis, lien de créneaux, retrait du refus sur toute la largeur (plus de demi-colonne vide) */
+  .candidatureGrille > [aria-labelledby="titre-suivi-offre"], .candidatureGrille > [aria-labelledby="h-motif"], .candidatureGrille > [aria-labelledby="h-avis"], .candidatureGrille > [aria-labelledby^="h-creneaux-"], .candidatureGrille > details { grid-column: 1 / -1; }
+  .candidatureGrille:not(:has(> [aria-labelledby="h-match"])) > [aria-labelledby="h-comp"] { grid-column: 1 / -1; }
 }
 .barreTri { flex-direction: column; align-items: stretch; }
 .barreTriHaut { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); }
@@ -441,3 +444,52 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-303 : saisie du coût de diffusion, champ et bouton alignés en bas */
 .coutOffre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
 .coutOffre > :first-child { flex: 0 1 20rem; }
+
+/* D-313 (idée 18) : tendance sous un chiffre clé */
+.tendance { margin: 0; font-size: var(--jules-t-sm); font-weight: 600; }
+.tendanceLibelle { font-weight: 400; opacity: 0.85; }
+
+/* D-330 : tableau du constructeur de rapports (jetons existants uniquement) */
+.tableauRapport { width: 100%; border-collapse: collapse; font-size: var(--jules-t-md); }
+.tableauRapport caption { text-align: left; font-weight: var(--jules-poids-action); padding-bottom: var(--jules-esp-2); }
+.tableauRapport th, .tableauRapport td { text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; }
+.tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
+.valeurBarre { display: block; }
+.barreRapport { display: block; height: 6px; margin-top: var(--jules-esp-1); border-radius: var(--jules-radius-champ); background: var(--jules-action); }
+
+/* D-349 : squelette de chargement du module Recrutement (tableau à 5 colonnes) */
+.squeletteModule { display: grid; gap: var(--jules-esp-3); }
+.squeletteTitre { display: block; height: 32px; width: min(320px, 60%); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+.squeletteColonnes { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: var(--jules-esp-3); overflow: hidden; }
+.squeletteColonnes > span { display: block; height: 220px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+@media (prefers-reduced-motion: no-preference) { .squeletteColonnes > span, .squeletteTitre { animation: pulseSquelette 1.4s ease-in-out infinite; } }
+@keyframes pulseSquelette { 50% { opacity: 0.55; } }
+
+/* D-350 : Kanban sous 900 px : une étape à la fois (sélecteur), colonne pleine largeur ; au-dessus, les 5 colonnes comme avant */
+.etapeMobile { display: none; }
+@media (max-width: 899px) {
+  .etapeMobile { display: block; max-width: 22rem; }
+  .kanban { display: block; overflow-x: visible; }
+  .kanban > .colonneEtTri[data-etape-active="non"] { display: none; }
+}
+
+/* D-351 : sous-parties du « Résumé » de la fiche candidat */
+.blocFiche > [role="group"] + [role="group"] { margin-top: var(--jules-esp-3); }
+.blocFiche > [role="group"] > h4 { font-size: var(--jules-t-base, 1rem); margin: 0 0 var(--jules-esp-1); }
+.prochaineEtape { margin: 0; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+
+/* D-352 : parcours « Faire l'offre » en 4 étapes */
+.parcoursOffre { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.parcoursOffre li { display: grid; gap: 2px; padding: var(--jules-esp-2); border-left: 3px solid var(--jules-bordure); }
+.parcoursOffre li[data-etat="en_cours"] { border-left-color: var(--jules-action); background: var(--jules-surface-2); }
+.parcoursOffre li[data-etat="fait"] { opacity: 0.8; }
+
+/* D-353 : choix de vue sous les onglets (Par offre / Par candidature) */
+.vueOffres { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; font-size: var(--jules-t-sm, 0.875rem); }
+.vueOffres a { padding: var(--jules-esp-1) var(--jules-esp-2); border-radius: 999px; border: 1px solid var(--jules-bordure); text-decoration: none; color: inherit; min-height: 32px; display: inline-flex; align-items: center; }
+.vueOffres a[aria-current="page"] { background: var(--jules-surface-2); font-weight: 600; border-color: var(--jules-action); }
+@media (pointer: coarse) { .vueOffres a { min-height: 44px; } }
+
+/* D-355 : sommaire d'ancrage de la fiche d'onboarding */
+.sommaireFiche { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.sommaireFiche a { min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; color: var(--jules-action); font-weight: var(--jules-poids-action); }

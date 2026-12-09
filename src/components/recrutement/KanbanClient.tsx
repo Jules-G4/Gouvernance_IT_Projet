@@ -6,7 +6,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionAnalyserOffre, actionDeplacer, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { actionAnalyserOffre, actionDeplacer, actionEnvoyerMessageCandidat, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { modelesEtape } from "@/lib/recrutement/modeles-messages";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import BulleInterne from "./BulleInterne";
@@ -46,7 +47,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 }
 
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
-const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
+const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Par date de candidature, puis par nom" }];
 
 export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null }: { kanban: KanbanVue; demandeId?: string | null; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
@@ -68,6 +69,32 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [refusGroupe, setRefusGroupe] = useState(false);
   const [comparaison, setComparaison] = useState(false);
+  // D-350 : sous 900 px, une étape à la fois (sélecteur) au lieu de 5 colonnes à faire défiler ; sans effet sur grand écran
+  const [etapeMobile, setEtapeMobile] = useState<Colonne>(COLONNES_KANBAN[0]);
+  const nouveauxSel = kanban.cartes.filter((x) => selection.has(x.id) && x.colonne === "Nouveau");
+  /** D-312 : « Présélectionner » la sélection ; ok = nombre de cartes passées. */
+  async function presélectionnerSelection() {
+    let ok = 0;
+    for (const c of nouveauxSel) if (await envoyer(c, "Présélectionné")) ok += 1;
+    setSelection(new Set());
+    setToast(ok === nouveauxSel.length ? { type: "succes", texte: ok === 1 ? "1 candidature est présélectionnée." : `${ok} candidatures sont présélectionnées.` } : { type: "erreur", texte: `${ok} candidature(s) présélectionnée(s) sur ${nouveauxSel.length} : vérifie les autres.` });
+  }
+  /** D-312 : accusé de réception (modèle RG-REC-120, texte inchangé, signé à l'envoi) à chaque candidat de « Nouveau » de la sélection. */
+  async function accuserSelection() {
+    setOccupe(true);
+    let ok = 0; let sansAdresse = 0;
+    for (const c of nouveauxSel) {
+      const m = modelesEtape("Nouveau", { prenom: c.prenom, nom: c.nom, poste: offre.intitule, entretien: null, delaiReponse: null }).find((x) => x.id === "accuse");
+      if (!m) continue;
+      try {
+        const r = await actionEnvoyerMessageCandidat(c.id, "accuse", m.texte);
+        if ("statut" in r && r.statut === "ok") ok += 1; else sansAdresse += 1;
+      } catch { sansAdresse += 1; }
+    }
+    setOccupe(false); setSelection(new Set());
+    setToast(sansAdresse === 0 ? { type: "succes", texte: ok === 1 ? "1 accusé de réception est envoyé." : `${ok} accusés de réception sont envoyés.` } : { type: "erreur", texte: `${ok} accusé(s) envoyé(s) sur ${nouveauxSel.length} : les autres candidats n'ont pas d'adresse valable ou l'envoi a échoué.` });
+    routeur.refresh();
+  }
   const basculer = (id: string) => setSelection((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // D-179 : mode tri des nouveaux : les candidatures « Nouveau » s'ouvrent une à une (ordre du tableau, jamais classées par pourcentage)
   /** D-232 : `reportes` = candidatures reportées (« Reporter ») : elles ne reviennent pas dans la boucle, on les revoit à la demande à la fin du tri. */
@@ -86,6 +113,31 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     if (c) setFiche({ carte: c });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // D-346 : la fiche ouverte a une adresse (?fiche=<id>) : Précédent la ferme, le rechargement la rouvre, le lien se partage.
+  // Passer d'un candidat à l'autre remplace l'entrée d'historique ; ouvrir une fiche en ajoute une ; la fermer revient en arrière.
+  const ficheId = fiche?.carte.id ?? null;
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const courant = url.searchParams.get("fiche");
+    if (ficheId && courant !== ficheId) {
+      url.searchParams.set("fiche", ficheId);
+      const etat = { ...(window.history.state ?? {}), jFiche: true };
+      if (courant) window.history.replaceState(etat, "", url); else window.history.pushState(etat, "", url);
+    } else if (!ficheId && courant) {
+      if (window.history.state?.jFiche) window.history.back();
+      else { url.searchParams.delete("fiche"); window.history.replaceState(window.history.state, "", url); }
+    }
+  }, [ficheId]);
+  useEffect(() => {
+    const surPopstate = () => {
+      const id = new URL(window.location.href).searchParams.get("fiche");
+      if (!id) { setFiche(null); return; }
+      const c = kanban.cartes.find((x) => x.id === id);
+      if (c) setFiche((f) => (f?.carte.id === id ? f : { carte: c }));
+    };
+    window.addEventListener("popstate", surPopstate);
+    return () => window.removeEventListener("popstate", surPopstate);
+  }, [kanban.cartes]);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const fermerToast = useCallback(() => setToast(null), []);
@@ -246,8 +298,15 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <EnTetePage
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
+        ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement", libelle: "Offres" }, { libelle: offre.intitule }]}
         titre={offre.intitule}
-        compteur={offre.clotureDepassee ? <Badge statut="attention">Clôture dépassée</Badge> : undefined}
+        compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
+          <>
+            {offre.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
+            {/* D-309 (lot C, point 22) : les propositions du vivier visibles dès l'en-tête, lien vers la section en bas du tableau */}
+            {ouverte && estRh && propositions.length > 0 && <a href="#h-propositions-vivier" className="lien-autonome"><Badge statut="information">{propositions.length > 1 ? `${propositions.length} profils du vivier` : "1 profil du vivier"}</Badge></a>}
+          </>
+        ) : undefined}
         actions={(
           <>
             <BoutonExport
@@ -292,15 +351,23 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
           <span>{selection.size === 1 ? "1 candidature sélectionnée" : `${selection.size} candidatures sélectionnées`}</span>
           {selection.size >= 2 && selection.size <= 3 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
+          {/* D-312 (idée 7) : actions groupées sur les candidatures de « Nouveau » de la sélection (le serveur revérifie chaque carte) */}
+          {ouverte && nouveauxSel.length > 0 && <Bouton compact enCours={occupe} onClick={() => void presélectionnerSelection()}>{nouveauxSel.length === 1 ? "Présélectionner (1)" : `Présélectionner (${nouveauxSel.length})`}</Bouton>}
+          {ouverte && estRh && nouveauxSel.length > 0 && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => void accuserSelection()}>{nouveauxSel.length === 1 ? "Envoyer l'accusé (1)" : `Envoyer l'accusé (${nouveauxSel.length})`}</Bouton>}
           <Bouton variante="refus" compact onClick={() => setRefusGroupe(true)}>Refuser la sélection</Bouton>
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
       )}
+      <div className={s.etapeMobile}>
+        <Selecteur id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
+          {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
+        </Selecteur>
+      </div>
       <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
         {COLONNES_KANBAN.map((col) => {
           const cartes = parColonne(col);
           return (
-            <div key={col} className={s.colonneEtTri}>
+            <div key={col} className={s.colonneEtTri} data-etape-active={col === etapeMobile ? "oui" : "non"}>
             <section
               aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
               className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
@@ -314,7 +381,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             >
               <h3><span>{col}</span><span className={s.enteteColonne}>
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
-{ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length})`} enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
+{ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length}), tri à l'aveugle possible`} title="Un candidat à la fois ; « Tri à l'aveugle » masque le nom (D-309)" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}
 <span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></span></h3>
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
@@ -340,11 +407,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
-                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && c.source !== "Site carrière" && <> · {c.source}</>}</span>
+                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
                         {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
-                        {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
                           <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
                             aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
@@ -364,8 +430,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                               <ul className={s.menuDeplacer} aria-label={`Déplacer ${c.prenom} ${c.nom}`}>
                                 {mouvements.map((m) => (
                                   <li key={m.vers}>
-                                    <Bouton variante={m.vers === "Refusé" ? "refus" : "discret"} compact aria-disabled={!m.autorise} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
-                                    {!m.autorise && m.raison && <span className="legende"> {m.raison}</span>}
+                                    <Bouton variante={m.vers === "Refusé" ? "refus" : "discret"} compact aria-disabled={!m.autorise} aria-describedby={!m.autorise && m.raison ? `raison-${c.id}-${m.vers}` : undefined} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
+                                    {!m.autorise && m.raison && <span className="legende" id={`raison-${c.id}-${m.vers}`}> {m.raison}</span>}
                                   </li>
                                 ))}
                               </ul>

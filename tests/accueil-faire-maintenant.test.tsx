@@ -126,15 +126,15 @@ describe("ANO-CF-02 et ANO-CF-03 : message d'erreur de la carte et lignes au-del
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé. Recharge la page.</p>");
     expect(h).not.toContain("Aucune décision");
   });
-  it("RG-GTA-137 (v2) : 7 lignes pleines donnent 5 lignes puis « et 2 autres » en texte, sans lien ; 6 lignes donnent « et 1 autre »", () => {
+  it("RG-GTA-137 (v2) : 7 lignes pleines donnent 5 lignes puis « et 2 autres » en lien vers la liste complète (D-358) ; 6 lignes donnent « et 1 autre »", () => {
     const sept = composerCarte([sourceOk(["a", "b", "c", "d", "e", "f", "g"].map((x, i) => l(x, i + 1)))]);
     expect(sept).toMatchObject({ autres: 2 });
     const h = rendu(<CarteFaireMaintenant carte={sept} />);
-    expect(h).toContain(">et 2 autres</p>");
-    expect((h.match(/<a /g) ?? []).length).toBe(5);
+    expect(h).toContain(">et 2 autres : tout voir</a></p>");
+    expect((h.match(/<a /g) ?? []).length).toBe(6); // 5 lignes + le lien « et n autres »
     const six = composerCarte([sourceOk(["a", "b", "c", "d", "e", "f"].map((x, i) => l(x, i + 1)))]);
     expect(six).toMatchObject({ autres: 1 });
-    expect(rendu(<CarteFaireMaintenant carte={six} />)).toContain(">et 1 autre</p>");
+    expect(rendu(<CarteFaireMaintenant carte={six} />)).toContain(">et 1 autre : tout voir</a></p>");
     expect(composerCarte([sourceOk(["a", "b", "c", "d", "e"].map((x, i) => l(x, i + 1)))])).not.toHaveProperty("autres");
   });
 });

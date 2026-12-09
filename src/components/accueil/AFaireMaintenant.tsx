@@ -5,8 +5,16 @@
  * D-141 (retours du 01/12/2026) : seules les tâches du rôle (RG-GTA-151, 152) ; les tâches cochées « C'est fait » sont masquées
  * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
+import { arriveesMaterielEnRetard } from "@/lib/recrutement/cycle";
+import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
+import { statistiques } from "@/lib/recrutement/statistiques";
+import { nbCooptations } from "@/lib/recrutement/cooptation";
+import { nbDemandesRhATraiter } from "@/lib/assistant/demandes-rh";
+import { mesArriveesAPreparer } from "@/lib/recrutement/arrivees-manager";
+import { texteArrivee } from "@/lib/recrutement/arrivees-manager-regles";
 import { approbationsAValider } from "@/lib/recrutement/approbation";
 import { liensExpiresRh } from "@/lib/recrutement/liens-creneaux";
+import { nbGrillesEnRetard } from "@/lib/recrutement/grilles-en-retard";
 import { mesFilleuls } from "@/lib/recrutement/parrain";
 import { tachesParrainAFaire } from "@/lib/recrutement/parrain-regles";
 import { contexteRec } from "@/lib/recrutement/contexte";
@@ -24,9 +32,10 @@ import { decisionsRecentesDemandes, nbDemandesEnAttente } from "@/lib/recrutemen
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 import { phraseEtape } from "@/lib/accueil-phrases";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
+import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -80,7 +89,38 @@ const sourceOnboardings = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();
   const r = await listeOnboardings(ctx, true); // D-214 : mon périmètre
   if (r.statut !== "ok") return sourceOk();
-  return sourceOk([ligneOnboardings(r.lignes.filter((o) => aCloturer(o, ctx.dateRef)).length, ordre)]);
+  return sourceOk([ligneOnboardings(r.lignes.filter((o) => aCloturer(o, ctx.dateRef)).length, ordre), ligneVigilance(r.lignes.filter((o) => (o.vigilance?.length ?? 0) > 0).length)]); // D-309
+});
+/** D-315 : arrivées à préparer (manager de l'offre, vue manager) : prénom, nom, date et préparatifs restants seulement. */
+const sourceArrivees = (ordre: number) => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk(lignesArrivees((await mesArriveesAPreparer(c.ctx)).map((a) => ({ offreId: a.offreId, texte: texteArrivee(a) })), ordre));
+});
+/** D-322 : recommandations à contacter (RH en vue RH). */
+const sourceCooptations = (ordre: number) => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneCooptations(await nbCooptations(c.ctx).catch(() => 0), ordre)]);
+});
+/** D-341 : demandes envoyées à la RH depuis Jules (RH en vue RH ; nbDemandesRhATraiter renvoie 0 pour tout autre profil). */
+const sourceDemandesJules = (ordre: number) => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneDemandesJules(await nbDemandesRhATraiter(c.ctx).catch(() => 0), ordre)]);
+});
+/** D-317 : alertes People analytics (RH en vue RH) ; la lecture est refusée pour tout autre profil par statistiques(). */
+const sourceAlertesPa = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif" || !c.ctx.estRh) return sourceOk();
+  const r = await statistiques(c.ctx, {});
+  return sourceOk(r.statut === "ok" ? [ligneAlertesPa(alertesPeopleAnalytics(r.stats).length, 6)] : []);
+});
+/** D-332 : matériel et accès IT en retard (RH en vue RH seulement). */
+const sourceMateriel = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif" || !c.ctx.estRh) return sourceOk();
+  return sourceOk([ligneMaterielEnRetard(await arriveesMaterielEnRetard(c.ctx).catch(() => 0), 6)]);
 });
 /** RH : lignes d'import à corriger (« intégration d'un profil à corriger »). D-141 : plus de ligne de rejets. */
 const sourceImport = (moiId: number) => proteger(async () => sourceOk(lignesImport(await donneesBannieres(moiId))));
@@ -123,6 +163,13 @@ const sourceLiensExpires = () => proteger(async () => {
   return sourceOk([ligneLiensExpires(await liensExpiresRh(c.ctx))]);
 });
 
+/** D-308 (RG-REC-138) : mes grilles d'entretien en retard (manager ou RH interlocuteur). */
+const sourceGrillesEnRetard = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk([ligneGrillesEnRetard(await nbGrillesEnRetard(c.ctx))]);
+});
+
 type Lecture = { etat: "carte"; sources: SourceFaire[]; moiId: number; vue: VueTaches } | { etat: "aucune" } | { etat: "panne" };
 
 /** Sources de la carte pour la personne connectée et sa vue active (relues ici). `demandes` : déjà calculée par la page, sinon relue. */
@@ -146,7 +193,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceDecisionsDemandes(), sourceParrainage(), sourceApprobations()]) }; // D-248 : plus de ligne d'onboarding pour le manager
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceApprobations(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {
@@ -154,7 +201,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceLiensExpires()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard()]) };
   }
   return { etat: "aucune" };
 }
@@ -165,21 +212,31 @@ export async function lignesDeLaCarte(): Promise<LigneFaire[] | null> {
   return l.etat === "carte" ? l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])) : null;
 }
 
+/** D-340 (Jules J1) : lignes non masquées (« C'est fait » respecté) de la carte de la personne connectée, sans plafond ni écriture ; null hors carte ou en panne totale. */
+export async function lignesVisiblesDeLaCarte(): Promise<LigneFaire[] | null> {
+  const l = await lireSources();
+  if (l.etat !== "carte") return null;
+  const lignes = l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : []));
+  if (lignes.length === 0 && l.sources.some((s) => s.statut === "panne")) return null;
+  return appliquerMasques(lignes, await lireMasques(l.moiId, l.vue), dateDuJourParis()).visibles;
+}
+
 /**
  * Retourne la carte composée (tâches cochées masquées), ou null (statut inactif, vue sans carte).
  * L'accueil copilote (D-094) l'appelle UNE fois et en tire l'état du jour et la phrase de Jules : aucune lecture en double.
  */
-export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire | null> {
+export async function chargerCarte(demandes?: SourceFaire, tout = false): Promise<CarteFaire | null> {
   const l = await lireSources(demandes);
   if (l.etat === "aucune") return null;
   if (l.etat === "panne") return { etat: "panne" };
   const masques = await lireMasques(l.moiId, l.vue);
+  const aujourdhui = dateDuJourParis(); // D-311 : les reports « à demain » s'échoient au jour de Paris
   // Une tâche disparue oublie son masque : si elle réapparaît, elle est de nouveau montrée (« jusqu'à du nouveau »). Seulement si toutes les sources ont répondu.
   if (masques.length && l.sources.every((s) => s.statut === "ok")) {
-    const { perimes } = appliquerMasques(l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])), masques);
+    const { perimes } = appliquerMasques(l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])), masques, aujourdhui);
     if (perimes.length) await effacerMasques(l.moiId, l.vue, perimes).catch(() => false);
   }
-  return composerCarte(l.sources, masques);
+  return composerCarte(l.sources, masques, aujourdhui, tout);
 }
 
 export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {

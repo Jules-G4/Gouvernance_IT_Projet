@@ -4811,7 +4811,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
 
-**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-304 consignée (D-209, D-218, D-230, D-240, D-248, D-261, D-262, D-267 puis D-272 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-360 consignée (D-209, D-218, D-230, D-240, D-248, D-261, D-262, D-267, D-272 puis D-304 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 
@@ -4884,6 +4884,42 @@ _À compléter par l'équipe_
 **Prompt initial** : « je donne mon accord pour ce que tu veux faire »
 
 **Résultat brut** : 12 PR vers develop, une branch par sujet, lint et tests Vitest verts avant chaque PR, E2E non joués (aperçu Vercel protégé) : #221 navigation (D-274), #222 jours dans l'étape (RG-REC-116, D-275), #223 recherche (D-276), #224 Kanban visible (D-277), #225 Mon pipeline (RG-REC-117, D-278), #226 fiche précédent / suivant (D-279), #227 synthèse des grilles (RG-REC-118, D-280), #228 offre de contrat PDF (RG-REC-119, D-281), #229 messages au candidat (RG-REC-120, D-282), #230 onboarding par phases et échéances (RG-REC-121, D-283), #231 goulots du tunnel (RG-REC-122, D-284), #232 questions RH de l'accueil (D-285). Erreurs relevées en cours de route et corrigées : tests mal écrits (expression régulière qui attrapait les dates, liste de clés d'un test RG-REC-09 à compléter), variable inexistante dans fiche.ts détectée par le typage, mise à jour CSS sur une branch qui n'avait pas la classe. Les décisions sont prises sur l'accord général d'Elsa, sans validation écran par écran : à relire par l'équipe dans chaque PR.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 110 : Cadrage de Jules agentique puis lancement du jalon J1
+
+**Date, auteur et outil** : 06/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Cadrer Jules comme assistant agentique, puis développer le premier jalon sans LLM.
+
+**Prompt initial** : « Je veux bien qu'on lance une tread de cadrage! » · « Oublie pas, on avait dit que Jules devait aider à resoudre les problèmes dans l'outil comme Shortways fait » · « Insctinct c'est une IA que j'ai découverte, qui se met dans tes messages, elle est très bonne en scrapping, et peut communiquer avec d'autres interlocuteur pour envoyer des messages. Exemple applicatif à Jules. Le collaborateur parle avec Jules, il a des questions nananan, puis il veut demander à la RH. Jules demande lui même à la RH directement ! Ainsi, c'est dans les taches de la RH et elle peut aller vers le collab. JSP si c'est vraiment utile et si on risque pas de perdre le cote humain. D'ailleurs il faudrait aussi que grâce à Jules on puisse voir où sont les grosses demandes des collab pour créer + de doc pour eux / des formations etc. Genre Jules ferait des récap : "Beaucoup de demande sur ...." » · « Jules peut agir parès un confirmer, j'aimerai faire au mieu sans LLM mais j'ai l'impression que cela sera compliqué ? » · « Je valide tout, tu peux lancer le chantier. »
+
+**Résultat brut** : Claude Doc de cadrage (https://claude.ai/artifact/F7QiTHupFJfnBsqEgT4xCq) : cas d'usage par profil, niveaux d'autonomie, actions autorisées et interdites, droits et RGPD, benchmark (Oracle, Workday, SAP Joule, Cegid, Factorial), architecture, jalons, risques ; complété avec le cas Shortways (section 0 bis), le compromis « Jules prépare, le collaborateur confirme, la RH répond » et les récaps (0 ter), et l'analyse « sans LLM » (section 12). Puis branch `feature/add_jules_problem_detection` : intention PROBLEMES (`src/lib/assistant/problemes.ts`, `intentions.ts`, `service.ts`, `adaptateurs.ts`, `AFaireMaintenant.tsx`), tests `tests/assistant-problemes.test.ts` ; 3 tests existants de la liste d'aide mis à jour (nouvelle question) ; D-340.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 111 : Combler les écarts restants avec le best of breed
+
+**Date, auteur et outil** : 06/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Développer ce qui peut l'être sans compte externe parmi les écarts restants (diffusion, agenda, signature, rapports, matériel IT, offboarding), puis mettre en ligne.
+
+**Prompt initial** : « Il faut absolument qu'on comble les écarts restants » · « release »
+
+**Résultat brut** : PR #294 vers develop (D-328 à D-334, RG-CAR-34 à 36, RG-REC-140 à 145, RG-PA-RAP-01 à 05, RG-ONB-MAT-01 à 03, RG-OFF-01 à 05, migration 36), 3554 tests Vitest verts, lint vert, E2E non joués. Intégrations externes (LinkedIn/Indeed, OAuth Google/Microsoft, prestataire de signature, valeurs de marché, provisioning IT) listées comme dépendances à fournir. Migrations 35, 36, 40 et 41 vérifiées en base avant la release vers main.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

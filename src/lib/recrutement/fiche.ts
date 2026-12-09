@@ -2,11 +2,13 @@
  * Fiche candidat en panneau (RG-REC-17 à 22), notes (appel SÉPARÉ, RG-REC-20) et CV (RG-REC-18, espace privé).
  * Les données de la fiche ne sont envoyées qu'à l'ouverture explicite d'une carte ; les notes qu'à l'ouverture de leur onglet.
  */
+import { signatureDeCarte } from "./signature";
 import { syntheseAvis, type SyntheseAvis } from "./avis-regles";
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
-import { reponsesDeCarte } from "./questions-offre-serveur";
+import { questionsDeOffre, reponsesDeCarte } from "./questions-offre-serveur";
+import { criteresNonRemplis, type CritereNonRempli } from "./questions-offre";
 import { documentsDeCarte } from "./documents-serveur";
 import type { DocumentVue } from "./documents-regles";
 import type { ReponseVue } from "./questions-offre";
@@ -35,7 +37,8 @@ export interface FicheVue {
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
-  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null; /** RG-REC-119 : offre de contrat PDF proposée (RH gestionnaire, contrat de travail). */ offreContrat: boolean };
+  /** D-320 : critères indispensables non remplis (aide au tri, jamais un refus automatique). */ criteres?: CritereNonRempli[];
+  /** D-245 (M7) : suivi de l'offre envoyée (délai de réponse du candidat, réponse), seulement en colonne « Offre envoyée ». */ suiviOffre?: { delai: string | null; reponse: "acceptee" | "refusee" | null; /** RG-REC-119 : offre de contrat PDF proposée (RH gestionnaire, contrat de travail). */ offreContrat: boolean; /** D-334 : dernière demande de signature de l'offre de contrat (RH gestionnaire), sinon null. */ signature?: import("./signature").SignatureVue | null };
   conservation: { genre: "en_cours" } | { genre: "refus"; jusqua: string } | { genre: "integre" };
   historique: LigneHistorique[];
   entretiens: EntretienVue[];
@@ -106,10 +109,11 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
       reponses,
+      criteres: criteresNonRemplis(await questionsDeOffre(d.carte.offre_id).catch(() => []), reponses),
       documents,
       correspondance: correspondance((o.data?.competences as string[] | null) ?? [], competencesPourMatching(c.data.competences as string[] | null, competencesCv)),
       conservation: colonne === "Refusé" && c.data.refuse_le ? { genre: "refus", jusqua: finConservation(dateDuJourParis(new Date(c.data.refuse_le))) } : colonne === "Intégré" ? { genre: "integre" } : { genre: "en_cours" },
-      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null, offreContrat: d.acces === "rh" && d.offre.cree_par === ctx.moi.id && offreContratPossible(colonne, (o.data?.type_contrat as string | null) ?? null) } } : {}),
+      ...(colonne === "Offre envoyée" ? { suiviOffre: { delai: (c.data.offre_delai_reponse as string | null) ?? null, reponse: (c.data.offre_reponse as "acceptee" | "refusee" | null) ?? null, offreContrat: d.acces === "rh" && d.offre.cree_par === ctx.moi.id && offreContratPossible(colonne, (o.data?.type_contrat as string | null) ?? null), signature: d.acces === "rh" && d.offre.cree_par === ctx.moi.id ? await signatureDeCarte(d.carte.id).catch(() => null) : null } } : {}),
       ...(vivier ? { vivier } : {}),
       ...(site ? { site: { message: c.data.message_candidat ?? null, infoAcceptee: { quand: c.data.info_acceptee_le as string, version: Number(c.data.info_version) }, ...(ctx.estRh ? { reference: c.data.reference_candidature as string } : {}), peutEffacer: ctx.estRh } } : {}),
       ...(interne ? { interne: { message: c.data.message_interne ?? null, ...(ctx.estRh && c.data.collaborateur_id !== null ? { identifiant: c.data.collaborateur_id as number } : {}) } } : {}),

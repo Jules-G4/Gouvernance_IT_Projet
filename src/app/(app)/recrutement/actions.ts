@@ -8,6 +8,10 @@ import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCrenea
 import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
+import { cocherDepart, cocherMateriel, clore as cloreDepart, ouvrirDepart } from "@/lib/recrutement/cycle";
+import { demanderSignature } from "@/lib/recrutement/signature";
+import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
+import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
@@ -25,6 +29,7 @@ import {
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
 } from "@/lib/recrutement/vivier";
 import { echec } from "@/lib/recrutement/contexte";
+import { recommander, traiter as traiterCooptation } from "@/lib/recrutement/cooptation";
 import { annulerDemande, creerDemande, deciderDemande, relierDemande } from "@/lib/recrutement/demandes";
 import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
@@ -310,4 +315,44 @@ export async function actionMarquerPointIntegration(onboardingId: string, jalon:
 }
 export async function actionRepondreQuestionnaire(reponses: number[], commentaire: string) {
   return avecCtx((ctx) => repondreQuestionnaire(ctx, reponses, commentaire));
+}
+
+/** D-322 : cooptation (collaborateur) et traitement (RH). Le navigateur n'envoie que l'offre, la personne recommandée et son choix. */
+export async function actionRecommander(offreId: string, brut: Record<string, unknown>) {
+  return avecCtx((ctx) => recommander(ctx, offreId, brut));
+}
+export async function actionTraiterCooptation(id: string, issue: string) {
+  return avecCtx((ctx) => traiterCooptation(ctx, id, issue));
+}
+
+// D-327 (RG-REC-139) : motif légal, dates et précision du CDD sur l'offre (RH, ses offres)
+export async function actionEnregistrerCddOffre(offreId: string, saisie: Record<string, unknown>) {
+  return avecCtx((ctx) => enregistrerCddOffre(ctx, offreId, saisie));
+}
+
+// D-329 (RG-REC-140) : agenda abonnable
+export async function actionGenererLienAgenda() {
+  return avecCtx((ctx) => genererLienAgenda(ctx));
+}
+export async function actionRevoquerLienAgenda() {
+  return avecCtx((ctx) => revoquerLienAgenda(ctx));
+}
+
+// D-332, D-333 : matériel et accès IT à l'arrivée ; offboarding (RH, vue RH ; tout est relu et revérifié sur le serveur)
+export async function actionCocherMateriel(onboardingId: string, code: string, fait: boolean) {
+  return avecCtx((ctx) => cocherMateriel(ctx, onboardingId, code, fait));
+}
+export async function actionOuvrirDepart(saisie: Record<string, unknown>) {
+  return avecCtx((ctx) => ouvrirDepart(ctx, saisie));
+}
+export async function actionCocherDepart(id: number, code: string, fait: boolean) {
+  return avecCtx((ctx) => cocherDepart(ctx, id, code, fait));
+}
+export async function actionCloreDepart(id: number, statut: string) {
+  return avecCtx((ctx) => cloreDepart(ctx, id, statut));
+}
+
+// D-334 (RG-REC-141) : demande de signature électronique simple de l'offre de contrat (RH gestionnaire de l'offre)
+export async function actionDemanderSignature(carteId: string, conditions: Record<string, unknown>, avecCode = false) {
+  return avecCtx((ctx) => demanderSignature(ctx, carteId, conditions, avecCode === true));
 }

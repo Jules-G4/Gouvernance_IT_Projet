@@ -14,6 +14,7 @@
  * une tâche peut être cochée « C'est fait » et reste masquée jusqu'à du nouveau (`appliquerMasques`).
  */
 import { FAIRE, TDB } from "@/lib/libelles";
+import { JULES_DEMANDE_RH } from "@/lib/libelles-jules";
 import { urlSuivi } from "@/lib/liens";
 import { adresseAvecRepere } from "@/lib/assistant/accompagnement";
 import { texteRappel } from "@/lib/absences/rappels";
@@ -39,7 +40,7 @@ export interface LigneFaire {
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
-export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** D-141 : tâches cochées « C'est fait » et encore masquées. */ masquees?: number; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour"; masquees?: number } | { etat: "panne" };
+export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** D-141 : tâches cochées « C'est fait » et encore masquées. */ masquees?: number; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** D-358 : toutes les tâches sont affichées (lien « Réduire »). */ toutAffiche?: true; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour"; masquees?: number } | { etat: "panne" };
 
 export const sourceOk = (lignes: (LigneFaire | null)[] = []): SourceFaire => ({ statut: "ok", lignes: lignes.filter((l): l is LigneFaire => l !== null) });
 export const sourcePanne: SourceFaire = { statut: "panne" };
@@ -52,16 +53,18 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
     .map((x) => x.l);
 }
 
-export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = []): CarteFaire {
+/** D-358 : `tout` (adresse ?tout=1) montre toutes les tâches au lieu des 5 premières par groupe : « et n autres » devient un lien. */
+export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = [], aujourdhui?: string, tout = false): CarteFaire {
   const toutes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
-  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques);
+  const { visibles: lignes, masquees } = appliquerMasques(toutes, masques, aujourdhui);
   const m = masquees ? { masquees } : {};
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
   if (lignes.length > 0) {
-    const autres = Math.max(0, actions.length - MAX_LIGNES_FAIRE);
-    const autresEnCours = Math.max(0, infos.length - MAX_LIGNES_FAIRE);
-    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}), ...m };
+    const max = tout ? Infinity : MAX_LIGNES_FAIRE;
+    const autres = Math.max(0, actions.length - max);
+    const autresEnCours = Math.max(0, infos.length - max);
+    return { etat: "lignes", lignes: [...actions.slice(0, max), ...infos.slice(0, max)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(tout && (actions.length > MAX_LIGNES_FAIRE || infos.length > MAX_LIGNES_FAIRE) ? { toutAffiche: true as const } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}), ...m };
   }
   return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour", ...m };
 }
@@ -109,6 +112,16 @@ export function ligneDecisionDemande(d: { id: string; intitule: string; statut: 
 /** D-303 (RG-REC-131) : salaires proposés à approuver par le manager de l'offre. */
 export function ligneApprobations(n: number): LigneFaire | null {
   return n > 0 ? { id: "approbations-offre", ordre: 2, nombre: n, texte: n > 1 ? `${n} salaires proposés attendent ton approbation avant l'envoi de l'offre.` : "1 salaire proposé attend ton approbation avant l'envoi de l'offre.", lien: { href: "/recrutement", libelle: "Voir les offres" } } : null;
+}
+
+/** D-309 (lot C, point 21 ; RG-REC-127) : recrues à surveiller en période d'essai (RH seulement : la liste ne calcule la vigilance que pour le RH). */
+export function ligneVigilance(n: number): LigneFaire | null {
+  return n > 0 ? { id: "vigilance-integration", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} recrues à surveiller en période d'essai (suivi d'intégration).` : "1 recrue à surveiller en période d'essai (suivi d'intégration).", lien: { href: "/recrutement/onboarding", libelle: "Voir l'onboarding" } } : null;
+}
+
+/** D-308 (RG-REC-138) : grilles d'entretien non terminées plus de 48 h après l'entretien (interlocuteur seulement). */
+export function ligneGrillesEnRetard(n: number): LigneFaire | null {
+  return n > 0 ? { id: "grilles-en-retard", ordre: 2, attention: true, nombre: n, texte: n > 1 ? `${n} grilles d'entretien à finaliser : l'entretien date de plus de 48 h.` : "1 grille d'entretien à finaliser : l'entretien date de plus de 48 h.", lien: { href: "/recrutement/calendrier", libelle: "Ouvrir le calendrier" } } : null;
 }
 
 /** D-303 (RG-REC-137) : liens de créneaux expirés sans choix du candidat (cartes encore en « Présélectionné »). */
@@ -164,6 +177,31 @@ export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
   return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
+/** D-322 : recommandations de collaborateurs à traiter (RH) : un nombre, jamais un nom. */
+export function ligneCooptations(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "cooptations", ordre, nombre: n, texte: n > 1 ? `${n} recommandations de collaborateurs à contacter.` : "1 recommandation de collaborateur à contacter.", lien: { href: "/recrutement/cooptations", libelle: "Voir les recommandations" } } : null;
+}
+
+/** D-341 (Jules J2) : demandes envoyées à la RH depuis Jules, pas encore prises en charge (un nombre, jamais un nom ni un message). */
+export function ligneDemandesJules(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "demandes-jules", ordre, nombre: n, texte: JULES_DEMANDE_RH.tache(n), lien: { href: "/assistant/demandes", libelle: JULES_DEMANDE_RH.tacheLien } } : null;
+}
+
+/** D-317 (RG-STA-08) : alertes People analytics > Recrutement remontées à l'accueil du RH (un nombre, jamais un nom). */
+export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "alertes-pa", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} points d'attention dans People analytics > Recrutement.` : "1 point d'attention dans People analytics > Recrutement.", lien: { href: "/people-analytics?onglet=recrutement", libelle: "Voir les alertes" } } : null;
+}
+
+/** D-332 (RG-ONB-MAT-03) : arrivées des 14 jours dont du matériel ou un accès IT obligatoire est en retard (un nombre, jamais un nom). */
+export function ligneMaterielEnRetard(n: number, ordre: number): LigneFaire | null {
+  return n > 0 ? { id: "materiel-retard", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} arrivées avec du matériel ou des accès IT en retard.` : "1 arrivée avec du matériel ou des accès IT en retard.", lien: { href: "/recrutement/onboarding", libelle: "Voir les arrivées" } } : null;
+}
+
+/** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
+export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: number): LigneFaire[] {
+  return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));
+}
+
 /** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */
 export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
   return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: ENTRETIENS, libelle: FAIRE.lienEntretiens } } : null;
@@ -172,23 +210,27 @@ export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
 // ---------------------------------------------------------------------------
 // D-141, RG-GTA-150 : tâches cochées « C'est fait », masquées jusqu'à du nouveau
 // ---------------------------------------------------------------------------
-export interface MasqueTache { tache: string; nombre: number | null }
+/** `jusquAu` (D-311) : masque « Reporter à demain » : tâche cachée jusqu'à ce jour (AAAA-MM-JJ, Paris) ; null = masque « C'est fait ». */
+export interface MasqueTache { tache: string; nombre: number | null; jusquAu?: string | null }
 
 /**
  * Une ligne est masquée si la personne l'a cochée ET que son nombre n'a pas augmenté depuis (une ligne sans nombre reste masquée tant
  * qu'elle existe). `perimes` : masques dont la tâche n'existe plus, à effacer pour qu'une réapparition soit toujours montrée.
  */
-export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[]): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
-  const parTache = new Map(masques.map((m) => [m.tache, m]));
+export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueTache[], aujourdhui: string = new Date().toISOString().slice(0, 10)): { visibles: LigneFaire[]; masquees: number; perimes: string[] } {
+  // D-311 : un report échu est ignoré (la tâche revient) et son masque est périmé
+  const echus = masques.filter((m) => m.jusquAu && m.jusquAu <= aujourdhui).map((m) => m.tache);
+  const actifs = masques.filter((m) => !(m.jusquAu && m.jusquAu <= aujourdhui));
+  const parTache = new Map(actifs.map((m) => [m.tache, m]));
   const visibles: LigneFaire[] = [];
   let masquees = 0;
   for (const l of lignes) {
     const m = parTache.get(l.id);
-    if (m && (l.nombre ?? 0) <= (m.nombre ?? 0)) masquees++;
+    if (m && (m.jusquAu || (l.nombre ?? 0) <= (m.nombre ?? 0))) masquees++;
     else visibles.push(l);
   }
   const presentes = new Set(lignes.map((l) => l.id));
-  return { visibles, masquees, perimes: masques.filter((m) => !presentes.has(m.tache)).map((m) => m.tache) };
+  return { visibles, masquees, perimes: [...new Set([...echus, ...actifs.filter((m) => !presentes.has(m.tache)).map((m) => m.tache)])] };
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */

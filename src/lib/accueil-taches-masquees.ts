@@ -13,15 +13,24 @@ export const estIdTache = (v: unknown): v is string => typeof v === "string" && 
 export async function lireMasques(moiId: number, vue: VueTaches): Promise<MasqueTache[]> {
   const a = adminServeur();
   if (!a) return [];
+  const r = await a.from("taches_masquees").select("tache, nombre, jusqu_au").eq("collaborateur_id", moiId).eq("vue", vue).limit(200);
+  if (!r.error) return ((r.data ?? []) as { tache: string; nombre: number | null; jusqu_au: string | null }[]).map((x) => ({ tache: x.tache, nombre: x.nombre, jusquAu: x.jusqu_au }));
+  // D-311 : migration 33 pas encore appliquée : on relit sans la colonne, les masques « C'est fait » restent actifs
   const { data, error } = await a.from("taches_masquees").select("tache, nombre").eq("collaborateur_id", moiId).eq("vue", vue).limit(200);
   if (error) return []; // une panne de lecture n'efface aucune tâche : tout reste affiché
   return (data ?? []) as MasqueTache[];
 }
 
-export async function masquer(moiId: number, vue: VueTaches, tache: string, nombre: number | null): Promise<boolean> {
+/** `jusquAu` : jour (AAAA-MM-JJ) jusqu'auquel la tâche est reportée ; absent = « C'est fait ». */
+export async function masquer(moiId: number, vue: VueTaches, tache: string, nombre: number | null, jusquAu?: string): Promise<boolean> {
   const a = adminServeur();
   if (!a) return false;
-  const { error } = await a.from("taches_masquees").upsert({ collaborateur_id: moiId, vue, tache, nombre, masquee_le: new Date().toISOString() });
+  const { error } = await a.from("taches_masquees").upsert({ collaborateur_id: moiId, vue, tache, nombre, masquee_le: new Date().toISOString(), ...(jusquAu ? { jusqu_au: jusquAu } : { jusqu_au: null }) });
+  if (error && !jusquAu) {
+    // migration 33 absente : l'écriture « C'est fait » ne doit pas casser
+    const r = await a.from("taches_masquees").upsert({ collaborateur_id: moiId, vue, tache, nombre, masquee_le: new Date().toISOString() });
+    return !r.error;
+  }
   return !error;
 }
 

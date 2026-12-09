@@ -12,6 +12,8 @@ import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import ChoixCompetences from "./ChoixCompetences";
 import EditeurQuestions, { type QuestionBrouillon } from "./EditeurQuestions";
 import type { QuestionOffre } from "@/lib/recrutement/questions-offre";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { ajouterJours } from "@/lib/absences/calendrier";
 import s from "./recrutement.module.css";
 
 interface Props {
@@ -25,6 +27,9 @@ interface Props {
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
+/** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
+const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
+
 export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
@@ -37,9 +42,9 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [v, setV] = useState({
     intitule: offre?.intitule ?? "", codeService: offre?.codeService ?? "", typeContrat: offre?.typeContrat ?? "", niveau: offre?.niveau ?? "",
     description: offre?.description ?? "", profil: offre?.profil ?? "", competences: (offre?.competences ?? []).join(", "),
-    posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? "",
+    posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? (offre && offre.statut !== "brouillon" ? "" : cloturePropose()), // D-349 : proposition à +30 jours pour une nouvelle offre, une copie ou un brouillon sans date
   });
-  const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire })));
+  const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" })));
   const [prerempli, setPrerempli] = useState<string | null>(null);
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
@@ -56,7 +61,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         competences: x.competences || m.competences.join(", "), description: x.description || m.description || "", profil: x.profil || m.profil || "",
       }));
       setManager((x) => x || (m.idManager !== null && managers.some((g) => g.id === m.idManager) ? String(m.idManager) : ""));
-      setQs((x) => (x.length ? x : m.questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire }))));
+      setQs((x) => (x.length ? x : m.questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" }))));
       setPrerempli(`L'offre est pré-remplie à partir de « ${poste} » : relis et modifie ce qui change.`);
     } catch { /* aide seulement : en cas d'échec, la saisie reste libre */ }
   }
@@ -67,7 +72,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     setOccupe(true);
     setGlobal(null);
     setErreurs({});
-    const r = await actionEnregistrerOffre(offre?.id ?? null, { ...v, idManager: manager, questions: qs.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire })) });
+    const r = await actionEnregistrerOffre(offre?.id ?? null, { ...v, idManager: manager, questions: qs.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire, attendue: q.attendue || null })) });
     if (!("statut" in r) || r.statut === "session") { setOccupe(false); window.location.assign("/connexion"); return; }
     if (r.statut === "erreur" || r.statut === "refuse") { setOccupe(false); setGlobal("Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie."); return; }
     if (r.statut === "echec") {
@@ -87,7 +92,8 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         return;
       }
     }
-    routeur.push("/recrutement");
+    // D-349 : un brouillon enregistré propose « Publier maintenant » sur la liste (bandeau)
+    routeur.push(publier ? "/recrutement" : `/recrutement?enregistree=${r.id}`);
     routeur.refresh();
   }
 

@@ -12,6 +12,7 @@ import type { CritereGrille, GrilleVue } from "@/lib/recrutement/entretiens";
 import { lienVisioAffichage } from "@/lib/recrutement/visio";
 import { critereDepuisModele } from "@/lib/recrutement/modeles-grille-regles";
 import { AVIS_LIBELLE, questionsKit } from "@/lib/recrutement/kit-entretien";
+import { manquantsGrille } from "@/lib/recrutement/grille-manquants";
 import s from "./recrutement.module.css";
 
 export const APPRECIATION_LIBELLE: Record<string, string> = { "": "À choisir", a_approfondir: "À approfondir", satisfaisant: "Satisfaisant", tres_satisfaisant: "Très satisfaisant" };
@@ -138,7 +139,13 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                 <Bouton enCours={occupe} onClick={() => enregistrer(true)}>Terminer la grille</Bouton>
               </div>
             ) : <p className="legende">{g.terminee ? "Cette grille est terminée : elle ne se modifie plus." : "Cette candidature est fermée ou l'entretien annulé : la grille est en lecture seule."}</p>}
-            {modifiable && <p className="legende">Pour terminer : une appréciation par compétence et ton avis (Oui ou Non).</p>}
+            {/* D-354 : tout ce qui manque avant de terminer, en une seule liste mise à jour à chaque saisie */}
+            {modifiable && (() => {
+              const m = manquantsGrille(criteres, avis ?? "");
+              return m.length === 0
+                ? <p className="legende" role="status">La grille est complète : tu peux la terminer.</p>
+                : <div className="legende" role="status"><p>Pour terminer, il manque :</p><ul>{m.map((x) => <li key={x}>{x}</li>)}</ul></div>;
+            })()}
           </>
         )}
       </div>

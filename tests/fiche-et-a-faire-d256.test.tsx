@@ -3,7 +3,7 @@
  */
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/recrutement" }));
 import OffresClient from "@/components/recrutement/OffresClient";
 import { OngletCandidature } from "@/components/recrutement/PanneauCandidat";
 import type { FicheVue } from "@/lib/recrutement/fiche";

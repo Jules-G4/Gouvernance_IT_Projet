@@ -74,7 +74,7 @@ describe("Liste d'aide", () => {
   it("ajoute les fiches autorisées après les questions de données, selon le rôle et la vue", () => {
     const rh = f(1, [["a", "b"]], { droits: RH_SEUL });
     const tous = f(2, [["c", "d"]]);
-    expect(exemplesAide("COLLABORATEUR", "collaborateur", [rh, tous])).toEqual(["Combien de jours de congés me reste-t-il ?", "Quels objectifs sont en retard ?", "Que sais-tu faire ?", "Question 2 ?"]);
+    expect(exemplesAide("COLLABORATEUR", "collaborateur", [rh, tous])).toEqual(["Combien de jours de congés me reste-t-il ?", "Quels objectifs sont en retard ?", "Y a-t-il un problème ?", "Que sais-tu faire ?", "Question 2 ?"]);
     expect(exemplesAide("RH_ADMIN", "rh", [rh, tous]).slice(-2)).toEqual(["Question 1 ?", "Question 2 ?"]);
     expect(exemplesAide("RH_ADMIN", "collaborateur", [rh, tous])).not.toContain("Question 1 ?");
   });
