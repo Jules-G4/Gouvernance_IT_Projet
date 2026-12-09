@@ -123,7 +123,8 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
         )}
         {rapport && (
           <div className={s.pile}>
-            <div className={s.defilementRapport}><table className={s.tableauRapport}>
+            <p className="legende">« n.d. » : non disponible, soit parce que la référence n'est pas saisie, soit parce que notre chiffre repose sur moins de 5 personnes ou 5 offres pourvues (seuil de confidentialité).</p>
+        <div className={s.defilementRapport}><table className={s.tableauRapport}>
               <caption>{rapport.libelleMesure} par {rapport.libelleDimension.toLowerCase()}</caption>
               <thead><tr><th scope="col">{rapport.libelleDimension}</th><th scope="col">{rapport.libelleMesure}</th><th scope="col">Personnes</th></tr></thead>
               <tbody>

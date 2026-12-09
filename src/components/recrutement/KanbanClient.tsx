@@ -192,8 +192,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         const nom = `${carte.prenom} ${carte.nom}`;
         if (vers === "Refusé") setToast({ type: "succes", texte: extra.motif === MOTIF_A_PRECISER ? `La candidature de ${nom} est refusée. Le motif est à préciser plus tard (voir « Motif à préciser » dans la colonne Refusé).` : `La candidature de ${nom} est refusée. Le motif est enregistré dans l'historique.`, modeles: { ...carte, colonne: "Refusé" } });
         // D-299 : candidat externe (RH) → enchaînement direct sur la création de la fiche et du compte, sans chercher le bouton
-        else if (vers === "Intégré" && estRh && r.onboarding && carte.source !== "Interne") routeur.push(`/recrutement/onboarding/${r.onboarding}/creer`);
-        else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue${estRh ? " et sa fiche d'onboarding est prête" : ""}.`, lien: estRh && r.onboarding ? { href: `/recrutement/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
+        else if (vers === "Intégré" && estRh && r.onboarding && carte.source !== "Interne") routeur.push(`/onboarding/${r.onboarding}/creer`);
+        else if (vers === "Intégré") setToast({ type: "succes", texte: `C'est fait ! ${nom} est intégré(e). L'offre est pourvue${estRh ? " et sa fiche d'onboarding est prête" : ""}.`, lien: estRh && r.onboarding ? { href: `/onboarding/${r.onboarding}`, texte: "Ouvrir la fiche d'onboarding" } : undefined });
         else {
           const recul = COLONNES.indexOf(vers) < COLONNES.indexOf(carte.colonne);
           setToast({ type: "succes", texte: recul ? `La candidature de ${nom} est revenue en « ${vers} ».` : `La candidature de ${nom} est passée en « ${vers} ».` });
@@ -345,7 +345,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         />
       )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
-        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}.{estRh && <> <Link href="/recrutement/onboarding">Voir l&apos;onboarding</Link></>}</p></Banniere>
+        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}.{estRh && <> <Link href="/onboarding">Voir l&apos;onboarding</Link></>}</p></Banniere>
       ))}
       {selection.size > 0 && (
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">

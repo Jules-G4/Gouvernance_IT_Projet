@@ -14,7 +14,7 @@ describe("D-214 : périmètre des tâches du RH", () => {
   it("onboardings de l'accueil : filtrés sur mes offres ; la page Onboarding garde la lecture complète", () => {
     expect(lire("src/lib/recrutement/onboarding.ts")).toContain("o.cree_par !== ctx.moi.id");
     expect(lire("src/components/accueil/AFaireMaintenant.tsx")).toContain("listeOnboardings(ctx, true)");
-    expect(lire("src/app/(app)/recrutement/onboarding/page.tsx")).toContain("listeOnboardings(g.ctx)");
+    expect(lire("src/app/(app)/onboarding/page.tsx")).toContain("listeOnboardings(g.ctx)");
   });
   it("pastille de l'onglet Offres : mes offres seulement pour le RH", () => {
     expect(lire("src/app/(app)/recrutement/page.tsx")).toContain("?.mienne");

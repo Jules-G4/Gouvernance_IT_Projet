@@ -40,7 +40,7 @@ Durée estimée : 40 minutes à l'écran (13 pouces puis tablette).
 ## 3. COLLABORATEUR
 - [ ] Parrain désigné : page « Mes parrainages » avec nom, poste, date d'arrivée de la recrue et 3 tâches, rien d'autre.
 - [ ] Recrue à J-7 : « Ma première semaine » dans Mon arrivée (manager, parrain, collègues : prénom, nom, poste).
-- [ ] Aucun accès à `/recrutement/onboarding`, `/people-analytics`, `/recrutement/offres/nouvelle` (« accès refusé »).
+- [ ] Aucun accès à `/onboarding`, `/people-analytics`, `/recrutement/offres/nouvelle` (« accès refusé »).
 
 ## 4. Contrôles automatiques (Claude, 06/12/2026)
 - `npm run lint` vert ; Vitest complet : 3 389 tests, 1 échec trouvé et corrigé (PR 267), puis vert.

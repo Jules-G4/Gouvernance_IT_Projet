@@ -7,6 +7,10 @@ const config: NextConfig = {
   // Point 16 (état des lieux UX) : avatars de Jules vides en prod. Les images sont déjà en WebP (≈ 55 Ko) : servies telles quelles,
   // sans passer par l'optimiseur d'images de Vercel (quota du plan gratuit).
   images: { unoptimized: true },
+  // D-375 : l'onboarding a sa propre entrée de menu ; les anciennes adresses (favoris, liens Jules, courriels) redirigent.
+  async redirects() {
+    return [{ source: "/recrutement/onboarding/:path*", destination: "/onboarding/:path*", permanent: true }];
+  },
   async headers() {
     return [
       {

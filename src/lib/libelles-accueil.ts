@@ -57,6 +57,11 @@ export const VARIANTES = {
     "Je fais le point pour toi.",
     "Ça avance. Voilà ce qui reste.",
   ],
+  soir: [
+    "Bonne soirée. Voici où tu en es.",
+    "Un dernier point avant de décrocher ?",
+    "Voilà ce qui reste pour aujourd'hui.",
+  ],
   toutFait: [
     "Tout est à jour. Même moi, je n'ai rien à te reprocher.",
     "Rien à faire. Profite, ça n'arrive pas tous les jours.",

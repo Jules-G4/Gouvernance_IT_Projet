@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import CreationCollaborateurClient from "@/components/recrutement/CreationCollaborateurClient";
 import { formulaireCreation } from "@/lib/recrutement/onboarding";
-import { ouvrirRec, pageErreurRec } from "../../../garde";
+import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Créer le collaborateur" };
 

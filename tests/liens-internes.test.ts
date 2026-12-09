@@ -27,7 +27,7 @@ for (const f of sources) {
 
 describe("Liens internes : aucune adresse écrite dans le code ne mène à une page absente", () => {
   it("les adresses de suivi des campagnes, des offres, des entretiens et de l'accueil existent", () => {
-    for (const a of ["/entretiens", "/entretiens/campagnes/x", "/recrutement", "/recrutement/offres/x", "/recrutement/onboarding", "/recrutement/calendrier", "/absences/a-valider", "/imports", "/administration/import/rapports/x"]) {
+    for (const a of ["/entretiens", "/entretiens/campagnes/x", "/recrutement", "/recrutement/offres/x", "/onboarding", "/recrutement/calendrier", "/absences/a-valider", "/imports", "/administration/import/rapports/x"]) {
       expect(existe(a), a).toBe(true);
     }
   });

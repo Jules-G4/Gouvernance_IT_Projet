@@ -2,6 +2,7 @@
  * Offres d'emploi (RG-REC-01 à 08). Lecture selon le rôle (liste blanche) ; écritures réservées au RH_ADMIN actif en vue RH.
  * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
  */
+import { dedoublonnerPostes } from "./postes-regles";
 import { nettoyerQuestions } from "./questions-offre";
 import { estActifLe } from "@/lib/absences/valideur";
 import { conflitReaffectation } from "./interne";
@@ -326,7 +327,7 @@ export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
   const o = await admin().from("offres_emploi").select("intitule").limit(2000);
   if (o.error) throw new Error("postes");
   for (const x of o.data ?? []) if (typeof x.intitule === "string" && x.intitule) s.add(x.intitule);
-  return [...s].sort((a, b) => a.localeCompare(b, "fr"));
+  return dedoublonnerPostes([...s]);
 }
 
 export interface PreRemplissage {

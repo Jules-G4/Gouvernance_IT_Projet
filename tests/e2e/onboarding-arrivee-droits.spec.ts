@@ -11,8 +11,8 @@ test.describe("Onboarding : droits et pages publiques (lecture seule)", () => {
     await expect(page).toHaveURL(/\/connexion/);
   });
 
-  test("anonyme : /recrutement/onboarding redirige vers la connexion", async ({ page }) => {
-    await page.goto("/recrutement/onboarding");
+  test("anonyme : /onboarding redirige vers la connexion", async ({ page }) => {
+    await page.goto("/onboarding");
     await expect(page).toHaveURL(/\/connexion/);
   });
 
@@ -27,13 +27,13 @@ test.describe("Onboarding : droits et pages publiques (lecture seule)", () => {
 
   test("MANAGER : la liste d'onboarding est refusée (D-248)", async ({ page }) => {
     await seConnecter(page, "manager");
-    await page.goto("/recrutement/onboarding");
+    await page.goto("/onboarding");
     await attendreAccesRefuse(page);
   });
 
   test("COLLABORATEUR actif : la liste d'onboarding est refusée", async ({ page }) => {
     await seConnecter(page, "collaborateur");
-    await page.goto("/recrutement/onboarding");
+    await page.goto("/onboarding");
     await attendreAccesRefuse(page);
   });
 
@@ -45,7 +45,7 @@ test.describe("Onboarding : droits et pages publiques (lecture seule)", () => {
 
   test("RH_ADMIN : la liste d'onboarding s'ouvre", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/onboarding");
+    await page.goto("/onboarding");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: /pas pour toi/ })).toHaveCount(0);
   });

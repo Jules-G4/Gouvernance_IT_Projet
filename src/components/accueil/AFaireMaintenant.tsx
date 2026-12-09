@@ -78,7 +78,7 @@ const sourceRecrutementRh = (ordre: number) => proteger(async () => {
   const dpae = await alertesDpae(ctx).catch(() => []);
   if (dpae.length) {
     const retard = dpae.filter((x) => x.niveau === "bloquant").length;
-    lignes.push({ id: "rec-dpae", ordre, texte: `${dpae.length} DPAE à enregistrer${retard ? ` (dont ${retard} en retard : obligation légale)` : ""}`, lien: { href: "/recrutement/onboarding", libelle: "Ouvrir" } });
+    lignes.push({ id: "rec-dpae", ordre, texte: `${dpae.length} DPAE à enregistrer${retard ? ` (dont ${retard} en retard : obligation légale)` : ""}`, lien: { href: "/onboarding", libelle: "Ouvrir" } });
   }
   return sourceOk(lignes);
 });
