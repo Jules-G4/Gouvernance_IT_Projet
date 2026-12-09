@@ -14,10 +14,18 @@ const MAX_LIGNES = 5;
 
 async function demanderAJules(page: Page, compte: Compte) {
   await seConnecter(page, compte);
+  // La visite guidée s'ouvre à la première connexion d'un navigateur neuf : en tablette elle couvre le bouton de Jules (confirmé en prod, 09/12)
+  const passer = page.getByRole("button", { name: "Passer la visite" });
+  if (await passer.isVisible({ timeout: 3000 }).catch(() => false)) await passer.click();
   await page.getByRole("button", { name: "Ouvrir Jules, ton assistant" }).filter({ visible: true }).first().click(); // bureau ou tablette : le bouton affiché
   const tiroir = page.getByRole("dialog", { name: "Jules" });
-  await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
-  await tiroir.getByRole("button", { name: "Demander", exact: true }).click();
+  const demander = tiroir.getByRole("button", { name: "Demander", exact: true });
+  // la saisie faite avant l'hydratation de la page est effacée : on la refait jusqu'à ce que le bouton soit actif
+  await expect(async () => {
+    await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
+    await expect(demander).toBeEnabled({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  await demander.click();
   const fil = tiroir.getByRole("region", { name: "Conversation avec Jules" });
   await expect(fil).toContainText(QUESTION);
   await expect(fil).not.toContainText("Je cherche…");
