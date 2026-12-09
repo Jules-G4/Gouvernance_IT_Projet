@@ -51,7 +51,9 @@ const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Par date de cand
 
 export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null }: { kanban: KanbanVue; demandeId?: string | null; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
-  const { offre, estRh, ouverte } = kanban;
+  // D-381 : le manager consulte seulement (le RH trie, présélectionne et planifie) ; le serveur refuse aussi ces actions
+  const { offre, estRh } = kanban;
+  const ouverte = kanban.ouverte && estRh;
   const [menu, setMenu] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
@@ -323,7 +325,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         )}
       />
       {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
-      {!ouverte && <Banniere statut="info"><p>{kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
+      {!ouverte && <Banniere statut="info"><p>{!estRh ? "Tu consultes les candidatures de ton offre : le service RH fait le tri et planifie les entretiens, tu peux ouvrir chaque fiche." : kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte && estRh ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}

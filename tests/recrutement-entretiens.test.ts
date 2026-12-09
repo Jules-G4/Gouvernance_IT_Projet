@@ -18,10 +18,15 @@ beforeEach(async () => {
   e = await import("@/lib/recrutement/entretiens");
 });
 const rh = ctx(1091, "RH_ADMIN", "rh");
-const mgr = ctx(1002, "MANAGER", "manager");
+const mgr = rh; // D-381 : seul le RH planifie ; le manager consulte (voir le test de refus plus bas)
+const manager = ctx(1002, "MANAGER", "manager");
 const saisie = { type: "Visio", date: "2099-01-07", heure: "14:00", duree: 45, interlocuteurs: [1002, 1004] };
 
 describe("Planification (RG-REC-23, 24)", () => {
+  it("D-381 : le manager ne planifie pas d'entretien (refus neutre, aucune écriture)", async () => {
+    expect(await e.planifierEntretien(manager, CARTE, saisie)).toEqual({ statut: "refuse" });
+    expect(m.appels.some((a) => a.nom === "rec_planifier_entretien")).toBe(false);
+  });
   it("RG-REC-24 : l'avertissement nomme la personne absente sans JAMAIS indiquer le type (Maladie comprise)", async () => {
     m.tables.demandes_absence[0].date_debut = "2099-01-04"; m.tables.demandes_absence[0].date_fin = "2099-01-08";
     const r = await e.planifierEntretien(mgr, CARTE, saisie);
@@ -57,7 +62,7 @@ describe("Planification (RG-REC-23, 24)", () => {
   });
   it("l'heure est convertie de Paris vers l'instant UTC avant la base", async () => {
     await e.planifierEntretien(mgr, CARTE, saisie);
-    expect(m.appels.find((a) => a.nom === "rec_planifier_entretien")?.args).toMatchObject({ p_debut: "2099-01-07T13:00:00.000Z", p_auteur: 1002 });
+    expect(m.appels.find((a) => a.nom === "rec_planifier_entretien")?.args).toMatchObject({ p_debut: "2099-01-07T13:00:00.000Z", p_auteur: 1091 });
   });
 });
 

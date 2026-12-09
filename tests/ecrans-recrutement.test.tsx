@@ -56,7 +56,7 @@ describe("Écrans du module B", () => {
   // Refonte graphique (D-099, R7, R8) : « Déplacer » devient un bouton icône nommé ; les droits (RH / manager / offre fermée) ne changent pas
   describe.each([
     ["RH_ADMIN", true, true, true],
-    ["MANAGER de l'offre", false, true, true],
+    ["MANAGER de l'offre (consultation seule, D-381)", false, true, false],
     ["offre pourvue (lecture seule)", true, false, false],
   ])("Kanban, %s", (_nom, estRh, ouverte, deplacable) => {
     const k: KanbanVue = {
