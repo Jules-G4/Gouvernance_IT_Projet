@@ -20,10 +20,12 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2, // prod partagée : on reste léger
   retries: 0,
-  reporter: [["list"]],
+  // D-360 : en CI (workflow manuel), rapport HTML + captures et traces des seuls échecs, publiés en artifacts
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? URL_PRODUCTION,
-    trace: "off",
+    trace: process.env.CI ? "retain-on-failure" : "off",
+    screenshot: process.env.CI ? "only-on-failure" : "off",
     locale: "fr-FR",
     timezoneId: "Europe/Paris",
   },

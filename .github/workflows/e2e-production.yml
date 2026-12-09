@@ -1,0 +1,56 @@
+# D-360 : tests E2E sur la production, à la main uniquement (pas à chaque push : quota Actions et Vercel).
+# Onglet Actions › « E2E sur la production » › Run workflow.
+# LECTURE SEULE : E2E_ECRITURE n'est jamais défini ici et ecritureAutorisee() refuse l'écriture sur l'URL de production (CLAUDE.md §11.7).
+# Secret du dépôt : E2E_MOT_DE_PASSE (mot de passe commun des comptes de démo i.lefevre, a.francois, s.meyer). Jamais affiché ni écrit dans le dépôt.
+name: E2E sur la production
+
+on:
+  workflow_dispatch:
+    inputs:
+      fichiers:
+        description: "Specs à jouer (motif Playwright, vide = toute la suite)"
+        required: false
+        default: ""
+      url:
+        description: "URL cible (par défaut la production)"
+        required: false
+        default: "https://gouvernance-it-projet.vercel.app"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-production
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      E2E_BASE_URL: ${{ inputs.url }}
+      E2E_MOT_DE_PASSE: ${{ secrets.E2E_MOT_DE_PASSE }}
+    steps:
+      - name: Vérifier que le secret est présent (sans l'afficher)
+        run: |
+          if [ -z "$E2E_MOT_DE_PASSE" ]; then echo "::error::Secret E2E_MOT_DE_PASSE absent du dépôt"; exit 1; fi
+          echo "Secret E2E_MOT_DE_PASSE présent (${#E2E_MOT_DE_PASSE} caractères)."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Jouer les E2E
+        run: npx playwright test ${{ inputs.fichiers }}
+      - name: Publier rapport, captures et traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-e2e
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
