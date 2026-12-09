@@ -496,3 +496,8 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 
 /* D-362 : les tableaux de rapports défilent dans leur cadre sur téléphone au lieu de déborder de la page */
 .defilementRapport { overflow-x: auto; max-width: 100%; }
+
+/* D-364 (captures du 09/12) : filtre de liste sur UNE ligne (recherche, statut, bouton) au lieu de trois champs empilés pleine largeur */
+.filtreListe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); margin-bottom: var(--jules-esp-4); }
+.filtreListe select.rechercheChamp { min-width: 12rem; }
+.filtreListeChamp { flex: 1 1 16rem; max-width: 28rem; }
