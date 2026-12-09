@@ -16,7 +16,7 @@ import { dateFr, mentionEtape } from "@/lib/recrutement/regles";
 import s from "@/components/recrutement/recrutement.module.css";
 import { ouvrirRec, pageErreurRec } from "../garde";
 
-export const metadata: Metadata = { title: "Mon pipeline" };
+export const metadata: Metadata = { title: "Offres par candidature" };
 
 export default async function PagePipeline() {
   const g = await ouvrirRec();
@@ -35,7 +35,7 @@ export default async function PagePipeline() {
     <div className={s.pile}>
       <OngletsRecrutement actif="pipeline" recherche={aDroit(g.ctx)} rh demandes={nbDem} candidats />
       <EnTetePage
-        titre="Mon pipeline"
+        titre="Offres par candidature"
         sousTitre={r.lignes.length === 0 ? "Aucune candidature en cours sur tes offres publiées." : `${aFaire} candidature${aFaire > 1 ? "s" : ""} attend${aFaire > 1 ? "ent" : ""} une action de ta part, sur ${r.lignes.length} en cours dans tes offres.`}
       />
       {compteurs.length > 0 && (

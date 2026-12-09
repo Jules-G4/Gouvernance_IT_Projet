@@ -99,7 +99,7 @@ export async function saisirCandidat(ctx: CtxRec, offreId: unknown, brut: Record
     p_date: s.dateCandidature, p_competences: s.competences, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
   });
   if (!r.ok) {
-    if (r.code === "REC_DOUBLON") return echec(r.code, { champs: { email: "Une candidature avec cet e-mail existe déjà pour cette offre." } });
+    if (r.code === "REC_DOUBLON") return echec(r.code, { champs: { email: "Une candidature avec cet e-mail existe déjà pour cette offre : retrouve-la dans le tableau avec la recherche (si elle est refusée, ouvre sa fiche puis « Retirer le refus »)." } });
     if (r.code === "REC_AVANT_PUBLICATION") return echec(r.code, { champs: { dateCandidature: "La date de candidature ne peut pas être avant la publication de l'offre." } });
     return echec(r.code);
   }

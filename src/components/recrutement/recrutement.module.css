@@ -472,3 +472,20 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
   .kanban { display: block; overflow-x: visible; }
   .kanban > .colonneEtTri[data-etape-active="non"] { display: none; }
 }
+
+/* D-351 : sous-parties du « Résumé » de la fiche candidat */
+.blocFiche > [role="group"] + [role="group"] { margin-top: var(--jules-esp-3); }
+.blocFiche > [role="group"] > h4 { font-size: var(--jules-t-base, 1rem); margin: 0 0 var(--jules-esp-1); }
+.prochaineEtape { margin: 0; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+
+/* D-352 : parcours « Faire l'offre » en 4 étapes */
+.parcoursOffre { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.parcoursOffre li { display: grid; gap: 2px; padding: var(--jules-esp-2); border-left: 3px solid var(--jules-bordure); }
+.parcoursOffre li[data-etat="en_cours"] { border-left-color: var(--jules-action); background: var(--jules-surface-2); }
+.parcoursOffre li[data-etat="fait"] { opacity: 0.8; }
+
+/* D-353 : choix de vue sous les onglets (Par offre / Par candidature) */
+.vueOffres { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; font-size: var(--jules-t-sm, 0.875rem); }
+.vueOffres a { padding: var(--jules-esp-1) var(--jules-esp-2); border-radius: 999px; border: 1px solid var(--jules-bordure); text-decoration: none; color: inherit; min-height: 32px; display: inline-flex; align-items: center; }
+.vueOffres a[aria-current="page"] { background: var(--jules-surface-2); font-weight: 600; border-color: var(--jules-action); }
+@media (pointer: coarse) { .vueOffres a { min-height: 44px; } }

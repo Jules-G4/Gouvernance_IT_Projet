@@ -16,7 +16,7 @@ export default async function ChiffresDuJourRh() {
     if (!ch) return null;
     const cartes = [
       { titre: "Entretiens aujourd'hui", n: ch.entretiens, href: "/recrutement/calendrier", lien: "Calendrier" },
-      { titre: "Candidatures à trier", n: ch.nouvelles, href: "/recrutement/pipeline", lien: "Mon pipeline" },
+      { titre: "Candidatures à trier", n: ch.nouvelles, href: "/recrutement/pipeline", lien: "Offres par candidature" },
       { titre: "Arrivées sous 7 jours", n: ch.arrivees, href: "/recrutement/onboarding", lien: "Onboarding" },
       { titre: "Absents aujourd'hui", n: ch.absents, href: "/absences", lien: "Absences" },
     ].filter((x) => x.n !== null);

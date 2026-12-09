@@ -369,7 +369,7 @@ button.onglet { font-family: inherit; cursor: pointer; }
 /* Touche de couleur (retour d'Elsa) : bandeau d'en-tête sur le fond doux d'action ; textes encre / texte-2 / action dessus mesurés ≥ 4,5:1 */
 .entetePage { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4) var(--jules-esp-5); }
 .entetePageCompact { padding: var(--jules-esp-2) var(--jules-esp-4); gap: var(--jules-esp-1); }
-.filAriane ol { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); list-style: none; margin: 0; padding: 0; font-size: var(--jules-t-sm, 0.875rem); color: var(--jules-texte-discret, inherit); }
+.filAriane ol { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); list-style: none; margin: 0; padding: 0; font-size: var(--jules-t-sm, 0.875rem); color: var(--jules-texte-2); }
 .filAriane li + li::before { content: "›"; margin-right: var(--jules-esp-1); }
 .filAriane a { color: inherit; text-decoration: underline; }
 .filAriane [aria-current="page"] { font-weight: 600; }
