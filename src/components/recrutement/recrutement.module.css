@@ -477,3 +477,9 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .blocFiche > [role="group"] + [role="group"] { margin-top: var(--jules-esp-3); }
 .blocFiche > [role="group"] > h4 { font-size: var(--jules-t-base, 1rem); margin: 0 0 var(--jules-esp-1); }
 .prochaineEtape { margin: 0; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+
+/* D-352 : parcours « Faire l'offre » en 4 étapes */
+.parcoursOffre { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.parcoursOffre li { display: grid; gap: 2px; padding: var(--jules-esp-2); border-left: 3px solid var(--jules-bordure, #d8dee4); }
+.parcoursOffre li[data-etat="en_cours"] { border-left-color: var(--jules-primaire, #3b4ea8); background: var(--jules-surface-2); }
+.parcoursOffre li[data-etat="fait"] { opacity: 0.8; }

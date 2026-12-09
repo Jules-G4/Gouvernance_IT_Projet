@@ -41,6 +41,7 @@ import GrilleEntretien, { APPRECIATION_LIBELLE } from "./GrilleEntretien";
 import type { Appreciation, SyntheseAvis } from "@/lib/recrutement/avis-regles";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
+import ParcoursOffre from "./ParcoursOffre";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
@@ -246,6 +247,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
+      {/* D-352 : l'ordre à suivre pour faire une offre (RH de l'offre) */}
+      {rh && ouverte && ["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && !fiche.lectureSeule && <ParcoursOffre colonne={fiche.colonne} signature={fiche.suiviOffre?.signature?.statut ?? null} reponse={fiche.suiviOffre?.reponse ?? null} />}
       {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
       {/* D-303 (RG-REC-131) : approbation du salaire avant « Offre envoyée » (le bloc se masque s'il n'y a rien à montrer) */}
       {rh && ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
