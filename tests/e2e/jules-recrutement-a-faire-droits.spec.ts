@@ -19,8 +19,13 @@ async function demanderAJules(page: Page, compte: Compte) {
   if (await passer.isVisible({ timeout: 3000 }).catch(() => false)) await passer.click();
   await page.getByRole("button", { name: "Ouvrir Jules, ton assistant" }).filter({ visible: true }).first().click(); // bureau ou tablette : le bouton affiché
   const tiroir = page.getByRole("dialog", { name: "Jules" });
-  await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
-  await tiroir.getByRole("button", { name: "Demander", exact: true }).click();
+  const demander = tiroir.getByRole("button", { name: "Demander", exact: true });
+  // la saisie faite avant l'hydratation de la page est effacée : on la refait jusqu'à ce que le bouton soit actif
+  await expect(async () => {
+    await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
+    await expect(demander).toBeEnabled({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  await demander.click();
   const fil = tiroir.getByRole("region", { name: "Conversation avec Jules" });
   await expect(fil).toContainText(QUESTION);
   await expect(fil).not.toContainText("Je cherche…");
