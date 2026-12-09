@@ -87,3 +87,13 @@ describe("D-338 : tranches d'âge (RG-PA-RAP-06)", () => {
     expect(m.calcul([l(undefined)])).toBeNull();
   });
 });
+
+describe("D-339 : taux d'acceptation des offres (RG-PA-RAP-07)", () => {
+  it("acceptées ÷ réponses connues, null sous 5 réponses, sans compter les offres sans réponse", async () => {
+    const { tauxAcceptation } = await import("@/lib/tableau-de-bord-rh/rapports-regles");
+    const r = (x: "acceptee" | "refusee" | null) => ({ reponse: x });
+    expect(tauxAcceptation([r("acceptee"), r("acceptee"), r("acceptee"), r("refusee"), r("refusee"), r(null), r(null)])).toBe(60);
+    expect(tauxAcceptation([r("acceptee"), r("refusee"), r("refusee"), r("refusee")])).toBeNull();
+    expect(tauxAcceptation([])).toBeNull();
+  });
+});
