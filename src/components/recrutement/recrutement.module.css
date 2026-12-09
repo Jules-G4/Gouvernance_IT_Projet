@@ -501,3 +501,12 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .filtreListe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); margin-bottom: var(--jules-esp-4); }
 .filtreListe select.rechercheChamp { min-width: 12rem; }
 .filtreListeChamp { flex: 1 1 16rem; max-width: 28rem; }
+
+/* D-365 : groupe repliable « Toutes les offres » (replié par défaut quand la personne a ses propres offres) */
+.groupeRepliable { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.groupeResume { cursor: pointer; display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); list-style: none; }
+.groupeResume::-webkit-details-marker { display: none; }
+.groupeResume::before { content: "▸"; color: var(--jules-action); font-size: 1.1em; }
+.groupeRepliable[open] > .groupeResume::before { content: "▾"; }
+.groupeResume h2 { margin: 0; }
+.groupeResume:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; border-radius: var(--jules-radius-champ); }
