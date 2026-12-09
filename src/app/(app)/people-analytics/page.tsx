@@ -13,6 +13,7 @@ import EvolutionEffectifs from "@/components/tableau-de-bord-rh/EvolutionEffecti
 import VigilanceRetention from "@/components/tableau-de-bord-rh/VigilanceRetention";
 import RapportsPa from "@/components/tableau-de-bord-rh/RapportsPa";
 import { comparaisonMarche, listerRapportsEnregistres } from "@/lib/tableau-de-bord-rh/rapports";
+import SyntheseDashboard from "@/components/tableau-de-bord-rh/SyntheseDashboard";
 import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { EnTetePage, Onglets } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
@@ -20,7 +21,7 @@ import { ouvrirRec } from "../recrutement/garde";
 
 export const metadata: Metadata = { title: "People analytics" };
 type Params = Record<string, string | string[] | undefined>;
-const ONGLETS = ["effectifs", "recrutement", "rapports", "insights"] as const;
+const ONGLETS = ["synthese", "effectifs", "recrutement", "rapports", "insights"] as const;
 type Onglet = (typeof ONGLETS)[number];
 
 export default async function PagePeopleAnalytics({ searchParams }: { searchParams: Promise<Params> }) {
@@ -28,20 +29,22 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
   if (!("ctx" in g)) return g.page;
   if (!g.ctx.estRh) return <AccesRefuse />;
   const q = await searchParams;
-  const o = typeof q.onglet === "string" && (ONGLETS as readonly string[]).includes(q.onglet) ? (q.onglet as Onglet) : "effectifs";
-  const lien = (x: Onglet) => (x === "effectifs" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
+  const o = typeof q.onglet === "string" && (ONGLETS as readonly string[]).includes(q.onglet) ? (q.onglet as Onglet) : "synthese";
+  const lien = (x: Onglet) => (x === "synthese" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
   return (
     <div className={s.pile}>
-      <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Effectifs, recrutement et indicateurs RH de l'entreprise." />
+      <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Tableau de bord, effectifs, recrutement et indicateurs RH de l'entreprise." />
       <Onglets
         etiquette="Sections de People analytics"
         onglets={[
+          { href: lien("synthese"), libelle: "Tableau de bord", actif: o === "synthese" },
           { href: lien("effectifs"), libelle: "Effectifs", actif: o === "effectifs" },
           { href: lien("recrutement"), libelle: "Recrutement", actif: o === "recrutement" },
           { href: lien("rapports"), libelle: "Rapports", actif: o === "rapports" },
           { href: lien("insights"), libelle: "People Insights", actif: o === "insights" },
         ]}
       />
+      {o === "synthese" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
       {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={await listerRapportsEnregistres(g.ctx).catch(() => [])} />}

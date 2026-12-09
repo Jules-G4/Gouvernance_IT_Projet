@@ -1,0 +1,179 @@
+/**
+ * D-368 : onglet « Tableau de bord » de People analytics (retour d'Elsa : un vrai dashboard). COMPOSANT SERVEUR, RH_ADMIN en vue RH seulement (relu).
+ * Présentation seule : tuiles de chiffres clés avec variation, courbes SVG, barres, entonnoir ; filtres Service et Période dans l'adresse.
+ * Tous les calculs viennent des services existants (evolutionEffectifs, tableauEffectifs, statistiques) : seuil de 5 inchangé, aucune règle nouvelle.
+ */
+import Link from "next/link";
+import { Carte, EtatVide, Tableau } from "@/components/ui/base";
+import { classeBouton } from "@/components/ui/bouton-classes";
+import { Barres } from "./Barres";
+import { BarresEntreesSorties, CourbeEffectifs } from "./GraphiquesSynthese";
+import { Entonnoir } from "@/components/recrutement/GraphiquesStatistiques";
+import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
+import { DIRECTIONS, tableauEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
+import { evolutionEffectifs } from "@/lib/tableau-de-bord-rh/evolution-effectifs";
+import { debutFenetre, lireFiltreSynthese, PERIODES, variationPct, versRechercheSynthese } from "@/lib/tableau-de-bord-rh/synthese-pa";
+import { statistiques } from "@/lib/recrutement/statistiques";
+import type { CtxRec } from "@/lib/recrutement/contexte";
+import type { Decoupage } from "@/lib/tableau-de-bord-rh/calculs";
+import st from "./synthese.module.css";
+
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const libMois = (m: string) => `${MOIS[Number(m.slice(5)) - 1]} ${m.slice(2, 4)}`;
+const fr1 = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+const exact = (c: { exact: number } | { petit: true }) => ("exact" in c ? c.exact : 0);
+
+function Variation({ v, suffixe }: { v: number | null; suffixe: string }) {
+  if (v === null) return <p className={st.variation}>Pas de comparaison possible</p>;
+  const sens = v > 0 ? "en hausse" : v < 0 ? "en baisse" : "stable";
+  return <p className={st.variation}><strong>{v > 0 ? "▲ +" : v < 0 ? "▼ " : "= "}{v === 0 ? "0" : fr1(v)} %</strong> <span className="sr-only">{sens}</span> {suffixe}</p>;
+}
+
+function barresDecoupage(d: Decoupage, nom: string) {
+  if (d.statut !== "ok") return <p className={st.vide}>{d.statut === "vide" ? "Personne ne correspond à ce filtre." : "Effectif trop réduit pour être détaillé (moins de 5 personnes)."}</p>;
+  return <Barres resume={`${nom} : ${d.lignes.map((l) => `${l.libelle} ${l.nombre}`).join(", ")}.`} lignes={d.lignes.map((l) => ({ libelle: l.libelle, valeur: `${l.nombre} (${fr1(l.pourcent)} %)`, part: l.pourcent, hachure: l.regroupe }))} />;
+}
+
+export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Record<string, unknown> }) {
+  if (!ctx.estRh) return null;
+  const c = await contexteEffectifs();
+  if (c.etat !== "actif" || c.ctx.moi.profil !== "RH_ADMIN" || c.ctx.vue !== "rh") return null;
+  const f = lireFiltreSynthese(q);
+  const jour = c.ctx.dateRef;
+  let toutes;
+  try { toutes = await c.ctx.depot.personnesEffectif(); } catch { return <EtatVide titre="Le tableau de bord n'a pas pu être chargé.">Recharge la page dans un instant.</EtatVide>; }
+  const perimetre = f.service ? toutes.filter((p) => p.codeService === f.service) : toutes;
+  const evo = evolutionEffectifs(perimetre, jour);
+  const tab = tableauEffectifs(perimetre, {}, jour);
+  const tabToutes = tableauEffectifs(toutes, {}, jour);
+  const du = debutFenetre(jour, f.periode);
+  const stats = await statistiques(ctx, { services: f.service ?? undefined, du, au: jour }).then((r) => (r.statut === "ok" ? r.stats : null), () => null);
+  const nomService = f.service ? DIRECTIONS.find((d) => d.code === f.service)?.libelle ?? f.service : "Toute l'entreprise";
+  const fenetre = evo.statut === "ok" ? evo.mois.slice(-f.periode) : [];
+  const premier = fenetre[0];
+  const dernier = fenetre[fenetre.length - 1];
+  const cles = stats?.cles;
+  const prec = stats?.precedent?.variations;
+  const lienRec = (suite = "") => `/people-analytics?onglet=recrutement${suite}`;
+  const delaisService = (stats?.delais.parService ?? []).map((m) => ({ ...m, libelle: DIRECTIONS.find((d) => d.code === m.cle)?.libelle ?? m.cle }));
+  const maxDelai = Math.max(1, ...delaisService.map((m) => m.moyenne));
+  return (
+    <div className={st.page}>
+      <form method="get" className={st.filtres} role="search" aria-label="Filtrer le tableau de bord">
+        <input type="hidden" name="onglet" value="synthese" />
+        <label>Service
+          <select name="service" defaultValue={f.service ?? ""}>
+            <option value="">Toute l&apos;entreprise</option>
+            {DIRECTIONS.map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
+          </select>
+        </label>
+        <label>Période
+          <select name="periode" defaultValue={String(f.periode)}>
+            {PERIODES.map((p) => <option key={p} value={p}>{p} derniers mois</option>)}
+          </select>
+        </label>
+        <span className={st.filtresActions}>
+          <button type="submit" className={classeBouton({ variante: "secondaire" })}>Appliquer</button>
+          {(f.service || f.periode !== 12) && <Link href="/people-analytics?onglet=synthese">Réinitialiser</Link>}
+        </span>
+      </form>
+      <p className="legende">{nomService} · du {du.slice(8)}/{du.slice(5, 7)}/{du.slice(0, 4)} à aujourd&apos;hui. Chiffres agrégés : un groupe de moins de 5 personnes n&apos;est jamais détaillé.</p>
+
+      <ul className={st.tuiles} aria-label="Chiffres clés">
+        <li className={st.tuile}>
+          <h3 className={st.tuileTitre}>Effectif actif</h3>
+          <p className={st.tuileValeur}>{evo.statut === "ok" && dernier ? dernier.effectif : "—"}</p>
+          {evo.statut === "ok" && premier && dernier ? <Variation v={variationPct(dernier.effectif, premier.effectif)} suffixe={`depuis ${libMois(premier.mois)}`} /> : <p className={st.variation}>Effectif trop réduit (moins de 5)</p>}
+        </li>
+        <li className={st.tuile}>
+          <h3 className={st.tuileTitre}>Turnover sur 12 mois</h3>
+          <p className={st.tuileValeur}>{evo.statut === "ok" && evo.turnoverPct !== null ? <>{fr1(evo.turnoverPct)} <small>%</small></> : "—"}</p>
+          <p className={st.variation}>{evo.statut === "ok" && evo.turnoverPct === null ? "Moins de 5 départs : non calculé" : "Départs ÷ effectif moyen"}</p>
+        </li>
+        <li className={st.tuile}>
+          <h3 className={st.tuileTitre}>Recrutements</h3>
+          <p className={st.tuileValeur}>{cles ? cles.recrutements : "—"}</p>
+          <Variation v={prec?.recrutements ?? null} suffixe="vs période précédente" />
+        </li>
+        <li className={st.tuile}>
+          <h3 className={st.tuileTitre}>Candidatures reçues</h3>
+          <p className={st.tuileValeur}>{cles ? cles.candidatures : "—"}</p>
+          <Variation v={prec?.candidatures ?? null} suffixe="vs période précédente" />
+        </li>
+        <li className={st.tuile}>
+          <h3 className={st.tuileTitre}>Délai moyen d&apos;embauche</h3>
+          <p className={st.tuileValeur}>{cles?.delaiMoyen != null ? <>{fr1(cles.delaiMoyen)} <small>j</small></> : "—"}</p>
+          <Variation v={prec?.delaiMoyen ?? null} suffixe="vs période précédente" />
+        </li>
+        <li className={st.tuile}>
+          <h3 className={st.tuileTitre}>Taux de conversion</h3>
+          <p className={st.tuileValeur}>{cles?.tauxGlobal != null ? <>{fr1(cles.tauxGlobal)} <small>%</small></> : "—"}</p>
+          <Variation v={prec?.tauxGlobal ?? null} suffixe="vs période précédente" />
+        </li>
+      </ul>
+
+      <div className={st.grille}>
+        <Carte as="section" aria-labelledby="g-effectif" className={`${st.carte} ${st.large}`}>
+          <h3 id="g-effectif">Évolution de l&apos;effectif</h3>
+          {evo.statut !== "ok" || fenetre.length === 0 ? <p className={st.vide}>Effectif trop réduit pour détailler une évolution (moins de 5 personnes).</p> : (
+            <>
+              <CourbeEffectifs points={fenetre.map((m) => ({ libelle: libMois(m.mois), valeur: m.effectif }))} resume={`Effectif de fin de mois, de ${libMois(fenetre[0].mois)} (${fenetre[0].effectif}) à ${libMois(dernier.mois)} (${dernier.effectif}).`} />
+              <details className={st.detail}>
+                <summary>Voir le détail par mois</summary>
+                <Tableau legende="Effectif de fin de mois, entrées et sorties" compact
+                  colonnes={[{ cle: "mois", titre: "Mois" }, { cle: "effectif", titre: "Effectif", nombre: true }, { cle: "entrees", titre: "Entrées", nombre: true }, { cle: "sorties", titre: "Sorties", nombre: true }]}
+                  lignes={fenetre.map((m) => ({ cle: m.mois, cellules: { mois: libMois(m.mois), effectif: m.effectif, entrees: "exact" in m.entrees ? m.entrees.exact : "moins de 5", sorties: "exact" in m.sorties ? m.sorties.exact : "moins de 5" } }))} />
+              </details>
+            </>
+          )}
+        </Carte>
+
+        <Carte as="section" aria-labelledby="g-flux" className={st.carte}>
+          <h3 id="g-flux">Entrées et sorties par mois</h3>
+          {evo.statut !== "ok" || fenetre.length === 0 ? <p className={st.vide}>Non disponible (effectif trop réduit).</p> : (
+            <>
+              <ul className={st.legendeGraph} aria-label="Légende"><li><span className={`${st.pastille} ${st.pEntrees}`} aria-hidden="true" />Entrées</li><li><span className={`${st.pastille} ${st.pSorties}`} aria-hidden="true" />Sorties</li></ul>
+              <BarresEntreesSorties
+                points={fenetre.map((m) => ({ libelle: libMois(m.mois), entrees: exact(m.entrees), sorties: exact(m.sorties), entreesPetit: "petit" in m.entrees, sortiesPetit: "petit" in m.sorties }))}
+                resume={`Entrées et sorties par mois sur ${fenetre.length} mois ; détail chiffré dans le tableau de l'évolution de l'effectif. Un nombre de 1 à 4 s'affiche « moins de 5 ».`} />
+              <p className="legende">Barre claire : moins de 5 personnes (valeur non détaillée).</p>
+            </>
+          )}
+        </Carte>
+
+        <Carte as="section" aria-labelledby="g-entonnoir" className={st.carte}>
+          <h3 id="g-entonnoir">Entonnoir de recrutement</h3>
+          {stats && stats.taux.length > 0 ? <Entonnoir taux={stats.taux} /> : <p className={st.vide}>Pas assez de candidatures sur la période pour tracer l&apos;entonnoir.</p>}
+          <p className="legende"><Link href={lienRec()}>Statistiques de recrutement complètes</Link></p>
+        </Carte>
+
+        {!f.service && (
+          <Carte as="section" aria-labelledby="g-service" className={st.carte}>
+            <h3 id="g-service">Effectifs par service</h3>
+            {barresDecoupage(tabToutes.directions, "Effectifs par service")}
+          </Carte>
+        )}
+        {f.service && (
+          <Carte as="section" aria-labelledby="g-contrat" className={st.carte}>
+            <h3 id="g-contrat">Effectifs par type de contrat</h3>
+            {barresDecoupage(tab.contrats, "Effectifs par type de contrat")}
+          </Carte>
+        )}
+
+        <Carte as="section" aria-labelledby="g-age" className={st.carte}>
+          <h3 id="g-age">Répartition par tranche d&apos;âge</h3>
+          {barresDecoupage(tab.ages, "Répartition par tranche d'âge")}
+        </Carte>
+
+        <Carte as="section" aria-labelledby="g-delai" className={st.carte}>
+          <h3 id="g-delai">Délai d&apos;embauche par service</h3>
+          {delaisService.length === 0 ? <p className={st.vide}>Pas encore de recrutement terminé sur la période.</p> : (
+            <Barres resume={`Délai moyen d'embauche par service : ${delaisService.map((m) => `${m.libelle} ${fr1(m.moyenne)} jours`).join(", ")}.`}
+              lignes={delaisService.map((m) => ({ libelle: m.libelle, valeur: `${fr1(m.moyenne)} j`, part: (m.moyenne / maxDelai) * 100 }))} />
+          )}
+        </Carte>
+      </div>
+      <p className="legende">Pour filtrer plus finement (contrat, statut, ancienneté) ou exporter : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>. Adresse de cette vue : <code>/people-analytics{versRechercheSynthese(f) ? `?onglet=synthese&${versRechercheSynthese(f)}` : ""}</code></p>
+    </div>
+  );
+}

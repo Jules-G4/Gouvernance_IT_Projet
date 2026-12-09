@@ -50,7 +50,7 @@ test.describe("Onboarding (D-355)", () => {
 test.describe("People analytics (D-356 à D-359)", () => {
   test("RH : Effectifs montre l'évolution sur 12 mois et le turnover, sans petit chiffre exact", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/people-analytics");
+    await page.goto("/people-analytics?onglet=effectifs");
     await expect(page.getByRole("heading", { level: 2, name: "Évolution sur 12 mois et turnover" })).toBeVisible();
     await expect(page.getByText(/Turnover sur 12 mois/).first()).toBeVisible();
     const lignes = page.getByRole("table", { name: /Effectif de fin de mois/ }).locator("tbody tr");
@@ -95,4 +95,24 @@ test("Info : offres publiques listées sur /carrieres (diagnostic de l'écart av
   await page.goto("/carrieres");
   const titres = await page.getByRole("heading", { level: 2 }).allInnerTexts();
   console.log(`OFFRES_PUBLIQUES = ${JSON.stringify(titres)}`);
+});
+
+test.describe("People analytics : tableau de bord (D-368)", () => {
+  test("RH : onglet par défaut, tuiles, graphiques et filtres dans l'adresse", async ({ page }) => {
+    await seConnecter(page, "rh");
+    await page.goto("/people-analytics");
+    await expect(page.getByRole("link", { name: "Tableau de bord", exact: true })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Chiffres clés" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: "Évolution de l'effectif" })).toBeVisible();
+    await page.getByLabel("Période").selectOption("6");
+    await page.getByRole("button", { name: "Appliquer" }).click();
+    await expect(page).toHaveURL(/periode=6/);
+  });
+  test("RH : aucun débordement horizontal à 390 px", async ({ page }) => {
+    await seConnecter(page, "rh");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/people-analytics");
+    await expect(page.getByRole("list", { name: "Chiffres clés" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
 });
