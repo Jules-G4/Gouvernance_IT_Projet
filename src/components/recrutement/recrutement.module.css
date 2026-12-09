@@ -489,3 +489,7 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .vueOffres a { padding: var(--jules-esp-1) var(--jules-esp-2); border-radius: 999px; border: 1px solid var(--jules-bordure); text-decoration: none; color: inherit; min-height: 32px; display: inline-flex; align-items: center; }
 .vueOffres a[aria-current="page"] { background: var(--jules-surface-2); font-weight: 600; border-color: var(--jules-action); }
 @media (pointer: coarse) { .vueOffres a { min-height: 44px; } }
+
+/* D-355 : sommaire d'ancrage de la fiche d'onboarding */
+.sommaireFiche { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.sommaireFiche a { min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; color: var(--jules-action); font-weight: var(--jules-poids-action); }
