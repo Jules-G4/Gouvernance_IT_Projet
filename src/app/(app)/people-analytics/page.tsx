@@ -9,9 +9,10 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import AideALaLecture from "@/components/people-insights/AideALaLecture";
 import StatistiquesRecrutement from "@/components/recrutement/StatistiquesRecrutement";
+import EvolutionEffectifs from "@/components/tableau-de-bord-rh/EvolutionEffectifs";
 import VigilanceRetention from "@/components/tableau-de-bord-rh/VigilanceRetention";
 import RapportsPa from "@/components/tableau-de-bord-rh/RapportsPa";
-import { comparaisonMarche } from "@/lib/tableau-de-bord-rh/rapports";
+import { comparaisonMarche, listerRapportsEnregistres } from "@/lib/tableau-de-bord-rh/rapports";
 import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { EnTetePage, Onglets } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
@@ -31,7 +32,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
   const lien = (x: Onglet) => (x === "effectifs" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
   return (
     <div className={s.pile}>
-      <EnTetePage titre="People analytics" sousTitre="Effectifs, recrutement et indicateurs RH de l'entreprise." />
+      <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Effectifs, recrutement et indicateurs RH de l'entreprise." />
       <Onglets
         etiquette="Sections de People analytics"
         onglets={[
@@ -41,9 +42,9 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
           { href: lien("insights"), libelle: "People Insights", actif: o === "insights" },
         ]}
       />
-      {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><VigilanceRetention /></>}
+      {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
-      {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} />}
+      {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={await listerRapportsEnregistres(g.ctx).catch(() => [])} />}
       {o === "insights" && <AideALaLecture integre />}
     </div>
   );

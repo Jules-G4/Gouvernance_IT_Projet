@@ -48,7 +48,7 @@ export default function DepartsClient({ departs, personnes }: { departs: DepartL
       </Carte>
       <Carte as="section" aria-labelledby="h-departs" className={s.pile}>
         <h2 id="h-departs">Départs ({departs.length})</h2>
-        {departs.length === 0 ? <EtatVide titre="Aucun départ pour le moment." /> : (
+        {departs.length === 0 ? <EtatVide titre="Aucun départ pour le moment.">Pour en ouvrir un, choisis la personne, son dernier jour et le motif dans le formulaire ci-dessus.</EtatVide> : (
           <ul className={s.listePropositions}>
             {departs.map((d) => (
               <li key={d.id} className={s.ligneProposition}>

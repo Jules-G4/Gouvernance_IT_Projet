@@ -46,7 +46,7 @@ describe("Bloc « Mes tâches » : groupes, plafond, thèmes, halo, états", () 
     expect(x).toContain("Entretiens (1)");
     expect(x).not.toMatch(/À faire \(|En cours \(/);
     expect((x.match(/<li/g) ?? []).length).toBe(6);
-    expect(x).toContain(">et 2 autres</p>");
+    expect(x).toContain(">et 2 autres : tout voir</a></p>");
   });
   it("un seul bouton par ligne ; retard : mot « En retard » et lecture « Attention : »", () => {
     const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([l("a", "/entretiens", { attention: true })])])} />);

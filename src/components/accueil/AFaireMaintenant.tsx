@@ -225,7 +225,7 @@ export async function lignesVisiblesDeLaCarte(): Promise<LigneFaire[] | null> {
  * Retourne la carte composée (tâches cochées masquées), ou null (statut inactif, vue sans carte).
  * L'accueil copilote (D-094) l'appelle UNE fois et en tire l'état du jour et la phrase de Jules : aucune lecture en double.
  */
-export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire | null> {
+export async function chargerCarte(demandes?: SourceFaire, tout = false): Promise<CarteFaire | null> {
   const l = await lireSources(demandes);
   if (l.etat === "aucune") return null;
   if (l.etat === "panne") return { etat: "panne" };
@@ -236,7 +236,7 @@ export async function chargerCarte(demandes?: SourceFaire): Promise<CarteFaire |
     const { perimes } = appliquerMasques(l.sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])), masques, aujourdhui);
     if (perimes.length) await effacerMasques(l.moiId, l.vue, perimes).catch(() => false);
   }
-  return composerCarte(l.sources, masques, aujourdhui);
+  return composerCarte(l.sources, masques, aujourdhui, tout);
 }
 
 export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {

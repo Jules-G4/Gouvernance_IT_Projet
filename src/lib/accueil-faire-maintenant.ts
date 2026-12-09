@@ -40,7 +40,7 @@ export interface LigneFaire {
 }
 
 export type SourceFaire = { statut: "ok"; lignes: LigneFaire[] } | { statut: "panne" };
-export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** D-141 : tâches cochées « C'est fait » et encore masquées. */ masquees?: number; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour"; masquees?: number } | { etat: "panne" };
+export type CarteFaire = { etat: "lignes"; lignes: LigneFaire[]; /** D-141 : tâches cochées « C'est fait » et encore masquées. */ masquees?: number; /** Actions (« À faire ») au-delà du plafond, annoncées avec un lien (ANO-CF-03). */ autres?: number; /** Informations (« En cours ») au-delà du plafond. */ autresEnCours?: number; /** D-358 : toutes les tâches sont affichées (lien « Réduire »). */ toutAffiche?: true; /** Une source n'a pas pu être lue (ANO-QA-01) : jamais « Tout est à jour », même s'il ne reste que des informations. */ panne?: true } | { etat: "a_jour"; masquees?: number } | { etat: "panne" };
 
 export const sourceOk = (lignes: (LigneFaire | null)[] = []): SourceFaire => ({ statut: "ok", lignes: lignes.filter((l): l is LigneFaire => l !== null) });
 export const sourcePanne: SourceFaire = { statut: "panne" };
@@ -53,16 +53,18 @@ export function ordonner(lignes: LigneFaire[]): LigneFaire[] {
     .map((x) => x.l);
 }
 
-export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = [], aujourdhui?: string): CarteFaire {
+/** D-358 : `tout` (adresse ?tout=1) montre toutes les tâches au lieu des 5 premières par groupe : « et n autres » devient un lien. */
+export function composerCarte(sources: SourceFaire[], masques: readonly MasqueTache[] = [], aujourdhui?: string, tout = false): CarteFaire {
   const toutes = ordonner(sources.flatMap((s) => (s.statut === "ok" ? s.lignes : [])));
   const { visibles: lignes, masquees } = appliquerMasques(toutes, masques, aujourdhui);
   const m = masquees ? { masquees } : {};
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
   if (lignes.length > 0) {
-    const autres = Math.max(0, actions.length - MAX_LIGNES_FAIRE);
-    const autresEnCours = Math.max(0, infos.length - MAX_LIGNES_FAIRE);
-    return { etat: "lignes", lignes: [...actions.slice(0, MAX_LIGNES_FAIRE), ...infos.slice(0, MAX_LIGNES_FAIRE)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}), ...m };
+    const max = tout ? Infinity : MAX_LIGNES_FAIRE;
+    const autres = Math.max(0, actions.length - max);
+    const autresEnCours = Math.max(0, infos.length - max);
+    return { etat: "lignes", lignes: [...actions.slice(0, max), ...infos.slice(0, max)], ...(autres ? { autres } : {}), ...(autresEnCours ? { autresEnCours } : {}), ...(tout && (actions.length > MAX_LIGNES_FAIRE || infos.length > MAX_LIGNES_FAIRE) ? { toutAffiche: true as const } : {}), ...(sources.some((s) => s.statut === "panne") ? { panne: true as const } : {}), ...m };
   }
   return sources.some((s) => s.statut === "panne") ? { etat: "panne" } : { etat: "a_jour", ...m };
 }

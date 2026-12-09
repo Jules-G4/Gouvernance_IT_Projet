@@ -12,8 +12,9 @@ import PostulerClient from "./PostulerClient";
 import type { EtatBouton } from "@/lib/recrutement/interne";
 import type { CandidatureAClore } from "@/lib/recrutement/cloture";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { depuisParametresOffres, versParametresOffres } from "@/lib/recrutement/filtres-offres-url";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
 import MenuActions from "@/components/ui/MenuActions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
@@ -38,7 +39,18 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const [relu, setRelu] = useState(false);
   const [erreurRelu, setErreurRelu] = useState(false);
   // D-205 (RH) : « Mes offres » (créées par la personne : modifiables) puis « Toutes les offres » (les autres : consultation seulement) ; filtres au format des autres écrans
-  const [fr, setFr] = useState<EtatFiltresOffres>({ ...FILTRES_OFFRES_VIDES, statuts: rh ? ["publiee"] : [] }); // le statut est préfiltré pour le RH seulement ; D-268 : recherche et filtres aussi en vue collaborateur
+  // D-347 : les filtres sont aussi dans l'adresse (rechargement, lien partagé, Retour)
+  const defautFiltres: EtatFiltresOffres = { ...FILTRES_OFFRES_VIDES, statuts: rh ? ["publiee"] : [] };
+  const paramsUrl = useSearchParams();
+  // D-349 : offre tout juste enregistrée en brouillon : le bandeau propose de la publier tout de suite
+  const [enregistree, setEnregistree] = useState<string | null>(() => paramsUrl.get("enregistree"));
+  const [fr, setFr] = useState<EtatFiltresOffres>(() => depuisParametresOffres(new URLSearchParams(paramsUrl.toString()), defautFiltres));
+  useEffect(() => {
+    const q = versParametresOffres(fr, defautFiltres).toString();
+    const cible = `${window.location.pathname}${q ? `?${q}` : ""}`;
+    if (cible !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", cible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fr]); // le statut est préfiltré pour le RH seulement ; D-268 : recherche et filtres aussi en vue collaborateur
   // la recherche ignore les accents et les majuscules (« eleonore » trouve « Éléonore »), comme toutes les barres de recherche de l'application
   const mot = normaliser(fr.recherche.trim());
   const passe = (o: OffreVue) =>
@@ -171,6 +183,19 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+      {(() => {
+        const o = enregistree ? offres.find((x) => x.id === enregistree) : undefined;
+        if (!rh || !o || o.statut !== "brouillon" || !o.mienne) return null;
+        return (
+          <Banniere statut="info">
+            <p>« {o.intitule} » est enregistrée en brouillon : les candidats ne la voient pas encore.</p>
+            <p>
+              <Bouton compact onClick={() => { setEnregistree(null); setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] }); }}>Publier maintenant</Bouton>{" "}
+              <Bouton compact variante="discret" onClick={() => setEnregistree(null)}>Plus tard</Bouton>
+            </p>
+          </Banniere>
+        );
+      })()}
       {/* D-256 : « À faire » en tête du module (nombres seuls, calculés par le serveur) */}
       {rh && taches.length > 0 && (
         <section aria-label="À faire" className={s.aFaire}>

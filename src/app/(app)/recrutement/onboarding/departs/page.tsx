@@ -17,7 +17,7 @@ export default async function PageDeparts() {
     if (r.statut !== "ok") return <AccesRefuse />;
     return (
       <div className={s.pile}>
-        <EnTetePage retour={{ href: "/recrutement/onboarding", libelle: "Onboarding" }} titre="Départs" sousTitre="La checklist de fin de contrat, de la restitution du matériel au solde de tout compte." />
+        <EnTetePage retour={{ href: "/recrutement/onboarding", libelle: "Retour aux onboardings" }} ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { libelle: "Départs" }]} titre="Départs" sousTitre="La checklist de fin de contrat, de la restitution du matériel au solde de tout compte." />
         <DepartsClient departs={r.departs} personnes={r.personnes} />
       </div>
     );

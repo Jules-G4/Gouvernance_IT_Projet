@@ -5,6 +5,7 @@
  *  7. journal sans donnée personnelle (code, rôle, vue, résultat).
  * Le rôle, la vue et l'identité viennent du contexte serveur ; le texte tapé n'est ni transmis aux services ni journalisé.
  */
+import { codeDans, ficheErreur } from "./codes-erreur";
 import { soldeTexte } from "@/lib/absences/messages";
 import { INTENTIONS, MEMORISABLES, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
 import { exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
@@ -195,6 +196,14 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   if (contientSujetInterdit(texte)) {
     const r = neutre();
     await noter(c, "SUJET_INTERDIT", r.statut);
+    return sansMemoire(r);
+  }
+  // 3 bis. code d'erreur collé (D-344) : message officiel de l'écran + étapes de résolution, pour tous les rôles ; code inconnu : réponse d'aide
+  const codeErreur = codeDans(texte);
+  if (codeErreur) {
+    const f = ficheErreur(codeErreur);
+    const r = f ? reponse("ok", f.texte, f.lignes) : reponseAide("inconnue", "Je ne connais pas ce code. Décris-moi ce qui s'affiche à l'écran, avec tes mots.", c);
+    await noter(c, "CODE_ERREUR", r.statut);
     return sansMemoire(r);
   }
   // 4. compréhension : petites phrases, fiches, intentions, identité (aucune lecture à ce stade)

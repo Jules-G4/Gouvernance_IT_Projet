@@ -33,7 +33,20 @@ export function LienBouton({
 /** D-228 : bouton « Retour » unique de l'application (secondaire, flèche, aligné à gauche en haut de la page, au-dessus du titre). */
 export function LienRetour({ href, children }: { href: string; children: ReactNode }) {
   // D-298 : revient à l'écran précédent de l'application (filtres, onglet, défilement), sinon suit le lien parent
-  return <RetourIntelligent href={href} className={cx(classeBouton({ variante: "secondaire", children }), s.entetePageRetour)}><Icone nom="retour" />{children}</RetourIntelligent>;
+  return <RetourIntelligent href={href} className={cx(classeBouton({ variante: "secondaire", children }), s.entetePageRetour)} avant={<Icone nom="retour" />}>{children}</RetourIntelligent>;
+}
+
+/** D-348 : fil d'Ariane des écrans profonds (3 niveaux et plus) ; le dernier élément est la page courante. */
+export function FilAriane({ chemin }: { chemin: { href?: string; libelle: string }[] }) {
+  return (
+    <nav aria-label="Fil d'Ariane" className={s.filAriane}>
+      <ol>
+        {chemin.map((c, i) => (
+          <li key={`${i}-${c.libelle}`}>{c.href && i < chemin.length - 1 ? <Link href={c.href}>{c.libelle}</Link> : <span aria-current={i === chemin.length - 1 ? "page" : undefined}>{c.libelle}</span>}</li>
+        ))}
+      </ol>
+    </nav>
+  );
 }
 
 /** Bouton carré de 44 px avec une icône seule : le nom accessible (aria-label) est obligatoire. */
@@ -322,9 +335,11 @@ export function EtatVide({ icone = "info", titre, children, action, discret }: {
 
 /* ---------- En-tête de page commun (remplace .entete, .enteteListe, .enteteFiche, .entre) ---------- */
 export function EnTetePage({
-  retour, titre, titreId, compteur, sousTitre, meta, avatar, actions, compact = false,
+  retour, ariane, titre, titreId, compteur, sousTitre, meta, avatar, actions, compact = false,
 }: {
   retour?: { href: string; libelle: string; className?: string };
+  /** D-348 : fil d'Ariane au-dessus du titre (écrans à 3 niveaux et plus). */
+  ariane?: { href?: string; libelle: string }[];
   titre: ReactNode; titreId?: string;
   /** Pastille neutre à côté du titre (par exemple le nombre de collaborateurs), hors du H1. */
   compteur?: ReactNode;
@@ -342,6 +357,7 @@ export function EnTetePage({
       {retour && (
         <LienRetour href={retour.href}>{retour.libelle}</LienRetour>
       )}
+      {ariane && <FilAriane chemin={ariane} />}
       <div className={s.entetePageLigne}>
         <div className={s.entetePageGauche}>
           {avatar}

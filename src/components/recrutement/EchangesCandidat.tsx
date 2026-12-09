@@ -29,7 +29,7 @@ export default function EchangesCandidat({ carteId, echanges, modifiable, apres 
   return (
     <section className={s.pile} aria-labelledby="titre-echanges">
       <h3 id="titre-echanges">Échanges avec le candidat</h3>
-      {echanges.length === 0 ? <p className="vide">Aucun échange enregistré.</p> : (
+      {echanges.length === 0 ? <p className="vide">Aucun échange enregistré. Les messages envoyés au candidat depuis la fiche apparaîtront ici.</p> : (
         <ul className={s.chronologie}>
           {echanges.map((x) => (
             <li key={x.id}>
