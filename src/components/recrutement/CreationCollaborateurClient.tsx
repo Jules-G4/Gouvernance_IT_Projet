@@ -55,7 +55,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
           {fait.acces === "sans_objet" && <p>Le mot de passe de démonstration commun est indiqué dans le README.</p>}
         </Banniere>
         <div className={s.actions}>
-          <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`}>Retour à la fiche d'onboarding</LienBouton>
+          <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`}>Retour à l'onboarding</LienBouton>
           <LienBouton href={`/collaborateurs/${fait.id}`} variante="secondaire">Ouvrir la fiche collaborateur</LienBouton>
         </div>
       </div>

@@ -78,6 +78,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
       {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
       <EnTetePage
         retour={{ href: "/recrutement/onboarding", libelle: "Retour aux onboardings" }}
+        ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
         titre={<>Onboarding : {f.prenom} {f.nom}</>}
         actions={<>
           <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>

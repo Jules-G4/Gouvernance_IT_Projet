@@ -47,7 +47,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 }
 
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
-const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Ordre du tableau (date, puis nom)" }];
+const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Par date de candidature, puis par nom" }];
 
 export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null }: { kanban: KanbanVue; demandeId?: string | null; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
@@ -69,6 +69,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [refusGroupe, setRefusGroupe] = useState(false);
   const [comparaison, setComparaison] = useState(false);
+  // D-350 : sous 900 px, une étape à la fois (sélecteur) au lieu de 5 colonnes à faire défiler ; sans effet sur grand écran
+  const [etapeMobile, setEtapeMobile] = useState<Colonne>(COLONNES_KANBAN[0]);
   const nouveauxSel = kanban.cartes.filter((x) => selection.has(x.id) && x.colonne === "Nouveau");
   /** D-312 : « Présélectionner » la sélection ; ok = nombre de cartes passées. */
   async function presélectionnerSelection() {
@@ -296,6 +298,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <EnTetePage
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
+        ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement", libelle: "Offres" }, { libelle: offre.intitule }]}
         titre={offre.intitule}
         compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
           <>
@@ -355,11 +358,16 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
       )}
+      <div className={s.etapeMobile}>
+        <Selecteur id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
+          {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
+        </Selecteur>
+      </div>
       <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
         {COLONNES_KANBAN.map((col) => {
           const cartes = parColonne(col);
           return (
-            <div key={col} className={s.colonneEtTri}>
+            <div key={col} className={s.colonneEtTri} data-etape-active={col === etapeMobile ? "oui" : "non"}>
             <section
               aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
               className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
@@ -399,11 +407,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
-                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && c.source !== "Site carrière" && <> · {c.source}</>}</span>
+                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
                         {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
-                        {c.source === "Site carrière" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Site carrière</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
                           <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
                             aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
@@ -423,8 +430,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                               <ul className={s.menuDeplacer} aria-label={`Déplacer ${c.prenom} ${c.nom}`}>
                                 {mouvements.map((m) => (
                                   <li key={m.vers}>
-                                    <Bouton variante={m.vers === "Refusé" ? "refus" : "discret"} compact aria-disabled={!m.autorise} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
-                                    {!m.autorise && m.raison && <span className="legende"> {m.raison}</span>}
+                                    <Bouton variante={m.vers === "Refusé" ? "refus" : "discret"} compact aria-disabled={!m.autorise} aria-describedby={!m.autorise && m.raison ? `raison-${c.id}-${m.vers}` : undefined} onClick={() => m.autorise && demander(c, m.vers)}>{m.libelle}</Bouton>
+                                    {!m.autorise && m.raison && <span className="legende" id={`raison-${c.id}-${m.vers}`}> {m.raison}</span>}
                                   </li>
                                 ))}
                               </ul>

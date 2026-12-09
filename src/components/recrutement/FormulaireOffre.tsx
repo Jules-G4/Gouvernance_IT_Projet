@@ -12,6 +12,8 @@ import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import ChoixCompetences from "./ChoixCompetences";
 import EditeurQuestions, { type QuestionBrouillon } from "./EditeurQuestions";
 import type { QuestionOffre } from "@/lib/recrutement/questions-offre";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { ajouterJours } from "@/lib/absences/calendrier";
 import s from "./recrutement.module.css";
 
 interface Props {
@@ -25,6 +27,9 @@ interface Props {
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
+/** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
+const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
+
 export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
@@ -37,7 +42,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [v, setV] = useState({
     intitule: offre?.intitule ?? "", codeService: offre?.codeService ?? "", typeContrat: offre?.typeContrat ?? "", niveau: offre?.niveau ?? "",
     description: offre?.description ?? "", profil: offre?.profil ?? "", competences: (offre?.competences ?? []).join(", "),
-    posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? "",
+    posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? (offre && offre.statut !== "brouillon" ? "" : cloturePropose()), // D-349 : proposition à +30 jours pour une nouvelle offre, une copie ou un brouillon sans date
   });
   const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" })));
   const [prerempli, setPrerempli] = useState<string | null>(null);
@@ -87,7 +92,8 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         return;
       }
     }
-    routeur.push("/recrutement");
+    // D-349 : un brouillon enregistré propose « Publier maintenant » sur la liste (bandeau)
+    routeur.push(publier ? "/recrutement" : `/recrutement?enregistree=${r.id}`);
     routeur.refresh();
   }
 
