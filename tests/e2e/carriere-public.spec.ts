@@ -14,7 +14,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MSG_CAR } from "../../src/lib/carriere/messages";
 
-const OFFRES_VISIBLES = ["Data Analyst RH", "Gestionnaire paie", "Responsable paie"];
+// 09/12/2026 : le RH a publié d'autres offres (12 en ligne) et « Gestionnaire paie » n'est plus publiée : on contrôle les deux offres stables ; les offres Pourvues restent absentes.
+const OFFRES_VISIBLES = ["Data Analyst RH", "Responsable paie"];
 const OFFRES_MASQUEES = ["Chargé(e) de paie", "Chargé(e) de recrutement"];
 /** Noms des managers rattachés (1002, 1024, 1094) : jamais affichés côté public (RG-CAR-03, liste blanche). */
 const NOMS_INTERDITS = ["FRANCOIS", "LACROIX", "PERRIN"];
@@ -91,7 +92,7 @@ test.describe("Fiche d'une offre (SC-02) et offre introuvable (SC-06)", () => {
   });
 
   test("CT-CAR-47, 48 : bouton « Postuler » présent si le dépôt est ouvert, phrase de fermeture sinon", async ({ page }) => {
-    await ouvrirOffre(page, "Gestionnaire paie");
+    await ouvrirOffre(page, "Data Analyst RH");
     const postuler = page.getByRole("link", { name: /Postuler/ });
     const ferme = page.getByText(MSG_CAR.INDISPONIBLE);
     if (DEPOT === "ouvert") { await expect(postuler.first()).toBeVisible(); await expect(ferme).toHaveCount(0); }
@@ -104,7 +105,7 @@ test.describe("Fiche d'une offre (SC-02) et offre introuvable (SC-06)", () => {
 test.describe("Formulaire de candidature (SC-03, SC-03b)", () => {
   test("RG-CAR-08, D-123, D-124 : dépôt ouvert → formulaire complet et texte d'information version 3", async ({ page }) => {
     test.skip(DEPOT !== "ouvert", "seulement si E2E_CARRIERE_DEPOT=ouvert");
-    const url = await ouvrirOffre(page, "Gestionnaire paie");
+    const url = await ouvrirOffre(page, "Data Analyst RH");
     await page.goto(`${new URL(url).pathname}/postuler`);
     for (const libelle of ["Nom", "Prénom", "Adresse e-mail", "Téléphone (facultatif)"]) {
       await expect(page.getByLabel(libelle, { exact: false }).first()).toBeVisible();
@@ -120,7 +121,7 @@ test.describe("Formulaire de candidature (SC-03, SC-03b)", () => {
 
   test("RG-CAR-06 : envoi sans CV refusé dans le navigateur, rien n'est envoyé", async ({ page }) => {
     test.skip(DEPOT !== "ouvert", "seulement si E2E_CARRIERE_DEPOT=ouvert");
-    const url = await ouvrirOffre(page, "Gestionnaire paie");
+    const url = await ouvrirOffre(page, "Data Analyst RH");
     await page.goto(`${new URL(url).pathname}/postuler`);
     await page.getByLabel("Nom", { exact: true }).fill("TEST");
     await page.getByLabel("Prénom", { exact: true }).fill("Samir");
@@ -133,7 +134,7 @@ test.describe("Formulaire de candidature (SC-03, SC-03b)", () => {
 
   test("CT-CAR-47 : dépôt fermé → un seul écran, aucun motif exposé", async ({ page }) => {
     test.skip(DEPOT !== "ferme", "seulement si E2E_CARRIERE_DEPOT=ferme");
-    const url = await ouvrirOffre(page, "Gestionnaire paie");
+    const url = await ouvrirOffre(page, "Data Analyst RH");
     await page.goto(`${new URL(url).pathname}/postuler`);
     await expect(page.getByText(MSG_CAR.INDISPONIBLE).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Envoyer ma candidature" })).toHaveCount(0);

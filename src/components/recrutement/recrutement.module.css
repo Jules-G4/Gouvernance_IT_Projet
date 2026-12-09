@@ -493,3 +493,6 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-355 : sommaire d'ancrage de la fiche d'onboarding */
 .sommaireFiche { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
 .sommaireFiche a { min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; color: var(--jules-action); font-weight: var(--jules-poids-action); }
+
+/* D-362 : les tableaux de rapports défilent dans leur cadre sur téléphone au lieu de déborder de la page */
+.defilementRapport { overflow-x: auto; max-width: 100%; }

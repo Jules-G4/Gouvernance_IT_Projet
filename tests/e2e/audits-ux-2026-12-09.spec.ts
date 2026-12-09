@@ -5,25 +5,26 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seConnecter, type Compte } from "./outils";
 
-/** Aucun défilement horizontal : la page tient dans l'écran d'un téléphone (audits, notes « mobile » supposées). */
-async function sansDebordement(page: Page, chemin: string) {
-  await page.goto(chemin);
-  await page.waitForLoadState("networkidle");
-  const { largeur, vue } = await page.evaluate(() => ({ largeur: document.documentElement.scrollWidth, vue: window.innerWidth }));
-  expect(largeur, `${chemin} : largeur ${largeur} px pour un écran de ${vue} px`).toBeLessThanOrEqual(vue + 1);
-}
+// Un seul format (le 13 pouces) : la production est partagée et chaque test ouvre une session ; le test mobile fixe lui-même sa largeur.
+test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces", "joué une fois, en 13 pouces"); });
 
 test.describe("Mobile (390 px) : pas de débordement horizontal", () => {
   test.use({ viewport: { width: 390, height: 844 } });
-  const PAGES: [Compte, string][] = [
-    ["rh", "/"], ["rh", "/recrutement"], ["rh", "/recrutement/onboarding"], ["rh", "/people-analytics"],
-    ["rh", "/people-analytics?onglet=recrutement"], ["rh", "/people-analytics?onglet=rapports"], ["rh", "/people-analytics?onglet=insights"],
-    ["manager", "/"], ["collaborateur", "/"],
-  ];
-  for (const [compte, chemin] of PAGES) {
-    test(`${compte} ${chemin}`, async ({ page }) => {
-      await seConnecter(page, compte);
-      await sansDebordement(page, chemin);
+  const PAGES: Record<string, string[]> = {
+    rh: ["/", "/recrutement", "/recrutement/onboarding", "/people-analytics", "/people-analytics?onglet=recrutement", "/people-analytics?onglet=rapports", "/people-analytics?onglet=insights"],
+    manager: ["/"], collaborateur: ["/"],
+  };
+  for (const [compte, chemins] of Object.entries(PAGES)) {
+    test(`${compte} : ${chemins.length} page(s)`, async ({ page }) => {
+      await seConnecter(page, compte as Compte);
+      const trop: string[] = [];
+      for (const chemin of chemins) {
+        await page.goto(chemin);
+        await page.waitForLoadState("networkidle");
+        const { largeur, vue } = await page.evaluate(() => ({ largeur: document.documentElement.scrollWidth, vue: window.innerWidth }));
+        if (largeur > vue + 1) trop.push(`${chemin} : ${largeur} px pour ${vue} px`);
+      }
+      expect(trop, "pages qui débordent à l'horizontale").toEqual([]);
     });
   }
 });
@@ -51,7 +52,7 @@ test.describe("People analytics (D-356 à D-359)", () => {
     await seConnecter(page, "rh");
     await page.goto("/people-analytics");
     await expect(page.getByRole("heading", { level: 2, name: "Évolution sur 12 mois et turnover" })).toBeVisible();
-    await expect(page.getByText(/Turnover sur 12 mois/)).toBeVisible();
+    await expect(page.getByText(/Turnover sur 12 mois/).first()).toBeVisible();
     const lignes = page.getByRole("table", { name: /Effectif de fin de mois/ }).locator("tbody tr");
     await expect(lignes).toHaveCount(12);
   });
@@ -70,7 +71,7 @@ test.describe("Accueil (D-358)", () => {
   test("RH : « et n autres » (s'il apparaît) mène à la liste complète ; plus de bannière de candidatures en doublon", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 2, name: /À faire maintenant|faire maintenant/i })).toBeVisible();
+    await expect(page.locator("#titre-faire-maintenant")).toBeVisible();
     const autres = page.getByRole("link", { name: /^et \d+ autres? : tout voir/ });
     if (await autres.count()) {
       await autres.first().click();
@@ -80,7 +81,7 @@ test.describe("Accueil (D-358)", () => {
   });
   test("Manager : l'accueil s'ouvre avec la carte « À faire maintenant »", async ({ page }) => {
     await seConnecter(page, "manager");
-    await expect(page.getByRole("heading", { level: 2, name: /faire maintenant/i })).toBeVisible();
+    await expect(page.locator("#titre-faire-maintenant")).toBeVisible();
   });
   test("Collaborateur : la première connexion ouvre ou non la visite guidée sans bloquer l'accueil", async ({ page }) => {
     await seConnecter(page, "collaborateur");
@@ -88,4 +89,10 @@ test.describe("Accueil (D-358)", () => {
     if (await visite.count()) await expect(visite.first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
   });
+});
+
+test("Info : offres publiques listées sur /carrieres (diagnostic de l'écart avec le jeu de données du 30/11)", async ({ page }) => {
+  await page.goto("/carrieres");
+  const titres = await page.getByRole("heading", { level: 2 }).allInnerTexts();
+  console.log(`OFFRES_PUBLIQUES = ${JSON.stringify(titres)}`);
 });
