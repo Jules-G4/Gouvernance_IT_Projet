@@ -111,6 +111,31 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     if (c) setFiche({ carte: c });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // D-346 : la fiche ouverte a une adresse (?fiche=<id>) : Précédent la ferme, le rechargement la rouvre, le lien se partage.
+  // Passer d'un candidat à l'autre remplace l'entrée d'historique ; ouvrir une fiche en ajoute une ; la fermer revient en arrière.
+  const ficheId = fiche?.carte.id ?? null;
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const courant = url.searchParams.get("fiche");
+    if (ficheId && courant !== ficheId) {
+      url.searchParams.set("fiche", ficheId);
+      const etat = { ...(window.history.state ?? {}), jFiche: true };
+      if (courant) window.history.replaceState(etat, "", url); else window.history.pushState(etat, "", url);
+    } else if (!ficheId && courant) {
+      if (window.history.state?.jFiche) window.history.back();
+      else { url.searchParams.delete("fiche"); window.history.replaceState(window.history.state, "", url); }
+    }
+  }, [ficheId]);
+  useEffect(() => {
+    const surPopstate = () => {
+      const id = new URL(window.location.href).searchParams.get("fiche");
+      if (!id) { setFiche(null); return; }
+      const c = kanban.cartes.find((x) => x.id === id);
+      if (c) setFiche((f) => (f?.carte.id === id ? f : { carte: c }));
+    };
+    window.addEventListener("popstate", surPopstate);
+    return () => window.removeEventListener("popstate", surPopstate);
+  }, [kanban.cartes]);
   const changerMotifPlusTard = (b: boolean) => { setMotifPlusTardEtat(b); try { localStorage.setItem("jules-motif-plus-tard", b ? "1" : "0"); } catch { /* sans effet */ } };
   // D-175 : deux vues du même tableau (« Tri » : Nouveau → Présélectionné → Refusé ; « Suivi » : Présélectionné → Entretien planifié → Offre envoyée → Refusé) ; plus de colonne « Intégré »
   const fermerToast = useCallback(() => setToast(null), []);
