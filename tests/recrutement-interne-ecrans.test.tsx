@@ -12,7 +12,7 @@ const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "")
 vi.mock("@/app/(app)/recrutement/actions", () => Object.fromEntries(
   ["actionFormulaireInterne", "actionPostuler", "actionRetirerCandidature", "actionDeplacer", "actionRechercheKanban", "actionSaisirCandidat", "actionFiche", "actionNotes"].map((n) => [n, vi.fn()]),
 ));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/recrutement" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/recrutement" }));
 
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import MesCandidaturesClient from "@/components/recrutement/MesCandidaturesClient";
