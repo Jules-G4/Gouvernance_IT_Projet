@@ -12,7 +12,7 @@ import { Entonnoir } from "@/components/recrutement/GraphiquesStatistiques";
 import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { DIRECTIONS, tableauEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
 import { evolutionEffectifs } from "@/lib/tableau-de-bord-rh/evolution-effectifs";
-import { debutFenetre, lireFiltreSynthese, PERIODES, variationPct, versRechercheSynthese } from "@/lib/tableau-de-bord-rh/synthese-pa";
+import { debutFenetre, lireFiltreSynthese, PERIODES, variationPct, toutMasque } from "@/lib/tableau-de-bord-rh/synthese-pa";
 import { statistiques } from "@/lib/recrutement/statistiques";
 import type { CtxRec } from "@/lib/recrutement/contexte";
 import type { Decoupage } from "@/lib/tableau-de-bord-rh/calculs";
@@ -130,7 +130,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
 
         <Carte as="section" aria-labelledby="g-flux" className={st.carte}>
           <h3 id="g-flux">Entrées et sorties par mois</h3>
-          {evo.statut !== "ok" || fenetre.length === 0 ? <p className={st.vide}>Non disponible (effectif trop réduit).</p> : (
+          {evo.statut !== "ok" || fenetre.length === 0 ? <p className={st.vide}>Non disponible (effectif trop réduit).</p> : toutMasque(fenetre) ? <p className={st.vide}>Aucun mois n&apos;atteint 5 entrées ou 5 sorties : le détail n&apos;est pas affiché, pour ne pas identifier de personnes. Le total de l&apos;année figure dans le turnover.</p> : (
             <>
               <ul className={st.legendeGraph} aria-label="Légende"><li><span className={`${st.pastille} ${st.pEntrees}`} aria-hidden="true" />Entrées</li><li><span className={`${st.pastille} ${st.pSorties}`} aria-hidden="true" />Sorties</li></ul>
               <BarresEntreesSorties
@@ -144,6 +144,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         <Carte as="section" aria-labelledby="g-entonnoir" className={st.carte}>
           <h3 id="g-entonnoir">Entonnoir de recrutement</h3>
           {stats && stats.taux.length > 0 ? <Entonnoir taux={stats.taux} /> : <p className={st.vide}>Pas assez de candidatures sur la période pour tracer l&apos;entonnoir.</p>}
+          <p className="legende">Parcours des candidatures reçues sur la période ; la tuile « Recrutements » compte les intégrations de la période, quelle que soit la date de candidature, d'où un écart possible.</p>
           <p className="legende"><Link href={lienRec()}>Statistiques de recrutement complètes</Link></p>
         </Carte>
 
@@ -173,7 +174,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           )}
         </Carte>
       </div>
-      <p className="legende">Pour filtrer plus finement (contrat, statut, ancienneté) ou exporter : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>. Adresse de cette vue : <code>/people-analytics{versRechercheSynthese(f) ? `?onglet=synthese&${versRechercheSynthese(f)}` : ""}</code></p>
+      <p className="legende">Pour filtrer plus finement (contrat, statut, ancienneté) ou exporter : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>.</p>
     </div>
   );
 }

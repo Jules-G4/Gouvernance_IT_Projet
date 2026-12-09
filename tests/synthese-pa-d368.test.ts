@@ -48,3 +48,11 @@ describe("D-368 graphiques : texte alternatif et seuil de 5", () => {
     expect(h).not.toMatch(/: [1-4] (entrée|sortie)/);
   });
 });
+
+import { toutMasque } from "@/lib/tableau-de-bord-rh/synthese-pa";
+describe("D-372 flux masqués", () => {
+  it("tout sous le seuil : message au lieu d'un graphique vide", () => {
+    expect(toutMasque([{ entrees: { petit: true }, sorties: { exact: 0 } }])).toBe(true);
+    expect(toutMasque([{ entrees: { exact: 6 }, sorties: { exact: 0 } }])).toBe(false);
+  });
+});
