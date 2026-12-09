@@ -21,6 +21,15 @@ export type { VarianteBouton } from "./bouton-classes";
 export function LienBouton({
   href, variante, compact, pleineLargeur, pleineLargeurMobile, icone, children, className, ...reste
 }: PropsCommunesBouton & { href: string } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href">) {
+  // D-365 : un lien de téléchargement (export .ics, PDF…) n'est pas une page : lien simple, jamais préchargé comme une navigation
+  if (reste.download !== undefined && reste.download !== false) {
+    return (
+      <a href={href} {...reste} className={cx(classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children }), className)}>
+        {icone && <Icone nom={icone} />}
+        {children}
+      </a>
+    );
+  }
   return (
     <Link href={href} {...reste} className={cx(classeBouton({ variante, compact, pleineLargeur, pleineLargeurMobile, children }), className)}>
       {icone && <Icone nom={icone} />}
