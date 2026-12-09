@@ -29,7 +29,7 @@ function Groupe({ titre, lignes, exclues, max }: { titre: string; lignes: Delais
         {exclues.map((nom) => (
           <li key={`x-${nom}`} className={s.delaiLigne}>
             <span className={s.delaiNom}>{nom}</span>
-            <span className={s.delaiIncoherent}>{TEXTE_INCOHERENT}</span>
+            <span className={`legende ${s.delaiInfo}`}>Non comptée (dates incohérentes)</span>
           </li>
         ))}
       </ul>
@@ -58,6 +58,7 @@ export default function CarteDelai({ delais, action }: { delais: Delais; /** D-1
         <Groupe titre="Par poste" lignes={delais.parPoste} exclues={exclues} max={max} />
         <Groupe titre="Par service" lignes={delais.parService} exclues={exclusServices} max={max} />
       </div>
+      {delais.exclues.length > 0 && <p className="legende" style={{ marginTop: "var(--jules-esp-4)" }}>{TEXTE_INCOHERENT}</p>}
     </Carte>
   );
 }
