@@ -515,3 +515,4 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .noteBasCarte { margin-top: var(--jules-esp-4); }
 .grilleChiffres { margin-bottom: var(--jules-esp-6); }
 .grilleChiffres + * { margin-top: 0; }
+.carteDemande[data-statut="annulee"] { border-left-color: var(--jules-erreur-texte); }

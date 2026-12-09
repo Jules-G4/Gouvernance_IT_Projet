@@ -58,7 +58,7 @@ export async function actionNotifications(): Promise<{ statut: "ok"; lignes: Lig
   try {
     const c = await contexteAbsences();
     if (c.etat !== "actif") return { statut: "refus" };
-    const carte = await chargerCarte();
+    const carte = await chargerCarte(undefined, true, true);
     if (!carte || carte.etat === "panne") return { statut: "erreur" };
     if (carte.etat === "a_jour") return { statut: "ok", lignes: [] };
     return { statut: "ok", lignes: carte.lignes.slice(0, 12).map((l) => ({ id: l.id, texte: l.texte, href: l.lien.href, libelle: l.lien.libelle, attention: !!l.attention, information: !!l.information })) };
