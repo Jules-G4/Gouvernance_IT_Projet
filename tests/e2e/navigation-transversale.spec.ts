@@ -60,7 +60,7 @@ for (const compte of ["rh", "manager", "collaborateur"] as const) {
       const passer = page.getByRole("button", { name: "Passer la visite" });
       if (await passer.isVisible({ timeout: 4000 }).catch(() => false)) await passer.click();
       const menu = page.getByRole("navigation", { name: "Navigation principale" });
-      await menu.getByRole("link", { name: /Absences/ }).first().click();
+      await menu.getByRole("link", { name: /absences/i }).first().click();
       await page.waitForURL(/\/absences/);
       await page.waitForLoadState("networkidle");
       const urlA = page.url();
