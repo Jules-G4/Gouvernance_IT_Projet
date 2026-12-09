@@ -41,6 +41,10 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
     } catch { setMessage({ type: "erreur", texte: ARRIVEE.erreurReseau }); setOccupe(false); }
   }
   const infosChangees = nom !== d.nom || prenom !== d.prenom || naissance !== d.naissance;
+  // D-355 : progression et reste à faire (calculés sur l'état déjà relu par le serveur, rien de nouveau côté données)
+  const manquantsDossier = [...(d.infosConfirmees ? [] : ["Confirmer mes informations"]), ...d.obligatoires.filter((t) => !d.pieces.find((p) => p.type === t)?.present).map((t) => d.pieces.find((p) => p.type === t)?.libelle ?? String(t))];
+  const etapesTotal = d.obligatoires.length + 1;
+  const etapesFaites = etapesTotal - manquantsDossier.length;
   const toutPret = d.obligatoires.every((t) => d.pieces.find((p) => p.type === t)?.present) && d.infosConfirmees;
 
   return (
@@ -55,6 +59,12 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
       </div>
       <h1>{ARRIVEE.titre}</h1>
       <p>{ARRIVEE.introDate(dateFr(d.entreprise.arrivee))}</p>
+      {!verrouille && (
+        <p role="status" className="legende">
+          <progress value={etapesFaites} max={etapesTotal} aria-label="Avancement de mon dossier" /> {etapesFaites} étape{etapesFaites > 1 ? "s" : ""} sur {etapesTotal}
+          {manquantsDossier.length > 0 ? <> · il reste : {manquantsDossier.join(", ")}.</> : <> · tout est prêt, tu peux transmettre ton dossier.</>}
+        </p>
+      )}
       <Banniere statut="info">{ARRIVEE.bandeauFictif}</Banniere>
       {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "erreur" ? "alert" : "status"}>{message.texte}</Banniere>}
       {d.motifReouverture && !verrouille && <Banniere statut="attention">{ARRIVEE.transmettre.rouvert(d.motifReouverture)}</Banniere>}
