@@ -3,13 +3,14 @@
  * RH_ADMIN en vue RH seulement (refus neutre tracé). Le navigateur n'envoie que des CODES (jeu, dimension, mesure) revalidés ici ; les données lues sont
  * réduites à des catégories (jamais de nom, d'e-mail ni d'identifiant) avant l'agrégation PURE de rapports-regles.
  */
+import { evolutionEffectifs } from "./evolution-effectifs";
 import { estActifLe } from "@/lib/absences/valideur";
 import type { DateIso } from "@/lib/absences/calendrier";
 import { delaiMoyen } from "./calculs";
 import { admin, echec, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "@/lib/recrutement/contexte";
 import {
-  agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, SEUIL_RAPPORT, turnover12Mois, validerReference,
-  type ComparaisonMarche, type LigneEffectif, type LigneRecrutement, type Rapport,
+  agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, SEUIL_RAPPORT, validerRapportEnregistre, validerReference,
+  type ComparaisonMarche, type LigneEffectif, type RapportEnregistre, type LigneRecrutement, type Rapport,
 } from "./rapports-regles";
 
 const ans = (de: string, a: string) => Math.max(0, (Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / (365.25 * 86400000));
@@ -25,7 +26,8 @@ async function lignesEffectifs(jour: string) {
     if (actif) actifs.push({ service: p.code_service ?? "", contrat: p.type_contrat ?? "", categorie: p.categorie ?? "", ancienneteAns: ans(p.date_embauche, jour), tempsPartiel: Number(p.taux_temps_travail) < 1, salaire: Number(p.salaire_brut_mensuel) || 0, ageAns: p.date_naissance ? Math.floor(ans(p.date_naissance, jour)) : undefined });
     else if (p.date_fin_contrat && p.date_fin_contrat < jour && Date.parse(`${p.date_fin_contrat}T00:00:00Z`) >= il) departs += 1;
   }
-  return { actifs, departs };
+  const personnes = (data ?? []).filter((p) => p.date_embauche).map((p, i) => ({ id: i, dateEmbauche: String(p.date_embauche).slice(0, 10), dateFin: p.date_fin_contrat ? String(p.date_fin_contrat).slice(0, 10) : null, typeContrat: p.type_contrat ?? "", codeService: p.code_service ?? "" }));
+  return { actifs, departs, personnes };
 }
 
 async function lignesRecrutement(): Promise<LigneRecrutement[]> {
@@ -61,7 +63,7 @@ export interface RefExterne { indicateur: string; valeur: number; source: string
 /** Comparaison « nous / marché » : nos chiffres sont calculés ici, les références sont celles saisies (lecture tolérante sans la migration). */
 export async function comparaisonMarche(ctx: CtxRec): Promise<{ statut: "ok"; lignes: ComparaisonMarche[]; saisies: boolean } | Refus> {
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_marche", null, null); return refuse; }
-  const [{ actifs, departs }, rec, r] = await Promise.all([lignesEffectifs(ctx.dateRef), lignesRecrutement(), admin().from("references_externes").select("indicateur, valeur, source, annee")]);
+  const [{ actifs, personnes }, rec, r] = await Promise.all([lignesEffectifs(ctx.dateRef), lignesRecrutement(), admin().from("references_externes").select("indicateur, valeur, source, annee")]);
   const refs: RefExterne[] = r.error ? [] : (r.data ?? []).map((x) => ({ indicateur: x.indicateur, valeur: Number(x.valeur), source: x.source, annee: x.annee }));
   // D-335 : délai moyen publication → « Intégré » (RG-TBRH-09), mêmes offres pourvues que la carte Recrutement ; null sous 5 offres
   const [of, ca] = await Promise.all([admin().from("offres_emploi").select("id, statut, date_publication").eq("statut", "pourvue").limit(2000), admin().from("candidatures").select("offre_id, integre_le").eq("colonne", "Intégré").limit(5000)]);
@@ -71,7 +73,7 @@ export async function comparaisonMarche(ctx: CtxRec): Promise<{ statut: "ok"; li
   const delai = of.error || ca.error ? null : delaiMoyen(pourvues);
   const m = (code: string) => MESURES_EFFECTIFS.find((x) => x.code === code)!.calcul(actifs);
   const nous = {
-    anciennete_moyenne: actifs.length >= 5 ? m("anciennete_moyenne") : null, salaire_moyen: actifs.length >= 5 ? m("salaire_moyen") : null, turnover: turnover12Mois(actifs.length, departs),
+    anciennete_moyenne: actifs.length >= 5 ? m("anciennete_moyenne") : null, salaire_moyen: actifs.length >= 5 ? m("salaire_moyen") : null, turnover: evolutionEffectifs(personnes, ctx.dateRef).turnoverPct, // D-357 : même formule que l'onglet Effectifs (départs 12 mois / effectif moyen, au moins 5 départs)
     delai_embauche: delai && delai.offres >= SEUIL_RAPPORT ? delai.jours : null,
     taux_integration: rec.length >= 5 ? MESURES_RECRUTEMENT.find((x) => x.code === "taux_integration")!.calcul(rec) : null,
   };
@@ -84,5 +86,27 @@ export async function enregistrerReference(ctx: CtxRec, brut: unknown): Promise<
   if (!v.ok) return echec("REC_VALIDATION", { champs: v.champs, message: "Corrige les champs signalés." });
   const { error } = await admin().from("references_externes").upsert({ ...v.v, saisi_par: ctx.moi.id, saisi_le: new Date().toISOString() }, { onConflict: "indicateur" });
   if (error) throw new Error("reference");
+  return { statut: "ok" };
+}
+
+/** D-359 : rapports enregistrés (lecture tolérante sans la migration 42 : liste vide). RH_ADMIN en vue RH seulement. */
+export async function listerRapportsEnregistres(ctx: CtxRec): Promise<RapportEnregistre[]> {
+  if (!ctx.estRh) return [];
+  const r = await admin().from("rapports_pa_enregistres").select("id, nom, jeu, dimension, mesure").order("cree_le", { ascending: false }).limit(50);
+  return r.error ? [] : (r.data ?? []).map((x) => ({ id: String(x.id), nom: String(x.nom), jeu: x.jeu === "recrutement" ? "recrutement" : "effectifs", dimension: String(x.dimension), mesure: String(x.mesure) }));
+}
+export async function enregistrerRapport(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "rapport_enregistre", null, null); return refuse; }
+  const v = validerRapportEnregistre(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
+  if (!v.ok) return echec("REC_VALIDATION", { champs: v.champs, message: "Corrige les champs signalés." });
+  const { error } = await admin().from("rapports_pa_enregistres").insert({ ...v.v, cree_par: ctx.moi.id });
+  if (error) return echec("REC_VALIDATION", { message: "L'enregistrement n'est pas encore disponible : la mise à jour de la base (migration 42) n'est pas appliquée." });
+  return { statut: "ok" };
+}
+export async function supprimerRapport(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "rapport_enregistre", null, null); return refuse; }
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return echec("REC_VALIDATION", { message: "Rapport introuvable." });
+  const { error } = await admin().from("rapports_pa_enregistres").delete().eq("id", id);
+  if (error) throw new Error("rapport");
   return { statut: "ok" };
 }

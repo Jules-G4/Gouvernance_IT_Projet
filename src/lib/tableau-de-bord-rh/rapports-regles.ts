@@ -122,3 +122,18 @@ export function validerReference(brut: Record<string, unknown>): { ok: true; v: 
   if (!Number.isInteger(annee) || annee < 2000 || annee > 2100) champs.annee = "Indique l'année du chiffre (entre 2000 et 2100).";
   return Object.keys(champs).length ? { ok: false, champs } : { ok: true, v: { indicateur, valeur: Math.round(valeur * 10) / 10, source, annee } };
 }
+
+/** D-359 : un rapport enregistré = un nom et trois codes déjà connus (jeu, regroupement, calcul) ; rien d'autre n'est conservé. */
+export interface RapportEnregistre { id: string; nom: string; jeu: "effectifs" | "recrutement"; dimension: string; mesure: string }
+export function validerRapportEnregistre(b: Record<string, unknown>): { ok: true; v: Omit<RapportEnregistre, "id"> } | { ok: false; champs: Record<string, string> } {
+  const champs: Record<string, string> = {};
+  const nom = typeof b.nom === "string" ? b.nom.trim().replace(/\s+/g, " ") : "";
+  if (nom.length < 3 || nom.length > 80) champs.nom = "Donne un nom de 3 à 80 caractères.";
+  const jeu = b.jeu === "recrutement" ? "recrutement" : b.jeu === "effectifs" ? "effectifs" : null;
+  if (!jeu) champs.jeu = "Jeu de données inconnu.";
+  const dims = jeu === "recrutement" ? DIMENSIONS_RECRUTEMENT : DIMENSIONS_EFFECTIFS;
+  const mesures = jeu === "recrutement" ? MESURES_RECRUTEMENT : MESURES_EFFECTIFS;
+  if (jeu && !dims.some((d) => d.code === b.dimension)) champs.dimension = "Regroupement inconnu.";
+  if (jeu && !mesures.some((m) => m.code === b.mesure)) champs.mesure = "Calcul inconnu.";
+  return Object.keys(champs).length || !jeu ? { ok: false, champs } : { ok: true, v: { nom, jeu, dimension: String(b.dimension), mesure: String(b.mesure) } };
+}

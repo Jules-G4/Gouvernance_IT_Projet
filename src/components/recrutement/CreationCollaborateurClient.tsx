@@ -6,6 +6,7 @@ import { Banniere, Bouton, Champ, Choix, LienBouton, Selecteur } from "@/compone
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import type { FormulaireCreation } from "@/lib/recrutement/onboarding";
 import { dateDuJourParis } from "@/lib/import/outils";
+import { DOMAINE_EMAIL_AUTO, racineEmailAuto } from "@/lib/recrutement/creation";
 import { dateFr, NIVEAUX } from "@/lib/recrutement/regles";
 import { mensuelDepuisHoraire, messageSmic, phraseConversion, saisieApresBascule } from "@/lib/recrutement/smic";
 import s from "./recrutement.module.css";
@@ -71,6 +72,8 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
         {champ("nom", "Nom", { obligatoire: true })}
         {champ("prenom", "Prénom", { obligatoire: true })}
       </div>
+      {/* D-358 : aperçu de l'adresse créée automatiquement (la racine est connue, le numéro 1, 2, 3… dépend des adresses déjà prises) */}
+      {!v.email && v.prenom && v.nom && <p className="legende" role="status">Adresse prévue : <strong>{racineEmailAuto(v.prenom, v.nom)}@{DOMAINE_EMAIL_AUTO}</strong> (un numéro est ajouté si elle existe déjà ; elle est confirmée à la création).</p>}
       {champ("email", "Adresse e-mail professionnelle (facultatif)", { type: "email", obligatoire: false, aide: "Laisse vide : l'adresse est créée automatiquement (première lettre du prénom + nom@entreprise.fr, avec 1, 2, 3… si elle existe déjà). Elle servira d'identifiant de connexion." })}
       <div className={s.grille2}>
         <Champ id="f-ro-embauche" libelle="Date d'embauche" value={dateFr(f.arrivee)} disabled readOnly aria-label="Date d'embauche (date d'arrivée)" />
@@ -109,7 +112,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {confirmer && (
         <FenetreConfirmation titre={`Créer la fiche et le compte de ${v.prenom} ${v.nom} ?`} libelleConfirmer="Créer" libelleAnnuler="Retour au formulaire" enCours={occupe} onAnnuler={() => setConfirmer(false)} onConfirmer={creer}>
           <ul className={s.liste}>
-            <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email || "créé automatiquement : initiale du prénom + nom@entreprise.fr"}) seront créés ensemble.</li>
+            <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email || (v.prenom && v.nom ? `${racineEmailAuto(v.prenom, v.nom)}@${DOMAINE_EMAIL_AUTO}, avec un numéro si elle existe déjà` : "créé automatiquement : initiale du prénom + nom@entreprise.fr")}) seront créés ensemble.</li>
             <li>{f.arrivee > dateDuJourParis()
               ? `Le lien d'activation et le code partent tout de suite à son adresse personnelle. Compte actif, limité à « Mon arrivée » (dépôt des documents) jusqu'au ${dateFr(f.arrivee)} ; invisible des managers et accès complet le jour de son arrivée.`
               : "La date d'arrivée est atteinte : compte actif tout de suite, mot de passe de démonstration commun (voir le README)."}</li>
