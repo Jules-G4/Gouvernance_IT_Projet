@@ -28,10 +28,8 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
           <div className={s.arche}>
             <Image src={p.src} width={p.l} height={p.h} alt={ALT_JULES.coucou} priority sizes="210px" />
           </div>
-          <p className={s.bulle}>{CONNEXION.bulle}</p>
         </div>
         <p className={s.slogan}>{MARQUE.slogan}</p>
-        <p className={s.accroche}>{CONNEXION.accroche}</p>
       </section>
 
       <main className={s.formulaireZone}>

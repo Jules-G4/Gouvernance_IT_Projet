@@ -67,7 +67,7 @@ describe("TB-01 en mode intégré à l'accueil (D-094) : mêmes chiffres, le bon
     const integre = await pageIntegree(ctx(1002));
     for (const t of ["Demandes à valider (2)", "Christophe FONTAINE", "13,4 j → après validation 10,4 j", "Solde insuffisant (1,7 j pour 2 j)",
       // D-144 : plus de bandeau « Ton équipe » : tuiles compactes (effectif, solde moyen CP, solde moyen RTT)
-      ">3</span>", "personnes · Mes équipes", "Jours d&#x27;absence du 01/12/2026 au 31/12/2026", "Solde moyen de l&#x27;équipe", ">7,3 j</span>", "solde moyen de CP", ">3,4 j</span>", "solde moyen de RTT", ">Exporter<"]) {
+      ">3</span>", "Mes équipes", "Jours d&#x27;absence du 01/12/2026 au 31/12/2026", "Solde moyen de l&#x27;équipe", ">7,3 j</span>", "Solde moyen de CP", ">3,4 j</span>", "Solde moyen de RTT", ">Exporter<"]) {
       expect(complet).toContain(t);
       expect(integre).toContain(t);
     }
@@ -105,7 +105,7 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).toContain("Refuser");
     expect(html).toContain("Solde insuffisant (1,7 j pour 2 j)");
     expect(html).not.toContain("Ton équipe :"); // D-144 : bandeau retiré
-    expect(html).toContain("personnes · Mes équipes");
+    expect(html).toContain("Mes équipes");
     // D-078 : « Absents de la semaine » est remplacé par le widget Agenda de l'accueil (testé dans agenda-widget.test.ts)
     expect(html).not.toContain("Qui est absent cette semaine ?");
     expect(html).toContain("Jours d&#x27;absence du 01/12/2026 au 31/12/2026");
@@ -135,7 +135,7 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     const html = await page(monde().ctx(1002), "Adrien");
     expect(html).toContain("Rien à valider aujourd&#x27;hui, profite !");
     // D-144 : la section reste présente en tuile (CDC §5.4), sans liste vide
-    expect(html).toContain("demande à valider</span>");
+    expect(html).toContain("Demande à valider</span>");
     expect(html).toContain("Rien en attente pour l&#x27;instant");
     expect(html).not.toContain("Demandes à valider (0)");
     expect(html).not.toContain("titre-alertes"); // D-091 : l'ancienne zone « À faire » (maintenant « Alertes ») n'existe pas sans alerte
@@ -175,7 +175,7 @@ describe("TB-05 et TB-08 : 1094 (ligne plus large que l'équipe)", () => {
     expect(eq).toContain(">3,2 j</span>");
     const ligne = await page(ctx(1094), "François", { perimetre: "ligne" });
     expect(ligne).toContain(">67</span>");
-    expect(ligne).toContain("personnes · Toute ma ligne");
+    expect(ligne).toContain("Toute ma ligne");
     expect(ligne).toContain("Affichage de 25 personnes sur 67");
     expect(ligne).toContain("Afficher 25 de plus");
     expect(ligne).toContain("Tu vois maintenant : toute ta ligne hiérarchique (67 personnes).");

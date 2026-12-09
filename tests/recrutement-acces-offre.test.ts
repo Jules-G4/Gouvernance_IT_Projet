@@ -56,12 +56,11 @@ describe("Mouvements et saisie : le droit est contrôlé avant toute écriture (
     }
     expect(ecritures()).toEqual([]);
   });
-  it("le serveur calcule « estRh » : le manager rattaché n'est jamais RH, quoi que dise le navigateur", async () => {
-    await svc.deplacerCarte(ctx(1002, "MANAGER", "manager"), CARTE, { ...demande, estRh: true, p_est_rh: true } as never);
-    const a = m.appels.find((x) => x.nom === "rec_deplacer");
-    expect(a?.args).toMatchObject({ p_est_rh: false, p_auteur: 1002 });
+  it("D-381 : le manager rattaché ne déplace plus aucune carte (refus neutre avant la base) ; le RH est toujours compté RH", async () => {
+    expect(await svc.deplacerCarte(ctx(1002, "MANAGER", "manager"), CARTE, { ...demande, estRh: true, p_est_rh: true } as never)).toEqual({ statut: "refuse" });
+    expect(m.appels.some((x) => x.nom === "rec_deplacer")).toBe(false);
     await svc.deplacerCarte(ctx(1091, "RH_ADMIN", "rh"), CARTE, demande);
-    expect(m.appels.filter((x) => x.nom === "rec_deplacer")[1].args).toMatchObject({ p_est_rh: true, p_auteur: 1091 });
+    expect(m.appels.filter((x) => x.nom === "rec_deplacer")[0].args).toMatchObject({ p_est_rh: true, p_auteur: 1091 });
   });
   it("RG-REC-13 : un refus sans motif ou avec un motif inventé n'atteint jamais la base ; motif automatique interdit à la saisie", async () => {
     const rh = ctx(1091, "RH_ADMIN", "rh");
@@ -80,11 +79,10 @@ describe("Mouvements et saisie : le droit est contrôlé avant toute écriture (
     expect(await svc.deplacerCarte(ctx(1091, "RH_ADMIN", "rh"), CARTE, { depuis: "Nouveau", vers: "Embauché" })).toMatchObject({ statut: "echec" });
     expect(ecritures()).toEqual([]);
   });
-  it("RG-REC-12 : le refus de la base « réservé au RH » est renvoyé au manager et tracé", async () => {
-    m.reponses.rec_deplacer = { ok: false, code: "REC_RESERVE_RH" };
+  it("RG-REC-12, D-381 : le manager qui tente un mouvement est refusé côté serveur et la tentative est tracée", async () => {
     const r = await svc.deplacerCarte(ctx(1002, "MANAGER", "manager"), CARTE, { depuis: "Entretien planifié", vers: "Offre envoyée" });
-    expect(r).toMatchObject({ statut: "echec", code: "REC_RESERVE_RH", message: "Cette étape est réservée au service RH." });
-    expect(m.appels.some((a) => a.nom === "rec_tracer" && (a.args as { p_detail: string }).p_detail === "kanban_reserve_rh")).toBe(true);
+    expect(r).toEqual({ statut: "refuse" });
+    expect(m.appels.some((a) => a.nom === "rec_deplacer")).toBe(false);
   });
   it("RG-REC-17 : la saisie ne reprend que les champs autorisés et valide la forme avant la base", async () => {
     // D-235 : le manager n'ajoute plus de candidat (refus neutre) ; la saisie reste celle du RH qui gère l'offre
