@@ -120,7 +120,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .badge.info { background: var(--jules-info-fond); color: var(--jules-info-texte); }
 .badge.information { background: var(--jules-information-fond); color: var(--jules-information-texte); }
 .badge.inactif { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); }
-.badge.neutre { background: var(--jules-surface-2); color: var(--jules-brun); }
+.badge.neutre { background: var(--jules-surface-2); color: var(--jules-brun); box-shadow: inset 0 0 0 1px var(--jules-bordure); } /* D-377 : reste lisible sur une ligne survolée */
 .badge.poudre { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); }
 
 /* ---------- C-07 Avatar ---------- */

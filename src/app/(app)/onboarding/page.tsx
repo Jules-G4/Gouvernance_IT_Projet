@@ -40,24 +40,24 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
     <div className={s.pile}>
       <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/onboarding/departs" variante="secondaire">Voir les départs (fin de contrat)</LienBouton>} />
       {nbATraiter > 0 && (
-        <Banniere statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"} role="status">
+        <Banniere statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : dpae.some((x) => x.niveau === "urgent") ? "attention" : "info"} role="status">
           <details open={nbATraiter <= 3}>
             <summary><strong>À traiter ({nbATraiter})</strong> : {[arrivees.length > 0 && `${arrivees.length} arrivée${arrivees.length > 1 ? "s" : ""} proche${arrivees.length > 1 ? "s" : ""}`, dpae.length > 0 && `${dpae.length} DPAE`, vigilance.length > 0 && `${vigilance.length} à surveiller`].filter(Boolean).join(" · ")}</summary>
             {arrivees.length > 0 && (
               <>
-                <p><strong>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</strong></p>
+                <p>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</p>
                 <ul>{arrivees.map((l) => <li key={l.id}><Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>, le {dateFr(l.arrivee)} ({l.pourcent} %)</li>)}</ul>
               </>
             )}
             {dpae.length > 0 && (
               <>
-                <p><strong>{DOSSIER_RH.alerte[dpae.some((x) => x.niveau === "bloquant") ? "bloquant" : dpae.some((x) => x.niveau === "urgent") ? "urgent" : "attention"]}</strong></p>
+                <p>{DOSSIER_RH.alerte[dpae.some((x) => x.niveau === "bloquant") ? "bloquant" : dpae.some((x) => x.niveau === "urgent") ? "urgent" : "attention"]}</p>
                 <ul>{dpae.map((x) => <li key={x.onboardingId}><Link href={`/onboarding/${x.onboardingId}`}>{x.prenom} {x.nom}</Link> : {DOSSIER_RH.alerteFiche(x.jours)}</li>)}</ul>
               </>
             )}
             {vigilance.length > 0 && (
               <>
-                <p><strong>{vigilance.length === 1 ? "1 personne à surveiller pendant sa période d'essai :" : `${vigilance.length} personnes à surveiller pendant leur période d'essai :`}</strong></p>
+                <p>{vigilance.length === 1 ? "1 personne à surveiller pendant sa période d'essai :" : `${vigilance.length} personnes à surveiller pendant leur période d'essai :`}</p>
                 <ul>{vigilance.map((l) => <li key={l.id}><Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link> : {l.vigilance[0]}{l.vigilance.length > 1 && ` (et ${l.vigilance.length - 1} autre${l.vigilance.length > 2 ? "s" : ""} signal${l.vigilance.length > 2 ? "aux" : ""})`}</li>)}</ul>
                 <p className="legende">Signaux tirés du seul suivi d&apos;intégration, pour proposer un échange à temps ; ce n&apos;est pas une évaluation.</p>
               </>
