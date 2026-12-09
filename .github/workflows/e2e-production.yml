@@ -11,13 +11,17 @@ on:
         description: "Specs à jouer (motif Playwright, vide = toute la suite)"
         required: false
         default: ""
+      captures:
+        description: "oui = publier les captures pleine page (captures/) sur la branche captures-ecrans"
+        required: false
+        default: "non"
       url:
         description: "URL cible (par défaut la production)"
         required: false
         default: "https://gouvernance-it-projet.vercel.app"
 
 permissions:
-  contents: read
+  contents: write # uniquement pour la branche captures-ecrans (captures de la démo fictive)
 
 concurrency:
   group: e2e-production
@@ -37,6 +41,8 @@ jobs:
           if [ -z "$E2E_MOT_DE_PASSE" ]; then echo "::error::Secret E2E_MOT_DE_PASSE absent du dépôt"; exit 1; fi
           echo "Secret E2E_MOT_DE_PASSE présent (${#E2E_MOT_DE_PASSE} caractères)."
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,3 +62,13 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+      - name: Publier les captures sur la branche captures-ecrans
+        if: always() && inputs.captures == 'oui'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan captures-ecrans
+          git rm -rf --cached . > /dev/null 2>&1 || true
+          git add -f captures
+          git commit -m "Captures des écrans (démo fictive)"
+          git push -f origin captures-ecrans
