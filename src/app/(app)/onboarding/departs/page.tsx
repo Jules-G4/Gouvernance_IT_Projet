@@ -5,7 +5,7 @@ import DepartsClient from "@/components/recrutement/DepartsClient";
 import { EnTetePage } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import { listeDeparts } from "@/lib/recrutement/cycle";
-import { ouvrirRec, pageErreurRec } from "../../garde";
+import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Départs" };
 
@@ -17,7 +17,7 @@ export default async function PageDeparts() {
     if (r.statut !== "ok") return <AccesRefuse />;
     return (
       <div className={s.pile}>
-        <EnTetePage retour={{ href: "/recrutement/onboarding", libelle: "Retour aux onboardings" }} ariane={[{ href: "/", libelle: "Accueil" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { libelle: "Départs" }]} titre="Départs" sousTitre="La checklist de fin de contrat, de la restitution du matériel au solde de tout compte." />
+        <EnTetePage retour={{ href: "/onboarding", libelle: "Retour aux onboardings" }} ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding" }, { libelle: "Départs" }]} titre="Départs" sousTitre="La checklist de fin de contrat, de la restitution du matériel au solde de tout compte." />
         <DepartsClient departs={r.departs} personnes={r.personnes} />
       </div>
     );

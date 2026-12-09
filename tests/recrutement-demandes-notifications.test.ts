@@ -10,7 +10,7 @@ import type { CtxRec } from "@/lib/recrutement/contexte";
 describe("D-249 notifications de décision", () => {
   it("acceptée : message de félicitations, information", () => {
     const l = ligneDecisionDemande({ id: "a", intitule: "Chargé SIRH", statut: "acceptee", motif: null });
-    expect(l.texte).toBe("Félicitations ! Ta demande de recrutement « Chargé SIRH » a été acceptée : l'offre est en préparation.");
+    expect(l.texte).toBe("Félicitations ! Ta demande de recrutement « Chargé SIRH » a été acceptée : le service RH prépare l'offre, elle apparaîtra dans Mes offres une fois publiée.");
     expect(l.information).toBe(true);
   });
   it("refusée : motif repris, tâche prioritaire", () => {

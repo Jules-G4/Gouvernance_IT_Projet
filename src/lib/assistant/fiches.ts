@@ -274,7 +274,7 @@ const FICHE_21 = fiche({
   droits: RH_SEUL, sources: ["RG-REC-30"],
   contenu: () => ({
     texte: "Ouvre « Onboarding » dans le menu : tu y retrouves les fiches des personnes intégrées, avec leur checklist.",
-    lien: lien("/recrutement/onboarding", "Ouvrir « Onboarding »", "/recrutement/onboarding"),
+    lien: lien("/onboarding", "Ouvrir « Onboarding »", "/onboarding"),
   }),
 });
 

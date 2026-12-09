@@ -8,7 +8,7 @@
 ## 1. Verdict : **Recette locale KO** (2 anomalies Majeures ; 0 Bloquante)
 
 - `lint` OK · `test` **815/815** (39 fichiers) · `build` OK (routes `/recrutement/*` présentes).
-- Droits côté serveur : **aucun contournement n'a abouti à la lecture**. Chaque lecture et chaque écriture remonte à l'offre de la ressource (`droitSurOffre`, `droitSurCarte`, `charger`) avant la clé de service. 1094, 1004, un manager non rattaché et un RH en vue manager ou collaborateur reçoivent le refus neutre. Un appel sans session renvoie 307 vers `/connexion` sur toutes les pages du module, sur `/recrutement/cv/[id]` et sur `/recrutement/onboarding/[id]/pdf`.
+- Droits côté serveur : **aucun contournement n'a abouti à la lecture**. Chaque lecture et chaque écriture remonte à l'offre de la ressource (`droitSurOffre`, `droitSurCarte`, `charger`) avant la clé de service. 1094, 1004, un manager non rattaché et un RH en vue manager ou collaborateur reçoivent le refus neutre. Un appel sans session renvoie 307 vers `/connexion` sur toutes les pages du module, sur `/recrutement/cv/[id]` et sur `/onboarding/[id]/pdf`.
 - Même sans anomalie bloquante, la règle du plan impose « KO » tant qu'une anomalie Majeure reste ouverte. Rien n'a été joué en ligne.
 
 ## 2. Couverture

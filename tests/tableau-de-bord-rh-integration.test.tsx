@@ -164,7 +164,7 @@ describe("Accessibilité et responsive (M-TBRH, §7)", () => {
     etat = { etat: "actif", ctx: mondeTbrh().ctx(1091) };
     const h = (await bloc()) as string;
     const liens = [...h.matchAll(/href="([^"]+)"[^>]*>Voir le détail/g)].map((x) => x[1]);
-    expect(liens).toEqual(["/collaborateurs?statut=actif", "/collaborateurs?statut=actif", "/absences", "/recrutement", "/entretiens", "/recrutement/onboarding"]);
+    expect(liens).toEqual(["/collaborateurs?statut=actif", "/collaborateurs?statut=actif", "/absences", "/recrutement", "/entretiens", "/onboarding"]);
     for (const l of liens) expect(l).not.toMatch(/\d{4}/); // aucun identifiant, aucune date, aucun nom
     for (const l of liens.filter((x) => x.includes("?"))) expect(l).toMatch(/^\/collaborateurs\?(service|contrat|statut)=[A-Za-z]+(&statut=actif)?$/);
   });

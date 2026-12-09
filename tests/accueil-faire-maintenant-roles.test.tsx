@@ -265,11 +265,11 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
   it("entretiens à traiter dont en retard : lien vers l'onglet « à réaliser », accent attention ; sans retard : pas d'accent", async () => {
     etat.entretiens = { aLire: 0, aTraiter: 3, enRetard: 1, objectifsEnRetard: 0 };
     let h = await carte(await demandesDuTableau(1002));
-    expect(lignes(h)).toEqual(["Attention : Tu as 3 entretiens à traiter, dont 1 en retard. Voir les entretiens"]);
+    expect(lignes(h)).toEqual(["Attention : Tu as 3 entretiens à traiter (entretiens annuels de ton équipe), dont 1 en retard. Voir les entretiens"]);
     expect(h).toContain('href="/entretiens?onglet=a_realiser"');
     etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
     h = await carte(await demandesDuTableau(1002));
-    expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter. Voir les entretiens"]);
+    expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter (entretiens annuels de ton équipe). Voir les entretiens"]);
   });
   it("candidatures « Nouveau » de ses offres : un nombre et un lien vers le tableau ; offre non rattachée : service muet, aucune ligne", async () => {
     etat.candidatures = 2;
@@ -345,7 +345,7 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
     etat.imports = { enAttente: 4, propres: 0, dernier: null };
     const h = await carte(sourceDemandesManager({ vide: true }));
-    expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter. Voir les entretiens"]);
+    expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter (entretiens annuels de ton équipe). Voir les entretiens"]);
     expect(etat.appels).not.toContain("imports");
   });
 });

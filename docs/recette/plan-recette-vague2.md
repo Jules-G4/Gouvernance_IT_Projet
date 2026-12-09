@@ -33,10 +33,10 @@ Durée estimée : 30 minutes à l'écran, plus 10 minutes pour les E2E.
 
 ## 2. Contrôles des droits (compte MANAGER, puis compte COLLABORATEUR)
 - [ ] MANAGER sur la fiche d'un candidat de son offre : aucun bloc « Message au candidat », aucun bouton « Envoyer au candidat ».
-- [ ] MANAGER : l'URL `/recrutement/onboarding` affiche « accès refusé ». Aucune information de vigilance n'est visible.
+- [ ] MANAGER : l'URL `/onboarding` affiche « accès refusé ». Aucune information de vigilance n'est visible.
 - [ ] MANAGER dans le tri (s'il a accès à une offre) : la case « Tri à l'aveugle » est disponible, et ses droits sont inchangés.
 - [ ] COLLABORATEUR recruté depuis plus de 30 jours : l'accueil propose le questionnaire d'intégration. **(écrit)** Une fois répondu, il n'est plus proposé.
-- [ ] COLLABORATEUR : l'URL `/recrutement/onboarding` affiche « accès refusé ».
+- [ ] COLLABORATEUR : l'URL `/onboarding` affiche « accès refusé ».
 
 ## 3. Formats
 - [ ] Rejouez le tri à l'aveugle et la fiche d'onboarding en 13 pouces (1280 × 800) et en tablette (768 × 1024) : rien ne déborde, et les boutons restent accessibles.
