@@ -472,3 +472,8 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
   .kanban { display: block; overflow-x: visible; }
   .kanban > .colonneEtTri[data-etape-active="non"] { display: none; }
 }
+
+/* D-351 : sous-parties du « Résumé » de la fiche candidat */
+.blocFiche > [role="group"] + [role="group"] { margin-top: var(--jules-esp-3); }
+.blocFiche > [role="group"] > h4 { font-size: var(--jules-t-base, 1rem); margin: 0 0 var(--jules-esp-1); }
+.prochaineEtape { margin: 0; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }

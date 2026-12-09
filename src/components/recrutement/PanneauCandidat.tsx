@@ -40,6 +40,7 @@ import PlanificationEntretien, { FormulaireEntretien } from "./PlanificationEntr
 import GrilleEntretien, { APPRECIATION_LIBELLE } from "./GrilleEntretien";
 import type { Appreciation, SyntheseAvis } from "@/lib/recrutement/avis-regles";
 import RectificationCoordonnees from "./RectificationCoordonnees";
+import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "notes" | "historique";
@@ -251,28 +252,36 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && <ApprobationOffre key={`${fiche.id}-${fiche.colonne}`} carteId={fiche.id} />}
       {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
       {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
+      {/* D-351 : une phrase dit quoi faire à cette étape (les boutons sont juste dessous) */}
+      {ouverte && (() => {
+        const t = prochaineEtape(fiche.colonne, { rh: !!rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis });
+        return t ? <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p> : null;
+      })()}
       {/* D-345 : les actions suivantes (entretien, message au candidat) viennent juste sous le statut, avant le profil à lire (Greenhouse, Ashby : l'action en tête de fiche) */}
       <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
       {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
       {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
+      {/* D-351 : « Résumé » unique : contact, lecture rapide, correspondance et compétences sous un seul titre (avant : quatre blocs) */}
+      <section aria-labelledby="h-resume" className={s.blocFiche}>
+        <h3 id="h-resume">Résumé</h3>
       {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
       <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
       {/* D-323 : lecture rapide assemblée à partir de la fiche (aucune IA générative), chaque phrase se vérifie plus bas */}
       {fiche.colonne !== "Refusé" && (
-        <section aria-labelledby="h-lecture" className={s.blocFiche}>
-          <h3 id="h-lecture">Lecture rapide</h3>
+        <div aria-labelledby="h-lecture" role="group">
+          <h4 id="h-lecture">Lecture rapide</h4>
           <ul>{lectureRapide({
             source: fiche.source, dateCandidature: fiche.dateCandidature.slice(0, 10), jour: new Date().toISOString().slice(0, 10), correspondance: fiche.correspondance ?? null,
             nbCriteresNonRemplis: fiche.criteres?.length ?? 0, nbEntretiensRealises: fiche.entretiens.filter((x) => x.statut === "realise").length,
             nbDocuments: fiche.documents?.length ?? 0, cvPresent: fiche.cv !== null,
           }).map((x) => <li key={x}>{x}</li>)}</ul>
           <p className="legende">Résumé assemblé à partir des informations de la fiche, sans IA générative : à vérifier plus bas. Aide à la lecture, jamais une décision.</p>
-        </section>
+        </div>
       )}
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
       {fiche.correspondance && (
-        <section aria-labelledby="h-match" className={s.blocFiche}>
-          <h3 id="h-match">Correspondance avec l&apos;offre</h3>
+        <div aria-labelledby="h-match" role="group">
+          <h4 id="h-match">Correspondance avec l&apos;offre</h4>
           {fiche.correspondance.pourcentage === null ? (
             <p className="vide">Non calculable : {fiche.correspondance.demandees === 0 ? "l'offre n'a pas de compétences renseignées." : "aucune compétence n'a été repérée dans le CV ni déclarée."}</p>
           ) : (
@@ -290,11 +299,12 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
             </div>
           )}
           <p className="legende">Aide à la lecture : calculée sur le CV (à défaut, les compétences déclarées), elle ne décide de rien.</p>
-        </section>
+        </div>
       )}
-      <section aria-labelledby="h-comp" className={s.blocFiche}>
-        <h3 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h3>
+      <div aria-labelledby="h-comp" role="group">
+        <h4 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h4>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+      </div>
       </section>
       {/* D-256 : le CV vient après le résumé (contact, correspondance) et avant les entretiens */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
@@ -360,7 +370,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </section>
       )}
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
-      <Repliable resume="Autres informations (coordonnées, message du candidat, conservation, demandes…)">
+      {/* D-351 : deux repliables au lieu d'un fourre-tout : coordonnées et message, puis données personnelles */}
+      <Repliable resume="Coordonnées et message du candidat">
         <div className={s.pile}>
           <section aria-label="Coordonnées" className={s.blocFiche}>
             <Definitions elements={[
@@ -389,6 +400,10 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               {fiche.site.reference && <p>Référence de candidature : {fiche.site.reference}</p>}
             </section>
           )}
+        </div>
+      </Repliable>
+      <Repliable resume="Données personnelles : conservation, vivier, droits du candidat">
+        <div className={s.pile}>
           <section aria-labelledby="h-cons" className={s.blocFiche}>
             <h3 id="h-cons">Conservation</h3>
             {fiche.site && c.genre === "refus" && <p>Conservation jusqu&apos;au {dateFr(c.jusqua)} (2 ans après la fin de la candidature).</p>}
@@ -425,7 +440,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           {fiche.site?.peutEffacer && (
             <section aria-labelledby="h-droits" className={s.blocFiche}>
               <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>
-              <Repliable resume="Voir les actions (rectifier, supprimer)">
+              <Repliable resume="Rectifier ou supprimer les données du candidat">
               <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
               <div className={s.demandes}>
                 <Bouton variante="secondaire" compact enCours={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>
