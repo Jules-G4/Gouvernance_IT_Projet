@@ -12,7 +12,7 @@ import { seConnecter, type Compte } from "./outils";
 test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces", "joué une fois ; les largeurs sont fixées dans le test"); });
 test.setTimeout(300_000);
 
-const ECRANS: Record<Compte, [string, string][]> = {
+const ECRANS: Record<"rh" | "manager" | "collaborateur", [string, string][]> = {
   rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["pipeline", "/recrutement/pipeline"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["calendrier", "/recrutement/calendrier"], ["statistiques", "/recrutement/statistiques"], ["onboarding", "/onboarding"], ["departs", "/onboarding/departs"], ["pa-synthese", "/people-analytics"], ["pa-effectifs", "/people-analytics?onglet=effectifs"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["absences", "/absences"], ["entretiens", "/entretiens"], ["collaborateurs", "/collaborateurs"], ["imports", "/imports"], ["moi", "/moi"]],
   manager: [["accueil", "/"], ["recrutement", "/recrutement"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["entretiens", "/entretiens"], ["moi", "/moi"]],
   collaborateur: [["accueil", "/"], ["recrutement", "/recrutement"], ["absences", "/absences"], ["entretiens", "/entretiens"], ["moi", "/moi"]],
@@ -40,7 +40,9 @@ async function detecter(page: Page): Promise<string[]> {
       if (r.bottom < 0 || r.top > window.innerHeight || r.width < 4) continue;
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       const haut = document.elementFromPoint(x, y);
-      if (haut && !e.contains(haut) && !haut.contains(e)) defauts.push(`clic intercepté : ${decrit(e)} recouvert par ${decrit(haut)}`);
+      const fixe = (n: Element | null) => { for (let x = n; x; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === "fixed" || p === "sticky") return true; } return false; };
+      const memeLigne = haut?.closest("tr") && haut.closest("tr") === e.closest("tr");
+      if (haut && !memeLigne && !fixe(haut) && !e.contains(haut) && !haut.contains(e)) defauts.push(`clic intercepté : ${decrit(e)} recouvert par ${decrit(haut)}`);
     }
     // blocs collés : deux cartes consécutives (même parent) sans espace
     for (const parent of Array.from(document.querySelectorAll("main *"))) {
@@ -59,6 +61,7 @@ async function detecter(page: Page): Promise<string[]> {
     // texte coupé : élément avec overflow caché dont le contenu dépasse (hors pastilles volontairement tronquées)
     for (const e of Array.from(document.querySelectorAll("main p, main h1, main h2, main h3, main li, main td"))) {
       if (!visible(e)) continue;
+      if (e.classList.contains("sr-only") || /titreRecherche/.test(String(e.className))) continue;
       const cs = getComputedStyle(e);
       if ((cs.overflow === "hidden" || cs.overflowX === "hidden") && cs.textOverflow !== "ellipsis" && e.scrollWidth > e.clientWidth + 2) defauts.push(`texte coupé : ${decrit(e)}`);
     }

@@ -31,6 +31,8 @@ export interface LigneFaire {
   ordre: number;
   /** Information à lire : passe après toute action. */
   information?: boolean;
+  /** D-380 : information pour la cloche seulement, jamais dans « Mes tâches » (une tâche = une action attendue). */
+  notifSeulement?: boolean;
   /** Retard : accent « attention » (icône et mot, jamais la couleur seule). */
   attention?: boolean;
   texte: string;
@@ -103,9 +105,10 @@ export function lignesEntretiensCollaborateur(e: ChiffresEntretiens): LigneFaire
 
 /** Un rappel de demande d'absence (RG-GTA-133, 134) : texte inchangé, refus d'abord, informations ensuite. */
 /** D-249 : notification au manager quand le RH décide sur sa demande de recrutement. */
-export function ligneDecisionDemande(d: { id: string; intitule: string; statut: "acceptee" | "refusee"; motif: string | null }): LigneFaire {
+export function ligneDecisionDemande(d: { id: string; intitule: string; statut: "acceptee" | "refusee" | "offre_annulee"; motif: string | null }): LigneFaire {
   const lien = { href: "/recrutement/demandes", libelle: "Voir ma demande" };
-  if (d.statut === "acceptee") return { id: `demande-${d.id}`, ordre: 5, information: true, texte: `Félicitations ! Ta demande de recrutement « ${d.intitule} » a été acceptée : le service RH prépare l'offre, elle apparaîtra dans Mes offres une fois publiée.`, lien };
+  if (d.statut === "offre_annulee") return { id: `demande-annulee-${d.id}`, ordre: 5, information: true, notifSeulement: true, texte: `L'offre liée à ta demande « ${d.intitule} » a été annulée par le service RH.`, lien };
+  if (d.statut === "acceptee") return { id: `demande-${d.id}`, ordre: 5, information: true, notifSeulement: true, texte: `Félicitations ! Ta demande de recrutement « ${d.intitule} » a été acceptée : le service RH prépare l'offre, elle apparaîtra dans Mes offres une fois publiée.`, lien };
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 

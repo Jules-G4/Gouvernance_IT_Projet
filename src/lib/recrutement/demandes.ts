@@ -114,13 +114,21 @@ export async function annulerDemande(ctx: CtxRec, id: unknown): Promise<{ statut
 }
 
 /** D-249 : décisions récentes (7 jours) sur MES demandes, pour la notification « À faire maintenant » du manager. Périmètre = session, jamais le navigateur. */
-export interface DecisionDemandeVue { id: string; intitule: string; statut: "acceptee" | "refusee"; motif: string | null }
+export interface DecisionDemandeVue { id: string; intitule: string; statut: "acceptee" | "refusee" | "offre_annulee"; motif: string | null }
 export async function decisionsRecentesDemandes(ctx: CtxRec, jours = 7): Promise<DecisionDemandeVue[]> {
   if (!estManager(ctx)) return [];
   const depuis = new Date(Date.now() - jours * 86_400_000).toISOString();
   const { data, error } = await admin().from("demandes_recrutement").select("id, intitule, statut, motif_decision").eq("id_manager", ctx.moi.id).in("statut", ["acceptee", "refusee"]).gte("decide_le", depuis).order("decide_le", { ascending: false }).limit(20);
   if (error) throw new Error("demandes");
-  return (data ?? []).map((x) => ({ id: x.id, intitule: x.intitule, statut: x.statut as "acceptee" | "refusee", motif: x.motif_decision }));
+  const decisions: DecisionDemandeVue[] = (data ?? []).map((x) => ({ id: x.id, intitule: x.intitule, statut: x.statut as "acceptee" | "refusee", motif: x.motif_decision }));
+  // D-380 : offre liée annulée par le RH (7 jours) : notification au manager (cloche seulement)
+  const liees = await admin().from("demandes_recrutement").select("id, intitule, offre_id").eq("id_manager", ctx.moi.id).eq("statut", "acceptee").not("offre_id", "is", null);
+  if (!liees.error && (liees.data ?? []).length) {
+    const o = await admin().from("offres_emploi").select("id").in("id", (liees.data ?? []).map((x) => x.offre_id as string)).eq("statut", "annulee").gte("modifie_le", depuis);
+    const annulees = new Set((o.data ?? []).map((x) => x.id as string));
+    for (const x of liees.data ?? []) if (annulees.has(x.offre_id as string)) decisions.push({ id: x.id, intitule: x.intitule, statut: "offre_annulee", motif: null });
+  }
+  return decisions;
 }
 
 /**

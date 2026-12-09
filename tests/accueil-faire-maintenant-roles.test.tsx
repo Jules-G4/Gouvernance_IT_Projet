@@ -271,13 +271,10 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     h = await carte(await demandesDuTableau(1002));
     expect(lignes(h)).toEqual(["Tu as 1 entretien à traiter (entretiens annuels de ton équipe). Voir les entretiens"]);
   });
-  it("candidatures « Nouveau » de ses offres : un nombre et un lien vers le tableau ; offre non rattachée : service muet, aucune ligne", async () => {
+  it("D-380 : le manager n'a plus de rappel « candidatures à trier » (trier n'est pas son rôle, il les voit dans Mes offres) ; aucune lecture", async () => {
     etat.candidatures = 2;
-    expect(lignes(await carte(await demandesDuTableau(1002)))).toEqual(["2 candidatures attendent dans « Nouveau ». Voir le tableau"]);
-    etat.candidatures = 1;
-    expect(lignes(await carte(await demandesDuTableau(1002)))).toEqual(["1 candidature attend dans « Nouveau ». Voir le tableau"]);
-    etat.candidatures = null;
     expect(await carte(await demandesDuTableau(1002))).toContain("Tout est à jour.");
+    expect(etat.appels).not.toContain("candidatures");
   });
   it("D-141, RG-GTA-151, D-248 : ordre figé : demandes, entretiens à conduire, candidatures, entretiens de recrutement ; plus d'onboarding pour le manager ni ses propres entretien et objectifs", async () => {
     await envoyer(1004, "2026-12-21", "2026-12-23");
@@ -286,11 +283,10 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.aVenir = 2;
     etat.onboardings = [{ arrivee: "2026-12-10", faites: 2, total: 6, statut: "collaborateur_cree" }];
     const l = lignes(await carte(await demandesDuTableau(1002)));
-    expect(l).toHaveLength(4);
+    expect(l).toHaveLength(3);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
-    expect(l[2]).toMatch(/^5 candidatures/);
-    expect(l[3]).toBe("2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier");
+    expect(l[2]).toBe("2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier");
     expect(l.join(" ")).not.toMatch(/Ton entretien|objectif|onboarding/);
   });
   it("D-141 : son entretien à lire et ses objectifs en retard ne sont plus dans sa vue manager (ils restent dans sa vue collaborateur)", async () => {
@@ -299,17 +295,17 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
   });
   it("équipe sans personne active : la carte montre quand même entretiens ou candidatures, sinon « Tout est à jour. »", async () => {
     const vide = sourceDemandesManager({ vide: true });
-    etat.candidatures = 1;
-    expect(lignes(await carte(vide))).toEqual(["1 candidature attend dans « Nouveau ». Voir le tableau"]);
-    etat.candidatures = 0;
+    etat.aVenir = 1;
+    expect(lignes(await carte(vide))).toHaveLength(1);
+    etat.aVenir = 0;
     expect(await carte(vide)).toContain("Tout est à jour.");
   });
   it("bloc des demandes du tableau en erreur : les autres lignes restent ; rien d'autre : « Ce bloc n'a pas pu être chargé », jamais « Tout est à jour. »", async () => {
     const panne = sourceDemandesManager({ vide: false, alertes: null });
     expect(panne).toEqual(sourcePanne);
-    etat.candidatures = 2;
+    etat.aVenir = 2;
     expect(lignes(await carte(panne))).toHaveLength(1);
-    etat.candidatures = 0;
+    etat.aVenir = 0;
     const h = await carte(panne);
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
@@ -525,7 +521,7 @@ describe("Carte « À faire maintenant » : comptes de recette et cohérence", (
     etat.aVenir = 3;
     etat.onboardings = [{ arrivee: "2026-12-01", faites: 1, total: 6, statut: "en_cours" }];
     const h = await carte(await demandesDuTableau(1002));
-    expect(lignes(h)).toHaveLength(5);
+    expect(lignes(h)).toHaveLength(4);
     expect(h).toContain("12 demandes d&#x27;absence attendent ta décision.");
   });
   it("cohérence : le nombre de demandes de la carte manager = celui de la liste du tableau de bord ; carte RH = celui du résumé de l'accueil (pastille du menu)", async () => {
