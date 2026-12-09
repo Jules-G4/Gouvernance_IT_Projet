@@ -44,6 +44,16 @@ describe("Proxy : seules les adresses « /carrieres » sont publiques (CAR-17)",
     for (const ok of ["/carrieres", "/carrieres/abc", "/carrieres/abc/postuler", "/carrieres/mentions-legales"]) expect(estPubliqueCarriere(ok), ok).toBe(true);
     for (const ko of ["/carrieres-x", "/carrieresX", "/recrutement", "/recrutement/carrieres", "/", "/api/carrieres", "/connexion/carrieres"]) expect(estPubliqueCarriere(ko), ko).toBe(false);
   });
+  it("ANO-CAR-11 (D-361) : écriture directe sur une page publique = 405 ; action serveur et formulaire multipart passent", async () => {
+    for (const m of ["POST", "PUT", "DELETE", "PATCH"]) {
+      const r = await proxy(new NextRequest("https://exemple.test/carrieres", { method: m, body: "x" }));
+      expect(r.status, m).toBe(405);
+    }
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", ""); vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    expect((await proxy(new NextRequest("https://exemple.test/carrieres/abc", { method: "POST", body: "x", headers: { "next-action": "abc" } }))).status).toBe(200);
+    expect((await proxy(new NextRequest("https://exemple.test/carrieres/abc", { method: "POST", body: new FormData() }))).status).toBe(200);
+    expect((await proxy(new NextRequest("https://exemple.test/carrieres"))).status).toBe(200);
+  });
   it("visiteur sans connexion : le site carrière passe sans cookie ni appel d'authentification ; tout le reste renvoie vers la connexion", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", ""); vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
     const pub = await proxy(new NextRequest("https://exemple.test/carrieres/abc"));
