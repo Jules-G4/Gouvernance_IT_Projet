@@ -14,7 +14,7 @@ async function contexteOnboarding(onboardingId: string) {
   const a = admin();
   const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, id_collaborateur, parrain_id").eq("id", onboardingId).maybeSingle();
   if (ob.error || !ob.data) return null;
-  const c = await a.from("candidatures").select("offre_id, prenom, nom").eq("id", ob.data.candidature_id).single();
+  const c = await a.from("candidatures").select("offre_id, prenom, nom, collaborateur_id").eq("id", ob.data.candidature_id).single();
   const o = c.data ? await a.from("offres_emploi").select("intitule, code_service, id_manager").eq("id", c.data.offre_id).single() : null;
   return o?.data && c.data ? { ob: ob.data as { id: string; date_arrivee: string; id_collaborateur: number | null; parrain_id: number | null }, cand: c.data, offre: o.data } : null;
 }
@@ -27,6 +27,9 @@ async function tachesFaites(onboardingIds: string[]): Promise<Map<string, number
   return m;
 }
 
+/** D-370 : la recrue ne peut pas être son propre parrain, même si sa fiche collaborateur n'est pas encore reliée (candidat interne, homonyme exact). */
+export const memePersonne = (a: { prenom: string; nom: string }, b: { prenom: string; nom: string }) => `${a.prenom} ${a.nom}`.trim().toLowerCase() === `${b.prenom} ${b.nom}`.trim().toLowerCase();
+
 const vueTaches = (arrivee: string, faites: number[]): TacheParrainVue[] => TACHES_PARRAIN.map((t) => ({ numero: t.numero, libelle: t.libelle, echeance: echeanceParrain(t.numero, arrivee), faite: faites.includes(t.numero) }));
 
 /** Pour la fiche d'onboarding (RH) : parrain actuel, ses tâches, et la liste des parrains possibles. */
@@ -37,7 +40,7 @@ export async function parrainDuDossier(ctx: CtxRec, onboardingId: string): Promi
   const col = await admin().from("collaborateurs").select("id_collaborateur, prenom, nom, intitule_poste, code_service, date_embauche, date_fin_contrat").eq("code_service", k.offre.code_service ?? "").limit(500);
   const lignes = (col.data ?? []) as { id_collaborateur: number; prenom: string; nom: string; intitule_poste: string | null; code_service: string | null; date_embauche: string | null; date_fin_contrat: string | null }[];
   const lib = (x: (typeof lignes)[number]) => `${x.prenom} ${x.nom}${x.intitule_poste ? `, ${x.intitule_poste}` : ""}`;
-  const options = lignes.filter((x) => parrainPossible({ id: x.id_collaborateur, service: x.code_service, embauche: x.date_embauche, fin: x.date_fin_contrat }, { service: k.offre.code_service, manager: k.offre.id_manager }, k.ob.id_collaborateur, ctx.dateRef))
+  const options = lignes.filter((x) => parrainPossible({ id: x.id_collaborateur, service: x.code_service, embauche: x.date_embauche, fin: x.date_fin_contrat }, { service: k.offre.code_service, manager: k.offre.id_manager }, k.ob.id_collaborateur ?? (k.cand as { collaborateur_id?: number | null }).collaborateur_id ?? null, ctx.dateRef) && !memePersonne(x, k.cand))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map((x) => ({ id: x.id_collaborateur, libelle: lib(x) }));
   let actuel: OptionParrain | null = null;
   if (k.ob.parrain_id) {
