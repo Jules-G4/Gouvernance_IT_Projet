@@ -16,7 +16,7 @@ const ECRANS: Record<"rh" | "manager" | "collaborateur", [string, string][]> = {
 };
 
 async function prise(page: Page, nom: string) {
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(600);
   await page.screenshot({ path: `captures/${nom}.jpg`, fullPage: true, type: "jpeg", quality: 78 });
 }
