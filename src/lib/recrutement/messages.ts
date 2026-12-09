@@ -37,7 +37,7 @@ export const MSG: Record<string, string> = {
   REC_OFFRE_POURVUE: "Cette offre est déjà pourvue : un seul candidat peut être intégré. Pour recruter à nouveau, crée une nouvelle offre.",
   REC_DATE_FUTURE: "La date de candidature ne peut pas être dans le futur.",
   REC_AVANT_PUBLICATION: "La date de candidature ne peut pas être avant la publication de l'offre.",
-  REC_DOUBLON: "Une candidature avec cet e-mail existe déjà pour cette offre.",
+  REC_DOUBLON: "Une candidature avec cet e-mail existe déjà pour cette offre : retrouve-la dans le tableau avec la recherche (si elle est refusée, ouvre sa fiche puis « Retirer le refus »).",
   REC_SAUT_COLONNE: "Une candidature avance d'une étape à la fois. Passe d'abord par l'étape suivante.",
   REC_RECUL_MULTIPLE: "Tu ne peux reculer que d'une étape à la fois.",
   REC_LIEN_VISIO: "Le lien de visio doit commencer par https:// et ne contenir ni identifiant ni mot de passe.",
