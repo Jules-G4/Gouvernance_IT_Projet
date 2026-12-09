@@ -23,6 +23,7 @@ import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
 import Cloche from "./Cloche";
 import RaccourciRecherche from "./RaccourciRecherche";
+import TransitionPage from "./TransitionPage";
 import SelecteurVue, { EncadreDroitsChanges, NotificationVue } from "./SelecteurVue";
 import { entreesBas, entreesLaterales, estActive, type ExtrasNav, type Role } from "./navigation";
 import { CLE_BARRE_LOCALE, cookieBarre, etatApresFleche, etatBarreDepuis, etatPourLargeur, LARGEURS_BARRE, SUITE, TEXTE_BARRE, type EtatBarre } from "./barre";
@@ -121,6 +122,7 @@ export default function Coquille({
     <FournisseurJules config={jules}>
     <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
+      <TransitionPage />
       {(roleNav ?? profil.role) !== "COLLABORATEUR" && <RaccourciRecherche />}
       <button type="button" className={s.bascule} data-bascule-menu onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>
         <Icone nom="menu" taille={20} />
@@ -208,7 +210,7 @@ export default function Coquille({
           </Link>
         </header>
 
-        <main className={s.contenu} id="contenu">
+        <main className={s.contenu} id="contenu" tabIndex={-1}>
           <NotificationVue />
           {droitsChanges && vue && <EncadreDroitsChanges vue={vue} />}
           {children}

@@ -184,3 +184,10 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
 .clocheListe a { display: block; padding: var(--jules-esp-2); border-radius: var(--jules-radius-petit); color: inherit; text-decoration: none; }
 .clocheListe a:hover, .clocheListe a:focus-visible { background: var(--jules-surface-2); }
 .clocheTitre { margin: 0; font-weight: 700; font-size: var(--jules-t-sm); }
+
+/* D-363 : suivi de navigation : barre de progression fine, lien d'évitement, focus du contenu */
+.progression { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--jules-action); z-index: 60; opacity: 0; pointer-events: none; }
+.progressionActive { opacity: 1; width: 85%; transition: width 8s cubic-bezier(0.1, 0.6, 0.2, 1); }
+.evitement { position: fixed; left: var(--jules-esp-2); top: -100px; z-index: 70; background: var(--jules-blanc); color: var(--jules-brun); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-champ); border: 2px solid var(--jules-action); }
+.evitement:focus { top: var(--jules-esp-2); }
+.contenu:focus { outline: none; }
