@@ -42,6 +42,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   // D-347 : les filtres sont aussi dans l'adresse (rechargement, lien partagé, Retour)
   const defautFiltres: EtatFiltresOffres = { ...FILTRES_OFFRES_VIDES, statuts: rh ? ["publiee"] : [] };
   const paramsUrl = useSearchParams();
+  // D-349 : offre tout juste enregistrée en brouillon : le bandeau propose de la publier tout de suite
+  const [enregistree, setEnregistree] = useState<string | null>(() => paramsUrl.get("enregistree"));
   const [fr, setFr] = useState<EtatFiltresOffres>(() => depuisParametresOffres(new URLSearchParams(paramsUrl.toString()), defautFiltres));
   useEffect(() => {
     const q = versParametresOffres(fr, defautFiltres).toString();
@@ -181,6 +183,19 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
         </div>
       </div>
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+      {(() => {
+        const o = enregistree ? offres.find((x) => x.id === enregistree) : undefined;
+        if (!rh || !o || o.statut !== "brouillon" || !o.mienne) return null;
+        return (
+          <Banniere statut="info">
+            <p>« {o.intitule} » est enregistrée en brouillon : les candidats ne la voient pas encore.</p>
+            <p>
+              <Bouton compact onClick={() => { setEnregistree(null); setConfirmer({ genre: "publier", offre: o, cartes: 0, liste: [] }); }}>Publier maintenant</Bouton>{" "}
+              <Bouton compact variante="discret" onClick={() => setEnregistree(null)}>Plus tard</Bouton>
+            </p>
+          </Banniere>
+        );
+      })()}
       {/* D-256 : « À faire » en tête du module (nombres seuls, calculés par le serveur) */}
       {rh && taches.length > 0 && (
         <section aria-label="À faire" className={s.aFaire}>

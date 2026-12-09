@@ -456,3 +456,11 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
 .valeurBarre { display: block; }
 .barreRapport { display: block; height: 6px; margin-top: var(--jules-esp-1); border-radius: var(--jules-radius-champ); background: var(--jules-action); }
+
+/* D-349 : squelette de chargement du module Recrutement (tableau à 5 colonnes) */
+.squeletteModule { display: grid; gap: var(--jules-esp-3); }
+.squeletteTitre { display: block; height: 32px; width: min(320px, 60%); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+.squeletteColonnes { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: var(--jules-esp-3); overflow: hidden; }
+.squeletteColonnes > span { display: block; height: 220px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+@media (prefers-reduced-motion: no-preference) { .squeletteColonnes > span, .squeletteTitre { animation: pulseSquelette 1.4s ease-in-out infinite; } }
+@keyframes pulseSquelette { 50% { opacity: 0.55; } }
