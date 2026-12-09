@@ -15,14 +15,14 @@ import {
 const ans = (de: string, a: string) => Math.max(0, (Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / (365.25 * 86400000));
 
 async function lignesEffectifs(jour: string) {
-  const { data, error } = await admin().from("collaborateurs").select("code_service, type_contrat, categorie, date_embauche, date_fin_contrat, salaire_brut_mensuel, taux_temps_travail").limit(5000);
+  const { data, error } = await admin().from("collaborateurs").select("code_service, type_contrat, categorie, date_embauche, date_fin_contrat, salaire_brut_mensuel, taux_temps_travail, date_naissance").limit(5000);
   if (error) throw new Error("effectifs");
   const il = Date.parse(`${jour}T00:00:00Z`) - 365 * 86400000;
   const actifs: LigneEffectif[] = [];
   let departs = 0;
   for (const p of data ?? []) {
     const actif = estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, jour);
-    if (actif) actifs.push({ service: p.code_service ?? "", contrat: p.type_contrat ?? "", categorie: p.categorie ?? "", ancienneteAns: ans(p.date_embauche, jour), tempsPartiel: Number(p.taux_temps_travail) < 1, salaire: Number(p.salaire_brut_mensuel) || 0 });
+    if (actif) actifs.push({ service: p.code_service ?? "", contrat: p.type_contrat ?? "", categorie: p.categorie ?? "", ancienneteAns: ans(p.date_embauche, jour), tempsPartiel: Number(p.taux_temps_travail) < 1, salaire: Number(p.salaire_brut_mensuel) || 0, ageAns: p.date_naissance ? Math.floor(ans(p.date_naissance, jour)) : undefined });
     else if (p.date_fin_contrat && p.date_fin_contrat < jour && Date.parse(`${p.date_fin_contrat}T00:00:00Z`) >= il) departs += 1;
   }
   return { actifs, departs };
@@ -31,12 +31,12 @@ async function lignesEffectifs(jour: string) {
 async function lignesRecrutement(): Promise<LigneRecrutement[]> {
   const a = admin();
   const [c, o] = await Promise.all([
-    a.from("candidatures").select("source, colonne, date_candidature, offre_id").limit(5000),
+    a.from("candidatures").select("source, colonne, date_candidature, offre_id, offre_reponse").limit(5000),
     a.from("offres_emploi").select("id, code_service").limit(2000),
   ]);
   if (c.error || o.error) throw new Error("recrutement");
   const svc = new Map((o.data ?? []).map((x) => [x.id as string, (x.code_service as string | null) ?? ""]));
-  return (c.data ?? []).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré" }));
+  return (c.data ?? []).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré", reponse: (x.offre_reponse as "acceptee" | "refusee" | null) ?? null }));
 }
 
 export type ReponseRapport = { statut: "ok"; rapport: Rapport } | Refus | Echec;
