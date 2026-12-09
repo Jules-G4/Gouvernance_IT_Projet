@@ -217,3 +217,6 @@ html[data-taille="tres-grande"] { zoom: 1.25; }
 html[data-animations="reduites"] *, html[data-animations="reduites"] *::before, html[data-animations="reduites"] *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
 }
+
+/* D-364 : barres d'avancement natives aux couleurs de la charte (le bleu vif du navigateur est hors palette) */
+progress { accent-color: var(--jules-action); }

@@ -14,10 +14,25 @@ const MAX_LIGNES = 5;
 
 async function demanderAJules(page: Page, compte: Compte) {
   await seConnecter(page, compte);
-  await page.getByRole("button", { name: "Ouvrir Jules, ton assistant" }).filter({ visible: true }).first().click(); // bureau ou tablette : le bouton affiché
+  // La visite guidée s'ouvre à la première connexion d'un navigateur neuf, parfois après l'hydratation : en tablette elle couvre le bouton de Jules.
+  // On la ferme et on clique jusqu'à ce que le tiroir soit ouvert (jamais un seul essai).
+  await page.waitForLoadState("networkidle");
+  await expect(async () => {
+    const passer = page.getByRole("button", { name: "Passer la visite" });
+    if (await passer.isVisible().catch(() => false)) await passer.click({ timeout: 3000 });
+    if (!(await page.getByRole("dialog", { name: "Jules" }).isVisible().catch(() => false))) {
+      await page.getByRole("button", { name: "Ouvrir Jules, ton assistant" }).filter({ visible: true }).first().click({ timeout: 3000 }); // bureau ou tablette : le bouton affiché
+    }
+    await expect(page.getByRole("dialog", { name: "Jules" })).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
   const tiroir = page.getByRole("dialog", { name: "Jules" });
-  await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
-  await tiroir.getByRole("button", { name: "Demander" }).click();
+  const demander = tiroir.getByRole("button", { name: "Demander", exact: true });
+  // la saisie faite avant l'hydratation de la page est effacée : on la refait jusqu'à ce que le bouton soit actif
+  await expect(async () => {
+    await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
+    await expect(demander).toBeEnabled({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  await demander.click();
   const fil = tiroir.getByRole("region", { name: "Conversation avec Jules" });
   await expect(fil).toContainText(QUESTION);
   await expect(fil).not.toContainText("Je cherche…");

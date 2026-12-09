@@ -24,8 +24,19 @@ export const estPubliqueActivation = (chemin: string) => chemin.startsWith("/act
 /** D-303 (RG-REC-136) : choix d'un créneau d'entretien par le candidat (lien reçu par e-mail) : PUBLIQUE, sans session. Préfixe exact « /creneaux/ ». */
 export const estPubliqueCreneaux = (chemin: string) => chemin.startsWith("/creneaux/");
 
+/**
+ * ANO-CAR-11 (D-361) : les pages publiques du site carrière sont en lecture seule. Une écriture (POST, PUT, DELETE, PATCH) qui n'est pas un appel d'action
+ * serveur (en-tête « next-action », ou formulaire multipart sans JavaScript) reçoit 405 ; le dépôt de candidature passe par une action serveur et reste possible.
+ */
+export function ecritureCarriereRefusee(chemin: string, methode: string, enTetes: Headers): boolean {
+  if (!estPubliqueCarriere(chemin) || ["GET", "HEAD", "OPTIONS"].includes(methode)) return false;
+  if (enTetes.has("next-action")) return false;
+  return !(enTetes.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data");
+}
+
 export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
+  if (ecritureCarriereRefusee(chemin, request.method, request.headers)) return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD, OPTIONS" } });
   if (estPubliqueCarriere(chemin) || estPubliqueActivation(chemin) || estPubliqueCreneaux(chemin)) return NextResponse.next();
   const publique = PUBLIQUES.includes(chemin);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -1,0 +1,36 @@
+/* D-368 : tableau de bord « Tableau de bord » de People analytics : mêmes jetons que le reste de l'application (indigo, surfaces, rayons) */
+.page { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+.filtres { display: flex; flex-wrap: wrap; align-items: end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+.filtres label { display: flex; flex-direction: column; gap: var(--jules-esp-1); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.filtres select { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); font: inherit; color: inherit; }
+.filtresActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+
+.tuiles { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 768px) { .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .tuiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.tuile { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); }
+.tuileTitre { margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); font-weight: var(--jules-poids-action); }
+.tuileValeur { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--jules-brun); overflow-wrap: anywhere; }
+.tuileValeur small { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.variation { margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.variation strong { color: var(--jules-action); font-weight: var(--jules-poids-action); }
+
+.grille { display: grid; gap: var(--jules-esp-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .large { grid-column: 1 / -1; } }
+.carte { min-width: 0; }
+.carte h3 { margin: 0 0 var(--jules-esp-3); font-size: var(--jules-t-carte); font-weight: var(--jules-poids-titre); }
+.legendeGraph { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); margin: 0 0 var(--jules-esp-2); padding: 0; list-style: none; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.pastille { display: inline-block; width: 12px; height: 12px; margin-right: var(--jules-esp-1); border-radius: 3px; vertical-align: -1px; }
+.pEntrees { background: var(--jules-serie-1); }
+.pSorties { background: var(--jules-serie-2); }
+.graph { display: block; width: 100%; height: auto; max-height: 240px; }
+.axe { display: flex; justify-content: space-between; gap: var(--jules-esp-2); margin-top: var(--jules-esp-1); font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.courbeLigne { fill: none; stroke: var(--jules-action); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.courbeZone { fill: var(--jules-action-doux); stroke: none; }
+.courbePoint { fill: var(--jules-action); }
+.grille0 { stroke: var(--jules-bordure-douce); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.barreEntree { fill: var(--jules-serie-1); }
+.barreSortie { fill: var(--jules-serie-2); }
+.barrePetit { fill-opacity: 0.45; }
+.detail { margin-top: var(--jules-esp-3); font-size: var(--jules-t-md); }
+.vide { margin: 0; color: var(--jules-texte-2); }

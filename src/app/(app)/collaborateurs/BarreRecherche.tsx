@@ -163,7 +163,7 @@ export default function BarreRecherche({
 
   return (
     <section className={s.recherche} aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className={s.titreRecherche}>{pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle}</h2>
+      <p id={`${id}-titre`} className={s.titreRecherche}>{pages ? RECHERCHE.libelleGlobal : RECHERCHE.libelle}</p>
       <div className={s.champRecherche}>
         <input
           className={ui.saisie}

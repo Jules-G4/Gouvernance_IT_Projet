@@ -58,6 +58,9 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) && (fr.gestionnaires.length === 0 || fr.gestionnaires.includes(o.rhNom ?? "")) &&
     (!mot || [o.intitule, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => normaliser(t ?? "").includes(mot)));
   const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
+  // D-365 : « Toutes les offres » (celles des autres) est repliée par défaut quand la personne a ses propres offres ; elle s'ouvre seule dès qu'une recherche ou un filtre est actif
+  const [autresOuvert, setAutresOuvert] = useState<boolean | null>(null);
+  const filtreActif = fr.recherche.trim() !== "" || fr.services.length + fr.managers.length + fr.contrats.length + fr.gestionnaires.length > 0 || fr.statuts.join() !== defautFiltres.statuts.join();
   const autresOffres = rh ? offres.filter((o) => !o.mienne && passe(o)) : [];
   const uniques = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))].sort((x, y) => x.localeCompare(y, "fr"));
   const menusRh = [
@@ -227,11 +230,13 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
             <p className="legende">Les offres que tu as créées : tu peux les modifier, les publier, les annuler ou les rouvrir.</p>
             {mesOffres.length === 0 ? <EtatVide discret titre="Aucune offre à toi avec ces filtres." /> : <ul className={s.cartesOffres}>{mesOffres.map((o) => rendreCarte(o))}</ul>}
           </section>
-          <section aria-labelledby="titre-toutes-offres" className={s.pile}>
-            <h2 id="titre-toutes-offres">Toutes les offres ({autresOffres.length})</h2>
-            <p className="legende">Les offres des autres personnes du service RH : tu peux les consulter et les dupliquer, pas les modifier.</p>
-            {autresOffres.length === 0 ? <EtatVide discret titre="Aucune autre offre avec ces filtres." /> : <ul className={s.cartesOffres}>{autresOffres.map((o) => rendreCarte(o))}</ul>}
-          </section>
+          <details className={s.groupeRepliable} open={autresOuvert ?? (mesOffres.length === 0 || filtreActif)} onToggle={(e) => setAutresOuvert((e.currentTarget as HTMLDetailsElement).open)}>
+            <summary className={s.groupeResume}><h2 id="titre-toutes-offres">Toutes les offres ({autresOffres.length})</h2></summary>
+            <section aria-labelledby="titre-toutes-offres" className={s.pile}>
+              <p className="legende">Les offres des autres personnes du service RH : tu peux les consulter et les dupliquer, pas les modifier.</p>
+              {autresOffres.length === 0 ? <EtatVide discret titre="Aucune autre offre avec ces filtres." /> : <ul className={s.cartesOffres}>{autresOffres.map((o) => rendreCarte(o))}</ul>}
+            </section>
+          </details>
         </>
       ) : visibles.length === 0 && vueCollaborateur ? (
         <EtatVide titre="Aucune offre ne correspond à ta recherche." action={<Bouton variante="secondaire" compact onClick={() => setFr(FILTRES_OFFRES_VIDES)}>Effacer la recherche et les filtres</Bouton>} />

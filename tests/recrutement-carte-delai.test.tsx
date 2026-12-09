@@ -14,7 +14,7 @@ describe("Carte délai moyen", () => {
     expect(html).not.toMatch(/-\s?25/);
   });
   it("signale la donnée incohérente en texte", () => {
-    expect(html).toContain("Donnée incohérente, non comptée");
+    expect(html).toContain("Dates incohérentes (intégré avant la publication), non comptée");
     expect(html).toContain("Chargé(e) de paie");
   });
 });

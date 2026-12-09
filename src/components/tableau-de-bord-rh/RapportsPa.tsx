@@ -15,7 +15,8 @@ const JEUX = {
   recrutement: { libelle: "Recrutement (candidatures)", dims: DIMENSIONS_RECRUTEMENT, mesures: MESURES_RECRUTEMENT },
 } as const;
 type Jeu = keyof typeof JEUX;
-const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${String(v).replace(".", ",")} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
+/** D-370 : séparateur français, euros arrondis à l'unité (3 001 €), autres valeurs à 1 décimale au plus. */
+export const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${v.toLocaleString("fr-FR", { maximumFractionDigits: u === "€" ? 0 : 1 })} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
 
 /** D-356 : choix du rapport lus dans l'adresse (?jeu=&dim=&mesure=) ; valeurs inconnues = défauts. */
 function lireChoix(c?: { jeu?: string; dim?: string; mesure?: string }): { jeu: Jeu; dim: string; mesure: string; auto: boolean } {
@@ -122,7 +123,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
         )}
         {rapport && (
           <div className={s.pile}>
-            <table className={s.tableauRapport}>
+            <div className={s.defilementRapport}><table className={s.tableauRapport}>
               <caption>{rapport.libelleMesure} par {rapport.libelleDimension.toLowerCase()}</caption>
               <thead><tr><th scope="col">{rapport.libelleDimension}</th><th scope="col">{rapport.libelleMesure}</th><th scope="col">Personnes</th></tr></thead>
               <tbody>
@@ -135,7 +136,8 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
                 ))}
                 <tr><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
               </tbody>
-            </table>
+            </table></div>
+            {jeu === "effectifs" && <p className="legende">Population : collaborateurs actifs à ce jour, freelances compris. People Insights ne compte pas les freelances : une moyenne peut donc différer d'un écran à l'autre.</p>}
             {rapport.masques > 0 && <p className="legende">{rapport.masques} personne{rapport.masques > 1 ? "s" : ""} dans des groupes trop petits ne {rapport.masques > 1 ? "sont" : "est"} pas montrée{rapport.masques > 1 ? "s" : ""} (protection des personnes).</p>}
             <div className={s.actions}><Bouton type="button" variante="secondaire" onClick={telecharger}>Télécharger en CSV</Bouton></div>
             <div className={s.formulaire}>
@@ -149,7 +151,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
       <Carte as="section" aria-labelledby="h-marche" className={s.pile}>
         <h2 id="h-marche">Nous et le marché</h2>
         <p className="legende">Compare tes chiffres à des références externes (études Apec, DARES, baromètres de branche…). Jules ne fournit aucun chiffre de marché : saisis celui de ta source, avec son nom et son année.</p>
-        <table className={s.tableauRapport}>
+        <div className={s.defilementRapport}><table className={s.tableauRapport}>
           <thead><tr><th scope="col">Indicateur</th><th scope="col">Nous</th><th scope="col">Référence</th><th scope="col">Écart</th></tr></thead>
           <tbody>
             {comparaison.map((c) => (
@@ -161,7 +163,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         <details>
           <summary>Saisir ou mettre à jour une référence</summary>
         <p className="legende">Valeur en nombre, avec la virgule ou le point (ex. 12,5), dans l&apos;unité de l&apos;indicateur choisi.</p>

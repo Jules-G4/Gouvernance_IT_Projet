@@ -493,3 +493,20 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-355 : sommaire d'ancrage de la fiche d'onboarding */
 .sommaireFiche { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
 .sommaireFiche a { min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; color: var(--jules-action); font-weight: var(--jules-poids-action); }
+
+/* D-362 : les tableaux de rapports défilent dans leur cadre sur téléphone au lieu de déborder de la page */
+.defilementRapport { overflow-x: auto; max-width: 100%; }
+
+/* D-364 (captures du 09/12) : filtre de liste sur UNE ligne (recherche, statut, bouton) au lieu de trois champs empilés pleine largeur */
+.filtreListe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); margin-bottom: var(--jules-esp-4); }
+.filtreListe select.rechercheChamp { min-width: 12rem; }
+.filtreListeChamp { flex: 1 1 16rem; max-width: 28rem; }
+
+/* D-365 : groupe repliable « Toutes les offres » (replié par défaut quand la personne a ses propres offres) */
+.groupeRepliable { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.groupeResume { cursor: pointer; display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); list-style: none; }
+.groupeResume::-webkit-details-marker { display: none; }
+.groupeResume::before { content: "▸"; color: var(--jules-action); font-size: 1.1em; }
+.groupeRepliable[open] > .groupeResume::before { content: "▾"; }
+.groupeResume h2 { margin: 0; }
+.groupeResume:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; border-radius: var(--jules-radius-champ); }

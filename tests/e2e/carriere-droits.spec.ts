@@ -45,11 +45,15 @@ test.describe.serial("Site carrière : droits internes", () => {
     await attendreAccesRefuse(page);
   });
 
-  test("CT-CAR-10 : C 1004 est refusé sur l'offre, par adresse directe", async ({ page }) => {
+  // D-266 : depuis cette décision, une offre ouverte s'affiche aux collaborateurs en fiche LECTURE SEULE (pour postuler en interne) ; le tableau
+  // (candidats, étapes) reste réservé au RH et au manager rattaché. Le test d'origine (« accès refusé ») datait d'avant D-266.
+  test("CT-CAR-10 / D-266 : C 1004 voit la fiche de l'offre en lecture seule, sans le tableau des candidats", async ({ page }) => {
     test.skip(!offreResponsablePaie, "adresse de l'offre non trouvée par le RH");
     await seConnecter(page, "collaborateur");
     await page.goto(offreResponsablePaie);
-    await attendreAccesRefuse(page);
+    await expect(page.getByRole("heading", { level: 1, name: "Responsable paie" })).toBeVisible();
+    await expect(page.getByText("Présélectionné")).toHaveCount(0); // colonne du tableau : jamais montrée au collaborateur
+    await expect(page.getByRole("link", { name: /Refus|Modifier l'offre/ })).toHaveCount(0);
   });
 
   test("CT-CAR-10 : C 1004 n'a pas accès au Kanban ni aux statistiques du recrutement", async ({ page }) => {

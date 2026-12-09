@@ -294,7 +294,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 
 /* ---------- C-04 Onglets : une seule famille, en forme de classeur (actif : blanc, relié au contenu, barre 3 px indigo en haut) ---------- */
 .onglets {
-  display: flex; gap: var(--jules-esp-1); padding-top: var(--jules-esp-1); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; scrollbar-width: thin;
+  display: flex; gap: var(--jules-esp-1); padding-top: var(--jules-esp-1); border-bottom: 1px solid var(--jules-bordure); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
   /* Indication de défilement : une ombre apparaît sur le bord où d'autres onglets sont cachés (ANO mineure Palier 1) */
   background:
     linear-gradient(to right, var(--jules-papier) 30%, transparent) left center / 24px 100% no-repeat local,
@@ -466,3 +466,9 @@ button.onglet { font-family: inherit; cursor: pointer; }
 
 /* D-212 : boutons « filtres par défaut » (favoris) alignés sur la barre de filtres */
 .filtresDefaut { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* D-363 : squelette de chargement commun */
+.squelettePage { display: grid; gap: var(--jules-esp-3); }
+.squeletteTitre { display: block; height: 32px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.squeletteFiltres { display: block; height: 44px; width: 100%; max-width: 480px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.squeletteLigne { display: block; height: 52px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
