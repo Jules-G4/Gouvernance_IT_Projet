@@ -40,7 +40,7 @@ test.describe("Onboarding (D-355)", () => {
   test("RH : une fiche d'onboarding a son sommaire d'ancres", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/onboarding");
-    const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /Départs/ }).first();
+    const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first();
     test.skip(!(await lien.count()), "aucun onboarding dans la base de démo");
     await lien.click();
     await expect(page.getByRole("navigation", { name: "Sections de la fiche" })).toBeVisible();

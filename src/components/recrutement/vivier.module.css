@@ -12,7 +12,8 @@
 .etiquettes span { white-space: normal; max-width: 100%; }
 .tableau { position: relative; }
 /* Une ligne entière s'ouvre : le bouton du nom étend sa zone cliquable à la ligne (ordinateur) ou à la carte (téléphone). */
-.tableau tr { position: relative; }
+/* transform : WebKit ne fait pas de <tr> un bloc contenant fiable pour le bouton étendu (D-376) */
+.tableau tr { position: relative; transform: translate(0); }
 .tableau tbody tr:hover { background: var(--jules-action-doux); }
 .nomBouton { all: unset; cursor: pointer; white-space: nowrap; font-weight: var(--jules-poids-action); color: var(--jules-brun); }
 /* D-259 : nom et prénom se lisent comme des liens vers la fiche */
