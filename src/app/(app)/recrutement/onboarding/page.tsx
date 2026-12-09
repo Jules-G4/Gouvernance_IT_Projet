@@ -6,6 +6,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { classeBouton } from "@/components/ui/bouton-classes";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import s from "@/components/recrutement/recrutement.module.css";
 import { Badge, Banniere, EnTetePage, EtatVide, LienBouton, Tableau } from "@/components/ui/base";
@@ -65,9 +66,9 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
         </Banniere>
       )}
       {r.lignes.length > 0 && (
-        <form method="get" className={s.rechercheBarre} role="search" aria-label="Filtrer les onboardings">
+        <form method="get" className={s.filtreListe} role="search" aria-label="Filtrer les onboardings">
           <label className={s.rechercheLibelle} htmlFor="onb-q">Rechercher un candidat intégré ou un poste</label>
-          <input id="onb-q" name="q" type="search" defaultValue={filtre.q} placeholder="Nom ou poste" className={s.rechercheChamp} />
+          <input id="onb-q" name="q" type="search" defaultValue={filtre.q} placeholder="Nom ou poste" className={`${s.rechercheChamp} ${s.filtreListeChamp}`} />
           <label className={s.rechercheLibelle} htmlFor="onb-statut">Statut</label>
           <select id="onb-statut" name="statut" defaultValue={filtre.statut} className={s.rechercheChamp}>
             <option value="">Tous les statuts</option>
@@ -75,7 +76,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
             <option value="en_cours">En cours</option>
             <option value="collaborateur_cree">Collaborateur créé</option>
           </select>
-          <button type="submit" className={s.rechercheChamp}>Filtrer</button>
+          <button type="submit" className={classeBouton({ variante: "secondaire" })}>Filtrer</button>
           {(filtre.q || filtre.statut) && <Link href="/recrutement/onboarding">Effacer le filtre</Link>}
         </form>
       )}
