@@ -7,13 +7,16 @@
 export const SEUIL_RAPPORT = 5;
 
 export type JeuRapport = "effectifs" | "recrutement";
-export interface LigneEffectif { service: string; contrat: string; categorie: string; ancienneteAns: number; tempsPartiel: boolean; salaire: number }
+export interface LigneEffectif { service: string; contrat: string; categorie: string; ancienneteAns: number; tempsPartiel: boolean; salaire: number; /** D-338 : âge en années révolues, absent si la date de naissance est inconnue. */ ageAns?: number }
 export interface LigneRecrutement { source: string; etape: string; mois: string; service: string; integre: boolean }
 
 export interface DimensionDef<T> { code: string; libelle: string; cle: (l: T) => string; ordre?: readonly string[] }
 export interface MesureDef<T> { code: string; libelle: string; unite: string; calcul: (g: T[]) => number | null }
 
 const TRANCHES = ["Moins d'1 an", "1 à 3 ans", "3 à 5 ans", "5 à 10 ans", "10 ans et plus"] as const;
+const AGES = ["Moins de 30 ans", "30 à 39 ans", "40 à 49 ans", "50 à 59 ans", "60 ans et plus"] as const;
+/** D-338 (RG-PA-RAP-06) : tranche d'âge ; âge inconnu = « Non renseigné ». */
+export const trancheAge = (age: number | undefined): string => (age === undefined || !Number.isFinite(age) || age < 0 ? "Non renseigné" : age < 30 ? AGES[0] : age < 40 ? AGES[1] : age < 50 ? AGES[2] : age < 60 ? AGES[3] : AGES[4]);
 export const tranche = (ans: number): string => (ans < 1 ? TRANCHES[0] : ans < 3 ? TRANCHES[1] : ans < 5 ? TRANCHES[2] : ans < 10 ? TRANCHES[3] : TRANCHES[4]);
 const moy = (v: number[]) => (v.length ? Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : null);
 
@@ -22,12 +25,14 @@ export const DIMENSIONS_EFFECTIFS: DimensionDef<LigneEffectif>[] = [
   { code: "contrat", libelle: "Type de contrat", cle: (l) => l.contrat || "Non renseigné" },
   { code: "categorie", libelle: "Catégorie", cle: (l) => l.categorie || "Non déterminée" },
   { code: "anciennete", libelle: "Ancienneté", cle: (l) => tranche(l.ancienneteAns), ordre: TRANCHES },
+  { code: "age", libelle: "Tranche d'âge", cle: (l) => trancheAge(l.ageAns), ordre: [...AGES, "Non renseigné"] },
   { code: "temps", libelle: "Temps de travail", cle: (l) => (l.tempsPartiel ? "Temps partiel" : "Temps plein") },
 ];
 export const MESURES_EFFECTIFS: MesureDef<LigneEffectif>[] = [
   { code: "effectif", libelle: "Effectif", unite: "personnes", calcul: (g) => g.length },
   { code: "anciennete_moyenne", libelle: "Ancienneté moyenne", unite: "ans", calcul: (g) => moy(g.map((l) => l.ancienneteAns)) },
   { code: "salaire_moyen", libelle: "Salaire brut mensuel moyen", unite: "€", calcul: (g) => moy(g.map((l) => l.salaire)) },
+  { code: "part_55_plus", libelle: "Part des 55 ans et plus", unite: "%", calcul: (g) => { const c = g.filter((l) => l.ageAns !== undefined); return c.length ? Math.round((c.filter((l) => (l.ageAns as number) >= 55).length / c.length) * 1000) / 10 : null; } },
 ];
 export const DIMENSIONS_RECRUTEMENT: DimensionDef<LigneRecrutement>[] = [
   { code: "source", libelle: "Source", cle: (l) => l.source || "Non renseignée" },

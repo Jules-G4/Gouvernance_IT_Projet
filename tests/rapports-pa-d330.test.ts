@@ -1,6 +1,6 @@
 // D-330, D-331 / RG-PA-RAP-01 à 05 : constructeur de rapports, seuil de 5, CSV, comparaison avec références saisies
 import { describe, expect, it } from "vitest";
-import { agreger, comparer, DIMENSIONS_EFFECTIFS, MESURES_EFFECTIFS, rapportCsv, tranche, turnover12Mois, validerReference, type LigneEffectif } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import { agreger, comparer, DIMENSIONS_EFFECTIFS, MESURES_EFFECTIFS, rapportCsv, tranche, trancheAge, turnover12Mois, validerReference, type LigneEffectif } from "@/lib/tableau-de-bord-rh/rapports-regles";
 
 const p = (service: string, ans = 2, salaire = 3000): LigneEffectif => ({ service, contrat: "CDI", categorie: "Cadre", ancienneteAns: ans, tempsPartiel: false, salaire });
 const dim = DIMENSIONS_EFFECTIFS.find((d) => d.code === "service")!;
@@ -68,5 +68,22 @@ describe("D-335 : référence du délai d'embauche", () => {
     const l = c.find((x) => x.code === "delai_embauche")!;
     expect(l.unite).toBe("jours");
     expect(l.ecartPct).toBe(10);
+  });
+});
+
+describe("D-338 : tranches d'âge (RG-PA-RAP-06)", () => {
+  const l = (age?: number) => ({ service: "RH", contrat: "CDI", categorie: "Employé", ancienneteAns: 2, tempsPartiel: false, salaire: 3000, ageAns: age });
+  it("tranches, âge inconnu à part, ordre fixe, seuil de 5 respecté", () => {
+    expect([29, 30, 39, 40, 59, 60, undefined].map((a) => trancheAge(a))).toEqual(["Moins de 30 ans", "30 à 39 ans", "30 à 39 ans", "40 à 49 ans", "50 à 59 ans", "60 ans et plus", "Non renseigné"]);
+    const lignes = [...Array(6).fill(0).map(() => l(25)), ...Array(5).fill(0).map(() => l(58)), l(61), l(62)];
+    const dim = DIMENSIONS_EFFECTIFS.find((d) => d.code === "age")!, mes = MESURES_EFFECTIFS.find((m) => m.code === "effectif")!;
+    const r = agreger(lignes, dim, mes);
+    expect(r.lignes.map((x) => [x.libelle, x.effectif])).toEqual([["Moins de 30 ans", 6], ["50 à 59 ans", 5]]);
+    expect(r.masques).toBe(2); // 2 personnes de 60 ans et plus : jamais montrées seules
+  });
+  it("part des 55 ans et plus : calculée sur les âges connus, null sans âge", () => {
+    const m = MESURES_EFFECTIFS.find((x) => x.code === "part_55_plus")!;
+    expect(m.calcul([l(56), l(30), l(60), l(20)])).toBe(50);
+    expect(m.calcul([l(undefined)])).toBeNull();
   });
 });
