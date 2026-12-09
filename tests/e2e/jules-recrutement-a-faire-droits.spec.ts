@@ -14,6 +14,9 @@ const MAX_LIGNES = 5;
 
 async function demanderAJules(page: Page, compte: Compte) {
   await seConnecter(page, compte);
+  // La visite guidée s'ouvre à la première connexion d'un navigateur neuf : en tablette elle couvre le bouton de Jules (confirmé en prod, 09/12)
+  const passer = page.getByRole("button", { name: "Passer la visite" });
+  if (await passer.isVisible({ timeout: 3000 }).catch(() => false)) await passer.click();
   await page.getByRole("button", { name: "Ouvrir Jules, ton assistant" }).filter({ visible: true }).first().click(); // bureau ou tablette : le bouton affiché
   const tiroir = page.getByRole("dialog", { name: "Jules" });
   await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
