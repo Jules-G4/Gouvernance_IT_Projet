@@ -43,6 +43,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Diagnostic public (offres listées sur /carrieres, données publiques)
+        run: curl -fsS "$E2E_BASE_URL/carrieres" | grep -o '<h2[^>]*>[^<]*' | sed 's/<[^>]*>//' || true
       - name: Jouer les E2E
         run: npx playwright test ${{ inputs.fichiers }}
       - name: Publier rapport, captures et traces

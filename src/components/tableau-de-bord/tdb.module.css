@@ -63,4 +63,4 @@
 .tuileValeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-xl); font-weight: var(--jules-poids-chiffre); color: var(--jules-brun); font-variant-numeric: tabular-nums; }
 .tuileLibelle { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .tuileAction { border-color: var(--jules-action) !important; background: var(--jules-action-doux) !important; }
-.tuileLien { font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.tuileLien { display: inline-flex; align-items: center; min-height: 24px; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); } /* D-363 : cible tactile ≥ 24 px (WCAG 2.5.8) */
