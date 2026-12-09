@@ -40,6 +40,6 @@ describe("D-276 : une seule barre de recherche par page", () => {
   });
   it("D-301 : la barre est sur la ligne des onglets, plus au-dessus (le layout ne la rend plus)", () => {
     expect(layout).not.toContain("<RechercheCandidatsSelonPage");
-    expect(onglets).toContain("if (!recherche) return onglets;");
+    expect(onglets).toContain("if (!recherche) return <>{onglets}{vue}</>;"); // D-353 : la vue Par offre / Par candidature suit les onglets
   });
 });
