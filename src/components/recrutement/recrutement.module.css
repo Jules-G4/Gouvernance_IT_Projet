@@ -464,3 +464,11 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .squeletteColonnes > span { display: block; height: 220px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
 @media (prefers-reduced-motion: no-preference) { .squeletteColonnes > span, .squeletteTitre { animation: pulseSquelette 1.4s ease-in-out infinite; } }
 @keyframes pulseSquelette { 50% { opacity: 0.55; } }
+
+/* D-350 : Kanban sous 900 px : une étape à la fois (sélecteur), colonne pleine largeur ; au-dessus, les 5 colonnes comme avant */
+.etapeMobile { display: none; }
+@media (max-width: 899px) {
+  .etapeMobile { display: block; max-width: 22rem; }
+  .kanban { display: block; overflow-x: visible; }
+  .kanban > .colonneEtTri[data-etape-active="non"] { display: none; }
+}
