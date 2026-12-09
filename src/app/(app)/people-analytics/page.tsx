@@ -31,7 +31,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
   const lien = (x: Onglet) => (x === "effectifs" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
   return (
     <div className={s.pile}>
-      <EnTetePage titre="People analytics" sousTitre="Effectifs, recrutement et indicateurs RH de l'entreprise." />
+      <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Effectifs, recrutement et indicateurs RH de l'entreprise." />
       <Onglets
         etiquette="Sections de People analytics"
         onglets={[
@@ -43,7 +43,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
       />
       {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
-      {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} />}
+      {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} />}
       {o === "insights" && <AideALaLecture integre />}
     </div>
   );

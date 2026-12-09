@@ -4,7 +4,7 @@
  * Les calculs et la confidentialité (groupes de moins de 5 réunis ou masqués) sont côté serveur ; ici : choix, tableau, barres, export CSV.
  */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { actionEnregistrerReference, actionExecuterRapport } from "@/app/(app)/people-analytics/actions";
 import { Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
 import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, rapportCsv, type ComparaisonMarche, type Rapport } from "@/lib/tableau-de-bord-rh/rapports-regles";
@@ -17,11 +17,20 @@ const JEUX = {
 type Jeu = keyof typeof JEUX;
 const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${String(v).replace(".", ",")} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
 
-export default function RapportsPa({ comparaison }: { comparaison: ComparaisonMarche[] }) {
+/** D-356 : choix du rapport lus dans l'adresse (?jeu=&dim=&mesure=) ; valeurs inconnues = défauts. */
+function lireChoix(c?: { jeu?: string; dim?: string; mesure?: string }): { jeu: Jeu; dim: string; mesure: string; auto: boolean } {
+  const jeu: Jeu = c?.jeu === "recrutement" ? "recrutement" : "effectifs";
+  const dim = JEUX[jeu].dims.find((d) => d.code === c?.dim)?.code;
+  const mesure = JEUX[jeu].mesures.find((m) => m.code === c?.mesure)?.code;
+  return { jeu, dim: dim ?? JEUX[jeu].dims[0].code, mesure: mesure ?? JEUX[jeu].mesures[0].code, auto: !!(dim && mesure) };
+}
+
+export default function RapportsPa({ comparaison, choix }: { comparaison: ComparaisonMarche[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
+  const init = lireChoix(choix);
   const routeur = useRouter();
-  const [jeu, setJeu] = useState<Jeu>("effectifs");
-  const [dim, setDim] = useState<string>(JEUX.effectifs.dims[0].code);
-  const [mesure, setMesure] = useState<string>(JEUX.effectifs.mesures[0].code);
+  const [jeu, setJeu] = useState<Jeu>(init.jeu);
+  const [dim, setDim] = useState<string>(init.dim);
+  const [mesure, setMesure] = useState<string>(init.mesure);
   const [rapport, setRapport] = useState<Rapport | null>(null);
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -29,6 +38,11 @@ export default function RapportsPa({ comparaison }: { comparaison: ComparaisonMa
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const def = JEUX[jeu];
 
+  // D-356 : l'adresse suit les choix (retour de page, rechargement, partage) ; un rapport complet dans l'adresse est relancé à l'arrivée
+  useEffect(() => {
+    try { const u = new URL(window.location.href); u.searchParams.set("onglet", "rapports"); u.searchParams.set("jeu", jeu); u.searchParams.set("dim", dim); u.searchParams.set("mesure", mesure); window.history.replaceState(window.history.state, "", u); } catch { /* adresse non mise à jour : sans effet sur le rapport */ }
+  }, [jeu, dim, mesure]);
+  useEffect(() => { if (init.auto) void lancer(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   function changerJeu(j: Jeu) { setJeu(j); setDim(JEUX[j].dims[0].code); setMesure(JEUX[j].mesures[0].code); setRapport(null); }
   async function lancer() {
     setOccupe(true); setMessage(null);
@@ -113,6 +127,9 @@ export default function RapportsPa({ comparaison }: { comparaison: ComparaisonMa
             ))}
           </tbody>
         </table>
+        <details>
+          <summary>Saisir ou mettre à jour une référence</summary>
+        <p className="legende">Valeur en nombre, avec la virgule ou le point (ex. 12,5), dans l&apos;unité de l&apos;indicateur choisi.</p>
         <div className={s.formulaire}>
           <Selecteur id="ref-ind" libelle="Indicateur" value={ref.indicateur} onChange={(e) => setRef((x) => ({ ...x, indicateur: e.target.value }))} erreur={erreurs.indicateur}>
             {INDICATEURS_REFERENCE.map((i) => <option key={i.code} value={i.code}>{i.libelle} ({i.unite})</option>)}
@@ -122,6 +139,7 @@ export default function RapportsPa({ comparaison }: { comparaison: ComparaisonMa
           <Champ id="ref-an" type="number" libelle="Année du chiffre" obligatoire value={ref.annee} onChange={(e) => setRef((x) => ({ ...x, annee: e.target.value }))} erreur={erreurs.annee} />
           <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={sauverRef}>Enregistrer la référence</Bouton></div>
         </div>
+        </details>
       </Carte>
     </div>
   );
