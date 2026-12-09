@@ -81,7 +81,7 @@ export const JULES_DEMANDE_RH = {
   depuis: "Écrit depuis",
   par: "par",
   tache: (n: number) => (n > 1 ? `${n} demandes de collaborateurs envoyées depuis Jules à traiter.` : "1 demande de collaborateur envoyée depuis Jules à traiter."),
-  tacheLien: "Voir les demandes",
+  tacheLien: "Traiter la demande",
 } as const;
 
 /** D-342 (Jules J4) : actions confirmées depuis le tiroir. Jules ne fait rien sans « Confirmer ». */
