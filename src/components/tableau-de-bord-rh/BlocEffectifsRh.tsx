@@ -29,7 +29,7 @@ async function activite(): Promise<IndicateurActivite[]> {
       { libelle: "Absents aujourd'hui", valeur: abs?.absents.statut === "ok" ? String(abs.absents.nombre) : "—", href: "/absences" },
       { libelle: "Taux d'absence du mois", valeur: abs?.taux.statut === "ok" ? `${fr1(abs.taux.pourcent)} %` : "—", href: "/absences" },
       { libelle: "Offres ouvertes", valeur: rec ? String(rec.offresOuvertes) : "—", href: "/recrutement" },
-      { libelle: "Candidats en cours", valeur: rec ? String(rec.candidatsEnCours) : "—", href: "/recrutement" },
+      { libelle: "Candidatures en cours (toutes offres)", valeur: rec ? String(rec.candidatsEnCours) : "—", href: "/recrutement" },
       { libelle: "Entretiens signés", valeur: ent?.statut === "ok" ? `${ent.pourcentSignes} %` : "—", href: "/entretiens" },
       { libelle: "Onboardings en cours", valeur: onb?.statut === "ok" ? String(onb.enCours) : onb ? "0" : "—", href: "/recrutement/onboarding" },
     ];

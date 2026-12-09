@@ -131,6 +131,11 @@ export interface LigneOnboarding {
   /** RG-REC-127 (D-294) : raisons de vigilance d'intégration ; vide = rien à signaler. */
   vigilance: string[];
 }
+/** D-371 : liste triée par date d'arrivée (la plus proche d'abord) ; les dossiers dont le collaborateur est créé passent après. */
+export function trierOnboardings<T extends { statut: string; arrivee: string }>(l: T[]): T[] {
+  const rang = (x: T) => (x.statut === "collaborateur_cree" ? 1 : 0);
+  return [...l].sort((a, b) => rang(a) - rang(b) || a.arrivee.localeCompare(b.arrivee));
+}
 export const LIBELLE_STATUT_ONBOARDING: Record<LigneOnboarding["statut"], string> = {
   collaborateur_cree: "Collaborateur créé", arrivee_a_venir: "Arrivée à venir", en_cours: "En cours",
 };
@@ -181,7 +186,7 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
       }),
     });
   }
-  return { statut: "ok", lignes };
+  return { statut: "ok", lignes: trierOnboardings(lignes) };
 }
 
 export async function cocherTache(ctx: CtxRec, onboardingId: unknown, numero: unknown, cochee: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
