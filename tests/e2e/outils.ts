@@ -35,7 +35,13 @@ export async function seConnecter(page: Page, compte: Compte): Promise<void> {
 
 /** Vérifie que la page affichée est « Accès refusé » (contrôle serveur, CDC §5.1). */
 export async function attendreAccesRefuse(page: Page): Promise<void> {
-  await expect(page.getByRole("heading", { level: 1, name: TITRE_ACCES_REFUSE })).toBeVisible();
+  try {
+    await expect(page.getByRole("heading", { level: 1, name: TITRE_ACCES_REFUSE })).toBeVisible();
+  } catch (e) {
+    // diagnostic : ce que la page affiche à la place (adresse, premiers mots), sans donnée de session
+    const corps = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    throw new Error(`Accès refusé attendu, obtenu : ${new URL(page.url()).pathname} « ${corps} »\n${String(e)}`);
+  }
 }
 
 /**

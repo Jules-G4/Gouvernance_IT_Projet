@@ -17,7 +17,7 @@ async function demanderAJules(page: Page, compte: Compte) {
   await page.getByRole("button", { name: "Ouvrir Jules, ton assistant" }).filter({ visible: true }).first().click(); // bureau ou tablette : le bouton affiché
   const tiroir = page.getByRole("dialog", { name: "Jules" });
   await tiroir.getByLabel("Pose ta question à Jules").fill(QUESTION);
-  await tiroir.getByRole("button", { name: "Demander" }).click();
+  await tiroir.getByRole("button", { name: "Demander", exact: true }).click();
   const fil = tiroir.getByRole("region", { name: "Conversation avec Jules" });
   await expect(fil).toContainText(QUESTION);
   await expect(fil).not.toContainText("Je cherche…");
