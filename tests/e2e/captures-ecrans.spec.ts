@@ -55,7 +55,7 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
         if (compte === "rh") {
           try {
             await page.goto("/onboarding");
-            await page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /Départs/ }).first().click({ timeout: 8000 });
+            await page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first().click({ timeout: 8000 });
             await prise(page, `${compte}-${largeur}-onboarding-fiche`);
           } catch (e) { absents.push(`onboarding fiche: ${String(e).slice(0, 80)}`); }
         }
