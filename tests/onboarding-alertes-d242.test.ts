@@ -15,6 +15,6 @@ describe("D-242 arrivées à vérifier", () => {
     expect(arriveesAVerifier([l("x", "2026-12-05", 10, "collaborateur_cree")], "2026-12-04")).toEqual([]);
   });
   it("affiche une barre de progression accessible", () => {
-    expect(readFileSync("src/app/(app)/recrutement/onboarding/page.tsx", "utf8")).toContain("<progress value={l.faites} max={l.total}");
+    expect(readFileSync("src/app/(app)/onboarding/page.tsx", "utf8")).toContain("<progress value={l.faites} max={l.total}");
   });
 });

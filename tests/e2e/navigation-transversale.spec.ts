@@ -14,7 +14,7 @@ const PAGES: Record<"rh" | "manager" | "collaborateur", { chemin: string; menu: 
   rh: [
     { chemin: "/", menu: true }, { chemin: "/collaborateurs", menu: true }, { chemin: "/absences", menu: true },
     { chemin: "/recrutement", menu: true }, { chemin: "/recrutement/pipeline", menu: true }, { chemin: "/recrutement/vivier", menu: true },
-    { chemin: "/recrutement/demandes", menu: true }, { chemin: "/recrutement/onboarding", menu: true }, { chemin: "/people-analytics", menu: true },
+    { chemin: "/recrutement/demandes", menu: true }, { chemin: "/onboarding", menu: true }, { chemin: "/people-analytics", menu: true },
     { chemin: "/entretiens", menu: true }, { chemin: "/imports", menu: true }, { chemin: "/moi", menu: false },
   ],
   manager: [

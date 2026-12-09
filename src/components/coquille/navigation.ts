@@ -41,7 +41,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   const entretiens: EntreeNav = { href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }; // module C : une seule entrée, onglets selon le rôle (D-084)
   if (role === "RH_ADMIN") {
     e.push(recrutement);
-    e.push({ href: "/recrutement/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
+    e.push({ href: "/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
     e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique" }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
     e.push(absences, entretiens);
   } else {

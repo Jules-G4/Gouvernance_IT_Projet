@@ -9,7 +9,6 @@ import RechercheCandidatsBarre from "./RechercheCandidatsBarre";
 
 /** Pages où la recherche transversale est utile (règle pure, testée). */
 export function rechercheUtileSur(chemin: string): boolean {
-  if (chemin.startsWith("/recrutement/onboarding")) return false;
   if (chemin.startsWith("/recrutement/offres/")) return false; // tableau d'une offre, nouvelle offre, modification, refus
   if (chemin.startsWith("/recrutement/mes-candidatures") || chemin.startsWith("/recrutement/modeles-grille")) return false;
   return chemin === "/recrutement" || chemin.startsWith("/recrutement/");

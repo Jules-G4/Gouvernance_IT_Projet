@@ -75,7 +75,7 @@ export const THEMES: readonly ThemeTache[] = ["Absences", "Entretiens", "Recrute
 export function themeDe(href: string): ThemeTache {
   if (href.startsWith("/absences")) return "Absences";
   if (href.startsWith("/entretiens")) return "Entretiens";
-  if (href.startsWith("/recrutement")) return "Recrutement";
+  if (href.startsWith("/recrutement") || href.startsWith("/onboarding")) return "Recrutement";
   return "Données";
 }
 /** Le bouton d'une tâche arrive avec le halo « Y aller » quand la page a un chemin accompagné (liste fermée, D-100) ; aucun droit de plus. */
@@ -116,7 +116,7 @@ export function ligneApprobations(n: number): LigneFaire | null {
 
 /** D-309 (lot C, point 21 ; RG-REC-127) : recrues à surveiller en période d'essai (RH seulement : la liste ne calcule la vigilance que pour le RH). */
 export function ligneVigilance(n: number): LigneFaire | null {
-  return n > 0 ? { id: "vigilance-integration", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} recrues à surveiller en période d'essai (suivi d'intégration).` : "1 recrue à surveiller en période d'essai (suivi d'intégration).", lien: { href: "/recrutement/onboarding", libelle: "Voir l'onboarding" } } : null;
+  return n > 0 ? { id: "vigilance-integration", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} recrues à surveiller en période d'essai (suivi d'intégration).` : "1 recrue à surveiller en période d'essai (suivi d'intégration).", lien: { href: "/onboarding", libelle: "Voir l'onboarding" } } : null;
 }
 
 /** D-308 (RG-REC-138) : grilles d'entretien non terminées plus de 48 h après l'entretien (interlocuteur seulement). */
@@ -174,7 +174,7 @@ export function aCloturer(o: { arrivee: string; faites: number; total: number; s
   return o.arrivee <= jour && (o.statut !== "collaborateur_cree" || o.faites < o.total);
 }
 export function ligneOnboardings(n: number, ordre: number): LigneFaire | null {
-  return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/recrutement/onboarding", libelle: FAIRE.lienOnboarding } } : null;
+  return n > 0 ? { id: "onboardings-a-cloturer", ordre, nombre: n, texte: FAIRE.onboardings(n), lien: { href: "/onboarding", libelle: FAIRE.lienOnboarding } } : null;
 }
 
 /** D-322 : recommandations de collaborateurs à traiter (RH) : un nombre, jamais un nom. */
@@ -194,7 +194,7 @@ export function ligneAlertesPa(n: number, ordre: number): LigneFaire | null {
 
 /** D-332 (RG-ONB-MAT-03) : arrivées des 14 jours dont du matériel ou un accès IT obligatoire est en retard (un nombre, jamais un nom). */
 export function ligneMaterielEnRetard(n: number, ordre: number): LigneFaire | null {
-  return n > 0 ? { id: "materiel-retard", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} arrivées avec du matériel ou des accès IT en retard.` : "1 arrivée avec du matériel ou des accès IT en retard.", lien: { href: "/recrutement/onboarding", libelle: "Voir les arrivées" } } : null;
+  return n > 0 ? { id: "materiel-retard", ordre, attention: true, nombre: n, texte: n > 1 ? `${n} arrivées avec du matériel ou des accès IT en retard.` : "1 arrivée avec du matériel ou des accès IT en retard.", lien: { href: "/onboarding", libelle: "Voir les arrivées" } } : null;
 }
 
 /** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */

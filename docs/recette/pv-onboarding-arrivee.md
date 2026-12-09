@@ -5,7 +5,7 @@ Spec : `tests/e2e/onboarding-arrivee-droits.spec.ts` — **14/14 verts** (7 scé
 
 | Scénario | Résultat |
 |---|---|
-| Anonyme : `/mon-arrivee` et `/recrutement/onboarding` redirigent vers la connexion | OK |
+| Anonyme : `/mon-arrivee` et `/onboarding` redirigent vers la connexion | OK |
 | `/activer/<jeton inconnu>` : page publique (200), `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, aucun détail technique affiché | OK |
 | MANAGER : liste d'onboarding refusée (D-248) | OK |
 | COLLABORATEUR actif : liste d'onboarding refusée ; `/mon-arrivee` ne s'affiche pas | OK |

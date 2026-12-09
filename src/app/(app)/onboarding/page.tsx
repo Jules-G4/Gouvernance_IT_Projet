@@ -16,7 +16,7 @@ import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { dateFr } from "@/lib/recrutement/regles";
 import { arriveesAVerifier } from "@/lib/recrutement/onboarding-alertes";
 import { filtrerOnboardings, lireFiltreOnboarding } from "@/lib/recrutement/onboarding-liste";
-import { ouvrirRec, pageErreurRec } from "../garde";
+import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
 
@@ -38,7 +38,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
   const lignes = filtrerOnboardings(r.lignes, filtre);
   return (
     <div className={s.pile}>
-      <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/recrutement/onboarding/departs" variante="secondaire">Voir les départs (fin de contrat)</LienBouton>} />
+      <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/onboarding/departs" variante="secondaire">Voir les départs (fin de contrat)</LienBouton>} />
       {nbATraiter > 0 && (
         <Banniere statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"} role="status">
           <details open={nbATraiter <= 3}>
@@ -46,19 +46,19 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
             {arrivees.length > 0 && (
               <>
                 <p><strong>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</strong></p>
-                <ul>{arrivees.map((l) => <li key={l.id}><Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>, le {dateFr(l.arrivee)} ({l.pourcent} %)</li>)}</ul>
+                <ul>{arrivees.map((l) => <li key={l.id}><Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>, le {dateFr(l.arrivee)} ({l.pourcent} %)</li>)}</ul>
               </>
             )}
             {dpae.length > 0 && (
               <>
                 <p><strong>{DOSSIER_RH.alerte[dpae.some((x) => x.niveau === "bloquant") ? "bloquant" : dpae.some((x) => x.niveau === "urgent") ? "urgent" : "attention"]}</strong></p>
-                <ul>{dpae.map((x) => <li key={x.onboardingId}><Link href={`/recrutement/onboarding/${x.onboardingId}`}>{x.prenom} {x.nom}</Link> : {DOSSIER_RH.alerteFiche(x.jours)}</li>)}</ul>
+                <ul>{dpae.map((x) => <li key={x.onboardingId}><Link href={`/onboarding/${x.onboardingId}`}>{x.prenom} {x.nom}</Link> : {DOSSIER_RH.alerteFiche(x.jours)}</li>)}</ul>
               </>
             )}
             {vigilance.length > 0 && (
               <>
                 <p><strong>{vigilance.length === 1 ? "1 personne à surveiller pendant sa période d'essai :" : `${vigilance.length} personnes à surveiller pendant leur période d'essai :`}</strong></p>
-                <ul>{vigilance.map((l) => <li key={l.id}><Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link> : {l.vigilance[0]}{l.vigilance.length > 1 && ` (et ${l.vigilance.length - 1} autre${l.vigilance.length > 2 ? "s" : ""} signal${l.vigilance.length > 2 ? "aux" : ""})`}</li>)}</ul>
+                <ul>{vigilance.map((l) => <li key={l.id}><Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link> : {l.vigilance[0]}{l.vigilance.length > 1 && ` (et ${l.vigilance.length - 1} autre${l.vigilance.length > 2 ? "s" : ""} signal${l.vigilance.length > 2 ? "aux" : ""})`}</li>)}</ul>
                 <p className="legende">Signaux tirés du seul suivi d&apos;intégration, pour proposer un échange à temps ; ce n&apos;est pas une évaluation.</p>
               </>
             )}
@@ -77,7 +77,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
             <option value="collaborateur_cree">Collaborateur créé</option>
           </select>
           <button type="submit" className={classeBouton({ variante: "secondaire" })}>Filtrer</button>
-          {(filtre.q || filtre.statut) && <Link href="/recrutement/onboarding">Effacer le filtre</Link>}
+          {(filtre.q || filtre.statut) && <Link href="/onboarding">Effacer le filtre</Link>}
         </form>
       )}
       {r.lignes.length === 0 ? (
@@ -91,7 +91,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
           lignes={lignes.map((l) => ({
             cle: l.id,
             cellules: {
-              nom: <Link href={`/recrutement/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>,
+              nom: <Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>,
               poste: l.poste,
               arrivee: dateFr(l.arrivee),
               avancement: <span><progress value={l.faites} max={l.total} aria-label={`Checklist de ${l.prenom} ${l.nom}`} /> {l.faites}/{l.total} · {l.pourcent} %{l.enRetard > 0 && <> <Badge statut="erreur">{l.enRetard} en retard</Badge></>}</span>,

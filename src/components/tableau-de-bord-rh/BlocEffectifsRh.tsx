@@ -31,7 +31,7 @@ async function activite(): Promise<IndicateurActivite[]> {
       { libelle: "Offres ouvertes", valeur: rec ? String(rec.offresOuvertes) : "—", href: "/recrutement" },
       { libelle: "Candidatures en cours (toutes offres)", valeur: rec ? String(rec.candidatsEnCours) : "—", href: "/recrutement" },
       { libelle: "Entretiens annuels signés (campagne en cours)", valeur: ent?.statut === "ok" ? `${ent.pourcentSignes} %` : "—", href: "/entretiens" },
-      { libelle: "Onboardings en cours", valeur: onb?.statut === "ok" ? String(onb.enCours) : onb ? "0" : "—", href: "/recrutement/onboarding" },
+      { libelle: "Onboardings en cours", valeur: onb?.statut === "ok" ? String(onb.enCours) : onb ? "0" : "—", href: "/onboarding" },
     ];
   } catch {
     return [];

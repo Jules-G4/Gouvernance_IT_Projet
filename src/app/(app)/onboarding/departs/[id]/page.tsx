@@ -5,7 +5,7 @@ import DepartDossier from "@/components/recrutement/DepartDossier";
 import { EnTetePage } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import { dossierDepart } from "@/lib/recrutement/cycle";
-import { ouvrirRec, pageErreurRec } from "../../../garde";
+import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Départ" };
 
@@ -18,7 +18,7 @@ export default async function PageDepart({ params }: { params: Promise<{ id: str
     if (r.statut !== "ok") return <AccesRefuse />;
     return (
       <div className={s.pile}>
-        <EnTetePage retour={{ href: "/recrutement/onboarding/departs", libelle: "Retour aux départs" }} ariane={[{ href: "/", libelle: "Accueil" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { href: "/recrutement/onboarding/departs", libelle: "Départs" }, { libelle: "Dossier de départ" }]} titre="Dossier de départ" />
+        <EnTetePage retour={{ href: "/onboarding/departs", libelle: "Retour aux départs" }} ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding" }, { href: "/onboarding/departs", libelle: "Départs" }, { libelle: "Dossier de départ" }]} titre="Dossier de départ" />
         <DepartDossier depart={r.depart} />
       </div>
     );

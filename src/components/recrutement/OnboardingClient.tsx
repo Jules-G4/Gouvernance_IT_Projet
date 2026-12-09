@@ -77,12 +77,12 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
     <div className={s.pile}>
       {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
       <EnTetePage
-        retour={{ href: "/recrutement/onboarding", libelle: "Retour aux onboardings" }}
-        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
+        retour={{ href: "/onboarding", libelle: "Retour aux onboardings" }}
+        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
         titre={<>Onboarding : {f.prenom} {f.nom}</>}
         actions={<>
-          {!("interne" in f.collaborateur) && !f.collaborateur.cree && f.collaborateur.peutCreer && <LienBouton href={`/recrutement/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
-          <LienBouton href={`/recrutement/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
+          {!("interne" in f.collaborateur) && !f.collaborateur.cree && f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
+          <LienBouton href={`/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
           <LienBouton href={`/recrutement/offres/${f.offreId}`} variante="secondaire">Voir l&apos;offre</LienBouton>
         </>}
       />
@@ -212,7 +212,7 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
         ) : (
           <>
             <p>Fiche collaborateur non créée.</p>
-            {f.collaborateur.peutCreer && <LienBouton href={`/recrutement/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
+            {f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
           </>
         )}
       </Carte>

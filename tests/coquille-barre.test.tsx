@@ -73,17 +73,17 @@ describe("L-06 / RG-GTA-72 pt 8", () => {
 describe("D-250 : onboarding dans la barre latérale", () => {
   it("RH : entrée « Onboarding » dans la barre latérale ; manager et collaborateur : aucune ; jamais dans la barre du bas", async () => {
     const { entreesLaterales, entreesBas } = await import("@/components/coquille/navigation");
-    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toContain("/recrutement/onboarding");
-    expect(entreesLaterales("MANAGER", null).map((e) => e.href)).not.toContain("/recrutement/onboarding");
-    expect(entreesLaterales("COLLABORATEUR", null).map((e) => e.href)).not.toContain("/recrutement/onboarding");
-    expect(entreesBas("RH_ADMIN", 0).map((e) => e.href)).not.toContain("/recrutement/onboarding");
+    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toContain("/onboarding");
+    expect(entreesLaterales("MANAGER", null).map((e) => e.href)).not.toContain("/onboarding");
+    expect(entreesLaterales("COLLABORATEUR", null).map((e) => e.href)).not.toContain("/onboarding");
+    expect(entreesBas("RH_ADMIN", 0).map((e) => e.href)).not.toContain("/onboarding");
   });
 });
 
 describe("D-274 : navigation recentrée sur les 3 spécialités pour le RH", () => {
   it("RH : Accueil, Recrutement, Onboarding, People analytics, puis le socle", async () => {
     const { entreesLaterales, entreesBas } = await import("@/components/coquille/navigation");
-    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toEqual(["/", "/recrutement", "/recrutement/onboarding", "/people-analytics", "/absences", "/entretiens", "/collaborateurs"]);
+    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toEqual(["/", "/recrutement", "/onboarding", "/people-analytics", "/absences", "/entretiens", "/collaborateurs"]);
     expect(entreesBas("RH_ADMIN", 0).map((e) => e.href)).toEqual(["/", "/recrutement", "/absences", "/entretiens", "/collaborateurs"]);
   });
   it("manager et collaborateur gardent leur ordre ; le recrutement a son icône propre", async () => {

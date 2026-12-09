@@ -8,7 +8,7 @@ import MaterielDossier from "@/components/recrutement/MaterielDossier";
 import { materielDuDossier } from "@/lib/recrutement/cycle";
 import ParrainDossier from "@/components/recrutement/ParrainDossier";
 import { parrainDuDossier } from "@/lib/recrutement/parrain";
-import { ouvrirRec, pageErreurRec } from "../../garde";
+import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
 

@@ -12,7 +12,7 @@ describe("D-348 : libellé du retour d'après l'écran précédent", () => {
     expect(libelleRetourVers("/recrutement/pipeline")).toBe("Retour aux offres par candidature");
     expect(libelleRetourVers("/recrutement/calendrier?vue=mois")).toBe("Retour au calendrier");
     expect(libelleRetourVers("/recrutement/offres/abc?fiche=1")).toBe("Retour à l'offre");
-    expect(libelleRetourVers("/recrutement/onboarding/departs")).toBe("Retour aux départs");
+    expect(libelleRetourVers("/onboarding/departs")).toBe("Retour aux départs");
     expect(libelleRetourVers("/")).toBe("Retour à l'accueil");
   });
   it("écran inconnu ou absent : le libellé de la page est gardé", () => {
@@ -24,9 +24,9 @@ describe("D-348 : libellé du retour d'après l'écran précédent", () => {
 describe("D-348 : fil d'Ariane", () => {
   it("liens sauf le dernier, qui est la page courante", async () => {
     const { FilAriane } = await import("@/components/ui/base");
-    const h = renderToStaticMarkup(<FilAriane chemin={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement/onboarding", libelle: "Onboarding" }, { libelle: "Départs" }]} />);
+    const h = renderToStaticMarkup(<FilAriane chemin={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/onboarding", libelle: "Onboarding" }, { libelle: "Départs" }]} />);
     expect(h).toContain('aria-label="Fil d&#x27;Ariane"');
-    expect(h).toContain('href="/recrutement/onboarding"');
+    expect(h).toContain('href="/onboarding"');
     expect(h).toContain('aria-current="page">Départs');
     expect(h.match(/<a /g)).toHaveLength(2);
   });
