@@ -63,6 +63,12 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
         </div>
       </div>
       <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
+      {/* D-356 : sommaire d'ancres (audit People analytics 09/12) : 9 blocs en une page */}
+      {st.parOffre.length > 0 && (
+        <nav aria-label="Sections des statistiques" className={s.sommaireFiche}>
+          <a href="#t-mois">Par mois</a><a href="#t-taux">Conversion</a><a href="#t-sources">Sources</a><a href="#t-goulots">Goulots</a><a href="#t-qualite">Qualité</a><a href="#t-delai-cout">Délai et coût</a><a href="#t-equite">Équité</a><a href="#t-recues">Par offre</a>
+        </nav>
+      )}
       {alertes.length > 0 && (
         <Banniere statut="attention" role="status">
           <div>
@@ -77,11 +83,11 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
       {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible pour ces filtres." /> : (
         <>
           <div className={s.grilleChiffres} aria-label="Chiffres clés">
-            <div className={s.kpi} data-ton="bleu"><h2>Offres actives</h2><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>À ce jour, quelle que soit la période</p></div>
-            <div className={s.kpi} data-ton="jaune"><h2>Candidatures reçues</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période choisie</p><Tendance v={st.precedent?.variations.candidatures} p={st.precedent} /></div>
-            <div className={s.kpi} data-ton="vert"><h2>Recrutements</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p><Tendance v={st.precedent?.variations.recrutements} p={st.precedent} /></div>
-            <div className={s.kpi} data-ton="rose"><h2>Délai moyen</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>De la publication à l&apos;intégration</p><Tendance v={st.precedent?.variations.delaiMoyen} p={st.precedent} /></div>
-            <div className={s.kpi} data-ton="violet"><h2>Taux de conversion</h2><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>De « Nouveau » à « Intégré ».</p><Tendance v={st.precedent?.variations.tauxGlobal} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="bleu"><h3>Offres actives</h3><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>À ce jour, quelle que soit la période</p></div>
+            <div className={s.kpi} data-ton="jaune"><h3>Candidatures reçues</h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période choisie</p><Tendance v={st.precedent?.variations.candidatures} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="vert"><h3>Recrutements</h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p><Tendance v={st.precedent?.variations.recrutements} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="rose"><h3>Délai moyen</h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>De la publication à l&apos;intégration</p><Tendance v={st.precedent?.variations.delaiMoyen} p={st.precedent} /></div>
+            <div className={s.kpi} data-ton="violet"><h3>Taux de conversion</h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>De « Nouveau » à « Intégré ».</p><Tendance v={st.precedent?.variations.tauxGlobal} p={st.precedent} /></div>
           </div>
 
           <div className={s.grilleGraphiques}>
