@@ -122,6 +122,7 @@ export const NAVIGATION = {
   parametres: "Paramètres", // D-166
   ouvrirNavigation: "Ouvrir la navigation", fermerNavigation: "Fermer la navigation",
   retour: "Retour",
+  allerAuContenu: "Aller au contenu", // D-363 : lien d'évitement
   compteurAccessible: (n: number) => `${n} ${n > 1 ? "incohérences" : "incohérence"} à traiter`,
 };
 

@@ -466,3 +466,9 @@ button.onglet { font-family: inherit; cursor: pointer; }
 
 /* D-212 : boutons « filtres par défaut » (favoris) alignés sur la barre de filtres */
 .filtresDefaut { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* D-363 : squelette de chargement commun */
+.squelettePage { display: grid; gap: var(--jules-esp-3); }
+.squeletteTitre { display: block; height: 32px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.squeletteFiltres { display: block; height: 44px; width: 100%; max-width: 480px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.squeletteLigne { display: block; height: 52px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
