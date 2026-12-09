@@ -38,7 +38,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
   const lignes = filtrerOnboardings(r.lignes, filtre);
   return (
     <div className={s.pile}>
-      <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/recrutement/onboarding/departs" variante="secondaire">Départs</LienBouton>} />
+      <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/recrutement/onboarding/departs" variante="secondaire">Voir les départs (fin de contrat)</LienBouton>} />
       {nbATraiter > 0 && (
         <Banniere statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"} role="status">
           <details open={nbATraiter <= 3}>

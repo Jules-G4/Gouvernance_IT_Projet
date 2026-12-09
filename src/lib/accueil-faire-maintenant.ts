@@ -105,7 +105,7 @@ export function lignesEntretiensCollaborateur(e: ChiffresEntretiens): LigneFaire
 /** D-249 : notification au manager quand le RH décide sur sa demande de recrutement. */
 export function ligneDecisionDemande(d: { id: string; intitule: string; statut: "acceptee" | "refusee"; motif: string | null }): LigneFaire {
   const lien = { href: "/recrutement/demandes", libelle: "Voir ma demande" };
-  if (d.statut === "acceptee") return { id: `demande-${d.id}`, ordre: 5, information: true, texte: `Félicitations ! Ta demande de recrutement « ${d.intitule} » a été acceptée : l'offre est en préparation.`, lien };
+  if (d.statut === "acceptee") return { id: `demande-${d.id}`, ordre: 5, information: true, texte: `Félicitations ! Ta demande de recrutement « ${d.intitule} » a été acceptée : le service RH prépare l'offre, elle apparaîtra dans Mes offres une fois publiée.`, lien };
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 

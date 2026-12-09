@@ -34,7 +34,7 @@ export const CONNEXION = {
   // Texte simple, SANS lien (D-026 QR-04, D-027 Q-UX-08)
   motDePasseOublie: "Mot de passe oublié ? Demande à ton service RH.",
   // Encart sans mot de passe ni adresse e-mail (RJ-13)
-  encartDemo: "Comptes de démo : RH, manager et collaborateur. Le mot de passe commun est indiqué dans le README.",
+  encartDemo: "Environnement de démonstration (données fictives). Les identifiants de connexion sont fournis par l'équipe projet.",
   // Messages validés (§10.2 de import-csv.md)
   erreurIdentifiants: "Identifiant ou mot de passe incorrect. Vérifie ton e-mail professionnel et ton mot de passe.",
   erreurInactif: "Ton compte est inactif. Contacte le service RH.",
@@ -1015,7 +1015,7 @@ export const FAIRE = {
   objectifsEnRetard: (n: number) => `Tu as ${n} ${pluriel(n, "objectif", "objectifs")} en retard.`,
   lienObjectifs: "Mettre à jour",
   entretiensATraiter: (n: number, enRetard: number) =>
-    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
+    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter (entretiens annuels de ton équipe)${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
   relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
   arretsAVerifier: (n: number) => (n > 1 ? `${n} arrêts à vérifier : justificatif non reçu ou non vérifié après 48 h.` : "1 arrêt à vérifier : justificatif non reçu ou non vérifié après 48 h."), // RG-GTA-166
