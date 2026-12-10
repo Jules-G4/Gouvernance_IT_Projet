@@ -457,7 +457,11 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .tableauRapport { width: 100%; border-collapse: collapse; font-size: var(--jules-t-md); }
 .tableauRapport caption { text-align: left; font-weight: var(--jules-poids-action); padding-bottom: var(--jules-esp-2); }
 .tableauRapport th, .tableauRapport td { text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; }
-.tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
+.tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); background: var(--jules-surface-2); border-bottom: 2px solid var(--jules-bordure-carte); }
+/* D-398 : rapport plus net : lignes alternées, chiffres alignés, total mis en valeur */
+.tableauRapport tbody tr:nth-child(even) { background: color-mix(in srgb, var(--jules-surface-2) 45%, transparent); }
+.tableauRapport td { font-variant-numeric: tabular-nums; }
+.tableauRapport .ligneTotalRapport th, .tableauRapport .ligneTotalRapport td { font-weight: var(--jules-poids-action); border-top: 2px solid var(--jules-bordure-carte); background: var(--jules-surface-2); }
 .valeurBarre { display: block; }
 .barreRapport { display: block; height: 6px; margin-top: var(--jules-esp-1); border-radius: var(--jules-radius-champ); background: var(--jules-action); }
 

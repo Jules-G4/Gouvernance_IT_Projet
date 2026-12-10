@@ -39,7 +39,7 @@ export function lignesStats(t: Exclude<TableauStats, "stats-tout">, st: Statisti
     ];
     case "stats-conversion": return st.taux.map((x) => ({ etape: `${x.de} → ${x.vers}`, depart: x.depart, arrivee: x.arrivee, taux: x.pourcent }));
     case "stats-sources": return st.sources.lignes.map((l) => ({ source: l.source, nb: l.nombre, part: l.pourcent }));
-    case "stats-mois": return st.mois.valeurs.map((m) => ({ mois: m.mois, nb: m.valeur }));
+    case "stats-mois": return st.mois.valeurs.map((m) => ({ mois: m.libelle, nb: m.valeur }));
   }
 }
 
@@ -47,7 +47,7 @@ export function lignesStats(t: Exclude<TableauStats, "stats-tout">, st: Statisti
 export function lignesStatsTout(st: StatistiquesVue): Valeurs[] {
   const f = st.filtre;
   const l: Valeurs[] = [
-    { section: "Filtres", libelle: "Période", valeur: `${f.du} → ${f.au}`, detail: "" },
+    { section: "Filtres", libelle: "Période", valeur: `du ${f.du.split("-").reverse().join("/")} au ${f.au.split("-").reverse().join("/")}`, detail: "" },
     { section: "Filtres", libelle: "Services", valeur: f.services.join(", ") || "Tous", detail: "" },
     { section: "Filtres", libelle: "Statuts", valeur: f.statuts.map((s) => LIBELLE_STATUT[s]).join(", ") || "Tous (hors brouillon)", detail: "" },
     { section: "Filtres", libelle: "Offres", valeur: f.offres.length ? `${f.offres.length} offre(s) choisie(s)` : "Toutes", detail: "" },
