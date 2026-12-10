@@ -53,7 +53,13 @@ function xmlFeuille(f: Feuille): string {
   f.lignes.forEach((l, r) => {
     rows.push(`<row r="${r + 2}">${l.map((c, i) => cellule(`${lettre(i)}${r + 2}`, c, f.colonnes[i] ?? null)).join("")}</row>`);
   });
-  const cols = f.colonnes.map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="22" customWidth="1"/>`).join("");
+  // D-398 : largeur de colonne adaptée au contenu (12 à 60 caractères), pour que les intitulés soient lisibles sans élargir à la main
+  const largeur = (i: number) => {
+    const long = (c: Cellule) => (typeof c === "string" ? Math.max(...c.split("\n").map((x) => x.length)) : typeof c === "number" ? String(c).length + 2 : c && typeof c === "object" ? 11 : 0);
+    const m = Math.max(f.colonnes[i].titre.length, ...f.lignes.map((l) => long(l[i])));
+    return Math.min(60, Math.max(12, Math.ceil(m * 1.1) + 2));
+  };
+  const cols = f.colonnes.map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${largeur(i)}" customWidth="1"/>`).join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${rows.join("")}</sheetData>${f.colonnes.length > 0 ? `<autoFilter ref="A1:${lettre(f.colonnes.length - 1)}${Math.max(1, f.lignes.length + 1)}"/>` : ""}</worksheet>`;
 }
 

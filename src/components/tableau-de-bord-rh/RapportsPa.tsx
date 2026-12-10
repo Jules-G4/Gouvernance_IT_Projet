@@ -135,7 +135,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
                     <td>{l.effectif}</td>
                   </tr>
                 ))}
-                <tr><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
+                <tr className={s.ligneTotalRapport}><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
               </tbody>
             </table></div>
             {jeu === "effectifs" && <p className="legende">Population : collaborateurs actifs à ce jour, freelances compris. People Insights ne compte pas les freelances : une moyenne peut donc différer d'un écran à l'autre.</p>}
