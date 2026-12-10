@@ -35,7 +35,7 @@ test.describe("D-140 : Statistiques", () => {
   test("RG-STA-03 : la recherche d'offre propose des offres dès les premières lettres", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/people-analytics?onglet=recrutement");
-    const champ = page.getByRole("combobox", { name: "Rechercher une offre" });
+    const champ = page.getByRole("combobox", { name: "Sélectionner une offre" });
     await champ.fill("Pa");
     await expect(page.getByRole("listbox", { name: "Offres" }).getByRole("option").first()).toBeVisible();
   });
