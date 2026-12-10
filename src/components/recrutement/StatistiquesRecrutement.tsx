@@ -60,10 +60,14 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
     <div className={s.pile}>
       <div className={s.entete}>
         <h2>Statistiques de recrutement</h2>
-        <div className={s.actions}>
-          <a href={`/people-analytics/codir?${new URLSearchParams({ services: f.services.join(","), offres: f.offres.join(","), statuts: f.statuts.join(","), du: f.du, au: f.au }).toString()}`} className={classeBouton({ variante: "secondaire", compact: true, children: "x" })} download>Synthèse CODIR (PDF)</a>
-          {exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}
-        </div>
+        {/* D-401 : une seule entrée « Exporter » au premier niveau ; la synthèse CODIR et l'export de tous les tableaux sont dedans */}
+        <details className={s.menuExport}>
+          <summary className={classeBouton({ variante: "secondaire", children: "x" })}>Exporter</summary>
+          <div className={s.menuExportContenu}>
+            <a href={`/people-analytics/codir?${new URLSearchParams({ services: f.services.join(","), offres: f.offres.join(","), statuts: f.statuts.join(","), du: f.du, au: f.au }).toString()}`} className={classeBouton({ variante: "secondaire", compact: true, children: "x" })} download>Synthèse CODIR (PDF)</a>
+            {exporter("stats-tout", "Statistiques de recrutement (tous les tableaux)", lignesStatsTout(st).length)}
+          </div>
+        </details>
       </div>
       <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
       {alertes.length > 0 && (

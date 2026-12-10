@@ -388,14 +388,14 @@ export function EnTetePage({
 }
 
 /* ---------- C-04 Onglets de navigation entre deux vues ---------- */
-export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean; compteur?: number | string }[] }) {
+export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean; compteur?: number | string; /** D-401 : ce que compte le badge, dit au survol et au lecteur d'écran. */ aideCompteur?: string }[] }) {
   return (
     <nav aria-label={etiquette}>
       <div className={s.onglets}>
         {onglets.map((o) => (
           <Link key={o.href} href={o.href} className={s.onglet} aria-current={o.actif ? "page" : undefined}>
             {o.libelle}
-            {o.compteur !== undefined && <Badge statut="neutre" icone={null}>{o.compteur}</Badge>}
+            {o.compteur !== undefined && <span title={o.aideCompteur}><Badge statut="neutre" icone={null}>{o.compteur}</Badge>{o.aideCompteur && <span className="sr-only"> ({o.aideCompteur})</span>}</span>}
           </Link>
         ))}
       </div>
