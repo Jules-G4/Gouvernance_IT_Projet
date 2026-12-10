@@ -11,7 +11,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces
 test.describe("Mobile (390 px) : pas de débordement horizontal", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   const PAGES: Record<string, string[]> = {
-    rh: ["/", "/recrutement", "/recrutement/onboarding", "/people-analytics", "/people-analytics?onglet=recrutement", "/people-analytics?onglet=rapports", "/people-analytics?onglet=insights"],
+    rh: ["/", "/recrutement", "/onboarding", "/people-analytics", "/people-analytics?onglet=recrutement", "/people-analytics?onglet=rapports", "/people-analytics?onglet=insights"],
     manager: ["/"], collaborateur: ["/"],
   };
   for (const [compte, chemins] of Object.entries(PAGES)) {
@@ -32,15 +32,15 @@ test.describe("Mobile (390 px) : pas de débordement horizontal", () => {
 test.describe("Onboarding (D-355)", () => {
   test("RH : la liste propose la recherche et le filtre de statut, dans l'URL", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/onboarding?statut=en_cours");
+    await page.goto("/onboarding?statut=en_cours");
     await expect(page.getByRole("heading", { level: 1, name: "Onboarding" })).toBeVisible();
     const filtre = page.getByRole("search", { name: "Filtrer les onboardings" });
     if (await filtre.count()) await expect(filtre.getByLabel("Statut")).toHaveValue("en_cours");
   });
   test("RH : une fiche d'onboarding a son sommaire d'ancres", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/recrutement/onboarding");
-    const lien = page.locator('a[href^="/recrutement/onboarding/"]').filter({ hasNotText: /Départs/ }).first();
+    await page.goto("/onboarding");
+    const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first();
     test.skip(!(await lien.count()), "aucun onboarding dans la base de démo");
     await lien.click();
     await expect(page.getByRole("navigation", { name: "Sections de la fiche" })).toBeVisible();

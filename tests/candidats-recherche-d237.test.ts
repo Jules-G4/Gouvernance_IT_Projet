@@ -36,7 +36,7 @@ describe("D-276 : une seule barre de recherche par page", () => {
     for (const c of ["/recrutement", "/recrutement/demandes", "/recrutement/vivier", "/recrutement/calendrier"]) expect(rechercheUtileSur(c)).toBe(true);
   });
   it("retirée de l'Onboarding, du tableau d'une offre (recherche propre) et des formulaires", () => {
-    for (const c of ["/recrutement/onboarding", "/recrutement/onboarding/abc", "/recrutement/offres/abc", "/recrutement/offres/nouvelle", "/recrutement/offres/abc/modifier", "/recrutement/mes-candidatures", "/recrutement/modeles-grille"]) expect(rechercheUtileSur(c)).toBe(false);
+    for (const c of ["/onboarding", "/onboarding/abc", "/recrutement/offres/abc", "/recrutement/offres/nouvelle", "/recrutement/offres/abc/modifier", "/recrutement/mes-candidatures", "/recrutement/modeles-grille"]) expect(rechercheUtileSur(c)).toBe(false);
   });
   it("D-301 : la barre est sur la ligne des onglets, plus au-dessus (le layout ne la rend plus)", () => {
     expect(layout).not.toContain("<RechercheCandidatsSelonPage");

@@ -187,7 +187,7 @@ Attendu **partout** : message neutre « Oups, cette page n'est pas pour toi. » 
 
 | # | Qui | Tape ou tente | Attendu | OK / KO / Capture |
 |---|---|---|---|---|
-| C1 | 1004 | `/recrutement`, `/recrutement/statistiques`, `/recrutement/onboarding`, `/recrutement/vivier` | Refus neutre. | ☐OK ☐KO · |
+| C1 | 1004 | `/recrutement`, `/recrutement/statistiques`, `/onboarding`, `/recrutement/vivier` | Refus neutre. | ☐OK ☐KO · |
 | C2 | 1004 | `/administration`, `/administration/import`, `/imports` | Refus neutre. | ☐OK ☐KO · |
 | C3 | 1004 | `/entretiens/<id d'un entretien d'un autre>` ; `/collaborateurs/<id d'un collègue>` ; `/collaborateurs` | Refus ; pas de liste. | ☐OK ☐KO · |
 | C4 | 1004 | `/dev/composants` | Page introuvable en production (non liée, absente). | ☐OK ☐KO · |

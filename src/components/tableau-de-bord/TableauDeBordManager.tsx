@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import AValiderClient from "@/app/(app)/absences/a-valider/AValiderClient";
 import { JulesHero, JulesState } from "@/components/jules/Jules";
-import { Banniere, Carte, LienBouton, Repliable } from "@/components/ui/base";
+import { Banniere, Carte, CarteCompteur, LienBouton, Repliable } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Icone } from "@/components/ui/Icone";
 import { jourEnToutesLettres } from "@/lib/absences/ecrans";
@@ -18,6 +18,7 @@ import { urlTableau } from "@/lib/tableau-de-bord/liens";
 import type { BlocAbsents, BlocAlertes, BlocEffectif, BlocSolde, TableauDeBord, TableauDeBordVide } from "@/lib/tableau-de-bord/services";
 import { BlocErreur, BlocJoursClient, FiltrePerimetre, LienChiffres } from "./Interactifs";
 import s from "./tdb.module.css";
+import acc from "@/components/accueil/accueil.module.css";
 
 const NB_SOLDES_VISIBLES = 3; // QTD-04 : 3 lignes puis « Voir les n autres »
 
@@ -55,25 +56,22 @@ function Chiffres({ e, b, ligne, demandes }: { e: BlocEffectif; b: BlocSolde | n
   return (
     <section className={s.chiffresEquipe} aria-labelledby="titre-solde">
       <h2 id="titre-solde" className="sr-only">{TDB.titreSolde}</h2>
-      <ul className={s.tuilesEquipe}>
-        {/* D-144 (retour d'Elsa PAYAN) : « Demandes à valider » (CDC §5.4) toujours présente, en tuile ; la liste Valider / Refuser suit dès qu'il y a une demande */}
+      {/* D-380 (retour d'Elsa) : mêmes tuiles que l'accueil RH (CarteCompteur, même taille de chiffre) */}
+      <div className={acc.chiffresDuJour}>
         {demandes !== null && (
-          <li className={demandes > 0 ? s.tuileAction : undefined} aria-labelledby="tuile-demandes">
-            <span className={s.tuileValeur}>{demandes}</span>
-            <span id="tuile-demandes" className={s.tuileLibelle}>{demandes > 1 ? "demandes à valider" : "demande à valider"}</span>
-            {demandes > 0 ? <a href="#demandes-a-valider" className={s.tuileLien}>Voir les demandes</a> : <span className={s.tuileLibelle}>Rien en attente pour l&apos;instant</span>}
-          </li>
+          <CarteCompteur titre={demandes > 1 ? "Demandes à valider" : "Demande à valider"} chiffre={demandes} statut={demandes > 0 ? "attention" : undefined}
+            lien={demandes > 0 ? <a className="lien-autonome" href="#demandes-a-valider">Voir les demandes</a> : "Rien en attente pour l'instant"} />
         )}
-        <li><span className={s.tuileValeur}>{e.personnes}</span><span className={s.tuileLibelle}>{e.personnes > 1 ? "personnes" : "personne"} · {ligne ? TDB.toutMaLigne : TDB.mesEquipes}</span></li>
-        {b === null ? <li><BlocErreur /></li> : nonApplicable ? (
-          <li><span className={s.tuileValeur}>—</span><span className={s.tuileLibelle}>{TDB.soldeNonApplicable}</span></li>
+        <CarteCompteur titre={e.personnes > 1 ? "Personnes" : "Personne"} chiffre={e.personnes} note={ligne ? TDB.toutMaLigne : TDB.mesEquipes} />
+        {b === null ? <BlocErreur /> : nonApplicable ? (
+          <CarteCompteur titre={TDB.soldeNonApplicable} chiffre="—" />
         ) : (
           <>
-            <li><span className={s.tuileValeur}>{soldeTexte(b.cp!)}</span><span className={s.tuileLibelle}>solde moyen de CP</span></li>
-            <li><span className={s.tuileValeur}>{soldeTexte(b.rtt!)}</span><span className={s.tuileLibelle}>solde moyen de RTT</span></li>
+            <CarteCompteur titre="Solde moyen de CP" chiffre={soldeTexte(b.cp!)} />
+            <CarteCompteur titre="Solde moyen de RTT" chiffre={soldeTexte(b.rtt!)} />
           </>
         )}
-      </ul>
+      </div>
     </section>
   );
 }

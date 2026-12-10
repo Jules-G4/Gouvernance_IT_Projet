@@ -12,7 +12,7 @@
 |---|---|
 | `npm run lint` (tsc) | réussi |
 | `npm test` | 87 fichiers, **1 406 tests verts** |
-| `next build` | réussi (route `/recrutement/onboarding` présente) |
+| `next build` | réussi (route `/onboarding` présente) |
 | Script de droits du suivi de campagne (PGlite) | 8 tests verts |
 
 ## 2. Résultats par point

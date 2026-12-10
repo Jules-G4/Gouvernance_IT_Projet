@@ -24,9 +24,9 @@ describe("RG-REC-116 : jours dans l'étape", () => {
     expect(entreeDansEtape("Nouveau", "2026-11-01", [])).toBe("2026-11-01");
   });
   it("seuils indicatifs : Nouveau 7 j (8 j = attention), Entretien planifié 14 j (10 j = normal)", () => {
-    expect(mentionEtape("Nouveau", 8)).toEqual({ texte: "Depuis 8 j", attention: true });
-    expect(mentionEtape("Nouveau", 7)).toEqual({ texte: "Depuis 7 j", attention: false });
-    expect(mentionEtape("Entretien planifié", 10)).toEqual({ texte: "Depuis 10 j", attention: false });
+    expect(mentionEtape("Nouveau", 8)).toEqual({ texte: "8 j dans l'étape", attention: true });
+    expect(mentionEtape("Nouveau", 7)).toEqual({ texte: "7 j dans l'étape", attention: false });
+    expect(mentionEtape("Entretien planifié", 10)).toEqual({ texte: "10 j dans l'étape", attention: false });
     expect(mentionEtape("Offre envoyée", 9)?.attention).toBe(true);
   });
   it("étapes finales : aucune mention", () => {

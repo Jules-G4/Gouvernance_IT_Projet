@@ -56,7 +56,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
           {fait.acces === "sans_objet" && <p>Le mot de passe de démonstration commun est indiqué dans le README.</p>}
         </Banniere>
         <div className={s.actions}>
-          <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`}>Retour à l'onboarding</LienBouton>
+          <LienBouton href={`/onboarding/${f.onboardingId}`}>Retour à l'onboarding</LienBouton>
           <LienBouton href={`/collaborateurs/${fait.id}`} variante="secondaire">Ouvrir la fiche collaborateur</LienBouton>
         </div>
       </div>
@@ -107,7 +107,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {champ("niveauFormation", "Niveau de formation (facultatif)")}
       <div className={s.actions}>
         <Bouton type="submit" enCours={occupe}>Créer le collaborateur</Bouton>
-        <LienBouton href={`/recrutement/onboarding/${f.onboardingId}`} variante="discret">Compléter plus tard</LienBouton>
+        <LienBouton href={`/onboarding/${f.onboardingId}`} variante="discret">Compléter plus tard</LienBouton>
       </div>
       {confirmer && (
         <FenetreConfirmation titre={`Créer la fiche et le compte de ${v.prenom} ${v.nom} ?`} libelleConfirmer="Créer" libelleAnnuler="Retour au formulaire" enCours={occupe} onAnnuler={() => setConfirmer(false)} onConfirmer={creer}>

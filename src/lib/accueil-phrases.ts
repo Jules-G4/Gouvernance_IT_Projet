@@ -36,7 +36,7 @@ export function varianteDuJour<T>(liste: readonly T[], dateIso: string): T {
 /** Phrase d'accueil : « tout est fait » (humour permis), sinon matin (avant 12 h) ou après-midi. */
 export function introJules(dateIso: string, heure: number, toutFait: boolean): string {
   if (toutFait) return varianteDuJour(VARIANTES.toutFait, dateIso);
-  return varianteDuJour(heure < 12 ? VARIANTES.matin : VARIANTES.apresMidi, dateIso);
+  return varianteDuJour(heure < 5 ? VARIANTES.nuit : heure < 12 ? VARIANTES.matin : heure >= 18 ? VARIANTES.soir : VARIANTES.apresMidi, dateIso);
 }
 
 // ---------------------------------------------------------------------------

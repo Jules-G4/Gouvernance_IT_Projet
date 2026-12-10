@@ -95,5 +95,5 @@ export const LIEN_DETAIL: Record<CarteTbrh, string> = {
   absences: "/absences",
   recrutement: "/recrutement",
   entretiens: "/entretiens",
-  onboarding: "/recrutement/onboarding",
+  onboarding: "/onboarding",
 };

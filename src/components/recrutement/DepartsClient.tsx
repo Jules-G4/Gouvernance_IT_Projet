@@ -23,7 +23,7 @@ export default function DepartsClient({ departs, personnes }: { departs: DepartL
     try {
       const r = await actionOuvrirDepart(v);
       if (r.statut === "session") { window.location.assign("/connexion"); return; }
-      if (r.statut === "ok") { routeur.push(`/recrutement/onboarding/departs/${r.id}`); return; }
+      if (r.statut === "ok") { routeur.push(`/onboarding/departs/${r.id}`); return; }
       if (r.statut === "echec") { setErreurs(r.champs ?? {}); setMessage(r.message ?? "Le départ n'a pas pu être ouvert."); return; }
       setMessage("Oups, cette action n'est pas pour toi.");
     } catch { setMessage("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
@@ -53,7 +53,7 @@ export default function DepartsClient({ departs, personnes }: { departs: DepartL
             {departs.map((d) => (
               <li key={d.id} className={s.ligneProposition}>
                 <span className={s.cellulePrincipale}>
-                  <strong><Link href={`/recrutement/onboarding/departs/${d.id}`}>{d.nom}</Link></strong>
+                  <strong><Link href={`/onboarding/departs/${d.id}`}>{d.nom}</Link></strong>
                   <span className={s.meta}>{d.poste ? `${d.poste} · ` : ""}départ le {dateFr(d.dateDepart)} · {libelleMotifDepart(d.motif)} · {d.faites} / {d.total} étapes</span>
                 </span>
                 {d.enRetard > 0 && <Badge statut="erreur" icone={null}>{d.enRetard} en retard</Badge>}

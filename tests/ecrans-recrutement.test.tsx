@@ -28,7 +28,7 @@ describe("Écrans du module B", () => {
     expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).toContain("Vivier");
     expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).not.toContain("Statistiques");
     expect(renderToString(<OngletsRecrutement actif="offres" rh={false} />)).not.toContain("Vivier");
-    expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).not.toContain("/recrutement/onboarding"); // D-250 : l'onboarding est dans la barre latérale du RH, plus dans les onglets
+    expect(renderToString(<OngletsRecrutement actif="offres" rh={true} />)).not.toContain("/onboarding"); // D-250 : l'onboarding est dans la barre latérale du RH, plus dans les onglets
   });
   it("RB-02 : le RH voit l'offre et son intitulé ; une offre publiée s'affiche", () => {
     const html = renderToString(<OffresClient offres={[offre()]} rh={true} />);
@@ -56,7 +56,7 @@ describe("Écrans du module B", () => {
   // Refonte graphique (D-099, R7, R8) : « Déplacer » devient un bouton icône nommé ; les droits (RH / manager / offre fermée) ne changent pas
   describe.each([
     ["RH_ADMIN", true, true, true],
-    ["MANAGER de l'offre", false, true, true],
+    ["MANAGER de l'offre (consultation seule, D-381)", false, true, false],
     ["offre pourvue (lecture seule)", true, false, false],
   ])("Kanban, %s", (_nom, estRh, ouverte, deplacable) => {
     const k: KanbanVue = {

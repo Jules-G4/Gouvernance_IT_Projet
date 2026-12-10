@@ -17,6 +17,9 @@ import SyntheseDashboard from "@/components/tableau-de-bord-rh/SyntheseDashboard
 import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { EnTetePage, Onglets } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
+import { DIRECTIONS } from "@/lib/tableau-de-bord-rh/effectifs";
+import { debutFenetre, lireFiltreSynthese } from "@/lib/tableau-de-bord-rh/synthese-pa";
+import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
 import { ouvrirRec } from "../recrutement/garde";
 
 export const metadata: Metadata = { title: "People analytics" };
@@ -30,7 +33,26 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
   if (!g.ctx.estRh) return <AccesRefuse />;
   const q = await searchParams;
   const o = typeof q.onglet === "string" && (ONGLETS as readonly string[]).includes(q.onglet) ? (q.onglet as Onglet) : "synthese";
-  const lien = (x: Onglet) => (x === "synthese" ? "/people-analytics" : `/people-analytics?onglet=${x}`);
+  // D-383 : un seul filtre (service + période) pour tous les onglets, porté par l'adresse et conservé au changement d'onglet.
+  // Le filtre fin des statistiques de recrutement (offres, statuts, dates) reste propre à cet onglet.
+  const commun = lireFiltreSynthese(q);
+  const jour = g.ctx.dateRef;
+  const unService = typeof q.services === "string" && !q.services.includes(",") && q.services ? q.services : null;
+  const serviceCommun = commun.service ?? (unService && DIRECTIONS.some((d) => d.code === unService) ? unService : null);
+  const portee = new URLSearchParams();
+  if (serviceCommun) portee.set("service", serviceCommun);
+  if (commun.periode !== 12) portee.set("periode", String(commun.periode));
+  const lien = (x: Onglet) => {
+    const p = new URLSearchParams(x === "synthese" ? {} : { onglet: x });
+    for (const [k, v] of portee) p.set(k, v);
+    const t = p.toString();
+    return t ? `/people-analytics?${t}` : "/people-analytics";
+  };
+  const annee = periodeParDefaut(jour);
+  const specifique = Boolean(str(q.services) || str(q.offres) || str(q.statuts) || str(q.du) || str(q.au));
+  const filtreRecrutement = specifique
+    ? { services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) }
+    : { services: serviceCommun ?? undefined, offres: undefined, statuts: undefined, du: commun.periode === 12 ? annee.du : debutFenetre(jour, commun.periode), au: commun.periode === 12 ? annee.au : jour };
   return (
     <div className={s.pile}>
       <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Tableau de bord, effectifs, recrutement et indicateurs RH de l'entreprise." />
@@ -46,7 +68,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
       />
       {o === "synthese" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
-      {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve({ services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) })} />}
+      {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}
       {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={await listerRapportsEnregistres(g.ctx).catch(() => [])} />}
       {o === "insights" && <AideALaLecture integre />}
     </div>

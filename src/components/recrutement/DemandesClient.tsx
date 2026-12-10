@@ -4,7 +4,7 @@
  * (motif obligatoire). Le navigateur n'envoie que ses choix ; le serveur contrôle rôle, périmètre et statut.
  */
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
@@ -28,7 +28,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
   const [refus, setRefus] = useState<DemandeVue | null>(null);
   const [motif, setMotif] = useState("");
   // D-253 : filtre par statut ; le RH arrive sur « À traiter », le manager voit tout
-  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "refusee" | "toutes">(rh && demandes.some((d) => d.statut === "en_attente") ? "en_attente" : "toutes");
+  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "refusee" | "annulee" | "toutes">(rh && demandes.some((d) => d.statut === "en_attente") ? "en_attente" : "toutes");
   // Arrivée par « Voir la demande » (adresse avec #demande-…) : on montre toutes les demandes et on se place sur la bonne
   useEffect(() => {
     const m = window.location.hash.match(/^#(demande-[0-9a-f-]+)$/);
@@ -53,11 +53,15 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
     return false;
   }
 
-  const visibles = filtre === "toutes" ? demandes : demandes.filter((d) => d.statut === filtre);
+  // D-384 : le message de confirmation s'affiche en haut de page : on y ramène la vue (audit 10/12, C3 : envoi sans confirmation visible, risque de doublon)
+  const refMessage = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (message) refMessage.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [message]);
+  const annulee = (d: { statut: string; offreStatut: string | null }) => d.statut === "acceptee" && d.offreStatut === "annulee";
+  const visibles = filtre === "toutes" ? demandes : filtre === "annulee" ? demandes.filter(annulee) : filtre === "acceptee" ? demandes.filter((d) => d.statut === "acceptee" && !annulee(d)) : demandes.filter((d) => d.statut === filtre);
   return (
     <div className={s.pile}>
       <EnTetePage titre="Demandes de recrutement" sousTitre={rh ? "Les besoins des managers à étudier : accepte pour créer l'offre, ou refuse avec un motif." : "Décris un besoin de recrutement ; le service RH l'étudie et crée l'offre."} />
-      {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
+      {message && <div ref={refMessage} tabIndex={-1}><Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "succes" ? "status" : "alert"}><p>{message.texte}</p></Banniere></div>}
       {!rh && (
         <Carte as="section" aria-labelledby="h-nouvelle-demande" className={s.pile}>
           <h2 id="h-nouvelle-demande">Déposer une demande</h2>
@@ -83,7 +87,8 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
           etiquette="Filtrer les demandes par statut" valeur={filtre} onChange={setFiltre}
           options={[
             { valeur: "en_attente", libelle: `À traiter (${demandes.filter((d) => d.statut === "en_attente").length})` },
-            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee").length})` },
+            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee" && !annulee(d)).length})` },
+            { valeur: "annulee", libelle: `Offre annulée (${demandes.filter(annulee).length})` },
             { valeur: "refusee", libelle: `Refusées (${demandes.filter((d) => d.statut === "refusee").length})` },
             { valeur: "toutes", libelle: `Toutes (${demandes.length})` },
           ]}
@@ -91,7 +96,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
         {visibles.length === 0 ? <EtatVide titre={demandes.length > 0 ? "Aucune demande avec ce statut." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."} /> : (
           <ul className={`${s.listePropositions} ${s.listeDemandes}`}>
             {visibles.map((d) => (
-              <li key={d.id} id={`demande-${d.id}`} className={`${s.ligneProposition} ${s.carteDemande}`} data-statut={d.statut}>
+              <li key={d.id} id={`demande-${d.id}`} className={`${s.ligneProposition} ${s.carteDemande}`} data-statut={annulee(d) ? "annulee" : d.statut}>
                 <span className={s.cellulePrincipale}>
                   <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>
                   <span className={s.meta}>Déposée le {dateFr(d.creeLe.slice(0, 10))}</span>
@@ -110,6 +115,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
                     {d.statut === "acceptee" && !d.offreId && <Badge statut="attention" icone={null}>Offre non créée ou non reliée</Badge>}
                     {rh && d.statut === "acceptee" && !d.offreId && <Bouton compact variante="secondaire" onClick={() => { setOffreChoisie(""); setRelier(d); }}>Relier à une offre</Bouton>}
                     {!rh && d.statut === "acceptee" && !d.offreId && <span className={s.meta}>Le service RH n&apos;a pas encore relié cette demande à une offre.</span>}
+                    {annulee(d) && <Badge statut="erreur" icone="croix">Offre annulée par le service RH</Badge>}
                     {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre en préparation par le service RH.</span>}
                   </div>
                 </span>

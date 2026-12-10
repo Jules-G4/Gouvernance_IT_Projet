@@ -17,7 +17,7 @@ import { Anneau } from "./Anneau";
 import { Barres } from "./Barres";
 import FiltresEffectifs from "./FiltresEffectifs";
 import {
-  AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, lireFiltreEffectifs, resumeTuile, STATUTS, TEMPS, tuileUtile, versRechercheEffectifs,
+  AGES, ANCIENNETES, basculerFiltre, CLES_FILTRE, CONTRATS, DIRECTIONS, lignesExportEffectifs, lireFiltreEffectifs, resumeTuile, STATUTS, TEMPS, tuileUtile, versRechercheEffectifs,
   type CleFiltre, type FiltreEffectifs, type TableauEffectifs,
 } from "@/lib/tableau-de-bord-rh/effectifs";
 import type { Decoupage } from "@/lib/tableau-de-bord-rh/calculs";
@@ -109,7 +109,7 @@ export default function VueEffectifs({ t: initial, activite, titre = "Où en est
         <h2 id="tdb-rh-titre">{titre}</h2>
         <span className={st.bandeauActions}><BoutonExport
           e={{ tableau: "tdb-effectifs", titre: "Tableau de bord des effectifs", avertissements: ["Chiffres agrégés, filtres compris ; un groupe de moins de 5 personnes n'est jamais détaillé."], effectifs: filtresExport, phrase: "simple", messagePret: "nombre", libelleAccessible: "Exporter le tableau de bord des effectifs" }}
-          colonnes={["tuile", "libelle", "valeur"]} filtres={{}} tri={null} nbLignes={t.effectif === null ? 0 : 1}
+          colonnes={["tuile", "libelle", "valeur"]} filtres={{}} tri={null} nbLignes={t.effectif === null ? 0 : lignesExportEffectifs(t).length}
         /></span>
       </div>
       <p className={st.grandChiffre}>

@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces
 test.setTimeout(240_000);
 
 const ECRANS: Record<"rh" | "manager" | "collaborateur", [string, string][]> = {
-  rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["pipeline", "/recrutement/pipeline"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["onboarding", "/recrutement/onboarding"], ["pa-effectifs", "/people-analytics"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["imports", "/imports"]],
+  rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["pipeline", "/recrutement/pipeline"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["onboarding", "/onboarding"], ["pa-effectifs", "/people-analytics"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["imports", "/imports"]],
   manager: [["accueil", "/"], ["recrutement", "/recrutement"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["entretiens", "/entretiens"]],
   collaborateur: [["accueil", "/"], ["recrutement", "/recrutement"], ["absences", "/absences"], ["entretiens", "/entretiens"], ["moi", "/moi"]],
 };
@@ -54,8 +54,8 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
         }
         if (compte === "rh") {
           try {
-            await page.goto("/recrutement/onboarding");
-            await page.locator('a[href^="/recrutement/onboarding/"]').filter({ hasNotText: /Départs/ }).first().click({ timeout: 8000 });
+            await page.goto("/onboarding");
+            await page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first().click({ timeout: 8000 });
             await prise(page, `${compte}-${largeur}-onboarding-fiche`);
           } catch (e) { absents.push(`onboarding fiche: ${String(e).slice(0, 80)}`); }
         }

@@ -120,7 +120,7 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
 .badge.info { background: var(--jules-info-fond); color: var(--jules-info-texte); }
 .badge.information { background: var(--jules-information-fond); color: var(--jules-information-texte); }
 .badge.inactif { background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); }
-.badge.neutre { background: var(--jules-surface-2); color: var(--jules-brun); }
+.badge.neutre { background: var(--jules-surface-2); color: var(--jules-brun); box-shadow: inset 0 0 0 1px var(--jules-bordure); } /* D-377 : reste lisible sur une ligne survolée */
 .badge.poudre { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); }
 
 /* ---------- C-07 Avatar ---------- */
@@ -422,7 +422,7 @@ button.onglet { font-family: inherit; cursor: pointer; }
 }
 .panneauTableau ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-5); }
 .filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
-.paginationTableau { display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
+.paginationTableau { position: relative; z-index: 2; display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
 .paginationTableau .bouton { min-height: var(--jules-cible-tactile); }
 .actionsTableau { display: flex; gap: var(--jules-esp-3); align-items: center; }
 

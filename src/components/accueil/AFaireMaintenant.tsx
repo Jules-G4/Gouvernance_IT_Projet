@@ -18,6 +18,7 @@ import { nbGrillesEnRetard } from "@/lib/recrutement/grilles-en-retard";
 import { mesFilleuls } from "@/lib/recrutement/parrain";
 import { tachesParrainAFaire } from "@/lib/recrutement/parrain-regles";
 import { contexteRec } from "@/lib/recrutement/contexte";
+import { nbFavorisRecents } from "@/lib/recrutement/favoris";
 import { monQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -78,7 +79,7 @@ const sourceRecrutementRh = (ordre: number) => proteger(async () => {
   const dpae = await alertesDpae(ctx).catch(() => []);
   if (dpae.length) {
     const retard = dpae.filter((x) => x.niveau === "bloquant").length;
-    lignes.push({ id: "rec-dpae", ordre, texte: `${dpae.length} DPAE à enregistrer${retard ? ` (dont ${retard} en retard : obligation légale)` : ""}`, lien: { href: "/recrutement/onboarding", libelle: "Ouvrir" } });
+    lignes.push({ id: "rec-dpae", ordre, texte: `${dpae.length} DPAE à enregistrer${retard ? ` (dont ${retard} en retard : obligation légale)` : ""}`, lien: { href: "/onboarding", libelle: "Ouvrir" } });
   }
   return sourceOk(lignes);
 });
@@ -150,6 +151,13 @@ const sourceParrainage = () => proteger(async () => {
 });
 
 /** D-303 (RG-REC-131) : approbations de salaire en attente sur les offres du manager. */
+// D-382 : profils marqués favoris par un manager sur MES offres (7 jours) : cloche seulement
+const sourceFavorisManager = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  const n = await nbFavorisRecents(c.ctx);
+  return sourceOk([n > 0 ? { id: "favoris-manager", ordre: 4, information: true, notifSeulement: true, texte: n > 1 ? `${n} profils ont été marqués favoris par un manager sur tes offres.` : "1 profil a été marqué favori par un manager sur tes offres.", lien: { href: "/recrutement", libelle: "Voir mes offres" } } : null]);
+});
 const sourceApprobations = () => proteger(async () => {
   const c = await contexteRec();
   if (c.etat !== "actif") return sourcePanne;
@@ -193,7 +201,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceCandidatures(3), sourceEntretiensRecrutement(4), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceApprobations(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceEntretiensRecrutement(4), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceApprobations(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {
@@ -201,7 +209,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
   }
   return { etat: "aucune" };
 }
@@ -225,8 +233,10 @@ export async function lignesVisiblesDeLaCarte(): Promise<LigneFaire[] | null> {
  * Retourne la carte composée (tâches cochées masquées), ou null (statut inactif, vue sans carte).
  * L'accueil copilote (D-094) l'appelle UNE fois et en tire l'état du jour et la phrase de Jules : aucune lecture en double.
  */
-export async function chargerCarte(demandes?: SourceFaire, tout = false): Promise<CarteFaire | null> {
-  const l = await lireSources(demandes);
+export async function chargerCarte(demandes?: SourceFaire, tout = false, avecNotifs = false): Promise<CarteFaire | null> {
+  const lu = await lireSources(demandes);
+  // D-380 : les lignes « notification seulement » (ex. demande acceptée) restent hors de « Mes tâches »
+  const l = lu.etat === "carte" && !avecNotifs ? { ...lu, sources: lu.sources.map((x) => (x.statut === "ok" ? { ...x, lignes: x.lignes.filter((y) => !y.notifSeulement) } : x)) } : lu;
   if (l.etat === "aucune") return null;
   if (l.etat === "panne") return { etat: "panne" };
   const masques = await lireMasques(l.moiId, l.vue);

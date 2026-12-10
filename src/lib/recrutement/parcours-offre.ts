@@ -17,6 +17,6 @@ export function etapesOffre(o: { colonne: Colonne; signature: "en_attente" | "si
     { numero: 1, titre: "Faire approuver le salaire", aide: "Bloc « Approbation de l'offre » : le salaire proposé est validé avant l'envoi.", etat: e1 },
     { numero: 2, titre: "Passer la carte en « Offre envoyée »", aide: "Dans le tableau, après approbation et avec un entretien planifié ou réalisé.", etat: e2 },
     { numero: 3, titre: "Renseigner les conditions et envoyer la signature", aide: "Bloc « Suivi de l'offre » : rémunération, date d'entrée, lieu, puis le lien de signature.", etat: e3 },
-    { numero: 4, titre: "Noter la réponse, puis intégrer", aide: "Réponse du candidat, puis déplacer la carte en « Intégré » avec la date d'arrivée.", etat: e4 },
+    { numero: 4, titre: "Noter la réponse, puis intégrer", aide: "Réponse du candidat, puis cliquer sur « Intégrer » (le profil du collaborateur est créé à ce moment-là) avec la date d'arrivée.", etat: e4 },
   ];
 }
