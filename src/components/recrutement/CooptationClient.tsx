@@ -23,7 +23,7 @@ export default function CooptationClient({ offreId, intitule }: { offreId: strin
     setOccupe(true); setInfo(null); setErreurs({});
     const r = (await actionRecommander(offreId, v)) as Retour;
     setOccupe(false);
-    if (r.statut === "ok") { setInfo({ type: "succes", texte: "Merci ! Le service RH contactera cette personne." }); setV({ prenom: "", nom: "", email: "", message: "", accord: false }); setOuvert(false); return; }
+    if (r.statut === "ok") { setInfo({ type: "succes", texte: "Merci ! Sa candidature est créée : le service RH la verra dans « Nouveau » avec la provenance « Recommandation »." }); setV({ prenom: "", nom: "", email: "", message: "", accord: false }); setOuvert(false); return; }
     if (r.statut === "session") { window.location.assign("/connexion"); return; }
     if (r.champs) setErreurs(r.champs);
     setInfo({ type: "erreur", texte: r.code ? texteCode(r.code) : texteCode("REC_ERREUR") });
@@ -40,9 +40,9 @@ export default function CooptationClient({ offreId, intitule }: { offreId: strin
           <Champ id={`coop-email-${offreId}`} libelle="Adresse e-mail" type="email" value={v.email} maxLength={255} erreur={erreurs.email} onChange={(e) => setV({ ...v, email: e.target.value })} />
           <ZoneTexte id={`coop-message-${offreId}`} libelle="Pourquoi cette personne ? (facultatif)" value={v.message} rows={3} onChange={(e) => setV({ ...v, message: e.target.value })}
             aide={`Parle de ses compétences pour le poste, rien d'autre. ${v.message.length} / ${MAX_MESSAGE_COOPTATION}`} erreur={erreurs.message} />
-          <Choix checked={v.accord} onChange={(e) => setV({ ...v, accord: e.target.checked })}>Cette personne est d&apos;accord pour que le service RH la contacte.</Choix>
+          <Choix checked={v.accord} onChange={(e) => setV({ ...v, accord: e.target.checked })}>Cette personne est d&apos;accord pour que le service RH la contacte et traite sa candidature.</Choix>
           {erreurs.accord && <p role="alert" className="legende">{erreurs.accord}</p>}
-          <p className="legende">Ces informations sont gardées 60 jours au plus et supprimées dès que le service RH a contacté la personne.</p>
+          <p className="legende">Une candidature est créée tout de suite pour cette offre. Le service RH informe la personne du traitement de ses données.</p>
           <div style={{ display: "flex", gap: "var(--jules-esp-2)" }}>
             <Bouton type="submit" enCours={occupe}>Envoyer la recommandation</Bouton>
             <Bouton variante="discret" onClick={() => setOuvert(false)}>Annuler</Bouton>

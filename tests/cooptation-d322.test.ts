@@ -17,3 +17,16 @@ describe("D-322 cooptation", () => {
     expect(lireSaisieCooptation(null).accord).toBe(false);
   });
 });
+
+// D-397 : une recommandation crée directement une candidature « Recommandation » (plus d'acceptation RH)
+import { SOURCES, SOURCES_SAISIE } from "@/lib/recrutement/regles";
+import { SOURCE_DE_CODE } from "@/lib/recrutement/filtre-codes";
+describe("D-397 recommandation", () => {
+  it("« Recommandation » est une source ; « Cooptation » reste lisible (historique) mais n'est plus saisie", () => {
+    expect(SOURCES).toContain("Recommandation");
+    expect(SOURCES).toContain("Cooptation");
+    expect(SOURCES_SAISIE).toContain("Recommandation");
+    expect(SOURCES_SAISIE).not.toContain("Cooptation");
+    expect(SOURCE_DE_CODE("recommandation")).toBe("Recommandation");
+  });
+});
