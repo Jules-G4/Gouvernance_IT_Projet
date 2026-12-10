@@ -89,7 +89,7 @@ describe("Écran", () => {
     const sans = renderToString(<VueEffectifs t={tableauEffectifs(base(), {}, J)} activite={[]} />).replaceAll("<!-- -->", "");
     for (const t of ["Effectifs par direction", "Effectifs par statut"]) expect(sans).toContain(t);
     for (const t of ["Pyramide des âges", "Effectifs par type de contrat", "Effectifs par temps de travail"]) expect(sans).not.toContain(`aria-label="${t}"`);
-    expect(sans).toContain("Effectifs par temps de travail</span> : non détaillé (groupes de moins de 5 personnes)");
+    expect(sans).toContain("Effectifs par temps de travail</span> : Temps plein : au moins 90 % ; Autres (effectifs réduits) : au plus 10 %");
     expect(sans).toContain('href="/?directions=RH#tdb-rh"');
     expect(h).not.toContain("<pattern");
     expect(h).toContain("Exporter");
