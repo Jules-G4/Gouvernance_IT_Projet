@@ -1519,7 +1519,7 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-REC-143** Décision : le candidat saisit son nom et coche la case ; acceptation ou refus ; le PDF est régénéré de façon déterministe (date d'édition figée) et son SHA-256 est comparé à celui enregistré ; décision irréversible, une seule fois.
 - **RG-REC-144** Preuve conservée : empreinte du document, instant, nom saisi, empreinte hachée (HMAC) de l'adresse du visiteur ; pas d'adresse en clair. Événement tracé dans le journal du recrutement sans le contenu des conditions.
 - **RG-REC-145** Limite assumée : signature électronique **simple** (eIDAS), pas de certificat ; aucune décision automatique de recrutement ; l'acceptation vaut accord sur l'offre, le contrat écrit reste établi par la RH.
-- **RG-PA-RAP-01** Rapport : jeu de données (effectifs, recrutement) × dimension × mesure choisis dans des listes fermées ; aucune requête libre ni colonne nominative ; réservé au RH.
+- **RG-PA-RAP-01** (complété D-393, validé par Elsa le 10/12 : suppression complémentaire, un reste masqué sous 5 est réuni au plus petit groupe visible, libellé « Autres (regroupés) ») Rapport : jeu de données (effectifs, recrutement) × dimension × mesure choisis dans des listes fermées ; aucune requête libre ni colonne nominative ; réservé au RH.
 - **RG-PA-RAP-02** Seuil de 5 personnes : un groupe plus petit n'est jamais affiché seul, il rejoint « Autres (moins de 5) », masqué s'il reste sous 5.
 - **RG-PA-RAP-03** Un salaire moyen n'est jamais calculé pour moins de 5 personnes ; export CSV sans formule de tableur injectée.
 - **RG-PA-RAP-04** Références externes : table éditable (indicateur, valeur, unité, source, année) ; source obligatoire ; aucune valeur pré-remplie.
