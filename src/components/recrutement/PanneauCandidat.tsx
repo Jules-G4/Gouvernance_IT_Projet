@@ -8,6 +8,7 @@ import LienCreneaux from "./LienCreneaux";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
+import RegistreDroits from "@/components/recrutement/RegistreDroits";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import MenuActions from "@/components/ui/MenuActions";
 import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/ui/interactifs";
@@ -440,6 +441,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
               )}
             </section>
           )}
+          {rh && <RegistreDroits carteId={fiche.id} />}
           {fiche.site?.peutEffacer && (
             <section aria-labelledby="h-droits" className={s.blocFiche}>
               <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>

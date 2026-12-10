@@ -2,6 +2,7 @@
  * D-319 (RG-PA-RET-01 à 03) : « Vigilance de rétention » par service, agrégée et expliquée. COMPOSANT SERVEUR, RH_ADMIN en vue RH seulement (relu).
  * Jamais de nom : seulement des services d'au moins 5 personnes actives.
  */
+import { DIRECTIONS } from "@/lib/tableau-de-bord-rh/effectifs";
 import { contexteTbrh } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { SEUIL_RETENTION, SEUIL_VIGILANCE_PCT, vigilanceRetention } from "@/lib/tableau-de-bord-rh/vigilance-retention-regles";
 import { Badge, Carte, Tableau } from "@/components/ui/base";
@@ -22,7 +23,7 @@ export default async function VigilanceRetention() {
           colonnes={[{ cle: "service", titre: "Service" }, { cle: "effectif", titre: "Effectif", nombre: true }, { cle: "part", titre: "Part concernée (%)", nombre: true }, { cle: "niveau", titre: "Niveau" }, { cle: "explication", titre: "Pourquoi" }]}
           lignes={r.lignes.map((l) => ({
             cle: l.service,
-            cellules: { service: l.service, effectif: l.effectif, part: l.partPct, niveau: <Badge statut={l.niveau === "attention" ? "attention" : "neutre"}>{l.niveau === "attention" ? "À surveiller" : "RAS"}</Badge>, explication: l.explication },
+            cellules: { service: DIRECTIONS.find((d) => d.code === l.service)?.libelle ?? l.service, effectif: l.effectif, part: String(l.partPct).replace(".", ","), niveau: <Badge statut={l.niveau === "attention" ? "attention" : "neutre"}>{l.niveau === "attention" ? "À surveiller" : "RAS"}</Badge>, explication: l.explication.replace(/(\d)\.(\d)/g, "$1,$2") },
           }))}
         />
       ) : <p className="vide">Aucun service n&apos;a {SEUIL_RETENTION} personnes actives : rien à afficher.</p>}

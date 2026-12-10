@@ -53,6 +53,8 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
   const filtreRecrutement = specifique
     ? { services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) }
     : { services: serviceCommun ?? undefined, offres: undefined, statuts: undefined, du: commun.periode === 12 ? annee.du : debutFenetre(jour, commun.periode), au: commun.periode === 12 ? annee.au : jour };
+  // D-389 : les deux lectures de l'onglet Rapports partent ensemble (elles étaient enchaînées)
+  const rapports = o === "rapports" ? await Promise.all([comparaison(g.ctx), listerRapportsEnregistres(g.ctx).catch(() => [])]) : null;
   return (
     <div className={s.pile}>
       <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Tableau de bord, effectifs, recrutement et indicateurs RH de l'entreprise." />
@@ -69,7 +71,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
       {o === "synthese" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}
-      {o === "rapports" && <RapportsPa comparaison={await comparaison(g.ctx)} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={await listerRapportsEnregistres(g.ctx).catch(() => [])} />}
+      {o === "rapports" && <RapportsPa comparaison={rapports![0]} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports![1]} />}
       {o === "insights" && <AideALaLecture integre />}
     </div>
   );

@@ -96,8 +96,8 @@ function EnveloppeChamp({ id, libelle, erreur, aide, obligatoire, largeur, libel
 export function Champ({
   id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, ...reste
 }: PropsEnveloppe & { ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
-  // Champ date natif : le format suit le navigateur, on rappelle jj/mm/aaaa quand aucune aide n'est donnée.
-  if (reste.type === "date" && !aide) aide = "Format jj/mm/aaaa";
+  // Champ date natif : le format suit le navigateur, l'aide ne promet pas un format précis (D-400) : le navigateur affiche mm/jj/aaaa ou jj/mm/aaaa selon sa langue.
+  if (reste.type === "date") aide = !aide ? "Saisis jour, mois et année, ou choisis dans le calendrier." : aide;
   return (
     <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />
@@ -388,14 +388,14 @@ export function EnTetePage({
 }
 
 /* ---------- C-04 Onglets de navigation entre deux vues ---------- */
-export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean; compteur?: number | string }[] }) {
+export function Onglets({ etiquette, onglets }: { etiquette: string; onglets: { href: string; libelle: string; actif: boolean; compteur?: number | string; /** D-401 : ce que compte le badge, dit au survol et au lecteur d'écran. */ aideCompteur?: string }[] }) {
   return (
     <nav aria-label={etiquette}>
       <div className={s.onglets}>
         {onglets.map((o) => (
           <Link key={o.href} href={o.href} className={s.onglet} aria-current={o.actif ? "page" : undefined}>
             {o.libelle}
-            {o.compteur !== undefined && <Badge statut="neutre" icone={null}>{o.compteur}</Badge>}
+            {o.compteur !== undefined && <span title={o.aideCompteur}><Badge statut="neutre" icone={null}>{o.compteur}</Badge>{o.aideCompteur && <span className="sr-only"> ({o.aideCompteur})</span>}</span>}
           </Link>
         ))}
       </div>

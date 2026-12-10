@@ -24,14 +24,11 @@ async function activite(): Promise<IndicateurActivite[]> {
         return null;
       }
     };
-    const [abs, rec, ent, onb] = await Promise.all([lire<DonneesAbsences>("absences"), lire<DonneesRecrutement>("recrutement"), lire<DonneesEntretiens>("entretiens"), lire<DonneesOnboarding>("onboarding")]);
+    // D-386 : Effectifs ne garde que les absences ; offres, candidatures, entretiens et onboardings vivent dans leurs modules (et 3 lectures serveur en moins)
+    const abs = await lire<DonneesAbsences>("absences");
     return [
       { libelle: "Absents aujourd'hui", valeur: abs?.absents.statut === "ok" ? String(abs.absents.nombre) : "—", href: "/absences" },
       { libelle: "Taux d'absence du mois", valeur: abs?.taux.statut === "ok" ? `${fr1(abs.taux.pourcent)} %` : "—", href: "/absences" },
-      { libelle: "Offres ouvertes", valeur: rec ? String(rec.offresOuvertes) : "—", href: "/recrutement" },
-      { libelle: "Candidatures en cours (toutes offres)", valeur: rec ? String(rec.candidatsEnCours) : "—", href: "/recrutement" },
-      { libelle: "Entretiens annuels signés (campagne en cours)", valeur: ent?.statut === "ok" ? `${ent.pourcentSignes} %` : "—", href: "/entretiens" },
-      { libelle: "Onboardings en cours", valeur: onb?.statut === "ok" ? String(onb.enCours) : onb ? "0" : "—", href: "/onboarding" },
     ];
   } catch {
     return [];

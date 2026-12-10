@@ -53,7 +53,8 @@ export function tauxAcceptation(g: { reponse?: "acceptee" | "refusee" | null }[]
 }
 
 export interface LigneRapport { libelle: string; valeur: number | null; effectif: number }
-export interface Rapport { lignes: LigneRapport[]; total: LigneRapport; masques: number; unite: string; libelleMesure: string; libelleDimension: string }
+/** D-400 : `perimetre` dit ce que le rapport couvre (date de référence ou période) ; `libelleEffectif` nomme ce que compte la dernière colonne (personnes ou candidatures). */
+export interface Rapport { lignes: LigneRapport[]; total: LigneRapport; masques: number; unite: string; libelleMesure: string; libelleDimension: string; perimetre?: string; libelleEffectif?: string; jeu?: string }
 
 /** Mesures dont la valeur est une MOYENNE ou un taux : non affichée pour un groupe de moins de 5 (comptage = déjà agrégé, mais le groupe < 5 est quand même réuni). */
 export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<T>, seuil = SEUIL_RAPPORT): Rapport {
@@ -62,11 +63,20 @@ export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<
   const grands: [string, T[]][] = [], petits: T[] = [];
   let nbPetits = 0;
   for (const [k, g] of groupes) { if (g.length >= seuil) grands.push([k, g]); else { petits.push(...g); nbPetits += 1; } }
+  // D-393 (RG-PA-RAP-01, validé par Elsa le 10/12) : suppression complémentaire. Si le reste masqué est sous le seuil, le total moins les groupes visibles le rendrait calculable ;
+  // on réunit alors le plus petit groupe visible au reste, jusqu'à ce que le reste atteigne le seuil (ou qu'il n'y ait plus rien de visible).
+  let regroupe = false;
+  while (petits.length > 0 && petits.length < seuil && grands.length > 0) {
+    regroupe = true;
+    const i = grands.reduce((m, g, j) => (g[1].length < grands[m][1].length ? j : m), 0);
+    petits.push(...grands[i][1]);
+    grands.splice(i, 1);
+  }
   const ordre = dim.ordre;
   grands.sort((a, b) => (ordre ? ordre.indexOf(a[0]) - ordre.indexOf(b[0]) : dim.code === "mois" ? a[0].localeCompare(b[0]) : b[1].length - a[1].length || a[0].localeCompare(b[0], "fr")));
   const sorties: LigneRapport[] = grands.map(([k, g]) => ({ libelle: k, valeur: mesure.calcul(g), effectif: g.length }));
   let masques = 0;
-  if (petits.length >= seuil) sorties.push({ libelle: `Autres (moins de ${seuil})`, valeur: mesure.calcul(petits), effectif: petits.length });
+  if (petits.length >= seuil) sorties.push({ libelle: regroupe ? "Autres (regroupés)" : `Autres (moins de ${seuil})`, valeur: mesure.calcul(petits), effectif: petits.length });
   else masques = petits.length;
   const total = { libelle: "Total", valeur: lignes.length >= seuil ? mesure.calcul(lignes) : null, effectif: lignes.length };
   void nbPetits;
@@ -77,7 +87,12 @@ export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<
 export function rapportCsv(r: Rapport): string {
   const cell = (t: string) => { const s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const fmt = (v: number | null) => (v === null ? "n.d." : String(v).replace(".", ","));
-  const l = [[r.libelleDimension, `${r.libelleMesure} (${r.unite})`, "Nombre de personnes"].map(cell).join(";")];
+  // D-400 : le fichier se lit sans l'écran d'origine : titre, périmètre, regroupement et mesure d'abord, puis le tableau
+  const entete = r.perimetre ? [
+    ["Rapport", `${r.libelleMesure} par ${r.libelleDimension.toLowerCase()}`], ["Périmètre", r.perimetre], ["Unité", r.unite],
+    ["Confidentialité", "Les groupes de moins de 5 sont regroupés ou masqués (n.d.)."], [],
+  ].map((x) => x.map(cell).join(";")) : [];
+  const l = [...entete, [r.libelleDimension, `${r.libelleMesure} (${r.unite})`, r.libelleEffectif ?? "Nombre de personnes"].map(cell).join(";")];
   for (const x of [...r.lignes, r.total]) l.push([cell(x.libelle), fmt(x.valeur), String(x.effectif)].join(";"));
   return `﻿${l.join("\r\n")}\r\n`;
 }
@@ -87,8 +102,8 @@ export const INDICATEURS_REFERENCE = [
   { code: "anciennete_moyenne", libelle: "Ancienneté moyenne", unite: "ans" },
   { code: "salaire_moyen", libelle: "Salaire brut mensuel moyen", unite: "€" },
   { code: "turnover", libelle: "Turnover sur 12 mois", unite: "%" },
-  { code: "taux_integration", libelle: "Taux d'intégration des candidatures", unite: "%" },
-  { code: "delai_embauche", libelle: "Délai moyen publication → intégration", unite: "jours" },
+  { code: "taux_integration", libelle: "Taux de conversion", unite: "%" },
+  { code: "delai_embauche", libelle: "Délai de recrutement", unite: "jours" },
 ] as const;
 export type CodeIndicateur = (typeof INDICATEURS_REFERENCE)[number]["code"];
 

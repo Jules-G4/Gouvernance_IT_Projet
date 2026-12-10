@@ -33,6 +33,8 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
   const [dim, setDim] = useState<string>(init.dim);
   const [mesure, setMesure] = useState<string>(init.mesure);
   const [rapport, setRapport] = useState<Rapport | null>(null);
+  const [du, setDu] = useState("");
+  const [au, setAu] = useState("");
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [ref, setRef] = useState({ indicateur: "turnover", valeur: "", source: "", annee: String(new Date().getFullYear()) });
@@ -49,7 +51,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
   async function lancer() {
     setOccupe(true); setMessage(null);
     try {
-      const r = await actionExecuterRapport(jeu, dim, mesure);
+      const r = await actionExecuterRapport(jeu, dim, mesure, du || undefined, au || undefined);
       if (r.statut === "session") { window.location.assign("/connexion"); return; }
       if (r.statut === "ok") { setRapport(r.rapport); return; }
       setMessage({ type: "erreur", texte: r.statut === "echec" ? r.message ?? "Rapport impossible." : "Oups, cette action n'est pas pour toi." });
@@ -94,7 +96,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
       <Carte as="section" aria-labelledby="h-rapport" className={s.pile}>
         <h2 id="h-rapport">Construire un rapport</h2>
         <p className="legende">Choisis ce que tu veux compter et comment le regrouper. Les groupes de moins de 5 personnes ne sont jamais montrés seuls.</p>
-        <div className={s.formulaire}>
+        <div className={`${s.formulaire} ${s.constructeurRapport}`}>
           <Selecteur id="r-jeu" libelle="Données" value={jeu} onChange={(e) => changerJeu(e.target.value as Jeu)}>
             {(Object.keys(JEUX) as Jeu[]).map((j) => <option key={j} value={j}>{JEUX[j].libelle}</option>)}
           </Selecteur>
@@ -104,6 +106,12 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
           <Selecteur id="r-mesure" libelle="Calculer" value={mesure} onChange={(e) => { setMesure(e.target.value); setRapport(null); }}>
             {def.mesures.map((m) => <option key={m.code} value={m.code}>{m.libelle}</option>)}
           </Selecteur>
+          {jeu === "recrutement" && (
+            <>
+              <Champ id="r-du" libelle="Candidatures reçues du (facultatif)" type="date" value={du} onChange={(e) => { setDu(e.target.value); setRapport(null); }} />
+              <Champ id="r-au" libelle="au (facultatif)" type="date" value={au} onChange={(e) => { setAu(e.target.value); setRapport(null); }} />
+            </>
+          )}
           <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={lancer}>Afficher le rapport</Bouton></div>
         </div>
         {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
@@ -125,8 +133,8 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
           <div className={s.pile}>
             <p className="legende">« n.d. » : non disponible, soit parce que la référence n'est pas saisie, soit parce que notre chiffre repose sur moins de 5 personnes ou 5 offres pourvues (seuil de confidentialité).</p>
         <div className={s.defilementRapport}><table className={s.tableauRapport}>
-              <caption>{rapport.libelleMesure} par {rapport.libelleDimension.toLowerCase()}</caption>
-              <thead><tr><th scope="col">{rapport.libelleDimension}</th><th scope="col">{rapport.libelleMesure}</th><th scope="col">Personnes</th></tr></thead>
+              <caption>{rapport.libelleMesure} par {rapport.libelleDimension.toLowerCase()}{rapport.perimetre && <span className="legende" style={{ display: "block", fontWeight: "normal" }}>{rapport.perimetre}</span>}</caption>
+              <thead><tr><th scope="col">{rapport.libelleDimension}</th><th scope="col">{rapport.libelleMesure}</th><th scope="col">{rapport.libelleEffectif?.replace("Nombre de ", "") ? rapport.libelleEffectif.replace("Nombre de ", "").replace(/^./, (c) => c.toUpperCase()) : "Personnes"}</th></tr></thead>
               <tbody>
                 {rapport.lignes.map((l) => (
                   <tr key={l.libelle}>
@@ -135,7 +143,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
                     <td>{l.effectif}</td>
                   </tr>
                 ))}
-                <tr><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
+                <tr className={s.ligneTotalRapport}><th scope="row">Total</th><td>{fmt(rapport.total.valeur, rapport.unite)}</td><td>{rapport.total.effectif}</td></tr>
               </tbody>
             </table></div>
             {jeu === "effectifs" && <p className="legende">Population : collaborateurs actifs à ce jour, freelances compris. People Insights ne compte pas les freelances : une moyenne peut donc différer d'un écran à l'autre.</p>}

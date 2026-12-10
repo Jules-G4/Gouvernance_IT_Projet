@@ -5,9 +5,11 @@
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { ECRAN } from "@/lib/absences/ecrans";
-import { demandesAValider } from "@/lib/absences/services";
+import { arretsAVerifierListe, demandesAValider } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
 import OngletsAbsences, { delegationVisible } from "../OngletsAbsences";
+import ListeATraiter from "@/components/ui/ListeATraiter";
+import { dateHeure } from "@/lib/format";
 import AValiderClient from "./AValiderClient";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletAValider };
@@ -22,9 +24,21 @@ export default async function PageAValider() {
     return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
+  const arrets = await arretsAVerifierListe(g.ctx).catch(() => null);
   return (
     <>
       <OngletsAbsences actif="valider" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={r.cartes.length} delegation={delegationVisible(g.ctx)} />
+      {/* D-390 : file RH des justificatifs d'arrêt (l'alerte de l'accueil mène ici) */}
+      {arrets && arrets.length > 0 && (
+        <ListeATraiter
+          id="titre-arrets" titre="Justificatifs d'arrêt à vérifier" total={arrets.length}
+          lignes={arrets.map((a) => ({
+            cle: a.id, etiquette: { libelle: "Arrêt", statut: a.depose ? "information" : "attention" }, titre: a.personne,
+            detail: `${a.envoyeeLe ? `Demande envoyée le ${dateHeure(a.envoyeeLe)} · ` : ""}${a.depose ? "justificatif déposé, à vérifier" : "aucun justificatif déposé"}`,
+            href: `/absences/demande/${a.id}`, action: a.depose ? "Vérifier" : "Suivre",
+          }))}
+        />
+      )}
       <AValiderClient cartes={r.cartes} remplacements={r.remplacements} repli={r.repli} rh={g.ctx.moi.profil === "RH_ADMIN"} />
     </>
   );

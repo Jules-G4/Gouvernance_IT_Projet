@@ -3,7 +3,8 @@
 import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { OngletsEtat } from "@/components/ui/interactifs";
 import { actionCocherTache, actionCorrigerArrivee, actionMarquerPointIntegration } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
@@ -15,10 +16,11 @@ import { PHASES_ONBOARDING } from "@/lib/recrutement/onboarding-echeances";
 import { ECHELLE_INTEGRATION, QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import s from "./recrutement.module.css";
 
-export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue }) {
+export default function OnboardingClient({ fiche: f, dossier, parrainage, materiel, ongletInitial }: { fiche: OnboardingVue; /** Onglet ouvert d'emblée (?onglet=). */ ongletInitial?: "checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel"; /** D-387 : blocs RH rendus côté serveur, un onglet chacun (absents = pas d'onglet). */ dossier?: ReactNode; parrainage?: ReactNode; materiel?: ReactNode }) {
   const routeur = useRouter();
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [nouvelle, setNouvelle] = useState("");
+  const [onglet, setOnglet] = useState<"checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel">(ongletInitial ?? "checklist");
   const [occupe, setOccupe] = useState(false);
 
   // Coche instantanée : l'état affiché est local (mise à jour optimiste) ; le serveur confirme en arrière-plan.
@@ -73,50 +75,9 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
     setOccupe(false);
   }
 
-  return (
-    <div className={s.pile}>
-      {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
-      <EnTetePage
-        retour={{ href: "/onboarding", libelle: "Retour aux onboardings" }}
-        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
-        titre={<>Onboarding : {f.prenom} {f.nom}</>}
-        actions={<>
-          {!("interne" in f.collaborateur) && !f.collaborateur.cree && f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
-          <LienBouton href={`/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
-          <LienBouton href={`/recrutement/offres/${f.offreId}`} variante="secondaire">Voir l&apos;offre</LienBouton>
-        </>}
-      />
-      {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
-      {/* D-355 : sommaire de la fiche (liens d'ancrage), la page empile 4 à 8 blocs */}
-      <nav aria-label="Sections de la fiche" className={s.sommaireFiche}>
-        <a href="#titre-checklist">Checklist</a>
-        <a href="#titre-suivi">Suivi des 90 jours</a>
-        <a href="#titre-collab">Collaborateur</a>
-      </nav>
-      <Carte>
-        <Definitions elements={[
-          { cle: "poste", terme: "Poste", valeur: f.poste },
-          { cle: "service", terme: "Service", valeur: f.service },
-          { cle: "contrat", terme: "Type de contrat", valeur: f.contrat },
-          { cle: "niveau", terme: "Niveau de classification", valeur: `${f.niveau}${f.categorie ? ` (${f.categorie})` : ""}` },
-          { cle: "manager", terme: "Manager", valeur: f.manager ?? "Non renseigné" },
-          { cle: "arrivee", terme: "Date d'arrivée", valeur: dateFr(f.arrivee) },
-          { cle: "integre", terme: "Intégré le", valeur: dateHeure(f.integreLe) },
-          { cle: "essai", terme: "Fin de période d'essai", valeur: "interne" in f.collaborateur ? "Non applicable (candidat interne)" : libelleEssai(f.essai) },
-        ]} />
-        {f.peutCorrigerArrivee && (
-          <div className={s.actions}>
-            <Champ id="nouvelle-arrivee" type="date" libelle="Corriger la date d'arrivée" largeur="auto" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
-            <Bouton variante="secondaire" disabled={!nouvelle || occupe} onClick={corriger}>Corriger</Bouton>
-          </div>
-        )}
-      </Carte>
-      <Carte aria-labelledby="titre-checklist">
-        <h2 id="titre-checklist">Checklist d'intégration</h2>
-        <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
-        {enRetard > 0 && <p><Badge statut="erreur">{enRetard === 1 ? "1 tâche en retard" : `${enRetard} tâches en retard`}</Badge></p>}
-        {/* RG-REC-121 (D-283) : tâches rangées par phase, chacune avec son échéance calculée depuis l'arrivée */}
-        {PHASES_ONBOARDING.map((ph) => {
+  const tachesDes = (ids: readonly string[]) => (
+    <>
+        {PHASES_ONBOARDING.filter((ph) => ids.includes(ph.id)).map((ph) => {
           const liste = f.taches.filter((t) => t.phase === ph.id);
           if (!liste.length) return null;
           return (
@@ -145,10 +106,45 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
             </section>
           );
         })}
-      </Carte>
-      {/* D-291 (RG-REC-124) : suivi 30-60-90, après la checklist : questionnaire J+30 (réponses visibles du RH seulement), points J+60 et J+90 */}
-      <Carte aria-labelledby="titre-suivi">
-        <h2 id="titre-suivi">Suivi des 90 premiers jours</h2>
+    </>
+  );
+  return (
+    <div className={s.pile}>
+      {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
+      <EnTetePage
+        retour={{ href: "/onboarding", libelle: "Retour aux onboardings" }}
+        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
+        titre={<>Onboarding : {f.prenom} {f.nom}</>}
+        actions={<>
+          {!("interne" in f.collaborateur) && !f.collaborateur.cree && f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
+          <LienBouton href={`/onboarding/${f.id}/pdf`} variante="secondaire">Exporter en PDF</LienBouton>
+          <LienBouton href={`/recrutement/offres/${f.offreId}`} variante="secondaire">Voir l&apos;offre</LienBouton>
+        </>}
+      />
+      {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
+      {/* D-400 : résumé compact sous le titre, puis les onglets ; le détail administratif est dans « Informations du dossier » sous les onglets */}
+      <p className={s.meta}><strong>{f.poste}</strong> · {f.service} · arrivée le {dateFr(f.arrivee)} · {f.avancement.total > 0 ? `${faites} tâche${faites > 1 ? "s" : ""} sur ${f.avancement.total} (${pourcent} %)` : "aucune tâche"}{enRetard > 0 ? ` · ${enRetard} en retard` : ""}</p>
+      {/* D-385 (corrigé) : les trois sections d'origine (Checklist, Suivi des 90 jours, Collaborateur) en onglets, un contenu par onglet ; étape 1 avant, 2 pendant, 3 après en repère ; aucune règle changée */}
+      <OngletsEtat
+        etiquette="Sections de la fiche d'onboarding" prefixe="onb-" actif={onglet} onChoisir={setOnglet}
+        onglets={[{ id: "checklist", libelle: "Checklist" }, { id: "suivi", libelle: "Suivi des 90 jours" }, { id: "collab", libelle: "Collaborateur" }, ...(dossier ? [{ id: "dossier" as const, libelle: "Dossier d'arrivée" }] : []), ...(parrainage ? [{ id: "parrainage" as const, libelle: "Parrainage" }] : []), ...(materiel ? [{ id: "materiel" as const, libelle: "Matériel" }] : [])]}
+      />
+      {onglet === "checklist" && (
+        <Carte aria-labelledby="titre-checklist">
+          <div role="tabpanel" id="onb-panneau-checklist" aria-labelledby="onb-onglet-checklist" className={s.pile}>
+            <h2 id="titre-checklist">Checklist d&apos;intégration</h2>
+            <p className="legende">Étape 1 : avant</p>
+            <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
+            {enRetard > 0 && <p><Badge statut="erreur">{enRetard === 1 ? "1 tâche en retard" : `${enRetard} tâches en retard`}</Badge></p>}
+            {tachesDes(["avant", "premier_jour", "premier_mois", "essai"])}
+          </div>
+        </Carte>
+      )}
+      {onglet === "suivi" && (
+        <Carte aria-labelledby="titre-suivi">
+          <div role="tabpanel" id="onb-panneau-suivi" aria-labelledby="onb-onglet-suivi" className={s.pile}>
+            <h2 id="titre-suivi">Suivi des 90 premiers jours</h2>
+            <p className="legende">Étape 2 : pendant</p>
         {/* RG-REC-127 (D-294) : vigilance explicable, sans score, RH seulement */}
         {f.suivi.vigilance.length > 0 && (
           <Banniere statut="attention">
@@ -186,9 +182,14 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
             <p className="legende">Ces réponses aident à réussir l&apos;intégration ; elles n&apos;évaluent pas la personne et ne sont pas visibles du manager.</p>
           </section>
         ) : !("interne" in f.collaborateur) && <p className="legende">La personne reçoit le questionnaire sur son accueil 30 jours après son arrivée.</p>}
-      </Carte>
-      <Carte aria-labelledby="titre-collab">
-        <h2 id="titre-collab">Collaborateur</h2>
+          </div>
+        </Carte>
+      )}
+      {onglet === "collab" && (
+        <Carte aria-labelledby="titre-collab">
+          <div role="tabpanel" id="onb-panneau-collab" aria-labelledby="onb-onglet-collab" className={s.pile}>
+            <h2 id="titre-collab">Collaborateur</h2>
+            <p className="legende">Étape 3 : après</p>
         {"interne" in f.collaborateur ? (
           <>
             <p>
@@ -215,8 +216,34 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
             {f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
           </>
         )}
-      </Carte>
+          </div>
+        </Carte>
+      )}
+      {onglet === "dossier" && dossier}
+      {onglet === "parrainage" && parrainage}
+      {onglet === "materiel" && materiel}
       {!("interne" in f.collaborateur) && !f.collaborateur.cree && !f.collaborateur.peutCreer && <Banniere statut="info"><p>La création du collaborateur est réservée au service RH interne.</p></Banniere>}
+      <details>
+        <summary>Informations du dossier (poste, contrat, manager, date d&apos;arrivée)</summary>
+        <Carte>
+        <Definitions elements={[
+          { cle: "poste", terme: "Poste", valeur: f.poste },
+          { cle: "service", terme: "Service", valeur: f.service },
+          { cle: "contrat", terme: "Type de contrat", valeur: f.contrat },
+          { cle: "niveau", terme: "Niveau de classification", valeur: `${f.niveau}${f.categorie ? ` (${f.categorie})` : ""}` },
+          { cle: "manager", terme: "Manager", valeur: f.manager ?? "Non renseigné" },
+          { cle: "arrivee", terme: "Date d'arrivée", valeur: dateFr(f.arrivee) },
+          { cle: "integre", terme: "Intégré le", valeur: dateHeure(f.integreLe) },
+          { cle: "essai", terme: "Fin de période d'essai", valeur: "interne" in f.collaborateur ? "Non applicable (candidat interne)" : libelleEssai(f.essai) },
+        ]} />
+        {f.peutCorrigerArrivee && (
+          <div className={s.actions}>
+            <Champ id="nouvelle-arrivee" type="date" libelle="Corriger la date d'arrivée" largeur="auto" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
+            <Bouton variante="secondaire" disabled={!nouvelle || occupe} onClick={corriger}>Corriger</Bouton>
+          </div>
+        )}
+      </Carte>
+      </details>
     </div>
   );
 }

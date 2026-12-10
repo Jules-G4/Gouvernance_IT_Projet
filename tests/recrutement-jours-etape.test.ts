@@ -34,3 +34,10 @@ describe("RG-REC-116 : jours dans l'étape", () => {
     expect(mentionEtape("Intégré", 30)).toBeNull();
   });
 });
+
+describe("D-390 jour de Paris", () => {
+  it("entrée à 00 h 13 (Paris) le jour même = 0 jour, malgré la veille en UTC", () => {
+    expect(joursDansEtape("2026-12-09T23:13:00Z", "2026-12-10")).toBe(0);
+    expect(joursDansEtape("2026-12-09T09:00:00Z", "2026-12-10")).toBe(1);
+  });
+});

@@ -181,7 +181,7 @@ export default function Coquille({
       <Suspense fallback={null}><SuiviNavigation /></Suspense>
       <div className={s.principal}>
         <div className={jt.barreHaute}><Cloche /><BoutonJules variante="bureau" /></div>
-        <header className={s.enTete}>
+        <header className={s.enTete} data-a-retour={enTete ? "oui" : undefined}>
           {enTete ? (
             <>
               <RetourIntelligent href={enTete.retour} className={s.retour}>

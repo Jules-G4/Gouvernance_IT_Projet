@@ -136,7 +136,7 @@ describe("RI-05 onboarding d'un candidat interne : aucun « Créer le collaborat
     taches: [], avancement: { faites: 0, total: 6, pourcent: 0 }, collaborateur, peutCorrigerArrivee: false, nomPdf: "x.pdf", offreId: "10000000-0000-4000-8000-000000000001", suivi: { jalons: [], reponses: null, vigilance: [] },
   });
   it("RH : « Collaborateur interne : fiche existante, identifiant 1004 », lien vers la fiche, période d'essai non applicable, rappel du fichier d'import, pas de création", () => {
-    const h = renderToString(<OnboardingClient fiche={fiche({ cree: false, interne: true, id: 1004, inactif: false, aFaire: { intitule: "Chargé(e) de paie", service: "RH", contrat: "CDI", niveau: "Employé N3", manager: "Adrien FRANCOIS" } }) as never} />);
+    const h = renderToString(<OnboardingClient ongletInitial="collab" fiche={fiche({ cree: false, interne: true, id: 1004, inactif: false, aFaire: { intitule: "Chargé(e) de paie", service: "RH", contrat: "CDI", niveau: "Employé N3", manager: "Adrien FRANCOIS" } }) as never} />);
     expect(h).toContain("Collaborateur interne : fiche existante, identifiant 1004");
     expect(h).toContain('href="/collaborateurs/1004"');
     expect(h).toContain("non applicable");
@@ -144,13 +144,13 @@ describe("RI-05 onboarding d'un candidat interne : aucun « Créer le collaborat
     expect(h).not.toContain("Créer le collaborateur");
   });
   it("manager de l'offre : « Collaborateur interne », sans identifiant ni lien (NC-2)", () => {
-    const h = renderToString(<OnboardingClient fiche={fiche({ cree: false, interne: true, id: null, inactif: false, aFaire: null }) as never} />);
+    const h = renderToString(<OnboardingClient ongletInitial="collab" fiche={fiche({ cree: false, interne: true, id: null, inactif: false, aFaire: null }) as never} />);
     expect(h).toContain("Collaborateur interne : fiche existante");
     expect(h).not.toMatch(/1004|href="\/collaborateurs/);
     expect(h).not.toContain("Créer le collaborateur");
   });
   it("candidat devenu inactif : message dédié (RH)", () => {
-    const h = renderToString(<OnboardingClient fiche={fiche({ cree: false, interne: true, id: 1004, inactif: true, aFaire: null }) as never} />);
+    const h = renderToString(<OnboardingClient ongletInitial="collab" fiche={fiche({ cree: false, interne: true, id: 1004, inactif: true, aFaire: null }) as never} />);
     expect(h).toContain("Le collaborateur est inactif : sa fiche doit être mise à jour avant la prise de poste.");
   });
 });

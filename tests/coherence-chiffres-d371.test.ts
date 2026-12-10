@@ -10,8 +10,7 @@ describe("D-371 périmètres écrits", () => {
     expect(c).toContain("sur mes offres");
     expect(c).toContain("au total");
   });
-  it("PA effectifs : candidatures en cours = toutes offres", () => {
-    expect(lire("src/components/tableau-de-bord-rh/BlocEffectifsRh.tsx")).toContain("toutes offres");
+  it("PA effectifs : tuile de candidatures retirée (D-386), périmètres décrits dans les libellés", () => {
     expect(lire("src/lib/libelles-tableau-rh.ts")).toContain("toutes offres, hors refusées et intégrées");
   });
   it("PA recrutement : candidatures reçues = toutes offres, refusées comprises", () => {

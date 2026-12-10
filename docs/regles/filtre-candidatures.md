@@ -138,7 +138,7 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 
 ## 3. Ordre des résultats
 
-**Amendement proposé (03/12/2026, D-385, non validé)** : les **compétences repérées dans le CV** (`competences_cv`, D-188, RG-REC-80 à 83) deviennent cherchables (RG-FIL-19). Le **texte** du CV, lui, reste jamais cherché : il n'est pas conservé (D-188, texte d'information v5).
+**Amendement proposé (03/12/2026, D-402, non validé)** : les **compétences repérées dans le CV** (`competences_cv`, D-188, RG-REC-80 à 83) deviennent cherchables (RG-FIL-19). Le **texte** du CV, lui, reste jamais cherché : il n'est pas conservé (D-188, texte d'information v5).
 
 ### RG-FIL-05 — Jamais de score ni de pertinence ; deux tris seulement
 **Statut** : Proposée
@@ -491,7 +491,7 @@ Contrôles **côté serveur** (CDC §5.1), y compris par appel direct : le serve
 
 ### RG-FIL-19 — Recherche dans les compétences repérées dans le CV
 **Statut** : Proposée
-**Validation** : non validée (D-385)
+**Validation** : non validée (D-402)
 **Source** : demande d'Elsa PAYAN du 30/11/2026 (« chercher dans le vivier et dans mes offres des mots-clés et que cela fasse sortir les CV ») ; D-188 (compétences repérées dans le CV, texte non conservé) ; RG-FIL-02, 03 (mots entiers et débuts de mot)
 **Règle** :
 1. La barre de recherche du **Kanban d'une offre** et de l'onglet **Vivier** cherche aussi dans les **compétences repérées dans le CV** (D-188), en plus du nom, du prénom et des compétences déclarées, avec les mêmes règles de saisie (RG-FIL-02, 03) et le même périmètre (RG-FIL-01 ; vivier : RH_ADMIN seul).

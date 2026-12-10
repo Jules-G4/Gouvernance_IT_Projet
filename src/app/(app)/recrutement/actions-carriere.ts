@@ -6,6 +6,7 @@
 import { rectifierCoordonnees, supprimerCvALaDemande } from "@/lib/carriere/demandes";
 import { effacerALaDemande } from "@/lib/carriere/purge";
 import { avecCtx } from "@/lib/recrutement/avec-ctx";
+import { changerStatutDemandeDroit, copieDonneesCandidat, enregistrerDemandeDroit, listerDemandesDroit } from "@/lib/recrutement/droits-candidat";
 
 export async function actionEffacerCarriere(carteId: string) {
   return avecCtx((ctx) => effacerALaDemande(ctx, carteId));
@@ -17,4 +18,18 @@ export async function actionRectifierCarriere(carteId: string, saisie: { nom: st
 
 export async function actionSupprimerCvCarriere(carteId: string) {
   return avecCtx((ctx) => supprimerCvALaDemande(ctx, carteId));
+}
+
+// D-394 : registre des droits des candidats et copie des données (RH_ADMIN, relu côté serveur)
+export async function actionListerDroits(carteId: string) {
+  return avecCtx((ctx) => listerDemandesDroit(ctx, carteId));
+}
+export async function actionEnregistrerDroit(carteId: string, type: string, recueLe: string) {
+  return avecCtx((ctx) => enregistrerDemandeDroit(ctx, carteId, type, recueLe));
+}
+export async function actionStatutDroit(carteId: string, id: string, statut: string) {
+  return avecCtx((ctx) => changerStatutDemandeDroit(ctx, carteId, id, statut));
+}
+export async function actionCopieDonnees(carteId: string) {
+  return avecCtx((ctx) => copieDonneesCandidat(ctx, carteId));
 }

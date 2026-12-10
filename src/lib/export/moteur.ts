@@ -234,7 +234,7 @@ export async function produireExport(
     ["Vue", NOMS_VUE[prep.vue]],
     ["Périmètre", prep.perimetre ?? perimetreParDefaut(prep.vue)],
     ...(prep.infos ?? []),
-    ...(filtresLignes.length ? filtresLignes : ([["Filtres", "Aucun filtre"]] as [string, string][])),
+    ...(filtresLignes.length ? filtresLignes : ([[prep.infos?.length ? "Filtres de colonnes" : "Filtres", prep.infos?.length ? "Aucun filtre supplémentaire" : "Aucun filtre"]] as [string, string][])),
     ["Recherche", recherche || "Aucune"],
     ["Tri", tri ? `${autorisees.get(tri.cle)?.titre ?? tri.cle} (${SENS[tri.sens]})` : "Ordre affiché à l'écran"],
     ["Colonnes exportées", colonnes.map((c) => c.titre).join(", ")],

@@ -8,6 +8,8 @@ export const JULES_TIROIR = {
   boutonInfobulle: "Ouvrir Jules (raccourci : ?)",
   titre: "Jules", // M-JUL-03
   mention: "Ton historique reste sur cet appareil.", // M-JUL-04
+  /** D-390 (AI Act art. 50 §1) : l'interaction avec une IA est annoncée dès l'ouverture. */
+  mentionIa: "Jules est un assistant IA. Ses réponses peuvent être inexactes : vérifie avant d'agir.",
   mentionDuree: "Les questions récentes sont gardées 30 jours au plus.",
   toutEffacer: "Tout effacer", // M-JUL-05
   confirmation: "Effacer le fil et les questions récentes de cet appareil ?", // M-JUL-06
