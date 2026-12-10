@@ -94,7 +94,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
       <Carte as="section" aria-labelledby="h-rapport" className={s.pile}>
         <h2 id="h-rapport">Construire un rapport</h2>
         <p className="legende">Choisis ce que tu veux compter et comment le regrouper. Les groupes de moins de 5 personnes ne sont jamais montrés seuls.</p>
-        <div className={s.formulaire}>
+        <div className={`${s.formulaire} ${s.constructeurRapport}`}>
           <Selecteur id="r-jeu" libelle="Données" value={jeu} onChange={(e) => changerJeu(e.target.value as Jeu)}>
             {(Object.keys(JEUX) as Jeu[]).map((j) => <option key={j} value={j}>{JEUX[j].libelle}</option>)}
           </Selecteur>

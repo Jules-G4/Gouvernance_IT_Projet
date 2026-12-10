@@ -9,7 +9,7 @@ import Link from "next/link";
 import { classeBouton } from "@/components/ui/bouton-classes";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import s from "@/components/recrutement/recrutement.module.css";
-import { Badge, Banniere, EnTetePage, EtatVide, LienBouton, Tableau } from "@/components/ui/base";
+import { Badge, Carte, EnTetePage, EtatVide, LienBouton, Tableau } from "@/components/ui/base";
 import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { DOSSIER_RH } from "@/lib/libelles-arrivee";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
@@ -39,31 +39,38 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
   return (
     <div className={s.pile}>
       <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/onboarding/departs" variante="secondaire">Voir les départs (fin de contrat)</LienBouton>} />
+      {/* D-385 : « À traiter » redessiné : une carte, une ligne par personne (nom, détail, étiquette), sans bloc de texte ni puces */}
       {nbATraiter > 0 && (
-        <Banniere statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : dpae.some((x) => x.niveau === "urgent") ? "attention" : "info"} role="status">
-          <details open={nbATraiter <= 3}>
-            <summary><strong>À traiter ({nbATraiter})</strong> : {[arrivees.length > 0 && `${arrivees.length} arrivée${arrivees.length > 1 ? "s" : ""} proche${arrivees.length > 1 ? "s" : ""}`, dpae.length > 0 && `${dpae.length} DPAE`, vigilance.length > 0 && `${vigilance.length} à surveiller`].filter(Boolean).join(" · ")}</summary>
-            {arrivees.length > 0 && (
-              <>
-                <p>{arrivees.length === 1 ? "1 arrivée dans les 7 jours avec une checklist incomplète :" : `${arrivees.length} arrivées dans les 7 jours avec une checklist incomplète :`}</p>
-                <ul>{arrivees.map((l) => <li key={l.id}><Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>, le {dateFr(l.arrivee)} ({l.pourcent} %)</li>)}</ul>
-              </>
-            )}
-            {dpae.length > 0 && (
-              <>
-                <p>{DOSSIER_RH.alerte[dpae.some((x) => x.niveau === "bloquant") ? "bloquant" : dpae.some((x) => x.niveau === "urgent") ? "urgent" : "attention"]}</p>
-                <ul>{dpae.map((x) => <li key={x.onboardingId}><Link href={`/onboarding/${x.onboardingId}`}>{x.prenom} {x.nom}</Link> : {DOSSIER_RH.alerteFiche(x.jours)}</li>)}</ul>
-              </>
-            )}
-            {vigilance.length > 0 && (
-              <>
-                <p>{vigilance.length === 1 ? "1 personne à surveiller pendant sa période d'essai :" : `${vigilance.length} personnes à surveiller pendant leur période d'essai :`}</p>
-                <ul>{vigilance.map((l) => <li key={l.id}><Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link> : {l.vigilance[0]}{l.vigilance.length > 1 && ` (et ${l.vigilance.length - 1} autre${l.vigilance.length > 2 ? "s" : ""} signal${l.vigilance.length > 2 ? "aux" : ""})`}</li>)}</ul>
-                <p className="legende">Signaux tirés du seul suivi d&apos;intégration, pour proposer un échange à temps ; ce n&apos;est pas une évaluation.</p>
-              </>
-            )}
-          </details>
-        </Banniere>
+        <Carte as="section" aria-labelledby="titre-a-traiter" className={s.aTraiter}>
+          <div className={s.aTraiterEntete}>
+            <h2 id="titre-a-traiter">À traiter</h2>
+            <Badge statut={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"}>{nbATraiter}</Badge>
+          </div>
+          <ul className={s.aTraiterListe}>
+            {arrivees.map((l) => (
+              <li key={`a-${l.id}`}>
+                <Link className={s.aTraiterNom} href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>
+                <span className={s.aTraiterDetail}>Arrive le {dateFr(l.arrivee)} · checklist à {l.pourcent} %</span>
+                <Badge statut="attention">Arrivée proche</Badge>
+              </li>
+            ))}
+            {dpae.map((x) => (
+              <li key={`d-${x.onboardingId}`}>
+                <Link className={s.aTraiterNom} href={`/onboarding/${x.onboardingId}`}>{x.prenom} {x.nom}</Link>
+                <span className={s.aTraiterDetail}>{DOSSIER_RH.alerteFiche(x.jours)}</span>
+                <Badge statut={x.niveau === "bloquant" ? "erreur" : "attention"}>DPAE</Badge>
+              </li>
+            ))}
+            {vigilance.map((l) => (
+              <li key={`v-${l.id}`}>
+                <Link className={s.aTraiterNom} href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>
+                <span className={s.aTraiterDetail}>{l.vigilance[0]}{l.vigilance.length > 1 && ` (et ${l.vigilance.length - 1} autre${l.vigilance.length > 2 ? "s" : ""})`}</span>
+                <Badge statut="information">À surveiller</Badge>
+              </li>
+            ))}
+          </ul>
+          {vigilance.length > 0 && <p className="legende">Les signaux « à surveiller » viennent du seul suivi d&apos;intégration, pour proposer un échange à temps ; ce n&apos;est pas une évaluation.</p>}
+        </Carte>
       )}
       {r.lignes.length > 0 && (
         <form method="get" className={s.filtreListe} role="search" aria-label="Filtrer les onboardings">

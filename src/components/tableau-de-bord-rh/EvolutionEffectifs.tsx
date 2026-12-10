@@ -5,6 +5,7 @@
 import { contexteTbrh } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { evolutionEffectifs, type Compte } from "@/lib/tableau-de-bord-rh/evolution-effectifs";
 import { Carte, Tableau } from "@/components/ui/base";
+import { CourbeEffectifs } from "./GraphiquesSynthese";
 
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const libMois = (m: string) => `${MOIS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
@@ -29,11 +30,16 @@ export default async function EvolutionEffectifs() {
             {r.turnoverPct === null && " (moins de 5 départs : un chiffre aussi petit identifierait des personnes)"}
           </p>
           <p className="legende">Turnover = départs des 12 derniers mois ÷ effectif moyen ({r.effectifMoyen === null ? "—" : fr1(r.effectifMoyen)} personnes). Les départs comptent toutes les causes (fin de CDD, démission, rupture), car le fichier ne les distingue pas. Un nombre de 1 à 4 s&apos;affiche « moins de 5 ».</p>
-          <Tableau
-            legende="Effectif de fin de mois, entrées et sorties sur 12 mois"
-            colonnes={[{ cle: "mois", titre: "Mois" }, { cle: "effectif", titre: "Effectif en fin de mois", nombre: true }, { cle: "entrees", titre: "Entrées", nombre: true }, { cle: "sorties", titre: "Sorties", nombre: true }]}
-            lignes={r.mois.map((m) => ({ cle: m.mois, cellules: { mois: libMois(m.mois), effectif: m.effectif, entrees: aff(m.entrees), sorties: aff(m.sorties) } }))}
-          />
+          {/* D-386 : courbe d'abord (même graphique que le tableau de bord), le tableau de 12 lignes est replié */}
+          <CourbeEffectifs points={r.mois.map((m) => ({ libelle: libMois(m.mois), valeur: m.effectif }))} resume={`Effectif de fin de mois, de ${libMois(r.mois[0].mois)} (${r.mois[0].effectif}) à ${libMois(r.mois[r.mois.length - 1].mois)} (${r.mois[r.mois.length - 1].effectif}).`} />
+          <details>
+            <summary>Voir le détail par mois</summary>
+            <Tableau
+              legende="Effectif de fin de mois, entrées et sorties sur 12 mois"
+              colonnes={[{ cle: "mois", titre: "Mois" }, { cle: "effectif", titre: "Effectif en fin de mois", nombre: true }, { cle: "entrees", titre: "Entrées", nombre: true }, { cle: "sorties", titre: "Sorties", nombre: true }]}
+              lignes={r.mois.map((m) => ({ cle: m.mois, cellules: { mois: libMois(m.mois), effectif: m.effectif, entrees: aff(m.entrees), sorties: aff(m.sorties) } }))}
+            />
+          </details>
         </>
       )}
     </Carte>
