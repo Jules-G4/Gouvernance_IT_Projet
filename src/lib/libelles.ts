@@ -1039,7 +1039,7 @@ export const FAIRE = {
   lienOnboarding: "Voir les onboardings",
   cocher: (texte: string) => `C'est fait : masquer « ${texte} »`,
   /** D-302 : ce que fait la case, dit une fois en tête de liste */
-  aideCase: "Coche une tâche faite pour la masquer : elle revient dès qu'il y a du nouveau.",
+  aideCase: "Coche une tâche pour masquer ce rappel de ton accueil : le dossier concerné n'est pas modifié. Le rappel revient dès qu'il y a du nouveau.",
   masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
   reafficher: "Tout réafficher",
   reporter: (texte: string) => `Reporter à demain : « ${texte} »`,
