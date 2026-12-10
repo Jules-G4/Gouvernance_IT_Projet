@@ -19,6 +19,20 @@ export const TACHES_MATERIEL: readonly TacheCycle[] = [
   { code: "bureau", libelle: "Bureau ou espace de travail installé", decalage: -1, obligatoire: false },
 ];
 
+/**
+ * D-395 (« mixte » validé par Elsa le 10/12) : mobilité interne. La personne a déjà un compte, un badge et un poste ; on masque ces tâches (le CDC §7.5 n'est pas touché :
+ * ses 6 tâches restent) et on ajoute les tâches propres à un changement de poste.
+ */
+export const TACHES_SANS_SENS_MOBILITE = ["messagerie", "badge"] as const;
+export const TACHES_MOBILITE: readonly TacheCycle[] = [
+  { code: "passation", libelle: "Passation du poste précédent organisée avec l'ancien manager", decalage: -5, obligatoire: true },
+  { code: "acces_nouveau_poste", libelle: "Droits et accès du nouveau poste ouverts (anciens accès inutiles retirés)", decalage: -2, obligatoire: true },
+  { code: "presentation_poste", libelle: "Présentation à la nouvelle équipe et point de cadrage avec le manager", decalage: 0, obligatoire: false },
+];
+/** Liste de l'arrivée selon la nature du dossier : externe = liste d'origine ; mobilité interne = liste adaptée. */
+export const tachesArrivee = (interne: boolean): readonly TacheCycle[] =>
+  interne ? [...TACHES_MATERIEL.filter((t) => !(TACHES_SANS_SENS_MOBILITE as readonly string[]).includes(t.code)), ...TACHES_MOBILITE] : TACHES_MATERIEL;
+
 /** Départ : l'échéance se calcule par rapport à la date de départ. */
 export const TACHES_DEPART: readonly TacheCycle[] = [
   { code: "preavis", libelle: "Préavis et date de fin confirmés par écrit", decalage: -30, obligatoire: true },
