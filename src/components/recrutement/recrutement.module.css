@@ -457,7 +457,11 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .tableauRapport { width: 100%; border-collapse: collapse; font-size: var(--jules-t-md); }
 .tableauRapport caption { text-align: left; font-weight: var(--jules-poids-action); padding-bottom: var(--jules-esp-2); }
 .tableauRapport th, .tableauRapport td { text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); vertical-align: middle; }
-.tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
+.tableauRapport thead th { font-weight: var(--jules-poids-action); color: var(--jules-texte-2); background: var(--jules-surface-2); border-bottom: 2px solid var(--jules-bordure-carte); }
+/* D-398 : rapport plus net : lignes alternées, chiffres alignés, total mis en valeur */
+.tableauRapport tbody tr:nth-child(even) { background: color-mix(in srgb, var(--jules-surface-2) 45%, transparent); }
+.tableauRapport td { font-variant-numeric: tabular-nums; }
+.tableauRapport .ligneTotalRapport th, .tableauRapport .ligneTotalRapport td { font-weight: var(--jules-poids-action); border-top: 2px solid var(--jules-bordure-carte); background: var(--jules-surface-2); }
 .valeurBarre { display: block; }
 .barreRapport { display: block; height: 6px; margin-top: var(--jules-esp-1); border-radius: var(--jules-radius-champ); background: var(--jules-action); }
 
@@ -521,3 +525,14 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 
 /* D-386 : constructeur de rapport sur une seule ligne (3 choix + bouton) au lieu d'une pile de listes pleine largeur */
 .constructeurRapport { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; gap: var(--jules-esp-4); max-width: none; }
+
+/* D-401 : menu « Exporter » unique (détails natifs : clavier et lecteur d'écran gérés par le navigateur) */
+.menuExport { position: relative; }
+.menuExport > summary { list-style: none; cursor: pointer; }
+.menuExport > summary::-webkit-details-marker { display: none; }
+.menuExport > summary::after { content: " ▾"; }
+.menuExportContenu { position: absolute; right: 0; z-index: 5; margin-top: var(--jules-esp-1); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 16rem; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); }
+
+/* D-401 : sur mobile, recherche et période repliées ; au bureau le résumé est masqué et le contenu reste ouvert */
+.resumeFiltresMobile { display: none; cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); min-height: var(--jules-cible-tactile); align-items: center; }
+@media (max-width: 640px) { .resumeFiltresMobile { display: flex; } }

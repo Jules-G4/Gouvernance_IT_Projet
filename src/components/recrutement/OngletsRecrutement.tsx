@@ -17,8 +17,8 @@ export default function OngletsRecrutement({ actif, rh, nouvelles = 0, demandes 
     <Onglets
       etiquette="Sections du recrutement"
       onglets={[
-        ...(candidats ? [{ href: "/recrutement/demandes", libelle: "Demandes", actif: actif === "demandes", ...(demandes > 0 ? { compteur: demandes } : {}) }] : []),
-        { href: "/recrutement", libelle: "Offres", actif: actif === "offres" || actif === "pipeline", ...(nouvelles > 0 ? { compteur: nouvelles } : {}) },
+        ...(candidats ? [{ href: "/recrutement/demandes", libelle: "Demandes", actif: actif === "demandes", ...(demandes > 0 ? { compteur: demandes, aideCompteur: demandes > 1 ? "demandes à traiter" : "demande à traiter" } : {}) }] : []),
+        { href: "/recrutement", libelle: "Offres", actif: actif === "offres" || actif === "pipeline", ...(nouvelles > 0 ? { compteur: nouvelles, aideCompteur: nouvelles > 1 ? "nouvelles candidatures à trier" : "nouvelle candidature à trier" } : {}) },
         ...(rh ? [{ href: "/recrutement/vivier", libelle: "Vivier", actif: actif === "vivier" }] : []),
         { href: "/recrutement/calendrier", libelle: "Calendrier", actif: actif === "calendrier" },
       ]}

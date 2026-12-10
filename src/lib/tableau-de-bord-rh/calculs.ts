@@ -52,7 +52,9 @@ export function effectifs(personnes: readonly PersonneTbrh[], jour: DateIso): { 
 
 export interface Modalite { libelle: string; nombre: number }
 export interface LigneDecoupage { libelle: string; nombre: number; pourcent: number; regroupe: boolean }
-export type Decoupage = { statut: "ok"; lignes: LigneDecoupage[] } | { statut: "trop_reduit" } | { statut: "vide" };
+/** D-399 : quand la protection (seuil de 5) viderait la répartition, la part du groupe principal est dite en tranche de 5 points, jamais en nombre. */
+export interface TrancheDecoupage { libelle: string; texte: string }
+export type Decoupage = { statut: "ok"; lignes: LigneDecoupage[]; tranches?: TrancheDecoupage[] } | { statut: "trop_reduit" } | { statut: "vide" };
 
 /**
  * Découpage de personnes avec seuil de 5 (RG-TBRH-06). Le résultat est construit À PARTIR du regroupement : les petites
@@ -75,9 +77,16 @@ export function decouper(modalites: readonly Modalite[]): Decoupage {
     gardees = grandes.filter((m) => m !== plusPetite);
     autres += plusPetite.nombre;
   }
+  // D-399 : une seule modalité ≥ 5 absorbée par la protection : l'écran resterait vide ; on donne sa part en tranche de 5 points (au moins X %), le reste en « au plus Y % »
+  let tranches: TrancheDecoupage[] | undefined;
+  if (gardees.length === 0 && grandes.length === 1 && autres > grandes[0].nombre && grandes[0].nombre < total) {
+    const g = grandes[0];
+    const x = Math.floor((g.nombre * 100) / total / 5) * 5;
+    if (x > 0 && x < 100) tranches = [{ libelle: g.libelle, texte: `au moins ${x} %` }, { libelle: LIBELLE_AUTRES, texte: `au plus ${100 - x} %` }];
+  }
   const lignes: LigneDecoupage[] = gardees.map((m) => ({ libelle: m.libelle, nombre: m.nombre, pourcent: pourcentDixieme(m.nombre, total) ?? 0, regroupe: false }));
   if (autres > 0) lignes.push({ libelle: LIBELLE_AUTRES, nombre: autres, pourcent: pourcentDixieme(autres, total) ?? 0, regroupe: true });
-  return { statut: "ok", lignes };
+  return tranches ? { statut: "ok", lignes, tranches } : { statut: "ok", lignes };
 }
 
 export function compter(valeurs: readonly string[]): Modalite[] {

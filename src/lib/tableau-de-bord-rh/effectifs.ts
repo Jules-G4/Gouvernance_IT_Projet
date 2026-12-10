@@ -127,20 +127,43 @@ export function tableauEffectifs(personnes: readonly PersonneEffectif[], brut: P
   };
 }
 
-/** Lignes d'export (RG-TBRH-21) : une ligne par valeur affichée, même protection que l'écran. */
+/** D-398 : intitulés lisibles des filtres de l'export (jamais les clés techniques « directions », « ages »…). */
+export const LIBELLE_FILTRE: Record<CleFiltre, string> = {
+  directions: "Direction", contrats: "Type de contrat", statuts: "Statut", temps: "Temps de travail", anciennetes: "Ancienneté", ages: "Tranche d'âge",
+};
+const LIBELLES_VALEUR: Record<CleFiltre, readonly { code: string; libelle: string }[]> = {
+  directions: DIRECTIONS, contrats: CONTRATS.map((c) => ({ code: c, libelle: c })), statuts: STATUTS.map((c) => ({ code: c, libelle: c })),
+  temps: TEMPS, anciennetes: ANCIENNETES, ages: AGES,
+};
+/** Valeurs d'un filtre en clair (« Informatique », « Cadre, TAM »), « Tous » si aucune. */
+export function valeurFiltreLisible(k: CleFiltre, codes: readonly string[]): string {
+  if (!codes.length) return "Tous";
+  return codes.map((c) => LIBELLES_VALEUR[k].find((x) => x.code === c)?.libelle ?? c).join(", ");
+}
+const dateFrExport = (iso: string) => iso.split("-").reverse().join("/");
+
+/**
+ * Lignes d'export (RG-TBRH-21, D-398) : une ligne par valeur affichée, même protection que l'écran. Rubriques et intitulés en clair ;
+ * une répartition qui n'apprend rien (une seule valeur, ou « Autres » seul) est dite en une ligne, comme à l'écran, au lieu d'afficher « Autres » seul.
+ */
 export function lignesExportEffectifs(t: TableauEffectifs): { tuile: string; libelle: string; valeur: number | string }[] {
   const l: { tuile: string; libelle: string; valeur: number | string }[] = [
-    { tuile: "Filtres", libelle: "Jour", valeur: t.jour },
-    ...CLES_FILTRE.map((k) => ({ tuile: "Filtres", libelle: k, valeur: t.filtre[k].join(", ") || "Tous" })),
+    { tuile: "Filtres", libelle: "Date de référence", valeur: dateFrExport(t.jour) },
+    ...CLES_FILTRE.map((k) => ({ tuile: "Filtres", libelle: LIBELLE_FILTRE[k], valeur: valeurFiltreLisible(k, t.filtre[k]) })),
     { tuile: "Chiffres clés", libelle: "Effectif actif", valeur: t.effectif ?? "Effectif trop réduit" },
     { tuile: "Chiffres clés", libelle: "Entrées sur 12 mois", valeur: t.entrees12Mois ?? "—" },
     { tuile: "Chiffres clés", libelle: "Part de cadres (%)", valeur: t.partCadres ?? "—" },
   ];
   const ajouter = (tuile: string, d: Decoupage) => {
-    if (d.statut === "ok") for (const x of d.lignes) l.push({ tuile, libelle: x.libelle, valeur: x.nombre });
+    if (d.statut !== "ok") return;
+    if (tuileUtile(d)) { for (const x of d.lignes) l.push({ tuile, libelle: x.libelle, valeur: x.nombre }); return; }
+    if (d.tranches) { for (const t of d.tranches) l.push({ tuile, libelle: `${t.libelle} (part)`, valeur: t.texte }); return; }
+    const nommee = d.lignes.find((x) => !x.regroupe);
+    if (nommee && d.lignes.length === 1) l.push({ tuile, libelle: `Tous : ${nommee.libelle}`, valeur: nommee.nombre });
+    else l.push({ tuile, libelle: "Non détaillé (groupes de moins de 5 personnes)", valeur: "—" });
   };
-  ajouter("Par direction", t.directions); ajouter("Par type de contrat", t.contrats); ajouter("Par statut", t.statuts);
-  ajouter("Par temps de travail", t.temps); ajouter("Par ancienneté", t.anciennetes); ajouter("Par tranche d'âge", t.ages);
+  ajouter("Répartition par direction", t.directions); ajouter("Répartition par type de contrat", t.contrats); ajouter("Répartition par statut", t.statuts);
+  ajouter("Répartition par temps de travail", t.temps); ajouter("Répartition par ancienneté", t.anciennetes); ajouter("Répartition par tranche d'âge", t.ages);
   return l;
 }
 
@@ -160,6 +183,7 @@ export function tuileUtile(d: Decoupage): boolean {
  */
 export function resumeTuile(d: Decoupage): string | null {
   if (d.statut !== "ok" || tuileUtile(d)) return null;
+  if (d.tranches) return d.tranches.map((t) => `${t.libelle} : ${t.texte}`).join(" ; ");
   const nommee = d.lignes.find((l) => !l.regroupe);
   if (nommee && d.lignes.length === 1) return `tous : ${nommee.libelle} (${nommee.nombre})`;
   return "non détaillé (groupes de moins de 5 personnes)";

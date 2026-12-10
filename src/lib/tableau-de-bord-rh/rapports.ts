@@ -7,6 +7,10 @@ import { evolutionEffectifs } from "./evolution-effectifs";
 import { estActifLe } from "@/lib/absences/valideur";
 import type { DateIso } from "@/lib/absences/calendrier";
 import { delaiMoyen } from "./calculs";
+import { dateFr } from "@/lib/recrutement/regles";
+import { DIRECTIONS } from "./effectifs";
+// D-400 : service en clair (« Informatique »), jamais le code (« IT »)
+const nomService = (c: string | null | undefined) => DIRECTIONS.find((d) => d.code === c)?.libelle ?? (c ?? "");
 import { admin, echec, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "@/lib/recrutement/contexte";
 import {
   agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, SEUIL_RAPPORT, validerRapportEnregistre, validerReference,
@@ -23,37 +27,41 @@ async function lignesEffectifs(jour: string) {
   let departs = 0;
   for (const p of data ?? []) {
     const actif = estActifLe({ dateEmbauche: p.date_embauche, dateFin: p.date_fin_contrat }, jour);
-    if (actif) actifs.push({ service: p.code_service ?? "", contrat: p.type_contrat ?? "", categorie: p.categorie ?? "", ancienneteAns: ans(p.date_embauche, jour), tempsPartiel: Number(p.taux_temps_travail) < 1, salaire: Number(p.salaire_brut_mensuel) || 0, ageAns: p.date_naissance ? Math.floor(ans(p.date_naissance, jour)) : undefined });
+    if (actif) actifs.push({ service: nomService(p.code_service), contrat: p.type_contrat ?? "", categorie: p.categorie ?? "", ancienneteAns: ans(p.date_embauche, jour), tempsPartiel: Number(p.taux_temps_travail) < 1, salaire: Number(p.salaire_brut_mensuel) || 0, ageAns: p.date_naissance ? Math.floor(ans(p.date_naissance, jour)) : undefined });
     else if (p.date_fin_contrat && p.date_fin_contrat < jour && Date.parse(`${p.date_fin_contrat}T00:00:00Z`) >= il) departs += 1;
   }
   const personnes = (data ?? []).filter((p) => p.date_embauche).map((p, i) => ({ id: i, dateEmbauche: String(p.date_embauche).slice(0, 10), dateFin: p.date_fin_contrat ? String(p.date_fin_contrat).slice(0, 10) : null, typeContrat: p.type_contrat ?? "", codeService: p.code_service ?? "" }));
   return { actifs, departs, personnes };
 }
 
-async function lignesRecrutement(): Promise<LigneRecrutement[]> {
+async function lignesRecrutement(du?: string | null, au?: string | null): Promise<LigneRecrutement[]> {
   const a = admin();
   const [c, o] = await Promise.all([
     a.from("candidatures").select("source, colonne, date_candidature, offre_id, offre_reponse").limit(5000),
     a.from("offres_emploi").select("id, code_service").limit(2000),
   ]);
   if (c.error || o.error) throw new Error("recrutement");
-  const svc = new Map((o.data ?? []).map((x) => [x.id as string, (x.code_service as string | null) ?? ""]));
-  return (c.data ?? []).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré", reponse: (x.offre_reponse as "acceptee" | "refusee" | null) ?? null }));
+  const svc = new Map((o.data ?? []).map((x) => [x.id as string, nomService(x.code_service as string | null)]));
+  return (c.data ?? []).filter((x) => (!du || String(x.date_candidature).slice(0, 10) >= du) && (!au || String(x.date_candidature).slice(0, 10) <= au)).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré", reponse: (x.offre_reponse as "acceptee" | "refusee" | null) ?? null }));
 }
 
 export type ReponseRapport = { statut: "ok"; rapport: Rapport } | Refus | Echec;
 
-export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown }): Promise<ReponseRapport> {
+export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown; du?: unknown; au?: unknown }): Promise<ReponseRapport> {
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_pa", null, null); return refuse; }
   if (brut.jeu === "effectifs") {
     const dim = DIMENSIONS_EFFECTIFS.find((d) => d.code === brut.dimension), mes = MESURES_EFFECTIFS.find((m) => m.code === brut.mesure);
     if (!dim || !mes) return echec("REC_VALIDATION", { message: "Choisis une dimension et une mesure de la liste." });
-    return { statut: "ok", rapport: agreger((await lignesEffectifs(ctx.dateRef)).actifs, dim, mes) };
+    return { statut: "ok", rapport: { ...agreger((await lignesEffectifs(ctx.dateRef)).actifs, dim, mes), jeu: "effectifs", perimetre: `Collaborateurs actifs (freelances compris) au ${dateFr(ctx.dateRef)}`, libelleEffectif: "Nombre de personnes" } };
   }
   if (brut.jeu === "recrutement") {
     const dim = DIMENSIONS_RECRUTEMENT.find((d) => d.code === brut.dimension), mes = MESURES_RECRUTEMENT.find((m) => m.code === brut.mesure);
     if (!dim || !mes) return echec("REC_VALIDATION", { message: "Choisis une dimension et une mesure de la liste." });
-    return { statut: "ok", rapport: agreger(await lignesRecrutement(), dim, mes) };
+    const iso = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) ? v : null);
+    const du = iso(brut.du), au = iso(brut.au);
+    if (du && au && du > au) return echec("REC_VALIDATION", { message: "La date de début doit être avant la date de fin." });
+    const perimetre = du || au ? `Candidatures reçues ${du ? `du ${dateFr(du)}` : "depuis l'origine"}${au ? ` au ${dateFr(au)}` : ` jusqu'au ${dateFr(ctx.dateRef)}`}` : `Toutes les candidatures enregistrées, sans limite de période, au ${dateFr(ctx.dateRef)}`;
+    return { statut: "ok", rapport: { ...agreger(await lignesRecrutement(du, au), dim, mes), jeu: "recrutement", perimetre, libelleEffectif: "Nombre de candidatures" } };
   }
   return echec("REC_VALIDATION", { message: "Choisis un jeu de données de la liste." });
 }

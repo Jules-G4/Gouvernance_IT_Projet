@@ -12,6 +12,9 @@ let db: PGlite;
 const q = async (sql: string) => (await db.query(sql)).rows as Record<string, unknown>[];
 const MIGRATION = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261127000002_candidature_interne.sql"), "utf8");
 
+// D-397 : la migration 45 réécrit la liste des sources ; elle est rejouée en dernier, comme en production
+const MIGRATION_45 = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261210000045_recommandation_candidature_directe.sql"), "utf8");
+
 const empreinte = async () => ({
   contraintes: await q("select conname, pg_get_constraintdef(oid) d from pg_constraint where conrelid='public.candidatures'::regclass order by 1"),
   colonnes: await q("select column_name from information_schema.columns where table_schema='public' and table_name='candidatures' order by 1"),
@@ -30,6 +33,7 @@ describe("Migration 20261127000002 : double application", () => {
     const donnees = await q("select count(*)::int n from candidatures");
     await db.exec(MIGRATION);
     await db.exec(MIGRATION);
+    await db.exec(MIGRATION_45);
     expect(await empreinte()).toEqual(avant);
     expect(await q("select count(*)::int n from candidatures")).toEqual(donnees);
     expect(avant.droits).toEqual([
