@@ -18,6 +18,7 @@ import {
   type FiltreStats, type FiltreStatsBrut,
 } from "./statistiques-regles";
 import { goulots, passagesCarte } from "./goulots-regles";
+import { delaiPremiereAction, type EvenementPA } from "./premiere-action-regles";
 import { equiteParSource } from "./equite-regles";
 import { qualiteRecrutement, type QualiteVue } from "./qualite-regles";
 
@@ -34,7 +35,7 @@ export interface StatistiquesVue {
   /** RG-REC-122 (D-284) : goulots du tunnel (agrégats). */ goulots: ReturnType<typeof goulots>;
   /** RG-REC-125 (D-292) : qualité du recrutement (agrégats). */ qualite: QualiteVue;
   /** D-318 (RG-STA-09) : taux de passage par source (agrégats, 5 candidatures au moins). */ equite?: ReturnType<typeof equiteParSource>;
-  /** D-303 : délai par source (RG-REC-129) et coût par recrutement (RG-REC-130). */ delaiSources: { lignes: DelaiSource[]; insuffisantes: number }; cout: { moyen: number | null; offresComptees: number; offresSansCout: number };
+  /** D-303 : délai par source (RG-REC-129) et coût par recrutement (RG-REC-130). */ delaiSources: { lignes: DelaiSource[]; insuffisantes: number }; /** D-392 : délai de première action RH (médiane en jours, taille de l'échantillon). */ premiereAction?: { medianeJours: number | null; echantillon: number }; cout: { moyen: number | null; offresComptees: number; offresSansCout: number };
   sources: { total: number; lignes: ReturnType<typeof repartitionSources> };
   mois: { valeurs: { mois: string; libelle: string; valeur: number }[]; total: number };
   filtre: FiltreStats;
@@ -171,6 +172,7 @@ export async function statistiques(ctx: CtxRec, brut: FiltreStatsBrut = {}): Pro
       qualite,
       equite: equiteParSource(cartes.map((x) => ({ source: x.source, atteintes: colonnesAtteintes(parCarte.get(x.id) ?? []) }))),
       delaiSources,
+      premiereAction: delaiPremiereAction(cartes.map((x) => ({ id: x.id, creeLe: x.date_candidature as string })), (h.data ?? []) as EvenementPA[]),
       cout,
       sources,
       mois: { valeurs: mois, total: mois.reduce((p, q) => p + q.valeur, 0) },
