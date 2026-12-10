@@ -33,9 +33,12 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
       const k = await kanbanDe(g.ctx, id);
       if (k.statut === "ok") {
         // D-221 : propositions du vivier (offre publiée que la personne RH gère) ; une panne de cette aide ne bloque jamais le tableau
-        const p = k.kanban.ouverte && k.kanban.estRh ? await propositionsVivier(g.ctx, id).catch(() => null) : null;
-        const demandeId = await demandeDeOffre(g.ctx, id).catch(() => null); // D-251
-        const cout = k.kanban.estRh ? await lireCoutOffre(id).catch(() => null) : null; // D-303 (RG-REC-130)
+        // D-390 : les trois lectures annexes partent ensemble (elles étaient enchaînées)
+        const [p, demandeId, cout] = await Promise.all([
+          k.kanban.ouverte && k.kanban.estRh ? propositionsVivier(g.ctx, id).catch(() => null) : Promise.resolve(null),
+          demandeDeOffre(g.ctx, id).catch(() => null), // D-251
+          k.kanban.estRh ? lireCoutOffre(id).catch(() => null) : Promise.resolve(null), // D-303 (RG-REC-130)
+        ]);
         return (
           <>
             <KanbanClient demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />

@@ -9,6 +9,7 @@ import { useState } from "react";
 import { actionModifierFiche } from "@/app/(app)/collaborateurs/actions";
 import { Banniere, Bouton, Champ, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
+import ChoixManager from "@/components/collaborateurs/ChoixManager";
 import ChoixCompetences from "@/components/recrutement/ChoixCompetences";
 import type { Fiche } from "@/lib/collaborateurs/fiche";
 import { CATEGORIES, CONTRATS, SERVICES, type ChampModifiable } from "@/lib/collaborateurs/modification";
@@ -98,10 +99,10 @@ export default function ModificationFiche({ fiche }: { fiche: Fiche }) {
             {a("taux_temps_travail") && <Champ id="f-taux" type="number" min={1} max={100} step={1} libelle="Taux de temps de travail (%)" value={v.taux_temps_travail} onChange={(e) => maj("taux_temps_travail", e.target.value)} erreur={erreurs.taux_temps_travail} />}
             {a("date_embauche") && <Champ id="f-embauche" type="date" libelle="Date d'embauche" value={v.date_embauche} onChange={(e) => maj("date_embauche", e.target.value)} erreur={erreurs.date_embauche} />}
             {a("date_fin_contrat") && <Champ id="f-fin" type="date" libelle="Fin de contrat" value={v.date_fin_contrat} onChange={(e) => maj("date_fin_contrat", e.target.value)} erreur={erreurs.date_fin_contrat} aide="Laisse vide s'il n'y a pas de fin de contrat." />}
-            {a("id_manager") && <Champ id="f-manager" inputMode="numeric" libelle="Identifiant du manager" value={v.id_manager} onChange={(e) => maj("id_manager", e.target.value)} erreur={erreurs.id_manager} aide="Laisse vide si la personne n'a pas de manager." />}
+            {a("id_manager") && <ChoixManager id="f-manager" valeur={v.id_manager} nomActuel={fiche.manager ? `${fiche.manager.prenom ?? ""} ${fiche.manager.nom ?? ""}`.trim() || `n° ${fiche.manager.id}` : null} onChange={(x) => maj("id_manager", x)} erreur={erreurs.id_manager} />}
             {CHAMPS_VOLET.talent.some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.talent}</h3>}
             {a("niveau_formation") && <Champ id="f-formation" libelle="Niveau de formation" value={v.niveau_formation} maxLength={255} onChange={(e) => maj("niveau_formation", e.target.value)} erreur={erreurs.niveau_formation} />}
-            {a("competences_cles") && <ChoixCompetences id="f-competences" valeur={v.competences_cles} onChange={(x) => maj("competences_cles", x)} erreur={erreurs.competences_cles} />}
+            {a("competences_cles") && <ChoixCompetences id="f-competences" libelle="Compétences du collaborateur" aide="Les compétences de la personne (utilisées pour l'accompagnement et les parcours). Elles ne servent pas à publier une offre." valeur={v.competences_cles} onChange={(x) => maj("competences_cles", x)} erreur={erreurs.competences_cles} />}
           </div>
         </FenetreConfirmation>
       )}

@@ -30,7 +30,7 @@ export function propositions(texte: string, choisies: readonly string[]): string
     .slice(0, MAX_PROPOSITIONS);
 }
 
-export default function ChoixCompetences({ id, valeur, onChange, erreur }: { id: string; valeur: string; onChange: (v: string) => void; erreur?: string }) {
+export default function ChoixCompetences({ id, valeur, onChange, erreur, libelle = "Compétences souhaitées", aide = "Au moins une compétence est nécessaire pour publier l'offre." }: { id: string; valeur: string; onChange: (v: string) => void; erreur?: string; libelle?: string; aide?: string }) {
   const choisies = lireListe(valeur);
   const [texte, setTexte] = useState("");
   const [ouverte, setOuverte] = useState(false);
@@ -63,8 +63,8 @@ export default function ChoixCompetences({ id, valeur, onChange, erreur }: { id:
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--jules-esp-2)" }}>
       <div style={{ position: "relative" }}>
         <Champ
-          id={id} libelle="Compétences souhaitées" type="text" autoComplete="off" maxLength={MAX_CAR} value={texte} placeholder="Choisis une compétence ou écris-en une…"
-          erreur={erreur} aide="Au moins une compétence est nécessaire pour publier l'offre."
+          id={id} libelle={libelle} type="text" autoComplete="off" maxLength={MAX_CAR} value={texte} placeholder="Choisis une compétence ou écris-en une…"
+          erreur={erreur} aide={aide}
           {...proprietesCombobox(idListe, ouverte && options.length > 0, active)}
           onChange={(e) => { setTexte(e.target.value); setOuverte(true); setActive(-1); setMessage(null); }}
           onFocus={() => setOuverte(true)} onBlur={() => setOuverte(false)} onKeyDown={touche}

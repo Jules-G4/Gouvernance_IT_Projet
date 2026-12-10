@@ -442,7 +442,9 @@ export const SEUILS_ETAPE: Partial<Record<Colonne, number>> = { "Nouveau": 7, "P
 
 /** RG-REC-116 : jours calendaires entre l'entrée dans l'étape (AAAA-MM-JJ ou horodatage ISO) et la date de référence ; 0 si futur ou illisible. */
 export function joursDansEtape(entree: string, dateRef: string): number {
-  const a = Date.parse(`${entree.slice(0, 10)}T00:00:00Z`), b = Date.parse(`${dateRef.slice(0, 10)}T00:00:00Z`);
+  // D-390 : un horodatage ISO (UTC) est ramené au jour de Paris (00 h 13 à Paris = 23 h 13 la veille en UTC : l'étape ne doit pas compter 1 j le jour même)
+  const jourEntree = entree.length > 10 && !Number.isNaN(Date.parse(entree)) ? new Date(entree).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }) : entree.slice(0, 10);
+  const a = Date.parse(`${jourEntree}T00:00:00Z`), b = Date.parse(`${dateRef.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(a) || Number.isNaN(b) || b < a) return 0;
   return Math.round((b - a) / 86_400_000);
 }

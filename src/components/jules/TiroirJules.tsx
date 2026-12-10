@@ -146,7 +146,7 @@ export default function TiroirJules() {
           <button type="button" className={s.effacer} onClick={() => setConfirmer((c) => !c)} aria-expanded={confirmer} aria-controls="jules-confirmation">{T.toutEffacer}</button>
           <button type="button" className={s.fermer} onClick={fermer} aria-label={T.fermer} title={T.fermer}><Icone nom="croix" taille={20} /></button>
         </header>
-        <p className={s.mention}>{T.mention} {T.mentionDuree}</p>
+        <p className={s.mention}><strong>{T.mentionIa}</strong> {T.mention} {T.mentionDuree}</p>
         {confirmer && (
           <div id="jules-confirmation" className={s.confirmation} role="group" aria-label={T.toutEffacer}>
             <p>{T.confirmation}</p>

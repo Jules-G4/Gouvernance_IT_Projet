@@ -203,6 +203,8 @@ export const ECRAN = {
   arretNonVerifie: "pas encore vérifié",
   arretOuvrir: "Ouvrir l'arrêt",
   arretMarquerVerifie: "Marquer comme vérifié",
+  arretClore: "Clôturer le suivi",
+  arretCloreAide: "Aucun justificatif n'est déposé. Tant qu'il manque, l'alerte reste sur ton accueil. Tu peux clôturer le suivi (justificatif reçu hors de l'outil ou non exigé) : l'absence reste en place, rien n'est annulé.",
   arretFormats: "PDF, JPEG ou PNG, 5 Mo au maximum. Dépose le volet destiné à ton employeur, celui qui ne mentionne pas le motif médical.",
   paterniteAnomalie: "Anomalie : ce congé de paternité n'est pas accolé au congé de naissance ou d'adoption. Vérifie les dates avec la personne ; la demande n'est pas refusée pour autant.",
   arretAnomalie: (jours: number) => `Anomalie : cet arrêt dure ${jours} jours continus, au-delà de 184 jours. Fais le point avec la personne ; la demande n'est pas refusée pour autant.`,

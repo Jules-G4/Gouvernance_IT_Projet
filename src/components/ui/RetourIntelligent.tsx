@@ -52,6 +52,8 @@ export function libelleRetourVers(url: string | undefined): string | null {
     [/^\/onboarding$/, "Retour aux onboardings"],
     [/^\/onboarding\/departs$/, "Retour aux départs"],
     [/^\/onboarding\/[^/]+$/, "Retour à l'onboarding"],
+    [/^\/collaborateurs$/, "Retour à l'annuaire"],
+    [/^\/collaborateurs\/[^/]+$/, "Retour à la fiche"],
   ];
   return table.find(([re]) => re.test(chemin))?.[1] ?? null;
 }

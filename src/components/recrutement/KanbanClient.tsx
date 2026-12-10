@@ -75,7 +75,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [refusGroupe, setRefusGroupe] = useState(false);
   const [comparaison, setComparaison] = useState(false);
   // D-350 : sous 900 px, une étape à la fois (sélecteur) au lieu de 5 colonnes à faire défiler ; sans effet sur grand écran
-  const [etapeMobile, setEtapeMobile] = useState<Colonne>(COLONNES_KANBAN[0]);
+  // D-390 : sur téléphone, on ouvre la première étape qui contient une candidature (Nouveau vide + une carte plus loin = pas d'écran « vide » trompeur)
+  const [etapeMobile, setEtapeMobile] = useState<Colonne>(() => COLONNES_KANBAN.find((c) => kanban.cartes.some((x) => x.colonne === c)) ?? COLONNES_KANBAN[0]);
   const nouveauxSel = kanban.cartes.filter((x) => selection.has(x.id) && x.colonne === "Nouveau");
   /** D-312 : « Présélectionner » la sélection ; ok = nombre de cartes passées. */
   async function presélectionnerSelection() {
@@ -391,7 +392,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length}), tri à l'aveugle possible`} title="Un candidat à la fois ; « Tri à l'aveugle » masque le nom (D-309)" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}
               </div>}
-              {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature" /> : (
+              {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature dans cette étape" /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
                     const mouvements = mouvementsPossibles(c.colonne, estRh, ouverte);
