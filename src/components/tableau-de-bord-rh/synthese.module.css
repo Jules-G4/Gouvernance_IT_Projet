@@ -10,6 +10,7 @@
 @media (min-width: 1280px) { .tuiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .tuile { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); }
 .tuileTitre { margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); font-weight: var(--jules-poids-action); }
+.tuileTitre { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); }
 .tuileValeur { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--jules-brun); overflow-wrap: anywhere; }
 .tuileValeur small { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .variation { margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

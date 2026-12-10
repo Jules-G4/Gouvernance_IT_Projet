@@ -1,4 +1,4 @@
-.info { display: inline-block; position: relative; vertical-align: middle; margin-left: var(--jules-esp-2); }
+.info { display: inline-block; position: relative; vertical-align: middle; margin-left: var(--jules-esp-2); flex: none; }
 .info > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--jules-radius-pilule); border: 1px solid var(--jules-bordure); background: var(--jules-blanc); color: var(--jules-texte-2); font-size: var(--jules-t-sm); font-weight: 600; font-style: italic; line-height: 1; }
 .info > summary::-webkit-details-marker { display: none; }
 .info > summary:focus-visible { outline: 2px solid var(--jules-bordure); outline-offset: 2px; }
