@@ -21,6 +21,7 @@ import { COLONNES_STATS, lignesStats, lignesStatsTout, type TableauStats } from 
 import { dateFr } from "@/lib/recrutement/regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
 import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
+import { SEUIL_PREMIERE_ACTION } from "@/lib/recrutement/premiere-action-regles";
 import { SEUIL_GOULOT } from "@/lib/recrutement/goulots-regles";
 import { SEUIL_QUESTIONNAIRES } from "@/lib/recrutement/qualite-regles";
 import { QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
@@ -106,6 +107,12 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 <p><strong>Étape la plus longue : {st.goulots.principal.etape}</strong>, {fr1(st.goulots.principal.dureeMoyenne!)} jours en moyenne avant une décision
                   {st.goulots.principal.enCours > 0 ? <> ; {st.goulots.principal.enCours} candidature{st.goulots.principal.enCours > 1 ? "s y attendent" : " y attend"} encore.</> : "."}</p>
               ) : <p className={`legende ${s.noteBasCarte}`}>Pas assez de candidatures sorties d&apos;une étape ({SEUIL_GOULOT} au moins) pour désigner l&apos;étape la plus longue.</p>}
+              {st.premiereAction && (
+                <p className={`legende ${s.noteBasCarte}`}>
+                  Délai de première action : {st.premiereAction.medianeJours === null ? `pas assez de candidatures traitées (${SEUIL_PREMIERE_ACTION} au moins, ${st.premiereAction.echantillon} ici)` : `${fr1(st.premiereAction.medianeJours)} jour${st.premiereAction.medianeJours >= 2 ? "s" : ""} en médiane (${st.premiereAction.echantillon} candidatures)`}.
+                  C&apos;est le temps entre la réception et le premier mouvement fait par une personne du service RH.
+                </p>
+              )}
               <Tableau
                 legende="Temps passé dans chaque étape du recrutement"
                 colonnes={[
