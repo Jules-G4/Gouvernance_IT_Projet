@@ -37,3 +37,23 @@ describe("D-398 : export des effectifs lisible", () => {
     }
   });
 });
+
+// D-399 : « Tranches de part » (choix d'Elsa) quand la protection viderait la répartition
+import { decouper } from "@/lib/tableau-de-bord-rh/calculs";
+import { resumeTuile } from "@/lib/tableau-de-bord-rh/effectifs";
+describe("D-399 : tranches de part, jamais de nombre sous 5", () => {
+  it("14 temps plein + 4 temps partiel : « au moins 75 % » / « au plus 25 % », sans le nombre 4", () => {
+    const d = decouper([{ libelle: "Temps plein", nombre: 14 }, { libelle: "Temps partiel", nombre: 4 }]);
+    expect(d).toMatchObject({ statut: "ok", tranches: [{ libelle: "Temps plein", texte: "au moins 75 %" }, { libelle: "Autres (effectifs réduits)", texte: "au plus 25 %" }] });
+    expect(resumeTuile(d)).toBe("Temps plein : au moins 75 % ; Autres (effectifs réduits) : au plus 25 %");
+  });
+  it("répartition déjà lisible : aucune tranche", () => {
+    expect(decouper([{ libelle: "A", nombre: 10 }, { libelle: "B", nombre: 8 }])).toEqual({ statut: "ok", lignes: expect.any(Array) });
+    expect((decouper([{ libelle: "A", nombre: 10 }, { libelle: "B", nombre: 6 }, { libelle: "C", nombre: 2 }]) as { tranches?: unknown }).tranches).toBeUndefined();
+  });
+  it("l'export dit les tranches au lieu d'« Autres » seul", () => {
+    const l = lignesExportEffectifs(tableauEffectifs([...Array.from({ length: 14 }, () => p()), ...Array.from({ length: 4 }, () => p({ taux: 0.5 }))], { directions: "IT" }, J));
+    const t = l.filter((x) => x.tuile === "Répartition par temps de travail");
+    expect(t).toEqual([{ tuile: "Répartition par temps de travail", libelle: "Temps plein (part)", valeur: "au moins 75 %" }, { tuile: "Répartition par temps de travail", libelle: "Autres (effectifs réduits) (part)", valeur: "au plus 25 %" }]);
+  });
+});

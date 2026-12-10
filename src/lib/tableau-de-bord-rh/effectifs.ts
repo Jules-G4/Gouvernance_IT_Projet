@@ -157,6 +157,7 @@ export function lignesExportEffectifs(t: TableauEffectifs): { tuile: string; lib
   const ajouter = (tuile: string, d: Decoupage) => {
     if (d.statut !== "ok") return;
     if (tuileUtile(d)) { for (const x of d.lignes) l.push({ tuile, libelle: x.libelle, valeur: x.nombre }); return; }
+    if (d.tranches) { for (const t of d.tranches) l.push({ tuile, libelle: `${t.libelle} (part)`, valeur: t.texte }); return; }
     const nommee = d.lignes.find((x) => !x.regroupe);
     if (nommee && d.lignes.length === 1) l.push({ tuile, libelle: `Tous : ${nommee.libelle}`, valeur: nommee.nombre });
     else l.push({ tuile, libelle: "Non détaillé (groupes de moins de 5 personnes)", valeur: "—" });
@@ -182,6 +183,7 @@ export function tuileUtile(d: Decoupage): boolean {
  */
 export function resumeTuile(d: Decoupage): string | null {
   if (d.statut !== "ok" || tuileUtile(d)) return null;
+  if (d.tranches) return d.tranches.map((t) => `${t.libelle} : ${t.texte}`).join(" ; ");
   const nommee = d.lignes.find((l) => !l.regroupe);
   if (nommee && d.lignes.length === 1) return `tous : ${nommee.libelle} (${nommee.nombre})`;
   return "non détaillé (groupes de moins de 5 personnes)";
