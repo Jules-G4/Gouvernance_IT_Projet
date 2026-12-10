@@ -1,0 +1,6 @@
+.info { display: inline-block; position: relative; vertical-align: middle; margin-left: var(--jules-esp-2); }
+.info > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--jules-radius-pilule); border: 1px solid var(--jules-bordure); background: var(--jules-blanc); color: var(--jules-texte-2); font-size: var(--jules-t-sm); font-weight: 600; font-style: italic; line-height: 1; }
+.info > summary::-webkit-details-marker { display: none; }
+.info > summary:focus-visible { outline: 2px solid var(--jules-bordure); outline-offset: 2px; }
+.info[open] > summary { background: var(--jules-info-fond); color: var(--jules-info-texte); }
+.texte { position: absolute; z-index: 5; top: calc(100% + var(--jules-esp-2)); left: 0; width: min(320px, 80vw); margin: 0; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-flottante); font-size: var(--jules-t-sm); font-weight: 400; font-style: normal; line-height: 1.45; text-align: left; }

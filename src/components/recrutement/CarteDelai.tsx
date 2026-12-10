@@ -1,10 +1,11 @@
 /**
- * Carte « Délai moyen de recrutement » (statistiques, RG-REC-36 inchangée) : chiffre moyen en grand, définition en petit,
+ * Carte « Délai de recrutement » (statistiques, RG-REC-36 inchangée) : chiffre moyen en grand, définition en petit,
  * puis une liste par poste et par service avec barres. La valeur est toujours écrite (jamais la barre seule).
  * Une offre dont l'intégration précède la publication est une donnée incohérente : non comptée, signalée en texte (D-099).
  */
 import type { ReactNode } from "react";
 import { Carte } from "@/components/ui/base";
+import Info from "@/components/ui/Info";
 import type { StatistiquesVue } from "@/lib/recrutement/statistiques";
 import s from "./recrutement.module.css";
 
@@ -37,13 +38,13 @@ function Groupe({ titre, lignes, exclues, max }: { titre: string; lignes: Delais
   );
 }
 
-export default function CarteDelai({ delais, action }: { delais: Delais; /** D-140 : bouton d'export à droite du titre. */ action?: ReactNode }) {
+export default function CarteDelai({ delais, action, children }: {  /** D-383 : indicateurs voisins (coût) rangés dans le même bloc. */ children?: ReactNode; delais: Delais; /** D-140 : bouton d'export à droite du titre. */ action?: ReactNode }) {
   const max = Math.max(1, ...delais.parPoste.map((d) => d.moyenne), ...delais.parService.map((d) => d.moyenne));
   const exclues = [...new Set(delais.exclues.map((x) => x.intitule))];
   const exclusServices = [...new Set(delais.exclues.map((x) => x.codeService))].filter((c) => !delais.parService.some((d) => d.cle === c));
   return (
     <Carte as="section" aria-labelledby="t-delai">
-      {action ? <div className={s.enteteCarte}><h2 id="t-delai">Délai moyen de recrutement</h2>{action}</div> : <h2 id="t-delai">Délai moyen de recrutement</h2>}
+      {action ? <div className={s.enteteCarte}><h2 id="t-delai">Délai de recrutement<Info nom="Délai de recrutement">Nombre de jours entre la publication de l&apos;offre et le passage en « Intégré ». Offres pourvues seulement. Les offres aux dates incohérentes ne sont pas comptées.</Info></h2>{action}</div> : <h2 id="t-delai">Délai de recrutement</h2>}
       <div className={s.delaiResume}>
         <p className={`chiffre ${s.grandChiffre}`}>
           {delais.global ? <>{fr1(delais.global.moyenne)} <span className={s.delaiUnite}>jours</span></> : "—"}
@@ -58,6 +59,7 @@ export default function CarteDelai({ delais, action }: { delais: Delais; /** D-1
         <Groupe titre="Par poste" lignes={delais.parPoste} exclues={exclues} max={max} />
         <Groupe titre="Par service" lignes={delais.parService} exclues={exclusServices} max={max} />
       </div>
+      {children}
       {delais.exclues.length > 0 && <p className="legende" style={{ marginTop: "var(--jules-esp-4)" }}>{TEXTE_INCOHERENT}</p>}
     </Carte>
   );
