@@ -75,11 +75,14 @@ export function Toast({
   type = "succes", children, onFermer, avatar,
 }: { type?: "succes" | "info" | "erreur"; children: ReactNode; onFermer: () => void; avatar?: ReactNode }) {
   const [pause, setPause] = useState(false);
+  // D-384 (audit 10/12, C7) : onFermer est souvent une flèche recréée à chaque rendu ; en dépendance, elle relançait le minuteur et le message ne se fermait jamais
+  const fermer = useRef(onFermer);
+  useEffect(() => { fermer.current = onFermer; });
   useEffect(() => {
     if (type === "erreur" || pause) return;
-    const t = setTimeout(onFermer, 6000);
+    const t = setTimeout(() => fermer.current(), 6000);
     return () => clearTimeout(t);
-  }, [type, pause, onFermer]);
+  }, [type, pause]);
   return (
     <div
       className={cx(s.toast, type === "erreur" && s.toastErreur, type === "succes" && s.toastSucces, type === "info" && s.toastInfo)}

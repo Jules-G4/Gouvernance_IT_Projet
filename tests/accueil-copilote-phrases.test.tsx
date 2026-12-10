@@ -250,3 +250,11 @@ describe("ANO-AC-01 : l'état du jour ne compte que les vraies actions", () => {
     expect(toutEstFait(info)).toBe(false);
   });
 });
+
+describe("D-384 (audit C8) : phrase de nuit", () => {
+  it("entre minuit et 5 h, la phrase est une phrase de nuit (jamais « belle journée »)", () => {
+    for (const h of [0, 1, 4]) expect(VARIANTES.nuit).toContain(introJules("2026-12-16", h, false));
+    expect(VARIANTES.nuit.join(" ")).not.toMatch(/belle journée/i);
+    expect(VARIANTES.matin).toContain(introJules("2026-12-16", 5, false));
+  });
+});
