@@ -10,13 +10,19 @@ const lignes = [...Array(6).fill(0).map(() => p("IT")), ...Array(5).fill(0).map(
 
 describe("RG-PA-RAP-01 : regroupement et seuil de 5", () => {
   it("garde les groupes de 5 et plus, trie par effectif décroissant", () => {
-    const r = agreger(lignes, dim, eff);
-    expect(r.lignes.map((l) => l.libelle)).toEqual(["IT", "RH"]);
-    expect(r.total).toMatchObject({ valeur: 14, effectif: 14 });
+    const r = agreger([...lignes, ...Array(4).fill(0).map(() => p("RH"))], dim, eff);
+    expect(r.lignes.map((l) => [l.libelle, l.effectif])).toEqual([["RH", 9], ["Autres (regroupés)", 9]]);
+    expect(r.total).toMatchObject({ effectif: 18 });
   });
-  it("masque les petits groupes quand leur somme reste sous 5, sans dire lesquels", () => {
+  it("D-393 suppression complémentaire : le reste masqué (3) est réuni au plus petit groupe visible, il ne se déduit plus du total", () => {
     const r = agreger(lignes, dim, eff);
-    expect(r.masques).toBe(3); expect(JSON.stringify(r)).not.toMatch(/JUR|MKT/);
+    expect(r.masques).toBe(0);
+    expect(r.lignes.map((l) => [l.libelle, l.effectif])).toEqual([["IT", 6], ["Autres (regroupés)", 8]]);
+    expect(JSON.stringify(r)).not.toMatch(/JUR|MKT|"RH"/);
+  });
+  it("D-393 : aucun effectif visible sous le seuil, total moins visibles = reste regroupé (≥ 5)", () => {
+    const r = agreger([...lignes, ...Array(7).fill(0).map(() => p("ACHAT"))], dim, eff);
+    for (const l of r.lignes) expect(l.effectif).toBeGreaterThanOrEqual(5);
   });
   it("réunit les petits groupes dans « Autres » dès que leur somme atteint 5", () => {
     const r = agreger([...lignes, p("MKT"), p("ACHAT")], dim, eff);
@@ -78,8 +84,9 @@ describe("D-338 : tranches d'âge (RG-PA-RAP-06)", () => {
     const lignes = [...Array(6).fill(0).map(() => l(25)), ...Array(5).fill(0).map(() => l(58)), l(61), l(62)];
     const dim = DIMENSIONS_EFFECTIFS.find((d) => d.code === "age")!, mes = MESURES_EFFECTIFS.find((m) => m.code === "effectif")!;
     const r = agreger(lignes, dim, mes);
-    expect(r.lignes.map((x) => [x.libelle, x.effectif])).toEqual([["Moins de 30 ans", 6], ["50 à 59 ans", 5]]);
-    expect(r.masques).toBe(2); // 2 personnes de 60 ans et plus : jamais montrées seules
+    // D-393 : les 2 personnes de 60 ans et plus ne sont jamais montrées seules : réunies au plus petit groupe visible (5)
+    expect(r.lignes.map((x) => [x.libelle, x.effectif])).toEqual([["Moins de 30 ans", 6], ["Autres (regroupés)", 7]]);
+    expect(r.masques).toBe(0);
   });
   it("part des 55 ans et plus : calculée sur les âges connus, null sans âge", () => {
     const m = MESURES_EFFECTIFS.find((x) => x.code === "part_55_plus")!;

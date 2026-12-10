@@ -26,4 +26,4 @@ Tests : `tests/coherence-chiffres-d371.test.ts` (libellés de périmètre prése
 - **Recrutements** : passages en « Intégré » dans la période, comptés dans le mois de la décision.
 - **Délai de recrutement** : jours entre la publication de l'offre et le passage en « Intégré » (offres pourvues).
 - **Délai de première action** : médiane des jours entre la réception et le premier mouvement humain (avance, retour, refus, intégration) ; création par le site et clôture automatique exclues ; non affiché sous 5 candidatures traitées.
-- Un groupe de moins de 5 n'est jamais détaillé. Proposition à valider par Elsa (non appliquée) : suppression complémentaire, c'est-à-dire réunir le plus petit groupe visible au reste masqué quand celui-ci est sous 5, pour qu'il ne se déduise pas du total (RG-PA-RAP-01).
+- Un groupe de moins de 5 n'est jamais détaillé. Suppression complémentaire (D-393, validée par Elsa le 10/12, appliquée), c'est-à-dire réunir le plus petit groupe visible au reste masqué quand celui-ci est sous 5, pour qu'il ne se déduise pas du total (RG-PA-RAP-01).
