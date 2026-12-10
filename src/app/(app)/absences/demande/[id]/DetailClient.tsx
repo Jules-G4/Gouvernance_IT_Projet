@@ -107,6 +107,13 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
                 <div className={s.actions}>
                   {d.pieceJointe && <Bouton type="button" variante="secondaire" enCours={enCours} onClick={() => actionArret(() => actionAdresseArret(l.id) as never, "")}>{ECRAN.arretOuvrir}</Bouton>}
                   {d.pieceJointe && !d.pieceJointe.verifieLe && <Bouton type="button" enCours={enCours} onClick={() => actionArret(() => actionVerifierArret(l.id) as never, M.arretVerifie)}>{ECRAN.arretMarquerVerifie}</Bouton>}
+                  {/* D-390 : sans justificatif, le RH peut clôturer le suivi sans annuler l'absence */}
+                  {!d.pieceJointe && (
+                    <>
+                      <p className="legende">{ECRAN.arretCloreAide}</p>
+                      <Bouton type="button" variante="secondaire" enCours={enCours} onClick={() => actionArret(() => actionVerifierArret(l.id) as never, M.arretVerifie)}>{ECRAN.arretClore}</Bouton>
+                    </>
+                  )}
                 </div>
               )}
             </div>

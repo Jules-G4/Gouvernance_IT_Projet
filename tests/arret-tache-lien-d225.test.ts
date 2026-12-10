@@ -12,7 +12,7 @@ describe("D-225", () => {
   });
   it("plusieurs arrêts : lien vers la liste", () => {
     const h = lien({ aValider: 0, arretsAVerifier: 2, arretAVerifierId: null });
-    expect(h).toContain('"/absences/demandes"');
+    expect(h).toContain('"/absences/a-valider"');
     expect(h).not.toContain("/absences/demande/");
   });
 });
