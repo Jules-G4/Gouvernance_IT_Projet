@@ -9,9 +9,9 @@ describe("Palier 1 : mineures corrigées (étape 0)", () => {
   it("les titres d'offres sont des liens autonomes (44 px au tactile)", () => {
     expect(readFileSync("src/components/recrutement/OffresClient.tsx", "utf8")).toMatch(/<h2><Link href=\{`\/recrutement\/offres\/\$\{o\.id\}`\} className="lien-autonome">/);
   });
-  it("les onglets défilent, avec une ombre d'indication et des marges réduites à 390 px", () => {
+  it("les onglets gardent l'ombre d'indication au bureau ; à 390 px ils passent à la ligne (D-400) avec des marges réduites", () => {
     const css = readFileSync("src/components/ui/ui.module.css", "utf8");
     expect(css).toMatch(/\.onglets \{[^}]*overflow-x: auto[^}]*local[^}]*scroll/s);
-    expect(css).toMatch(/@media \(max-width: 480px\) \{ \.onglets \{ gap: var\(--jules-esp-1\); \} \.onglet \{ padding: 0 var\(--jules-esp-3\); \} \}/);
+    expect(css).toMatch(/@media \(max-width: 480px\) \{ \.onglets \{ gap: var\(--jules-esp-1\); flex-wrap: wrap; overflow: visible; background: none; \} \.onglet \{ padding: 0 var\(--jules-esp-3\); \} \}/);
   });
 });

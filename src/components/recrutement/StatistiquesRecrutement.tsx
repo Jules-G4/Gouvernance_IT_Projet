@@ -108,8 +108,8 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                   {st.goulots.principal.enCours > 0 ? <> ; {st.goulots.principal.enCours} candidature{st.goulots.principal.enCours > 1 ? "s y attendent" : " y attend"} encore.</> : "."}</p>
               ) : <p className={`legende ${s.noteBasCarte}`}>Pas assez de candidatures sorties d&apos;une étape ({SEUIL_GOULOT} au moins) pour désigner l&apos;étape la plus longue.</p>}
               {st.premiereAction && (
-                <p className={`legende ${s.noteBasCarte}`}>
-                  Délai de première action : {st.premiereAction.medianeJours === null ? `pas assez de candidatures traitées (${SEUIL_PREMIERE_ACTION} au moins, ${st.premiereAction.echantillon} ici)` : `${fr1(st.premiereAction.medianeJours)} jour${st.premiereAction.medianeJours >= 2 ? "s" : ""} en médiane (${st.premiereAction.echantillon} candidatures)`}.
+                <p className={s.noteBasCarte}>
+                  <strong>Délai de première action</strong> : {st.premiereAction.medianeJours === null ? `pas assez de candidatures traitées (${SEUIL_PREMIERE_ACTION} au moins, ${st.premiereAction.echantillon} ici)` : `${fr1(st.premiereAction.medianeJours)} jour${st.premiereAction.medianeJours >= 2 ? "s" : ""} en médiane (${st.premiereAction.echantillon} candidatures)`}.
                   C&apos;est le temps entre la réception et le premier mouvement fait par une personne du service RH.
                 </p>
               )}

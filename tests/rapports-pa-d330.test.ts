@@ -104,3 +104,15 @@ describe("D-339 : taux d'acceptation des offres (RG-PA-RAP-07)", () => {
     expect(tauxAcceptation([])).toBeNull();
   });
 });
+
+describe("D-400 : le CSV se lit sans l'écran d'origine", () => {
+  it("titre, périmètre, unité et confidentialité avant le tableau ; la dernière colonne dit ce qu'elle compte", () => {
+    const r = { ...agreger(lignes, dim, sal), perimetre: "Collaborateurs actifs au 10/12/2026", libelleEffectif: "Nombre de personnes" };
+    const l = rapportCsv(r).replace("﻿", "").split("\r\n");
+    expect(l[0]).toBe("Rapport;Salaire brut mensuel moyen par service");
+    expect(l[1]).toBe("Périmètre;Collaborateurs actifs au 10/12/2026");
+    expect(l[2]).toBe("Unité;€");
+    expect(l[5]).toBe("Service;Salaire brut mensuel moyen (€);Nombre de personnes");
+    expect(rapportCsv({ ...r, libelleEffectif: "Nombre de candidatures" })).toContain(";Nombre de candidatures");
+  });
+});

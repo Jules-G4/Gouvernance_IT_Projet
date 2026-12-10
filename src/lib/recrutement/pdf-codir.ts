@@ -3,7 +3,7 @@
  * Agrégats uniquement (RG-STA-06) : aucun nom, e-mail, note ni intitulé de recrue. Générée par le serveur, jamais conservée.
  * Pur : reçoit la vue statistiques déjà calculée (droits RH relus en amont).
  */
-import { dateFr, FICTIF_BANDEAU } from "./regles";
+import { dateFr, FICTIF_BANDEAU, LIBELLE_STATUT } from "./regles";
 import { dateHeure } from "@/lib/format";
 import { assembler, couper, Page } from "./pdf";
 import type { StatistiquesVue } from "./statistiques";
@@ -22,6 +22,11 @@ export function genererPdfCodir(st: StatistiquesVue, edite: Date, entreprise = "
   p.texte(40, (y -= 22), "Synthèse du recrutement (CODIR)", 18, true);
   p.texte(40, (y -= 18), FICTIF_BANDEAU, 10, true);
   p.texte(40, (y -= 14), `Période du ${dateFr(f.du)} au ${dateFr(f.au)} · éditée le ${dateHeure(edite.toISOString())}`, 9);
+  // D-400 : le périmètre filtré est dit dans le document (service, statuts, offres), « tous » quand rien n'est filtré
+  const services = f.services.length ? f.services.map((c) => st.services.find((x) => x.code === c)?.libelle ?? c).join(", ") : "Tous les services";
+  const statuts = f.statuts.length ? f.statuts.map((x) => LIBELLE_STATUT[x] ?? x).join(", ") : "Tous les statuts (hors brouillons)";
+  const offres = f.offres.length ? `${f.offres.length} offre(s) choisie(s) : ${f.offres.map((id) => st.offres.find((o) => o.id === id)?.intitule ?? "offre").join(", ")}` : "Toutes les offres";
+  for (const l of couper(`Périmètre : ${services} · ${statuts} · ${offres}`, 100)) p.texte(40, (y -= 12), l, 9, true);
   p.ligne(40, (y -= 10), 555, y, 1);
 
   const titre = (t: string) => { p.texte(40, (y -= 26), t, 12, true); };
@@ -31,7 +36,7 @@ export function genererPdfCodir(st: StatistiquesVue, edite: Date, entreprise = "
   lignes([
     ["Candidatures reçues", `${st.cles.candidatures}${var_(st.precedent?.variations.candidatures)}`],
     ["Recrutements", `${st.cles.recrutements}${var_(st.precedent?.variations.recrutements)}`],
-    ["Délai moyen (publication → intégration)", `${jours(st.cles.delaiMoyen)}${var_(st.precedent?.variations.delaiMoyen)}`],
+    ["Délai moyen (de la publication à l'intégration)", `${jours(st.cles.delaiMoyen)}${var_(st.precedent?.variations.delaiMoyen)}`],
     ["Taux de conversion global", `${pct(st.cles.tauxGlobal)}${var_(st.precedent?.variations.tauxGlobal)}`],
     ["Offres actives", String(st.offresActives)],
   ]);
@@ -46,7 +51,7 @@ export function genererPdfCodir(st: StatistiquesVue, edite: Date, entreprise = "
   titre("Conversion par étape");
   const conv = st.taux.slice(0, 6);
   if (conv.length === 0) p.texte(48, (y -= 15), "Aucune donnée sur la période.", 10);
-  for (const t of conv) p.texte(48, (y -= 14), `${t.de} → ${t.vers} : ${pct(t.pourcent)} (${t.arrivee} / ${t.depart})`, 10);
+  for (const t of conv) p.texte(48, (y -= 14), `De « ${t.de} » à « ${t.vers} » : ${pct(t.pourcent)} (${t.arrivee} / ${t.depart})`, 10);
 
   titre("Qualité du recrutement");
   lignes([
