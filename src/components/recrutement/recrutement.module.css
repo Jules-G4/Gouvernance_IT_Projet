@@ -37,7 +37,10 @@
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
 /* Survol de dépôt : bordure pleine de 2 px + fond doux (plus de pointillé) */
 .colonneSurvol { box-shadow: inset 0 0 0 2px var(--jules-action); background: var(--jules-action-doux); }
-.colonne h3 { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); flex-wrap: wrap; }
+.colonne h3 { margin: 0; font-size: var(--jules-t-action); font-weight: var(--jules-poids-action); display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); }
+/* D-389 : rangée d'actions de hauteur fixe sous le titre, même position et même taille dans toutes les colonnes */
+.actionsColonne { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); }
+.actionsColonne > * { flex: 1; justify-content: center; }
 @media (pointer: fine) { .carteDeplacer { width: 32px; height: 32px; min-width: 32px; min-height: 32px; } }
 .cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .carte { position: relative; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
@@ -492,8 +495,6 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 @media (pointer: coarse) { .vueOffres a { min-height: 44px; } }
 
 /* D-355 : sommaire d'ancrage de la fiche d'onboarding */
-.sommaireFiche { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
-.sommaireFiche a { min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; color: var(--jules-action); font-weight: var(--jules-poids-action); }
 
 /* D-362 : les tableaux de rapports défilent dans leur cadre sur téléphone au lieu de déborder de la page */
 .defilementRapport { overflow-x: auto; max-width: 100%; }
@@ -517,20 +518,6 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .grilleChiffres { margin-bottom: var(--jules-esp-6); }
 .grilleChiffres + * { margin-top: 0; }
 .carteDemande[data-statut="annulee"] { border-left-color: var(--jules-erreur-texte); }
-
-/* D-385 : carte « À traiter » de la liste des onboardings (une ligne par personne) */
-.aTraiter { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); }
-.aTraiterEntete { display: flex; align-items: center; gap: var(--jules-esp-3); }
-.aTraiterEntete h2 { margin: 0; font-size: var(--jules-t-lg); }
-.aTraiterListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.aTraiterListe li { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
-.aTraiterListe li:first-child { border-top: 0; }
-.aTraiterNom { font-weight: 600; }
-.aTraiterDetail { color: var(--jules-texte-2); font-size: var(--jules-t-sm); overflow-wrap: anywhere; }
-@media (max-width: 640px) {
-  .aTraiterListe li { grid-template-columns: 1fr auto; }
-  .aTraiterDetail { grid-column: 1 / -1; grid-row: 2; }
-}
 
 /* D-386 : constructeur de rapport sur une seule ligne (3 choix + bouton) au lieu d'une pile de listes pleine largeur */
 .constructeurRapport { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; gap: var(--jules-esp-4); max-width: none; }

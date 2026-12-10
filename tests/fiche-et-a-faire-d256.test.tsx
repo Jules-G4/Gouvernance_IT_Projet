@@ -9,17 +9,17 @@ import { OngletCandidature } from "@/components/recrutement/PanneauCandidat";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 
 const offre = { id: "o1", intitule: "Chargé SIRH", codeService: "IT", typeContrat: "CDI", niveau: null, description: null, profil: null, competences: [], statut: "publiee", datePublication: "2026-11-10", dateCloture: null, clotureDepassee: false, managerNom: "A. FRANCOIS", posteReference: null, idManager: 4, managerInactif: false, candidatures: 1, kanban: true, mienne: true };
-const taches = ["a", "b", "c", "d", "e"].map((k) => ({ cle: k, texte: `Tâche ${k}`, href: `/recrutement/${k}` }));
+const taches = ["a", "b", "c", "d", "e"].map((k) => ({ cle: k, texte: `Tâche ${k}`, genre: "Tri" as const, titre: `Tâche ${k}`, detail: "à traiter", nombre: 2, action: "Trier", href: `/recrutement/${k}` }));
 
 describe("D-256 « À faire » du recrutement", () => {
-  it("RH : 4 tâches au plus et le reste annoncé ; rien si aucune tâche ; jamais pour un manager", () => {
+  it("RH : une ligne par tâche (5 au plus) ; rien si aucune tâche ; jamais pour un manager", () => {
     const h = renderToString(<OffresClient offres={[offre as never]} rh taches={taches} />);
-    expect(h).toContain('aria-label="À faire"');
+    expect(h).toContain('aria-labelledby="titre-a-faire"');
     expect(h).toContain("Tâche d");
-    expect(h).not.toContain("Tâche e");
-    expect(h).toMatch(/\+ (<!-- -->)?1(<!-- -->)? autre(<!-- -->)? sur l&#x27;accueil/);
-    expect(renderToString(<OffresClient offres={[offre as never]} rh taches={[]} />)).not.toContain('aria-label="À faire"');
-    expect(renderToString(<OffresClient offres={[offre as never]} rh={false} taches={taches} />)).not.toContain('aria-label="À faire"');
+    expect(h).toContain("Tâche e");
+    expect(h).not.toContain("<u>");
+    expect(renderToString(<OffresClient offres={[offre as never]} rh taches={[]} />)).not.toContain('aria-labelledby="titre-a-faire"');
+    expect(renderToString(<OffresClient offres={[offre as never]} rh={false} taches={taches} />)).not.toContain('aria-labelledby="titre-a-faire"');
   });
 });
 

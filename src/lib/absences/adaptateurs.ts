@@ -7,6 +7,7 @@
  * directe d'un utilisateur connecté et toute lecture des demandes d'autrui par un manager (PA-06).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -274,7 +275,8 @@ export type ContexteAbsServeur = { etat: "actif"; ctx: ContexteAbs } | { etat: "
  * Contexte d'une demande : personne connectée ACTIVE (rôle relu en base), vue active relue côté serveur, date du jour à Paris.
  * Le navigateur n'envoie aucune de ces informations.
  */
-export async function contexteAbsences(): Promise<ContexteAbsServeur> {
+/** D-389 : mémorisé pour la durée d'une requête (une page appelle ce contexte depuis plusieurs composants serveur : une seule lecture de session, de rôle et de vue). */
+export const contexteAbsences = cache(async function contexteAbsences(): Promise<ContexteAbsServeur> {
   try {
     const s = await lireSession();
     if (s.etat !== "actif") return { etat: s.etat };
@@ -293,4 +295,4 @@ export async function contexteAbsences(): Promise<ContexteAbsServeur> {
   } catch {
     return { etat: "erreur" };
   }
-}
+});

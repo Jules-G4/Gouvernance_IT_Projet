@@ -41,16 +41,18 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   if (c.etat !== "actif" || c.ctx.moi.profil !== "RH_ADMIN" || c.ctx.vue !== "rh") return null;
   const f = lireFiltreSynthese(q);
   const jour = c.ctx.dateRef;
+  const annee = periodeParDefaut(jour);
+  const du = f.periode === 12 ? annee.du : debutFenetre(jour, f.periode); // D-373 : « 12 mois » = année civile, comme l'onglet Recrutement (mêmes chiffres)
+  const au = f.periode === 12 ? annee.au : jour;
+  // D-389 : la lecture des effectifs et les statistiques de recrutement partent ensemble (elles étaient enchaînées)
+  const statsEnCours = statistiques(ctx, { services: f.service ?? undefined, du, au }).then((r) => (r.statut === "ok" ? r.stats : null), () => null);
   let toutes;
-  try { toutes = await c.ctx.depot.personnesEffectif(); } catch { return <EtatVide titre="Le tableau de bord n'a pas pu être chargé.">Recharge la page dans un instant.</EtatVide>; }
+  try { toutes = await c.ctx.depot.personnesEffectif(); } catch { await statsEnCours; return <EtatVide titre="Le tableau de bord n'a pas pu être chargé.">Recharge la page dans un instant.</EtatVide>; }
   const perimetre = f.service ? toutes.filter((p) => p.codeService === f.service) : toutes;
   const evo = evolutionEffectifs(perimetre, jour);
   const tab = tableauEffectifs(perimetre, {}, jour);
   const tabToutes = tableauEffectifs(toutes, {}, jour);
-  const annee = periodeParDefaut(jour);
-  const du = f.periode === 12 ? annee.du : debutFenetre(jour, f.periode); // D-373 : « 12 mois » = année civile, comme l'onglet Recrutement (mêmes chiffres)
-  const au = f.periode === 12 ? annee.au : jour;
-  const stats = await statistiques(ctx, { services: f.service ?? undefined, du, au }).then((r) => (r.statut === "ok" ? r.stats : null), () => null);
+  const stats = await statsEnCours;
   const nomService = f.service ? DIRECTIONS.find((d) => d.code === f.service)?.libelle ?? f.service : "Toute l'entreprise";
   const fenetre = evo.statut === "ok" ? evo.mois.slice(-f.periode) : [];
   const premier = fenetre[0];

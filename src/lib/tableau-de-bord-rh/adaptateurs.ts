@@ -5,6 +5,7 @@
  * débit, carte connue). Aucune table nouvelle (RG-TBRH-15) : fiches (dates, contrat, service seulement), offres, cartes du Kanban,
  * entretiens, fiches d'onboarding. Le journal des refus est celui des tentatives refusées (aucune valeur, RG-TBRH-15 point 4).
  */
+import { cache } from "react";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { erreurService } from "@/lib/erreurs-base";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -101,7 +102,7 @@ export function creerDepotTbrh(): DepotTbrh {
 export type ContexteTbrhServeur = { etat: "actif"; ctx: ContexteTbrh } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" };
 
 /** Contexte d'une lecture : personne ACTIVE (rôle relu en base), vue active relue côté serveur, date du jour à Paris, session. Rien ne vient du navigateur. */
-export async function contexteTbrh(): Promise<ContexteTbrhServeur> {
+export const contexteTbrh = cache(async function contexteTbrh(): Promise<ContexteTbrhServeur> {
   const c = await contexteAbsences();
   if (c.etat !== "actif") return c;
   let session = String(c.ctx.moi.id);
@@ -119,7 +120,7 @@ export async function contexteTbrh(): Promise<ContexteTbrhServeur> {
       absences: c.ctx.depot, depot: creerDepotTbrh(), modules: { recrutement: true, entretiens: true },
     },
   };
-}
+});
 
 /**
  * Contexte de People Insights (RG-PIN-14) : même session, mêmes absences, même compteur de débit que le tableau de bord RH ;
