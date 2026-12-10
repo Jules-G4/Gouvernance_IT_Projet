@@ -87,8 +87,8 @@ export const INDICATEURS_REFERENCE = [
   { code: "anciennete_moyenne", libelle: "Ancienneté moyenne", unite: "ans" },
   { code: "salaire_moyen", libelle: "Salaire brut mensuel moyen", unite: "€" },
   { code: "turnover", libelle: "Turnover sur 12 mois", unite: "%" },
-  { code: "taux_integration", libelle: "Taux d'intégration des candidatures", unite: "%" },
-  { code: "delai_embauche", libelle: "Délai moyen publication → intégration", unite: "jours" },
+  { code: "taux_integration", libelle: "Taux de conversion", unite: "%" },
+  { code: "delai_embauche", libelle: "Délai de recrutement", unite: "jours" },
 ] as const;
 export type CodeIndicateur = (typeof INDICATEURS_REFERENCE)[number]["code"];
 
