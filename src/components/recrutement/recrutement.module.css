@@ -517,3 +517,17 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .grilleChiffres { margin-bottom: var(--jules-esp-6); }
 .grilleChiffres + * { margin-top: 0; }
 .carteDemande[data-statut="annulee"] { border-left-color: var(--jules-erreur-texte); }
+
+/* D-385 : carte « À traiter » de la liste des onboardings (une ligne par personne) */
+.aTraiter { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); }
+.aTraiterEntete { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.aTraiterEntete h2 { margin: 0; font-size: var(--jules-t-lg); }
+.aTraiterListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.aTraiterListe li { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
+.aTraiterListe li:first-child { border-top: 0; }
+.aTraiterNom { font-weight: 600; }
+.aTraiterDetail { color: var(--jules-texte-2); font-size: var(--jules-t-sm); overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .aTraiterListe li { grid-template-columns: 1fr auto; }
+  .aTraiterDetail { grid-column: 1 / -1; grid-row: 2; }
+}
