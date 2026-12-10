@@ -73,7 +73,7 @@ export const BASE_PAS_A_JOUR = "La base n'est pas à jour : une migration manque
 
 export const CHARGEMENT = {
   titre: "Je cherche…",
-  texte: "Deux secondes, je rassemble les informations.",
+  texte: "Je rassemble les informations.",
   long: "C'est plus long que prévu. Ça continue, tu peux rester sur la page.",
 };
 
@@ -1039,7 +1039,7 @@ export const FAIRE = {
   lienOnboarding: "Voir les onboardings",
   cocher: (texte: string) => `C'est fait : masquer « ${texte} »`,
   /** D-302 : ce que fait la case, dit une fois en tête de liste */
-  aideCase: "Coche une tâche faite pour la masquer : elle revient dès qu'il y a du nouveau.",
+  aideCase: "Coche une tâche pour masquer ce rappel de ton accueil : le dossier concerné n'est pas modifié. Le rappel revient dès qu'il y a du nouveau.",
   masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
   reafficher: "Tout réafficher",
   reporter: (texte: string) => `Reporter à demain : « ${texte} »`,

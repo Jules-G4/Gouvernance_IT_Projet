@@ -12,10 +12,14 @@ import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
 
-export default async function PageOnboarding({ params }: { params: Promise<{ id: string }> }) {
+const ONGLETS = ["checklist", "suivi", "collab", "dossier", "parrainage", "materiel"] as const;
+
+export default async function PageOnboarding({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ onglet?: string }> }) {
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
   const { id } = await params;
+  const { onglet } = await searchParams;
+  const ongletInitial = (ONGLETS as readonly string[]).includes(onglet ?? "") ? (onglet as (typeof ONGLETS)[number]) : undefined;
   try {
     const r = await ficheOnboarding(g.ctx, id);
     if (r.statut !== "ok") return <AccesRefuse />;
@@ -24,12 +28,12 @@ export default async function PageOnboarding({ params }: { params: Promise<{ id:
     const parrain = await parrainDuDossier(g.ctx, id).catch(() => null); // D-303 (RG-ONB-PAR-01) : RH seulement (null sinon)
     const materiel = await materielDuDossier(g.ctx, id).catch(() => null); // D-332 : RH seulement (null sinon)
     return (
-      <>
-        <OnboardingClient fiche={r.fiche} />
-        {materiel && <MaterielDossier onboardingId={r.fiche.id} taches={materiel.taches} />}
-        {parrain && <ParrainDossier onboardingId={r.fiche.id} actuel={parrain.actuel} options={parrain.options} taches={parrain.taches} />}
-        {dossier && dossier.statut === "ok" && <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} />}
-      </>
+      <OnboardingClient
+        fiche={r.fiche} ongletInitial={ongletInitial}
+        dossier={dossier && dossier.statut === "ok" ? <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} /> : undefined}
+        parrainage={parrain ? <ParrainDossier onboardingId={r.fiche.id} actuel={parrain.actuel} options={parrain.options} taches={parrain.taches} /> : undefined}
+        materiel={materiel ? <MaterielDossier onboardingId={r.fiche.id} taches={materiel.taches} /> : undefined}
+      />
     );
   } catch {
     return pageErreurRec();

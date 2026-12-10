@@ -97,7 +97,7 @@ export function Champ({
   id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, ...reste
 }: PropsEnveloppe & { ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
   // Champ date natif : le format suit le navigateur, on rappelle jj/mm/aaaa quand aucune aide n'est donnée.
-  if (reste.type === "date" && !aide) aide = "Format jj/mm/aaaa";
+  if (reste.type === "date") aide = !aide ? "Format jj/mm/aaaa" : typeof aide === "string" && !aide.includes("jj/mm") ? `${aide} Format jj/mm/aaaa.` : aide;
   return (
     <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />

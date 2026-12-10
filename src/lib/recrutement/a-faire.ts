@@ -6,7 +6,11 @@ import { ajouterJours } from "@/lib/absences/calendrier";
 import type { OffreVue } from "./offres";
 
 export const SEUIL_CLOTURE_JOURS = 7;
-export interface TacheRecrutement { cle: string; texte: string; href: string }
+export interface TacheRecrutement {
+  cle: string; texte: string; href: string;
+  /** D-388 : version structurée pour le bloc commun « À faire » (étiquette de type, intitulé, détail, compteur, action). */
+  genre: "Demande" | "Tri" | "Refus" | "Clôture"; titre: string; detail: string; nombre?: number; action: string;
+}
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
@@ -14,14 +18,14 @@ export function tachesRecrutement(offres: OffreVue[], dateRef: string, demandesE
   const limite = ajouterJours(dateRef, SEUIL_CLOTURE_JOURS);
   const taches: TacheRecrutement[] = [];
   // D-244 : demandes de recrutement des managers à traiter (nombre seul)
-  if (demandesEnAttente > 0) taches.push({ cle: "demandes", texte: `${pluriel(demandesEnAttente, "demande de recrutement à traiter", "demandes de recrutement à traiter")}`, href: "/recrutement/demandes" });
+  if (demandesEnAttente > 0) taches.push({ cle: "demandes", texte: `${pluriel(demandesEnAttente, "demande de recrutement à traiter", "demandes de recrutement à traiter")}`, href: "/recrutement/demandes", genre: "Demande", titre: "Demandes de recrutement", detail: "des managers, à accepter ou refuser", nombre: demandesEnAttente, action: "Traiter" });
   for (const o of offres) {
     if (!o.mienne || o.statut !== "publiee") continue;
     const nouveaux = o.etapes?.["Nouveau"] ?? 0;
-    if (nouveaux > 0) taches.push({ cle: `tri-${o.id}`, texte: `${o.intitule} : ${pluriel(nouveaux, "candidature à trier", "candidatures à trier")}`, href: `/recrutement/offres/${o.id}` });
-    if ((o.aPreciser ?? 0) > 0) taches.push({ cle: `refus-${o.id}`, texte: `${o.intitule} : ${pluriel(o.aPreciser ?? 0, "refus à préciser", "refus à préciser")}`, href: `/recrutement/offres/${o.id}/refus` });
-    if (o.dateCloture && !o.clotureDepassee && o.dateCloture <= limite) taches.push({ cle: `cloture-${o.id}`, texte: `${o.intitule} : clôture le ${o.dateCloture.split("-").reverse().join("/")}`, href: `/recrutement/offres/${o.id}/modifier` });
-    if (o.clotureDepassee) taches.push({ cle: `depassee-${o.id}`, texte: `${o.intitule} : clôture dépassée, à prolonger ou annuler`, href: `/recrutement/offres/${o.id}/modifier` });
+    if (nouveaux > 0) taches.push({ cle: `tri-${o.id}`, texte: `${o.intitule} : ${pluriel(nouveaux, "candidature à trier", "candidatures à trier")}`, href: `/recrutement/offres/${o.id}`, genre: "Tri", titre: o.intitule, detail: nouveaux > 1 ? "candidatures à trier" : "candidature à trier", nombre: nouveaux, action: "Trier" });
+    if ((o.aPreciser ?? 0) > 0) taches.push({ cle: `refus-${o.id}`, texte: `${o.intitule} : ${pluriel(o.aPreciser ?? 0, "refus à préciser", "refus à préciser")}`, href: `/recrutement/offres/${o.id}/refus`, genre: "Refus", titre: o.intitule, detail: (o.aPreciser ?? 0) > 1 ? "refus à préciser" : "refus à préciser", nombre: o.aPreciser ?? 0, action: "Préciser" });
+    if (o.dateCloture && !o.clotureDepassee && o.dateCloture <= limite) taches.push({ cle: `cloture-${o.id}`, texte: `${o.intitule} : clôture le ${o.dateCloture.split("-").reverse().join("/")}`, href: `/recrutement/offres/${o.id}/modifier`, genre: "Clôture", titre: o.intitule, detail: `Clôture le ${o.dateCloture.split("-").reverse().join("/")}`, action: "Voir" });
+    if (o.clotureDepassee) taches.push({ cle: `depassee-${o.id}`, texte: `${o.intitule} : clôture dépassée, à prolonger ou annuler`, href: `/recrutement/offres/${o.id}/modifier`, genre: "Clôture", titre: o.intitule, detail: "Clôture dépassée : à prolonger ou annuler", action: "Prolonger" });
   }
   return taches;
 }

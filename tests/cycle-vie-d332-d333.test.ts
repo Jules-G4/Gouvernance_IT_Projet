@@ -74,3 +74,14 @@ describe("D-332, D-333 : fonctions SQL", () => {
     expect((await fn("select rec_materiel_cocher(gen_random_uuid(), 'poste', true, 1091, 'RH') as r")).code).toBe("REC_INTROUVABLE");
   });
 });
+
+import { tachesArrivee, TACHES_MOBILITE } from "@/lib/recrutement/cycle-regles";
+describe("D-395 mobilité interne (mixte validé par Elsa)", () => {
+  it("externe : liste d'origine intacte ; interne : sans messagerie ni badge, avec passation, accès au nouveau poste et présentation", () => {
+    expect(tachesArrivee(false)).toBe(TACHES_MATERIEL);
+    const codes = tachesArrivee(true).map((t) => t.code);
+    expect(codes).not.toContain("messagerie"); expect(codes).not.toContain("badge");
+    expect(codes).toEqual(expect.arrayContaining(["passation", "acces_nouveau_poste", "presentation_poste"]));
+    expect(TACHES_MOBILITE.every((t) => t.libelle.length > 10)).toBe(true);
+  });
+});

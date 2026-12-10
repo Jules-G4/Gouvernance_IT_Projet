@@ -115,11 +115,13 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
                     {d.statut === "acceptee" && !d.offreId && <Badge statut="attention" icone={null}>Offre non créée ou non reliée</Badge>}
                     {rh && d.statut === "acceptee" && !d.offreId && <Bouton compact variante="secondaire" onClick={() => { setOffreChoisie(""); setRelier(d); }}>Relier à une offre</Bouton>}
                     {!rh && d.statut === "acceptee" && !d.offreId && <span className={s.meta}>Le service RH n&apos;a pas encore relié cette demande à une offre.</span>}
-                    {annulee(d) && <Badge statut="erreur" icone="croix">Offre annulée par le service RH</Badge>}
-                    {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre en préparation par le service RH.</span>}
+                    {annulee(d) && <Badge statut="erreur" icone="croix">Offre : annulée par le service RH</Badge>}
+                    {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre : en préparation par le service RH, tu la verras quand elle sera publiée.</span>}
+                    {d.statut === "acceptee" && d.offreId && !annulee(d) && d.offreStatut === "publiee" && <span className={s.meta}>Offre : publiée.</span>}
+                    {d.statut === "acceptee" && d.offreId && !annulee(d) && d.offreStatut === "pourvue" && <span className={s.meta}>Offre : pourvue.</span>}
                   </div>
                 </span>
-                <Badge statut={TON[d.statut]} icone={null}>{LIBELLE_STATUT_DEMANDE[d.statut]}</Badge>
+                <Badge statut={TON[d.statut]} icone={null}>Demande : {LIBELLE_STATUT_DEMANDE[d.statut].toLowerCase()}</Badge>
                 {rh && d.statut === "en_attente" && (
                   <>
                     <Bouton compact enCours={occupe} onClick={() => lancer(() => actionDeciderDemande(d.id, "acceptee", ""), "Demande acceptée : l'offre est créée en brouillon avec les infos du manager. Complète-la.", (r) => { if (r.offreId) routeur.push(`/recrutement/offres/${r.offreId}/modifier`); else routeur.refresh(); })}>Accepter</Bouton>

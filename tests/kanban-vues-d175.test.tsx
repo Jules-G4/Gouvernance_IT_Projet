@@ -23,7 +23,7 @@ describe("D-197 : un seul tableau (fin des vues Tri / Suivi du D-175)", () => {
     expect(h).toContain("Martin");
     expect(h).not.toContain("voir la vue");
     expect(h).not.toContain('aria-label="Vue du tableau"');
-    expect(rendre(<KanbanClient kanban={kanban("Intégré")} />).replaceAll("<!-- -->", "")).toContain("Recrutement conclu : Léa Martin");
+    expect(rendre(<KanbanClient kanban={kanban("Intégré")} />).replaceAll("<!-- -->", "")).toContain("Embauché(e)</strong> : Léa Martin");
   });
   it("le menu propose « Créer le collaborateur » (RH) et non plus « Passer en « Intégré » »", () => {
     const l = mouvementsPossibles("Offre envoyée", true).map((m) => m.libelle);

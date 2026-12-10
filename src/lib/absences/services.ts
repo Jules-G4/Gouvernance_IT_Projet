@@ -1406,6 +1406,19 @@ export async function idArretUniqueAVerifier(c: ContexteAbs): Promise<string | n
   const ids = await idsArretsAVerifier(c);
   return ids && ids.length === 1 ? ids[0] : null;
 }
+/** D-390 : file RH des arrêts à vérifier (nom, date d'envoi, justificatif reçu ou non), pour agir sans annuler l'absence. RH désigné ou délégataire seulement. */
+export interface LigneArretAVerifier { id: string; personne: string; envoyeeLe: string | null; depose: boolean }
+export async function arretsAVerifierListe(c: ContexteAbs): Promise<LigneArretAVerifier[] | null> {
+  const ids = await idsArretsAVerifier(c);
+  if (ids === null) return null;
+  if (ids.length === 0) return [];
+  const brut = await c.depot.arretsNonVerifies();
+  const lignes = brut.filter((a) => ids.includes(a.id));
+  const noms = new Map((await c.depot.identites([...new Set(lignes.map((a) => a.idCollaborateur))])).map((i) => [i.id, i]));
+  return Promise.all(lignes.map(async (a) => ({
+    id: a.id, personne: nom(noms.get(a.idCollaborateur)) || "Collaborateur", envoyeeLe: a.envoyeeLe, depose: Boolean((await c.depot.arretFichierDe(a.id))?.nom),
+  })));
+}
 async function idsArretsAVerifier(c: ContexteAbs): Promise<string[] | null> {
   if (c.moi.profil !== "RH_ADMIN" || c.vue !== "rh") return null;
   const personnes = mapPersonnes(await c.depot.personnes());

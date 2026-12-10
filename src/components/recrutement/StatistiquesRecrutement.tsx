@@ -13,6 +13,7 @@ import s from "@/components/recrutement/recrutement.module.css";
 import BoutonExport from "@/components/ui/BoutonExport";
 import { Banniere, Carte, EtatVide, Tableau } from "@/components/ui/base";
 import Info from "@/components/ui/Info";
+import OngletsContenu from "@/components/ui/OngletsContenu";
 import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { classeBouton } from "@/components/ui/bouton-classes";
 import { dateHeure } from "@/lib/format";
@@ -20,6 +21,7 @@ import { COLONNES_STATS, lignesStats, lignesStatsTout, type TableauStats } from 
 import { dateFr } from "@/lib/recrutement/regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
 import { periodeParDefaut } from "@/lib/recrutement/statistiques-regles";
+import { SEUIL_PREMIERE_ACTION } from "@/lib/recrutement/premiere-action-regles";
 import { SEUIL_GOULOT } from "@/lib/recrutement/goulots-regles";
 import { SEUIL_QUESTIONNAIRES } from "@/lib/recrutement/qualite-regles";
 import { QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
@@ -64,12 +66,6 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
         </div>
       </div>
       <FiltresStatistiques filtre={f} offres={st.offres} services={st.services} defaut={periodeParDefaut(g.ctx.dateRef)} cleDefaut={`stats-rh-${g.ctx.moi.id}`} />
-      {/* D-356 : sommaire d'ancres (audit People analytics 09/12) : 9 blocs en une page */}
-      {st.parOffre.length > 0 && (
-        <nav aria-label="Sections des statistiques" className={s.sommaireFiche}>
-          <a href="#t-mois">Par mois</a><a href="#t-taux">Entonnoir</a><a href="#t-sources">Sources</a><a href="#t-delai">Délai</a><a href="#t-qualite">Qualité</a>
-        </nav>
-      )}
       {alertes.length > 0 && (
         <Banniere statut="attention" role="status">
           <div>
@@ -91,13 +87,19 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
             <div className={s.kpi} data-ton="violet"><h3>Taux de conversion<Info nom="Taux de conversion">Part des candidatures reçues qui arrivent à « Intégré ». Le détail étape par étape est dans l&apos;entonnoir.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>« Nouveau » → « Intégré »</p><Tendance v={st.precedent?.variations.tauxGlobal} p={st.precedent} /></div>
           </div>
 
-          <div className={s.grilleGraphiques}>
+          {/* D-387 : une section à la fois, en onglets (plus de liens d'ancre) */}
+          <OngletsContenu etiquette="Sections des statistiques de recrutement" prefixe="stat-" onglets={[
+            { id: "mois", libelle: "Par mois", contenu: (
+<>
             <Carte as="section" aria-labelledby="t-mois" className={s.carteLarge}>
               <div className={s.enteteCarte}><h2 id="t-mois">Recrutements par mois<Info nom="Recrutements par mois">Un recrutement est compté dans le mois de la décision (passage en « Intégré »).</Info></h2>{exporter("stats-mois", "Recrutements par mois", st.mois.valeurs.length)}</div>
               <p className={`legende ${s.noteBasCarte}`}>Total : {st.mois.total}.</p>
               <Histogramme valeurs={st.mois.valeurs} />
             </Carte>
-            {/* D-383 : l'entonnoir et les durées par étape (ex-« Goulots ») sont le même découpage : un seul bloc */}
+</>
+            ) },
+            { id: "entonnoir", libelle: "Entonnoir", contenu: (
+<>
             <Carte as="section" aria-labelledby="t-taux" className={s.carteLarge}>
               <div className={s.enteteCarte}><h2 id="t-taux">Entonnoir et durée par étape<Info nom="Entonnoir et durée par étape">Part des candidatures qui atteignent chaque étape, et temps moyen passé dans chaque étape. L&apos;étape la plus longue est désignée à partir de {SEUIL_GOULOT} candidatures sorties.</Info></h2>{exporter("stats-conversion", "Taux de conversion par étape", st.taux.length)}</div>
               <Entonnoir taux={st.taux} />
@@ -105,6 +107,12 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 <p><strong>Étape la plus longue : {st.goulots.principal.etape}</strong>, {fr1(st.goulots.principal.dureeMoyenne!)} jours en moyenne avant une décision
                   {st.goulots.principal.enCours > 0 ? <> ; {st.goulots.principal.enCours} candidature{st.goulots.principal.enCours > 1 ? "s y attendent" : " y attend"} encore.</> : "."}</p>
               ) : <p className={`legende ${s.noteBasCarte}`}>Pas assez de candidatures sorties d&apos;une étape ({SEUIL_GOULOT} au moins) pour désigner l&apos;étape la plus longue.</p>}
+              {st.premiereAction && (
+                <p className={`legende ${s.noteBasCarte}`}>
+                  Délai de première action : {st.premiereAction.medianeJours === null ? `pas assez de candidatures traitées (${SEUIL_PREMIERE_ACTION} au moins, ${st.premiereAction.echantillon} ici)` : `${fr1(st.premiereAction.medianeJours)} jour${st.premiereAction.medianeJours >= 2 ? "s" : ""} en médiane (${st.premiereAction.echantillon} candidatures)`}.
+                  C&apos;est le temps entre la réception et le premier mouvement fait par une personne du service RH.
+                </p>
+              )}
               <Tableau
                 legende="Temps passé dans chaque étape du recrutement"
                 colonnes={[
@@ -117,9 +125,10 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
                 } }))}
               />
             </Carte>
-          </div>
-
-          {/* D-383 : « Répartition des sources » + équité du processus + qualité par source + délai par source = un seul tableau par source */}
+</>
+            ) },
+            { id: "sources", libelle: "Sources", contenu: (
+<>
           <Carte as="section" aria-labelledby="t-sources">
             <div className={s.enteteCarte}><h2 id="t-sources">Sources de candidatures<Info nom="Sources de candidatures">Pour chaque source : volume, part des candidatures qui atteignent chaque étape, recrutements, rétention à 90 jours et délai moyen. Une source de moins de {SEUIL_ECHANTILLON} candidatures n&apos;est pas détaillée (aucun nom, agrégats seulement).</Info></h2>{exporter("stats-sources", "Répartition des sources", st.sources.total === 0 ? 0 : st.sources.lignes.length)}</div>
             <BarresSources sources={st.sources} />
@@ -144,6 +153,10 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
             {eq.masquees > 0 && <p className={`legende ${s.noteBasCarte}`}>{eq.masquees} source{eq.masquees > 1 ? "s" : ""} non affichée{eq.masquees > 1 ? "s" : ""} : moins de {SEUIL_ECHANTILLON} candidatures.</p>}
           </Carte>
 
+</>
+            ) },
+            { id: "delai", libelle: "Délai", contenu: (
+<>
           {/* D-383 : trois blocs de délai fusionnés en un seul bloc « Délai de recrutement » */}
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai de recrutement", lignesStats("stats-delais", st).length)}>
             <div className={s.grilleChiffres}>
@@ -155,6 +168,10 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
             </div>
           </CarteDelai>
 
+</>
+            ) },
+            { id: "qualite", libelle: "Qualité", contenu: (
+<>
           <Carte as="section" aria-labelledby="t-qualite">
             <div className={s.enteteCarte}><h2 id="t-qualite">Qualité du recrutement<Info nom="Qualité du recrutement">Rétention : recrues encore sous contrat 90 jours après leur arrivée. Satisfaction : réponses « d&apos;accord » au questionnaire à 30 jours, affichée à partir de {SEUIL_QUESTIONNAIRES} questionnaires. Agrégats seulement ; le détail par source est dans « Sources de candidatures ».</Info></h2></div>
             <div className={s.grilleChiffres}>
@@ -177,6 +194,9 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
               />
             )}
           </Carte>
+</>
+            ) },
+          ]} />
         </>
       )}
     </div>

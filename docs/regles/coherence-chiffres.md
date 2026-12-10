@@ -19,3 +19,11 @@ Contrôle demandé par Elsa : un même mot = un même périmètre, écrit sur la
 
 Écarts expliqués (aucun n'est une erreur de calcul) : 126 / 221 / 309 = trois périmètres différents (Nouveau seulement / actives / toutes reçues) ; 8,1 / 8,5 ans = freelances inclus ou non ; 93 / 86 = freelances ; salaire moyen arrondi à l'euro.
 Tests : `tests/coherence-chiffres-d371.test.ts` (libellés de périmètre présents, mêmes colonnes actives, mêmes règles de population).
+
+## Dictionnaire des indicateurs de recrutement (D-392)
+- **Candidatures reçues** : candidatures créées dans la période, toutes offres confondues, y compris refusées.
+- **En cours** : candidatures dans une étape non terminale à la date du jour (Nouveau, Présélectionné, Entretien planifié, Offre envoyée).
+- **Recrutements** : passages en « Intégré » dans la période, comptés dans le mois de la décision.
+- **Délai de recrutement** : jours entre la publication de l'offre et le passage en « Intégré » (offres pourvues).
+- **Délai de première action** : médiane des jours entre la réception et le premier mouvement humain (avance, retour, refus, intégration) ; création par le site et clôture automatique exclues ; non affiché sous 5 candidatures traitées.
+- Un groupe de moins de 5 n'est jamais détaillé. Suppression complémentaire (D-393, validée par Elsa le 10/12, appliquée), c'est-à-dire réunir le plus petit groupe visible au reste masqué quand celui-ci est sous 5, pour qu'il ne se déduise pas du total (RG-PA-RAP-01).

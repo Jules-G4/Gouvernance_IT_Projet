@@ -62,11 +62,20 @@ export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<
   const grands: [string, T[]][] = [], petits: T[] = [];
   let nbPetits = 0;
   for (const [k, g] of groupes) { if (g.length >= seuil) grands.push([k, g]); else { petits.push(...g); nbPetits += 1; } }
+  // D-393 (RG-PA-RAP-01, validé par Elsa le 10/12) : suppression complémentaire. Si le reste masqué est sous le seuil, le total moins les groupes visibles le rendrait calculable ;
+  // on réunit alors le plus petit groupe visible au reste, jusqu'à ce que le reste atteigne le seuil (ou qu'il n'y ait plus rien de visible).
+  let regroupe = false;
+  while (petits.length > 0 && petits.length < seuil && grands.length > 0) {
+    regroupe = true;
+    const i = grands.reduce((m, g, j) => (g[1].length < grands[m][1].length ? j : m), 0);
+    petits.push(...grands[i][1]);
+    grands.splice(i, 1);
+  }
   const ordre = dim.ordre;
   grands.sort((a, b) => (ordre ? ordre.indexOf(a[0]) - ordre.indexOf(b[0]) : dim.code === "mois" ? a[0].localeCompare(b[0]) : b[1].length - a[1].length || a[0].localeCompare(b[0], "fr")));
   const sorties: LigneRapport[] = grands.map(([k, g]) => ({ libelle: k, valeur: mesure.calcul(g), effectif: g.length }));
   let masques = 0;
-  if (petits.length >= seuil) sorties.push({ libelle: `Autres (moins de ${seuil})`, valeur: mesure.calcul(petits), effectif: petits.length });
+  if (petits.length >= seuil) sorties.push({ libelle: regroupe ? "Autres (regroupés)" : `Autres (moins de ${seuil})`, valeur: mesure.calcul(petits), effectif: petits.length });
   else masques = petits.length;
   const total = { libelle: "Total", valeur: lignes.length >= seuil ? mesure.calcul(lignes) : null, effectif: lignes.length };
   void nbPetits;

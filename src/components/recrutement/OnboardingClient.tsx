@@ -3,9 +3,10 @@
 import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { OngletsEtat } from "@/components/ui/interactifs";
 import { actionCocherTache, actionCorrigerArrivee, actionMarquerPointIntegration } from "@/app/(app)/recrutement/actions";
-import { Badge, Repliable, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
 import { Toast } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
 import type { OnboardingVue } from "@/lib/recrutement/onboarding";
@@ -15,10 +16,11 @@ import { PHASES_ONBOARDING } from "@/lib/recrutement/onboarding-echeances";
 import { ECHELLE_INTEGRATION, QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import s from "./recrutement.module.css";
 
-export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue }) {
+export default function OnboardingClient({ fiche: f, dossier, parrainage, materiel, ongletInitial }: { fiche: OnboardingVue; /** Onglet ouvert d'emblée (?onglet=). */ ongletInitial?: "checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel"; /** D-387 : blocs RH rendus côté serveur, un onglet chacun (absents = pas d'onglet). */ dossier?: ReactNode; parrainage?: ReactNode; materiel?: ReactNode }) {
   const routeur = useRouter();
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [nouvelle, setNouvelle] = useState("");
+  const [onglet, setOnglet] = useState<"checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel">(ongletInitial ?? "checklist");
   const [occupe, setOccupe] = useState(false);
 
   // Coche instantanée : l'état affiché est local (mise à jour optimiste) ; le serveur confirme en arrière-plan.
@@ -73,11 +75,6 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
     setOccupe(false);
   }
 
-  // D-385 : étape en cours d'après la date d'arrivée (avant l'arrivée, premier mois, ensuite) : seule celle-là est ouverte d'emblée
-  const aujourdhui = new Date().toISOString().slice(0, 10);
-  const joursDepuis = Math.round((Date.parse(`${aujourdhui}T00:00:00Z`) - Date.parse(`${f.arrivee}T00:00:00Z`)) / 86400000);
-  const etape = joursDepuis < 0 ? 1 : joursDepuis <= 30 ? 2 : 3;
-  const compte = (ids: readonly string[]) => { const l = f.taches.filter((t) => ids.includes(t.phase)); const n = l.filter((t) => cochee(t.numero, t.cochee)).length; return `${n} tâche${n > 1 ? "s" : ""} sur ${l.length}`; };
   const tachesDes = (ids: readonly string[]) => (
     <>
         {PHASES_ONBOARDING.filter((ph) => ids.includes(ph.id)).map((ph) => {
@@ -125,12 +122,6 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
         </>}
       />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
-      {/* D-355 : sommaire de la fiche (liens d'ancrage), la page empile 4 à 8 blocs */}
-      <nav aria-label="Sections de la fiche" className={s.sommaireFiche}>
-        <a href="#etape-1">Étape 1 : avant</a>
-        <a href="#etape-2">Étape 2 : pendant</a>
-        <a href="#etape-3">Étape 3 : après</a>
-      </nav>
       <Carte>
         <Definitions elements={[
           { cle: "poste", terme: "Poste", valeur: f.poste },
@@ -149,54 +140,27 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
           </div>
         )}
       </Carte>
-      {/* D-385 : trois volets par étape (avant, pendant, après) à la place de trois blocs « Checklist », « Suivi des 90 jours », « Collaborateur » ; aucune règle changée (RG-REC-30, 121, 124) */}
-      <Carte aria-labelledby="titre-avancement">
-        <h2 id="titre-avancement">Avancement de l&apos;intégration</h2>
-        <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
-        {enRetard > 0 && <p><Badge statut="erreur">{enRetard === 1 ? "1 tâche en retard" : `${enRetard} tâches en retard`}</Badge></p>}
-      </Carte>
-      <Repliable id="etape-1" ouvert={etape === 1} resume={<><strong>Étape 1 · Avant l&apos;arrivée</strong> <span className={s.meta}>{compte(["avant"])}</span></>}>
-        <div className={s.pile}>
-          {tachesDes(["avant"])}
-          <section aria-labelledby="titre-collab" className={s.phaseOnboarding}>
-            <h3 id="titre-collab">Fiche collaborateur</h3>
-        {"interne" in f.collaborateur ? (
-          <>
-            <p>
-              Collaborateur interne : fiche existante{f.collaborateur.id !== null ? <>, identifiant {f.collaborateur.id}. <Link href={`/collaborateurs/${f.collaborateur.id}`}>Ouvrir la fiche</Link></> : "."}
-            </p>
-            <p className={s.meta}>Période d&apos;essai : non applicable (candidat interne).</p>
-            {f.collaborateur.inactif && <Banniere statut="attention"><p>Le collaborateur est inactif : sa fiche doit être mise à jour avant la prise de poste.</p></Banniere>}
-            {f.collaborateur.aFaire && (
-              <p className={s.meta}>
-                À faire par le RH : mettre à jour la fiche par le fichier d&apos;import (poste : {f.collaborateur.aFaire.intitule}, service : {f.collaborateur.aFaire.service}, contrat : {f.collaborateur.aFaire.contrat},
-                niveau : {f.collaborateur.aFaire.niveau}{f.collaborateur.aFaire.manager ? `, manager : ${f.collaborateur.aFaire.manager}` : ""}). Les soldes ne sont jamais écrasés.
-              </p>
-            )}
-          </>
-        ) : f.collaborateur.cree ? (
-          <p>
-            {f.collaborateur.id !== null
-              ? <>Fiche collaborateur créée : identifiant {f.collaborateur.id}, le {dateHeure(f.collaborateur.le).slice(0, 10)}{f.collaborateur.par ? ` par ${f.collaborateur.par}` : ""}. <Link href={`/collaborateurs/${f.collaborateur.id}`}>Ouvrir la fiche</Link></>
-              : <>Fiche collaborateur créée le {dateHeure(f.collaborateur.le).slice(0, 10)}.</>}
-          </p>
-        ) : (
-          <>
-            <p>Fiche collaborateur non créée.</p>
-            {f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
-          </>
-        )}
-          </section>
-        </div>
-      </Repliable>
-      <Repliable id="etape-2" ouvert={etape === 2} resume={<><strong>Étape 2 · Pendant (premier jour et premier mois)</strong> <span className={s.meta}>{compte(["premier_jour", "premier_mois"])}</span></>}>
-        <div className={s.pile}>{tachesDes(["premier_jour", "premier_mois"])}</div>
-      </Repliable>
-      <Repliable id="etape-3" ouvert={etape === 3} resume={<><strong>Étape 3 · Après (période d&apos;essai et suivi des 90 jours)</strong> <span className={s.meta}>{compte(["essai"])}</span></>}>
-        <div className={s.pile}>
-          {tachesDes(["essai"])}
-          <section aria-labelledby="titre-suivi" className={s.phaseOnboarding}>
-            <h3 id="titre-suivi">Suivi des 90 premiers jours</h3>
+      {/* D-385 (corrigé) : les trois sections d'origine (Checklist, Suivi des 90 jours, Collaborateur) en onglets, un contenu par onglet ; étape 1 avant, 2 pendant, 3 après en repère ; aucune règle changée */}
+      <OngletsEtat
+        etiquette="Sections de la fiche d'onboarding" prefixe="onb-" actif={onglet} onChoisir={setOnglet}
+        onglets={[{ id: "checklist", libelle: "Checklist" }, { id: "suivi", libelle: "Suivi des 90 jours" }, { id: "collab", libelle: "Collaborateur" }, ...(dossier ? [{ id: "dossier" as const, libelle: "Dossier d'arrivée" }] : []), ...(parrainage ? [{ id: "parrainage" as const, libelle: "Parrainage" }] : []), ...(materiel ? [{ id: "materiel" as const, libelle: "Matériel" }] : [])]}
+      />
+      {onglet === "checklist" && (
+        <Carte aria-labelledby="titre-checklist">
+          <div role="tabpanel" id="onb-panneau-checklist" aria-labelledby="onb-onglet-checklist" className={s.pile}>
+            <h2 id="titre-checklist">Checklist d&apos;intégration</h2>
+            <p className="legende">Étape 1 : avant</p>
+            <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
+            {enRetard > 0 && <p><Badge statut="erreur">{enRetard === 1 ? "1 tâche en retard" : `${enRetard} tâches en retard`}</Badge></p>}
+            {tachesDes(["avant", "premier_jour", "premier_mois", "essai"])}
+          </div>
+        </Carte>
+      )}
+      {onglet === "suivi" && (
+        <Carte aria-labelledby="titre-suivi">
+          <div role="tabpanel" id="onb-panneau-suivi" aria-labelledby="onb-onglet-suivi" className={s.pile}>
+            <h2 id="titre-suivi">Suivi des 90 premiers jours</h2>
+            <p className="legende">Étape 2 : pendant</p>
         {/* RG-REC-127 (D-294) : vigilance explicable, sans score, RH seulement */}
         {f.suivi.vigilance.length > 0 && (
           <Banniere statut="attention">
@@ -234,9 +198,46 @@ export default function OnboardingClient({ fiche: f }: { fiche: OnboardingVue })
             <p className="legende">Ces réponses aident à réussir l&apos;intégration ; elles n&apos;évaluent pas la personne et ne sont pas visibles du manager.</p>
           </section>
         ) : !("interne" in f.collaborateur) && <p className="legende">La personne reçoit le questionnaire sur son accueil 30 jours après son arrivée.</p>}
-          </section>
-        </div>
-      </Repliable>
+          </div>
+        </Carte>
+      )}
+      {onglet === "collab" && (
+        <Carte aria-labelledby="titre-collab">
+          <div role="tabpanel" id="onb-panneau-collab" aria-labelledby="onb-onglet-collab" className={s.pile}>
+            <h2 id="titre-collab">Collaborateur</h2>
+            <p className="legende">Étape 3 : après</p>
+        {"interne" in f.collaborateur ? (
+          <>
+            <p>
+              Collaborateur interne : fiche existante{f.collaborateur.id !== null ? <>, identifiant {f.collaborateur.id}. <Link href={`/collaborateurs/${f.collaborateur.id}`}>Ouvrir la fiche</Link></> : "."}
+            </p>
+            <p className={s.meta}>Période d&apos;essai : non applicable (candidat interne).</p>
+            {f.collaborateur.inactif && <Banniere statut="attention"><p>Le collaborateur est inactif : sa fiche doit être mise à jour avant la prise de poste.</p></Banniere>}
+            {f.collaborateur.aFaire && (
+              <p className={s.meta}>
+                À faire par le RH : mettre à jour la fiche par le fichier d&apos;import (poste : {f.collaborateur.aFaire.intitule}, service : {f.collaborateur.aFaire.service}, contrat : {f.collaborateur.aFaire.contrat},
+                niveau : {f.collaborateur.aFaire.niveau}{f.collaborateur.aFaire.manager ? `, manager : ${f.collaborateur.aFaire.manager}` : ""}). Les soldes ne sont jamais écrasés.
+              </p>
+            )}
+          </>
+        ) : f.collaborateur.cree ? (
+          <p>
+            {f.collaborateur.id !== null
+              ? <>Fiche collaborateur créée : identifiant {f.collaborateur.id}, le {dateHeure(f.collaborateur.le).slice(0, 10)}{f.collaborateur.par ? ` par ${f.collaborateur.par}` : ""}. <Link href={`/collaborateurs/${f.collaborateur.id}`}>Ouvrir la fiche</Link></>
+              : <>Fiche collaborateur créée le {dateHeure(f.collaborateur.le).slice(0, 10)}.</>}
+          </p>
+        ) : (
+          <>
+            <p>Fiche collaborateur non créée.</p>
+            {f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
+          </>
+        )}
+          </div>
+        </Carte>
+      )}
+      {onglet === "dossier" && dossier}
+      {onglet === "parrainage" && parrainage}
+      {onglet === "materiel" && materiel}
       {!("interne" in f.collaborateur) && !f.collaborateur.cree && !f.collaborateur.peutCreer && <Banniere statut="info"><p>La création du collaborateur est réservée au service RH interne.</p></Banniere>}
     </div>
   );
