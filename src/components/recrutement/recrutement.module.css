@@ -531,3 +531,6 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
   .aTraiterListe li { grid-template-columns: 1fr auto; }
   .aTraiterDetail { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* D-386 : constructeur de rapport sur une seule ligne (3 choix + bouton) au lieu d'une pile de listes pleine largeur */
+.constructeurRapport { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; gap: var(--jules-esp-4); max-width: none; }
