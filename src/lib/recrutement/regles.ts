@@ -451,7 +451,7 @@ export function joursDansEtape(entree: string, dateRef: string): number {
 export function mentionEtape(colonne: Colonne, jours: number): { texte: string; attention: boolean } | null {
   const seuil = SEUILS_ETAPE[colonne];
   if (seuil === undefined) return null;
-  return { texte: `Depuis ${jours} j`, attention: jours > seuil };
+  return { texte: `${jours} j dans l'étape`, attention: jours > seuil };
 }
 
 /** RG-REC-116 point 2 : date d'entrée dans l'étape actuelle = dernier événement arrivé dans cette étape, sinon date de candidature. */

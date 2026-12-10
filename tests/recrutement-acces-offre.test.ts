@@ -106,3 +106,15 @@ describe("Fiche d'une offre publiée : qui la lit (RG-REC-07, D-266)", () => {
     expect((await off.ficheOffre(ctx(1002, "MANAGER", "manager"), OFFRE)).statut).toBe("ok");
   });
 });
+
+describe("D-382 : favoris du manager (RG-REC-12, lecture seule sauf favori)", () => {
+  it("seul le manager rattaché peut basculer un favori ; RH, supérieur, collaborateur : refus neutre sans écriture", async () => {
+    for (const c of [ctx(1091, "RH_ADMIN", "rh"), ctx(1094, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur")]) {
+      expect(await svc.basculerFavori(c, CARTE)).toEqual({ statut: "refuse" });
+    }
+    expect(ecritures()).toEqual([]);
+  });
+  it("une carte inconnue ou un identifiant invalide donne le même refus", async () => {
+    expect(await svc.basculerFavori(ctx(1002, "MANAGER", "manager"), "1")).toEqual({ statut: "refuse" });
+  });
+});

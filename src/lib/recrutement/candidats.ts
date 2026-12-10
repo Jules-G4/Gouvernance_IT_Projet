@@ -18,7 +18,7 @@ import {
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null; /** RG-REC-116 : jours depuis l'entrée dans l'étape active (calcul serveur) ; absent pour Intégré et Refusé. */ joursEtape?: number }
+export interface CarteVue { /** D-382 : favori du manager de l'offre (le sien pour le manager, « un manager l'a marqué » pour le RH). */ favori?: boolean; id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null; /** RG-REC-116 : jours depuis l'entrée dans l'étape active (calcul serveur) ; absent pour Intégré et Refusé. */ joursEtape?: number }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null; /** D-231 : récapitulatif du poste pour le tri. */ typeContrat?: string | null; niveau?: string | null; profil?: string | null; competences?: string[] };
@@ -49,6 +49,9 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
   const nouvelles = new Map<string, string[]>();
   // RG-REC-116 : l'historique des candidatures en étape active donne la date d'entrée dans l'étape (lu avec les non consultées)
   const actives = (c.data ?? []).filter((x) => estColonne(x.colonne) && estActive(x.colonne)).map((x) => x.id as string);
+  // D-382 : lecture tolérante des favoris (table de la migration 43)
+  const favoris = new Set<string>();
+  { const f = await a.from("candidature_favoris").select("candidature_id, manager_id").in("candidature_id", (c.data ?? []).map((x) => x.id as string)); if (!f.error) for (const x of f.data ?? []) if (ctx.estRh || x.manager_id === ctx.moi.id) favoris.add(x.candidature_id as string); }
   const [nonConsultees, hist] = await Promise.all([
     cartesNonConsultees(ctx, (c.data ?? []).map((x) => ({ id: x.id as string, source: x.source as string }))),
     actives.length ? a.from("historique_candidature").select("candidature_id, colonne_arrivee, cree_le").in("candidature_id", actives).limit(20000) : Promise.resolve({ data: [], error: null }),
@@ -61,7 +64,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
     evenements.set(h.candidature_id, l);
   }
   const joursEtape = (id: string, colonne: Colonne, date: string) => (estActive(colonne) ? { joursEtape: joursDansEtape(entreeDansEtape(colonne, date, evenements.get(id) ?? []), ctx.dateRef) } : {});
-  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.motif_refus === MOTIF_A_PRECISER ? { motifAPreciser: true } : {}), correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}), ...joursEtape(x.id as string, x.colonne as Colonne, x.date_candidature as string) }))
+  const cartes = trierCartes((c.data ?? []).map((x): CarteVue => ({ id: x.id, nom: x.nom, prenom: x.prenom, dateCandidature: x.date_candidature, source: x.source, colonne: x.colonne as Colonne, ...(x.motif_refus === MOTIF_A_PRECISER ? { motifAPreciser: true } : {}), correspondance: correspondance((o.data.competences as string[] | null) ?? [], competencesPourMatching(x.competences as string[] | null, nouvelles.get(x.id as string) ?? (x.competences_cv as string[] | null))).pourcentage, ...(x.source === "Interne" ? { message: x.message_interne ?? null } : {}), ...(nonConsultees.has(x.id) ? { nonConsultee: true } : {}), ...(favoris.has(x.id as string) ? { favori: true } : {}), ...joursEtape(x.id as string, x.colonne as Colonne, x.date_candidature as string) }))
     .map((x) => ({ ...x, dateCandidature: x.dateCandidature })));
   return {
     statut: "ok",
@@ -162,3 +165,19 @@ export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: Dema
 
 export { COLONNES };
 export { idOpaque };
+
+/** D-382 : le manager de l'offre marque ou retire un profil « très intéressé » ; le RH le voit (badge). Le serveur relit le droit : manager rattaché, vue manager. */
+export async function basculerFavori(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; favori: boolean } | Refus | Echec> {
+  const d = await droitSurCarte(ctx, carteId, "favori_manager");
+  if (!d || d.acces !== "manager") return refuse;
+  const a = admin();
+  const id = d.carte.id;
+  const existe = await a.from("candidature_favoris").select("candidature_id").eq("candidature_id", id).eq("manager_id", ctx.moi.id).maybeSingle();
+  if (existe.error) return echec("REC_ERREUR");
+  if (existe.data) {
+    const r = await a.from("candidature_favoris").delete().eq("candidature_id", id).eq("manager_id", ctx.moi.id);
+    return r.error ? echec("REC_ERREUR") : { statut: "ok", favori: false };
+  }
+  const r = await a.from("candidature_favoris").insert({ candidature_id: id, manager_id: ctx.moi.id });
+  return r.error ? echec("REC_ERREUR") : { statut: "ok", favori: true };
+}

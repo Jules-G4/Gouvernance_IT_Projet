@@ -18,7 +18,7 @@ import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
 import type { DemandeFiltre } from "@/lib/recrutement/filtre-codes";
-import { deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
+import { basculerFavori, deplacerCarte, saisirCandidat, type DemandeMouvement } from "@/lib/recrutement/candidats";
 import { preciserMotif, retirerRefus, ajouterNote, ajouterEchange, suivreOffre, definirCvFichier, definirCvLien, ficheCandidat, notesCandidat } from "@/lib/recrutement/fiche";
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, candidatsPlanifiables, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
@@ -90,6 +90,10 @@ export async function actionSaisirCandidat(offreId: string, brut: Record<string,
 }
 export async function actionDeplacer(carteId: string, demande: DemandeMouvement) {
   return avecCtx((ctx) => deplacerCarte(ctx, carteId, typeof demande === "object" && demande ? demande : { depuis: null, vers: null }));
+}
+
+export async function actionBasculerFavori(carteId: string) {
+  return avecCtx((ctx) => basculerFavori(ctx, carteId));
 }
 
 export async function actionFiche(carteId: string, apercu = false) {

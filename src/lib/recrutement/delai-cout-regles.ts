@@ -6,7 +6,7 @@
  */
 import { joursEntreDates } from "./delai-cout-dates";
 
-export const SEUIL_SOURCE = 3;
+export const SEUIL_SOURCE = 5; // D-383 : un seul seuil de petit groupe (5) partout dans People analytics (avant : 3)
 
 export type RecrueDelai = { source: string; dateCandidature: string; dateIntegre: string };
 export type DelaiSource = { source: string; moyenne: number; recrues: number };

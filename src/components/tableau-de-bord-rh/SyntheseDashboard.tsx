@@ -6,9 +6,9 @@
 import Link from "next/link";
 import { Carte, EtatVide, Tableau } from "@/components/ui/base";
 import { classeBouton } from "@/components/ui/bouton-classes";
+import Info from "@/components/ui/Info";
 import { Barres } from "./Barres";
 import { BarresEntreesSorties, CourbeEffectifs } from "./GraphiquesSynthese";
-import { Entonnoir } from "@/components/recrutement/GraphiquesStatistiques";
 import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { DIRECTIONS, tableauEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
 import { evolutionEffectifs } from "@/lib/tableau-de-bord-rh/evolution-effectifs";
@@ -58,6 +58,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   const cles = stats?.cles;
   const prec = stats?.precedent?.variations;
   const lienRec = (suite = "") => `/people-analytics?onglet=recrutement${suite}`;
+  const suiteFiltre = (f.service ? `&service=${f.service}` : "") + (f.periode !== 12 ? `&periode=${f.periode}` : "");
   const delaisService = (stats?.delais.parService ?? []).map((m) => ({ ...m, libelle: DIRECTIONS.find((d) => d.code === m.cle)?.libelle ?? m.cle }));
   const maxDelai = Math.max(1, ...delaisService.map((m) => m.moyenne));
   return (
@@ -84,32 +85,32 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
 
       <ul className={st.tuiles} aria-label="Chiffres clés">
         <li className={st.tuile}>
-          <h3 className={st.tuileTitre}>Effectif actif</h3>
+          <h3 className={st.tuileTitre}>Effectif actif<Info nom="Effectif actif">Collaborateurs sous contrat en fin de mois, hors personnes parties. Un effectif de moins de 5 personnes n&apos;est pas détaillé.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && dernier ? dernier.effectif : "—"}</p>
           {evo.statut === "ok" && premier && dernier ? <Variation v={variationPct(dernier.effectif, premier.effectif)} suffixe={`depuis ${libMois(premier.mois)}`} /> : <p className={st.variation}>Effectif trop réduit (moins de 5)</p>}
         </li>
         <li className={st.tuile}>
-          <h3 className={st.tuileTitre}>Turnover sur 12 mois</h3>
+          <h3 className={st.tuileTitre}>Turnover sur 12 mois<Info nom="Turnover">Départs des 12 derniers mois divisés par l&apos;effectif moyen. Non calculé en dessous de 5 départs.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && evo.turnoverPct !== null ? <>{fr1(evo.turnoverPct)} <small>%</small></> : "—"}</p>
           <p className={st.variation}>{evo.statut === "ok" && evo.turnoverPct === null ? "Moins de 5 départs : non calculé" : "Départs ÷ effectif moyen"}</p>
         </li>
         <li className={st.tuile}>
-          <h3 className={st.tuileTitre}>Recrutements</h3>
+          <h3 className={st.tuileTitre}>Recrutements<Info nom="Recrutements">Personnes passées en « Intégré » sur la période, comptées à la date de la décision.</Info></h3>
           <p className={st.tuileValeur}>{cles ? cles.recrutements : "—"}</p>
           <Variation v={prec?.recrutements ?? null} suffixe="vs période précédente" />
         </li>
         <li className={st.tuile}>
-          <h3 className={st.tuileTitre}>Candidatures reçues</h3>
+          <h3 className={st.tuileTitre}>Candidatures reçues<Info nom="Candidatures reçues">Candidatures reçues sur la période, y compris refusées. Le parcours étape par étape est dans l&apos;onglet Recrutement.</Info></h3>
           <p className={st.tuileValeur}>{cles ? cles.candidatures : "—"}</p>
           <Variation v={prec?.candidatures ?? null} suffixe="vs période précédente" />
         </li>
         <li className={st.tuile}>
-          <h3 className={st.tuileTitre}>Délai moyen d&apos;embauche</h3>
+          <h3 className={st.tuileTitre}>Délai de recrutement<Info nom="Délai de recrutement">Jours entre la publication de l&apos;offre et le passage en « Intégré ». Offres pourvues seulement.</Info></h3>
           <p className={st.tuileValeur}>{cles?.delaiMoyen != null ? <>{fr1(cles.delaiMoyen)} <small>j</small></> : "—"}</p>
           <Variation v={prec?.delaiMoyen ?? null} suffixe="vs période précédente" />
         </li>
         <li className={st.tuile}>
-          <h3 className={st.tuileTitre}>Taux de conversion</h3>
+          <h3 className={st.tuileTitre}>Taux de conversion<Info nom="Taux de conversion">Part des candidatures reçues qui arrivent à « Intégré ».</Info></h3>
           <p className={st.tuileValeur}>{cles?.tauxGlobal != null ? <>{fr1(cles.tauxGlobal)} <small>%</small></> : "—"}</p>
           <Variation v={prec?.tauxGlobal ?? null} suffixe="vs période précédente" />
         </li>
@@ -144,13 +145,6 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           )}
         </Carte>
 
-        <Carte as="section" aria-labelledby="g-entonnoir" className={st.carte}>
-          <h3 id="g-entonnoir">Entonnoir de recrutement</h3>
-          {stats && stats.taux.length > 0 ? <Entonnoir taux={stats.taux} /> : <p className={st.vide}>Pas assez de candidatures sur la période pour tracer l&apos;entonnoir.</p>}
-          <p className="legende">Parcours des candidatures reçues sur la période ; la tuile « Recrutements » compte les intégrations de la période, quelle que soit la date de candidature, d'où un écart possible.</p>
-          <p className="legende"><Link href={lienRec()}>Statistiques de recrutement complètes</Link></p>
-        </Carte>
-
         {!f.service && (
           <Carte as="section" aria-labelledby="g-service" className={st.carte}>
             <h3 id="g-service">Effectifs par service</h3>
@@ -171,13 +165,14 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         </Carte>
 
         <Carte as="section" aria-labelledby="g-delai" className={st.carte}>
-          <h3 id="g-delai">Délai d&apos;embauche par service</h3>
+          <h3 id="g-delai">Délai de recrutement par service</h3>
           {delaisService.length === 0 ? <p className={st.vide}>Pas encore de recrutement terminé sur la période.</p> : (
-            <Barres resume={`Délai moyen d'embauche par service : ${delaisService.map((m) => `${m.libelle} ${fr1(m.moyenne)} jours`).join(", ")}.`}
+            <Barres resume={`Délai de recrutement par service : ${delaisService.map((m) => `${m.libelle} ${fr1(m.moyenne)} jours`).join(", ")}.`}
               lignes={delaisService.map((m) => ({ libelle: m.libelle, valeur: `${fr1(m.moyenne)} j`, part: (m.moyenne / maxDelai) * 100 }))} />
           )}
         </Carte>
       </div>
+      <p className="legende">Parcours des candidatures (entonnoir), sources et délais : onglet <Link href={lienRec(suiteFiltre)}>Recrutement</Link>.</p>
       <p className="legende">Pour filtrer plus finement (contrat, statut, ancienneté) ou exporter : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>.</p>
     </div>
   );

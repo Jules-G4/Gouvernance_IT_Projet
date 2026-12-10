@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionAnalyserOffre, actionDeplacer, actionEnvoyerMessageCandidat, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { actionBasculerFavori, actionAnalyserOffre, actionDeplacer, actionEnvoyerMessageCandidat, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { modelesEtape } from "@/lib/recrutement/modeles-messages";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
@@ -54,6 +54,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   // D-381 : le manager consulte seulement (le RH trie, présélectionne et planifie) ; le serveur refuse aussi ces actions
   const { offre, estRh } = kanban;
   const ouverte = kanban.ouverte && estRh;
+  // D-382 : favoris du manager (étoile pour lui, badge pour le RH)
+  const [favLocal, setFavLocal] = useState<Record<string, boolean>>({});
+  const estFavori = (c: { id: string; favori?: boolean }) => favLocal[c.id] ?? !!c.favori;
   const [menu, setMenu] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
@@ -325,7 +328,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         )}
       />
       {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
-      {!ouverte && <Banniere statut="info"><p>{!estRh ? "Tu consultes les candidatures de ton offre : le service RH fait le tri et planifie les entretiens, tu peux ouvrir chaque fiche." : kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
+      {!ouverte && <Banniere statut="info"><p>{!estRh ? "Tu consultes les candidatures de ton offre : le service RH fait le tri et planifie les entretiens, tu peux ouvrir chaque fiche." : kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : offre.statut === "brouillon" ? "Cette offre est un brouillon : elle n'est pas encore publiée, donc aucune candidature ne peut arriver. Publie-la pour ouvrir le tableau." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
       {kanban.cartes.length === 0 && <EtatVide titre={`Aucune candidature pour le moment.${ouverte && estRh ? " Ajoute la première avec « Ajouter un candidat »." : ""}`} />}
@@ -416,6 +419,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
                           <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
                             aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
+                        )}
+                        {estRh && c.favori && <Badge statut="attention" icone="info">Favori du manager</Badge>}
+                        {!estRh && (
+                          <Bouton variante="discret" compact aria-pressed={estFavori(c)} onClick={async () => { const r = await actionBasculerFavori(c.id); if (r && "favori" in r) setFavLocal((f) => ({ ...f, [c.id]: r.favori })); }}>
+                            {estFavori(c) ? "★ Favori" : "☆ Marquer comme favori"}
+                          </Bouton>
                         )}
                         {c.motifAPreciser && <Badge statut="attention" icone="info">Motif à préciser</Badge>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
