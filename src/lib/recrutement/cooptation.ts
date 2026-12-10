@@ -1,5 +1,5 @@
 /**
- * D-322 (RG-REC-COO-01 à 04) : cooptation, accès base (SERVEUR). Recommander : tout collaborateur actif en vue Collaborateur, pour une offre publiée.
+ * D-322 (RG-REC-COO-01 à 04), D-397 : recommandation, accès base (SERVEUR). Recommander crée DIRECTEMENT la candidature (source « Recommandation », colonne Nouveau), sans acceptation du RH ; il faut la migration 45. Les anciennes recommandations en attente restent traitables. Recommander : tout collaborateur actif en vue Collaborateur, pour une offre publiée.
  * Lister et traiter : RH_ADMIN en vue RH. Données d'un tiers : 60 jours au plus, supprimées au traitement. Lecture tolérante sans la migration 34.
  */
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
@@ -13,7 +13,7 @@ export async function recommander(ctx: CtxRec, offreId: unknown, brut: unknown):
   const champs = validerCooptation(s);
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
   if (libelleSensible(s.message)) { await tracerRefus(ctx, "mot_exclu:cooptation", null, null); return echec("INT_MESSAGE_SENSIBLE"); }
-  const r = await rpc("rec_coopter", { p_offre: offreId, p_prenom: s.prenom, p_nom: s.nom, p_email: s.email, p_message: s.message, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  const r = await rpc("rec_recommander", { p_offre: offreId, p_prenom: s.prenom, p_nom: s.nom, p_email: s.email, p_message: s.message, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
