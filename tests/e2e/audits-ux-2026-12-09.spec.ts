@@ -43,7 +43,8 @@ test.describe("Onboarding (D-355)", () => {
     const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first();
     test.skip(!(await lien.count()), "aucun onboarding dans la base de démo");
     await lien.click();
-    await expect(page.getByRole("navigation", { name: "Sections de la fiche" })).toBeVisible();
+    // D-388 : les ancres sont remplacées par des onglets
+    await expect(page.getByRole("tab", { name: "Checklist" })).toBeVisible();
   });
 });
 
@@ -53,13 +54,16 @@ test.describe("People analytics (D-356 à D-359)", () => {
     await page.goto("/people-analytics?onglet=effectifs");
     await expect(page.getByRole("heading", { level: 2, name: "Évolution sur 12 mois et turnover" })).toBeVisible();
     await expect(page.getByText(/Turnover sur 12 mois/).first()).toBeVisible();
+    // D-386 : la courbe d'abord, le tableau de 12 lignes est replié
+    await page.getByText("Voir le détail par mois").click();
     const lignes = page.getByRole("table", { name: /Effectif de fin de mois/ }).locator("tbody tr");
     await expect(lignes).toHaveCount(12);
   });
   test("RH : Recrutement a son sommaire ; Rapports garde ses choix dans l'adresse", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/people-analytics?onglet=recrutement");
-    await expect(page.getByRole("navigation", { name: "Sections des statistiques" })).toBeVisible();
+    // D-387 : onglets au lieu des ancres
+    await expect(page.getByRole("tab", { name: "Entonnoir" })).toBeVisible();
     await page.goto("/people-analytics?onglet=rapports");
     await expect(page.getByRole("heading", { level: 2, name: "Construire un rapport" })).toBeVisible();
     await page.getByLabel("Regrouper par").selectOption({ index: 1 });
@@ -72,6 +76,8 @@ test.describe("Accueil (D-358)", () => {
     await seConnecter(page, "rh");
     await page.goto("/");
     await expect(page.locator("#titre-faire-maintenant")).toBeVisible();
+    const passer = page.getByRole("button", { name: "Passer la visite" });
+    if (await passer.isVisible({ timeout: 3000 }).catch(() => false)) await passer.click();
     const autres = page.getByRole("link", { name: /^et \d+ autres? : tout voir/ });
     if (await autres.count()) {
       await autres.first().click();
