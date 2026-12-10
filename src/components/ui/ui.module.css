@@ -375,6 +375,8 @@ button.onglet { font-family: inherit; cursor: pointer; }
 .filAriane a { color: inherit; text-decoration: underline; }
 .filAriane [aria-current="page"] { font-weight: 600; }
 .entetePageRetour { align-self: flex-start; width: fit-content; margin-right: auto; }
+/* D-401 : un seul retour sur mobile et tablette : quand la barre haute porte déjà « Retour », celui de la page est masqué */
+@media (max-width: 1023px) { body:has(header[data-a-retour]) .entetePageRetour { display: none; } }
 .entetePageLigne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); }
 .entetePageGauche { display: flex; align-items: center; gap: var(--jules-esp-4); min-width: 0; flex: 1 1 320px; }
 .entetePageTextes { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }

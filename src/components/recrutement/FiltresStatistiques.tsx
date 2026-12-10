@@ -48,6 +48,9 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
   // D-159 : même barre que le tableau de bord des effectifs (menus déroulants à cases, pastilles retirables) ; « Afficher » : un calcul par validation
   const [ouvert, setOuvert] = useState<"services" | "statuts" | null>(null);
   const zone = useRef<HTMLFormElement>(null);
+  const reglages = useRef<HTMLDetailsElement>(null);
+  // D-401 : sur mobile, la recherche d'offre et la période sont repliées derrière « Modifier les filtres » (les filtres appliqués restent visibles en pastilles)
+  useEffect(() => { if (reglages.current && window.matchMedia("(max-width: 640px)").matches) reglages.current.open = false; }, []);
   useEffect(() => {
     if (!ouvert) return;
     const dehors = (ev: PointerEvent) => { if (!(ev.target instanceof Element) || !ev.target.closest(`.${st.menu}`)) setOuvert(null); /* D-246 : un clic n'importe où hors d'un menu (même dans la barre de filtres) le ferme */ };
@@ -91,6 +94,8 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
           );
         })}
       </div>
+      <details className={s.filtresMobile} ref={reglages} open>
+        <summary className={s.resumeFiltresMobile}>Modifier la recherche et la période</summary>
       <div className={s.ligneFiltres}>
         <div className={f.champBarre}>
           <Champ
@@ -109,6 +114,7 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
         <Champ id={`${idBase}-du`} type="date" libelle="Du" value={e.du} max={e.au || undefined} onChange={(x) => setE({ ...e, du: x.target.value })} />
         <Champ id={`${idBase}-au`} type="date" libelle="Au" value={e.au} min={e.du || undefined} onChange={(x) => setE({ ...e, au: x.target.value })} />
       </div>
+      </details>
       {pastilles.length > 0 && (
         <ul className={st.pastilles} aria-label="Filtres choisis">
           {pastilles.map((p) => (
