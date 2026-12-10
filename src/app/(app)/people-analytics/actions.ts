@@ -3,8 +3,8 @@
 import { avecCtx } from "@/lib/recrutement/avec-ctx";
 import { enregistrerReference, enregistrerRapport, executerRapport, supprimerRapport } from "@/lib/tableau-de-bord-rh/rapports";
 
-export async function actionExecuterRapport(jeu: string, dimension: string, mesure: string) {
-  return avecCtx((ctx) => executerRapport(ctx, { jeu, dimension, mesure }));
+export async function actionExecuterRapport(jeu: string, dimension: string, mesure: string, du?: string, au?: string) {
+  return avecCtx((ctx) => executerRapport(ctx, { jeu, dimension, mesure, du, au }));
 }
 export async function actionEnregistrerReference(saisie: Record<string, unknown>) {
   return avecCtx((ctx) => enregistrerReference(ctx, saisie));

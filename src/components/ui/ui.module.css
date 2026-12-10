@@ -302,7 +302,8 @@ a.carte:hover, .carteCliquable:hover { background: var(--jules-surface-2); box-s
     radial-gradient(farthest-side at 0 50%, var(--jules-ombre-defilement), transparent) left center / 10px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--jules-ombre-defilement), transparent) right center / 10px 100% no-repeat scroll;
 }
-@media (max-width: 480px) { .onglets { gap: var(--jules-esp-1); } .onglet { padding: 0 var(--jules-esp-3); } }
+/* D-400 : sur mobile les onglets passent à la ligne (plus de défilement caché : « Parrainage », « Matériel », « Rapports » restent visibles) */
+@media (max-width: 480px) { .onglets { gap: var(--jules-esp-1); flex-wrap: wrap; overflow: visible; background: none; } .onglet { padding: 0 var(--jules-esp-3); } }
 /* D-253 (retour d'Elsa PAYAN : « ils font pas très onglet ») : onglets en forme de classeur : chaque onglet est un volet encadré, l'actif est blanc, relié au contenu, avec une barre indigo en haut */
 .onglet {
   position: relative; min-height: var(--jules-cible-tactile); display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap;

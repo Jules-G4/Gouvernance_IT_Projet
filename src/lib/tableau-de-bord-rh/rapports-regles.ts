@@ -53,7 +53,8 @@ export function tauxAcceptation(g: { reponse?: "acceptee" | "refusee" | null }[]
 }
 
 export interface LigneRapport { libelle: string; valeur: number | null; effectif: number }
-export interface Rapport { lignes: LigneRapport[]; total: LigneRapport; masques: number; unite: string; libelleMesure: string; libelleDimension: string }
+/** D-400 : `perimetre` dit ce que le rapport couvre (date de référence ou période) ; `libelleEffectif` nomme ce que compte la dernière colonne (personnes ou candidatures). */
+export interface Rapport { lignes: LigneRapport[]; total: LigneRapport; masques: number; unite: string; libelleMesure: string; libelleDimension: string; perimetre?: string; libelleEffectif?: string; jeu?: string }
 
 /** Mesures dont la valeur est une MOYENNE ou un taux : non affichée pour un groupe de moins de 5 (comptage = déjà agrégé, mais le groupe < 5 est quand même réuni). */
 export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<T>, seuil = SEUIL_RAPPORT): Rapport {
@@ -86,7 +87,12 @@ export function agreger<T>(lignes: T[], dim: DimensionDef<T>, mesure: MesureDef<
 export function rapportCsv(r: Rapport): string {
   const cell = (t: string) => { const s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const fmt = (v: number | null) => (v === null ? "n.d." : String(v).replace(".", ","));
-  const l = [[r.libelleDimension, `${r.libelleMesure} (${r.unite})`, "Nombre de personnes"].map(cell).join(";")];
+  // D-400 : le fichier se lit sans l'écran d'origine : titre, périmètre, regroupement et mesure d'abord, puis le tableau
+  const entete = r.perimetre ? [
+    ["Rapport", `${r.libelleMesure} par ${r.libelleDimension.toLowerCase()}`], ["Périmètre", r.perimetre], ["Unité", r.unite],
+    ["Confidentialité", "Les groupes de moins de 5 sont regroupés ou masqués (n.d.)."], [],
+  ].map((x) => x.map(cell).join(";")) : [];
+  const l = [...entete, [r.libelleDimension, `${r.libelleMesure} (${r.unite})`, r.libelleEffectif ?? "Nombre de personnes"].map(cell).join(";")];
   for (const x of [...r.lignes, r.total]) l.push([cell(x.libelle), fmt(x.valeur), String(x.effectif)].join(";"));
   return `﻿${l.join("\r\n")}\r\n`;
 }

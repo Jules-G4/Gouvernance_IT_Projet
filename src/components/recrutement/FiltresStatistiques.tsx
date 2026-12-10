@@ -94,7 +94,7 @@ export default function FiltresStatistiques({ filtre, offres, services, defaut, 
       <div className={s.ligneFiltres}>
         <div className={f.champBarre}>
           <Champ
-            id={`${idBase}-recherche`} type="text" inputMode="search" libelle="Rechercher une offre" placeholder="Rechercher une offre, par ex. : Pa"
+            id={`${idBase}-recherche`} type="text" inputMode="search" libelle="Sélectionner une offre" placeholder="Tape quelques lettres, puis choisis dans la liste" aide={texte.trim() && liste.length === 0 && !fermee ? "Aucune offre ne correspond : choisis une offre dans la liste proposée." : undefined}
             value={texte} maxLength={50} autoComplete="off" spellCheck={false}
             onChange={(x) => { setTexte(x.target.value); setActive(-1); setFermee(false); }}
             onBlur={() => setFermee(true)}

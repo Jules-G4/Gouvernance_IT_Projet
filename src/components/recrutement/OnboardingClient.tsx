@@ -122,24 +122,8 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
         </>}
       />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
-      <Carte>
-        <Definitions elements={[
-          { cle: "poste", terme: "Poste", valeur: f.poste },
-          { cle: "service", terme: "Service", valeur: f.service },
-          { cle: "contrat", terme: "Type de contrat", valeur: f.contrat },
-          { cle: "niveau", terme: "Niveau de classification", valeur: `${f.niveau}${f.categorie ? ` (${f.categorie})` : ""}` },
-          { cle: "manager", terme: "Manager", valeur: f.manager ?? "Non renseigné" },
-          { cle: "arrivee", terme: "Date d'arrivée", valeur: dateFr(f.arrivee) },
-          { cle: "integre", terme: "Intégré le", valeur: dateHeure(f.integreLe) },
-          { cle: "essai", terme: "Fin de période d'essai", valeur: "interne" in f.collaborateur ? "Non applicable (candidat interne)" : libelleEssai(f.essai) },
-        ]} />
-        {f.peutCorrigerArrivee && (
-          <div className={s.actions}>
-            <Champ id="nouvelle-arrivee" type="date" libelle="Corriger la date d'arrivée" largeur="auto" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
-            <Bouton variante="secondaire" disabled={!nouvelle || occupe} onClick={corriger}>Corriger</Bouton>
-          </div>
-        )}
-      </Carte>
+      {/* D-400 : résumé compact sous le titre, puis les onglets ; le détail administratif est dans « Informations du dossier » sous les onglets */}
+      <p className={s.meta}><strong>{f.poste}</strong> · {f.service} · arrivée le {dateFr(f.arrivee)} · {f.avancement.total > 0 ? `${faites} tâche${faites > 1 ? "s" : ""} sur ${f.avancement.total} (${pourcent} %)` : "aucune tâche"}{enRetard > 0 ? ` · ${enRetard} en retard` : ""}</p>
       {/* D-385 (corrigé) : les trois sections d'origine (Checklist, Suivi des 90 jours, Collaborateur) en onglets, un contenu par onglet ; étape 1 avant, 2 pendant, 3 après en repère ; aucune règle changée */}
       <OngletsEtat
         etiquette="Sections de la fiche d'onboarding" prefixe="onb-" actif={onglet} onChoisir={setOnglet}
@@ -239,6 +223,27 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
       {onglet === "parrainage" && parrainage}
       {onglet === "materiel" && materiel}
       {!("interne" in f.collaborateur) && !f.collaborateur.cree && !f.collaborateur.peutCreer && <Banniere statut="info"><p>La création du collaborateur est réservée au service RH interne.</p></Banniere>}
+      <details>
+        <summary>Informations du dossier (poste, contrat, manager, date d&apos;arrivée)</summary>
+        <Carte>
+        <Definitions elements={[
+          { cle: "poste", terme: "Poste", valeur: f.poste },
+          { cle: "service", terme: "Service", valeur: f.service },
+          { cle: "contrat", terme: "Type de contrat", valeur: f.contrat },
+          { cle: "niveau", terme: "Niveau de classification", valeur: `${f.niveau}${f.categorie ? ` (${f.categorie})` : ""}` },
+          { cle: "manager", terme: "Manager", valeur: f.manager ?? "Non renseigné" },
+          { cle: "arrivee", terme: "Date d'arrivée", valeur: dateFr(f.arrivee) },
+          { cle: "integre", terme: "Intégré le", valeur: dateHeure(f.integreLe) },
+          { cle: "essai", terme: "Fin de période d'essai", valeur: "interne" in f.collaborateur ? "Non applicable (candidat interne)" : libelleEssai(f.essai) },
+        ]} />
+        {f.peutCorrigerArrivee && (
+          <div className={s.actions}>
+            <Champ id="nouvelle-arrivee" type="date" libelle="Corriger la date d'arrivée" largeur="auto" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
+            <Bouton variante="secondaire" disabled={!nouvelle || occupe} onClick={corriger}>Corriger</Bouton>
+          </div>
+        )}
+      </Carte>
+      </details>
     </div>
   );
 }
