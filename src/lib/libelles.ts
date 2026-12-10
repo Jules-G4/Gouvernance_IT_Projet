@@ -73,7 +73,7 @@ export const BASE_PAS_A_JOUR = "La base n'est pas à jour : une migration manque
 
 export const CHARGEMENT = {
   titre: "Je cherche…",
-  texte: "Deux secondes, je rassemble les informations.",
+  texte: "Je rassemble les informations.",
   long: "C'est plus long que prévu. Ça continue, tu peux rester sur la page.",
 };
 
