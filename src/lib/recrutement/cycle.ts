@@ -5,25 +5,32 @@
  */
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  avancement, MOTIFS_DEPART, obligatoiresDepart, TACHES_DEPART, TACHES_MATERIEL, validerDepart, vueCycle, type TacheVueCycle,
+  avancement, MOTIFS_DEPART, obligatoiresDepart, TACHES_DEPART, tachesArrivee, validerDepart, vueCycle, type TacheVueCycle,
 } from "./cycle-regles";
 
 // ---------------------------------------------------------------------------
 // Matériel et accès IT d'une arrivée
 // ---------------------------------------------------------------------------
+/** D-395 : dossier de mobilité interne = candidature de source « Interne ». */
+async function estInterne(candidatureId: string): Promise<boolean> {
+  const c = await admin().from("candidatures").select("source").eq("id", candidatureId).maybeSingle();
+  return c.data?.source === "Interne";
+}
+
 export async function materielDuDossier(ctx: CtxRec, onboardingId: string): Promise<{ taches: TacheVueCycle[]; arrivee: string } | null> {
   if (!ctx.estRh || !idOpaque(onboardingId)) return null;
   const a = admin();
-  const ob = await a.from("onboardings").select("date_arrivee").eq("id", onboardingId).maybeSingle();
+  const ob = await a.from("onboardings").select("date_arrivee, candidature_id").eq("id", onboardingId).maybeSingle();
   if (ob.error || !ob.data) return null;
+  const interne = await estInterne(ob.data.candidature_id as string);
   const t = await a.from("materiel_taches").select("code").eq("onboarding_id", onboardingId);
   const faites = t.error ? [] : (t.data ?? []).map((x) => x.code as string);
-  return { arrivee: ob.data.date_arrivee as string, taches: vueCycle(TACHES_MATERIEL, ob.data.date_arrivee as string, faites, ctx.dateRef) };
+  return { arrivee: ob.data.date_arrivee as string, taches: vueCycle(tachesArrivee(interne), ob.data.date_arrivee as string, faites, ctx.dateRef) };
 }
 
 export async function cocherMateriel(ctx: CtxRec, onboardingId: unknown, code: unknown, fait: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "materiel_ecriture", null, null); return refuse; }
-  if (!idOpaque(onboardingId) || typeof code !== "string" || !TACHES_MATERIEL.some((t) => t.code === code) || typeof fait !== "boolean") return echec("REC_ERREUR");
+  if (!idOpaque(onboardingId) || typeof code !== "string" || !tachesArrivee(true).concat(tachesArrivee(false)).some((t) => t.code === code) || typeof fait !== "boolean") return echec("REC_ERREUR");
   const r = await rpc("rec_materiel_cocher", { p_onboarding: onboardingId, p_code: code, p_fait: fait, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok && r.code === "REC_INTROUVABLE") return refuse;
   return r.ok ? { statut: "ok" } : echec(String(r.code));
@@ -34,12 +41,13 @@ export async function arriveesMaterielEnRetard(ctx: CtxRec): Promise<number> {
   if (!ctx.estRh) return 0;
   const a = admin();
   const fin = new Date(Date.parse(`${ctx.dateRef}T00:00:00Z`) + 14 * 86400000).toISOString().slice(0, 10);
-  const ob = await a.from("onboardings").select("id, date_arrivee").gte("date_arrivee", ctx.dateRef).lte("date_arrivee", fin).limit(200);
+  const ob = await a.from("onboardings").select("id, date_arrivee, candidature_id").gte("date_arrivee", ctx.dateRef).lte("date_arrivee", fin).limit(200);
   if (ob.error || !ob.data?.length) return 0;
   const t = await a.from("materiel_taches").select("onboarding_id, code").in("onboarding_id", ob.data.map((x) => x.id as string));
   const faites = new Map<string, string[]>();
   for (const x of t.error ? [] : t.data ?? []) faites.set(x.onboarding_id as string, [...(faites.get(x.onboarding_id as string) ?? []), x.code as string]);
-  return ob.data.filter((x) => avancement(vueCycle(TACHES_MATERIEL, x.date_arrivee as string, faites.get(x.id as string) ?? [], ctx.dateRef)).enRetard > 0).length;
+  const internes = new Set(((await a.from("candidatures").select("id").eq("source", "Interne").in("id", ob.data.map((x) => x.candidature_id as string))).data ?? []).map((x) => x.id as string));
+  return ob.data.filter((x) => avancement(vueCycle(tachesArrivee(internes.has(x.candidature_id as string)), x.date_arrivee as string, faites.get(x.id as string) ?? [], ctx.dateRef)).enRetard > 0).length;
 }
 
 // ---------------------------------------------------------------------------
