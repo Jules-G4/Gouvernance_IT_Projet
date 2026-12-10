@@ -83,7 +83,7 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   const rh = l.acces === "rh";
   const taches: TacheVue[] = TACHES.map((def) => {
     const x = (t.data ?? []).find((y) => y.numero === def.numero);
-    const sansObjet = def.numero === 6 && !tacheSixApplicable(essai);
+    const sansObjet = def.numero === 6 && (!tacheSixApplicable(essai) || l.carte.source === "Interne"); // D-391 : mobilité interne = pas de période d'essai, donc pas de tâche « Fin de période d'essai »
     const aVenir = def.numero === 6 && essai.genre === "date" && ctx.dateRef < essai.fin && !x?.cochee;
     return {
       numero: def.numero, libelle: def.libelle, cochee: !!x?.cochee, quand: x?.coche_le ?? null, par: x?.coche_par_libelle ?? null,
@@ -94,7 +94,7 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
       etatEcheance: sansObjet ? "sans_echeance" : etatEcheance(echeanceTache(def.numero, l.ob.date_arrivee, essai), !!x?.cochee, ctx.dateRef),
     };
   });
-  const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date");
+  const av = avancement(taches.map((x) => x.cochee), essai.genre !== "date" || l.carte.source === "Interne");
   const cree = l.ob.id_collaborateur !== null;
   const interne = l.carte.source === "Interne";
   let inactif = false;
@@ -169,11 +169,11 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
     if (seulementMesOffres && ctx.estRh && o.cree_par !== ctx.moi.id) continue; // D-214 : compteur de l'accueil = les offres que je gère
     const essai = periodeEssai(x.date_arrivee, categorieDuNiveau(x.niveau_retenu ?? o.niveau_classification), o.type_contrat);
     const mes = (ts.data ?? []).filter((y) => y.onboarding_id === x.id).sort((p, q) => p.numero - q.numero);
-    const av = avancement(TACHES.map((def) => !!mes.find((y) => y.numero === def.numero)?.cochee), essai.genre !== "date");
+    const av = avancement(TACHES.map((def) => !!mes.find((y) => y.numero === def.numero)?.cochee), essai.genre !== "date" || c.source === "Interne");
     const statut = x.id_collaborateur !== null ? "collaborateur_cree" : x.date_arrivee > ctx.dateRef ? "arrivee_a_venir" : "en_cours";
     const echeances = TACHES.map((def) => ({
       libelle: def.libelle, cochee: !!mes.find((y) => y.numero === def.numero)?.cochee,
-      etat: def.numero === 6 && !tacheSixApplicable(essai) ? "sans_objet" : "normal", echeance: echeanceTache(def.numero, x.date_arrivee, essai),
+      etat: def.numero === 6 && (!tacheSixApplicable(essai) || c.source === "Interne") ? "sans_objet" : "normal", echeance: echeanceTache(def.numero, x.date_arrivee, essai),
     }));
     const prochaine = echeances.filter((t) => !t.cochee && t.etat !== "sans_objet" && t.echeance).sort((p, q) => p.echeance!.localeCompare(q.echeance!))[0];
     lignes.push({
