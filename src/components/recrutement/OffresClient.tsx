@@ -4,6 +4,7 @@
  * RG-REC-52 (D-140) : côté RH, seules les offres Publiées s'affichent au départ ; brouillons et anciennes offres via le filtre de statut.
  * D-143 : même filtre pour le manager en vue manager (« Mes offres ») : Publiée par défaut, ses offres pourvues ou annulées via le filtre (jamais de brouillon).
  */
+import ListeATraiter from "@/components/ui/ListeATraiter";
 import { resumeEtapes, type TacheRecrutement } from "@/lib/recrutement/a-faire";
 import FiltresOffres, { FILTRES_OFFRES_VIDES, type EtatFiltresOffres } from "./FiltresOffres";
 import ListeAClore from "./ListeAClore";
@@ -201,11 +202,11 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
       })()}
       {/* D-256 : « À faire » en tête du module (nombres seuls, calculés par le serveur) */}
       {rh && taches.length > 0 && (
-        <section aria-label="À faire" className={s.aFaire}>
-          <strong>À faire</strong>
-          <ul>{taches.slice(0, 4).map((t) => <li key={t.cle}><Link href={t.href}>{t.texte}</Link></li>)}</ul>
-          {taches.length > 4 && <Link href="/" className={s.meta}>+ {taches.length - 4} autre{taches.length - 4 > 1 ? "s" : ""} sur l&apos;accueil</Link>}
-        </section>
+        <ListeATraiter
+          id="titre-a-faire" titre="À faire" total={taches.length}
+          lignes={taches.slice(0, 5).map((t) => ({ cle: t.cle, etiquette: { libelle: t.genre, statut: t.genre === "Clôture" ? "attention" : t.genre === "Refus" ? "erreur" : "information" }, titre: t.titre, detail: t.detail, nombre: t.nombre, href: t.href, action: t.action }))}
+          note={taches.length > 5 ? `+ ${taches.length - 5} autre${taches.length - 5 > 1 ? "s" : ""} sur l'accueil.` : undefined}
+        />
       )}
       {rh && offres.length > 0 && (
         <FiltresOffres etat={fr} onChange={setFr} menus={menusRh} cleDefaut={moiId !== null ? `offres-rh-${moiId}` : undefined}
