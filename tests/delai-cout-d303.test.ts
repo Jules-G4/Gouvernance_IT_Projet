@@ -5,9 +5,9 @@ import { coutParRecrutement, delaiParSource } from "@/lib/recrutement/delai-cout
 const r = (source: string, c: string, i: string) => ({ source, dateCandidature: c, dateIntegre: i });
 
 describe("RG-REC-129 délai par source", () => {
-  it("moyenne arrondie en jours calendaires, à partir de 3 recrues", () => {
-    const v = delaiParSource([r("Site carrière", "2026-01-01", "2026-01-11"), r("Site carrière", "2026-01-01", "2026-01-21"), r("Site carrière", "2026-01-01", "2026-01-31")]);
-    expect(v.lignes).toEqual([{ source: "Site carrière", recrues: 3, moyenne: 20 }]);
+  it("moyenne arrondie en jours calendaires, à partir de 5 recrues (D-383 : seuil unique de 5)", () => {
+    const v = delaiParSource([r("Site carrière", "2026-01-01", "2026-01-11"), r("Site carrière", "2026-01-01", "2026-01-21"), r("Site carrière", "2026-01-01", "2026-01-31"), r("Site carrière", "2026-01-01", "2026-01-21"), r("Site carrière", "2026-01-01", "2026-01-21")]);
+    expect(v.lignes).toEqual([{ source: "Site carrière", recrues: 5, moyenne: 20 }]);
     expect(v.insuffisantes).toBe(0);
   });
   it("une source sous le seuil n'est pas affichée mais comptée", () => {

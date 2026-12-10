@@ -4,7 +4,7 @@
  * (motif obligatoire). Le navigateur n'envoie que ses choix ; le serveur contrôle rôle, périmètre et statut.
  */
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionRelierDemande } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
@@ -53,12 +53,15 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
     return false;
   }
 
+  // D-384 : le message de confirmation s'affiche en haut de page : on y ramène la vue (audit 10/12, C3 : envoi sans confirmation visible, risque de doublon)
+  const refMessage = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (message) refMessage.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [message]);
   const annulee = (d: { statut: string; offreStatut: string | null }) => d.statut === "acceptee" && d.offreStatut === "annulee";
   const visibles = filtre === "toutes" ? demandes : filtre === "annulee" ? demandes.filter(annulee) : filtre === "acceptee" ? demandes.filter((d) => d.statut === "acceptee" && !annulee(d)) : demandes.filter((d) => d.statut === filtre);
   return (
     <div className={s.pile}>
       <EnTetePage titre="Demandes de recrutement" sousTitre={rh ? "Les besoins des managers à étudier : accepte pour créer l'offre, ou refuse avec un motif." : "Décris un besoin de recrutement ; le service RH l'étudie et crée l'offre."} />
-      {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
+      {message && <div ref={refMessage} tabIndex={-1}><Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "succes" ? "status" : "alert"}><p>{message.texte}</p></Banniere></div>}
       {!rh && (
         <Carte as="section" aria-labelledby="h-nouvelle-demande" className={s.pile}>
           <h2 id="h-nouvelle-demande">Déposer une demande</h2>

@@ -46,6 +46,12 @@ export const PHRASES = {
 
 /** Phrases d'accueil (section 8) : tirées selon le jour de l'année, jamais au hasard. Le prénom est déjà dans le titre : on ne le répète pas. */
 export const VARIANTES = {
+  // D-384 (audit 10/12, C8) : entre minuit et 5 h, pas de « belle journée pour avancer »
+  nuit: [
+    "Tu travailles tard. Voici où tu en es.",
+    "Petit point de nuit. L'essentiel est là.",
+    "Il est tard : voilà ce qui reste, le reste peut attendre demain.",
+  ],
   matin: [
     "On regarde ta journée ensemble ?",
     "Café en main ? Voilà ce qui t'attend.",

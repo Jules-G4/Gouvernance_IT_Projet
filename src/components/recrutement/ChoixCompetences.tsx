@@ -64,7 +64,7 @@ export default function ChoixCompetences({ id, valeur, onChange, erreur }: { id:
       <div style={{ position: "relative" }}>
         <Champ
           id={id} libelle="Compétences souhaitées" type="text" autoComplete="off" maxLength={MAX_CAR} value={texte} placeholder="Choisis une compétence ou écris-en une…"
-          erreur={erreur}
+          erreur={erreur} aide="Au moins une compétence est nécessaire pour publier l'offre."
           {...proprietesCombobox(idListe, ouverte && options.length > 0, active)}
           onChange={(e) => { setTexte(e.target.value); setOuverte(true); setActive(-1); setMessage(null); }}
           onFocus={() => setOuverte(true)} onBlur={() => setOuverte(false)} onKeyDown={touche}

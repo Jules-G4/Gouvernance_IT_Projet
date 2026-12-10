@@ -26,10 +26,16 @@ function motDePasse(): string {
 
 /** Connexion par le vrai formulaire ; attend d'avoir quitté /connexion. */
 export async function seConnecter(page: Page, compte: Compte): Promise<void> {
-  await page.goto("/connexion");
-  await page.getByLabel("E-mail professionnel").fill(COMPTES[compte].email);
-  await page.locator("#motDePasse").fill(motDePasse());
-  await page.getByRole("button", { name: "Se connecter" }).click();
+  // Une connexion qui reste sur /connexion (rafale de connexions du même compte) est retentée une fois après une courte attente
+  for (let essai = 0; essai < 2; essai++) {
+    await page.goto("/connexion");
+    await page.getByLabel("E-mail professionnel").fill(COMPTES[compte].email);
+    await page.locator("#motDePasse").fill(motDePasse());
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    const parti = await page.waitForURL((u) => !/\/connexion/.test(u.pathname), { timeout: 12_000 }).then(() => true, () => false);
+    if (parti) return;
+    await page.waitForTimeout(3000);
+  }
   await expect(page).not.toHaveURL(/\/connexion/);
 }
 

@@ -15,7 +15,7 @@ describe("D-371 périmètres écrits", () => {
     expect(lire("src/lib/libelles-tableau-rh.ts")).toContain("toutes offres, hors refusées et intégrées");
   });
   it("PA recrutement : candidatures reçues = toutes offres, refusées comprises", () => {
-    expect(lire("src/components/recrutement/StatistiquesRecrutement.tsx")).toContain("toutes offres confondues (y compris refusées)");
+    expect(lire("src/components/recrutement/StatistiquesRecrutement.tsx")).toContain("toutes offres confondues, y compris refusées");
   });
   it("ancienneté : la population (freelances) est dite des deux côtés", () => {
     expect(lire("src/lib/libelles-people-insights.ts")).toContain("Les freelances ne sont pas comptés");

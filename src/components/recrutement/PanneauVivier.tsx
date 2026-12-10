@@ -14,6 +14,8 @@ import type { FicheVivierVue } from "@/lib/recrutement/vivier";
 import { dateFr } from "@/lib/recrutement/regles";
 import { libelleEtiquette, libelleMode } from "@/lib/recrutement/vivier-regles";
 import { FenetreConsentement, FenetreEtiquettes, FenetreReactivation, lireReponse } from "./FormulairesVivier";
+import MenuActions from "@/components/ui/MenuActions";
+import r from "./recrutement.module.css";
 import s from "./vivier.module.css";
 
 type Fenetre = "etiquettes" | "renouveler" | "offre" | "retrait" | null;
@@ -51,77 +53,91 @@ export default function PanneauVivier({ ficheId, onFermer, onMessage, onChange, 
 
   async function retirer() {
     setEnCours(true); setErreurRetrait(null);
-    const r = lireReponse(await actionRetirerVivier(ficheId).catch(() => null));
+    const rep = lireReponse(await actionRetirerVivier(ficheId).catch(() => null));
     setEnCours(false);
-    if (r.statut === "ok") { onMessage("La fiche a été supprimée du vivier."); onChange(); onFermer(); }
+    if (rep.statut === "ok") { onMessage("La fiche a été supprimée du vivier."); onChange(); onFermer(); }
     else setErreurRetrait("Le retrait n'a pas pu être fait. La fiche est toujours dans le vivier ; réessaie.");
   }
 
   return (
     <PanneauLateral
-      titre={fiche ? `${fiche.prenom} ${fiche.nom.toUpperCase()}` : "Fiche du vivier"} libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile
-      sousTitre={fiche && <div className={s.etiquettes}><BadgeEtat etat={fiche.etat} bientot={fiche.bientot} /></div>}
+      titre={fiche ? `${fiche.prenom} ${fiche.nom}` : "Fiche du vivier"} libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre
+      etiquette={fiche ? <span className={s.etiquettes}><BadgeEtat etat={fiche.etat} bientot={fiche.bientot} /></span> : undefined}
+      actionsEntete={fiche ? (
+        <>
+          <Bouton compact onClick={() => setFenetre("offre")}>Proposer une offre</Bouton>
+          <MenuActions entrees={[
+            ...(fiche.bientot ? [{ libelle: "Renouveler le consentement", onSelect: () => setFenetre("renouveler") }] : []),
+            { libelle: "Modifier les étiquettes", onSelect: () => setFenetre("etiquettes") },
+            { libelle: "Retirer du vivier", danger: true, onSelect: () => { setErreurRetrait(null); setFenetre("retrait"); } },
+          ]} />
+        </>
+      ) : undefined}
     >
-      <div className={s.pile}>
+      <div className={r.pile}>
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {!fiche && !erreur && <p role="status">Je prépare la fiche…</p>}
         {fiche && (
           <>
-            <Definitions elements={[
-              { cle: "id", terme: "Identité", valeur: <>{fiche.email}{fiche.telephone ? ` · ${fiche.telephone}` : ""}</> },
-              { cle: "comp", terme: "Compétences", valeur: fiche.competences.length ? fiche.competences.join(" · ") : "Aucune compétence déclarée" },
-              { cle: "etq", terme: "Étiquettes", valeur: (
-                <span className={s.etiquettes}>
-                  {fiche.etiquettes.map((e) => <Badge key={e} statut="neutre">{libelleEtiquette(e)}</Badge>)}
-                  <Bouton variante="discret" compact onClick={() => setFenetre("etiquettes")}>Modifier les étiquettes</Bouton>
-                </span>
-              ) },
-              { cle: "cv", terme: "CV", valeur: fiche.cv === null ? "Aucun CV n'a été joint." : fiche.cv.type === "pdf"
+            <section aria-labelledby="hv-resume" className={r.blocFiche}>
+              <h3 id="hv-resume">Résumé</h3>
+              <p className={r.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.offreOrigine} (réf. {fiche.reference})</p>
+              <div role="group" aria-labelledby="hv-comp">
+                <h4 id="hv-comp">Compétences déclarées</h4>
+                {fiche.competences.length ? <ul className={r.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+              </div>
+              <div role="group" aria-labelledby="hv-etq">
+                <h4 id="hv-etq">Étiquettes</h4>
+                {fiche.etiquettes.length ? <ul className={r.pastilles}>{fiche.etiquettes.map((e) => <li key={e}><Badge statut="neutre">{libelleEtiquette(e)}</Badge></li>)}</ul> : <p className="vide">Aucune étiquette.</p>}
+              </div>
+            </section>
+            <section aria-labelledby="hv-cv" className={r.blocFiche}>
+              <h3 id="hv-cv">CV</h3>
+              {fiche.cv === null ? <p className="vide">Aucun CV n'a été joint.</p> : fiche.cv.type === "pdf"
                 ? <a className={`lien-autonome ${s.lienCv}`} href={`/recrutement/vivier/cv/${fiche.id}`} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</a>
-                : <a className={`lien-autonome ${s.lienCv}`} href={fiche.cv.lien ?? "#"} target="_blank" rel="noopener noreferrer">Ouvrir le CV (lien)</a> },
-              { cle: "offre", terme: "Offre d'origine", valeur: `${fiche.offreOrigine} (réf. ${fiche.reference})` },
-              { cle: "cons", terme: "Consentement", valeur: `${dateFr(fiche.consentement.le)} · ${libelleMode(fiche.consentement.mode)} · enregistré par ${fiche.consentement.par}` },
-              { cle: "exp", terme: "Expiration", valeur: `Dans le vivier jusqu'au ${dateFr(fiche.expireLe)}` },
-            ]} />
-            {fiche.cv?.type === "pdf" && <p className="legende">Le CV s'ouvre dans un nouvel onglet, par une adresse valable une minute seulement.</p>}
-            <div className={s.actionsFiche}>
-              <Bouton onClick={() => setFenetre("offre")}>Proposer une offre</Bouton>
-              {fiche.bientot && <Bouton variante="secondaire" onClick={() => setFenetre("renouveler")}>Renouveler le consentement</Bouton>}
-              <Bouton variante="danger" onClick={() => { setErreurRetrait(null); setFenetre("retrait"); }}>Retirer du vivier</Bouton>
-            </div>
+                : <a className={`lien-autonome ${s.lienCv}`} href={fiche.cv.lien ?? "#"} target="_blank" rel="noopener noreferrer">Ouvrir le CV (lien)</a>}
+              {fiche.cv?.type === "pdf" && <p className="legende">Le CV s'ouvre dans un nouvel onglet, par une adresse valable une minute seulement.</p>}
+            </section>
+            <section aria-labelledby="hv-cons" className={r.blocFiche}>
+              <h3 id="hv-cons">Consentement et conservation</h3>
+              <Definitions elements={[
+                { cle: "cons", terme: "Consentement", valeur: `${dateFr(fiche.consentement.le)} · ${libelleMode(fiche.consentement.mode)} · enregistré par ${fiche.consentement.par}` },
+                { cle: "exp", terme: "Conservation", valeur: `Dans le vivier jusqu'au ${dateFr(fiche.expireLe)}` },
+              ]} />
+            </section>
           </>
         )}
       </div>
 
       {fiche && fenetre === "etiquettes" && (
         <FenetreEtiquettes nomComplet={nom} actuelles={fiche.etiquettes} onFermer={fermerFenetre} onValider={async (e) => {
-          const r = lireReponse(await actionEtiquettesVivier(ficheId, e).catch(() => null));
-          if (r.statut === "ok") { fermerFenetre(); onMessage("Les étiquettes ont été enregistrées."); await charger(); onChange(); }
-          return r;
+          const rep = lireReponse(await actionEtiquettesVivier(ficheId, e).catch(() => null));
+          if (rep.statut === "ok") { fermerFenetre(); onMessage("Les étiquettes ont été enregistrées."); await charger(); onChange(); }
+          return rep;
         }} />
       )}
       {fiche && fenetre === "renouveler" && (
         <FenetreConsentement genre="renouvellement" nomComplet={nom} onFermer={fermerFenetre} onValider={async (saisie) => {
           const brut = await actionRenouvelerVivier(ficheId, { accord: saisie.accord, mode: saisie.mode }).catch(() => null);
-          const r = lireReponse(brut);
-          if (r.statut === "ok") {
+          const rep = lireReponse(brut);
+          if (rep.statut === "ok") {
             const fin = (brut as { expireLe?: string }).expireLe;
             fermerFenetre(); onMessage(`${nom} est gardé jusqu'au ${fin ? dateFr(fin) : "…"}.`); await charger(); onChange();
           }
-          return r;
+          return rep;
         }} />
       )}
       {fiche && fenetre === "offre" && (
         <FenetreReactivation nomComplet={nom} expireLe={fiche.expireLe} onFermer={fermerFenetre} onValider={async (saisie) => {
           const brut = await actionReactiverVivier(ficheId, saisie).catch(() => null);
-          const r = lireReponse(brut);
-          if (r.statut === "ok") {
+          const rep = lireReponse(brut);
+          if (rep.statut === "ok") {
             const { offreId } = brut as { offreId: string };
             fermerFenetre();
             onMessage(<>Candidature créée dans la colonne « Nouveau ». <Link className="lien-autonome" href={`/recrutement/offres/${offreId}`}>Voir le tableau</Link></>);
             await charger(); onChange();
           }
-          return r;
+          return rep;
         }} />
       )}
       {fiche && fenetre === "retrait" && (

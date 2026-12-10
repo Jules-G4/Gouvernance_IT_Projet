@@ -11,6 +11,6 @@ describe("D-239 statistiques guidées", () => {
     expect(page).toContain("ordres de grandeur");
   });
   it("précise que les offres actives sont comptées à ce jour", () => {
-    expect(page).toContain("À ce jour, quelle que soit la période");
+    expect(page).toContain("à ce jour, quelle que soit la période");
   });
 });
