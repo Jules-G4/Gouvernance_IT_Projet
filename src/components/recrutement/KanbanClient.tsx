@@ -351,7 +351,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         />
       )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
-        <Banniere key={x.id} statut="succes"><p>Recrutement conclu : {x.prenom} {x.nom}.{estRh && <> <Link href="/onboarding">Voir l&apos;onboarding</Link></>}</p></Banniere>
+        <Banniere key={x.id} statut="succes"><p><strong>Embauché(e)</strong> : {x.prenom} {x.nom}. Recrutement conclu, l&apos;offre est pourvue.{estRh && <> <Link href="/onboarding">Voir l&apos;onboarding</Link></>}</p></Banniere>
       ))}
       {selection.size > 0 && (
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
