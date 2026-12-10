@@ -18,6 +18,7 @@ import { nbGrillesEnRetard } from "@/lib/recrutement/grilles-en-retard";
 import { mesFilleuls } from "@/lib/recrutement/parrain";
 import { tachesParrainAFaire } from "@/lib/recrutement/parrain-regles";
 import { contexteRec } from "@/lib/recrutement/contexte";
+import { nbFavorisRecents } from "@/lib/recrutement/favoris";
 import { monQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
@@ -150,6 +151,13 @@ const sourceParrainage = () => proteger(async () => {
 });
 
 /** D-303 (RG-REC-131) : approbations de salaire en attente sur les offres du manager. */
+// D-382 : profils marqués favoris par un manager sur MES offres (7 jours) : cloche seulement
+const sourceFavorisManager = () => proteger(async () => {
+  const c = await contexteRec();
+  if (c.etat !== "actif") return sourcePanne;
+  const n = await nbFavorisRecents(c.ctx);
+  return sourceOk([n > 0 ? { id: "favoris-manager", ordre: 4, information: true, notifSeulement: true, texte: n > 1 ? `${n} profils ont été marqués favoris par un manager sur tes offres.` : "1 profil a été marqué favori par un manager sur tes offres.", lien: { href: "/recrutement", libelle: "Voir mes offres" } } : null]);
+});
 const sourceApprobations = () => proteger(async () => {
   const c = await contexteRec();
   if (c.etat !== "actif") return sourcePanne;
@@ -201,7 +209,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
   }
   return { etat: "aucune" };
 }
