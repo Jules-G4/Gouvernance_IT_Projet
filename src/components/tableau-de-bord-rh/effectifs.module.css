@@ -44,14 +44,15 @@
 .lienDiscret { font: inherit; font-size: var(--jules-t-sm); color: var(--jules-action); background: none; border: 0; padding: var(--jules-esp-1); text-decoration: underline; cursor: pointer; align-self: flex-start; }
 
 /* D-290 : style commun des 3 onglets de People analytics (référence : onglet Recrutement, D-199).
-   En-tête neutre avec filet (plus de bandeau plein), chiffres clés en tuiles teintées, cartes arrondies à 16 px, titres de tuile alignés à gauche. */
+   En-tête neutre avec filet (plus de bandeau plein), chiffres clés en cartes blanches (D-408), cartes arrondies à 16 px, titres de tuile alignés à gauche. */
 .bandeau { padding: 0 0 var(--jules-esp-4); border-radius: 0; background: none; color: var(--jules-texte); border-bottom: 1px solid var(--jules-bordure-douce); }
 .bandeau > h2 { color: var(--jules-texte); font-size: var(--jules-t-lg); }
 .indicateurs { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--jules-esp-4); }
 /* D-300 : 8 indicateurs = 2 lignes de 4, plus de ligne orpheline */
 @media (min-width: 1280px) { .indicateurs:has(> li:nth-child(8):last-child) { grid-template-columns: repeat(4, 1fr); } }
-.indicateurs > li { min-height: 0; gap: var(--jules-esp-1); padding: var(--jules-esp-4) var(--jules-esp-5); background: var(--jules-surface-2); border: 0; border-radius: 16px; }
-.indicateurs .valeur { font-size: 2rem; line-height: 1.1; color: var(--jules-texte); }
+/* D-408 : même carte d'indicateur partout (blanche, bordure, ombre, grand chiffre brun) que le tableau de bord et Recrutement */
+.indicateurs > li { min-height: 0; gap: var(--jules-esp-1); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); }
+.indicateurs .valeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); line-height: 1.1; color: var(--jules-brun); }
 .tuile { gap: var(--jules-esp-3); padding: var(--jules-esp-5); border-radius: 16px; }
 .titreTuile { padding: 0; background: none; color: var(--jules-texte); font-size: var(--jules-t-md); font-weight: 600; text-align: left; }
 .barreFiltres { border-radius: 16px; }

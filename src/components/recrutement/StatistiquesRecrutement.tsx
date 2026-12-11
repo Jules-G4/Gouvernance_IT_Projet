@@ -84,11 +84,14 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
       {st.parOffre.length === 0 ? <EtatVide titre="Aucune statistique disponible pour ces filtres." /> : (
         <>
           <div className={s.grilleChiffres} aria-label="Chiffres clés">
-            <div className={s.kpi} data-ton="bleu"><h3>Offres actives<Info nom="Offres actives">Offres publiées à ce jour, quelle que soit la période choisie.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>À ce jour</p></div>
-            <div className={s.kpi} data-ton="jaune"><h3>Candidatures reçues<Info nom="Candidatures reçues">Candidatures reçues sur la période, toutes offres confondues, y compris refusées. Un groupe de moins de 5 n&apos;est jamais détaillé.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période</p><Tendance v={st.precedent?.variations.candidatures} p={st.precedent} /></div>
-            <div className={s.kpi} data-ton="vert"><h3>Recrutements<Info nom="Recrutements">Personnes passées en « Intégré » sur la période, comptées dans le mois de la décision.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p><Tendance v={st.precedent?.variations.recrutements} p={st.precedent} /></div>
-            <div className={s.kpi} data-ton="rose"><h3>Délai de recrutement<Info nom="Délai de recrutement">Nombre de jours entre la publication de l&apos;offre et le passage en « Intégré ». Offres pourvues seulement ; détail par poste et par service plus bas.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>Publication → intégration</p><Tendance v={st.precedent?.variations.delaiMoyen} p={st.precedent} /></div>
-            <div className={s.kpi} data-ton="violet"><h3>Taux de conversion<Info nom="Taux de conversion">Part des candidatures reçues qui arrivent à « Intégré ». Le détail étape par étape est dans l&apos;entonnoir.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>« Nouveau » → « Intégré »</p><Tendance v={st.precedent?.variations.tauxGlobal} p={st.precedent} /></div>
+            <div className={s.kpi}><h3>Offres actives<Info nom="Offres actives">Offres publiées à ce jour, quelle que soit la période choisie.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.offresActives}</p><p className={s.kpiNote}>À ce jour</p></div>
+            <div className={s.kpi}><h3>Candidatures reçues<Info nom="Candidatures reçues">Candidatures reçues sur la période, toutes offres confondues, y compris refusées. Un groupe de moins de 5 n&apos;est jamais détaillé.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.candidatures}</p><p className={s.kpiNote}>Sur la période</p><Tendance v={st.precedent?.variations.candidatures} p={st.precedent} /></div>
+            <div className={s.kpi}><h3>Recrutements<Info nom="Recrutements">Personnes passées en « Intégré » sur la période, comptées dans le mois de la décision.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.recrutements}</p><p className={s.kpiNote}>Personnes intégrées</p><Tendance v={st.precedent?.variations.recrutements} p={st.precedent} /></div>
+            <div className={s.kpi}><h3>Délai de recrutement<Info nom="Délai de recrutement">Nombre de jours entre la publication de l&apos;offre et le passage en « Intégré ». Offres pourvues seulement ; détail par poste et par service plus bas.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.delaiMoyen === null ? "—" : <>{fr1(st.cles.delaiMoyen)} <span className={s.delaiUnite}>jours</span></>}</p><p className={s.kpiNote}>Publication → intégration</p><Tendance v={st.precedent?.variations.delaiMoyen} p={st.precedent} /></div>
+            <div className={s.kpi}><h3>Taux de conversion<Info nom="Taux de conversion">Part des candidatures reçues qui arrivent à « Intégré ». Le détail étape par étape est dans l&apos;entonnoir.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.cles.tauxGlobal === null ? "—" : `${fr1(st.cles.tauxGlobal)} %`}</p><p className={s.kpiNote}>« Nouveau » → « Intégré »</p><Tendance v={st.precedent?.variations.tauxGlobal} p={st.precedent} /></div>
+            {st.premiereAction && (
+              <div className={s.kpi}><h3>Délai de première action<Info nom="Délai de première action">Temps entre la réception d&apos;une candidature et le premier mouvement fait par une personne du service RH. Médiane : la moitié des candidatures est traitée plus vite.</Info></h3><p className={`chiffre ${s.kpiValeur}`}>{st.premiereAction.medianeJours === null ? "—" : <>{fr1(st.premiereAction.medianeJours)} <span className={s.delaiUnite}>jour{st.premiereAction.medianeJours >= 2 ? "s" : ""}</span></>}</p><p className={s.kpiNote}>{st.premiereAction.medianeJours === null ? `Pas assez de candidatures traitées (${SEUIL_PREMIERE_ACTION} au moins)` : `Médiane · ${st.premiereAction.echantillon} candidatures`}</p></div>
+            )}
           </div>
 
           {/* D-387 : une section à la fois, en onglets (plus de liens d'ancre) */}
@@ -164,7 +167,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
           {/* D-383 : trois blocs de délai fusionnés en un seul bloc « Délai de recrutement » */}
           <CarteDelai delais={st.delais} action={exporter("stats-delais", "Délai de recrutement", lignesStats("stats-delais", st).length)}>
             <div className={s.grilleChiffres}>
-              <div className={s.kpi} data-ton="bleu">
+              <div className={s.kpi}>
                 <h3>Coût moyen par recrutement<Info nom="Coût moyen par recrutement">Coût de diffusion saisi sur les offres pourvues, divisé par le nombre de recrutements. Les offres sans coût saisi ne sont pas comptées.</Info></h3>
                 <p className={s.kpiValeur}>{st.cout.moyen === null ? "—" : `${st.cout.moyen.toLocaleString("fr-FR")} €`}</p>
                 <p className={s.kpiNote}>{st.cout.moyen === null ? "Saisis le coût de diffusion sur la page d'une offre pourvue." : `Sur ${st.cout.offresComptees} offre${st.cout.offresComptees > 1 ? "s" : ""}${st.cout.offresSansCout ? `, ${st.cout.offresSansCout} sans coût saisi` : ""}.`}</p>
@@ -179,12 +182,12 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
           <Carte as="section" aria-labelledby="t-qualite">
             <div className={s.enteteCarte}><h2 id="t-qualite">Qualité du recrutement<Info nom="Qualité du recrutement">Rétention : recrues encore sous contrat 90 jours après leur arrivée. Satisfaction : réponses « d&apos;accord » au questionnaire à 30 jours, affichée à partir de {SEUIL_QUESTIONNAIRES} questionnaires. Agrégats seulement ; le détail par source est dans « Sources de candidatures ».</Info></h2></div>
             <div className={s.grilleChiffres}>
-              <div className={s.kpi} data-ton="vert">
+              <div className={s.kpi}>
                 <h3>Encore en poste à 90 jours</h3>
                 <p className={s.kpiValeur}>{st.qualite.taux90 === null ? "—" : `${fr1(st.qualite.taux90)} %`}</p>
                 <p className={s.kpiNote}>{st.qualite.eligibles90 === 0 ? "Aucune recrue arrivée depuis 90 jours." : `${st.qualite.restes90} sur ${st.qualite.eligibles90} recrue${st.qualite.eligibles90 > 1 ? "s" : ""} arrivée${st.qualite.eligibles90 > 1 ? "s" : ""} depuis 90 jours.`}</p>
               </div>
-              <div className={s.kpi} data-ton="bleu">
+              <div className={s.kpi}>
                 <h3>Satisfaction d&apos;intégration</h3>
                 <p className={s.kpiValeur}>{st.qualite.satisfaction === null ? "—" : `${fr1(st.qualite.satisfaction)} %`}</p>
                 <p className={s.kpiNote}>{st.qualite.satisfaction === null ? `${st.qualite.questionnaires} questionnaire${st.qualite.questionnaires > 1 ? "s" : ""} reçu${st.qualite.questionnaires > 1 ? "s" : ""} : résultat affiché à partir de ${SEUIL_QUESTIONNAIRES}.` : `Réponses « d'accord » sur ${st.qualite.questionnaires} questionnaires à 30 jours.`}</p>
@@ -211,7 +214,7 @@ export default async function StatistiquesRecrutement({ searchParams }: { search
 function Tendance({ v, p }: { v: number | null | undefined; p: { du: string; au: string } | undefined }) {
   if (!p) return null;
   const periode = `du ${p.du.split("-").reverse().join("/")} au ${p.au.split("-").reverse().join("/")}`;
-  if (v === null || v === undefined) return <p className={s.tendance} title={`Période précédente : ${periode}`}>Pas de comparaison possible</p>;
+  if (v === null || v === undefined) return null; // D-408 : une comparaison n'est affichée que si elle existe
   const sens = v === 0 ? "stable" : v > 0 ? "hausse" : "baisse";
   return (
     <p className={s.tendance} title={`Période précédente : ${periode}`}>

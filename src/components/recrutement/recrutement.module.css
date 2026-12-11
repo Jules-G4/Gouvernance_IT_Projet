@@ -293,20 +293,13 @@
 .barres { gap: var(--jules-esp-4); }
 .barresH { gap: var(--jules-esp-4); }
 
-/* D-199 : chiffres clés « Notion » : tuiles teintées, petit libellé, très grand chiffre, une phrase qui explique */
+/* D-408 : charte unique des indicateurs de People analytics : carte blanche (comme les tuiles du tableau de bord), libellé, grand chiffre, une ligne de définition. Plus de tuiles pastel : la couleur ne sert qu'aux écarts et alertes. */
 .grilleChiffres { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--jules-esp-4); }
-.kpi { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-5); border-radius: 16px; background: var(--jules-surface-2); color: var(--jules-texte); transition: transform 0.15s ease; }
-.kpi:hover { transform: translateY(-3px); }
-.kpi h2, .kpi h3 { margin: 0; font-size: var(--jules-t-md); font-weight: 600; letter-spacing: 0.01em; color: inherit; }
+.kpi { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); color: var(--jules-texte); }
+.kpi h2, .kpi h3 { margin: 0; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-texte-2); }
 .kpi h3 { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); }
-.kpiValeur { margin: 0; font-size: 3rem; line-height: 1.05; color: inherit; }
-.kpiNote { margin: 0; font-size: var(--jules-t-sm); color: inherit; opacity: 0.85; }
-.kpi[data-ton="bleu"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
-.kpi[data-ton="jaune"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
-.kpi[data-ton="vert"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
-.kpi[data-ton="rose"] { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
-.kpi[data-ton="violet"] { background: var(--jules-info-fond); color: var(--jules-info-texte); }
-@media (prefers-reduced-motion: reduce) { .kpi { transition: none; } .kpi:hover { transform: none; } }
+.kpiValeur { margin: 0; font-family: var(--jules-font-titre); font-size: var(--jules-t-chiffre); font-weight: var(--jules-poids-chiffre); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--jules-brun); overflow-wrap: anywhere; }
+.kpiNote { margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .grilleGraphiques > section, .grilleGraphiques > article { border-radius: 16px; padding: var(--jules-esp-6); }
 .enteteCarte h2 { font-size: var(--jules-t-lg); }
 .barreFond { height: 14px; border-radius: 999px; }
