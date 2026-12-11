@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces
 test("RH : le registre des droits est dans la fiche d'une candidature (Kanban, onglet Candidature)", async ({ page }) => {
   await seConnecter(page, "rh");
   await page.goto("/recrutement");
-  const offre = page.locator('a[href^="/recrutement/offres/"]').first();
+  const offre = page.locator('a[href^="/recrutement/offres/"]:visible').first(); // D-405 : le bloc « À faire » est replié, ses liens sont masqués
   test.skip(!(await offre.count()), "aucune offre");
   await offre.click();
   const carte = page.getByText(/Reçue le/).first();

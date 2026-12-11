@@ -11,7 +11,7 @@ test("RH : deux onglets Onboarding / Offboarding et recherche par nom de la pers
   await seConnecter(page, "rh");
   await page.goto("/onboarding");
   await expect(page.getByRole("heading", { level: 1, name: "Onboarding/Offboarding" })).toBeVisible();
-  await page.getByRole("tab", { name: /Offboarding/ }).click();
+  await page.getByRole("link", { name: /^Offboarding/ }).click();
   await expect(page).toHaveURL(/\/onboarding\/departs/);
   await page.getByRole("button", { name: "Ouvrir un départ" }).click();
   const champ = page.getByRole("combobox", { name: /Personne qui part/ });
