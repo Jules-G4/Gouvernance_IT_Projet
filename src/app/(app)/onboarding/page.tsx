@@ -10,6 +10,7 @@ import { classeBouton } from "@/components/ui/bouton-classes";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import s from "@/components/recrutement/recrutement.module.css";
 import ListeATraiter from "@/components/ui/ListeATraiter";
+import CycleVie from "@/components/recrutement/CycleVie";
 import { Badge, Carte, EnTetePage, EtatVide, LienBouton, Tableau } from "@/components/ui/base";
 import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { DOSSIER_RH } from "@/lib/libelles-arrivee";
@@ -19,7 +20,7 @@ import { arriveesAVerifier } from "@/lib/recrutement/onboarding-alertes";
 import { filtrerOnboardings, lireFiltreOnboarding } from "@/lib/recrutement/onboarding-liste";
 import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
-export const metadata: Metadata = { title: "Onboarding" };
+export const metadata: Metadata = { title: "Onboarding/Offboarding" };
 
 export default async function PageListeOnboardings({ searchParams }: { searchParams: Promise<{ q?: string; statut?: string }> }) {
   const g = await ouvrirRec();
@@ -39,7 +40,8 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
   const lignes = filtrerOnboardings(r.lignes, filtre);
   return (
     <div className={s.pile}>
-      <EnTetePage titre="Onboarding" sousTitre="Les personnes recrutées, de l'acceptation de l'offre à la fin de la période d'essai." actions={<LienBouton href="/onboarding/departs" variante="secondaire">Voir les départs (fin de contrat)</LienBouton>} />
+      <EnTetePage titre="Onboarding/Offboarding" sousTitre="Les arrivées, de l'acceptation de l'offre à la fin de la période d'essai, et les départs, de l'ouverture du dossier aux documents de sortie." />
+      <CycleVie actif="arrivees">
       {/* D-388 : bloc « À traiter » commun à toute l'application (ListeATraiter) */}
       <ListeATraiter
         id="titre-a-traiter" total={nbATraiter} statutTotal={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"}
@@ -86,6 +88,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
           }))}
         />
       )}
+      </CycleVie>
     </div>
   );
 }

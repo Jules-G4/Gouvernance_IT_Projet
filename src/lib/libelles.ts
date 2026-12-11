@@ -106,7 +106,7 @@ export const NAVIGATION = {
   absences: "Absences",
   recrutement: "Recrutement",
   peopleAnalytics: "People analytics", // D-267 : entrée RH (effectifs, recrutement, People Insights)
-  onboarding: "Onboarding", // D-250 : entrée de la barre latérale du RH (plus un onglet du recrutement)
+  onboarding: "Onboarding/Offboarding", // D-250 : entrée de la barre latérale du RH (plus un onglet du recrutement)
   mesOffres: "Mes offres", // D-117 : entrée du manager (offres rattachées à lui, RG-REC-08)
   /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
   offresOuvertes: "Offres ouvertes",

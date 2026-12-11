@@ -29,7 +29,7 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
   p.push({ href: "/recrutement", libelle: vue === "collaborateur" ? "Offres ouvertes" : vue === "manager" ? "Mes offres" : "Recrutement", motsCles: "offres ouvertes candidats entretiens" });
   if (vue === "rh") p.push({ href: "/people-analytics", libelle: "People analytics", motsCles: "people analytics effectifs statistiques recrutement people insights rapports delai conversion sources" }); // D-267
   if (vue === "rh") p.push({ href: "/recrutement/pipeline", libelle: "Offres par candidature", motsCles: "mon pipeline pipeline candidatures a traiter trier debriefer relancer actions" }); // D-278
-  if (vue === "rh") p.push({ href: "/onboarding", libelle: "Onboarding", motsCles: "onboarding arrivees nouveaux embauche dpae checklist" }); // D-250
+  if (vue === "rh") p.push({ href: "/onboarding", libelle: "Onboarding/Offboarding", motsCles: "onboarding offboarding departs arrivees nouveaux embauche dpae checklist" }); // D-250
   if (vue === "collaborateur") p.push({ href: "/recrutement/mes-candidatures", libelle: "Mes candidatures", motsCles: "candidatures postuler offres mobilite interne retrait" });
   p.push({ href: "/entretiens", libelle: "Entretiens", motsCles: "entretiens annuels campagnes objectifs evaluation signature" });
   if (vue !== "collaborateur") p.push({ href: "/entretiens?onglet=talents", libelle: "Entretiens : talents (9-box)", motsCles: "9-box talents potentiel performance" });
