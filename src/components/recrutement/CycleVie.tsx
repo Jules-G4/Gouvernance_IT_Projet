@@ -29,8 +29,8 @@ export default function CycleVie({ actif, departsEnCours = 0, children }: { acti
   return (
     <div onTouchStart={commence} onTouchEnd={fin} style={{ display: "contents" }}>
       <Onglets etiquette="Onboarding et offboarding" onglets={[
-        { href: VOLETS.arrivees, libelle: "Onboarding (arrivées)", actif: actif === "arrivees" },
-        { href: VOLETS.departs, libelle: "Offboarding (départs)", actif: actif === "departs", ...(departsEnCours > 0 ? { compteur: departsEnCours, aideCompteur: departsEnCours > 1 ? "dossiers de départ en cours" : "dossier de départ en cours" } : {}) },
+        { href: VOLETS.arrivees, libelle: "Onboarding", actif: actif === "arrivees" },
+        { href: VOLETS.departs, libelle: "Offboarding", actif: actif === "departs", ...(departsEnCours > 0 ? { compteur: departsEnCours, aideCompteur: departsEnCours > 1 ? "dossiers de départ en cours" : "dossier de départ en cours" } : {}) },
       ]} />
       {children}
     </div>

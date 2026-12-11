@@ -51,9 +51,9 @@ describe("D-253 onglets du recrutement", () => {
 });
 
 describe("D-253 demandes : filtre par statut", () => {
-  it("RH : arrive sur « À traiter » (seules les demandes en attente), avec les compteurs de chaque statut", () => {
+  it("RH : arrive sur « À faire » (seules les demandes en attente), avec les compteurs de chaque statut", () => {
     const h = renderToString(<DemandesClient rh demandes={[demande("a", "en_attente"), demande("b", "acceptee"), demande("c", "refusee")]} />);
-    expect(h).toContain("À traiter (1)");
+    expect(h).toContain("À faire (1)");
     expect(h).toContain("Acceptées (1)");
     expect(h).toContain("Refusées (1)");
     expect(h).toContain("Toutes (3)");

@@ -131,7 +131,7 @@ const FICHE_04 = fiche({
   sauf: ["quel", "combien", "dois"],
   droits: RH_MANAGER, sources: ["RG-GTA-86"],
   contenu: () => ({
-    texte: "Ouvre Absences, puis l'onglet « À traiter » (page « Demandes à valider »).",
+    texte: "Ouvre Absences, puis l'onglet « À faire » (page « Demandes à valider »).",
     lignes: ["Tu y trouves les demandes dont tu es le valideur : tu peux les valider ou les refuser (un refus demande un motif).", "Tes propres demandes n'y figurent jamais."],
     lien: lien("/absences/a-valider", "Ouvrir « Demandes à valider »", "/absences"),
   }),

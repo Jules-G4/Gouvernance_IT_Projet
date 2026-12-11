@@ -11,8 +11,9 @@ test("RH : deux onglets Onboarding / Offboarding et recherche par nom de la pers
   await seConnecter(page, "rh");
   await page.goto("/onboarding");
   await expect(page.getByRole("heading", { level: 1, name: "Onboarding/Offboarding" })).toBeVisible();
-  await page.getByRole("tab", { name: /Offboarding/ }).click();
+  await page.getByRole("link", { name: /^Offboarding/ }).click();
   await expect(page).toHaveURL(/\/onboarding\/departs/);
+  await page.getByRole("button", { name: "Ouvrir un départ" }).click();
   const champ = page.getByRole("combobox", { name: /Personne qui part/ });
   await expect(champ).toBeVisible();
   await champ.fill("a");
@@ -36,6 +37,6 @@ test("RH : le dossier d'un départ propose le préavis et les documents à tél�
   const lien = page.locator('a[href^="/onboarding/departs/"]').first();
   test.skip(!(await lien.count()), "aucun dossier de départ");
   await lien.click();
-  await expect(page.getByRole("heading", { name: "Préavis" })).toBeVisible();
+  await expect(page.getByText("Préavis", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Documents de sortie" })).toBeVisible();
 });
