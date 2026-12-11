@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionCloreDepart, actionCocherDepart } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, LienBouton } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Definitions, LienBouton, Repliable } from "@/components/ui/base";
 import { texteDuree } from "@/lib/recrutement/preavis-regles";
 import { dateFr } from "@/lib/recrutement/regles";
 import { libelleMotifDepart } from "@/lib/recrutement/cycle-regles";
@@ -29,16 +29,18 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
   return (
     <Carte as="section" aria-labelledby="t-depart" className={s.pile}>
       <h2 id="t-depart">{depart.nom}</h2>
-      <p className={s.meta}>{depart.poste ? `${depart.poste} · ` : ""}départ le {dateFr(depart.dateDepart)} · {libelleMotifDepart(depart.motif)} <Badge statut={depart.statut === "en_cours" ? "attention" : depart.statut === "termine" ? "succes" : "neutre"} icone={null}>{depart.statut === "en_cours" ? "En cours" : depart.statut === "termine" ? "Terminé" : "Annulé"}</Badge></p>
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
       {depart.auto && <p className="legende">Dossier ouvert automatiquement à l&apos;approche de la fin du contrat.</p>}
-      <section aria-labelledby="t-preavis" className={s.pile}>
-        <h3 id="t-preavis">Préavis</h3>
-        <p>{depart.preavis.libelle}{depart.preavis.aConfirmer && <> <Badge statut="attention" icone={null}>À confirmer</Badge></>}</p>
-        {depart.preavis.debutAuPlusTard && depart.preavis.duree && <p className={s.meta}>Durée : {texteDuree(depart.preavis.duree)} · à notifier au plus tard le {dateFr(depart.preavis.debutAuPlusTard)}{depart.preavis.reference ? ` · ${depart.preavis.reference}` : ""}</p>}
-      </section>
-      <section aria-labelledby="t-docs" className={s.pile}>
-        <h3 id="t-docs">Documents de sortie</h3>
+      {/* D-410 : résumé en tête (qui, motif, date de sortie, préavis, statut), puis documents, puis suivi : chaque partie se replie */}
+      <Definitions elements={[
+        { cle: "poste", terme: "Poste", valeur: depart.poste ?? "Non renseigné" },
+        { cle: "motif", terme: "Motif", valeur: libelleMotifDepart(depart.motif) },
+        { cle: "date", terme: "Date de sortie", valeur: dateFr(depart.dateDepart) },
+        { cle: "preavis", terme: "Préavis", valeur: <>{depart.preavis.libelle}{depart.preavis.aConfirmer && <> <Badge statut="attention" icone={null}>À confirmer</Badge></>}{depart.preavis.debutAuPlusTard && depart.preavis.duree && <span className={s.meta} style={{ display: "block" }}>{texteDuree(depart.preavis.duree)} · à notifier au plus tard le {dateFr(depart.preavis.debutAuPlusTard)}{depart.preavis.reference ? ` · ${depart.preavis.reference}` : ""}</span>}</> },
+        { cle: "statut", terme: "Statut", valeur: <Badge statut={depart.statut === "en_cours" ? "attention" : depart.statut === "termine" ? "succes" : "neutre"} icone={null}>{depart.statut === "en_cours" ? "En cours" : depart.statut === "termine" ? "Terminé" : "Annulé"}</Badge> },
+      ]} />
+      <Repliable ouvert id="t-docs" resume={<h3 style={{ display: "inline", margin: 0 }}>Documents de sortie</h3>}>
+        <div className={s.pile}>
         {depart.documents.length === 0 ? <p className="legende">Aucun document de salarié pour ce type de contrat ({depart.contrat ?? "non renseigné"}).</p> : (
           <>
             <p className="legende">Pré-remplis depuis la fiche et le préavis : télécharge, complète les montants de la paie, signe, puis coche « envoyé ».</p>
@@ -53,12 +55,12 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
             <ListeTachesCycle etiquette="Documents envoyés" lecture={depart.statut !== "en_cours"} taches={depart.taches.filter((t) => Object.values(CODE_DOC).includes(t.code))} cocher={(code, fait) => actionCocherDepart(depart.id, code, fait)} />
           </>
         )}
-      </section>
+        </div>
+      </Repliable>
       {depart.statut === "en_cours" && <div className={s.actions}><LienBouton href={`/recrutement/offres/nouvelle?poste_libere=${depart.id}`} variante="secondaire">Ouvrir une offre pour le poste qui se libère</LienBouton></div>}
-      <section aria-labelledby="t-suivi" className={s.pile}>
-        <h3 id="t-suivi">Suivi interne</h3>
+      <Repliable ouvert id="t-suivi" resume={<h3 style={{ display: "inline", margin: 0 }}>Suivi matériel et accès</h3>}>
         <ListeTachesCycle etiquette="Étapes du départ" lecture={depart.statut !== "en_cours"} taches={depart.taches.filter((t) => !Object.values(CODE_DOC).includes(t.code))} cocher={(code, fait) => actionCocherDepart(depart.id, code, fait)} />
-      </section>
+      </Repliable>
       {depart.statut === "en_cours" && (
         <div className={s.actions}>
           <Bouton type="button" enCours={occupe} disabled={restantes > 0} onClick={() => clore("termine")}>{restantes > 0 ? `Terminer le départ (${restantes} étape${restantes > 1 ? "s" : ""} à faire)` : "Terminer le départ"}</Bouton>
