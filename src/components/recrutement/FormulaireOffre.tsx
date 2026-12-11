@@ -7,7 +7,7 @@ import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCoutOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -41,6 +41,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [avert, setAvert] = useState<string[]>([]);
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
+  const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
   const [erreurRelu, setErreurRelu] = useState(false);
   const resume = useRef<HTMLDivElement>(null);
   const [v, setV] = useState({
@@ -101,6 +102,11 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         return;
       }
     }
+    // D-404 : coût de diffusion saisi au moment de publier (facultatif) ; en cas d'échec, l'offre est publiée et le coût se renseigne depuis sa page
+    if (publier && cout.trim()) {
+      const c = await actionEnregistrerCoutOffre(r.id, cout).catch(() => null);
+      if (!c || !("statut" in c) || c.statut !== "ok") { routeur.push(`/recrutement/offres/${r.id}`); routeur.refresh(); return; }
+    }
     // D-349 : un brouillon enregistré propose « Publier maintenant » sur la liste (bandeau)
     routeur.push(publier ? "/recrutement" : `/recrutement?enregistree=${r.id}`);
     routeur.refresh();
@@ -153,6 +159,9 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>
           {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
         </div>
+      )}
+      {(!offre || offre.statut === "brouillon") && (
+        <Champ id="cout-diffusion" libelle="Coût de diffusion, à renseigner si tu diffuses sur des canaux payants (facultatif)" aide="Montant HT total en euros (annonces, cabinet…). Pris en compte à la publication ; modifiable ensuite sur la page de l'offre." inputMode="decimal" value={cout} onChange={(e) => setCout(e.target.value)} />
       )}
       <div className={s.actions}>
         {(!offre || offre.statut === "brouillon") && <Bouton enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}

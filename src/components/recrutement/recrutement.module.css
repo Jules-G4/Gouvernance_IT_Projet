@@ -536,3 +536,29 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 /* D-401 : sur mobile, recherche et période repliées ; au bureau le résumé est masqué et le contenu reste ouvert */
 .resumeFiltresMobile { display: none; cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); min-height: var(--jules-cible-tactile); align-items: center; }
 @media (max-width: 640px) { .resumeFiltresMobile { display: flex; } }
+
+/* D-403 : fiche candidat : résumé et actions sur toute la largeur, CV et réponses aux questions côte à côte sur grand écran (CV d'abord, toujours) */
+.candidatureGrille > [aria-labelledby="h-resume"], .candidatureGrille > [aria-labelledby="h-actions"], .candidatureGrille > .profilDeuxColonnes { grid-column: 1 / -1; }
+.profilDeuxColonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-3); align-items: start; min-width: 0; }
+.profilDeuxColonnes > * { min-width: 0; }
+.cvIntegre { height: 420px; }
+@media (min-width: 1280px) {
+  .profilDeuxColonnes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .profilDeuxColonnes .cvIntegre { height: 640px; }
+}
+.titreActions { margin: var(--jules-esp-2) 0 0; font-size: var(--jules-t-lg); }
+.questionPosee { display: block; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.reponseDonnee { margin: var(--jules-esp-1) 0 0; font-weight: var(--jules-poids-action, 600); color: var(--jules-texte); }
+.reponsesQuestions > li { padding-bottom: var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-douce); }
+.reponsesQuestions > li:last-child { padding-bottom: 0; border-bottom: 0; }
+
+/* D-403 : filtre sur les réponses aux questions (Kanban d'une offre) */
+.filtreReponses { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); background: var(--jules-blanc); }
+.filtreReponses > summary { cursor: pointer; font-weight: var(--jules-poids-action, 600); min-height: var(--jules-cible-tactile, 44px); display: flex; align-items: center; }
+.questionFiltre { border: 0; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-1); }
+.questionFiltre > legend { font-weight: var(--jules-poids-action, 600); padding: 0; margin-bottom: var(--jules-esp-1); }
+
+/* D-404 : coût de diffusion en une ligne lisible en tête de l'offre */
+.barreCout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.titreCout { margin: 0; font-size: var(--jules-t-base, 1rem); }
+.resumeCout { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-4); margin: 0; }
