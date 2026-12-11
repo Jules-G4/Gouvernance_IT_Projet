@@ -98,7 +98,7 @@ export const ECRAN = {
   absences: "Absences et congés",
   etiquetteOnglets: "Absences et congés",
   mesAbsences: "Mes absences",
-  aValider: (n: number) => `À traiter (${n})`,
+  aValider: (n: number) => `À faire (${n})`,
   mesDecisions: "Mes décisions",
   demandes: "Demandes",
   demandesTitre: "Demandes d'absence",

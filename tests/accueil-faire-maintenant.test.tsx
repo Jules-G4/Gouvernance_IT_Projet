@@ -51,7 +51,7 @@ describe("Carte « Mes tâches » : états", () => {
   it("RG-GTA-137 : tout est lu et vide : « Tout est à jour. »", () => {
     expect(composerCarte([sourceOk(), sourceOk()])).toEqual({ etat: "a_jour" });
     const h = rendu(<CarteFaireMaintenant carte={{ etat: "a_jour" }} />);
-    expect(h).toContain("Mes tâches");
+    expect(h).toContain("À faire");
     expect(h).toContain("Tout est à jour.");
   });
   it("une source en panne n'efface pas les autres", () => {

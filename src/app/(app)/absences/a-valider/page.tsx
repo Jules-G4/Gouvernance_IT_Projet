@@ -31,7 +31,7 @@ export default async function PageAValider() {
       {/* D-390 : file RH des justificatifs d'arrêt (l'alerte de l'accueil mène ici) */}
       {arrets && arrets.length > 0 && (
         <ListeATraiter
-          id="titre-arrets" titre="Justificatifs d'arrêt à vérifier" total={arrets.length}
+          id="titre-arrets" repliable ouvert titre="Justificatifs d'arrêt à vérifier" total={arrets.length}
           lignes={arrets.map((a) => ({
             cle: a.id, etiquette: { libelle: "Arrêt", statut: a.depose ? "information" : "attention" }, titre: a.personne,
             detail: `${a.envoyeeLe ? `Demande envoyée le ${dateHeure(a.envoyeeLe)} · ` : ""}${a.depose ? "justificatif déposé, à vérifier" : "aucun justificatif déposé"}`,

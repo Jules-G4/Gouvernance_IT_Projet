@@ -70,11 +70,11 @@ describe("Fiche 2 : Où retrouver un entretien ? (D-084)", () => {
 });
 
 describe("Fiche 4 : Où valider les demandes de mon équipe ? (RG-GTA-86)", () => {
-  it("manager et RH : onglet « À traiter », lien vers les demandes à valider ; aucun nombre ni nom", async () => {
+  it("manager et RH : onglet « À faire », lien vers les demandes à valider ; aucun nombre ni nom", async () => {
     for (const qui of ["manager", "rh"] as Qui[]) {
       const r = await demander(qui, "Où valider les demandes de mon équipe ?");
       expect(r.statut).toBe("ok");
-      expect(r.texte).toContain("« À traiter »");
+      expect(r.texte).toContain("« À faire »");
       expect(r.lien?.href).toBe("/absences/a-valider");
       expect(toutLeTexte(r)).not.toMatch(/\d/);
     }

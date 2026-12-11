@@ -42,9 +42,9 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
     <div className={s.pile}>
       <EnTetePage titre="Onboarding/Offboarding" sousTitre="Les arrivées, de l'acceptation de l'offre à la fin de la période d'essai, et les départs, de l'ouverture du dossier aux documents de sortie." />
       <CycleVie actif="arrivees">
-      {/* D-388 : bloc « À traiter » commun à toute l'application (ListeATraiter) */}
+      {/* D-388 : bloc « À faire » commun à toute l'application (ListeATraiter) */}
       <ListeATraiter
-        id="titre-a-traiter" total={nbATraiter} statutTotal={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"}
+        id="titre-a-traiter" repliable ouvert total={nbATraiter} statutTotal={dpae.some((x) => x.niveau === "bloquant") ? "erreur" : "attention"}
         lignes={[
           ...arrivees.map((l) => ({ cle: `a-${l.id}`, etiquette: { libelle: "Arrivée proche", statut: "attention" as const }, titre: `${l.prenom} ${l.nom}`, detail: `Arrive le ${dateFr(l.arrivee)} · checklist à ${l.pourcent} %`, href: `/onboarding/${l.id}`, action: "Ouvrir" })),
           ...dpae.map((x) => ({ cle: `d-${x.onboardingId}`, etiquette: { libelle: "DPAE", statut: x.niveau === "bloquant" ? "erreur" as const : "attention" as const }, titre: `${x.prenom} ${x.nom}`, detail: DOSSIER_RH.alerteFiche(x.jours), href: `/onboarding/${x.onboardingId}`, action: "Ouvrir" })),

@@ -41,7 +41,7 @@ describe("Bloc « Mes tâches » : groupes, plafond, thèmes, halo, états", () 
   const sept = ["a", "b", "c", "d", "e", "f", "g"].map((x) => l(x, "/absences/a-valider"));
   it("D-146 : regroupement par onglet seulement : titres avec le nombre ; 5 actions puis « et n autres »", () => {
     const x = h(<CarteFaireMaintenant carte={composerCarte([sourceOk([...sept, l("i", "/entretiens", { information: true })])])} />);
-    expect(x).toContain("Mes tâches");
+    expect(x).toContain("À faire");
     expect(x).toContain("Absences (5)");
     expect(x).toContain("Entretiens (1)");
     expect(x).not.toMatch(/À faire \(|En cours \(/);

@@ -1,5 +1,5 @@
 /**
- * D-388 : bloc « À faire / À traiter » UNIQUE de l'application (Recrutement, Onboarding…) : une carte, une ligne par tâche
+ * D-388 : bloc « À faire » UNIQUE (D-409 : un seul vocabulaire, « À traiter » n'existe plus comme titre) de l'application (Recrutement, Onboarding…) : une carte, une ligne par tâche
  * (étiquette de type, intitulé et détail, compteur bien visible, action à droite). Aucun lien souligné. Composant sans état, utilisable côté serveur.
  */
 import { Badge, Carte, LienBouton, type Statut } from "@/components/ui/base";
@@ -15,9 +15,9 @@ export interface LigneATraiter {
   /** Libellé de l'action (bouton). */ action: string;
 }
 
-export default function ListeATraiter({ titre = "À traiter", id, lignes, total, statutTotal = "attention", note, repliable = false }: {
+export default function ListeATraiter({ titre = "À faire", id, lignes, total, statutTotal = "attention", note, repliable = false, ouvert = false }: {
   titre?: string; id: string; lignes: LigneATraiter[]; /** Nombre affiché dans la pastille (défaut : nombre de lignes). */ total?: number; statutTotal?: Statut; note?: string;
-  /** D-405 : bloc replié par défaut derrière son titre et son compteur (la page garde sa place d'abord). */ repliable?: boolean;
+  /** D-405 : bloc replié par défaut derrière son titre et son compteur (la page garde sa place d'abord). */ repliable?: boolean; /** D-409 : avec repliable, bloc déplié au départ (pages dont la liste est le sujet). */ ouvert?: boolean;
 }) {
   if (lignes.length === 0) return null;
   const entete = <><h2 id={id}>{titre}</h2><Badge statut={statutTotal}>{total ?? lignes.length}</Badge></>;
@@ -39,7 +39,7 @@ export default function ListeATraiter({ titre = "À traiter", id, lignes, total,
   return (
     <Carte as="section" aria-labelledby={id} className={s.carte}>
       {repliable
-        ? <details className={s.repliable}><summary className={s.entete}>{entete}<span className={s.indice} aria-hidden="true" /></summary>{corps}</details>
+        ? <details className={s.repliable} open={ouvert || undefined}><summary className={s.entete}>{entete}<span className={s.indice} aria-hidden="true" /></summary>{corps}</details>
         : <><div className={s.entete}>{entete}</div>{corps}</>}
     </Carte>
   );
