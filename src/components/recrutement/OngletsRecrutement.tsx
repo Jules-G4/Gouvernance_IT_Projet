@@ -6,7 +6,6 @@
  * D-301 : la recherche de candidats (D-248) est sur la même ligne que les onglets, à droite : plus de barre seule au-dessus des onglets.
  * `recherche` est décidé par le serveur (page) ; le contrôle réel reste dans l'action serveur.
  */
-import Link from "next/link";
 import { Onglets } from "@/components/ui/base";
 import RechercheCandidatsSelonPage from "./RechercheCandidatsSelonPage";
 import s from "./recrutement.module.css";
@@ -24,14 +23,8 @@ export default function OngletsRecrutement({ actif, rh, nouvelles = 0, demandes 
       ]}
     />
   );
-  // D-353 : « Mon pipeline » n'est plus un onglet : c'est la vue « Par candidature » de la page Offres (RH seulement)
-  const vue = rh && (actif === "offres" || actif === "pipeline") ? (
-    <nav aria-label="Vue de la liste des offres" className={s.vueOffres}>
-      <span>Voir :</span>
-      <Link href="/recrutement" aria-current={actif === "offres" ? "page" : undefined}>Par offre</Link>
-      <Link href="/recrutement/pipeline" aria-current={actif === "pipeline" ? "page" : undefined}>Par candidature (ce qui attend une action)</Link>
-    </nav>
-  ) : null;
+  // D-405 : la vue « Par candidature » est retirée (l'adresse /recrutement/pipeline redirige vers les offres)
+  const vue = null;
   if (!recherche) return <>{onglets}{vue}</>;
   return <><div className={s.ongletsEtRecherche}>{onglets}<RechercheCandidatsSelonPage /></div>{vue}</>;
 }

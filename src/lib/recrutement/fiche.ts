@@ -4,6 +4,7 @@
  */
 import { signatureDeCarte } from "./signature";
 import { syntheseAvis, type SyntheseAvis } from "./avis-regles";
+import type { EtatAnalyseCv } from "./analyse-cv-regles";
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -34,6 +35,7 @@ export interface FicheVue {
   /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
   /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
   /** D-185 : compétences repérées dans le CV (vide : CV non lu automatiquement ou pas de CV PDF). */ competencesCv: string[];
+  /** D-406 : état de l'analyse du CV PDF (sans_pdf : pas de PDF ; attente : pas encore analysé ; illisible : extraction impossible ; aucune : texte lu, aucune compétence reconnue). */ analyseCv?: EtatAnalyseCv;
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
@@ -62,7 +64,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
   const a = admin();
   // D-209 : la fiche s'ouvre vite : toutes les lectures indépendantes partent ENSEMBLE (l'offre est déjà connue par le contrôle de droit) et plus aucune analyse de CV n'a lieu à l'ouverture
   const [c, o, h, e, reponses, documents] = await Promise.all([
-    a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
+    a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, cv_analyse_statut, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
     a.from("offres_emploi").select("competences, type_contrat").eq("id", d.carte.offre_id).single(),
     a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100),
@@ -98,6 +100,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
   for (const x of p.data ?? []) pers.set(x.id_collaborateur, { nom: x.nom, prenom: x.prenom, inactif: !(x.date_embauche <= ctx.dateRef && (x.date_fin_contrat === null || x.date_fin_contrat >= ctx.dateRef)) });
   // D-185 : compétences repérées dans le CV (analysées en arrière-plan à l'ouverture du tableau de l'offre et au dépôt du CV ; jamais pendant l'ouverture d'une fiche)
   const competencesCv = (c.data.competences_cv as string[] | null) ?? [];
+  const analyseCv: NonNullable<FicheVue["analyseCv"]> = c.data.cv_type !== "pdf" ? "sans_pdf" : !c.data.cv_analyse_le ? "attente" : ((c.data.cv_analyse_statut as NonNullable<FicheVue["analyseCv"]> | null) ?? (competencesCv.length > 0 ? "lu" : "aucune"));
   const maintenant = Date.now();
   return {
     statut: "ok",
@@ -108,6 +111,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
       comparatif: comp,
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
+      analyseCv,
       reponses,
       criteres: criteresNonRemplis(await questionsDeOffre(d.carte.offre_id).catch(() => []), reponses),
       documents,

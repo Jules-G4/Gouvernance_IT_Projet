@@ -6,7 +6,7 @@
 import ApprobationOffre from "./ApprobationOffre";
 import LienCreneaux from "./LienCreneaux";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionAjouterNote, actionAjouterVivier, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
+import { actionAjouterNote, actionAjouterVivier, actionAnalyserCv, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
 import RegistreDroits from "@/components/recrutement/RegistreDroits";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
@@ -15,6 +15,7 @@ import { FenetreConfirmation, OngletsEtat, PanneauLateral } from "@/components/u
 import {
   cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
 } from "@/lib/carriere/messages-rh";
+import { messageAnalyseCv } from "@/lib/recrutement/analyse-cv-regles";
 import { lectureRapide } from "@/lib/recrutement/lecture-rapide-regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
@@ -296,6 +297,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       <div aria-labelledby="h-comp" role="group">
         <h4 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h4>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
+        {(() => { const m = messageAnalyseCv(fiche.analyseCv); return m ? <p className="legende" data-analyse-cv={fiche.analyseCv}>{m.texte}{!fiche.lectureSeule && m.relancer && <> <Bouton variante="discret" type="button" onClick={async () => { await actionAnalyserCv(fiche.id); await recharger(); }}>Analyser le CV</Bouton></>}</p> : null; })()}
       </div>
       </section>
       {fiche.criteres && fiche.criteres.length > 0 && (

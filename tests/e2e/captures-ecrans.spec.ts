@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces
 test.setTimeout(240_000);
 
 const ECRANS: Record<"rh" | "manager" | "collaborateur", [string, string][]> = {
-  rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["pipeline", "/recrutement/pipeline"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["onboarding", "/onboarding"], ["pa-effectifs", "/people-analytics"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["imports", "/imports"]],
+  rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["onboarding", "/onboarding"], ["pa-effectifs", "/people-analytics"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["imports", "/imports"]],
   manager: [["accueil", "/"], ["recrutement", "/recrutement"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["entretiens", "/entretiens"]],
   collaborateur: [["accueil", "/"], ["recrutement", "/recrutement"], ["absences", "/absences"], ["entretiens", "/entretiens"], ["moi", "/moi"]],
 };

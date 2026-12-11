@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { actionMasquerTache, actionReafficherTaches, actionReporterTache } from "@/app/(app)/accueil/actions";
-import { Bouton, Carte, LienBouton } from "@/components/ui/base";
+import { Badge, Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { FAIRE } from "@/lib/libelles";
@@ -71,7 +71,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
         {l.attention && <span className={st.iconeRetard} aria-hidden="true"><Icone nom="attention" taille={16} /></span>}
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
-      <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>
+      <LienBouton href={lienAvecHalo(l.lien.href)} variante="secondaire" compact>{l.lien.libelle}</LienBouton>
       <BoutonReport l={l} />
     </li>
   );
@@ -112,6 +112,8 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
     <Carte accent aria-labelledby="titre-faire-maintenant" className={st.faire}>
       <div className={st.tachesEnTete}>
         <h2 id="titre-faire-maintenant">{FAIRE.titre}</h2>
+        {/* D-405 : même en-tête que le bloc « À faire » du Recrutement et « À traiter » : titre + compteur */}
+        {carte.etat === "lignes" && lignes.length + autres > 0 && <Badge statut="attention">{lignes.length + autres}</Badge>}
       </div>
       {etat !== undefined && <EtatDuJour etat={etat} />}
       {progression}

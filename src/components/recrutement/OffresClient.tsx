@@ -203,7 +203,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
       {/* D-256 : « À faire » en tête du module (nombres seuls, calculés par le serveur) */}
       {rh && taches.length > 0 && (
         <ListeATraiter
-          id="titre-a-faire" titre="À faire" total={taches.length}
+          id="titre-a-faire" titre="À faire" total={taches.length} repliable
           lignes={taches.slice(0, 5).map((t) => ({ cle: t.cle, etiquette: { libelle: t.genre, statut: t.genre === "Clôture" ? "attention" : t.genre === "Refus" ? "erreur" : "information" }, titre: t.titre, detail: t.detail, nombre: t.nombre, href: t.href, action: t.action }))}
           note={taches.length > 5 ? `+ ${taches.length - 5} autre${taches.length - 5 > 1 ? "s" : ""} sur l'accueil.` : undefined}
         />

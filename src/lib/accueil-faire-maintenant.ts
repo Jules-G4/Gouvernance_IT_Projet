@@ -129,7 +129,7 @@ export function ligneGrillesEnRetard(n: number): LigneFaire | null {
 
 /** D-303 (RG-REC-137) : liens de créneaux expirés sans choix du candidat (cartes encore en « Présélectionné »). */
 export function ligneLiensExpires(n: number): LigneFaire | null {
-  return n > 0 ? { id: "liens-creneaux-expires", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} candidats n'ont pas choisi leur créneau à temps : renvoie un lien ou planifie toi-même.` : "1 candidat n'a pas choisi son créneau à temps : renvoie un lien ou planifie toi-même.", lien: { href: "/recrutement/pipeline", libelle: "Voir mon pipeline" } } : null;
+  return n > 0 ? { id: "liens-creneaux-expires", ordre: 3, attention: true, nombre: n, texte: n > 1 ? `${n} candidats n'ont pas choisi leur créneau à temps : renvoie un lien ou planifie toi-même.` : "1 candidat n'a pas choisi son créneau à temps : renvoie un lien ou planifie toi-même.", lien: { href: "/recrutement", libelle: "Voir mon pipeline" } } : null;
 }
 
 /** D-303 (RG-ONB-PAR-02) : tâches de parrain à faire (échéance atteinte ou dans 7 jours). */
@@ -237,8 +237,11 @@ export function appliquerMasques(lignes: LigneFaire[], masques: readonly MasqueT
 }
 
 /** Candidatures dans « Nouveau » (QMB-04) : un nombre, pour le RH et le manager rattaché ; null ou 0 : pas de ligne. */
-export function ligneCandidatures(n: number | null, ordre: number): LigneFaire | null {
-  return n && n > 0 ? { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href: "/recrutement", libelle: FAIRE.lienTableau } } : null;
+export function ligneCandidatures(n: number | null, ordre: number, offres: string[] = []): LigneFaire | null {
+  // D-407 : le raccourci ouvre la file « Nouveau » de l'offre concernée (la plus chargée s'il y en a plusieurs), pas la page générique des offres
+  const href = offres.length > 0 ? `/recrutement/offres/${offres[0]}?e=nouveau` : "/recrutement";
+  const libelle = offres.length > 1 ? `Voir les nouvelles (${offres.length} offres)` : offres.length === 1 ? "Voir les nouvelles candidatures" : FAIRE.lienTableau;
+  return n && n > 0 ? { id: "candidatures-nouveau", ordre, texte: FAIRE.candidatures(n), lien: { href, libelle } } : null;
 }
 
 /** Manager : demandes à valider, nombre seul (D-153 : plus de date d'envoi), relance après 7 jours, aucun nom. */

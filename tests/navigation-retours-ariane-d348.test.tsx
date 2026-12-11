@@ -9,7 +9,6 @@ describe("D-348 : libellé du retour d'après l'écran précédent", () => {
   it("écrans connus", () => {
     expect(libelleRetourVers("/recrutement")).toBe("Retour aux offres");
     expect(libelleRetourVers("/recrutement?statut=-")).toBe("Retour aux offres");
-    expect(libelleRetourVers("/recrutement/pipeline")).toBe("Retour aux offres par candidature");
     expect(libelleRetourVers("/recrutement/calendrier?vue=mois")).toBe("Retour au calendrier");
     expect(libelleRetourVers("/recrutement/offres/abc?fiche=1")).toBe("Retour à l'offre");
     expect(libelleRetourVers("/onboarding/departs")).toBe("Retour aux départs");

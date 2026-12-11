@@ -13,7 +13,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces
 const PAGES: Record<"rh" | "manager" | "collaborateur", { chemin: string; menu: boolean }[]> = {
   rh: [
     { chemin: "/", menu: true }, { chemin: "/collaborateurs", menu: true }, { chemin: "/absences", menu: true },
-    { chemin: "/recrutement", menu: true }, { chemin: "/recrutement/pipeline", menu: true }, { chemin: "/recrutement/vivier", menu: true },
+    { chemin: "/recrutement", menu: true }, { chemin: "/recrutement/vivier", menu: true },
     { chemin: "/recrutement/demandes", menu: true }, { chemin: "/onboarding", menu: true }, { chemin: "/people-analytics", menu: true },
     { chemin: "/entretiens", menu: true }, { chemin: "/imports", menu: true }, { chemin: "/moi", menu: false },
   ],

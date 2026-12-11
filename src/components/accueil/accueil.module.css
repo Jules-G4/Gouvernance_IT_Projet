@@ -88,7 +88,7 @@
 .barreEnvoyer:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .barreExemple { color: var(--jules-texte-2); font-size: var(--jules-t-md); text-align: center; }
 
-.tachesEnTete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.tachesEnTete { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--jules-esp-3); }
 .bascule { display: inline-flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure); }
 .bascule button { position: relative; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-4); background: none; color: var(--jules-texte-2); border: none; font-family: inherit; font-weight: var(--jules-poids-action); font-size: var(--jules-t-action); cursor: pointer; }
 .bascule button:hover { color: var(--jules-brun); background: var(--jules-surface-2); }
