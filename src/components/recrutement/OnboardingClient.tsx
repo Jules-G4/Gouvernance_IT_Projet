@@ -1,5 +1,6 @@
 "use client";
 /** RB-14 : fiche d'onboarding (CDC §7.5). Les cases sont modifiables selon le rôle ; le serveur revérifie chaque cochage. RG-REC-121 (D-283) : phases et échéances. */
+import { documentsAccueil } from "@/lib/recrutement/documents-accueil";
 import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,11 +17,11 @@ import { PHASES_ONBOARDING } from "@/lib/recrutement/onboarding-echeances";
 import { ECHELLE_INTEGRATION, QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import s from "./recrutement.module.css";
 
-export default function OnboardingClient({ fiche: f, dossier, parrainage, materiel, ongletInitial }: { fiche: OnboardingVue; /** Onglet ouvert d'emblée (?onglet=). */ ongletInitial?: "checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel"; /** D-387 : blocs RH rendus côté serveur, un onglet chacun (absents = pas d'onglet). */ dossier?: ReactNode; parrainage?: ReactNode; materiel?: ReactNode }) {
+export default function OnboardingClient({ fiche: f, dossier, parrainage, materiel, ongletInitial }: { fiche: OnboardingVue; /** Onglet ouvert d'emblée (?onglet=). */ ongletInitial?: "checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel" | "documents"; /** D-387 : blocs RH rendus côté serveur, un onglet chacun (absents = pas d'onglet). */ dossier?: ReactNode; parrainage?: ReactNode; materiel?: ReactNode }) {
   const routeur = useRouter();
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [nouvelle, setNouvelle] = useState("");
-  const [onglet, setOnglet] = useState<"checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel">(ongletInitial ?? "checklist");
+  const [onglet, setOnglet] = useState<"checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel" | "documents">(ongletInitial ?? "checklist");
   const [occupe, setOccupe] = useState(false);
 
   // Coche instantanée : l'état affiché est local (mise à jour optimiste) ; le serveur confirme en arrière-plan.
@@ -113,7 +114,7 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
       {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
       <EnTetePage
         retour={{ href: "/onboarding", libelle: "Retour aux onboardings" }}
-        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
+        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding/Offboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
         titre={<>Onboarding : {f.prenom} {f.nom}</>}
         actions={<>
           {!("interne" in f.collaborateur) && !f.collaborateur.cree && f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}
@@ -127,7 +128,7 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
       {/* D-385 (corrigé) : les trois sections d'origine (Checklist, Suivi des 90 jours, Collaborateur) en onglets, un contenu par onglet ; étape 1 avant, 2 pendant, 3 après en repère ; aucune règle changée */}
       <OngletsEtat
         etiquette="Sections de la fiche d'onboarding" prefixe="onb-" actif={onglet} onChoisir={setOnglet}
-        onglets={[{ id: "checklist", libelle: "Checklist" }, { id: "suivi", libelle: "Suivi des 90 jours" }, { id: "collab", libelle: "Collaborateur" }, ...(dossier ? [{ id: "dossier" as const, libelle: "Dossier d'arrivée" }] : []), ...(parrainage ? [{ id: "parrainage" as const, libelle: "Parrainage" }] : []), ...(materiel ? [{ id: "materiel" as const, libelle: "Matériel" }] : [])]}
+        onglets={[{ id: "checklist", libelle: "Checklist" }, { id: "suivi", libelle: "Suivi des 90 jours" }, { id: "collab", libelle: "Collaborateur" }, ...(dossier ? [{ id: "dossier" as const, libelle: "Dossier d'arrivée" }] : []), ...(parrainage ? [{ id: "parrainage" as const, libelle: "Parrainage" }] : []), ...(materiel ? [{ id: "materiel" as const, libelle: "Matériel" }, { id: "documents" as const, libelle: "Documents" }] : [])]}
       />
       {onglet === "checklist" && (
         <Carte aria-labelledby="titre-checklist">
@@ -222,6 +223,22 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
       {onglet === "dossier" && dossier}
       {onglet === "parrainage" && parrainage}
       {onglet === "materiel" && materiel}
+      {onglet === "documents" && materiel && (
+        <Carte aria-labelledby="titre-documents">
+          <div role="tabpanel" id="onb-panneau-documents" aria-labelledby="onb-onglet-documents" className={s.pile}>
+            <h2 id="titre-documents">Documents d&apos;accueil</h2>
+            <p className="legende">Pré-remplis depuis le dossier : télécharge, complète les zones vides (lieu, horaires, rémunération), signe, puis envoie. Le contrat de travail reste l&apos;offre de contrat.</p>
+            <ul className={s.listePropositions}>
+              {documentsAccueil("interne" in f.collaborateur).map((d) => (
+                <li key={d.type} className={s.ligneProposition}>
+                  <span className={s.cellulePrincipale}><strong>{d.libelle}</strong><span className={s.meta}>{d.aide}</span></span>
+                  <LienBouton href={`/onboarding/${f.id}/document/${d.type}`} variante="secondaire" compact>Télécharger le PDF</LienBouton>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Carte>
+      )}
       {!("interne" in f.collaborateur) && !f.collaborateur.cree && !f.collaborateur.peutCreer && <Banniere statut="info"><p>La création du collaborateur est réservée au service RH interne.</p></Banniere>}
       <details>
         <summary>Informations du dossier (poste, contrat, manager, date d&apos;arrivée)</summary>

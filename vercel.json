@@ -18,6 +18,10 @@
     {
       "path": "/api/cron/relances-pieces",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/departs-auto",
+      "schedule": "10 7 * * *"
     }
   ]
 }
