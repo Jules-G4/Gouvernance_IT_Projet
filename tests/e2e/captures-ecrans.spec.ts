@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== "ecran-13-pouces
 test.setTimeout(240_000);
 
 const ECRANS: Record<"rh" | "manager" | "collaborateur", [string, string][]> = {
-  rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["pipeline", "/recrutement/pipeline"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["onboarding", "/onboarding"], ["pa-effectifs", "/people-analytics"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["imports", "/imports"]],
+  rh: [["accueil", "/"], ["recrutement", "/recrutement"], ["vivier", "/recrutement/vivier"], ["demandes", "/recrutement/demandes"], ["onboarding", "/onboarding"], ["pa-effectifs", "/people-analytics"], ["pa-recrutement", "/people-analytics?onglet=recrutement"], ["pa-rapports", "/people-analytics?onglet=rapports"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["imports", "/imports"]],
   manager: [["accueil", "/"], ["recrutement", "/recrutement"], ["collaborateurs", "/collaborateurs"], ["absences", "/absences"], ["entretiens", "/entretiens"]],
   collaborateur: [["accueil", "/"], ["recrutement", "/recrutement"], ["absences", "/absences"], ["entretiens", "/entretiens"], ["moi", "/moi"]],
 };
@@ -42,20 +42,22 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
         if (compte === "rh" || compte === "manager") {
           try {
             await page.goto("/recrutement");
-            const offre = page.locator('a[href^="/recrutement/offres/"]').filter({ hasNot: page.locator("[href*=nouvelle]") }).first();
+            const offre = page.locator('a[href^="/recrutement/offres/"]:visible').filter({ hasNot: page.locator("[href*=nouvelle]") }).first(); // le bloc « À faire » est replié
             await offre.click({ timeout: 8000 });
             await page.waitForURL(/\/recrutement\/offres\//);
             await prise(page, `${compte}-${largeur}-kanban`);
-            const carte = page.locator('[data-candidature], [draggable="true"], article a, a[href*="fiche="]').first();
-            await carte.click({ timeout: 6000 });
-            await page.waitForTimeout(1200);
+            const carte = page.locator('button[class*="carteNom"]').first(); // le nom ouvre la fiche
+            await carte.waitFor({ state: "visible", timeout: 20000 });
+            await carte.click({ timeout: 10000 });
+            await page.getByRole("tab", { name: "Dossier" }).waitFor({ timeout: 20000 }).catch(async () => { await prise(page, `${compte}-${largeur}-fiche-echec`); throw new Error("onglet Dossier absent"); }); // D-411 : la fiche est ouverte avant la capture
+            await page.waitForTimeout(800);
             await prise(page, `${compte}-${largeur}-fiche-candidat`);
           } catch (e) { absents.push(`kanban/fiche: ${String(e).slice(0, 80)}`); }
         }
         if (compte === "rh") {
           try {
             await page.goto("/onboarding");
-            await page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first().click({ timeout: 8000 });
+            await page.locator('a[href^="/onboarding/"]:not([href*="/departs"])').first().click({ timeout: 8000 });
             await prise(page, `${compte}-${largeur}-onboarding-fiche`);
           } catch (e) { absents.push(`onboarding fiche: ${String(e).slice(0, 80)}`); }
         }

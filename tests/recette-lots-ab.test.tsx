@@ -39,7 +39,7 @@ describe("L-03 et L-07 : liens de l'accueil et de « À valider »", () => {
       expect(readFileSync(f, "utf8")).not.toContain("BoutonVueCollaborateur");
     }
   });
-  it("D-083 point 6 : « Mes absences » redirige les vues RH et Manager vers « À traiter »", () => {
+  it("D-083 point 6 : « Mes absences » redirige les vues RH et Manager vers « À faire »", () => {
     expect(readFileSync("src/app/(app)/absences/page.tsx", "utf8")).toContain('redirect("/absences/a-valider")');
   });
 });

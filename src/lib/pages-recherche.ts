@@ -21,15 +21,14 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
     p.push({ href: "/absences", libelle: "Mes absences", motsCles: "absences conges solde historique brouillons" });
     p.push({ href: "/absences/nouvelle", libelle: "Faire une demande d'absence", motsCles: "absence demande" });
   } else {
-    p.push({ href: "/absences/a-valider", libelle: "Absences : à traiter", motsCles: "absences conges demandes valider" });
+    p.push({ href: "/absences/a-valider", libelle: "Absences : à faire", motsCles: "absences conges demandes valider" });
     p.push({ href: "/absences/historique", libelle: "Absences : historique", motsCles: "absences decisions demandes historique export" });
     if (vue === "rh" && options.delegation) p.push({ href: "/absences/delegation", libelle: "Absences : délégations", motsCles: "absences delegation" });
     p.push({ href: "/collaborateurs", libelle: vue === "rh" ? "Collaborateurs" : "Équipe", motsCles: "liste fiches personnes" });
   }
   p.push({ href: "/recrutement", libelle: vue === "collaborateur" ? "Offres ouvertes" : vue === "manager" ? "Mes offres" : "Recrutement", motsCles: "offres ouvertes candidats entretiens" });
   if (vue === "rh") p.push({ href: "/people-analytics", libelle: "People analytics", motsCles: "people analytics effectifs statistiques recrutement people insights rapports delai conversion sources" }); // D-267
-  if (vue === "rh") p.push({ href: "/recrutement/pipeline", libelle: "Offres par candidature", motsCles: "mon pipeline pipeline candidatures a traiter trier debriefer relancer actions" }); // D-278
-  if (vue === "rh") p.push({ href: "/onboarding", libelle: "Onboarding", motsCles: "onboarding arrivees nouveaux embauche dpae checklist" }); // D-250
+  if (vue === "rh") p.push({ href: "/onboarding", libelle: "Onboarding/Offboarding", motsCles: "onboarding offboarding departs arrivees nouveaux embauche dpae checklist" }); // D-250
   if (vue === "collaborateur") p.push({ href: "/recrutement/mes-candidatures", libelle: "Mes candidatures", motsCles: "candidatures postuler offres mobilite interne retrait" });
   p.push({ href: "/entretiens", libelle: "Entretiens", motsCles: "entretiens annuels campagnes objectifs evaluation signature" });
   if (vue !== "collaborateur") p.push({ href: "/entretiens?onglet=talents", libelle: "Entretiens : talents (9-box)", motsCles: "9-box talents potentiel performance" });

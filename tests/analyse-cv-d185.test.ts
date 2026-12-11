@@ -28,7 +28,8 @@ describe("RG-REC-82 : analyse d'un CV", () => {
     expect(r).toEqual(expect.arrayContaining(["SIRH", "Excel"]));
     expect(r).not.toContain("Recrutement");
     expect(appels).toHaveLength(1);
-    expect(appels[0].nom).toBe("rec_enregistrer_competences_cv");
+    expect(appels[0].nom).toBe("rec_enregistrer_analyse_cv");
+    expect(appels[0].args.p_statut).toBe("lu");
     expect(JSON.stringify(appels[0].args)).not.toContain("Gestion de la paie"); // le texte lu n'est jamais enregistré
   });
   it("pas de CV PDF, fichier absent ou illisible : null ou liste vide, jamais d'exception", async () => {

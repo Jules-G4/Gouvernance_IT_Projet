@@ -17,7 +17,7 @@ export default async function ChiffresDuJourRh() {
     const sur = (perso: number | null, total: number | null) => (perso !== null && total !== null && total !== perso ? `${total} au total` : undefined);
     const cartes = [
       { titre: "Mes entretiens aujourd'hui", n: ch.entretiens, note: sur(ch.entretiens, ch.entretiensTotal), href: `/recrutement/calendrier?vue=jour&date=${c.ctx.dateRef}`, lien: "Calendrier du jour" },
-      { titre: "Candidatures à trier", n: ch.nouvelles, note: sur(ch.nouvelles, ch.nouvellesTotal) ? `sur mes offres · ${ch.nouvellesTotal} sur toutes les offres publiées` : "sur mes offres", href: "/recrutement/pipeline", lien: "Offres par candidature" },
+      { titre: "Candidatures à trier", n: ch.nouvelles, note: sur(ch.nouvelles, ch.nouvellesTotal) ? `sur mes offres · ${ch.nouvellesTotal} sur toutes les offres publiées` : "sur mes offres", href: "/recrutement", lien: "Offres par candidature" },
       { titre: "Arrivées sous 7 jours", n: ch.arrivees, note: undefined as string | undefined, href: "/onboarding", lien: "Onboarding" },
       { titre: "Absents aujourd'hui", n: ch.absents, note: undefined as string | undefined, href: "/absences", lien: "Absences" },
     ].filter((x) => x.n !== null);

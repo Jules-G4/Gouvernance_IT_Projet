@@ -5,6 +5,7 @@
  */
 import { extraireTextePdf } from "@/lib/cv/extraction-pdf";
 import { detecterCompetences } from "@/lib/cv/competences-cv";
+import { statutAnalyse } from "./analyse-cv-regles";
 import { admin, droitSurCarte, droitSurOffre, refuse, rpc, type CtxRec, type Refus } from "./contexte";
 
 const BUCKET = "cv-candidats";
@@ -29,7 +30,14 @@ export async function analyserCvCarte(carteId: string, auteur: number | null, li
     if (octets.length === 0 || octets.length > PDF_MAX) return null;
     const texte = await extraireTextePdf(octets);
     const trouvees = detecterCompetences(texte, (o.data?.competences as string[] | null) ?? []);
-    const r = await rpc("rec_enregistrer_competences_cv", { p_carte: carteId, p_competences: trouvees, p_auteur: auteur, p_libelle: libelle });
+    const statut = statutAnalyse(texte, trouvees);
+    let r: Awaited<ReturnType<typeof rpc>>;
+    try {
+      r = await rpc("rec_enregistrer_analyse_cv", { p_carte: carteId, p_statut: statut, p_competences: trouvees, p_auteur: auteur, p_libelle: libelle });
+    } catch {
+      // migration 47 pas encore appliquée : on garde l'ancien enregistrement (sans état)
+      r = await rpc("rec_enregistrer_competences_cv", { p_carte: carteId, p_competences: trouvees, p_auteur: auteur, p_libelle: libelle });
+    }
     return r.ok ? trouvees : null;
   } catch {
     return null;

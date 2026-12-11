@@ -106,7 +106,7 @@ export const NAVIGATION = {
   absences: "Absences",
   recrutement: "Recrutement",
   peopleAnalytics: "People analytics", // D-267 : entrée RH (effectifs, recrutement, People Insights)
-  onboarding: "Onboarding", // D-250 : entrée de la barre latérale du RH (plus un onglet du recrutement)
+  onboarding: "Onboarding/Offboarding", // D-250 : entrée de la barre latérale du RH (plus un onglet du recrutement)
   mesOffres: "Mes offres", // D-117 : entrée du manager (offres rattachées à lui, RG-REC-08)
   /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
   offresOuvertes: "Offres ouvertes",
@@ -158,7 +158,7 @@ export const SUIVI = {
   titreOnglet: "Imports",
   titre: "Imports",
   ongletImporter: "Importer",
-  ongletATraiter: (n: number) => `À traiter (${n})`,
+  ongletATraiter: (n: number) => `À faire (${n})`,
   ongletHistorique: "Historique",
   titreImports: "Historique des imports",
   titreRejets: "Historique des rejets",
@@ -498,7 +498,7 @@ export const INCOHERENCES = {
   titre: "Incohérences à traiter",
   intro:
     "Ces lignes d'import contiennent une valeur inconnue ou impossible. Elles ne sont ni importées ni rejetées : un RH_ADMIN doit corriger puis valider, ou rejeter. Tant qu'elles attendent, la personne n'a pas de compte (nouvelle personne) ou sa fiche reste inchangée.",
-  ongletATraiter: (n: number) => `À traiter (${n})`,
+  ongletATraiter: (n: number) => `À faire (${n})`,
   ongletHistorique: "Historique des rejets",
   resume: (n: number, propres: number) =>
     `${n} ${n > 1 ? "lignes en attente" : "ligne en attente"}` +
@@ -999,7 +999,7 @@ export const TDB = {
  * Les textes des demandes d'absence (RG-GTA-118, 133, 134) restent ceux de TDB et ECRAN : ils ne sont pas répétés ici.
  * ------------------------------------------------------------------------- */
 export const FAIRE = {
-  titre: "Mes tâches",
+  titre: "À faire",
   aJour: "Tout est à jour. Rien ne t'attend aujourd'hui.",
   aFaire: "À faire",
   enCours: "En cours",

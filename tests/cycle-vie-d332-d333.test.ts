@@ -24,13 +24,13 @@ describe("RG-OFF-01 : liste des étapes de départ", () => {
   });
   it("échéances par rapport au dernier jour", () => {
     const v = vueCycle(TACHES_DEPART, "2027-02-26", [], "2027-02-27");
-    expect(v.find((t) => t.code === "preavis")?.echeance).toBe("2027-01-27"); expect(v.find((t) => t.code === "acces")?.echeance).toBe("2027-02-26");
+    expect(v.find((t) => t.code === "transmission")?.echeance).toBe("2027-02-19"); expect(v.find((t) => t.code === "acces")?.echeance).toBe("2027-02-26");
   });
   it("contrôle le formulaire", () => {
     expect(validerDepart({ idCollaborateur: "12", date: "2027-02-26", motif: "demission" }).ok).toBe(true);
     const r = validerDepart({ idCollaborateur: "x", date: "demain", motif: "inconnu" });
     expect(r.ok).toBe(false); if (!r.ok) expect(Object.keys(r.champs).sort()).toEqual(["date", "idCollaborateur", "motif"]);
-    expect(MOTIFS_DEPART.length).toBe(8);
+    expect(MOTIFS_DEPART.length).toBe(9);
   });
 });
 

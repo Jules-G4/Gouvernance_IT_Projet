@@ -211,7 +211,7 @@ describe("M-TBRH-80 à 84 : bulle de Jules, cinq phrases fixes dans l'ordre de p
   const sain = { statut: "ok", services: { statut: "ok", lignes: [{ libelle: "RH", nombre: 7, pourcent: 100, regroupe: false }] }, contrats: { statut: "ok", lignes: [] }, nbServices: 1 };
   const base: CartesLues = { effectifs: eff, repartition: sain, recrutement: { statut: "ok", offresOuvertes: 0 }, entretiens: { statut: "aucune" }, onboarding: { statut: "aucun" } };
   const avec = (o: Partial<CartesLues>) => phraseJulesTableauRh({ ...base, ...o } as CartesLues);
-  it("1 : entretiens en retard", () => expect(avec({ entretiens: { statut: "ok", enRetard: 3 } })).toBe("Des entretiens dépassent la date de clôture : tu les retrouves dans Mes tâches."));
+  it("1 : entretiens en retard", () => expect(avec({ entretiens: { statut: "ok", enRetard: 3 } })).toBe("Des entretiens dépassent la date de clôture : tu les retrouves dans « À faire »."));
   it("2 : une répartition contient « Autres (effectifs réduits) »", () => {
     const r = { ...sain, services: { statut: "ok", lignes: [{ libelle: "Autres (effectifs réduits)", nombre: 6, pourcent: 8, regroupe: true }] } };
     expect(avec({ repartition: r })).toBe("Les petits groupes sont regroupés pour protéger les personnes.");

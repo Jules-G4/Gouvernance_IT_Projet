@@ -10,6 +10,8 @@ import { estDateIso } from "@/lib/absences/calendrier";
 import { admin, echec, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { type DemandeFiltre, TRIS_CANDIDATURES } from "./filtre-codes";
 import { correspond, LIMITE_PAR_MINUTE, lireMots, motsSensibles } from "./mots";
+import { questionsDeOffre } from "./questions-offre-serveur";
+import { SEPARATEUR_CHOIX } from "./questions-offre";
 import { accesCandidats, COLONNES, SOURCES, type Colonne, type StatutOffre } from "./regles";
 
 // ---------------------------------------------------------------------------
@@ -20,7 +22,7 @@ export function aUnCritere(d: unknown): boolean {
   if (!d || typeof d !== "object") return false;
   const o = d as Record<string, unknown>;
   const plein = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" ? v.trim() !== "" : v !== undefined && v !== null);
-  return ["mots", "offres", "offreId", "etapes", "sources", "etiquettes", "du", "au"].some((k) => plein(o[k])) || (typeof o.tri === "string" && o.tri !== "" && o.tri !== "nom");
+  return ["mots", "offres", "offreId", "etapes", "sources", "etiquettes", "du", "au", "reponses"].some((k) => plein(o[k])) || (typeof o.tri === "string" && o.tri !== "" && o.tri !== "nom");
 }
 
 /**
@@ -88,7 +90,7 @@ async function offresDuPerimetre(ctx: CtxRec): Promise<OffrePerimetre[]> {
 /** D-240 : RH en vue RH, ou manager en vue manager (périmètre = ses offres) : la page « Candidats » et l'onglet leur sont ouverts. */
 export const aDroit = (ctx: CtxRec) => ctx.estRh || (ctx.moi.profil === "MANAGER" && ctx.vue === "manager");
 
-/** `competences_cv` : compétences repérées dans le CV (D-188) ; cherchées par RG-FIL-19 (D-402), jamais renvoyées dans la liste. */
+/** `competences_cv` : compétences repérées dans le CV (D-188) ; cherchées par RG-FIL-19 (D-413), jamais renvoyées dans la liste. */
 interface LigneBrute { id: string; offre_id: string; nom: string; prenom: string; date_candidature: string; source: string; colonne: Colonne; competences: string[]; competences_cv: string[] | null }
 
 async function candidaturesDe(ids: string[]): Promise<LigneBrute[]> {
@@ -147,7 +149,7 @@ function lireCriteres(d: DemandeFiltre, kanban: boolean): Omit<CriteresCandidatu
 const retient = (l: LigneBrute, c: CriteresCandidatures) =>
   (c.etapes.length === 0 || c.etapes.includes(l.colonne)) && (c.sources.length === 0 || c.sources.includes(l.source))
   && (!c.du || l.date_candidature >= c.du) && (!c.au || l.date_candidature <= c.au)
-  && correspond(c.mots, [l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])]); // RG-FIL-19 (D-402) : compétences repérées dans le CV
+  && correspond(c.mots, [l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])]); // RG-FIL-19 (D-413) : compétences repérées dans le CV
 
 /** Garde commune : limite, droit, périmètre. Renvoie le périmètre ou la réponse de refus à rendre telle quelle. */
 async function ouvrirPerimetre(ctx: CtxRec, demande: unknown): Promise<{ perimetre: OffrePerimetre[]; d: DemandeFiltre } | Refus | Echec> {
@@ -201,6 +203,43 @@ export async function rechercherCandidatures(ctx: CtxRec, demande: unknown): Pro
 // ---------------------------------------------------------------------------
 export type ReponseKanbanFiltre = { statut: "ok"; retenus: string[]; total: number } | Refus | Echec;
 
+/**
+ * D-403 (RG-FIL-19) : filtre sur les réponses aux questions à choix de l'offre. Forme contrôlée (5 questions au plus, rang d'une question À CHOIX de CETTE offre,
+ * positions valides) ; le navigateur n'envoie que des positions, le texte des réponses est relu côté serveur. ET entre questions, OU entre réponses d'une question.
+ */
+export async function lireFiltreReponses(offreId: string, brut: unknown): Promise<{ rang: number; textes: string[] }[] | Echec> {
+  if (brut === undefined || brut === null) return [];
+  if (!Array.isArray(brut) || brut.length > 5) return echec("FIL_CRITERE");
+  if (brut.length === 0) return [];
+  const questions = await questionsDeOffre(offreId).catch(() => null);
+  if (!questions) return echec("FIL_CRITERE");
+  const res: { rang: number; textes: string[] }[] = [];
+  for (const x of brut) {
+    const o = x as { rang?: unknown; options?: unknown };
+    const q = questions.find((y) => y.rang === o?.rang && y.genre !== "texte");
+    if (!q || !Array.isArray(o.options) || o.options.length === 0 || o.options.length > 20 || res.some((r) => r.rang === q.rang)) return echec("FIL_CRITERE");
+    if (!o.options.every((i) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < q.options.length)) return echec("FIL_CRITERE");
+    res.push({ rang: q.rang, textes: (o.options as number[]).map((i) => q.options[i]) });
+  }
+  return res;
+}
+
+/** Identifiants des cartes dont les réponses satisfont TOUS les filtres (une carte sans réponse à une question filtrée n'est pas retenue). */
+async function cartesRepondant(ids: string[], filtres: { rang: number; textes: string[] }[]): Promise<Set<string>> {
+  if (filtres.length === 0) return new Set(ids);
+  const reponses = new Map<string, Map<number, string[]>>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const r = await admin().from("reponses_candidature").select("candidature_id, rang, reponse").in("candidature_id", ids.slice(i, i + 100)).in("rang", filtres.map((f) => f.rang)).limit(5000);
+    if (r.error) throw new Error("reponses");
+    for (const x of r.data ?? []) {
+      const m = reponses.get(x.candidature_id as string) ?? new Map<number, string[]>();
+      m.set(x.rang as number, String(x.reponse).split(SEPARATEUR_CHOIX).map((t) => t.trim()));
+      reponses.set(x.candidature_id as string, m);
+    }
+  }
+  return new Set(ids.filter((id) => filtres.every((f) => (reponses.get(id)?.get(f.rang) ?? []).some((t) => f.textes.includes(t)))));
+}
+
 export async function rechercherDansKanban(ctx: CtxRec, offreId: unknown, demande: unknown): Promise<ReponseKanbanFiltre> {
   const g = await ouvrirPerimetre(ctx, demande);
   if ("statut" in g) return g;
@@ -213,6 +252,9 @@ export async function rechercherDansKanban(ctx: CtxRec, offreId: unknown, demand
   const m = await controlerMots(ctx, d.mots, (code) => tracerRefus(ctx, code, null, null));
   if ("statut" in m) return m;
   const criteres: CriteresCandidatures = { ...crit, mots: m.mots };
+  const rep = await lireFiltreReponses(o[0], d.reponses);
+  if ("statut" in rep) return rep;
   const brutes = await candidaturesDe([o[0]]);
-  return { statut: "ok", retenus: brutes.filter((l) => retient(l, criteres)).map((l) => l.id), total: brutes.length };
+  const apresReponses = await cartesRepondant(brutes.map((l) => l.id), rep);
+  return { statut: "ok", retenus: brutes.filter((l) => apresReponses.has(l.id) && retient(l, criteres)).map((l) => l.id), total: brutes.length };
 }

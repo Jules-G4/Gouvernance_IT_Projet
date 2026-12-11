@@ -25,7 +25,7 @@ const fr1 = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 
 const exact = (c: { exact: number } | { petit: true }) => ("exact" in c ? c.exact : 0);
 
 function Variation({ v, suffixe }: { v: number | null; suffixe: string }) {
-  if (v === null) return <p className={st.variation}>Pas de comparaison possible</p>;
+  if (v === null) return null; // D-408 : une comparaison n'est affichée que si elle existe
   const sens = v > 0 ? "en hausse" : v < 0 ? "en baisse" : "stable";
   return <p className={st.variation}><strong>{v > 0 ? "▲ +" : v < 0 ? "▼ " : "= "}{v === 0 ? "0" : fr1(v)} %</strong> <span className="sr-only">{sens}</span> {suffixe}</p>;
 }
@@ -61,8 +61,6 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   const prec = stats?.precedent?.variations;
   const lienRec = (suite = "") => `/people-analytics?onglet=recrutement${suite}`;
   const suiteFiltre = (f.service ? `&service=${f.service}` : "") + (f.periode !== 12 ? `&periode=${f.periode}` : "");
-  const delaisService = (stats?.delais.parService ?? []).map((m) => ({ ...m, libelle: DIRECTIONS.find((d) => d.code === m.cle)?.libelle ?? m.cle }));
-  const maxDelai = Math.max(1, ...delaisService.map((m) => m.moyenne));
   return (
     <div className={st.page}>
       <form method="get" className={st.filtres} role="search" aria-label="Filtrer le tableau de bord">
@@ -90,31 +88,37 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <h3 className={st.tuileTitre}>Effectif actif<Info nom="Effectif actif">Collaborateurs sous contrat en fin de mois, hors personnes parties. Un effectif de moins de 5 personnes n&apos;est pas détaillé.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && dernier ? dernier.effectif : "—"}</p>
           {evo.statut === "ok" && premier && dernier ? <Variation v={variationPct(dernier.effectif, premier.effectif)} suffixe={`depuis ${libMois(premier.mois)}`} /> : <p className={st.variation}>Effectif trop réduit (moins de 5)</p>}
+          <Link className={st.tuileLien} href={`/people-analytics?onglet=effectifs${suiteFiltre}`}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Turnover sur 12 mois<Info nom="Turnover">Départs des 12 derniers mois divisés par l&apos;effectif moyen. Non calculé en dessous de 5 départs.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && evo.turnoverPct !== null ? <>{fr1(evo.turnoverPct)} <small>%</small></> : "—"}</p>
           <p className={st.variation}>{evo.statut === "ok" && evo.turnoverPct === null ? "Moins de 5 départs : non calculé" : "Départs ÷ effectif moyen"}</p>
+          <Link className={st.tuileLien} href={`/people-analytics?onglet=effectifs${suiteFiltre}`}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Recrutements<Info nom="Recrutements">Personnes passées en « Intégré » sur la période, comptées à la date de la décision.</Info></h3>
           <p className={st.tuileValeur}>{cles ? cles.recrutements : "—"}</p>
           <Variation v={prec?.recrutements ?? null} suffixe="vs période précédente" />
+          <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Candidatures reçues<Info nom="Candidatures reçues">Candidatures reçues sur la période, y compris refusées. Le parcours étape par étape est dans l&apos;onglet Recrutement.</Info></h3>
           <p className={st.tuileValeur}>{cles ? cles.candidatures : "—"}</p>
           <Variation v={prec?.candidatures ?? null} suffixe="vs période précédente" />
+          <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Délai de recrutement<Info nom="Délai de recrutement">Jours entre la publication de l&apos;offre et le passage en « Intégré ». Offres pourvues seulement.</Info></h3>
           <p className={st.tuileValeur}>{cles?.delaiMoyen != null ? <>{fr1(cles.delaiMoyen)} <small>j</small></> : "—"}</p>
           <Variation v={prec?.delaiMoyen ?? null} suffixe="vs période précédente" />
+          <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Taux de conversion<Info nom="Taux de conversion">Part des candidatures reçues qui arrivent à « Intégré ».</Info></h3>
           <p className={st.tuileValeur}>{cles?.tauxGlobal != null ? <>{fr1(cles.tauxGlobal)} <small>%</small></> : "—"}</p>
           <Variation v={prec?.tauxGlobal ?? null} suffixe="vs période précédente" />
+          <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
       </ul>
 
@@ -160,22 +164,9 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
             {barresDecoupage(tab.contrats, "Effectifs par type de contrat")}
           </Carte>
         )}
-
-        <Carte as="section" aria-labelledby="g-age" className={st.carte}>
-          <h3 id="g-age">Répartition par tranche d&apos;âge</h3>
-          {barresDecoupage(tab.ages, "Répartition par tranche d'âge")}
-        </Carte>
-
-        <Carte as="section" aria-labelledby="g-delai" className={st.carte}>
-          <h3 id="g-delai">Délai de recrutement par service</h3>
-          {delaisService.length === 0 ? <p className={st.vide}>Pas encore de recrutement terminé sur la période.</p> : (
-            <Barres resume={`Délai de recrutement par service : ${delaisService.map((m) => `${m.libelle} ${fr1(m.moyenne)} jours`).join(", ")}.`}
-              lignes={delaisService.map((m) => ({ libelle: m.libelle, valeur: `${fr1(m.moyenne)} j`, part: (m.moyenne / maxDelai) * 100 }))} />
-          )}
-        </Carte>
       </div>
-      <p className="legende">Parcours des candidatures (entonnoir), sources et délais : onglet <Link href={lienRec(suiteFiltre)}>Recrutement</Link>.</p>
-      <p className="legende">Pour filtrer plus finement (contrat, statut, ancienneté) ou exporter : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>.</p>
+      <p className="legende">Parcours des candidatures (entonnoir), sources, délais par service : onglet <Link href={lienRec(suiteFiltre)}>Recrutement</Link>.</p>
+      <p className="legende">Répartition par âge, contrat, ancienneté, filtres fins et export : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>.</p>
     </div>
   );
 }

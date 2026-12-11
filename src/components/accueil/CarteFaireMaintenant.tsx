@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { actionMasquerTache, actionReafficherTaches, actionReporterTache } from "@/app/(app)/accueil/actions";
-import { Bouton, Carte, LienBouton } from "@/components/ui/base";
+import { Badge, Bouton, Carte, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
 import { FAIRE } from "@/lib/libelles";
@@ -20,6 +20,7 @@ import type { EtatJour } from "@/lib/accueil-phrases";
 import type { ReactNode } from "react";
 import { THEMES, lienAvecHalo, themeDe, type CarteFaire, type LigneFaire } from "@/lib/accueil-faire-maintenant";
 import st from "./accueil.module.css";
+import lt from "@/components/ui/liste-a-traiter.module.css";
 
 /** Case « C'est fait » : masque la tâche jusqu'à du nouveau (RG-GTA-150). */
 function CaseFait({ l }: { l: LigneFaire }) {
@@ -71,7 +72,7 @@ function Ligne({ l, enCours }: { l: LigneFaire; enCours: boolean }) {
         {l.attention && <span className={st.iconeRetard} aria-hidden="true"><Icone nom="attention" taille={16} /></span>}
         {l.attention && <span className="sr-only">Attention : </span>}{l.texte}
       </p>
-      <LienBouton href={lienAvecHalo(l.lien.href)} variante="discret" compact>{l.lien.libelle}</LienBouton>
+      <LienBouton href={lienAvecHalo(l.lien.href)} variante="secondaire" compact>{l.lien.libelle}</LienBouton>
       <BoutonReport l={l} />
     </li>
   );
@@ -110,9 +111,14 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
   const rang = (t: string) => { const i = lignes.findIndex((x) => themeDe(x.lien.href) === t); return i < 0 ? Infinity : i; };
   return (
     <Carte accent aria-labelledby="titre-faire-maintenant" className={st.faire}>
-      <div className={st.tachesEnTete}>
+      {/* D-409 : même bloc repliable que « À faire » de Recrutement et d'Onboarding (ouvert par défaut : c'est l'écran d'accueil) */}
+      <details className={`${lt.repliable} ${st.faireDetails}`} open>
+      <summary className={`${st.tachesEnTete} ${lt.entete}`}>
         <h2 id="titre-faire-maintenant">{FAIRE.titre}</h2>
-      </div>
+        {/* D-405 : même en-tête que le bloc « À faire » du Recrutement et « À traiter » : titre + compteur */}
+        {carte.etat === "lignes" && lignes.length + autres > 0 && <Badge statut="attention">{lignes.length + autres}</Badge>}
+        <span className={lt.indice} aria-hidden="true" />
+      </summary>
       {etat !== undefined && <EtatDuJour etat={etat} />}
       {progression}
       {/* ANO-RA-02 et 03 : quand la bulle de Jules dit déjà « Tout est à jour » ou la panne, le bloc ne le répète pas */}
@@ -135,6 +141,7 @@ export default function CarteFaireMaintenant({ carte, etat, progression }: { car
       {autres > 0 && <p className={st.tacheAutres}><Link href="/?tout=1#titre-faire-maintenant">{FAIRE.autres(autres)} : tout voir</Link></p>}
       {carte.etat === "lignes" && carte.toutAffiche && <p className={st.tacheAutres}><Link href="/#titre-faire-maintenant">Réduire la liste</Link></p>}
       {carte.etat !== "panne" && carte.masquees ? <Masquees n={carte.masquees} /> : null}
+      </details>
     </Carte>
   );
 }

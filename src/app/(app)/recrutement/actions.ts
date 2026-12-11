@@ -35,7 +35,7 @@ import { preciserEnMasse } from "@/lib/recrutement/motifs-en-masse";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
-import { analyserOffre } from "@/lib/recrutement/analyse-cv";
+import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
 import { preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -310,6 +310,9 @@ export async function actionChoisirParrain(onboardingId: string, parrainId: numb
 }
 export async function actionCocherTacheParrain(onboardingId: string, numero: number, fait: boolean) {
   return avecCtx((ctx) => cocherTacheParrain(ctx, onboardingId, numero, fait));
+}
+export async function actionAnalyserCv(carteId: string) {
+  return avecCtx((ctx) => reanalyserCv(ctx, carteId));
 }
 export async function actionEnregistrerCoutOffre(offreId: string, cout: string) {
   return avecCtx((ctx) => enregistrerCoutOffre(ctx, offreId, cout));

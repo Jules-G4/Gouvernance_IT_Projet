@@ -475,3 +475,10 @@ button.onglet { font-family: inherit; cursor: pointer; }
 .squeletteTitre { display: block; height: 32px; width: 40%; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
 .squeletteFiltres { display: block; height: 44px; width: 100%; max-width: 480px; background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
 .squeletteLigne { display: block; height: 52px; background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+
+/* D-412 : en mobile, l'en-tête des fenêtres (titre + actions + croix) passe à la ligne au lieu de déborder à droite */
+@media (max-width: 640px) {
+  .fenetreEntete { flex-wrap: wrap; }
+  .fenetreTitres { flex: 1 1 100%; min-width: 0; }
+  .fenetreActionsEntete { flex-shrink: 1; width: 100%; justify-content: flex-start; }
+}
